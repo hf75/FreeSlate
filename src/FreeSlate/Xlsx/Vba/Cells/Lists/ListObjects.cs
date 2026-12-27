@@ -112,8 +112,7 @@ sealed class ListObjectObject(Table table) : SheetPart(table.Sheet)
             var to = a.Range(0);
             if (to.HasSeveral || to.Sheet != o.Own.Sheet)
                 throw ExcelErrors.Failed();
-            o.Own.Resize(to.Area);
-            return o.Excel.Affected(o.Book);
+            return o.ResizeAsync(to.Area);
         });
         t.Method("Delete", (o, _) =>
         {
@@ -129,11 +128,7 @@ sealed class ListObjectObject(Table table) : SheetPart(table.Sheet)
         t.Get("ShowTotals As Boolean", o => o.Own.ShowTotals);
         t.Let("ShowTotals As Boolean", (o, _, value) => o.ShowTotalsAsync(value.ToBoolean()));
         t.Get("ShowHeaders As Boolean", o => o.Own.ShowHeaders);
-        t.Let("ShowHeaders As Boolean", (o, _, value) =>
-        {
-            o.Own.ShowHeaders = value.ToBoolean();
-            return o.Excel.Affected(o.Book);
-        });
+        t.Let("ShowHeaders As Boolean", (o, _, value) => o.ShowHeadersAsync(value.ToBoolean()));
         t.Get("ShowAutoFilter As Boolean", o => o.Own.AutoFilterRange != null);
         t.Let("ShowAutoFilter As Boolean", (o, _, value) =>
         {
@@ -205,6 +200,29 @@ sealed class ListObjectObject(Table table) : SheetPart(table.Sheet)
     }
 
     /// <summary>Procedures are told of the row, then of its first cell, which gets a label, and of its last, which gets a total (measured).</summary>
+    /// <summary>Gives the table another size. Told are the headers it writes, one by one, and then all of it; nothing where it stays as it was (measured: 38-xmlexport, "Sizes_Of_Tables").</summary>
+    async ValueTask ResizeAsync(RangeRef to)
+    {
+        var (sheet, before) = (Own.Sheet, Own.Range);
+        var headers = Enumerable.Range(to.Column, Own.HeaderRows * to.Columns).ToDictionary(c => c, c => sheet[to.Row, c]);
+        Own.Resize(to);
+        if (Own.Range == before)
+            return;
+        var written = headers.Where(h => sheet[to.Row, h.Key] != h.Value).Select(h => (sheet, new[] { new RangeRef(to.Row, h.Key, to.Row, h.Key) }));
+        await Excel.PlacedAsync([.. written, (sheet, [Own.Range])]);
+    }
+
+    /// <summary>Shows the row of headers or takes it away: the cells it stands in are told both times (measured).</summary>
+    async ValueTask ShowHeadersAsync(bool shown)
+    {
+        if (Own.ShowHeaders == shown)
+            return;
+        var before = Own.Range;
+        Own.ShowHeaders = shown;
+        var row = shown ? Own.Range : before;
+        await Excel.Altered(Own.Sheet, row with { LastRow = row.Row });
+    }
+
     async ValueTask ShowTotalsAsync(bool shown)
     {
         if (Own.ShowTotals == shown)

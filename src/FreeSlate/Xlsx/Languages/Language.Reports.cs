@@ -28,6 +28,9 @@ sealed partial class Language
     /// <summary>What Excel calls a new XML map after its root element: orders_Map, orders_Zuordnung (measured); the other languages say it in English.</summary>
     public string XmlMapName(string root) => root + (Name == "de" ? "_Zuordnung" : "_Map");
 
+    /// <summary>What Excel tells the events of XML maps as the address of a document that has none (measured in German; the English words are our own).</summary>
+    internal string NoAddress => Name == "de" ? "Keine Angabe" : "Not specified";
+
     /// <summary>What Excel calls a named sheet view before its number: Ansicht1 is measured; the other languages say it in English, as Microsoft's articles do.</summary>
     public string NamedViewName => Name == "de" ? "Ansicht" : "View";
 

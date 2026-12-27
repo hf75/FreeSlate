@@ -187,6 +187,13 @@ static partial class TableEditor
             RangeEditor.Move(sheet, kept with { Row = aside, LastRow = aside }, sheet, new CellRef(last + 1, kept.Column), objects: false);
             TakeTotals(table, added);
         }
+        // Headers that were only made up go with their columns, others stay in their cells (measured: 38-xmlexport, "Sizes_Of_Tables").
+        for (var c = old.Column; c <= old.LastColumn && table.HeaderRows > 0; c++)
+        {
+            if ((c < made.Column || c > made.LastColumn) && HeadText(sheet, old.Row, c) is var head && RangeTables.Word(table.Sheet.Workbook) is var word
+                && head.Length > word.Length && head.StartsWith(word, StringComparison.Ordinal) && head.AsSpan(word.Length).IndexOfAnyExceptInRange('0', '9') < 0)
+                sheet.PutValue(old.Row, c, CellValue.Empty);
+        }
         Done(sheet);
     }
 

@@ -7,7 +7,11 @@ namespace FreeSlate.Xlsx.Vba;
 sealed class XmlMapsObject(Workbook book) : BookPart(book)
 {
     /// <summary>What a program gets for XML that is none, and for a map that cannot be written as XML (measured).</summary>
-    const int NoXml = -2147467259, NotExportable = -2147217406;
+    public const int NoXml = -2147467259;
+    const int NotExportable = -2147217406;
+
+    /// <summary>What it gets for a file that is not there, and for a cell with a character XML has no place for (measured).</summary>
+    const int NotRead = -2147217376;
 
     public static readonly VbaType Described = VbaType.Of<XmlMapsObject>("XmlMaps", t =>
     {
@@ -49,7 +53,7 @@ sealed class XmlMapsObject(Workbook book) : BookPart(book)
     {
         if (IsXml(text))
             return text;
-        var bytes = excel.FileOf(text) ?? throw ExcelErrors.Failed();
+        var bytes = excel.FileOf(text) ?? throw new VbaException(NotRead, "The XML file could not be opened.");
         using var stream = new MemoryStream(bytes);
         try
         {
@@ -79,15 +83,100 @@ sealed class XmlMapsObject(Workbook book) : BookPart(book)
         }
     }
 
-    /// <summary>Fills what is bound to a map; its number is that of <see cref="XmlImportResult"/>.</summary>
-    public static async ValueTask<VbaValue> ImportAsync(ExcelApplication excel, XmlMap map, string xml, bool? overwrite, string type)
+    /// <summary>
+    /// Fills what is bound to a map, between the two events of it: a procedure that refuses it makes it an error (measured). Then each cell and each table with
+    /// rows says that it was changed.
+    /// </summary>
+    /// <param name="address">Where the document is; what is no address for one given as a text.</param>
+    /// <param name="refreshes">Whether the map is filled again from where it was filled before.</param>
+    /// <param name="isNew">Whether the map was made for the document: to refuse that is no error, and the map stays.</param>
+    /// <returns>The number of <see cref="XmlImportResult"/>.</returns>
+    public static async ValueTask<VbaValue> ImportAsync(XmlMapObject on, string xml, bool? overwrite, string type, string address = "<", bool refreshes = false, bool isNew = false)
     {
-        excel.Settle(map.Bindings.FirstOrDefault()?.Sheet.Workbook ?? excel.ActiveWorkbook ?? throw ExcelErrors.Failed());
+        var (excel, book) = (on.Excel, on.Book);
+        // What is no XML is none before anybody is asked.
+        Try(() => XmlData.XmlText.Read(xml), "Import", type);
+        if (await excel.RefusedAsync(book, "BeforeXmlImport", "WorkbookBeforeXmlImport", on, Told(book, address), refreshes))
+            return isNew ? (int)XmlImportResult.Success : throw ExcelErrors.Failed();
+        excel.Settle(book);
         var result = XmlImportResult.Success;
-        Try(() => result = map.Import(xml, overwrite), "Import", type);
-        foreach (var sheet in map.Bindings.GroupBy(b => b.Sheet))
-            await excel.Changed(sheet.Key, [.. sheet.Select(b => b.Range)]);
+        Try(() => result = on.Map.Import(xml, overwrite), "Import", type);
+        var tables = new HashSet<Table>();
+        foreach (var bound in on.Map.Bindings.ToList())
+        {
+            if (bound.Table is not { } table)
+                await excel.Changed(bound.Sheet, [bound.Range]);
+            else if (tables.Add(table) && !table.IsEmpty)
+                await excel.Changed(bound.Sheet, [table.DataRange]);
+        }
+        await excel.RaiseAsync(book, "AfterXmlImport", "WorkbookAfterXmlImport", on, refreshes, (int)result);
         return (int)result;
+    }
+
+    /// <summary>The header of a table that was made for a map is told twice (measured).</summary>
+    public static async ValueTask HeadedAsync(ExcelApplication excel, Worksheet sheet, RangeRef header)
+    {
+        await excel.Changed(sheet, [header]);
+        await excel.Changed(sheet, [header]);
+    }
+
+    /// <summary>The address events tell: that of the document, or the word for none.</summary>
+    static string Told(Workbook book, string address) => IsXml(address) ? book.Culture.Language.NoAddress : address;
+
+    /// <summary>
+    /// The text of the document of a map, between the two events of it (measured: a map that cannot be written, a procedure that refuses it, tables without
+    /// a row and a character that XML has no place for each are an error of their own). Its number is 0 where it fits the schema and 1 where it does not.
+    /// </summary>
+    public static async ValueTask<(int Result, string Text)> ExportAsync(XmlMapObject on)
+    {
+        var (text, result) = await WrittenAsync(on, "<", m => (m.Export(out var fits), fits), null);
+        return (result, text);
+    }
+
+    /// <summary>Writes the document into a file of the host.</summary>
+    /// <param name="given">The path as the macro gave it.</param>
+    /// <param name="path">The same with its folder; none is written where it is empty.</param>
+    /// <param name="noFolder">The error where the folder is not there.</param>
+    public static async ValueTask<int> ExportAsync(XmlMapObject on, string given, string path, VbaException noFolder)
+    {
+        var (_, result) = await WrittenAsync(on, given, m => (m.ExportFile(out var fits), fits), bytes =>
+        {
+            if (path.Length == 0)
+                return;
+            if (!on.Excel.HasFolderOf(path))
+                throw noFolder;
+            on.Excel.WriteNew(path, bytes);
+        });
+        return result;
+    }
+
+    static async ValueTask<(T Document, int Result)> WrittenAsync<T>(XmlMapObject on, string address, Func<XmlMap, (T, bool)> write, Action<T>? put)
+    {
+        on.Excel.Settle(on.Book);
+        if (!on.Map.IsExportable)
+            throw CannotWrite();
+        var told = Told(on.Book, address);
+        if (await on.Excel.RefusedAsync(on.Book, "BeforeXmlExport", "WorkbookBeforeXmlExport", on, told))
+            throw ExcelErrors.Failed();
+        T document;
+        int result;
+        try
+        {
+            on.Excel.Settle(on.Book);
+            (document, var fits) = write(on.Map);
+            result = fits ? 0 : 1;
+        }
+        catch (InvalidOperationException e)
+        {
+            throw ExcelErrors.Failed(e.Message);
+        }
+        catch (FormatException e)
+        {
+            throw new VbaException(NotRead, e.Message);
+        }
+        put?.Invoke(document);
+        await on.Excel.RaiseAsync(on.Book, "AfterXmlExport", "WorkbookAfterXmlExport", on, told, result);
+        return (document, result);
     }
 
     public static VbaException CannotWrite() => new(NotExportable, "Cannot save or export XML data. The XML maps in this workbook are not exportable.");
@@ -102,7 +191,7 @@ sealed class XmlMapObject(Workbook book, XmlMap map) : BookPart(book)
         t.Default("_Default");
         t.Property("Name As String", o => o.Map.Name, (o, value) => XmlMapsObject.Try(() => o.Map.Name = value.ToText(), "Name", "XmlMap"));
         t.Get("RootElementName As String", o => o.Map.RootElement);
-        t.Get("RootElementNamespace As XmlNamespace", o => new XmlNamespaceObject(o, o.Map.RootNamespace, ""));
+        t.Get("RootElementNamespace As XmlNamespace", o => XmlNamespaceObject.Of(o, o.Map.RootNamespace));
         t.Get("Schemas As XmlSchemas", o => new XmlSchemasObject(o));
         t.Get("DataBinding As XmlDataBinding", o => new XmlDataBindingObject(o));
         t.Get("WorkbookConnection As WorkbookConnection", o => o.Map.Connection is { } connection ? new ConnectionObject(connection) : VbaValue.Nothing);
@@ -116,18 +205,39 @@ sealed class XmlMapObject(Workbook book, XmlMap map) : BookPart(book)
         t.Kept("SaveDataSourceDefinition As Boolean", false, o => o.Excel.KeptOf(o.Identity));
         t.Method("Import(Url As String, [Overwrite]) As XlXmlImportResult", async (o, a) =>
         {
-            var result = await XmlMapsObject.ImportAsync(o.Excel, o.Map, XmlMapsObject.TextOf(o.Excel, a[0].ToText()), a.Has(1) ? a[1].ToBoolean() : null, "XmlMap");
+            var result = await XmlMapsObject.ImportAsync(o, XmlMapsObject.TextOf(o.Excel, a[0].ToText()), a.Has(1) ? a[1].ToBoolean() : null, "XmlMap", a[0].ToText());
             XmlMapsObject.From(o.Map, a[0].ToText());
             return result;
         });
-        t.Method("ImportXml(XmlData As String, [Overwrite]) As XlXmlImportResult", async (o, a) => await XmlMapsObject.ImportAsync(o.Excel, o.Map, a[0].ToText(), a.Has(1) ? a[1].ToBoolean() : null, "XmlMap"));
-        // Workbooks are not written as XML by a map here: every map tells that it cannot be, as Excel's do whose cells do not make a document.
-        t.Get("IsExportable As Boolean", o => o.Map == null);
-        t.Method("Export(Url As String, [Overwrite]) As XlXmlExportResult", (_, _) => throw XmlMapsObject.CannotWrite());
-        t.Method("ExportXml(ByRef Data As String) As XlXmlExportResult", (_, _) => throw XmlMapsObject.CannotWrite());
+        t.Method("ImportXml(XmlData As String, [Overwrite]) As XlXmlImportResult", async (o, a) => await XmlMapsObject.ImportAsync(o, a[0].ToText(), a.Has(1) ? a[1].ToBoolean() : null, "XmlMap"));
+        t.Get("IsExportable As Boolean", o =>
+        {
+            o.Excel.Settle(o.Book);
+            return o.Map.IsExportable;
+        });
+        t.Method("Export(Url As String, [Overwrite]) As XlXmlExportResult", async (o, a) =>
+        {
+            var given = a[0].ToText();
+            var path = given.Length == 0 ? "" : ExcelApplication.PathOf(a, given);
+            if (!o.Map.IsExportable)
+                throw XmlMapsObject.CannotWrite();
+            if (path.Length > 0 && !a.Flag(1, false) && o.Excel.HasFile(path))
+                throw new VbaException(XmlMapsObject.NoXml, "Method 'Export' of object 'XmlMap' failed");
+            return await XmlMapsObject.ExportAsync(o, given, path, new VbaException(NoFolder, "The file could not be accessed."));
+        });
+        t.Method("ExportXml(ByRef Data As String) As XlXmlExportResult", async (o, a) =>
+        {
+            a.Set(0, "");
+            var (result, text) = await XmlMapsObject.ExportAsync(o);
+            a.Set(0, text);
+            return result;
+        });
         t.Method("Delete", o => o.Map.Delete());
         t.Inherits(Shared);
     });
+
+    /// <summary>What Export raises where the folder of the file is not there (measured).</summary>
+    const int NoFolder = -2147287037;
 
     /// <exception cref="VbaException">Error 424: the map was deleted.</exception>
     public XmlMap Map => Book.XmlMaps.Contains(map) ? map : throw ExcelErrors.Deleted();
@@ -160,13 +270,25 @@ sealed class XmlSchemaObject(XmlMapObject map, int place) : BookPart(map.Book)
     {
         t.Get("Name As String", o => Called(o.Place));
         t.Get("XML As String", o => o.Text);
-        t.Get("Namespace As XmlNamespace", o => new XmlNamespaceObject(o, (string?)XElement.Parse(o.Text).Attribute("targetNamespace") ?? "", ""));
+        t.Get("Namespace As XmlNamespace", o => XmlNamespaceObject.Of(o, (string?)o.Schema.Attribute("targetNamespace") ?? ""));
         t.Inherits(Shared);
     });
 
     int Place => place;
 
-    string Text => map.Map.Schemas is var all && place < all.Count ? all[place] : throw ExcelErrors.Deleted();
+    XElement Schema => map.Map.Schemas is var all && place < all.Count ? XElement.Parse(all[place]) : throw ExcelErrors.Deleted();
+
+    /// <summary>The schema on one line, without the word that its names without a prefix are of no namespace: that the file needs, and not the schema.</summary>
+    string Text
+    {
+        get
+        {
+            var schema = Schema;
+            if ((string?)schema.Attribute("xmlns") == "")
+                schema.Attribute("xmlns")!.Remove();
+            return schema.ToString(SaveOptions.DisableFormatting).Replace(" />", "/>", StringComparison.Ordinal);
+        }
+    }
 
     public static string Called(int place) => "Schema" + (place + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
@@ -186,6 +308,9 @@ sealed class XmlNamespaceObject(BookPart owner, string uri, string prefix) : Boo
         t.Get("Prefix As String", o => o.Short);
         t.Inherits(Shared);
     });
+
+    /// <summary>The namespace with the prefix the paths of the workbook have for it.</summary>
+    public static XmlNamespaceObject Of(BookPart owner, string uri) => new(owner, uri, XmlData.MapPart.Declared(owner.Book.XmlMaps.Namespaces).FirstOrDefault(p => p.Value == uri).Key ?? "");
 
     string Address => uri;
 
@@ -233,7 +358,7 @@ sealed class XmlDataBindingObject(XmlMapObject map) : BookPart(map.Book)
         t.Default("_Default");
         t.Get("SourceUrl As String", o => o.Address);
         t.Method("Refresh As XlXmlImportResult", async (o, _) => o.Address is { Length: > 0 } address
-            ? await XmlMapsObject.ImportAsync(o.Excel, o.Owner.Map, XmlMapsObject.TextOf(o.Excel, address), null, "XmlDataBinding") : throw ExcelErrors.Invalid());
+            ? await XmlMapsObject.ImportAsync(o.Owner, XmlMapsObject.TextOf(o.Excel, address), null, "XmlDataBinding", address, true) : throw ExcelErrors.Invalid());
         t.Method("LoadSettings(Url As String)", (o, a) => { o.Owner.Map.Source = a[0].ToText(); });
         t.Method("ClearSettings", o => o.Owner.Map.Source = null);
         t.Inherits(Shared);
@@ -258,10 +383,16 @@ sealed class XPathObject(Worksheet sheet, CellRef cell, VbaObject owner) : Sheet
         t.Get("Value As String", o => o.Bound?.XPath ?? "");
         t.Get("Map As XmlMap", o => o.Bound is { } bound ? new XmlMapObject(o.Book, bound.Map) : throw ExcelErrors.CannotGet("Map", "XPath"));
         t.Get("Repeating As Boolean", o => o.Bound?.Table != null);
-        t.Method("SetValue(Map As XmlMap, XPath As String, [SelectionNamespace], [Repeating])", (o, a) =>
+        t.Method("SetValue(Map As XmlMap, XPath As String, [SelectionNamespace], [Repeating])", async (o, a) =>
         {
             var map = (a.Object<XmlMapObject>(0) ?? throw ExcelErrors.Mismatch()).Map;
+            var known = o.Sheet.Tables.Count();
+            if (!map.HasPath(a[1].ToText(), a.Text(2)))
+                throw new VbaException(XmlMapsObject.NoXml, XmlData.XmlBindings.NoPath);
             XmlMapsObject.Try(() => o.Sheet.BindXml(o.Place, map, a[1].ToText(), a.Flag(3, false), a.Text(2)), "SetValue", "XPath");
+            if (o.Sheet.Tables.Count() > known)
+                await XmlMapsObject.HeadedAsync(o.Excel, o.Sheet, RangeRef.Parse(o.Place));
+            return default;
         });
         t.Method("Clear", o =>
         {

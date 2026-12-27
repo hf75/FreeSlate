@@ -26,7 +26,7 @@ Difficulty: **1** direct mapping to HTML/CSS/SVG … **5** research project.
 | [Filters and sorting](#filter) | 5 | 0 | 4 | 0 | 1 | 2.4 | 0 | 5 |
 | [Tables](#table) | 3 | 1 | 2 | 0 | 0 | 2.3 | 0 | 3 |
 | [Pivot tables](#pivot) | 16 | 0 | 4 | 7 | 5 | 3.3 | 4 | 11 |
-| [External data](#external) | 7 | 0 | 0 | 2 | 5 | 1.9 | 1 | 6 |
+| [External data](#external) | 7 | 0 | 0 | 2 | 5 | 1.9 | 0 | 7 |
 | [Comments and hyperlinks](#annotation) | 4 | 0 | 2 | 2 | 0 | 2.0 | 0 | 4 |
 | [Sparklines](#sparkline) | 3 | 0 | 0 | 3 | 0 | 2.0 | 0 | 3 |
 | [Controls and embedded objects](#control) | 6 | 0 | 0 | 2 | 4 | 1.7 | 1 | 5 |
@@ -47,7 +47,7 @@ Difficulty: **1** direct mapping to HTML/CSS/SVG … **5** research project.
 | [SmartArt](#smartart) | 4 | 0 | 0 | 1 | 3 | 3.2 | 0 | 4 |
 | [Legacy VML drawing](#vml) | 3 | 0 | 2 | 0 | 1 | 2.3 | 0 | 3 |
 | [Spreadsheet engine (cross-cutting)](#engine) | 47 | 21 | 12 | 9 | 5 | 3.2 | 2 | 45 |
-| **Total** | **293** | **51** | **83** | **65** | **94** | **2.5** | **11** | **281** |
+| **Total** | **293** | **51** | **83** | **65** | **94** | **2.5** | **10** | **282** |
 
 <a id="package"></a>
 
@@ -1952,7 +1952,7 @@ Descriptions of data that comes from outside the workbook. The engine keeps them
 | [Query tables](#external.queryTables) | P2 | ●●○○○ | done | 7 | 4 |
 | [Text import settings](#external.textImport) | P3 | ●●○○○ | done | 4 | 3 |
 | [Web queries](#external.webQueries) | P3 | ●●○○○ | done | 5 | 6 |
-| [XML maps](#external.xmlMaps) | P3 | ●●○○○ | partial | 9 | 7 |
+| [XML maps](#external.xmlMaps) | P3 | ●●○○○ | done | 9 | 7 |
 | [Data model references](#external.dataModel) | P3 | ●●○○○ | done | 8 | 0 |
 | [Surveys and forms](#external.surveys) | P3 | ●○○○○ | done | 11 | 0 |
 
@@ -2032,13 +2032,13 @@ The address of a web page, which of its tables are taken and how their formattin
 
 ### XML maps
 
-`external.xmlMaps` · P3 · difficulty 2 · partial
+`external.xmlMaps` · P3 · difficulty 2 · done
 
 Schemas bound to single cells and to table columns so that XML files can be imported and exported.
 
-**Rendering:** Workbook.XmlMaps: Add takes a schema or a document, XmlMap has the settings, Bindings, Import and Delete; Worksheet.BindXml, UnbindXml, XmlBinding and ImportXml bind cells and columns and import a document without a map; Workbook.FromXml opens a document as a table. The code is in XmlData/ (schemas, values by their types, rows of repeated elements, a checker). Nothing is fetched: document types are refused, schemas elsewhere are not read, nesting ends at 200. Held against Excel by scripts 33-xml and 33-xml-values of `XlsxCheck make` (61 blocks), harm by `XlsxCheck small tools`. XmlMap.Source is the address a map is refreshed from (`DataBinding` and a connection of type 4): Workbook.Refresh and the connection's own ask the program's sources for the document. Not done: exporting.
+**Rendering:** Workbook.XmlMaps: Add takes a schema or a document, XmlMap has the settings, Bindings, Import and Delete; Worksheet.BindXml, UnbindXml, XmlBinding and ImportXml bind cells and columns and import a document without a map; Workbook.FromXml opens a document as a table. The code is in XmlData/ (schemas, values by their types, rows of repeated elements, a checker). Nothing is fetched: document types are refused, schemas elsewhere are not read, nesting ends at 200. Held against Excel by scripts 33-xml and 33-xml-values of `XlsxCheck make` (61 blocks), harm by `XlsxCheck small tools`. XmlMap.Source is the address a map is refreshed from (`DataBinding` and a connection of type 4): Workbook.Refresh and the connection's own ask the program's sources for the document. XmlMap.Export and ExportFile write what is bound as a document of the schema, IsExportable and ExportProblem say whether that can be done; a document is held against the whole schema, order and number of its elements, own types with their lists of values, patterns, lengths and bounds included. Held against Excel by question file vbaexcel3/38 (2,026 answers), `XlsxCheck small xml` for the public side.
 
-**Office behaviour:** Tables grow over empty cells below them first and move only as many cells down as are missing; a shorter document clears the rest and leaves the cells below. An import that is appended leaves single cells alone. The table's filter is applied anew, whatever PreserveColumnFilter says. A bound column gets the format of its type with its header, and the last step of its path as `uniqueName`. Values are those of the schema's types: lists by their items, unions by the first member that fits, `--04-15` as the day of 1900, 24:00:00 as 1; an `anyURI` becomes a hyperlink, a text of several lines wraps. A document that does not fit the schema is imported all the same and answers "validation failed", one too long for the sheet "elements truncated". A map deleted leaves plain tables, a copied sheet keeps its bindings. A workbook with a map cannot be shared, nor a shared one get a map. Of a document without a schema Excel makes one: elements that come twice repeat, a value all of whose samples are whole numbers is an integer.
+**Office behaviour:** Tables grow over empty cells below them first and move only as many cells down as are missing; a shorter document clears the rest and leaves the cells below. An import that is appended leaves single cells alone. The table's filter is applied anew, whatever PreserveColumnFilter says. A bound column gets the format of its type with its header, and the last step of its path as `uniqueName`. Values are those of the schema's types: lists by their items, unions by the first member that fits, `--04-15` as the day of 1900, 24:00:00 as 1; an `anyURI` becomes a hyperlink, a text of several lines wraps. A document that does not fit the schema is imported all the same and answers "validation failed", one too long for the sheet "elements truncated". A map deleted leaves plain tables, a copied sheet keeps its bindings. A workbook with a map cannot be shared, nor a shared one get a map. Of a document without a schema Excel makes one: elements that come twice repeat, a value all of whose samples are whole numbers is an integer. A map is exported where no list lies in another, a table has the elements of one list alone, no list is in two tables and nothing bound is one of a choice or of a sequence that repeats with more than one element. Written are the bound elements in the order of the schema and the parents of them, one element for each row of a table, empty rows too: an empty cell is nothing where its element may be missing, `xsi:nil` where it must be there and is nillable, else an empty element; an error is always an empty one. Numbers and days follow the type and not the look of the cell. A document that does not fit is written all the same and tells so. The events before and after imports and exports are raised with the address "Keine Angabe" for texts.
 
 **Elements (9):** [`x:DataBinding`](../format/namespaces/x.md#xdatabinding), [`x:Map`](../format/namespaces/x.md#xmap), [`x:MapInfo`](../format/namespaces/x.md#xmapinfo), [`x:Schema`](../format/namespaces/x.md#xschema), [`x:singleXmlCell`](../format/namespaces/x.md#xsinglexmlcell), [`x:singleXmlCells`](../format/namespaces/x.md#xsinglexmlcells), [`x:xmlCellPr`](../format/namespaces/x.md#xxmlcellpr), [`x:xmlColumnPr`](../format/namespaces/x.md#xxmlcolumnpr), [`x:xmlPr`](../format/namespaces/x.md#xxmlpr)
 

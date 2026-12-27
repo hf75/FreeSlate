@@ -334,9 +334,13 @@ shop.Tables.First().AutoFilter(2, ColumnFilter.Matching(">10"));
 Console.WriteLine($"{sales["B4"].Number}, hidden: {sales.IsRowHidden(3)}");   // 7, hidden: True
 sales.NamedSheetViews.Exit();
 Console.WriteLine(sales.IsRowHidden(3));                // False
+var written = shop.XmlMaps[0].Export(out var fits);     // <shop> with its three sales
+Console.WriteLine($"{written.Split('\n').Length} lines, fits its schema: {fits}");   // 14 lines, fits its schema: True
 ```
 
-`XmlMap.Source` is the address a map's data comes from; `Refresh` asks the program's sources for the document
+`XmlMap.Export` writes what the cells and tables of a map hold as a document of its schema again, `ExportFile` as the bytes
+of a file. `IsExportable` says whether that can be done, `ExportProblem` why not: a list within a list, for one, has no
+place in a table. `XmlMap.Source` is the address a map's data comes from; `Refresh` asks the program's sources for the document
 ([files, addresses, databases](macros-queries-models.md#files-addresses-databases)) and fills the table anew. Programs
 keep XML of their own in a workbook, which no user sees and which is found again by its namespace:
 
@@ -525,7 +529,7 @@ the differences were looked into, it was 102,281.
 
 What a file has of all this is kept in it, unless something else is said.
 
-- Files: exporting XML through a map, signing, writing the formats of Excel 5.0/95 and before. Of `.xls` files the
+- Files: signing, writing the formats of Excel 5.0/95 and before. Of `.xls` files the
   drawings of Excel 2 to 4, the programs of Excel 5.0/95 and the history of a shared workbook are not read; `.ods` files get
   no charts of the newer kinds. Changes of formats are not entered into the history of a shared workbook.
 - Calculation: with some data `FORECAST.ETS` finds another season than Excel.

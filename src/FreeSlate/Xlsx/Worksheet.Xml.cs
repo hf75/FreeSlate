@@ -41,5 +41,5 @@ public sealed partial class Worksheet
     /// <returns>The new map, by which a newer document is imported to the same place.</returns>
     /// <exception cref="FormatException">The text is no XML, or has a document type (DTD).</exception>
     /// <exception cref="InvalidOperationException">The cells are not empty, or the sheet is protected.</exception>
-    public XmlMap ImportXml(string destination, string xml) => XmlImporter.New(this, CellRef.Parse(destination), XmlText.Read(xml)).Map;
+    public XmlMap ImportXml(string destination, string xml) => XmlImporter.New(this, CellRef.Parse(destination), XmlText.Read(xml));
 }

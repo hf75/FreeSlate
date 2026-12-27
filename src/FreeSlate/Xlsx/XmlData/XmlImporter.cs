@@ -120,7 +120,7 @@ static class XmlImporter
         var part = book.XmlMaps.Part;
         var schemas = part.SetOf(map.Element);
         var root = schemas.Roots.FirstOrDefault(r => r.Name.LocalName == map.RootElement);
-        var fits = root != null && XmlChecker.Fits(schemas, root, document, book.Date1904);
+        var fits = root != null && XmlChecker.Fits(schemas, root, document);
         var steps = bound.Select(b => part.Steps(b.Path)).ToList();
         var (cut, widths) = (false, new Dictionary<(Worksheet Sheet, int Column), (int First, int Last)>());
         void Wide(Worksheet sheet, RangeRef range)
@@ -177,9 +177,9 @@ static class XmlImporter
                 for (var r = 0; r < rows.Count; r++)
                     Put(one, first + from + r, table.Range.Column + one.Column, rows[r][c]);
             }
-            // A table without rows waits for the first; one that another kind of document left empty does not (measured; the
-            // name counts without its namespace).
-            if (wanted == 0 && there > 0 && root != null && document.Name.LocalName == root.Name.LocalName)
+            // A table that lost its rows waits for the first; one that had a single row keeps it empty, and so does one that another kind of
+            // document left empty (measured; the name counts without its namespace).
+            if (wanted == 0 && there > 1 && root != null && document.Name.LocalName == root.Name.LocalName)
                 TableEditor.Wait(table);
             Wide(table.Sheet, table.Range);
             // What the table's filter shows is found out anew (measured, with PreserveColumnFilter and without).
@@ -246,7 +246,15 @@ static class XmlImporter
     /// repeats a table with a column for each value, in the order they come; else the values stand side by side in a row,
     /// each cell bound by itself, without headers (measured).
     /// </summary>
-    public static (XmlMap Map, XmlImportResult Result) New(Worksheet sheet, CellRef at, XElement document)
+    public static XmlMap New(Worksheet sheet, CellRef at, XElement document)
+    {
+        var map = Place(sheet, at, document);
+        Import(sheet.Workbook, map, document, true);
+        return map;
+    }
+
+    /// <summary>Makes the map of a document, and the table or the cells its values are to stand in.</summary>
+    public static XmlMap Place(Worksheet sheet, CellRef at, XElement document)
     {
         var book = sheet.Workbook;
         RangeEditor.Ready(sheet);
@@ -285,7 +293,7 @@ static class XmlImporter
             for (var i = 0; i < leaves.Count; i++)
                 XmlBindings.Cell(sheet, new CellRef(at.Row, at.Column + i), map.Id, part.Path(leaves[i].Path), leaves[i].Type, Header(part, leaves[i].Path));
         }
-        return (map, Import(book, map, document, true));
+        return map;
     }
 
     /// <summary>What a column is called after the element or attribute it takes, with the prefix its path has (measured: ns1:name).</summary>

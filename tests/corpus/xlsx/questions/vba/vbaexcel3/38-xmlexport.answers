@@ -1,0 +1,554 @@
+# hash=02AA0BBFCF2EF183 excel=16.0.20625 asked=2026-12-27
+== What_Can_Be
+cells -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<e>2</e>\\r\\n</r>
+table x -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<x>\\r\\n\\t\\t<y>1</y>\\r\\n\\t\\t<z>2</z>\\r\\n\\t</x>\\r\\n\\t<x>\\r\\n\\t\\t<y>3</y>\\r\\n\\t\\t<z>4</z>\\r\\n\\t</x>\\r\\n</r>
+cells and table x -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<x>\\r\\n\\t\\t<y>2</y>\\r\\n\\t\\t<z>3</z>\\r\\n\\t</x>\\r\\n\\t<x>\\r\\n\\t\\t<y>4</y>\\r\\n\\t\\t<z>5</z>\\r\\n\\t</x>\\r\\n\\t<e>6</e>\\r\\n</r>
+inner list alone 0 E-2147217406
+inner list with outer 0 E-2147217406
+inner and outer lists apart 0 E-2147217406
+siblings in two tables 0 E-2147217406
+single within table 0 E-2147217406
+single alone in table 0 E-2147217406
+repeating in a cell -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<x>\\r\\n\\t\\t<y>1</y>\\r\\n\\t</x>\\r\\n</r>
+free column between -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<x>\\r\\n\\t\\t<y>1</y>\\r\\n\\t\\t<z>3</z>\\r\\n\\t</x>\\r\\n\\t<x>\\r\\n\\t\\t<y>4</y>\\r\\n\\t\\t<z>6</z>\\r\\n\\t</x>\\r\\n</r>
+free table column first -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<x>\\r\\n\\t\\t<y>2</y>\\r\\n\\t\\t<z>3</z>\\r\\n\\t</x>\\r\\n\\t<x>\\r\\n\\t\\t<y>5</y>\\r\\n\\t\\t<z>6</z>\\r\\n\\t</x>\\r\\n</r>
+other order -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<x>\\r\\n\\t\\t<y>2</y>\\r\\n\\t\\t<z>1</z>\\r\\n\\t</x>\\r\\n\\t<x>\\r\\n\\t\\t<y>4</y>\\r\\n\\t\\t<z>3</z>\\r\\n\\t</x>\\r\\n</r>
+two lists -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<x>\\r\\n\\t\\t<y>1</y>\\r\\n\\t</x>\\r\\n\\t<x>\\r\\n\\t\\t<y>2</y>\\r\\n\\t</x>\\r\\n\\t<w>\\r\\n\\t\\t<v>3</v>\\r\\n\\t</w>\\r\\n\\t<w>\\r\\n\\t\\t<v>4</v>\\r\\n\\t</w>\\r\\n\\t<w>\\r\\n\\t\\t<v>5</v>\\r\\n\\t</w>\\r\\n</r>
+two lists in one 0 E-2147217406
+choice 0 E-2147217406
+all -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>2</s>\\r\\n\\t<t>1</t>\\r\\n</r>
+sequence Many of two 0 E-2147217406
+sequence Many of two, one bound 0 E-2147217406
+sequence Many of two, two tables 0 E-2147217406
+sequence Many of one -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<s>2</s>\\r\\n</r>
+choice many 0 E-2147217406
+plain repeating -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<s>2</s>\\r\\n\\t<s>3</s>\\r\\n\\t<s>4</s>\\r\\n</r>
+plain repeating two tables -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<s>2</s>\\r\\n\\t<s>3</s>\\r\\n\\t<s>4</s>\\r\\n\\t<t>5</t>\\r\\n</r>
+plain repeating one table 0 E-2147217406
+== More_That_Can
+nested single -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<x>\\r\\n\\t\\t<y>1</y>\\r\\n\\t\\t<g>\\r\\n\\t\\t\\t<h>2</h>\\r\\n\\t\\t</g>\\r\\n\\t\\t<q>\\r\\n\\t\\t\\t<p>3</p>\\r\\n\\t\\t</q>\\r\\n\\t</x>\\r\\n\\t<x>\\r\\n\\t\\t<y>4</y>\\r\\n\\t\\t<g>\\r\\n\\t\\t\\t<h>5</h>\\r\\n\\t\\t</g>\\r\\n\\t\\t<q>\\r\\n\\t\\t\\t<p>6</p>\\r\\n\\t\\t</q>\\r\\n\\t</x>\\r\\n</r>
+nested single, inner only -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<x>\\r\\n\\t\\t<g>\\r\\n\\t\\t\\t<h>1</h>\\r\\n\\t\\t</g>\\r\\n\\t\\t<q>\\r\\n\\t\\t\\t<p>2</p>\\r\\n\\t\\t</q>\\r\\n\\t</x>\\r\\n\\t<x>\\r\\n\\t\\t<g>\\r\\n\\t\\t\\t<h>3</h>\\r\\n\\t\\t</g>\\r\\n\\t\\t<q>\\r\\n\\t\\t\\t<p>4</p>\\r\\n\\t\\t</q>\\r\\n\\t</x>\\r\\n</r>
+nested list in g 0 E-2147217406
+nested list with y 0 E-2147217406
+list deeper -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<m>\\r\\n\\t\\t<x>\\r\\n\\t\\t\\t<y>1</y>\\r\\n\\t\\t</x>\\r\\n\\t\\t<x>\\r\\n\\t\\t\\t<y>2</y>\\r\\n\\t\\t</x>\\r\\n\\t</m>\\r\\n</r>
+list deeper with cells -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<m>\\r\\n\\t\\t<x>\\r\\n\\t\\t\\t<y>1</y>\\r\\n\\t\\t</x>\\r\\n\\t\\t<x>\\r\\n\\t\\t\\t<y>2</y>\\r\\n\\t\\t</x>\\r\\n\\t\\t<n>3</n>\\r\\n\\t</m>\\r\\n\\t<o>\\r\\n\\t\\t<n>4</n>\\r\\n\\t</o>\\r\\n</r>
+optional parent -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<o>\\r\\n\\t\\t<n>1</n>\\r\\n\\t</o>\\r\\n</r>
+simple content -1 0 <?xml version="1.0" standalone="yes"?><r c="7">\\r\\n\\t<x a="2" b="3">1</x>\\r\\n\\t<x a="5" b="6">4</x>\\r\\n</r>
+attribute only -1 1 <?xml version="1.0" standalone="yes"?><r c="1"/>
+group and reference -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<t>2</t>\\r\\n\\t<q>3</q>\\r\\n</r>
+any -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n</r>
+mixed -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n</r>
+!-2147467259
+mixed itself bind /r E-2147467259
+mixed itself 0 E-2147217406
+recursive -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<r>\\r\\n\\t\\t<s>2</s>\\r\\n\\t</r>\\r\\n</r>
+root itself -1 0 <?xml version="1.0" standalone="yes"?><r>1</r>
+extension -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>2</s>\\r\\n\\t<t>1</t>\\r\\n</r>
+fixed and default -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<t>2</t>\\r\\n\\t<u>3</u>\\r\\n</r>
+namespace -1 0 <?xml version="1.0" standalone="yes"?><ns1:r xmlns:ns1="urn:a" c="4">\\r\\n\\t<ns1:s>1</ns1:s>\\r\\n\\t<ns1:x>\\r\\n\\t\\t<ns1:y>2</ns1:y>\\r\\n\\t</ns1:x>\\r\\n\\t<ns1:x>\\r\\n\\t\\t<ns1:y>3</ns1:y>\\r\\n\\t</ns1:x>\\r\\n</ns1:r>
+namespace of the root -1 0 <?xml version="1.0" standalone="yes"?><ns1:r xmlns:ns1="urn:a" ns1:c="4">\\r\\n\\t<s>1</s>\\r\\n\\t<x>\\r\\n\\t\\t<y>2</y>\\r\\n\\t</x>\\r\\n\\t<x>\\r\\n\\t\\t<y>3</y>\\r\\n\\t</x>\\r\\n</ns1:r>
+== Empty_Cells
+nil all empty -1 0 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<s xsi:nil="true"/>\\r\\n\\t<t xsi:nil="true"/>\\r\\n</r>
+nil optional empty -1 0 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<s>1</s>\\r\\n\\t<t>x</t>\\r\\n</r>
+nil two -1 1 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<t xsi:nil="true"/>\\r\\n\\t<v>y</v>\\r\\n</r>
+optional alone and empty -1 1 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"/>
+empty texts -1 1 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<s/>\\r\\n\\t<t>=""</t>\\r\\n\\t<u/>\\r\\n\\t<v>=""</v>\\r\\n</r>
+blank rows optional -1 0 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<x a="1">\\r\\n\\t\\t<y>2</y>\\r\\n\\t\\t<z>x</z>\\r\\n\\t</x>\\r\\n\\t<x/>\\r\\n\\t<x a="3"/>\\r\\n</r>
+blank rows and empty parent -1 1 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<x a="1">\\r\\n\\t\\t<y>2</y>\\r\\n\\t\\t<z>x</z>\\r\\n\\t</x>\\r\\n\\t<x/>\\r\\n\\t<x a="3"/>\\r\\n\\t<p>\\r\\n\\t\\t<q>\\r\\n\\t\\t\\t<m/>\\r\\n\\t\\t</q>\\r\\n\\t</p>\\r\\n</r>
+empty parent alone -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<p>\\r\\n\\t\\t<q>\\r\\n\\t\\t\\t<m/>\\r\\n\\t\\t</q>\\r\\n\\t</p>\\r\\n</r>
+empty parent alone 2 -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<p/>\\r\\n</r>
+table with no values -1 0 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<x/>\\r\\n</r>
+table with no values and a cell -1 1 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<x/>\\r\\n\\t<p>\\r\\n\\t\\t<n>5</n>\\r\\n\\t</p>\\r\\n</r>
+two cells of a repeating element -1 0 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<x>\\r\\n\\t\\t<y>1</y>\\r\\n\\t\\t<z>2</z>\\r\\n\\t</x>\\r\\n</r>
+cell and column of a repeating element -1 1 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<x>\\r\\n\\t\\t<y>1</y>\\r\\n\\t\\t<z>2</z>\\r\\n\\t</x>\\r\\n\\t<x>\\r\\n\\t\\t<y/>\\r\\n\\t\\t<z>3</z>\\r\\n\\t</x>\\r\\n</r>
+beside a choice -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n</r>
+within a choice 0 E-2147217406
+choice of one 0 E-2147217406
+inner sequence twice 0 E-2147217406
+beside an inner sequence twice -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n</r>
+inner sequence optional -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<t/>\\r\\n</r>
+group twice of one -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<t>1</t>\\r\\n\\t<t>2</t>\\r\\n</r>
+== Further_Cells
+parent nillable -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<x>\\r\\n\\t\\t<y>1</y>\\r\\n\\t</x>\\r\\n</r>
+parent nillable, empty -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<x>\\r\\n\\t\\t<y/>\\r\\n\\t</x>\\r\\n</r>
+parent nillable and optional, empty -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<w>\\r\\n\\t\\t<v/>\\r\\n\\t</w>\\r\\n</r>
+repeating nillable, empty -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<u>\\r\\n\\t\\t<t>1</t>\\r\\n\\t</u>\\r\\n\\t<u>\\r\\n\\t\\t<t/>\\r\\n\\t</u>\\r\\n</r>
+root nillable -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n</r>
+root nillable and empty -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s/>\\r\\n</r>
+errors -1 1 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<s/>\\r\\n\\t<t/>\\r\\n\\t<u/>\\r\\n\\t<v/>\\r\\n</r>
+namespace and nil -1 0 <?xml version="1.0" standalone="yes"?><ns1:r xmlns:ns1="urn:a" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<ns1:s xsi:nil="true"/>\\r\\n</ns1:r>
+cell of two repeating 0 E-2147217406
+cell of two repeating beside 0 E-2147217406
+sequence in a sequence of many 0 E-2147217406
+sequence of Many of one with children -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<x>\\r\\n\\t\\t<y>1</y>\\r\\n\\t\\t<z>2</z>\\r\\n\\t</x>\\r\\n\\t<x>\\r\\n\\t\\t<y>3</y>\\r\\n\\t\\t<z>4</z>\\r\\n\\t</x>\\r\\n</r>
+Many of many -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<s>2</s>\\r\\n</r>
+never -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<t>2</t>\\r\\n</r>
+from a document -1 0 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<a>5</a>\\r\\n\\t<x k="1">\\r\\n\\t\\t<b>2</b>\\r\\n\\t</x>\\r\\n\\t<x k="2">\\r\\n\\t\\t<b>3</b>\\r\\n\\t\\t<c>4</c>\\r\\n\\t</x>\\r\\n</r>
+from a document, empty -1 0 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<x k="1">\\r\\n\\t\\t<b>2</b>\\r\\n\\t</x>\\r\\n\\t<x/>\\r\\n</r>
+from a document with two namespaces -1 0 <?xml version="1.0" standalone="yes"?><ns1:r xmlns:ns1="urn:a" xmlns:ns2="urn:b" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<ns1:a>5</ns1:a>\\r\\n\\t<ns2:x k="1">\\r\\n\\t\\t<ns2:y>2</ns2:y>\\r\\n\\t</ns2:x>\\r\\n\\t<ns2:x k="2" ns2:k="4">\\r\\n\\t\\t<ns2:y>3</ns2:y>\\r\\n\\t</ns2:x>\\r\\n</ns1:r>
+== Tables_Without_Rows
+cell and waiting table -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s/>\\r\\n</r>
+cell with a value and waiting table -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>3</s>\\r\\n</r>
+waiting table alone -1 E1004
+a first value -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<x>\\r\\n\\t\\t<y>5</y>\\r\\n\\t</x>\\r\\n</r>
+cleared -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<x>\\r\\n\\t\\t<y/>\\r\\n\\t</x>\\r\\n</r>
+deleted -1 E1004
+$A$3:$A$4 Falsch Wahr
+== Values
+=1/0 1 | stri \\r\\n\x09 | deci \\r\\n\x09 | int/ \\r\\n\x09 | doub \\r\\n\x09 | bool \\r\\n\x09 | date \\r\\n\x09 | time \\r\\n\x09 | date \\r\\n\x09 | gYea \\r\\n\x09 | gMon \\r\\n\x09 | gDay \\r\\n\x09 | gYea \\r\\n\x09 | gMon \\r\\n\x09 | anyT \\r\\n\x09 | toke \\r\\n\x09 | base \\r\\n\x09 | dura \\r\\n\x09 | floa \\r\\n\x09 | ID/> \\r\\n\x09 | anyU \\r\\n
+=NA() 1 | stri \\r\\n\x09 | deci \\r\\n\x09 | int/ \\r\\n\x09 | doub \\r\\n\x09 | bool \\r\\n\x09 | date \\r\\n\x09 | time \\r\\n\x09 | date \\r\\n\x09 | gYea \\r\\n\x09 | gMon \\r\\n\x09 | gDay \\r\\n\x09 | gYea \\r\\n\x09 | gMon \\r\\n\x09 | anyT \\r\\n\x09 | toke \\r\\n\x09 | base \\r\\n\x09 | dura \\r\\n\x09 | floa \\r\\n\x09 | ID/> \\r\\n\x09 | anyU \\r\\n
+=TRUE 1 | stri true | deci true | int> true | doub true | bool true | date true | time true | date true | gYea true | gMon true | gDay true | gYea true | gMon true | anyT true | toke true | base true | dura true | floa true | ID>t true | anyU true
+=1.5 1 | stri 1.5 | deci 1.5 | int> 1.5 | doub 1.5 | bool 1.5 | date 1900-01-01 | time 12:00:00.000 | date 1900-01-01T12:00:00.000 | gYea 1.5 | gMon 1.5 | gDay 1.5 | gYea 1900-01 | gMon --01-01 | anyT 1.5 | toke 1.5 | base 1.5 | dura 1.5 | floa 1.5 | ID>1 1.5 | anyU 1.5
+=46053 1 | stri 46053 | deci 46053 | int> 46053 | doub 46053 | bool 46053 | date 2026-01-31 | time 00:00:00.000 | date 2026-01-31T00:00:00.000 | gYea 46053 | gMon 46053 | gDay 46053 | gYea 2026-01 | gMon --01-31 | anyT 46053 | toke 46053 | base 46053 | dura 46053 | floa 46053 | ID>4 46053 | anyU 46053
+=46053.75 1 | stri 46053.75 | deci 46053.75 | int> 46053.75 | doub 46053.75 | bool 46053.75 | date 2026-01-31 | time 18:00:00.000 | date 2026-01-31T18:00:00.000 | gYea 46053.75 | gMon 46053.75 | gDay 46053.75 | gYea 2026-01 | gMon --01-31 | anyT 46053.75 | toke 46053.75 | base 46053.75 | dura 46053.75 | floa 46053.75 | ID>4 46053.75 | anyU 46053.75
+=-1 1 | stri -1 | deci -1 | int> -1 | doub -1 | bool -1 | date 1899-12-30 | time 00:00:00.000 | date 1899-12-30T00:00:00.000 | gYea -0001 | gMon -1 | gDay -1 | gYea 1899-12 | gMon --12-30 | anyT -1 | toke -1 | base -1 | dura -1 | floa -1 | ID>- -1 | anyU -1
+=-1.25 1 | stri -1.25 | deci -1.25 | int> -1.25 | doub -1.25 | bool -1.25 | date 1899-12-29 | time 18:00:00.000 | date 1899-12-29T18:00:00.000 | gYea -1.25 | gMon -1.25 | gDay -1.25 | gYea 1899-12 | gMon --12-29 | anyT -1.25 | toke -1.25 | base -1.25 | dura -1.25 | floa -1.25 | ID>- -1.25 | anyU -1.25
+=1E-10 1 | stri 0.0000000001 | deci 0.0000000001 | int> 0.0000000001 | doub 0.0000000001 | bool 0.0000000001 | date 1899-12-31 | time 00:00:00.000 | date 1899-12-31T00:00:00.000 | gYea 1E-10 | gMon 1E-10 | gDay 1E-10 | gYea 1899-12 | gMon --12-31 | anyT 0.0000000001 | toke 0.0000000001 | base 0.0000000001 | dura 0.0000000001 | floa 0.0000000001 | ID>0 0.0000000001 | anyU 0.0000000001
+=1.23456789012345E+25 1 | stri 1.23456789012345E+25 | deci 12345678901234500000000000 | int> 12345678901234500000000000 | doub 1.23456789012345E+25 | bool 1.23456789012345E+25 | date 1.23456789012345E+25 | time 1.23456789012345E+25 | date 1.23456789012345E+25 | gYea 1.23456789012345E+25 | gMon 1.23456789012345E+25 | gDay 1.23456789012345E+25 | gYea 1.23456789012345E+25 | gMon 1.23456789012345E+25 | anyT 1.23456789012345E+25 | toke 1.23456789012345E+25 | base 1.23456789012345E+25 | dura 1.23456789012345E+25 | floa 1.23456789012345E+25 | ID>1 1.23456789012345E+25 | anyU 1.23456789012345E+25
+=1/3 1 | stri 0.333333333333333 | deci 0.333333333333333 | int> 0.333333333333333 | doub 0.333333333333333 | bool 0.333333333333333 | date 1899-12-31 | time 08:00:00.000 | date 1899-12-31T08:00:00.000 | gYea 0.33333333333333331 | gMon 0.33333333333333331 | gDay 0.33333333333333331 | gYea 1899-12 | gMon --12-31 | anyT 0.333333333333333 | toke 0.333333333333333 | base 0.333333333333333 | dura 0.333333333333333 | floa 0.333333333333333 | ID>0 0.333333333333333 | anyU 0.333333333333333
+=123456789.123456 1 | stri 123456789.123456 | deci 123456789.123456 | int> 123456789.123456 | doub 123456789.123456 | bool 123456789.123456 | date 123456789.123456 | time 123456789.123456 | date 123456789.123456 | gYea 123456789.123456 | gMon 123456789.123456 | gDay 123456789.123456 | gYea 123456789.123456 | gMon 123456789.123456 | anyT 123456789.123456 | toke 123456789.123456 | base 123456789.123456 | dura 123456789.123456 | floa 123456789.123456 | ID>1 123456789.123456 | anyU 123456789.123456
+=60 1 | stri 60 | deci 60 | int> 60 | doub 60 | bool 60 | date 1900-02-29 | time 00:00:00.000 | date 1900-02-29T00:00:00.000 | gYea 0060 | gMon 60 | gDay 60 | gYea 1900-02 | gMon --02-29 | anyT 60 | toke 60 | base 60 | dura 60 | floa 60 | ID>6 60 | anyU 60
+=59 1 | stri 59 | deci 59 | int> 59 | doub 59 | bool 59 | date 1900-02-28 | time 00:00:00.000 | date 1900-02-28T00:00:00.000 | gYea 0059 | gMon 59 | gDay 59 | gYea 1900-02 | gMon --02-28 | anyT 59 | toke 59 | base 59 | dura 59 | floa 59 | ID>5 59 | anyU 59
+=61 1 | stri 61 | deci 61 | int> 61 | doub 61 | bool 61 | date 1900-03-01 | time 00:00:00.000 | date 1900-03-01T00:00:00.000 | gYea 0061 | gMon 61 | gDay 61 | gYea 1900-03 | gMon --03-01 | anyT 61 | toke 61 | base 61 | dura 61 | floa 61 | ID>6 61 | anyU 61
+=1 1 | stri 1 | deci 1 | int> 1 | doub 1 | bool 1 | date 1900-01-01 | time 00:00:00.000 | date 1900-01-01T00:00:00.000 | gYea 0001 | gMon --01-- | gDay ---01 | gYea 1900-01 | gMon --01-01 | anyT 1 | toke 1 | base 1 | dura 1 | floa 1 | ID>1 1 | anyU 1
+=0 1 | stri 0 | deci 0 | int> 0 | doub 0 | bool 0 | date 1899-12-31 | time 00:00:00.000 | date 1899-12-31T00:00:00.000 | gYea 0 | gMon 0 | gDay 0 | gYea 1899-12 | gMon --12-31 | anyT 0 | toke 0 | base 0 | dura 0 | floa 0 | ID>0 0 | anyU 0
+=2958466 1 | stri 2958466 | deci 2958466 | int> 2958466 | doub 2958466 | bool 2958466 | date 2958466 | time 2958466 | date 2958466 | gYea 2958466 | gMon 2958466 | gDay 2958466 | gYea 2958466 | gMon 2958466 | anyT 2958466 | toke 2958466 | base 2958466 | dura 2958466 | floa 2958466 | ID>2 2958466 | anyU 2958466
+=46053.999999 1 | stri 46053.999999 | deci 46053.999999 | int> 46053.999999 | doub 46053.999999 | bool 46053.999999 | date 2026-01-31 | time 23:59:59.914 | date 2026-01-31T23:59:59.914 | gYea 46053.999999 | gMon 46053.999999 | gDay 46053.999999 | gYea 2026-01 | gMon --01-31 | anyT 46053.999999 | toke 46053.999999 | base 46053.999999 | dura 46053.999999 | floa 46053.999999 | ID>4 46053.999999 | anyU 46053.999999
+=46053.9999999999 1 | stri 46053.9999999999 | deci 46053.9999999999 | int> 46053.9999999999 | doub 46053.9999999999 | bool 46053.9999999999 | date 2026-02-01 | time 00:00:00.000 | date 2026-02-01T00:00:00.000 | gYea 46053.999999999898 | gMon 46053.999999999898 | gDay 46053.999999999898 | gYea 2026-02 | gMon --02-01 | anyT 46053.9999999999 | toke 46053.9999999999 | base 46053.9999999999 | dura 46053.9999999999 | floa 46053.9999999999 | ID>4 46053.9999999999 | anyU 46053.9999999999
+=0.1+0.7 1 | stri 0.8 | deci 0.8 | int> 0.8 | doub 0.8 | bool 0.8 | date 1899-12-31 | time 19:12:00.000 | date 1899-12-31T19:12:00.000 | gYea 0.79999999999999993 | gMon 0.79999999999999993 | gDay 0.79999999999999993 | gYea 1899-12 | gMon --12-31 | anyT 0.8 | toke 0.8 | base 0.8 | dura 0.8 | floa 0.8 | ID>0 0.8 | anyU 0.8
+=1E+300 1 | stri 1E+300 | deci 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 | int> 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 | doub 1E+300 | bool 1E+300 | date 1E+300 | time 1E+300 | date 1E+300 | gYea 1.0000000000000001E+300 | gMon 1.0000000000000001E+300 | gDay 1.0000000000000001E+300 | gYea 1E+300 | gMon 1E+300 | anyT 1E+300 | toke 1E+300 | base 1E+300 | dura 1E+300 | floa 1E+300 | ID>1 1E+300 | anyU 1E+300
+=1.5E-300 1 | stri 1.5E-300 | deci 0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000015 | int> 0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000015 | doub 1.5E-300 | bool 1.5E-300 | date 1899-12-31 | time 00:00:00.000 | date 1899-12-31T00:00:00.000 | gYea 1.5000000000000001E-300 | gMon 1.5000000000000001E-300 | gDay 1.5000000000000001E-300 | gYea 1899-12 | gMon --12-31 | anyT 1.5E-300 | toke 1.5E-300 | base 1.5E-300 | dura 1.5E-300 | floa 1.5E-300 | ID>1 1.5E-300 | anyU 1.5E-300
+="a"&CHAR(10)&"b" 1 | stri a\\r\\nb | deci a\\r\\nb | int> a\\r\\nb | doub a\\r\\nb | bool a\\r\\nb | date a\\r\\nb | time a\\r\\nb | date a\\r\\nb | gYea a\\r\\nb | gMon a\\r\\nb | gDay a\\r\\nb | gYea a\\r\\nb | gMon a\\r\\nb | anyT a\\r\\nb | toke a\\r\\nb | base a\\r\\nb | dura a\\r\\nb | floa a\\r\\nb | ID>a a\\r\\nb | anyU a\\r\\nb
+=" x  y " 1 | stri  x  y  | deci  x  y  | int>  x  y  | doub  x  y  | bool  x  y  | date  x  y  | time  x  y  | date  x  y  | gYea  x  y  | gMon  x  y  | gDay  x  y  | gYea  x  y  | gMon  x  y  | anyT  x  y  | toke  x  y  | base  x  y  | dura  x  y  | floa  x  y  | ID>   x  y  | anyU  x  y 
+="1" 1 | stri 1 | deci 1 | int> 1 | doub 1 | bool 1 | date 1 | time 1 | date 1 | gYea 1 | gMon 1 | gDay 1 | gYea 1 | gMon 1 | anyT 1 | toke 1 | base 1 | dura 1 | floa 1 | ID>1 1 | anyU 1
+="2026-01-31" 1 | stri 2026-01-31 | deci 2026-01-31 | int> 2026-01-31 | doub 2026-01-31 | bool 2026-01-31 | date 2026-01-31 | time 2026-01-31 | date 2026-01-31 | gYea 2026-01-31 | gMon 2026-01-31 | gDay 2026-01-31 | gYea 2026-01-31 | gMon 2026-01-31 | anyT 2026-01-31 | toke 2026-01-31 | base 2026-01-31 | dura 2026-01-31 | floa 2026-01-31 | ID>2 2026-01-31 | anyU 2026-01-31
+="true" 1 | stri true | deci true | int> true | doub true | bool true | date true | time true | date true | gYea true | gMon true | gDay true | gYea true | gMon true | anyT true | toke true | base true | dura true | floa true | ID>t true | anyU true
+as a date 1 | stri 46053.75 | deci 46053.75 | int> 46053.75 | doub 46053.75 | bool 46053.75 | date 2026-01-31 | time 18:00:00.000 | date 2026-01-31T18:00:00.000 | gYea 46053.75 | gMon 46053.75 | gDay 46053.75 | gYea 2026-01 | gMon --01-31 | anyT 46053.75 | toke 46053.75 | base 46053.75 | dura 46053.75 | floa 46053.75 | ID>4 46053.75 | anyU 46053.75
+with a decimal 1 | stri 46053.75 | deci 46053.75 | int> 46053.75 | doub 46053.75 | bool 46053.75 | date 2026-01-31 | time 18:00:00.000 | date 2026-01-31T18:00:00.000 | gYea 46053.75 | gMon 46053.75 | gDay 46053.75 | gYea 2026-01 | gMon --01-31 | anyT 46053.75 | toke 46053.75 | base 46053.75 | dura 46053.75 | floa 46053.75 | ID>4 46053.75 | anyU 46053.75
+as text 1 | stri 46053.75 | deci 46053.75 | int> 46053.75 | doub 46053.75 | bool 46053.75 | date 2026-01-31 | time 18:00:00.000 | date 2026-01-31T18:00:00.000 | gYea 46053.75 | gMon 46053.75 | gDay 46053.75 | gYea 2026-01 | gMon --01-31 | anyT 46053.75 | toke 46053.75 | base 46053.75 | dura 46053.75 | floa 46053.75 | ID>4 46053.75 | anyU 46053.75
+as time 1 | stri 46053.75 | deci 46053.75 | int> 46053.75 | doub 46053.75 | bool 46053.75 | date 2026-01-31 | time 18:00:00.000 | date 2026-01-31T18:00:00.000 | gYea 46053.75 | gMon 46053.75 | gDay 46053.75 | gYea 2026-01 | gMon --01-31 | anyT 46053.75 | toke 46053.75 | base 46053.75 | dura 46053.75 | floa 46053.75 | ID>4 46053.75 | anyU 46053.75
+as percent 1 | stri 46053.75 | deci 46053.75 | int> 46053.75 | doub 46053.75 | bool 46053.75 | date 2026-01-31 | time 18:00:00.000 | date 2026-01-31T18:00:00.000 | gYea 46053.75 | gMon 46053.75 | gDay 46053.75 | gYea 2026-01 | gMon --01-31 | anyT 46053.75 | toke 46053.75 | base 46053.75 | dura 46053.75 | floa 46053.75 | ID>4 46053.75 | anyU 46053.75
+== Further_Values
+=1E+25 1 | byte 10000000000000000000000000 | inte 10000000000000000000000000 | long 10000000000000000000000000 | nega 10000000000000000000000000 | nonN 10000000000000000000000000 | nonP 10000000000000000000000000 | posi 10000000000000000000000000 | shor 10000000000000000000000000 | unsi 10000000000000000000000000 | unsi 10000000000000000000000000 | unsi 10000000000000000000000000 | unsi 10000000000000000000000000 | hexB 1E+25 | QNam 1E+25 | lang 1E+25 | Name 1E+25 | NMTO 1E+25 | norm 1E+25 | IDRE 1E+25 | date 1E+25 | gYea 1.0000000000000001E+25 | gMon 1.0000000000000001E+25 | gDay 1.0000000000000001E+25 | time 1E+25 | date 1E+25
+=1E-6 1 | byte 0.000001 | inte 0.000001 | long 0.000001 | nega 0.000001 | nonN 0.000001 | nonP 0.000001 | posi 0.000001 | shor 0.000001 | unsi 0.000001 | unsi 0.000001 | unsi 0.000001 | unsi 0.000001 | hexB 0.000001 | QNam 0.000001 | lang 0.000001 | Name 0.000001 | NMTO 0.000001 | norm 0.000001 | IDRE 0.000001 | date 1899-12-31 | gYea 9.9999999999999995E-7 | gMon 9.9999999999999995E-7 | gDay 9.9999999999999995E-7 | time 00:00:00.086 | date 1899-12-31T00:00:00.086
+=1E+21 1 | byte 1000000000000000000000 | inte 1000000000000000000000 | long 1000000000000000000000 | nega 1000000000000000000000 | nonN 1000000000000000000000 | nonP 1000000000000000000000 | posi 1000000000000000000000 | shor 1000000000000000000000 | unsi 1000000000000000000000 | unsi 1000000000000000000000 | unsi 1000000000000000000000 | unsi 1000000000000000000000 | hexB 1E+21 | QNam 1E+21 | lang 1E+21 | Name 1E+21 | NMTO 1E+21 | norm 1E+21 | IDRE 1E+21 | date 1E+21 | gYea 1E+21 | gMon 1E+21 | gDay 1E+21 | time 1E+21 | date 1E+21
+=1E+20 1 | byte 100000000000000000000 | inte 100000000000000000000 | long 100000000000000000000 | nega 100000000000000000000 | nonN 100000000000000000000 | nonP 100000000000000000000 | posi 100000000000000000000 | shor 100000000000000000000 | unsi 100000000000000000000 | unsi 100000000000000000000 | unsi 100000000000000000000 | unsi 100000000000000000000 | hexB 100000000000000000000 | QNam 100000000000000000000 | lang 100000000000000000000 | Name 100000000000000000000 | NMTO 100000000000000000000 | norm 100000000000000000000 | IDRE 100000000000000000000 | date 100000000000000000000 | gYea 1E+20 | gMon 1E+20 | gDay 1E+20 | time 100000000000000000000 | date 100000000000000000000
+=1E-9 1 | byte 0.000000001 | inte 0.000000001 | long 0.000000001 | nega 0.000000001 | nonN 0.000000001 | nonP 0.000000001 | posi 0.000000001 | shor 0.000000001 | unsi 0.000000001 | unsi 0.000000001 | unsi 0.000000001 | unsi 0.000000001 | hexB 0.000000001 | QNam 0.000000001 | lang 0.000000001 | Name 0.000000001 | NMTO 0.000000001 | norm 0.000000001 | IDRE 0.000000001 | date 1899-12-31 | gYea 1.0000000000000001E-9 | gMon 1.0000000000000001E-9 | gDay 1.0000000000000001E-9 | time 00:00:00.000 | date 1899-12-31T00:00:00.000
+=12345678901234567 1 | byte 12345678901234500 | inte 12345678901234500 | long 12345678901234500 | nega 12345678901234500 | nonN 12345678901234500 | nonP 12345678901234500 | posi 12345678901234500 | shor 12345678901234500 | unsi 12345678901234500 | unsi 12345678901234500 | unsi 12345678901234500 | unsi 12345678901234500 | hexB 12345678901234500 | QNam 12345678901234500 | lang 12345678901234500 | Name 12345678901234500 | NMTO 12345678901234500 | norm 12345678901234500 | IDRE 12345678901234500 | date 12345678901234500 | gYea 1.23456789012345E+16 | gMon 1.23456789012345E+16 | gDay 1.23456789012345E+16 | time 12345678901234500 | date 12345678901234500
+=9999 1 | byte 9999 | inte 9999 | long 9999 | nega 9999 | nonN 9999 | nonP 9999 | posi 9999 | shor 9999 | unsi 9999 | unsi 9999 | unsi 9999 | unsi 9999 | hexB 9999 | QNam 9999 | lang 9999 | Name 9999 | NMTO 9999 | norm 9999 | IDRE 9999 | date 1927-05-17 | gYea 9999 | gMon 9999 | gDay 9999 | time 00:00:00.000 | date 1927-05-17T00:00:00.000
+=10000 1 | byte 10000 | inte 10000 | long 10000 | nega 10000 | nonN 10000 | nonP 10000 | posi 10000 | shor 10000 | unsi 10000 | unsi 10000 | unsi 10000 | unsi 10000 | hexB 10000 | QNam 10000 | lang 10000 | Name 10000 | NMTO 10000 | norm 10000 | IDRE 10000 | date 1927-05-18 | gYea 10000 | gMon 10000 | gDay 10000 | time 00:00:00.000 | date 1927-05-18T00:00:00.000
+=-9999 1 | byte -9999 | inte -9999 | long -9999 | nega -9999 | nonN -9999 | nonP -9999 | posi -9999 | shor -9999 | unsi -9999 | unsi -9999 | unsi -9999 | unsi -9999 | hexB -9999 | QNam -9999 | lang -9999 | Name -9999 | NMTO -9999 | norm -9999 | IDRE -9999 | date 1872-08-15 | gYea -9999 | gMon -9999 | gDay -9999 | time 00:00:00.000 | date 1872-08-15T00:00:00.000
+=-10000 1 | byte -10000 | inte -10000 | long -10000 | nega -10000 | nonN -10000 | nonP -10000 | posi -10000 | shor -10000 | unsi -10000 | unsi -10000 | unsi -10000 | unsi -10000 | hexB -10000 | QNam -10000 | lang -10000 | Name -10000 | NMTO -10000 | norm -10000 | IDRE -10000 | date 1872-08-14 | gYea -10000 | gMon -10000 | gDay -10000 | time 00:00:00.000 | date 1872-08-14T00:00:00.000
+=-999 1 | byte -999 | inte -999 | long -999 | nega -999 | nonN -999 | nonP -999 | posi -999 | shor -999 | unsi -999 | unsi -999 | unsi -999 | unsi -999 | hexB -999 | QNam -999 | lang -999 | Name -999 | NMTO -999 | norm -999 | IDRE -999 | date 1897-04-06 | gYea -0999 | gMon -999 | gDay -999 | time 00:00:00.000 | date 1897-04-06T00:00:00.000
+=12 1 | byte 12 | inte 12 | long 12 | nega 12 | nonN 12 | nonP 12 | posi 12 | shor 12 | unsi 12 | unsi 12 | unsi 12 | unsi 12 | hexB 12 | QNam 12 | lang 12 | Name 12 | NMTO 12 | norm 12 | IDRE 12 | date 1900-01-12 | gYea 0012 | gMon --12-- | gDay ---12 | time 00:00:00.000 | date 1900-01-12T00:00:00.000
+=13 1 | byte 13 | inte 13 | long 13 | nega 13 | nonN 13 | nonP 13 | posi 13 | shor 13 | unsi 13 | unsi 13 | unsi 13 | unsi 13 | hexB 13 | QNam 13 | lang 13 | Name 13 | NMTO 13 | norm 13 | IDRE 13 | date 1900-01-13 | gYea 0013 | gMon 13 | gDay ---13 | time 00:00:00.000 | date 1900-01-13T00:00:00.000
+=31 1 | byte 31 | inte 31 | long 31 | nega 31 | nonN 31 | nonP 31 | posi 31 | shor 31 | unsi 31 | unsi 31 | unsi 31 | unsi 31 | hexB 31 | QNam 31 | lang 31 | Name 31 | NMTO 31 | norm 31 | IDRE 31 | date 1900-01-31 | gYea 0031 | gMon 31 | gDay ---31 | time 00:00:00.000 | date 1900-01-31T00:00:00.000
+=32 1 | byte 32 | inte 32 | long 32 | nega 32 | nonN 32 | nonP 32 | posi 32 | shor 32 | unsi 32 | unsi 32 | unsi 32 | unsi 32 | hexB 32 | QNam 32 | lang 32 | Name 32 | NMTO 32 | norm 32 | IDRE 32 | date 1900-02-01 | gYea 0032 | gMon 32 | gDay 32 | time 00:00:00.000 | date 1900-02-01T00:00:00.000
+=-657434 1 | byte -657434 | inte -657434 | long -657434 | nega -657434 | nonN -657434 | nonP -657434 | posi -657434 | shor -657434 | unsi -657434 | unsi -657434 | unsi -657434 | unsi -657434 | hexB -657434 | QNam -657434 | lang -657434 | Name -657434 | NMTO -657434 | norm -657434 | IDRE -657434 | date -657434 | gYea -657434 | gMon -657434 | gDay -657434 | time -657434 | date -657434
+=-657435 1 | byte -657435 | inte -657435 | long -657435 | nega -657435 | nonN -657435 | nonP -657435 | posi -657435 | shor -657435 | unsi -657435 | unsi -657435 | unsi -657435 | unsi -657435 | hexB -657435 | QNam -657435 | lang -657435 | Name -657435 | NMTO -657435 | norm -657435 | IDRE -657435 | date -657435 | gYea -657435 | gMon -657435 | gDay -657435 | time -657435 | date -657435
+=-693593 1 | byte -693593 | inte -693593 | long -693593 | nega -693593 | nonN -693593 | nonP -693593 | posi -693593 | shor -693593 | unsi -693593 | unsi -693593 | unsi -693593 | unsi -693593 | hexB -693593 | QNam -693593 | lang -693593 | Name -693593 | NMTO -693593 | norm -693593 | IDRE -693593 | date -693593 | gYea -693593 | gMon -693593 | gDay -693593 | time -693593 | date -693593
+=-693594 1 | byte -693594 | inte -693594 | long -693594 | nega -693594 | nonN -693594 | nonP -693594 | posi -693594 | shor -693594 | unsi -693594 | unsi -693594 | unsi -693594 | unsi -693594 | hexB -693594 | QNam -693594 | lang -693594 | Name -693594 | NMTO -693594 | norm -693594 | IDRE -693594 | date -693594 | gYea -693594 | gMon -693594 | gDay -693594 | time -693594 | date -693594
+=2958465 1 | byte 2958465 | inte 2958465 | long 2958465 | nega 2958465 | nonN 2958465 | nonP 2958465 | posi 2958465 | shor 2958465 | unsi 2958465 | unsi 2958465 | unsi 2958465 | unsi 2958465 | hexB 2958465 | QNam 2958465 | lang 2958465 | Name 2958465 | NMTO 2958465 | norm 2958465 | IDRE 2958465 | date 9999-12-31 | gYea 2958465 | gMon 2958465 | gDay 2958465 | time 00:00:00.000 | date 9999-12-31T00:00:00.000
+=2958465.9999999999 1 | byte 2958465.99999999 | inte 2958465.99999999 | long 2958465.99999999 | nega 2958465.99999999 | nonN 2958465.99999999 | nonP 2958465.99999999 | posi 2958465.99999999 | shor 2958465.99999999 | unsi 2958465.99999999 | unsi 2958465.99999999 | unsi 2958465.99999999 | unsi 2958465.99999999 | hexB 2958465.99999999 | QNam 2958465.99999999 | lang 2958465.99999999 | Name 2958465.99999999 | NMTO 2958465.99999999 | norm 2958465.99999999 | IDRE 2958465.99999999 | date 9999-12-31 | gYea 2958465.9999999902 | gMon 2958465.9999999902 | gDay 2958465.9999999902 | time 23:59:59.999 | date 9999-12-31T23:59:59.999
+=2958465.99999999 1 | byte 2958465.99999999 | inte 2958465.99999999 | long 2958465.99999999 | nega 2958465.99999999 | nonN 2958465.99999999 | nonP 2958465.99999999 | posi 2958465.99999999 | shor 2958465.99999999 | unsi 2958465.99999999 | unsi 2958465.99999999 | unsi 2958465.99999999 | unsi 2958465.99999999 | hexB 2958465.99999999 | QNam 2958465.99999999 | lang 2958465.99999999 | Name 2958465.99999999 | NMTO 2958465.99999999 | norm 2958465.99999999 | IDRE 2958465.99999999 | date 9999-12-31 | gYea 2958465.9999999902 | gMon 2958465.9999999902 | gDay 2958465.9999999902 | time 23:59:59.999 | date 9999-12-31T23:59:59.999
+=100 1 | byte 100 | inte 100 | long 100 | nega 100 | nonN 100 | nonP 100 | posi 100 | shor 100 | unsi 100 | unsi 100 | unsi 100 | unsi 100 | hexB 100 | QNam 100 | lang 100 | Name 100 | NMTO 100 | norm 100 | IDRE 100 | date 1900-04-09 | gYea 0100 | gMon 100 | gDay 100 | time 00:00:00.000 | date 1900-04-09T00:00:00.000
+=1/7 1 | byte 0.142857142857143 | inte 0.142857142857143 | long 0.142857142857143 | nega 0.142857142857143 | nonN 0.142857142857143 | nonP 0.142857142857143 | posi 0.142857142857143 | shor 0.142857142857143 | unsi 0.142857142857143 | unsi 0.142857142857143 | unsi 0.142857142857143 | unsi 0.142857142857143 | hexB 0.142857142857143 | QNam 0.142857142857143 | lang 0.142857142857143 | Name 0.142857142857143 | NMTO 0.142857142857143 | norm 0.142857142857143 | IDRE 0.142857142857143 | date 1899-12-31 | gYea 0.14285714285714285 | gMon 0.14285714285714285 | gDay 0.14285714285714285 | time 03:25:42.857 | date 1899-12-31T03:25:42.857
+=123456789012345678 1 | byte 123456789012345000 | inte 123456789012345000 | long 123456789012345000 | nega 123456789012345000 | nonN 123456789012345000 | nonP 123456789012345000 | posi 123456789012345000 | shor 123456789012345000 | unsi 123456789012345000 | unsi 123456789012345000 | unsi 123456789012345000 | unsi 123456789012345000 | hexB 123456789012345000 | QNam 123456789012345000 | lang 123456789012345000 | Name 123456789012345000 | NMTO 123456789012345000 | norm 123456789012345000 | IDRE 123456789012345000 | date 123456789012345000 | gYea 1.2345678901234499E+17 | gMon 1.2345678901234499E+17 | gDay 1.2345678901234499E+17 | time 123456789012345000 | date 123456789012345000
+1904 1 | byte 100.5 | inte 100.5 | long 100.5 | nega 100.5 | nonN 100.5 | nonP 100.5 | posi 100.5 | shor 100.5 | unsi 100.5 | unsi 100.5 | unsi 100.5 | unsi 100.5 | hexB 100.5 | QNam 100.5 | lang 100.5 | Name 100.5 | NMTO 100.5 | norm 100.5 | IDRE 100.5 | date 1904-04-10 | gYea 100.5 | gMon 100.5 | gDay 100.5 | time 12:00:00.000 | date 1904-04-10T12:00:00.000
+== Fits_By_Type
+byte | 127 0 | 128 1 | -128 0 | -129 1 | 1.5 1
+unsignedByte | 0 0 | 255 0 | 256 1 | -1 1
+short | 32767 0 | 32768 1
+unsignedShort | 65535 0 | 65536 1
+int | 2147483647 0 | 2147483648 1 | 1.5 1 | =TRUE 1 | '5 0 | 'x 1
+unsignedInt | 4294967295 0 | 4294967296 1
+long | 1E+18 0 | 1E+19 1
+unsignedLong | 1E+19 0 | 1E+20 1
+integer | 1E+20 0 | 0.5 1
+negativeInteger | -1 0 | 0 1
+nonPositiveInteger | 0 0 | 1 1
+nonNegativeInteger | 0 0 | -1 1
+positiveInteger | 1 0 | 0 1
+decimal | 1.5 0 | 1E-10 0 | 1E+20 0 | 'x 1
+double | 1.5 0 | 1E+300 0 | 'INF 0 | 'x 1
+float | 1.5 0 | 1E+300 1
+boolean | =TRUE 0 | 1 0 | 0 0 | 2 1 | 'true 0 | 'x 1
+string | 1 0 | 'x 0 | =TRUE 0
+date | 1 0 | 60 1 | 0 0 | 46053.5 0 | =TRUE 1 | '2026-01-31 0 | '2026-01-31Z 0 | 'x 1
+time | 0.5 0 | 46053.5 0 | -1 0 | '10:30:00 0 | 'x 1
+dateTime | 0.5 0 | 60 1 | '2026-01-31T10:30:00 0 | 'x 1
+gYear | 2026 0 | 1 0 | 0 1 | 10000 0 | '2026 0
+gMonth | 4 0 | 13 1 | 0 1 | '--04 0 | '--04-- 0
+gDay | 7 0 | 32 1 | '---07 0
+gYearMonth | 46053 0 | '2026-01 0
+gMonthDay | 46053 0 | '--01-31 0
+language | 'de 0 | 'de-DE 0 | 1 1 | 'x y 1 | 'abcdefghi 1
+Name | 'a 0 | 'a:b 0 | 1 1 | 'a b 1
+NCName | 'a 0 | 'a:b 1 | '1a 1
+NMTOKEN | 1 0 | 'a b 1 | 'a:b 0
+NMTOKENS | 'a b 0
+QName | 'a 0 | 'a:b 1 | 'a:b:c 1 | 1 1
+ID | 'a 0 | 1 1
+hexBinary | '0F 0 | '0g 1 | 12 0 | 123 1
+base64Binary | 'YWJj 0 | 'YWJ 1 | 1234 0 | 1 1
+duration | 'P1Y 0 | 'P 1 | 'PT1H 0 | 'P1H 1 | 'P1Y2M3DT4H5M6.7S 0 | '-P1D 0 | 1 1
+anyURI | 'a b 0 | 1 0 | 'http://x/% 0
+token | 'a  b 0 | 1 0
+normalizedString | 'a  b 0 | 1 0
+== Fits_Own_Types
+base='string'><enumeration value='a'/><enumeration value='b'/></restriction> | 'a 0 | 'c 1 | ' 1
+base='int'><minInclusive value='1'/><maxExclusive value='5'/></restriction> | 1 0 | 0 1 | 5 1 | 4 0
+base='string'><pattern value='[A-Z]{2}\\d+'/></restriction> | 'AB1 0 | 'A1 1 | 'AB1x 1 | 'xAB1 1
+base='string'><minLength value='2'/><maxLength value='3'/></restriction> | 'a 1 | 'ab 0 | 'abcd 1 | 12 0
+base='string'><length value='2'/></restriction> | 'a 1 | 'ab 0
+base='decimal'><totalDigits value='4'/><fractionDigits value='2'/></restriction> | 12.34 0 | 1.234 1 | 12345 1 | 1.5 0
+base='decimal'><totalDigits value='4'/><fractionDigits value='2'/></restriction> | 12.34 0 | 1.234 1 | 12345 1 | 1.5 0 | '1 2 3 0 E5 | '1 x 1 | 1 0
+base='decimal'><totalDigits value='4'/><fractionDigits value='2'/></restriction> | 12.34 0 | 1.234 1 | 12345 1 | 1.5 0 | '1 2 3 0 E5 | '1 x 1 | 1 0 | 1 0 E5 | 'true 0 | 'x 1 | =TRUE 0
+base='date'><minInclusive value='2026-01-01'/></restriction> | 46053 0 | 46000 1
+base='string'><pattern value='a#b'/><pattern value='c'/></restriction> | 'a 0 | 'c 0 | 'd 1 | 'ac 1
+base='int'><enumeration value='1'/><enumeration value='2'/></restriction> | 1 0 | 3 1
+== Fits_Order_And_Number
+three of three -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<s>2</s>\\r\\n\\t<s>3</s>\\r\\n\\t<t>1</t>\\r\\n\\t<t>2</t>\\r\\n</r>
+four of three -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<s>2</s>\\r\\n\\t<s>3</s>\\r\\n\\t<s>4</s>\\r\\n\\t<t>1</t>\\r\\n\\t<t>2</t>\\r\\n</r>
+one of two -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<s>2</s>\\r\\n\\t<s>3</s>\\r\\n\\t<t>1</t>\\r\\n</r>
+none of the second -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<s>2</s>\\r\\n\\t<s>3</s>\\r\\n</r>
+inner sequence whole -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<t>2</t>\\r\\n\\t<u>3</u>\\r\\n\\t<v>4</v>\\r\\n</r>
+inner sequence without -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<v>4</v>\\r\\n</r>
+inner sequence in part -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<u>3</u>\\r\\n</r>
+all of all -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>2</s>\\r\\n\\t<u>1</u>\\r\\n</r>
+not all of all -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<t>2</t>\\r\\n\\t<u>1</u>\\r\\n</r>
+beside an optional choice -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n</r>
+before anything -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<s>2</s>\\r\\n</r>
+== Odd_Things
+leaves -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<s/>\\r\\n\\t<s>3</s>\\r\\n\\t<s/>\\r\\n</r>
+leaves that may be missing -1 0 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<s>3</s>\\r\\n</r>
+leaves that may be nil -1 0 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<s>1</s>\\r\\n\\t<s xsi:nil="true"/>\\r\\n\\t<s>3</s>\\r\\n\\t<s xsi:nil="true"/>\\r\\n</r>
+leaves that may be missing or nil -1 0 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<s>1</s>\\r\\n\\t<s>3</s>\\r\\n</r>
+signs -1 0 <?xml version="1.0" standalone="yes"?><r a="a&#xA;b">\\r\\n\\t<s>a\\r\\nb</s>\\r\\n</r>
+signs -1 0 <?xml version="1.0" standalone="yes"?><r a="a\\tb">\\r\\n\\t<s>a\\tb</s>\\r\\n</r>
+signs -1 0 <?xml version="1.0" standalone="yes"?><r a="a&gt;b&lt;c&amp;d&quot;e'f">\\r\\n\\t<s>a&gt;b&lt;c&amp;d"e'f</s>\\r\\n</r>
+signs -1 0 <?xml version="1.0" standalone="yes"?><r a=" a ">\\r\\n\\t<s> a </s>\\r\\n</r>
+signs -1 0 <?xml version="1.0" standalone="yes"?><r a="a&#xA;b">\\r\\n\\t<s>a\\r\\nb</s>\\r\\n</r>
+signs -1 0 <?xml version="1.0" standalone="yes"?><r a="a&#xA;b">\\r\\n\\t<s>a\\r\\nb</s>\\r\\n</r>
+signs -1 E-2147217376
+signs -1 E-2147217376
+signs -1 0 <?xml version="1.0" standalone="yes"?><r a="]]&gt;">\\r\\n\\t<s>]]&gt;</s>\\r\\n</r>
+signs -1 0 <?xml version="1.0" standalone="yes"?><r a="\u00A0">\\r\\n\\t<s>\u00A0</s>\\r\\n</r>
+signs -1 0 <?xml version="1.0" standalone="yes"?><r a="&#xA;">\\r\\n\\t<s>\\r\\n</s>\\r\\n</r>
+signs -1 0 <?xml version="1.0" standalone="yes"?><r a=" ">\\r\\n\\t<s> </s>\\r\\n</r>
+first map -1 0 <?xml version="1.0" standalone="yes"?><ns1:r xmlns:ns1="urn:a">\\r\\n\\t<s>5</s>\\r\\n</ns1:r>
+second map -1 0 <?xml version="1.0" standalone="yes"?><ns2:q xmlns:ns2="urn:b">\\r\\n\\t<s>5</s>\\r\\n</ns2:q>
+ns1 ns2 xmlns:ns1='urn:a' xmlns:ns2='urn:b'
+== Sizes_Of_Tables
+  [book change A3]
+  [book change A4]
+table
+  [book change A3:A6]
+A3:A6 ok
+  [book change B3]
+  [book change C3]
+  [book change A3:C6]
+A3:C6 ok
+A3:C6 ok
+  [book change A3:B5]
+A3:B5 ok
+  [book change C3]
+  [book change D3]
+  [book change A3:D8]
+A3:D8 ok
+  [book change B3:C8]
+B3:C8 ok
+!1004
+A4:B8 E1004
+!1004
+A3:B3 E1004
+  [book change F3]
+  [book change D3]
+  [book change E3]
+  [book change B3:F5]
+B3:F5 ok
+without headers
+  [book change B3:F3]
+with headers
+  [book change B3:F3]
+totals
+  [book change B6:F6]
+  [book change B6]
+  [book change F6]
+without totals
+  [book change B6:F6]
+a row
+  [book change B6:F6]
+a column
+  [book change G3:G6]
+  [book change G3]
+a row less
+  [book change B4:G4]
+a column less
+  [book change B3:B5]
+no table
+== Bindings_Refused
+map ok
+!-2147467259
+/r E-2147467259
+map ok
+!-2147467259
+/r E-2147467259
+!-2147467259
+/r/x E-2147467259
+!-2147467259
+/r/q E-2147467259
+!-2147467259
+/q E-2147467259
+!-2147467259
+r/s E-2147467259
+!-2147467259
+/r/s/ E-2147467259
+!-2147467259
+//s E-2147467259
+!-2147467259
+/r/@s E-2147467259
+!-2147467259
+/r/n:s E-2147467259
+!-2147467259
+ E-2147467259
+/r/s ok
+!1004
+/r/s E1004
+map ok
+!-2147467259
+/r E-2147467259
+map ok
+!-2147467259
+/r E-2147467259
+/r/@a ok
+map ok
+/r ok
+map ok
+/r ok
+== Schemas_Of_Documents
+<r>1</r>
+  |||<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"><xsd:element nillable="true" type="xsd:integer" name="r"></xsd:element></xsd:schema>
+<r a="1"/>
+  |||<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"><xsd:element nillable="true" name="r"><xsd:complexType><xsd:attribute name="a" form="unqualified" type="xsd:integer"></xsd:attribute></xsd:complexType></xsd:element></xsd:schema>
+<r a="1">x</r>
+  |||<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"><xsd:element nillable="true" name="r"><xsd:complexType><xsd:simpleContent><xsd:extension base="xsd:string"><xsd:attribute name="a" form="unqualified" type="xsd:integer"></xsd:attribute></xsd:extension></xsd:simpleContent></xsd:complexType></xsd:element></xsd:schema>
+<r><s>1</s><s>2</s></r>
+  |||<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"><xsd:element nillable="true" name="r"><xsd:complexType><xsd:sequence minOccurs="0"><xsd:element minOccurs="0" maxOccurs="unbounded" nillable="true" type="xsd:integer" name="s" form="unqualified"></xsd:element></xsd:sequence></xsd:complexType></xsd:element></xsd:schema>
+<r><s a="1">1</s><s>2.5</s></r>
+  |||<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"><xsd:element nillable="true" name="r"><xsd:complexType><xsd:sequence minOccurs="0"><xsd:element minOccurs="0" maxOccurs="unbounded" nillable="true" name="s" form="unqualified"><xsd:complexType><xsd:simpleContent><xsd:extension base="xsd:double"><xsd:attribute name="a" form="unqualified" type="xsd:integer"></xsd:attribute></xsd:extension></xsd:simpleContent></xsd:complexType></xsd:element></xsd:sequence></xsd:complexType></xsd:element></xsd:schema>
+<r><s><t>1</t></s><s><t>2</t><t>3</t></s></r>
+  |||<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"><xsd:element nillable="true" name="r"><xsd:complexType><xsd:sequence minOccurs="0"><xsd:element minOccurs="0" maxOccurs="unbounded" nillable="true" name="s" form="unqualified"><xsd:complexType><xsd:sequence minOccurs="0"><xsd:element minOccurs="0" maxOccurs="unbounded" nillable="true" type="xsd:integer" name="t" form="unqualified"></xsd:element></xsd:sequence></xsd:complexType></xsd:element></xsd:sequence></xsd:complexType></xsd:element></xsd:schema>
+<r><x/><y/><x/></r>
+  |||<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"><xsd:element nillable="true" name="r"><xsd:complexType><xsd:sequence minOccurs="0" maxOccurs="unbounded"><xsd:element minOccurs="0" maxOccurs="unbounded" nillable="true" type="xsd:string" name="x" form="unqualified"></xsd:element><xsd:element minOccurs="0" nillable="true" type="xsd:string" name="y" form="unqualified"></xsd:element></xsd:sequence></xsd:complexType></xsd:element></xsd:schema>
+<r xmlns="urn:a"><s>1</s></r>
+  urn:a|ns1|ns1|<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:a" xmlns:ns0="urn:a"><xsd:element nillable="true" name="r"><xsd:complexType><xsd:sequence minOccurs="0"><xsd:element minOccurs="0" nillable="true" type="xsd:integer" name="s" form="qualified"></xsd:element></xsd:sequence></xsd:complexType></xsd:element></xsd:schema>
+<r xmlns:p="urn:p" p:a="1"><s/></r>
+  |||<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ns0="urn:p"><xsd:import namespace="urn:p"></xsd:import><xsd:element nillable="true" name="r"><xsd:complexType><xsd:sequence minOccurs="0"><xsd:element minOccurs="0" nillable="true" type="xsd:string" name="s" form="unqualified"></xsd:element></xsd:sequence><xsd:attribute ref="ns0:a"></xsd:attribute></xsd:complexType></xsd:element></xsd:schema>
+  urn:p|ns1||<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:p" xmlns:ns0="urn:p"><xsd:attribute name="a" type="xsd:integer"></xsd:attribute></xsd:schema>
+<p:r xmlns:p="urn:p" p:a="1"><s p:b="2" c="3"/><p:s>1</p:s></p:r>
+  urn:p|ns1|ns1|<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:p" xmlns:ns0="urn:p"><xsd:import></xsd:import><xsd:element nillable="true" name="r"><xsd:complexType><xsd:sequence minOccurs="0"><xsd:element minOccurs="0" ref="s"></xsd:element><xsd:element minOccurs="0" nillable="true" type="xsd:integer" name="s" form="qualified"></xsd:element></xsd:sequence><xsd:attribute ref="ns0:a"></xsd:attribute></xsd:complexType></xsd:element><xsd:attribute name="a" type="xsd:integer"></xsd:attribute><xsd:attribute name="b" type="xsd:integer"></xsd:attribute></xsd:schema>
+  ||ns1|<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ns0="urn:p"><xsd:import namespace="urn:p"></xsd:import><xsd:element nillable="true" name="s"><xsd:complexType><xsd:attribute ref="ns0:b"></xsd:attribute><xsd:attribute name="c" form="unqualified" type="xsd:integer"></xsd:attribute></xsd:complexType></xsd:element></xsd:schema>
+<r xmlns="urn:a" xmlns:b="urn:b"><a>1</a><b:x k="1"><b:y>2</b:y></b:x><b:x b:k="1"><b:y>2</b:y></b:x></r>
+  urn:a|ns1|ns1|<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:a" xmlns:ns0="urn:b" xmlns:ns1="urn:a"><xsd:import namespace="urn:b"></xsd:import><xsd:element nillable="true" name="r"><xsd:complexType><xsd:sequence minOccurs="0"><xsd:element minOccurs="0" nillable="true" type="xsd:integer" name="a" form="qualified"></xsd:element><xsd:element minOccurs="0" maxOccurs="unbounded" ref="ns0:x"></xsd:element></xsd:sequence></xsd:complexType></xsd:element></xsd:schema>
+  urn:b|ns2|ns1|<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:b" xmlns:ns0="urn:b"><xsd:element nillable="true" name="x"><xsd:complexType><xsd:sequence minOccurs="0"><xsd:element minOccurs="0" nillable="true" type="xsd:integer" name="y" form="qualified"></xsd:element></xsd:sequence><xsd:attribute name="k" form="unqualified" type="xsd:integer"></xsd:attribute><xsd:attribute ref="ns0:k"></xsd:attribute></xsd:complexType></xsd:element><xsd:attribute name="k" type="xsd:integer"></xsd:attribute></xsd:schema>
+<r>text<s>1</s>more</r>
+  |||<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"><xsd:element nillable="true" name="r"><xsd:complexType><xsd:sequence minOccurs="0"><xsd:element minOccurs="0" nillable="true" type="xsd:integer" name="s" form="unqualified"></xsd:element></xsd:sequence></xsd:complexType></xsd:element></xsd:schema>
+<r><!--c--><s>2026-01-31</s><t>true</t></r>
+  |||<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"><xsd:element nillable="true" name="r"><xsd:complexType><xsd:sequence minOccurs="0"><xsd:element minOccurs="0" nillable="true" type="xsd:date" name="s" form="unqualified"></xsd:element><xsd:element minOccurs="0" nillable="true" type="xsd:boolean" name="t" form="unqualified"></xsd:element></xsd:sequence></xsd:complexType></xsd:element></xsd:schema>
+== Files_Of_It
+export Long 1
+91 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>[D][A]<r> ... es"?>[D][A]<r>[D][A][9]<s>Gr[C3][BC][C3][9F]e [E2][82][AC][F0][9F][98][80]</s>[D][A]</r>
+!-2147467259
+export again E-2147467259
+!-2147467259
+export again, not over E-2147467259
+export again, over Long 1
+!-2147287037
+no folder E-2147287037
+no ending Long 1
+freeslate-xml-noending
+no name Long 1
+!-2147217406
+not exportable E-2147217406
+save as data ok
+91 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>[D][A]<r> ... es"?>[D][A]<r>[D][A][9]<s>Gr[C3][BC][C3][9F]e [E2][82][AC][F0][9F][98][80]</s>[D][A]</r>
+Wahr
+save as data again ok
+!-2147217406
+save as data, not exportable E-2147217406
+!76
+save as data, no folder E76
+save as data, no ending ok
+freeslate-xml-five
+!1004
+save as 47 E1004
+
+!-2147217406
+nothing bound E-2147217406
+
+attributes -1 1 <?xml version="1.0" standalone="yes"?><r a="" b="">\\r\\n\\t<s>1</s>\\r\\n</r>
+attributes empty -1 1 <?xml version="1.0" standalone="yes"?><r b="">\\r\\n\\t<s>1</s>\\r\\n</r>
+attributes of nothing -1 1 <?xml version="1.0" standalone="yes"?><r a="" b="">\\r\\n\\t<s>1</s>\\r\\n</r>
+nil with attributes -1 0 <?xml version="1.0" standalone="yes"?><r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\\r\\n\\t<x a="2">1</x>\\r\\n\\t<x a="3" xsi:nil="true"/>\\r\\n\\t<x xsi:nil="true"/>\\r\\n</r>
+attribute alone of a nil -1 1 <?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<x a="1"/>\\r\\n\\t<x/>\\r\\n</r>
+== Events_Of_It
+a column
+  [book change A3]
+  [book change A3]
+wider
+  [book change B3]
+  [book change A3:B4]
+its second column
+a column apart
+  [book change D3]
+  [book change D3]
+  [book before export map <x.xml> Falsch]
+  [application before export map <x.xml> Falsch]
+!-2147287037
+Export to no folder E-2147287037
+refuses 0
+  [book before export map <Keine Angabe> Falsch]
+  [application before export map <Keine Angabe> Falsch]
+  [book after export map <Keine Angabe> 1]
+  [application after export map <Keine Angabe> 1]
+ExportXml of nothing Long 1
+<?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s/>\\r\\n</r>
+  [book before import map <Keine Angabe> Falsch Falsch]
+  [application before import map <Keine Angabe> Falsch Falsch]
+  [book change A1]
+  [book change A4:B5]
+  [book change D4]
+  [book after import map Falsch 0]
+  [application after import map Falsch 0]
+ImportXml Long 0
+D1 D2
+  [book before export map <Keine Angabe> Falsch]
+  [application before export map <Keine Angabe> Falsch]
+  [book after export map <Keine Angabe> 0]
+  [application after export map <Keine Angabe> 0]
+ExportXml Long 0
+<?xml version="1.0" standalone="yes"?><r>\\r\\n\\t<s>1</s>\\r\\n\\t<x>\\r\\n\\t\\t<y>2</y>\\r\\n\\t\\t<z>5</z>\\r\\n\\t</x>\\r\\n\\t<x>\\r\\n\\t\\t<y>3</y>\\r\\n\\t\\t<z>6</z>\\r\\n\\t</x>\\r\\n\\t<w>\\r\\n\\t\\t<v>7</v>\\r\\n\\t</w>\\r\\n</r>
+  [book before export map <freeslate-events.xml> Falsch]
+  [application before export map <freeslate-events.xml> Falsch]
+  [book after export map <freeslate-events.xml> 0]
+  [application after export map <freeslate-events.xml> 0]
+Export Long 0
+  freeslate-events.xml
+!-2147467259
+Export over a file E-2147467259
+  [book before export map <freeslate-events.xml> Falsch]
+  [application before export map <freeslate-events.xml> Falsch]
+  [book after export map <freeslate-events.xml> 0]
+  [application after export map <freeslate-events.xml> 0]
+SaveAsXMLData ok
+  [book before import map <freeslate-events.xml> Falsch Falsch]
+  [application before import map <freeslate-events.xml> Falsch Falsch]
+  [book change A1]
+  [book change A4:B5]
+  [book change D4]
+  [book after import map Falsch 0]
+  [application after import map Falsch 0]
+Import Long 0
+  [book before import map <Keine Angabe> Falsch Falsch]
+  [application before import map <Keine Angabe> Falsch Falsch]
+  [book change A1]
+  [book change D4]
+  [book after import map Falsch 2]
+  [application after import map Falsch 2]
+ImportXml that does not fit Long 2
+  [book before import map <Keine Angabe> Falsch Falsch]
+  [application before import map <Keine Angabe> Falsch Falsch]
+  [book change A1]
+  [book change D4]
+  [book after import map Falsch 2]
+  [application after import map Falsch 2]
+XmlImportXml Long 2
+  [book before import map <freeslate-events.xml> Falsch Falsch]
+  [application before import map <freeslate-events.xml> Falsch Falsch]
+  [book change A1]
+  [book change A4:B5]
+  [book change D4]
+  [book after import map Falsch 0]
+  [application after import map Falsch 0]
+XmlImport Long 0
+!-2147467259
+ImportXml of no XML E-2147467259
+  [book before import map <freeslate-events.xml> Wahr Falsch]
+  [application before import map <freeslate-events.xml> Wahr Falsch]
+  [book change A1]
+  [book change A4:B5]
+  [book change D4]
+  [book after import map Wahr 0]
+  [application after import map Wahr 0]
+Refresh ok
+refuses -1
+  [book before export map <Keine Angabe> Falsch]
+  [application before export map <Keine Angabe> Wahr]
+!1004
+ExportXml of nothing E1004
+
+  [book before import map <Keine Angabe> Falsch Falsch]
+  [application before import map <Keine Angabe> Falsch Wahr]
+!1004
+ImportXml E1004
+D1 D2
+  [book before export map <Keine Angabe> Falsch]
+  [application before export map <Keine Angabe> Wahr]
+!1004
+ExportXml E1004
+
+  [book before export map <freeslate-events.xml> Falsch]
+  [application before export map <freeslate-events.xml> Wahr]
+!1004
+Export E1004
+  freeslate-events.xml
+!-2147467259
+Export over a file E-2147467259
+  [book before export map <freeslate-events.xml> Falsch]
+  [application before export map <freeslate-events.xml> Wahr]
+!1004
+SaveAsXMLData E1004
+  [book before import map <freeslate-events.xml> Falsch Falsch]
+  [application before import map <freeslate-events.xml> Falsch Wahr]
+!1004
+Import E1004
+  [book before import map <Keine Angabe> Falsch Falsch]
+  [application before import map <Keine Angabe> Falsch Wahr]
+!1004
+ImportXml that does not fit E1004
+  [book before import map <Keine Angabe> Falsch Falsch]
+  [application before import map <Keine Angabe> Falsch Wahr]
+!1004
+XmlImportXml E1004
+  [book before import map <freeslate-events.xml> Falsch Falsch]
+  [application before import map <freeslate-events.xml> Falsch Wahr]
+!1004
+XmlImport E1004
+!-2147467259
+ImportXml of no XML E-2147467259
+  [book before import map <freeslate-events.xml> Wahr Falsch]
+  [application before import map <freeslate-events.xml> Wahr Wahr]
+!1004
+Refresh E1004
+nothing bound
+bound once more ok
+a single one in a table ok
+!-2147217406
+ExportXml of what cannot be E-2147217406
+
+  [book before import n_Zuordnung <Keine Angabe> Falsch Falsch]
+  [application before import n_Zuordnung <Keine Angabe> Falsch Falsch]
+  [book change F1]
+  [book after import n_Zuordnung Falsch 0]
+  [application after import n_Zuordnung Falsch 0]
+XmlImportXml of a new map ok
+2 D1
+  [book change H1]
+  [book change H1]
+  [book before import k_Zuordnung <Keine Angabe> Falsch Falsch]
+  [application before import k_Zuordnung <Keine Angabe> Falsch Wahr]
+refused ok
+3 $o 3
+!-2147217376
+no such file E-2147217376

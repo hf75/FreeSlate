@@ -54,16 +54,90 @@ static class XmlText
 /// <param name="Declaration">Where the schema says what it holds; null for what is known by its name alone.</param>
 /// <param name="Schema">The schema the declaration stands in.</param>
 /// <param name="Repeats">Whether it may come more than once in the element around it.</param>
-/// <param name="Required">Whether the element around it has to have it.</param>
-/// <param name="Loose">Whether it may stand anywhere among the others, and not only where the schema lists it.</param>
-sealed record SchemaNode(XName Name, bool IsAttribute, XElement? Declaration, XElement? Schema, bool Repeats, bool Required, bool Loose = false);
+/// <param name="Required">Whether the schema asks for it where it stands, whatever it says of the sequence around it.</param>
+/// <param name="Unplaced">Whether a value alone does not say where it belongs: the element is one of a choice, or of a sequence that comes several times with more than it.</param>
+sealed record SchemaNode(XName Name, bool IsAttribute, XElement? Declaration, XElement? Schema, bool Repeats, bool Required, bool Unplaced = false)
+{
+    /// <summary>Whether an element without a value may say so (xsi:nil).</summary>
+    public bool Nillable => (string?)Declaration?.Attribute("nillable") is "true" or "1";
+}
+
+/// <summary>What a piece of what an element may hold is.</summary>
+enum PieceKind { Element, Any, Sequence, Choice, All }
+
+/// <summary>A piece of what an element may hold, and how often it comes: an element, whatever comes, or several pieces one behind the other, one of them, or all in any order.</summary>
+/// <param name="Most"><see cref="int.MaxValue"/> for as often as a document likes.</param>
+sealed record Piece(PieceKind Kind, int Least, int Most, SchemaNode? Node, IReadOnlyList<Piece> Parts)
+{
+    /// <summary>Whether these are the names of all there is, in an order and number the piece allows.</summary>
+    public bool IsMet(IReadOnlyList<XName> names)
+    {
+        var at = 0;
+        return Takes(names, ref at) && at == names.Count;
+    }
+
+    /// <summary>
+    /// Whether names stand in the order and number the piece asks for from a place on, which moves behind those it takes. A schema must not leave open which
+    /// piece an element belongs to, so that none is tried twice.
+    /// </summary>
+    public bool Takes(IReadOnlyList<XName> names, ref int at)
+    {
+        for (var times = 0; times < Most; times++)
+        {
+            var before = at;
+            if (!Once(names, ref at))
+                return at == before && times >= Least;
+            if (at == before)
+                return true;
+        }
+        return true;
+    }
+
+    bool Once(IReadOnlyList<XName> names, ref int at)
+    {
+        switch (Kind)
+        {
+            case PieceKind.Element or PieceKind.Any:
+                if (at >= names.Count || Kind == PieceKind.Element && names[at] != Node!.Name)
+                    return false;
+                at++;
+                return true;
+            case PieceKind.Sequence:
+                foreach (var part in Parts)
+                {
+                    if (!part.Takes(names, ref at))
+                        return false;
+                }
+                return true;
+        }
+        var open = Parts.ToList();
+        for (var i = 0; i < open.Count;)
+        {
+            var before = at;
+            if (!open[i].Takes(names, ref at) && at > before)
+                return false;
+            if (at == before)
+            {
+                i++;
+                continue;
+            }
+            if (Kind == PieceKind.Choice)
+                return true;
+            open.RemoveAt(i);
+            i = 0;
+        }
+        // What is left may be missing: all of it, or of a choice any.
+        var end = at;
+        return Kind == PieceKind.All ? open.TrueForAll(p => p.Takes([], ref end)) : open.Count == 0 || open.Exists(p => p.Takes([], ref end));
+    }
+}
 
 /// <summary>
 /// The schemas of an XML map as far as binding and reading need them (XML Schema Part 1 and 2: which elements and
 /// attributes an element holds, how often, and of which type they are). What a schema names is looked up in the schemas
 /// at hand; one it would have to fetch is not there.
 /// </summary>
-sealed class SchemaSet
+sealed partial class SchemaSet
 {
     public const string Xsd = "http://www.w3.org/2001/XMLSchema";
 
@@ -116,67 +190,117 @@ sealed class SchemaSet
 
     // ---------------------------------------------------------------- what an element holds
 
+    /// <summary>What the schemas say of the inside of an element.</summary>
+    /// <param name="Whole">The order and number of its elements; null for none.</param>
+    /// <param name="Nodes">Its attributes and then its elements, each once.</param>
+    /// <param name="TakesAttributes">Whether it may have attributes the schema does not name.</param>
+    /// <param name="IsOpen">Whether the schema says nothing of it: it may hold whatever a document likes.</param>
+    public sealed record Inside(Piece? Whole, List<SchemaNode> Nodes, bool TakesAttributes = false, bool IsOpen = false);
+
+    static readonly Inside Nothing = new(null, []);
+
+    readonly Dictionary<XElement, Inside> insides = [];
+
+    /// <summary>Pieces read for one element, so that groups that name each other come to an end.</summary>
+    int pieces;
+
+    const int MostPieces = 10_000;
+
     /// <summary>The attributes and then the elements that an element holds, each once.</summary>
-    public List<SchemaNode> Content(SchemaNode node)
+    public List<SchemaNode> Content(SchemaNode node) => Of(node).Nodes;
+
+    public Inside Of(SchemaNode node)
     {
+        if (node is not { IsAttribute: false, Declaration: { } declaration, Schema: { } schema })
+            return Nothing;
+        if (insides.TryGetValue(declaration, out var known))
+            return known;
         var (attributes, elements) = (new List<SchemaNode>(), new List<SchemaNode>());
-        if (node is { IsAttribute: false, Declaration: { } declaration, Schema: { } schema })
-        {
-            if (declaration.Element(XName.Get("complexType", Xsd)) is { } type)
-                Walk(type, schema, false, true, false, 0, attributes, elements);
-            else if (Find("complexType", Resolved(declaration, (string?)declaration.Attribute("type"))) is { } known)
-                Walk(known.Declaration, known.Schema, false, true, false, 0, attributes, elements);
-        }
-        return [.. Once(attributes), .. Once(elements)];
+        var named = Find("complexType", Resolved(declaration, (string?)declaration.Attribute("type")));
+        var (type, home) = declaration.Element(XName.Get("complexType", Xsd)) is { } own ? (own, schema) : (named?.Declaration, named?.Schema);
+        pieces = 0;
+        var whole = type == null ? null : Held(type, home!, 0, attributes);
+        if (whole != null)
+            List(whole, false, false, elements);
+        var isOpen = pieces >= MostPieces || type == null && declaration.Element(XName.Get("simpleType", Xsd)) == null && TypeOf(node) == "anyType";
+        // What a restriction says of an attribute counts, and not what its base does.
+        var inside = new Inside(whole, [.. attributes.GroupBy(a => a.Name).Select(g => g.Last()),
+            // An element that several places of a type name comes more than once.
+            .. elements.GroupBy(n => n.Name).Select(g => g.Skip(1).Any() ? g.First() with { Repeats = true, Unplaced = true } : g.First())],
+            type?.Descendants(XName.Get("anyAttribute", Xsd)).Any() == true, isOpen);
+        insides.Add(declaration, inside);
+        return inside;
     }
 
-    /// <summary>An element that several places of a type name comes more than once.</summary>
-    static IEnumerable<SchemaNode> Once(List<SchemaNode> nodes) =>
-        nodes.GroupBy(n => n.Name).Select(g => g.Skip(1).Any() && !g.First().IsAttribute ? g.First() with { Repeats = true, Loose = true } : g.First());
+    static int Times(XElement piece, string name) => (string?)piece.Attribute(name) is not { } text ? 1
+        : text.Trim() == "unbounded" ? int.MaxValue : int.TryParse(text, NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out var times) ? times
+        : text.AsSpan().Trim().IndexOfAnyExceptInRange('0', '9') < 0 ? int.MaxValue : 1;
 
-    static bool Many(XElement particle) => (string?)particle.Attribute("maxOccurs") is { } most && most.Trim() is not ("0" or "1");
-
-    static bool Never(XElement particle) => (string?)particle.Attribute("maxOccurs") is { } most && most.Trim() == "0";
-
-    static bool Optional(XElement particle) => (string?)particle.Attribute("minOccurs") is { } least && least.Trim() == "0";
-
-    void Walk(XElement part, XElement schema, bool repeats, bool required, bool loose, int depth, List<SchemaNode> attributes, List<SchemaNode> elements)
+    /// <summary>What a type, or what adds to one, holds; its attributes are put into the list.</summary>
+    Piece? Held(XElement part, XElement schema, int depth, List<SchemaNode> attributes)
     {
-        if (depth > MaxSteps || elements.Count > 10_000 || attributes.Count > 10_000)
-            return;
+        Piece? held = null;
+        if (depth > MaxSteps)
+            return null;
         foreach (var child in part.Elements().Where(e => e.Name.NamespaceName == Xsd))
         {
             switch (child.Name.LocalName)
             {
-                case "element" when !Never(child):
-                    if (Declared(child, schema, "elementFormDefault") is { } element)
-                        elements.Add(element with { Repeats = repeats || Many(child), Required = required && !Optional(child), Loose = loose });
+                case "sequence" or "all" or "choice" or "group":
+                    held = Read(child, schema, depth + 1);
                     break;
-                case "sequence" or "all" or "choice" when !Never(child):
-                    // Of a choice none has to be there.
-                    Walk(child, schema, repeats || Many(child), required && !Optional(child) && child.Name.LocalName != "choice", loose || Many(child) || child.Name.LocalName != "sequence", depth + 1, attributes, elements);
-                    break;
-                case "group" when Find("group", Resolved(child, (string?)child.Attribute("ref"))) is { } group:
-                    Walk(group.Declaration, group.Schema, repeats || Many(child), required && !Optional(child), loose || Many(child), depth + 1, attributes, elements);
-                    break;
-                case "attribute" when (string?)child.Attribute("use") != "prohibited":
+                case "attribute" when (string?)child.Attribute("use") != "prohibited" && attributes.Count < MostPieces:
                     if (Declared(child, schema, "attributeFormDefault") is { } attribute)
                         attributes.Add(attribute with { Required = (string?)child.Attribute("use") == "required" });
                     break;
-                case "attributeGroup" when Find("attributeGroup", Resolved(child, (string?)child.Attribute("ref"))) is { } more:
-                    Walk(more.Declaration, more.Schema, repeats, required, loose, depth + 1, attributes, elements);
+                case "attributeGroup" when attributes.Count < MostPieces && Find("attributeGroup", Resolved(child, (string?)child.Attribute("ref"))) is { } more:
+                    Held(more.Declaration, more.Schema, depth + 1, attributes);
                     break;
                 case "complexContent" or "simpleContent":
-                    Walk(child, schema, repeats, required, loose, depth + 1, attributes, elements);
+                    held = Held(child, schema, depth + 1, attributes);
                     break;
                 case "extension" or "restriction":
                     // An extension adds to what its base holds; a restriction writes all it holds anew, but for the attributes.
-                    if (Find("complexType", Resolved(child, (string?)child.Attribute("base"))) is { } from)
-                        Walk(from.Declaration, from.Schema, repeats, required, loose, depth + 1, attributes, child.Name.LocalName == "extension" ? elements : []);
-                    Walk(child, schema, repeats, required, loose, depth + 1, attributes, elements);
+                    var under = Find("complexType", Resolved(child, (string?)child.Attribute("base"))) is { } from ? Held(from.Declaration, from.Schema, depth + 1, attributes) : null;
+                    var own = Held(child, schema, depth + 1, attributes);
+                    held = under == null || child.Name.LocalName == "restriction" ? own : own == null ? under : new Piece(PieceKind.Sequence, 1, 1, null, [under, own]);
                     break;
             }
         }
+        return held;
+    }
+
+    Piece? Read(XElement at, XElement schema, int depth)
+    {
+        if (depth > MaxSteps || ++pieces >= MostPieces)
+            return null;
+        var (least, most) = (Times(at, "minOccurs"), Times(at, "maxOccurs"));
+        switch (at.Name.LocalName)
+        {
+            case "element":
+                return Declared(at, schema, "elementFormDefault") is { } element ? new Piece(PieceKind.Element, least, most, element, []) : null;
+            case "any":
+                return new Piece(PieceKind.Any, least, most, null, []);
+            case "group":
+                var held = Find("group", Resolved(at, (string?)at.Attribute("ref"))) is { } group
+                    && group.Declaration.Elements().FirstOrDefault(e => e.Name.NamespaceName == Xsd && e.Name.LocalName is "sequence" or "all" or "choice") is { } body ? Read(body, group.Schema, depth + 1) : null;
+                return held == null ? null : held with { Least = least, Most = most };
+            case var name and ("sequence" or "all" or "choice"):
+                return new Piece(name == "choice" ? PieceKind.Choice : name == "all" ? PieceKind.All : PieceKind.Sequence, least, most, null,
+                    [.. at.Elements().Where(e => e.Name.NamespaceName == Xsd).Select(e => Read(e, schema, depth + 1)).OfType<Piece>()]);
+        }
+        return null;
+    }
+
+    static void List(Piece piece, bool repeats, bool unplaced, List<SchemaNode> elements)
+    {
+        repeats |= piece.Most > 1;
+        if (piece.Node is { } node)
+            elements.Add(node with { Repeats = repeats, Required = piece.Least > 0, Unplaced = unplaced });
+        // Of several elements that come again and again together no cell tells which belong to each other.
+        unplaced |= piece.Kind == PieceKind.Choice || piece.Most > 1 && piece.Parts is not [{ Kind: PieceKind.Element }];
+        foreach (var part in piece.Parts)
+            List(part, repeats, unplaced, elements);
     }
 
     /// <summary>What an element or attribute within a type is called, and where it is declared.</summary>
@@ -238,30 +362,9 @@ sealed class SchemaSet
     {
         if (type.Element(XName.Get("simpleContent", Xsd))?.Elements().FirstOrDefault(e => e.Name.LocalName is "extension" or "restriction") is { } content)
             return Type(Resolved(content, (string?)content.Attribute("base")), depth + 1);
-        return (string?)type.Attribute("mixed") is "true" or "1" ? "string" : null;
+        // An element with others among its text is bound to no cell (measured).
+        return null;
     }
-
-    /// <summary>Whether an element may hold others the schema does not name (any), or is of no type at all.</summary>
-    public bool IsOpen(SchemaNode node)
-    {
-        if (node.Declaration is not { } declaration)
-            return true;
-        var type = declaration.Element(XName.Get("complexType", Xsd));
-        if (type == null && Resolved(declaration, (string?)declaration.Attribute("type")) is { } name)
-            type = Find("complexType", name)?.Declaration;
-        return type?.Descendants().Any(e => e.Name.NamespaceName == Xsd && e.Name.LocalName is "any" or "anyAttribute") == true
-            || type == null && declaration.Element(XName.Get("simpleType", Xsd)) == null && TypeOf(node) == "anyType";
-    }
-
-    /// <summary>Whether what it holds is a list, or one of several types: a value that is none of <see cref="TypeOf"/> may be right then.</summary>
-    public bool IsMany(SchemaNode node) => SimpleOf(node) is { } type && type.Elements().Any(e => e.Name.NamespaceName == Xsd && e.Name.LocalName is "list" or "union");
-
-    XElement? SimpleOf(SchemaNode node) => node.Declaration?.Element(XName.Get("simpleType", Xsd))
-        ?? (node.Declaration is { } declaration && Find("simpleType", Resolved(declaration, (string?)declaration.Attribute("type"))) is { } known ? known.Declaration : null);
-
-    /// <summary>The values a type lists; none where it lists none.</summary>
-    public List<string> Choices(SchemaNode node) =>
-        SimpleOf(node)?.Element(XName.Get("restriction", Xsd))?.Elements(XName.Get("enumeration", Xsd)).Select(e => (string?)e.Attribute("value") ?? "").ToList() ?? [];
 
     // ---------------------------------------------------------------- a schema from a document
 
@@ -269,7 +372,7 @@ sealed class SchemaSet
     sealed class Seen
     {
         public string? Type;
-        public bool Repeats, Mixed;
+        public bool Repeats, Mixed, HasText;
         public readonly List<(XName Name, Seen Seen)> Attributes = [], Elements = [];
     }
 
@@ -291,73 +394,70 @@ sealed class SchemaSet
         {
             if (schemas.TryGetValue(space, out var known))
                 return known;
-            var made = new XElement(xsd + "schema", new XAttribute(XNamespace.Xmlns + "xsd", Xsd), space.Length > 0 ? new XAttribute("targetNamespace", space) : null,
-                space.Length > 0 ? new XAttribute(XNamespace.Xmlns + "ns0", space) : null, new XAttribute("xmlns", ""));
+            var made = new XElement(xsd + "schema", new XAttribute(XNamespace.Xmlns + "xsd", Xsd), space.Length > 0 ? new XAttribute("targetNamespace", space) : null);
             schemas.Add(space, made);
             return made;
         }
         var main = document.Name.NamespaceName;
         Schema(main).Add(Written(document.Name, root, main));
+        // A schema names the others it refers to, and at last itself, by prefixes of its own (ns0, ns1).
         foreach (var (space, schema) in schemas)
         {
-            var number = 0;
-            foreach (var other in schemas.Keys.Where(s => s != space && s.Length > 0))
-            {
-                schema.Add(new XAttribute(XNamespace.Xmlns + $"ns{(++number).ToString(CultureInfo.InvariantCulture)}", other));
-                schema.AddFirst(new XElement(xsd + "import", new XAttribute("namespace", other)));
-            }
+            var (used, number) = (schema.Descendants().Select(e => e.Annotation<XName>()?.NamespaceName).ToHashSet(), 0);
+            var others = schemas.Keys.Where(s => s != space && used.Contains(s)).ToList();
+            foreach (var named in others.Append(space).Where(s => s.Length > 0))
+                schema.Add(new XAttribute(XNamespace.Xmlns + $"ns{(number++).ToString(CultureInfo.InvariantCulture)}", named));
+            schema.ReplaceNodes(others.Select(o => new XElement(xsd + "import", o.Length > 0 ? new XAttribute("namespace", o) : null)), schema.Elements(xsd + "element"), schema.Elements(xsd + "attribute"));
         }
         // References are written with the prefixes their schema has now.
         foreach (var (at, name) in schemas.Values.SelectMany(s => s.Descendants()).Select(e => (e, e.Annotation<XName>())).Where(p => p.Item2 != null).ToList())
             at.SetAttributeValue("ref", (at.GetPrefixOfNamespace(name!.Namespace) is { } prefix ? prefix + ":" : "") + name.LocalName);
+        // Elements that hold nothing have an end of their own there.
+        foreach (var bare in schemas.Values.SelectMany(s => s.Descendants()).Where(e => e.IsEmpty))
+            bare.Value = "";
         return [.. schemas.Values];
 
-        XElement Written(XName name, Seen seen, string within)
+        // The declaration of an element: one of the schema's own, or one within another element, which has an order of its attributes as well (measured).
+        XElement Written(XName name, Seen seen, string within, XAttribute?[]? times = null)
         {
-            var element = new XElement(xsd + "element", new XAttribute("nillable", "true"), new XAttribute("name", name.LocalName));
-            if (seen.Elements.Count == 0 && seen.Attributes.Count == 0)
-            {
-                element.Add(new XAttribute("type", "xsd:" + (seen.Type ?? "string")));
+            var isPlain = seen.Elements.Count == 0 && seen.Attributes.Count == 0;
+            var element = new XElement(xsd + "element", times, new XAttribute("nillable", "true"), isPlain ? new XAttribute("type", "xsd:" + (seen.Type ?? "string")) : null, new XAttribute("name", name.LocalName),
+                times == null ? null : new XAttribute("form", within.Length > 0 ? "qualified" : "unqualified"));
+            if (isPlain)
                 return element;
-            }
             var type = new XElement(xsd + "complexType");
             element.Add(type);
-            var attributes = seen.Attributes.Select(a => Attribute(a.Name, a.Seen, within)).ToList();
+            var attributes = seen.Attributes.Select(a => Attribute(a.Name, a.Seen)).ToList();
             if (seen.Elements.Count == 0)
             {
-                type.Add(new XElement(xsd + "simpleContent", new XElement(xsd + "extension", new XAttribute("base", "xsd:" + (seen.Type ?? "string")), attributes)));
+                type.Add(seen.HasText ? new XElement(xsd + "simpleContent", new XElement(xsd + "extension", new XAttribute("base", "xsd:" + (seen.Type ?? "string")), attributes)) : attributes);
                 return element;
             }
             var list = new XElement(xsd + "sequence", new XAttribute("minOccurs", "0"), seen.Mixed ? new XAttribute("maxOccurs", "unbounded") : null);
             foreach (var (child, inner) in seen.Elements)
             {
-                XElement made;
+                XAttribute?[] often = [new("minOccurs", "0"), inner.Repeats ? new("maxOccurs", "unbounded") : null];
                 if (child.NamespaceName == within)
                 {
-                    made = Written(child, inner, within);
-                    made.Add(new XAttribute("form", within.Length > 0 ? "qualified" : "unqualified"));
+                    list.Add(Written(child, inner, within, often));
+                    continue;
                 }
-                else
-                {
-                    var other = Schema(child.NamespaceName);
-                    if (!other.Elements(xsd + "element").Any(e => (string?)e.Attribute("name") == child.LocalName))
-                        other.Add(Written(child, inner, child.NamespaceName));
-                    made = new XElement(xsd + "element");
-                    made.AddAnnotation(child);
-                }
-                made.Add(new XAttribute("minOccurs", "0"), inner.Repeats ? new XAttribute("maxOccurs", "unbounded") : null);
+                // What an element of another namespace holds is written first, and so are the schemas of what is in it.
+                var (whole, made) = (Written(child, inner, child.NamespaceName), new XElement(xsd + "element", often));
+                var other = Schema(child.NamespaceName);
+                if (!other.Elements(xsd + "element").Any(e => (string?)e.Attribute("name") == child.LocalName))
+                    other.Add(whole);
+                made.AddAnnotation(child);
                 list.Add(made);
             }
             type.Add(list, attributes);
             return element;
         }
 
-        XElement Attribute(XName name, Seen seen, string within)
+        XElement Attribute(XName name, Seen seen)
         {
             if (name.NamespaceName.Length == 0)
                 return new XElement(xsd + "attribute", new XAttribute("name", name.LocalName), new XAttribute("form", "unqualified"), new XAttribute("type", "xsd:" + (seen.Type ?? "string")));
-            if (name.NamespaceName == within)
-                return new XElement(xsd + "attribute", new XAttribute("name", name.LocalName), new XAttribute("form", "qualified"), new XAttribute("type", "xsd:" + (seen.Type ?? "string")));
             var other = Schema(name.NamespaceName);
             if (!other.Elements(xsd + "attribute").Any(e => (string?)e.Attribute("name") == name.LocalName))
                 other.Add(new XElement(xsd + "attribute", new XAttribute("name", name.LocalName), new XAttribute("type", "xsd:" + (seen.Type ?? "string"))));
@@ -372,7 +472,10 @@ sealed class SchemaSet
         foreach (var attribute in element.Attributes().Where(a => !a.IsNamespaceDeclaration && a.Name.Namespace != XNamespace.Xml && a.Name.NamespaceName != "http://www.w3.org/2001/XMLSchema-instance"))
             Add(seen.Attributes, attribute.Name).Type = Common(Known(seen.Attributes, attribute.Name), attribute.Value);
         if (!element.HasElements)
+        {
             seen.Type = Common(seen.Type, element.Value);
+            seen.HasText |= element.Value.Length > 0;
+        }
         var here = new HashSet<XName>();
         XName? before = null;
         foreach (var child in element.Elements())

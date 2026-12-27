@@ -127,7 +127,9 @@ sealed class MapPart(Workbook book)
             root.Add(new XElement(main + "Map", new XAttribute("ID", id), new XAttribute("Name", free), new XAttribute("RootElement", rootElement.LocalName), new XAttribute("SchemaID", first!),
                 new XAttribute("ShowImportExportValidationErrors", "false"), new XAttribute("AutoFit", "true"), new XAttribute("Append", "false"), new XAttribute("PreserveSortAFLayout", "true"), new XAttribute("PreserveFormat", "true")));
         });
-        // The namespace of its root has a prefix from then on, whether anything is bound or not (measured).
+        // The namespaces of its schemas have a prefix from then on, whether anything is bound or not (measured).
+        foreach (var space in schemas.Select(s => (string?)s.Attribute("targetNamespace")).OfType<string>())
+            Path([new Step(XName.Get(rootElement.LocalName, space), false)]);
         Path([new Step(rootElement, false)]);
         return id;
     }

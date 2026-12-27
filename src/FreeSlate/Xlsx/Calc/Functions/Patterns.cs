@@ -175,6 +175,31 @@ static partial class Functions
             refused = Torn;
             return null;
         }
+        var compiled = Compiled(pattern, caseless);
+        if (compiled is PcreProgram program)
+            return program;
+        refused = compiled is string what ? a.E.NotAvailable(what) : Behind(CellError.Value, 63);
+        return null;
+    }
+
+    /// <summary>Whether a pattern is somewhere in a text; null where it cannot be read, or takes more tries than there are.</summary>
+    internal static bool? IsMatch(string pattern, string text)
+    {
+        if (!IsWellFormed(pattern) || !IsWellFormed(text) || Compiled(pattern, false) is not PcreProgram program)
+            return null;
+        try
+        {
+            return new PcreMachine(program, text).Search(0, false, false) != null;
+        }
+        catch (PcreRunaway)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The program of a pattern, from the cache where it was used lately; what is missing where the engine lacks something it needs; an error where it is none.</summary>
+    static object Compiled(string pattern, bool caseless)
+    {
         object compiled;
         lock (PatternCache)
             PatternCache.TryGetValue((pattern, caseless), out compiled!);
@@ -199,10 +224,7 @@ static partial class Functions
                 PatternCache[(pattern, caseless)] = compiled;
             }
         }
-        if (compiled is PcreProgram program)
-            return program;
-        refused = compiled is string what ? a.E.NotAvailable(what) : Behind(CellError.Value, 63);
-        return null;
+        return compiled;
     }
 
     /// <summary>Whether a text has no half of a surrogate pair alone (PCRE2 refuses such a text in UTF mode).</summary>

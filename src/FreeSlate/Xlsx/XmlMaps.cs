@@ -168,6 +168,49 @@ public sealed class XmlMap : IEquatable<XmlMap>
 
     internal XmlImportResult Import(XElement document, bool? overwrite) => XmlImporter.Import(book, this, document, overwrite ?? !AppendOnImport);
 
+    /// <summary>Whether a path leads to something of the map's schema a cell can be bound to.</summary>
+    internal bool HasPath(string path, string? namespaces) =>
+        part.SetOf(Element) is var schemas && part.Steps(path, namespaces) is { } steps && XmlBindings.Find(schemas, this, steps, out _) is { } node && schemas.TypeOf(node) != null;
+
+    /// <summary>
+    /// Whether the cells and tables bound to the map make a document (Developer, Export). They do not where nothing is bound, where a list within a list is, a
+    /// table has an element that comes only once or elements of several lists, a list is spread over several tables, or an element is one of a choice.
+    /// </summary>
+    public bool IsExportable => ExportProblem == null;
+
+    /// <summary>Why the map cannot be exported, for the user to read ("Verify Map for Export"); null where it can be.</summary>
+    public string? ExportProblem
+    {
+        get
+        {
+            _ = Element;
+            return XmlExporter.Problem(book, this);
+        }
+    }
+
+    /// <summary>
+    /// What the cells and tables bound to the map hold, as a document of its schema: elements and attributes in the order of the schema, a list with an element
+    /// for every row of its table, hidden ones too. Numbers and days are written as the schema's types have them, whatever they look like in the cells; an empty
+    /// cell is no element where the schema does not ask for one.
+    /// </summary>
+    /// <param name="fits">Whether the document fits the schema. It is written either way, as Excel does.</param>
+    /// <exception cref="InvalidOperationException">The map cannot be exported (<see cref="ExportProblem"/>), or none of its tables has a row.</exception>
+    /// <exception cref="FormatException">A cell has a character that XML does not allow.</exception>
+    public string Export(out bool fits)
+    {
+        _ = Element;
+        return XmlExporter.Write(book, this, false, out fits);
+    }
+
+    /// <summary>The same as the bytes of a file, in UTF-8.</summary>
+    /// <param name="fits">Whether the document fits the schema.</param>
+    /// <exception cref="InvalidOperationException">As for the text.</exception>
+    public byte[] ExportFile(out bool fits)
+    {
+        _ = Element;
+        return System.Text.Encoding.UTF8.GetBytes(XmlExporter.Write(book, this, true, out fits));
+    }
+
     /// <summary>The connection the map gets its document through; null for a map that was filled from a text.</summary>
     public WorkbookConnection? Connection => SheetSections.Number(Binding(Element), "ConnectionID") is { } id ? book.Connections.Find((int)id) : null;
 
