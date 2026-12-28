@@ -771,7 +771,7 @@ public sealed partial class PresentationDocument : IEditableDocument
     static Raw Parse(Slide slide)
     {
         var text = new PartText(slide.Bytes);
-        var xml = XDocument.Parse(text.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
+        var xml = BoundedXml.Parse(text.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
         if (xml.Root?.Name != Ns.P + "sld")
             throw new NotSupportedException("The slide's part is not in the transitional names of PresentationML (a strict presentation).");
         return new Raw(text, xml);

@@ -30,7 +30,7 @@ public sealed partial class Workbook : IDisposable
         if (!package.Exists(part))
             throw new InvalidDataException($"The file is no workbook: its main part {part} is missing.");
         using (var stream = new MemoryStream(package.ReadBytes(part), false))
-            markup = XDocument.Load(stream, LoadOptions.PreserveWhitespace);
+            markup = BoundedXml.Load(stream, LoadOptions.PreserveWhitespace);
         var root = markup.Root!;
         var main = root.Name.Namespace;
         if (root.Name.LocalName != "workbook")

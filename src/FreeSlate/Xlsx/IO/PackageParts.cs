@@ -22,7 +22,7 @@ static class PackageParts
         if (bytes == null)
             return empty();
         using var stream = new MemoryStream(bytes, false);
-        return XDocument.Load(stream);
+        return BoundedXml.Load(stream);
     }
 
     public static byte[] Bytes(XDocument document)

@@ -83,7 +83,7 @@ public sealed class OpcPackage : IDisposable
         defaults.Clear();
         overrides.Clear();
         using var s = new MemoryStream(ReadBytes(ContentTypesPart), false);
-        var doc = XDocument.Load(s);
+        var doc = BoundedXml.Load(s);
         foreach (var d in doc.Root!.Elements(XName.Get("Default", ContentTypesNs)))
             defaults[(string?)d.Attribute("Extension") ?? ""] = (string?)d.Attribute("ContentType") ?? "";
         foreach (var o in doc.Root!.Elements(XName.Get("Override", ContentTypesNs)))
@@ -381,7 +381,7 @@ public sealed class OpcPackage : IDisposable
         using var stream = replaced.TryGetValue(partName, out var bytes) ? new MemoryStream(bytes, false)
             : removed.Contains(partName) ? throw new KeyNotFoundException($"The part {partName} was taken away.")
             : kept.TryGetValue(partName, out var read) ? new MemoryStream(read, false) : entries[partName].Open();
-        return Strict.Transition(XDocument.Load(stream, lines ? LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo : LoadOptions.PreserveWhitespace));
+        return Strict.Transition(BoundedXml.Load(stream, lines ? LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo : LoadOptions.PreserveWhitespace));
     }
 
     public string ContentType(string partName)
@@ -413,7 +413,7 @@ public sealed class OpcPackage : IDisposable
         if (Original(RelationshipsPart(partName)) is not { } bytes)
             return [];
         using var stream = new MemoryStream(bytes, writable: false);
-        return Parsed(partName, Strict.Transition(XDocument.Load(stream)));
+        return Parsed(partName, Strict.Transition(BoundedXml.Load(stream)));
     }
 
     /// <summary>The relationships a part's relationships part lists, their targets resolved against the part's folder.</summary>

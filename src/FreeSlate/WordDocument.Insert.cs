@@ -449,7 +449,7 @@ public sealed partial class WordDocument
     static XDocument Xml(byte[] bytes)
     {
         using var stream = new MemoryStream(bytes, writable: false);
-        return XDocument.Load(stream, LoadOptions.PreserveWhitespace);
+        return BoundedXml.Load(stream, LoadOptions.PreserveWhitespace);
     }
 
     static byte[] Bytes(XDocument document)

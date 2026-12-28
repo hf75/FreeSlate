@@ -24,7 +24,7 @@ sealed class Stretch
     public Stretch(string head, string text, string tail, Func<XElement, int> where)
     {
         Text = new PartText(head + text + tail);
-        Xml = XDocument.Parse(Text.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
+        Xml = BoundedXml.Parse(Text.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
         foreach (var element in Xml.Descendants())
             starts.TryAdd(Text.Start(element), element);
         (this.where, this.head, this.tail) = (where, head.Length, tail.Length);
@@ -42,7 +42,7 @@ sealed class Stretch
         read != null && where(read) is var at and >= 0 && starts.TryGetValue(at, out var found) && found.Name.LocalName == read.Name.LocalName ? found : null;
 
     /// <summary>Another text of the stretch's own parsed within the tags around it.</summary>
-    public XDocument Parsed(string own) => XDocument.Parse(Text.Text[..head] + own + Text.Text[^tail..]);
+    public XDocument Parsed(string own) => BoundedXml.Parse(Text.Text[..head] + own + Text.Text[^tail..]);
 
     /// <summary>The stretch's own text with the given elements (of Xml) written anew in their places, each with what follows it.</summary>
     public string Written(IEnumerable<(XElement Element, IEnumerable<XElement> Written)> elements) =>

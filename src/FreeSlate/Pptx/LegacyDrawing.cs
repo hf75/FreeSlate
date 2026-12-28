@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using FreeSlate.Opc;
 
 namespace FreeSlate.Pptx;
 
@@ -250,7 +251,7 @@ public static partial class LegacyDrawing
         catch (System.Xml.XmlException)
         {
             var text = System.Text.Encoding.UTF8.GetString(presentation.Package.ReadBytes(part));
-            try { return XDocument.Parse(UnclosedBreak().Replace(text, "<br/>")); }
+            try { return BoundedXml.Parse(UnclosedBreak().Replace(text, "<br/>")); }
             catch (System.Xml.XmlException) { return null; }
         }
     }

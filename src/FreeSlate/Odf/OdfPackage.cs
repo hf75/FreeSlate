@@ -88,6 +88,29 @@ sealed class OdfPackage : IDisposable
             || Lists(bytes, "content.xml"u8) && (Lists(bytes, "mimetype"u8) || Lists(bytes, "META-INF/manifest.xml"u8)));
     }
 
+    /// <summary>What kind of document the bytes of a package hold, by the type at its beginning or, where that stands elsewhere, by what is in it.</summary>
+    public static OdfKind KindIn(byte[] bytes)
+    {
+        if (!IsPackage(bytes))
+            return OdfKind.Unknown;
+        if (bytes.AsSpan(30).StartsWith("mimetype"u8) && bytes.AsSpan(38, Math.Min(bytes.Length, 160) - 38) is var head && head.IndexOf("application/vnd.oasis.opendocument."u8) is >= 0 and var at)
+        {
+            var end = at + 35;
+            while (end < head.Length && (char.IsAsciiLetterLower((char)head[end]) || head[end] == '-'))
+                end++;
+            return KindOf(Encoding.ASCII.GetString(head[at..end]));
+        }
+        try
+        {
+            using var package = Open(bytes);
+            return KindOf(package.MediaType);
+        }
+        catch (Exception e) when (e is InvalidDataException or PasswordException)
+        {
+            return OdfKind.Unknown;
+        }
+    }
+
     /// <summary>Whether the directory at an archive's end names an entry.</summary>
     static bool Lists(ReadOnlySpan<byte> bytes, ReadOnlySpan<byte> name)
     {
@@ -273,14 +296,14 @@ sealed class OdfPackage : IDisposable
         DtdProcessing = DtdProcessing.Ignore, XmlResolver = null, IgnoreComments = true, IgnoreProcessingInstructions = true, CheckCharacters = false,
     };
 
-    public static XmlReader Reader(byte[] bytes) => XmlReader.Create(new MemoryStream(bytes, writable: false), Settings);
+    public static XmlReader Reader(byte[] bytes) => new BoundedXml(XmlReader.Create(new MemoryStream(bytes, writable: false), Settings));
 
     /// <summary>An entry as XML, its white space kept.</summary>
     public static XDocument Xml(byte[] bytes)
     {
         try
         {
-            using var reader = XmlReader.Create(new MemoryStream(bytes, writable: false), Lenient);
+            using var reader = new BoundedXml(XmlReader.Create(new MemoryStream(bytes, writable: false), Lenient));
             return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
         }
         catch (XmlException) when (Array.Exists(OdfNs.Usual, n => bytes.AsSpan().IndexOf(System.Text.Encoding.UTF8.GetBytes("xmlns:" + n.Prefix + "=")) < 0))
@@ -289,7 +312,7 @@ sealed class OdfPackage : IDisposable
             var known = new XmlNamespaceManager(new NameTable());
             foreach (var (prefix, name) in OdfNs.Usual)
                 known.AddNamespace(prefix, name.NamespaceName);
-            using var reader = XmlReader.Create(new MemoryStream(bytes, writable: false), Lenient, new XmlParserContext(null, known, null, XmlSpace.None));
+            using var reader = new BoundedXml(XmlReader.Create(new MemoryStream(bytes, writable: false), Lenient, new XmlParserContext(null, known, null, XmlSpace.None)));
             return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
         }
     }

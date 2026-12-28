@@ -34,9 +34,9 @@ sealed class BodyStream : IDisposable
     {
         this.prepare = prepare;
         // As XDocument.Load reads (see OpcPackage.ReadXml): whitespace kept, a DTD parsed but nothing resolved.
-        reader = XmlReader.Create(new MemoryStream(bytes, false),
-            new XmlReaderSettings { DtdProcessing = DtdProcessing.Parse, MaxCharactersFromEntities = 10_000_000, XmlResolver = null });
-        info = (IXmlLineInfo)reader;
+        var bounded = new BoundedXml(XmlReader.Create(new MemoryStream(bytes, false), BoundedXml.Settings(LoadOptions.PreserveWhitespace)));
+        reader = bounded;
+        info = bounded;
         reader.MoveToContent();
         root = Start();
         Document.Add(root);
