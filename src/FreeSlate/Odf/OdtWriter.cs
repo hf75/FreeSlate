@@ -71,25 +71,34 @@ sealed partial class OdtWriter
     {
         static XElement Item(string name, bool value) => new(OdfNs.Config + "config-item", new XAttribute(OdfNs.Config + "name", name), new XAttribute(OdfNs.Config + "type", "boolean"), value ? "true" : "false");
         var profile = context.Profile;
+        var modern = context.CompatibilityMode >= 15;
         string[] yes =
         [
-            "AddExternalLeading", "AddFrameOffsets", "AddParaLineSpacingToTableCells", "AddParaSpacingToTableCells", "AddParaTableSpacingAtStart", "AddVerticalFrameOffsets", "AlignTabStopPosition",
+            "AddParaLineSpacingToTableCells", "AddParaSpacingToTableCells", "AddParaTableSpacingAtStart", "AddVerticalFrameOffsets", "AlignTabStopPosition",
             "ApplyParagraphMarkFormatToNumbering", "ApplyParagraphMarkFormatToEmptyLineAtEndOfParagraph", "AutoFirstLineIndentDisregardLineSpace", "BackgroundParaOverDrawings", "ClippedPictures", "CollapseEmptyCellPara",
-            "ConsiderTextWrapOnObjPos", "DisableOffPagePositioning", "DropCapPunctuation", "FloattableNomargins", "FootnoteInColumnToPageEnd", "FrameAutowidthWithMorePara", "HeaderSpacingBelowLastPara",
-            "IgnoreHiddenCharsForLineCalculation", "IgnoreTabsAndBlanksForLineCalculation", "InvertBorderSpacing", "MathBaselineAlignment", "MinRowHeightInclBorder", "MsWordCompGridMetrics", "MsWordCompTrailingBlanks",
-            "NoClippingWithWrapPolygon", "NoGapAfterNoteNumber", "NoNumberingShowFollowBy", "PropLineSpacingShrinksFirstLine", "SurroundTextWrapSmall", "TabOverMargin", "TabOverSpacing", "TabOverflow", "TableRowKeep",
+            "ConsiderTextWrapOnObjPos", "ContinuousEndnotes", "DisableOffPagePositioning", "DoNotMirrorRtlDrawObjs", "DropCapPunctuation", "EmptyDbFieldHidesPara", "FootnoteInColumnToPageEnd",
+            "FrameAutowidthWithMorePara", "HeaderSpacingBelowLastPara",
+            "IgnoreHiddenCharsForLineCalculation", "IgnoreTabsAndBlanksForLineCalculation", "MathBaselineAlignment", "MinRowHeightInclBorder", "MsWordCompGridMetrics", "MsWordCompTrailingBlanks",
+            "NoClippingWithWrapPolygon", "NoGapAfterNoteNumber", "NoNumberingShowFollowBy", "PaintHellOverHeaderFooter", "PropLineSpacingShrinksFirstLine", "SurroundTextWrapSmall",
+            "TabAtLeftIndentForParagraphsInList", "TabOverSpacing", "TabOverflow", "TableRowKeep",
             "TreatSingleColumnBreakAsPageBreak", "UnbreakableNumberings",
         ];
         string[] no =
         [
-            "ApplyTextAttrToEmptyLineAtEndOfParagraph", "ClipAsCharacterAnchoredWriterFlyFrames", "ContinuousEndnotes", "DoNotCaptureDrawObjsOnPage", "DoNotResetParaAttrsForNumFont", "IgnoreFirstLineIndentInNumbering",
-            "OutlineLevelYieldsNumbering", "SmallCapsPercentage66", "StylesNoDefault", "SubtractFlysAnchoredAtFlys", "TabsRelativeToIndent", "UnxForceZeroExtLeading", "UseFormerLineSpacing", "UseFormerObjectPositioning",
+            "ApplyTextAttrToEmptyLineAtEndOfParagraph", "ClipAsCharacterAnchoredWriterFlyFrames", "DoNotCaptureDrawObjsOnPage", "DoNotResetParaAttrsForNumFont", "HyphenateURLs", "IgnoreFirstLineIndentInNumbering", "InvertBorderSpacing",
+            "ListLabelAlignmentIgnoresDirection", "OutlineLevelYieldsNumbering", "SmallCapsPercentage66", "StylesNoDefault", "SubtractFlysAnchoredAtFlys", "TabsRelativeToIndent", "UnxForceZeroExtLeading", "UseFormerLineSpacing", "UseFormerObjectPositioning",
             "UseFormerTextWrapping", "UseOldNumbering", "UseOldPrinterMetrics",
         ];
         var items = new List<(string Name, bool Value)>([.. yes.Select(n => (n, true)), .. no.Select(n => (n, false)), ("AddParaTableSpacing", profile.AddsSpacing), ("DoNotJustifyLinesWithManualBreak", !profile.ExpandsLineBreaks),
-            ("EmbedFonts", context.Carried.Count > 0), ("GutterAtTop", context.Settings.Child("gutterAtTop").OnOff() == true)]);
+            ("EmbedFonts", context.Carried.Count > 0), ("GutterAtTop", context.Settings.Child("gutterAtTop").OnOff() == true),
+            // What Word does since its version of 2013, and did before.
+            ("JustifyLinesWithShrinking", modern), ("AddFrameOffsets", !modern), ("HiddenParagraphMarkPerLineProperties", !modern), ("MsWordCompMinLineHeightByFly", !modern), ("TabOverMargin", !modern),
+            ("AddExternalLeading", !context.Compat("noLeading")), ("AdjustTableLineHeightsToGridHeight", context.Compat("adjustLineHeightInTable")),
+            ("BalanceSpacesAndIdeographicSpaces", context.Compat("balanceSingleByteDoubleByteWidth")), ("MsWordUlTrailSpace", context.Compat("ulTrailSpace"))]);
         return new XElement(OdfNs.Office + "settings", new XElement(OdfNs.Config + "config-item-set", new XAttribute(OdfNs.Config + "name", "ooo:configuration-settings"),
             items.OrderBy(i => i.Name, StringComparer.Ordinal).Select(i => Item(i.Name, i.Value)),
+            // Without this word a program may lay the text out by the resolution of the printer it finds, and ask that printer for every font.
+            new XElement(OdfNs.Config + "config-item", new XAttribute(OdfNs.Config + "name", "PrinterIndependentLayout"), new XAttribute(OdfNs.Config + "type", "string"), "high-resolution"),
             Compatibility() is { } words ? new XElement(OdfNs.Config + "config-item", new XAttribute(OdfNs.Config + "name", OdfWords.Compatibility), new XAttribute(OdfNs.Config + "type", "string"), words) : null));
     }
 
@@ -211,7 +220,7 @@ sealed partial class OdtWriter
                 CharacterIndents(format, style.Id);
                 baseLines = baseLines.With(IndentsOf(num, at));
             }
-            var (allLines, letters) = (Lines(format), Letters(styles.Run(style.Id, null, null)));
+            var (allLines, letters) = (Lines(format, listed: listed != null), Letters(styles.Run(style.Id, null, null)));
             letters.Say("hyphens", Hyphens(format));
             var less = allLines.Less(baseLines);
             var outline = format.OutlineLevel is >= 0 and <= 8 and var deep ? deep + 1 : (int?)null;

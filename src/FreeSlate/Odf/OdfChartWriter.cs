@@ -137,6 +137,12 @@ sealed class OdfChartWriter
     static XElement Cell(string words, List<string>? levels = null) => new(T("table-cell"), words.Length > 0 ? new XAttribute(OdfNs.Office + "value-type", "string") : null, Paragraph(words),
         levels != null ? new XElement(OdfNs.Text + "list", levels.Select(l => new XElement(OdfNs.Text + "list-item", Paragraph(l)))) : null);
 
+    static XElement Counted(XElement cell, double number)
+    {
+        cell.Add(new XAttribute(Ns.C + "v", Real(number)));
+        return cell;
+    }
+
     static XElement Paragraph(string words)
     {
         var spaced = true;
@@ -193,6 +199,9 @@ sealed class OdfChartWriter
             {
                 // Files that count from 1904 name days that stand elsewhere here.
                 var shift = model.Date1904 && NumberFormat.Parse(axis?.OwnFormat ?? format).IsDateTime ? ChartModel.From1904 : 0;
+                // LibreOffice takes numbers for days: those that are only names, such as years, stand as words, and for this engine as numbers too.
+                if (axis?.Kind != "dateAx")
+                    return Column("", [.. days.Select((d, i) => d == null || looks.Category(named, i) is not { Length: > 0 } shown ? Cell(d + shift) : Counted(Cell(shown), d.Value + shift))]).Cells;
                 return Column("", [.. days.Select(d => Cell(d + shift))]).Cells;
             }
         }
@@ -507,8 +516,13 @@ sealed class OdfChartWriter
                 said.Add(new XAttribute(OdfNs.Style + "direction", "ttb"));
             var code = looks.Format(axis);
             // Its cells say nothing of how their numbers are shown.
-            said.Add(Say("link-data-style-to-source", code is null or "General"));
-            format = Format(unit == 1 || code != null && !NumberFormat.Parse(code).IsGeneral ? code : "0.0", unit: unit);
+            // An axis of dates shows bare numbers as dates where nothing is said.
+            var dated = dimension == "x" && axis.Kind == "dateAx" && code is null or "General";
+            said.Add(Say("link-data-style-to-source", code is null or "General" && !dated));
+            format = Format(dated ? "0" : unit == 1 || code != null && !NumberFormat.Parse(code).IsGeneral ? code : "0.0", unit: unit);
+            // Categories stand between the ticks where the other axis says so: with bars they always do.
+            if (dimension == "x" && names != null && other is { IsValue: true } && other.CrossBetween != "midCat" && !groups.Exists(g => g.IsBar))
+                said.Add(new XAttribute(OdfNs.Loext + "major-origin", "0.5"));
         }
         if (dimension == "y" && groups.Find(g => g.IsBar) is { } bars)
         {

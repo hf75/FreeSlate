@@ -20,6 +20,9 @@ sealed partial class OdfShapeWriter
     /// <summary>The page whose shapes are written now.</summary>
     Sheet sheet = null!;
 
+    /// <summary>Whether lines are as high as the size of their letters says, whatever their font: so PowerPoint has them.</summary>
+    public bool Even { get; init; }
+
     public OdfShapeWriter(OdfOutput output, PresentationContext context)
     {
         (this.output, this.context, paint) = (output, context, new OdfPaintWriter(output));
@@ -262,7 +265,7 @@ sealed partial class OdfShapeWriter
         // A frame whose lines do not break takes their width everywhere but in Office: only one that has it anyhow is a frame.
         var frame = plain && words != null && (held || shape.Element(Ns.P + "nvSpPr")?.Element(Ns.P + "cNvSpPr").Bool("txBox") == true && !(single && !grows)) && Turned(shape, words, look) is null;
         var properties = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(line ? Fill.None : look.Fill, width, height, look.Turn, look.Mirrored), paint.Line(look.Outline, ends || line),
-            OdfPaintWriter.Effects(look.Effects, colors, look.Turn, look.Mirrored), words != null ? Body(words, frame, Unseen(shape, look), Spare(shape)) : null, Decorative(shape));
+            OdfPaintWriter.Effects(look.Effects, colors, look.Turn, look.Mirrored), words != null ? Body(words, frame, Unseen(shape, look), Spare(shape)) : null, words != null ? Upright(words.Attribute("vert")) : null, Decorative(shape));
         var direction = words != null ? Direction(words) : null;
         if (frame)
         {
@@ -319,15 +322,19 @@ sealed partial class OdfShapeWriter
     static XAttribute? Decorative(XElement shape) =>
         SlideRenderer.Identity(shape)?.Descendants().FirstOrDefault(e => e.Name.LocalName == "decorative").Bool("val") == true ? new XAttribute(OdfNs.Loext + "decorative", "true") : null;
 
-    /// <summary>The way the lines run, where they do not run across: the shape's style says it as if it were its paragraphs'.</summary>
-    static XElement? Direction(TextRenderer.Looks words) => words.Attribute("vert") switch
+    /// <summary>The way the lines run, where they do not run across, and how high they are: the shape's style says it as if it were its paragraphs'.</summary>
+    XElement? Direction(TextRenderer.Looks words)
     {
-        "vert" => new XElement(OdfNs.Style + "paragraph-properties", new XAttribute(OdfNs.Style + "writing-mode", "sideways-rl"), new XAttribute(OdfNs.Loext + "writing-mode", "tb-rl90")),
-        "vert270" => new XElement(OdfNs.Style + "paragraph-properties", new XAttribute(OdfNs.Style + "writing-mode", "sideways-lr"), new XAttribute(OdfNs.Loext + "writing-mode", "bt-lr")),
-        "eaVert" or "wordArtVert" or "wordArtVertRtl" => new XElement(OdfNs.Style + "paragraph-properties", new XAttribute(OdfNs.Style + "writing-mode", "tb-rl")),
-        "mongolianVert" => new XElement(OdfNs.Style + "paragraph-properties", new XAttribute(OdfNs.Style + "writing-mode", "tb-lr")),
-        _ => null,
-    };
+        XAttribute[] runs = words.Attribute("vert") switch
+        {
+            "vert" => [new XAttribute(OdfNs.Style + "writing-mode", "sideways-rl"), new XAttribute(OdfNs.Loext + "writing-mode", "tb-rl90")],
+            "vert270" => [new XAttribute(OdfNs.Style + "writing-mode", "sideways-lr"), new XAttribute(OdfNs.Loext + "writing-mode", "bt-lr")],
+            "eaVert" or "wordArtVert" or "wordArtVertRtl" => [new XAttribute(OdfNs.Style + "writing-mode", "tb-rl")],
+            "mongolianVert" => [new XAttribute(OdfNs.Style + "writing-mode", "tb-lr")],
+            _ => [],
+        };
+        return runs.Length > 0 || Even ? new XElement(OdfNs.Style + "paragraph-properties", runs, Even ? new XAttribute(OdfNs.Style + "font-independent-line-spacing", "true") : null) : null;
+    }
 
     /// <summary>How far a text is shrunk to its shape, which the shape itself says.</summary>
     static IEnumerable<XAttribute> Scale(TextRenderer.Looks words)

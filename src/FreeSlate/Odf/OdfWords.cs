@@ -32,6 +32,7 @@ sealed partial class OdfWords
     {
         (this.document, styles, byOffice) = (document, document.Styles, document.ByOffice);
         tabsFromIndent = !byOffice && document.Setting("TabsRelativeToIndent") != "false";
+        linesOutside = !byOffice && !document.Ours && document.Setting("InvertBorderSpacing") == "true";
         kerned = !byOffice && document.Package is { Flat: true };
         compatibility = document.Ours ? document.Setting(Compatibility)?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => char.IsAsciiLetter(w[0]) && w.All(c => char.IsAsciiLetterOrDigit(c) || c is '=' or '-' or '.')).ToArray() ?? [] : [];
         older = compatibility.FirstOrDefault(w => w.StartsWith("compatibilityMode=", StringComparison.Ordinal)) is { } mode && OdfUnits.Whole(mode[18..]) is < 15;
@@ -399,6 +400,14 @@ sealed partial class OdfWords
 
     /// <summary>Whether the distance above a paragraph also counts where nothing stands before it on its page, in its cell or frame.</summary>
     bool SpacesStart => byOffice || document.Setting("AddParaTableSpacingAtStart") != "false";
+
+    /// <summary>
+    /// Whether nothing of the space above a paragraph counts at the top of the page a break leads to, as in Word since its version of
+    /// 2013; and whether what is more than the paragraph before has below it counts there, as in Word before: LibreOffice goes by these
+    /// rules in texts that came from Word, which it tells by how they treat tabs beyond the margin (measured with its version 26.8).
+    /// </summary>
+    bool BreaksDrop => !byOffice && document.Setting("TabOverSpacing") == "true" && document.Setting("TabOverMargin") != "true";
+    bool BreaksOverlap => !byOffice && document.Setting("TabOverMargin") == "true" && !Sums;
 
     /// <summary>The direction a section, cell or frame gives its text; null where it leaves that to what stands around it.</summary>
     static bool? Runs(OdfLook look) => look[Style("writing-mode")] switch { "rl-tb" or "rl" => true, "lr-tb" or "lr" => false, _ => null };

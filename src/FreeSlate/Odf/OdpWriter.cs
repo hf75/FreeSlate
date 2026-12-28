@@ -51,7 +51,7 @@ sealed partial class OdpWriter
                 : "page" + (names.Count + 1).ToString(CultureInfo.InvariantCulture);
             names.Add(names.Contains(name) ? name + "_" + names.Count.ToString(CultureInfo.InvariantCulture) : name);
         }
-        shapes = new OdfShapeWriter(output, context) { SlideName = number => number >= 1 && number <= names.Count ? names[number - 1] : null };
+        shapes = new OdfShapeWriter(output, context) { Even = true, SlideName = number => number >= 1 && number <= names.Count ? names[number - 1] : null };
         text = shapes.Text;
     }
 
@@ -211,7 +211,7 @@ sealed partial class OdpWriter
             var paragraph = words.Level(level);
             Add(kind, new XElement(Style("graphic-properties"), new XAttribute(Draw("fill"), "none"), new XAttribute(Draw("stroke"), "none"), OdfShapeWriter.Body(words, frame: true),
                     listed != null && text.Levels(words) is { Count: > 0 } levels ? new XElement(OdfNs.Text + "list-style", new XAttribute(Style("name"), name + "-" + listed), new XAttribute(Style("display-name"), title + "-" + listed), levels) : null),
-                OdfTextWriter.Properties(paragraph, paragraph.First.Size), OdfTextWriter.Properties(paragraph.First));
+                OdfTextWriter.Properties(paragraph, paragraph.First.Size, listed != null), OdfTextWriter.Properties(paragraph.First));
         }
         Add("background", new XElement(Style("graphic-properties"), new XAttribute(Draw("stroke"), "none"), fill));
         Add("backgroundobjects", new XElement(Style("graphic-properties"), new XAttribute(Draw("shadow"), "hidden")));

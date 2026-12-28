@@ -694,7 +694,7 @@ sealed partial class OdfWords
                 number.Add(label != null ? Signed(Spelled(label)) : Signed(new XElement(W + (kind + "Ref"))));
                 if ((string?)settings?.Attribute(Style("num-suffix")) is { Length: > 0 } suffix && label == null)
                     number.Add(Signed(Spelled(suffix)));
-                if (!words.byOffice && Indents(lines).First < -2 && (string?)note.Element(Text("note-body"))?.Attribute(W + "tab") != "0")
+                if (!words.byOffice && words.Indents(lines).First < -2 && (string?)note.Element(Text("note-body"))?.Attribute(W + "tab") != "0")
                     number.Add(Signed(new XElement(W + "tab")));
                 if (first.Element(W + "pPr") is { } properties)
                     properties.AddAfterSelf(number);

@@ -114,9 +114,10 @@ sealed partial class OdfWords
         ['⒈', ..] => ("decimalEnclosedFullstop", null),
         ['⑴', ..] => ("decimalEnclosedParen", null),
         ['１', ..] => ("decimalFullWidth", null),
-        ['一', ..] => ("ideographDigital", null),
-        ['壹', ..] => ("chineseLegalSimplified", null),
-        ['壱', ..] => ("ideographLegalTraditional", null),
+        ['*', ..] => ("chicago", null),
+        ['一', ..] => (format.EndsWith("(ko)", StringComparison.Ordinal) ? "koreanDigital2" : "ideographDigital", null),
+        ['壹', ..] => (format.Contains('貳', StringComparison.Ordinal) ? "ideographLegalTraditional" : "chineseLegalSimplified", null),
+        ['壱', ..] => ("japaneseLegal", null),
         ['甲', ..] => ("ideographTraditional", null),
         ['子', ..] => ("ideographZodiac", null),
         ['㈠', ..] or ['㊀', ..] => ("ideographEnclosedCircle", null),
@@ -126,9 +127,10 @@ sealed partial class OdfWords
         ['ｲ', ..] => ("iroha", null),
         ['가', ..] or ['㉮', ..] or ['㈎', ..] => ("ganada", null),
         ['ㄱ', ..] or ['㉠', ..] or ['㈀', ..] => ("chosung", null),
-        ['일', ..] => ("koreanCounting", null),
+        ['일', ..] => (format.EndsWith("(ko-x-digital)", StringComparison.Ordinal) ? "koreanDigital" : "koreanCounting", null),
+        ['하', ..] => ("koreanLegal", null),
         ['א', ..] => (format.Contains('י', StringComparison.Ordinal) ? "hebrew1" : "hebrew2", null),
-        ['أ', ..] or ['آ', ..] => (format.Contains('ت', StringComparison.Ordinal) || format.Contains('پ', StringComparison.Ordinal) ? "arabicAlpha" : "arabicAbjad", null),
+        ['أ', ..] or ['آ', ..] or ['ا', ..] => (format.Contains('ت', StringComparison.Ordinal) || format.Contains('پ', StringComparison.Ordinal) ? "arabicAlpha" : "arabicAbjad", null),
         ['ก', ..] => ("thaiLetters", null),
         ['๑', ..] => ("thaiNumbers", null),
         ['अ', ..] => ("hindiVowels", null),
@@ -389,8 +391,8 @@ sealed partial class OdfWords
     /// <param name="labelled">Whether it has the item's label: the later paragraphs of an item have none.</param>
     (double Left, double Right, double First) Indents(OdfStyle? style, OdfLook p, ListLevel level, bool labelled)
     {
-        var (left, right, first) = Indents(p);
         var (listLeft, hanging, _, _) = Stand(level);
+        var (left, right, first) = ((OdfUnits.Points(p[Fo("margin-left")]) ?? 0) + Beside(p, "left"), (OdfUnits.Points(p[Fo("margin-right")]) ?? 0) + Beside(p, "right"), OdfUnits.Points(p[Fo("text-indent")]) ?? 0);
         // In the older way Office's programs only repeat at the level what the paragraph says.
         if (level.Margin != null || byOffice)
         {
@@ -403,8 +405,8 @@ sealed partial class OdfWords
         }
         else
         {
-            left += listLeft;
             first = labelled ? (document.Setting("IgnoreFirstLineIndentInNumbering") == "true" ? 0 : first) - hanging : 0;
+            return Within(p, (OdfUnits.Points(p[Fo("margin-left")]) ?? 0) + listLeft, OdfUnits.Points(p[Fo("margin-right")]) ?? 0, first);
         }
         return (left, right, first);
     }

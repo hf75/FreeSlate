@@ -106,6 +106,9 @@ sealed partial class OdfShapeWriter
         _ => [],
     };
 
+    /// <summary>What makes a frame one of the text for LibreOffice: without a style below its own it is a drawing there, and holds no tables.</summary>
+    public static XAttribute Real => new(OdfNs.Style + "parent-style-name", "Frame");
+
     /// <summary>A box of text that stands straight in or beside a text, as a frame of it; null for a shape that is none.</summary>
     /// <param name="content">What stands in it.</param>
     /// <param name="stands">What its style says of its place, by how far the frame reaches beyond the shape: half its line.</param>
@@ -134,7 +137,7 @@ sealed partial class OdfShapeWriter
             thick > 0 ? null : new XAttribute(Draw("stroke"), "none"), line, Room("left", "lIns", 91440), Room("right", "rIns", 91440), Room("top", "tIns", 45720), Room("bottom", "bIns", 45720), effects, Thrown(effects) ?? new XAttribute(OdfNs.Style + "shadow", "none"),
             new XAttribute(Draw("textarea-vertical-align"), words.Attribute("anchor") switch { "ctr" => "middle", "b" => "bottom", _ => "top" }), upright, Decorative(shape), stands(half),
             count > 1 ? new XElement(OdfNs.Style + "columns", new XAttribute(OdfNs.Fo + "column-count", count), new XAttribute(OdfNs.Fo + "column-gap", Length(words.Inset("spcCol", 0)))) : null);
-        return Named(new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", properties)), single ? null : new XAttribute(Svg("width"), Length(width + thick)),
+        return Named(new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", Real, properties)), single ? null : new XAttribute(Svg("width"), Length(width + thick)),
             grows ? null : new XAttribute(Svg("height"), Length(height + thick)), new XAttribute(Svg("x"), Length(x - half)), new XAttribute(Svg("y"), Length(y - half)),
             new XElement(Draw("text-box"), next != null ? new XAttribute(Draw("chain-next-name"), next) : null, single ? new XAttribute(OdfNs.Fo + "min-width", Length(width + thick)) : null,
                 grows ? new XAttribute(OdfNs.Fo + "min-height", Length(height + thick)) : null, content)), shape, first: false);

@@ -440,12 +440,32 @@ sealed partial class OdfWords
     /// <summary>Whether tab stops count from the paragraph's indent, as OpenOffice has them, rather than from the edge of the text.</summary>
     readonly bool tabsFromIndent;
 
-    /// <summary>A paragraph's indents in points: of its text, with what a line beside it takes.</summary>
-    static (double Left, double Right, double First) Indents(OdfLook p)
+    /// <summary>Whether the lines beside a paragraph stand outside of its indents, as Word has them, instead of taking of its width.</summary>
+    readonly bool linesOutside;
+
+    /// <summary>What the lines beside a paragraph, their distance and its shadow take of its width.</summary>
+    double Beside(OdfLook p, string side)
     {
-        double Room(string side) => (EdgeOf(p, side)?.Width ?? 0) + (EdgeOf(p, side) != null || p[Fo("padding-" + side)] != null && Lined(p) ? Padding(p, side) : 0);
+        if (linesOutside)
+            return 0;
         var cast = Cast(p)?.X ?? 0;
-        return ((OdfUnits.Points(p[Fo("margin-left")]) ?? 0) + Room("left") + Math.Max(0, -cast), (OdfUnits.Points(p[Fo("margin-right")]) ?? 0) + Room("right") + Math.Max(0, cast), OdfUnits.Points(p[Fo("text-indent")]) ?? 0);
+        return (EdgeOf(p, side)?.Width ?? 0) + (EdgeOf(p, side) != null || p[Fo("padding-" + side)] != null && (!byOffice || Lined(p)) ? Padding(p, side) : 0) + Math.Max(0, side == "left" ? -cast : cast);
+    }
+
+    /// <summary>A paragraph's indents in points: of its text, with what a line beside it takes.</summary>
+    (double Left, double Right, double First) Indents(OdfLook p) =>
+        Within(p, OdfUnits.Points(p[Fo("margin-left")]) ?? 0, OdfUnits.Points(p[Fo("margin-right")]) ?? 0, OdfUnits.Points(p[Fo("text-indent")]) ?? 0);
+
+    /// <summary>Where the text of a paragraph begins and ends that has its margins there.</summary>
+    (double Left, double Right, double First) Within(OdfLook p, double left, double right, double first)
+    {
+        var (before, after) = (Beside(p, "left"), Beside(p, "right"));
+        if (byOffice || before <= 0)
+            return (left + before, right + after, first);
+        // The box begins with the line that begins first. No line may begin in its border, but the border takes nothing of an indent.
+        var edge = left + Math.Min(0, first) + before;
+        var start = Math.Max(left, edge);
+        return (start, right + after, Math.Max(left + first, edge) - start);
     }
 
     static bool Lined(OdfLook p) => EdgeOf(p, "left") != null || EdgeOf(p, "right") != null || EdgeOf(p, "top") != null || EdgeOf(p, "bottom") != null;
@@ -469,7 +489,7 @@ sealed partial class OdfWords
         var borders = new XElement(W + "pBdr");
         var shadow = p[Style("shadow")] is not (null or "none");
         foreach (var side in new[] { "top", "left", "bottom", "right" })
-            borders.Add(EdgeOf(p, side) is { } edge ? edge.Word(side, Padding(p, side), shadow) : new XElement(W + side, Val("nil"), !byOffice && Lined(p) && Padding(p, side) is > 0 and var kept ? new XAttribute(Docx.Wml.Own + "space", Exact(kept)) : null));
+            borders.Add(EdgeOf(p, side) is { } edge ? edge.Word(side, Padding(p, side), shadow) : new XElement(W + side, Val("nil"), !byOffice && (Lined(p) || !linesOutside) && Padding(p, side) is > 0 and var kept ? new XAttribute(Docx.Wml.Own + "space", Exact(kept)) : null));
         if (!byOffice && Cast(p) is { } cast)
             borders.SetAttributeValue(Docx.Wml.Own + "shadow", Exact(cast.X) + " " + Exact(cast.Y) + " " + cast.Color);
         if (!byOffice && p[Style("join-border")] == "false" && Lined(p))

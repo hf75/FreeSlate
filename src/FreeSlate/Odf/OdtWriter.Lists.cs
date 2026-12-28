@@ -123,25 +123,29 @@ sealed partial class OdtWriter
         return upon.Where(part => !strange.Alike(odd, part) || !upon.Alike(plain, part)).Element(Style("text-properties"));
     }
 
-    /// <summary>OpenDocument's word for a way to write numbers.</summary>
+    /// <summary>
+    /// OpenDocument's word for a way to write numbers. Beyond the digits, letters and Roman numbers a program goes by the first of them,
+    /// and knows them only as LibreOffice writes them, to the letter.
+    /// </summary>
     static string FormatOf(string? format) => format switch
     {
         null or "decimal" or "decimalHalfWidth" or "numberInDash" => "1",
         "none" or "bullet" => "",
         "lowerLetter" => "a", "upperLetter" => "A", "lowerRoman" => "i", "upperRoman" => "I",
-        "ordinal" => "1st, 2nd, 3rd, ...", "cardinalText" => "One, Two, Three, ...", "ordinalText" => "First, Second, Third, ...",
+        "ordinal" => "1st", "cardinalText" => "One", "ordinalText" => "First", "chicago" => "*, †, ‡, §, **, ††, ...",
         "decimalZero" => "01, 02, 03, ...", "decimalZero3" => "001, 002, 003, ...", "decimalZero4" => "0001, 0002, 0003, ...", "decimalZero5" => "00001, 00002, 00003, ...",
         "decimalEnclosedCircle" or "decimalEnclosedCircleChinese" => "①, ②, ③, ...", "decimalEnclosedFullstop" => "⒈, ⒉, ⒊, ...", "decimalEnclosedParen" => "⑴, ⑵, ⑶, ...",
         "decimalFullWidth" or "decimalFullWidth2" => "１, ２, ３, ...",
         "ideographDigital" or "japaneseCounting" or "japaneseDigitalTenThousand" or "chineseCounting" or "chineseCountingThousand" or "taiwaneseCounting" or "taiwaneseCountingThousand" or "taiwaneseDigital" => "一, 二, 三, ...",
-        "chineseLegalSimplified" => "壹, 贰, 叁, ...", "ideographLegalTraditional" or "japaneseLegal" => "壱, 弐, 参, ...",
+        "chineseLegalSimplified" => "壹, 贰, 叁, ...", "ideographLegalTraditional" => "壹, 貳, 參, ...", "japaneseLegal" => "壱, 弐, 参, ...",
         "ideographTraditional" => "甲, 乙, 丙, ...", "ideographZodiac" => "子, 丑, 寅, ...", "ideographEnclosedCircle" => "㊀, ㊁, ㊂, ...",
         "aiueoFullWidth" => "ア, イ, ウ, ...", "aiueo" => "ｱ, ｲ, ｳ, ...", "irohaFullWidth" => "イ, ロ, ハ, ...", "iroha" => "ｲ, ﾛ, ﾊ, ...",
-        "ganada" => "가, 나, 다, ...", "chosung" => "ㄱ, ㄴ, ㄷ, ...", "koreanCounting" or "koreanDigital" or "koreanDigital2" or "koreanLegal" => "일, 이, 삼, ...",
-        "hebrew1" => "א, י, ק, ...", "hebrew2" => "א, ב, ג, ...", "arabicAlpha" => "أ, ب, ت, ...", "arabicAbjad" => "أ, ب, ج, ...",
-        "thaiLetters" => "ก, ข, ฃ, ...", "thaiNumbers" or "thaiCounting" => "๑, ๒, ๓, ...",
+        "ganada" => "가, 나, 다, ...", "chosung" => "ㄱ, ㄴ, ㄷ, ...", "koreanCounting" => "일, 이, 삼, ...", "koreanDigital" => "일, 이, 삼, ... (ko-x-digital)",
+        "koreanDigital2" => "一, 二, 三, ... (ko)", "koreanLegal" => "하나, 둘, 셋, ...",
+        "hebrew1" => "א, י, ק, ...", "hebrew2" => "א, ב, ג, ...", "arabicAlpha" => "أ, ب, ت, ...", "arabicAbjad" => "ا, ب, ج, ...",
+        "thaiLetters" => "ก, ข, ค, ...", "thaiNumbers" or "thaiCounting" => "๑, ๒, ๓, ...",
         "hindiVowels" => "अ, आ, इ, ...", "hindiConsonants" => "क, ख, ग, ...", "hindiNumbers" or "hindiCounting" => "१, २, ३, ...",
-        "russianLower" => "а, б, .., аа, аб, ...", "russianUpper" => "А, Б, .., Аа, Аб, ...",
+        "russianLower" => "а, б, .., аа, аб, ... (ru)", "russianUpper" => "А, Б, .., Аа, Аб, ... (ru)",
         _ => "1",
     };
 

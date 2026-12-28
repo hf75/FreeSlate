@@ -43,14 +43,14 @@ sealed class OdfTextWriter(OdfOutput output)
             all[name] = ("①, ②, ③, ...", "", "");
         foreach (var name in new[] { "ea1Chs", "ea1Cht", "ea1JpnKor" })
         {
-            all[name + "Plain"] = ("一, 二, 三, 四, ...", "", "");
-            all[name + "Period"] = ("一, 二, 三, 四, ...", "", ".");
+            all[name + "Plain"] = ("一, 二, 三, ...", "", "");
+            all[name + "Period"] = ("一, 二, 三, ...", "", ".");
         }
-        all["ea1JpnChsDbPeriod"] = ("一, 二, 三, 四, ...", "", "．");
+        all["ea1JpnChsDbPeriod"] = ("一, 二, 三, ...", "", "．");
         all["arabicDbPlain"] = ("１, ２, ３, ...", "", "");
         all["arabicDbPeriod"] = ("⒈, ⒉, ⒊, ...", "", "");
         all["arabic1Minus"] = ("أ, ب, ت, ...", "", "-");
-        all["arabic2Minus"] = ("أ, ب, ج, ...", "", "-");
+        all["arabic2Minus"] = ("ا, ب, ج, ...", "", "-");
         all["hebrew2Minus"] = ("א, ב, ג, ...", "", "-");
         all["hindiAlphaPeriod"] = ("अ, आ, इ, ...", "", ".");
         all["hindiAlpha1Period"] = ("क, ख, ग, ...", "", ".");
@@ -67,13 +67,13 @@ sealed class OdfTextWriter(OdfOutput output)
         var numbers = new int[10];
         foreach (var paragraph in looks.Paragraphs())
         {
-            var written = Paragraph(paragraph);
             if (!paragraph.Speaks || paragraph.Label is not { } label || ListStyle(looks, paragraph) is not var (style, start))
             {
-                result.Add(written);
+                result.Add(Paragraph(paragraph));
                 (list, running) = (null, null);
                 continue;
             }
+            var written = Paragraph(paragraph, listed: true);
             if (list == null || running != style)
             {
                 list = new XElement(Text("list"), new XAttribute(Text("style-name"), style));
@@ -125,13 +125,17 @@ sealed class OdfTextWriter(OdfOutput output)
         return (output.Styles.List(levels), paragraph.Label?.Int("startAt") ?? 1);
     }
 
-    /// <summary>A level of a list as its paragraphs say it: the label, whose place is the paragraph's affair.</summary>
+    /// <summary>Whether a paragraph's label hangs beside its text: the level of its list says then where both stand, which is what gives the label its room everywhere.</summary>
+    static bool Hangs(TextRenderer.ParagraphLook paragraph) => paragraph.Label != null && paragraph.Length("indent") < 0;
+
+    /// <summary>A level of a list as its paragraphs say it: the label, and its place where it hangs beside the text; else that is the paragraph's affair.</summary>
     XElement? Level(TextRenderer.ParagraphLook paragraph, TextRenderer.RunLook letters, int level)
     {
         if (paragraph.Label is not { } label)
             return null;
         var at = new XAttribute(Text("level"), level + 1);
-        var place = new XElement(Style("list-level-properties"), new XAttribute(Text("space-before"), "0cm"), new XAttribute(Text("min-label-width"), "0cm"));
+        var (ahead, room) = Hangs(paragraph) ? (Math.Max(0, paragraph.Length("marL") + paragraph.Length("indent")), -paragraph.Length("indent")) : (0, 0);
+        var place = new XElement(Style("list-level-properties"), new XAttribute(Text("space-before"), OdfUnits.PointText(ahead)), new XAttribute(Text("min-label-width"), OdfUnits.PointText(room)));
         var size = letters.Size;
         var share = paragraph.Element("buSzTx", "buSzPct", "buSzPts") switch
         {
@@ -177,12 +181,14 @@ sealed class OdfTextWriter(OdfOutput output)
     }
 
     /// <summary>What a paragraph says of itself, as the properties of a style.</summary>
-    public static XElement Properties(TextRenderer.ParagraphLook paragraph, double size)
+    /// <param name="listed">Whether it stands in a list, whose level says where its lines begin if its label hangs beside them.</param>
+    public static XElement Properties(TextRenderer.ParagraphLook paragraph, double size, bool listed = false)
     {
         var rtl = paragraph.Attribute("rtl") is "1" or "true";
+        listed &= Hangs(paragraph);
         var said = new XElement(Style("paragraph-properties"),
-            new XAttribute(Fo("margin-left"), OdfUnits.PointText(paragraph.Length("marL"))), new XAttribute(Fo("margin-right"), OdfUnits.PointText(paragraph.Length("marR"))),
-            new XAttribute(Fo("text-indent"), OdfUnits.PointText(paragraph.Length("indent"))),
+            new XAttribute(Fo("margin-left"), OdfUnits.PointText(listed ? 0 : paragraph.Length("marL"))), new XAttribute(Fo("margin-right"), OdfUnits.PointText(paragraph.Length("marR"))),
+            new XAttribute(Fo("text-indent"), OdfUnits.PointText(listed ? 0 : paragraph.Length("indent"))),
             new XAttribute(Fo("text-align"), paragraph.Attribute("algn") switch
             {
                 "ctr" => "center", "r" => rtl ? "start" : "end", "just" or "justLow" or "dist" or "thaiDist" => "justify", "l" or null when !rtl => "start", "l" => "end", _ => "start",
@@ -195,7 +201,7 @@ sealed class OdfTextWriter(OdfOutput output)
         said.Add(new XAttribute(Fo("line-height"), line.Percent ? OdfUnits.PercentText(line.Value) : OdfUnits.PointText(line.Value)),
             new XAttribute(Fo("margin-top"), Distance("spcBef")), new XAttribute(Fo("margin-bottom"), Distance("spcAft")));
         if (paragraph.Attribute("defTabSz") is not null && paragraph.Length("defTabSz") is > 0 and var tab)
-            said.Add(new XAttribute(Style("tab-stop-distance"), OdfUnits.PointText(tab)));
+            said.Add(new XAttribute(Style("tab-stop-distance"), OdfUnits.PointText(tab)), new XAttribute(OdfNs.Loext + "tab-stop-distance", OdfUnits.PointText(tab)));
         said.Add(new XAttribute(Style("punctuation-wrap"), paragraph.Attribute("hangingPunct") is "0" or "false" ? "simple" : "hanging"),
             new XAttribute(Style("vertical-align"), paragraph.Attribute("fontAlgn") switch { "t" => "top", "ctr" => "middle", "b" => "bottom", "base" => "baseline", _ => "auto" }));
         // Without the rules of East Asian texts a line may begin with any sign.
@@ -321,12 +327,12 @@ sealed class OdfTextWriter(OdfOutput output)
     };
 
     /// <summary>A paragraph with its style; an empty one has the height its mark gives it.</summary>
-    public XElement Paragraph(TextRenderer.ParagraphLook paragraph)
+    public XElement Paragraph(TextRenderer.ParagraphLook paragraph, bool listed = false)
     {
         var first = paragraph.First;
         // An empty last line is as high as the paragraph's own letters.
         var broken = paragraph.Holder.Elements().LastOrDefault(e => e.Name.LocalName is "r" or "fld" or "br" or "m") is { Name.LocalName: "br" };
-        var style = output.Styles.Style("paragraph", Properties(paragraph, first.Size), Properties(paragraph.Speaks && !broken ? first : paragraph.End));
+        var style = output.Styles.Style("paragraph", Properties(paragraph, first.Size, listed), Properties(paragraph.Speaks && !broken ? first : paragraph.End));
         var result = new XElement(Text("p"), new XAttribute(Text("style-name"), style));
         var spaced = true;
         foreach (var part in paragraph.Holder.Elements())

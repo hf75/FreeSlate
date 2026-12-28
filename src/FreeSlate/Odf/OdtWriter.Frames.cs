@@ -500,12 +500,25 @@ sealed partial class OdtWriter
             if (anchor != "text" && place.Attr("y") == null && place.Attr("yAlign") is ("bottom" or "outside" or "center") and var stand)
                 (vertical, below) = stand == "center" ? ("middle", below) : ("bottom", 0);
             var properties = new XElement(Style("graphic-properties"), Bare(), Room(left, above, right, below), new XAttribute(Style("horizontal-pos"), horizontal), new XAttribute(Style("horizontal-rel"), across),
-                new XAttribute(Style("vertical-pos"), vertical), new XAttribute(Style("vertical-rel"), down), new XAttribute(Style("wrap"), place.Attr("wrap") switch { "notBeside" => "none", "none" => "run-through", _ => "parallel" }),
+                new XAttribute(Style("vertical-pos"), vertical), new XAttribute(Style("vertical-rel"), down), new XAttribute(Style("wrap"), place.Attr("wrap") switch { "notBeside" => "none", "none" => "run-through", _ => slim || horizontal != "from-left" ? "parallel" : Sides(across == "page" ? x - writer.TextOf(section).Left : x, width, left, right) }),
                 new XAttribute(Style("run-through"), "foreground"), new XAttribute(Style("flow-with-text"), "false"), !turned ? null : direction == "btLr" ? new[] { new XAttribute(Loext("writing-mode"), "bt-lr") }
                     : [new(Style("writing-mode"), "tb-rl"), new(Loext("writing-mode"), "tb-rl90")]);
-            beside.Add(new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", properties)), new XAttribute(Draw("name"), writer.FrameName(null, "Frame")), new XAttribute(Text("anchor-type"), "paragraph"),
+            beside.Add(new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", OdfShapeWriter.Real, properties)), new XAttribute(Draw("name"), writer.FrameName(null, "Frame")), new XAttribute(Text("anchor-type"), "paragraph"),
                 new XAttribute(Svg("x"), Points(x)), new XAttribute(Svg("y"), Points(Twips("y"))), slim ? null : new XAttribute(Svg("width"), Points(width)), exact && high > 0 ? new XAttribute(Svg("height"), Points(high)) : null,
                 new XElement(Draw("text-box"), exact && high > 0 ? null : new XAttribute(Fo("min-height"), Points(Math.Max(1, high))), slim ? new XAttribute(Fo("min-width"), "1pt") : null, inner.Root.Nodes())));
+        }
+
+        /// <summary>On which sides of a frame text stands: before its version of 2013 Word puts none where less than an inch is left for it, other programs do.</summary>
+        /// <param name="x">Where the frame stands in the width of the text.</param>
+        /// <param name="left">How far the text keeps from it on the left.</param>
+        /// <param name="right">How far on the right.</param>
+        string Sides(double x, double width, double left, double right)
+        {
+            const double Inch = 72;
+            if (!writer.context.Profile.FrameRoomFromInch)
+                return "parallel";
+            var (before, after) = (x - left > Inch, Width - x - width - right > Inch - 0.1);
+            return before ? after ? "parallel" : "left" : after ? "right" : "none";
         }
 
         /// <summary>What a frame's or a table's place down the page is measured from: "page", "margin" or "text".</summary>
@@ -544,7 +557,7 @@ sealed partial class OdtWriter
             var properties = new XElement(Style("graphic-properties"), Bare(), Room(Twips("leftFromText"), above, Twips("rightFromText"), below), new XAttribute(Style("horizontal-pos"), "from-left"), new XAttribute(Style("horizontal-rel"), across),
                 new XAttribute(Style("vertical-pos"), vertical), new XAttribute(Style("vertical-rel"), anchor switch { "page" => "page", "margin" => "page-content", _ => "paragraph" }), new XAttribute(Style("wrap"), "parallel"),
                 new XAttribute(Style("run-through"), "foreground"), new XAttribute(Style("flow-with-text"), Kind == FlowKind.Cell ? "true" : "false"), format.NoOverlap ? new XAttribute(Loext("allow-overlap"), "false") : null);
-            return new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", properties)), new XAttribute(Draw("name"), writer.FrameName(null, "Table frame " + number)), new XAttribute(Text("anchor-type"), "paragraph"),
+            return new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", OdfShapeWriter.Real, properties)), new XAttribute(Draw("name"), writer.FrameName(null, "Table frame " + number)), new XAttribute(Text("anchor-type"), "paragraph"),
                 new XAttribute(Svg("x"), Points(x)), new XAttribute(Svg("y"), Points(y)), new XAttribute(Svg("width"), Points(width)), new XAttribute(Loext("may-break-between-pages"), "true"),
                 new XElement(Draw("text-box"), new XAttribute(Fo("min-height"), "1pt"), table));
         }

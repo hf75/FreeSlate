@@ -217,7 +217,8 @@ sealed class OdfChart
                 case "time":
                     return OdfUnits.Seconds((string?)cell.Attribute(OdfNs.Office + "time-value")) is { } seconds ? (seconds / 86400, said, true) : null;
                 default:
-                    return said.Length > 0 ? (null, said, false) : null;
+                    // Our own files say the number that a name was.
+                    return Number((string?)cell.Attribute(C + "v")) is { } named ? (named, said, false) : said.Length > 0 ? (null, said, false) : null;
             }
         }
 
@@ -1014,7 +1015,7 @@ sealed class OdfChart
         {
             case "valAx":
                 // Bars stand between the ticks; lines and areas begin at the axis, unless something with bars is there too.
-                var between = document.Ours ? axis?.Attribute(C + "crossBetween")?.Value != "midCat" : barred || byOffice && groups.Exists(g => g.Class == "chart:line") || Of(Said(other, "chart"), "tick-mark-position") == "at-labels-between";
+                var between = document.Ours ? axis?.Attribute(C + "crossBetween")?.Value != "midCat" : barred || byOffice && groups.Exists(g => g.Class == "chart:line") || Said(other, "chart")[OdfNs.Loext + "major-origin"] == "0.5" || Of(Said(other, "chart"), "tick-mark-position") == "at-labels-between";
                 result.Add(Value("crossBetween", groups[0].Class is "chart:scatter" or "chart:bubble" ? "midCat" : between ? "between" : "midCat"));
                 if ((Number(Of(said, "interval-major")) ?? auto) is > 0 and var step)
                 {

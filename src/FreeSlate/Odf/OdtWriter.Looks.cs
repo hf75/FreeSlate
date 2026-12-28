@@ -102,7 +102,8 @@ sealed partial class OdtWriter
         }
         if (Plain(format) is { } color)
             return [new XAttribute(Fo("color"), Hex(color)), new XAttribute(Loext("opacity"), "100%")];
-        return [new XAttribute(Fo("color"), "#000000"), new XAttribute(Style("use-window-font-color"), "true"), new XAttribute(Loext("opacity"), "100%")];
+        // Wholly opaque, the color that a program chooses itself would be white in LibreOffice, which keeps the choice in the opacity.
+        return [new XAttribute(Fo("color"), "#000000"), new XAttribute(Style("use-window-font-color"), "true"), new XAttribute(Loext("opacity"), "0%")];
     }
 
     RgbColor? Plain(RunFormat format)
@@ -276,7 +277,8 @@ sealed partial class OdtWriter
 
     /// <summary>All that is to be said of a paragraph of a format.</summary>
     /// <param name="first">Whether it is the first of its text: a distance above it that Word sets by itself is none there.</param>
-    OdfSaid Lines(ParagraphFormat format, bool first = false)
+    /// <param name="listed">Whether it is one of a list, whose indents it has.</param>
+    OdfSaid Lines(ParagraphFormat format, bool first = false, bool listed = false)
     {
         var said = new OdfSaid();
         var borders = format.Borders;
@@ -286,7 +288,12 @@ sealed partial class OdtWriter
         var cast = ((string?)borders?.Attribute(Wml.Own + "shadow"))?.Split(' ') is [var across, var down, var tint] ? (Across: OdfUnits.Number(across) ?? 0, Down: OdfUnits.Number(down) ?? 0, Color: tint) : ((double Across, double Down, string Color)?)null;
         // OpenDocument's margins reach to the outside of the lines round a paragraph, Word's indents to its text.
         double Beside(string side) => (Line(side) is { } line ? Edge.Of(line, side).Width + line.Space : Whole(side)?.Kept ?? 0) + (cast is { } shadow ? Math.Max(0, side == "left" ? -shadow.Across : shadow.Across) : 0);
-        SayIndents(said, (format.Left ?? 0) - Beside("left"), format.FirstLine ?? 0);
+        // The border takes nothing of an indent of the first line, but no line may begin in it.
+        var (before, indent) = (Beside("left"), format.FirstLine ?? 0);
+        if (listed || before <= 0 || Math.Abs(indent) < 0.05)
+            SayIndents(said, (format.Left ?? 0) - before, indent);
+        else
+            SayIndents(said, (format.Left ?? 0) - (indent > 0 ? before : 0), indent > 0 ? indent + before : indent - before);
         said.Say("right", new XAttribute(Fo("margin-right"), Points((format.Right ?? 0) - Beside("right"))));
         var automatic = !context.Profile.AddsSpacing;
         said.Say("above", new XAttribute(Fo("margin-top"), Points(format.BeforeAuto == true && automatic ? first ? 0 : 14 : Math.Max(0, format.Before ?? 0))));

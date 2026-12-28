@@ -284,7 +284,7 @@ sealed partial class OdtWriter
                 format.Left = (format.Left ?? 0) + divisions.Sum(d => d.Left);
                 format.Right = (format.Right ?? 0) + divisions.Sum(d => d.Right);
             }
-            var said = writer.Lines(format, first);
+            var said = writer.Lines(format, first, listed != null);
             if (!writer.context.Profile.AddsSpacing && (format.BeforeAuto == true || format.AfterAuto == true))
             {
                 // Distances of Word's own are none between the items of one list, nor at the end of a cell but below an item.
@@ -395,16 +395,15 @@ sealed partial class OdtWriter
             var begins = breaks ?? line.Begins;
             if (begins != null && Kind == FlowKind.Body)
                 said = Without(said, "break", new XAttribute(Fo("break-before"), begins), new XAttribute(W + "br", breaks != null ? "last" : "first"));
-            if (Kind == FlowKind.Body && any && (begins != null || master != null || look.Format.PageBreakBefore == true) && OdfUnits.Points((string?)said.Said("above", Fo("margin-top"))) is > 0 and var before)
+            // What of the space above counts where a page begins with the paragraph, Word and LibreOffice each work out themselves, the latter
+            // by the settings TabOverSpacing and TabOverMargin (measured with its version 26.8).
+            var starts = Kind == FlowKind.Body && any && (begins != null || master != null || look.Format.PageBreakBefore == true);
+            if (starts && breaks != null && master == null && writer.context.Profile.PageBreakKeepsSpaceBefore && OdfUnits.Points((string?)said.Said("above", Fo("margin-top"))) is > 0 and var before)
             {
-                // Programs count all that stands above a paragraph where a page begins with it; Word none of it after a break, or what is
-                // more than the paragraph before has below it.
-                var profile = writer.context.Profile;
-                var counts = master == null && (breaks != null || line.Begins == null && !profile.PageBreakKeepsSpaceBefore) ? 0 : profile.AddsSpacing ? before : Math.Max(0, before - lower);
-                if (before - counts > 0.01)
-                    said = Without(said, "above", new XAttribute(Fo("margin-top"), Points(counts)), new XAttribute(W + "before", (int)Math.Round(before * 20)));
+                // Only in the texts of older versions they differ: Word leaves the space out below a break that ends the paragraph before.
+                said = Without(said, "above", new XAttribute(Fo("margin-top"), "0pt"), new XAttribute(W + "before", (int)Math.Round(before * 20)));
             }
-            else if (parted is var (above, ended) && !writer.context.Profile.AddsSpacing && OdfUnits.Points((string?)said.Said("above", Fo("margin-top"))) is > 0 and var own1
+            else if (!starts && parted is var (above, ended) && !writer.context.Profile.AddsSpacing && OdfUnits.Points((string?)said.Said("above", Fo("margin-top"))) is > 0 and var own1
                 && above + Math.Max(0, own1 - ended) is var apart && Math.Abs(apart - Math.Max(above, own1)) > 0.01)
                 said = Without(said, "above", new XAttribute(Fo("margin-top"), Points(apart)));
             (parted, flowed) = (null, true);

@@ -313,7 +313,7 @@ sealed partial class OdfWords
             var (parted, lower) = (words.sections.Count, Result.LastOrDefault()?.Annotation<Room>()?.After ?? 0);
             var broken = Break(style, look, place);
             parted = words.sections.Count - parted;
-            var (left, right, _) = Indents(look);
+            var (left, right, _) = words.Indents(look);
             var inset = (left + place.Left, right + place.Right, !words.SpacesStart && (broken || !any) ? 0 : words.Above(look));
             // Tables that float stand before the paragraph they belong to.
             foreach (var frame in p.Descendants(OdfNs.Draw + "frame").Where(f => f.Ancestors().First(a => a.Name == Text("p") || a.Name == Text("h")) == p).ToList())
@@ -328,7 +328,7 @@ sealed partial class OdfWords
             // Programs but Word keep what stands above a paragraph where a page begins with it: so does Word where the break stands in the text.
             var column = breaks == "column" || place.Flows && look[Fo("break-before")] == "column";
             var keeps = !words.byOffice && !words.document.Ours && words.SpacesStart && words.Above(look) > 0.05;
-            var how = !broken && !column ? null : words.document.Ours ? look[W + "br"] : keeps && broken && words.Ground(look) == null && !Lined(look) ? "first" : null;
+            var how = !broken && !column ? null : words.document.Ours ? look[W + "br"] : keeps && broken && !words.BreaksDrop && words.Ground(look) == null && !Lined(look) ? "first" : null;
             var begins = broken && how == null;
             properties.Elements(W + "pageBreakBefore").Remove();
             if (begins != (named.Lines.Element(W + "pageBreakBefore") is { } always && On(always)))
@@ -365,10 +365,10 @@ sealed partial class OdfWords
 
             var holder = Closed(line, line.Properties ?? properties, named, words.byOffice ? tone : line.EndOf(p, tone), place);
             var before = words.Above(look);
-            if (keeps && lower > 0.05 && !words.Sums && (how != null || parted > 0))
+            if (keeps && lower > 0.05 && !words.Sums && !words.BreaksDrop && !words.BreaksOverlap && (how != null || parted > 0))
                 Distance([holder], after: false, lower);
             holder.AddAnnotation(new Room(before, OdfUnits.Points(look[Fo("margin-bottom")]) ?? 0));
-            if (before > 0 && !words.SpacesStart && (broken || !any))
+            if (before > 0 && (!words.SpacesStart && (broken || !any) || column && words.BreaksDrop))
             {
                 Distance([holder], after: false, -before);
                 before = 0;
@@ -461,7 +461,7 @@ sealed partial class OdfWords
         {
             if (place.Backwards is { } backwards && look[Style("writing-mode")] is null or "page")
                 look = look.With(new XElement(Style("paragraph-properties"), new XAttribute(Style("writing-mode"), backwards ? "rl-tb" : "lr-tb")));
-            var (left, right, first) = item != null ? words.Indents(style, look, item.Said, item.Labelled) : Indents(look);
+            var (left, right, first) = item != null ? words.Indents(style, look, item.Said, item.Labelled) : words.Indents(look);
             var result = words.Paragraph(look, text, (left + place.Left, right + place.Right, first));
             if (!place.Flows)
                 result.Element(W + "pageBreakBefore")!.SetAttributeValue(W + "val", "0");

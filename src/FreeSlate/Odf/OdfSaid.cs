@@ -28,8 +28,18 @@ sealed class OdfSaid
     /// <summary>Whether a part is said alike in both looks, or in neither.</summary>
     public bool Alike(OdfSaid other, string part) => parts.GetValueOrDefault(part).Key == other.parts.GetValueOrDefault(part).Key;
 
+    /// <summary>
+    /// The distances above and below a paragraph, and that they fall away between alike ones: LibreOffice keeps them as one, and a style
+    /// that says a part of them has the usual ones for the others, not those of the style it stands on (measured with it).
+    /// </summary>
+    static readonly string[] Distances = ["above", "below", "contextual"];
+
     /// <summary>The parts that are said otherwise than in what is known without them.</summary>
-    public OdfSaid Less(OdfSaid known) => Where(part => !Alike(known, part));
+    public OdfSaid Less(OdfSaid known)
+    {
+        var apart = Distances.Any(part => Says(part) && !Alike(known, part));
+        return Where(part => !Alike(known, part) || apart && Distances.Contains(part));
+    }
 
     /// <summary>The parts of some names.</summary>
     public OdfSaid Where(Func<string, bool> wanted)
