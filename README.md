@@ -157,8 +157,10 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
 - **Reading**: pages as vector scenes, as self-contained HTML and as text with the place of every glyph, outlines,
   optional layers, form fields, metadata and the revisions saved in a file, by a parser and an interpreter of
   FreeSlate's own.
-- **Writing**: static copies of all or some pages in PDF 1.7 or 2.0, with their bookmarks and links or a password where
-  wanted.
+- **Writing**: form values, notes, page rotation and boxes, metadata, layers, portfolios and signatures as a new revision,
+  which keeps every byte of the file; and static copies of all or some pages in PDF 1.7 or 2.0, drawings without selectable
+  text, with their bookmarks and the links within the document or a password where wanted.
+- **Not there yet**: changing what stands on a page, adding, removing and joining pages.
 - **More**: the [guide](docs/pdf.md), and the [ISO 32000 coverage report](docs/pdf-conformance.md), which lists the
   implemented checks, the test evidence and the remaining gaps.
 
@@ -276,7 +278,7 @@ File.WriteAllBytes("slide-1.png", SkiaScene.Png(PptxConverter.ToScenes("deck.ppt
 
 `FreeSlate.Skia` draws what the converters lay out (`DocxConverter.ToScenes`, `PptxConverter.ToScenes`: one scene of
 typed items per page or slide) on any Skia canvas (`SkiaScene.Draw`), as PNG (`SkiaScene.Png`) or as PDF
-(`SkiaScene.Pdf`). The PDF is not tagged: SkiaSharp hands Skia no structure tree.
+(`SkiaScene.Pdf`). The PDF is not tagged, as SkiaSharp hands Skia no structure tree, and has no links or bookmarks yet.
 
 ### Changing and saving Word documents
 
