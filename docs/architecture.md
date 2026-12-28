@@ -32,6 +32,26 @@ Fonts the browser cannot find by name (fonts embedded in the presentation, Offic
   otherwise the fallback. It also annotates fallbacks with what their alternatives said (zoom targets, 3D models,
   Office 2010 chart styles), so that the renderers can use it.
 
+## OpenDocument (`Odf/`, `Xlsx/Ods/`)
+
+An OpenDocument file is no second kind of document for the engine: it becomes the document of Office it means before anything
+else sees it, and is made out of one when it is saved. Everything behind works on one form.
+
+- `OdfPackage` reads and writes the package, `OdfFlat` turns files of one XML document into packages and back, `OdfCrypto`
+  opens and encrypts them. `OpcPackage.Open` asks `OdfReader` first, so that every way to open a document takes both.
+- **Reading**: `OdfStyles` resolves styles through their parents, `OdfPaint`, `OdfCustomShape`, `OdfText` and `OdfPlace` turn
+  what they say into DrawingML. `OdfPresentation` makes a presentation of presentations and drawings, `OdfWords` a text
+  document of texts, `OdfChart` a chart part of a chart, `OdfMath` Office's equations of MathML, `OdfScene` a picture and a
+  3D model of a scene; `OfficeParts` collects the parts of the package they make.
+- **Writing**: `OdpWriter` and `OdtWriter` do not translate markup into markup. They ask the renderers what a shape, a text or a
+  table looks like once all inheritance is resolved (`SlideRenderer.Looks`, `TextRenderer.Looks`, `TableRenderer.Looks`,
+  `StyleSheet`) and write that, through `OdfShapeWriter`, `OdfTextWriter`, `OdfPaintWriter` and `OdfGeometryWriter`; `OdfOutput`
+  holds the package with its styles, of which equal ones are written once.
+- **Spreadsheets** (`Xlsx/Ods`) have a reader and a writer of their own for cells, formulas, formats, charts and pivot
+  tables; what lies on a sheet goes through the two of presentations. `OdfDatabase` reads the rows of databases.
+- What only our own files carry, such as the name of a preset shape beside its path, stands in namespaces of Office's formats, which
+  other programs pass over.
+
 ## The presentation and its slides (`Pptx/`)
 
 - `PresentationContext` holds the package-level state: cached parts, themes, images, fonts (with the presentation's
@@ -727,9 +747,11 @@ It uses no ready-made Avalonia theme, so that nothing is there that was not desi
 Two catalogs drive and document the work:
 
 - The format catalog (`catalog/format/`) lists every element, attribute and type of PPTX, DOCX and XLSX, generated from
-  the schemas of ECMA-376 and the Microsoft Open Specifications by `tools/SpecTools`.
-- The feature catalogs (`pptx.yaml`, `docx.yaml` and `xlsx.yaml` in `catalog/features/`) group those elements into
-  features (146 for PowerPoint, 194 for Word, 284 for Excel) with priority, difficulty, rendering strategy, status and the
-  Office behavior measured for each. `tools/SpecTools features` checks that every element is assigned and writes
-  [pptx.md](../catalog/features/pptx.md), [docx.md](../catalog/features/docx.md) and
-  [xlsx.md](../catalog/features/xlsx.md). Source comments refer to features by their id (`catalog: chart.formatting`).
+  the schemas of ECMA-376 and the Microsoft Open Specifications by `tools/SpecTools`, and in `opendocument/` those of
+  OpenDocument 1.3, generated from its schema.
+- The feature catalogs (`pptx.yaml`, `docx.yaml`, `xlsx.yaml` and `odf.yaml` in `catalog/features/`) group those elements into
+  features (146 for PowerPoint, 194 for Word, 293 for Excel, 88 for OpenDocument) with priority, difficulty, rendering
+  strategy, status and the Office behavior measured for each. `tools/SpecTools features` checks that every element is
+  assigned and writes [pptx.md](../catalog/features/pptx.md), [docx.md](../catalog/features/docx.md),
+  [xlsx.md](../catalog/features/xlsx.md) and [odf.md](../catalog/features/odf.md). Source comments refer to features by their
+  id (`catalog: chart.formatting`).

@@ -25,7 +25,8 @@ so that the presenter always runs against the current engine.
 dotnet run --project src/FreeSlate.Viewer -- report.docx
 ```
 
-The viewer opens Word documents, presentations and PDF files (its interface is German too) and draws their pages with
+The viewer opens Word documents, presentations, [OpenDocument](opendocument.md) texts, presentations and drawings, and PDF
+files (its interface is German too) and draws their pages with
 Skia; *Browser* shows FreeSlate's HTML in the platform's web view instead. It zooms (automatic, page width, whole page,
 50 to 200 %), jumps to a page, follows links (to bookmarks of the document or to the web), shows a document with its
 markup, prints it, saves it as PDF (or PDF/A for archiving) or HTML, and loads it again when it is saved elsewhere (F5

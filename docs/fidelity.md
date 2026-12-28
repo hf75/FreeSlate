@@ -43,7 +43,10 @@ dotnet run --project tools/Fidelity -c Release --no-build -- run generated
 | `generate docx` | builds the test documents of `tests/corpus/docx/generated/` through Word | Windows, Word |
 | `reference [decks] [--force]` | renders PowerPoint's references (`Slide.Export`), Word's for documents (see below) | Windows, PowerPoint, Word |
 | `reraster [documents]` | rasterizes Word's stored PDFs of documents again, without Word (after a change to the rasterizing) | Windows |
-| `fetch`, `fetch docx` | downloads the test decks or the Word documents of other projects | network |
+| `fetch`, `fetch docx`, `fetch odf` | downloads the test decks, the Word documents or the OpenDocument files of other projects | network |
+| `odf make [names]` | has PowerPoint and Word save decks and documents as OpenDocument (`odf/made/…`) | Windows, PowerPoint, Word |
+| `odf back <odf names>` | has them save OpenDocument files as `.pptx` and `.docx` | Windows, PowerPoint, Word |
+| `odf read <odf names>` | writes what the engine makes of OpenDocument files, as `.pptx` and `.docx` | Windows |
 | `animate-reference`, `animate` | records PowerPoint's video of animated slides and compares the player's frames with it | Windows, PowerPoint, ffmpeg |
 | `transitions-reference` | the same for slide transitions | Windows, PowerPoint, ffmpeg |
 | `smartart [files]` | compares the SmartArt engine's layout with the drawings PowerPoint saved | |
@@ -119,6 +122,10 @@ its documents, so every such document gets a Word session of its own.
 - `fetch docx` does the same for about 3,300 Word documents of LibreOffice, Apache POI, Apache Tika, the Open XML
   SDK, python-docx, mammoth, pandoc and the Open XML PowerTools into `spec/downloads/testdocs/`, named
   `docx/external/<source>/…` (`reference docx/external/poi`, `run docx/external/poi`).
+- `fetch odf` downloads about 3,200 OpenDocument files of LibreOffice, Apache Tika, pandoc and the ODF Toolkit into
+  `spec/downloads/testodf/`, named `odf/external/<source>/…`. PowerPoint and Word render their references as they do for decks
+  and documents (`reference odf/external/pandoc`), but do not read every file as its author saw it: a low score is a
+  question, not an error (see [OpenDocument files](opendocument.md#whose-reading-counts)).
 - `tests/corpus/docx/generated/` holds the test documents `tools/Fidelity/Word/DocumentGenerator.cs` builds through
   Word's object model, anonymized like the decks; their references (`tests/fidelity/reference/docx/generated/`) are
   committed.

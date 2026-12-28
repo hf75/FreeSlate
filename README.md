@@ -1,8 +1,8 @@
 # FreeSlate
 
 **An engine for Office files, to build your own programs on.** FreeSlate is a .NET library that reads, lays out, draws,
-calculates, changes and saves PowerPoint, Word and Excel files, and reads PDF. It is written in C# for .NET 10, runs on
-Windows, Linux and macOS without Office, and is free under the [MIT License](LICENSE).
+calculates, changes and saves the files of PowerPoint, Word, Excel and LibreOffice (OpenDocument), and reads PDF. It is
+written in C# for .NET 10, runs on Windows, Linux and macOS without Office, and is free under the [MIT License](LICENSE).
 
 It is not an office suite. There is no program here like Word, Excel or PowerPoint that you install and work in; FreeSlate
 is the part such a program has under its windows. You build the editor, the viewer, the converter or the service, with the
@@ -37,8 +37,11 @@ Three small [sample programs](#sample-programs) in the repository show the engin
   PDF. Text, shapes and slides can be changed.
 - **Word documents** (`.docx`) are laid out into pages, lines and pages breaking where Word breaks them, as HTML,
   pictures or PDF. They can be made and changed, with tracked changes if wanted.
-- **Excel workbooks** (`.xlsx`, `.xlsm`, `.xlsb`, `.xls`, `.ods`) are calculated, drawn as Excel shows and prints them,
+- **Excel workbooks** (`.xlsx`, `.xlsm`, `.xlsb`, `.xls`) are calculated, drawn as Excel shows and prints them,
   changed and saved as Excel does it, their macros, queries and data models included.
+- **OpenDocument files**, which LibreOffice writes (texts `.odt`, spreadsheets `.ods`, presentations `.odp`, drawings `.odg`,
+  databases `.odb` and the rest of the family), open and save through the same calls and can do the same. Opening one
+  format and saving the other converts between them.
 - **PDF files** are read, as pages to show, as HTML and as text, and their forms can be filled in.
 
 The goal is fidelity, not approximation: every rule the engine follows was measured against PowerPoint, Word and
@@ -65,7 +68,8 @@ The arrows in the workbook differ on purpose: FreeSlate draws icons of its own i
 |---|---|
 | Presentations | 146 of 146 features of the [PowerPoint feature catalog](catalog/features/pptx.md) implemented; all 1,653 elements a PPTX file can contain are assigned to a feature |
 | Word documents | 194 of 194 features of the [Word feature catalog](catalog/features/docx.md) implemented; all 2,093 elements a DOCX file can contain are assigned to a feature |
-| Workbooks | 279 of 293 features of the [Excel feature catalog](catalog/features/xlsx.md) implemented, 13 in part, 1 kept in the file without being shown; all 2,030 elements an XLSX file can contain are assigned to a feature |
+| Workbooks | 285 of 293 features of the [Excel feature catalog](catalog/features/xlsx.md) implemented, 7 in part, 1 kept in the file without being shown; all 2,030 elements an XLSX file can contain are assigned to a feature |
+| OpenDocument | texts, spreadsheets, presentations, drawings, databases, charts, pictures and formulas, read and written; 71 of 88 features of the [OpenDocument feature catalog](catalog/features/odf.md) implemented, 7 in part; all 605 elements of OpenDocument 1.3 are assigned to a feature |
 | Fidelity, own test corpus | **98.8 %** over 414 slides in 57 decks built by PowerPoint (94 % of the slides score 95 % or better); **98.4 %** over 61 pages in 29 documents built by Word (97 % of the pages score 95 % or better) |
 | Fidelity, other projects' presentations | **97.0 %** over 1,232 slides in 670 decks from LibreOffice, Apache POI, Apache Tika, Open XML SDK and python-pptx (80 % of the slides score 95 % or better) |
 | Fidelity, other projects' Word documents | **98.7 %** over 7,035 pages in 3,179 documents from LibreOffice, Apache POI, Apache Tika, Open XML SDK, Open XML PowerTools, pandoc, python-docx and mammoth (95 % of the pages score 95 % or better) |
@@ -132,8 +136,8 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
 
 ### Workbooks
 
-- **Files**: Excel's own files, from Excel 2 of 1987 on, OpenDocument spreadsheets and text files are read; `.xlsx` and
-  its kinds, `.xlsb`, `.xls`, `.ods` and text files are written. What is not changed stays as it was.
+- **Files**: Excel's own files, from Excel 2 of 1987 on, OpenDocument spreadsheets and databases and text files are read;
+  `.xlsx` and its kinds, `.xlsb`, `.xls`, `.ods`, `.odb` and text files are written. What is not changed stays as it was.
 - **Calculation**: Excel's functions with dynamic arrays, `LET` and `LAMBDA`, tables, names, data tables, circular
   references and functions of a program's own; a change calculates only what depends on it.
 - **Sheets**: number formats in the user's language (36 languages), cell and table styles, conditional formats,
@@ -158,8 +162,18 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
 - **More**: the [guide](docs/pdf.md), and the [ISO 32000 coverage report](docs/pdf-conformance.md), which lists the
   implemented checks, the test evidence and the remaining gaps.
 
+### OpenDocument files
+
+- **Every kind**: texts and master documents, spreadsheets, presentations, drawings, charts, pictures, formulas and databases, as
+  templates, as flat XML files and with a password.
+- **Through the same engine**: a file is turned into the document of Office it means and drawn, changed and saved as one;
+  effects, transitions, equations, pivot tables, form controls, tracked changes and scenes in space included.
+- **Both ways**: any document can be saved in either format. The [guide](docs/opendocument.md) tells what each format has no
+  words for, and what Word, PowerPoint and Excel make of the files.
+
 The feature catalogs ([PowerPoint](catalog/features/pptx.md), [Word](catalog/features/docx.md),
-[Excel](catalog/features/xlsx.md)) document every feature with the Office behavior that was measured for it.
+[Excel](catalog/features/xlsx.md), [OpenDocument](catalog/features/odf.md)) document every feature with the behavior that was
+measured for it.
 
 ## Quick start
 
@@ -423,6 +437,24 @@ book.AddMacros().Add(FreeSlate.Vba.VbaModuleKind.Standard, "Module1", """
 Console.WriteLine(book.Macros!.Run("Greeting").ToText());         // Microsoft Excel: $A$1:$F$3
 ```
 
+### OpenDocument files
+
+```csharp
+using FreeSlate;
+using FreeSlate.Xlsx;
+
+using (var letter = WordDocument.Open("letter.odt"))        // read and changed as a Word document
+    letter.Save("letter.docx");
+using (var deck = PresentationDocument.Open("deck.pptx"))
+    deck.Save("deck.odp");                                  // the name says the format
+using (var book = Workbook.Open("sales.ods"))
+    book.Save("sales.xlsx");
+PptxConverter.ToFile("deck.odp", "deck-odp.html");          // the converters and the PDF export take them, too
+```
+
+[OpenDocument files](docs/opendocument.md) goes through the kinds of files, passwords and databases, and tells what is lost
+between the formats.
+
 ### Reading PDF files
 
 ```csharp
@@ -508,7 +540,7 @@ only a part of what the engine can do, and none of them shows workbooks.
 | Program | What it does | Start |
 |---|---|---|
 | [Presenter](docs/samples.md#presenter) | shows a presentation and runs its slide show, in a web view | `dotnet run --project src/FreeSlate.Presenter -- deck.pptx` |
-| [Viewer](docs/samples.md#viewer) | shows Word documents, presentations and PDF files, on Windows beside Word's own pages, and lets their text be changed to try that out | `dotnet run --project src/FreeSlate.Viewer -- report.docx` |
+| [Viewer](docs/samples.md#viewer) | shows Word documents, presentations, OpenDocument and PDF files, on Windows beside Word's own pages, and lets their text be changed to try that out | `dotnet run --project src/FreeSlate.Viewer -- report.docx` |
 | [Writing experiment](docs/samples.md#writing-experiment) | gives a sheet to write on without menus, to find out what an editor on this engine could look like; it opens no files | `dotnet run --project src/FreeSlate.Editor.Desktop` |
 
 ## How it works
@@ -560,7 +592,7 @@ More in [docs/fidelity.md](docs/fidelity.md).
 | `src/FreeSlate/` | the engine: reads, lays out, calculates, draws, changes and saves files |
 | `src/FreeSlate.Skia/` | the Skia backend: pages, slides and sheets drawn from their scenes, PNG and PDF |
 | `src/FreeSlate.Presenter/` | sample: the presenter (Avalonia) |
-| `src/FreeSlate.Viewer/` | sample: the viewer for Word documents, presentations and PDF files (Avalonia) |
+| `src/FreeSlate.Viewer/` | sample: the viewer for Word documents, presentations, OpenDocument and PDF files (Avalonia) |
 | `src/FreeSlate.Editor/` | sample: the writing experiment (Avalonia); in `Fonts/` the metric twins of Office's fonts, for any program |
 | `src/FreeSlate.Editor.Desktop/`, `src/FreeSlate.Editor.Browser/` | its starts on the desktop and in the browser |
 | `tools/Fidelity/` | builds the test decks through PowerPoint, renders references, measures fidelity |
@@ -569,7 +601,7 @@ More in [docs/fidelity.md](docs/fidelity.md).
 | `tools/PdfCheck/`, `tools/PdfViewerCheck/` | checks of the PDF reader and of the viewer's PDF part |
 | `tools/PdfScriptCheck/`, `tools/PdfScriptWorker/`, `src/FreeSlate.Pdf.Scripting/` | an optional, isolated [test host for scripts in PDF files](docs/pdf-script-adapter.md) |
 | `tools/SmartArtDecks/` | scripts that build SmartArt probe decks through PowerPoint |
-| `catalog/format/` | format catalog: every element, attribute and type of PPTX, DOCX and XLSX, linked to the specification |
+| `catalog/format/` | format catalog: every element, attribute and type of PPTX, DOCX, XLSX and OpenDocument, linked to the specification |
 | `catalog/features/` | feature catalog: curated features with priority, difficulty, strategy, status and the measured behavior of Office |
 | `catalog/spec/` | section index of ECMA-376 and the Microsoft Open Specifications |
 | `spec/ms-xsd/` | Office extension schemas (a14, p14, c14, cx, …) extracted from the Microsoft Open Specifications |
@@ -599,6 +631,8 @@ downloaded on demand and stay out of git.
 - In Word documents, what fields compute is not typed into; page numbers and references are worked out anew, but not which
   headings a table of contents lists. Charts and SmartArt are put in and taken out as a whole, and changes to the rows and
   columns of a table are not tracked.
+- OpenDocument: macros, signatures and image maps are passed over, and what only one of the two formats has words for gets lost
+  between them ([what is lost](docs/opendocument.md#what-is-lost)). LibreOffice itself has not opened the written files yet.
 - Workbooks: Python in Excel and functions that ask Microsoft's services keep their values unless the program around the
   engine answers them; workbooks are not signed. The guides list what else is missing:
   [workbooks](docs/workbooks.md#what-is-missing),
@@ -610,7 +644,7 @@ Issues and pull requests are welcome. The guiding rule of the project: behavior 
 and Excel, not guessed. A change that alters the rendering comes with the measurement behind it (a probe deck or document,
 COM values or reference images) and keeps the fidelity of the test corpus (`Fidelity run generated`, `Fidelity run
 docx/generated`) at least where it was; the measured behavior goes into the feature catalog
-(`catalog/features/pptx.yaml`, `docx.yaml` or `xlsx.yaml`, then `dotnet run --project tools/SpecTools -- features`).
+(`catalog/features/pptx.yaml`, `docx.yaml`, `xlsx.yaml` or `odf.yaml`, then `dotnet run --project tools/SpecTools -- features`).
 
 ## License
 

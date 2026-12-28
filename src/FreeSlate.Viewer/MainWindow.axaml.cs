@@ -24,8 +24,8 @@ namespace FreeSlate.Viewer;
 public partial class MainWindow : Window
 {
     static readonly string PageScript = Resource("viewer.js");
-    static readonly string[] Extensions = [".docx", ".docm", ".dotx", ".dotm"];
-    static readonly string[] SlideExtensions = [".pptx", ".pptm", ".ppsx", ".ppsm", ".potx", ".potm"];
+    static readonly string[] Extensions = [".docx", ".docm", ".dotx", ".dotm", ".odt", ".ott", ".fodt", ".odm", ".odf"];
+    static readonly string[] SlideExtensions = [".pptx", ".pptm", ".ppsx", ".ppsm", ".potx", ".potm", ".odp", ".otp", ".fodp", ".odg", ".otg", ".fodg", ".odc", ".odi"];
     // The zoom box's entries as the page script takes them: a fit or a factor.
     static readonly string[] Zooms = ["'auto'", "'width'", "'page'", "0.5", "0.75", "1", "1.25", "1.5", "2"];
     // The compare box's entries.
@@ -397,10 +397,10 @@ public partial class MainWindow : Window
             SuggestedStartLocation = start,
             FileTypeFilter =
             [
-                new FilePickerFileType("Word, PowerPoint und PDF") { Patterns = Extensions.Concat(SlideExtensions).Append(".pdf").Select(x => "*" + x).ToArray() },
+                new FilePickerFileType("Word, PowerPoint, OpenDocument und PDF") { Patterns = Extensions.Concat(SlideExtensions).Append(".pdf").Select(x => "*" + x).ToArray() },
                 PdfType,
-                new FilePickerFileType("Word-Dokumente") { Patterns = Extensions.Select(x => "*" + x).ToArray() },
-                new FilePickerFileType("PowerPoint-Präsentationen") { Patterns = SlideExtensions.Select(x => "*" + x).ToArray() },
+                new FilePickerFileType("Texte (Word, OpenDocument)") { Patterns = Extensions.Select(x => "*" + x).ToArray() },
+                new FilePickerFileType("Präsentationen und Zeichnungen") { Patterns = SlideExtensions.Select(x => "*" + x).ToArray() },
             ],
         });
         if (files is [var file] && file.TryGetLocalPath() is { } path)

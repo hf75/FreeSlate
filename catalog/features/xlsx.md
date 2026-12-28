@@ -91,7 +91,7 @@ The ZIP container with its content types and relationship parts, through which e
 
 The part graph of a workbook (workbook, sheets, styles, shared strings, theme and what hangs off them) and the content types that tell workbooks, templates, macro-enabled files and add-ins apart (.xlsx, .xltx, .xlsm, .xltm, .xlam). Binary workbooks (.xlsb, .xls) are other formats, whose records are not part of this catalog (see `package.xlsb` and `package.xls`).
 
-**Rendering:** Opened and saved as .xlsx, .xlsm, .xltx, .xltm and .xlam, the kind by the name of the file (Workbook.Save). Files of other formats are read into the same model: .xls (Xls), .xlsb (Xlsb), .ods (Ods) and text files; .xls, .xlsb, .ods and text files are written, too. Parts the engine does not interpret are carried along untouched.
+**Rendering:** Opened and saved as .xlsx, .xlsm, .xltx, .xltm and .xlam, the kind by the name of the file (Workbook.Save). Files of other formats are read into the same model: .xls (Xls), .xlsb (Xlsb), .ods, .ots, .fods and databases (.odb; Ods, see the OpenDocument catalog, odf.yaml) and text files; .xls, .xlsb, OpenDocument and text files are written, too. Parts the engine does not interpret are carried along untouched.
 
 <a id="package.xlsb"></a>
 

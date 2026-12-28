@@ -50,7 +50,8 @@ var sheet = book.Sheets[0];
 | Files | Read | Written |
 |---|---|---|
 | `.xlsx`, `.xlsm`, `.xltx`, `.xltm`, `.xlam`, also with a password | yes | yes |
-| `.ods` (OpenDocument, LibreOffice) | yes | yes, without a password |
+| `.ods`, its template `.ots`, also with a password, and `.fods` ([OpenDocument](opendocument.md), LibreOffice) | yes | yes |
+| `.odb` (a database of LibreOffice), its tables as sheets | yes | yes |
 | `.csv` and other texts | yes | sheet by sheet, `SaveCsv` |
 | `.xlsb`, also with a password | yes | yes |
 | `.xls`, also with a password | from Excel 2 of 1987 on | as Excel 97 to 2003 write it |
@@ -606,14 +607,14 @@ the differences were looked into, it was 102,281.
 What a file has of all this is kept in it, unless something else is said.
 
 - Files: signing, writing the formats of Excel 5.0/95 and before. Of `.xls` files the
-  drawings of Excel 2 to 4, the programs of Excel 5.0/95 and the history of a shared workbook are not read; `.ods` files get
-  no charts of the newer kinds. Changes of formats are not entered into the history of a shared workbook.
+  drawings of Excel 2 to 4, the programs of Excel 5.0/95 and the history of a shared workbook are not read. Changes of formats
+  are not entered into the history of a shared workbook. What `.ods` files lose stands in [their guide](opendocument.md#what-is-lost).
 - Calculation: with some data `FORECAST.ETS` finds another season than Excel.
 - Cells: data types have one icon for all kinds, and the card of their fields is the program's to show; pictures in the
   format `.ico`; dates typed in East Asian calendars, and the moon calendars before 1960 and after 2050.
 - Charts: maps whose borders are not in the file; pictures of cells inside a chart. Labels of the
-  newer kinds have no texts, places and sizes of their own, as in Excel. Shapes inside a chart are not written into `.ods`
-  files, and Excel may show those of an `.xls` file up to 5 points off.
+  newer kinds have no texts, places and sizes of their own, as in Excel. `.ods` files show the newer kinds as pictures, and
+  shapes inside a chart are not written into them; Excel may show those of an `.xls` file up to 5 points off.
 - Objects: making the documents of other programs. ActiveX controls that are not Microsoft's own are shown
   by their pictures. In the window the wheel and the right button do nothing in a control.
 - Pivot tables: what-if analysis on OLAP servers, member properties, the table formats of Excel 2003.

@@ -640,8 +640,8 @@ areas:
         status: done
         strategy: >-
           Anchored to page, paragraph, character or in the line; places from page, text and paragraph edges, mirrored on left
-          pages; wrapping by side, contour and through. What stands in the text of a frame becomes a group with it:
-          Word crashes on shapes inside a text box.
+          pages; wrapping by side, contour and through. Shapes in the text of a frame are placed beside its box and
+          grouped with it, pictures stand in its lines: Word crashes on shapes inside a text box.
 
       - id: text.notes
         title: Footnotes and endnotes

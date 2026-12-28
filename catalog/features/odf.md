@@ -825,7 +825,7 @@ The content of text documents, translated into Word's model by Odf/OdfWords and 
 
 `text.frames` · P0 · difficulty 5 · done
 
-**Rendering:** Anchored to page, paragraph, character or in the line; places from page, text and paragraph edges, mirrored on left pages; wrapping by side, contour and through. What stands in the text of a frame becomes a group with it: Word crashes on shapes inside a text box.
+**Rendering:** Anchored to page, paragraph, character or in the line; places from page, text and paragraph edges, mirrored on left pages; wrapping by side, contour and through. Shapes in the text of a frame are placed beside its box and grouped with it, pictures stand in its lines: Word crashes on shapes inside a text box.
 
 **Elements (2):** [`draw:frame`](../format/opendocument/draw.md#drawframe), [`style:graphic-properties`](../format/opendocument/style.md#stylegraphic-properties)
 

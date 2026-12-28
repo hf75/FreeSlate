@@ -45,7 +45,8 @@ areas:
         strategy: >-
           As pptx `package.opc` (done): parts are found through relationships, never by path. Word's main part is the
           officeDocument relationship of the package; styles, numbering, settings, fonts, notes, comments, headers and
-          footers hang off it.
+          footers hang off it. Parts are read as deep as real files nest their elements, 256 levels; deeper ones are
+          passed over, so that a file nested without end ends no program (Opc/BoundedXml).
         office: >-
           Shared with pptx: the main part is the package's officeDocument relationship; styles, settings, theme,
           numbering, font table, notes, headers and footers are found through its relationships, pictures and charts
@@ -728,16 +729,17 @@ areas:
         status: done
         strategy: Hidden runs take no space in the printed layout unless Word is measured to print them.
         office: >-
-          Hidden text (w:vanish, w:specVanish) is left out of Word's PDF export and takes no space; the layout drops
-          it the same way. A paragraph whose mark is hidden runs into the next one, the joined paragraph in the
-          first's formatting (alignment, space before); one whose text is all hidden too is gone; before a table it
-          stays without its space after; a cell's last paragraph stays even when all of it is hidden, the body's goes
+          Hidden text (w:vanish, w:specVanish) is left out of Word's PDF export and takes no space; the layout drops it
+          the same way. A paragraph whose mark is hidden runs into the next one, the joined paragraph in the first's
+          formatting (alignment, space before); one whose text is all hidden too is gone; before a table it stays
+          without its space after; a cell's last paragraph stays even when all of it is hidden, the body's goes
           (docx/local/hiddenmark). A paragraph whose mark is hidden and that has nothing to show is gone, the next
           paragraph keeping its own formatting, its space before too (docx/local/hmp-1, hmp-2: an empty, centered,
           yellow paragraph after text or a table leaves "B" 24 pt before and no shading;
           docx/external/libreoffice/extras-ooxmlexport/cell-grid-span 39.9 → 93.7 %). Hidden runs print none of their
           tabs, breaks and drawings either (docx/external/libreoffice/core-undo/anchor-type-change-position: a hidden
-          flowchart and line break before a frame's caption, 58.6 → 97.4 %).
+          flowchart and line break before a frame's caption, 58.6 → 97.4 %). Not done: a section break whose paragraph's
+          mark is hidden does not take effect in Word (measured); here it does.
 
       - id: run.complexScript
         title: Right-to-left and complex scripts
@@ -868,22 +870,23 @@ areas:
         status: done
         strategy: Combined characters, horizontal-in-vertical text, two lines in one and emphasis marks.
         office: >-
-          Emphasis marks (w:em) over every character but spaces, measured at 12 pt: a dot (U+FF0E) or comma (U+3001)
-          in the run's font starting 0.17 em before the character's middle and 1.01 em above the baseline, a ring
-          (U+02DA, Batang) 0.157 em before it and 0.29 em above, a dot below (SimSun) 0.205 em before it and 0.38 em
-          below (LibreOffice's extras-ooxmlexport/em: over Calibri letters as over ideographs); the line makes room for
-          them outside its spacing, a quarter of the text's single line height above it or below it for the dot below
-          (docx/local/emr-*: Calibri 11, 16 and 24 pt lines 3.36, 4.92 and 7.32 pt lower, the line after an underDot
-          one as much lower, at single and 1.15 spacing, modes 12 and 15; Times New Roman 11 3.12; em 69.1 → 93.4 %).
-          Two lines in one (w:eastAsianLayout w:combine): the
-          text's halves in half size above one another, between full-size brackets (docx/local/ruby). Text across the
-          line (w:eastAsianLayout w:vert, horizontal in vertical text) is a little line of its own turned a quarter
-          counterclockwise against its line, in any text direction (horizontal text too): along the line it takes the
-          height of a line across it (a vertical line's in horizontal text, a horizontal one's in vertical text), its
-          baseline that line's ascent from where it begins; across the line it is centered on the middle of its font's
-          win ascent and descent and makes the line as thick as it is long; w:vertCompress changes nothing in Word's
-          printout (docx/local/vertical, vertical2, vertical3: Yu Mincho, MS Mincho, Meiryo, 2 to 6 digits, lines
-          within 0.1 to 0.3 pt).
+          Emphasis marks (w:em) over every character but spaces, measured at 12 pt: a dot (U+FF0E) or comma (U+3001) in
+          the run's font starting 0.17 em before the character's middle and 1.01 em above the baseline, a ring (U+02DA,
+          Batang) 0.157 em before it and 0.29 em above, a dot below (SimSun) 0.205 em before it and 0.38 em below
+          (LibreOffice's extras-ooxmlexport/em: over Calibri letters as over ideographs); the line makes room for them
+          outside its spacing, a quarter of the text's single line height above it or below it for the dot below
+          (docx/local/emr-*: Calibri 11, 16 and 24 pt lines 3.36, 4.92 and 7.32 pt lower, the line after an underDot one
+          as much lower, at single and 1.15 spacing, modes 12 and 15; Times New Roman 11 3.12; em 69.1 → 93.4 %). Two
+          lines in one (w:eastAsianLayout w:combine): the text's halves in half size above one another, between
+          full-size brackets (docx/local/ruby). Text across the line (w:eastAsianLayout w:vert, horizontal in vertical
+          text) is a little line of its own turned a quarter counterclockwise against its line, in any text direction
+          (horizontal text too): along the line it takes the height of a line across it (a vertical line's in horizontal
+          text, a horizontal one's in vertical text), its baseline that line's ascent from where it begins; across the
+          line it is centered on the middle of its font's win ascent and descent and makes the line as thick as it is
+          long; w:vertCompress changes nothing in Word's printout (docx/local/vertical, vertical2, vertical3: Yu Mincho,
+          MS Mincho, Meiryo, 2 to 6 digits, lines within 0.1 to 0.3 pt). Not done: Word joins neighbouring runs of one
+          combination (w:eastAsianLayout w:combine with the same id) into one pair of lines and breaks it over the lines
+          of the paragraph; here each run is combined for itself.
 
       - id: run.textEffects
         title: Text effects (Word 2010)
@@ -942,20 +945,21 @@ areas:
           setting, lnum or onum, pnum or tnum, ss01 to ss20 and calt.
         office: >-
           The run's OpenType features go to the shaper and to the browser: liga and clig by w14:ligatures (standard),
-          calt by w14:ligatures (contextual) or w14:cntxtAlts, hlig and dlig, lnum or onum by w14:numForm, pnum or
-          tnum by w14:numSpacing, ss01 to ss20 by w14:stylisticSets (docx/local/opentype: all 63 lines within 0.1 pt,
-          every glyph Word's, Gabriola's contextual swashes included). The browser shapes every character that has a
-          position of its own alone, so words with ligatures or contextual glyphs reach it whole with dx shifts, the
-          other words keep the position of every character. Arabic script takes the font's own kerning, ligatures and
-          contextual forms whatever w:kern and w14:ligatures say (Persian in Traditional Arabic is as wide as shaped
-          with them, with w:kern and without, 445 against 465 pt over 34 words, "تم" in its ligature; the Latin
-          letters of a w:rtl run stay unkerned: docx/local/csfeat-a, -b, -d), and its letters do not join across a
-          bidirectional control, which ends Word's shaping run (Persian words with a right-to-left mark after their
-          prefix, 29 of 30 as wide as shaped apart). The browser, which shapes right-to-left text whole, does the same.
+          calt by w14:ligatures (contextual) or w14:cntxtAlts, hlig and dlig, lnum or onum by w14:numForm, pnum or tnum
+          by w14:numSpacing, ss01 to ss20 by w14:stylisticSets (docx/local/opentype: all 63 lines within 0.1 pt, every
+          glyph Word's, Gabriola's contextual swashes included). The browser shapes every character that has a position
+          of its own alone, so words with ligatures or contextual glyphs reach it whole with dx shifts, the other words
+          keep the position of every character. Arabic script takes the font's own kerning, ligatures and contextual
+          forms whatever w:kern and w14:ligatures say (Persian in Traditional Arabic is as wide as shaped with them,
+          with w:kern and without, 445 against 465 pt over 34 words, "تم" in its ligature; the Latin letters of a w:rtl
+          run stay unkerned: docx/local/csfeat-a, -b, -d), and its letters do not join across a bidirectional control,
+          which ends Word's shaping run (Persian words with a right-to-left mark after their prefix, 29 of 30 as wide as
+          shaped apart). The browser, which shapes right-to-left text whole, does the same.
           docx/external/libreoffice/extras-uiwriter/tdf104649 and powertools/RP/RP051-Arabic then break 95 % of their
           lines as Word does (65 and 54 % before). Across runs a word's letters join as their joining types say: a
-          right-joining letter (alef, dal, reh, waw …) or hamza ends the joining, the next run's first letter taking
-          its initial or isolated form (extras-ooxmlimport/tdf87533_bidi 89.2 → 93.4 %, found by agent BI).
+          right-joining letter (alef, dal, reh, waw …) or hamza ends the joining, the next run's first letter taking its
+          initial or isolated form (extras-ooxmlimport/tdf87533_bidi 89.2 → 93.4 %, found by agent BI). In mode 15, too,
+          w:compatSetting enableOpenTypeFeatures 0 makes Word kern by the kern table instead of GPOS.
 
       - id: run.animated
         title: Animated text
@@ -1045,29 +1049,31 @@ areas:
           ascent below the line's top. Fonts for East Asian code pages (OS/2 ulCodePageRange1 bits 17 to 21) are 1.3
           times their win ascent and descent high, the extra half above and half below, their line gap ignored
           (docx/local/ea-lines: MS Gothic, MS Mincho, Yu Gothic, SimSun, Malgun Gothic, Microsoft YaHei). Auto spacing
-          multiplies the line and puts the extra below the text; below single spacing the line loses its share above
-          the baseline and below it alike (docx/local/linemult-120 to -192, in modes 12, 14 and 15: Arial, Times New
-          Roman, Calibri, Cambria and Traditional Arabic at 0.5 to 0.8 within 0.13 pt; negative values do not count),
-          exact spacing puts the baseline at 80 % of the height whatever the font, at least spacing puts the extra
-          above (measured with 14 fonts, docx/local/lm-*). The space between paragraphs is the larger of the space
-          after the one and before the next (docx/generated/text- basic, as ISO/IEC 29500 17.3.1.33 says); contextual
-          spacing drops both between paragraphs of the same style. HTML auto spacing (14 pt) in table cells lies
-          between a cell's blocks, after a nested table too, none at the cell's top or bottom
-          (docx/local/autospace-cells-15, -14). A negative w:line is its size: exactly under auto, at least or without
-          a rule, at least under exact (docx/local/nls-auto, -none, -least, -exact: -360 lines 18 pt apart;
+          multiplies the line and puts the extra below the text; below single spacing the line loses its share above the
+          baseline and below it alike (docx/local/linemult-120 to -192, in modes 12, 14 and 15: Arial, Times New Roman,
+          Calibri, Cambria and Traditional Arabic at 0.5 to 0.8 within 0.13 pt; negative values do not count), exact
+          spacing puts the baseline at 80 % of the height whatever the font, at least spacing puts the extra above
+          (measured with 14 fonts, docx/local/lm-*). The space between paragraphs is the larger of the space after the
+          one and before the next (docx/generated/text- basic, as ISO/IEC 29500 17.3.1.33 says); contextual spacing
+          drops both between paragraphs of the same style. HTML auto spacing (14 pt) in table cells lies between a
+          cell's blocks, after a nested table too, none at the cell's top or bottom (docx/local/autospace-cells-15,
+          -14). A negative w:line is its size: exactly under auto, at least or without a rule, at least under exact
+          (docx/local/nls-auto, -none, -least, -exact: -360 lines 18 pt apart;
           docx/external/libreoffice/extras-ooxmlexport/tdf125469_singleSpacing 41.1 → 91.4 %, tdf108682 100 %). HTML
           auto spacing keeps the last list item's space after above a table, whatever the table's first paragraph is,
-          and the space before of the first item after a table whose last paragraph is an item of its list (Word's
-          PDF of docx/external/libreoffice/extras-ooxmlexport/tdf132807: 14 pt, 83.9 → 98.2 %), and at a cell's end a list item keeps it where other paragraphs have none (docx/local/acl-list, acl-other,
-          acl-mixed, acl-14: numbered items 14 pt above the table and above the cell's bottom line;
+          and the space before of the first item after a table whose last paragraph is an item of its list (Word's PDF
+          of docx/external/libreoffice/extras-ooxmlexport/tdf132807: 14 pt, 83.9 → 98.2 %), and at a cell's end a list
+          item keeps it where other paragraphs have none (docx/local/acl-list, acl-other, acl-mixed, acl-14: numbered
+          items 14 pt above the table and above the cell's bottom line;
           docx/external/libreoffice/extras-ooxmlexport/tdf132802 64.7 → 95.7 %, tdf106690-cell 63.8 → 100 %,
           tdf119188_list_margin_in_cell 79.0 → 99.6 %); items of one abstract numbering definition count as one list
           whatever instance numbers them, items of two definitions not (acl2-two, acl2-direct, acl2-bullet; tdf133052,
           tdf133363 70.5 → 96.3 %). An empty paragraph's raised or lowered mark (w:vertAlign) takes the line of its
           unscaled size (docx/external/libreoffice/core-text/empty-superscript: a superscript 10 pt mark 12.2 pt high,
-          65.8 → 97.9 %). An empty paragraph whose mark is raised or lowered (w:position, also from a table style)
-          moves its line as such text does, a superscript or subscript mark not
-          (docx/external/powertools/HC061-Hyperlink-in-Field: empty cells as high as those with text).
+          65.8 → 97.9 %). An empty paragraph whose mark is raised or lowered (w:position, also from a table style) moves
+          its line as such text does, a superscript or subscript mark not
+          (docx/external/powertools/HC061-Hyperlink-in-Field: empty cells as high as those with text). At the top of a
+          column that begins below other text of the page a paragraph keeps its space before.
 
       - id: paragraph.pagination
         title: Keep with next, keep lines together, widow control, page break before
@@ -1173,7 +1179,10 @@ areas:
           heading below a header's floating table, its top line at the table's bottom). At least spacing's extra above a
           bordered paragraph's first line goes above its top border (docx/local/abx-*: space 6 over 8.5 pt Verdana at
           least 12 and 24 pt, the line 1.68 and 13.68 pt lower; exact and auto lines keep the border at the top;
-          docx/external/powertools/DB-HeadersFooters-Dest/Fax (content control)).
+          docx/external/powertools/DB-HeadersFooters-Dest/Fax (content control)). Shadings of neighbouring paragraphs
+          with the same indents go on with each other whatever their colors. Where paragraphs with a line between them
+          are parted by a column or a page, the line stands at the top of the next one. In balanced columns borders and
+          shading stand around the lines of each column's part.
 
       - id: paragraph.tabs
         title: Tab stops
@@ -1712,56 +1721,55 @@ areas:
           new page it is a line as any other. All columns of a continuous section begin below the space after the
           paragraph above it; its first paragraph adds what its space before has more than the space after of the
           paragraph that holds the section break, the empty one holding it alone (in full where that has none) or the
-          last one of text, below the longest column whatever column that paragraph ends in (docx/local/colsp-*;
-          hbt-*: 3 pt after and 12 before 15 pt apart, 12 and 3 also 15, 8 and 8 16, in modes 12 and 15, after one
-          or two columns, before one, two or three; the empty paragraph's own 12 or 6 pt after taking 6 or 4 pt
-          before, the break in the paragraph of text 12 pt for 3 and 12; hbu-*: the last paragraph above in the
-          shorter column; LibreOffice's extras-ooxmlexport/tdf90697_complexBreaksHeaders; openxml-sdk/complex0 page 3
-          84 → 99.7 %). A
+          last one of text, below the longest column whatever column that paragraph ends in (docx/local/colsp-*; hbt-*:
+          3 pt after and 12 before 15 pt apart, 12 and 3 also 15, 8 and 8 16, in modes 12 and 15, after one or two
+          columns, before one, two or three; the empty paragraph's own 12 or 6 pt after taking 6 or 4 pt before, the
+          break in the paragraph of text 12 pt for 3 and 12; hbu-*: the last paragraph above in the shorter column;
+          LibreOffice's extras-ooxmlexport/tdf90697_complexBreaksHeaders; openxml-sdk/complex0 page 3 84 → 99.7 %). A
           continuous section break balances the columns above it (before Word 2013 not with w:noColumnBalance,
           docx/local/colsect-h, -i) by height in whole lines: the columns are as high as the least multiple of the
           section's least line height that holds all lines, each filled as far as that height lets it with widow,
-          keep-with-next and keep-together rules (a height at which they cannot hold is not taken: the last two lines
-          of a paragraph stand together in the first of three columns, docx/local/kcs-3-4; before Word 2013, where the
+          keep-with-next and keep-together rules (a height at which they cannot hold is not taken: the last two lines of
+          a paragraph stand together in the first of three columns, docx/local/kcs-3-4; before Word 2013, where the
           section's columns begin at the page's top, a paragraph they find no place to break breaks where it must:
           docx/local/hbs-*, mode 12, a heading or text of two lines alone in two columns has one line in each, widow
           control on or off, kept with the next or not, the columns equally wide or not, below other text and in mode 15
-          not; openxml-sdk/complex0 page 3 63 → 84 %); the first column holds the
-          space before its first paragraph, a column's last line needs its text but not the extra space of multiple
-          line spacing below it, nor the space after its paragraph (docx/local/cb-*, cbx-*, cbs-*: ten 13.6 pt lines
-          below 13.5 pt go 5/5, below 13.6 pt 4/6; cbp-*: four paragraphs of four lines with A after move two lines
-          once the first column passes the least multiple of 13.6 pt that holds the second with them, at 27.2 to 57.6
-          pt before for A = 0 to 24 pt; cbq-*: 1.16 lines in multiples of 15.75 pt; cbr*-*: one 27.2 pt line or lines
-          of 20.4 pt keep the 13.6 pt grid; docx/generated/page-setup: a heading and 60 lines go 31/30 as the 0.3 pt
-          that moving two lines would save stay within one multiple of 16.97 pt, 4 pt would not, docx/local/ps-h*).
-          The columns end below the space after their last paragraph; the next section's first paragraph keeps what
-          its space before has more than the space after of the paragraph that holds the break. Before Word 2013 the space after a paragraph with text that ends the section is
-          shared out among the columns: they end below the longest column without it or at a column's share of all
-          lines, spaces and it, whichever is further down (docx/local/cbl-12, cbl-14: 15 lines of 15.44 pt in three columns
-          end 77.2, 80.53 and 87.2 pt down with 0, 10 and 30 pt after, 18 lines 95.97 pt with 10 pt, 16 lines at their
-          longest column of six lines whatever the space after; cbl-15 below the longest column and the space after;
-          w:cachedColBalance changes nothing, cblc-12; docx/external/libreoffice/extras-ooxmlexport/
+          not; openxml-sdk/complex0 page 3 63 → 84 %); the first column holds the space before its first paragraph, a
+          column's last line needs its text but not the extra space of multiple line spacing below it, nor the space
+          after its paragraph (docx/local/cb-*, cbx-*, cbs-*: ten 13.6 pt lines below 13.5 pt go 5/5, below 13.6 pt 4/6;
+          cbp-*: four paragraphs of four lines with A after move two lines once the first column passes the least
+          multiple of 13.6 pt that holds the second with them, at 27.2 to 57.6 pt before for A = 0 to 24 pt; cbq-*: 1.16
+          lines in multiples of 15.75 pt; cbr*-*: one 27.2 pt line or lines of 20.4 pt keep the 13.6 pt grid;
+          docx/generated/page-setup: a heading and 60 lines go 31/30 as the 0.3 pt that moving two lines would save stay
+          within one multiple of 16.97 pt, 4 pt would not, docx/local/ps-h*). The columns end below the space after
+          their last paragraph; the next section's first paragraph keeps what its space before has more than the space
+          after of the paragraph that holds the break. Before Word 2013 the space after a paragraph with text that ends
+          the section is shared out among the columns: they end below the longest column without it or at a column's
+          share of all lines, spaces and it, whichever is further down (docx/local/cbl-12, cbl-14: 15 lines of 15.44 pt
+          in three columns end 77.2, 80.53 and 87.2 pt down with 0, 10 and 30 pt after, 18 lines 95.97 pt with 10 pt, 16
+          lines at their longest column of six lines whatever the space after; cbl-15 below the longest column and the
+          space after; w:cachedColBalance changes nothing, cblc-12; docx/external/libreoffice/extras-ooxmlexport/
           tdf121670_columnsInSectionsOnly 87.1 → 100 %; an empty paragraph that ends its section keeps its space after
-          whole, extras-ooxmlimport/tdf103931). Separator lines are 0.75 pt wide in the middle of the gap, from the columns' top
-          to the bottom of the longest column. Columns of different widths (w:equalWidth 0): a paragraph that goes on
-          in another column breaks its rest anew at that column's width, in balanced columns too, the balance trying
-          each height with the text flowing anew (docx/local/uc-1 to uc-8: 90 and 400 words in columns of 132 and 264
-          pt, either first; docx/external/ libreoffice/extras-ooxmlexport/fdo77812, tdf166553_paraStyleAfterBreak,
-          docx/external/openxml-sdk/complex0); one that moves to such a column whole is measured there broken anew
-          (docx/local/cc-*: complex0's heading, two lines in a 264 pt column and four in the 132 pt one beside it,
-          goes to the next page, in a 216 pt column or shortened to a word it stays beside). A section on the next
-          column (w:type nextColumn) goes on at the top of the column after the current one, in the columns of the
-          section before, on a new page after its last column and where it has another number of columns than the
-          section before (docx/local/ncs-13-12, -14, -15: three columns after one begin page 2, the next three in its
-          second column; ncs-22-15: two after two in the second column, then page 2;
+          whole, extras-ooxmlimport/tdf103931). Separator lines are 0.75 pt wide in the middle of the gap, from the
+          columns' top to the bottom of the longest column. Columns of different widths (w:equalWidth 0): a paragraph
+          that goes on in another column breaks its rest anew at that column's width, in balanced columns too, the
+          balance trying each height with the text flowing anew (docx/local/uc-1 to uc-8: 90 and 400 words in columns of
+          132 and 264 pt, either first; docx/external/ libreoffice/extras-ooxmlexport/fdo77812,
+          tdf166553_paraStyleAfterBreak, docx/external/openxml-sdk/complex0); one that moves to such a column whole is
+          measured there broken anew (docx/local/cc-*: complex0's heading, two lines in a 264 pt column and four in the
+          132 pt one beside it, goes to the next page, in a 216 pt column or shortened to a word it stays beside). A
+          section on the next column (w:type nextColumn) goes on at the top of the column after the current one, in the
+          columns of the section before, on a new page after its last column and where it has another number of columns
+          than the section before (docx/local/ncs-13-12, -14, -15: three columns after one begin page 2, the next three
+          in its second column; ncs-22-15: two after two in the second column, then page 2;
           docx/external/libreoffice/extras-ooxmlexport/tdf135343_columnSectionBreak_c14v2 57.1 → 94.7 %; _c14, _c15:
           three after three on a page that two began go on in its columns). The columns of a right-to-left section
           (w:bidi) run from the right, a section on the next column keeping the direction of the one whose columns it
           goes on in (tdf135343_columnSectionBreak_c12v3: "RTL 1" centered in the right-hand first column; _c14). A
-          continuous section that begins on a page has its own left and right margins there (docx/local/csm-1,
-          csm-cols: its text 144 pt from the page's left edge below a section's at 72 pt, its two columns out to its
-          36 pt right margin; docx/external/libreoffice/extras-ooxmlexport/fdo52208 70.7 → 92.6 %, endingSectionProps
-          94.5 → 98.3 %).
+          continuous section that begins on a page has its own left and right margins there (docx/local/csm-1, csm-cols:
+          its text 144 pt from the page's left edge below a section's at 72 pt, its two columns out to its 36 pt right
+          margin; docx/external/libreoffice/extras-ooxmlexport/fdo52208 70.7 → 92.6 %, endingSectionProps 94.5 → 98.3
+          %). From mode 15 on a column break leaves the columns of its section unbalanced.
 
       - id: section.pageBorders
         title: Page borders
@@ -3388,7 +3396,10 @@ areas:
           out with vertical lines for its width (core-layout/textbox-autogrow-vertical: twelve lines of the vertical
           pitch, 73.0 → 97.3 %; extras-ooxmlimport/tdf124754 92.1 → 96.0 %). WordArt of text boxes is kerned only from
           its runs' w:kern size on (extras-ooxmlexport/fdo80897 73.0 → 89.9 %). Known deviation: linked boxes of
-          different widths keep the first box's line breaks.
+          different widths keep the first box's line breaks. A picture that floats inside a text box stands in its line
+          there, whatever its anchor says. A text box in the line that grows with its text takes the size with its text
+          there. The text of a shape is cut at the text rectangle of its geometry less the insets above and below. Word
+          crashes on shapes and groups of its 2010 kind (wps, wpg) inside w:txbxContent: none are written there.
 
       - id: drawing.groups
         title: Groups
@@ -5424,93 +5435,93 @@ areas:
           stable (at most five runs); an object that goes back and forth between two pages, its own exclusion pushing
           its paragraph off the first, leaves its paragraph at the top of the second and the first without itself and
           without the paragraph's other objects (openxml-sdk/Complex01, Strict01 page 4: no stale exclusion; Strict01
-          65.5 → 76.0 % of the lines; Document: a cover's two text boxes, one over a chart, one over the table above
-          it; Complex01 84.5 → 89.0 %), in a section of columns at the top of the next column (LibreOffice's
-          extras-layout/fdo43573-2-min: two columns, the second filled, 81.3 → 82.8 %); from Word 2013 an object that wraps text and moves with its paragraph takes
-          the paragraph to the next page where, moved up to end at the bottom margin, it would reach with its effect
-          extent above the bottom of its line, the paragraph's space after below a last line, a box that resizes to its
-          text at least as high as Word saved it, there placed from the paragraph's top, as any drawing of a
-          paragraph moved on before its first line, before Word 2013 as far down as it stood (docx/local/af-over,
-          af-over-tb, af-huge go, af-over-tb 72.5 → 100 % on its second page; af-fit, af-over-none in front of the
-          text, af-over-page, af-over-margin and af-over-14 stay; efg-15, efh-15: 50 pt below a line ending at 136.85
-          pt rectangles of up to 71 pt stay, of 71.5 pt and more go, below a line of 20 pt text one of 60 pt; efi-15:
-          3 pt of effect extent above count, 4 pt of distance from the text not, 12 pt of space after do, a line of 1.5
-          lines its whole height; extras-layout/fdo43573-2-min, mode 14: a picture below an empty paragraph moved to
-          the right column where it stood in the left; docx/external/libreoffice/extras-ooxmlexport/tdf123243,
-          tdf115719 20 → 100 %, tdf137655 54.2 → 100 % of the lines); one taller than the page's body,
-          its effect extents above and below with it, leaves its paragraph's first line where it would stand without
-          it and takes the lines after it below it, whatever its wrapping (docx/local/tlw-15: rectangles of 201 pt and
-          of 190 pt with a 12 pt bottom effect extent on a body of 200 pt, wrapped square or top and bottom; 199 pt and
-          190 pt with 12 pt distB wrap, tlw-14, tlw-12 wrap; bhy-*: extras-ooxmlexport/tdf160049_anchorMargin15 88.1
-          → 97.6 %, a picture of 117.75 pt with 2.25 pt of effect extents on a body of 118 pt), before Word 2013 only
-          one wrapped through or tight (docx/local/bwr-14-*: a square of 117.75 pt with those effect extents wrapped
-          through on its left, behind the text or in front of it, leaves the line over it, wrapped square not, nor one
-          of 100 pt; tdf160049_anchorMargin14 87.1 → 99.1 %); lines are broken into the segments
-          beside the objects, words that do not fit a segment continue in the next one, each segment aligned in its own
-          room, justified ones but the paragraph's last (docx/local/jf-*: justified, centred and right aligned lines
-          beside a frame and rectangles wrapped square or tight, every segment within 0.2 pt; LibreOffice's
-          extras-ooxmlexport/tdf133701 87.9 → 98.0 %), lines with no room move down
-          below the object (docx/generated/wrapping, wrap-types), below the first of the objects beside them to end
-          (td-1), beside objects wrapped along their polygons a line at a time, so on the paragraph's line pitch
-          (ub-*), and to the next page where they do not fit below it. A segment takes text from 18 pt, also an empty
-          line's, the first of a line only where the line's first word fits (docx/local/tf-*, tk-*, tq-*, te-*, tg-*,
-          th-*, tl-*: 17.3 pt stay empty, 19.3 take "a an", a word of 40.6 pt goes below an object leaving 39.3 pt);
-          before Word 2013 a line beside objects wrapped square stays where the column has 18 pt beside them, also
-          only outside its indents, takes what of it they leave, a character a line where none, a word breaking where
-          it does not fit (tx-*, ty-*, tz-*, ua-*; powertools/RP/RP001-Tracked-Revisions-01-Accepted), and beside
-          objects wrapped along their polygons a segment takes text from 9 pt (tv-*, tw-*;
-          core-text/fly-minimal-wrap). A line moved down for the height of its paragraph mark stands where it fits
-          with its own (uitest/tdf124675); from Word 2013 a line taller than the height it was placed for keeps clear
-          of the objects beside the rest of it too (docx/local/tall-*: a 200 pt inline picture whose line top is clear
-          goes below a shape over its lower or upper part, wrapped square or top and bottom, anchored before or after
-          it; beside one leaving it room enough it stays; in mode 14 it stays over the shape; openxml-sdk/Document: a
-          cover page's text box over a chart's lower half, the cover then on the next page, 68.3 → 95.8 % of the
-          lines). A paragraph whose own object leaves it no room on the page moves on with the object, and the page it
-          left is laid out without it (docx/local/anchorpush-*). An object kept free above and below that reaches down
-          to its paragraph's place pushes the lines already in the column that it overlaps below it; where its
-          paragraph would then no longer begin in the column it takes the paragraph to the next (uc-1 to uc-5, ud-*;
-          generated/wrapping, local/compat11-wrapping; extras-layout/fdo43573-2-min), not where the object only ends
-          above the paragraph (tall-t: a picture line before the anchor goes below the object, the anchor stays).
-          Objects beside the column leave its lines alone, also those kept free above and below, and a paragraph going
-          on in another column or page goes on beside the objects there (fdo43573-2-min: an image at the top of a
-          page's left column, the right column's text and the last line of a paragraph from the page before). Text
-          frames and drop caps (paragraph.frames) and floating tables (table.floating) take part in the same
-          exclusions. A table does not stand beside the floating objects and frames before it: it begins below every
-          one its part on the page would overlap, as does its part going on in the next column or page
-          (openxml-sdk/complex0: rows going on below a header's frame), from Word 2013 on whatever their wrapping and also below those
-          anchored after it on the page (tbo-*: a shape anchored after a table over its last or first row, wrapped
-          square or top and bottom; openxml-sdk/Document), before only those kept free above and below and those that
-          leave it less than half its width right of them, their own boxes over it (tfh-*-14: below a shape wrapped
-          square at the column's right, in the header or the body, that leaves 50, 65 or 85 % of a full-width table
-          left of it; core-layout/table-fly-overlap 88.5 → 100 %, found by agent BI; table-fly-overlap-spacing: a
-          picture only its distance over a narrow table leaves it; docx/local/fx-1 to fx-13, ft-1 to ft-8: below a
-          40 pt shape wrapped square or top and bottom, also one
-          beside a 70-row table's last rows on the page, and below frames not beside text, anchored to the text or the
-          page; a shape right of the table and one without wrapping leave it;
+          65.5 → 76.0 % of the lines; Document: a cover's two text boxes, one over a chart, one over the table above it;
+          Complex01 84.5 → 89.0 %), in a section of columns at the top of the next column (LibreOffice's
+          extras-layout/fdo43573-2-min: two columns, the second filled, 81.3 → 82.8 %); from Word 2013 an object that
+          wraps text and moves with its paragraph takes the paragraph to the next page where, moved up to end at the
+          bottom margin, it would reach with its effect extent above the bottom of its line, the paragraph's space after
+          below a last line, a box that resizes to its text at least as high as Word saved it, there placed from the
+          paragraph's top, as any drawing of a paragraph moved on before its first line, before Word 2013 as far down as
+          it stood (docx/local/af-over, af-over-tb, af-huge go, af-over-tb 72.5 → 100 % on its second page; af-fit,
+          af-over-none in front of the text, af-over-page, af-over-margin and af-over-14 stay; efg-15, efh-15: 50 pt
+          below a line ending at 136.85 pt rectangles of up to 71 pt stay, of 71.5 pt and more go, below a line of 20 pt
+          text one of 60 pt; efi-15: 3 pt of effect extent above count, 4 pt of distance from the text not, 12 pt of
+          space after do, a line of 1.5 lines its whole height; extras-layout/fdo43573-2-min, mode 14: a picture below
+          an empty paragraph moved to the right column where it stood in the left;
+          docx/external/libreoffice/extras-ooxmlexport/tdf123243, tdf115719 20 → 100 %, tdf137655 54.2 → 100 % of the
+          lines); one taller than the page's body, its effect extents above and below with it, leaves its paragraph's
+          first line where it would stand without it and takes the lines after it below it, whatever its wrapping
+          (docx/local/tlw-15: rectangles of 201 pt and of 190 pt with a 12 pt bottom effect extent on a body of 200 pt,
+          wrapped square or top and bottom; 199 pt and 190 pt with 12 pt distB wrap, tlw-14, tlw-12 wrap; bhy-*:
+          extras-ooxmlexport/tdf160049_anchorMargin15 88.1 → 97.6 %, a picture of 117.75 pt with 2.25 pt of effect
+          extents on a body of 118 pt), before Word 2013 only one wrapped through or tight (docx/local/bwr-14-*: a
+          square of 117.75 pt with those effect extents wrapped through on its left, behind the text or in front of it,
+          leaves the line over it, wrapped square not, nor one of 100 pt; tdf160049_anchorMargin14 87.1 → 99.1 %); lines
+          are broken into the segments beside the objects, words that do not fit a segment continue in the next one,
+          each segment aligned in its own room, justified ones but the paragraph's last (docx/local/jf-*: justified,
+          centred and right aligned lines beside a frame and rectangles wrapped square or tight, every segment within
+          0.2 pt; LibreOffice's extras-ooxmlexport/tdf133701 87.9 → 98.0 %), lines with no room move down below the
+          object (docx/generated/wrapping, wrap-types), below the first of the objects beside them to end (td-1), beside
+          objects wrapped along their polygons a line at a time, so on the paragraph's line pitch (ub-*), and to the
+          next page where they do not fit below it. A segment takes text from 18 pt, also an empty line's, the first of
+          a line only where the line's first word fits (docx/local/tf-*, tk-*, tq-*, te-*, tg-*, th-*, tl-*: 17.3 pt
+          stay empty, 19.3 take "a an", a word of 40.6 pt goes below an object leaving 39.3 pt); before Word 2013 a line
+          beside objects wrapped square stays where the column has 18 pt beside them, also only outside its indents,
+          takes what of it they leave, a character a line where none, a word breaking where it does not fit (tx-*, ty-*,
+          tz-*, ua-*; powertools/RP/RP001-Tracked-Revisions-01-Accepted), and beside objects wrapped along their
+          polygons a segment takes text from 9 pt (tv-*, tw-*; core-text/fly-minimal-wrap). A line moved down for the
+          height of its paragraph mark stands where it fits with its own (uitest/tdf124675); from Word 2013 a line
+          taller than the height it was placed for keeps clear of the objects beside the rest of it too
+          (docx/local/tall-*: a 200 pt inline picture whose line top is clear goes below a shape over its lower or upper
+          part, wrapped square or top and bottom, anchored before or after it; beside one leaving it room enough it
+          stays; in mode 14 it stays over the shape; openxml-sdk/Document: a cover page's text box over a chart's lower
+          half, the cover then on the next page, 68.3 → 95.8 % of the lines). A paragraph whose own object leaves it no
+          room on the page moves on with the object, and the page it left is laid out without it
+          (docx/local/anchorpush-*). An object kept free above and below that reaches down to its paragraph's place
+          pushes the lines already in the column that it overlaps below it; where its paragraph would then no longer
+          begin in the column it takes the paragraph to the next (uc-1 to uc-5, ud-*; generated/wrapping,
+          local/compat11-wrapping; extras-layout/fdo43573-2-min), not where the object only ends above the paragraph
+          (tall-t: a picture line before the anchor goes below the object, the anchor stays). Objects beside the column
+          leave its lines alone, also those kept free above and below, and a paragraph going on in another column or
+          page goes on beside the objects there (fdo43573-2-min: an image at the top of a page's left column, the right
+          column's text and the last line of a paragraph from the page before). Text frames and drop caps
+          (paragraph.frames) and floating tables (table.floating) take part in the same exclusions. A table does not
+          stand beside the floating objects and frames before it: it begins below every one its part on the page would
+          overlap, as does its part going on in the next column or page (openxml-sdk/complex0: rows going on below a
+          header's frame), from Word 2013 on whatever their wrapping and also below those anchored after it on the page
+          (tbo-*: a shape anchored after a table over its last or first row, wrapped square or top and bottom;
+          openxml-sdk/Document), before only those kept free above and below and those that leave it less than half its
+          width right of them, their own boxes over it (tfh-*-14: below a shape wrapped square at the column's right, in
+          the header or the body, that leaves 50, 65 or 85 % of a full-width table left of it;
+          core-layout/table-fly-overlap 88.5 → 100 %, found by agent BI; table-fly-overlap-spacing: a picture only its
+          distance over a narrow table leaves it; docx/local/fx-1 to fx-13, ft-1 to ft-8: below a 40 pt shape wrapped
+          square or top and bottom, also one beside a 70-row table's last rows on the page, and below frames not beside
+          text, anchored to the text or the page; a shape right of the table and one without wrapping leave it;
           docx/external/tika/testWORD_tableInRunInsideParagraph, docx/external/libreoffice/core-ooxml-pass/
           fdo78904_fileHang); below a floating table of the text only where it does not fit beside it and reaches its
           box, its distances aside (ib-1 to ib-7: a table of 90 pt beside one of 350 pt, of 468 pt below it;
-          writerfilter-dmapper/floattable-then-table, extras-layout/tdf167526; extras-ooxmlexport/tdf92157: a table
-          into the distance of a floating table in the right margin stays). A floating table that may not overlap
-          others (w:tblOverlap never) moves right of the one before it that it would overlap where it fits, else below
-          it (table.floating). A table whose cells' paragraphs have frame properties stands in that frame as a
-          floating table placed as the frame would be, its indent (w:tblInd) kept from Word 2013 on too, the empty
-          paragraph ending the section after it a line of the text where it is not framed, none where it is as the
-          table's paragraphs (docx/local/frsb-12, -14, -15: tblInd 360 18 pt right of the margin in mode 15, the first
-          cell's text there before; a framed one with text stands below the table in its frame, frsb-* b; lb-1 to
-          lb-4: at the margin's outside top;
-          docx/external/libreoffice/extras-ooxmlexport/tdf164474 54.0 → 91.3 → 100 %, tdf104394_lostTextbox,
-          extras-ooxmlimport/tdf75573_lostTable 84.7 → 95.4 %); paragraphs and tables framed alike one after the
-          other stand one below the other in that frame (extras-ooxmlexport/fdo60957-2: "F", a table and "H" in a
-          frame of 5103 by 1565 twips, 55.9 → 100 %), not in a cell, where frames do not apply
+          writerfilter-dmapper/floattable-then-table, extras-layout/tdf167526; extras-ooxmlexport/tdf92157: a table into
+          the distance of a floating table in the right margin stays). A floating table that may not overlap others
+          (w:tblOverlap never) moves right of the one before it that it would overlap where it fits, else below it
+          (table.floating). A table whose cells' paragraphs have frame properties stands in that frame as a floating
+          table placed as the frame would be, its indent (w:tblInd) kept from Word 2013 on too, the empty paragraph
+          ending the section after it a line of the text where it is not framed, none where it is as the table's
+          paragraphs (docx/local/frsb-12, -14, -15: tblInd 360 18 pt right of the margin in mode 15, the first cell's
+          text there before; a framed one with text stands below the table in its frame, frsb-* b; lb-1 to lb-4: at the
+          margin's outside top; docx/external/libreoffice/extras-ooxmlexport/tdf164474 54.0 → 91.3 → 100 %,
+          tdf104394_lostTextbox, extras-ooxmlimport/tdf75573_lostTable 84.7 → 95.4 %); paragraphs and tables framed
+          alike one after the other stand one below the other in that frame (extras-ooxmlexport/fdo60957-2: "F", a table
+          and "H" in a frame of 5103 by 1565 twips, 55.9 → 100 %), not in a cell, where frames do not apply
           (extras-ooxmlexport/fdo77887, extras-layout/fdo48718-1: a table framed 113.3 pt from the page's top in a
           floating table's cell stays in it), nor framed in line with the text (w:yAlign inline,
           extras-ooxmlexport/n780853). A table that fits beside a floating table it would stand across moves into the
           room beside it, aligned there as in its column (ib-1: a 90 pt table at the 350 pt one's right distance; ib-2
-          centered in that room; docx/external/libreoffice/extras-uiwriter/tdf134227 60.3 → 100 %). Known deviations:
-          in mode 14 Word sets a table beside a shape wrapped square, indented and narrower (fx-5), ours stays over
-          it; in mode 14 Word moves only the row of a table that a shape anchored after it overlaps (tbo-14), ours
-          leaves the table.
+          centered in that room; docx/external/libreoffice/extras-uiwriter/tdf134227 60.3 → 100 %). Known deviations: in
+          mode 14 Word sets a table beside a shape wrapped square, indented and narrower (fx-5), ours stays over it; in
+          mode 14 Word moves only the row of a table that a shape anchored after it overlaps (tbo-14), ours leaves the
+          table. From mode 15 on a drawing that wraps text, moves with its paragraph and was moved up by the bottom
+          margin over the line it is anchored in sends only that line and what follows to the next page. A line break
+          left of a floating object goes on in the next segment of the same line.
 
       - id: engine.tableLayout
         title: Table layout

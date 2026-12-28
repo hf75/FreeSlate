@@ -106,9 +106,9 @@ public partial class MainWindow : Window
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "PowerPoint-Präsentation öffnen",
+            Title = "Präsentation öffnen",
             AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType("PowerPoint-Präsentationen") { Patterns = ["*.pptx", "*.pptm", "*.ppsx", "*.ppsm", "*.potx", "*.potm"] }],
+            FileTypeFilter = [new FilePickerFileType("Präsentationen") { Patterns = ["*.pptx", "*.pptm", "*.ppsx", "*.ppsm", "*.potx", "*.potm", "*.odp", "*.otp", "*.fodp"] }],
         });
         if (files is [var file] && file.TryGetLocalPath() is { } path)
             await LoadAsync(path);
