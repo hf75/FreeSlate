@@ -50,6 +50,9 @@ sealed partial class OdsWriter
         public readonly SortedDictionary<int, SortedDictionary<int, Special>> Specials = [];
         public readonly Dictionary<long, Hyperlink> Links = [];
         public readonly List<Hyperlink> WideLinks = [];
+
+        /// <summary>The drawings that hang on no cell, each with the number of those that lie below it.</summary>
+        public readonly List<(SheetDrawing Drawing, int Height)> Loose = [];
         public SheetTables? Styled;
 
         public Special At(int row, int column)
@@ -69,7 +72,7 @@ sealed partial class OdsWriter
     sealed class Special
     {
         public CellNote? Note;
-        public List<SheetDrawing> Drawings = [];
+        public List<(SheetDrawing Drawing, int Height)> Drawings = [];
     }
 
     void Table(Worksheet of)
@@ -83,7 +86,8 @@ sealed partial class OdsWriter
         if (!of.HasCells)
         {
             // OpenDocument has no sheets without cells: the chart stands on an empty one.
-            Overlay(of, of.Drawings);
+            Forms(of);
+            Overlay(of, [.. of.Drawings.Select((d, i) => (d, i))]);
             body.Start("table:table-column").End().Start("table:table-row").Start("table:table-cell").End().End().End();
             return;
         }
@@ -92,11 +96,13 @@ sealed partial class OdsWriter
             body.Attr("table:print-ranges", string.Join(" ", print.Areas.Select(a => OdsFormulaWriter.Address(of, a))));
         var sheet = new Sheet { Of = of };
         Gather(sheet);
-        Overlay(of, of.Drawings.Where(d => d.From == null));
+        Forms(of);
+        Overlay(of, sheet.Loose);
         Columns(sheet, print);
         Rows(sheet, print);
         Names(of);
         Conditions(of, sheet.Conditions);
+        Sparklines(of);
         body.End();
     }
 
@@ -130,11 +136,8 @@ sealed partial class OdsWriter
         // A thread of comments, for which the format has no words, comes as a note of all that was written.
         foreach (var thread in of.Comments)
             sheet.At(thread.Cell.Row, thread.Cell.Column).Note = new CellNote(thread.Cell, string.Join('\n', thread.Comments.Select(c => of.Workbook.Person(c.Author) + ": " + c.Text)), thread.Author, false);
-        foreach (var drawing in of.Drawings)
-        {
-            if (drawing.From is { } from)
-                sheet.At(from.Row, from.Column).Drawings.Add(drawing);
-        }
+        foreach (var (drawing, height) in of.Drawings.Select((d, i) => (d, i)))
+            (Hangs(drawing) && drawing.From is { } from ? sheet.At(from.Row, from.Column).Drawings : sheet.Loose).Add((drawing, height));
         foreach (var link in of.Hyperlinks)
         {
             if (link.Range.Count > 1000)
@@ -731,7 +734,7 @@ sealed partial class OdsWriter
             line.End();
         }
         paragraphs?.Invoke();
-        foreach (var drawing in special?.Drawings ?? [])
-            Draw(line, sheet.Of, drawing);
+        foreach (var (drawing, height) in special?.Drawings ?? [])
+            Draw(line, sheet.Of, drawing, height);
     }
 }

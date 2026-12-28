@@ -1,240 +1,131 @@
 using System.Globalization;
-using System.Text;
 using System.Xml.Linq;
-using FreeSlate.Drawing.Geometry;
-using FreeSlate.Xlsx.Styles;
-using FreeSlate.Xlsx.Xlsb;
+using FreeSlate.Odf;
+using FreeSlate.Xlsx.Objects;
+using FreeSlate.Xlsx.Painting;
 
 namespace FreeSlate.Xlsx.Ods;
 
-// Pictures, charts and shapes, each in the cell it begins in.
+// Pictures, charts, shapes and groups, each in the cell it begins in. What writes the shapes of presentations writes
+// them; charts are written here, for they show the sheets' cells.
 sealed partial class OdsWriter
 {
-    readonly Markup graphics = Markup.Piece();
-    readonly Dictionary<string, string> graphicStyles = new(StringComparer.Ordinal);
-    int drawings, objects;
+    /// <summary>The package, and the styles and definitions of what is drawn, whose names begin with a letter of their own beside those of the cells.</summary>
+    readonly OdfOutput output;
+
+    static XName Drawn(string name) => OdfNs.Draw + name;
+
+    /// <summary>What writes the shapes of a drawing, with the page they are drawn on.</summary>
+    readonly Dictionary<string, (OdfShapeWriter Writer, OdfShapeWriter.Sheet Page)> grounds = new(StringComparer.Ordinal);
+
+    (OdfShapeWriter Writer, OdfShapeWriter.Sheet Page) PageOf(Worksheet sheet, string part)
+    {
+        if (grounds.TryGetValue(part, out var known))
+            return known;
+        var (context, renderer) = SheetDrawings.Of(sheet, part).Looks();
+        // Shapes are called by names only where lines hold on to some.
+        var held = part.Length > 0 ? sheet.Drawings.Where(d => d.Kept == null && d.Kind is DrawingKind.Shape or DrawingKind.Picture or DrawingKind.Connector or DrawingKind.Group).Select(d => d.Markup).ToList() : [];
+        var fastened = held.Exists(s => s.Descendants().Any(e => e.Name == Ns.A + "stCxn" || e.Name == Ns.A + "endCxn"));
+        var page = new OdfShapeWriter.Sheet(renderer, renderer.Page, part, Held: false, Prefix: fastened ? $"sheet{(grounds.Count + 1).ToString(CultureInfo.InvariantCulture)}_" : null)
+        {
+            Leads = link => ObjectLinks.Read(book.Package, part, link.Parent) is { } to ? Target(new Hyperlink(default, to.Address, to.Location, to.Tip)) : null,
+        };
+        var writer = new OdfShapeWriter(output, context);
+        if (fastened)
+            writer.Know(held.Select(s => SheetDrawings.AsSlide(s)), page);
+        return grounds[part] = (writer, page);
+    }
 
     /// <summary>Drawings that hang on no cell, and those of a sheet without cells: measured from the sheet's corner.</summary>
-    void Overlay(Worksheet sheet, IEnumerable<SheetDrawing> loose)
+    void Overlay(Worksheet sheet, List<(SheetDrawing Drawing, int Height)> loose)
     {
-        var begun = false;
-        foreach (var drawing in loose)
-        {
-            if (!begun)
-                body.Start("table:shapes");
-            begun = true;
-            Draw(body, sheet, drawing);
-        }
-        if (begun)
-            body.End();
+        var shapes = Xlsb.Markup.Piece();
+        foreach (var (drawing, over) in loose)
+            Draw(shapes, sheet, drawing, over);
+        // The slicers of a sheet write nothing.
+        if (shapes.Length > 0)
+            body.Start("table:shapes").Raw(shapes.Written).End();
     }
 
-    void Draw(Markup output, Worksheet sheet, SheetDrawing drawing)
+    /// <summary>Whether a drawing moves with the cell it begins in.</summary>
+    static bool Hangs(SheetDrawing drawing) => drawing.From != null && drawing.Placement != DrawingPlacement.Fixed;
+
+    /// <param name="over">How many drawings of the sheet lie below it.</param>
+    void Draw(Xlsb.Markup to, Worksheet sheet, SheetDrawing drawing, int over)
     {
-        if (drawing.Kind is DrawingKind.Group or DrawingKind.Other or DrawingKind.Control or DrawingKind.ActiveX or DrawingKind.Embedded or DrawingKind.Slicer or DrawingKind.Timeline)
-            return;
-        var (left, top) = (drawing.Left, drawing.Top);
-        double? endX = null, endY = null;
-        string? end = null;
-        if (drawing.From is { } from)
+        // A drawing measures from the corner of the cell it hangs on; an object lying more across than along by the box it stands in then.
+        var fastened = Hangs(drawing);
+        var (left, top) = fastened && drawing.From is { } from ? (from.Left, from.Top) : (drawing.Left, drawing.Top);
+        var (width, height, turned) = (drawing.Width, drawing.Height, drawing.Rotation);
+        var aside = fastened && ObjectFrame.Lies(turned) ? (width - height) / 2 : 0;
+        (left, top) = (left - aside, top + aside);
+        IEnumerable<XElement> made = drawing.Kind switch
         {
-            (left, top) = (from.Left, from.Top);
-            if (drawing.To is { } to && drawing.Placement == DrawingPlacement.MoveAndSize)
-                (end, endX, endY) = (OdsFormulaWriter.Address(sheet, new RangeRef(to.Row, to.Column, to.Row, to.Column)), to.Left, to.Top);
-        }
-        void Place(string element, string style)
+            DrawingKind.Chart when drawing.Chart is { } chart => Charted(drawing, chart, left, top),
+            _ when controls.TryGetValue((sheet, over), out var control) => [Placed(drawing, control, left, top)],
+            // They are worked in, which another program could not do.
+            DrawingKind.Slicer or DrawingKind.Timeline => [],
+            DrawingKind.Embedded or DrawingKind.ActiveX => Shown(drawing, left, top),
+            _ when drawing.Kept != null => Shown(drawing, left, top),
+            _ => Shaped(sheet, drawing, left, top, width, height),
+        };
+        foreach (var element in made)
         {
-            output.Start(element).Attr("draw:z-index", drawings++).Attr("draw:style-name", style).Attr("draw:name", Clean(drawing.Name));
-            if (end != null)
-                output.Attr("table:end-cell-address", end).Attr("table:end-x", Points(endX!.Value)).Attr("table:end-y", Points(endY!.Value));
-        }
-        void Box()
-        {
-            var (width, height, turned) = (drawing.Width, drawing.Height, drawing.Rotation);
-            if (turned == 0)
+            var stands = element.Name == Drawn("a") ? element.Elements().First() : element;
+            stands.SetAttributeValue(Drawn("z-index"), over);
+            if (fastened && drawing.Placement == DrawingPlacement.MoveAndSize && drawing.To is { } end)
             {
-                output.Attr("svg:x", Points(left)).Attr("svg:y", Points(top)).Attr("svg:width", Points(width)).Attr("svg:height", Points(height));
-                return;
+                stands.Add(new XAttribute(OdfNs.Table + "end-cell-address", OdsFormulaWriter.Address(sheet, new RangeRef(end.Row, end.Column, end.Row, end.Column))),
+                    new XAttribute(OdfNs.Table + "end-x", Points(end.Left)), new XAttribute(OdfNs.Table + "end-y", Points(end.Top)));
             }
-            // Turned about the corner (the file turns against the clock) and then moved so that the middle stays where it is.
-            // An object lying more across than along is fastened by the box it stands in then.
-            var aside = drawing.From != null && turned % 180 is >= 45 and < 135 ? (width - height) / 2 : 0;
-            var angle = -turned * Math.PI / 180;
-            var (x, y) = (width / 2 * Math.Cos(angle) + height / 2 * Math.Sin(angle), height / 2 * Math.Cos(angle) - width / 2 * Math.Sin(angle));
-            output.Attr("svg:width", Points(width)).Attr("svg:height", Points(height)).Attr("draw:transform",
-                $"rotate({angle.ToString("0.######", CultureInfo.InvariantCulture)}) translate({Points(left - aside + width / 2 - x)} {Points(top + aside + height / 2 - y)})");
-        }
-        void Described()
-        {
-            if (drawing.Description is { Length: > 0 } words)
-                output.Start("svg:desc").Text(Clean(words)).End();
-        }
-        switch (drawing.Kind)
-        {
-            // Of what only another program can draw the picture that is kept of it goes along.
-            case DrawingKind.Picture or DrawingKind.Embedded or DrawingKind.ActiveX or DrawingKind.Ink or DrawingKind.Model3D:
-                {
-                    if (drawing.Picture is not { Length: > 8 } bytes)
-                        return;
-                    var (type, extension) = Image(bytes);
-                    if (!pictures.TryGetValue(bytes, out var path))
-                    {
-                        pictures[bytes] = path = "Pictures/image" + (pictures.Count + 1).ToString(CultureInfo.InvariantCulture) + extension;
-                        files.Add((path, bytes, type));
-                    }
-                    var crop = drawing.Crop;
-                    var clip = "";
-                    if (crop != default)
-                    {
-                        // What is cut off at each side, of the picture in its own size.
-                        var size = Worksheet.PictureSize(bytes);
-                        static string Cut(double share, double points) => Points(share * points);
-                        clip = $" fo:clip=\"rect({Cut(crop.Top, size.Height)}, {Cut(crop.Right, size.Width)}, {Cut(crop.Bottom, size.Height)}, {Cut(crop.Left, size.Width)})\"";
-                    }
-                    Place("draw:frame", GraphicStyle((drawing.HasLook ? Stroke(drawing.Look) : " draw:stroke=\"none\"") + " draw:fill=\"none\"" + clip));
-                    Box();
-                    output.Start("draw:image").Attr("xlink:href", path).Attr("xlink:type", "simple").Attr("xlink:show", "embed").Attr("xlink:actuate", "onLoad").Attr("draw:mime-type", type).End();
-                    Described();
-                    output.End();
-                    break;
-                }
-            case DrawingKind.Chart when drawing.Chart is { } chart:
-                {
-                    var number = (++objects).ToString(CultureInfo.InvariantCulture);
-                    if (OdsChartWriter.Write(book, chart, drawing.Width, drawing.Height) is not var (content, named))
-                        return;
-                    var folder = "Object " + number;
-                    files.Add((folder + "/", [], "application/vnd.oasis.opendocument.chart"));
-                    files.Add((folder + "/content.xml", content, "text/xml"));
-                    files.Add((folder + "/styles.xml", named, "text/xml"));
-                    Place("draw:frame", GraphicStyle(" draw:stroke=\"none\" draw:fill=\"none\""));
-                    Box();
-                    output.Start("draw:object").Attr("xlink:href", "./" + folder).Attr("xlink:type", "simple").Attr("xlink:show", "embed").Attr("xlink:actuate", "onLoad").End();
-                    Described();
-                    output.End();
-                    break;
-                }
-            case DrawingKind.Connector:
-                {
-                    var (x1, x2) = drawing.Flipped.Across ? (left + drawing.Width, left) : (left, left + drawing.Width);
-                    var (y1, y2) = drawing.Flipped.Down ? (top + drawing.Height, top) : (top, top + drawing.Height);
-                    Place("draw:line", GraphicStyle(Stroke(drawing.Look)));
-                    output.Attr("svg:x1", Points(x1)).Attr("svg:y1", Points(y1)).Attr("svg:x2", Points(x2)).Attr("svg:y2", Points(y2));
-                    Described();
-                    output.End();
-                    break;
-                }
-            case DrawingKind.Shape:
-                {
-                    var look = drawing.Look;
-                    var fill = look.Filled && look.Fill is { } color && book.Styles.Resolve(color) is { } rgb ? $" draw:fill=\"solid\" draw:fill-color=\"{Hex(rgb)}\"" : " draw:fill=\"none\"";
-                    var paragraphs = drawing.Paragraphs();
-                    var style = GraphicStyle(Stroke(look) + fill + $" draw:textarea-horizontal-align=\"justify\" draw:textarea-vertical-align=\"{drawing.TextAnchor}\" draw:auto-grow-height=\"false\" fo:wrap-option=\"wrap\"");
-                    Place("draw:custom-shape", style);
-                    Box();
-                    foreach (var (text, align, font) in paragraphs)
-                    {
-                        output.Start("text:p").Attr("text:style-name", ParagraphStyle(align));
-                        if (text.Length > 0)
-                        {
-                            output.Start("text:span").Attr("text:style-name", styles.TextStyle(styles.Properties(font)));
-                            Characters(output, text);
-                            output.End();
-                        }
-                        output.End();
-                    }
-                    Geometry(output, drawing);
-                    output.End();
-                    break;
-                }
+            to.Raw(Bare(element));
         }
     }
 
-    readonly Dictionary<byte[], string> pictures = new(ReferenceEqualityComparer.Instance);
-
-    static (string Type, string Extension) Image(byte[] bytes) => bytes switch
+    IEnumerable<XElement> Shaped(Worksheet sheet, SheetDrawing drawing, double left, double top, double width, double height)
     {
-        [0x89, (byte)'P', (byte)'N', (byte)'G', ..] => ("image/png", ".png"),
-        [0xFF, 0xD8, ..] => ("image/jpeg", ".jpg"),
-        [(byte)'G', (byte)'I', (byte)'F', ..] => ("image/gif", ".gif"),
-        [(byte)'B', (byte)'M', ..] => ("image/bmp", ".bmp"),
-        [(byte)'I', (byte)'I', 0x2A, ..] or [(byte)'M', (byte)'M', ..] => ("image/tiff", ".tif"),
-        [0x01, 0x00, 0x00, 0x00, ..] => ("image/x-emf", ".emf"),
-        [0xD7, 0xCD, ..] => ("image/x-wmf", ".wmf"),
-        _ => ("image/svg+xml", ".svg"),
-    };
-
-    string Stroke(ShapeLook look) => look.Lined && look.LineColor is { } color && book.Styles.Resolve(color) is { } rgb
-        ? $" draw:stroke=\"{(look.LineDash == LineDash.Solid ? "solid" : "dash")}\" svg:stroke-color=\"{Hex(rgb)}\" svg:stroke-width=\"{Points(look.LineWidth)}\"" : " draw:stroke=\"none\"";
-
-    string GraphicStyle(string attributes)
-    {
-        if (!graphicStyles.TryGetValue(attributes, out var name))
-        {
-            graphicStyles[attributes] = name = "gr" + (graphicStyles.Count + 1).ToString(CultureInfo.InvariantCulture);
-            graphics.Start("style:style").Attr("style:name", name).Attr("style:family", "graphic").Raw("<style:graphic-properties" + attributes + "/>").End();
-        }
-        return name;
+        var (writer, page) = PageOf(sheet, drawing.Part);
+        var made = writer.Shapes([SheetDrawings.AsSlide(LinkedTexts.Shown(drawing.Markup, sheet), left, top, width, height)], page);
+        // What only another program can draw is shown by the picture that is kept of it.
+        return made.Count > 0 ? made : Shown(drawing, left, top);
     }
 
-    string ParagraphStyle(string align)
+    /// <summary>An object of another program: the picture that is kept of it, and before it the object itself.</summary>
+    IEnumerable<XElement> Shown(SheetDrawing drawing, double left, double top)
     {
-        var key = "P:" + align;
-        if (!graphicStyles.TryGetValue(key, out var name))
-        {
-            graphicStyles[key] = name = "P" + (graphicStyles.Count + 1).ToString(CultureInfo.InvariantCulture);
-            graphics.Start("style:style").Attr("style:name", name).Attr("style:family", "paragraph").Start("style:paragraph-properties").Attr("fo:text-align", align).End().End();
-        }
-        return name;
+        if (drawing.Picture is not { Length: > 8 } bytes)
+            return [];
+        // The object itself stands before the picture that shows it.
+        var held = drawing.Kind == DrawingKind.Embedded && drawing.Kept is { Link: { External: false } link } && book.Package.Exists(link.Target)
+            ? PageOf(drawing.Sheet, drawing.Part).Writer.Embedded(link.Target, drawing.Embedded!.ProgramId) : null;
+        return [Framed(drawing, left, top, held, new XElement(Drawn("image"), OdfOutput.Link(output.Picture(bytes))))];
     }
 
-    /// <summary>A shape's outline worked out for its size, in OpenDocument's words for a path: M, L, C and Z as in SVG, N after each part.</summary>
-    static void Geometry(Markup output, SheetDrawing drawing)
+    IEnumerable<XElement> Charted(SheetDrawing drawing, Chart chart, double left, double top)
     {
-        const double Emu = 12700;
-        var (width, height) = (Math.Max(1, drawing.Width * Emu), Math.Max(1, drawing.Height * Emu));
-        var preset = drawing.Geometry?.Name.LocalName == "prstGeom" ? (string?)drawing.Geometry.Attribute("prst") ?? "rect" : null;
-        var definition = preset != null ? PresetGeometries.Get(preset) : drawing.Geometry is { } own ? GeometryDefinition.Parse(own) : null;
-        definition ??= PresetGeometries.Get("rect")!;
-        var adjustments = drawing.Geometry?.Elements().FirstOrDefault(e => e.Name.LocalName == "avLst")?.Elements()
-            .Select(g => new Guide((string?)g.Attribute("name") ?? "", (string?)g.Attribute("fmla") ?? "")).ToList();
-        var shape = GeometryEvaluator.Evaluate(definition, width, height, preset != null ? adjustments : null);
-        var path = new StringBuilder();
-        // The outline comes in pixels: hundredths of one are fine enough.
-        static string Unit(double value) => Math.Round(value * 100).ToString(CultureInfo.InvariantCulture);
-        void Add(char command, params ReadOnlySpan<double> values)
-        {
-            path.Append(command);
-            foreach (var value in values)
-                path.Append(' ').Append(Unit(value));
-            path.Append(' ');
-        }
-        foreach (var part in shape.Paths)
-        {
-            var at = (X: 0.0, Y: 0.0);
-            foreach (var segment in part.Segments)
-            {
-                if (segment is { Command: 'A', Values: var v })
-                {
-                    foreach (var (c1, c2, to) in Metafiles.PathBuilder.ArcTo(at, v[0], v[1], v[3] != 0, v[4] != 0, (v[5], v[6])))
-                        Add('C', c1.X, c1.Y, c2.X, c2.Y, to.X, to.Y);
-                }
-                else
-                    Add(segment.Command, segment.Values);
-                at = segment.End ?? at;
-            }
-            if (part.Fill == "none")
-                path.Append("F ");
-            if (!part.Stroke)
-                path.Append("S ");
-            path.Append("N ");
-        }
-        output.Start("draw:enhanced-geometry").Attr("svg:viewBox", $"0 0 {Unit(width / 9525)} {Unit(height / 9525)}").Attr("draw:type", preset switch { "rect" => "rectangle", "ellipse" => "ellipse", _ => "non-primitive" })
-            .Attr("draw:text-areas", $"{Unit(shape.TextLeft)} {Unit(shape.TextTop)} {Unit(shape.TextRight)} {Unit(shape.TextBottom)}").Attr("draw:enhanced-path", path.ToString().TrimEnd());
-        if (drawing.Flipped.Across)
-            output.Attr("draw:mirror-horizontal", "true");
-        if (drawing.Flipped.Down)
-            output.Attr("draw:mirror-vertical", "true");
-        output.End();
+        if (OdsChartWriter.Write(book, chart, drawing.Width, drawing.Height) is not var (content, named))
+            return [];
+        var folder = output.NextObject();
+        output.Package.Folder(folder + "/", "application/vnd.oasis.opendocument.chart");
+        output.Package.Add(folder + "/content.xml", Xml, content);
+        output.Package.Add(folder + "/styles.xml", Xml, named);
+        return [Framed(drawing, left, top, new XElement(Drawn("object"), OdfOutput.Link("./" + folder)))];
+    }
+
+    XElement Framed(SheetDrawing drawing, double left, double top, params XElement?[] content)
+    {
+        const double Emu = OdfUnits.EmuPerPoint;
+        var style = output.Styles.Style("graphic", new XElement(OdfNs.Style + "graphic-properties", new XAttribute(Drawn("stroke"), "none"), new XAttribute(Drawn("fill"), "none")));
+        return new XElement(Drawn("frame"), new XAttribute(Drawn("name"), Clean(drawing.Name)), new XAttribute(Drawn("style-name"), style),
+            OdfShapeWriter.Place((left * Emu, top * Emu, drawing.Width * Emu, drawing.Height * Emu), drawing.Rotation), content,
+            drawing.Description is { Length: > 0 } words ? new XElement(OdfNs.Svg + "desc", Clean(words)) : null);
+    }
+
+    /// <summary>An element's markup for a part whose root declares the prefixes all programs use.</summary>
+    static string Bare(XElement element)
+    {
+        var root = new XElement("x", OdfNs.Usual.Select(u => new XAttribute(XNamespace.Xmlns + u.Prefix, u.Name.NamespaceName)), element);
+        var text = root.ToString(SaveOptions.DisableFormatting);
+        return text[(text.IndexOf('>') + 1)..text.LastIndexOf('<')];
     }
 }

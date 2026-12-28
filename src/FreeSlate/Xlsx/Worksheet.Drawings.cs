@@ -81,6 +81,9 @@ public sealed partial class Worksheet
             throw new InvalidOperationException(Refusals.Protected);
     }
 
+    /// <summary>Where the sheet's rows and columns lie, while many objects are put on it; null at any other time.</summary>
+    internal DrawingEdits.Geometry? Measured { get; set; }
+
     /// <summary>Where cells lie, from the corner of the first to that of the last, in EMU.</summary>
     internal (long X, long Y, long Width, long Height) Area(RangeRef range, DrawingEdits.Geometry geometry)
     {
@@ -125,7 +128,7 @@ public sealed partial class Worksheet
     {
         var (w, h) = PictureSize(picture);
         var range = RangeRef.Parse(at);
-        var area = Area(range, new DrawingEdits.Geometry(this));
+        var area = Area(range, DrawingEdits.Geometry.Of(this));
         return AddPicture(picture, range.IsSingleCell ? (area.X, area.Y, (long)Math.Round(w * EmuPerPoint), (long)Math.Round(h * EmuPerPoint)) : area);
     }
 
@@ -273,7 +276,7 @@ public sealed partial class Worksheet
     public Chart AddChart(ChartKind kind, string data, string at, bool? seriesInRows = null)
     {
         var range = RangeRef.Parse(at);
-        var box = Area(range, new DrawingEdits.Geometry(this));
+        var box = Area(range, DrawingEdits.Geometry.Of(this));
         // At a single cell a chart begins in the size Excel gives a new one.
         return AddChart(kind, data, range.IsSingleCell ? (box.X, box.Y, 4572000, 2743200) : box, seriesInRows);
     }
@@ -316,15 +319,20 @@ public sealed partial class Worksheet
         return chart;
     }
 
+    /// <summary>Puts a shape, a line, a picture or a group on the sheet that was made elsewhere, its box in points; its markup is asked for with the drawing's part, its number and a name.</summary>
+    /// <param name="numbers">What gives the numbers of many that are added one after the other; null for one alone.</param>
+    internal SheetDrawing AddMade(string kind, double left, double top, double width, double height, Func<string, int, string, XElement> make, Func<int>? numbers = null) =>
+        AddObject(Points(left, top, width, height), null, kind, make, numbers);
+
     /// <summary>Puts an object on the sheet over all others: anchored to the cells it lies over, named by its kind and number.</summary>
-    SheetDrawing AddObject((long X, long Y, long Width, long Height) box, string? editAs, string kind, Func<string, int, string, XElement> make)
+    SheetDrawing AddObject((long X, long Y, long Width, long Height) box, string? editAs, string kind, Func<string, int, string, XElement> make, Func<int>? numbers = null)
     {
         Drawable();
         var part = MadeDrawing();
         var document = Workbook.Parts.Read(part);
         var root = document.Root!;
-        var id = NextShape(root);
-        var geometry = new DrawingEdits.Geometry(this);
+        var id = numbers?.Invoke() ?? NextShape(root);
+        var geometry = DrawingEdits.Geometry.Of(this);
         var ns = root.Name.Namespace;
         // Adding a part of its own may give the drawing a relationship, but no other markup.
         var made = make(part, id, $"{kind} {(id - 1).ToString(System.Globalization.CultureInfo.InvariantCulture)}");

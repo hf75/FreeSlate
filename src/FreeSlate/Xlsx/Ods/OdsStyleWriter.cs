@@ -368,6 +368,9 @@ sealed class OdsStyleWriter
         return name;
     }
 
+    /// <summary>Has fonts declared that others than the cells use.</summary>
+    public void Name(IEnumerable<string> families) => fonts.UnionWith(families);
+
     /// <summary>The fonts the styles name, for each part that has styles.</summary>
     public void Fonts(Markup output)
     {

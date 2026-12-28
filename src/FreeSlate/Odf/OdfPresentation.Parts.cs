@@ -390,6 +390,12 @@ sealed partial class OdfPresentation
             // A step of the show, as LibreOffice writes PowerPoint's.
             link.Add(new XAttribute(R + "id", ""), new XAttribute("action", "ppaction://hlinkshowjump?jump=" + href[jump.Length..]));
         }
+        else if (href.StartsWith('#') && goes != null)
+        {
+            if (goes(href) is not { } place)
+                return null;
+            link.Add(new XAttribute(R + "id", parts.Relate(part, "hyperlink", place)));
+        }
         else if (href.StartsWith('#') || Page(href) != null)
         {
             var target = Page(Uri.UnescapeDataString(href.TrimStart('#')));

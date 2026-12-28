@@ -47,6 +47,8 @@ sealed partial class OdsReader
                 Conditions(from, sheet, formats);
             else
                 Maps(from, sheet);
+            if (from.Sparklines is { } sparklines)
+                Sparklines(sheet, sparklines);
             Try(() => Page(from, sheet));
             Printed(from, sheet);
             Drawings(from, sheet);
@@ -57,6 +59,8 @@ sealed partial class OdsReader
             if (sheets.FindIndex(s => s.Source == range.Sheet) is >= 0 and var at)
                 Try(() => Database(range, book.Sheets[at]));
         }
+        if (pivots.Count > 0)
+            Pivots(book);
         // Only now: a protected sheet takes nothing more.
         for (var i = 0; i < sheets.Count && i < book.Sheets.Count; i++)
         {

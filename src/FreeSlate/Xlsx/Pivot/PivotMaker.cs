@@ -57,18 +57,10 @@ namespace FreeSlate.Xlsx.Pivot
                     new XElement(main + "ext", new XAttribute("uri", "{E67621CE-5B39-4880-91FE-76760E9C1902}"), new XAttribute(XNamespace.Xmlns + "x15", x15.NamespaceName), new XElement(x15 + "pivotTableUISettings")),
                     new XElement(main + "ext", new XAttribute("uri", "{747A6164-185A-40DC-8AA5-F01512510D54}"), new XAttribute(XNamespace.Xmlns + "xpdl", x16.NamespaceName), new XElement(x16 + "pivotTableDefinition16")));
             }
-            var part = SheetParts.Free(package, "/xl/pivotTables/pivotTable", ".xml");
-            SheetParts.Add(package, sheet.Part!, part, PackageParts.Bytes(new XDocument(root)), book.PivotRelationship("pivotTable"), Table);
-            SheetParts.Relate(package, part, cache.Part, book.PivotRelationship("pivotCacheDefinition"));
-            var table = book.TableOf(sheet, part);
+            var table = NewTable(sheet, cache, root);
             try
             {
-                var list = table.Root.Element(main + "pivotFields")!;
-                foreach (var field in cache.Fields)
-                    list.Add(table.NewField(field));
-                list.SetAttributeValue("count", cache.Fields.Count);
-                table.Write();
-                book.ListPivotCache(cache);
+                Fields(table);
                 PivotLayout.Apply([(table, null)]);
                 if (cache.SourceKind == PivotSourceKind.Consolidation)
                     table.Arrange();
@@ -81,6 +73,66 @@ namespace FreeSlate.Xlsx.Pivot
             sheet.MarkupChanged();
             sheet.Touch();
             book.Edited();
+            return table;
+        }
+
+        /// <summary>Adds the part of a table to the package, with the relationships that name it and its cache.</summary>
+        static PivotTable NewTable(Worksheet sheet, PivotCache cache, XElement root)
+        {
+            var (book, package) = (sheet.Workbook, sheet.Workbook.Package);
+            var part = SheetParts.Free(package, "/xl/pivotTables/pivotTable", ".xml");
+            SheetParts.Add(package, sheet.Part!, part, PackageParts.Bytes(new XDocument(root)), book.PivotRelationship("pivotTable"), Table);
+            SheetParts.Relate(package, part, cache.Part, book.PivotRelationship("pivotCacheDefinition"));
+            return book.TableOf(sheet, part);
+        }
+
+        /// <summary>Lists the fields of its cache in a new table, none of them on an axis yet.</summary>
+        static void Fields(PivotTable table)
+        {
+            var cache = table.Cache;
+            var list = table.Root.Element(table.Root.Name.Namespace + "pivotFields")!;
+            foreach (var field in cache.Fields)
+                list.Add(table.NewField(field));
+            list.SetAttributeValue("count", cache.Fields.Count);
+            table.Write();
+            table.Workbook.ListPivotCache(cache);
+        }
+
+        /// <summary>
+        /// Adds a pivot table whose cells the sheet has already, as a file of another format says it is; its fields show their items in tabular form.
+        /// </summary>
+        /// <param name="place">The table's cells, without the filters above them.</param>
+        /// <param name="name">What the table is called; it gets a name of Excel's where that is none.</param>
+        /// <param name="fill">Puts the fields where the file has them.</param>
+        public static PivotTable Put(Worksheet sheet, PivotCache cache, RangeRef place, string name, Action<PivotTable> fill)
+        {
+            RangeEditor.Ready(sheet);
+            var book = sheet.Workbook;
+            if (name.Length is 0 or > 255 || name.AsSpan().IndexOfAny('[', ']') >= 0 || sheet.PivotTable(name) != null)
+                name = Numbered("PivotTable", book.PivotTables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase));
+            var main = cache.Main;
+            var table = NewTable(sheet, cache, new XElement(main + "pivotTableDefinition",
+                new XAttribute("name", PivotMarkup.Encode(name)), new XAttribute("cacheId", cache.Id),
+                new XAttribute("applyNumberFormats", "0"), new XAttribute("applyBorderFormats", "0"), new XAttribute("applyFontFormats", "0"),
+                new XAttribute("applyPatternFormats", "0"), new XAttribute("applyAlignmentFormats", "0"), new XAttribute("applyWidthHeightFormats", "1"),
+                new XAttribute("dataCaption", PivotWords.For(book.Culture).Values), new XAttribute("updatedVersion", "8"), new XAttribute("minRefreshableVersion", "3"),
+                new XAttribute("useAutoFormatting", "1"), new XAttribute("itemPrintTitles", "1"), new XAttribute("createdVersion", "8"), new XAttribute("indent", "0"),
+                new XAttribute("compact", "0"), new XAttribute("compactData", "0"), new XAttribute("multipleFieldFilters", "0"),
+                new XElement(main + "location", new XAttribute("ref", place.ToMarkup()), new XAttribute("firstHeaderRow", "1"), new XAttribute("firstDataRow", "1"), new XAttribute("firstDataCol", "0")),
+                new XElement(main + "pivotFields"),
+                new XElement(main + "pivotTableStyleInfo", new XAttribute("showRowHeaders", "1"), new XAttribute("showColHeaders", "1"),
+                    new XAttribute("showRowStripes", "0"), new XAttribute("showColStripes", "0"), new XAttribute("showLastColumn", "1"))));
+            try
+            {
+                Fields(table);
+                table.Take(() => fill(table));
+            }
+            catch
+            {
+                Take(table, cacheToo: false);
+                throw;
+            }
+            sheet.MarkupChanged();
             return table;
         }
 

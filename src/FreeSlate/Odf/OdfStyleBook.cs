@@ -64,7 +64,8 @@ sealed class OdfStyleBook(string prefix)
 /// and of its master pages, and the definitions they name (gradients, dashes, pictures that fill), which stand among the common styles.
 /// </summary>
 /// <param name="depth">How many documents it stands within.</param>
-sealed class OdfOutput(string mediaType, int depth = 0)
+/// <param name="prefix">What the names of its pages' styles begin with, where others stand beside them.</param>
+sealed class OdfOutput(string mediaType, int depth = 0, string prefix = "")
 {
     public int Depth => depth;
 
@@ -73,7 +74,7 @@ sealed class OdfOutput(string mediaType, int depth = 0)
 
     public OdfPackageWriter Package { get; } = new(mediaType);
 
-    public OdfStyleBook Pages { get; } = new("");
+    public OdfStyleBook Pages { get; } = new(prefix);
     public OdfStyleBook MasterPages { get; } = new("M");
 
     /// <summary>Whether what is written now stands on a master page.</summary>
@@ -122,6 +123,9 @@ sealed class OdfOutput(string mediaType, int depth = 0)
     }
 
     readonly List<XElement> faces = [];
+
+    /// <summary>The fonts declared so far.</summary>
+    public IReadOnlyList<XElement> Faces => faces;
 
     /// <summary>Declares a font by its family, with what is known of it.</summary>
     public void Face(string family, IEnumerable<XObject?> said)

@@ -50,9 +50,34 @@ public sealed partial class PivotTable
         }
     }
 
+    /// <summary>Whether the table is being filled with what a file of another format says of it: its cells are on the sheet already, and stay.</summary>
+    bool taking;
+
+    /// <summary>Fills the table's definition with what a file of another format says of it; nothing is laid out, the cells stay as they are.</summary>
+    internal void Take(Action fill)
+    {
+        taking = true;
+        try
+        {
+            fill();
+        }
+        finally
+        {
+            taking = false;
+        }
+        Modernize();
+        Write();
+    }
+
     /// <summary>Changes the table's definition and lays the table out.</summary>
     internal void Change(Action change)
     {
+        if (taking)
+        {
+            change();
+            Changed();
+            return;
+        }
         // The cache of tables on the data model lists the members all of them show: they change together.
         if (Cache.IsOnModel)
         {

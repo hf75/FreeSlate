@@ -51,10 +51,44 @@ sealed class PartCache(OpcPackage package)
     /// </summary>
     public void Forget(string part) => kept.Remove(part);
 
+    /// <summary>The part whose changes wait, and whether there are some.</summary>
+    (string Part, bool Changed)? waits;
+
+    /// <summary>
+    /// Lets the changes of a part wait until what this gives is disposed of, so that many of them are written once: whoever
+    /// asks here for the document meanwhile gets it as it is.
+    /// </summary>
+    public IDisposable Hold(string part)
+    {
+        Settle();
+        Read(part);
+        waits = (part, false);
+        return new Held(this);
+    }
+
+    void Settle()
+    {
+        if (waits is not var (part, changed))
+            return;
+        waits = null;
+        if (changed && kept.TryGetValue(part, out var known) && package.Exists(part))
+            Write(part, known.Document);
+    }
+
+    sealed class Held(PartCache cache) : IDisposable
+    {
+        public void Dispose() => cache.Settle();
+    }
+
     /// <summary>Gives the package what a document says now.</summary>
     public void Write(string part, XDocument document)
     {
         Writes++;
+        if (waits is { } held && held.Part.Equals(part, StringComparison.OrdinalIgnoreCase) && kept.TryGetValue(part, out var known) && ReferenceEquals(known.Document, document))
+        {
+            waits = (part, true);
+            return;
+        }
         var bytes = PackageParts.Bytes(ChartCanvas.Leave(document));
         package.Replace(part, bytes);
         kept[part] = (bytes, document);

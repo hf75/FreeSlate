@@ -21,12 +21,12 @@ sealed partial class OdsWriter
     readonly Culture culture;
     readonly OdsStyleWriter styles;
     readonly Markup body = Markup.Piece();
-    readonly List<(string Name, byte[] Bytes, string Type)> files = [];
 
-    OdsWriter(Workbook book)
+    OdsWriter(Workbook book, bool template)
     {
         (this.book, culture) = (book, book.Culture);
         styles = new OdsStyleWriter(book);
+        output = new OdfOutput(MediaType + (template ? "-template" : ""), prefix: "D");
     }
 
     /// <exception cref="InvalidOperationException">A sheet is protected with a password; Excel refuses such a workbook, too.</exception>
@@ -39,7 +39,7 @@ sealed partial class OdsWriter
             if (Refusals.ProtectionOf(sheet) is { } protection && Passwords.Has(protection, ""))
                 throw new InvalidOperationException($"The sheet {sheet.Name} is protected with a password, which an OpenDocument file cannot carry over. Take the protection away first.");
         }
-        return new OdsWriter(book).Package(password, template);
+        return new OdsWriter(book, template).Package(password);
     }
 
     /// <summary>A color as #RRGGBB.</summary>
@@ -48,36 +48,33 @@ sealed partial class OdsWriter
     /// <summary>A length in points.</summary>
     public static string Points(double points) => points.ToString("0.####", CultureInfo.InvariantCulture) + "pt";
 
-    byte[] Package(string? password, bool template)
+    byte[] Package(string? password)
     {
         Spreadsheet();
+        styles.Name(output.Faces.Select(f => (string?)f.Attribute(OdfNs.Style + "name") ?? ""));
         var content = new Markup();
         Document(content, "office:document-content");
         styles.Fonts(content);
         content.Start("office:automatic-styles");
         styles.Automatic(content);
-        content.Raw(graphics.Written).End().Start("office:body").Raw(body.Written);
+        foreach (var style in output.Pages.Made)
+            content.Raw(Bare(style));
+        content.End().Start("office:body").Raw(body.Written);
 
         var looks = new Markup();
         Document(looks, "office:document-styles");
         styles.Fonts(looks);
         looks.Start("office:styles");
+        foreach (var definition in output.Definitions.Concat(output.Common))
+            looks.Raw(Bare(definition));
         styles.Common(looks);
         looks.End().Start("office:automatic-styles").Raw(layouts.Written).Raw(pageTexts.Written).End().Start("office:master-styles").Raw(masters.Written).End();
 
-        var output = new OdfPackageWriter(template ? MediaType + "-template" : MediaType);
-        output.Add("content.xml", Xml, content.ToArray());
-        output.Add("styles.xml", Xml, looks.ToArray());
-        output.Add("meta.xml", Xml, Meta());
-        output.Add("settings.xml", Xml, Settings());
-        foreach (var (name, bytes, type) in files)
-        {
-            if (name.EndsWith('/'))
-                output.Folder(name, type);
-            else
-                output.Add(name, type, bytes);
-        }
-        return output.ToArray(password);
+        output.Package.Add("content.xml", Xml, content.ToArray());
+        output.Package.Add("styles.xml", Xml, looks.ToArray());
+        output.Package.Add("meta.xml", Xml, Meta());
+        output.Package.Add("settings.xml", Xml, Settings());
+        return output.Package.ToArray(password);
     }
 
     const string Xml = "text/xml";
@@ -86,16 +83,10 @@ sealed partial class OdsWriter
     static void Document(Markup output, string root)
     {
         output.Start(root);
-        foreach (var (prefix, uri) in Namespaces)
-            output.Attr("xmlns:" + prefix, uri);
+        foreach (var (prefix, uri) in OdfNs.Usual)
+            output.Attr("xmlns:" + prefix, uri.NamespaceName);
         output.Attr("office:version", Version);
     }
-
-    static readonly (string Prefix, string Uri)[] Namespaces =
-    [
-        ("office", OdsNs.Office), ("style", OdsNs.Style), ("text", OdsNs.Text), ("table", OdsNs.Table), ("draw", OdsNs.Draw), ("fo", OdsNs.Fo), ("xlink", OdsNs.XLink), ("dc", OdsNs.Dc),
-        ("meta", OdsNs.Meta), ("number", OdsNs.Number), ("svg", OdsNs.Svg), ("chart", OdsNs.Chart), ("config", OdsNs.Config), ("of", OdsNs.Of), ("calcext", OdsNs.Calcext), ("loext", OdsNs.Loext),
-    ];
 
     // ---------------------------------------------------------------- the spreadsheet
 
@@ -117,6 +108,7 @@ sealed partial class OdsWriter
             Table(sheet);
         Names(null);
         DatabaseRanges();
+        Pivots();
         body.End();
     }
 

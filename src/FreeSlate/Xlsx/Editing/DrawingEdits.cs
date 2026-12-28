@@ -247,6 +247,9 @@ sealed class DrawingEdits
         /// <summary>The pixels of a row without a height of its own.</summary>
         public int DefaultRow => defaultRow;
 
+        /// <summary>That of a sheet as it is now: the one it keeps while many objects are put on it, whose rows and columns stay as they are meanwhile.</summary>
+        public static Geometry Of(Worksheet sheet) => sheet.Measured ?? new(sheet);
+
         /// <param name="sheet">The sheet.</param>
         /// <param name="rows">How many rows to look at, where the places below them are not asked for; <see cref="Reach"/> looks at more.</param>
         public Geometry(Worksheet sheet, int rows = Grid.Rows)

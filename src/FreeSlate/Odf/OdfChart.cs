@@ -97,7 +97,7 @@ sealed class OdfChart
         var drawing = $"{folder}/drawings/drawing{number}.xml";
         var root = new XElement(C + "userShapes", new XAttribute(XNamespace.Xmlns + "c", C), new XAttribute(XNamespace.Xmlns + "a", A), new XAttribute(XNamespace.Xmlns + "r", R), new XAttribute(XNamespace.Xmlns + "cdr", cdr));
         parts.Add(drawing, "application/vnd.openxmlformats-officedocument.drawingml.chartshapes+xml", root);
-        foreach (var (shape, place) in OdfPresentation.Loose(document, parts, drawing, shapes))
+        foreach (var (shape, place) in OdfPresentation.Beside(document, parts, folder).Loose(drawing, shapes))
         {
             foreach (var element in shape.DescendantsAndSelf().Where(e => e.Name.Namespace == Ns.P).ToList())
                 element.Name = cdr + element.Name.LocalName;

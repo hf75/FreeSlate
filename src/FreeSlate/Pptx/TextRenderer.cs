@@ -2225,8 +2225,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             ? fonts.ResolveCovering(family, bold, italic, text, Scripts.Fallbacks(slot, script))
             : fonts.ResolveTypeface(family, bold, italic);
 
-        // kern: kerning applies from this size (hundredths of a point) up; without it PowerPoint does not kern.
-        var kern = double.TryParse(R("kern"), out var k) ? k / 100 : double.MaxValue;
+        // kern: kerning applies from this size (hundredths of a point) up; without it, and with 0, PowerPoint does not kern (measured).
+        var kern = double.TryParse(R("kern"), out var k) && k > 0 ? k / 100 : double.MaxValue;
         // Hyperlinked text takes the theme's hyperlink color and an underline, unless ahyp:hlinkClr keeps the
         // text color (catalog: interactivity.hyperlinks; measured).
         var hlink = rPr?.Element(Ns.A + "hlinkClick");

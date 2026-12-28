@@ -522,6 +522,24 @@ sealed class SheetDrawings
         return drawn;
     }
 
+    /// <summary>What draws the objects, for one that only asks it how they look.</summary>
+    public (PresentationContext Context, SlideRenderer Renderer) Looks()
+    {
+        var made = Renderer(new SvgPaint());
+        return (presentation!, made);
+    }
+
+    /// <summary>An object of a drawing as the slide's shape it is drawn as.</summary>
+    public static XElement AsSlide(XElement shape) => Presentation(new XElement(shape));
+
+    /// <summary>The same with its box at a place in points.</summary>
+    public static XElement AsSlide(XElement shape, double x, double y, double width, double height)
+    {
+        var made = AsSlide(shape);
+        Place(made, x, y, width, height);
+        return made;
+    }
+
     /// <summary>The language of the words Excel puts into charts and of their numbers: the workbook's, as in its cells.</summary>
     static CultureInfo Language(Culture culture)
     {

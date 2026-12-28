@@ -263,6 +263,13 @@ public sealed partial class SheetControl
         }
     }
 
+    /// <summary>Links the control to a cell that says what it shows, as a file that is read has it: nothing is written into the cell.</summary>
+    internal void Tie(string cell)
+    {
+        if (Reference(cell) is { } link)
+            Change(_ => Put("fmlaLink", link));
+    }
+
     /// <summary>A reference as the control keeps it: without its equals sign; what names no cells is taken as it is, as Excel takes it, but for a union.</summary>
     string? Reference(string? reference)
     {

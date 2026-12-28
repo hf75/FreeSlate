@@ -186,16 +186,18 @@ static partial class RangeSparklines
         var rows = data.Area.Rows == count;
         if (!rows && data.Area.Columns != count)
             throw new ArgumentException($"Data of {data.Area.Rows} rows and {data.Area.Columns} columns makes sparklines for {data.Area.Rows} or {data.Area.Columns} cells, not for {count}.", nameof(source));
+        var cut = Enumerable.Range(0, count).Select(i => (cells.Columns > 1 ? new CellRef(cells.Row, cells.Column + i) : new CellRef(cells.Row + i, cells.Column), count == 1 ? data.Text : Piece(data, i, rows)));
+        return Add(sheet, [.. cut], look, () => Remove(sheet, cells));
+    }
+
+    /// <summary>Puts a group of sparklines on a sheet, each with the cells of its values, as a file names them (Sheet1!A1:E1).</summary>
+    /// <param name="room">What makes room for them, where there may be others in their cells.</param>
+    public static SparklineGroup Add(Worksheet sheet, IReadOnlyList<(CellRef Cell, string Source)> drawn, SparklineLook look, Action? room = null)
+    {
         var group = new XElement(X14 + "sparklineGroup");
         Write(sheet, group, look);
-        var lines = new XElement(X14 + "sparklines");
-        for (var i = 0; i < count; i++)
-        {
-            var cell = cells.Columns > 1 ? new CellRef(cells.Row, cells.Column + i) : new CellRef(cells.Row + i, cells.Column);
-            lines.Add(new XElement(X14 + "sparkline", new XElement(Xm + "f", count == 1 ? data.Text : Piece(data, i, rows)), new XElement(Xm + "sqref", cell.ToString())));
-        }
-        group.Add(lines);
-        Remove(sheet, cells);
+        group.Add(new XElement(X14 + "sparklines", drawn.Select(d => new XElement(X14 + "sparkline", new XElement(Xm + "f", d.Source), new XElement(Xm + "sqref", d.Cell.ToString())))));
+        room?.Invoke();
         var found = Find(sheet) ?? Make(sheet);
         found.Groups.AddFirst(group);
         Done(sheet, found);

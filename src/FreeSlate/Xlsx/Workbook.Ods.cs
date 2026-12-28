@@ -21,8 +21,9 @@ public sealed partial class Workbook
     /// times, logical values, texts and the results of formulas, the formulas turned from OpenFormula into Excel's
     /// notation), the cells' styles formats (number formats from the data styles, fonts, fills, borders, alignment),
     /// columns and rows their widths, heights and formats; merged cells, array formulas, links, notes and defined names
-    /// are kept, and the table in front, frozen panes, the zoom and the grid as the file's settings say. A file with a
-    /// password is opened with <see cref="Open(byte[], string?, FontLocator?)"/>.
+    /// are kept, pivot tables on the cells the file has of them, and the table in front, frozen panes, the zoom and the
+    /// grid as the file's settings say. A file with a password is opened with
+    /// <see cref="Open(byte[], string?, FontLocator?)"/>.
     /// </summary>
     /// <param name="fonts">Where its fonts are, which its columns are measured in; the computer's when null (see <see cref="Fonts"/>).</param>
     /// <exception cref="PasswordException">The file needs a password.</exception>
@@ -43,9 +44,10 @@ public sealed partial class Workbook
     /// The workbook as the bytes of an OpenDocument spreadsheet (.ods, ODF 1.3) that Excel and LibreOffice open: its
     /// cells with values, formulas (in OpenFormula) and formats, columns, rows and their outline, merged cells, links,
     /// notes, defined names, conditional formats, validations, filters, pictures, shapes and charts, how the sheets
-    /// print and how the window shows them. What the format has no words for is left out, as Excel leaves it out: the
-    /// formulas of LAMBDA functions and data tables (their values stay), pivot tables (their cells stay), sparklines,
-    /// slicers and macros; tables stay as named ranges whose cells keep the look their table's style gave them.
+    /// print, how the window shows them, and pivot tables. What the format has no words for is left out, as Excel leaves
+    /// it out: the formulas of LAMBDA functions and data tables (their values stay), pivot tables with calculated fields
+    /// or records from outside the workbook (their cells stay), sparklines, slicers and macros; tables stay as named
+    /// ranges whose cells keep the look their table's style gave them.
     /// </summary>
     /// <exception cref="InvalidOperationException">A sheet is protected with a password; the format cannot carry it over.</exception>
     public byte[] ToOds() => OdsWriter.Write(this);

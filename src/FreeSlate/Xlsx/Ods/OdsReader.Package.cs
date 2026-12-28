@@ -74,6 +74,7 @@ sealed partial class OdsReader
             Entry(zip, "[Content_Types].xml", Encoding.UTF8.GetBytes(types.ToString()));
             Entry(zip, "_rels/.rels", Encoding.UTF8.GetBytes(XmlOut.Declaration + $"<Relationships xmlns=\"{PackageRelationships}\">"
                 + $"<Relationship Id=\"rId3\" Type=\"{RelationshipsNs}/extended-properties\" Target=\"docProps/app.xml\"/>"
+                + (parts.Any(p => p.Name == "docProps/custom.xml") ? $"<Relationship Id=\"rId4\" Type=\"{RelationshipsNs}/custom-properties\" Target=\"docProps/custom.xml\"/>" : "")
                 + "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\"/>"
                 + $"<Relationship Id=\"rId1\" Type=\"{RelationshipsNs}/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>"));
             foreach (var (name, bytes) in parts)
@@ -210,6 +211,11 @@ sealed partial class OdsReader
                 Add("cp:lastModifiedBy", Text(OdsNs.XDc, "creator"));
                 Add("dcterms:created", Date(Text(OdsNs.XMeta, "creation-date")), " xsi:type=\"dcterms:W3CDTF\"");
                 Add("dcterms:modified", Date(Text(OdsNs.XDc, "date")), " xsi:type=\"dcterms:W3CDTF\"");
+                if (OdfProperties.Own(root) is { } own)
+                {
+                    parts.Add(("docProps/custom.xml", PackageParts.Bytes(new XDocument(own))));
+                    overrides.Add(("/docProps/custom.xml", OdfProperties.CustomType));
+                }
             }
             catch (System.Xml.XmlException)
             {

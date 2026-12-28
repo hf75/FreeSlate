@@ -46,16 +46,27 @@ sealed partial class OdfPresentation
     /// <summary>The document as the bytes of a .pptx file.</summary>
     public static byte[] Translate(OdfDocument document) => new OdfPresentation(document).Make();
 
+    /// <summary>What draws the shapes of a document that is no presentation: those on a chart, or on the sheets of a spreadsheet.</summary>
+    /// <param name="folder">The folder the parts they need go to.</param>
+    /// <param name="goes">Where a link to a place in the document ("#Sheet2.A1") leads, as Office writes it; null for nowhere.</param>
+    public static OdfPresentation Beside(OdfDocument document, OfficeParts parts, string folder, Func<string, string?>? goes = null) => new(document, parts) { folder = folder, goes = goes };
+
+    Func<string, string?>? goes;
+
     /// <summary>
-    /// Shapes of a document that stand in no presentation, on a chart for one: as a slide's shapes, each with the place it takes in points.
+    /// Shapes of a document that stand in no presentation: as a slide's shapes, each with the place it takes in points.
     /// </summary>
     /// <param name="part">The part they stand in, which their pictures and links belong to.</param>
-    public static IEnumerable<(XElement Shape, OdfPlace Place)> Loose(OdfDocument document, OfficeParts parts, string part, IEnumerable<XElement> shapes)
+    public IEnumerable<(XElement Shape, OdfPlace Place)> Loose(string part, IEnumerable<XElement> shapes)
     {
-        var made = new OdfPresentation(document, parts);
-        var sheet = new Sheet { Part = part, Page = document.Body, Look = OdfLook.Empty };
-        foreach (var shape in made.Shapes(shapes, sheet, null))
+        foreach (var shape in Shapes(shapes, On(part, false), null))
         {
+            // No presentation says how a text looks that says nothing of itself: the shape does.
+            foreach (var words in shape.DescendantsAndSelf(P + "txBody"))
+            {
+                var used = words.Elements(A + "p").Select(p => Math.Clamp((int?)p.Element(A + "pPr")?.Attribute("lvl") ?? 0, 0, 8)).Distinct().Order();
+                words.Element(A + "lstStyle")?.ReplaceNodes(used.Select(level => Joined(level + 1, common[level])));
+            }
             if ((shape.Descendants(A + "xfrm").FirstOrDefault() ?? shape.Descendants(P + "xfrm").FirstOrDefault()) is not { } place || place.Element(A + "off") is not { } off || place.Element(A + "ext") is not { } size)
                 continue;
             yield return (shape, new OdfPlace((double)off.Attribute("x")! / 12700, (double)off.Attribute("y")! / 12700, (double)size.Attribute("cx")! / 12700, (double)size.Attribute("cy")! / 12700));

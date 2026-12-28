@@ -19,6 +19,7 @@ sealed class OdsSheet(string name)
     public List<OdsColumn> Columns { get; } = [];
     public List<OdsRow> Rows { get; } = [];
     public XElement? ConditionalFormats { get; set; }
+    public XElement? Sparklines { get; set; }
     public XElement? Shapes { get; set; }
 
     /// <summary>The ranges that print (table:print-ranges), as the file lists them.</summary>

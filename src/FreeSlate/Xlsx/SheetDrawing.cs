@@ -116,6 +116,9 @@ public sealed partial class SheetDrawing
 
     XElement Shape => (parent != null ? Held(parent.Shape).Where(e => IdOf(e) == id).ElementAtOrDefault(nth) : Object(Anchor)) ?? throw new InvalidOperationException("The object was deleted.");
 
+    /// <summary>The part of the drawing the object stands in.</summary>
+    internal string Part => part;
+
     /// <summary>What names the object. A damaged file may lack it: the object has no name then, and keeps none it is given.</summary>
     XElement Named => NamedOf(Shape) ?? new XElement(Xdr + "cNvPr");
 
@@ -269,7 +272,7 @@ public sealed partial class SheetDrawing
         {
             if (parent != null)
                 throw new InvalidOperationException("A member of a group goes with its group.");
-            Change(() => Seat(Box(new DrawingEdits.Geometry(Sheet)), value));
+            Change(() => Seat(Box(DrawingEdits.Geometry.Of(Sheet)), value));
         }
     }
 
@@ -302,7 +305,7 @@ public sealed partial class SheetDrawing
             anchor = seated;
             return;
         }
-        var geometry = new DrawingEdits.Geometry(Sheet);
+        var geometry = DrawingEdits.Geometry.Of(Sheet);
         var (from, to) = (geometry.Marker(Math.Max(0, box.X), Math.Max(0, box.Y)), geometry.Marker(Math.Max(0, box.X) + box.Width, Math.Max(0, box.Y) + box.Height));
         if (Kept is { } kept)
         {
@@ -365,7 +368,7 @@ public sealed partial class SheetDrawing
         (x, y) = (Math.Max(0, x + aside) - aside, Math.Max(0, y - aside) + aside);
         if (parent != null)
         {
-            var geometry = new DrawingEdits.Geometry(Sheet);
+            var geometry = DrawingEdits.Geometry.Of(Sheet);
             Move(Frame(geometry) with { X = x, Y = y, Width = width, Height = height, Turn = degrees }, geometry);
             return;
         }
@@ -373,7 +376,7 @@ public sealed partial class SheetDrawing
         {
             (ObjectFrame.Of(group) with { X = x, Y = y, Width = width, Height = height, Turn = degrees }).Write(group);
             Seat(Whole(new ObjectFrame(x, y, width, height, degrees).Box), Placement);
-            Reseat(new DrawingEdits.Geometry(Sheet));
+            Reseat(DrawingEdits.Geometry.Of(Sheet));
             return;
         }
         foreach (var transform in new[] { Transform, Transform != null && DrawingInk.Older(Shape) is { } older ? ObjectFrame.Transform(older) : null }.OfType<XElement>())
@@ -405,7 +408,7 @@ public sealed partial class SheetDrawing
     }
 
     /// <summary>The object's own box, before it is turned: what Left, Top, Width and Height tell.</summary>
-    (long X, long Y, long Width, long Height) Now => Frame(new DrawingEdits.Geometry(Sheet)) is var frame ? ((long)Math.Round(frame.X), (long)Math.Round(frame.Y), (long)Math.Round(frame.Width), (long)Math.Round(frame.Height)) : default;
+    (long X, long Y, long Width, long Height) Now => Frame(DrawingEdits.Geometry.Of(Sheet)) is var frame ? ((long)Math.Round(frame.X), (long)Math.Round(frame.Y), (long)Math.Round(frame.Width), (long)Math.Round(frame.Height)) : default;
 
     /// <summary>How far in places are counted from: 0 but for macros' shapes in charts.</summary>
     long Inset => Home.Canvas?.Inset ?? 0;
@@ -462,7 +465,7 @@ public sealed partial class SheetDrawing
     /// <summary>Lays the object over cells, from the first one's corner to the last one's: F2:M17.</summary>
     public void Place(string range)
     {
-        var geometry = new DrawingEdits.Geometry(Sheet);
+        var geometry = DrawingEdits.Geometry.Of(Sheet);
         var (x, y, width, height) = Sheet.Area(RangeRef.Parse(range), geometry);
         var (left, top) = Corner(geometry);
         Change(() => Move(x - left, y - top, width, height, Rotation));
@@ -476,7 +479,7 @@ public sealed partial class SheetDrawing
     {
         get
         {
-            var geometry = new DrawingEdits.Geometry(Sheet);
+            var geometry = DrawingEdits.Geometry.Of(Sheet);
             var box = parent != null ? Whole(Frame(geometry).Box) : Box(geometry);
             var (left, top) = Corner(geometry);
             var (from, to) = (geometry.Marker(left + box.X, top + box.Y), geometry.Marker(left + box.X + box.Width, top + box.Y + box.Height));
@@ -487,7 +490,7 @@ public sealed partial class SheetDrawing
     /// <summary>How far the object is turned, clockwise in degrees: a member of a group with its group and on its own. A chart cannot be turned.</summary>
     public double Rotation
     {
-        get => parent != null ? Frame(new DrawingEdits.Geometry(Sheet)).Turn : (SheetSections.Number(Transform, "rot") ?? 0) / 60000;
+        get => parent != null ? Frame(DrawingEdits.Geometry.Of(Sheet)).Turn : (SheetSections.Number(Transform, "rot") ?? 0) / 60000;
         set
         {
             Turnable();
@@ -519,7 +522,7 @@ public sealed partial class SheetDrawing
         Turnable();
         Change(() =>
         {
-            var geometry = new DrawingEdits.Geometry(Sheet);
+            var geometry = DrawingEdits.Geometry.Of(Sheet);
             var frame = Frame(geometry);
             frame = frame with { Turn = (360 - frame.Turn) % 360, Across = frame.Across != !down, Down = frame.Down != down };
             if (parent != null)
@@ -631,7 +634,7 @@ public sealed partial class SheetDrawing
     {
         var (had, old, held) = (ChartRelationship, Named, Shape);
         var own = ObjectFrame.Of(held);
-        var frame = make(part, (int)(SheetSections.Number(old, "id") ?? 2), Name, parent != null ? Whole(own.Box) : Box(new DrawingEdits.Geometry(Sheet)));
+        var frame = make(part, (int)(SheetSections.Number(old, "id") ?? 2), Name, parent != null ? Whole(own.Box) : Box(DrawingEdits.Geometry.Of(Sheet)));
         var said = frame.DescendantsAndSelf(Xdr + "cNvPr").First();
         said.ReplaceAttributes(old.Attributes());
         said.ReplaceNodes(old.Nodes());

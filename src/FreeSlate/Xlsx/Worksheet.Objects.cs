@@ -21,7 +21,8 @@ public sealed partial class Worksheet
     /// <summary>Remembers how large the objects are, before columns and rows change for the first time (see ObjectPlaces).</summary>
     internal void Hold()
     {
-        if (places != null && places.Writes == Workbook.Parts.Writes || Moving)
+        // While many objects are put on the sheet nothing beneath them moves.
+        if (places != null && places.Writes == Workbook.Parts.Writes || Moving || Measured != null)
             return;
         var first = places == null;
         Place();
@@ -32,7 +33,7 @@ public sealed partial class Worksheet
     /// <summary>Brings the objects in step with the columns and rows as they are now, before somebody reads them.</summary>
     internal void Settle()
     {
-        if (places != null && !Moving && (places.Writes != Workbook.Parts.Writes || places.Revision != Workbook.Revision))
+        if (places != null && !Moving && Measured == null && (places.Writes != Workbook.Parts.Writes || places.Revision != Workbook.Revision))
             Place();
     }
 
@@ -115,7 +116,7 @@ public sealed partial class Worksheet
     internal int AddControl(ControlKind kind, (long X, long Y, long Width, long Height) box, KeptObject? like)
     {
         Drawable();
-        var geometry = new DrawingEdits.Geometry(this);
+        var geometry = DrawingEdits.Geometry.Of(this);
         var (from, to) = (new Corner(geometry.Marker(box.X, box.Y)), new Corner(geometry.Marker(box.X + box.Width, box.Y + box.Height)));
         if (Kind == SheetKind.Dialog)
         {

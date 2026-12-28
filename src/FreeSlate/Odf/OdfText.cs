@@ -51,7 +51,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
     readonly bool byOffice = document.ByOffice;
 
     /// <summary>Whether the distances below a paragraph and above the next add up: in Office's files, and where the settings say so. Else the wider one counts.</summary>
-    readonly bool sums = document.ByOffice || document.Setting("IsSummationOfParagraphs") == "true";
+    readonly bool sums = document.ByOffice || document.Ours || document.Setting("IsSummationOfParagraphs") == "true";
 
     /// <summary>What an object that stands in a line becomes there; null for none. It is given a maker of the look the letters around it have.</summary>
     public Func<XElement, Func<XElement>, XElement?>? Held { get; set; }

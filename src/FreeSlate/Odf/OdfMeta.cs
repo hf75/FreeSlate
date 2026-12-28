@@ -41,6 +41,8 @@ static class OdfMeta
         Say(OdfNs.Dc + "language", Core(OdfNs.Dc + "language"));
         if (int.TryParse(Core(Cp + "revision"), NumberStyles.None, CultureInfo.InvariantCulture, out var cycles))
             Say(OdfNs.Meta + "editing-cycles", cycles.ToString(CultureInfo.InvariantCulture));
+        if (long.TryParse(app?.Element(App + "TotalTime")?.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var minutes) && minutes is > 0 and < 100_000_000)
+            Say(OdfNs.Meta + "editing-duration", string.Create(CultureInfo.InvariantCulture, $"PT{minutes / 60}H{minutes % 60}M0S"));
         if (counted.Length > 0)
             meta.Add(new XElement(OdfNs.Meta + "document-statistic", counted));
         Own("Category", Core(Cp + "category"));

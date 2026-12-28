@@ -42,16 +42,29 @@ static class OdfProperties
     /// <param name="counted">What the program's own properties count: "Slides" or "Pages".</param>
     public static void Add(OdfDocument document, OfficeParts parts, string counted, int? count)
     {
-        XNamespace app = "http://schemas.openxmlformats.org/officeDocument/2006/extended-properties", custom = "http://schemas.openxmlformats.org/officeDocument/2006/custom-properties", vt = "http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes";
+        XNamespace app = "http://schemas.openxmlformats.org/officeDocument/2006/extended-properties";
         var core = new XElement(Cp + "coreProperties", new XAttribute(XNamespace.Xmlns + "cp", Cp.NamespaceName), new XAttribute(XNamespace.Xmlns + "dc", Dc.NamespaceName), new XAttribute(XNamespace.Xmlns + "dcterms", Terms.NamespaceName), new XAttribute(XNamespace.Xmlns + "xsi", Xsi.NamespaceName));
         Core(document, core);
         parts.Relate("/", "http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties", "/docProps/core.xml");
         parts.Add("/docProps/core.xml", "application/vnd.openxmlformats-package.core-properties+xml", core);
         parts.Relate("/", "extended-properties", "/docProps/app.xml");
-        parts.Add("/docProps/app.xml", "application/vnd.openxmlformats-officedocument.extended-properties+xml", new XElement(app + "Properties", count is { } pages ? new XElement(app + counted, pages) : null));
+        parts.Add("/docProps/app.xml", "application/vnd.openxmlformats-officedocument.extended-properties+xml", new XElement(app + "Properties", count is { } pages ? new XElement(app + counted, pages) : null,
+            OdfUnits.Seconds(document.Property(OdfNs.Meta + "editing-duration")) is > 0 and < 1e10 and var seconds ? new XElement(app + "TotalTime", (long)Math.Round(seconds / 60)) : null));
+        if (Own(document.Meta) is not { } own)
+            return;
+        parts.Relate("/", "custom-properties", "/docProps/custom.xml");
+        parts.Add("/docProps/custom.xml", CustomType, own);
+    }
 
+    public const string CustomType = "application/vnd.openxmlformats-officedocument.custom-properties+xml";
+
+    /// <summary>The properties a user gave a document, as a part of an Office document (docProps/custom.xml); null for none.</summary>
+    /// <param name="meta">What the document says of itself (office:meta).</param>
+    public static XElement? Own(XElement? meta)
+    {
+        XNamespace custom = "http://schemas.openxmlformats.org/officeDocument/2006/custom-properties", vt = "http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes";
         var own = new List<XElement>();
-        foreach (var said in document.Meta?.Elements(OdfNs.Meta + "user-defined") ?? [])
+        foreach (var said in meta?.Elements(OdfNs.Meta + "user-defined") ?? [])
         {
             if ((string?)said.Attribute(OdfNs.Meta + "name") is not { Length: > 0 } name || own.Any(o => string.Equals((string?)o.Attribute("name"), name, StringComparison.OrdinalIgnoreCase)))
                 continue;
@@ -64,9 +77,6 @@ static class OdfProperties
             };
             own.Add(new XElement(custom + "property", new XAttribute("fmtid", "{D5CDD505-2E9C-101B-9397-08002B2CF9AE}"), new XAttribute("pid", own.Count + 2), new XAttribute("name", name), value));
         }
-        if (own.Count == 0)
-            return;
-        parts.Relate("/", "custom-properties", "/docProps/custom.xml");
-        parts.Add("/docProps/custom.xml", "application/vnd.openxmlformats-officedocument.custom-properties+xml", new XElement(custom + "Properties", new XAttribute(XNamespace.Xmlns + "vt", vt.NamespaceName), own));
+        return own.Count == 0 ? null : new XElement(custom + "Properties", new XAttribute(XNamespace.Xmlns + "vt", vt.NamespaceName), own);
     }
 }

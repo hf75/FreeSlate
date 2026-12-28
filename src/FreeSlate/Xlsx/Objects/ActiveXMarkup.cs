@@ -67,7 +67,7 @@ static class ActiveXMarkup
     {
         var book = sheet.Workbook;
         var package = book.Package;
-        var geometry = new DrawingEdits.Geometry(sheet);
+        var geometry = DrawingEdits.Geometry.Of(sheet);
         var (from, to) = (new Corner(geometry.Marker(box.X, box.Y)), new Corner(geometry.Marker(box.X + box.Width, box.Y + box.Height)));
         // The parts first: a drawing of its own takes the block of ids the object is numbered in.
         var drawing = sheet.MadeDrawing();

@@ -43,17 +43,11 @@ sealed class OdsChartReader
 
     /// <param name="styles">The document's named styles, which say the gradients.</param>
     /// <param name="renamed">The sheets the workbook names otherwise than the file.</param>
-    public static Chart? Add(Worksheet sheet, byte[] content, byte[]? styles, (double Left, double Top, double Width, double Height) box, Dictionary<string, string> renamed, bool byExcel)
-    {
-        static XElement Root(byte[] part)
-        {
-            using var reader = OdfPackage.Reader(part);
-            return XDocument.Load(reader).Root!;
-        }
-        var root = Root(content);
-        return root.Element(OdsNs.XOffice + "body")?.Element(OdsNs.XOffice + "chart")?.Element(C + "chart") is { } chart
-            ? new OdsChartReader(sheet, root, styles is { Length: > 0 } ? Root(styles) : null, chart, renamed, byExcel).Make(box) : null;
-    }
+    public static Chart? Add(Worksheet sheet, XElement content, byte[]? styles, (double Left, double Top, double Width, double Height) box, Dictionary<string, string> renamed, bool byExcel) =>
+        Of(content) is { } chart ? new OdsChartReader(sheet, content, styles is { Length: > 0 } ? OdfPackage.Xml(styles).Root : null, chart, renamed, byExcel).Make(box) : null;
+
+    /// <summary>The chart the content of an object is; null for another one.</summary>
+    public static XElement? Of(XElement content) => content.Element(OdsNs.XOffice + "body")?.Element(OdsNs.XOffice + "chart")?.Element(C + "chart");
 
     (Dictionary<string, string> Chart, Dictionary<string, string> Graphic, Dictionary<string, string> Text) Style(XElement? element) =>
         (string?)element?.Attribute(C + "style-name") is { } name && styles.TryGetValue(name, out var style) ? style : ([], [], []);

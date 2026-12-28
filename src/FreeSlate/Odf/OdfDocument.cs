@@ -124,6 +124,16 @@ sealed class OdfDocument
         }
     }
 
+    /// <summary>
+    /// What a reader of its own has read of a package: the declarations and automatic styles of its content, and the elements of
+    /// its body that others are to read (the shapes of a spreadsheet).
+    /// </summary>
+    public static OdfDocument Around(OdfPackage package, IEnumerable<XElement> head, XElement? styles, XElement? meta, IEnumerable<XElement> body)
+    {
+        var office = OdfNs.Office;
+        return new OdfDocument(package, "", new XElement(office + "document-content", head, new XElement(office + "body", new XElement(office + "spreadsheet", body))), styles, meta, null, OdfKind.Spreadsheet);
+    }
+
     /// <summary>The document of one XML element with everything in it: a flat file, or an object within one.</summary>
     static OdfDocument Flat(XElement root, OdfPackage? package) =>
         new(package, "", root, null, null, null, OdfPackage.KindOf((string?)root.Attribute(OdfNs.Office + "mimetype")));

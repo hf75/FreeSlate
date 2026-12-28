@@ -55,6 +55,36 @@ sealed partial class PivotLayout
         Location = new RangeRef(new CellRef(top, left), new CellRef(top + rows - 1, left + columns - 1));
     }
 
+    /// <summary>
+    /// Whether a table laid out from its definition would take just the cells it has, as one taken over from a file of
+    /// another format may; its definition then gets the lines its cells show, else how many rows and columns of labels it
+    /// has alone.
+    /// </summary>
+    internal static bool Fits(PivotTable table)
+    {
+        var place = table.Location;
+        try
+        {
+            var layout = new PivotLayout(table);
+            layout.Geometry();
+            var fits = layout.Location == place;
+            layout.Definition();
+            if (!fits)
+            {
+                // What Excel has of a table it takes over: its place, without lines.
+                table.Root.Element(table.Main + "location")!.SetAttributeValue("ref", place.ToMarkup());
+                table.Root.Element(table.Main + "rowItems")?.Remove();
+                table.Root.Element(table.Main + "colItems")?.Remove();
+            }
+            table.Changed();
+            return fits;
+        }
+        catch (Exception e) when (e is InvalidOperationException or InvalidDataException or ArgumentException or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Whether the table is laid out the classic way, with places on the sheet that fields can be dragged to (gridDropZones).</summary>
     bool Classic => definition.GridDropZones;
 

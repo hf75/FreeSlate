@@ -47,6 +47,9 @@ sealed partial class PivotLayout
 {
     readonly Dictionary<int, bool[]> away = [];
 
+    /// <summary>For each place of a field's items whether the table's filters of labels or a choice by hand hide it.</summary>
+    internal static bool[] HiddenItems(PivotTable table, int field) => new PivotLayout(table).Hidden(field);
+
     /// <summary>For each place of a field's items whether the table does not show it: hidden by hand, or kept away by a filter of labels or dates.</summary>
     bool[] Hidden(int field)
     {

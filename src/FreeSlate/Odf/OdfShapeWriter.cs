@@ -82,6 +82,16 @@ sealed partial class OdfShapeWriter
         return result;
     }
 
+    /// <summary>Has a page know shapes that are written one by one, so that its connectors can hold on to them.</summary>
+    public void Know(IEnumerable<XElement> shapes, Sheet page)
+    {
+        var before = sheet;
+        sheet = page;
+        foreach (var shape in shapes)
+            Know(shape, SlideRenderer.OnPage);
+        sheet = before;
+    }
+
     List<XElement> Shapes(IEnumerable<XElement> shapes, SlideRenderer.Placement placement) => [.. shapes.SelectMany(s => Shape(s, placement))];
 
     /// <summary>Remembers where the shapes stand that connectors could hold on to.</summary>
@@ -134,7 +144,7 @@ sealed partial class OdfShapeWriter
         if (said.Str("name") is { Length: > 0 } name)
             attributes.Add(new XAttribute(Draw("name"), name));
         if (SlideRenderer.Unseen(shape))
-            attributes.AddRange([new XAttribute(Draw("display"), "none"), new XAttribute(Draw("layer"), "Invisible")]);
+            attributes.AddRange([new XAttribute(OdfNs.DrawOoo + "display", "none"), new XAttribute(Draw("layer"), "Invisible")]);
         made.ReplaceAttributes(attributes, made.Attributes());
         XElement?[] words =
         [

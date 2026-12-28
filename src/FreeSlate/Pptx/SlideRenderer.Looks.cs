@@ -135,6 +135,7 @@ public sealed partial class SlideRenderer
         return text.LooksOf(new TextChain
         {
             Shapes = chain, StyleKind = placeholder == null ? "other" : Placeholders.TextStyle(Placeholders.Type(placeholder)), FontRef = look.Style?.Element(Ns.A + "fontRef"),
+            Defaults = textDefaults,
         });
     }
 

@@ -162,6 +162,9 @@ sealed class PivotWords
         ],
     };
 
+    /// <summary>The words of all languages there are words of.</summary>
+    public static IReadOnlyList<PivotWords> Known => [English, German];
+
     public static PivotWords For(Culture culture) => culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? German : English;
 
     public string Function(PivotFunction function) => Functions[(int)function];

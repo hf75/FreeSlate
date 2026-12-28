@@ -66,6 +66,12 @@ sealed class OfficeParts
         return id;
     }
 
+    /// <summary>What a part names by its relationships.</summary>
+    public IReadOnlyList<(string Id, string Type, string Target, bool External)> Related(string from) => relations.TryGetValue(from, out var list) ? list : [];
+
+    /// <summary>The content type and the bytes of a part that was added.</summary>
+    public (string Type, byte[] Bytes) Part(string name) => (parts[name].Type, parts[name].Bytes());
+
     /// <summary>Adds a picture (the same bytes once) and relates the part to it.</summary>
     /// <returns>The relationship's id; null where the bytes are no picture Office shows.</returns>
     public string? Picture(string from, byte[] bytes)

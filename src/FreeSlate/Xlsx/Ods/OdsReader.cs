@@ -49,7 +49,7 @@ sealed partial class OdsReader
             using var reader = OdfPackage.Reader(stylesPart);
             var document = XDocument.Load(reader, LoadOptions.PreserveWhitespace);
             if (document.Root != null)
-                styles.Read(document.Root, content: false);
+                styles.Read(commonLooks = document.Root, content: false);
         }
         ReadContent(package.Read("content.xml"));
         var settings = package.TryRead("settings.xml") is { } settingsPart ? OdsSettings.Read(settingsPart) : new OdsSettings();
@@ -101,7 +101,9 @@ sealed partial class OdsReader
             }
             if (reader.NamespaceURI == OdsNs.Office && reader.LocalName is "font-face-decls" or "automatic-styles")
             {
-                head.Add(XNode.ReadFrom(reader));
+                var part = (XElement)XNode.ReadFrom(reader);
+                head.Add(part);
+                looks.Add(part);
                 continue;
             }
             if (reader.NamespaceURI == OdsNs.Office && reader.LocalName == "body")
@@ -186,6 +188,9 @@ sealed partial class OdsReader
                     break;
                 case "database-ranges":
                     DatabaseRanges((XElement)XNode.ReadFrom(reader));
+                    break;
+                case "data-pilot-tables":
+                    pivots.AddRange(((XElement)XNode.ReadFrom(reader)).Elements(Pilot));
                     break;
                 default:
                     reader.Skip();
@@ -372,6 +377,16 @@ sealed partial class OdsReader
             if (reader.NamespaceURI == OdsNs.Calcext && reader.LocalName == "conditional-formats")
             {
                 state.Sheet.ConditionalFormats = (XElement)XNode.ReadFrom(reader);
+                return;
+            }
+            if (reader.NamespaceURI == OdsNs.Calcext && reader.LocalName == "sparkline-groups")
+            {
+                state.Sheet.Sparklines = (XElement)XNode.ReadFrom(reader);
+                return;
+            }
+            if (reader.NamespaceURI == OdsNs.Office && reader.LocalName == "forms")
+            {
+                Forms((XElement)XNode.ReadFrom(reader));
                 return;
             }
             reader.Skip();

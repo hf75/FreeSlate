@@ -35,11 +35,12 @@ static class EmbeddedMarkup
     static string Int(long value) => value.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>Embeds a file in a sheet, shown by a picture in a box in EMU.</summary>
-    public static SheetDrawing Add(Worksheet sheet, byte[] file, string name, byte[] image, bool icon, (long X, long Y, long Width, long Height) box)
+    /// <param name="program">The program of an object that is kept as it is, for which <paramref name="file"/> is the compound file it lies in.</param>
+    public static SheetDrawing Add(Worksheet sheet, byte[] file, string name, byte[] image, bool icon, (long X, long Y, long Width, long Height) box, string? program = null)
     {
         var book = sheet.Workbook;
         var package = book.Package;
-        var geometry = new DrawingEdits.Geometry(sheet);
+        var geometry = DrawingEdits.Geometry.Of(sheet);
         var (from, to) = (new Corner(geometry.Marker(box.X, box.Y)), new Corner(geometry.Marker(box.X + box.Width, box.Y + box.Height)));
         // The parts first: a drawing of its own takes the block of ids the object is numbered in.
         var drawing = sheet.MadeDrawing();
@@ -50,14 +51,14 @@ static class EmbeddedMarkup
         var kind = OleContent.KindOf(file);
         var held = kind != null
             ? SheetParts.Add(package, sheet.Part!, SheetParts.Free(package, "/xl/embeddings/" + kind.Part, kind.Extension), file, Relationships + "/package", kind.ContentType)
-            : SheetParts.Add(package, sheet.Part!, SheetParts.Free(package, "/xl/embeddings/oleObject", ".bin"), OleContent.Pack(name, file), Relationships + "/oleObject", "application/vnd.openxmlformats-officedocument.oleObject");
+            : SheetParts.Add(package, sheet.Part!, SheetParts.Free(package, "/xl/embeddings/oleObject", ".bin"), program != null ? file : OleContent.Pack(name, file), Relationships + "/oleObject", "application/vnd.openxmlformats-officedocument.oleObject");
         var shown = DrawingMarkup.AddPicture(package, sheet.Part!, image);
         var document = book.Parts.Read(drawing);
         document.Root!.Add(ControlMarkup.Place(draft, book));
         book.Parts.Write(drawing, document);
         legacy.Add(Legacy(draft, geometry, DrawingMarkup.AddPicture(package, legacy.Part, image), legacy.Shapes.Count + 1), LegacyType, LegacyTypeMarkup);
         legacy.Write();
-        ControlMarkup.Enter(sheet, "oleObjects", Entry(draft, kind?.Program ?? "Package", icon, held, shown, sheet.MainNamespace));
+        ControlMarkup.Enter(sheet, "oleObjects", Entry(draft, kind?.Program ?? program ?? "Package", icon, held, shown, sheet.MainNamespace));
         book.Parts.Renewed();
         sheet.MarkupChanged();
         sheet.Touch();
@@ -67,7 +68,7 @@ static class EmbeddedMarkup
     static XElement Entry(ObjectDraft draft, string program, bool icon, string held, string shown, string main)
     {
         static string Markers(string name, Corner corner) => $"<{name}><xdr:col>{Int(corner.Column)}</xdr:col><xdr:colOff>{Int(corner.ColumnOffset)}</xdr:colOff><xdr:row>{Int(corner.Row)}</xdr:row><xdr:rowOff>{Int(corner.RowOffset)}</xdr:rowOff></{name}>";
-        var said = $"<oleObject progId=\"{program}\"{(icon ? " dvAspect=\"DVASPECT_ICON\"" : "")} shapeId=\"{Int(draft.Id)}\" r:id=\"{held}\"";
+        var said = $"<oleObject progId=\"{System.Security.SecurityElement.Escape(program)}\"{(icon ? " dvAspect=\"DVASPECT_ICON\"" : "")} shapeId=\"{Int(draft.Id)}\" r:id=\"{held}\"";
         return XElement.Parse($"<mc:AlternateContent xmlns:mc=\"{Mc}\" xmlns=\"{main}\" xmlns:r=\"{Relationships}\" xmlns:xdr=\"{DrawingMarkup.DrawingNamespace}\"><mc:Choice Requires=\"x14\">{said}><objectPr defaultSize=\"0\" r:id=\"{shown}\">"
             + $"<anchor moveWithCells=\"1\">{Markers("from", draft.From)}{Markers("to", draft.To)}</anchor></objectPr></oleObject></mc:Choice><mc:Fallback>{said}/></mc:Fallback></mc:AlternateContent>");
     }

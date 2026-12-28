@@ -36,7 +36,7 @@ sealed partial class PivotSource
     }
 
     /// <summary>Where a cache's source lies now.</summary>
-    static (Worksheet Sheet, RangeRef Range) Find(PivotCache cache)
+    internal static (Worksheet Sheet, RangeRef Range) Find(PivotCache cache)
     {
         var book = cache.Workbook;
         var sheet = cache.SourceSheet is { } named ? book.Sheet(named) : null;

@@ -54,7 +54,7 @@ sealed partial class OdfPresentation
     bool Hidden(XElement shape)
     {
         hiddenLayers ??= [.. (styles.Setting(OdfNs.Draw + "layer-set")?.Elements(OdfNs.Draw + "layer") ?? []).Where(l => Said(l, "display") is "none" or "printer").Select(l => Said(l, "name") ?? "")];
-        return Said(shape, "layer") is { } layer && (hiddenLayers.Contains(layer) || document.ByOffice && layer == "Invisible") || Said(shape, "display") is "none" or "printer";
+        return Said(shape, "layer") is { } layer && (hiddenLayers.Contains(layer) || document.ByOffice && layer == "Invisible") || (Said(shape, "display") ?? (string?)shape.Attribute(OdfNs.DrawOoo + "display")) is "none" or "printer";
     }
 
     /// <summary>A shape's number, name, description and what a click on it does (p:cNvPr).</summary>
@@ -750,15 +750,36 @@ sealed partial class OdfPresentation
         }
     }
 
+    Dictionary<string, XElement>? forms;
+
     /// <summary>A control of a form as it looks: its box and its label.</summary>
     XElement? Control(XElement control, Sheet sheet, XElement? click)
     {
         var id = Said(control, "control");
-        var form = document.Body.Descendants().FirstOrDefault(e => e.Name.Namespace == OdfNs.Form && ((string?)e.Attribute(OdfNs.Xml + "id") == id || (string?)e.Attribute(OdfNs.Form + "id") == id));
-        if (form == null)
+        if (forms == null)
+        {
+            forms = new(StringComparer.Ordinal);
+            foreach (var e in document.Body.Descendants().Where(e => e.Name.Namespace == OdfNs.Form))
+            {
+                if (((string?)e.Attribute(OdfNs.Xml + "id") ?? (string?)e.Attribute(OdfNs.Form + "id")) is { } named)
+                    forms.TryAdd(named, e);
+            }
+        }
+        if (id == null || !forms.TryGetValue(id, out var form))
             return null;
         var kind = form.Name.LocalName;
-        var label = (string?)form.Attribute(OdfNs.Form + "label") ?? (string?)form.Attribute(OdfNs.Form + "current-value") ?? (string?)form.Attribute(OdfNs.Form + "value") ?? "";
+        // A picture is one here, whatever a click on it did.
+        if (kind is "image" or "image-frame" && (string?)form.Attribute(OdfNs.Form + "image-data") is { Length: > 0 } picture)
+            return Frame(new XElement(OdfNs.Draw + "frame", control.Attributes(), new XElement(OdfNs.Draw + "image", new XAttribute(OdfNs.XLink + "href", picture))), sheet, click).FirstOrDefault();
+        string[] labels = [(string?)form.Attribute(OdfNs.Form + "label") ?? (string?)form.Attribute(OdfNs.Form + "current-value") ?? (string?)form.Attribute(OdfNs.Form + "value") ?? ""];
+        if (kind == "listbox")
+        {
+            // A list that drops down shows the entry that is chosen, another one all it has room for.
+            var options = form.Elements(OdfNs.Form + "option").ToList();
+            var down = (string?)form.Attribute(OdfNs.Form + "dropdown") == "true";
+            var chosen = options.Find(o => (string?)o.Attribute(OdfNs.Form + "current-selected") == "true") ?? options.Find(o => (string?)o.Attribute(OdfNs.Form + "selected") == "true");
+            labels = down ? [(string?)chosen?.Attribute(OdfNs.Form + "label") ?? ""] : [.. options.Take(Math.Max(1, (int)(OdfPlace.Of(control).Height / 12))).Select(o => (string?)o.Attribute(OdfNs.Form + "label") ?? "")];
+        }
         if (kind is "hidden")
             return null;
         var place = OdfPlace.Of(control);
@@ -767,7 +788,8 @@ sealed partial class OdfPresentation
         var sign = kind switch { "checkbox" => on ? "☑ " : "☐ ", "radio" => on ? "◉ " : "○ ", _ => "" };
         return new XElement(P + "sp", new XElement(P + "nvSpPr", Named(control, sheet, "Control", click), new XElement(P + "cNvSpPr"), new XElement(P + "nvPr")),
             new XElement(P + "spPr", place.Transform(), Preset("rect"), fill != null ? new XElement(A + "solidFill", OdfPaint.Color(fill)) : null, line != null ? new XElement(A + "ln", new XAttribute("w", 9525), new XElement(A + "solidFill", OdfPaint.Color(line))) : null),
-            new XElement(P + "txBody", new XElement(A + "bodyPr", new XAttribute("lIns", 25400), new XAttribute("tIns", 0), new XAttribute("rIns", 25400), new XAttribute("bIns", 0), new XAttribute("anchor", kind is "textarea" or "listbox" ? "t" : "ctr")), new XElement(A + "lstStyle"),
-                new XElement(A + "p", new XElement(A + "pPr", new XAttribute("algn", kind == "button" ? "ctr" : "l")), new XElement(A + "r", new XElement(A + "rPr", new XAttribute("sz", 1000), new XElement(A + "solidFill", OdfPaint.Color("000000"))), new XElement(A + "t", sign + label)))));
+            new XElement(P + "txBody", new XElement(A + "bodyPr", new XAttribute("lIns", 25400), new XAttribute("tIns", 0), new XAttribute("rIns", 25400), new XAttribute("bIns", 0), new XAttribute("anchor", kind is "textarea" || labels.Length > 1 ? "t" : "ctr")), new XElement(A + "lstStyle"),
+                labels.Select(label => new XElement(A + "p", new XElement(A + "pPr", new XAttribute("algn", kind == "button" ? "ctr" : "l")),
+                    new XElement(A + "r", new XElement(A + "rPr", new XAttribute("sz", 1000), new XElement(A + "solidFill", OdfPaint.Color("000000"))), new XElement(A + "t", sign + label))))));
     }
 }
