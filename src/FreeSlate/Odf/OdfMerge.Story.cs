@@ -719,12 +719,14 @@ sealed partial class OdfMerge
             }
         }
         // All else that is in it by what it comes to.
-        bool Other(XElement e) => !Paragraph(e) && !Holding(e) && e.Name != Table("table") && e.Name != Draw("text-box") && e.Name != Text("note-body") && !(Paged && now.Name == Draw("g") && (e.Name == Draw("a") || IsShape(e)));
+        bool Other(XElement e) => !Paragraph(e) && !Holding(e) && e.Name != Table("table") && e.Name != Draw("text-box") && e.Name != Text("note-body") && !((Paged || tells != null) && now.Name == Draw("g") && (e.Name == Draw("a") || IsShape(e)));
         var names = was.Elements().Concat(now.Elements()).Where(Other).Select(e => e.Name).Distinct().ToList();
         foreach (var name in names)
         {
             var (first, second) = (was.Elements(name).ToList(), now.Elements(name).ToList());
             if (first.Count == second.Count && first.Zip(second).All(x => Canon(x.First, before, master) == Canon(x.Second, after, master)))
+                continue;
+            if (name == Draw("object") && first is [var shown] && second is [var shows] && own.Elements(name).ToList() is [var chart] && Charted(chart, shown, shows))
                 continue;
             // The same form in another size: how the file says it goes with the size.
             if (name == Draw("enhanced-geometry") && first is [var form] && second is [var same] && Form(form) is { } said && said == Form(same))

@@ -75,8 +75,9 @@ sealed partial class OdsReader
     byte[] Sheet(OdsSheet sheet, int index, bool active, OdsSettings settings, SheetLayout layout)
     {
         var columns = Columns(sheet, layout);
-        // The rows' default height: that of the last rows the file gives where they have a height of their own, else the font's.
-        var defaultHeight = sheet.Rows.Count > 0 ? RowHeight(sheet.Rows[^1], layout, null) : null;
+        var (standard, follow) = UsualHeight(sheet, layout.RowHeight);
+        // Where not all rows are as high as the default font needs, those that follow what they hold are not all alike.
+        var plain = follow && Math.Abs(standard - layout.RowHeight) < 0.01;
         // The table's width: its columns, the whole grid where it gives none.
         var tableColumns = sheet.Columns.Count > 0 ? Math.Min(sheet.Columns[^1].First + sheet.Columns[^1].Count, Grid.Columns) : Grid.Columns;
         var data = new StringBuilder();
@@ -90,11 +91,21 @@ sealed partial class OdsReader
         var outlineRows = 0;
         var cellsWritten = 0L;
         var visited = 0L;
-        foreach (var row in sheet.Rows)
+        // Empty rows hidden to the end of the grid (Excel writes them without any height) are those the sheet does not list where they are more than the others.
+        var listed = sheet.Rows.Count;
+        if (listed > 0 && sheet.Rows[^1].First + sheet.Rows[^1].Count >= Grid.Rows)
+        {
+            while (listed > 0 && sheet.Rows[listed - 1] is { Level: 0 } rest && (rest.Visibility == "collapse" || Flat(rest)) && !rest.Cells.Exists(c => c.HasContent || c.Covered))
+                listed--;
+        }
+        var hides = listed < sheet.Rows.Count && sheet.Rows[listed].First < Grid.Rows / 2;
+        foreach (var row in hides ? sheet.Rows.Take(listed) : sheet.Rows)
         {
             if (row.Count == 0)
                 continue;
-            var height = RowHeight(row, layout, defaultHeight);
+            var (said, follows) = HeightOf(row, layout.RowHeight);
+            // What such a row says of its height counts for those that are as the sheet has them.
+            var usual = follows == follow && said == standard || follows && plain;
             var rowHidden = row.Visibility is "collapse" or "filter";
             var rowFormat = row.DefaultCellStyle != null ? formats.Of(row.DefaultCellStyle) : -1;
             // Styled cells repeated to the end of the row without anything in them are the row's format (measured: S1 to
@@ -115,12 +126,12 @@ sealed partial class OdsReader
             var rowFromTrailing = trailing != null && row.DefaultCellStyle == null && rowFormat >= 0;
             var level = Math.Min(row.Level, 7);
             // Rows repeated beyond the last one with anything in them are not written where they say nothing of their own.
-            var plainRow = height == null && !rowHidden && rowFormat < 0 && level == 0;
+            var plainRow = usual && !rowHidden && rowFormat < 0 && level == 0;
             var hasCells = row.Cells.Any(c => c.HasContent || c.Style != null || c.Covered);
-            if (plainRow && !hasCells)
+            if (plainRow && !hasCells && !hides)
                 continue;
-            // Rows repeated to the end of the grid with nothing in them are the sheet's rows beyond those used.
-            if (row.First + row.Count >= Grid.Rows && row.Count > 1 && !row.Cells.Any(c => c.HasContent))
+            // Rows repeated to the end of the grid with nothing in them are the sheet's rows beyond those used, but for hidden ones and those of another height (measured).
+            if (row.First + row.Count >= Grid.Rows && row.Count > 1 && usual && !rowHidden && !row.Cells.Any(c => c.HasContent))
                 continue;
             for (var repeat = 0; repeat < row.Count; repeat++)
             {
@@ -217,13 +228,18 @@ sealed partial class OdsReader
                             links.Add((reference, target, tip));
                     }
                 }
-                if (cells.Length == 0 && plainRow)
+                if (cells.Length == 0 && plainRow && !hides)
                     continue;
                 data.Append("<row r=\"").Append((r + 1).ToString(CultureInfo.InvariantCulture)).Append('"');
                 if (rowFormat >= 0)
                     data.Append(" s=\"").Append(rowFormat.ToString(CultureInfo.InvariantCulture)).Append("\" customFormat=\"1\"");
-                if (height is { } points)
-                    data.Append(" ht=\"").Append(Number(points)).Append("\" customHeight=\"1\"");
+                // Said also where all rows have it; rows that follow what they hold are given one only where they hold nothing.
+                if (!follows)
+                    data.Append(" ht=\"").Append(Number(said)).Append("\" customHeight=\"1\"");
+                else if (cells.Length == 0 && !usual)
+                    data.Append(" ht=\"").Append(Number(layout.RowHeight)).Append('"');
+                else
+                    sheet.Follows |= !follow;
                 if (rowHidden)
                     data.Append(" hidden=\"1\"");
                 if (level > 0)
@@ -246,6 +262,9 @@ sealed partial class OdsReader
                     throw new InvalidDataException("The file has more cells than the engine reads.");
             }
         }
+        // The rows the file does not give are as high as the default font needs, which is said where others are the usual ones (measured).
+        for (var r = plain ? Grid.Rows : sheet.Rows[^1].First + sheet.Rows[^1].Count; r < Grid.Rows; r++)
+            data.Append("<row r=\"").Append((r + 1).ToString(CultureInfo.InvariantCulture)).Append("\" ht=\"").Append(Number(layout.RowHeight)).Append("\"/>");
 
         var xml = new StringBuilder(XmlOut.Declaration)
             .Append($"<worksheet xmlns=\"{Main}\" xmlns:r=\"{RelationshipsNs}\">");
@@ -260,9 +279,12 @@ sealed partial class OdsReader
         xml.Append("<sheetFormatPr baseColWidth=\"10\"");
         if (columns.DefaultPixels > 0)
             xml.Append(" defaultColWidth=\"").Append(Number(Width(columns.DefaultPixels, layout.Digit))).Append('"');
-        xml.Append(" defaultRowHeight=\"").Append(Number(defaultHeight ?? layout.RowHeight)).Append('"');
-        if (defaultHeight != null)
-            xml.Append(" customHeight=\"1\"");
+        xml.Append(" defaultRowHeight=\"").Append(Number(standard)).Append('"');
+        // Said with 0 as well: that is how the engine knows that rows without cells are as high as this (see Fitting).
+        if (!plain)
+            xml.Append(follow ? " customHeight=\"0\"" : " customHeight=\"1\"");
+        if (hides)
+            xml.Append(" zeroHeight=\"1\"");
         if (outlineRows > 0)
             xml.Append(" outlineLevelRow=\"").Append(outlineRows.ToString(CultureInfo.InvariantCulture)).Append('"');
         var outlineColumns = columns.Level.Max();
@@ -435,21 +457,52 @@ sealed partial class OdsReader
         xml.Append("</cols>");
     }
 
-    /// <summary>A row's height in points where it has one of its own (not the best fit) other than the sheet's default; on Excel's grid of pixels.</summary>
-    double? RowHeight(OdsRow row, SheetLayout layout, double? sheetDefault)
+    /// <summary>Whether a row is said to have no height at all.</summary>
+    bool Flat(OdsRow row) => styles.Find(row.Style, "table-row") is { } style
+        && OdsUnits.Points(styles.Resolved(style, "row").GetValueOrDefault("style:row-height")) is >= 0 and < 0.01;
+
+    /// <summary>The height a row is said to have, in points, and whether it follows what the row holds; without one it is what the default font needs.</summary>
+    (double Points, bool Follows) HeightOf(OdsRow row, double usual)
     {
-        var style = styles.Find(row.Style, "table-row");
-        if (style == null)
-            return null;
+        if (styles.Find(row.Style, "table-row") is not { } style)
+            return (usual, true);
         var properties = styles.Resolved(style, "row");
-        if (properties.GetValueOrDefault("style:use-optimal-row-height") == "true")
-            return null;
-        if (OdsUnits.Points(properties.GetValueOrDefault("style:row-height")) is not { } points)
-            return null;
-        var pixels = (int)Math.Round(points * 96 / 72, MidpointRounding.AwayFromZero);
-        var height = pixels * 0.75;
-        height = Math.Min(height, 409.5);
-        return sheetDefault is { } standard && Math.Abs(height - standard) < 0.01 ? null : height;
+        return OdsUnits.Points(properties.GetValueOrDefault("style:row-height")) is not { } points ? (usual, true)
+            : (Ours ? Math.Min(points, 409.6) : Kept(points), properties.GetValueOrDefault("style:use-optimal-row-height") == "true");
+    }
+
+    /// <summary>
+    /// A height as Excel keeps it: the nearest of the quarters of a pixel, each up to the next twentieth of a point, the
+    /// higher one of two as near (measured: 12.1 points become 12.2, 20 become 20.1, 25 become 24.95, 42.49 become 42.4).
+    /// </summary>
+    static double Kept(double points)
+    {
+        var twentieths = Math.Round(points * 20, 6);
+        var quarters = Math.Floor(twentieths / 3.75);
+        var (under, over) = (Math.Ceiling(quarters * 3.75), Math.Ceiling((quarters + 1) * 3.75));
+        return Math.Min((over - twentieths <= twentieths - under ? over : under) / 20, 409.6);
+    }
+
+    /// <summary>
+    /// The height a sheet's rows have by default, and whether these follow what they hold: that of the longest stretch of
+    /// rows that say the same, the first of two as long; the rows beyond those the file gives are a stretch as well, as
+    /// high as the default font needs (measured).
+    /// </summary>
+    (double Points, bool Follows) UsualHeight(OdsSheet sheet, double usual)
+    {
+        var (best, most, now, count) = ((usual, true), 0, (usual, true), 0);
+        void Next((double, bool) height, int rows)
+        {
+            count = height == now ? count + rows : rows;
+            now = height;
+            if (count > most)
+                (best, most) = (now, count);
+        }
+        foreach (var row in sheet.Rows)
+            Next(HeightOf(row, usual), row.Count);
+        Next((usual, true), Grid.Rows - (sheet.Rows.Count > 0 ? sheet.Rows[^1].First + sheet.Rows[^1].Count : 0));
+        // Without any height the rows are hidden: how high they were the file does not say.
+        return best.Item1 > 0 ? best : (usual, true);
     }
 
     /// <summary>

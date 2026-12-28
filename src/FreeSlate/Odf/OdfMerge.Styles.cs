@@ -77,6 +77,8 @@ sealed partial class OdfMerge
         }
         if (space == OdfNs.Presentation)
             return name switch { "style-name" => (Look, "presentation"), "presentation-page-layout-name" => (Slide, ""), _ => null };
+        if (attribute == Calcext("apply-style-name") || attribute == Calcext("style") && on == "date-is")
+            return (Look, "table-cell");
         return attribute == OdfNs.XLink + "href" ? (Linked, "") : attribute == OdfNs.Chart + "style-name" ? (Look, "chart") : null;
     }
 
@@ -88,6 +90,7 @@ sealed partial class OdfMerge
         || attribute == Text("ref-name") && e.Name == Text("sequence") || attribute == Draw("name") && e.Name.Namespace == OdfNs.Draw && Paints.Contains(e.Name.LocalName)
         || attribute == Table("name") && e.Name == Table("table") || attribute == Text("name") && e.Name == Text("section")
         || attribute.Namespace == OdfNs.XLink && attribute.LocalName is "type" or "show" or "actuate"
+        || attribute == Calcext("id")
         // The line above the notes is as long as it is in Office: what that is of the page's width goes with that.
         || attribute == Style("rel-width") && e.Name == Style("footnote-sep");
 
@@ -211,6 +214,22 @@ sealed partial class OdfMerge
     void Carry(XElement to, XElement? was, XElement now, bool master, Func<XName, bool>? but = null)
     {
         (was, now) = (was != null ? Sides(was) : null, Sides(now));
+        if (tells != null && was != null)
+        {
+            // What names cells counts from a cell of its own: with another one all of it is said anew. The sheet has its name already.
+            foreach (var based in now.Attributes().Where(a => a.Name.LocalName == "base-cell-address").ToList())
+            {
+                static string Cell(string? address) => address?[(address.LastIndexOf('.') + 1)..].Replace("$", "", StringComparison.Ordinal) ?? "";
+                var naming = now.Attributes().Where(a => a.Value.Contains('[') && !Passed(now, a.Name)).ToList();
+                if (Cell((string?)was.Attribute(based.Name)) != Cell(based.Value) || naming.Exists(a => (string?)was.Attribute(a.Name) != a.Value))
+                {
+                    foreach (var said in naming.Append(based))
+                        to.SetAttributeValue(said.Name, Translated(now, said, master));
+                }
+                var kept = but;
+                but = name => name == based.Name || kept?.Invoke(name) == true;
+            }
+        }
         foreach (var name in (was?.Attributes() ?? []).Concat(now.Attributes()).Select(a => a.Name).Distinct().ToList())
         {
             if (Passed(now, name) || but?.Invoke(name) == true)
@@ -302,7 +321,7 @@ sealed partial class OdfMerge
     void Say(XElement to, XName name, string? was, string now)
     {
         Spread(to, name);
-        if (was != null && (string?)to.Attribute(name) is { } own && OdfUnits.Points(own) is { } there && OdfUnits.Points(was) is { } first && OdfUnits.Points(now) is { } second && Math.Abs(there - first) > 0.5)
+        if (tells == null && was != null && (string?)to.Attribute(name) is { } own && OdfUnits.Points(own) is { } there && OdfUnits.Points(was) is { } first && OdfUnits.Points(now) is { } second && Math.Abs(there - first) > 0.5)
             now = OdfUnits.PointText(there + second - first);
         foreach (var rival in Rivals(name))
             to.Attribute(rival)?.Remove();
@@ -376,7 +395,8 @@ sealed partial class OdfMerge
     /// <param name="letters">Whether what it says of letters counts.</param>
     string? Restyled(string family, string? own, string? was, string? now, bool master, bool context = false, bool letters = true)
     {
-        if (LookOf(before, family, was, master) == LookOf(after, family, now, master))
+        // The styles of a workbook are called by what they say.
+        if (tells != null && was == now || LookOf(before, family, was, master) == LookOf(after, family, now, master))
             return own;
         if (restyled.TryGetValue((family, own, was, now, master, context, letters), out var known))
             return known;
@@ -414,10 +434,34 @@ sealed partial class OdfMerge
         }
         if (!context && LookOf(before, family, on, master) != LookOf(after, family, onto, master))
             made.SetAttributeValue(Style("parent-style-name"), onto != null ? Named(Look, family, onto, master) : null);
+        if (family == "table-cell")
+            (a, b) = Mapped(made, a, b, master);
         Carry(made, a, b, master, name => name == Style("parent-style-name") || name == Style("family"));
+        if (there is { Automatic: true } && XNode.DeepEquals(made, there.Element))
+            return restyled[(family, own, was, now, master, context, letters)] = own;
         made.Elements().Where(e => !e.HasAttributes && !e.HasElements && e.Name.LocalName.EndsWith("-properties", StringComparison.Ordinal)).Remove();
         var alone = !made.HasElements && made.Attributes().All(x => x.Name == Style("name") || x.Name == Style("family") || x.Name == Style("parent-style-name"));
         return restyled[(family, own, was, now, master, context, letters)] = alone && (string?)made.Attribute(Style("parent-style-name")) is { } parent ? parent : alone ? null : Automatic(made, master);
+    }
+
+    /// <summary>Carries over the conditions under which cells look otherwise, all of them where one is another; and gives the styles without these.</summary>
+    (XElement Was, XElement Now) Mapped(XElement made, XElement was, XElement now, bool master)
+    {
+        var map = Style("map");
+        if (was.Element(map) == null && now.Element(map) == null)
+            return (was, now);
+        if (!was.Elements(map).Select(m => (string?)m.Attribute(OdfMarks.Called)).SequenceEqual(now.Elements(map).Select(m => (string?)m.Attribute(OdfMarks.Called))))
+        {
+            made.Elements(map).Remove();
+            made.Add(now.Elements(map).Select(m => Import(m, master)));
+        }
+        static XElement Without(XElement style)
+        {
+            var copy = new XElement(style);
+            copy.Elements(Style("map")).Remove();
+            return copy;
+        }
+        return (Without(was), Without(now));
     }
 
     readonly Dictionary<(string Family, string Name, bool Master), OdfStyle> madeStyles = [];
@@ -515,7 +559,7 @@ sealed partial class OdfMerge
                     return names[key] = Automatic(Import(style.Element, master), master);
                 }
                 var called = (string?)style.Element.Attribute(OdfMarks.Called);
-                if (called is { Length: > 0 } && original.Looks.Find(family, called, master) != null)
+                if (called is { Length: > 0 } && original.Looks.Find(family, called, master) != null || applied.TryGetValue(name, out called))
                     return names[key] = called;
                 return Common(style.Element, style.Name, key);
             case Listed:
@@ -530,7 +574,20 @@ sealed partial class OdfMerge
                 }
                 return Common(list, name, key);
             case Data:
-                return names[key] = after.Looks.Data(name, master) is { } data ? Automatic(Import(data, master), master) : name;
+                if (after.Looks.Data(name, master) is not { } data)
+                    return names[key] = name;
+                if (!common)
+                    return names[key] = Automatic(Import(data, master), master);
+                // How a common style shows numbers stands with these; the letter keeps it apart from the automatic ones.
+                if (names.TryGetValue((key.Item1 + "c", name, true), out known))
+                    return known;
+                var shown = Import(data, master: true);
+                var number = 100;
+                while (original.Looks.Data("N" + Say(number), true) != null || original.Looks.Data("N" + Say(number), false) != null || HolderOf("styles", master: true).Elements().Any(e => (string?)e.Attribute(Style("name")) == "N" + Say(number)))
+                    number++;
+                shown.SetAttributeValue(Style("name"), names[(key.Item1 + "c", name, true)] = known = "N" + Say(number));
+                HolderOf("styles", master: true).Add(shown);
+                return known;
             case Paint:
                 return names[key] = after.Looks.Paint(family, name) is { } paint ? Painted(paint, family) : name;
             case Master:
@@ -561,18 +618,32 @@ sealed partial class OdfMerge
         var family = (string?)style.Attribute(Style("family"));
         bool Taken(string wanted) => family != null ? original.Looks.Find(family, wanted, ofMaster: true) != null || madeStyles.ContainsKey((family, wanted, true)) : original.Looks.List(wanted, ofMaster: true) != null || holder.Elements(style.Name).Any(e => (string?)e.Attribute(Style("name")) == wanted);
         var free = name;
-        for (var i = 1; Taken(free); i++)
-            free = name + "_" + Say(i);
+        // The look a condition gives cells has no name in a workbook: here it has, one people see.
+        var nameless = tells != null && family == "table-cell" && name.Length == 18 && name.StartsWith("cf", StringComparison.Ordinal);
+        bool Shown(string wanted) => original.Looks.Common.Any(s => s.Family == family && ((string?)s.Element.Attribute(Style("display-name")) ?? OdfStyles.Decode(s.Name)) == OdfStyles.Decode(wanted));
+        for (var i = 1; nameless && (free == name || Shown(free)) || Taken(free); i++)
+            free = (nameless ? "ConditionalStyle_5f_" : name + "_") + Say(i);
         names[key] = names[(key.Item1, key.Item2, !key.Item3)] = free;
+        var outer = common;
+        common = true;
         var made = Import(style, master: true);
+        common = outer;
         made.SetAttributeValue(Style("name"), free);
-        if (free != name && (string?)made.Attribute(Style("display-name")) is { } shown)
+        if (nameless)
+            made.SetAttributeValue(Style("display-name"), OdfStyles.Decode(free));
+        else if (free != name && (string?)made.Attribute(Style("display-name")) is { } shown)
             made.SetAttributeValue(Style("display-name"), shown + free[name.Length..].Replace('_', ' '));
         holder.Add(made);
         if (family != null)
             madeStyles[(family, free, true)] = madeStyles[(family, free, false)] = new OdfStyle(free, family, made, automatic: false, master: true);
         return free;
     }
+
+    /// <summary>Whether what is made is for the common styles.</summary>
+    bool common;
+
+    /// <summary>What the file calls the looks conditions give cells, by the names these were written by.</summary>
+    readonly Dictionary<string, string> applied = new(StringComparer.Ordinal);
 
     string Painted(XElement paint, string family)
     {
@@ -978,33 +1049,38 @@ sealed partial class OdfMerge
                 own = [.. own.Select(m => copies[m!])];
             }
             names[(Master, NameOf(now), false)] = names[(Master, NameOf(now), true)] = NameOf(own[0]!);
-            if (same)
-                continue;
-            var (first, second) = (before.Looks.PageLayouts.GetValueOrDefault((string?)was.Attribute(Style("page-layout-name")) ?? ""), after.Looks.PageLayouts.GetValueOrDefault((string?)now.Attribute(Style("page-layout-name")) ?? ""));
-            if (first != null && second != null && Canon(first, before, master: true) != Canon(second, after, master: true))
-            {
-                foreach (var page in own.Distinct())
-                {
-                    if (original.Looks.PageLayouts.GetValueOrDefault((string?)page!.Attribute(Style("page-layout-name")) ?? "") is not { } layout)
-                    {
-                        page.SetAttributeValue(Style("page-layout-name"), Named(Layout, "", (string)second.Attribute(Style("name"))!, master: true));
-                        continue;
-                    }
-                    var copy = new XElement(layout);
-                    copy.SetAttributeValue(Style("name"), Free(Layout, "Mpm", master: true));
-                    Carry(copy, first, second, master: true);
-                    layout.AddAfterSelf(copy);
-                    page!.SetAttributeValue(Style("page-layout-name"), (string?)copy.Attribute(Style("name")));
-                }
-            }
-            if (LookOf(before, "drawing-page", (string?)was.Attribute(Draw("style-name")), master: true) != LookOf(after, "drawing-page", (string?)now.Attribute(Draw("style-name")), master: true))
-            {
-                foreach (var page in own.Distinct())
-                    page!.SetAttributeValue(Draw("style-name"), Restyled("drawing-page", (string?)page.Attribute(Draw("style-name")), (string?)was.Attribute(Draw("style-name")), (string?)now.Attribute(Draw("style-name")), master: true));
-            }
-            foreach (var kind in Areas)
-                Area(kind, own!, was.Element(Style(kind)), now.Element(Style(kind)));
+            if (!same)
+                PageAs(own, was, now);
         }
+    }
+
+    /// <summary>Carries over what was changed in a page style: its layout, its look, its headers and footers.</summary>
+    void PageAs(List<XElement?> own, XElement was, XElement now)
+    {
+        var (first, second) = (before.Looks.PageLayouts.GetValueOrDefault((string?)was.Attribute(Style("page-layout-name")) ?? ""), after.Looks.PageLayouts.GetValueOrDefault((string?)now.Attribute(Style("page-layout-name")) ?? ""));
+        if (first != null && second != null && Canon(first, before, master: true) != Canon(second, after, master: true))
+        {
+            foreach (var page in own.Distinct())
+            {
+                if (original.Looks.PageLayouts.GetValueOrDefault((string?)page!.Attribute(Style("page-layout-name")) ?? "") is not { } layout)
+                {
+                    page.SetAttributeValue(Style("page-layout-name"), Named(Layout, "", (string)second.Attribute(Style("name"))!, master: true));
+                    continue;
+                }
+                var copy = new XElement(layout);
+                copy.SetAttributeValue(Style("name"), Free(Layout, "Mpm", master: true));
+                Carry(copy, first, second, master: true);
+                layout.AddAfterSelf(copy);
+                page!.SetAttributeValue(Style("page-layout-name"), (string?)copy.Attribute(Style("name")));
+            }
+        }
+        if (LookOf(before, "drawing-page", (string?)was.Attribute(Draw("style-name")), master: true) != LookOf(after, "drawing-page", (string?)now.Attribute(Draw("style-name")), master: true))
+        {
+            foreach (var page in own.Distinct())
+                page!.SetAttributeValue(Draw("style-name"), Restyled("drawing-page", (string?)page.Attribute(Draw("style-name")), (string?)was.Attribute(Draw("style-name")), (string?)now.Attribute(Draw("style-name")), master: true));
+        }
+        foreach (var kind in Areas)
+            Area(kind, own!, was.Element(Style(kind)), now.Element(Style(kind)));
     }
 
     /// <summary>Carries over what was changed in one header or footer.</summary>

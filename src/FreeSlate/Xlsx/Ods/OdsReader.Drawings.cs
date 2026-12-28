@@ -8,9 +8,15 @@ namespace FreeSlate.Xlsx.Ods;
 sealed partial class OdsReader
 {
     /// <summary>Whether Excel wrote the file (meta:generator).</summary>
-    bool ByExcel => byExcel ??= package.TryRead("meta.xml") is { } meta && System.Text.Encoding.UTF8.GetString(meta).Contains("<meta:generator>MicrosoftOffice", StringComparison.Ordinal);
+    bool ByExcel => byExcel ??= By("MicrosoftOffice");
 
-    bool? byExcel;
+    /// <summary>Whether this engine wrote it.</summary>
+    bool Ours => ours ??= By(OdfOutput.Generator);
+
+    bool? byExcel, ours;
+
+    bool By(string program) =>
+        package.TryRead("meta.xml") is { } meta && System.Text.Encoding.UTF8.GetString(meta).Contains("<meta:generator>" + program, StringComparison.Ordinal);
 
     void Drawings(OdsSheet from, Worksheet sheet)
     {
@@ -57,6 +63,7 @@ sealed partial class OdsReader
                 break;
             case "frame" when Chart(sheet, element, left, top) is { } chart:
                 numbering = null;
+                Made(chart, element);
                 if ((string?)element.Attribute(OdsNs.XDraw + "name") is { Length: > 0 } name)
                     chart.Name = name;
                 if ((element.Element(OdsNs.XSvg + "desc")?.Value ?? element.Element(OdsNs.XSvg + "title")?.Value) is { Length: > 0 } words)

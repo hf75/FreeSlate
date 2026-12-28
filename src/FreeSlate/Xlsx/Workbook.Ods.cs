@@ -33,8 +33,29 @@ public sealed partial class Workbook
     static Workbook OpenOds(byte[] bytes, string? password, FontLocator? fonts)
     {
         ArgumentNullException.ThrowIfNull(bytes);
-        var faces = BookFonts.Of(fonts);
-        return OdsReader.Open(bytes, password, faces, package => new Workbook(package) { Format = WorkbookFormat.OpenDocument, Faces = faces });
+        return Read(bytes, password, BookFonts.Of(fonts), null);
+    }
+
+    static Workbook Read(byte[] bytes, string? password, BookFonts faces, OdsMarks? marks) =>
+        OdsReader.Open(bytes, password, faces, package => new Workbook(package) { Format = WorkbookFormat.OpenDocument, Faces = faces }, marks);
+
+    /// <summary>The file of OpenDocument the workbook was read from, without its password; null where it was read from none.</summary>
+    internal byte[]? Foreign { get; set; }
+
+    /// <summary>
+    /// The workbook as a spreadsheet of OpenDocument: where it was read from one, that file, in which only what was changed since is
+    /// changed, so that also what this engine knows nothing of stays; else a new one.
+    /// </summary>
+    byte[] InOpenDocument(bool template, bool flat, string? password)
+    {
+        if (Foreign is { } file)
+        {
+            OdsWriter.Allow(this);
+            if (Odf.OdfMerge.Save(file, (bytes, marks) => Read(bytes, null, Faces, marks), this, template, flat, password) is { } saved)
+                return saved;
+        }
+        var whole = OdsWriter.Write(this, flat ? null : password, template);
+        return flat ? Odf.OdfFlat.Write(whole) : whole;
     }
 
     /// <summary>Saves the workbook as an OpenDocument spreadsheet (.ods); see <see cref="ToOds"/>.</summary>
@@ -49,6 +70,10 @@ public sealed partial class Workbook
     /// fields or records from outside the workbook (their cells stay), slicers, macros, queries and the data model; charts
     /// of the newer kinds become pictures, tables named ranges whose cells keep the look their table's style gave them.
     /// </summary>
+    /// <remarks>
+    /// A workbook that was opened from an OpenDocument spreadsheet is saved as that file again, in which only what was changed since is
+    /// changed: what the engine has no words for stays in it to the letter.
+    /// </remarks>
     /// <exception cref="InvalidOperationException">A sheet is protected with a password; the format cannot carry it over.</exception>
-    public byte[] ToOds() => OdsWriter.Write(this);
+    public byte[] ToOds() => InOpenDocument(false, false, null);
 }

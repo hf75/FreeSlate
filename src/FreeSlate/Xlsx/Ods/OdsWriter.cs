@@ -22,16 +22,39 @@ sealed partial class OdsWriter
     readonly OdsStyleWriter styles;
     readonly Markup body = Markup.Piece();
 
-    OdsWriter(Workbook book, bool template)
+    /// <summary>What is written where that is to be held against another writing, and of what of its file the workbook was made; null for a file.</summary>
+    readonly OdsTold? told;
+    readonly OdsMarks? marks;
+
+    OdsWriter(Workbook book, bool template, OdsMarks? marks = null)
     {
-        (this.book, culture) = (book, book.Culture);
-        styles = new OdsStyleWriter(book);
-        output = new OdfOutput(MediaType + (template ? "-template" : ""), prefix: "D");
+        (this.book, culture, this.marks) = (book, book.Culture, marks);
+        told = marks != null ? new OdsTold() : null;
+        styles = new OdsStyleWriter(book, told != null);
+        output = new OdfOutput(MediaType + (template ? "-template" : ""), prefix: "D") { Marking = told != null };
+    }
+
+    /// <summary>What a workbook that was read from a file of OpenDocument comes to, to be held against what it came to before.</summary>
+    public static OdsTold Tell(Workbook book, OdsMarks marks)
+    {
+        foreach (var sheet in book.Sheets)
+            sheet.Load();
+        var writer = new OdsWriter(book, false, marks);
+        writer.told!.Package = writer.Package(null);
+        return writer.told;
     }
 
     /// <exception cref="InvalidOperationException">A sheet is protected with a password; Excel refuses such a workbook, too.</exception>
     /// <param name="password">What the file is encrypted with, as LibreOffice does it; Excel opens no such file.</param>
     public static byte[] Write(Workbook book, string? password = null, bool template = false)
+    {
+        Allow(book);
+        return new OdsWriter(book, template).Package(password);
+    }
+
+    /// <summary>Refuses a workbook the format cannot carry over.</summary>
+    /// <exception cref="InvalidOperationException">A sheet is protected with a password.</exception>
+    public static void Allow(Workbook book)
     {
         foreach (var sheet in book.Sheets)
         {
@@ -39,7 +62,6 @@ sealed partial class OdsWriter
             if (Refusals.ProtectionOf(sheet) is { } protection && Passwords.Has(protection, ""))
                 throw new InvalidOperationException($"The sheet {sheet.Name} is protected with a password, which an OpenDocument file cannot carry over. Take the protection away first.");
         }
-        return new OdsWriter(book, template).Package(password);
     }
 
     /// <summary>A color as #RRGGBB.</summary>
@@ -51,6 +73,11 @@ sealed partial class OdsWriter
     byte[] Package(string? password)
     {
         Spreadsheet();
+        if (told != null)
+        {
+            foreach (var (name, format) in marks!.Formats)
+                told.Styles[name] = styles.Cell(format).Name;
+        }
         styles.Name(output.Faces.Select(f => (string?)f.Attribute(OdfNs.Style + "name") ?? ""));
         var content = new Markup();
         Document(content, "office:document-content");
@@ -80,12 +107,12 @@ sealed partial class OdsWriter
     const string Xml = "text/xml";
     const string MediaType = "application/vnd.oasis.opendocument.spreadsheet";
 
-    static void Document(Markup output, string root)
+    void Document(Markup output, string root)
     {
         output.Start(root);
         foreach (var (prefix, uri) in OdfNs.Usual)
             output.Attr("xmlns:" + prefix, uri.NamespaceName);
-        output.Attr("office:version", Version);
+        output.Attr("xmlns:fs", told != null ? Docx.Wml.Own.NamespaceName : null).Attr("office:version", Version);
     }
 
     // ---------------------------------------------------------------- the spreadsheet
@@ -239,9 +266,11 @@ sealed partial class OdsWriter
             output.End();
         }
         output.End();
-        if (book.ActiveSheet is { } front)
+        // A damaged workbook may have no sheet at all.
+        var front = book.Sheets.Count > 0 ? book.ActiveSheet : null;
+        if (front != null)
             Item("ActiveTable", "string", front.Name);
-        var shown = book.ActiveSheet?.View ?? new SheetView();
+        var shown = front?.View ?? new SheetView();
         Whole("ZoomType", 0, "short");
         Whole("ZoomValue", shown.Zoom);
         Flag("ShowGrid", shown.GridLines);

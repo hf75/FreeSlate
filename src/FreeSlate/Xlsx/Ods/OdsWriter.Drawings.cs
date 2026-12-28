@@ -70,10 +70,15 @@ sealed partial class OdsWriter
             _ when drawing.Kept != null => Shown(drawing, left, top),
             _ => Shaped(sheet, drawing, left, top, width, height),
         };
+        var number = marks?.Of(sheet, drawing.ShapeId);
         foreach (var element in made)
         {
             var stands = element.Name == Drawn("a") ? element.Elements().First() : element;
             stands.SetAttributeValue(Drawn("z-index"), over);
+            if (number != null && stands.Attribute(OdfMarks.Number) == null)
+                stands.SetAttributeValue(OdfMarks.Number, number);
+            if (told != null && fastened && drawing.From is { } cell)
+                stands.Add(new XAttribute(OdsTold.Row, cell.Row), new XAttribute(OdsTold.Column, cell.Column));
             if (fastened && drawing.Placement == DrawingPlacement.MoveAndSize && drawing.To is { } end)
             {
                 stands.Add(new XAttribute(OdfNs.Table + "end-cell-address", OdsFormulaWriter.Address(sheet, new RangeRef(end.Row, end.Column, end.Row, end.Column))),
@@ -86,7 +91,13 @@ sealed partial class OdsWriter
     IEnumerable<XElement> Shaped(Worksheet sheet, SheetDrawing drawing, double left, double top, double width, double height)
     {
         var (writer, page) = PageOf(sheet, drawing.Part);
-        var made = writer.Shapes([SheetDrawings.AsSlide(LinkedTexts.Shown(drawing.Markup, sheet), left, top, width, height)], page);
+        var shape = SheetDrawings.AsSlide(LinkedTexts.Shown(drawing.Markup, sheet), left, top, width, height);
+        if (marks != null)
+        {
+            foreach (var named in shape.Descendants().Where(e => e.Name.LocalName == "cNvPr").ToList())
+                named.Parent?.Parent?.SetAttributeValue(OdfMarks.Number, marks.Of(sheet, (string?)named.Attribute("id") ?? ""));
+        }
+        var made = writer.Shapes([shape], page);
         // What only another program can draw is shown by the picture that is kept of it.
         return made.Count > 0 ? made : Shown(drawing, left, top);
     }

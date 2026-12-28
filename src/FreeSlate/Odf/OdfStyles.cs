@@ -272,7 +272,8 @@ sealed class OdfStyles
                         defaults[family] = new OdfStyle("", family, element, automatic: false, ofMaster);
                         break;
                     case "page-layout":
-                        if (name != null)
+                        // Of a flat file both parts have them: those of the pages are theirs.
+                        if (name != null && (ofMaster || !PageLayouts.ContainsKey(name)))
                             PageLayouts[name] = element;
                         break;
                     case "presentation-page-layout":

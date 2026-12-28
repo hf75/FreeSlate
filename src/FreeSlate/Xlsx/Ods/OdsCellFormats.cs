@@ -30,6 +30,9 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
             throw new InvalidOperationException("The default format is not the first.");
     }
 
+    /// <summary>The cell formats by the styles of the file they were made of.</summary>
+    public IReadOnlyDictionary<string, int> Known => byStyle;
+
     /// <summary>The index of the cell format of a cell style (the default format for none).</summary>
     public int Of(string? name)
     {

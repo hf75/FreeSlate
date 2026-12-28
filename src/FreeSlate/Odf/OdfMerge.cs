@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Opc;
+using FreeSlate.Xlsx.Ods;
 
 namespace FreeSlate.Odf;
 
@@ -31,7 +32,7 @@ sealed partial class OdfMerge
             Package = package;
             Content = Part("content.xml") ?? throw new InvalidDataException("The OpenDocument file has no content.");
             Styles = Part("styles.xml") ?? OdfOutput.Root("document-styles", new XElement(Office("styles")));
-            (Meta, Settings) = (Part("meta.xml"), Part("settings.xml"));
+            (Meta, Settings) = (package.Beside("meta.xml"), package.Beside("settings.xml"));
             foreach (var root in new[] { Content, Styles })
             {
                 foreach (var element in root.Descendants().Where(e => e.Name.Namespace == OdfNs.Loext && (e.Name.LocalName.StartsWith("table", StringComparison.Ordinal) || e.Name.LocalName == "covered-table-cell")).ToList())
@@ -99,11 +100,17 @@ sealed partial class OdfMerge
     /// <summary>The automatic styles the file had.</summary>
     readonly HashSet<XElement> styled;
 
-    OdfMerge(OdfPackage file, OdfPackage was, OdfPackage now)
+    /// <param name="told">What the tables of a workbook came to, as it was opened, and what they come to now: these are held beside the packages.</param>
+    /// <param name="within">What the document is a part of, as a chart is.</param>
+    OdfMerge(OdfPackage file, OdfPackage was, OdfPackage now, (OdsTold Was, OdsTold Now)? told = null, OdfMerge? within = null)
     {
         (original, before, after) = (new Side(file), new Side(was), new Side(now));
-        OdfMarks.Put([original.Styles, original.Content]);
-        var generator = (string?)original.Meta?.Descendants(OdfNs.Meta + "generator").FirstOrDefault() ?? "";
+        (this.told, tells) = (told?.Was, told?.Now);
+        if (told != null)
+            OdsMarks.Number(original.Content, 1);
+        else if (within == null)
+            OdfMarks.Put([original.Styles, original.Content]);
+        var generator = (string?)(within?.original ?? original).Meta?.Descendants(OdfNs.Meta + "generator").FirstOrDefault() ?? "";
         ours = generator.StartsWith(OdfOutput.Generator, StringComparison.Ordinal);
         // What letters of other scripts look like where no style says it, as the reader has it.
         if (!generator.StartsWith("MicrosoftOffice", StringComparison.Ordinal))
@@ -166,34 +173,54 @@ sealed partial class OdfMerge
     /// <param name="opened">The package it was opened as.</param>
     /// <param name="now">The package it is now, with its marks.</param>
     /// <param name="write">Writes such a package as a document of OpenDocument, with the marks.</param>
-    public static byte[]? Save(OpcPackage opened, byte[] now, OdfKind kind, bool template, bool flat, string? password, Func<byte[], byte[]> write)
+    public static byte[]? Save(OpcPackage opened, byte[] now, OdfKind kind, bool template, bool flat, string? password, Func<byte[], byte[]> write) =>
+        Guarded(() => Place(opened, now, kind, template, flat, password, write));
+
+    static byte[]? Place(OpcPackage opened, byte[] now, OdfKind kind, bool template, bool flat, string? password, Func<byte[], byte[]> write)
     {
         if (opened is not { Foreign: { } file, Origin: { } was })
             return null;
         using var own = OdfPackage.Open(file);
-        var type = own.Flat ? (string?)OdfPackage.Xml(file).Root?.Attribute(Office("mimetype")) : own.MediaType;
-        if (type == null || OdfPackage.KindOf(type) != kind)
+        if (TypeOf(own, file) is not { } type || OdfPackage.KindOf(type) != kind)
             return null;
-        const string Template = "-template";
-        var plain = type.EndsWith(Template, StringComparison.Ordinal) ? type[..^Template.Length] : type;
-        var wanted = template ? plain + Template : plain;
         var same = Same(was, now);
         if (!same && kind is not (OdfKind.Text or OdfKind.Master or OdfKind.Presentation or OdfKind.Drawing))
             return null;
-        if (same && own.Flat == flat && wanted == type && string.IsNullOrEmpty(password))
+        if (same && own.Flat == flat && Wanted(type, template) == type && string.IsNullOrEmpty(password))
             return file;
         var whole = own.Flat ? OdfFlat.Package(file) : file;
         if (!same)
         {
             using var package = OdfPackage.Open(whole);
+            var anew = write(now);
             using var first = OdfPackage.Open(write(was));
-            using var second = OdfPackage.Open(write(now));
+            using var second = OdfPackage.Open(anew);
             whole = new OdfMerge(package, first, second).Merged();
+            Compare(whole, now, anew);
         }
-        if (wanted == type && string.IsNullOrEmpty(password))
-            return flat ? OdfFlat.Write(whole) : whole;
-        using var result = OdfPackage.Open(whole);
-        whole = result.Again(new Dictionary<string, byte[]?>(), [], wanted != type ? wanted : null, flat ? null : password);
+        return Given(whole, type, template, flat, password);
+    }
+
+    /// <summary>What kind of document a file says it is.</summary>
+    static string? TypeOf(OdfPackage package, byte[] file) => package.Flat ? (string?)OdfPackage.Xml(file).Root?.Attribute(Office("mimetype")) : package.MediaType;
+
+    /// <summary>The same kind of document, as a template or as none.</summary>
+    static string Wanted(string type, bool template)
+    {
+        const string Template = "-template";
+        var plain = type.EndsWith(Template, StringComparison.Ordinal) ? type[..^Template.Length] : type;
+        return template ? plain + Template : plain;
+    }
+
+    /// <summary>A package the way it is asked for: as a template or a document, as one XML document or a package, with a password.</summary>
+    static byte[] Given(byte[] whole, string type, bool template, bool flat, string? password)
+    {
+        var wanted = Wanted(type, template);
+        if (wanted != type || !string.IsNullOrEmpty(password))
+        {
+            using var result = OdfPackage.Open(whole);
+            whole = result.Again(new Dictionary<string, byte[]?>(), [], wanted != type ? wanted : null, flat ? null : password);
+        }
         return flat ? OdfFlat.Write(whole) : whole;
     }
 
@@ -221,7 +248,11 @@ sealed partial class OdfMerge
     {
         // Which styles look alike is asked of the file as it was.
         _ = Likes;
-        if (Paged)
+        if (tells != null)
+            Sheets();
+        else if (after.Body.Name.LocalName == "chart")
+            Chart();
+        else if (Paged)
             Slides();
         else
         {
@@ -233,7 +264,8 @@ sealed partial class OdfMerge
         }
         Gone();
         Records();
-        Statement();
+        if (tells == null)
+            Statement();
         Tidy();
 
         var changed = new Dictionary<string, byte[]?>(StringComparer.Ordinal);
@@ -248,6 +280,8 @@ sealed partial class OdfMerge
             else
                 added.Add((name, "text/xml", bytes));
         }
+        foreach (var (name, bytes) in parts)
+            changed[name] = bytes;
         foreach (var name in unnamed)
             changed[name] = null;
         // A picture of its first page is one of the document as it was.
@@ -264,6 +298,9 @@ sealed partial class OdfMerge
 
     /// <summary>The entries of the package nothing names any more.</summary>
     readonly List<string> unnamed = [];
+
+    /// <summary>What has become of parts of the documents within the package, as charts are.</summary>
+    readonly Dictionary<string, byte[]> parts = new(StringComparer.Ordinal);
 
     /// <summary>Takes the marks off a part and gives its elements the names back they had.</summary>
     static void Finished(XElement root)
@@ -286,6 +323,9 @@ sealed partial class OdfMerge
             if (needed.Contains(name) && known.Add(name.NamespaceName) && prefixes.Add(prefix))
                 root.Add(new XAttribute(XNamespace.Xmlns + prefix, name.NamespaceName));
         }
+        // The words a formula begins with are of a namespace, too.
+        if (prefixes.Add("of") && root.Descendants().Attributes().Any(a => a.Value.StartsWith("of:", StringComparison.Ordinal)))
+            root.Add(new XAttribute(XNamespace.Xmlns + "of", "urn:oasis:names:tc:opendocument:xmlns:of:1.2"));
     }
 
     // What the document says of itself, and how it is to be laid out.

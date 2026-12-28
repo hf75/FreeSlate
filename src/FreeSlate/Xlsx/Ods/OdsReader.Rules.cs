@@ -17,18 +17,22 @@ sealed partial class OdsReader
     const int MaxStretches = 100_000;
 
     /// <summary>Opens an OpenDocument spreadsheet as a workbook, with all of it the engine has words for.</summary>
-    public static Workbook Open(byte[] bytes, string? password, BookFonts fonts, Func<OpcPackage, Workbook> make)
+    /// <param name="marks">Takes in what of the file the drawings and formats were made of, where that is asked for.</param>
+    public static Workbook Open(byte[] bytes, string? password, BookFonts fonts, Func<OpcPackage, Workbook> make, OdsMarks? marks = null)
     {
         using var package = OdfPackage.Open(OdfPackage.IsFlat(bytes) ? OdfFlat.Package(bytes) : bytes, password);
         // A text or a presentation has tables too, but is no workbook.
         var kind = OdfPackage.KindOf(package.MediaType);
         if (kind is OdfKind.Text or OdfKind.Master or OdfKind.Web or OdfKind.Presentation or OdfKind.Drawing or OdfKind.Image or OdfKind.Formula)
             throw new InvalidDataException($"The file is no workbook but an OpenDocument {kind.ToString().ToLowerInvariant()}.");
-        var reader = new OdsReader(package, fonts);
+        var reader = new OdsReader(package, fonts) { marks = marks };
         try
         {
             var book = make(OpcPackage.Open(reader.Read()));
             reader.Complete(book);
+            marks?.Know(reader.formats.Known);
+            if (marks == null && kind == OdfKind.Spreadsheet)
+                book.Foreign = OdfPackage.IsFlat(bytes) ? bytes : package.Plain();
             return book;
         }
         catch (System.Xml.XmlException e)
@@ -42,6 +46,9 @@ sealed partial class OdsReader
         for (var i = 0; i < sheets.Count && i < book.Sheets.Count; i++)
         {
             var (from, sheet) = (sheets[i], book.Sheets[i]);
+            sheet.Origin = OdsOrigin.Of(table = from.Table);
+            if (from.Follows)
+                Fitting.Follow(sheet);
             Validations(from, sheet);
             if (from.ConditionalFormats is { } formats)
                 Conditions(from, sheet, formats);

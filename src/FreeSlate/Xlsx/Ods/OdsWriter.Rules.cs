@@ -14,6 +14,10 @@ sealed partial class OdsWriter
     /// <summary>A formula of a rule in OpenFormula, for the cell the rule is written for.</summary>
     string? Rule(Worksheet sheet, string? formula, CellRef at) => string.IsNullOrWhiteSpace(formula) ? null : OdsFormulaWriter.Write(book, sheet, formula, at.Row, at.Column);
 
+    /// <summary>What a rule says, counted from the cell it is written for: the same wherever it stands. For another sheet it is another.</summary>
+    static string Counted(Worksheet sheet, CellRef at, params string?[] formulas) => (sheet.Origin is { } origin ? origin.Table.ToString(CultureInfo.InvariantCulture) : sheet.Name) + "|"
+        + string.Join('|', formulas.Select(f => f is { Length: > 0 } && FormulaParser.TryParse(f, at.Row, at.Column) is { } parsed ? FormulaWriter.Write(parsed, at.Row, at.Column, true) : f));
+
     /// <summary>The cell the formulas of a rule over ranges are written for: the first of the block that holds them all.</summary>
     static CellRef Base(IReadOnlyList<RangeRef> ranges) => new(ranges.Min(r => r.Row), ranges.Min(r => r.Column));
 
@@ -21,6 +25,7 @@ sealed partial class OdsWriter
     {
         var begun = false;
         var count = 0;
+        var named = new HashSet<string>(StringComparer.Ordinal);
         foreach (var sheet in book.Sheets.Where(s => s.HasCells))
         {
             var own = validations[sheet] = [];
@@ -28,12 +33,14 @@ sealed partial class OdsWriter
             {
                 if (ranges.Count == 0)
                     continue;
+                var at = Base(ranges);
+                var name = told != null ? OdsTold.Called("val", Counted(sheet, at, rule.First, rule.Second) + "|" + (rule with { First = null, Second = null })) : "val" + (++count).ToString(CultureInfo.InvariantCulture);
+                own.Add((ranges, name));
+                if (told != null && !named.Add(name))
+                    continue;
                 if (!begun)
                     body.Start("table:content-validations");
                 begun = true;
-                var name = "val" + (++count).ToString(CultureInfo.InvariantCulture);
-                own.Add((ranges, name));
-                var at = Base(ranges);
                 body.Start("table:content-validation").Attr("table:name", name).Attr("table:condition", Condition(sheet, rule, at) is { } condition ? "of:" + condition : null)
                     .Attr("table:allow-empty-cell", rule.IgnoreBlank ? "true" : "false").Attr("table:base-cell-address", OdsFormulaWriter.Address(sheet, new RangeRef(at)));
                 if (rule.Kind == ValidationKind.List)
@@ -119,7 +126,8 @@ sealed partial class OdsWriter
     /// A rule as a map of a cell style, as Excel writes and reads it: a comparison, or the formula Excel looks at for
     /// the rule; null for the rules maps have no words for (color scales, bars, icons).
     /// </summary>
-    (string Condition, string Style, string? Base)? Map(Worksheet sheet, ConditionalFormat format)
+    /// <returns>The last tells rules apart: the same for the same rule wherever it stands.</returns>
+    (string Condition, string Style, string? Base, string Print)? Map(Worksheet sheet, ConditionalFormat format)
     {
         var (rule, at) = (format.Rule, Base(format.Ranges));
         string? condition = null;
@@ -131,7 +139,11 @@ sealed partial class OdsWriter
         }
         else if (Asked(rule, format.Ranges, at) is { } formula && Rule(sheet, formula, at) is { } written)
             condition = $"is-true-formula({written})";
-        return condition == null ? null : ("of:" + condition, styles.Look(rule.Look), OdsFormulaWriter.Address(sheet, new RangeRef(at)));
+        if (condition == null)
+            return null;
+        var look = styles.Look(rule.Look);
+        var print = told == null ? "" : OdsTold.Called("", $"{rule.Kind}|{rule.Operator}|{look}|{(rule.Kind == ConditionKind.Cell ? Counted(sheet, at, rule.First, rule.Second) : Counted(sheet, at, Asked(rule, format.Ranges, at)))}");
+        return ("of:" + condition, look, OdsFormulaWriter.Address(sheet, new RangeRef(at)), print);
     }
 
     /// <summary>The formula that holds where a rule does; null for rules without one.</summary>

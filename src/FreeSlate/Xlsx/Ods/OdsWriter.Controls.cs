@@ -31,7 +31,7 @@ sealed partial class OdsWriter
             var control = drawing.Control is { } plain ? Formed(plain) : drawing.ActiveX is { } active ? Formed(active) : null;
             if (control != null)
             {
-                var id = controls[(sheet, over)] = "control" + (controls.Count + 1).ToString(CultureInfo.InvariantCulture);
+                var id = controls[(sheet, over)] = marks?.Of(sheet, drawing.ShapeId) is { } known ? $"control{known}_{sheet.Index}" : (told != null ? "new" : "control") + (controls.Count + 1).ToString(CultureInfo.InvariantCulture);
                 control.SetAttributeValue(OdfNs.Xml + "id", id);
                 control.SetAttributeValue(Form("id"), id);
                 if (!drawing.Prints && control.Name != Form("frame") && control.Name != Form("fixed-text"))

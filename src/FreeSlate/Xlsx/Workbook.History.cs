@@ -103,6 +103,9 @@ public sealed partial class Workbook
         /// <summary>The named view the sheet is shown in.</summary>
         public Xlsx.Sorting.EnteredView? Entered { get; init; }
 
+        /// <summary>Which rows and columns of its file the sheet's are.</summary>
+        public Xlsx.Ods.OdsOrigin? Origin { get; init; }
+
         const string Views = "sheetViews";
 
         public static SheetContent Take(Worksheet sheet, SheetContent? before)
@@ -113,12 +116,12 @@ public sealed partial class Workbook
                 same = before!.Sections[i] == (sections[i].Name, sections[i].Markup);
             var (extras, arrays, tables) = (sheet.Extras.Copy(), sheet.Arrays.Copy(), sheet.DataTables.Copy());
             if (same && ReferenceEquals(extras, before!.Extras) && ReferenceEquals(arrays, before.Arrays) && ReferenceEquals(tables, before.DataTables)
-                && before.HidesNew == sheet.Cells.HidesNew && before.Changed == sheet.Changed && before.Root == sheet.RootStart && ReferenceEquals(before.Entered, sheet.EnteredView))
+                && before.HidesNew == sheet.Cells.HidesNew && before.Changed == sheet.Changed && before.Root == sheet.RootStart && ReferenceEquals(before.Entered, sheet.EnteredView) && ReferenceEquals(before.Origin, sheet.Origin))
                 return before;
             return new SheetContent
             {
                 Sections = same ? before!.Sections : sections.Select(s => (s.Name, s.Markup)).ToArray(), Extras = extras, Arrays = arrays, DataTables = tables, HidesNew = sheet.Cells.HidesNew,
-                Changed = sheet.Changed, Root = sheet.RootStart, Entered = sheet.EnteredView,
+                Changed = sheet.Changed, Root = sheet.RootStart, Entered = sheet.EnteredView, Origin = sheet.Origin,
             };
         }
 
@@ -158,6 +161,7 @@ public sealed partial class Workbook
             changed |= !ReferenceEquals(sheet.Extras.Copy(), Extras) || !ReferenceEquals(sheet.Arrays.Copy(), Arrays) || !ReferenceEquals(sheet.DataTables.Copy(), DataTables);
             changed |= !ReferenceEquals(sheet.EnteredView, Entered);
             sheet.EnteredView = Entered;
+            sheet.Origin = Origin;
             sheet.Extras.Restore(Extras);
             sheet.Arrays.Restore(Arrays);
             sheet.DataTables.Restore(DataTables);

@@ -61,7 +61,7 @@ sealed partial class OdfPresentation
     /// <summary>What draws the shapes of a document that is no presentation: those on a chart, or on the sheets of a spreadsheet.</summary>
     /// <param name="folder">The folder the parts they need go to.</param>
     /// <param name="goes">Where a link to a place in the document ("#Sheet2.A1") leads, as Office writes it; null for nowhere.</param>
-    public static OdfPresentation Beside(OdfDocument document, OfficeParts parts, string folder, Func<string, string?>? goes = null) => new(document, parts) { folder = folder, goes = goes };
+    public static OdfPresentation Beside(OdfDocument document, OfficeParts parts, string folder, Func<string, string?>? goes = null, bool marking = false) => new(document, parts) { marking = marking, folder = folder, goes = goes };
 
     Func<string, string?>? goes;
 

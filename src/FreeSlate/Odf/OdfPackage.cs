@@ -275,6 +275,19 @@ sealed class OdfPackage : IDisposable
     /// <summary>An entry's bytes, null where the package does not have it.</summary>
     public byte[]? TryRead(string name) => Exists(name) ? Read(name) : null;
 
+    /// <summary>A part that says nothing of the content (meta.xml, settings.xml); null also where it is broken: that keeps nobody from reading the rest.</summary>
+    public XElement? Beside(string name)
+    {
+        try
+        {
+            return TryRead(name) is { Length: > 0 } bytes ? Xml(bytes).Root : null;
+        }
+        catch (Exception e) when (e is System.Xml.XmlException or InvalidDataException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>The file as it is without a password.</summary>
     public byte[] Plain() => keys == null ? raw : Again(new Dictionary<string, byte[]?>(), []);
 

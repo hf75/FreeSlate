@@ -40,8 +40,13 @@ sealed class BoundedXml(XmlReader inner, int deepest = BoundedXml.Deepest) : Xml
             return false;
         while (inner.NodeType == XmlNodeType.Element && inner.Depth >= deepest)
             inner.Skip();
+        if (inner.NodeType == XmlNodeType.Element)
+            Elements++;
         return !inner.EOF;
     }
+
+    /// <summary>How many elements have been read: the place of the one it stands on among all of the document.</summary>
+    public int Elements { get; private set; }
 
     public override int AttributeCount => inner.AttributeCount;
     public override string BaseURI => inner.BaseURI;

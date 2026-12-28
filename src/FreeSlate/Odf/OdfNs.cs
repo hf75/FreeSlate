@@ -32,6 +32,7 @@ static class OdfNs
         Xhtml = "http://www.w3.org/1999/xhtml",
         Dom = "http://www.w3.org/2001/xml-events",
         Loext = "urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0",
+        Calcext = "urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0",
         Field = "urn:openoffice:names:experimental:ooo-ms-interop:xmlns:field:1.0",
         DrawOoo = "http://openoffice.org/2010/draw",
         OfficeOoo = "http://openoffice.org/2009/office",
@@ -43,7 +44,7 @@ static class OdfNs
     [
         ("office", Office), ("style", Style), ("text", Text), ("table", Table), ("draw", Draw), ("fo", Fo), ("xlink", XLink), ("dc", Dc), ("meta", Meta), ("number", Number), ("presentation", Presentation), ("svg", Svg),
         ("chart", Chart), ("dr3d", Dr3d), ("math", Math), ("form", Form), ("script", Script), ("config", Config), ("anim", Animation), ("smil", Smil), ("db", Database), ("xforms", XForms), ("xhtml", Xhtml), ("dom", Dom),
-        ("loext", Loext), ("field", Field), ("drawooo", DrawOoo), ("officeooo", OfficeOoo), ("calcext", "urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0"), ("ooo", "http://openoffice.org/2004/office"),
+        ("loext", Loext), ("field", Field), ("drawooo", DrawOoo), ("officeooo", OfficeOoo), ("calcext", Calcext), ("ooo", "http://openoffice.org/2004/office"),
         ("ooow", "http://openoffice.org/2004/writer"), ("oooc", "http://openoffice.org/2004/calc"), ("rpt", "http://openoffice.org/2005/report"), ("of", "urn:oasis:names:tc:opendocument:xmlns:of:1.2"), ("tableooo", "http://openoffice.org/2009/table"),
         ("css3t", "http://www.w3.org/TR/css3-text/"), ("grddl", "http://www.w3.org/2003/g/data-view#"), ("formx", "urn:openoffice:names:experimental:ooxml-odf-interop:xmlns:form:1.0"), ("chartooo", "http://openoffice.org/2010/chart"),
     ];

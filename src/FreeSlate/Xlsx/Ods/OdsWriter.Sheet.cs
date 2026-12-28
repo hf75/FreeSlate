@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Text;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
@@ -45,7 +46,7 @@ sealed partial class OdsWriter
         public List<Area> Areas = [];
         public List<string> Validations = [];
         public IReadOnlyList<ConditionalFormat> Conditions = [];
-        public (string Condition, string Style, string? Base)?[] Maps = [];
+        public (string Condition, string Style, string? Base, string Print)?[] Maps = [];
         public readonly Dictionary<string, int> ConditionSets = new(StringComparer.Ordinal);
         public readonly SortedDictionary<int, SortedDictionary<int, Special>> Specials = [];
         public readonly Dictionary<long, Hyperlink> Links = [];
@@ -78,6 +79,7 @@ sealed partial class OdsWriter
     void Table(Worksheet of)
     {
         of.Load();
+        told?.Tables.Add(new OdsTable(of.Origin));
         var visible = of.Visibility == SheetVisibility.Visible;
         var tab = of.TabColor is { } color ? book.Styles.Resolve(color) : null;
         body.Start("table:table").Attr("table:name", of.Name).Attr("table:style-name", styles.Table(Page(of), visible, tab, of.HasCells && of.View.RightToLeft));
@@ -116,7 +118,7 @@ sealed partial class OdsWriter
             sheet.Areas.AddRange(ranges.Select(r => new Area(r, AreaKind.Validation, sheet.Validations.Count - 1)));
         }
         sheet.Conditions = of.ConditionalRules;
-        sheet.Maps = new (string, string, string?)?[sheet.Conditions.Count];
+        sheet.Maps = new (string, string, string?, string)?[sheet.Conditions.Count];
         for (var i = 0; i < sheet.Conditions.Count; i++)
         {
             if ((sheet.Maps[i] = Map(of, sheet.Conditions[i])) == null)
@@ -137,7 +139,7 @@ sealed partial class OdsWriter
         foreach (var thread in of.Comments)
             sheet.At(thread.Cell.Row, thread.Cell.Column).Note = new CellNote(thread.Cell, string.Join('\n', thread.Comments.Select(c => of.Workbook.Person(c.Author) + ": " + c.Text)), thread.Author, false);
         foreach (var (drawing, height) in of.Drawings.Select((d, i) => (d, i)))
-            (Hangs(drawing) && drawing.From is { } from ? sheet.At(from.Row, from.Column).Drawings : sheet.Loose).Add((drawing, height));
+            (Hangs(drawing) && drawing.From is { } from && told == null ? sheet.At(from.Row, from.Column).Drawings : sheet.Loose).Add((drawing, height));
         foreach (var link in of.Hyperlinks)
         {
             if (link.Range.Count > 1000)
@@ -172,7 +174,7 @@ sealed partial class OdsWriter
         }
         sheet.ColumnStyles = new string[Grid.Columns];
         sheet.ColumnEnds = new int[Grid.Columns];
-        var outline = new Outline(body, "table:table-column-group", "table:table-header-columns");
+        var outline = new Outline(told == null ? body : null, "table:table-column-group", "table:table-header-columns");
         for (var c = 0; c < Grid.Columns;)
         {
             var state = columns[c];
@@ -183,8 +185,11 @@ sealed partial class OdsWriter
             Array.Fill(sheet.ColumnStyles, style, c, end - c);
             Array.Fill(sheet.ColumnEnds, end - 1, c, end - c);
             outline.To(state.Level, state.Title, level => All(columns, c, s => s.Level >= level, s => s.Hidden));
-            body.Start("table:table-column").Attr("table:style-name", styles.Column(state.Points, state.Breaks)).Attr("table:number-columns-repeated", end - c, 1)
-                .Attr("table:default-cell-style-name", style).Attr("table:visibility", state.Hidden ? "collapse" : null).End();
+            var (look, shown) = (styles.Column(state.Points, state.Breaks), state.Hidden ? "collapse" : null);
+            if (told != null)
+                told.Tables[^1].Columns.Add(new OdsLines(c, end - c, look, style, shown, outline.Path, ""));
+            else
+                body.Start("table:table-column").Attr("table:style-name", look).Attr("table:number-columns-repeated", end - c, 1).Attr("table:default-cell-style-name", style).Attr("table:visibility", shown).End();
             c = end;
         }
         outline.To(0, false, _ => false);
@@ -202,28 +207,38 @@ sealed partial class OdsWriter
     }
 
     /// <summary>The elements around rows or columns: a group for each level of the outline, within them those that repeat on every page.</summary>
-    sealed class Outline(Markup output, string group, string header)
+    /// <param name="output">Where they are written; null where only the way to a row or column is asked for.</param>
+    sealed class Outline(Markup? output, string group, string header)
     {
         int depth;
         bool titled;
+        readonly StringBuilder groups = new();
+
+        /// <summary>The groups what comes next stands in, the outermost first, 1 for a closed one, and t where it repeats.</summary>
+        public string Path => titled ? groups + "t" : groups.ToString();
 
         public void To(int level, bool title, Func<int, bool> closed)
         {
             if (titled && (!title || level != depth))
             {
-                output.End();
+                output?.End();
                 titled = false;
             }
             for (; depth > level; depth--)
-                output.End();
+            {
+                output?.End();
+                groups.Length--;
+            }
             while (depth < level)
             {
                 depth++;
-                output.Start(group).Attr("table:display", closed(depth) ? "false" : null);
+                var shut = closed(depth);
+                output?.Start(group).Attr("table:display", shut ? "false" : null);
+                groups.Append(shut ? '1' : '0');
             }
             if (title && !titled)
             {
-                output.Start(header);
+                output?.Start(header);
                 titled = true;
             }
         }
@@ -240,9 +255,7 @@ sealed partial class OdsWriter
         var cells = of.Cells;
         var filters = FilteredAreas(of);
         var fitting = new Fitting(of);
-        var standard = fitting.Unlisted * 0.75;
-        var fixedly = SheetSections.Flag(SheetSections.Find(of, "sheetFormatPr"), "customHeight", false);
-        var outline = new Outline(body, "table:table-row-group", "table:table-header-rows");
+        var outline = new Outline(told == null ? body : null, "table:table-row-group", "table:table-header-rows");
         var titles = print.TitleRows ?? (-1, -1);
 
         // The rows where something begins or ends that makes the next row unlike this one.
@@ -251,6 +264,9 @@ sealed partial class OdsWriter
         {
             edges.Add(area.Range.Row);
             edges.Add(area.Range.LastRow + 1);
+            // The first row of merged cells has the cell that covers the others.
+            if (area.Kind == AreaKind.Merged)
+                edges.Add(area.Range.Row + 1);
         }
         foreach (var row in sheet.Specials.Keys)
         {
@@ -281,8 +297,11 @@ sealed partial class OdsWriter
                 return;
             var (state, count, _) = held;
             outline.To(state.Level, state.Title, level => RowsHidden(of, written, level));
-            body.Start("table:table-row").Attr("table:style-name", state.Style).Attr("table:number-rows-repeated", count, 1)
-                .Attr("table:visibility", state.Filtered ? "filter" : state.Hidden ? "collapse" : null).Raw(before.Written).End();
+            var shown = state.Filtered ? "filter" : state.Hidden ? "collapse" : null;
+            if (told != null)
+                told.Tables[^1].Rows.Add(new OdsLines(written, count, state.Style, null, shown, outline.Path, Encoding.UTF8.GetString(before.Written)));
+            else
+                body.Start("table:table-row").Attr("table:style-name", state.Style).Attr("table:number-rows-repeated", count, 1).Attr("table:visibility", shown).Raw(before.Written).End();
             written += count;
             held.Count = 0;
         }
@@ -326,8 +345,9 @@ sealed partial class OdsWriter
             var hidden = row == null ? cells.HidesNew : (row.Flags & RowFlags.Hidden) != 0;
             hidden = ownRows?.Invoke(r, hidden) ?? hidden;
             var own = row != null && !double.IsNaN(row.Height);
-            var height = own ? row!.Height : row == null ? standard : fitting.Fitted(r) * 0.75;
-            var custom = own ? (row!.Flags & RowFlags.CustomHeight) != 0 : fixedly;
+            var fits = row != null && fitting.Follows(row);
+            var height = own ? row!.Height : fits ? fitting.Row(r) * 0.75 : fitting.UnlistedPoints;
+            var custom = own ? (row!.Flags & RowFlags.CustomHeight) != 0 : fitting.SetsRows && !fits;
             var state = new RowState(styles.Row(height, !custom, breaks.Contains(r)), hidden, hidden && filters.Exists(f => r > f.Row && r <= f.LastRow), Math.Min((int)(row?.OutlineLevel ?? 0), 7), r >= titles.Item1 && r <= titles.Item2 && titles.Item1 >= 0);
             line.Clear();
             var once = Cells(sheet, r, row, stretches);
@@ -473,7 +493,7 @@ sealed partial class OdsWriter
                 var anchor = stretch.Merged is { } range && range.Row == r && range.Column == c;
                 var covered = stretch.Merged != null && !anchor;
                 var (style, type) = stretch.Styled || anchor ? styles.Cell(Shown(sheet, r, c, format, stretch, anchor), stretch.Conditions) : styles.Cell(format, stretch.Conditions);
-                var said = style == sheet.ColumnStyles[c] ? null : style;
+                var said = told == null && style == sheet.ColumnStyles[c] ? null : style;
                 if (anchor || fastened != null || here && (cells[index].Kind != ValueKind.Empty || cells[index].HasFormula))
                 {
                     FlushBlanks();

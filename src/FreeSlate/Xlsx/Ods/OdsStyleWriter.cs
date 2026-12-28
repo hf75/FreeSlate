@@ -28,7 +28,13 @@ sealed class OdsStyleWriter
     readonly Dictionary<string, string> runs = new(StringComparer.Ordinal);
     readonly Dictionary<FormatChange, string> looks = [];
     readonly SortedSet<string> fonts = new(StringComparer.Ordinal);
-    readonly List<List<(string Condition, string Style, string? Base)>> conditions = [[]];
+    readonly List<List<(string Condition, string Style, string? Base, string Print)>> conditions = [[]];
+
+    /// <summary>Whether the styles are called by what they say, and say all of it (see <see cref="OdsTold"/>).</summary>
+    readonly bool told;
+
+    /// <summary>The names of the styles that are written, where several could be the same.</summary>
+    readonly HashSet<string> written = new(StringComparer.Ordinal);
 
     /// <summary>What a cell's style stands for: the format's parts and the conditions the cell is under (0 for none).</summary>
     readonly record struct Key(int NumberFormat, CellFont Font, CellFill Fill, Xlsx.Styles.CellBorder Border, CellAlignment Alignment, CellProtection Protection, int Named, int Conditions);
@@ -51,11 +57,11 @@ sealed class OdsStyleWriter
         "style:text-underline-style", "style:text-underline-type", "style:text-line-through-style", "style:text-position", "style:text-outline", "fo:text-shadow",
     ];
 
-    public OdsStyleWriter(Workbook book)
+    public OdsStyleWriter(Workbook book, bool told = false)
     {
-        this.book = book;
+        (this.book, this.told) = (book, told);
         (styles, culture) = (book.Styles, book.Culture);
-        numbers = new OdsNumberStyles(data, culture, styles);
+        numbers = new OdsNumberStyles(data, culture, styles, told);
         // Normal first: the others are built on it.
         var taken = new HashSet<string>(StringComparer.Ordinal) { "Default" };
         var normal = styles.NamedStyles.FirstOrDefault(s => s.BuiltinId == 0) ?? styles.NamedStyles.FirstOrDefault(s => s.FormatIndex == 0);
@@ -89,7 +95,7 @@ sealed class OdsStyleWriter
     (string Name, Said Said, string Data) Parent(int index) => namedStyles.TryGetValue(index, out var found) ? found : namedStyles.Values.First();
 
     /// <summary>A set of conditions for cells to be under, by the number their styles are asked for with.</summary>
-    public int Conditions(List<(string Condition, string Style, string? Base)> maps)
+    public int Conditions(List<(string Condition, string Style, string? Base, string Print)> maps)
     {
         conditions.Add(maps);
         return conditions.Count - 1;
@@ -116,16 +122,33 @@ sealed class OdsStyleWriter
             parent = namedStyles.Values.First();
         var (number, type) = numbers.Style(format.NumberFormat(culture));
         var name = parent.Name;
-        if (number != parent.Data || conditions != 0 || !Same(said, parent.Said))
+        if (told)
+        {
+            var all = Markup.Piece();
+            Write(all, said, null);
+            name = OdsTold.Called("ce", $"{parent.Name}|{number}|{Encoding.UTF8.GetString(all.Written)}|{string.Join(' ', this.conditions[conditions].Select(m => m.Print))}");
+            if (written.Add(name))
+            {
+                automatic.Start("style:style").Attr("style:name", name).Attr("style:family", "table-cell").Attr("style:parent-style-name", parent.Name).Attr("style:data-style-name", number).Raw(all.Written);
+                Maps(automatic);
+                automatic.End();
+            }
+        }
+        else if (number != parent.Data || conditions != 0 || !Same(said, parent.Said))
         {
             name = "ce" + (cells.Count + 1).ToString(CultureInfo.InvariantCulture);
             automatic.Start("style:style").Attr("style:name", name).Attr("style:family", "table-cell").Attr("style:parent-style-name", parent.Name).Attr("style:data-style-name", number);
             Write(automatic, said, parent.Said);
-            foreach (var (condition, applied, at) in this.conditions[conditions])
-                automatic.Start("style:map").Attr("style:condition", condition).Attr("style:apply-style-name", applied).Attr("style:base-cell-address", at).End();
+            Maps(automatic);
             automatic.End();
         }
         return cells[key] = (name, type);
+
+        void Maps(Markup to)
+        {
+            foreach (var (condition, applied, at, print) in this.conditions[conditions])
+                to.Start("style:map").Attr("style:condition", condition).Attr("style:apply-style-name", applied).Attr("style:base-cell-address", at).Attr("fs:called", told ? print : null).End();
+        }
     }
 
     static bool Same(Said one, Said other) => one.Cell.AsSpan().SequenceEqual(other.Cell) && one.Paragraph.AsSpan().SequenceEqual(other.Paragraph) && one.Text.AsSpan().SequenceEqual(other.Text);
@@ -286,7 +309,7 @@ sealed class OdsStyleWriter
         look ??= new FormatChange();
         if (looks.TryGetValue(look, out var name))
             return name;
-        looks[look] = name = "cf" + (looks.Count + 1).ToString(CultureInfo.InvariantCulture);
+        name = "cf" + (looks.Count + 1).ToString(CultureInfo.InvariantCulture);
         if (look.FontName is { } font)
             fonts.Add(font);
         var border = look.Border;
@@ -308,12 +331,14 @@ sealed class OdsStyleWriter
             look.Underline is { } line ? line == UnderlineStyle.None ? "none" : "solid" : null, look.Underline is { } kind ? kind == UnderlineStyle.None ? "none" : Twice(kind) ? "double" : "single" : null,
             look.Strike is { } strike ? strike ? "solid" : "none" : null, look.VerticalAlign is { } raised ? Position(raised) : null, null, null,
         ];
-        conditional.Start("style:style").Attr("style:name", name).Attr("style:family", "table-cell");
-        if (look.NumberFormat is { } code)
-            conditional.Attr("style:data-style-name", numbers.Style(NumberFormat.Parse(code)).Name);
-        Write(conditional, new Said(cell, paragraph, text), null);
-        conditional.End();
-        return name;
+        var number = look.NumberFormat is { } code ? numbers.Style(NumberFormat.Parse(code)).Name : null;
+        var said = Markup.Piece();
+        Write(said, new Said(cell, paragraph, text), null);
+        if (told)
+            name = OdsTold.Called("cf", $"{number}|{Encoding.UTF8.GetString(said.Written)}");
+        if (written.Add(name))
+            conditional.Start("style:style").Attr("style:name", name).Attr("style:family", "table-cell").Attr("style:data-style-name", number).Raw(said.Written).End();
+        return looks[look] = name;
     }
 
     /// <summary>The style of a run of a text within a cell, null where it looks as the cell does.</summary>
@@ -340,7 +365,7 @@ sealed class OdsStyleWriter
     {
         if (!runs.TryGetValue(properties, out var name))
         {
-            runs[properties] = name = "T" + (runs.Count + 1).ToString(CultureInfo.InvariantCulture);
+            runs[properties] = name = told ? OdsTold.Called("T", properties) : "T" + (runs.Count + 1).ToString(CultureInfo.InvariantCulture);
             texts.Start("style:style").Attr("style:name", name).Attr("style:family", "text").Raw(properties).End();
         }
         return name;
@@ -349,7 +374,7 @@ sealed class OdsStyleWriter
     public string Column(double points, bool breaks)
     {
         if (!columns.TryGetValue((points, breaks), out var name))
-            columns[(points, breaks)] = name = "co" + (columns.Count + 1).ToString(CultureInfo.InvariantCulture);
+            columns[(points, breaks)] = name = told ? OdsTold.Called("co", $"{OdsWriter.Points(points)}|{breaks}") : "co" + (columns.Count + 1).ToString(CultureInfo.InvariantCulture);
         return name;
     }
 
@@ -357,14 +382,14 @@ sealed class OdsStyleWriter
     public string Row(double points, bool fitted, bool breaks)
     {
         if (!rows.TryGetValue((points, fitted, breaks), out var name))
-            rows[(points, fitted, breaks)] = name = "ro" + (rows.Count + 1).ToString(CultureInfo.InvariantCulture);
+            rows[(points, fitted, breaks)] = name = told ? OdsTold.Called("ro", $"{OdsWriter.Points(points)}|{fitted}|{breaks}") : "ro" + (rows.Count + 1).ToString(CultureInfo.InvariantCulture);
         return name;
     }
 
     public string Table(string page, bool shown, uint? tab, bool rightToLeft)
     {
         if (!tables.TryGetValue((page, shown, tab, rightToLeft), out var name))
-            tables[(page, shown, tab, rightToLeft)] = name = "ta" + (tables.Count + 1).ToString(CultureInfo.InvariantCulture);
+            tables[(page, shown, tab, rightToLeft)] = name = told ? OdsTold.Called("ta", string.Create(CultureInfo.InvariantCulture, $"{page}|{shown}|{tab}|{rightToLeft}")) : "ta" + (tables.Count + 1).ToString(CultureInfo.InvariantCulture);
         return name;
     }
 

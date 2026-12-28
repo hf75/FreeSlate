@@ -310,10 +310,14 @@ sealed partial class OdsReader
         }
     }
 
+    /// <summary>How many tables the file has so far, with those that become no sheets.</summary>
+    int tables;
+
     /// <summary>A table: a sheet with its columns, rows and cells.</summary>
     void Table(XmlReader reader)
     {
         var name = reader.GetAttribute("name", OdsNs.Table) ?? $"Sheet{sheets.Count + 1}";
+        var place = tables++;
         // What the file keeps of another file's cells is no sheet of this one ('file:///C:/book.xlsx'#Sheet1).
         if (name.StartsWith('\'') && name.Contains("'#", StringComparison.Ordinal))
         {
@@ -325,6 +329,7 @@ sealed partial class OdsReader
             StyleName = reader.GetAttribute("style-name", OdsNs.Table),
             Protected = reader.GetAttribute("protected", OdsNs.Table) == "true",
             PrintRanges = reader.GetAttribute("print-ranges", OdsNs.Table),
+            Table = place,
         };
         var tableStyle = styles.Find(sheet.StyleName, "table");
         if (tableStyle != null)
@@ -429,7 +434,7 @@ sealed partial class OdsReader
                 Names((XElement)XNode.ReadFrom(reader), state.Sheet);
                 break;
             case "shapes":
-                state.Sheet.Shapes = (XElement)XNode.ReadFrom(reader);
+                state.Sheet.Shapes = Numbered(reader);
                 break;
             case "scenario":
                 state.Scenario = true;
@@ -571,7 +576,7 @@ sealed partial class OdsReader
                 else if (reader.NamespaceURI == OdsNs.Office && reader.LocalName == "annotation")
                     cell.Annotation = (XElement)XNode.ReadFrom(reader);
                 else if (reader.NamespaceURI == OdsNs.Draw)
-                    (cell.Shapes ??= []).Add((XElement)XNode.ReadFrom(reader));
+                    (cell.Shapes ??= []).Add(Numbered(reader));
                 else
                     reader.Skip();
             }

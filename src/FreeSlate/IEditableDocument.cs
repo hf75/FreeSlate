@@ -190,7 +190,7 @@ public interface IEditableDocument : IDisposable
 
     /// <summary>
     /// Puts a footnote at a place (an endnote with <paramref name="endnote"/>): its reference mark there and its text in
-    /// the document's notes after the note's own mark, given as markup of runs (see InsertMarkup). Slides have no such
+    /// the document's notes after the note's own mark, given as markup of runs (see InsertMarkup) or of whole paragraphs. Slides have no such
     /// notes (NotSupportedException).
     /// </summary>
     void InsertNote(int paragraph, int offset, string markup, bool endnote = false);

@@ -148,6 +148,7 @@ static class CellEditor
             cells.ShiftBand(edit.At, edit.Count, edit.Insert, edit.BandFirst, edit.BandLast);
         else
             cells.ShiftColumns(edit.At, edit.Count, edit.Insert, edit.BandFirst, edit.BandLast);
+        sheet.Origin = sheet.Origin?.After(edit);
         Rekey(sheet, edit);
     }
 

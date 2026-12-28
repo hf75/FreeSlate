@@ -101,7 +101,7 @@ static class OdfFlat
             foreach (var shown in document.Descendants().Where(e => e.Name.Namespace == OdfNs.Draw && e.Name.LocalName is "object" or "object-ole" or "image" or "plugin" or "fill-image").ToList())
             {
                 // One within an object is in its document already, and gone from this one.
-                if (!shown.Ancestors().Contains(document) || shown.Elements().FirstOrDefault(e => e.Name.Namespace != OdfNs.Text && e.Name.Namespace != OdfNs.Svg) is not { } held)
+                if (!shown.Ancestors().Contains(document) || shown.Elements().FirstOrDefault(e => e.Name.Namespace != OdfNs.Text && e.Name.Namespace != OdfNs.Svg && e.Name.Namespace != OdfNs.Loext) is not { } held)
                     continue;
                 if (held.Name == OdfNs.Office + "binary-data")
                 {

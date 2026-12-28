@@ -374,10 +374,12 @@ public static partial class OdsCheck
                 count("columns", $"{name} columns: {string.Join("; ", columnDifferences.Take(6))}{(columnDifferences.Count > 6 ? $" (+{columnDifferences.Count - 6})" : "")}");
             // Rows: height, hidden, outline level.
             var (rx, ry) = (Rows(Child(x, "sheetData")), Rows(Child(y, "sheetData")));
+            // Rows hidden to the sheet's end are one by one in Excel's file, and said once in the engine's.
+            var hidden = Attribute(fx, "zeroHeight") == "1";
             var rowDifferences = new List<string>();
             foreach (var r in rx.Keys.Union(ry.Keys).Order())
             {
-                var ex = rx.GetValueOrDefault(r) ?? "";
+                var ex = rx.GetValueOrDefault(r) ?? (hidden ? " hidden" : "");
                 var ey = ry.GetValueOrDefault(r) ?? "";
                 if (ex != ey)
                     rowDifferences.Add($"{r} Excel {ey}, engine {ex}");

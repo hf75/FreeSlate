@@ -11,6 +11,9 @@ sealed class OdsSheet(string name)
     /// <summary>The table's name in the file.</summary>
     public string Source { get; } = name;
 
+    /// <summary>Its place among all tables of the file.</summary>
+    public int Table { get; init; }
+
     public string? StyleName { get; init; }
     public bool Protected { get; init; }
     public bool Hidden { get; set; }
@@ -18,6 +21,9 @@ sealed class OdsSheet(string name)
     public string? TabColor { get; set; }
     public List<OdsColumn> Columns { get; } = [];
     public List<OdsRow> Rows { get; } = [];
+
+    /// <summary>Whether rows follow what they hold though the sheet sets a height for all its rows.</summary>
+    public bool Follows { get; set; }
     public XElement? ConditionalFormats { get; set; }
     public XElement? Sparklines { get; set; }
     public XElement? Shapes { get; set; }

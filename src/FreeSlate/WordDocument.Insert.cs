@@ -154,8 +154,25 @@ public sealed partial class WordDocument
             foreach (var e in mark.Concat(text))
                 Strict.Revert(e);
         }
-        root.Add(new XElement(w + kind, new XAttribute(w + "id", id),
-            new XElement(w + "p", textStyle != null ? new XElement(w + "pPr", new XElement(w + "pStyle", new XAttribute(w + "val", textStyle))) : null, mark, text)));
+        XElement? Style() => textStyle != null ? new XElement(w + "pStyle", new XAttribute(w + "val", textStyle)) : null;
+        XElement Line(params object?[] content) => new(w + "p", textStyle != null ? new XElement(w + "pPr", Style()) : null, content);
+        if (!text.Exists(e => e.Name == w + "p"))
+            text = [Line(mark, text)];
+        else
+        {
+            // Whole paragraphs: the note's mark stands at the beginning of the first one, and those that say no style have that of notes.
+            if (text[0].Name != w + "p")
+                text.Insert(0, Line());
+            foreach (var line in text.Where(e => e.Name == w + "p"))
+            {
+                if (line.Element(w + "pPr") is not { } look)
+                    line.AddFirst(look = new XElement(w + "pPr"));
+                if (look.Element(w + "pStyle") == null)
+                    look.AddFirst(Style());
+            }
+            text[0].Element(w + "pPr")!.AddAfterSelf(mark);
+        }
+        root.Add(new XElement(w + kind, new XAttribute(w + "id", id), text));
         List<NewPart> added = [];
         if (part != null)
             changes[part] = Bytes(notes);

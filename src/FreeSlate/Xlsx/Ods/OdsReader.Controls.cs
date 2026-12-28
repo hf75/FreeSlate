@@ -69,6 +69,7 @@ sealed partial class OdsReader
         if (Formed(said, "printable") is { } prints)
             put.Prints = prints != "false";
         put.Placement = Placement(element, fastened);
+        Made(put, element);
         return true;
     }
 

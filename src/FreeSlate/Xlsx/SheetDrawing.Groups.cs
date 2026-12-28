@@ -27,6 +27,9 @@ public sealed partial class SheetDrawing
 
     static string IdOf(XElement shape) => (string?)NamedOf(shape)?.Attribute("id") ?? "";
 
+    /// <summary>The number the object has among those of its drawing; of one that was made by its copy in the VML the number of that, which both have.</summary>
+    internal string ShapeId => id.Length > 0 || stands == 0 ? id : stands.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
     /// <summary>The objects right in a group, each as newer versions of Excel have it.</summary>
     internal static IEnumerable<XElement> Held(XElement group)
     {

@@ -43,7 +43,8 @@ sealed partial class Fitting
     SheetTables? tables;
     PivotButton? pivotButton;
     readonly int above, below;
-    readonly int standard;
+    readonly int standard, empty;
+    readonly double? set;
     List<(int First, int Last, Look Look)>? tallColumns, linedColumns;
     Dictionary<long, bool>? buttons;
     int? unlisted;
@@ -60,16 +61,21 @@ sealed partial class Fitting
         styles = book.Styles;
         (above, below) = Line(styles.DefaultFont);
         DefaultRow = above + below;
-        var defaults = SheetSections.Find(sheet, "sheetFormatPr");
-        standard = defaults != null && SheetSections.Flag(defaults, "customHeight", false) && SheetSections.Number(defaults, "defaultRowHeight") is { } points and > 0
-            ? (int)Math.Round(points * 4 / 3, MidpointRounding.AwayFromZero) : 0;
+        if (SheetSections.Find(sheet, "sheetFormatPr") is not { } defaults || SheetSections.Number(defaults, "defaultRowHeight") is not { } points || points <= 0)
+            return;
+        var pixels = (int)Math.Round(points * 4 / 3, MidpointRounding.AwayFromZero);
+        if (SheetSections.Flag(defaults, "customHeight", false))
+            (standard, set) = (pixels, points);
+        // An OpenDocument file says how high the rows without cells are even where the others follow what they hold.
+        else if (book.Format == WorkbookFormat.OpenDocument && defaults.Attribute("customHeight") != null)
+            (empty, set) = (pixels, points);
     }
 
     /// <summary>The height of a row of the workbook's default font, in pixels.</summary>
     public int DefaultRow { get; }
 
     /// <summary>The height of a row without a cell, in pixels.</summary>
-    public int StandardRow => standard > 0 ? standard : DefaultRow;
+    public int StandardRow => standard > 0 ? standard : empty > 0 ? empty : DefaultRow;
 
     /// <summary>Whether columns are fitted as though no cells were merged and no text wrapped, as those of a pivot table are before it merges its labels.</summary>
     public bool Flat { get; init; }
@@ -399,6 +405,17 @@ sealed partial class Fitting
 
     // ---------------------------------------------------------------- rows
 
+    /// <summary>Has the rows a sheet lists without a height follow what they hold, though it sets one for all its rows.</summary>
+    public static void Follow(Worksheet sheet)
+    {
+        sheet.Load();
+        for (var r = 0; r < sheet.Cells.RowCount; r++)
+        {
+            if (sheet.Cells.Row(r) is { } row && double.IsNaN(row.Height))
+                sheet.Cells.Edit(r)!.Flags |= RowFlags.Fitted;
+        }
+    }
+
     /// <summary>
     /// Marks the rows Excel fits as it opens a file whose sheet sets a height for all its rows; the others have that
     /// height, whatever they hold (measured with sheets of 15.75 and 30 points: a row of 10 points beside one the file
@@ -453,10 +470,16 @@ sealed partial class Fitting
     public bool SetsRows => standard > 0;
 
     /// <summary>The height in pixels a row has that is given none: what its cells need, or the sheet's own height where it sets one for its rows and the row was not fitted.</summary>
-    public int Row(int row) => sheet.Cells.Row(row) is { } line && (standard == 0 || (line.Flags & RowFlags.Fitted) != 0) ? Fitted(line, row) : Unlisted;
+    public int Row(int row) => sheet.Cells.Row(row) is { } line && Follows(line) ? Fitted(line, row) : Unlisted;
+
+    /// <summary>Whether a row the sheet lists is as high as its cells need where it is given no height.</summary>
+    public bool Follows(Row line) => standard > 0 ? (line.Flags & RowFlags.Fitted) != 0 : empty == 0 || line.Count > 0;
 
     /// <summary>The height in pixels of the rows the sheet does not list: the one the sheet sets for them, else what the formats of its columns need.</summary>
-    public int Unlisted => standard > 0 ? standard : unlisted ??= Fitted(null, 0);
+    public int Unlisted => standard > 0 ? standard : empty > 0 ? empty : unlisted ??= Fitted(null, 0);
+
+    /// <summary>That height in points, as the sheet says it where it does.</summary>
+    public double UnlistedPoints => set ?? Unlisted * 0.75;
 
     /// <summary>The pixels a row's cells need, the default row at least.</summary>
     public int Fitted(int row) => Fitted(sheet.Cells.Row(row), row);

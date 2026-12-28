@@ -280,6 +280,15 @@ sealed class OdsStyles
         {
             if (chain[i].Properties.TryGetValue(kind, out var set))
             {
+                // What a style says of all four sides is nearer than what one it is built on says of each.
+                foreach (var all in new[] { "fo:border", "fo:padding" })
+                {
+                    if (set.ContainsKey(all))
+                    {
+                        foreach (var side in new[] { "-left", "-right", "-top", "-bottom" })
+                            result.Remove(all + side);
+                    }
+                }
                 foreach (var (key, value) in set)
                     result[key] = value;
             }

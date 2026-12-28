@@ -65,9 +65,10 @@ sealed partial class OdsWriter
         if (!pages.TryGetValue(key, out var name))
         {
             var number = (pages.Count + 1).ToString(CultureInfo.InvariantCulture);
-            pages[key] = name = "mp" + number;
-            layouts.Start("style:page-layout").Attr("style:name", "pm" + number).Raw(looks).End();
-            masters.Start("style:master-page").Attr("style:name", name).Attr("style:page-layout-name", "pm" + number).Raw(texts).End();
+            pages[key] = name = told != null ? OdsTold.Called("mp", key) : "mp" + number;
+            var room = told != null ? OdsTold.Called("pm", key) : "pm" + number;
+            layouts.Start("style:page-layout").Attr("style:name", room).Raw(looks).End();
+            masters.Start("style:master-page").Attr("style:name", name).Attr("style:page-layout-name", room).Raw(texts).End();
         }
         return name;
     }
@@ -224,7 +225,7 @@ sealed partial class OdsWriter
         var properties = styles.Properties(font);
         if (!pageStyles.TryGetValue(properties, out var name))
         {
-            pageStyles[properties] = name = "MT" + (pageStyles.Count + 1).ToString(CultureInfo.InvariantCulture);
+            pageStyles[properties] = name = told != null ? OdsTold.Called("MT", properties) : "MT" + (pageStyles.Count + 1).ToString(CultureInfo.InvariantCulture);
             pageTexts.Start("style:style").Attr("style:name", name).Attr("style:family", "text").Raw(properties).End();
         }
         return name;

@@ -38,10 +38,32 @@ sealed partial class OdsReader
             if (shapes != null)
                 return shapes;
             var all = sheets.SelectMany(s => s.Rows.SelectMany(r => r.Cells).SelectMany(c => c.Shapes ?? []).Concat(s.Shapes?.Elements() ?? []));
-            var meta = package.TryRead("meta.xml") is { Length: > 0 } bytes ? OdfPackage.Xml(bytes).Root : null;
-            var document = OdfDocument.Around(package, looks, commonLooks, meta, all.Concat(forms));
-            return shapes = OdfPresentation.Beside(document, made, "/xl", place => OdsReferences.ToExcel(Uri.UnescapeDataString(place.TrimStart('#')), renamed) is { } to ? "#" + to : null);
+            var document = OdfDocument.Around(package, looks, commonLooks, package.Beside("meta.xml"), all.Concat(forms));
+            return shapes = OdfPresentation.Beside(document, made, "/xl", place => OdsReferences.ToExcel(Uri.UnescapeDataString(place.TrimStart('#')), renamed) is { } to ? "#" + to : null, marks != null);
         }
+    }
+
+    /// <summary>Takes in what of the file the drawings are made of, where that is asked for.</summary>
+    OdsMarks? marks;
+
+    /// <summary>The place of the table that is being completed among all of the file.</summary>
+    int table;
+
+    /// <summary>An element with what is drawn, each shape with its place among all elements of the file where these are asked for.</summary>
+    XElement Numbered(System.Xml.XmlReader reader)
+    {
+        var place = marks != null && reader is BoundedXml bounded ? bounded.Elements : 0;
+        var element = (XElement)XNode.ReadFrom(reader);
+        if (place > 0)
+            OdsMarks.Number(element, place);
+        return element;
+    }
+
+    /// <summary>Notes which shape of the file a drawing was made of.</summary>
+    void Made(SheetDrawing drawing, XElement shape)
+    {
+        if ((string?)shape.Attribute(OdfMarks.Number) is { } number)
+            marks?.Made(table, drawing.ShapeId, number);
     }
 
     /// <summary>What numbers the shapes of a sheet, as long as nothing else is put on it that has numbers of its own.</summary>
@@ -64,6 +86,7 @@ sealed partial class OdsReader
             if (Embedded(sheet, shape, left, top) is { } embedded)
             {
                 numbering = null;
+                Made(embedded, stands);
                 embedded.Placement = Placement(stands, fastened);
                 continue;
             }
@@ -144,6 +167,8 @@ sealed partial class OdsReader
         foreach (var properties in shape.Descendants(Xdr + "cNvPr"))
         {
             var number = (first ? id : Numbers(sheet)()).ToString(CultureInfo.InvariantCulture);
+            if ((string?)properties.Parent?.Parent?.Attribute(OdfMarks.Number) is { } of)
+                marks?.Made(table, number, of);
             if ((string?)properties.Attribute("id") is { } old)
                 numbers[old] = number;
             properties.SetAttributeValue("id", number);
@@ -154,6 +179,8 @@ sealed partial class OdsReader
             first = false;
         }
         shape.Descendants(Xdr + "nvPr").Remove();
+        // What this engine alone knows of a shape is not for the files of others.
+        shape.DescendantsAndSelf().Attributes().Where(a => a.Name.Namespace == Docx.Wml.Own).Remove();
         foreach (var element in shape.DescendantsAndSelf().Where(e => e.Name.Namespace == Xdr && e.Name.LocalName is "sp" or "cxnSp" or "graphicFrame"))
         {
             element.SetAttributeValue("macro", "");
@@ -165,7 +192,7 @@ sealed partial class OdsReader
             var (at, type, target, external) = made.Related(Drawn).FirstOrDefault(r => r.Id == named.Value);
             if (at == null)
                 continue;
-            named.Value = type.EndsWith("/hyperlink", StringComparison.Ordinal) ? RangeEditor.AddRelationship(package, drawing, type, target, external) : SheetParts.Relate(package, drawing, Taken(package, target), type);
+            named.Value = external || type.EndsWith("/hyperlink", StringComparison.Ordinal) ? RangeEditor.AddRelationship(package, drawing, type, target, external) : SheetParts.Relate(package, drawing, Taken(package, target), type);
         }
         return shape;
     }

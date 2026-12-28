@@ -18,6 +18,9 @@ public sealed partial class Worksheet
 
     /// <summary>The view the sheet is shown in; null while it shows itself.</summary>
     internal EnteredView? EnteredView;
+
+    /// <summary>Where the sheet stands in the file of OpenDocument it was read from; null for all others.</summary>
+    internal Ods.OdsOrigin? Origin;
 }
 
 /// <summary>The named views of a sheet, in the order of their names (Excel's Worksheet.NamedSheetViews).</summary>

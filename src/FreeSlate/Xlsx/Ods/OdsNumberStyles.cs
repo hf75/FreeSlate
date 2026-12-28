@@ -12,7 +12,8 @@ namespace FreeSlate.Xlsx.Ods;
 /// a section with days is a date style, one of hours alone a time style, one with a percent sign or a currency sign
 /// a percentage or currency style.
 /// </summary>
-sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles)
+/// <param name="told">Whether the styles are called by what they say (see <see cref="OdsTold"/>).</param>
+sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, bool told = false)
 {
     readonly Dictionary<string, (string Name, string Type)> known = new(StringComparer.Ordinal);
     int count;
@@ -22,6 +23,17 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles)
     {
         if (known.TryGetValue(format.Code, out var style))
             return style;
+        if (told)
+        {
+            // Codes that differ only in what a data style cannot say are one.
+            var piece = Markup.Piece();
+            var type = new OdsNumberStyles(piece, culture, styles).Write("N@", format);
+            var said = Encoding.UTF8.GetString(piece.Written);
+            var called = OdsTold.Called("N", said);
+            if (known.Values.All(k => k.Name != called))
+                output.Raw(said.Replace("\"N@", "\"" + called, StringComparison.Ordinal));
+            return known[format.Code] = (called, type);
+        }
         var name = "N" + count++.ToString(CultureInfo.InvariantCulture);
         return known[format.Code] = (name, Write(name, format));
     }
