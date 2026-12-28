@@ -42,6 +42,8 @@ sealed partial class PdfFont : IDisposable
     public readonly string Name;
     internal readonly Dict Definition;
     public readonly PdfFontCharacteristics Characteristics;
+    // How far the letters reach above and below the line, in ems. What a font says about itself is often out of proportion.
+    internal readonly (double Above,double Below) Reach;
 
     public PdfFont(PdfFile file, Dict font, bool checkMapsOnly = false, bool glyphsOnly = false, bool progressive = false,
         bool appearanceDefault = false)
@@ -60,6 +62,8 @@ sealed partial class PdfFont : IDisposable
             checkingSimple = file;
         var descriptor = file.FontDetails(metrics,out _);
         Characteristics=CharacterProperties.Read(file,descriptor,Name);
+        double above = file.Num(descriptor?.Get("Ascent"))/1000, below = -Math.Abs(file.Num(descriptor?.Get("Descent")))/1000;
+        Reach = (above > 0 ? Math.Clamp(above,.6,1.1) : .8,below < 0 ? Math.Clamp(below,-.35,-.1) : -.2);
         var enc = file.Dictionary(font.Get("Encoding"));
         customMap = composite && enc?.Stream != null;
         encoding = file.Name(font.Get("Encoding"), file.Name(enc?.Get("BaseEncoding")));

@@ -11,6 +11,8 @@ sealed partial class Interpreter
     (double X, double Y) previousBaseline;
     PdfFont? previousFont;
     bool previousAdvanced;
+    // Where the pen stands after a letter and the space the document adds to each one.
+    (double X, double Y) previousEnd;
 
     void RecordLetter(State s, PdfFont.Letter g, Matrix position, bool? lineStart)
     {
@@ -23,6 +25,15 @@ sealed partial class Interpreter
         double distance = Math.Abs((previousBaseline.X - baseline.E) * y - (previousBaseline.Y - baseline.F) * x);
         double em = Math.Abs((baseline.A * baseline.D - baseline.B * baseline.C) * s.Size * (vertical ? s.Scale : 1));
         previousBaseline = (baseline.E, baseline.F);
+        // 14.8.2.6.2. Many programs only move the pen between two words. Kerning is smaller, and an accent
+        // or a letter of a line that runs to the left goes back, but not far.
+        double size = length * Math.Abs(s.Size * (vertical ? 1 : s.Scale));
+        double moved = length == 0 ? 0 : ((baseline.E - previousEnd.X) * x + (baseline.F - previousEnd.Y) * y) / length *
+            (vertical ? -Math.Sign(s.Size) : Math.Sign(s.Size * s.Scale));
+        bool gap = lineStart == null && (moved > size * .15 || moved < size * -3);
+        double spacing = s.CharSpace + (g.Space ? s.WordSpace : 0);
+        double right = vertical ? 0 : (g.Width * s.Size + spacing) * s.Scale, up = vertical ? g.AdvanceY * s.Size + spacing : 0;
+        previousEnd = (baseline.E + right * baseline.A + up * baseline.C, baseline.F + right * baseline.B + up * baseline.D);
 
         // Suppress an overlay when the pen returned to the origin or
         // a second face supplied the outline. A glyph without displacement
@@ -36,8 +47,8 @@ sealed partial class Interpreter
             (vertical ? g.AdvanceY : g.Width) * s.Size + s.CharSpace + (g.Space ? s.WordSpace : 0) != 0;
         if (!duplicate)
         {
-            AddText(g.Text,lineStart ?? distance > Math.Max(em * 0.6, 2 * length));
-            TextAreas?.Add(text.Length,g,position);
+            AddText(g.Text,lineStart ?? distance > Math.Max(em * 0.6, 2 * length),gap);
+            TextAreas?.Add(text.Length,g,position,s.Font);
             lastLetterEnd = text.Length;
         }
         glyphs.Add(new(g.Text,g.Id,position.E,position.F)

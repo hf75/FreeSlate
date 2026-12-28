@@ -18,7 +18,7 @@ from test_validation import base
 URL = "http://example.org/"
 
 
-def tabled(meaning=b"/P", spacing=3, modern=False, space=None, headline=b"BODY", number=1):
+def tabled(meaning=b"/P", spacing=3, modern=False, space=None, owner=b"@document"):
     """A line with a role and a class of its own above a table that goes on on the second page."""
     ns = b" /NS @space" if space else b""
     text = b"/%s << /MCID %d >> BDC BT /F 10 Tf 10 %d Td (%s) Tj ET EMC "
@@ -31,13 +31,13 @@ def tabled(meaning=b"/P", spacing=3, modern=False, space=None, headline=b"BODY",
         catalog=b"<< /Type /Catalog /Pages @pages /StructTreeRoot @tree /MarkInfo << /Marked true >> /Lang (en) >>",
         pages=b"<< /Type /Pages /Count 2 /MediaBox [0 0 200 100] /Resources << /Font << /F @font >> >> /Kids [@p1 @p2] >>",
         p1=b"<< /Type /Page /Parent @pages /Contents @c1 /StructParents 0 >>", p2=b"<< /Type /Page /Parent @pages /Contents @c2 /StructParents 1 >>",
-        font=FONT, c1=core.stream(b"".join(text % t for t in [(b"P", 0, 80, headline), (b"TH", 1, 60, b"one"), (b"TH", 2, 40, b"two"), (b"TD", 3, 20, b"three")])),
+        font=FONT, c1=core.stream(b"".join(text % t for t in [(b"P", 0, 80, b"BODY"), (b"TH", 1, 60, b"one"), (b"TH", 2, 40, b"two"), (b"TD", 3, 20, b"three")])),
         c2=core.stream(text % (b"TD", 0, 60, b"four")),
         tree=b"<< /Type /StructTreeRoot /K @document /RoleMap << /Body %s >> /ClassMap << /Wide << /O /Layout /SpaceAfter %d >> >>"
              b" /IDTree << /Names [(h1) @th (h2) @th2] >> /ParentTree << /Nums [0 [@body @th @th2 @td] 1 [@td2]] >> /ParentTreeNextKey 2%s >>" % (
                  meaning, spacing, b" /Namespaces [@space]" if space else b""),
-        document=b"<< /Type /StructElem /S /Document /P @tree /K [@body @table]%s >>" % ns,
-        body=b"<< /Type /StructElem /S /Body /C /Wide /P @document /Pg @p1 /K 0 >>",
+        document=b"<< /Type /StructElem /S /Document /P @tree /K [%s@table]%s >>" % (b"@body " if owner == b"@document" else b"", ns),
+        body=b"<< /Type /StructElem /S /Body /C /Wide /P %s /Pg @p1 /K 0 >>" % owner,
         table=b"<< /Type /StructElem /S /Table /P @document /A << /O /Layout /BBox [0 0 200 100] /Placement /Block >> /K [@r1 @r2]%s >>" % ns,
         r1=b"<< /Type /StructElem /S /TR /P @table /K [@th @th2]%s >>" % ns, r2=b"<< /Type /StructElem /S /TR /P @table /K [@td @td2]%s >>" % ns,
         **cells, **(dict(space=b"<< /Type /Namespace /NS (http://iso.org/pdf2/ssn) >>") if space else {})), modern)
@@ -289,6 +289,14 @@ class TestImportedNames(Importing):
             # The headers are on the page that stayed behind.
             row = self.tree(saved)["/K"]["/K"][0]["/K"]["/K"]["/K"]
             self.assertTrue(all("/Headers" not in c.get_object()["/A"] for c in row))
+
+    def test_an_element_outside_of_the_tree_leads_nowhere(self):
+        data = tabled(owner=b"<< /Type /StructElem /S /Sect >>")
+        # The table goes on on the second page and stays together.
+        for at, first in [(1, "Part"), (2, "Table"), (3, "Table")]:
+            facts = Facts(self.edit(data, dict(Do="duplicate", Pages=[2], At=at), order=None))
+            kind, *kids = facts.tags()
+            self.assertEqual((kind, sorted(k[0] for k in kids), kids[0][0]), ("Document", ["Part", "Table"], first))
 
     def test_tags_come_to_a_document_without_any(self):
         for modern in (False, True):

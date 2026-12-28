@@ -44,10 +44,22 @@ sealed class TextFlow
         languages.Add((start,language));
     }
 
-    public void Add(string value, bool line = false, TextKind kind = TextKind.Plain, string? language = null)
+    // Chinese and Japanese have no spaces between words. Their characters are often spread over the line.
+    internal static bool Unspaced(char c) => c is >= '\u2e80' and <= '\u9fff' or >= '\uf900' and <= '\ufaff' or >= '\uff00' and <= '\uffef' or
+        >= '\ud840' and <= '\ud8bf';
+
+    /// <summary>Whether a gap in front of these characters separates two words.</summary>
+    public bool Joins(string value)
+    {
+        if (buffer.Length == 0 || value.Length == 0 || char.IsWhiteSpace(buffer[^1]) || char.IsWhiteSpace(value[0])) return false;
+        char before = char.IsLowSurrogate(buffer[^1]) && buffer.Length > 1 ? buffer[^2] : buffer[^1];
+        return !Unspaced(before) || !Unspaced(value[0]);
+    }
+
+    public void Add(string value, bool line = false, TextKind kind = TextKind.Plain, string? language = null, bool gap = false)
     {
         int start = buffer.Length;
-        bool space = !line && start != 0 && value.Length != 0 && MarkedText.Break(last,kind) &&
+        bool space = !line && start != 0 && value.Length != 0 && (gap || MarkedText.Break(last,kind)) &&
             !char.IsWhiteSpace(buffer[^1]) && !char.IsWhiteSpace(value[0]);
         int skip = line && start != 0 ? Environment.NewLine.Length : space ? 1 : 0;
         if (value.Length > TextLimit-start-skip || boundaries.Count > 1_000_000)

@@ -1136,10 +1136,12 @@ if (args[0]=="extension-order")
         return 2;
     }
 }
-if (args[0] is "file-specs" or "file-path" or "coordinates" or "transparency" or "fragment" or "text-areas")
+if (args[0] is "file-specs" or "file-path" or "coordinates" or "transparency" or "fragment" or "text-areas" or "text-select")
 {
     try
     {
+        if (args[0] == "text-select")
+            return args.Length == 4 && int.TryParse(args[2],out int selected) ? SelectionCheck.Run(OpenPdf(args[1]),selected,args[3]) : 2;
         if (args[0] == "text-areas")
         {
             if (args.Length != 5 || !int.TryParse(args[2],out int pageIndex) ||

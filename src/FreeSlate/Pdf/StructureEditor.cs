@@ -170,8 +170,10 @@ sealed partial class PdfFile
         (Reference Parent,int At) Between(Reference? left,Reference? right)
         {
             var top = Top() ?? root;
-            if (left == null || right == null) return (top,left == null ? 0 : Kids(top).Length);
-            var (first,second) = (Path(left.Value),Path(right.Value));
+            // Damaged trees have elements that hang on nothing. They say nothing about the place.
+            List<Reference>? Placed(Reference? element) => element is { } e && Path(e) is var path && (top == root || path.Count > 1 && path[1] == top) ? path : null;
+            var (first,second) = (Placed(left),Placed(right));
+            if (first == null || second == null) return (top,first == null ? 0 : Kids(top).Length);
             int shared = 0;
             while (shared < first.Count && shared < second.Count && first[shared] == second[shared]) shared++;
             // What a paragraph says on two pages stays together.

@@ -30,12 +30,15 @@ namespace FreeSlate.Pdf
     // the same UTF-16 offsets, separators, replacements and reversal as TextFlow.
     sealed class TextRangeMap(double width, double height)
     {
-        readonly record struct Cell(int Start, int End, PdfViewBox Box);
+        // Besides the upright box, the letter itself: where the pen stands, the direction of the line, the distance to
+        // the next letter, and how far the font reaches above and below the line.
+        internal readonly record struct Cell(int Start, int End, PdfViewBox Box, (double X,double Y) At, double X, double Y,
+            double Advance, double Above, double Below, double Size);
         readonly List<Cell> cells = [];
         int remaining = 16_000_000;
         public int Count => cells.Count;
 
-        public void Add(int end, PdfFont.Letter glyph, Matrix m)
+        public void Add(int end, PdfFont.Letter glyph, Matrix m, PdfFont font)
         {
             // Use the glyph origin, after text rise and vertical origin corrections.
             // A combining mark may have no advance but still paints at the origin.
@@ -46,8 +49,20 @@ namespace FreeSlate.Pdf
             double y = Math.Max(0,y0+Math.Min(0,dy)+Math.Min(0,m.D));
             double r = Math.Min(width,x0+Math.Max(0,dx)+Math.Max(0,m.C));
             double b = Math.Min(height,y0+Math.Max(0,dy)+Math.Max(0,m.D));
-            if (r > x && b > y) cells.Add(new(end-glyph.Text.Length,end,new(x,y,r-x,b-y)));
+            if (!(r > x && b > y)) return;
+            // In vertical writing the pen goes down the middle of the letters.
+            double tx = font.Vertical ? -m.C : m.A, ty = font.Vertical ? -m.D : m.B, length = Math.Sqrt(tx*tx+ty*ty);
+            if (length == 0) (tx,ty,length) = (1,0,1);
+            double ux = font.Vertical ? m.A : m.C, uy = font.Vertical ? m.B : m.D;
+            double size = (ux*ty-uy*tx)/length;
+            var (above,below) = font.Vertical ? (glyph.Width-glyph.OriginX,-glyph.OriginX) : font.Reach;
+            if (size < 0) (size,above,below) = (-size,-below,-above);
+            cells.Add(new(end-glyph.Text.Length,end,new(x,y,r-x,b-y),font.Vertical ? m.Map((glyph.OriginX,glyph.OriginY)) : (m.E,m.F),
+                tx/length,ty/length,(font.Vertical ? -glyph.AdvanceY : glyph.Width)*length,above*size,below*size,size));
         }
+
+        // The letters in the order of the text. Those that a replacement text stands for are one place in it.
+        internal IEnumerable<Cell> Letters() => cells.OrderBy(c => c.Start);
 
         public void Replace(int first, int end, int length)
         {
