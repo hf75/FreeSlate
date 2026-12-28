@@ -164,8 +164,10 @@ namespace FreeSlate.Pdf
             return (range, start, end);
         }
 
-        void SealMac(MemoryStream output, (int Range, int Start, int End) positions)
+        void SealMac(MemoryStream output, (int Range, int Start, int End) positions, bool complete = false)
         {
+            // A complete new file has no earlier bytes in front of it.
+            ReadOnlySpan<byte> data = complete ? [] : this.data;
             var (range, start, end) = positions;
             if (start == 0) return;
             var bytes = output.GetBuffer().AsSpan(0, (int)output.Length);

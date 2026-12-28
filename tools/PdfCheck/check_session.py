@@ -70,7 +70,7 @@ class Session:
                 if min(sizes) < 0 or sum(sizes) > 80 * 1024 * 1024:
                     raise ValueError("Invalid probe page size")
                 result.page = tuple(receive(size) for size in sizes)
-            if args[0] == "check-revision" and code == 0:
+            if args[0] in ("check-revision", "check-full-copy") and code == 0:
                 size, = _SIZE.unpack(receive(_SIZE.size))
                 if not 0 < size <= 16 * 1024 * 1024:
                     raise ValueError("Invalid probe revision size")
@@ -141,10 +141,10 @@ def probe(check, verb, source, *extra, timeout):
     return subprocess.run(cmd, capture_output=True, timeout=timeout)
 
 
-def revision(check, source, changes, *, timeout):
+def revision(check, source, changes, *, timeout, verb="check-revision"):
     """Build a candidate in memory. Publication and error cases use the separate CLI."""
     if (Path(changes).suffix.lower() == ".json" and _enabled(source) and _enabled(changes)):
-        result = _cached(check, [*check, "check-revision", source, changes], timeout)
+        result = _cached(check, [*check, verb, source, changes], timeout)
         if result.returncode == 0:
             return result
     return None

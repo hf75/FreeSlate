@@ -19,7 +19,7 @@ namespace FreeSlate.Pdf
         // Tables 23, 24 and 27. One CMS content key for each distinct
         // grant. The common seed and ordered envelopes bind the file key.
         internal static void ProtectRecipients(PdfFile source,IReadOnlyList<PdfRecipientAccess> recipients,
-            CancellationToken token,Action<Security,Dict> write)
+            CancellationToken token,Action<Security,Dict> write,string? edition = null)
         {
             ArgumentNullException.ThrowIfNull(recipients);
             int count=recipients.Count;
@@ -47,7 +47,7 @@ namespace FreeSlate.Pdf
                 members.Add(certificate);
             }
             if (groups.Count>256) throw new InvalidDataException("Recipient group limit.");
-            bool modern=source.Version=="2.0";
+            bool modern=(edition ?? source.Version)=="2.0";
             int version=modern ? 5 : 4;
             int bits=modern ? 256 : 128;
             string method=modern ? "AESV3" : "AESV2";

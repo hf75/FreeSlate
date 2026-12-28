@@ -35,7 +35,7 @@ sealed partial class PdfFile
     int FileLength => ranges?.Length ?? data.Length;
     public PdfFile(byte[] source, string? password, System.Security.Cryptography.X509Certificates.X509Certificate2? certificate,
         int? firstIndex = null, PdfDiagnostics? diagnostics = null, LinearizedInput? ranges = null, bool verifyPriorMacs = true,
-        Dictionary<Reference,ExternalInput>? external = null, PdfPrivateSecurityHandler? handler=null)
+        Dictionary<Reference,ExternalInput>? external = null, PdfPrivateSecurityHandler? handler=null, Security? authorized = null)
     {
         this.diagnostics = diagnostics;
         this.external = external;
@@ -66,7 +66,8 @@ sealed partial class PdfFile
         // protection parameters are available. Do not retain credentials on
         // the document. Share the authorized handler with the ordinary reader.
         Security? bootstrap = null;
-        Security? Protection() => bootstrap ??= OpenProtection(password,certificate,handler);
+        Security? Protection() => bootstrap ??= authorized == null ? OpenProtection(password,certificate,handler) :
+            trailer.Get("Encrypt") == null ? null : authorized.For(this);
         try
         {
             if (last < 0) throw new InvalidDataException("Missing startxref.");

@@ -22,6 +22,8 @@ if (args.Length == 0)
         PdfCheck scan directory [--draw]    unique documents as JSON lines
         PdfCheck amend file.pdf new-output.pdf edit.json    append one combined revision
         PdfCheck amend-contract file.pdf    staged write and session checks
+        PdfCheck full-copy file.pdf new.pdf [options.json]    write the document completely anew
+        PdfCheck full-copy-each list.txt directory [options.json]    the same for many, source and name per line
         PdfCheck raster-pages new.pdf [--pdf20] [--object-streams]    scan pages as JSON on stdin
         PdfCheck static-copy file.pdf new.pdf [--pdf20] [--navigation] [--pages 2,1] [--protect | --recipients]
         PdfCheck redact-copy file.pdf new.pdf [--pdf20] [--dpi 144] [--overlays]
@@ -1278,6 +1280,18 @@ if (args[0] == "edit-metadata" && args.Length == 4)
         return 0;
     }
     catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 2; }
+}
+if (args[0] == "full-copy-contract" && args.Length == 2) return EditCheck.CopyContract(args[1]);
+if (args[0] == "full-copy-each" && args.Length is 3 or 4) return EditCheck.Each(args[1],args[2],args.ElementAtOrDefault(3));
+if (args[0] == "full-copy" && args.Length is 3 or 4)
+{
+    try { return EditCheck.FullCopy(args[1],args[2],args.ElementAtOrDefault(3),snapshot); }
+    catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or
+        NotSupportedException or ArgumentException or CryptographicException or JsonException)
+    {
+        Console.Error.WriteLine($"{ex.GetType().Name}: {ex.Message}");
+        return 2;
+    }
 }
 if (args[0] == "amend" && args.Length == 4 || args[0] == "amend-contract" && args.Length == 2)
 {

@@ -94,9 +94,9 @@ namespace FreeSlate.Pdf
         }
 
         internal static void ProtectNew(PdfFile source, byte[] id, string userPassword, string ownerPassword,
-            PdfCopyPermissions permissions, Action<Security,Dict> write)
+            PdfCopyPermissions permissions, Action<Security,Dict> write, string? edition = null, bool single = false)
         {
-            bool modern = source.Version == "2.0";
+            bool modern = (edition ?? source.Version) == "2.0";
             if (string.IsNullOrEmpty(ownerPassword)) throw new ArgumentException("Expected a non-empty owner password.");
             int word = UserGrant(permissions);
             byte[] opening = [], owner = [], secret = [];
@@ -104,7 +104,7 @@ namespace FreeSlate.Pdf
             {
                 opening = NewPassword(userPassword,modern);
                 owner = NewPassword(ownerPassword,modern);
-                if (CryptographicOperations.FixedTimeEquals(opening,owner))
+                if (!single && CryptographicOperations.FixedTimeEquals(opening,owner))
                     throw new ArgumentException("User and owner passwords must differ after preparation.");
                 string method = modern ? "AESV3" : "AESV2";
                 var filter = new Dict
