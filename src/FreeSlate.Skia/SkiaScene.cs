@@ -1349,9 +1349,33 @@ public static partial class SkiaScene
             }
         }
 
-        /// <summary>A run of slide text from its glyphs' outlines in pixels (see GlyphRunItem), filled with its paint over the paint's box.</summary>
+        /// <summary>
+        /// A run of slide text from its glyphs' outlines in pixels (see GlyphRunItem), filled with its paint over the paint's box. A
+        /// PDF holds it as text, which its readers search and copy: plain letters are set in their font, those with a paint or an
+        /// outline of their own lie over letters nobody sees.
+        /// </summary>
         void GlyphRun(GlyphRunItem run)
         {
+            var plain = run.Paint == null && run.Outline is not { Visible: true };
+            if (subsets != null && run.Glyphs.Count > 0 && run.Glyphs.TrueForAll(g => g.Stretch == null) && TypefaceFor(run.Font, run.Glyphs.Select(g => g.Glyph), run.Text) is { } typeface)
+            {
+                using var face = new SKFont(typeface, (float)(run.Scale * run.Font.UnitsPerEm)) { Subpixel = true, LinearMetrics = true, Hinting = SKFontHinting.None, Edging = SKFontEdging.Antialias };
+                using var builder = new SKTextBlobBuilder();
+                var set = builder.AllocatePositionedRun(face, run.Glyphs.Count);
+                var ids = set.Glyphs;
+                var points = set.Positions;
+                for (var i = 0; i < run.Glyphs.Count; i++)
+                {
+                    ids[i] = (ushort)run.Glyphs[i].Glyph;
+                    points[i] = new SKPoint((float)(run.X + run.Glyphs[i].X * run.Scale), (float)(run.Y + run.Glyphs[i].Y * run.Scale));
+                }
+                using var blob = builder.Build();
+                using var letters = Brush(plain ? run.Color : run.Color with { A = 1 / 255.0 });
+                if (blob != null)
+                    canvas.DrawText(blob, 0, 0, letters);
+                if (plain)
+                    return;
+            }
             using var path = new SKPath();
             var origin = SKMatrix.CreateTranslation((float)run.X, (float)run.Y).PreConcat(SKMatrix.CreateScale((float)run.Scale, (float)run.Scale));
             foreach (var glyph in run.Glyphs)

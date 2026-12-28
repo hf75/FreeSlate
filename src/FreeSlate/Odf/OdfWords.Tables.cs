@@ -95,12 +95,16 @@ sealed partial class OdfWords
             }
 
             var result = new XElement(W + "tbl");
-            var backwards = look[Style("writing-mode")] is "rl-tb" or "rl" || look[Style("writing-mode")] is null or "page" && words.backwards;
+            // Where nothing is said of it the columns run from left to right on every page (measured with LibreOffice; Word goes by the page).
+            var backwards = look[Style("writing-mode")] is "rl-tb" or "rl" || (look[Style("writing-mode")] == "page" || look[Style("writing-mode")] == null && words.byOffice) && words.backwards;
+            // Lines that are not one where cells meet: every cell has a frame of its own within its room.
+            var apart = !words.byOffice && !nested && look[OdfNs.Table + "border-model"] == "separating" && OdfUnits.Whole(look[W + "tblCellSpacing"]) is not > 0;
             // In a table that runs from right to left Word's right is the end, at the left.
             var side = align switch { "center" => "center", "right" => backwards && !words.byOffice ? null : "right", "left" when backwards && !words.byOffice => "right", _ => null };
             var properties = new XElement(W + "tblPr", floats, backwards ? new XElement(W + "bidiVisual") : null, new XElement(W + "tblW", new XAttribute(W + "w", edges[^1]), new XAttribute(W + "type", "dxa")),
                 side != null ? Said("jc", side) : null,
-                words.document.Ours && OdfUnits.Whole(look[W + "tblCellSpacing"]) is > 0 and var gap ? new XElement(W + "tblCellSpacing", new XAttribute(W + "w", gap), new XAttribute(W + "type", "dxa")) : null,
+                words.document.Ours && OdfUnits.Whole(look[W + "tblCellSpacing"]) is > 0 and var gap ? new XElement(W + "tblCellSpacing", new XAttribute(W + "w", gap), new XAttribute(W + "type", "dxa"))
+                    : apart ? new XElement(W + "tblCellSpacing", new XAttribute(W + "w", 0), new XAttribute(W + "type", "dxa")) : null,
                 side != null || floats != null ? null : new XElement(W + "tblInd", new XAttribute(W + "w", Twips(backwards && !words.byOffice ? right + place.Right : left + place.Left)), new XAttribute(W + "type", "dxa")),
                 new XElement(W + "tblLayout", new XAttribute(W + "type", "fixed")),
                 (string?)table.Element(OdfNs.Table + "title") is { Length: > 0 } title ? Said("tblCaption", title) : null, (string?)table.Element(OdfNs.Table + "desc") is { Length: > 0 } described ? Said("tblDescription", described) : null);
@@ -131,6 +135,8 @@ sealed partial class OdfWords
                 result.Add(made);
                 first = false;
             }
+            if (!words.byOffice && !nested && properties.Element(W + "tblCellSpacing")?.Attribute(W + "w") is not { Value: not "0" })
+                Settle(result, apart);
             if (words.older && !place.Celled && side == null)
                 Older(result);
             page += table.Descendants(Text("soft-page-break")).Count();
@@ -162,6 +168,78 @@ sealed partial class OdfWords
             any = true;
             if (place.Flows && look[Fo("break-after")] is "page" or "column")
                 breaks = look[Fo("break-after")];
+        }
+
+        /// <summary>How wide the lines round a cell are as the file says them, in points.</summary>
+        sealed record Around(double Top, double Left, double Bottom, double Right);
+
+        /// <summary>
+        /// Brings the room of the rows and the place of the lines into Word's terms (measured with LibreOffice: tables of lines from 0.5
+        /// to 6 points above, below or round the cells, of heights least and exact). A row takes the widest line above it, the largest
+        /// distances its cells keep above and below their text, and the text, its height counting all of these; the lines at the sides
+        /// stand with their middle on the edges of the columns and move no text. In Word a line that only the cell above says lies in the
+        /// margin of the one below, heights count without the margins, and a table's first line begins at its edge.
+        /// </summary>
+        /// <param name="apart">Whether every cell has a frame of its own, whose lines take their whole room.</param>
+        static void Settle(XElement table, bool apart)
+        {
+            static double Said(XElement? e, string name) => OdfUnits.Number((string?)e?.Attribute(W + name)) ?? 0;
+            static XElement Margin(XElement cell, string side) => cell.Element(W + "tcPr")!.Element(W + "tcMar")!.Element(W + side)!;
+            static void Widen(XElement margin, double more) => margin.SetAttributeValue(W + "w", Twips(Math.Max(0, Said(margin, "w") / 20 + more)));
+            var above = new Dictionary<int, (double Width, FreeSlate.Docx.BorderLine? Line)>();
+            var first = true;
+            foreach (var row in table.Elements(W + "tr"))
+            {
+                var column = OdfUnits.Whole((string?)row.Element(W + "trPr")?.Element(W + "gridBefore")?.Attribute(W + "val")) ?? 0;
+                var below = new Dictionary<int, (double, FreeSlate.Docx.BorderLine?)>();
+                var (line, counted) = (0.0, 0.0);
+                var cells = row.Elements(W + "tc").ToList();
+                foreach (var cell in cells)
+                {
+                    var properties = cell.Element(W + "tcPr")!;
+                    var span = OdfUnits.Whole((string?)properties.Element(W + "gridSpan")?.Attribute(W + "val")) ?? 1;
+                    var goesOn = properties.Element(W + "vMerge") is { } merged && merged.Attribute(W + "val") == null;
+                    var lines = cell.Annotation<Around>();
+                    if (apart && lines != null)
+                    {
+                        Widen(Margin(cell, "left"), lines.Left / 2);
+                        Widen(Margin(cell, "right"), lines.Right / 2);
+                    }
+                    var own = FreeSlate.Docx.BorderLine.Read(properties.Element(W + "tcBorders")?.Element(W + "top"));
+                    for (var c = column; c < column + span; c++)
+                    {
+                        below[c] = (lines?.Bottom ?? 0, FreeSlate.Docx.BorderLine.Read(properties.Element(W + "tcBorders")?.Element(W + "bottom")));
+                        if (goesOn)
+                            continue;
+                        var over = above.GetValueOrDefault(c);
+                        line = Math.Max(line, Math.Max(over.Width, lines?.Top ?? 0));
+                        if (first || own != null)
+                            counted = Math.Max(counted, FreeSlate.Docx.BorderLine.Resolve(over.Line, own)?.Total ?? 0);
+                    }
+                    column += span;
+                }
+                if (apart)
+                    (line, counted) = (0, 0);
+                else if (Math.Abs(line - counted) > 0.01)
+                {
+                    foreach (var cell in cells)
+                        Widen(Margin(cell, "top"), line - counted);
+                }
+                if (row.Element(W + "trPr")?.Element(W + "trHeight") is { } height)
+                {
+                    var (over, under) = (cells.Max(c => Said(Margin(c, "top"), "w")) / 20, cells.Max(c => Said(Margin(c, "bottom"), "w")) / 20);
+                    var left = Said(height, "val") / 20 - ((string?)height.Attribute(W + "hRule") != "exact" ? counted + over + under : apart ? 0 : under);
+                    if (left > 0.05)
+                        height.SetAttributeValue(W + "val", Twips(left));
+                    else
+                        height.Remove();
+                }
+                (above, first) = (below, false);
+            }
+            // The middle of the first line stands on the table's edge.
+            if (!apart && table.Element(W + "tblPr")!.Element(W + "tblInd")?.Attribute(W + "w") is { } indent
+                && FreeSlate.Docx.BorderLine.Read(table.Elements(W + "tr").FirstOrDefault()?.Element(W + "tc")?.Element(W + "tcPr")!.Element(W + "tcBorders")?.Element(W + "left")) is { Visible: true } left0)
+                indent.Value = Twips(Said(indent.Parent, "w") / 20 - left0.Total / 2);
         }
 
         /// <summary>Before Word 2013 the text of a table's first cell stands where the table is to stand, not its edge: how far that is within it goes on top.</summary>
@@ -197,7 +275,7 @@ sealed partial class OdfWords
             if (look[Fo("keep-together")] == "always")
                 properties.Add(new XElement(W + "cantSplit"));
             var (least, exact) = (OdfUnits.Points(look[Style("min-row-height")]), OdfUnits.Points(look[Style("row-height")]));
-            if (exact is > 0 && look[Style("use-optimal-row-height")] != "true")
+            if (exact is > 0 && (look[Style("use-optimal-row-height")] != "true" || !words.byOffice))
                 properties.Add(new XElement(W + "trHeight", new XAttribute(W + "val", Twips(exact.Value)), new XAttribute(W + "hRule", "exact")));
             else if (least is > 0)
                 properties.Add(new XElement(W + "trHeight", new XAttribute(W + "val", Twips(least.Value))));
@@ -281,7 +359,7 @@ sealed partial class OdfWords
             double Line(string side) => EdgeOf(look, side)?.Width ?? 0;
             var inner = Within(place with
             {
-                Width = Math.Max(5, width / 20.0 - Room("left") - Room("right") - (Line("left") + Line("right")) / 2), Left = 0, Right = 0, Flows = false, Celled = true, Ground = null, Hidden = place.Hidden || hidden, Backwards = Runs(look) ?? place.Backwards,
+                Width = Math.Max(5, width / 20.0 - Room("left") - Room("right") - (words.byOffice ? (Line("left") + Line("right")) / 2 : 0)), Left = 0, Right = 0, Flows = false, Celled = true, Ground = null, Hidden = place.Hidden || hidden, Backwards = Runs(look) ?? place.Backwards,
             });
             inner.gone = gone;
             var content = cell.Elements().Any(e => e.Name.Namespace == OdfNs.Text && e.Name.LocalName is not "soft-page-break" || e.Name == OdfNs.Table + "table") ? cell : new XElement(cell.Name, cell.Elements(), new XElement(Text("p")));
@@ -297,7 +375,9 @@ sealed partial class OdfWords
                 Order(lines, ParagraphOrder);
             }
             // What lies below the text of a cell at its foot counts here, as it does there.
-            return new XElement(W + "tc", properties, inner.Result);
+            var result = new XElement(W + "tc", properties, inner.Result);
+            result.AddAnnotation(new Around(Line("top"), Line("left"), Line("bottom"), Line("right")));
+            return result;
         }
     }
 }

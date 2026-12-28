@@ -557,6 +557,8 @@ public sealed record MathGlyphItem(FontData Font, uint Glyph, double Size, doubl
 /// </summary>
 public sealed record GlyphRunItem(FontData Font, double X, double Y, double Scale, List<RunGlyph> Glyphs, RgbColor Color) : SceneItem
 {
+    /// <summary>The characters the glyphs show, for formats whose readers search and copy text.</summary>
+    public string? Text { get; init; }
     public string FillAttributes { get; init; } = "";
     public Outline? Outline { get; init; }
     public string StrokeAttributes { get; init; } = "";

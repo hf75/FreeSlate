@@ -72,6 +72,9 @@ sealed partial class OdtWriter
             }
             var own = new List<XObject?>();
             XObject? begins = null;
+            // Lines that every cell has for itself take their room within it; where cells share them the middle of the first stands on the table's edge.
+            var apart = spaced is <= 0;
+            var edge = spaced == null ? half : 0;
             if (Kind == FlowKind.Body && format.Floating == null)
             {
                 if (master != null)
@@ -81,8 +84,8 @@ sealed partial class OdtWriter
             }
             var style = output.Styles.Style("table", [.. own, new XElement(Style("table-properties"), new XAttribute(Style("width"), Points(width)),
                 format.Width is { Type: "pct" } && format.Floating == null && width < Width + 0.05 ? new XAttribute(Style("rel-width"), OdfUnits.PercentText(Math.Clamp(width / Width, 0.01, 1))) : null,
-                begins, pageNumber != null && master != null ? new XAttribute(Style("page-number"), pageNumber.Value) : null, new XAttribute(OdfNs.Table + "align", align), new XAttribute(Fo(backwards ? "margin-right" : "margin-left"), Points(indent)),
-                new XAttribute(Fo("margin-top"), "0pt"), new XAttribute(Fo("margin-bottom"), "0pt"), new XAttribute(Style("may-break-between-rows"), "true"), new XAttribute(OdfNs.Table + "border-model", spaced is > 0 ? "separating" : "collapsing"),
+                begins, pageNumber != null && master != null ? new XAttribute(Style("page-number"), pageNumber.Value) : null, new XAttribute(OdfNs.Table + "align", align), new XAttribute(Fo(backwards ? "margin-right" : "margin-left"), Points(indent + edge)),
+                new XAttribute(Fo("margin-top"), "0pt"), new XAttribute(Fo("margin-bottom"), "0pt"), new XAttribute(Style("may-break-between-rows"), "true"), new XAttribute(OdfNs.Table + "border-model", spaced != null ? "separating" : "collapsing"),
                 new XAttribute(Style("writing-mode"), backwards ? "rl-tb" : "lr-tb"), spaced is > 0 ? new XAttribute(W + "tblCellSpacing", (int)Math.Round(spaced.Value * 20)) : null)]);
             if (Kind == FlowKind.Body && format.Floating == null)
                 (master, breaks, pageNumber) = (null, null, null);
@@ -99,7 +102,17 @@ sealed partial class OdtWriter
             for (var r = 0; r < rows.Count; r++)
             {
                 var row = rows[r];
-                var height = row.Format.Height is > 0 and var high ? new XAttribute(Style(row.Format.HeightRule == "exact" ? "row-height" : "min-row-height"), Points(high)) : null;
+                // What Word's row is made of, and what it takes in OpenDocument: there the widest line above it stands over the distances the
+                // cells keep, wherever it is said, and heights count lines and distances (see OdfWords.Settle, which reads them back).
+                var (over, under) = (row.Cells.Max(c => TableLayout.Margins(row, c, format).Top), row.Cells.Max(c => TableLayout.Margins(row, c, format).Bottom));
+                var (widest, counted) = (0.0, 0.0);
+                for (var k = 0; k < columns && spaced == null; k++)
+                {
+                    var line = Thick(horizontal[r, k]);
+                    (widest, counted) = (Math.Max(widest, line), Math.Max(counted, inMargin[r, k] ? Math.Max(0, line - over) : line));
+                }
+                var height = row.Format.Height is > 0 and var high ? new XAttribute(Style(row.Format.HeightRule == "exact" ? "row-height" : "min-row-height"),
+                    Points(spaced is > 0 ? high : row.Format.HeightRule == "exact" ? high + (apart ? 0 : under) : counted + over + high + under)) : null;
                 var said = new XElement(OdfNs.Table + "table-row", new XAttribute(OdfNs.Table + "style-name", output.Styles.Style("table-row", new XElement(Style("table-row-properties"), height,
                     new XAttribute(Fo("keep-together"), row.Format.CantSplit ? "always" : "auto")))));
                 (head != null && r < repeated ? head : table).Add(said);
@@ -125,9 +138,11 @@ sealed partial class OdtWriter
                         "top" => inMargin[r, k] ? null : horizontal[r, k], "bottom" => horizontal[Math.Min(rows.Count, r + down), k],
                         "left" => vertical[r, backwards ? k + wide : k], _ => vertical[r, backwards ? k : k + wide],
                     };
+                    top = Math.Max(0, top - (widest - counted));
+                    var (beside, beyond) = apart ? (Math.Max(0, left - Thick(Line("left")) / 2), Math.Max(0, right - Thick(Line("right")) / 2)) : (left, right);
                     var ground = cell.Format.OwnShading ? Shading.Color(cell.Format.Shading) : Shading.Color(cell.Format.Shading) ?? Shading.Color(row.ShadingException) ?? Shading.Color(format.Shading);
                     var mode = cell.Format.TextDirection switch { "tbRl" or "tbRlV" => "tb-rl", "btLr" => "bt-lr", "tbLrV" => "tb-lr", _ => null };
-                    var properties = new XElement(Style("table-cell-properties"), Edges(Line, "", cell: true, padding: side => side switch { "top" => top, "left" => left, "bottom" => bottom, _ => right }),
+                    var properties = new XElement(Style("table-cell-properties"), Edges(Line, "", cell: true, padding: side => side switch { "top" => top, "left" => beside, "bottom" => bottom, _ => beyond }),
                         new XAttribute(Fo("background-color"), ground is { } color ? Hex(color) : "transparent"), new XAttribute(Style("vertical-align"), cell.Format.VerticalAlign switch { "center" => "middle", "bottom" => "bottom", _ => "top" }),
                         mode != null ? new XAttribute(mode == "bt-lr" ? Loext("writing-mode") : Style("writing-mode"), mode) : null,
                         cell.Format.NoWrap ? new XAttribute(Fo("wrap-option"), "no-wrap") : null, cell.Format.FitText ? new XAttribute(Style("shrink-to-fit"), "true") : null,

@@ -1437,7 +1437,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             var (tx, ty) = (startPx + SampleShiftX, y * PxPerPt + SampleShiftY);
             var local = defs ?? new StringBuilder();
             var stroke = compoundLine == null && style.Line is { } outline ? StrokeInFontUnits(Paint.Stroke(outline, 0, 0, local), scale) : "";
-            var glyphRun = new GlyphRunItem(data, tx, ty, scale, units, style.Color) { Outline = compoundLine == null ? style.Line : null, StrokeAttributes = stroke };
+            var glyphRun = new GlyphRunItem(data, tx, ty, scale, units, style.Color) { Text = text, Outline = compoundLine == null ? style.Line : null, StrokeAttributes = stroke };
             if (style.Paint is { } textPaint and not NoFill and not SolidFill)
             {
                 // The paint fills the line box, clipped to the glyphs: gradients, patterns and pictures keep their
