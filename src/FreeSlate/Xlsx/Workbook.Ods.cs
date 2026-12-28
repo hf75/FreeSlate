@@ -22,14 +22,18 @@ public sealed partial class Workbook
     /// notation), the cells' styles formats (number formats from the data styles, fonts, fills, borders, alignment),
     /// columns and rows their widths, heights and formats; merged cells, array formulas, links, notes and defined names
     /// are kept, and the table in front, frozen panes, the zoom and the grid as the file's settings say. A file with a
-    /// password cannot be opened (<see cref="PasswordException"/>); a damaged one ends in <see cref="InvalidDataException"/>.
+    /// password is opened with <see cref="Open(byte[], string?, FontLocator?)"/>.
     /// </summary>
     /// <param name="fonts">Where its fonts are, which its columns are measured in; the computer's when null (see <see cref="Fonts"/>).</param>
-    public static Workbook OpenOds(byte[] bytes, FontLocator? fonts = null)
+    /// <exception cref="PasswordException">The file needs a password.</exception>
+    /// <exception cref="InvalidDataException">The file is damaged, or no spreadsheet.</exception>
+    public static Workbook OpenOds(byte[] bytes, FontLocator? fonts = null) => OpenOds(bytes, null, fonts);
+
+    static Workbook OpenOds(byte[] bytes, string? password, FontLocator? fonts)
     {
         ArgumentNullException.ThrowIfNull(bytes);
         var faces = BookFonts.Of(fonts);
-        return OdsReader.Open(bytes, faces, package => new Workbook(package) { Format = WorkbookFormat.OpenDocument, Faces = faces });
+        return OdsReader.Open(bytes, password, faces, package => new Workbook(package) { Format = WorkbookFormat.OpenDocument, Faces = faces });
     }
 
     /// <summary>Saves the workbook as an OpenDocument spreadsheet (.ods); see <see cref="ToOds"/>.</summary>

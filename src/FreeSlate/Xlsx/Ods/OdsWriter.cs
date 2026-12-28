@@ -1,6 +1,6 @@
 using System.Globalization;
-using System.IO.Compression;
 using System.Text;
+using FreeSlate.Odf;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Sorting;
 using FreeSlate.Xlsx.Xlsb;
@@ -30,7 +30,8 @@ sealed partial class OdsWriter
     }
 
     /// <exception cref="InvalidOperationException">A sheet is protected with a password; Excel refuses such a workbook, too.</exception>
-    public static byte[] Write(Workbook book)
+    /// <param name="password">What the file is encrypted with, as LibreOffice does it; Excel opens no such file.</param>
+    public static byte[] Write(Workbook book, string? password = null, bool template = false)
     {
         foreach (var sheet in book.Sheets)
         {
@@ -38,7 +39,7 @@ sealed partial class OdsWriter
             if (Refusals.ProtectionOf(sheet) is { } protection && Passwords.Has(protection, ""))
                 throw new InvalidOperationException($"The sheet {sheet.Name} is protected with a password, which an OpenDocument file cannot carry over. Take the protection away first.");
         }
-        return new OdsWriter(book).Package();
+        return new OdsWriter(book).Package(password, template);
     }
 
     /// <summary>A color as #RRGGBB.</summary>
@@ -47,7 +48,7 @@ sealed partial class OdsWriter
     /// <summary>A length in points.</summary>
     public static string Points(double points) => points.ToString("0.####", CultureInfo.InvariantCulture) + "pt";
 
-    byte[] Package()
+    byte[] Package(string? password, bool template)
     {
         Spreadsheet();
         var content = new Markup();
@@ -64,38 +65,22 @@ sealed partial class OdsWriter
         styles.Common(looks);
         looks.End().Start("office:automatic-styles").Raw(layouts.Written).Raw(pageTexts.Written).End().Start("office:master-styles").Raw(masters.Written).End();
 
-        const string Xml = "text/xml";
-        List<(string Name, byte[] Bytes, string Type)> parts =
-            [("content.xml", content.ToArray(), Xml), ("styles.xml", looks.ToArray(), Xml), ("meta.xml", Meta(), Xml), ("settings.xml", Settings(), Xml), .. files];
-        var manifest = new Markup();
-        manifest.Start("manifest:manifest").Attr("xmlns:manifest", OdsNs.Manifest).Attr("manifest:version", Version);
-        void Entry(string path, string type) => manifest.Start("manifest:file-entry").Attr("manifest:full-path", path).Attr("manifest:media-type", type).End();
-        Entry("/", MediaType);
-        foreach (var (name, _, type) in parts)
-            Entry(name, type);
-
-        using var result = new MemoryStream();
-        using (var zip = new ZipArchive(result, ZipArchiveMode.Create, leaveOpen: true))
+        var output = new OdfPackageWriter(template ? MediaType + "-template" : MediaType);
+        output.Add("content.xml", Xml, content.ToArray());
+        output.Add("styles.xml", Xml, looks.ToArray());
+        output.Add("meta.xml", Xml, Meta());
+        output.Add("settings.xml", Xml, Settings());
+        foreach (var (name, bytes, type) in files)
         {
-            void Add(string name, byte[] bytes, CompressionLevel level)
-            {
-                var entry = zip.CreateEntry(name, level);
-                entry.LastWriteTime = new DateTimeOffset(1980, 1, 1, 0, 0, 0, TimeSpan.Zero);
-                using var stream = entry.Open();
-                stream.Write(bytes);
-            }
-            // What the file is comes first and as it is, so that the kind can be read off its first bytes.
-            Add("mimetype", Encoding.ASCII.GetBytes(MediaType), CompressionLevel.NoCompression);
-            foreach (var (name, bytes, type) in parts)
-            {
-                if (!name.EndsWith('/'))
-                    Add(name, bytes, type is "image/png" or "image/jpeg" or "image/gif" ? CompressionLevel.NoCompression : CompressionLevel.Optimal);
-            }
-            Add("META-INF/manifest.xml", manifest.ToArray(), CompressionLevel.Optimal);
+            if (name.EndsWith('/'))
+                output.Folder(name, type);
+            else
+                output.Add(name, type, bytes);
         }
-        return result.ToArray();
+        return output.ToArray(password);
     }
 
+    const string Xml = "text/xml";
     const string MediaType = "application/vnd.oasis.opendocument.spreadsheet";
 
     static void Document(Markup output, string root)

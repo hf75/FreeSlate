@@ -23,6 +23,9 @@ namespace FreeSlate.Xlsx
 
         /// <summary>An OpenDocument spreadsheet: .ods, .ots and the flat .fods.</summary>
         OpenDocument,
+
+        /// <summary>A database of OpenDocument (.odb), each of its tables a sheet (see <see cref="Workbook.OpenOdb(byte[], Fonts.FontLocator?)"/>).</summary>
+        Database,
     }
 }
 
@@ -31,12 +34,12 @@ namespace FreeSlate
     public sealed partial class Workbook
     {
         /// <summary>The kind of file the workbook was opened from; Office Open XML for a new one.</summary>
-        public WorkbookFormat Format { get; private init; }
+        public WorkbookFormat Format { get; private set; }
 
         /// <summary>
         /// Opens a workbook from the bytes of its file, whatever its name says: a workbook in Office Open XML, a binary
-        /// workbook (.xlsb), one of Excel 97 to 2003 or of an older Excel (.xls) or an OpenDocument spreadsheet (.ods,
-        /// .fods), told apart by what the file begins with and holds. <see cref="Format"/> says which it was. Text files
+        /// workbook (.xlsb), one of Excel 97 to 2003 or of an older Excel (.xls), an OpenDocument spreadsheet (.ods, .ots,
+        /// .fods) or database (.odb), told apart by what the file begins with and holds. <see cref="Format"/> says which it was. Text files
         /// are opened with <see cref="OpenCsv(byte[], string, CsvOptions?)"/>: nothing in them tells how they are to be read.
         /// </summary>
         /// <param name="fonts">Where its fonts are; the computer's when null (see <see cref="Fonts"/>).</param>
@@ -59,24 +62,29 @@ namespace FreeSlate
             {
                 // A flat OpenDocument file is one XML document; the older kinds of .xls are record streams without a file around them.
                 return Xlsx.Xls.XlsFile.IsRecords(bytes) ? OpenXls(bytes, password, sheetName, fonts)
-                    : IsFlatDocument(bytes) ? OpenOds(bytes, fonts)
+                    : IsFlatDocument(bytes) ? OpenOds(bytes, password, fonts)
                     : throw new InvalidDataException("The file is no workbook: it is neither a package nor a compound file.");
             }
+            if (Odf.OdfPackage.KindIn(bytes) is not Odf.OdfKind.Unknown and var kind)
+                return kind == Odf.OdfKind.Database ? OpenOdb(bytes, password, fonts) : OpenOds(bytes, password, fonts);
             var package = OpcPackage.Open(bytes);
             if (XlsbPackage.Is(package))
                 return OpenXlsb(bytes, fonts);
-            return package.FirstRelationship("/", "officeDocument") == null && package.Exists("/content.xml") ? OpenOds(bytes, fonts)
+            return package.FirstRelationship("/", "officeDocument") == null && package.Exists("/content.xml") ? OpenOds(bytes, password, fonts)
                 : new Workbook(package) { Faces = BookFonts.Of(fonts) };
         }
 
         /// <summary>
         /// Saves the workbook as a file of the kind its name says: .xlsx and .xltx, which hold no macros (the workbook's
-        /// stay out of the file, not out of the workbook), .xlsm, .xltm and .xlam, which may, .xlsb, .xls and .xlt, and .ods.
-        /// Any other name gives a file in Office Open XML of the kind the workbook is of.
+        /// stay out of the file, not out of the workbook), .xlsm, .xltm and .xlam, which may, .xlsb, .xls and .xlt, .ods, its
+        /// template .ots and .fods, which is one XML document, and the database .odb (<see cref="ToOdb"/>). Any other name gives a file in Office Open XML of the kind the workbook is of.
         /// </summary>
         /// <param name="path">The file.</param>
-        /// <param name="password">A password the file is encrypted with, as Excel does it; it is asked for on opening.</param>
-        /// <exception cref="NotSupportedException">A password for an OpenDocument spreadsheet.</exception>
+        /// <param name="password">
+        /// A password the file is encrypted with; it is asked for on opening. OpenDocument spreadsheets are encrypted as
+        /// LibreOffice does it: Excel opens none that has a password (measured), nor any flat one.
+        /// </param>
+        /// <exception cref="NotSupportedException">A password for a flat document or a database, whose files have none.</exception>
         public void Save(string path, string? password = null)
         {
             ArgumentNullException.ThrowIfNull(path);
@@ -96,6 +104,9 @@ namespace FreeSlate
                 ".xls" => ToArray(WorkbookFormat.Excel97, password),
                 ".xlt" => XlsWriter.Write(this, password, template: true),
                 ".ods" => ToArray(WorkbookFormat.OpenDocument, password),
+                ".ots" => Xlsx.Ods.OdsWriter.Write(this, password, template: true),
+                ".fods" => string.IsNullOrEmpty(password) ? Odf.OdfFlat.Write(ToOds()) : throw new NotSupportedException("Flat OpenDocument files are not saved with a password."),
+                ".odb" => ToArray(WorkbookFormat.Database, password),
                 _ => ToArray(password),
             };
 
@@ -106,13 +117,14 @@ namespace FreeSlate
         /// <summary>The workbook as the bytes of a file of a kind, with its macros where the kind has any.</summary>
         /// <param name="format">The kind; in Office Open XML the one the workbook is of (.xlsx, .xlsm, a template).</param>
         /// <param name="password">A password the file is encrypted with; it is asked for on opening.</param>
-        /// <exception cref="NotSupportedException">A password for an OpenDocument spreadsheet, or a format from before Excel 97, which is read alone.</exception>
+        /// <exception cref="NotSupportedException">A password for a database, or a format from before Excel 97, which is read alone.</exception>
         public byte[] ToArray(WorkbookFormat format, string? password = null) => format switch
         {
             WorkbookFormat.OpenXml => ToArray(password),
             WorkbookFormat.Binary => Encrypted(XlsbWriter.Write(this), password),
             WorkbookFormat.Excel97 => XlsWriter.Write(this, password, template: false),
-            WorkbookFormat.OpenDocument => string.IsNullOrEmpty(password) ? ToOds() : throw new NotSupportedException("OpenDocument spreadsheets are not saved with a password."),
+            WorkbookFormat.OpenDocument => Xlsx.Ods.OdsWriter.Write(this, password),
+            WorkbookFormat.Database => string.IsNullOrEmpty(password) ? ToOdb() : throw new NotSupportedException("OpenDocument databases are not saved with a password."),
             WorkbookFormat.OlderExcel => throw new NotSupportedException("The formats from before Excel 97 are read, not written; WorkbookFormat.Excel97 is the one Excel 97 to 2003 write."),
             _ => throw new ArgumentOutOfRangeException(nameof(format)),
         };

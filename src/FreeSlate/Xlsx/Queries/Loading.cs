@@ -137,7 +137,7 @@ static class Loading
     /// The name of a query's table: the query's own with a line below for every sign no name has, and with _1 behind it where
     /// it is taken (measured in files: Table1 beside a table of that name is Table1_1).
     /// </summary>
-    static string TableName(Workbook book, string query)
+    internal static string TableName(Workbook book, string query)
     {
         var name = string.Concat(query.Select(c => char.IsLetterOrDigit(c) || c is '_' or '.' or '\\' ? c : '_'));
         if (name.Length > 200)

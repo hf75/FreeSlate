@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml.Linq;
 
 namespace FreeSlate.Odf;
@@ -36,6 +37,76 @@ static class OdfFlat
             Whole("font-face-decls", Held("font-face-decls").DistinctBy(f => (string?)f.Attribute(OdfNs.Style + "name"))), Whole("styles", styles?.Element(OdfNs.Office + "styles")?.Elements() ?? []),
             Whole("automatic-styles", Held("automatic-styles")), styles?.Element(OdfNs.Office + "master-styles"), content.Element(OdfNs.Office + "body"));
         return Filled(root, package, folder);
+    }
+
+    /// <summary>The package of a flat document, for what goes by a document's parts: the way back of <see cref="Write"/>.</summary>
+    public static byte[] Package(byte[] flat)
+    {
+        XElement? root;
+        try
+        {
+            root = OdfPackage.Xml(flat).Root;
+        }
+        catch (System.Xml.XmlException e)
+        {
+            throw new InvalidDataException("The OpenDocument file's markup cannot be read: " + e.Message, e);
+        }
+        if (root?.Name != OdfNs.Office + "document")
+            throw new InvalidDataException("The file is no OpenDocument file: it holds no document.");
+        var writer = new OdfPackageWriter((string?)root.Attribute(OdfNs.Office + "mimetype") ?? "");
+        var (pictures, objects) = (0, 0);
+        Apart(root, "");
+        return writer.ToArray();
+
+        void Apart(XElement document, string folder)
+        {
+            // The objects first: what is in them is theirs.
+            foreach (var shown in document.Descendants().Where(e => e.Name.Namespace == OdfNs.Draw && e.Name.LocalName is "object" or "object-ole" or "image" or "plugin" or "fill-image").ToList())
+            {
+                // One within an object is in its document already, and gone from this one.
+                if (!shown.Ancestors().Contains(document) || shown.Elements().FirstOrDefault(e => e.Name.Namespace != OdfNs.Text && e.Name.Namespace != OdfNs.Svg) is not { } held)
+                    continue;
+                if (held.Name == OdfNs.Office + "binary-data")
+                {
+                    byte[] bytes;
+                    try
+                    {
+                        bytes = Convert.FromBase64String(held.Value);
+                    }
+                    catch (FormatException)
+                    {
+                        continue;
+                    }
+                    var name = $"{(shown.Name.LocalName == "object-ole" ? "Ole" : "Pictures")}/{(++pictures).ToString(CultureInfo.InvariantCulture)}";
+                    held.Remove();
+                    writer.Add(folder + name, "", bytes);
+                    shown.SetAttributeValue(OdfNs.XLink + "href", name);
+                }
+                else if (shown.Name.LocalName == "object")
+                {
+                    var name = "Object " + (++objects).ToString(CultureInfo.InvariantCulture);
+                    held.Remove();
+                    writer.Folder(folder + name + "/", (string?)held.Attribute(OdfNs.Office + "mimetype") ?? "application/vnd.oasis.opendocument.formula");
+                    if (held.Name == OdfNs.Office + "document")
+                        Apart(held, folder + name + "/");
+                    else
+                        writer.Add(folder + name + "/content.xml", held);
+                    shown.SetAttributeValue(OdfNs.XLink + "href", "./" + name);
+                }
+            }
+            XElement Part(string name, params string[] of)
+            {
+                var part = new XElement(OdfNs.Office + name, document.Attributes().Where(a => a.IsNamespaceDeclaration || a.Name == OdfNs.Office + "version"));
+                part.Add(document.Elements().Where(e => e.Name.Namespace == OdfNs.Office && of.Contains(e.Name.LocalName)).Select(e => new XElement(e)));
+                return part;
+            }
+            writer.Add(folder + "content.xml", Part("document-content", "scripts", "font-face-decls", "automatic-styles", "body"));
+            writer.Add(folder + "styles.xml", Part("document-styles", "font-face-decls", "styles", "automatic-styles", "master-styles"));
+            if (document.Element(OdfNs.Office + "meta") != null)
+                writer.Add(folder + "meta.xml", Part("document-meta", "meta"));
+            if (document.Element(OdfNs.Office + "settings") != null)
+                writer.Add(folder + "settings.xml", Part("document-settings", "settings"));
+        }
     }
 
     /// <summary>What an element names of the package, written within it.</summary>

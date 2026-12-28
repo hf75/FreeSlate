@@ -17,9 +17,13 @@ sealed partial class OdsReader
     const int MaxStretches = 100_000;
 
     /// <summary>Opens an OpenDocument spreadsheet as a workbook, with all of it the engine has words for.</summary>
-    public static Workbook Open(byte[] bytes, BookFonts fonts, Func<OpcPackage, Workbook> make)
+    public static Workbook Open(byte[] bytes, string? password, BookFonts fonts, Func<OpcPackage, Workbook> make)
     {
-        using var package = OdfPackage.Open(bytes);
+        using var package = OdfPackage.Open(OdfPackage.IsFlat(bytes) ? OdfFlat.Package(bytes) : bytes, password);
+        // A text or a presentation has tables too, but is no workbook.
+        var kind = OdfPackage.KindOf(package.MediaType);
+        if (kind is OdfKind.Text or OdfKind.Master or OdfKind.Web or OdfKind.Presentation or OdfKind.Drawing or OdfKind.Image or OdfKind.Formula)
+            throw new InvalidDataException($"The file is no workbook but an OpenDocument {kind.ToString().ToLowerInvariant()}.");
         var reader = new OdsReader(package, fonts);
         try
         {
