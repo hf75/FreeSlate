@@ -36,10 +36,21 @@ sealed partial class OdtWriter
         if (!listNames.TryGetValue(key, out var name))
         {
             listNames[key] = name = "WWNum" + (listNames.Count + 1).ToString(CultureInfo.InvariantCulture);
-            output.Common.Add(new XElement(Text("list-style"), new XAttribute(Style("name"), name), levels));
+            output.Common.Add(new XElement(Text("list-style"), new XAttribute(Style("name"), name), CalledOf(Definition(instance.AbstractId)), levels));
         }
         return listStyles[num] = name;
     }
+
+    /// <summary>The definition of a numbering as the document says it, where that is asked for.</summary>
+    XElement? Definition(string id)
+    {
+        if (!marking)
+            return null;
+        definitions ??= (context.Numbering.Part is { } part ? context.Load(part).Root?.Elements(W + "abstractNum") : null)?.Where(a => a.Attr("abstractNumId") != null)
+            .GroupBy(a => a.Attr("abstractNumId")!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal) ?? [];
+        return definitions.GetValueOrDefault(id);
+    }
+    Dictionary<string, XElement>? definitions;
 
     /// <summary>Where a level puts a paragraph's lines, as a part of its look.</summary>
     OdfSaid IndentsOf(string num, int level)

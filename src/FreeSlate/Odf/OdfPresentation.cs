@@ -164,6 +164,9 @@ sealed partial class OdfPresentation
         public required string Part { get; init; }
         public XElement? Page { get; init; }
         public string? Type { get; set; }
+
+        /// <summary>The arrangement of the file (style:presentation-page-layout) it was made of.</summary>
+        public string? Arrangement { get; set; }
         public List<Holder> Holders { get; } = [];
         public bool Hides { get; set; }
         public string? Ground { get; set; }
@@ -186,8 +189,13 @@ sealed partial class OdfPresentation
 
     sealed record Slide(XElement Page, string Part, Master Master, Layout Layout, Sheet Sheet);
 
+    /// <summary>Whether what is made says which element of the file it was made of: that of a presentation, not of one of its shapes in a text.</summary>
+    bool marking;
+
     byte[] Make()
     {
+        OdfMarks.Put(document.Roots);
+        text.Marking = marking = true;
         var pages = document.Body.Elements(OdfNs.Draw + "page").ToList();
         foreach (var declaration in document.Body.Elements().Where(e => e.Name.Namespace == OdfNs.Presentation && e.Name.LocalName.EndsWith("-decl", StringComparison.Ordinal)))
             declarations[(declaration.Name.LocalName, (string?)declaration.Attribute(OdfNs.Presentation + "name") ?? "")] = declaration;
@@ -333,6 +341,7 @@ sealed partial class OdfPresentation
         if (master.Layouts.Any(l => l.Name == title))
             title += " " + (master.Layouts.Count + 1).ToString(CultureInfo.InvariantCulture);
         layout = AddLayout(master, key, null, type, title);
+        layout.Arrangement = arrangement;
         var index = 1;
         for (var i = 0; i < holds.Count; i++)
         {
@@ -629,7 +638,8 @@ sealed partial class OdfPresentation
     }
 
     static XElement Root(string name, params object?[] content) =>
-        new(P + name, new XAttribute(XNamespace.Xmlns + "a", A.NamespaceName), new XAttribute(XNamespace.Xmlns + "r", R.NamespaceName), new XAttribute(XNamespace.Xmlns + "p", P.NamespaceName), content);
+        new(P + name, new XAttribute(XNamespace.Xmlns + "a", A.NamespaceName), new XAttribute(XNamespace.Xmlns + "r", R.NamespaceName), new XAttribute(XNamespace.Xmlns + "p", P.NamespaceName),
+            new XAttribute(XNamespace.Xmlns + "mc", MarkupCompatibility.Mc.NamespaceName), new XAttribute(XNamespace.Xmlns + "fs", Docx.Wml.Own.NamespaceName), new XAttribute(MarkupCompatibility.Mc + "Ignorable", "fs"), content);
 
     static XElement Painted(XElement fill) => new(P + "bg", new XElement(P + "bgPr", fill, new XElement(A + "effectLst")));
 
@@ -664,7 +674,7 @@ sealed partial class OdfPresentation
             new XElement(P + "cSld", (string?)page.Attribute(OdfNs.Draw + "name") is { Length: > 0 } name ? new XAttribute("name", name) : null, background != null ? Painted(background) : null, Tree(shapes)),
             new XElement(P + "clrMapOvr", new XElement(A + "masterClrMapping")),
             Transition(sheet), Timing(sheet));
-        parts.Add(part, Kind + "slide+xml", sheet.Markup = root);
+        parts.Add(part, Kind + "slide+xml", sheet.Markup = OdfMarks.Hand(page, root));
         AddNotes(slide);
         AddComments(slide);
 

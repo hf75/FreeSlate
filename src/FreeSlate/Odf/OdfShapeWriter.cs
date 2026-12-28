@@ -21,7 +21,7 @@ sealed partial class OdfShapeWriter
     Sheet sheet = null!;
 
     /// <summary>Whether lines are as high as the size of their letters says, whatever their font: so PowerPoint has them.</summary>
-    public bool Even { get; init; }
+    public bool? Even { get; init; }
 
     public OdfShapeWriter(OdfOutput output, PresentationContext context)
     {
@@ -112,7 +112,7 @@ sealed partial class OdfShapeWriter
 
     IEnumerable<XElement> Shape(XElement shape, SlideRenderer.Placement placement)
     {
-        var made = Made(shape, placement);
+        var made = Made(shape, placement).Select(e => output.Told(e, shape));
         return sheet.Leads is { } leads && SlideRenderer.Identity(shape)?.Element(Ns.A + "hlinkClick") is { } link && leads(link) is { } to
             ? made.Select(e => new XElement(Draw("a"), new XAttribute(OdfNs.XLink + "type", "simple"), new XAttribute(OdfNs.XLink + "href", to), e)) : made;
     }
@@ -333,7 +333,8 @@ sealed partial class OdfShapeWriter
             "mongolianVert" => [new XAttribute(OdfNs.Style + "writing-mode", "tb-lr")],
             _ => [],
         };
-        return runs.Length > 0 || Even ? new XElement(OdfNs.Style + "paragraph-properties", runs, Even ? new XAttribute(OdfNs.Style + "font-independent-line-spacing", "true") : null) : null;
+        var even = Even != true && words.Element("extLst")?.Elements().Any(e => e.Str("uri") == TextRenderer.EvenLines) == true ? true : Even;
+        return runs.Length > 0 || even != null ? new XElement(OdfNs.Style + "paragraph-properties", runs, even != null ? new XAttribute(OdfNs.Style + "font-independent-line-spacing", even.Value ? "true" : "false") : null) : null;
     }
 
     /// <summary>How far a text is shrunk to its shape, which the shape itself says.</summary>
@@ -374,6 +375,8 @@ sealed partial class OdfShapeWriter
         yield return new XAttribute(OdfNs.Fo + "wrap-option", single ? "no-wrap" : "wrap");
         var fit = words.Element("noAutofit", "normAutofit", "spAutoFit")?.Name.LocalName;
         yield return new XAttribute(Draw("auto-grow-height"), fit == "spAutoFit" ? "true" : "false");
+        if (fit == "spAutoFit" && long.TryParse(words.Attribute(Docx.Wml.Own + "least"), out var least))
+            yield return new XAttribute(OdfNs.Fo + "min-height", OdfUnits.PointText(least / OdfUnits.EmuPerPoint));
         yield return new XAttribute(Draw("auto-grow-width"), frame && single ? "true" : "false");
         yield return new XAttribute(OdfNs.Style + "shrink-to-fit", fit == "normAutofit" ? "true" : "false");
         if (fit == "normAutofit")

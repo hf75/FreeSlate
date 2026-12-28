@@ -51,7 +51,7 @@ public sealed partial class TextRenderer
         /// <summary>The body itself, which holds the paragraphs.</summary>
         public XElement Holder { get; }
 
-        public string? Attribute(string name) => bodies.Select(b => b?.Attribute(name)?.Value).FirstOrDefault(v => v != null);
+        public string? Attribute(XName name) => bodies.Select(b => b?.Attribute(name)?.Value).FirstOrDefault(v => v != null);
 
         public XElement? Element(params ReadOnlySpan<string> names)
         {

@@ -422,7 +422,7 @@ sealed partial class OdfWords
     XElement Floats(XElement frame, Place place, (double Left, double Right, double Before) inset)
     {
         var stands = StandingOf(frame, shapes.Look(frame, place.Master), OdfPlace.Of(frame), place, "paragraph", inset);
-        return new XElement(W + "tblpPr", new XAttribute(W + "leftFromText", Twips(stands.Room.Left)), new XAttribute(W + "rightFromText", Twips(stands.Room.Right)), new XAttribute(W + "topFromText", Twips(stands.Room.Top)),
+        return new XElement(W + "tblpPr", frame.Attributes(OdfMarks.Number), new XAttribute(W + "leftFromText", Twips(stands.Room.Left)), new XAttribute(W + "rightFromText", Twips(stands.Room.Right)), new XAttribute(W + "topFromText", Twips(stands.Room.Top)),
             new XAttribute(W + "bottomFromText", Twips(stands.Room.Bottom)), new XAttribute(W + "vertAnchor", stands.FromDown == "page" ? "page" : "text"), new XAttribute(W + "horzAnchor", stands.FromAcross is "page" or "margin" ? stands.FromAcross : "text"),
             new XAttribute(W + "tblpX", Twips(stands.Across)),
             // Before Word 2013 a table right at the top of the page stood with the text.
@@ -707,12 +707,28 @@ sealed partial class OdfWords
             new XAttribute("algn", "tl"), new XAttribute("rotWithShape", 0), OdfPaint.Color(words.Select(OdfUnits.Color).FirstOrDefault(c => c != null) ?? "808080")));
     }
 
+    /// <summary>Hands the number of a frame on to what shows it.</summary>
+    static void Hand(XElement frame, XElement shown)
+    {
+        while (frame.Name == OdfNs.Draw + "a" && frame.Elements().FirstOrDefault(e => e.Name.Namespace == OdfNs.Draw || e.Name.Namespace == OdfNs.Dr3d) is { } inner)
+            frame = inner;
+        OdfMarks.Hand(frame, shown.DescendantsAndSelf().FirstOrDefault(e => e.Name == Wp + "anchor" || e.Name == Wp + "inline") ?? shown);
+    }
+
     XElement? Drawing(XElement frame, Place place, Tone? tone, bool standing) => Drawn(frame, place, tone, standing ? "page" : null, default)?.Content;
 
     /// <summary>A frame, picture, shape or object as what stands in a run, and how far the run is raised for it.</summary>
     /// <param name="anchor">What it stands at, where the frame does not say it itself.</param>
     /// <param name="inset">What its paragraph takes at the left and right and above itself.</param>
     (XElement Content, double Raise)? Drawn(XElement frame, Place place, Tone? tone, string? anchor, (double Left, double Right, double Before) inset)
+    {
+        var made = Shown(frame, place, tone, anchor, inset);
+        if (made is var (content, _))
+            Hand(frame, content);
+        return made;
+    }
+
+    (XElement Content, double Raise)? Shown(XElement frame, Place place, Tone? tone, string? anchor, (double Left, double Right, double Before) inset)
     {
         string? link = null;
         while (frame.Name == OdfNs.Draw + "a")

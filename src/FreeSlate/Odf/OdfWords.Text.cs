@@ -286,6 +286,7 @@ sealed partial class OdfWords
 
         void Paragraph(XElement p, Place place, Item? item)
         {
+            var from = Result.Count;
             var heading = p.Name == Text("h");
             var style = styles.Find("paragraph", (string?)p.Attribute(Text("style-name")), place.Master);
             var named = words.NamedOf(style);
@@ -353,6 +354,7 @@ sealed partial class OdfWords
             {
                 foreach (var (_, frame) in waiting.Where(w => w.Page <= page))
                     line.Stand(frame, tone);
+                line.Begin();
                 waiting.RemoveAll(w => w.Page <= page);
             }
             if (words.targets.TryGetValue(p, out var target))
@@ -391,6 +393,7 @@ sealed partial class OdfWords
             page += p.Descendants(Text("soft-page-break")).Count();
             if (place.Flows && look[Fo("break-after")] is "page" or "column")
                 breaks = look[Fo("break-after")];
+            OdfMarks.Hand(p, Result, from);
         }
 
         /// <summary>A paragraph of the lines written so far, its mark looking as its own letters do.</summary>
@@ -438,7 +441,7 @@ sealed partial class OdfWords
                 }
                 if (stands)
                     page++;
-                words.Begin(new Section { Master = next, Number = number, Columns = words.sections[^1].Columns, Room = words.sections[^1].Room, Backwards = words.sections[^1].Backwards }, Result, stands);
+                words.Begin(new Section { Master = next, Number = number, Columns = words.sections[^1].Columns, Room = words.sections[^1].Room, Backwards = words.sections[^1].Backwards, Source = words.sections[^1].Source }, Result, stands);
                 any = shown = false;
                 return false;
             }
@@ -447,7 +450,7 @@ sealed partial class OdfWords
             page++;
             if (words.Differs(now))
             {
-                words.Begin(new Section { Master = Next(now), Columns = words.sections[^1].Columns, Room = words.sections[^1].Room, Backwards = words.sections[^1].Backwards }, Result, any);
+                words.Begin(new Section { Master = Next(now), Columns = words.sections[^1].Columns, Room = words.sections[^1].Room, Backwards = words.sections[^1].Backwards, Source = words.sections[^1].Source }, Result, any);
                 any = shown = false;
                 return false;
             }
@@ -647,9 +650,9 @@ sealed partial class OdfWords
             }
             var type = breaks == "page" ? "nextPage" : "continuous";
             if (any || words.sections.Count > 1 || type == "nextPage")
-                words.Begin(new Section { Master = words.sections[^1].Master, Type = any || words.sections[^1].Type == "continuous" ? type : "nextPage", Columns = columns, Room = (inner.Left, inner.Right), Backwards = inner.Backwards }, Result, any);
+                words.Begin(new Section { Master = words.sections[^1].Master, Type = any || words.sections[^1].Type == "continuous" ? type : "nextPage", Columns = columns, Room = (inner.Left, inner.Right), Backwards = inner.Backwards, Source = section }, Result, any);
             else
-                words.sections[^1] = new Section { Master = before.Master, Number = before.Number, Columns = columns, Room = (inner.Left, inner.Right), Backwards = inner.Backwards };
+                words.sections[^1] = new Section { Master = before.Master, Number = before.Number, Columns = columns, Room = (inner.Left, inner.Right), Backwards = inner.Backwards, Source = section };
             breaks = null;
             any = shown = false;
             var room = Math.Max(10, inner.Width / count - (OdfUnits.Points((string?)columns!.Attribute(Fo("column-gap"))) ?? 0));
@@ -657,7 +660,7 @@ sealed partial class OdfWords
             // At the end of the text only columns that are to be of one height need something after them.
             if (section.Parent == words.document.Body && !section.ElementsAfterSelf().Any() && (words.byOffice || (string?)look.Values.GetValueOrDefault(Text("dont-balance-text-columns")) == "true"))
                 return;
-            words.Begin(new Section { Master = words.sections[^1].Master, Type = "continuous", Columns = before.Columns, Room = before.Room, Backwards = before.Backwards }, Result, any);
+            words.Begin(new Section { Master = words.sections[^1].Master, Type = "continuous", Columns = before.Columns, Room = before.Room, Backwards = before.Backwards, Source = before.Source }, Result, any);
             any = shown = false;
         }
     }

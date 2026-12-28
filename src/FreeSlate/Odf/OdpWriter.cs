@@ -37,12 +37,13 @@ sealed partial class OdpWriter
     /// <summary>The file of a presentation.</summary>
     /// <param name="drawing">Whether it is to be a drawing, whose pages know nothing of titles, notes and shows.</param>
     /// <param name="depth">How many documents it lies within.</param>
-    public static byte[] Write(PresentationContext context, bool drawing, bool template, string? password, int depth = 0) => new OdpWriter(context, drawing, template, depth).Made(password);
+    /// <param name="marking">Whether what is written says what it was read from, for <see cref="OdfMerge"/>.</param>
+    public static byte[] Write(PresentationContext context, bool drawing, bool template, string? password, int depth = 0, bool marking = false) => new OdpWriter(context, drawing, template, depth, marking).Made(password);
 
-    OdpWriter(PresentationContext context, bool drawing, bool template, int depth)
+    OdpWriter(PresentationContext context, bool drawing, bool template, int depth, bool marking)
     {
         (this.context, this.drawing) = (context, drawing);
-        output = new OdfOutput("application/vnd.oasis.opendocument." + (drawing ? "graphics" : "presentation") + (template ? "-template" : ""), depth);
+        output = new OdfOutput("application/vnd.oasis.opendocument." + (drawing ? "graphics" : "presentation") + (template ? "-template" : ""), depth) { Marking = marking };
         (paint, deck) = (new OdfPaintWriter(output), new DeckInfo(context));
         (width, height) = (context.SlideWidth / OdfUnits.EmuPerPoint, context.SlideHeight / OdfUnits.EmuPerPoint);
         foreach (var part in context.SlideParts)
@@ -51,7 +52,7 @@ sealed partial class OdpWriter
                 : "page" + (names.Count + 1).ToString(CultureInfo.InvariantCulture);
             names.Add(names.Contains(name) ? name + "_" + names.Count.ToString(CultureInfo.InvariantCulture) : name);
         }
-        shapes = new OdfShapeWriter(output, context) { Even = true, SlideName = number => number >= 1 && number <= names.Count ? names[number - 1] : null };
+        shapes = new OdfShapeWriter(output, context) { Even = !context.OpenDocument, SlideName = number => number >= 1 && number <= names.Count ? names[number - 1] : null };
         text = shapes.Text;
     }
 
@@ -139,6 +140,7 @@ sealed partial class OdpWriter
             var theme = context.Package.FirstRelationship(part, "theme")?.Target is { } themed && context.Package.Exists(themed) ? context.Load(themed).Root : null;
             var name = theme.Str("name") is { Length: > 0 } said ? said : "Master";
             var master = Sheet(new SlideContext(context, part, part), part, held: false, "m" + number.ToString(CultureInfo.InvariantCulture) + "_", !drawing, pattern: true);
+            called = CalledOf(master.Slide.Slide.Root, OdfMarks.Called);
             var page = MasterPage($"Master{number.ToString(CultureInfo.InvariantCulture)}-{Encoded(name)}", Called(name), master, null, notes);
             page.AddFirst(Theme(name, master.Slide));
             result.Add(page);
@@ -150,6 +152,7 @@ sealed partial class OdpWriter
                 count++;
                 var known = $"Master{number.ToString(CultureInfo.InvariantCulture)}-Layout{count.ToString(CultureInfo.InvariantCulture)}-{kind}-{Encoded(title)}";
                 var sheet = Sheet(new SlideContext(context, layout, part), layout, held: true, $"l{number.ToString(CultureInfo.InvariantCulture)}{count.ToString("00", CultureInfo.InvariantCulture)}_", !drawing, pattern: true);
+                called = CalledOf(root, OdfMarks.Called);
                 result.Add(MasterPage(known, Called(title), sheet, master, notes));
                 layouts[layout] = (known, drawing ? null : Arrangement($"Master{number.ToString(CultureInfo.InvariantCulture)}-PPL{count.ToString(CultureInfo.InvariantCulture)}", title, sheet));
             }
@@ -165,12 +168,17 @@ sealed partial class OdpWriter
         return result;
     }
 
+    /// <summary>What the page style that is written now is called in the file it was read from; null where nobody asks.</summary>
+    string? called;
+
+    string? CalledOf(XElement? root, XName mark) => output.Marking ? (string?)root?.Attribute(mark) : null;
+
     /// <summary>A master or one of its layouts as a master page; a layout shows what the master shows behind its own shapes.</summary>
     XElement MasterPage(string name, string title, OdfShapeWriter.Sheet sheet, OdfShapeWriter.Sheet? master, Func<XElement?> notes)
     {
         var fill = paint.Fill(sheet.Renderer.Ground, width, height).ToList();
         var page = new XElement(Style("master-page"), new XAttribute(Style("name"), name), title != name ? new XAttribute(Style("display-name"), title) : null,
-            new XAttribute(Style("page-layout-name"), PageLayout(width, height, context.Presentation.Root.Int("firstSlideNum") ?? 1)),
+            called != null ? new XAttribute(OdfMarks.Called, called) : null, new XAttribute(Style("page-layout-name"), PageLayout(width, height, context.Presentation.Root.Int("firstSlideNum") ?? 1)),
             new XAttribute(Draw("style-name"), output.Styles.Style("drawing-page", new XElement(Style("drawing-page-properties"), fill, new XAttribute(Draw("background-size"), "border")))));
         if (master != null && sheet.Slide.Slide.Root.Bool("showMasterSp") != false)
         {
@@ -204,7 +212,7 @@ sealed partial class OdpWriter
         {
             output.Known.Add(name + "-" + kind);
             output.Common.Add(new XElement(Style("style"), new XAttribute(Style("name"), name + "-" + kind), new XAttribute(Style("display-name"), title + "-" + kind),
-                new XAttribute(Style("family"), "presentation"), content));
+                new XAttribute(Style("family"), "presentation"), called != null ? new XAttribute(OdfMarks.Called, called + "-" + kind) : null, content));
         }
         void Level(string kind, TextRenderer.Looks words, int level, string? listed)
         {
@@ -238,7 +246,8 @@ sealed partial class OdpWriter
                 continue;
             places.Add(new XElement(Presentation("placeholder"), new XAttribute(Presentation("object"), kind), OdfShapeWriter.Place(look.Box, 0)));
         }
-        output.Common.Add(new XElement(Style("presentation-page-layout"), new XAttribute(Style("name"), name), title.Length > 0 ? new XAttribute(Style("display-name"), title) : null, places));
+        output.Common.Add(new XElement(Style("presentation-page-layout"), new XAttribute(Style("name"), name), title.Length > 0 ? new XAttribute(Style("display-name"), title) : null,
+            CalledOf(sheet.Slide.Slide.Root, OdfMarks.Masters) is { } arranged ? new XAttribute(OdfMarks.Called, arranged) : null, places));
         return name;
     }
 
@@ -285,9 +294,9 @@ sealed partial class OdpWriter
         var (page, arrangement) = slide.LayoutPart is { } layout && layouts.TryGetValue(layout, out var known) ? known : ("Default", null);
         var written = shapes.Shapes(SlideRenderer.Shapes(slide.Slide), sheet with { Family = page });
         var timing = drawing ? null : Timing(root, sheet, written, number);
-        return new XElement(Draw("page"), new XAttribute(Draw("name"), names[number - 1]), timing != null ? new[] { new XAttribute(OdfNs.Xml + "id", PageId(number)), new XAttribute(Draw("id"), PageId(number)) } : null,
+        return output.Told(new XElement(Draw("page"), new XAttribute(Draw("name"), names[number - 1]), timing != null ? new[] { new XAttribute(OdfNs.Xml + "id", PageId(number)), new XAttribute(Draw("id"), PageId(number)) } : null,
             new XAttribute(Draw("style-name"), PageStyle(part, own, drawing ? null : Transition(root, part))), new XAttribute(Draw("master-page-name"), page),
-            arrangement != null ? new XAttribute(Presentation("presentation-page-layout-name"), arrangement) : null, written, timing, drawing ? null : Notes(part, number), Remarks(part));
+            arrangement != null ? new XAttribute(Presentation("presentation-page-layout-name"), arrangement) : null, written, timing, drawing ? null : Notes(part, number), Remarks(part)), [.. new[] { root }.OfType<XElement>()]);
     }
 
     /// <summary>The notes master with its text's levels where a slide's master has those of its body.</summary>

@@ -11,7 +11,7 @@ sealed partial class OdfWords
     /// <summary>A change somebody made and others may accept (text:changed-region).</summary>
     sealed record Change(string Id, string Kind, string Author, string? Date, XElement? Gone, Change? Within)
     {
-        public XElement Markup(string name, int id) => new(W + name, new XAttribute(W + "id", id), new XAttribute(W + "author", Author.Length > 0 ? Author : "Unknown"), Date != null ? new XAttribute(W + "date", Date + "Z") : null);
+        public XElement Markup(string name, int id) => new(W + name, new XAttribute(W + "id", id), new XAttribute(OdfMarks.Called, Id), new XAttribute(W + "author", Author.Length > 0 ? Author : "Unknown"), Date != null ? new XAttribute(W + "date", Date + "Z") : null);
     }
 
     readonly Dictionary<string, Change> changes = new(StringComparer.Ordinal);
@@ -134,27 +134,37 @@ sealed partial class OdfWords
             if ((string?)said.Attribute(Text("start-numbering-at")) is ("page" or "chapter") and var at)
                 result.Add(Said("numRestart", at == "page" && kind != "endnote" ? "eachPage" : "eachSect"));
         }
-        if ((kind == "footnote" ? footnotes : endnotes).Count > 0)
+        if ((kind == "footnote" ? footnotes : endnotes).Count > 0 || NoteLine() != null)
             result.Add(new XElement(W + kind, new XAttribute(W + "id", -1)), new XElement(W + kind, new XAttribute(W + "id", 0)));
         return result.HasElements ? result : null;
     }
 
+    /// <summary>What the page style of the first pages says of the line over the notes; null where that is Word's own.</summary>
+    XElement? NoteLine()
+    {
+        var line = (string?)sections[0].Master?.Attribute(Style("page-layout-name")) is { } name && styles.PageLayouts.TryGetValue(name, out var layout) ? layout.Descendants(Style("footnote-sep")).FirstOrDefault() : null;
+        return byOffice || document.Ours && line?.Attribute(W + "line") == null ? null : line;
+    }
+
     void AddNotes()
     {
+        // Also where the text has no notes yet: those to come stand below the line the file has for them.
+        var line = NoteLine();
         foreach (var (kind, part, notes) in new[] { ("footnote", Footnotes, footnotes), ("endnote", Endnotes, endnotes) })
         {
-            if (notes.Count == 0)
+            if (notes.Count == 0 && line == null)
                 continue;
             // The line over the notes: as wide, thick and far from them as the page style says, drawn as the border of a paragraph without letters.
             var page = sections[0].Master;
-            var line = (string?)page?.Attribute(Style("page-layout-name")) is { } name && styles.PageLayouts.TryGetValue(name, out var layout) ? layout.Descendants(Style("footnote-sep")).FirstOrDefault() : null;
             var separator = new XElement(W + "p", new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "after", 0), new XAttribute(W + "line", 240), new XAttribute(W + "lineRule", "auto"))), new XElement(W + "r", new XElement(W + "separator")));
-            if (line != null && document.Ours && line.Attribute(W + "line") != null)
+            if (line != null && document.Ours)
                 separator.Element(W + "pPr")!.Element(W + "spacing")!.ReplaceAttributes(line.Attributes().Where(a => a.Name.Namespace == W));
-            else if (line != null && !byOffice)
+            else if (line != null)
             {
                 double Length(string said) => OdfUnits.Points((string?)line.Attribute(Style(said))) ?? 0;
                 var width = PageOf(page) is var p ? p.Width - p.Left - p.Right : 0;
+                if (sections[0].Columns == null && Columns(PageLook(page).Child(Style("columns")), width) is var columns && (int?)columns.Attribute(W + "num") is > 1 and var count)
+                    width = columns.Element(W + "col") is { } column ? (double)column.Attribute(W + "w")! / 20 : (width - (double)columns.Attribute(W + "space")! / 20 * (count - 1)) / count;
                 var free = width * (1 - Math.Clamp(OdfUnits.Percent((string?)line.Attribute(Style("rel-width"))) ?? 0.25, 0, 1));
                 var (left, right) = (string?)line.Attribute(Style("adjustment")) switch { "center" => (free / 2, free / 2), "right" => (free, 0.0), _ => (0.0, free) };
                 var thick = Length("width");
@@ -170,7 +180,7 @@ sealed partial class OdfWords
             XElement Rule(int id, string type, XElement content) => new(W + kind, new XAttribute(W + "type", type), new XAttribute(W + "id", id), content);
             var plain = new XElement(W + "p", new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "after", 0), new XAttribute(W + "line", 240), new XAttribute(W + "lineRule", "auto"))), new XElement(W + "r", new XElement(W + "continuationSeparator")));
             parts.Relate(Main, kind + "s", part);
-            parts.Add(part, Kind + kind + "s+xml", Root(kind + "s", Rule(-1, "separator", separator), Rule(0, "continuationSeparator", line != null && !byOffice && !separator.Descendants(W + "separator").Any() ? new XElement(separator) : plain), notes));
+            parts.Add(part, Kind + kind + "s+xml", Root(kind + "s", Rule(-1, "separator", separator), Rule(0, "continuationSeparator", line != null && !separator.Descendants(W + "separator").Any() ? new XElement(separator) : plain), notes));
         }
     }
 
@@ -249,6 +259,9 @@ sealed partial class OdfWords
                 (this.story, words, this.place, this.named, this.ground) = (story, story.words, place, named, ground);
                 holder = root;
             }
+
+            /// <summary>What was put into it so far does not stand in the paragraph itself: blanks at its start still count for nothing.</summary>
+            public void Begin() => space = true;
 
             /// <summary>The paragraph's content.</summary>
             public List<XElement> Finish()
@@ -560,7 +573,7 @@ sealed partial class OdfWords
             public void Mark(string name, IEnumerable<XElement> content)
             {
                 var id = ++words.marks;
-                holder.Add(new XElement(W + "bookmarkStart", new XAttribute(W + "id", id), new XAttribute(W + "name", words.MarkName(name))), content, new XElement(W + "bookmarkEnd", new XAttribute(W + "id", id)));
+                holder.Add(new XElement(W + "bookmarkStart", new XAttribute(W + "id", id), new XAttribute(W + "name", words.MarkName(name)), new XAttribute(OdfMarks.Called, name)), content, new XElement(W + "bookmarkEnd", new XAttribute(W + "id", id)));
             }
 
             void Begin(string name)
@@ -568,7 +581,7 @@ sealed partial class OdfWords
                 if (words.openMarks.ContainsKey(name))
                     return;
                 var id = words.openMarks[name] = ++words.marks;
-                holder.Add(new XElement(W + "bookmarkStart", new XAttribute(W + "id", id), new XAttribute(W + "name", words.MarkName(name))));
+                holder.Add(new XElement(W + "bookmarkStart", new XAttribute(W + "id", id), new XAttribute(W + "name", words.MarkName(name)), new XAttribute(OdfMarks.Called, name)));
             }
 
             void End(string name)
@@ -655,7 +668,7 @@ sealed partial class OdfWords
                 var kind = (string?)note.Attribute(Text("note-class")) == "endnote" ? "endnote" : "footnote";
                 var notes = kind == "footnote" ? words.footnotes : words.endnotes;
                 var label = (string?)note.Element(Text("note-citation"))?.Attribute(Text("label"));
-                var made = new XElement(W + kind);
+                var made = OdfMarks.Hand(note, new XElement(W + kind));
                 notes.Add(made);
                 var id = notes.Count;
                 made.SetAttributeValue(W + "id", id);
@@ -717,7 +730,7 @@ sealed partial class OdfWords
                 // Answers and what is settled go by the last paragraph of a comment.
                 said.Result[^1].SetAttributeValue(Wml.W14 + "paraId", paragraph);
                 var date = OdfProperties.Date((string?)note.Element(OdfNs.Dc + "date"));
-                words.comments.Add(new XElement(W + "comment", new XAttribute(W + "id", id), new XAttribute(W + "author", author), date != null ? new XAttribute(W + "date", date + "Z") : null, new XAttribute(W + "initials", initials), said.Result));
+                words.comments.Add(new XElement(W + "comment", note.Attributes(OdfMarks.Number), new XAttribute(W + "id", id), new XAttribute(W + "author", author), date != null ? new XAttribute(W + "date", date + "Z") : null, new XAttribute(W + "initials", initials), said.Result));
                 var parent = (string?)note.Attribute(OdfNs.Loext + "parent-name") is { } answered && words.commentNames.TryGetValue(answered, out var thread) ? thread.Paragraph : null;
                 words.threads.Add((paragraph, parent, (string?)note.Attribute(OdfNs.Loext + "resolved") == "true"));
                 holder.Add(new XElement(W + "commentRangeStart", new XAttribute(W + "id", id)));

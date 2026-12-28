@@ -135,6 +135,7 @@ sealed partial class OdtWriter
             var area = new XElement(Style(kind));
             if (parts.TryGetValue(type, out var part) && context.Load(part).Root is { } root)
             {
+                Hand(root, area);
                 var flow = new Flow(this, part, FlowKind.Header, width);
                 flow.Walk(root.Elements().ToList());
                 flow.Finish();
@@ -156,6 +157,7 @@ sealed partial class OdtWriter
             }
             var encoded = OdfStyles.Encode(shown);
             return new XElement(Style("master-page"), new XAttribute(Style("name"), encoded), encoded != shown ? new XAttribute(Style("display-name"), shown) : null, new XAttribute(Style("page-layout-name"), layout),
+                marking && section.Element?.Attribute(OdfMarks.Masters) is { } of ? new XAttribute(of) : null,
                 PageGround() is { } ground ? new XAttribute(OdfNs.Draw + "style-name", ground) : null, follows != null ? new XAttribute(Style("next-style-name"), follows) : null,
                 header ? Areas("header", section.Headers) : null, footer ? Areas("footer", section.Footers) : null);
         }
@@ -335,6 +337,7 @@ sealed partial class OdtWriter
         void OpenPart(string style)
         {
             var element = new XElement(Text("section"), new XAttribute(Text("style-name"), style), new XAttribute(Text("name"), "Section" + (++writer.parts).ToString(CultureInfo.InvariantCulture)));
+            writer.Hand(writer.SectionAt?.Element, element);
             Put(element);
             within = (element, style, Holder);
             Holder = element;

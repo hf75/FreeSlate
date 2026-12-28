@@ -45,7 +45,7 @@ sealed partial class OdfWords
         var key = (list, Relative(list) ? Math.Round(size, 1) : 0, hangs);
         if (numberings.TryGetValue(key, out var known))
             return known;
-        var result = Made(new XElement(W + "abstractNum"), [.. Enumerable.Range(1, 9).Select(l => LevelOf(list, l))]);
+        var result = Made(new XElement(W + "abstractNum", new XAttribute(OdfMarks.Called, list.Name.LocalName == "outline-style" ? "Outline" : (string?)list.Attribute(Style("name")) ?? "")), [.. Enumerable.Range(1, 9).Select(l => LevelOf(list, l))]);
         for (var i = 0; i < 9; i++)
             result.Counts[i] = result.Levels[i]?.Element is { } element && element.Name.LocalName is "list-level-style-number" or "outline-level-style" && FormatOf((string?)element.Attribute(Style("num-format"))).Format != "none";
         for (var i = 0; i < 9; i++)

@@ -1054,7 +1054,7 @@ public sealed partial class WordDocument : IEditableDocument
         static string Plain(IEnumerable<XElement> elements) => string.Concat(elements.Select(e =>
         {
             var copy = new XElement(e);
-            foreach (var id in copy.DescendantsAndSelf().Attributes().Where(a => a.Name.LocalName.StartsWith("rsid", StringComparison.Ordinal) || a.Name.LocalName is "paraId" or "textId").ToList())
+            foreach (var id in copy.DescendantsAndSelf().Attributes().Where(a => a.Name.LocalName.StartsWith("rsid", StringComparison.Ordinal) || a.Name.LocalName is "paraId" or "textId" || a.Name == Odf.OdfMarks.Number).ToList())
                 id.Remove();
             return copy.ToString(SaveOptions.DisableFormatting);
         }));
@@ -1660,13 +1660,31 @@ public sealed partial class WordDocument : IEditableDocument
     }
 
     /// <summary>Writes the document as DOCX (see OpcPackage.Save), without what editing left unnamed (see Unnamed).</summary>
-    public void Save(Stream output)
+    public void Save(Stream output) => Save(output, marks: false);
+
+    /// <param name="marks">Whether the parts of a document read from OpenDocument keep what says which piece of that file each is (see Odf/OdfMarks).</param>
+    void Save(Stream output, bool marks)
     {
         var main = Spliced(whole, islands);
         package.Replace(context.MainPart, main);
         var changes = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
         Unnamed(new PartText(main).Text, changes);
-        package.Save(output, PackageSignatures.Settled(package, changes));
+        var settled = PackageSignatures.Settled(package, changes) ?? changes;
+        if (!marks)
+            Unmarked(settled);
+        package.Save(output, settled);
+    }
+
+    /// <summary>What says which piece of a file of OpenDocument each is taken out of a save, among the changes.</summary>
+    void Unmarked(Dictionary<string, byte[]?> changes)
+    {
+        if (package.Foreign == null)
+            return;
+        foreach (var part in package.PartNames.Where(n => n.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)).ToList())
+        {
+            if ((changes.TryGetValue(part, out var now) ? now : package.ReadBytes(part)) is { } bytes && Odf.OdfMarks.Without(bytes) is { } plain)
+                changes[part] = plain;
+        }
     }
 
     /// <summary>Whether the file has digital signatures, which a document saved changed loses, as in Word: a host asks before the first change.</summary>
@@ -1779,6 +1797,18 @@ public sealed partial class WordDocument : IEditableDocument
             throw new NotSupportedException("A text is saved as a text of OpenDocument, not as a presentation, a drawing, a spreadsheet, a database or a page of the web.");
         if (flat && !string.IsNullOrEmpty(password))
             throw new NotSupportedException("An OpenDocument file that is one XML document cannot be encrypted.");
+        // What was read from such a file is that file, with what was changed since.
+        if (package.Foreign != null)
+        {
+            using var now = new MemoryStream();
+            Save(now, marks: true);
+            if (Odf.OdfMerge.Save(package, now.ToArray(), kind, template, flat, password, bytes =>
+            {
+                using var one = new Docx.DocumentContext(OpcPackage.Open(bytes), fonts) { Culture = culture };
+                return Odf.OdtWriter.Write(one, kind, template: false, password: null, marking: true);
+            }) is { } merged)
+                return merged;
+        }
         // Read afresh from what a DOCX file of it holds: the document itself stays as it is.
         using var written = new Docx.DocumentContext(OpcPackage.Open(ToArray()), fonts) { Culture = culture };
         var file = Odf.OdtWriter.Write(written, alone ? Odf.OdfKind.Text : kind, template && !alone, flat || alone ? null : password);

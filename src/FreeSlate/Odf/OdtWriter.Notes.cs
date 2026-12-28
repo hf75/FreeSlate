@@ -110,7 +110,7 @@ sealed partial class OdtWriter
     sealed partial class Flow
     {
         /// <summary>A change: what it did, by whom and when.</summary>
-        sealed record Change(string Kind, string? Author, string? Date);
+        sealed record Change(string Kind, string? Author, string? Date, string? Called);
 
         readonly bool tracks;
 
@@ -126,15 +126,15 @@ sealed partial class OdtWriter
         /// <summary>The paragraphs of texts taken away that look like the one they were taken from.</summary>
         readonly List<XElement> plain = [];
 
-        static Change ChangeOf(string kind, XElement e) => new(kind, e.Attr("author"), DateOf(e.Attr("date")));
+        Change ChangeOf(string kind, XElement e) => new(kind, e.Attr("author"), DateOf(e.Attr("date")), writer.CalledOf(e)?.Value);
 
         static XElement Kinded(Change change, params object?[] content) => new(Text(change.Kind), new XElement(OdfNs.Office + "change-info", new XElement(OdfNs.Dc + "creator", change.Author ?? ""),
             change.Date != null ? new XElement(OdfNs.Dc + "date", change.Date) : null), content);
 
-        string Region(params object?[] content)
+        string Region(string? called, params object?[] content)
         {
             var id = "ct" + (writer.regions.Count + 1).ToString(CultureInfo.InvariantCulture);
-            writer.regions.Add(new XElement(Text("changed-region"), new XAttribute(OdfNs.Xml + "id", id), new XAttribute(Text("id"), id), content));
+            writer.regions.Add(new XElement(Text("changed-region"), new XAttribute(OdfNs.Xml + "id", id), new XAttribute(Text("id"), id), called != null ? new XAttribute(OdfMarks.Called, called) : null, content));
             return id;
         }
 
@@ -154,7 +154,7 @@ sealed partial class OdtWriter
                 open = null;
                 if (wanted == null)
                     return;
-                var id = Region(Kinded(wanted));
+                var id = Region(wanted.Called, Kinded(wanted));
                 line.Note(ChangeMark("change-start", id));
                 open = (wanted, id);
             }
@@ -196,7 +196,7 @@ sealed partial class OdtWriter
             plain.Add(quiet.Paragraph);
             var region = Kinded(change, quiet.Paragraph);
             // The last kind stands outermost: what was inserted first and taken away then.
-            var mark = ChangeMark("change", Region(region, inserted != null ? Kinded(inserted) : null));
+            var mark = ChangeMark("change", Region(change.Called, region, inserted != null ? Kinded(inserted) : null));
             var before = inserted;
             inserted = null;
             line.Stand(mark);
@@ -268,9 +268,9 @@ sealed partial class OdtWriter
             var tab = !hanging ? null : flow.Root.DescendantsAndSelf().FirstOrDefault(e => e.Name == Text("p") || e.Name == Text("h")) is { } first ? First(first) : null;
             if (tab?.Name == Text("tab"))
                 tab.Remove();
-            line.Put(style, new XElement(Text("note"), new XAttribute(Text("id"), NoteName(endnote, id)), new XAttribute(Text("note-class"), endnote ? "endnote" : "footnote"),
+            line.Put(style, writer.Hand(note, new XElement(Text("note"), new XAttribute(Text("id"), NoteName(endnote, id)), new XAttribute(Text("note-class"), endnote ? "endnote" : "footnote"),
                 new XElement(Text("note-citation"), sign != null ? new XAttribute(Text("label"), sign) : null, sign ?? number),
-                new XElement(Text("note-body"), hanging && tab?.Name != Text("tab") ? new XAttribute(W + "tab", 0) : null, flow.Root.Nodes())));
+                new XElement(Text("note-body"), hanging && tab?.Name != Text("tab") ? new XAttribute(W + "tab", 0) : null, flow.Root.Nodes()))));
 
             // What its text begins with.
             static XNode? Begins(XElement within) => within.Nodes().FirstOrDefault(n => n is XText || n is XElement e && !e.Name.LocalName.StartsWith("bookmark", StringComparison.Ordinal));
@@ -294,7 +294,7 @@ sealed partial class OdtWriter
             {
                 case "bookmarkStart" when e.Attr("name") is { Length: > 0 } name && !name.StartsWith("_GoBack", StringComparison.Ordinal) && writer.Ends(Part, e, id) && writer.marked.Add(name):
                     writer.marks[(Part, id)] = name;
-                    line.Note(new XElement(Text("bookmark-start"), new XAttribute(Text("name"), name)));
+                    line.Note(new XElement(Text("bookmark-start"), new XAttribute(Text("name"), name), writer.CalledOf(e)));
                     break;
                 case "bookmarkEnd" when writer.marks.Remove((Part, id), out var name):
                     if (line.Holder.LastNode is XElement last && last.Name == Text("bookmark-start") && (string?)last.Attribute(Text("name")) == name)
@@ -330,9 +330,9 @@ sealed partial class OdtWriter
             var flow = new Flow(writer, writer.commentsPart!, FlowKind.Comment, 200);
             flow.Walk(comment.Elements());
             flow.Finish();
-            line.Note(new XElement(OdfNs.Office + "annotation", new XAttribute(OdfNs.Office + "name", id), done ? new XAttribute(Loext("resolved"), "true") : null, parent != null ? new XAttribute(Loext("parent-name"), parent) : null,
+            line.Note(writer.Hand(comment, new XElement(OdfNs.Office + "annotation", new XAttribute(OdfNs.Office + "name", id), done ? new XAttribute(Loext("resolved"), "true") : null, parent != null ? new XAttribute(Loext("parent-name"), parent) : null,
                 new XElement(OdfNs.Dc + "creator", comment.Attr("author") ?? ""), DateOf(comment.Attr("date")) is { } date ? new XElement(OdfNs.Dc + "date", date) : null,
-                comment.Attr("initials") is { Length: > 0 } initials ? new XElement(OdfNs.Meta + "creator-initials", initials) : null, flow.Root.Nodes()));
+                comment.Attr("initials") is { Length: > 0 } initials ? new XElement(OdfNs.Meta + "creator-initials", initials) : null, flow.Root.Nodes())));
         }
     }
 

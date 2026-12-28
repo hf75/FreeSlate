@@ -80,6 +80,17 @@ sealed class OdfOutput(string mediaType, int depth = 0, string prefix = "")
     /// <summary>Whether what is written now stands on a master page.</summary>
     public bool OnMaster { get; set; }
 
+    /// <summary>Whether what is written says what it was read from, for <see cref="OdfMerge"/>.</summary>
+    public bool Marking { get; init; }
+
+    /// <summary>What is written of something, with what tells what that was read from.</summary>
+    public XElement Told(XElement made, params XElement[] of)
+    {
+        if (Marking)
+            OdfMarks.Tell(made, of);
+        return made;
+    }
+
     /// <summary>The automatic styles of the part that is written now.</summary>
     public OdfStyleBook Styles => OnMaster ? MasterPages : Pages;
 

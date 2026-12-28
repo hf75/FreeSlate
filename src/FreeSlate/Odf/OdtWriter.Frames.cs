@@ -129,7 +129,10 @@ sealed partial class OdtWriter
                 if (!inline && (drawing.Name != Drawings.Wp + "anchor" || Hidden(drawing)) || Frame(drawing, line, format, inline) is not { } made)
                     continue;
                 if (e.Name == W + "object")
+                {
                     Hold(e, made);
+                    writer.Hand(e, made);
+                }
                 if (inline)
                     line.Put(style, made);
                 else
@@ -230,6 +233,7 @@ sealed partial class OdtWriter
             var frame = made;
             while (frame.Name == Draw("a") && frame.Elements().FirstOrDefault() is { } inner)
                 frame = inner;
+            writer.Hand(drawing, frame);
             if (inline)
             {
                 frame.SetAttributeValue(Text("anchor-type"), "as-char");
@@ -413,7 +417,7 @@ sealed partial class OdtWriter
         {
             if (Kind is not (FlowKind.Body or FlowKind.Header) || p.Child("pPr").Child("sectPr") != null || PlaceOf(p) is not { } place)
                 return false;
-            if (place.Attr("dropCap") == "drop" && place.Number("lines") is >= 2 and <= 10 && string.Concat(p.Descendants(W + "t").Select(t => t.Value)).Length is > 0 and < 10
+            if (place.Attr("dropCap") == "drop" && place.Number("lines") is >= 2 and <= 10 && string.Concat(p.Descendants(W + "t").Select(t => t.Value)).Length is > 0 and < 32
                 && !p.Descendants().Any(e => e.Name.LocalName is "drawing" or "pict" or "object" or "br" or "tab" or "fldChar"))
             {
                 EndFrame();
@@ -611,8 +615,9 @@ sealed partial class OdtWriter
                 new XAttribute(Style("horizontal-pos"), "center"), new XAttribute(Style("horizontal-rel"), "paragraph-content")));
             var letter = format.Clone();
             letter.Size = size;
-            line.Put(line.SpanOf(writer.Letters(letter), null), new XElement(Draw("frame"), new XAttribute(Draw("style-name"), style), new XAttribute(Draw("name"), writer.FrameName(null, "Formula")), new XAttribute(Text("anchor-type"), "as-char"),
-                new XAttribute(Svg("y"), Points(-above)), new XAttribute(Svg("width"), Points(Math.Max(1, width))), new XAttribute(Svg("height"), Points(Math.Max(1, above + below))), new XElement(Draw("object"), OdfOutput.Link(place))));
+            var frame = new XElement(Draw("frame"), new XAttribute(Draw("style-name"), style), new XAttribute(Draw("name"), writer.FrameName(null, "Formula")), new XAttribute(Text("anchor-type"), "as-char"),
+                new XAttribute(Svg("y"), Points(-above)), new XAttribute(Svg("width"), Points(Math.Max(1, width))), new XAttribute(Svg("height"), Points(Math.Max(1, above + below))), new XElement(Draw("object"), OdfOutput.Link(place)));
+            line.Put(line.SpanOf(writer.Letters(letter), null), writer.Hand(e.Attribute(OdfMarks.Number) != null ? e : maths[0], frame, e));
         }
     }
 }

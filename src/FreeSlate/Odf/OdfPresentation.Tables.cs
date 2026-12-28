@@ -25,6 +25,7 @@ sealed partial class OdfPresentation
                 columns.Add((OdfUnits.Points(look[OdfNs.Style + "column-width"]) ?? 0, Told(column, "default-cell-style-name")));
         }
         var rows = new List<(double Height, List<Cell?> Cells)>();
+        var sources = new List<XElement>();
         foreach (var row in Flat(table, "table-row"))
         {
             var look = styles.Look("table-row", Told(row, "style-name"), "table-row", sheet.Master);
@@ -40,6 +41,7 @@ sealed partial class OdfPresentation
                     }
                 }
                 rows.Add((OdfUnits.Points(look[OdfNs.Style + "row-height"] ?? look[OdfNs.Style + "min-row-height"]) ?? 0, cells));
+                sources.Add(row);
             }
         }
         var wide = Math.Max(columns.Count, rows.Count == 0 ? 0 : rows.Max(r => r.Cells.Count));
@@ -142,7 +144,8 @@ sealed partial class OdfPresentation
                 Known = level => common[Math.Clamp(level, 0, 8)] is var known && office != null ? (known.Paragraph, new XElement(A + "rPr")) : known, Styled = office != null,
             };
             var body = new XElement(A + "txBody", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), text.Paragraphs(cell.Element, place));
-            return new XElement(A + "tc", cell.Columns > 1 ? new XAttribute("gridSpan", Math.Min(cell.Columns, wide - column)) : null, cell.Rows > 1 ? new XAttribute("rowSpan", Math.Min(cell.Rows, rows.Count - row)) : null, body, properties);
+            var made = new XElement(A + "tc", cell.Columns > 1 ? new XAttribute("gridSpan", Math.Min(cell.Columns, wide - column)) : null, cell.Rows > 1 ? new XAttribute("rowSpan", Math.Min(cell.Rows, rows.Count - row)) : null, body, properties);
+            return marking ? OdfMarks.Hand(cell.Element, made) : made;
         }
         var turned0 = styles.Look("table", Told(table, "style-name"), "table", sheet.Master)[OdfNs.Style + "writing-mode"] is "rl-tb" or "rl";
         var result = new XElement(A + "tbl",
@@ -150,6 +153,12 @@ sealed partial class OdfPresentation
                 bandRows ? new XAttribute("bandRow", 1) : null, bandColumns ? new XAttribute("bandCol", 1) : null, office != null ? new XElement(A + "tableStyleId", office) : null),
             new XElement(A + "tblGrid", columns.Select(c => new XElement(A + "gridCol", new XAttribute("w", OdfUnits.Emu(c.Width > 0 ? c.Width : column0))))),
             rows.Select((r, i) => new XElement(A + "tr", new XAttribute("h", OdfUnits.Emu(r.Height > 0 ? r.Height : row0)), Enumerable.Range(0, wide).Select(c => Drawn(c < r.Cells.Count ? r.Cells[c] : new Cell(new XElement(OdfNs.Table + "table-cell"), i, c, 1, 1, null), i, c)))));
+        if (marking)
+        {
+            OdfMarks.Hand(table, result);
+            foreach (var (made, source) in result.Elements(A + "tr").Zip(sources))
+                OdfMarks.Hand(source, made);
+        }
         return GraphicFrame(frame, sheet, click, held, place with { Turn = 0 }, "Table", "http://schemas.openxmlformats.org/drawingml/2006/table", result);
     }
 

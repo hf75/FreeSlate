@@ -557,7 +557,21 @@ public sealed partial class PresentationDocument : IEditableDocument
     public bool LayOut(int pages = 0) => false;
 
     /// <summary>Writes the presentation as PPTX (see OpcPackage.Save).</summary>
-    public void Save(Stream output) => package.Save(output, PackageSignatures.Settled(package));
+    public void Save(Stream output)
+    {
+        var settled = PackageSignatures.Settled(package);
+        // What says which piece of a file of OpenDocument each is stays out of it.
+        if (package.Foreign != null)
+        {
+            settled ??= new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
+            foreach (var part in package.PartNames.Where(n => n.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)).ToList())
+            {
+                if ((settled.TryGetValue(part, out var now) ? now : package.ReadBytes(part)) is { } bytes && Odf.OdfMarks.Without(bytes) is { } plain)
+                    settled[part] = plain;
+            }
+        }
+        package.Save(output, settled);
+    }
 
     /// <summary>Whether the file has digital signatures, which a presentation saved changed loses, as in PowerPoint: a host asks before the first change.</summary>
     public bool IsSigned => PackageSignatures.Any(package);
@@ -619,6 +633,18 @@ public sealed partial class PresentationDocument : IEditableDocument
         var alone = kind is Odf.OdfKind.Formula or Odf.OdfKind.Chart or Odf.OdfKind.Image;
         if (!alone && kind is not (Odf.OdfKind.Presentation or Odf.OdfKind.Drawing))
             throw new NotSupportedException("A presentation is saved as a presentation or a drawing of OpenDocument, not as a text, a spreadsheet or a database.");
+        // What was read from such a file is that file, with what was changed since.
+        if (package.Foreign != null && !(flat && !string.IsNullOrEmpty(password)))
+        {
+            using var now = new MemoryStream();
+            package.Save(now, PackageSignatures.Settled(package));
+            if (Odf.OdfMerge.Save(package, now.ToArray(), kind, template, flat, password, bytes =>
+            {
+                using var one = new PresentationContext(OpcPackage.Open(bytes), fonts, carriedFirst) { Culture = context.Culture };
+                return Odf.OdpWriter.Write(one, kind == Odf.OdfKind.Drawing, template: false, password: null, marking: true);
+            }) is { } merged)
+                return merged;
+        }
         // Read afresh from the package: what is drawn of the slides meanwhile stays as it is.
         var file = Odf.OdpWriter.Write(new PresentationContext(package, fonts, carriedFirst) { Culture = context.Culture }, kind != Odf.OdfKind.Presentation, template && !alone, flat || alone ? null : password);
         if (alone)
@@ -671,7 +697,7 @@ public sealed partial class PresentationDocument : IEditableDocument
     void Refit(Slide slide, uint shape)
     {
         var index = slides.IndexOf(slide);
-        var renderer = new SlideRenderer(new SlideContext(context, slide.Part, index + 1), paint) { Refitting = new HashSet<uint> { shape } };
+        var renderer = new SlideRenderer(new SlideContext(context, slide.Part, index + 1), paint) { Refitting = new HashSet<uint> { shape }, RefittingFinely = context.OpenDocument };
         var (width, height, items) = renderer.Scene();
         if (!renderer.Fitted.TryGetValue(shape, out var fit))
             return;

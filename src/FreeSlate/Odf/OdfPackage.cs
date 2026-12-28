@@ -35,6 +35,7 @@ sealed class OdfPackage : IDisposable
     readonly Dictionary<string, string> types = new(StringComparer.Ordinal);
     readonly OdfCrypto.Keys? keys;
     readonly byte[]? flat;
+    byte[] raw = [];
     long unpacked;
 
     OdfPackage(byte[] flat) => this.flat = flat;
@@ -154,7 +155,7 @@ sealed class OdfPackage : IDisposable
     {
         ArgumentNullException.ThrowIfNull(bytes);
         if (IsFlat(bytes))
-            return new OdfPackage(bytes);
+            return new OdfPackage(bytes) { raw = bytes };
         if (bytes is not [(byte)'P', (byte)'K', ..])
             throw new InvalidDataException("The file is no OpenDocument file: it is not a ZIP archive.");
         ZipArchive zip;
@@ -169,7 +170,7 @@ sealed class OdfPackage : IDisposable
         OdfPackage? package = null;
         try
         {
-            package = new OdfPackage(zip, password);
+            package = new OdfPackage(zip, password) { raw = bytes };
             if (package.seals.ContainsKey(WholeName))
             {
                 var inner = package.Read(WholeName);
@@ -273,6 +274,101 @@ sealed class OdfPackage : IDisposable
 
     /// <summary>An entry's bytes, null where the package does not have it.</summary>
     public byte[]? TryRead(string name) => Exists(name) ? Read(name) : null;
+
+    /// <summary>The file as it is without a password.</summary>
+    public byte[] Plain() => keys == null ? raw : Again(new Dictionary<string, byte[]?>(), []);
+
+    /// <summary>
+    /// The package once more, with some of its entries changed: all others stay as they are and where they are, with what the manifest
+    /// says of them. A signature of the document is no longer one then and goes.
+    /// </summary>
+    /// <param name="changed">New bytes by entry; null for an entry that goes.</param>
+    /// <param name="added">What comes to it: entries, and folders that are documents of their own (without bytes).</param>
+    /// <param name="mediaType">What kind of document it becomes, where that changes.</param>
+    public byte[] Again(IReadOnlyDictionary<string, byte[]?> changed, IReadOnlyCollection<(string Name, string Type, byte[]? Bytes)> added, string? mediaType = null, string? password = null)
+    {
+        var m = OdfNs.Manifest;
+        XElement? manifest = null;
+        try
+        {
+            manifest = Exists(ManifestName) ? Xml(Read(ManifestName)).Root : null;
+        }
+        catch (XmlException)
+        {
+            // One that cannot be read is written anew.
+        }
+        manifest ??= new XElement(m + "manifest", new XAttribute(XNamespace.Xmlns + "manifest", m.NamespaceName), new XAttribute(m + "version", OdfPackageWriter.Version),
+            Names.Where(n => n != MimeName && n != ManifestName).Prepend("/").Select(n => new XElement(m + "file-entry", new XAttribute(m + "full-path", n), new XAttribute(m + "media-type", n == "/" ? MediaType ?? "" : ""))));
+        const string Signature = "META-INF/documentsignatures.xml";
+        bool Goes(string name) => name == Signature || changed.TryGetValue(name, out var bytes) && bytes == null;
+        var said = new Dictionary<string, XElement>(StringComparer.Ordinal);
+        foreach (var file in manifest.Elements(m + "file-entry").ToList())
+        {
+            var path = (string?)file.Attribute(m + "full-path") ?? "";
+            if (path.Length > 1 && !path.EndsWith('/') && (!Exists(path) || Goes(path)) || path.EndsWith('/') && path.Length > 1 && changed.TryGetValue(path, out var folder) && folder == null)
+            {
+                if (file.PreviousNode is XText blank && string.IsNullOrWhiteSpace(blank.Value))
+                    blank.Remove();
+                file.Remove();
+                continue;
+            }
+            file.Elements(m + "encryption-data").Remove();
+            file.Attributes(m + "size").Remove();
+            said.TryAdd(path, file);
+        }
+        if (mediaType != null && said.TryGetValue("/", out var whole))
+            whole.SetAttributeValue(m + "media-type", mediaType);
+        XElement Said(string name, string type)
+        {
+            if (said.TryGetValue(name, out var known))
+                return known;
+            var entry = new XElement(m + "file-entry", new XAttribute(m + "full-path", name), name.EndsWith('/') ? new XAttribute(m + "version", OdfPackageWriter.Version) : null, new XAttribute(m + "media-type", type));
+            manifest.Add(entry);
+            return said[name] = entry;
+        }
+        foreach (var (name, type, _) in added)
+            Said(name, type);
+        var (key, salt) = string.IsNullOrEmpty(password) ? (null, null) : OdfCrypto.NewKey(password);
+        if (key != null && (string?)manifest.Attribute(m + "version") is null or "1.0" or "1.1")
+            manifest.SetAttributeValue(m + "version", "1.2");
+        using var buffer = new MemoryStream();
+        using (var again = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            void Put(string name, byte[] bytes, bool stored, DateTimeOffset time)
+            {
+                if (key != null && name != MimeName && !name.StartsWith("META-INF/", StringComparison.Ordinal))
+                {
+                    var (data, sealing) = OdfCrypto.Close(key, salt!, bytes);
+                    Said(name, TypeOf(name)).Add(new XAttribute(m + "size", bytes.Length), sealing);
+                    (bytes, stored) = (data, true);
+                }
+                var entry = again.CreateEntry(name, stored ? CompressionLevel.NoCompression : CompressionLevel.Optimal);
+                entry.LastWriteTime = time;
+                using var stream = entry.Open();
+                stream.Write(bytes);
+            }
+            var usual = new DateTimeOffset(1980, 1, 1, 0, 0, 0, TimeSpan.Zero);
+            if (Exists(MimeName) || mediaType != null)
+                Put(MimeName, mediaType != null ? Encoding.ASCII.GetBytes(mediaType) : Read(MimeName), stored: true, usual);
+            var late = usual;
+            foreach (var (name, entry) in entries)
+            {
+                if (name == MimeName || Goes(name))
+                    continue;
+                if (name == ManifestName)
+                    late = entry.LastWriteTime;
+                else
+                    Put(name, changed.GetValueOrDefault(name) ?? Read(name), entry.CompressedLength == entry.Length, entry.LastWriteTime);
+            }
+            foreach (var (name, type, bytes) in added)
+            {
+                if (bytes != null)
+                    Put(name, bytes, type.StartsWith("image/", StringComparison.Ordinal) && !type.Contains("svg", StringComparison.Ordinal) && !type.Contains("bmp", StringComparison.Ordinal), usual);
+            }
+            Put(ManifestName, OdfPackageWriter.Bytes(manifest), stored: false, late);
+        }
+        return buffer.ToArray();
+    }
 
     /// <summary>A document that lies in a folder of the package, "Object 1/", as a file of its own.</summary>
     public byte[] Part(string folder)

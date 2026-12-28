@@ -31,9 +31,27 @@ sealed partial class OdtWriter
     /// <summary>Whether it is a master text, which brings the texts of others together.</summary>
     readonly bool global;
 
-    OdtWriter(DocumentContext context, OdfKind kind, bool template, int depth)
+    /// <summary>Whether what is written says what it was read from (see <see cref="OdfMarks"/>).</summary>
+    readonly bool marking;
+
+    /// <summary>Hands the number of a piece of the document on to what is written for it, with what tells whether it is still the same, where that is asked for.</summary>
+    /// <param name="all">What tells it, where that is more than what has the number.</param>
+    T Hand<T>(XElement? from, T made, XElement? all = null) where T : XElement?
     {
-        (this.context, global) = (context, kind == OdfKind.Master);
+        if (!marking || from == null || made == null)
+            return made;
+        OdfMarks.Tell(made, [all ?? from]);
+        if (all != null)
+            made.SetAttributeValue(OdfMarks.Number, (string?)from.Attribute(OdfMarks.Number));
+        return made;
+    }
+
+    /// <summary>The name a style, mark or change had in the file the document was read from, where that is asked for.</summary>
+    XAttribute? CalledOf(XElement? from) => marking && from?.Attribute(OdfMarks.Called) is { } called ? new XAttribute(called) : null;
+
+    OdtWriter(DocumentContext context, OdfKind kind, bool template, int depth, bool marking)
+    {
+        (this.context, global, this.marking) = (context, kind == OdfKind.Master, marking);
         output = new OdfOutput(MediaType + (global ? "-master" : "") + (template ? "-template" : ""), depth);
         (styles, fonts, reader, drawings) = (context.Styles, new RunStyles(context), new ModelReader(context), new Drawings(context, context.Culture));
         foreach (var font in context.Related("fontTable")?.Root?.Elements(W + "font") ?? [])
@@ -46,7 +64,9 @@ sealed partial class OdtWriter
 
     /// <summary>A document as a package of OpenDocument.</summary>
     /// <param name="depth">How many documents it stands within.</param>
-    public static byte[] Write(DocumentContext context, OdfKind kind, bool template, string? password, int depth = 0) => new OdtWriter(context, kind, template, depth).Write(password);
+    /// <param name="marking">Whether what is written says what it was read from, for <see cref="OdfMerge"/>.</param>
+    public static byte[] Write(DocumentContext context, OdfKind kind, bool template, string? password, int depth = 0, bool marking = false) =>
+        new OdtWriter(context, kind, template, depth, marking).Write(password);
 
     byte[] Write(string? password)
     {
@@ -230,7 +250,7 @@ sealed partial class OdtWriter
             var next = style.Next is { } follows && follows != style.Id && shown.TryGetValue(follows, out var after) ? after.Name : null;
             var twin = style.Element.Child("link").Val() is { } link && byLetters.TryGetValue(link, out var other) ? other.Name : null;
             var list = listed is var (n, l) ? listed == parent?.Listed ? null : (ListOf(n), l + 1) : parent?.Listed != null ? ("", 0) : ((string?, int)?)null;
-            var element = Defined("paragraph", name, encoded, parent != null ? new XAttribute(Style("parent-style-name"), parent.Name) : null, next != null ? new XAttribute(Style("next-style-name"), next) : null,
+            var element = Defined("paragraph", name, encoded, CalledOf(style.Element), parent != null ? new XAttribute(Style("parent-style-name"), parent.Name) : null, next != null ? new XAttribute(Style("next-style-name"), next) : null,
                 twin != null ? new XAttribute(Loext("linked-style-name"), twin) : null, own.OutlineLevel is not null ? new XAttribute(Style("default-outline-level"), outline?.ToString(CultureInfo.InvariantCulture) ?? "") : null,
                 list is var (listName, _) ? new XAttribute(Style("list-style-name"), listName ?? "") : null, list is (_, > 0) deeper ? new XAttribute(Loext("list-level"), deeper.Item2) : null,
                 KindOf(style) is { } kind ? new XAttribute(Style("class"), kind) : null,
@@ -252,7 +272,7 @@ sealed partial class OdtWriter
             var (name, encoded) = byLetters[style.Id];
             var said = LettersOf(style.Id);
             letters[style.Id] = (encoded, said);
-            output.Common.Add(Defined("text", name, encoded, parent != null ? new XAttribute(Style("parent-style-name"), parent) : null,
+            output.Common.Add(Defined("text", name, encoded, CalledOf(style.Element), parent != null ? new XAttribute(Style("parent-style-name"), parent) : null,
                 style.Element.Child("semiHidden").OnOff() == true && style.Element.Child("unhideWhenUsed").OnOff() != true ? new XAttribute(Loext("hidden"), "true") : null,
                 (parent != null ? said.Less(LettersOf(style.BasedOn!)) : said).Element(Style("text-properties"))));
         }

@@ -255,9 +255,9 @@ sealed class OdfTextWriter(OdfOutput output)
         var (outline, painted) = (run.Outline, run.Painted);
         var hollow = outline != null && (run.Hollow || painted == null && run.Color is { R: > 0.97, G: > 0.97, B: > 0.97 });
         var color = hollow && Fill.MainColor(outline!.Fill) is { } line ? line : painted != null && OdfPaintWriter.Mean(painted) is { } mean ? mean : run.Color;
+        // A color goes with how much of it is seen: that of a style below it may be none.
         Say(Fo("color"), color.ToHex());
-        if (color.A < 0.9995)
-            Say(OdfNs.Loext + "opacity", OdfUnits.PercentText(color.A));
+        Say(OdfNs.Loext + "opacity", color.A < 0.9995 ? OdfUnits.PercentText(color.A) : "100%");
         Say(Style("text-outline"), hollow ? "true" : "false");
         var (style, type, width) = Underline(run.Underline);
         Say(Style("text-underline-style"), style);
@@ -333,7 +333,7 @@ sealed class OdfTextWriter(OdfOutput output)
         // An empty last line is as high as the paragraph's own letters.
         var broken = paragraph.Holder.Elements().LastOrDefault(e => e.Name.LocalName is "r" or "fld" or "br" or "m") is { Name.LocalName: "br" };
         var style = output.Styles.Style("paragraph", Properties(paragraph, first.Size, listed), Properties(paragraph.Speaks && !broken ? first : paragraph.End));
-        var result = new XElement(Text("p"), new XAttribute(Text("style-name"), style));
+        var result = output.Told(new XElement(Text("p"), new XAttribute(Text("style-name"), style)), paragraph.Holder);
         var spaced = true;
         foreach (var part in paragraph.Holder.Elements())
         {

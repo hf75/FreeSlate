@@ -89,7 +89,7 @@ sealed partial class OdfPresentation
             }
             parts.Relate(master.Part, "theme", master.Theme);
             parts.Add(master.Theme, ThemeKind, Theme(master));
-            parts.Add(master.Part, Kind + "slideMaster+xml", Root("sldMaster", new XElement(P + "cSld", Painted(background), Tree(shapes)), Mapping(), ids, TextStyles(master)));
+            parts.Add(master.Part, Kind + "slideMaster+xml", Root("sldMaster", new XAttribute(OdfMarks.Called, master.Name), new XElement(P + "cSld", Painted(background), Tree(shapes)), Mapping(), ids, TextStyles(master)));
         }
         var root = Root("presentation", FirstNumber(pages) is var first && first != 1 ? new XAttribute("firstSlideNum", first) : null, new XAttribute("saveSubsetFonts", 1), list);
         if (notesMaster != null)
@@ -168,6 +168,7 @@ sealed partial class OdfPresentation
                 shapes.Add(Empty(sheet, new Holder { Type = holder.Type, Index = holder.Type switch { "dt" => 10, "ftr" => 11, _ => 12 }, Levels = holder.Levels }, null, holder.Levels));
         }
         parts.Add(layout.Part, Kind + "slideLayout+xml", Root("sldLayout", layout.Type != null ? new XAttribute("type", layout.Type) : null, new XAttribute("preserve", 1), hides ? new XAttribute("showMasterSp", 0) : null,
+            new XAttribute(OdfMarks.Called, (string?)layout.Page?.Attribute(OdfNs.Style + "name") ?? master.Name), new XAttribute(OdfMarks.Masters, layout.Arrangement ?? ""),
             new XElement(P + "cSld", new XAttribute("name", layout.Name), background != null ? Painted(background) : null, Tree(shapes)), new XElement(P + "clrMapOvr", new XElement(A + "masterClrMapping"))));
     }
 

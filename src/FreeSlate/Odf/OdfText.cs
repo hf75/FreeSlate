@@ -56,6 +56,9 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
     /// <summary>What an object that stands in a line becomes there; null for none. It is given a maker of the look the letters around it have.</summary>
     public Func<XElement, Func<XElement>, XElement?>? Held { get; set; }
 
+    /// <summary>Whether paragraphs say which ones of the file they were made of (see <see cref="OdfMarks"/>).</summary>
+    public bool Marking { get; set; }
+
     static XName Fo(string name) => OdfNs.Fo + name;
     static XName Style(string name) => OdfNs.Style + name;
     static XName Text(string name) => OdfNs.Text + name;
@@ -561,7 +564,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
                 equation.ReplaceWith(new XElement(OdfMath.M + "oMathPara", equation));
             result.Add(made);
             result.Add(Less(text.Run(A + "endParaRPr", runs.Rest ?? look, place, runs.Last), known?.Run));
-            Result.Add(result);
+            Result.Add(text.Marking ? OdfMarks.Hand(p, result) : result);
         }
 
         /// <summary>

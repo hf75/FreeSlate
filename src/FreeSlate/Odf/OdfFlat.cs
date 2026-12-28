@@ -20,6 +20,7 @@ static class OdfFlat
         // An object that is no document of its own kind, as a formula, is its content alone.
         if (content.Name != OdfNs.Office + "document-content")
             return Filled(content, package, folder);
+        Apart(styles, content);
         IEnumerable<XElement> Held(string name) => (styles?.Element(OdfNs.Office + name)?.Elements() ?? []).Concat(content.Element(OdfNs.Office + name)?.Elements() ?? []);
         XElement? Whole(string name, IEnumerable<XElement> held) => held.ToList() is { Count: > 0 } all ? new XElement(OdfNs.Office + name, all) : null;
         var root = new XElement(OdfNs.Office + "document");
@@ -35,8 +36,44 @@ static class OdfFlat
         root.SetAttributeValue(OdfNs.Office + "mimetype", folder.Length == 0 ? package.MediaType : package.TypeOf(folder));
         root.Add(meta?.Elements(), settings?.Elements(), content.Element(OdfNs.Office + "scripts"),
             Whole("font-face-decls", Held("font-face-decls").DistinctBy(f => (string?)f.Attribute(OdfNs.Style + "name"))), Whole("styles", styles?.Element(OdfNs.Office + "styles")?.Elements() ?? []),
-            Whole("automatic-styles", Held("automatic-styles")), styles?.Element(OdfNs.Office + "master-styles"), content.Element(OdfNs.Office + "body"));
+            Whole("automatic-styles", Held("automatic-styles").DistinctBy(s => (s.Name, (string?)s.Attribute(OdfNs.Style + "family"), (string?)s.Attribute(OdfNs.Style + "name")))), styles?.Element(OdfNs.Office + "master-styles"), content.Element(OdfNs.Office + "body"));
         return Filled(root, package, folder);
+    }
+
+    /// <summary>
+    /// In one file the automatic styles of the pages and those of the text stand together: where both have one of a name that says
+    /// something else, that of the pages gets another name.
+    /// </summary>
+    static void Apart(XElement? styles, XElement content)
+    {
+        static (XName, string?, string?) Key(XElement e) => (e.Name, (string?)e.Attribute(OdfNs.Style + "family"), (string?)e.Attribute(OdfNs.Style + "name"));
+        var automatic = OdfNs.Office + "automatic-styles";
+        if (styles?.Element(automatic) is not { } pages || content.Element(automatic) is not { } texts)
+            return;
+        var known = texts.Elements().GroupBy(Key).ToDictionary(g => g.Key, g => g.First());
+        var names = texts.Elements().Concat(pages.Elements()).Select(e => (string?)e.Attribute(OdfNs.Style + "name") ?? "").ToHashSet(StringComparer.Ordinal);
+        var others = new Dictionary<(string Kind, string Family, string Name), string>();
+        foreach (var style in pages.Elements())
+        {
+            if (Key(style) is var (kind, family, name) && name != null && known.TryGetValue(Key(style), out var same) && !XNode.DeepEquals(style, same))
+            {
+                var free = "M" + name;
+                while (!names.Add(free))
+                    free = "M" + free;
+                others[(OdfMerge.KindOf(style) ?? "", family ?? "", name)] = free;
+                style.SetAttributeValue(OdfNs.Style + "name", free);
+            }
+        }
+        if (others.Count == 0)
+            return;
+        foreach (var element in pages.Descendants().Concat(styles.Element(OdfNs.Office + "master-styles")?.Descendants() ?? []))
+        {
+            foreach (var attribute in element.Attributes())
+            {
+                if (OdfMerge.Reference(element, attribute.Name) is var (kind, family) && others.TryGetValue((kind + family, kind == OdfMerge.Look ? family : "", attribute.Value), out var name))
+                    attribute.Value = name;
+            }
+        }
     }
 
     /// <summary>The package of a flat document, for what goes by a document's parts: the way back of <see cref="Write"/>.</summary>
@@ -109,6 +146,9 @@ static class OdfFlat
         }
     }
 
+    /// <summary>Whether an element may have what it names within it.</summary>
+    static bool Holding(XElement e) => e.Name.Namespace == OdfNs.Draw && e.Name.LocalName is "image" or "object-ole" or "fill-image" || e.Name == OdfNs.Style + "background-image" || e.Name == OdfNs.Text + "list-level-style-image";
+
     /// <summary>What an element names of the package, written within it.</summary>
     static XElement Filled(XElement root, OdfPackage package, string folder)
     {
@@ -118,8 +158,11 @@ static class OdfFlat
             if (href.Value.StartsWith('#') || href.Value.Contains(':', StringComparison.Ordinal))
                 continue;
             var name = folder + (href.Value.StartsWith("./", StringComparison.Ordinal) ? href.Value[2..] : href.Value);
-            var within = package.Exists(name.TrimEnd('/') + "/content.xml");
-            if (!within && !package.Exists(name))
+            // An object may name itself, or what it stands in.
+            if (folder.StartsWith(name.TrimEnd('/') + "/", StringComparison.Ordinal) || name == folder)
+                continue;
+            var within = element.Name.Namespace == OdfNs.Draw && element.Name.LocalName is "object" or "object-ole" && package.Exists(name.TrimEnd('/') + "/content.xml");
+            if (!within && (!package.Exists(name) || !Holding(element)))
                 continue;
             element.Attributes().Where(a => a.Name.Namespace == OdfNs.XLink).Remove();
             element.AddFirst(within ? Document(package, name.TrimEnd('/') + "/") : new XElement(OdfNs.Office + "binary-data", Convert.ToBase64String(package.Read(name))));

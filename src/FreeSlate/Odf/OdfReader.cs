@@ -16,14 +16,19 @@ static class OdfReader
     /// <summary>The package a document becomes; null for a file that is no OpenDocument file, and for a spreadsheet.</summary>
     /// <exception cref="PasswordException">The file is encrypted, and the password is missing or a wrong one.</exception>
     /// <exception cref="InvalidDataException">The file's archive or markup cannot be read.</exception>
-    public static byte[]? Package(byte[] bytes, string? password)
+    public static byte[]? Package(byte[] bytes, string? password) => Package(bytes, password, out _);
+
+    /// <summary>The package a document becomes, and the file itself as it is without its password: what of it is not changed is saved as it was (see <see cref="OdfMerge"/>).</summary>
+    public static byte[]? Package(byte[] bytes, string? password, out byte[]? plain)
     {
+        plain = null;
         if (!OdfPackage.Is(bytes))
             return null;
         using var package = OdfPackage.Open(bytes, password);
         if (OdfPackage.KindOf(package.MediaType) is OdfKind.Spreadsheet)
             return null;
         var document = OdfDocument.Open(package);
+        plain = package.Plain();
         return document.Kind switch
         {
             OdfKind.Presentation or OdfKind.Drawing => OdfPresentation.Translate(document),

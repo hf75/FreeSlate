@@ -94,7 +94,7 @@ sealed partial class OdfWords
                 edges[i + 1] = (long)Math.Round(running / sum * width * 20);
             }
 
-            var result = new XElement(W + "tbl");
+            var result = OdfMarks.Hand(table, new XElement(W + "tbl"));
             // Where nothing is said of it the columns run from left to right on every page (measured with LibreOffice; Word goes by the page).
             var backwards = look[Style("writing-mode")] is "rl-tb" or "rl" || (look[Style("writing-mode")] == "page" || look[Style("writing-mode")] == null && words.byOffice) && words.backwards;
             // Lines that are not one where cells meet: every cell has a frame of its own within its room.
@@ -271,7 +271,7 @@ sealed partial class OdfWords
             }
             static bool Covered(XElement cell) => cell.Name.LocalName == "covered-table-cell";
             var columns = edges.Length - 1;
-            var result = new XElement(W + "tr");
+            var result = OdfMarks.Hand(row, new XElement(W + "tr"));
             var properties = new XElement(W + "trPr");
             var rowGround = words.Ground(look) ?? ground;
             if (look[Fo("keep-together")] == "always")
@@ -377,7 +377,7 @@ sealed partial class OdfWords
                 Order(lines, ParagraphOrder);
             }
             // What lies below the text of a cell at its foot counts here, as it does there.
-            var result = new XElement(W + "tc", properties, inner.Result);
+            var result = OdfMarks.Hand(cell, new XElement(W + "tc", properties, inner.Result));
             result.AddAnnotation(new Around(Line("top"), Line("left"), Line("bottom"), Line("right")));
             return result;
         }

@@ -350,7 +350,7 @@ sealed partial class OdfWords
                 // References may mean the number with the word before it, too.
                 var all = refers != null && words.asked.Contains("all:" + refers) ? ++words.marks : 0;
                 if (all > 0)
-                    root.AddFirst(new XElement(W + "bookmarkStart", new XAttribute(W + "id", all), new XAttribute(W + "name", words.MarkName("all:" + refers))));
+                    root.AddFirst(new XElement(W + "bookmarkStart", new XAttribute(W + "id", all), new XAttribute(W + "name", words.MarkName("all:" + refers)), new XAttribute(OdfMarks.Called, "all:" + refers)));
                 if (refers != null)
                     Begin("seq:" + refers);
                 Coded("SEQ " + said + Written((string?)element.Attribute(Style("num-format")) ?? "1"), tone, show);

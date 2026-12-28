@@ -241,7 +241,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         {
             if (Refit && autofit?.Name.LocalName == "spAutoFit"
                 && Layout(txBody, sources, Math.Max(0, height), wraps, fontScale, spacingReduction) is var turned)
-                Fitted = new TextFit(1, 0, (turned.Bound + Inset("lIns", 91440) + Inset("rIns", 91440)) * 517 / 512, Body("anchor") ?? "t", Body("vert"));
+                Fitted = new TextFit(1, 0, (turned.Bound + Inset("lIns", 91440) + Inset("rIns", 91440)) * (OpenDocument ? 1 : 517.0 / 512), Body("anchor") ?? "t", Body("vert"));
             return Unflipped(() => RenderTurned(txBody, sources, Body("vert")!, left, top, width, height, wraps, fontScale, spacingReduction, Body("anchor") ?? "t",
                 Body("anchorCtr") is "1" or "true"));
         }
@@ -300,8 +300,12 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         }
         else if (Body("anchorCtr") is "1" or "true")
             TextLayout.CenterBlock(layout, width);
+        // The least height one has that was read from a file of OpenDocument.
         if (refit && fitted && autofit?.Name.LocalName == "spAutoFit")
-            Fitted = new TextFit(1, 0, (bound + Inset("tIns", 45720) + Inset("bIns", 45720)) * 517 / 512, Body("anchor") ?? "t");
+        {
+            var least = bodies.Select(b => (long?)b?.Attribute(Docx.Wml.Own + "least")).FirstOrDefault(v => v != null) ?? 0;
+            Fitted = new TextFit(1, 0, Math.Max(least / Units.EmuPerPoint, (bound + Inset("tIns", 45720) + Inset("bIns", 45720)) * (OpenDocument ? 1 : 517.0 / 512)), Body("anchor") ?? "t");
+        }
         // Text that does not fit the height loses its last lines with vertOverflow ellipsis (an ellipsis ends the
         // last line kept) or clip; the remaining lines are anchored as usual (measured).
         if (Body("vertOverflow") is "ellipsis" or "clip" && !slide.Presentation.Told && layout.Height > height + 0.01 && layout.Lines.Count > 1)

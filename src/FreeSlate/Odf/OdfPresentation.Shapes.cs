@@ -20,7 +20,17 @@ sealed partial class OdfPresentation
         return list.SelectMany(e => Shape(e, sheet, click));
     }
 
-    IEnumerable<XElement> Shape(XElement shape, Sheet sheet, XElement? click)
+    IEnumerable<XElement> Shape(XElement shape, Sheet sheet, XElement? click) => marking ? Made(shape, sheet, click).Select(made =>
+    {
+        // Of what there are two of, for programs that know it and others, each has the number.
+        if (made.Name != Mc + "AlternateContent")
+            return OdfMarks.Hand(shape, made);
+        foreach (var one in made.Elements().Elements())
+            OdfMarks.Hand(shape, one);
+        return made;
+    }) : Made(shape, sheet, click);
+
+    IEnumerable<XElement> Made(XElement shape, Sheet sheet, XElement? click)
     {
         if (shape.Name.Namespace == OdfNs.Dr3d)
             return shape.Name.LocalName == "scene" ? Scene(shape, sheet, click) : [];
@@ -192,6 +202,9 @@ sealed partial class OdfPresentation
         var scale = OdfUnits.Percent((string?)shape.Attribute(OdfNs.Loext + "fit-to-size-font-scale") ?? look[OdfNs.Loext + "fit-to-size-font-scale"] ?? look[OdfNs.Draw + "fit-to-size-font-scale"]);
         body.Add(shrinks ? new XElement(A + "normAutofit", scale is < 0.9995 and > 0.01 ? new XAttribute("fontScale", (long)Math.Round(scale.Value * 100000)) : null,
             (long?)shape.Attribute(A + "lnSpcReduction") is > 0 and <= 20000 and var closer ? new XAttribute("lnSpcReduction", closer) : null) : new XElement(A + (tall && !warped ? "spAutoFit" : "noAutofit")));
+        // One that grows with its words does not become lower than this without them.
+        if (!silent && tall && !warped && OdfUnits.Points(look[OdfNs.Fo + "min-height"]) is > 0 and var lowest)
+            body.Add(new XAttribute(Docx.Wml.Own + "least", OdfUnits.Emu(lowest)));
         var solid = custom?.Solid(look);
         if (warped && solid is var (scene, depth))
             body.Add(scene, depth);

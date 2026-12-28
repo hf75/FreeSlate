@@ -96,6 +96,7 @@ sealed partial class OdfWords
     byte[] Make()
     {
         parts.Relate("/", "officeDocument", Main);
+        OdfMarks.Put(document.Roots);
         ReadStyles();
         ReadChanges();
         var body = Flow(document.Body);
@@ -273,8 +274,8 @@ sealed partial class OdfWords
                 Order(lines, ParagraphOrder);
             if (letters != null)
                 Order(letters, LetterOrder);
-            return new XElement(W + "style", new XAttribute(W + "type", type), style == standard ? new XAttribute(W + "default", 1) : null, new XAttribute(W + "styleId", style.Id), Said("name", style.Name),
-                parent != null ? Said("basedOn", parent.Id) : null, next != null ? Said("next", next) : null, linked != null ? Said("link", linked) : null,
+            return new XElement(W + "style", new XAttribute(W + "type", type), style == standard ? new XAttribute(W + "default", 1) : null, new XAttribute(W + "styleId", style.Id),
+                new XAttribute(OdfMarks.Called, source?.Name ?? ""), Said("name", style.Name), parent != null ? Said("basedOn", parent.Id) : null, next != null ? Said("next", next) : null, linked != null ? Said("link", linked) : null,
                 source?.Attribute(Style("hidden")) == "true" || source?.Attribute(OdfNs.Loext + "hidden") == "true" ? new XElement(W + "semiHidden") : null, new XElement(W + "qFormat"),
                 lines is { HasElements: true } or { HasAttributes: true } ? lines : null, letters is { HasElements: true } ? letters : null);
         }

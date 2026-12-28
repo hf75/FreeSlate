@@ -98,6 +98,8 @@ sealed partial class OdtWriter
             var head = repeated > 0 && repeated < rows.Count ? new XElement(OdfNs.Table + "table-header-rows") : null;
             if (head != null)
                 table.Add(head);
+            if (writer.marking)
+                OdfMarks.Tell(table, [tbl]);
             var flows = new List<(Flow Flow, XElement Cell)>();
             for (var r = 0; r < rows.Count; r++)
             {
@@ -116,6 +118,7 @@ sealed partial class OdtWriter
                 var said = new XElement(OdfNs.Table + "table-row", new XAttribute(OdfNs.Table + "style-name", output.Styles.Style("table-row", new XElement(Style("table-row-properties"), height,
                     new XAttribute(Fo("keep-together"), row.Format.CantSplit ? "always" : "auto")))));
                 (head != null && r < repeated ? head : table).Add(said);
+                writer.Hand(read.GetValueOrDefault(row.Cells[0]).Cell?.Parent, said);
                 for (var k = 0; k < columns; k++)
                 {
                     if (at[r, k] is not { } cell)
@@ -155,6 +158,7 @@ sealed partial class OdtWriter
                         written.Add(new XElement(Text("p"), new XAttribute(Text("style-name"), writer.Least())));
                         continue;
                     }
+                    writer.Hand(content.Cell, written);
                     var inner = Enumerable.Range(k, wide).Sum(i => grid[i]) - left - right - (Edge.Of(Line("left"), "left", true).Width + Edge.Of(Line("right"), "right", true).Width) / 2;
                     var flow = new Flow(writer, Part, FlowKind.Cell, mode is "tb-rl" or "bt-lr" or "tb-lr" ? Math.Max(inner, row.Format.Height ?? 0) : inner, this, (content.Paragraph, content.Run));
                     flow.Walk(content.Cell.Elements());
@@ -164,7 +168,7 @@ sealed partial class OdtWriter
             }
             if (format.Floating is { } floating)
             {
-                beside.Add(FloatingTable(floating, table, width, number, format, insets));
+                beside.Add(writer.Hand(floating, FloatingTable(floating, table, width, number, format, insets), tbl));
                 leaning |= VerticalAnchor(floating, "vertAnchor", "tblpY", "tblpYSpec") == "text";
                 any = true;
                 return;

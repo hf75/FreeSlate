@@ -369,6 +369,7 @@ public sealed partial class WordDocument
             cuts.Add((at, main.End(at), ""));
         var instead = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase) { [context.MainPart] = main.Spliced(cuts) };
         Sweep(main.Replaced(cuts), instead);
+        Unmarked(instead);
         package.Save(output, instead);
     }
 

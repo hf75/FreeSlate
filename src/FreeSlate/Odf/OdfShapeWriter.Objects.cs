@@ -289,21 +289,21 @@ sealed partial class OdfShapeWriter
                     cell.Falling is { Visible: true } ? new XAttribute(OdfNs.Style + "diagonal-tl-br", Border(cell.Falling)) : null, cell.Rising is { Visible: true } ? new XAttribute(OdfNs.Style + "diagonal-bl-tr", Border(cell.Rising)) : null),
                 new XElement(OdfNs.Style + "graphic-properties", paint.Fill(fill, width, height), new XAttribute(Draw("textarea-vertical-align"), align), room, direction),
                 new XElement(OdfNs.Style + "paragraph-properties", borders));
-            return new XElement(Name("table-cell"), new XAttribute(Name("style-name"), style), cell.ColumnSpan > 1 ? new XAttribute(Name("number-columns-spanned"), cell.ColumnSpan) : null,
-                cell.RowSpan > 1 ? new XAttribute(Name("number-rows-spanned"), cell.RowSpan) : null, text.Paragraphs(cell.Text));
+            return output.Told(new XElement(Name("table-cell"), new XAttribute(Name("style-name"), style), cell.ColumnSpan > 1 ? new XAttribute(Name("number-columns-spanned"), cell.ColumnSpan) : null,
+                cell.RowSpan > 1 ? new XAttribute(Name("number-rows-spanned"), cell.RowSpan) : null, text.Paragraphs(cell.Text)), cell.Element);
         }
         var size = (box.X, box.Y, look.Columns.Sum() * OdfUnits.EmuPerPoint, look.Rows.Sum() * OdfUnits.EmuPerPoint);
         return Named(new XElement(Draw("frame"), Styled(frame, empty: false, new XElement(OdfNs.Style + "graphic-properties", new XAttribute(Draw("fill"), "none"), new XAttribute(Draw("stroke"), "none"))), Place(size, 0),
-            new XElement(Name("table"),
+            output.Told(new XElement(Name("table"),
                 new XAttribute(Name("style-name"), output.Styles.Style("table", new XElement(OdfNs.Style + "table-properties", new XAttribute(OdfNs.Style + "writing-mode", said.Bool("rtl") == true ? "rl-tb" : "lr-tb")))),
                 look.Style is { Length: > 0 } named ? new XAttribute(Name("template-name"), named) : null,
                 new XAttribute(Name("use-first-row-styles"), Used("firstRow")), new XAttribute(Name("use-last-row-styles"), Used("lastRow")), new XAttribute(Name("use-first-column-styles"), Used("firstCol")),
                 new XAttribute(Name("use-last-column-styles"), Used("lastCol")), new XAttribute(Name("use-banding-rows-styles"), Used("bandRow")), new XAttribute(Name("use-banding-columns-styles"), Used("bandCol")),
                 look.Columns.Select(w => new XElement(Name("table-column"), new XAttribute(Name("style-name"),
                     output.Styles.Style("table-column", new XElement(OdfNs.Style + "table-column-properties", new XAttribute(OdfNs.Style + "column-width", Length(w))))))),
-                look.Rows.Select((h, r) => new XElement(Name("table-row"), new XAttribute(Name("style-name"),
+                look.Rows.Select((h, r) => output.Told(new XElement(Name("table-row"), new XAttribute(Name("style-name"),
                         output.Styles.Style("table-row", new XElement(OdfNs.Style + "table-row-properties", new XAttribute(OdfNs.Style + "row-height", Length(h))))),
-                    Enumerable.Range(0, columns).Select(c => grid[r, c] is { } cell ? Cell(cell) : new XElement(Name("covered-table-cell"))))))), frame, first: false);
+                    Enumerable.Range(0, columns).Select(c => grid[r, c] is { } cell ? Cell(cell) : new XElement(Name("covered-table-cell")))), [.. table.Elements(Ns.A + "tr").Skip(r).Take(1)]))), table)), frame, first: false);
     }
 
     /// <summary>A chart as the document it is by itself, in its place.</summary>

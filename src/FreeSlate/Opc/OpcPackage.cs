@@ -122,9 +122,15 @@ public sealed class OpcPackage : IDisposable
     {
         if (bytes is [0xD0, 0xCF, _, _, _, _, _, _, ..])
             return Decrypted(bytes, password);
-        bytes = Odf.OdfReader.Package(bytes, password) ?? bytes;
-        return new OpcPackage(new MemoryStream(bytes, writable: false)) { origin = bytes };
+        bytes = Odf.OdfReader.Package(bytes, password, out var foreign) ?? bytes;
+        return new OpcPackage(new MemoryStream(bytes, writable: false)) { origin = bytes, Foreign = foreign };
     }
+
+    /// <summary>The file of OpenDocument the package was made of (see Odf/OdfReader), without its password; null for one that was none.</summary>
+    internal byte[]? Foreign { get; private init; }
+
+    /// <summary>The bytes of the package as it was opened, where it was opened from bytes.</summary>
+    internal byte[]? Origin => origin;
 
     /// <summary>The core properties of the document in a file (see Open), without making a package of one of OpenDocument's; null where it has none.</summary>
     /// <exception cref="PasswordException">The file needs a password, or the password is wrong.</exception>

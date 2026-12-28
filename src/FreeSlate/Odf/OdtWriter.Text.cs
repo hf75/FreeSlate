@@ -300,7 +300,8 @@ sealed partial class OdtWriter
                 if (format.AfterAuto == true && (own != null ? ItemOf(below1) == own : Kind == FlowKind.Cell && below1 == null))
                     said = Without(said, "below", new XAttribute(Fo("margin-bottom"), "0pt"));
             }
-            var mark = MarkOf(p, styleId).Said;
+            // That its end is hidden says nothing of its letters.
+            var mark = MarkOf(p, styleId).Said.Where(part => part != "hidden").With(named.Letters.Where(part => part == "hidden"));
             return new Look(format, named, styleId, said, below, mark, listed);
         }
 
@@ -426,6 +427,8 @@ sealed partial class OdtWriter
                 said = Without(said, "align", new XAttribute(Fo("text-align"), side));
             line.Paragraph.SetAttributeValue(Text("style-name"), null);
             var pieces = line.Pieces;
+            if (writer.marking)
+                OdfMarks.Tell(pieces[0].Piece, [.. dropped is var (first, _) ? new[] { first } : [], .. parts.Select(p => p.Paragraph)]);
             for (var i = 0; i < pieces.Count; i++)
             {
                 var (piece, kind) = pieces[i];

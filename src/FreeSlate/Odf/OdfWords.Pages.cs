@@ -75,8 +75,13 @@ sealed partial class OdfWords
         /// <summary>Whether its columns follow each other from the right to the left; null where it is as the page has it.</summary>
         public bool? Backwards { get; init; }
 
+        /// <summary>The part of the text it was made for (text:section).</summary>
+        public XElement? Source { get; init; }
+
         public XElement Properties { get; } = new(W + "sectPr");
     }
+
+    static readonly XNamespace W15 = "http://schemas.microsoft.com/office/word/2012/wordml";
 
     readonly List<Section> sections = [];
     bool evenHeaders, mirrored;
@@ -115,7 +120,7 @@ sealed partial class OdfWords
         var last = sections[^1];
         if (!any)
         {
-            sections[^1] = new Section { Master = section.Master, Type = sections.Count > 1 && last.Type != "continuous" ? last.Type : section.Type, Number = section.Number ?? last.Number, Columns = section.Columns, Room = section.Room, Backwards = section.Backwards };
+            sections[^1] = new Section { Master = section.Master, Type = sections.Count > 1 && last.Type != "continuous" ? last.Type : section.Type, Number = section.Number ?? last.Number, Columns = section.Columns, Room = section.Room, Backwards = section.Backwards, Source = section.Source };
             return;
         }
         // Word leaves out an empty paragraph with the end of a section where the next one goes on on the page: another one behind it is.
@@ -133,7 +138,7 @@ sealed partial class OdfWords
     }
 
     /// <summary>A paragraph nobody sees: where Word needs one and the text has none.</summary>
-    static XElement Tiny(double height = 1) => new(W + "p", new XElement(W + "pPr", new XElement(W + "widowControl", Val("0")), new XElement(W + "spacing", new XAttribute(W + "before", 0), new XAttribute(W + "after", 0),
+    static XElement Tiny(double height = 1) => new(W + "p", new XAttribute(OdfMarks.Number, 0), new XElement(W + "pPr", new XElement(W + "widowControl", Val("0")), new XElement(W + "spacing", new XAttribute(W + "before", 0), new XAttribute(W + "after", 0),
         new XAttribute(W + "line", Twips(Math.Max(0.1, height))), new XAttribute(W + "lineRule", "exact")), new XElement(W + "rPr", Said("sz", "2"), Said("szCs", "2"))));
 
     void FinishSections()
@@ -161,6 +166,8 @@ sealed partial class OdfWords
             var (first, even, odd) = plan;
             var page = PageOf(first);
             var (firstPage, oddPage, evenPage) = (page, PageOf(odd), PageOf(even));
+            OdfMarks.Hand(section.Source, properties);
+            properties.SetAttributeValue(OdfMarks.Masters, string.Join('|', new[] { first, even, odd }.Select(m => (string?)m?.Attribute(Style("name")))));
             // The pages after the first may begin their text higher or lower: what they have less is the page's margin, and the rest is taken by the header.
             var top = Math.Min(page.Top, Math.Min(oddPage.Top, evenPage.Top));
             var bottom = Math.Min(page.Bottom, Math.Min(oddPage.Bottom, evenPage.Bottom));
@@ -230,6 +237,9 @@ sealed partial class OdfWords
             if (section.Backwards ?? mode is "rl-tb" or "rl")
                 properties.Add(new XElement(W + "bidi"));
             properties.Add(Grid(look));
+            // The notes of a part of the text with columns stand in each of them, or below them all where the document says so.
+            if (!byOffice && !document.Ours && document.Setting("FootnoteInColumnToPageEnd") == "true" && OdfUnits.Whole((string?)section.Columns?.Attribute(Fo("column-count"))) > 1)
+                properties.Add(new XElement(W15 + "footnoteColumns", Val("1")));
             if (!byOffice && !document.Ours && look[Style("register-truth-ref-style-name")] is { } reference && paragraphs.TryGetValue(reference, out var truth))
                 properties.SetAttributeValue(Docx.Wml.Own + "register", truth.Id);
             // What letters of automatic color go by, wherever the page's color itself is drawn from.
@@ -360,8 +370,8 @@ sealed partial class OdfWords
         // Where the footer's text begins: at the top of its room, which it makes higher where it needs more, into the distance to the text
         // where that gives way (see StoryOf).
         var gives = look[Style("dynamic-spacing")] == "true" ? OdfUnits.Points(look[Fo("margin-top")]) ?? 0 : 0;
-        AddArea(part, kind, content, kind == "footer" && source != null && !byOffice && !document.Ours
-            ? [new XAttribute(Docx.Wml.Own + "edge", Twips(page.Below - shift)), new XAttribute(Docx.Wml.Own + "room", Twips(page.Bottom - room - gives))] : []);
+        AddArea(part, kind, content, [.. source?.Attributes(OdfMarks.Number) ?? [], .. kind == "footer" && source != null && !byOffice && !document.Ours
+            ? new XAttribute[] { new(Docx.Wml.Own + "edge", Twips(page.Below - shift)), new(Docx.Wml.Own + "room", Twips(page.Bottom - room - gives)) } : []]);
         return part;
     }
 
