@@ -117,10 +117,9 @@ sealed partial class OdfPresentation
         if (!document.ByOffice && !document.Ours)
         {
             var own = Docx.Wml.Own;
-            var instead = styles.Fonts.Values.DistinctBy(f => f.Family, StringComparer.OrdinalIgnoreCase).Select(f => (f.Family, Names: string.Join(',', OdfFonts.StandIns(f)))).Where(f => f.Names.Length > 0)
+            var instead = styles.Named.DistinctBy(f => f.Family, StringComparer.OrdinalIgnoreCase).Select(f => (f.Family, Names: string.Join(',', OdfFonts.StandIns(f)))).Where(f => f.Names.Length > 0)
                 .Select(f => new XElement(own + "font", new XAttribute("name", f.Family), new XAttribute("instead", f.Names))).ToList();
-            if (instead.Count > 0)
-                root.Add(new XElement(P + "extLst", new XElement(P + "ext", new XAttribute("uri", Pptx.PresentationContext.StandInFonts), new XElement(own + "fonts", new XAttribute(XNamespace.Xmlns + "fs", own.NamespaceName), instead))));
+            root.Add(new XElement(P + "extLst", new XElement(P + "ext", new XAttribute("uri", Pptx.PresentationContext.StandInFonts), new XElement(own + "fonts", new XAttribute(XNamespace.Xmlns + "fs", own.NamespaceName), new XAttribute("lines", "own"), instead))));
         }
         parts.Add(Main, Kind + "presentation.main+xml", root);
         parts.Relate(Main, "presProps", "/ppt/presProps.xml");

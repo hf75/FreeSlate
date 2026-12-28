@@ -35,16 +35,21 @@ public sealed class PresentationContext : IDisposable
         SlideWidth = size.Long("cx") ?? 12192000;
         SlideHeight = size.Long("cy") ?? 6858000;
         ownTextStyle = root.Element(Ns.P + "defaultTextStyle");
+        OpenDocument = Own(root)?.Str("lines") == "own";
         ReadSlides();
     }
 
     /// <summary>The extension of a presentation made of OpenDocument that names the fonts its programs take in place of missing ones.</summary>
     internal const string StandInFonts = "{6B1B7C39-1E0B-4C0B-9F0E-0D8B5C1C6A51}";
 
+    static XElement? Own(XElement root) => root.Element(Ns.P + "extLst")?.Elements(Ns.P + "ext").FirstOrDefault(e => e.Str("uri") == StandInFonts)?.Element(Docx.Wml.Own + "fonts");
+
+    /// <summary>Whether the presentation is one of OpenDocument, whose lines are as high as LibreOffice makes them (see Text.TextStyle.OpenDocument).</summary>
+    public bool OpenDocument { get; }
+
     static Dictionary<string, string[]>? StandIns(XElement root)
     {
-        var fonts = root.Element(Ns.P + "extLst")?.Elements(Ns.P + "ext").FirstOrDefault(e => e.Str("uri") == StandInFonts)?.Element(Docx.Wml.Own + "fonts");
-        if (fonts == null)
+        if (Own(root) is not { HasElements: true } fonts)
             return null;
         var result = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
         foreach (var font in fonts.Elements(Docx.Wml.Own + "font"))

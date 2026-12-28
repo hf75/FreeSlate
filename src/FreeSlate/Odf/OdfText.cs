@@ -51,7 +51,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
     readonly bool byOffice = document.ByOffice;
 
     /// <summary>Whether the distances below a paragraph and above the next add up: in Office's files, and where the settings say so. Else the wider one counts.</summary>
-    readonly bool sums = document.ByOffice || document.Ours || document.Setting("IsSummationOfParagraphs") == "true";
+    readonly bool sums = document.ByOffice || document.Ours || (document.Setting("ParagraphSummation") ?? document.Setting("IsSummationOfParagraphs")) == "true";
 
     /// <summary>What an object that stands in a line becomes there; null for none. It is given a maker of the look the letters around it have.</summary>
     public Func<XElement, Func<XElement>, XElement?>? Held { get; set; }
@@ -560,7 +560,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             if (made is [{ Name.LocalName: "m" } alone] && alone.Element(OdfMath.M + "oMath") is { } equation)
                 equation.ReplaceWith(new XElement(OdfMath.M + "oMathPara", equation));
             result.Add(made);
-            result.Add(Less(text.Run(A + "endParaRPr", look, place, runs.Last), known?.Run));
+            result.Add(Less(text.Run(A + "endParaRPr", runs.Rest ?? look, place, runs.Last), known?.Run));
             Result.Add(result);
         }
 
@@ -598,6 +598,9 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
 
         /// <summary>The script of the last letters.</summary>
         public string Last { get; private set; } = "";
+
+        /// <summary>The look of an empty span after all else: the height of a paragraph without letters, or of the empty line at its end.</summary>
+        public OdfLook? Rest { get; private set; }
 
         /// <summary>The size of the first letters in points; 0 for no text.</summary>
         public double First => result.Count > 0 && (double?)(result[0].Element(A + "rPr") ?? result[0]).Attribute("sz") is { } size ? size / 100 : 0;
@@ -661,7 +664,10 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             switch (element.Name.LocalName)
             {
                 case "span":
-                    Inline(element, text.styles.Over(look, text.styles.Find("text", (string?)element.Attribute(Text("style-name")), place.Master), "text", withParents: true), click);
+                    var (inner, before) = (text.styles.Over(look, text.styles.Find("text", (string?)element.Attribute(Text("style-name")), place.Master), "text", withParents: true), result.Count);
+                    Rest = null;
+                    Inline(element, inner, click);
+                    Rest = result.Count > before ? null : Rest ?? inner;
                     break;
                 case "s":
                     Write(new string(' ', Math.Clamp(OdfUnits.Whole((string?)element.Attribute(Text("c"))) ?? 1, 0, 10_000)), look, click);

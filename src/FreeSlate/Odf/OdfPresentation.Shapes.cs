@@ -159,9 +159,10 @@ sealed partial class OdfPresentation
         // The shapes of a text keep their words nowhere from their edges where nothing is said of it (measured with LibreOffice).
         var drawn = silent && !document.ByOffice;
         // Of the paddings only the four sides count there, not one for all.
-        var sides = drawn && StyleOf(shape, sheet.Master) is { } said1 ? styles.Chain(said1).Select(s => s.Element.Element(OdfNs.Style + "graphic-properties")).ToList() : [];
-        string? Kept(string side) => drawn ? sides.Select(s => (string?)s?.Attribute(OdfNs.Fo + ("padding-" + side))).FirstOrDefault(s => s != null) : look[OdfNs.Fo + ("padding-" + side)];
-        XAttribute Inset(string name, string side, double otherwise, double more) => new(name, OdfUnits.Emu((OdfUnits.Points(Kept(side)) ?? (drawn ? 0 : otherwise)) + more));
+        var strict = drawn || !document.ByOffice && !document.Ours;
+        var sides = strict ? styles.Chain(StyleOf(shape, sheet.Master) ?? styles.Below).Append(styles.Default("graphic")).Select(s => s?.Element.Element(OdfNs.Style + "graphic-properties")).ToList() : [];
+        string? Kept(string side) => strict ? sides.Select(s => (string?)s?.Attribute(OdfNs.Fo + ("padding-" + side))).FirstOrDefault(s => s != null) : look[OdfNs.Fo + ("padding-" + side)];
+        XAttribute Inset(string name, string side, double otherwise, double more) => new(name, OdfUnits.Emu((OdfUnits.Points(Kept(side)) ?? (strict ? 0 : otherwise)) + more));
         var mode = look[OdfNs.Loext + "writing-mode"] ?? look[OdfNs.Style + "writing-mode"] ?? (StyleOf(shape, sheet.Master) is { } own ? LookOf(own, "paragraph")[OdfNs.Style + "writing-mode"] : null) ?? styles.Look("paragraph", Said(shape, "text-style-name"), "paragraph", sheet.Master)[OdfNs.Style + "writing-mode"];
         // Frames of text break their lines whatever is said of it, but those that grow with their text; other shapes as they say. Office asks its own property alone.
         var frame = shape.Element(OdfNs.Draw + "text-box") != null;
@@ -194,6 +195,11 @@ sealed partial class OdfPresentation
         var solid = custom?.Solid(look);
         if (warped && solid is var (scene, depth))
             body.Add(scene, depth);
+        // Lines as high as the size alone says: the shape's own style or that of its text says so, not the paragraphs' (measured with LibreOffice).
+        if (!silent && !document.ByOffice && !document.Ours
+            && (Evenly(styles.Find("paragraph", Said(shape, "text-style-name"), sheet.Master)) ?? Evenly(StyleOf(shape, sheet.Master) ?? styles.Below)) == true)
+            body.Add(new XElement(A + "extLst", new XElement(A + "ext", new XAttribute("uri", Pptx.TextRenderer.EvenLines),
+                new XElement(Docx.Wml.Own + "even", new XAttribute(XNamespace.Xmlns + "fs", Docx.Wml.Own.NamespaceName)))));
 
         if (silent)
         {
@@ -237,6 +243,10 @@ sealed partial class OdfPresentation
         }
         return new XElement(P + "txBody", body, new XElement(A + "lstStyle"), paragraphs);
     }
+
+    /// <summary>Whether a style makes lines as high as the size of their letters alone says; null where it says nothing of it.</summary>
+    bool? Evenly(OdfStyle? style) => styles.Chain(style).Select(s => (string?)s.Element.Element(OdfNs.Style + "paragraph-properties")?.Attribute(OdfNs.Style + "font-independent-line-spacing"))
+        .FirstOrDefault(s => s != null) is { } said ? said == "true" : null;
 
     /// <summary>The color a shape's own filling puts behind its text; null for none, or one that is seen through.</summary>
     string? OwnGround(OdfLook look)
@@ -318,7 +328,7 @@ sealed partial class OdfPresentation
             place = place with { Height = least };
         var radius = OdfUnits.Points((string?)frame.Element(OdfNs.Draw + "text-box")?.Attribute(OdfNs.Draw + "corner-radius") ?? Said(frame, "corner-radius") ?? look[OdfNs.Draw + "corner-radius"]) ?? 0;
         var geometry = radius > 0 && Math.Min(place.Width, place.Height) > 0 ? Preset("roundRect", ("adj", (long)Math.Clamp(radius * 100000 / Math.Min(place.Width, place.Height), 0, 50000))) : Preset("rect");
-        var (fill, stroke) = LoneFrame(frame, sheet.Master) ? ("solid", "solid") : ("none", "none");
+        var (fill, stroke) = LoneFrame(frame, sheet.Master) || !silent && !document.ByOffice && !document.Ours ? ("solid", "solid") : ("none", "none");
         var properties = Properties(sheet, look, place, geometry, fill, stroke, holder != null);
         // A placeholder where its layout has it needs no place of its own.
         if (holder != null && !sheet.Masters && holder.Place is { } usual && Near(usual, place))

@@ -154,6 +154,12 @@ sealed class OdfStyles
     readonly Dictionary<(OdfStyle, string), OdfLook> looks = [];
 
     public Dictionary<string, OdfFont> Fonts { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The fonts the styles name themselves instead of a declared one (fo:font-family), by family.</summary>
+    readonly Dictionary<string, OdfFont> undeclared = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>All fonts of the document, declared or not; a family may come more than once.</summary>
+    public IEnumerable<OdfFont> Named => Fonts.Values.Concat(undeclared.Values);
     public Dictionary<string, XElement> PageLayouts { get; } = new(StringComparer.Ordinal);
 
     /// <summary>The master pages in their order.</summary>
@@ -185,9 +191,11 @@ sealed class OdfStyles
                     ReadFonts(section);
                     break;
                 case "styles":
+                    ReadUndeclared(section);
                     ReadStyles(section, common, commonLists, commonData, automatic: false, ofMaster);
                     break;
                 case "automatic-styles":
+                    ReadUndeclared(section);
                     if (ofMaster)
                         ReadStyles(section, master, masterLists, masterData, automatic: true, ofMaster);
                     else
@@ -217,6 +225,21 @@ sealed class OdfStyles
             masterLists.TryAdd(key, list);
         foreach (var (key, data) in contentData)
             masterData.TryAdd(key, data);
+    }
+
+    void ReadUndeclared(XElement section)
+    {
+        foreach (var letters in section.Descendants(OdfNs.Style + "text-properties"))
+        {
+            foreach (var script in new[] { "", "-asian", "-complex" })
+            {
+                var said = (string?)letters.Attribute(script.Length == 0 ? OdfNs.Fo + "font-family" : OdfNs.Style + ("font-family" + script));
+                if (said is not { Length: > 0 } || Unquote(said) is not { Length: > 0 } family || undeclared.ContainsKey(family))
+                    continue;
+                string? Said(string name) => (string?)letters.Attribute(OdfNs.Style + (name + script));
+                undeclared[family] = new OdfFont(family, Said("font-family-generic"), Said("font-pitch"), Said("font-style-name"), Said("font-charset"), letters) { Others = [.. Families(said).Skip(1)] };
+            }
+        }
     }
 
     void ReadFonts(XElement declarations)
@@ -314,7 +337,7 @@ sealed class OdfStyles
         {
             yield return style;
             // An automatic style's parent is a named one.
-            style = style.Parent is { } parent && common.TryGetValue((style.Family, parent), out var next) ? next : null;
+            style = style.Parent is { } parent && common.TryGetValue((style.Family, parent), out var next) ? next : style is { Automatic: true, Parent: null, Family: "graphic" or "presentation" } ? Below : null;
         }
     }
 
@@ -337,6 +360,12 @@ sealed class OdfStyles
         var below = family == "paragraph" && kind == "text" ? Usual : OdfLook.Empty;
         return Default(family) is { } style ? Over(below, style, kind) : below;
     }
+
+    /// <summary>
+    /// The style below the automatic one of a shape that names none it is built on: "standard" in the drawings and presentations of
+    /// LibreOffice (measured).
+    /// </summary>
+    public OdfStyle? Below { get; set; }
 
     /// <summary>What letters look like where not even the default style says it.</summary>
     public OdfLook Usual { get; set; } = OdfLook.Empty;

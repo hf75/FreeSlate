@@ -534,14 +534,13 @@ sealed partial class OdfWords
             first = OdfUnits.Points(t[Fo("font-size")]) ?? 12;
         result.Add(Indent((left, right, first)));
         result.Add(Flag("contextualSpacing", (p[Style("contextual-spacing")] ?? p[OdfNs.Loext + "contextual-spacing"]) == "true"));
-        // Word's left and right are the beginning and the end of the lines, wherever those are; LibreOffice's start and end are the left and the right of the page.
+        // Word's left and right are the beginning and the end of the lines, wherever those are; so are start and end, while left and right are the page's (measured with LibreOffice).
         result.Add(Said("jc", p[Fo("text-align")] switch
         {
             "center" => "center",
-            "end" when byOffice => "right",
-            null or "start" when byOffice => "left",
-            "end" => rtl ? "left" : "right",
-            null or "start" => rtl ? "right" : "left",
+            "end" => rtl && document.StartIsLeft ? "left" : "right",
+            "start" => rtl && document.StartIsLeft ? "right" : "left",
+            null => "left",
             "right" => rtl ? "left" : "right",
             "left" => rtl ? "right" : "left",
             "justify" => p[Fo("text-align-last")] == "justify" ? "distribute" : "both",

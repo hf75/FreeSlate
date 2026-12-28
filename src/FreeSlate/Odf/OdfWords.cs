@@ -58,6 +58,15 @@ sealed partial class OdfWords
         public double Left { get; init; }
         public double Right { get; init; }
 
+        /// <summary>
+        /// The room the sections around it stand in, before what they take of it: a section within another one has its own margins and
+        /// columns only, as if it stood between two parts of the outer one (measured with LibreOffice). Null outside of sections.
+        /// </summary>
+        public (double Left, double Right, double Width)? Area { get; init; }
+
+        /// <summary>Whether it stands in the columns of a section.</summary>
+        public bool Columned { get; init; }
+
         /// <summary>Whether it is the flow of the document itself, in which pages and sections begin.</summary>
         public bool Flows { get; init; }
 
@@ -327,7 +336,7 @@ sealed partial class OdfWords
         const string Table = "/word/fontTable.xml";
         var root = Root("fonts", byOffice || document.Ours ? null : new XAttribute(Wml.Own + "alternatesFirst", 1));
         var known = new Dictionary<string, XElement>(StringComparer.OrdinalIgnoreCase);
-        foreach (var font in styles.Fonts.Values)
+        foreach (var font in byOffice || document.Ours ? styles.Fonts.Values : styles.Named)
         {
             if (font.Family.Length == 0)
                 continue;

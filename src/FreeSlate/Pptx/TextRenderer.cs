@@ -160,6 +160,15 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <summary>Whether the runs being rendered advance as their fonts give them: a Word document's WordArt and the texts of charts (see TextStyle.Unrounded).</summary>
     bool unrounded;
 
+    /// <summary>Whether the texts are those of an OpenDocument file (see TextStyle.OpenDocument).</summary>
+    bool OpenDocument => slide.Presentation.OpenDocument;
+
+    /// <summary>Whether the lines of the text being laid out are as high whatever their fonts are (see TextStyle.Even).</summary>
+    bool even;
+
+    /// <summary>The extension of a text's properties (a:bodyPr) that says so: its element "even" of the engine's own namespace.</summary>
+    internal const string EvenLines = "{0E5C1A7F-3B6D-4E0A-8C55-7A1D3F2B9C40}";
+
     /// <summary>Whether the lines of the text being rendered are as high as their fonts say (see TextStyle.Natural).</summary>
     bool natural;
 
@@ -222,7 +231,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         // placeholders 0 wide; text boxes and shapes 0 wide, and placeholders 1 pt wide, wrap every character).
         var wraps = Body("wrap") != "none" && !(boxWidth == 0 && Placeholders.Ph(chain.Shapes[0].Element) != null);
         // Excel lays all text of its shapes out on the font's own advances (TextStyle.Unrounded), in lines as high as the fonts say.
-        natural = unrounded = slide.Presentation.Excel;
+        natural = slide.Presentation.Excel;
+        unrounded = natural || OpenDocument;
         // Vertical text (catalog: text.vertical); the insets stay with the shape's sides. A shape that grows to it grows
         // across its lines, as wide as the text's height turned and its left and right insets (measured with PowerPoint
         // 365's object model: text boxes of vertical text 29.08 and 58.16 pt wide take 14.54 pt more for a line of
@@ -249,7 +259,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var warpDefinition = warp != null ? TextWarp.Definition(warp) : null;
         var wrap = wraps && !(warpDefinition != null && TextWarp.FollowsPaths(warpDefinition));
         // So does Word with the text of its WordArt.
-        unrounded = natural || slide.Presentation.Word && warpDefinition != null;
+        unrounded = natural || OpenDocument || slide.Presentation.Word && warpDefinition != null;
         // Space before the first paragraph and after the last counts only when the body asks for it (measured).
         var spaceFirstLast = Body("spcFirstLastPara") is "1" or "true";
         // Warped text keeps its size and scale (measured with PowerPoint 365's object model: WordArt growing to its text
@@ -1297,6 +1307,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         bool spaceFirstLast = false, bool trailingSpaces = false)
     {
         var counters = new Numbering();
+        even = OpenDocument && txBody.Element(Ns.A + "bodyPr")?.Element(Ns.A + "extLst")?.Elements(Ns.A + "ext").Any(e => e.Str("uri") == EvenLines) == true;
         var paragraphs = txBody.Elements(Ns.A + "p")
             .Select(p => Paragraph(p, sources, fontScale, spacingReduction, counters))
             .ToList();
@@ -2101,11 +2112,12 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
 
         var colorElement = ParagraphElement(pPr, sources, level, "buClrTx", "buClr");
         var color = colorElement?.Name.LocalName == "buClr" ? Colors.ResolveChild(colorElement) ?? textStyle.Color : textStyle.Color;
-        var style = new TextStyle(resolved, size, color, Kerning: false);
+        var style = new TextStyle(resolved, size, color, Kerning: false) { OpenDocument = OpenDocument };
+        var centered = OpenDocument && kind?.Name.LocalName == "buChar";
         if (wingdings != null && fonts.TryResolveFamily("Wingdings", textStyle.Bold, textStyle.Italic) is { } symbols)
             return new Bullet(wingdings, style with { Font = symbols });
         if (resolved.Data.Covers(text))
-            return new Bullet(text, style);
+            return new Bullet(text, style) { Centered = centered };
         if (kind?.Name.LocalName == "buAutoNum")
         {
             var pieces = NumberPieces(text, style, textStyle.Bold, textStyle.Italic);
@@ -2123,7 +2135,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             };
             style = style with { Font = fonts.ResolveCovering(theme ?? candidates[0], textStyle.Bold, textStyle.Italic, text, candidates) };
         }
-        return new Bullet(text, style);
+        return new Bullet(text, style) { Centered = centered };
     }
 
     /// <summary>
@@ -2293,6 +2305,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             UprightDigits = R("kumimoji") is "1" or "true",
             Unrounded = unrounded,
             Natural = natural,
+            OpenDocument = OpenDocument,
+            Even = even,
         };
     }
 

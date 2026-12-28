@@ -81,6 +81,9 @@ sealed partial class OdfPresentation
             // How letters look that no style of the text speaks of is the table style's affair.
             if (kind == "text" && office != null)
                 look = OdfLook.Empty;
+            // Cells whose style names none it is built on stand on LibreOffice's "default" (measured).
+            else if (!document.ByOffice && !document.Ours)
+                look = styles.Over(look, styles.Find("table-cell", "default"), kind, withParents: true);
             foreach (var region in Regions(cell).Reverse())
                 look = styles.Over(look, styles.Find("table-cell", region, sheet.Master), kind, withParents: true);
             return styles.Over(look, styles.Find("table-cell", cell.Style, sheet.Master), kind, withParents: true);

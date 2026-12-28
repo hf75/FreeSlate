@@ -3,6 +3,7 @@ using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Docx;
 using FreeSlate.Equations;
+using Bidi = FreeSlate.Text.Bidi;
 using ListLevel = FreeSlate.Odf.OdfText.ListLevel;
 
 namespace FreeSlate.Odf;
@@ -409,6 +410,8 @@ sealed partial class OdfWords
                 properties.Add(mark);
             Order(properties, ParagraphOrder);
             var content = line.Finish();
+            if (!words.byOffice && !words.document.Ours)
+                Turn(content, On(properties.Element(W + "bidi") ?? named.Lines.Element(W + "bidi") ?? new XElement(W + "bidi", Val("0"))));
             // A formula alone in its paragraph Word sets in the middle, wherever the paragraph's lines stand: it says itself where it does not.
             if (!words.byOffice && line.Aligned != "center" && content.FindIndex(e => e.Name == MathLayout.M + "oMath") is >= 0 and var at && content.All(e => e == content[at] || e.Name.LocalName is "bookmarkStart" or "bookmarkEnd"))
                 content[at] = new XElement(MathLayout.M + "oMathPara", new XElement(MathLayout.M + "oMathParaPr", new XElement(MathLayout.M + "jc", new XAttribute(MathLayout.M + "val",
@@ -435,7 +438,7 @@ sealed partial class OdfWords
                 }
                 if (stands)
                     page++;
-                words.Begin(new Section { Master = next, Number = number, Columns = words.sections[^1].Columns, Room = words.sections[^1].Room }, Result, stands);
+                words.Begin(new Section { Master = next, Number = number, Columns = words.sections[^1].Columns, Room = words.sections[^1].Room, Backwards = words.sections[^1].Backwards }, Result, stands);
                 any = shown = false;
                 return false;
             }
@@ -444,7 +447,7 @@ sealed partial class OdfWords
             page++;
             if (words.Differs(now))
             {
-                words.Begin(new Section { Master = Next(now), Columns = words.sections[^1].Columns, Room = words.sections[^1].Room }, Result, any);
+                words.Begin(new Section { Master = Next(now), Columns = words.sections[^1].Columns, Room = words.sections[^1].Room, Backwards = words.sections[^1].Backwards }, Result, any);
                 any = shown = false;
                 return false;
             }
@@ -543,6 +546,75 @@ sealed partial class OdfWords
             return result.ToString().TrimStart();
         }
 
+        /// <summary>
+        /// Lets every letter run as the paragraph around it says (UAX #9), and those between or behind letters that run from the right be
+        /// written in the font of these (measured with LibreOffice). Word asks each run for its direction instead.
+        /// </summary>
+        static void Turn(List<XElement> content, bool backwards)
+        {
+            var (text, texts) = (new System.Text.StringBuilder(), new List<(XElement Run, XElement Text, int At)>());
+            foreach (var run in content.SelectMany(e => e.DescendantsAndSelf(W + "r")).Where(r => !r.Ancestors(W + "txbxContent").Any()))
+            {
+                foreach (var part in run.Elements().Where(e => e.Name != W + "rPr" && e.Name != W + "fldChar" && e.Name != W + "instrText"))
+                {
+                    if (part.Name == W + "t" || part.Name == W + "delText")
+                    {
+                        texts.Add((run, part, text.Length));
+                        text.Append(part.Value);
+                    }
+                    else
+                        text.Append(part.Name.LocalName switch { "tab" => '\t', "br" or "cr" => '\n', "noBreakHyphen" => '-', _ => '\uFFFC' });
+                }
+            }
+            var said = text.ToString();
+            if (texts.Count == 0 || !backwards && !Bidi.HasRightToLeft(said))
+                return;
+            var levels = Bidi.Levels(said, backwards);
+            var right = new bool[said.Length];
+            // Digits go with the letters before them.
+            var strong = backwards;
+            for (var i = 0; i < said.Length; i++)
+            {
+                if (Bidi.Classify(char.IsHighSurrogate(said[i]) && i + 1 < said.Length && char.IsLowSurrogate(said[i + 1]) ? char.ConvertToUtf32(said[i], said[i + 1]) : said[i]) is Bidi.Type.L or Bidi.Type.R or Bidi.Type.AL)
+                    strong = levels[i] % 2 == 1;
+                right[i] = char.IsLowSurrogate(said[i]) && i > 0 ? right[i - 1] : levels[i] % 2 == 1 || levels[i] == 2 && strong;
+            }
+            foreach (var (run, part, at) in texts)
+            {
+                var length = part.Value.Length;
+                var turned = run.Element(W + "rPr")?.Element(W + "rtl") != null;
+                if (length == 0 || !right.AsSpan(at, length).Contains(!turned) || run.Elements().Any(e => e != part && e.Name != W + "rPr"))
+                    continue;
+                var pieces = new List<XElement>();
+                for (var from = 0; from < length;)
+                {
+                    var to = from + 1;
+                    while (to < length && right[at + to] == right[at + from])
+                        to++;
+                    var piece = new XElement(run.Name, run.Attributes(), run.Element(W + "rPr"), new XElement(part.Name, part.Attributes(), part.Value[from..to]));
+                    if (right[at + from] != turned)
+                    {
+                        var look = piece.Element(W + "rPr");
+                        if (look == null)
+                            piece.AddFirst(look = new XElement(W + "rPr"));
+                        look.Elements().Where(e => e.Name == W + "rtl" || e.Name == W + "cs").Remove();
+                        if (!turned)
+                            look.Add(new XElement(W + "rtl"));
+                        Order(look, LetterOrder);
+                    }
+                    pieces.Add(piece);
+                    from = to;
+                }
+                if (run.Parent != null)
+                    run.ReplaceWith(pieces);
+                else if (content.IndexOf(run) is >= 0 and var place)
+                {
+                    content.RemoveAt(place);
+                    content.InsertRange(place, pieces);
+                }
+            }
+        }
+
         // Parts of the text with columns, margins or a ground of their own.
 
         /// <param name="walk">How to go through what it holds; as any text where nothing is said.</param>
@@ -554,16 +626,19 @@ sealed partial class OdfWords
             var hidden = (string?)section.Attribute(Text("display")) == "none" || (string?)section.Attribute(Text("is-hidden")) == "true";
             double Beside(string side) => OdfUnits.Points(look[Fo("margin-" + side)]) ?? 0;
             var (left, right) = (Beside("left"), Beside("right"));
-            var inner = place with { Left = place.Left + left, Right = place.Right + right, Width = Math.Max(10, place.Width - left - right), Hidden = place.Hidden || hidden, Ground = words.Ground(look) ?? place.Ground, Backwards = Runs(look) ?? place.Backwards };
+            var area = place.Area ?? (place.Left, place.Right, place.Width);
+            var inner = place with { Area = area, Left = area.Left + left, Right = area.Right + right, Width = Math.Max(10, area.Width - left - right), Hidden = place.Hidden || hidden, Ground = words.Ground(look) ?? place.Ground, Backwards = Runs(look) ?? place.Backwards };
             var columns = look.Child(Style("columns"));
             var count = OdfUnits.Whole((string?)columns?.Attribute(Fo("column-count"))) ?? 1;
-            if (!place.Flows || count < 2 || hidden)
+            if (!place.Flows || count < 2 && !place.Columned || hidden)
             {
                 walk(inner);
                 return;
             }
-            // Columns make a section of Word's own, on the same page as what stands before.
+            // Columns make a section of Word's own, on the same page as what stands before; so does what stands within columns.
             var before = words.sections[^1];
+            if (count < 2)
+                columns = new XElement(Style("columns"), new XAttribute(Fo("column-count"), 1));
             // The first paragraph may begin a page: the columns begin on it.
             if (section.Elements().FirstOrDefault(e => e.Name.Namespace == OdfNs.Text && e.Name.LocalName is "p" or "h") is { } first && styles.Find("paragraph", (string?)first.Attribute(Text("style-name")), place.Master) is { } begins)
             {
@@ -572,17 +647,17 @@ sealed partial class OdfWords
             }
             var type = breaks == "page" ? "nextPage" : "continuous";
             if (any || words.sections.Count > 1 || type == "nextPage")
-                words.Begin(new Section { Master = words.sections[^1].Master, Type = any || words.sections[^1].Type == "continuous" ? type : "nextPage", Columns = columns, Room = (inner.Left, inner.Right) }, Result, any);
+                words.Begin(new Section { Master = words.sections[^1].Master, Type = any || words.sections[^1].Type == "continuous" ? type : "nextPage", Columns = columns, Room = (inner.Left, inner.Right), Backwards = inner.Backwards }, Result, any);
             else
-                words.sections[^1] = new Section { Master = before.Master, Number = before.Number, Columns = columns, Room = (inner.Left, inner.Right) };
+                words.sections[^1] = new Section { Master = before.Master, Number = before.Number, Columns = columns, Room = (inner.Left, inner.Right), Backwards = inner.Backwards };
             breaks = null;
             any = shown = false;
             var room = Math.Max(10, inner.Width / count - (OdfUnits.Points((string?)columns!.Attribute(Fo("column-gap"))) ?? 0));
-            walk(inner with { Width = room, Left = 0, Right = 0 });
+            walk(inner with { Width = room, Left = 0, Right = 0, Columned = count > 1 });
             // At the end of the text only columns that are to be of one height need something after them.
             if (section.Parent == words.document.Body && !section.ElementsAfterSelf().Any() && (words.byOffice || (string?)look.Values.GetValueOrDefault(Text("dont-balance-text-columns")) == "true"))
                 return;
-            words.Begin(new Section { Master = words.sections[^1].Master, Type = "continuous", Columns = before.Columns, Room = before.Room }, Result, any);
+            words.Begin(new Section { Master = words.sections[^1].Master, Type = "continuous", Columns = before.Columns, Room = before.Room, Backwards = before.Backwards }, Result, any);
             any = shown = false;
         }
     }

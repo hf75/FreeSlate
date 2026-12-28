@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
 
@@ -33,6 +34,26 @@ sealed class OdfDocument
 
     /// <summary>Whether PowerPoint, Word or Excel wrote the file: some things they write otherwise than the standard means them.</summary>
     public bool ByOffice => Generator.StartsWith("MicrosoftOffice", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Whether the alignments "start" and "end" are the left and the right also where the lines run from the right: so StarOffice,
+    /// OpenOffice.org and LibreOffice before its version 26.2 wrote them, and so LibreOffice reads the files of these (measured with
+    /// files that name eight programs). Else they are the beginning and the end of the lines, as the standard says.
+    /// </summary>
+    public bool StartIsLeft
+    {
+        get
+        {
+            var name = Generator.AsSpan();
+            if (name.StartsWith("OpenOffice.org/", StringComparison.Ordinal) || name.StartsWith("StarOffice/", StringComparison.Ordinal))
+                return true;
+            if (!name.StartsWith("LibreOffice", StringComparison.Ordinal) || name.IndexOf('/') is not (>= 0 and var slash))
+                return false;
+            var version = name[(slash + 1)..].ToString().Split('.', '$', ' ');
+            return version is [var major, var minor, ..] && int.TryParse(major, NumberStyles.None, CultureInfo.InvariantCulture, out var first) && int.TryParse(minor, NumberStyles.None, CultureInfo.InvariantCulture, out var second)
+                && (first < 26 || first == 26 && second < 2);
+        }
+    }
 
     /// <summary>
     /// Whether this engine wrote it. What such a file says means the same as in any other; only what other programs leave open

@@ -67,6 +67,19 @@ public sealed record TextStyle(
     /// </summary>
     public bool Natural { get; init; }
 
+    /// <summary>
+    /// Whether lines are as high as in the shapes of an OpenDocument file: the font's ascent and descent in whole dots of 1/600 inch,
+    /// without the gap it wants between lines; closer lines keep a fifth of their height below the baseline, wider and exact ones all
+    /// that is below it (measured with LibreOffice: eight fonts, spacings of 50 to 200 % and of 12 and 30 points, lines of several sizes).
+    /// </summary>
+    public bool OpenDocument { get; init; }
+
+    /// <summary>
+    /// Whether the lines of an OpenDocument file's shape are as high whatever their fonts are: 1.2 times the size, all of the size above
+    /// the baseline (style:font-independent-line-spacing; measured with LibreOffice: six fonts at 18 points).
+    /// </summary>
+    public bool Even { get; init; }
+
     /// <summary>A length of the run's layout (an advance, kerning, letter spacing): on PowerPoint's master units, or as it is where the run is Unrounded.</summary>
     public double Rounded(double points) => Natural ? Units(points) : Unrounded ? points : FontData.MasterUnits(points);
 
@@ -142,6 +155,9 @@ public sealed record Bullet(string Text, TextStyle Style, string? Picture = null
     /// in Aptos; a picture wider than the indent pushes the text on by its width, 0.7 of the size times its proportions).
     /// </summary>
     public double PictureHeight => Style.Size * 0.7;
+
+    /// <summary>Whether the sign stands in the middle of its line's height, not on the baseline: in the shapes of OpenDocument files, but not their numbers.</summary>
+    public bool Centered { get; init; }
 
     /// <summary>
     /// What follows Text in fonts or sizes of its own: a number in another script draws its punctuation in the text's
@@ -393,15 +409,31 @@ public static class TextLayout
     /// <summary>Ascent and descent of a run per PowerPoint's line model.</summary>
     public static (double Ascent, double Descent) Metrics(TextStyle style, LineSpacing spacing)
     {
+        if (style.OpenDocument && Single(style) is var (up, down))
+            return OpenMetrics(up, down, spacing);
         if (!style.Natural)
             return Metrics(1.2 * style.Size, style.Font.Data.AscentRatio, spacing, false);
         var (above, below) = Single(style);
         return Metrics(above + below, above / (above + below), spacing, true);
     }
 
+    /// <summary>A line of an OpenDocument file's shapes (see TextStyle.OpenDocument) that takes so much above and below its baseline at single spacing.</summary>
+    static (double Ascent, double Descent) OpenMetrics(double above, double below, LineSpacing spacing)
+    {
+        var whole = above + below;
+        if (spacing.Exact)
+            return (above + spacing.Value - whole, below);
+        var height = whole * Math.Max(0.01, spacing.Value);
+        return spacing.Value < 1 ? (height * 0.8, height * 0.2) : (above + height - whole, below);
+    }
+
     /// <summary>What a run takes above and below its baseline at single spacing.</summary>
     static (double Above, double Below) Single(TextStyle style)
     {
+        if (style.Even)
+            return (style.Size, 0.2 * style.Size);
+        if (style.OpenDocument)
+            return Docx.Layout.WordFonts.LineMetrics(style.Font.Data, style.Size, Docx.Layout.LineHeights.OpenCoarseNoLeading);
         if (style.Natural)
         {
             // The gap between lines, the letters above and below their line each in units of 1/14400 inch (measured in TextRange2.BoundHeight: six lines of Arial at 12 points are 82.83 high, of Times New Roman 82.8).
@@ -426,6 +458,11 @@ public static class TextLayout
     /// </summary>
     static (double Ascent, double Descent) LineMetrics(List<TextStyle> styles, TextStyle? terminator, LineSpacing spacing)
     {
+        if (styles[0].OpenDocument)
+        {
+            var all = styles.Select(Single).ToList();
+            return OpenMetrics(all.Max(s => s.Above), all.Max(s => s.Below), spacing);
+        }
         var fonts = terminator is { } end ? [.. styles, end] : styles;
         var ratio = fonts[0].Font.Data.AscentRatio;
         if (fonts.All(s => s.Font.Data.AscentRatio == ratio))
@@ -739,7 +776,7 @@ public static class TextLayout
             Blank = blank,
         };
         if (first && paragraph.Bullet is { } bullet)
-            line.Runs.AddRange(BulletRuns(bullet, BulletAt(paragraph) + offset, bulletWidth, false));
+            line.Runs.AddRange(BulletRuns(bullet, BulletAt(paragraph) + offset, bulletWidth, false, BulletLift(bullet, paragraph.Spacing, singleAscent, singleDescent)));
 
         var shift = 0.0;
         foreach (var (start, end, x) in pieces)
@@ -838,7 +875,7 @@ public static class TextLayout
         {
             var bulletAt = BulletAt(paragraph);
             var bulletX = paragraph.RightToLeft ? width - bulletAt - bulletWidth : bulletAt + (x - lineStart);
-            line.Runs.AddRange(BulletRuns(bullet, bulletX, bulletWidth, paragraph.RightToLeft));
+            line.Runs.AddRange(BulletRuns(bullet, bulletX, bulletWidth, paragraph.RightToLeft, BulletLift(bullet, paragraph.Spacing, singleAscent, singleDescent)));
         }
         foreach (var k in Bidi.Reorder(items.Select(item => levels[item.Start]).ToList()))
         {
@@ -859,7 +896,7 @@ public static class TextLayout
     /// their own (Bullet.After). A bullet of a right-to-left paragraph reads right to left too ("1." shows as ".1",
     /// measured): its pieces in reverse order, each in visual order.
     /// </summary>
-    static IEnumerable<PlacedRun> BulletRuns(Bullet bullet, double x, double width, bool rightToLeft)
+    static IEnumerable<PlacedRun> BulletRuns(Bullet bullet, double x, double width, bool rightToLeft, double lift = 0)
     {
         if (bullet.After.Count == 0)
         {
@@ -867,6 +904,7 @@ public static class TextLayout
             {
                 Picture = bullet.Picture,
                 PictureHeight = bullet.Picture != null ? bullet.PictureHeight : 0,
+                Lift = lift,
             };
             yield break;
         }
@@ -879,6 +917,20 @@ public static class TextLayout
             yield return new PlacedRun(rightToLeft ? Visual(text) : text, style, x, w);
             x += w;
         }
+    }
+
+    /// <summary>
+    /// How far a sign in the middle of its line stands above the baseline: the middle of its font's height on that of the line's at
+    /// single spacing; closer lines move their baseline alone (measured with LibreOffice: signs of 25 to 200 % of the letters' size,
+    /// spacings of 80 and 150 % and of 12 and 30 points).
+    /// </summary>
+    static double BulletLift(Bullet bullet, LineSpacing spacing, double above, double below)
+    {
+        if (!bullet.Centered)
+            return 0;
+        var (up, down) = Single(bullet.Style with { Even = false });
+        var middle = spacing is { Exact: false, Value: < 1 and var share } ? (above + below) * (0.5 - 0.2 * share) : (above - below) / 2;
+        return middle - (up - down) / 2;
     }
 
     /// <summary>A short right-to-left text (a bullet) in visual order, its brackets mirrored.</summary>

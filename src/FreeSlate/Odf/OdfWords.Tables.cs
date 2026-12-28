@@ -361,7 +361,7 @@ sealed partial class OdfWords
             double Line(string side) => EdgeOf(look, side)?.Width ?? 0;
             var inner = Within(place with
             {
-                Width = Math.Max(5, width / 20.0 - Room("left") - Room("right") - (words.byOffice ? (Line("left") + Line("right")) / 2 : 0)), Left = 0, Right = 0, Flows = false, Celled = true, Ground = null, Hidden = place.Hidden || hidden, Backwards = Runs(look) ?? place.Backwards,
+                Width = Math.Max(5, width / 20.0 - Room("left") - Room("right") - (words.byOffice ? (Line("left") + Line("right")) / 2 : 0)), Left = 0, Right = 0, Area = null, Columned = false, Flows = false, Celled = true, Ground = null, Hidden = place.Hidden || hidden, Backwards = Runs(look) ?? place.Backwards,
             });
             inner.gone = gone;
             var content = cell.Elements().Any(e => e.Name.Namespace == OdfNs.Text && e.Name.LocalName is not "soft-page-break" || e.Name == OdfNs.Table + "table") ? cell : new XElement(cell.Name, cell.Elements(), new XElement(Text("p")));

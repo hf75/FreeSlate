@@ -72,6 +72,9 @@ sealed partial class OdfWords
         /// <summary>The width its columns share, in points; null for the page's.</summary>
         public (double Left, double Right) Room { get; init; }
 
+        /// <summary>Whether its columns follow each other from the right to the left; null where it is as the page has it.</summary>
+        public bool? Backwards { get; init; }
+
         public XElement Properties { get; } = new(W + "sectPr");
     }
 
@@ -112,7 +115,7 @@ sealed partial class OdfWords
         var last = sections[^1];
         if (!any)
         {
-            sections[^1] = new Section { Master = section.Master, Type = sections.Count > 1 && last.Type != "continuous" ? last.Type : section.Type, Number = section.Number ?? last.Number, Columns = section.Columns, Room = section.Room };
+            sections[^1] = new Section { Master = section.Master, Type = sections.Count > 1 && last.Type != "continuous" ? last.Type : section.Type, Number = section.Number ?? last.Number, Columns = section.Columns, Room = section.Room, Backwards = section.Backwards };
             return;
         }
         // Word leaves out an empty paragraph with the end of a section where the next one goes on on the page: another one behind it is.
@@ -224,7 +227,7 @@ sealed partial class OdfWords
                 properties.Add(Said("textDirection", "tbRl"));
             else if (mode == "tb-lr")
                 properties.Add(Said("textDirection", "tbLrV"));
-            if (mode is "rl-tb" or "rl")
+            if (section.Backwards ?? mode is "rl-tb" or "rl")
                 properties.Add(new XElement(W + "bidi"));
             properties.Add(Grid(look));
             if (!byOffice && !document.Ours && look[Style("register-truth-ref-style-name")] is { } reference && paragraphs.TryGetValue(reference, out var truth))

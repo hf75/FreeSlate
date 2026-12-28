@@ -38,13 +38,25 @@ sealed partial class OdfPresentation
     {
         (this.document, styles, parts) = (document, document.Styles, into ?? new("/ppt"));
         text = new OdfText(document, parts, Click) { Held = Held };
-        var usual = styles.Find("graphic", "standard") ?? styles.Find("graphic", "Graphics");
+        var usual = styles.Below ?? styles.Find("graphic", "standard") ?? styles.Find("graphic", "Graphics");
         var (paragraph, letters) = usual != null ? (styles.Look(usual, "paragraph"), styles.Look(usual, "text")) : (styles.DefaultLook("graphic", "paragraph"), styles.DefaultLook("graphic", "text"));
         common = [.. Enumerable.Range(1, 9).Select(level => Parted(text.Styled(level, paragraph, letters, null, "/ppt/presentation.xml")))];
     }
 
     /// <summary>The document as the bytes of a .pptx file.</summary>
-    public static byte[] Translate(OdfDocument document) => new OdfPresentation(document).Make();
+    public static byte[] Translate(OdfDocument document)
+    {
+        if (!document.ByOffice && !document.Ours)
+            document.Styles.Below = document.Styles.Find("graphic", "standard") ?? new OdfStyle("standard", "graphic", BuiltIn(), automatic: false, master: true);
+        return new OdfPresentation(document).Make();
+    }
+
+    /// <summary>What shapes stand on in LibreOffice where the file has no style "standard" (measured): green, with a line of 3 points.</summary>
+    static XElement BuiltIn() => new(OdfNs.Style + "style",
+        new XElement(OdfNs.Style + "graphic-properties", new XAttribute(OdfNs.Draw + "fill", "solid"), new XAttribute(OdfNs.Draw + "fill-color", "#18a303"), new XAttribute(OdfNs.Draw + "stroke", "solid"),
+            new XAttribute(OdfNs.Svg + "stroke-width", "3pt"), new XAttribute(OdfNs.Svg + "stroke-color", "#127a02"), new XAttribute(OdfNs.Fo + "padding-left", "0.25cm"), new XAttribute(OdfNs.Fo + "padding-right", "0.25cm"),
+            new XAttribute(OdfNs.Fo + "padding-top", "0.125cm"), new XAttribute(OdfNs.Fo + "padding-bottom", "0.125cm")),
+        new XElement(OdfNs.Style + "text-properties", new XAttribute(OdfNs.Fo + "font-size", "18pt")));
 
     /// <summary>What draws the shapes of a document that is no presentation: those on a chart, or on the sheets of a spreadsheet.</summary>
     /// <param name="folder">The folder the parts they need go to.</param>
@@ -452,7 +464,7 @@ sealed partial class OdfPresentation
         // The drawn shapes of a text know nothing of the styles its frames stand on, even where theirs name one.
         if (silent && !document.ByOffice && style is { Automatic: true } && (shape.Name.LocalName != "frame" || LoneFrame(shape, master)))
             return OdfStyles.Over(styles.DefaultLook("graphic", "graphic"), style, "graphic");
-        var look = style != null ? LookOf(style, "graphic") : styles.DefaultLook("graphic", "graphic");
+        var look = (style ?? styles.Below) is { } known ? LookOf(known, "graphic") : styles.DefaultLook("graphic", "graphic");
         if (!silent || shape.Name.LocalName != "frame")
             return look;
         // The frames of a text are filled and have lines only where their own styles say so: the default one is that of drawn shapes.
@@ -491,13 +503,18 @@ sealed partial class OdfPresentation
 
     /// <summary>
     /// What stands below the paragraphs of a shape: its style, and for the levels of an outline the master page's style of
-    /// each, over which the shape's own changes lie.
+    /// each, over which the shape's own changes lie. In LibreOffice those reach the shape alone: its paragraphs know the named
+    /// style and their own (measured: sizes, alignment, distances and directions said by a shape's automatic style or that of its
+    /// text have no effect on them).
     /// </summary>
     Func<int, (OdfLook Paragraph, OdfLook Text)> Below(XElement shape, bool master, string family)
     {
-        var style = StyleOf(shape, master);
-        var whole = styles.Find("paragraph", (string?)shape.Attribute(OdfNs.Draw + "text-style-name"), master);
-        var steps = style == null ? [] : styles.Chain(style).ToList();
+        var strict = !silent && styles.Below != null;
+        var style = StyleOf(shape, master) ?? (strict ? styles.Below : null);
+        var whole = strict ? null : styles.Find("paragraph", (string?)shape.Attribute(OdfNs.Draw + "text-style-name"), master);
+        var steps = style == null ? [] : styles.Chain(style).Where(s => !strict || !s.Automatic).ToList();
+        if (strict)
+            style = steps.FirstOrDefault();
         var named = steps.FirstOrDefault(s => !s.Automatic);
         var outline = named is { Family: "presentation" } && named.Name.Length > 1 && named.Name[..^1].EndsWith("-outline", StringComparison.Ordinal) && char.IsAsciiDigit(named.Name[^1]) ? named.Name[..^1] : null;
         var known = new Dictionary<int, (OdfLook, OdfLook)>();
