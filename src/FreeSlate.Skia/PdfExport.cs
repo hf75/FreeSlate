@@ -74,10 +74,7 @@ public static class PdfExport
         var metadata = SkiaScene.PdfMetadata();
         metadata.Creator = "FreeSlate";
         metadata.PdfA = archive;
-        using var package = OpcPackage.Open(path, password);
-        if (package.FirstRelationship("/", "core-properties")?.Target is not { } part || !package.Exists(part))
-            return metadata;
-        var core = package.ReadXml(part).Root;
+        var core = OpcPackage.CoreProperties(path, password);
         string? Value(string name) => core?.Elements().FirstOrDefault(e => e.Name.LocalName == name)?.Value is { Length: > 0 } value ? value : null;
         DateTime? Date(string name) => DateTime.TryParse(Value(name), CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal,
             out var date) ? date : null;

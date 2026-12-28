@@ -313,7 +313,7 @@ sealed partial class OdfWords
             var broken = Break(style, look, place);
             parted = words.sections.Count - parted;
             var (left, right, _) = Indents(look);
-            var inset = (left + place.Left, right + place.Right, words.Above(look));
+            var inset = (left + place.Left, right + place.Right, !words.SpacesStart && (broken || !any) ? 0 : words.Above(look));
             // Tables that float stand before the paragraph they belong to.
             foreach (var frame in p.Descendants(OdfNs.Draw + "frame").Where(f => f.Ancestors().First(a => a.Name == Text("p") || a.Name == Text("h")) == p).ToList())
             {

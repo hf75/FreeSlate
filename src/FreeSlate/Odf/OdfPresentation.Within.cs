@@ -52,7 +52,7 @@ sealed partial class OdfPresentation
 
     /// <summary>A scene as a model with the way it is seen, its part and the part of its picture; null where nothing of it can be seen.</summary>
     public (ModelView View, string Model, string Picture)? Model(XElement scene, OdfPlace place, string part, bool master) =>
-        OdfScene.Body(scene, place.Width, place.Height, shape => LookOf(shape, master), Paint(part, master)) is var (file, view, image) && parts.Picture(part, image) is { } picture
+        OdfScene.Body(scene, place.Width, place.Height, shape => LookOf(shape, master), Paint(part, master), scenes, master) is var (file, view, image) && parts.Picture(part, image) is { } picture
             ? (view, parts.Relate(part, ModelMarkup.Relationship, parts.Media(file, "model3d", "glb", ModelMarkup.ContentType)), picture) : null;
 
     /// <summary>A document within the file as Office embeds it: its program and the relationship of its part; null where it cannot be.</summary>

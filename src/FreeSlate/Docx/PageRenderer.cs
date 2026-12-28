@@ -2263,7 +2263,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
     /// </summary>
     TextItem? LeaderText(Piece tab, double x, double moved, double baseline)
     {
-        var positions = TabLeader.Positions(tab, x).Select(p => p + moved).ToArray();
+        var positions = TabLeader.Positions(tab, x, context.Profile.OpenDocument).Select(p => p + moved).ToArray();
         if (positions.Length == 0 || TabLeader.Character(tab.Leader) is not { } c)
             return null;
         var style = tab.Style;

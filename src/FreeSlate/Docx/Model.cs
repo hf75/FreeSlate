@@ -110,6 +110,12 @@ public sealed record FieldInline(string Instruction, RunFormat Format, List<Inli
     /// </summary>
     public RunFormat? Unmerged { get; init; }
 
+    /// <summary>
+    /// What a STYLEREF that stands for a chapter field of an OpenDocument text shows (Wml.Own + chapter): the lowest level of the
+    /// headings it goes by, "name", "number" or "plain-number", and "last" for a footer's, which goes by the end of its page.
+    /// </summary>
+    public string? Chapter { get; init; }
+
     /// <summary>The number format of the field's \* switch ("Arabic", "roman", "ALPHABETIC" …), or null.</summary>
     public string? NumberFormat
     {
@@ -2621,7 +2627,7 @@ public sealed partial class ModelReader(DocumentContext context)
                                 ended.Cached = [];
                             // A field nested in another's instruction shows nothing of its own.
                             if (ended.Cached != null && !field.Hidden)
-                                field.Target(content).Add(new FieldInline(ended.CurrentDate ?? instruction, ResultFormat(ended, instruction), ended.Cached) { ErrorFormat = ended.SeparateFormat, Xml = BegunHere(ended, e) });
+                                field.Target(content).Add(new FieldInline(ended.CurrentDate ?? instruction, ResultFormat(ended, instruction), ended.Cached) { ErrorFormat = ended.SeparateFormat, Chapter = (string?)ended.Begin?.Attribute(Wml.Own + "chapter"), Xml = BegunHere(ended, e) });
                             break;
                     }
                     break;

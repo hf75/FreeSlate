@@ -199,6 +199,8 @@ sealed partial class OdtWriter
             var color = Hex(line.ColorOf(side, cell));
             Edge Plain(string kind) => new($"{Points(line.Width)} {kind} {color}", null, line.Width);
             Edge Double(double inner, double gap, double outer) => new($"{Points(inner + gap + outer)} double {color}", $"{Points(inner)} {Points(gap)} {Points(outer)}", inner + gap + outer);
+            if (line.Strokes is { } said)
+                return side is "top" or "left" ? Double(said.Second, said.Gap, said.First) : Double(said.First, said.Gap, said.Second);
             // Of a line of two strokes the inner one lies beside the text: "thin thick" is Word's word for them from the outside in.
             return line.Style switch
             {
@@ -278,9 +280,12 @@ sealed partial class OdtWriter
     {
         var said = new OdfSaid();
         var borders = format.Borders;
-        BorderLine? Line(string side) => BorderLine.Read(side switch { "left" => borders.Child("left") ?? borders.Child("start"), "right" => borders.Child("right") ?? borders.Child("end"), _ => borders.Child(side) }) is { Visible: true } line ? line : null;
+        BorderLine? Whole(string side) => BorderLine.Read(side switch { "left" => borders.Child("left") ?? borders.Child("start"), "right" => borders.Child("right") ?? borders.Child("end"), _ => borders.Child(side) });
+        BorderLine? Line(string side) => Whole(side) is { Visible: true } line ? line : null;
+        // The shadow a text from an OpenDocument file had there: how far across and down, and its color.
+        var cast = ((string?)borders?.Attribute(Wml.Own + "shadow"))?.Split(' ') is [var across, var down, var tint] ? (Across: OdfUnits.Number(across) ?? 0, Down: OdfUnits.Number(down) ?? 0, Color: tint) : ((double Across, double Down, string Color)?)null;
         // OpenDocument's margins reach to the outside of the lines round a paragraph, Word's indents to its text.
-        double Beside(string side) => Line(side) is { } line ? Edge.Of(line, side).Width + line.Space : 0;
+        double Beside(string side) => (Line(side) is { } line ? Edge.Of(line, side).Width + line.Space : Whole(side)?.Kept ?? 0) + (cast is { } shadow ? Math.Max(0, side == "left" ? -shadow.Across : shadow.Across) : 0);
         SayIndents(said, (format.Left ?? 0) - Beside("left"), format.FirstLine ?? 0);
         said.Say("right", new XAttribute(Fo("margin-right"), Points((format.Right ?? 0) - Beside("right"))));
         var automatic = !context.Profile.AddsSpacing;
@@ -310,7 +315,9 @@ sealed partial class OdtWriter
         said.Say("widows", new XAttribute(Fo("orphans"), guarded), new XAttribute(Fo("widows"), guarded));
         said.Say("break", new XAttribute(Fo("break-before"), format.PageBreakBefore == true ? "page" : "auto"));
         var between = borders.Child("between") is { } gap && BorderLine.Read(gap) is { Visible: true };
-        said.Say("borders", (IEnumerable<XObject?>)[.. Edges(Line, ""), new XAttribute(Style("shadow"), Sides.Any(s => Line(s) is { Shadow: true }) ? "#000000 1.5pt 1.5pt" : "none"), new XAttribute(Style("join-border"), between ? "false" : "true")]);
+        said.Say("borders", (IEnumerable<XObject?>)[.. Edges(Line, "", padding: s => Line(s)?.Space ?? Whole(s)?.Kept ?? 0),
+            new XAttribute(Style("shadow"), cast is { } own ? $"#{own.Color} {Points(own.Across)} {Points(own.Down)}" : Sides.Any(s => Line(s) is { Shadow: true }) ? "#000000 1.5pt 1.5pt" : "none"),
+            new XAttribute(Style("join-border"), between || borders?.Attribute(Wml.Own + "alone") != null ? "false" : "true")]);
         said.Say("ground", new XAttribute(Fo("background-color"), format.Shading != null && Shading.Color(format.Shading) is { } shade ? Hex(shade) : "transparent"));
         said.Say("tabs", Stops(format.Tabs));
         said.Say("numbered lines", new XAttribute(Text("number-lines"), format.SuppressLineNumbers == true ? "false" : "true"), new XAttribute(Text("line-number"), 0));

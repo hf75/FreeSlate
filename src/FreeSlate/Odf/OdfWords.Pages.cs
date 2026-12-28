@@ -205,7 +205,7 @@ sealed partial class OdfWords
                 (around ?? later)!.SetAttributeValue(W + "display", around != null ? "firstPage" : "notFirstPage");
             if ((around ?? later) is { } borders)
                 properties.Add(borders);
-            if (styles.Setting(Text("linenumbering-configuration")) is { } lines && (string?)lines.Attribute(Text("number-lines")) == "true")
+            if (styles.Setting(Text("linenumbering-configuration")) is { } lines && (string?)lines.Attribute(Text("number-lines")) != "false")
             {
                 properties.Add(new XElement(W + "lnNumType", new XAttribute(W + "countBy", Math.Max(1, OdfUnits.Whole((string?)lines.Attribute(Text("increment"))) ?? 1)),
                     OdfUnits.Points((string?)lines.Attribute(Text("offset"))) is > 0 and var offset ? new XAttribute(W + "distance", Twips(offset)) : null,

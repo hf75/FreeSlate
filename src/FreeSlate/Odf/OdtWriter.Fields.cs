@@ -523,6 +523,8 @@ sealed partial class OdtWriter
                     return new XElement(Text("file-name"), new XAttribute(Text("display"), field.Has("\\p") ? "full" : "name-and-extension"), field.Locked ? new XAttribute(Text("fixed"), "true") : null, shown);
                 case "TEMPLATE":
                     return new XElement(Text("template-name"), new XAttribute(Text("display"), field.Has("\\p") ? "full" : "name-and-extension"), shown);
+                case "STYLEREF" when ((string?)field.Begin?.Attribute(Wml.Own + "chapter"))?.Split(' ') is [var under, var what, ..]:
+                    return new XElement(Text("chapter"), new XAttribute(Text("display"), what), new XAttribute(Text("outline-level"), under), shown);
                 case "STYLEREF" when first != null:
                     var level = first.Length == 1 && first[0] is >= '1' and <= '9' ? first[0] - '0'
                         : styles.IdByName(first, "paragraph") is { } id && styles.Find(id)?.Name is { } name && name.StartsWith("heading ", StringComparison.OrdinalIgnoreCase) && OdfUnits.Whole(name[8..]) is >= 1 and <= 9 and var heading ? heading : 0;

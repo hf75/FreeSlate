@@ -28,13 +28,31 @@ public sealed class PresentationContext : IDisposable
         var root = Presentation.Root!;
         Carried = EmbeddedFonts(root);
         FontLocator = (fonts ?? FontLocator.Default).With(Carried, embeddedFontsFirst);
-        Fonts = ReferenceEquals(FontLocator, FontLocator.Default) ? FontResolver.Default : new FontResolver(FontLocator);
+        var instead = StandIns(root);
+        Fonts = instead == null && ReferenceEquals(FontLocator, FontLocator.Default) ? FontResolver.Default : new FontResolver(FontLocator, instead: instead);
 
         var size = root.Element(Ns.P + "sldSz");
         SlideWidth = size.Long("cx") ?? 12192000;
         SlideHeight = size.Long("cy") ?? 6858000;
         ownTextStyle = root.Element(Ns.P + "defaultTextStyle");
         ReadSlides();
+    }
+
+    /// <summary>The extension of a presentation made of OpenDocument that names the fonts its programs take in place of missing ones.</summary>
+    internal const string StandInFonts = "{6B1B7C39-1E0B-4C0B-9F0E-0D8B5C1C6A51}";
+
+    static Dictionary<string, string[]>? StandIns(XElement root)
+    {
+        var fonts = root.Element(Ns.P + "extLst")?.Elements(Ns.P + "ext").FirstOrDefault(e => e.Str("uri") == StandInFonts)?.Element(Docx.Wml.Own + "fonts");
+        if (fonts == null)
+            return null;
+        var result = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+        foreach (var font in fonts.Elements(Docx.Wml.Own + "font"))
+        {
+            if (font.Str("name") is { } name && font.Str("instead") is { } names)
+                result[name] = names.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        }
+        return result;
     }
 
     /// <summary>

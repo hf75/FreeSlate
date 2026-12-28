@@ -21,7 +21,8 @@ public sealed record ResolvedFont(FontData Data, bool SyntheticBold, bool Synthe
 /// </summary>
 /// <param name="locator">Where the font files are.</param>
 /// <param name="word">Whether bold without a bold face is simulated as Word simulates it (<see cref="Word"/>).</param>
-public sealed class FontResolver(FontLocator locator, bool word = false)
+/// <param name="instead">The families a document names in place of those the machine lacks.</param>
+public sealed class FontResolver(FontLocator locator, bool word = false, IReadOnlyDictionary<string, string[]>? instead = null)
 {
     static readonly string[] Fallbacks = ["Calibri", "Arial", "Liberation Sans", "DejaVu Sans"];
 
@@ -176,7 +177,7 @@ public sealed class FontResolver(FontLocator locator, bool word = false)
             }
         }
         if (faces.Count == 0)
-            return null;
+            return instead?.GetValueOrDefault(key.Item1)?.FirstOrDefault(f => Usable(f).Count > 0 || MetricTwins.Of(f).Any(t => Usable(t.Family).Count > 0)) is { } other ? Find(other, key.Item2, key.Item3) : null;
         // A family without the style asked for gives the face nearest to it, the weight before the slant, and what is missing
         // is simulated: bold italic is the bold face slanted (Tahoma; Garamond, which has an italic face too), else the italic
         // face made bold (Calibri Light), as Word and PowerPoint set it and GDI's font mapper chooses.

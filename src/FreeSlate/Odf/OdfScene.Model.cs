@@ -15,16 +15,29 @@ partial class OdfScene
     /// <summary>The scene's file, how a document shows it, and its picture; null where nothing can be seen.</summary>
     /// <param name="width">The width of its room in points.</param>
     /// <param name="height">The height of its room in points.</param>
-    public static (byte[] Model, ModelView View, byte[] Picture)? Body(XElement scene, double width, double height, Func<XElement, OdfLook> lookOf, OdfPaint paint)
+    /// <param name="made">What the document's scenes became so far: many of them are the same body at another place.</param>
+    /// <param name="master">Whether the scene stands on a master page, whose styles are others.</param>
+    public static (byte[] Model, ModelView View, byte[] Picture)? Body(XElement scene, double width, double height, Func<XElement, OdfLook> lookOf, OdfPaint paint, Dictionary<string, Seen?> made, bool master)
     {
         if (width < 0.5 || height < 0.5)
             return null;
-        var made = new OdfScene(scene, lookOf, paint);
-        made.Gather(scene, Matrix4x4.Identity, 0);
-        return made.faces.Count > 0 && made.Draw(width, height) is { } picture && made.Solid(width, height) is var (parts, view)
-            ? (ModelWriter.Write(parts, new JsonObject { ["odfScene"] = scene.ToString(SaveOptions.DisableFormatting) }), view, picture)
-            : null;
+        var plain = new XElement(scene);
+        plain.Attributes().Where(a => a.Name.Namespace == OdfNs.Text || a.Name.LocalName is "x" or "y" or "name" or "z-index" or "id").Remove();
+        var key = FormattableString.Invariant($"{master} {width:R} {height:R} ") + plain.ToString(SaveOptions.DisableFormatting);
+        if (!made.TryGetValue(key, out var seen))
+            made[key] = seen = Made();
+        return seen != null ? (ModelWriter.Write(seen.Parts, new JsonObject { ["odfScene"] = scene.ToString(SaveOptions.DisableFormatting) }), seen.View, seen.Picture) : null;
+
+        Seen? Made()
+        {
+            var body = new OdfScene(scene, lookOf, paint);
+            body.Gather(scene, Matrix4x4.Identity, 0);
+            return body.faces.Count > 0 && body.Draw(width, height) is { } picture && body.Solid(width, height) is var (parts, view) ? new Seen(parts, view, picture) : null;
+        }
     }
+
+    /// <summary>A scene as a model's bodies, how they are looked at, and its picture.</summary>
+    public sealed record Seen(List<ModelFile.Part> Parts, ModelView View, byte[] Picture);
 
     (List<ModelFile.Part> Parts, ModelView View)? Solid(double width, double height)
     {
@@ -193,14 +206,22 @@ partial class OdfScene
     {
         static float Of(float wanted)
         {
-            var (low, high) = (0f, 1f);
-            for (var i = 0; i < 24; i++)
-            {
-                var half = (low + high) / 2;
-                (low, high) = Studio.Shown(new(half)).X < wanted ? (half, high) : (low, half);
-            }
-            return (low + high) / 2;
+            var at = Math.Clamp(wanted, 0, 1) * (bright.Length - 1);
+            var below = Math.Min((int)at, bright.Length - 2);
+            return bright[below] + (at - below) * (bright[below + 1] - bright[below]);
         }
         return new(Of(shown.X), Of(shown.Y), Of(shown.Z));
     }
+
+    /// <summary>The curve turned round, for shades in equal steps from black to white.</summary>
+    static readonly float[] bright = [.. Enumerable.Range(0, 4097).Select(i =>
+    {
+        var (low, high) = (0f, 1f);
+        for (var k = 0; k < 24; k++)
+        {
+            var half = (low + high) / 2;
+            (low, high) = Studio.Shown(new(half)).X < i / 4096f ? (half, high) : (low, half);
+        }
+        return (low + high) / 2;
+    })];
 }

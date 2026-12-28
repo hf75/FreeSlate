@@ -205,6 +205,8 @@ sealed partial class OdfWords
 
     void ReadStyles()
     {
+        if (!byOffice && !document.Ours)
+            styles.Usual = OdfStyles.OtherScripts;
         usualLines = Paragraph(styles.DefaultLook("paragraph", "paragraph"), styles.DefaultLook("paragraph", "text"));
         usualLetters = Letters(styles.DefaultLook("paragraph", "text"));
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -323,7 +325,7 @@ sealed partial class OdfWords
     void AddFonts()
     {
         const string Table = "/word/fontTable.xml";
-        var root = Root("fonts");
+        var root = Root("fonts", byOffice || document.Ours ? null : new XAttribute(Wml.Own + "alternatesFirst", 1));
         var known = new Dictionary<string, XElement>(StringComparer.OrdinalIgnoreCase);
         foreach (var font in styles.Fonts.Values)
         {
@@ -336,7 +338,8 @@ sealed partial class OdfWords
                 if (document.Ours && font is { Generic: null, Pitch: null, Charset: null } && !font.Element.HasElements && Own("charset") == null)
                     continue;
                 var panose = ((string?)font.Element.Attribute(OdfNs.Svg + "panose-1"))?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(n => byte.TryParse(n, NumberStyles.Integer, CultureInfo.InvariantCulture, out var b) ? b : (byte)0).ToArray();
-                known[font.Family] = entry = new XElement(W + "font", new XAttribute(W + "name", font.Family), Own("altName") is { } other ? Said("altName", other) : null,
+                var instead = byOffice || document.Ours ? Own("altName") : string.Join(',', OdfFonts.StandIns(font));
+                known[font.Family] = entry = new XElement(W + "font", new XAttribute(W + "name", font.Family), instead is { Length: > 0 } ? Said("altName", instead) : null,
                     panose is { Length: 10 } ? Said("panose1", Convert.ToHexString(panose)) : null, Said("charset", Own("charset") ?? (font.Charset == "x-symbol" ? "02" : "00")),
                     Said("family", font.Generic is "roman" or "swiss" or "modern" or "script" or "decorative" ? font.Generic : "auto"), Said("pitch", font.Pitch is "fixed" or "variable" ? font.Pitch : "default"),
                     (Own("usb0") ?? Own("csb0")) != null ? new XElement(W + "sig", new[] { "usb0", "usb1", "usb2", "usb3", "csb0", "csb1" }.Select(n => new XAttribute(W + n, Own(n) ?? "00000000"))) : null);

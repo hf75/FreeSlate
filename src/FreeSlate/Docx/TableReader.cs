@@ -154,7 +154,8 @@ public sealed partial class ModelReader
                 else
                 {
                     ReadBlocks(cellElements[c], cell.Blocks);
-                    JoinHidden(cell.Blocks, cell: true);
+                    // The programs of OpenDocument leave out a cell's last paragraph too where all of it is hidden (measured with LibreOffice).
+                    JoinHidden(cell.Blocks, cell: !context.Profile.OpenDocument || cell.Blocks.Count < 2);
                 }
                 // A cell's last paragraph whose mark is gone, deleted or moved away, joins the cell's end, which has the
                 // document defaults' and the table style's paragraph properties, not the paragraph's style or its own;

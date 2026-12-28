@@ -75,9 +75,9 @@ sealed partial class OdfWords
         sealed partial class Line
         {
             /// <summary>A field: what works it out, and what it shows until somebody does.</summary>
-            void Coded(string code, Tone tone, Action show)
+            void Coded(string code, Tone tone, Action show, string? chapter = null)
             {
-                Put(new XElement(W + "fldChar", new XAttribute(W + "fldCharType", "begin")), tone);
+                Put(new XElement(W + "fldChar", new XAttribute(W + "fldCharType", "begin"), chapter != null ? new XAttribute(Wml.Own + "chapter", chapter) : null), tone);
                 Put(Instruction(" " + code + " "), tone);
                 Put(new XElement(W + "fldChar", new XAttribute(W + "fldCharType", "separate")), tone);
                 show();
@@ -109,8 +109,16 @@ sealed partial class OdfWords
             {
                 string? Said(string name) => (string?)element.Attribute(Text(name));
                 var still = Said("fixed") == "true";
-                void Show() => Inline(element, tone);
-                string When(string code) => DatePicture(words.styles.Data((string?)element.Attribute(Style("data-style-name")), place.Master)) is { } picture ? code + " \\@ \"" + picture + "\"" : code;
+                var told = Told(element, tone);
+                void Show()
+                {
+                    if (told == null)
+                        Inline(element, tone);
+                    else
+                        Write(told, tone);
+                }
+                string When(string code) => (PictureOf(element) ?? (words.byOffice || words.document.Ours ? null : code == "TIME" ? "HH:mm:ss" : UsualDate(CultureOf(tone), code == "DATE"))) is { } picture
+                    ? code + " \\@ \"" + picture + "\"" : code;
                 string? code = null;
                 switch (element.Name.LocalName)
                 {
@@ -176,9 +184,8 @@ sealed partial class OdfWords
                         code = "TEMPLATE";
                         break;
                     case "chapter":
-                        var level = Math.Clamp(OdfUnits.Whole(Said("outline-level")) ?? 1, 1, 9).ToString(CultureInfo.InvariantCulture);
-                        code = Said("display") switch { "name" or null => "STYLEREF " + level, "number" or "plain-number" => "STYLEREF " + level + " \\n", _ => null };
-                        break;
+                        Chapter(element, tone);
+                        return;
                     case "style-ref":
                         code = words.paragraphs.TryGetValue((string?)element.Attribute(OdfNs.Loext + "style-name") ?? Said("style-name") ?? "", out var searched) ? "STYLEREF " + Quoted(searched.Name) : null;
                         break;
@@ -240,6 +247,99 @@ sealed partial class OdfWords
                     Show();
                 else
                     Coded(code, tone, Show);
+            }
+
+            /// <summary>
+            /// What a field about the document itself shows: what the document says of itself, whatever the text had when it was saved
+            /// (measured with LibreOffice); null for every other field.
+            /// </summary>
+            string? Told(XElement element, Tone tone)
+            {
+                var document = words.document;
+                if (words.byOffice || document.Ours || (string?)element.Attribute(Text("fixed")) == "true")
+                    return null;
+                var kind = element.Name.LocalName;
+                string When(XName name, XElement? own = null)
+                {
+                    if (!DateTime.TryParse(own?.Value ?? document.Property(name), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var at))
+                        return "";
+                    var culture = CultureOf(tone);
+                    return Docx.Layout.FieldEvaluator.Dated(at, PictureOf(element) ?? (kind.EndsWith("time", StringComparison.Ordinal) ? "HH:mm" : UsualDate(culture, false)), culture);
+                }
+                switch (kind)
+                {
+                    case "title" or "subject" or "description" or "creator":
+                        return document.Property(OdfNs.Dc + kind) ?? "";
+                    case "initial-creator" or "printed-by" or "editing-cycles":
+                        return document.Property(OdfNs.Meta + kind) ?? "";
+                    case "keywords":
+                        return string.Join(", ", document.Meta?.Elements(OdfNs.Meta + "keyword").Select(k => k.Value) ?? []);
+                    case "creation-date" or "creation-time":
+                        return When(OdfNs.Meta + "creation-date");
+                    case "modification-date" or "modification-time":
+                        return When(OdfNs.Dc + "date");
+                    case "print-date" or "print-time":
+                        return When(OdfNs.Meta + "print-date");
+                    case "editing-duration":
+                        return OdfUnits.Seconds(document.Property(OdfNs.Meta + kind)) is >= 0 and < 1e10 and var seconds
+                            ? string.Create(CultureInfo.InvariantCulture, $"{(long)seconds / 3600:00}:{(long)seconds / 60 % 60:00}") + (PictureOf(element)?.Contains('s') == false ? "" : string.Create(CultureInfo.InvariantCulture, $":{(long)seconds % 60:00}")) : "";
+                    case "user-defined":
+                        var said = document.Meta?.Elements(OdfNs.Meta + "user-defined").FirstOrDefault(m => (string?)m.Attribute(OdfNs.Meta + "name") == (string?)element.Attribute(Text("name")));
+                        return (string?)said?.Attribute(OdfNs.Meta + "value-type") == "date" ? When(OdfNs.Dc + "date", said) : said?.Value ?? "";
+                    default:
+                        return null;
+                }
+            }
+
+            /// <summary>The picture of a date's or time's own format.</summary>
+            string? PictureOf(XElement element) => DatePicture(words.styles.Data((string?)element.Attribute(Style("data-style-name")), place.Master));
+
+            static CultureInfo CultureOf(Tone tone) => Docx.Layout.FieldEvaluator.LanguageCulture(tone.Look[Fo("language")] is { Length: > 0 } language and not ("none" or "zxx")
+                ? language + (tone.Look[Fo("country")] is { Length: > 0 } country and not "none" ? "-" + country : "") : "en-US") ?? CultureInfo.InvariantCulture;
+
+            /// <summary>The picture of a date without a format of its own: day and month in two digits, today's year in two as well.</summary>
+            static string UsualDate(CultureInfo culture, bool today)
+            {
+                var result = new StringBuilder();
+                var pattern = culture.DateTimeFormat.ShortDatePattern;
+                for (var i = 0; i < pattern.Length;)
+                {
+                    var end = i;
+                    while (end < pattern.Length && pattern[end] == pattern[i])
+                        end++;
+                    result.Append(pattern[i] switch { 'd' when end - i < 2 => "dd", 'M' when end - i < 2 => "MM", 'y' => today ? "yy" : "yyyy", _ => pattern[i..end] });
+                    i = end;
+                }
+                return result.ToString();
+            }
+
+            /// <summary>
+            /// The heading a place belongs to. Word finds headings by their style: the one most headings of the level have is named; how the
+            /// layout is to find it stands beside.
+            /// </summary>
+            void Chapter(XElement element, Tone tone)
+            {
+                var level = Math.Clamp(OdfUnits.Whole((string?)element.Attribute(Text("outline-level"))) ?? 1, 1, 9);
+                var display = (string?)element.Attribute(Text("display")) ?? "name";
+                var office = words.byOffice || words.document.Ours;
+                var name = office ? level.ToString(CultureInfo.InvariantCulture) : words.HeadingOf(level);
+                if (name == null || office && display is not ("name" or "number" or "plain-number"))
+                {
+                    if (office)
+                        Inline(element, tone);
+                    return;
+                }
+                var last = place.Part.Contains("footer", StringComparison.Ordinal) ? " last" : "";
+                string? How(string what) => office ? null : level.ToString(CultureInfo.InvariantCulture) + " " + what + last;
+                var shown = element.Value;
+                var parted = display.EndsWith("number-and-name", StringComparison.Ordinal) ? shown.IndexOf(' ') is >= 0 and var gap ? gap : 0 : shown.Length;
+                if (display.Contains("number", StringComparison.Ordinal))
+                    Coded("STYLEREF " + name + " \\n", tone, () => Write(shown[..parted], tone), How(display.StartsWith("plain", StringComparison.Ordinal) ? "plain-number" : "number"));
+                if (!display.EndsWith("name", StringComparison.Ordinal))
+                    return;
+                if (display != "name")
+                    Write(" ", tone);
+                Coded("STYLEREF " + name, tone, () => Write(display == "name" ? shown : shown[parted..].Trim(), tone), How("name"));
             }
 
             void Sequence(XElement element, Tone tone, Action show)
@@ -438,6 +538,22 @@ sealed partial class OdfWords
             }
         }
     }
+
+    /// <summary>
+    /// How Word's fields name the headings of a level: by the number of a level of its own headings, else by the style most of them
+    /// have, those of a level above where it has none; null where the text has no headings.
+    /// </summary>
+    string? HeadingOf(int level)
+    {
+        headings ??= [.. document.Body.Descendants(Text("h")).GroupBy(h => Math.Clamp(OdfUnits.Whole((string?)h.Attribute(Text("outline-level"))) ?? 1, 1, 9))
+            .Select(g => (Level: g.Key, Name: g.Select(h => styles.Chain(styles.Find("paragraph", (string?)h.Attribute(Text("style-name")))).FirstOrDefault(s => !s.Automatic) is { } common
+                && paragraphs.TryGetValue(common.Name, out var named) ? named.Name : null).Where(n => n != null).GroupBy(n => n).OrderByDescending(n => n.Count()).FirstOrDefault()?.Key))
+            .Where(h => h.Name != null).OrderBy(h => h.Level)!];
+        return headings.LastOrDefault(h => h.Level <= level).Name is not { } name ? null
+            : name.StartsWith("heading ", StringComparison.OrdinalIgnoreCase) && OdfUnits.Whole(name[8..]) is >= 1 and <= 9 ? name[8..] : Quoted(name);
+    }
+
+    List<(int Level, string Name)>? headings;
 
     /// <summary>The marks references ask for beyond those the text has.</summary>
     readonly HashSet<string> asked = new(StringComparer.Ordinal);

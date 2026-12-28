@@ -80,11 +80,43 @@ sealed partial class OdfWords
                 _ when both => Outer > Inner * 1.5 && Inner > 0 ? "thickThin" + Between() : Inner > Outer * 1.5 && Outer > 0 ? "thinThick" + Between() : "double",
                 _ => "single",
             };
-            return new XElement(W + name, Val(Own?.Kind ?? said), new XAttribute(W + "sz", Own?.Size ?? Whole(Math.Clamp(line * 8, 2, 96))), new XAttribute(W + "space", Whole(Math.Clamp(space ?? 0, 0, 31))),
+            var result = new XElement(W + name, Val(Own?.Kind ?? said), new XAttribute(W + "sz", Own?.Size ?? Whole(Math.Clamp(line * 8, 2, 96))), new XAttribute(W + "space", Whole(Math.Clamp(space ?? 0, 0, 31))),
                 new XAttribute(W + "color", Color), shadow ? new XAttribute(W + "shadow", 1) : null);
+            // What Word rounds (see Wml.Own).
+            if (space is { } far && Math.Abs(far - Math.Clamp(Math.Round(far), 0, 31)) > 0.004)
+                result.SetAttributeValue(Docx.Wml.Own + "space", Exact(far));
+            if (Own == null && both)
+            {
+                var (inner, gap, outer) = Inner > 0 && Outer > 0 ? (Inner, Gap, Outer) : (Width / 3, Width / 3, Width / 3);
+                result.SetAttributeValue(Docx.Wml.Own + "lines", string.Join(' ', (name is "top" or "left" ? new[] { outer, gap, inner } : [inner, gap, outer]).Select(Exact)));
+            }
+            else if (Own == null && said is not ("threeDEngrave" or "threeDEmboss") && Math.Abs(line * 8 - Math.Clamp(Math.Round(line * 8), 2, 96)) > 0.03)
+                result.SetAttributeValue(Docx.Wml.Own + "lines", Exact(line));
+            return result;
         }
 
         string Between() => Gap >= Math.Max(Inner, Outer) * 0.9 ? "LargeGap" : Gap > Math.Min(Inner, Outer) * 1.5 ? "MediumGap" : "SmallGap";
+    }
+
+    static string Exact(double points) => Math.Round(points, 4).ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>The shadow of a box, as far down as across (the mean of both, measured with LibreOffice); null where it has none.</summary>
+    static (double X, double Y, string Color)? Cast(OdfLook look)
+    {
+        if (look[Style("shadow")] is not { } said || said == "none")
+            return null;
+        var (color, reach) = ("808080", new List<double>());
+        foreach (var word in said.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (OdfUnits.Color(word) is { } own)
+                color = own;
+            else if (OdfUnits.Points(word) is { } points)
+                reach.Add(points);
+        }
+        if (reach is not [var x, var y, ..] || x == 0 && y == 0)
+            return null;
+        var far = (Math.Abs(x) + Math.Abs(y)) / 2;
+        return (x < 0 ? -far : far, y < 0 ? -far : far, color);
     }
 
     static Edge? EdgeOf(OdfLook look, string side)
@@ -412,7 +444,8 @@ sealed partial class OdfWords
     static (double Left, double Right, double First) Indents(OdfLook p)
     {
         double Room(string side) => (EdgeOf(p, side)?.Width ?? 0) + (EdgeOf(p, side) != null || p[Fo("padding-" + side)] != null && Lined(p) ? Padding(p, side) : 0);
-        return ((OdfUnits.Points(p[Fo("margin-left")]) ?? 0) + Room("left"), (OdfUnits.Points(p[Fo("margin-right")]) ?? 0) + Room("right"), OdfUnits.Points(p[Fo("text-indent")]) ?? 0);
+        var cast = Cast(p)?.X ?? 0;
+        return ((OdfUnits.Points(p[Fo("margin-left")]) ?? 0) + Room("left") + Math.Max(0, -cast), (OdfUnits.Points(p[Fo("margin-right")]) ?? 0) + Room("right") + Math.Max(0, cast), OdfUnits.Points(p[Fo("text-indent")]) ?? 0);
     }
 
     static bool Lined(OdfLook p) => EdgeOf(p, "left") != null || EdgeOf(p, "right") != null || EdgeOf(p, "top") != null || EdgeOf(p, "bottom") != null;
@@ -436,7 +469,11 @@ sealed partial class OdfWords
         var borders = new XElement(W + "pBdr");
         var shadow = p[Style("shadow")] is not (null or "none");
         foreach (var side in new[] { "top", "left", "bottom", "right" })
-            borders.Add(EdgeOf(p, side) is { } edge ? edge.Word(side, Padding(p, side), shadow) : new XElement(W + side, Val("nil")));
+            borders.Add(EdgeOf(p, side) is { } edge ? edge.Word(side, Padding(p, side), shadow) : new XElement(W + side, Val("nil"), !byOffice && Lined(p) && Padding(p, side) is > 0 and var kept ? new XAttribute(Docx.Wml.Own + "space", Exact(kept)) : null));
+        if (!byOffice && Cast(p) is { } cast)
+            borders.SetAttributeValue(Docx.Wml.Own + "shadow", Exact(cast.X) + " " + Exact(cast.Y) + " " + cast.Color);
+        if (!byOffice && p[Style("join-border")] == "false" && Lined(p))
+            borders.SetAttributeValue(Docx.Wml.Own + "alone", 1);
         result.Add(borders);
         result.Add(Shading(Ground(p) ?? "auto"));
 

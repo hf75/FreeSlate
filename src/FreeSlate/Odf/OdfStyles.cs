@@ -133,7 +133,11 @@ sealed class OdfLook
 }
 
 /// <summary>A font a document declares: the family it stands for, its kind and pitch, and where the file has it embedded.</summary>
-sealed record OdfFont(string Family, string? Generic, string? Pitch, string? Style, string? Charset, XElement Element);
+sealed record OdfFont(string Family, string? Generic, string? Pitch, string? Style, string? Charset, XElement Element)
+{
+    /// <summary>The families the file names after the first, to be taken in its place.</summary>
+    public List<string> Others { get; init; } = [];
+}
 
 /// <summary>
 /// The styles of a document: the named ones and the automatic ones of its two parts, which are kept apart (the same name may
@@ -223,7 +227,7 @@ sealed class OdfStyles
                 continue;
             var family = (string?)face.Attribute(OdfNs.Svg + "font-family") ?? name;
             Fonts[name] = new OdfFont(Unquote(family), (string?)face.Attribute(OdfNs.Style + "font-family-generic"), (string?)face.Attribute(OdfNs.Style + "font-pitch"),
-                (string?)face.Attribute(OdfNs.Style + "font-adornments"), (string?)face.Attribute(OdfNs.Style + "font-charset"), face);
+                (string?)face.Attribute(OdfNs.Style + "font-adornments"), (string?)face.Attribute(OdfNs.Style + "font-charset"), face) { Others = [.. Families(family).Skip(1)] };
         }
     }
 
@@ -328,7 +332,21 @@ sealed class OdfStyles
     public OdfLook Look(string family, string? name, string kind, bool ofMaster = false) =>
         Find(family, name, ofMaster) is { } style ? Look(style, kind) : DefaultLook(family, kind);
 
-    public OdfLook DefaultLook(string family, string kind) => Default(family) is { } style ? Over(OdfLook.Empty, style, kind) : OdfLook.Empty;
+    public OdfLook DefaultLook(string family, string kind)
+    {
+        var below = family == "paragraph" && kind == "text" ? Usual : OdfLook.Empty;
+        return Default(family) is { } style ? Over(below, style, kind) : below;
+    }
+
+    /// <summary>What letters look like where not even the default style says it.</summary>
+    public OdfLook Usual { get; set; } = OdfLook.Empty;
+
+    /// <summary>
+    /// Letters of Asia and of complex scripts that no style gives a size: 10.5 and 12 points, neither bold nor slanted, whatever the
+    /// Latin ones beside them are (measured with LibreOffice).
+    /// </summary>
+    public static readonly OdfLook OtherScripts = OdfLook.Empty.With(new XElement(OdfNs.Style + "text-properties", new XAttribute(OdfNs.Style + "font-size-asian", "10.5pt"),
+        new XAttribute(OdfNs.Style + "font-size-complex", "12pt"), new[] { "font-weight-asian", "font-weight-complex", "font-style-asian", "font-style-complex" }.Select(n => new XAttribute(OdfNs.Style + n, "normal"))));
 
     /// <summary>A look with what one style itself says of a kind laid over it.</summary>
     public static OdfLook Over(OdfLook look, OdfStyle style, string kind)
@@ -390,6 +408,26 @@ sealed class OdfStyles
         // OpenOffice names several faces after each other with semicolons; the first is the one asked for.
         var comma = text.IndexOfAny([',', ';']);
         return comma > 0 ? text[..comma].Trim().Trim('\'', '"') : text;
+    }
+
+    /// <summary>The font families of a list as CSS writes it, without their quotes.</summary>
+    public static List<string> Families(string said)
+    {
+        List<string> result = [];
+        for (var at = 0; at < said.Length;)
+        {
+            while (at < said.Length && said[at] is ' ' or ',' or ';')
+                at++;
+            if (at == said.Length)
+                break;
+            var end = said[at] is '\'' or '"' ? said.IndexOf(said[at], at + 1) + 1 : 0;
+            if (end <= 0)
+                end = said.IndexOfAny([',', ';'], at) is > 0 and var comma ? comma : said.Length;
+            if (Unquote(said[at..end]) is { Length: > 0 } name)
+                result.Add(name);
+            at = end;
+        }
+        return result;
     }
 
     /// <summary>A style's name with "_20_" and the like as the characters they stand for.</summary>

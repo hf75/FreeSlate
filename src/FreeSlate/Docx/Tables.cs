@@ -9,6 +9,18 @@ public sealed record BorderLine(string Style, double Width, RgbColor Color, doub
     /// <summary>Whether the border casts a shadow (w:shadow; page borders draw it).</summary>
     public bool Shadow { get; init; }
 
+    /// <summary>
+    /// The two strokes of a double line and what lies between them, top to bottom and left to right, where the text says them exactly
+    /// (one from an OpenDocument file, see <see cref="Wml.Own"/>).
+    /// </summary>
+    public (double First, double Gap, double Second)? Strokes { get; init; }
+
+    /// <summary>How far the box of a paragraph from an OpenDocument file stands off its text on a side that has no line.</summary>
+    public double Kept { get; init; }
+
+    /// <summary>What a side of a paragraph's box takes beside or above its text: the distance and the line.</summary>
+    public static double Room(BorderLine? line) => line == null ? 0 : line.Visible ? line.Space + line.Total : line.Kept;
+
     /// <summary>nil and none draw nothing; nil also suppresses the neighbour's border in a conflict.</summary>
     public bool Visible => Style is not ("nil" or "none") && Width > 0;
 
@@ -50,10 +62,22 @@ public sealed record BorderLine(string Style, double Width, RgbColor Color, doub
         // Named colors as for shading (docx/external/libreoffice/extras-ooxmlexport/tdf132898_extraBorder: darkblue).
         var named = Shading.Value(given);
         var color = named ?? RgbColor.Black;
-        return new BorderLine(style, width, color, e.Number("space") ?? 0)
+        // Word has whole points for the distance, up to 31, and eighths for the width: a text from an OpenDocument file says both exactly.
+        (double, double, double)? strokes = null;
+        if (width > 0 && ((string?)e.Attribute(Wml.Own + "lines"))?.Split(' ') is { } lines)
         {
+            var said = lines.Select(l => double.TryParse(l, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var points) && points >= 0 ? points : 0).ToArray();
+            if (said is [> 0])
+                width = said[0];
+            else if (said is [> 0, var gap, > 0])
+                strokes = (said[0], gap, said[2]);
+        }
+        return new BorderLine(style, width, color, e.OwnNumber("space") ?? e.Number("space") ?? 0)
+        {
+            Kept = width > 0 ? 0 : e.OwnNumber("space") ?? 0,
             Shadow = e.Attr("shadow") is "1" or "true" or "on",
             AutoColor = named == null,
+            Strokes = strokes,
         };
     }
 
@@ -64,6 +88,7 @@ public sealed record BorderLine(string Style, double Width, RgbColor Color, doub
     public double Total => Style switch
     {
         _ when !Visible => 0,
+        _ when Strokes is { } said => said.First + said.Gap + said.Second,
         "double" => Width * 3,
         "triple" => Width * 5,
         "thinThickSmallGap" or "thickThinSmallGap" => Width + 1.5,

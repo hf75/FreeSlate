@@ -1630,13 +1630,24 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                     shortEnd -= advances[k - 1];
                     shortSpaces -= balanced.Contains(k - 1) ? 0 : advances[k - 1];
                 }
+                // In an OpenDocument text what the line would be without the word is what it is with the part of it that fits before
+                // a hyphen, whose own width counts as room left (measured with LibreOffice: six words after lines of 6, 12 and 15
+                // spaces, 0.05 pt apart).
+                var (without, withoutSpaces) = (Fit() - shortEnd, shortSpaces);
+                var mayHyphenate = hyphens != null && (hyphenLimit <= 0 || hyphenatedLines < hyphenLimit) && !(unhyphenated && lineStart == from);
+                if (context.Profile.OpenDocument && (squeezing || elastic != null) && mayHyphenate && contentX > Fit() && Hyphenate(i, contentEnd, x, Fit()) is { } part)
+                {
+                    (without, withoutSpaces) = (Fit() - x, spaces);
+                    for (var k = i; k < part; k++)
+                        without -= advances[k];
+                }
                 // A word fits while its advances end inside the line, however little, and not where they reach past it,
                 // however little (measured with docx/local/lbf-cases: Calibri 11 lines whose words leave 0.0046 pt keep
                 // the last, those 0.0008 pt over move it on; the bench's science5k, page 178).
                 bool Takes(double contentEndX) => contentEndX + (elastic is { Word: > 1 } ? innerSpaces * (elastic.Word - 1) : 0) <= Fit() + 1e-7
-                    || squeezing && (context.Profile.OpenDocument ? SqueezesAsOpenDocument(contentEndX - Fit(), innerSpaces, Fit() - shortEnd, shortSpaces, 0.75)
+                    || squeezing && (context.Profile.OpenDocument ? SqueezesAsOpenDocument(contentEndX - Fit(), innerSpaces, without, withoutSpaces, 0.75)
                         : Squeezes(contentEndX - Fit(), innerSpaces, Fit() - shortEnd, shortSpaces))
-                    || elastic is { Word: <= 1 } && (SqueezesAsOpenDocument(contentEndX - Fit(), innerSpaces, Fit() - shortEnd, shortSpaces, elastic.LeastWord)
+                    || elastic is { Word: <= 1 } && (SqueezesAsOpenDocument(contentEndX - Fit(), innerSpaces, without, withoutSpaces, elastic.LeastWord)
                         || GivesWay(elastic, contentEndX - Fit(), contentEndX - startX, contentEnd - lineStart, ownSpace));
                 // The automatic space after the content's last character goes where the line ends there.
                 // With punctuation compression a closing mark ending the content may hang half its width past the end:
@@ -1708,15 +1719,15 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                     // spaces by 23 % for it (between 21.9 %, which Word takes, and 25.2 %, which it does not); other
                     // lines break so only where they would end further than the hyphenation zone from their end: 0.25
                     // in from Word 2013 on, whatever w:hyphenationZone says (zones of 0, 0.25 and 1 in break alike),
-                    // w:hyphenationZone before.
-                    if (hyphens != null && (hyphenLimit <= 0 || hyphenatedLines < hyphenLimit) && !(unhyphenated && lineStart == from))
+                    // w:hyphenationZone before. Lines of OpenDocument texts do not squeeze for a part of a word.
+                    if (mayHyphenate)
                     {
                         var lineEnd = x;
                         for (var k = end; k > lineStart && text[k - 1] == ' '; k--)
                             lineEnd -= advances[k - 1];
                         var justified = Justified(format) && context.Profile.SqueezesJustifiedLines;
                         var threshold = context.Profile.FixedHyphenationZone ? 18 : zone;
-                        if ((justified || Fit() - lineEnd > threshold + 0.005) && Hyphenate(i, contentEnd, x, Fit() + (justified ? 0.23 * spaces : 0)) is { } at)
+                        if ((justified || Fit() - lineEnd > threshold + 0.005) && Hyphenate(i, contentEnd, x, Fit() + (justified && !context.Profile.OpenDocument ? 0.23 * spaces : 0)) is { } at)
                         {
                             end = at;
                             lastFit = at;
@@ -2554,8 +2565,8 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     }
 
     /// <summary>
-    /// The same in an OpenDocument text (measured with LibreOffice: lines of 6, 13 and 17 spaces of 3 pt and words of one to eight
-    /// letters after them, 0.15 pt apart): what the spaces lose is taken of what is left of them.
+    /// The same in an OpenDocument text (measured with LibreOffice: lines of 6, 12 and 15 spaces of 3 pt and words of one to six
+    /// letters after them, 0.05 pt apart): what the spaces lose is taken of what is left of them, and they may stretch by 1.7 times that.
     /// </summary>
     /// <param name="least">How narrow a space may become, as a share of its width.</param>
     static bool SqueezesAsOpenDocument(double overflow, double spaces, double stretch, double shortSpaces, double least)
@@ -2563,7 +2574,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         if (spaces <= 0)
             return false;
         var squeeze = overflow / spaces;
-        return squeeze <= 1 - least + 1e-7 && (shortSpaces <= 0 || squeeze / Math.Max(0.01, 1 - squeeze) < 0.552 * stretch / shortSpaces);
+        return squeeze <= 1 - least + 1e-7 && (shortSpaces <= 0 || 1.7 * squeeze / Math.Max(0.01, 1 - squeeze) < stretch / shortSpaces);
     }
 
     /// <summary>

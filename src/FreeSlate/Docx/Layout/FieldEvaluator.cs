@@ -570,8 +570,13 @@ public sealed class FieldEvaluator
                 return note.Mark;
             case "":
                 return "";
+            case "STYLEREF" when field.Chapter is { } chapter:
+                return ChapterText(chapter, field, on);
             case "STYLEREF" when words.Count > 1:
                 return StyleReference(words, field, on);
+            // Texts of OpenDocument show when they were saved and printed as they say it, which their reader wrote down.
+            case "PRINTDATE" or "SAVEDATE" when context.Profile.OpenDocument:
+                return null;
             case "DATE" or "TIME" or "PRINTDATE" or "SAVEDATE":
                 return Date(field, words);
             // Word computes IF where it updates the fields of the story when it prints: always in headers and footers, in
@@ -682,7 +687,14 @@ public sealed class FieldEvaluator
         var name = words[1];
         if (CharacterReference(name, words.Contains("\\l"), field, on) is { } marked)
             return marked;
+        // Whether paragraphs of a style match, looked up once for each.
+        var matching = new Dictionary<(string? Style, int? Level), bool>();
         bool Matches(ParagraphBlock p)
+        {
+            var key = (p.Format.Style, p.Format.OutlineLevel);
+            return matching.TryGetValue(key, out var known) ? known : matching[key] = Named(p);
+        }
+        bool Named(ParagraphBlock p)
         {
             var id = p.Format.Style ?? context.Styles.DefaultParagraphStyle;
             if (int.TryParse(name, out var level))
@@ -728,7 +740,13 @@ public sealed class FieldEvaluator
         else if (paragraphOf.TryGetValue(field, out var paragraph))
         {
             var at = Order.GetValueOrDefault(paragraph.Id);
-            found = Paragraphs.Take(at + 1).LastOrDefault(Matches) ?? Paragraphs.Skip(at + 1).FirstOrDefault(Matches);
+            // The nearest before it: looked for from there back.
+            for (var i = Math.Min(at, Paragraphs.Count - 1); i >= 0 && found == null; i--)
+            {
+                if (Matches(Paragraphs[i]))
+                    found = Paragraphs[i];
+            }
+            found ??= Paragraphs.Skip(at + 1).FirstOrDefault(Matches);
         }
         // A heading level that no paragraph has gives an error of its own (docx/external/libreoffice/
         // extras-ooxmlexport/tdf146248).
@@ -750,6 +768,55 @@ public sealed class FieldEvaluator
         }
         return Text(found.Content).Trim();
     }
+
+    /// <summary>
+    /// The chapter field of an OpenDocument text: the last heading of its level or a higher one, at or before its paragraph; in a
+    /// header at or before the paragraph the page begins with, else the first on the page; in a footer the last on the page or
+    /// before it; nothing where there is none (measured with LibreOffice).
+    /// </summary>
+    string? ChapterText(string chapter, FieldInline field, PageBox? on)
+    {
+        on ??= Laying;
+        var words = chapter.Split(' ');
+        var level = int.Parse(words[0], CultureInfo.InvariantCulture) - 1;
+        bool Counts(ParagraphBlock p) => p.Format.OutlineLevel <= level;
+        chapters ??= [.. Paragraphs.Where(p => p.Format.OutlineLevel is >= 0 and < 9)];
+        ParagraphBlock? Back(int at) => chapters.FindLastIndex(p => Counts(p) && Order.GetValueOrDefault(p.Id) <= at) is >= 0 and var i ? chapters[i] : null;
+        ParagraphBlock? found;
+        if (on != null)
+        {
+            var here = ParagraphsOf(on);
+            int Before() => this.Before(on).FirstOrDefault(p => p.Paragraphs.Count > 0) is { } page ? Order.GetValueOrDefault(page.Paragraphs[^1].Id) : -1;
+            if (words.Contains("last"))
+                found = Back(here.Count > 0 ? Order.GetValueOrDefault(here[^1].Id) : Before());
+            else
+            {
+                var source = Current is { } current && !current.Contains(on) && on.Lines.Count == 0 ? pages.FirstOrDefault(p => p.Number == on.Number) : on;
+                var begins = source?.Lines.Where(l => !l.Story).MinBy(l => l.Top)?.Line.First != false;
+                found = Back(here.Count > 0 ? Order.GetValueOrDefault(here[0].Id) - (begins ? 0 : 1) : Before()) ?? here.FirstOrDefault(Counts);
+            }
+        }
+        else if (paragraphOf.TryGetValue(field, out var paragraph))
+            found = Back(Order.GetValueOrDefault(paragraph.Id));
+        else
+            return null;
+        if (found == null)
+            return "";
+        if (words[1] == "name")
+            return Text(found.Content).Trim();
+        var number = found.Label?.Text.Trim() ?? "";
+        if (words[1] == "number")
+            return number;
+        var (first, end) = (0, number.Length);
+        while (first < end && !char.IsLetterOrDigit(number[first]))
+            first++;
+        while (end > first && !char.IsLetterOrDigit(number[end - 1]))
+            end--;
+        return number[first..end];
+    }
+
+    /// <summary>The body's headings in their order (see ChapterText).</summary>
+    List<ParagraphBlock>? chapters;
 
     /// <summary>
     /// STYLEREF of a character style: the text of the first run of runs in it on the page of a header or footer (the
@@ -888,7 +955,7 @@ public sealed class FieldEvaluator
     static readonly System.Collections.Concurrent.ConcurrentDictionary<string, CultureInfo?> languageCultures = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The culture a w:lang value ("en-US") formats dates in, as Word does, or null where .NET knows none.</summary>
-    static CultureInfo? LanguageCulture(string? language) => string.IsNullOrEmpty(language) ? null : languageCultures.GetOrAdd(language, name =>
+    internal static CultureInfo? LanguageCulture(string? language) => string.IsNullOrEmpty(language) ? null : languageCultures.GetOrAdd(language, name =>
     {
         try
         {
@@ -938,6 +1005,12 @@ public sealed class FieldEvaluator
             : field.Type == "TIME" ? culture.DateTimeFormat.ShortTimePattern
             : dated ? culture.DateTimeFormat.ShortDatePattern + " " + culture.DateTimeFormat.LongTimePattern
             : culture.DateTimeFormat.ShortDatePattern;
+        return Dated(time, picture, culture);
+    }
+
+    /// <summary>A time in a picture as Word's fields have them ("dd.MM.yyyy HH:mm").</summary>
+    internal static string Dated(DateTime time, string picture, CultureInfo culture)
+    {
         var sb = new StringBuilder();
         var quoted = false;
         for (var i = 0; i < picture.Length; i++)

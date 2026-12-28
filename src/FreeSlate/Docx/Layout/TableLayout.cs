@@ -1583,6 +1583,19 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     internal static IEnumerable<(double Offset, double Width)> Stripes(BorderLine line)
     {
         var w = line.Width;
+        // Lines thinner than Word's thinnest are drawn a quarter of a point wide, or they would not be seen.
+        static (double, double) Seen(double from, double width) => width < 0.12 ? (from + width / 2 - 0.125, 0.25) : (from, width);
+        if (line.Strokes is { } said)
+        {
+            yield return Seen(0, said.First);
+            yield return Seen(said.First + said.Gap, said.Second);
+            yield break;
+        }
+        if (w is > 0 and < 0.12 && line.Style is not ("double" or "triple"))
+        {
+            yield return Seen(0, w);
+            yield break;
+        }
         switch (line.Style)
         {
             // Embossed and engraved lines: a thin line, the line at the width and a thin line (BorderLine.Thin).
@@ -2929,14 +2942,14 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     // Paragraph borders and shading as in the body: their top and bottom lines with their space take room
                     // (measured with docx/external/libreoffice/extras-layout/fdo48718-1: bordered paragraphs in a cell 3 pt
                     // taller each, their lines drawn).
-                    var frame = Paginator.Frame.Read(paragraph.Format);
+                    var frame = Paginator.Frame.Read(paragraph.Format, context.Profile.OpenDocument);
                     var continues = frame != null && frame.Same(previousFrame);
                     var nextContinues = frame != null && b + 1 < blocks.Count && blocks[b + 1] is ParagraphBlock followingParagraph
-                        && frame.Same(Paginator.Frame.Read(followingParagraph.Format));
+                        && frame.Same(Paginator.Frame.Read(followingParagraph.Format, context.Profile.OpenDocument));
                     double? betweenAt = null;
                     var boxTop = continues || frame is { OpenAbove: true } ? paragraphTop : y + (frame?.TopShadow ?? 0);
                     if (frame != null && !continues)
-                        y += frame.TopShadow + (frame.Top is { Visible: true } frameTop ? frameTop.Space + frameTop.Total : 0);
+                        y += frame.TopShadow + (BorderLine.Room(frame.Top));
                     else if (frame?.Between is { Visible: true } between)
                     {
                         betweenAt = y + between.Space;
@@ -2984,7 +2997,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     if (frame != null)
                     {
                         if (!nextContinues)
-                            y += frame.Bottom is { Visible: true } bottomLine ? bottomLine.Space + bottomLine.Total : 0;
+                            y += BorderLine.Room(frame.Bottom);
                         var (drawnFrom, boxBottom) = (fills.Count, y + (nextContinues || frame.OpenBelow ? after : 0));
                         frame.Draw(fills, fills, 0, width, boxTop, boxBottom, top: !continues, bottom: !nextContinues, between: betweenAt);
                         if (b == blocks.Count - 1)

@@ -7,7 +7,9 @@ namespace FreeSlate.Docx.Layout;
 /// 28 × 3.48 pt; hyphens every 4.08 pt, underscores every 5.52 pt). Bold of a font without a bold face steps a dot
 /// further (measured with docx/local/sbl-a, sbl-b: Lucida Sans Unicode and Lucida Console bold from 8 to 36 pt, dots,
 /// hyphens, underscores and middle dots each one dot wider than their natural width, regular ones not): the natural
-/// width of the glyph as the font has it, not of the font unit simulated bold lays it out wider by.
+/// width of the glyph as the font has it, not of the font unit simulated bold lays it out wider by. In texts of OpenDocument
+/// the first stands right behind the text, and as many follow at their own width as the tab has room for, both in whole twips,
+/// a bit closer where the last would not fit whole (measured with LibreOffice).
 /// </summary>
 public static class TabLeader
 {
@@ -22,7 +24,8 @@ public static class TabLeader
 
     /// <summary>Where the leader's characters stand, in points from the page's left edge.</summary>
     /// <param name="start">The tab's start on the page.</param>
-    public static List<double> Positions(Piece tab, double start)
+    /// <param name="openDocument">Whether they stand as the programs of OpenDocument set them.</param>
+    public static List<double> Positions(Piece tab, double start, bool openDocument = false)
     {
         var positions = new List<double>();
         if (!tab.IsTab || Character(tab.Leader) is not { } c)
@@ -32,6 +35,14 @@ public static class TabLeader
         var glyphs = data.GlyphsWithFeatures(c.ToString(), style.Features, language: style.Language);
         var bolder = style.Font.SyntheticBold ? data.AdvanceExtra : 0;
         var advance = glyphs.Sum(g => g.Advance - (g.Advance != 0 ? bolder : 0));
+        if (openDocument)
+        {
+            var width = advance * style.Size * style.Scale;
+            var count = width > 0.05 ? (int)Math.Min(10000, Math.Floor(tab.Width * 20 / Math.Floor(width * 20 + 1e-6))) : 0;
+            for (var k = 0; k < count; k++)
+                positions.Add(start + k * Math.Min(width, tab.Width / count));
+            return positions;
+        }
         // On the device: the advance, the tab's start and its end in whole dots (Word's PDF of docx/generated/tabs: the
         // last hyphen ends at 489.6 pt where the tab ends 0.01 pt before it).
         double device = Math.Abs(style.Scale - 1) < 1e-6

@@ -126,6 +126,26 @@ public sealed class OpcPackage : IDisposable
         return new OpcPackage(new MemoryStream(bytes, writable: false)) { origin = bytes };
     }
 
+    /// <summary>The core properties of the document in a file (see Open), without making a package of one of OpenDocument's; null where it has none.</summary>
+    /// <exception cref="PasswordException">The file needs a password, or the password is wrong.</exception>
+    internal static XElement? CoreProperties(string path, string? password)
+    {
+        using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+        {
+            var head = new byte[Odf.OdfReader.Head];
+            if (Odf.OdfPackage.Might(head.AsSpan(0, stream.ReadAtLeast(head, head.Length, throwOnEndOfStream: false))))
+            {
+                var bytes = new byte[stream.Length];
+                stream.Position = 0;
+                stream.ReadExactly(bytes);
+                if (Odf.OdfReader.Properties(bytes, password) is { } said)
+                    return said;
+            }
+        }
+        using var package = Open(path, password);
+        return package.FirstRelationship("/", "core-properties")?.Target is { } part && package.Exists(part) ? package.ReadXml(part).Root : null;
+    }
+
     static OpcPackage Decrypted(byte[] bytes, string? password)
     {
         var decrypted = Decrypt(bytes, password);

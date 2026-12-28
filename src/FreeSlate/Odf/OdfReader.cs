@@ -1,3 +1,5 @@
+using System.Xml.Linq;
+
 namespace FreeSlate.Odf;
 
 /// <summary>
@@ -30,5 +32,18 @@ static class OdfReader
             OdfKind.Formula => OdfWords.Translate(document.Shown()),
             _ => null,
         };
+    }
+
+    /// <summary>What a document says of itself, as a package's core properties say it; null for a file that is no OpenDocument file.</summary>
+    /// <exception cref="PasswordException">The file is encrypted, and the password is missing or a wrong one.</exception>
+    /// <exception cref="InvalidDataException">The file's archive or markup cannot be read.</exception>
+    public static XElement? Properties(byte[] bytes, string? password)
+    {
+        if (!OdfPackage.Is(bytes))
+            return null;
+        using var package = OdfPackage.Open(bytes, password);
+        var core = new XElement("properties");
+        OdfProperties.Core(OdfDocument.Open(package), core);
+        return core;
     }
 }

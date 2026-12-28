@@ -32,7 +32,8 @@ namespace FreeSlate.Docx;
 /// A family the machine lacks whose metric twin is there is that twin before all of this (Text.FontResolver, Fonts.MetricTwins:
 /// Caladea CF for Cambria, Celeborn CF for Calibri, Morrow Sans for Aptos …), as Word draws it where it has the family. Of a family's entries
 /// the table's last one counts (docx/local/fontdup; docx/external/libreoffice/extras-ooxmlexport/
-/// tdf153526_commentInNumbering: OpenSymbol, first roman, then auto, prints in Calibri).
+/// tdf153526_commentInNumbering: OpenSymbol, first roman, then auto, prints in Calibri). Texts made of OpenDocument name the fonts their
+/// programs would take in place of a missing one (Odf.OdfFonts), which come before the names Word knows.
 /// </summary>
 public sealed class FontTable
 {
@@ -40,8 +41,12 @@ public sealed class FontTable
 
     readonly Dictionary<string, Entry> entries = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Whether the table's alternate names come before the names Word knows itself.</summary>
+    readonly bool alternatesFirst;
+
     public FontTable(XDocument? document)
     {
+        alternatesFirst = document?.Root.OwnNumber("alternatesFirst") is 1;
         foreach (var font in document?.Root?.Elements(Wml.W + "font") ?? [])
         {
             if (font.Attr("name") is not { Length: > 0 } name)
@@ -112,9 +117,11 @@ public sealed class FontTable
         // and free families, those not for a Cyrillic font (measured with docx/local/fs2-*, each in a Word session of
         // its own: DejaVu Sans with altName Times New Roman in Times New Roman, without it in Verdana; Liberation Serif
         // of character set 00 or EE in Times New Roman, of CC in Cambria; docx/external/libreoffice/core-layout/tdf157096).
+        if (alternatesFirst && fonts.TryResolveFamily(family, bold, italic) == null && Alternate(fonts, entry, bold, italic) is { } instead)
+            return instead;
         if ((fonts.TryResolveFamily(family, bold, italic) ?? (WordName(family) is { } named ? fonts.TryResolveFamily(named, bold, italic) : null)) is { } own)
             return own;
-        if (entry?.AltName is { Length: > 0 } alternate && fonts.TryResolveFamily(alternate, bold, italic) is { } alternative)
+        if (Alternate(fonts, entry, bold, italic) is { } alternative)
             return alternative;
         // A signature with the Armenian Unicode range and the Georgian one, or without Basic Latin, takes Sylfaen before
         // what other platforms call the family and before its code pages (measured with docx/local/fs3-d, fs3-f, fs3-g,
@@ -135,6 +142,10 @@ public sealed class FontTable
             return typeface;
         return Substitute(fonts, family, bold, italic);
     }
+
+    /// <summary>The first of an entry's alternate names, set apart by commas, that the machine has; null for none.</summary>
+    static ResolvedFont? Alternate(FontResolver fonts, Entry? entry, bool bold, bool italic) => entry?.AltName is not { Length: > 0 } names ? null
+        : fonts.TryResolveFamily(names, bold, italic) ?? (!names.Contains(',') ? null : names.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(n => fonts.TryResolveFamily(n, bold, italic)).FirstOrDefault(f => f != null));
 
     /// <summary>The family itself where the machine has it, or the font Windows or Word puts for its name, else null.</summary>
     public static ResolvedFont? Available(FontResolver fonts, string family, bool bold, bool italic) =>

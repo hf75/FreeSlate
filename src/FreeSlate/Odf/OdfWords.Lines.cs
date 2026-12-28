@@ -593,6 +593,9 @@ sealed partial class OdfWords
             void Link(XElement element, Tone tone)
             {
                 var styled = Spanned(tone, (string?)element.Attribute(Text("style-name")) ?? (words.byOffice ? null : "Internet_20_link"));
+                // Word leaves out how its links look in a table of contents: there the letters say it themselves.
+                if (!words.byOffice && !words.document.Ours && styled != tone && element.Ancestors(Text("index-body")).Any())
+                    styled = styled with { Style = tone.Style, Key = styled.Key + "#" };
                 if (linked || (string?)element.Attribute(OdfNs.XLink + "href") is not { Length: > 0 } href || Target(href) is not { } target)
                 {
                     Inline(element, styled);

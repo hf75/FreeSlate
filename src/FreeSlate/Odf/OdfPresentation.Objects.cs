@@ -170,11 +170,14 @@ sealed partial class OdfPresentation
         }
     }
 
+    /// <summary>The scenes made so far, by what they hold.</summary>
+    readonly Dictionary<string, OdfScene.Seen?> scenes = [];
+
     /// <summary>A scene in three dimensions as a model that can be turned as it can in its own program.</summary>
     IEnumerable<XElement> Scene(XElement scene, Sheet sheet, XElement? click)
     {
         var place = OdfPlace.Of(scene);
-        if (OdfScene.Body(scene, place.Width, place.Height, shape => LookOf(shape, sheet.Master), Paint(sheet)) is not var (file, view, image))
+        if (OdfScene.Body(scene, place.Width, place.Height, shape => LookOf(shape, sheet.Master), Paint(sheet), scenes, sheet.Master) is not var (file, view, image))
             yield break;
         var (model, picture) = (parts.Relate(sheet.Part, ModelMarkup.Relationship, parts.Media(file, "model3d", "glb", ModelMarkup.ContentType)), parts.Picture(sheet.Part, image)!);
         yield return ModelMarkup.OnSlide(Named(scene, sheet, "Scene", click), place.Transform(), ModelMarkup.Element(view, model, picture), picture);
