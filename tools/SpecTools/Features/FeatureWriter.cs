@@ -42,6 +42,7 @@ public static class FeatureWriter
         var md = new StringBuilder();
         var features = report.Features;
         var assigned = report.Universe.Count - report.Unassigned.Count;
+        string Link(string name) => ElementLink(name, doc.Format);
 
         md.AppendLine($"# {doc.Title}: feature catalog");
         md.AppendLine();
@@ -57,7 +58,7 @@ public static class FeatureWriter
         md.AppendLine("## Summary");
         md.AppendLine();
         md.AppendLine($"- {features.Count} features in {doc.Areas.Count} areas");
-        md.AppendLine($"- Coverage: {assigned:N0} of the {report.Universe.Count:N0} elements that can occur in a {doc.Document.ToUpperInvariant()} file " +
+        md.AppendLine($"- Coverage: {assigned:N0} of the {report.Universe.Count:N0} elements that can occur in {Article(doc)} {doc.Document.ToUpperInvariant()} file " +
                       $"({100.0 * assigned / Math.Max(1, report.Universe.Count):F1} %) are assigned to a feature" +
                       (report.Unassigned.Count > 0 ? "; see [unassigned elements](#unassigned-elements)" : ""));
         md.AppendLine();
@@ -119,7 +120,7 @@ public static class FeatureWriter
                 }
                 if (f.Elements.Count > 0)
                 {
-                    md.AppendLine($"**Elements ({f.Elements.Count}):** {string.Join(", ", f.Elements.Select(ElementLink))}");
+                    md.AppendLine($"**Elements ({f.Elements.Count}):** {string.Join(", ", f.Elements.Select(Link))}");
                     md.AppendLine();
                 }
                 if (f.Spec.Count > 0)
@@ -143,14 +144,14 @@ public static class FeatureWriter
         md.AppendLine();
         if (report.Unassigned.Count == 0)
         {
-            md.AppendLine($"None: every element that can occur in a {doc.Document.ToUpperInvariant()} file belongs to at least one feature.");
+            md.AppendLine($"None: every element that can occur in {Article(doc)} {doc.Document.ToUpperInvariant()} file belongs to at least one feature.");
         }
         else
         {
             md.AppendLine("Elements that can occur in the file format but belong to no feature yet:");
             md.AppendLine();
             foreach (var group in report.Unassigned.GroupBy(e => e[..e.IndexOf(':')]))
-                md.AppendLine($"- **{group.Key}** ({group.Count()}): {string.Join(", ", group.Select(ElementLink))}");
+                md.AppendLine($"- **{group.Key}** ({group.Count()}): {string.Join(", ", group.Select(Link))}");
         }
         md.AppendLine();
 
@@ -160,7 +161,7 @@ public static class FeatureWriter
             md.AppendLine();
             md.AppendLine("Referenced by a feature but not reachable from the universe definition (check the roots):");
             md.AppendLine();
-            md.AppendLine(string.Join(", ", report.OutsideUniverse.Select(ElementLink)));
+            md.AppendLine(string.Join(", ", report.OutsideUniverse.Select(Link)));
             md.AppendLine();
         }
         return md.ToString();
@@ -168,18 +169,21 @@ public static class FeatureWriter
 
     static int Count(List<ResolvedFeature> features, string priority) => features.Count(f => f.Feature.Priority == priority);
 
+    /// <summary>Whether a format's letters are said with "a" or "an" before them.</summary>
+    static string Article(FeatureDocument doc) => "aefhilmnorsx".Contains(doc.Document[0], StringComparison.OrdinalIgnoreCase) ? "an" : "a";
+
     static string Dots(int difficulty) => new string('●', difficulty) + new string('○', 5 - difficulty);
 
-    static string ElementLink(string name)
+    static string ElementLink(string name, string format)
     {
         var prefix = name[..name.IndexOf(':')];
         var anchor = new string(name.ToLowerInvariant().Where(ch => char.IsLetterOrDigit(ch) || ch is '-' or '_').ToArray());
-        return $"[`{name}`](../format/namespaces/{prefix}.md#{anchor})";
+        return $"[`{name}`](../format/{format}/{prefix}.md#{anchor})";
     }
 
     static string Ref(SpecRef r)
     {
-        var doc = r.Doc switch { "ECMA-376-1" => "", "ECMA-376-4" => "Part 4 ", _ => r.Doc + " " };
-        return $"{doc}§{r.Section} {r.Title} (p.{r.Page})";
+        var doc = r.Doc switch { "ECMA-376-1" => "", "ECMA-376-4" => "Part 4 ", "ODF-1.3-3" => "", _ => r.Doc + " " };
+        return $"{doc}§{r.Section} {r.Title}{(r.Page > 0 ? $" (p.{r.Page})" : "")}";
     }
 }

@@ -1,0 +1,1030 @@
+# OpenDocument (ODF) feature catalog, level 2.
+#
+# Curated by hand. `dotnet run --project tools/SpecTools -- features` checks every element reference against the
+# format catalog (level 1, catalog/format/opendocument), measures coverage and writes odf.md and odf.json next to this
+# file.
+#
+# Per feature: see pptx.yaml. OpenDocument is no engine of its own here: a file is translated into the model of the Office
+# format of its kind (texts into Word's, presentations and drawings into PowerPoint's, spreadsheets and databases into
+# Excel's), shown and changed there, and translated back when it is saved. `strategy` says what the translation does;
+# how the result is laid out and drawn stands in the catalogs of those formats. A feature is done where a file's content
+# is shown and saved as its author sees it, partial where something named here is lost, todo where nothing is done.
+#
+# An element that serves several features is listed in each of them.
+
+document: odf
+title: OpenDocument (ODF)
+format: opendocument
+description: >-
+  Target: every kind of OpenDocument file, read and written: texts, master documents, spreadsheets, presentations,
+  drawings, charts, pictures, formulas and databases, their templates and their flat XML form, with and without a password.
+  What a file means follows the standard (OpenDocument 1.3) and the program that wrote it; Word, PowerPoint and Excel
+  are the comparison wherever they read a file right.
+
+universe:
+  roots: []
+  namespaces: [anim, chart, config, db, dc, dr3d, draw, form, math, meta, number, office, presentation, script, style, svg,
+               table, text, xforms]
+  exclude: []
+
+areas:
+
+  - id: package
+    title: Package and kinds of files
+    description: The ZIP container, flat files, templates, passwords, metadata, settings and what a file carries along.
+    features:
+      - id: package.zip
+        title: Package and manifest
+        description: >-
+          The ZIP container with `mimetype` and `META-INF/manifest.xml` (whose namespace is not part of the format
+          catalog): what kind of document it is, which folders hold documents of their own.
+        elements: [office:document-content, office:document-styles, office:body]
+        priority: P0
+        difficulty: 2
+        status: done
+        strategy: >-
+          `Odf/OdfPackage`. The kind is taken from `mimetype`, else from the manifest, else from the root of the content;
+          names are found whatever their case and slashes; missing styles, settings, metadata or manifest are no error.
+          Parts are read at most 256 elements deep and within limits of size. Written packages begin with an unpacked
+          `mimetype`, name every part in the manifest and hold no timestamps of the machine.
+        office: >-
+          Word, PowerPoint and Excel open what we write (all 29 texts and 57 presentations of the generated corpus, and
+          the workbooks tried).
+
+      - id: package.flat
+        title: Flat XML files
+        description: One XML file instead of a package (.fodt, .fods, .fodp, .fodg), pictures and objects within it.
+        elements: [office:document, office:binary-data]
+        priority: P1
+        difficulty: 2
+        status: done
+        strategy: >-
+          `Odf/OdfFlat` turns a flat file into a package before it is read, and a package into a flat file when it is
+          written; objects stand in it as documents within the document, pictures as base64.
+        office: Excel does not know flat files; it shows a .fods as a list of its XML.
+
+      - id: package.kinds
+        title: Templates and master documents
+        description: Texts, spreadsheets, presentations and drawings as templates (.ott .ots .otp .otg); .odm; .oth.
+        elements: [office:text, office:spreadsheet, office:presentation, office:drawing]
+        priority: P1
+        difficulty: 1
+        status: done
+        strategy: >-
+          A template is read like the document it makes and written with the media type of its kind. A master document is a
+          text whose sections name other files: it is shown with the content its own file holds of them.
+
+      - id: package.encryption
+        title: Files with a password
+        elements: []
+        priority: P1
+        difficulty: 3
+        status: partial
+        strategy: >-
+          `Odf/OdfCrypto` reads the three ways that are in use: Blowfish in cipher feedback mode with keys from SHA-1 (older
+          files), AES-256 in block chaining mode with keys from SHA-256, and whole packages in AES-256-GCM with keys from
+          Argon2id (LibreOffice's newest). Files are written in the second way. Missing: files encrypted for the holders of
+          OpenPGP keys. Databases and flat files have no password.
+        office: Excel opens no encrypted OpenDocument spreadsheet, not even with the right password.
+
+      - id: package.metadata
+        title: Metadata
+        description: Title, subject, keywords, description, authors, dates, statistics, template and own properties.
+        elements: [office:document-meta, office:meta, meta:*, dc:title, dc:subject, dc:description, dc:creator, dc:date,
+                   dc:language]
+        priority: P1
+        difficulty: 1
+        status: done
+        strategy: >-
+          `Odf/OdfProperties` and `Odf/OdfMeta` carry them over to the core, extended and custom properties of the Office
+          model and back, the editing time and the number of revisions included. Who printed a file and when, its reload address
+          and the target windows of its links have no counterpart and are not kept. No name of a user is ever added.
+
+      - id: package.settings
+        title: Settings
+        description: What a program remembers of the view, and how it lays a document out.
+        elements: [office:document-settings, office:settings, config:*]
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: >-
+          Read where they change what is seen: how texts sum up the distances of paragraphs, count tab stops, wrap around
+          frames and add leading, the active sheet, its cell, zoom, grid, frozen and split panes. Texts are written with the
+          settings LibreOffice itself gives documents it takes over from Word, so that it lays them out Word's way.
+
+      - id: package.fonts
+        title: Font declarations and embedded fonts
+        elements: [office:font-face-decls, style:font-face, svg:font-face-src, svg:font-face-uri, svg:font-face-format,
+                   svg:font-face-name, svg:definition-src]
+        priority: P1
+        difficulty: 2
+        status: done
+        strategy: >-
+          Names, families and pitches of the declarations go to the fallback of fonts; fonts that lie in the package are used for
+          the document, and embedded fonts of an Office document are written into the package.
+
+      - id: package.scripts
+        title: Macros and scripts
+        elements: [office:scripts, office:script, office:event-listeners, script:event-listener, text:script,
+                   text:execute-macro]
+        priority: P3
+        difficulty: 5
+        status: todo
+        strategy: >-
+          Macros of OpenDocument files (Basic, Python, JavaScript) are never run. They fall away when a file is saved, as do
+          the names of macros that buttons and fields call; the text such a field shows stays.
+
+      - id: package.signatures
+        title: Digital signatures
+        elements: []
+        priority: P3
+        difficulty: 4
+        status: todo
+        strategy: Signatures (`META-INF/documentsignatures.xml`) are not checked. A saved file is a new one without them.
+
+      - id: package.rdf
+        title: RDF statements
+        elements: [text:meta, text:meta-field]
+        priority: P3
+        difficulty: 2
+        status: partial
+        strategy: The text the statements are about is shown; the statements themselves (`manifest.rdf`) are not kept.
+
+  - id: styles
+    title: Styles
+    description: How styles inherit from each other and what they say of texts, paragraphs, lists, numbers and pages.
+    features:
+      - id: styles.inheritance
+        title: Styles and their inheritance
+        elements: [office:styles, office:automatic-styles, office:master-styles, style:style, style:default-style]
+        priority: P0
+        difficulty: 3
+        status: done
+        strategy: >-
+          `Odf/OdfStyles` resolves a style through its parents to the default style of its family, with percentages of the parent's
+          sizes. Common styles become styles of the Office document with their names; automatic ones become direct
+          formatting. Written files name their styles after those of the Office document.
+
+      - id: styles.conditions
+        title: Styles that depend on conditions
+        elements: [style:map]
+        priority: P2
+        difficulty: 3
+        status: partial
+        strategy: >-
+          The conditions of cell styles become conditional formats, those of number styles the sections of a number format.
+          The conditions of paragraph styles (first paragraph of a page, in a table header) are not looked at.
+
+      - id: styles.text
+        title: Text properties
+        elements: [style:text-properties, text:span]
+        priority: P0
+        difficulty: 3
+        status: done
+        strategy: >-
+          Font, size, weight, slant, colors, underlines and strikes with their kinds, position, case, scaling, spacing,
+          kerning, shadow, outline, relief, languages, for western, asian and complex text each; frames around text, emphasis
+          marks, two lines in one, turned text. Letters filled with a gradient and lines of an underline's own color
+          or width beyond the standard's are written as the nearest thing the standard knows.
+
+      - id: styles.paragraphs
+        title: Paragraph properties
+        elements: [style:paragraph-properties, style:tab-stops, style:tab-stop, style:drop-cap, style:background-image]
+        priority: P0
+        difficulty: 3
+        status: done
+        strategy: >-
+          Alignment, indents, distances, line heights (fixed, at least, proportional, leading), borders and their joining,
+          shading, tab stops with leaders, drop caps, breaks and keeping together, widows and orphans, hyphenation, the direction
+          of writing. Tab stops count from the indent or from the margin as the file's settings say.
+
+      - id: styles.lists
+        title: List and outline styles
+        elements: [text:list-style, text:list-level-style-number, text:list-level-style-bullet, text:list-level-style-image,
+                   style:list-level-properties, style:list-level-label-alignment, text:outline-style,
+                   text:outline-level-style]
+        priority: P0
+        difficulty: 4
+        status: done
+        strategy: >-
+          Numbers with their formats, prefixes and shown levels, bullets, pictures as bullets; places of labels by width and
+          distance (OpenDocument 1.1) and by alignment (1.2). Bullets of OpenSymbol and StarSymbol become characters
+          other fonts have.
+        office: >-
+          PowerPoint glues the bullets of LibreOffice's files to their text and drops the indents of the lists; those files
+          are read here as LibreOffice shows them.
+
+      - id: styles.numbers
+        title: Data styles
+        description: Formats of numbers, currencies, percentages, dates, times, truth values and texts.
+        elements: [number:*, style:map]
+        priority: P0
+        difficulty: 4
+        status: done
+        strategy: >-
+          `Xlsx/Ods/OdsNumberFormats` makes a number format of Excel out of a style and `OdsNumberStyles` a style out of a number
+          format, with sections by conditions, colors, fractions, exponents, embedded texts, eras and languages. Weeks of
+          the year have no counterpart in Excel's formats.
+        office: Measured with Excel on 1,049 spreadsheets of other projects.
+
+      - id: styles.pages
+        title: Page layouts, headers and footers
+        elements: [style:page-layout, style:page-layout-properties, style:default-page-layout, style:master-page,
+                   style:header, style:header-left, style:header-first, style:header-style, style:footer, style:footer-left,
+                   style:footer-first, style:footer-style, style:header-footer-properties, style:region-left,
+                   style:region-center, style:region-right, style:columns, style:column, style:column-sep,
+                   style:footnote-sep]
+        priority: P0
+        difficulty: 4
+        status: done
+        strategy: >-
+          Sizes, orientation, margins, borders and colors of pages, columns, the line above footnotes, headers and footers for
+          first, left and right pages; master pages that follow each other become sections. In Office the backgrounds of
+          pages are colors only: gradients and pictures of a page's background are shown behind the text.
+
+  - id: drawing
+    title: Drawing
+    description: Shapes, their geometry, fills and lines, frames, pictures and objects, in every kind of document.
+    features:
+      - id: drawing.documents
+        title: Drawings and their pages
+        elements: [office:drawing, draw:page, style:drawing-page-properties, draw:layer-set, draw:layer]
+        priority: P1
+        difficulty: 2
+        status: done
+        strategy: >-
+          A drawing is read as a presentation whose slides have the size of its pages, and written as a drawing again
+          (`PresentationFormat.OpenDocumentDrawing`). Layers count where they hide what lies on them.
+
+      - id: drawing.shapes
+        title: Lines, rectangles, ellipses, polygons and paths
+        elements: [draw:rect, draw:line, draw:polyline, draw:polygon, draw:regular-polygon, draw:path, draw:circle,
+                   draw:ellipse, svg:title, svg:desc]
+        priority: P0
+        difficulty: 3
+        status: done
+        strategy: >-
+          They become shapes with DrawingML's geometry: corners, arcs, cuts and segments of circles, paths with every command of
+          SVG. Transformations (turned, skewed, mirrored) are taken apart into place, size, turn and mirroring.
+
+      - id: drawing.customShapes
+        title: Custom shapes
+        elements: [draw:custom-shape, draw:enhanced-geometry, draw:equation, draw:handle]
+        priority: P0
+        difficulty: 4
+        status: done
+        strategy: >-
+          `Odf/OdfCustomShape` computes the formulas of a shape and draws its path with all commands of the standard and
+          LibreOffice's additions, its text areas, stretch points and Fontwork. Our own files carry the name of
+          DrawingML's shape beside the path, so that a rectangle is a rectangle again. Handles matter to editors only.
+        office: Office reads every custom shape as a free form and writes free forms only.
+
+      - id: drawing.connectors
+        title: Connectors and glue points
+        elements: [draw:connector, draw:glue-point]
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: >-
+          Straight, bent and curved connectors with what they are held to; where a file does not say their path, it is found by
+          the rules measured for LibreOffice. Glue points of a file's own are not needed for that.
+
+      - id: drawing.measures
+        title: Dimension lines
+        elements: [draw:measure, text:measure]
+        priority: P2
+        difficulty: 3
+        status: done
+        strategy: Drawn as a group of lines and a text with the measured length, in the unit and with the decimals said.
+
+      - id: drawing.captions
+        title: Captions
+        elements: [draw:caption]
+        priority: P2
+        difficulty: 2
+        status: done
+        strategy: Drawn as a box and the line to the point it speaks of.
+
+      - id: drawing.groups
+        title: Groups
+        elements: [draw:g]
+        priority: P0
+        difficulty: 2
+        status: done
+        strategy: Groups within groups, with their transformations. A turned group is written as its turned members.
+
+      - id: drawing.links
+        title: Links around shapes
+        elements: [draw:a, office:event-listeners, presentation:event-listener]
+        priority: P1
+        difficulty: 1
+        status: done
+        strategy: Addresses, places within the document and files, for a click on a shape.
+
+      - id: drawing.textBoxes
+        title: Text boxes
+        elements: [draw:frame, draw:text-box, style:columns]
+        priority: P0
+        difficulty: 3
+        status: done
+        strategy: >-
+          Boxes that grow with their text, text that shrinks to its box, columns, vertical text, insets and alignment, boxes
+          chained to each other in texts.
+
+      - id: drawing.pictures
+        title: Pictures
+        elements: [draw:frame, draw:image, draw:contour-polygon, draw:contour-path, svg:title, svg:desc, office:image]
+        priority: P0
+        difficulty: 3
+        status: done
+        strategy: >-
+          Every format of pictures the engine draws, StarView metafiles included (`Metafiles/SvmConverter`); of several pictures of
+          a frame the best. Cropping, brightness, contrast, gray and watermark modes; text runs along the contour a frame
+          says. A picture that is a file by itself (.odi) is read as a page of its size.
+
+      - id: drawing.imageMaps
+        title: Image maps
+        elements: [draw:image-map, draw:area-rectangle, draw:area-circle, draw:area-polygon]
+        priority: P3
+        difficulty: 2
+        status: todo
+        strategy: The areas of a picture that lead somewhere are passed over; the picture is shown.
+
+      - id: drawing.objects
+        title: Embedded objects
+        elements: [draw:object, draw:object-ole, draw:applet, draw:floating-frame, draw:param]
+        priority: P0
+        difficulty: 3
+        status: done
+        strategy: >-
+          Charts and formulas within a document are read and drawn by the engine; texts, spreadsheets and drawings and the files of
+          other programs are kept as files that can be opened and shown by their picture. Applets and floating frames show their
+          picture. Written objects are documents of the package, or the file of the other program as it is.
+
+      - id: drawing.media
+        title: Films and sounds
+        elements: [draw:plugin]
+        priority: P2
+        difficulty: 2
+        status: done
+        strategy: Films and sounds of a presentation play in the slide show; their picture is the one the file gives.
+
+      - id: drawing.fills
+        title: Fills, gradients, hatches and transparency
+        elements: [style:graphic-properties, draw:gradient, draw:hatch, draw:fill-image, draw:opacity, svg:linearGradient,
+                   svg:radialGradient, svg:stop]
+        priority: P0
+        difficulty: 4
+        status: done
+        strategy: >-
+          Linear, axial, radial, elliptical, square and rectangular gradients with borders, steps and any number of colors
+          (LibreOffice's `loext:gradient-stop`), single, double and triple hatches, pictures tiled and stretched, transparency
+          by number and by gradient. The two kinds of gradients the standard borrows from SVG are read by no program we know and
+          not here either.
+        office: >-
+          PowerPoint and Excel read a gradient's angle in tenths of a degree, take its first and last color only and drop
+          all shapes of a page where an angle lies beyond -270 to 450 degrees; files are written so that they stay within.
+
+      - id: drawing.strokes
+        title: Lines, dashes and arrow heads
+        elements: [style:graphic-properties, draw:stroke-dash, draw:marker]
+        priority: P0
+        difficulty: 3
+        status: done
+        strategy: >-
+          Width, color, transparency, joins and ends; dashes in lengths and in shares of the width; markers as DrawingML's arrow
+          heads where they are ones, else drawn. Double and triple lines and lines in a gradient's colors have no words in
+          the standard and are written as one line of the middle color.
+
+      - id: drawing.effects
+        title: Shadows, glow and soft edges
+        elements: [style:graphic-properties]
+        priority: P2
+        difficulty: 3
+        status: done
+        strategy: >-
+          Shadows with distance, color, transparency and LibreOffice's blur, glow and soft edges (`loext`). Inner, skewed and
+          scaled shadows and reflections have no words in the standard and are left out when written.
+
+      - id: drawing.scenes
+        title: 3D scenes
+        elements: [dr3d:scene, dr3d:light, dr3d:cube, dr3d:sphere, dr3d:extrude, dr3d:rotate]
+        priority: P2
+        difficulty: 5
+        status: done
+        strategy: >-
+          `Odf/OdfScene` builds the bodies, places camera and lights, and makes a picture of the scene and a 3D model that can be
+          turned. Bodies covered with pictures or gradients have their mean color, and edges are not rounded. Extruded
+          custom shapes become Office's extrusions and back. A scene is written as its picture.
+
+      - id: drawing.thumbnails
+        title: Pictures of pages
+        elements: [draw:page-thumbnail]
+        priority: P2
+        difficulty: 1
+        status: done
+        strategy: The place of the slide on pages of notes and handouts.
+
+  - id: presentation
+    title: Presentations
+    features:
+      - id: presentation.slides
+        title: Slides, notes and shows
+        elements: [office:presentation, draw:page, presentation:notes, presentation:settings, presentation:show,
+                   style:drawing-page-properties]
+        priority: P0
+        difficulty: 2
+        status: done
+        strategy: >-
+          Slides with their names, hidden ones, notes, shows of chosen slides and how a show runs (from which slide, over and
+          over, by hand or by time). `Odf/OdfPresentation` and `Odf/OdpWriter`.
+        office: PowerPoint opens all 57 presentations written of the generated corpus.
+
+      - id: presentation.masters
+        title: Master pages, layouts and placeholders
+        elements: [style:master-page, style:presentation-page-layout, style:handout-master, presentation:placeholder,
+                   presentation:header, presentation:footer, presentation:date-time, presentation:header-decl,
+                   presentation:footer-decl, presentation:date-time-decl]
+        priority: P0
+        difficulty: 3
+        status: done
+        strategy: >-
+          A master page becomes a master with a layout; its placeholders lend their places and looks. Headers, footers, dates and
+          numbers of slides with the texts the pages declare.
+
+      - id: presentation.tables
+        title: Tables on slides
+        elements: [table:table, table:table-column, table:table-row, table:table-cell, table:covered-table-cell,
+                   table:table-template, table:background, table:body, table:first-row, table:last-row, table:first-column,
+                   table:last-column, table:odd-rows, table:even-rows, table:odd-columns, table:even-columns]
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: >-
+          Tables with merged cells, borders and fills, and the templates that color rows and columns. A written table is as high
+          as its rows are.
+
+      - id: presentation.transitions
+        title: Transitions
+        elements: [anim:transitionFilter, presentation:sound, style:drawing-page-properties]
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: >-
+          The kinds of SMIL with their directions and speeds, those of old OpenOffice files, sounds, and slides that go on by
+          themselves. Office's newer transitions have no words in the standard: only our own reader finds them again.
+
+      - id: presentation.animations
+        title: Animations
+        elements: [presentation:animations, presentation:animation-group, presentation:dim, presentation:play,
+                   presentation:show-shape, presentation:show-text, presentation:hide-shape, presentation:hide-text, anim:*]
+        priority: P1
+        difficulty: 5
+        status: done
+        strategy: >-
+          The effects as timing of the slide: entrances, emphases, exits and paths of motion with their presets, by paragraph,
+          word and letter, sounds, films, triggers; the simple effects of OpenOffice 1. Animated parts of charts and
+          diagrams are written as effects of the whole.
+        office: >-
+          PowerPoint gives up a slide's animations at the first effect it does not know, and does not know the standard's
+          names of colors and turns.
+
+      - id: presentation.actions
+        title: Actions of a click
+        elements: [office:event-listeners, presentation:event-listener]
+        priority: P1
+        difficulty: 2
+        status: done
+        strategy: Next, previous, first and last slide, end of the show, a slide by its name, other files, sounds.
+
+  - id: chart
+    title: Charts
+    description: Charts within documents and as files by themselves (.odc), drawn by the shared renderer of charts.
+    features:
+      - id: chart.documents
+        title: Chart documents and their data
+        elements: [office:chart, chart:chart, table:table, chart:categories, chart:domain, chart:series]
+        priority: P0
+        difficulty: 3
+        status: done
+        strategy: >-
+          `Odf/OdfChart` and `Odf/OdfChartWriter`, for spreadsheets `Xlsx/Ods/OdsChartReader` and `OdsChartWriter`: the chart with
+          the table it carries, or with the cells of the sheet. Lines, columns, bars, areas, pies, rings, points, bubbles,
+          nets and stocks, stacked and in percent, mixed kinds, in two and three dimensions. The kinds of Office 2016 (treemap,
+          waterfall …) have no words in the standard and are written as pictures.
+        office: >-
+          Word and PowerPoint exchange the two domains of bubble charts, in what they read and in what they write. Files
+          follow the standard.
+
+      - id: chart.texts
+        title: Titles, legends and labels
+        elements: [chart:title, chart:subtitle, chart:footer, chart:legend, chart:data-label, chart:label-separator]
+        priority: P0
+        difficulty: 2
+        status: done
+        strategy: With their places, rich texts and looks; labels of single points with fields and their own places.
+
+      - id: chart.axes
+        title: Axes and grids
+        elements: [chart:axis, chart:grid, chart:plot-area, chart:wall, chart:floor, chart:coordinate-region,
+                   style:chart-properties]
+        priority: P0
+        difficulty: 3
+        status: done
+        strategy: >-
+          Scales, logarithms, steps, directions, crossings, tick marks, second axes, dates; walls and floors of
+          charts in space with their turn and light.
+
+      - id: chart.points
+        title: Data points, symbols and stock charts
+        elements: [chart:data-point, chart:symbol-image, chart:stock-gain-marker, chart:stock-loss-marker,
+                   chart:stock-range-line]
+        priority: P1
+        difficulty: 2
+        status: done
+        strategy: Looks of single points, symbols by name and by picture, bars and lines of stock charts.
+
+      - id: chart.statistics
+        title: Trend lines and error bars
+        elements: [chart:regression-curve, chart:equation, chart:error-indicator]
+        priority: P2
+        difficulty: 2
+        status: done
+        strategy: All kinds of curves with their equations; errors by number, share, deviation and cells.
+
+      - id: chart.meanValues
+        title: Mean value lines
+        elements: [chart:mean-value]
+        priority: P3
+        difficulty: 2
+        status: todo
+        strategy: LibreOffice's line at the mean of a series is not drawn; Office's charts have none.
+
+  - id: text
+    title: Texts
+    description: The content of text documents, translated into Word's model by Odf/OdfWords and back by Odf/OdtWriter.
+    features:
+      - id: text.paragraphs
+        title: Paragraphs, headings and breaks
+        elements: [office:text, text:p, text:h, text:s, text:tab, text:line-break, text:soft-page-break, text:span]
+        priority: P0
+        difficulty: 2
+        status: done
+        strategy: >-
+          White space as the standard joins it, headings with their levels and restarts, breaks before and after paragraphs
+          that change the page style and its number.
+        office: Word opens all 29 texts written of the generated corpus; 20 of them look more like the original than Word's own .odt.
+
+      - id: text.lists
+        title: Lists
+        elements: [text:list, text:list-item, text:list-header, text:numbered-paragraph, text:number]
+        priority: P0
+        difficulty: 4
+        status: done
+        strategy: Lists within lists, that go on, start anew or lie side by side; paragraphs with several levels.
+
+      - id: text.links
+        title: Links
+        elements: [text:a]
+        priority: P0
+        difficulty: 1
+        status: done
+        strategy: Addresses and places of the document, with the looks for links and visited ones.
+
+      - id: text.marks
+        title: Bookmarks and references
+        elements: [text:bookmark, text:bookmark-start, text:bookmark-end, text:reference-mark, text:reference-mark-start,
+                   text:reference-mark-end, text:bookmark-ref, text:reference-ref, text:note-ref, text:sequence-ref]
+        priority: P1
+        difficulty: 2
+        status: done
+        strategy: Marks and the fields that name their text, page, number or whether they stand above or below.
+
+      - id: text.sections
+        title: Sections and columns
+        elements: [text:section, style:section-properties, style:columns, style:column, style:column-sep]
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: >-
+          Sections with columns become sections of Word, balanced or not; hidden ones; indents and the color behind a section are
+          given to its paragraphs.
+
+      - id: text.sources
+        title: Content of other files
+        elements: [text:section-source, office:dde-source, text:dde-connection, text:dde-connection-decl,
+                   text:dde-connection-decls]
+        priority: P3
+        difficulty: 2
+        status: partial
+        strategy: Shown as the file holds it. Nothing is fetched anew, and the link falls away when saved.
+
+      - id: text.tables
+        title: Tables
+        elements: [table:table, table:table-column, table:table-columns, table:table-column-group, table:table-header-columns,
+                   table:table-row, table:table-rows, table:table-row-group, table:table-header-rows, table:table-cell,
+                   table:covered-table-cell, style:table-properties, style:table-column-properties,
+                   style:table-row-properties, style:table-cell-properties]
+        priority: P0
+        difficulty: 3
+        status: done
+        strategy: >-
+          Tables with merged and nested cells, header rows, borders that join, widths by share, alignment; tables within cells
+          that only split them. Formulas of cells keep their results.
+
+      - id: text.frames
+        title: Frames in texts
+        elements: [draw:frame, style:graphic-properties]
+        priority: P0
+        difficulty: 5
+        status: done
+        strategy: >-
+          Anchored to page, paragraph, character or in the line; places from page, text and paragraph edges, mirrored on left
+          pages; wrapping by side, contour and through. What stands in the text of a frame becomes a group with it:
+          Word crashes on shapes inside a text box.
+
+      - id: text.notes
+        title: Footnotes and endnotes
+        elements: [text:note, text:note-citation, text:note-body, text:notes-configuration,
+                   text:note-continuation-notice-forward, text:note-continuation-notice-backward]
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: >-
+          With their numbers, own marks and places at the page's foot, below the text or at the end. The words "continued on"
+          a file may give for notes that run over a page are not shown.
+
+      - id: text.fields
+        title: Fields of pages and documents
+        elements: [text:page-number, text:page-count, text:page-continuation, text:page-variable-set,
+                   text:page-variable-get, text:date, text:time, text:title, text:subject, text:keywords, text:description,
+                   text:creator, text:initial-creator, text:author-name, text:author-initials, text:creation-date,
+                   text:creation-time, text:modification-date, text:modification-time, text:print-date, text:print-time,
+                   text:printed-by, text:editing-cycles, text:editing-duration, text:file-name, text:template-name,
+                   text:chapter, text:sheet-name, text:user-defined, text:paragraph-count, text:word-count,
+                   text:character-count, text:table-count, text:image-count, text:object-count, text:sender-*]
+        priority: P0
+        difficulty: 3
+        status: done
+        strategy: >-
+          Fields Word has too become its fields and are kept up to date; all others show the text the file holds for them.
+
+      - id: text.variables
+        title: Variables, inputs and conditions
+        elements: [text:variable-decls, text:variable-decl, text:variable-set, text:variable-get, text:variable-input,
+                   text:user-field-decls, text:user-field-decl, text:user-field-get, text:user-field-input,
+                   text:sequence-decls, text:sequence-decl, text:sequence, text:expression, text:text-input,
+                   text:placeholder, text:drop-down, text:label, text:conditional-text, text:hidden-text, text:hidden-paragraph,
+                   text:table-formula]
+        priority: P2
+        difficulty: 3
+        status: done
+        strategy: >-
+          Numbers of captions, own variables, placeholders and lists become Word's fields and content controls. Formulas and
+          conditions are not worked out anew: their last result is shown, hidden text stays hidden.
+
+      - id: text.database
+        title: Fields of databases
+        elements: [text:database-display, text:database-name, text:database-next, text:database-row-number,
+                   text:database-row-select, form:connection-resource]
+        priority: P3
+        difficulty: 2
+        status: done
+        strategy: They become the merge fields of a mailing.
+
+      - id: text.indexes
+        title: Tables of contents and indexes
+        elements: [text:table-of-content, text:table-of-content-source, text:table-of-content-entry-template,
+                   text:illustration-index, text:illustration-index-source, text:illustration-index-entry-template,
+                   text:table-index, text:table-index-source, text:table-index-entry-template, text:object-index,
+                   text:object-index-source, text:object-index-entry-template, text:user-index, text:user-index-source,
+                   text:user-index-entry-template, text:alphabetical-index, text:alphabetical-index-source,
+                   text:alphabetical-index-entry-template, text:alphabetical-index-auto-mark-file, text:index-*,
+                   text:sort-key, text:toc-mark, text:toc-mark-start, text:toc-mark-end, text:user-index-mark,
+                   text:user-index-mark-start, text:user-index-mark-end, text:alphabetical-index-mark,
+                   text:alphabetical-index-mark-start, text:alphabetical-index-mark-end]
+        priority: P1
+        difficulty: 4
+        status: done
+        strategy: >-
+          Shown as the file holds them, as Word's fields that can be brought up to date; entries that are marked in the text
+          stay marked. The templates of entries are used for what is shown, not for updating.
+
+      - id: text.bibliography
+        title: Bibliographies
+        elements: [text:bibliography, text:bibliography-source, text:bibliography-entry-template,
+                   text:bibliography-configuration, text:bibliography-mark]
+        priority: P3
+        difficulty: 3
+        status: partial
+        strategy: Citations and the list are shown as the file holds them; they do not become sources of Word's.
+
+      - id: text.changes
+        title: Tracked changes
+        elements: [text:tracked-changes, text:changed-region, text:insertion, text:deletion, text:format-change, text:change,
+                   text:change-start, text:change-end, office:change-info]
+        priority: P1
+        difficulty: 4
+        status: done
+        strategy: >-
+          Insertions and deletions with who and when, of paragraphs too. That a format was changed is kept, not what it was
+          before; changed tables and rows have no words in the standard.
+
+      - id: text.comments
+        title: Comments
+        elements: [office:annotation, office:annotation-end, dc:creator, dc:date, meta:creator-initials]
+        priority: P1
+        difficulty: 2
+        status: done
+        strategy: At a place or over a passage, with answers and whether they are resolved.
+
+      - id: text.ruby
+        title: Ruby
+        elements: [text:ruby, text:ruby-base, text:ruby-text, style:ruby-properties]
+        priority: P2
+        difficulty: 2
+        status: done
+        strategy: Becomes Word's phonetic guides, with their place and alignment.
+
+      - id: text.lineNumbers
+        title: Line numbers
+        elements: [text:linenumbering-configuration, text:linenumbering-separator]
+        priority: P2
+        difficulty: 2
+        status: done
+        strategy: >-
+          Their steps, distances and restarts, and the paragraphs left out. A text between the numbers (the separator) is not
+          shown.
+
+      - id: text.pageSequences
+        title: Texts of pages only
+        elements: [text:page-sequence, text:page]
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: Texts that consist of frames on named pages only. None of the 2,700 texts tried is one.
+
+  - id: sheet
+    title: Spreadsheets
+    description: >-
+      Spreadsheets as workbooks of Excel's model, read by Xlsx/Ods/OdsReader and written by OdsWriter; measured with Excel, which
+      reads the format well.
+    features:
+      - id: sheet.cells
+        title: Sheets, rows, columns and cells
+        elements: [office:spreadsheet, table:table, table:table-column, table:table-columns, table:table-column-group,
+                   table:table-header-columns, table:table-row, table:table-rows, table:table-row-group,
+                   table:table-header-rows, table:table-cell, table:covered-table-cell, table:title, table:desc,
+                   style:table-properties, style:table-column-properties, style:table-row-properties,
+                   style:table-cell-properties]
+        priority: P0
+        difficulty: 3
+        status: done
+        strategy: >-
+          Values of every type, repeated cells and rows, merged ones, outlines, hidden and filtered rows, widths and heights, rich
+          text with links and fields, looks with borders, fills, turned text and protection.
+        office: Of 6.6 million cells of 1,049 spreadsheets 6.0 million come out as Excel reads them, value and look.
+
+      - id: sheet.formulas
+        title: Formulas and how they are worked out
+        elements: [table:calculation-settings, table:null-date, table:iteration]
+        priority: P0
+        difficulty: 4
+        status: done
+        strategy: >-
+          Formulas of OpenFormula and of older files become Excel's and back, matrices and references to other files included. The
+          settings of a file (first date, iteration, whole cells, wildcards) are kept. Results are worked out by the
+          engine of workbooks.
+
+      - id: sheet.names
+        title: Names and label ranges
+        elements: [table:named-expressions, table:named-range, table:named-expression, table:label-ranges, table:label-range]
+        priority: P1
+        difficulty: 2
+        status: partial
+        strategy: >-
+          Names of the workbook and of sheets, print ranges. Formulas that name cells by their labels are not understood; no
+          version of Excel since 2007 knows them.
+
+      - id: sheet.validations
+        title: Validations
+        elements: [table:content-validations, table:content-validation, table:help-message, table:error-message,
+                   table:error-macro]
+        priority: P1
+        difficulty: 2
+        status: done
+        strategy: Their conditions, lists and messages. Macros that would check an entry are not run.
+
+      - id: sheet.conditions
+        title: Conditional formats
+        elements: [style:map]
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: >-
+          The conditions of styles, and LibreOffice's rules (`calcext`) with color scales, data bars and icon sets.
+
+      - id: sheet.sparklines
+        title: Sparklines
+        description: >-
+          Small charts in cells. The standard has no words for them; LibreOffice writes them in its own (`calcext`), which are not
+          part of the format catalog.
+        elements: []
+        priority: P2
+        difficulty: 2
+        status: done
+        strategy: >-
+          They become Excel's and are written in LibreOffice's words. Groups that place their values by dates come back with
+          values side by side: the words name no cells for the dates.
+        office: Excel passes them over.
+
+      - id: sheet.databases
+        title: Database ranges, filters and sorting
+        elements: [table:database-ranges, table:database-range, table:filter, table:filter-and, table:filter-or,
+                   table:filter-condition, table:filter-set-item, table:sort, table:sort-by, table:sort-groups,
+                   table:subtotal-rules, table:subtotal-rule, table:subtotal-field, table:database-source-query,
+                   table:database-source-sql, table:database-source-table]
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: >-
+          Ranges with filter buttons become tables or filters with their conditions, and tables are written as such ranges. How a
+          range was sorted last, the rules of subtotals (the subtotals themselves are formulas) and the database a
+          range came from are not kept.
+
+      - id: sheet.pivots
+        title: Pivot tables
+        elements: [table:data-pilot-*, table:source-cell-range, table:source-range-address, table:source-service]
+        priority: P1
+        difficulty: 5
+        status: done
+        strategy: >-
+          Data pilots become living pivot tables with their fields, groups, sorting, subtotals, chosen items and ways to show
+          values, in the form LibreOffice or Excel gave them, and are written again. They stay as cells where they come from
+          a database, a service or a filtered range. Written without words in the standard, and so lost: filters by value other than
+          the first or last few, ranks, shares of parents, calculated fields and items.
+        office: >-
+          Excel's own .ods lose captions, filters by label and value, and the compact form. Excel cannot refresh a pivot table of an
+          .ods that stands on the whole of a table, not even in its own files.
+
+      - id: sheet.links
+        title: Links to other files
+        elements: [table:table-source, table:cell-range-source, table:dde-link, table:dde-links]
+        priority: P2
+        difficulty: 2
+        status: done
+        strategy: >-
+          References to other files keep the values the file holds of them; sheets and cells taken from other files are
+          shown as they are saved.
+
+      - id: sheet.notes
+        title: Notes
+        elements: [office:annotation]
+        priority: P1
+        difficulty: 2
+        status: done
+        strategy: With their boxes, places and looks, shown or hidden.
+
+      - id: sheet.shapes
+        title: Charts, shapes and files on sheets
+        elements: [table:shapes, draw:frame]
+        priority: P0
+        difficulty: 4
+        status: done
+        strategy: >-
+          Everything drawing knows, at its cell and as large as the cells say or fixed to the page; embedded files with their
+          picture. Slicers and timelines have no words in the standard and are left out.
+        office: Excel shows the shapes, texts, pictures and charts of written files at the same place and size.
+
+      - id: sheet.pages
+        title: Printing
+        elements: [style:page-layout, style:page-layout-properties, style:header, style:footer, style:region-left,
+                   style:region-center, style:region-right]
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: Page sizes, scaling, order, repeated rows and columns, breaks, headers and footers with their parts.
+
+      - id: sheet.changes
+        title: Tracked changes of cells
+        elements: [table:tracked-changes, table:insertion, table:deletion, table:movement, table:cell-content-change,
+                   table:cell-content-deletion, table:change-deletion, table:change-track-table-cell, table:cut-offs,
+                   table:insertion-cut-off, table:movement-cut-off, table:deletions, table:dependencies, table:dependency,
+                   table:previous, table:cell-address, table:source-range-address, table:target-range-address,
+                   office:change-info]
+        priority: P3
+        difficulty: 4
+        status: todo
+        strategy: The sheet is shown with all changes made; their history falls away.
+        office: Excel passes the history over, too.
+
+      - id: sheet.scenarios
+        title: Scenarios, consolidation and tracing
+        elements: [table:scenario, table:consolidation, table:detective, table:operation, table:highlighted-range]
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: >-
+          The cells are shown as they are; what LibreOffice remembers of its scenarios, of a consolidation and of the arrows of its
+          detective falls away.
+        office: Excel passes them over, too.
+
+  - id: formula
+    title: Formulas
+    features:
+      - id: formula.mathml
+        title: Mathematical formulas
+        description: Formulas within documents and as files by themselves (.odf), in MathML.
+        elements: [math:math]
+        priority: P1
+        difficulty: 4
+        status: done
+        strategy: >-
+          `Odf/OdfMath` turns MathML into Office's equations and back: fractions, roots, scripts, sums and integrals with
+          their limits, fences, matrices, accents, spaces, fonts and colors. LibreOffice's own notation stands beside it in its
+          files and is not needed. A lone formula is read as a text that holds it.
+        office: PowerPoint shows every formula of an .odp at 18 points, in its own files as well.
+
+  - id: database
+    title: Databases
+    description: LibreOffice Base's files (.odb), read as workbooks with a sheet for every table.
+    features:
+      - id: database.tables
+        title: Embedded databases and their tables
+        elements: [office:database, db:data-source, db:connection-data, db:database-description, db:file-based-database,
+                   db:server-database, db:connection-resource, db:login, db:driver-settings, db:auto-increment,
+                   db:character-set, db:delimiter, db:application-connection-settings, db:data-source-setting,
+                   db:data-source-settings, db:data-source-setting-value, db:table-filter, db:table-filter-pattern,
+                   db:table-include-filter, db:table-exclude-filter, db:table-type, db:table-type-filter, db:table-setting,
+                   db:table-settings]
+        priority: P2
+        difficulty: 5
+        status: done
+        strategy: >-
+          `Odf/OdfDatabase` reads the files of the two databases that lie in such a document themselves: HSQLDB 1.8 (script, log and
+          rows, packed or not) and backups of Firebird. Every table becomes a sheet with a table on it, its columns typed.
+          Written files hold an HSQLDB database. A database that lies elsewhere, on a server or in other files, is not opened.
+
+      - id: database.queries
+        title: Queries
+        elements: [db:queries, db:query, db:query-collection, db:order-statement, db:filter-statement, db:update-table,
+                   db:columns, db:column]
+        priority: P2
+        difficulty: 4
+        status: done
+        strategy: >-
+          A query becomes a Power Query that works its SQL out on the tables of the workbook, and is written as a query again.
+
+      - id: database.definitions
+        title: Schema and representations
+        elements: [db:schema-definition, db:table-definitions, db:table-definition, db:column-definitions,
+                   db:column-definition, db:keys, db:key, db:key-columns, db:key-column, db:indices, db:index,
+                   db:index-columns, db:index-column, db:table-representations, db:table-representation]
+        priority: P3
+        difficulty: 2
+        status: partial
+        strategy: >-
+          The definitions a database itself holds are used. Those beside it, and how tables were shown (widths, orders, filters),
+          are not.
+
+      - id: database.forms
+        title: Forms and reports
+        elements: [db:forms, db:reports, db:component, db:component-collection]
+        priority: P3
+        difficulty: 4
+        status: todo
+        strategy: Not shown; the forms and reports of a database are texts of their own within its file.
+
+  - id: forms
+    title: Forms
+    features:
+      - id: forms.controls
+        title: Controls
+        elements: [office:forms, form:form, form:button, form:checkbox, form:radio, form:listbox, form:option, form:combobox,
+                   form:item, form:text, form:textarea, form:password, form:formatted-text, form:number, form:date, form:time,
+                   form:file, form:fixed-text, form:frame, form:image, form:image-frame, form:value-range, form:hidden,
+                   form:properties, form:property, form:list-property, form:list-value, draw:control]
+        priority: P2
+        difficulty: 4
+        status: done
+        strategy: >-
+          In spreadsheets they become form controls and ActiveX controls that work: with linked cells, entries, limits and
+          states, and are written again. In texts check boxes, lists and dates become content controls where they stand in a line; everywhere
+          else controls are drawn as they look. The macros of buttons are not kept.
+        office: Excel passes over the controls of an .ods.
+
+      - id: forms.grids
+        title: Grids of data and other controls
+        elements: [form:grid, form:column, form:generic-control]
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: Tables that show a database in a form are not drawn.
+
+      - id: forms.xforms
+        title: XForms
+        elements: [xforms:model]
+        priority: P3
+        difficulty: 4
+        status: todo
+        strategy: The controls of such a text are shown; its model, bindings and submissions are not kept.

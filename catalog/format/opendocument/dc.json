@@ -1,0 +1,134 @@
+{
+  "prefix": "dc",
+  "uri": "http://purl.org/dc/elements/1.1/",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 6,
+    "attributes": 0,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 6,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "dc:creator",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:annotation",
+        "office:change-info",
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.7",
+          "title": "<dc:creator>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "dc:date",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:annotation",
+        "office:change-info",
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.10",
+          "title": "<dc:date>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "dc:description",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.3",
+          "title": "<dc:description>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "dc:language",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.15",
+          "title": "<dc:language>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "dc:subject",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.4",
+          "title": "<dc:subject>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "dc:title",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.2",
+          "title": "<dc:title>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

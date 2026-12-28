@@ -1,0 +1,5896 @@
+{
+  "document": "odf",
+  "title": "OpenDocument (ODF)",
+  "coverage": {
+    "universe": 605,
+    "assigned": 605,
+    "unassigned": []
+  },
+  "features": [
+    {
+      "id": "package.zip",
+      "area": "package",
+      "title": "Package and manifest",
+      "description": "The ZIP container with `mimetype` and `META-INF/manifest.xml` (whose namespace is not part of the format catalog): what kind of document it is, which folders hold documents of their own.",
+      "priority": "P0",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "`Odf/OdfPackage`. The kind is taken from `mimetype`, else from the manifest, else from the root of the content; names are found whatever their case and slashes; missing styles, settings, metadata or manifest are no error. Parts are read at most 256 elements deep and within limits of size. Written packages begin with an unpacked `mimetype`, name every part in the manifest and hold no timestamps of the machine.",
+      "office": "Word, PowerPoint and Excel open what we write (all 29 texts and 57 presentations of the generated corpus, and the workbooks tried).",
+      "elements": [
+        "office:body",
+        "office:document-content",
+        "office:document-styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.1.3.2",
+          "title": "<office:document-content>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.1.3.3",
+          "title": "<office:document-styles>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.3",
+          "title": "<office:body>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "package.flat",
+      "area": "package",
+      "title": "Flat XML files",
+      "description": "One XML file instead of a package (.fodt, .fods, .fodp, .fodg), pictures and objects within it.",
+      "priority": "P1",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "`Odf/OdfFlat` turns a flat file into a package before it is read, and a package into a flat file when it is written; objects stand in it as documents within the document, pictures as base64.",
+      "office": "Excel does not know flat files; it shows a .fods as a list of its XML.",
+      "elements": [
+        "office:binary-data",
+        "office:document"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.5",
+          "title": "<office:binary-data>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "package.kinds",
+      "area": "package",
+      "title": "Templates and master documents",
+      "description": "Texts, spreadsheets, presentations and drawings as templates (.ott .ots .otp .otg); .odm; .oth.",
+      "priority": "P1",
+      "difficulty": 1,
+      "status": "done",
+      "strategy": "A template is read like the document it makes and written with the media type of its kind. A master document is a text whose sections name other files: it is shown with the content its own file holds of them.",
+      "elements": [
+        "office:drawing",
+        "office:presentation",
+        "office:spreadsheet",
+        "office:text"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.4",
+          "title": "<office:text>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.5",
+          "title": "<office:drawing>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.6",
+          "title": "<office:presentation>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.7",
+          "title": "<office:spreadsheet>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "package.encryption",
+      "area": "package",
+      "title": "Files with a password",
+      "priority": "P1",
+      "difficulty": 3,
+      "status": "partial",
+      "strategy": "`Odf/OdfCrypto` reads the three ways that are in use: Blowfish in cipher feedback mode with keys from SHA-1 (older files), AES-256 in block chaining mode with keys from SHA-256, and whole packages in AES-256-GCM with keys from Argon2id (LibreOffice's newest). Files are written in the second way. Missing: files encrypted for the holders of OpenPGP keys. Databases and flat files have no password.",
+      "office": "Excel opens no encrypted OpenDocument spreadsheet, not even with the right password.",
+      "elements": [],
+      "spec": [],
+      "officeNotes": []
+    },
+    {
+      "id": "package.metadata",
+      "area": "package",
+      "title": "Metadata",
+      "description": "Title, subject, keywords, description, authors, dates, statistics, template and own properties.",
+      "priority": "P1",
+      "difficulty": 1,
+      "status": "done",
+      "strategy": "`Odf/OdfProperties` and `Odf/OdfMeta` carry them over to the core, extended and custom properties of the Office model and back, the editing time and the number of revisions included. Who printed a file and when, its reload address and the target windows of its links have no counterpart and are not kept. No name of a user is ever added.",
+      "elements": [
+        "dc:creator",
+        "dc:date",
+        "dc:description",
+        "dc:language",
+        "dc:subject",
+        "dc:title",
+        "meta:auto-reload",
+        "meta:creation-date",
+        "meta:creator-initials",
+        "meta:date-string",
+        "meta:document-statistic",
+        "meta:editing-cycles",
+        "meta:editing-duration",
+        "meta:generator",
+        "meta:hyperlink-behaviour",
+        "meta:initial-creator",
+        "meta:keyword",
+        "meta:print-date",
+        "meta:printed-by",
+        "meta:template",
+        "meta:user-defined",
+        "office:document-meta",
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.1.3.4",
+          "title": "<office:document-meta>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.2",
+          "title": "<office:meta>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.1",
+          "title": "<meta:generator>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.2",
+          "title": "<dc:title>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.3",
+          "title": "<dc:description>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.4",
+          "title": "<dc:subject>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.5",
+          "title": "<meta:keyword>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.6",
+          "title": "<meta:initial-creator>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.7",
+          "title": "<dc:creator>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.8",
+          "title": "<meta:printed-by>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.9",
+          "title": "<meta:creation-date>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.10",
+          "title": "<dc:date>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.11",
+          "title": "<meta:print-date>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.12",
+          "title": "<meta:template>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.13",
+          "title": "<meta:auto-reload>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.14",
+          "title": "<meta:hyperlink-behaviour>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.15",
+          "title": "<dc:language>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.16",
+          "title": "<meta:editing-cycles>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.17",
+          "title": "<meta:editing-duration>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.18",
+          "title": "<meta:document-statistic>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.3",
+          "title": "<meta:user-defined>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.3",
+          "title": "<meta:date-string>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.4",
+          "title": "<meta:creator-initials>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "package.settings",
+      "area": "package",
+      "title": "Settings",
+      "description": "What a program remembers of the view, and how it lays a document out.",
+      "priority": "P1",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Read where they change what is seen: how texts sum up the distances of paragraphs, count tab stops, wrap around frames and add leading, the active sheet, its cell, zoom, grid, frozen and split panes. Texts are written with the settings LibreOffice itself gives documents it takes over from Word, so that it lays them out Word's way.",
+      "elements": [
+        "config:config-item",
+        "config:config-item-map-entry",
+        "config:config-item-map-indexed",
+        "config:config-item-map-named",
+        "config:config-item-set",
+        "office:document-settings",
+        "office:settings"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.1.3.5",
+          "title": "<office:document-settings>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.10",
+          "title": "<office:settings>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.10.2",
+          "title": "<config:config-item-set>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.10.3",
+          "title": "<config:config-item>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.10.4",
+          "title": "<config:config-item-map-indexed>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.10.5",
+          "title": "<config:config-item-map-entry>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.10.6",
+          "title": "<config:config-item-map-named>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "package.fonts",
+      "area": "package",
+      "title": "Font declarations and embedded fonts",
+      "priority": "P1",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "Names, families and pitches of the declarations go to the fallback of fonts; fonts that lie in the package are used for the document, and embedded fonts of an Office document are written into the package.",
+      "elements": [
+        "office:font-face-decls",
+        "style:font-face",
+        "svg:definition-src",
+        "svg:font-face-format",
+        "svg:font-face-name",
+        "svg:font-face-src",
+        "svg:font-face-uri"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.14",
+          "title": "<office:font-face-decls>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.23",
+          "title": "<style:font-face>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.24",
+          "title": "<svg:font-face-src>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.25",
+          "title": "<svg:font-face-name>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.26",
+          "title": "<svg:font-face-uri>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.27",
+          "title": "<svg:definition-src>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.28",
+          "title": "<svg:font-face-format>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "package.scripts",
+      "area": "package",
+      "title": "Macros and scripts",
+      "priority": "P3",
+      "difficulty": 5,
+      "status": "todo",
+      "strategy": "Macros of OpenDocument files (Basic, Python, JavaScript) are never run. They fall away when a file is saved, as do the names of macros that buttons and fields call; the text such a field shows stays.",
+      "elements": [
+        "office:event-listeners",
+        "office:script",
+        "office:scripts",
+        "script:event-listener",
+        "text:execute-macro",
+        "text:script"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.12",
+          "title": "<office:scripts>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.13",
+          "title": "<office:script>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.7.9",
+          "title": "<text:script>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.7.10",
+          "title": "<text:execute-macro>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.19",
+          "title": "<office:event-listeners>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.5.2",
+          "title": "<script:event-listener>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "package.signatures",
+      "area": "package",
+      "title": "Digital signatures",
+      "priority": "P3",
+      "difficulty": 4,
+      "status": "todo",
+      "strategy": "Signatures (`META-INF/documentsignatures.xml`) are not checked. A saved file is a new one without them.",
+      "elements": [],
+      "spec": [],
+      "officeNotes": []
+    },
+    {
+      "id": "package.rdf",
+      "area": "package",
+      "title": "RDF statements",
+      "priority": "P3",
+      "difficulty": 2,
+      "status": "partial",
+      "strategy": "The text the statements are about is shown; the statements themselves (`manifest.rdf`) are not kept.",
+      "elements": [
+        "text:meta",
+        "text:meta-field"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.1.9",
+          "title": "<text:meta>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.19",
+          "title": "<text:meta-field>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "styles.inheritance",
+      "area": "styles",
+      "title": "Styles and their inheritance",
+      "priority": "P0",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "`Odf/OdfStyles` resolves a style through its parents to the default style of its family, with percentages of the parent's sizes. Common styles become styles of the Office document with their names; automatic ones become direct formatting. Written files name their styles after those of the Office document.",
+      "elements": [
+        "office:automatic-styles",
+        "office:master-styles",
+        "office:styles",
+        "style:default-style",
+        "style:style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.15.2",
+          "title": "<office:styles>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.15.3",
+          "title": "<office:automatic-styles>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.15.4",
+          "title": "<office:master-styles>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.2",
+          "title": "<style:style>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.4",
+          "title": "<style:default-style>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "styles.conditions",
+      "area": "styles",
+      "title": "Styles that depend on conditions",
+      "priority": "P2",
+      "difficulty": 3,
+      "status": "partial",
+      "strategy": "The conditions of cell styles become conditional formats, those of number styles the sections of a number format. The conditions of paragraph styles (first paragraph of a page, in a table header) are not looked at.",
+      "elements": [
+        "style:map"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.3",
+          "title": "<style:map>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "styles.text",
+      "area": "styles",
+      "title": "Text properties",
+      "priority": "P0",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Font, size, weight, slant, colors, underlines and strikes with their kinds, position, case, scaling, spacing, kerning, shadow, outline, relief, languages, for western, asian and complex text each; frames around text, emphasis marks, two lines in one, turned text. Letters filled with a gradient and lines of an underline's own color or width beyond the standard's are written as the nearest thing the standard knows.",
+      "elements": [
+        "style:text-properties",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.1.7",
+          "title": "<text:span>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.29",
+          "title": "<style:text-properties>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "styles.paragraphs",
+      "area": "styles",
+      "title": "Paragraph properties",
+      "priority": "P0",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Alignment, indents, distances, line heights (fixed, at least, proportional, leading), borders and their joining, shading, tab stops with leaders, drop caps, breaks and keeping together, widows and orphans, hyphenation, the direction of writing. Tab stops count from the indent or from the margin as the file's settings say.",
+      "elements": [
+        "style:background-image",
+        "style:drop-cap",
+        "style:paragraph-properties",
+        "style:tab-stop",
+        "style:tab-stops"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.3",
+          "title": "<style:background-image>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.6",
+          "title": "<style:paragraph-properties>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.7",
+          "title": "<style:tab-stops>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.8",
+          "title": "<style:tab-stop>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.9",
+          "title": "<style:drop-cap>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "styles.lists",
+      "area": "styles",
+      "title": "List and outline styles",
+      "priority": "P0",
+      "difficulty": 4,
+      "status": "done",
+      "strategy": "Numbers with their formats, prefixes and shown levels, bullets, pictures as bullets; places of labels by width and distance (OpenDocument 1.1) and by alignment (1.2). Bullets of OpenSymbol and StarSymbol become characters other fonts have.",
+      "office": "PowerPoint glues the bullets of LibreOffice's files to their text and drops the indents of the lists; those files are read here as LibreOffice shows them.",
+      "elements": [
+        "style:list-level-label-alignment",
+        "style:list-level-properties",
+        "text:list-level-style-bullet",
+        "text:list-level-style-image",
+        "text:list-level-style-number",
+        "text:list-style",
+        "text:outline-level-style",
+        "text:outline-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.32",
+          "title": "<text:list-style>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.33",
+          "title": "<text:list-level-style-bullet>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.34",
+          "title": "<text:list-level-style-number>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.35",
+          "title": "<text:list-level-style-image>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.36",
+          "title": "<text:outline-style>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.37",
+          "title": "<text:outline-level-style>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.19",
+          "title": "<style:list-level-properties>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.20",
+          "title": "<style:list-level-label-alignment>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "styles.numbers",
+      "area": "styles",
+      "title": "Data styles",
+      "description": "Formats of numbers, currencies, percentages, dates, times, truth values and texts.",
+      "priority": "P0",
+      "difficulty": 4,
+      "status": "done",
+      "strategy": "`Xlsx/Ods/OdsNumberFormats` makes a number format of Excel out of a style and `OdsNumberStyles` a style out of a number format, with sections by conditions, colors, fractions, exponents, embedded texts, eras and languages. Weeks of the year have no counterpart in Excel's formats.",
+      "office": "Measured with Excel on 1,049 spreadsheets of other projects.",
+      "elements": [
+        "number:am-pm",
+        "number:boolean",
+        "number:boolean-style",
+        "number:currency-style",
+        "number:currency-symbol",
+        "number:date-style",
+        "number:day",
+        "number:day-of-week",
+        "number:embedded-text",
+        "number:era",
+        "number:fill-character",
+        "number:fraction",
+        "number:hours",
+        "number:minutes",
+        "number:month",
+        "number:number",
+        "number:number-style",
+        "number:percentage-style",
+        "number:quarter",
+        "number:scientific-number",
+        "number:seconds",
+        "number:text",
+        "number:text-content",
+        "number:text-style",
+        "number:time-style",
+        "number:week-of-year",
+        "number:year",
+        "style:map"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.3",
+          "title": "<style:map>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.2",
+          "title": "<number:number-style>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.3",
+          "title": "<number:number>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.4",
+          "title": "<number:embedded-text>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.5",
+          "title": "<number:fill-character>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.6",
+          "title": "<number:scientific-number>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.7",
+          "title": "<number:fraction>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.8",
+          "title": "<number:currency-style>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.9",
+          "title": "<number:currency-symbol>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.10",
+          "title": "<number:percentage-style>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.11",
+          "title": "<number:date-style>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.12",
+          "title": "<number:day>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.13",
+          "title": "<number:month>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.14",
+          "title": "<number:year>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.15",
+          "title": "<number:era>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.16",
+          "title": "<number:day-of-week>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.17",
+          "title": "<number:week-of-year>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.18",
+          "title": "<number:quarter>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.19",
+          "title": "<number:time-style>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.20",
+          "title": "<number:hours>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.21",
+          "title": "<number:minutes>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.22",
+          "title": "<number:seconds>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.23",
+          "title": "<number:am-pm>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.24",
+          "title": "<number:boolean-style>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.25",
+          "title": "<number:boolean>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.26",
+          "title": "<number:text-style>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.27",
+          "title": "<number:text>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.28",
+          "title": "<number:text-content>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "styles.pages",
+      "area": "styles",
+      "title": "Page layouts, headers and footers",
+      "priority": "P0",
+      "difficulty": 4,
+      "status": "done",
+      "strategy": "Sizes, orientation, margins, borders and colors of pages, columns, the line above footnotes, headers and footers for first, left and right pages; master pages that follow each other become sections. In Office the backgrounds of pages are colors only: gradients and pictures of a page's background are shown behind the text.",
+      "elements": [
+        "style:column",
+        "style:column-sep",
+        "style:columns",
+        "style:default-page-layout",
+        "style:footer",
+        "style:footer-first",
+        "style:footer-left",
+        "style:footer-style",
+        "style:footnote-sep",
+        "style:header",
+        "style:header-first",
+        "style:header-footer-properties",
+        "style:header-left",
+        "style:header-style",
+        "style:master-page",
+        "style:page-layout",
+        "style:page-layout-properties",
+        "style:region-center",
+        "style:region-left",
+        "style:region-right"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.5",
+          "title": "<style:page-layout>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.6",
+          "title": "<style:header-style>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.7",
+          "title": "<style:footer-style>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.8",
+          "title": "<style:default-page-layout>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.9",
+          "title": "<style:master-page>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.10",
+          "title": "<style:header>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.11",
+          "title": "<style:header-first>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.12",
+          "title": "<style:footer>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.13",
+          "title": "<style:footer-first>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.14",
+          "title": "<style:header-left>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.15",
+          "title": "<style:footer-left>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.16",
+          "title": "<style:region-left>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.17",
+          "title": "<style:region-center>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.18",
+          "title": "<style:region-right>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.2",
+          "title": "<style:page-layout-properties>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.4",
+          "title": "<style:footnote-sep>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.5",
+          "title": "<style:header-footer-properties>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.12",
+          "title": "<style:columns>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.13",
+          "title": "<style:column>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.14",
+          "title": "<style:column-sep>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.documents",
+      "area": "drawing",
+      "title": "Drawings and their pages",
+      "priority": "P1",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "A drawing is read as a presentation whose slides have the size of its pages, and written as a drawing again (`PresentationFormat.OpenDocumentDrawing`). Layers count where they hide what lies on them.",
+      "elements": [
+        "draw:layer",
+        "draw:layer-set",
+        "draw:page",
+        "office:drawing",
+        "style:drawing-page-properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.5",
+          "title": "<office:drawing>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.2.2",
+          "title": "<draw:layer-set>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.2.3",
+          "title": "<draw:layer>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.2.4",
+          "title": "<draw:page>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.25",
+          "title": "<style:drawing-page-properties>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.shapes",
+      "area": "drawing",
+      "title": "Lines, rectangles, ellipses, polygons and paths",
+      "priority": "P0",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "They become shapes with DrawingML's geometry: corners, arcs, cuts and segments of circles, paths with every command of SVG. Transformations (turned, skewed, mirrored) are taken apart into place, size, turn and mirroring.",
+      "elements": [
+        "draw:circle",
+        "draw:ellipse",
+        "draw:line",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon",
+        "svg:desc",
+        "svg:title"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.2",
+          "title": "<draw:rect>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.3",
+          "title": "<draw:line>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.4",
+          "title": "<draw:polyline>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.5",
+          "title": "<draw:polygon>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.6",
+          "title": "<draw:regular-polygon>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.7",
+          "title": "<draw:path>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.8",
+          "title": "<draw:circle>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.9",
+          "title": "<draw:ellipse>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.17",
+          "title": "<svg:title>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.18",
+          "title": "<svg:desc>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.customShapes",
+      "area": "drawing",
+      "title": "Custom shapes",
+      "priority": "P0",
+      "difficulty": 4,
+      "status": "done",
+      "strategy": "`Odf/OdfCustomShape` computes the formulas of a shape and draws its path with all commands of the standard and LibreOffice's additions, its text areas, stretch points and Fontwork. Our own files carry the name of DrawingML's shape beside the path, so that a rectangle is a rectangle again. Handles matter to editors only.",
+      "office": "Office reads every custom shape as a free form and writes free forms only.",
+      "elements": [
+        "draw:custom-shape",
+        "draw:enhanced-geometry",
+        "draw:equation",
+        "draw:handle"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.2.5",
+          "title": "<draw:equation>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.6.1",
+          "title": "<draw:custom-shape>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.6.2",
+          "title": "<draw:enhanced-geometry>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.6.3",
+          "title": "<draw:handle>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.connectors",
+      "area": "drawing",
+      "title": "Connectors and glue points",
+      "priority": "P1",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Straight, bent and curved connectors with what they are held to; where a file does not say their path, it is found by the rules measured for LibreOffice. Glue points of a file's own are not needed for that.",
+      "elements": [
+        "draw:connector",
+        "draw:glue-point"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.10",
+          "title": "<draw:connector>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.16",
+          "title": "<draw:glue-point>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.measures",
+      "area": "drawing",
+      "title": "Dimension lines",
+      "priority": "P2",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Drawn as a group of lines and a text with the measured length, in the unit and with the decimals said.",
+      "elements": [
+        "draw:measure",
+        "text:measure"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.7.13",
+          "title": "<text:measure>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.12",
+          "title": "<draw:measure>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.captions",
+      "area": "drawing",
+      "title": "Captions",
+      "priority": "P2",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "Drawn as a box and the line to the point it speaks of.",
+      "elements": [
+        "draw:caption"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.11",
+          "title": "<draw:caption>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.groups",
+      "area": "drawing",
+      "title": "Groups",
+      "priority": "P0",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "Groups within groups, with their transformations. A turned group is written as its turned members.",
+      "elements": [
+        "draw:g"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.15",
+          "title": "<draw:g>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.links",
+      "area": "drawing",
+      "title": "Links around shapes",
+      "priority": "P1",
+      "difficulty": 1,
+      "status": "done",
+      "strategy": "Addresses, places within the document and files, for a click on a shape.",
+      "elements": [
+        "draw:a",
+        "office:event-listeners",
+        "presentation:event-listener"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.19",
+          "title": "<office:event-listeners>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.12",
+          "title": "<draw:a>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.2",
+          "title": "<presentation:event-listener>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.textBoxes",
+      "area": "drawing",
+      "title": "Text boxes",
+      "priority": "P0",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Boxes that grow with their text, text that shrinks to its box, columns, vertical text, insets and alignment, boxes chained to each other in texts.",
+      "elements": [
+        "draw:frame",
+        "draw:text-box",
+        "style:columns"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.2",
+          "title": "<draw:frame>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.3",
+          "title": "<draw:text-box>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.12",
+          "title": "<style:columns>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.pictures",
+      "area": "drawing",
+      "title": "Pictures",
+      "priority": "P0",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Every format of pictures the engine draws, StarView metafiles included (`Metafiles/SvmConverter`); of several pictures of a frame the best. Cropping, brightness, contrast, gray and watermark modes; text runs along the contour a frame says. A picture that is a file by itself (.odi) is read as a page of its size.",
+      "elements": [
+        "draw:contour-path",
+        "draw:contour-polygon",
+        "draw:frame",
+        "draw:image",
+        "office:image",
+        "svg:desc",
+        "svg:title"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.9",
+          "title": "<office:image>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.17",
+          "title": "<svg:title>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.18",
+          "title": "<svg:desc>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.2",
+          "title": "<draw:frame>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.4",
+          "title": "<draw:image>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.11.2",
+          "title": "<draw:contour-polygon>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.11.3",
+          "title": "<draw:contour-path>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.imageMaps",
+      "area": "drawing",
+      "title": "Image maps",
+      "priority": "P3",
+      "difficulty": 2,
+      "status": "todo",
+      "strategy": "The areas of a picture that lead somewhere are passed over; the picture is shown.",
+      "elements": [
+        "draw:area-circle",
+        "draw:area-polygon",
+        "draw:area-rectangle",
+        "draw:image-map"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.13.2",
+          "title": "<draw:image-map>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.13.3",
+          "title": "<draw:area-rectangle>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.13.4",
+          "title": "<draw:area-circle>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.13.5",
+          "title": "<draw:area-polygon>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.objects",
+      "area": "drawing",
+      "title": "Embedded objects",
+      "priority": "P0",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Charts and formulas within a document are read and drawn by the engine; texts, spreadsheets and drawings and the files of other programs are kept as files that can be opened and shown by their picture. Applets and floating frames show their picture. Written objects are documents of the package, or the file of the other program as it is.",
+      "elements": [
+        "draw:applet",
+        "draw:floating-frame",
+        "draw:object",
+        "draw:object-ole",
+        "draw:param"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.6.2",
+          "title": "<draw:object>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.6.3",
+          "title": "<draw:object-ole>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.9",
+          "title": "<draw:param>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.10",
+          "title": "<draw:floating-frame>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.media",
+      "area": "drawing",
+      "title": "Films and sounds",
+      "priority": "P2",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "Films and sounds of a presentation play in the slide show; their picture is the one the file gives.",
+      "elements": [
+        "draw:plugin"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.8",
+          "title": "<draw:plugin>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.fills",
+      "area": "drawing",
+      "title": "Fills, gradients, hatches and transparency",
+      "priority": "P0",
+      "difficulty": 4,
+      "status": "done",
+      "strategy": "Linear, axial, radial, elliptical, square and rectangular gradients with borders, steps and any number of colors (LibreOffice's `loext:gradient-stop`), single, double and triple hatches, pictures tiled and stretched, transparency by number and by gradient. The two kinds of gradients the standard borrows from SVG are read by no program we know and not here either.",
+      "office": "PowerPoint and Excel read a gradient's angle in tenths of a degree, take its first and last color only and drop all shapes of a page where an angle lies beyond -270 to 450 degrees; files are written so that they stay within.",
+      "elements": [
+        "draw:fill-image",
+        "draw:gradient",
+        "draw:hatch",
+        "draw:opacity",
+        "style:graphic-properties",
+        "svg:linearGradient",
+        "svg:radialGradient",
+        "svg:stop"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.1",
+          "title": "<draw:gradient>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.2",
+          "title": "<svg:linearGradient>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.3",
+          "title": "<svg:radialGradient>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.4",
+          "title": "<svg:stop>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.5",
+          "title": "<draw:hatch>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.6",
+          "title": "<draw:fill-image>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.7",
+          "title": "<draw:opacity>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.21",
+          "title": "<style:graphic-properties>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.strokes",
+      "area": "drawing",
+      "title": "Lines, dashes and arrow heads",
+      "priority": "P0",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Width, color, transparency, joins and ends; dashes in lengths and in shares of the width; markers as DrawingML's arrow heads where they are ones, else drawn. Double and triple lines and lines in a gradient's colors have no words in the standard and are written as one line of the middle color.",
+      "elements": [
+        "draw:marker",
+        "draw:stroke-dash",
+        "style:graphic-properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.8",
+          "title": "<draw:marker>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.9",
+          "title": "<draw:stroke-dash>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.21",
+          "title": "<style:graphic-properties>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.effects",
+      "area": "drawing",
+      "title": "Shadows, glow and soft edges",
+      "priority": "P2",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Shadows with distance, color, transparency and LibreOffice's blur, glow and soft edges (`loext`). Inner, skewed and scaled shadows and reflections have no words in the standard and are left out when written.",
+      "elements": [
+        "style:graphic-properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.21",
+          "title": "<style:graphic-properties>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.scenes",
+      "area": "drawing",
+      "title": "3D scenes",
+      "priority": "P2",
+      "difficulty": 5,
+      "status": "done",
+      "strategy": "`Odf/OdfScene` builds the bodies, places camera and lights, and makes a picture of the scene and a 3D model that can be turned. Bodies covered with pictures or gradients have their mean color, and edges are not rounded. Extruded custom shapes become Office's extrusions and back. A scene is written as its picture.",
+      "elements": [
+        "dr3d:cube",
+        "dr3d:extrude",
+        "dr3d:light",
+        "dr3d:rotate",
+        "dr3d:scene",
+        "dr3d:sphere"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.5.2",
+          "title": "<dr3d:scene>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.5.3",
+          "title": "<dr3d:light>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.5.4",
+          "title": "<dr3d:cube>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.5.5",
+          "title": "<dr3d:sphere>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.5.6",
+          "title": "<dr3d:extrude>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.5.7",
+          "title": "<dr3d:rotate>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "drawing.thumbnails",
+      "area": "drawing",
+      "title": "Pictures of pages",
+      "priority": "P2",
+      "difficulty": 1,
+      "status": "done",
+      "strategy": "The place of the slide on pages of notes and handouts.",
+      "elements": [
+        "draw:page-thumbnail"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.14",
+          "title": "<draw:page-thumbnail>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "presentation.slides",
+      "area": "presentation",
+      "title": "Slides, notes and shows",
+      "priority": "P0",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "Slides with their names, hidden ones, notes, shows of chosen slides and how a show runs (from which slide, over and over, by hand or by time). `Odf/OdfPresentation` and `Odf/OdpWriter`.",
+      "office": "PowerPoint opens all 57 presentations written of the generated corpus.",
+      "elements": [
+        "draw:page",
+        "office:presentation",
+        "presentation:notes",
+        "presentation:settings",
+        "presentation:show",
+        "style:drawing-page-properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.6",
+          "title": "<office:presentation>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.2.4",
+          "title": "<draw:page>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.7",
+          "title": "<presentation:settings>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.8",
+          "title": "<presentation:show>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.19",
+          "title": "<presentation:notes>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.25",
+          "title": "<style:drawing-page-properties>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "presentation.masters",
+      "area": "presentation",
+      "title": "Master pages, layouts and placeholders",
+      "priority": "P0",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "A master page becomes a master with a layout; its placeholders lend their places and looks. Headers, footers, dates and numbers of slides with the texts the pages declare.",
+      "elements": [
+        "presentation:date-time",
+        "presentation:date-time-decl",
+        "presentation:footer",
+        "presentation:footer-decl",
+        "presentation:header",
+        "presentation:header-decl",
+        "presentation:placeholder",
+        "style:handout-master",
+        "style:master-page",
+        "style:presentation-page-layout"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.2.1",
+          "title": "<style:handout-master>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.1",
+          "title": "<presentation:header>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.2",
+          "title": "<presentation:header-decl>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.3",
+          "title": "<presentation:footer>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.4",
+          "title": "<presentation:footer-decl>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.5",
+          "title": "<presentation:date-time>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.6",
+          "title": "<presentation:date-time-decl>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.9",
+          "title": "<style:master-page>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.43",
+          "title": "<style:presentation-page-layout>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.44",
+          "title": "<presentation:placeholder>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "presentation.tables",
+      "area": "presentation",
+      "title": "Tables on slides",
+      "priority": "P1",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Tables with merged cells, borders and fills, and the templates that color rows and columns. A written table is as high as its rows are.",
+      "elements": [
+        "table:background",
+        "table:body",
+        "table:covered-table-cell",
+        "table:even-columns",
+        "table:even-rows",
+        "table:first-column",
+        "table:first-row",
+        "table:last-column",
+        "table:last-row",
+        "table:odd-columns",
+        "table:odd-rows",
+        "table:table",
+        "table:table-cell",
+        "table:table-column",
+        "table:table-row",
+        "table:table-template"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.2",
+          "title": "<table:table>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.3",
+          "title": "<table:table-row>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.4",
+          "title": "<table:table-cell>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.5",
+          "title": "<table:covered-table-cell>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.6",
+          "title": "<table:table-column>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.20",
+          "title": "<table:table-template>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.2",
+          "title": "<table:first-row>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.3",
+          "title": "<table:last-row>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.4",
+          "title": "<table:first-column>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.5",
+          "title": "<table:last-column>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.6",
+          "title": "<table:body>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.7",
+          "title": "<table:even-rows>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.8",
+          "title": "<table:odd-rows>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.9",
+          "title": "<table:even-columns>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.10",
+          "title": "<table:odd-columns>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.22",
+          "title": "<table:background>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "presentation.transitions",
+      "area": "presentation",
+      "title": "Transitions",
+      "priority": "P1",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "The kinds of SMIL with their directions and speeds, those of old OpenOffice files, sounds, and slides that go on by themselves. Office's newer transitions have no words in the standard: only our own reader finds them again.",
+      "elements": [
+        "anim:transitionFilter",
+        "presentation:sound",
+        "style:drawing-page-properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.2",
+          "title": "<presentation:sound>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.2.7",
+          "title": "<anim:transitionFilter>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.25",
+          "title": "<style:drawing-page-properties>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "presentation.animations",
+      "area": "presentation",
+      "title": "Animations",
+      "priority": "P1",
+      "difficulty": 5,
+      "status": "done",
+      "strategy": "The effects as timing of the slide: entrances, emphases, exits and paths of motion with their presets, by paragraph, word and letter, sounds, films, triggers; the simple effects of OpenOffice 1. Animated parts of charts and diagrams are written as effects of the whole.",
+      "office": "PowerPoint gives up a slide's animations at the first effect it does not know, and does not know the standard's names of colors and turns.",
+      "elements": [
+        "anim:animate",
+        "anim:animateColor",
+        "anim:animateMotion",
+        "anim:animateTransform",
+        "anim:audio",
+        "anim:command",
+        "anim:iterate",
+        "anim:par",
+        "anim:param",
+        "anim:seq",
+        "anim:set",
+        "anim:transitionFilter",
+        "presentation:animation-group",
+        "presentation:animations",
+        "presentation:dim",
+        "presentation:hide-shape",
+        "presentation:hide-text",
+        "presentation:play",
+        "presentation:show-shape",
+        "presentation:show-text"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.1",
+          "title": "<presentation:animations>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.3",
+          "title": "<presentation:show-shape>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.5",
+          "title": "<presentation:hide-shape>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.6",
+          "title": "<presentation:hide-text>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.7",
+          "title": "<presentation:dim>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.8",
+          "title": "<presentation:play>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.9",
+          "title": "<presentation:animation-group>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.2.2",
+          "title": "<anim:animate>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.2.3",
+          "title": "<anim:animateTransform>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.2.4",
+          "title": "<anim:set>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.2.5",
+          "title": "<anim:animateMotion>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.2.6",
+          "title": "<anim:animateColor>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.2.7",
+          "title": "<anim:transitionFilter>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.4.2",
+          "title": "<anim:par>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.4.3",
+          "title": "<anim:seq>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.4.4",
+          "title": "<anim:iterate>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.5",
+          "title": "<anim:audio>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.6.1",
+          "title": "<anim:command>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.6.2",
+          "title": "<anim:param>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "presentation.actions",
+      "area": "presentation",
+      "title": "Actions of a click",
+      "priority": "P1",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "Next, previous, first and last slide, end of the show, a slide by its name, other files, sounds.",
+      "elements": [
+        "office:event-listeners",
+        "presentation:event-listener"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.19",
+          "title": "<office:event-listeners>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.2",
+          "title": "<presentation:event-listener>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "chart.documents",
+      "area": "chart",
+      "title": "Chart documents and their data",
+      "priority": "P0",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "`Odf/OdfChart` and `Odf/OdfChartWriter`, for spreadsheets `Xlsx/Ods/OdsChartReader` and `OdsChartWriter`: the chart with the table it carries, or with the cells of the sheet. Lines, columns, bars, areas, pies, rings, points, bubbles, nets and stocks, stacked and in percent, mixed kinds, in two and three dimensions. The kinds of Office 2016 (treemap, waterfall …) have no words in the standard and are written as pictures.",
+      "office": "Word and PowerPoint exchange the two domains of bubble charts, in what they read and in what they write. Files follow the standard.",
+      "elements": [
+        "chart:categories",
+        "chart:chart",
+        "chart:domain",
+        "chart:series",
+        "office:chart",
+        "table:table"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.8",
+          "title": "<office:chart>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.2",
+          "title": "<table:table>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.1",
+          "title": "<chart:chart>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.10",
+          "title": "<chart:categories>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.12",
+          "title": "<chart:series>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.13",
+          "title": "<chart:domain>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "chart.texts",
+      "area": "chart",
+      "title": "Titles, legends and labels",
+      "priority": "P0",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "With their places, rich texts and looks; labels of single points with fields and their own places.",
+      "elements": [
+        "chart:data-label",
+        "chart:footer",
+        "chart:label-separator",
+        "chart:legend",
+        "chart:subtitle",
+        "chart:title"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.2.1",
+          "title": "<chart:title>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.2.2",
+          "title": "<chart:subtitle>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.2.3",
+          "title": "<chart:footer>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.4",
+          "title": "<chart:legend>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.15",
+          "title": "<chart:data-label>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.24",
+          "title": "<chart:label-separator>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "chart.axes",
+      "area": "chart",
+      "title": "Axes and grids",
+      "priority": "P0",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Scales, logarithms, steps, directions, crossings, tick marks, second axes, dates; walls and floors of charts in space with their turn and light.",
+      "elements": [
+        "chart:axis",
+        "chart:coordinate-region",
+        "chart:floor",
+        "chart:grid",
+        "chart:plot-area",
+        "chart:wall",
+        "style:chart-properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.3",
+          "title": "<chart:coordinate-region>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.5",
+          "title": "<chart:plot-area>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.7",
+          "title": "<chart:wall>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.8",
+          "title": "<chart:floor>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.9",
+          "title": "<chart:axis>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.11",
+          "title": "<chart:grid>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.22",
+          "title": "<style:chart-properties>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "chart.points",
+      "area": "chart",
+      "title": "Data points, symbols and stock charts",
+      "priority": "P1",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "Looks of single points, symbols by name and by picture, bars and lines of stock charts.",
+      "elements": [
+        "chart:data-point",
+        "chart:stock-gain-marker",
+        "chart:stock-loss-marker",
+        "chart:stock-range-line",
+        "chart:symbol-image"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.14",
+          "title": "<chart:data-point>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.20",
+          "title": "<chart:stock-gain-marker>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.21",
+          "title": "<chart:stock-loss-marker>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.22",
+          "title": "<chart:stock-range-line>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.23",
+          "title": "<chart:symbol-image>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "chart.statistics",
+      "area": "chart",
+      "title": "Trend lines and error bars",
+      "priority": "P2",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "All kinds of curves with their equations; errors by number, share, deviation and cells.",
+      "elements": [
+        "chart:equation",
+        "chart:error-indicator",
+        "chart:regression-curve"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.17",
+          "title": "<chart:error-indicator>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.18",
+          "title": "<chart:regression-curve>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.19",
+          "title": "<chart:equation>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "chart.meanValues",
+      "area": "chart",
+      "title": "Mean value lines",
+      "priority": "P3",
+      "difficulty": 2,
+      "status": "todo",
+      "strategy": "LibreOffice's line at the mean of a series is not drawn; Office's charts have none.",
+      "elements": [
+        "chart:mean-value"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "11.16",
+          "title": "<chart:mean-value>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.paragraphs",
+      "area": "text",
+      "title": "Paragraphs, headings and breaks",
+      "priority": "P0",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "White space as the standard joins it, headings with their levels and restarts, breaks before and after paragraphs that change the page style and its number.",
+      "office": "Word opens all 29 texts written of the generated corpus; 20 of them look more like the original than Word's own .odt.",
+      "elements": [
+        "office:text",
+        "text:h",
+        "text:line-break",
+        "text:p",
+        "text:s",
+        "text:soft-page-break",
+        "text:span",
+        "text:tab"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.4",
+          "title": "<office:text>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.1.2",
+          "title": "<text:h>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.1.3",
+          "title": "<text:p>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.6",
+          "title": "<text:soft-page-break>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.1.3",
+          "title": "<text:s>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.1.4",
+          "title": "<text:tab>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.1.5",
+          "title": "<text:line-break>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.1.7",
+          "title": "<text:span>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.lists",
+      "area": "text",
+      "title": "Lists",
+      "priority": "P0",
+      "difficulty": 4,
+      "status": "done",
+      "strategy": "Lists within lists, that go on, start anew or lie side by side; paragraphs with several levels.",
+      "elements": [
+        "text:list",
+        "text:list-header",
+        "text:list-item",
+        "text:number",
+        "text:numbered-paragraph"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.3.1",
+          "title": "<text:list>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.3.3",
+          "title": "<text:list-header>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.3.4",
+          "title": "<text:list-item>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.1.10",
+          "title": "<text:number>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.links",
+      "area": "text",
+      "title": "Links",
+      "priority": "P0",
+      "difficulty": 1,
+      "status": "done",
+      "strategy": "Addresses and places of the document, with the looks for links and visited ones.",
+      "elements": [
+        "text:a"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.1.8",
+          "title": "<text:a>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.marks",
+      "area": "text",
+      "title": "Bookmarks and references",
+      "priority": "P1",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "Marks and the fields that name their text, page, number or whether they stand above or below.",
+      "elements": [
+        "text:bookmark",
+        "text:bookmark-end",
+        "text:bookmark-ref",
+        "text:bookmark-start",
+        "text:note-ref",
+        "text:reference-mark",
+        "text:reference-mark-end",
+        "text:reference-mark-start",
+        "text:reference-ref",
+        "text:sequence-ref"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.2.1.2",
+          "title": "<text:bookmark>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.2.1.3",
+          "title": "<text:bookmark-start>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.2.1.4",
+          "title": "<text:bookmark-end>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.2.2.2",
+          "title": "<text:reference-mark>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.2.2.3",
+          "title": "<text:reference-mark-start>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.2.2.4",
+          "title": "<text:reference-mark-end>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.7.5",
+          "title": "<text:reference-ref>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.7.6",
+          "title": "<text:bookmark-ref>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.7.7",
+          "title": "<text:note-ref>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.7.8",
+          "title": "<text:sequence-ref>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.sections",
+      "area": "text",
+      "title": "Sections and columns",
+      "priority": "P1",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Sections with columns become sections of Word, balanced or not; hidden ones; indents and the color behind a section are given to its paragraphs.",
+      "elements": [
+        "style:column",
+        "style:column-sep",
+        "style:columns",
+        "style:section-properties",
+        "text:section"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.4",
+          "title": "<text:section>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.11",
+          "title": "<style:section-properties>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.12",
+          "title": "<style:columns>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.13",
+          "title": "<style:column>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.14",
+          "title": "<style:column-sep>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.sources",
+      "area": "text",
+      "title": "Content of other files",
+      "priority": "P3",
+      "difficulty": 2,
+      "status": "partial",
+      "strategy": "Shown as the file holds it. Nothing is fetched anew, and the link falls away when saved.",
+      "elements": [
+        "office:dde-source",
+        "text:dde-connection",
+        "text:dde-connection-decl",
+        "text:dde-connection-decls",
+        "text:section-source"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.4.2",
+          "title": "<text:section-source>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.7.12",
+          "title": "<text:dde-connection>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.7.2",
+          "title": "<text:dde-connection-decls>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.7.3",
+          "title": "<text:dde-connection-decl>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.7.5",
+          "title": "<office:dde-source>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.tables",
+      "area": "text",
+      "title": "Tables",
+      "priority": "P0",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Tables with merged and nested cells, header rows, borders that join, widths by share, alignment; tables within cells that only split them. Formulas of cells keep their results.",
+      "elements": [
+        "style:table-cell-properties",
+        "style:table-column-properties",
+        "style:table-properties",
+        "style:table-row-properties",
+        "table:covered-table-cell",
+        "table:table",
+        "table:table-cell",
+        "table:table-column",
+        "table:table-column-group",
+        "table:table-columns",
+        "table:table-header-columns",
+        "table:table-header-rows",
+        "table:table-row",
+        "table:table-row-group",
+        "table:table-rows"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.2",
+          "title": "<table:table>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.3",
+          "title": "<table:table-row>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.4",
+          "title": "<table:table-cell>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.5",
+          "title": "<table:covered-table-cell>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.6",
+          "title": "<table:table-column>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.7",
+          "title": "<table:table-header-rows>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.8",
+          "title": "<table:table-rows>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.9",
+          "title": "<table:table-row-group>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.10",
+          "title": "<table:table-column-group>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.11",
+          "title": "<table:table-header-columns>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.12",
+          "title": "<table:table-columns>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.15",
+          "title": "<style:table-properties>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.16",
+          "title": "<style:table-column-properties>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.17",
+          "title": "<style:table-row-properties>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.18",
+          "title": "<style:table-cell-properties>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.frames",
+      "area": "text",
+      "title": "Frames in texts",
+      "priority": "P0",
+      "difficulty": 5,
+      "status": "done",
+      "strategy": "Anchored to page, paragraph, character or in the line; places from page, text and paragraph edges, mirrored on left pages; wrapping by side, contour and through. What stands in the text of a frame becomes a group with it: Word crashes on shapes inside a text box.",
+      "elements": [
+        "draw:frame",
+        "style:graphic-properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.2",
+          "title": "<draw:frame>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.21",
+          "title": "<style:graphic-properties>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.notes",
+      "area": "text",
+      "title": "Footnotes and endnotes",
+      "priority": "P1",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "With their numbers, own marks and places at the page's foot, below the text or at the end. The words \"continued on\" a file may give for notes that run over a page are not shown.",
+      "elements": [
+        "text:note",
+        "text:note-body",
+        "text:note-citation",
+        "text:note-continuation-notice-backward",
+        "text:note-continuation-notice-forward",
+        "text:notes-configuration"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.3.2",
+          "title": "<text:note>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.3.3",
+          "title": "<text:note-citation>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.3.4",
+          "title": "<text:note-body>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.31.3",
+          "title": "<text:notes-configuration>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.31.4",
+          "title": "<text:note-continuation-notice-forward>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.31.5",
+          "title": "<text:note-continuation-notice-backward>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.fields",
+      "area": "text",
+      "title": "Fields of pages and documents",
+      "priority": "P0",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Fields Word has too become its fields and are kept up to date; all others show the text the file holds for them.",
+      "elements": [
+        "text:author-initials",
+        "text:author-name",
+        "text:chapter",
+        "text:character-count",
+        "text:creation-date",
+        "text:creation-time",
+        "text:creator",
+        "text:date",
+        "text:description",
+        "text:editing-cycles",
+        "text:editing-duration",
+        "text:file-name",
+        "text:image-count",
+        "text:initial-creator",
+        "text:keywords",
+        "text:modification-date",
+        "text:modification-time",
+        "text:object-count",
+        "text:page-continuation",
+        "text:page-count",
+        "text:page-number",
+        "text:page-variable-get",
+        "text:page-variable-set",
+        "text:paragraph-count",
+        "text:print-date",
+        "text:print-time",
+        "text:printed-by",
+        "text:sender-city",
+        "text:sender-company",
+        "text:sender-country",
+        "text:sender-email",
+        "text:sender-fax",
+        "text:sender-firstname",
+        "text:sender-initials",
+        "text:sender-lastname",
+        "text:sender-phone-private",
+        "text:sender-phone-work",
+        "text:sender-position",
+        "text:sender-postal-code",
+        "text:sender-state-or-province",
+        "text:sender-street",
+        "text:sender-title",
+        "text:sheet-name",
+        "text:subject",
+        "text:table-count",
+        "text:template-name",
+        "text:time",
+        "text:title",
+        "text:user-defined",
+        "text:word-count"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.2",
+          "title": "<text:date>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.3",
+          "title": "<text:time>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.4",
+          "title": "<text:page-number>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.5",
+          "title": "<text:page-continuation>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.6.2",
+          "title": "<text:sender-firstname>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.6.3",
+          "title": "<text:sender-lastname>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.6.4",
+          "title": "<text:sender-initials>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.6.5",
+          "title": "<text:sender-title>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.6.6",
+          "title": "<text:sender-position>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.6.7",
+          "title": "<text:sender-email>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.6.8",
+          "title": "<text:sender-phone-private>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.6.9",
+          "title": "<text:sender-fax>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.6.10",
+          "title": "<text:sender-company>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.6.11",
+          "title": "<text:sender-phone-work>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.6.12",
+          "title": "<text:sender-street>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.6.13",
+          "title": "<text:sender-city>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.6.14",
+          "title": "<text:sender-postal-code>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.6.15",
+          "title": "<text:sender-country>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.6.16",
+          "title": "<text:sender-state-or-province>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.7.1",
+          "title": "<text:author-name>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.7.2",
+          "title": "<text:author-initials>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.8",
+          "title": "<text:chapter>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.9",
+          "title": "<text:file-name>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.10",
+          "title": "<text:template-name>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.3.11",
+          "title": "<text:sheet-name>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.2",
+          "title": "<text:initial-creator>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.3",
+          "title": "<text:creation-date>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.4",
+          "title": "<text:creation-time>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.5",
+          "title": "<text:description>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.6",
+          "title": "<text:user-defined>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.7",
+          "title": "<text:print-time>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.8",
+          "title": "<text:print-date>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.9",
+          "title": "<text:printed-by>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.10",
+          "title": "<text:title>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.11",
+          "title": "<text:subject>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.12",
+          "title": "<text:keywords>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.13",
+          "title": "<text:editing-cycles>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.14",
+          "title": "<text:editing-duration>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.15",
+          "title": "<text:modification-time>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.16",
+          "title": "<text:modification-date>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.17",
+          "title": "<text:creator>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.18.2",
+          "title": "<text:page-count>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.18.3",
+          "title": "<text:paragraph-count>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.18.4",
+          "title": "<text:word-count>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.18.5",
+          "title": "<text:character-count>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.18.6",
+          "title": "<text:table-count>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.18.7",
+          "title": "<text:image-count>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.5.18.8",
+          "title": "<text:object-count>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.7.1.2",
+          "title": "<text:page-variable-set>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.7.1.3",
+          "title": "<text:page-variable-get>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.variables",
+      "area": "text",
+      "title": "Variables, inputs and conditions",
+      "priority": "P2",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Numbers of captions, own variables, placeholders and lists become Word's fields and content controls. Formulas and conditions are not worked out anew: their last result is shown, hidden text stays hidden.",
+      "elements": [
+        "text:conditional-text",
+        "text:drop-down",
+        "text:expression",
+        "text:hidden-paragraph",
+        "text:hidden-text",
+        "text:label",
+        "text:placeholder",
+        "text:sequence",
+        "text:sequence-decl",
+        "text:sequence-decls",
+        "text:table-formula",
+        "text:text-input",
+        "text:user-field-decl",
+        "text:user-field-decls",
+        "text:user-field-get",
+        "text:user-field-input",
+        "text:variable-decl",
+        "text:variable-decls",
+        "text:variable-get",
+        "text:variable-input",
+        "text:variable-set"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.2",
+          "title": "<text:variable-decls>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.3",
+          "title": "<text:variable-decl>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.4",
+          "title": "<text:variable-set>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.5",
+          "title": "<text:variable-get>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.6",
+          "title": "<text:variable-input>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.7",
+          "title": "<text:user-field-decls>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.8",
+          "title": "<text:user-field-decl>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.9",
+          "title": "<text:user-field-get>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.10",
+          "title": "<text:user-field-input>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.11",
+          "title": "<text:sequence-decls>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.12",
+          "title": "<text:sequence-decl>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.13",
+          "title": "<text:sequence>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.14",
+          "title": "<text:expression>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.15",
+          "title": "<text:text-input>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.16",
+          "title": "<text:drop-down>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.4.17",
+          "title": "<text:label>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.7.2",
+          "title": "<text:placeholder>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.7.3",
+          "title": "<text:conditional-text>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.7.4",
+          "title": "<text:hidden-text>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.7.11",
+          "title": "<text:hidden-paragraph>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.database",
+      "area": "text",
+      "title": "Fields of databases",
+      "priority": "P3",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "They become the merge fields of a mailing.",
+      "elements": [
+        "form:connection-resource",
+        "text:database-display",
+        "text:database-name",
+        "text:database-next",
+        "text:database-row-number",
+        "text:database-row-select"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.6.2",
+          "title": "<form:connection-resource>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.6.3",
+          "title": "<text:database-display>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.6.4",
+          "title": "<text:database-next>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.6.5",
+          "title": "<text:database-row-select>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.6.6",
+          "title": "<text:database-row-number>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.6.7",
+          "title": "<text:database-name>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.indexes",
+      "area": "text",
+      "title": "Tables of contents and indexes",
+      "priority": "P1",
+      "difficulty": 4,
+      "status": "done",
+      "strategy": "Shown as the file holds them, as Word's fields that can be brought up to date; entries that are marked in the text stay marked. The templates of entries are used for what is shown, not for updating.",
+      "elements": [
+        "text:alphabetical-index",
+        "text:alphabetical-index-auto-mark-file",
+        "text:alphabetical-index-entry-template",
+        "text:alphabetical-index-mark",
+        "text:alphabetical-index-mark-end",
+        "text:alphabetical-index-mark-start",
+        "text:alphabetical-index-source",
+        "text:illustration-index",
+        "text:illustration-index-entry-template",
+        "text:illustration-index-source",
+        "text:index-body",
+        "text:index-entry-bibliography",
+        "text:index-entry-chapter",
+        "text:index-entry-link-end",
+        "text:index-entry-link-start",
+        "text:index-entry-page-number",
+        "text:index-entry-span",
+        "text:index-entry-tab-stop",
+        "text:index-entry-text",
+        "text:index-source-style",
+        "text:index-source-styles",
+        "text:index-title",
+        "text:index-title-template",
+        "text:object-index",
+        "text:object-index-entry-template",
+        "text:object-index-source",
+        "text:sort-key",
+        "text:table-index",
+        "text:table-index-entry-template",
+        "text:table-index-source",
+        "text:table-of-content",
+        "text:table-of-content-entry-template",
+        "text:table-of-content-source",
+        "text:toc-mark",
+        "text:toc-mark-end",
+        "text:toc-mark-start",
+        "text:user-index",
+        "text:user-index-entry-template",
+        "text:user-index-mark",
+        "text:user-index-mark-end",
+        "text:user-index-mark-start",
+        "text:user-index-source"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.1.2",
+          "title": "<text:toc-mark-start>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.1.3",
+          "title": "<text:toc-mark-end>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.1.4",
+          "title": "<text:toc-mark>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.1.5",
+          "title": "<text:user-index-mark-start>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.1.6",
+          "title": "<text:user-index-mark-end>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.1.7",
+          "title": "<text:user-index-mark>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.1.8",
+          "title": "<text:alphabetical-index-mark-start>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.1.9",
+          "title": "<text:alphabetical-index-mark-end>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.1.10",
+          "title": "<text:alphabetical-index-mark>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.2.2",
+          "title": "<text:index-body>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.2.3",
+          "title": "<text:index-title>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.3",
+          "title": "<text:table-of-content>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.3.2",
+          "title": "<text:table-of-content-source>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.3.3",
+          "title": "<text:table-of-content-entry-template>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.4",
+          "title": "<text:illustration-index>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.4.2",
+          "title": "<text:illustration-index-source>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.4.3",
+          "title": "<text:illustration-index-entry-template>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.5",
+          "title": "<text:table-index>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.5.2",
+          "title": "<text:table-index-source>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.5.3",
+          "title": "<text:table-index-entry-template>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.6",
+          "title": "<text:object-index>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.6.2",
+          "title": "<text:object-index-source>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.6.3",
+          "title": "<text:object-index-entry-template>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.7",
+          "title": "<text:user-index>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.7.2",
+          "title": "<text:user-index-source>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.7.3",
+          "title": "<text:user-index-entry-template>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.8",
+          "title": "<text:alphabetical-index>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.8.2",
+          "title": "<text:alphabetical-index-source>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.8.3",
+          "title": "<text:alphabetical-index-auto-mark-file>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.8.4",
+          "title": "<text:alphabetical-index-entry-template>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.10",
+          "title": "<text:index-source-styles>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.11",
+          "title": "<text:index-source-style>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.12",
+          "title": "<text:index-title-template>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.13.1",
+          "title": "<text:index-entry-chapter>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.13.2",
+          "title": "<text:index-entry-text>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.13.3",
+          "title": "<text:index-entry-page-number>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.13.4",
+          "title": "<text:index-entry-span>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.13.5",
+          "title": "<text:index-entry-bibliography>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.13.6",
+          "title": "<text:index-entry-tab-stop>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.13.7",
+          "title": "<text:index-entry-link-start>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.13.8",
+          "title": "<text:index-entry-link-end>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.31.7",
+          "title": "<text:sort-key>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.bibliography",
+      "area": "text",
+      "title": "Bibliographies",
+      "priority": "P3",
+      "difficulty": 3,
+      "status": "partial",
+      "strategy": "Citations and the list are shown as the file holds them; they do not become sources of Word's.",
+      "elements": [
+        "text:bibliography",
+        "text:bibliography-configuration",
+        "text:bibliography-entry-template",
+        "text:bibliography-mark",
+        "text:bibliography-source"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.1.11",
+          "title": "<text:bibliography-mark>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.9",
+          "title": "<text:bibliography>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.9.2",
+          "title": "<text:bibliography-source>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "8.9.3",
+          "title": "<text:bibliography-entry-template>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.31.6",
+          "title": "<text:bibliography-configuration>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.changes",
+      "area": "text",
+      "title": "Tracked changes",
+      "priority": "P1",
+      "difficulty": 4,
+      "status": "done",
+      "strategy": "Insertions and deletions with who and when, of paragraphs too. That a format was changed is kept, not what it was before; changed tables and rows have no words in the standard.",
+      "elements": [
+        "office:change-info",
+        "text:change",
+        "text:change-end",
+        "text:change-start",
+        "text:changed-region",
+        "text:deletion",
+        "text:format-change",
+        "text:insertion",
+        "text:tracked-changes"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.5.2",
+          "title": "<text:tracked-changes>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.5.3",
+          "title": "<text:changed-region>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.5.4",
+          "title": "<text:insertion>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.5.5",
+          "title": "<text:deletion>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.5.6",
+          "title": "<text:format-change>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.5.7",
+          "title": "<office:change-info>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.5.8.2",
+          "title": "<text:change-start>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.5.8.3",
+          "title": "<text:change-end>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.5.8.4",
+          "title": "<text:change>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.comments",
+      "area": "text",
+      "title": "Comments",
+      "priority": "P1",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "At a place or over a passage, with answers and whether they are resolved.",
+      "elements": [
+        "dc:creator",
+        "dc:date",
+        "meta:creator-initials",
+        "office:annotation",
+        "office:annotation-end"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.7",
+          "title": "<dc:creator>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.10",
+          "title": "<dc:date>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.1",
+          "title": "<office:annotation>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.2",
+          "title": "<office:annotation-end>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.4",
+          "title": "<meta:creator-initials>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.ruby",
+      "area": "text",
+      "title": "Ruby",
+      "priority": "P2",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "Becomes Word's phonetic guides, with their place and alignment.",
+      "elements": [
+        "style:ruby-properties",
+        "text:ruby",
+        "text:ruby-base",
+        "text:ruby-text"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.4",
+          "title": "<text:ruby>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.4.2",
+          "title": "<text:ruby-base>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "6.4.3",
+          "title": "<text:ruby-text>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.10",
+          "title": "<style:ruby-properties>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.lineNumbers",
+      "area": "text",
+      "title": "Line numbers",
+      "priority": "P2",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "Their steps, distances and restarts, and the paragraphs left out. A text between the numbers (the separator) is not shown.",
+      "elements": [
+        "text:linenumbering-configuration",
+        "text:linenumbering-separator"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.31.1",
+          "title": "<text:linenumbering-configuration>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.31.2",
+          "title": "<text:linenumbering-separator>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "text.pageSequences",
+      "area": "text",
+      "title": "Texts of pages only",
+      "priority": "P3",
+      "difficulty": 3,
+      "status": "todo",
+      "strategy": "Texts that consist of frames on named pages only. None of the 2,700 texts tried is one.",
+      "elements": [
+        "text:page",
+        "text:page-sequence"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.2",
+          "title": "<text:page-sequence>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.2.2",
+          "title": "<text:page>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "sheet.cells",
+      "area": "sheet",
+      "title": "Sheets, rows, columns and cells",
+      "priority": "P0",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Values of every type, repeated cells and rows, merged ones, outlines, hidden and filtered rows, widths and heights, rich text with links and fields, looks with borders, fills, turned text and protection.",
+      "office": "Of 6.6 million cells of 1,049 spreadsheets 6.0 million come out as Excel reads them, value and look.",
+      "elements": [
+        "office:spreadsheet",
+        "style:table-cell-properties",
+        "style:table-column-properties",
+        "style:table-properties",
+        "style:table-row-properties",
+        "table:covered-table-cell",
+        "table:desc",
+        "table:table",
+        "table:table-cell",
+        "table:table-column",
+        "table:table-column-group",
+        "table:table-columns",
+        "table:table-header-columns",
+        "table:table-header-rows",
+        "table:table-row",
+        "table:table-row-group",
+        "table:table-rows",
+        "table:title"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.7",
+          "title": "<office:spreadsheet>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.2",
+          "title": "<table:table>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.3",
+          "title": "<table:table-row>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.4",
+          "title": "<table:table-cell>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.5",
+          "title": "<table:covered-table-cell>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.6",
+          "title": "<table:table-column>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.7",
+          "title": "<table:table-header-rows>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.8",
+          "title": "<table:table-rows>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.9",
+          "title": "<table:table-row-group>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.10",
+          "title": "<table:table-column-group>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.11",
+          "title": "<table:table-header-columns>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.12",
+          "title": "<table:table-columns>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.13",
+          "title": "<table:title>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.14",
+          "title": "<table:desc>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.15",
+          "title": "<style:table-properties>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.16",
+          "title": "<style:table-column-properties>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.17",
+          "title": "<style:table-row-properties>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.18",
+          "title": "<style:table-cell-properties>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "sheet.formulas",
+      "area": "sheet",
+      "title": "Formulas and how they are worked out",
+      "priority": "P0",
+      "difficulty": 4,
+      "status": "done",
+      "strategy": "Formulas of OpenFormula and of older files become Excel's and back, matrices and references to other files included. The settings of a file (first date, iteration, whole cells, wildcards) are kept. Results are worked out by the engine of workbooks.",
+      "elements": [
+        "table:calculation-settings",
+        "table:iteration",
+        "table:null-date"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.1",
+          "title": "<table:calculation-settings>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.2",
+          "title": "<table:null-date>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.3",
+          "title": "<table:iteration>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "sheet.names",
+      "area": "sheet",
+      "title": "Names and label ranges",
+      "priority": "P1",
+      "difficulty": 2,
+      "status": "partial",
+      "strategy": "Names of the workbook and of sheets, print ranges. Formulas that name cells by their labels are not understood; no version of Excel since 2007 knows them.",
+      "elements": [
+        "table:label-range",
+        "table:label-ranges",
+        "table:named-expression",
+        "table:named-expressions",
+        "table:named-range"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.9",
+          "title": "<table:label-range>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.10",
+          "title": "<table:label-ranges>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.11",
+          "title": "<table:named-expressions>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.12",
+          "title": "<table:named-range>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.13",
+          "title": "<table:named-expression>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "sheet.validations",
+      "area": "sheet",
+      "title": "Validations",
+      "priority": "P1",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "Their conditions, lists and messages. Macros that would check an entry are not run.",
+      "elements": [
+        "table:content-validation",
+        "table:content-validations",
+        "table:error-macro",
+        "table:error-message",
+        "table:help-message"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.4",
+          "title": "<table:content-validations>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.5",
+          "title": "<table:content-validation>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.6",
+          "title": "<table:help-message>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.7",
+          "title": "<table:error-message>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.8",
+          "title": "<table:error-macro>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "sheet.conditions",
+      "area": "sheet",
+      "title": "Conditional formats",
+      "priority": "P1",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "The conditions of styles, and LibreOffice's rules (`calcext`) with color scales, data bars and icon sets.",
+      "elements": [
+        "style:map"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.3",
+          "title": "<style:map>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "sheet.sparklines",
+      "area": "sheet",
+      "title": "Sparklines",
+      "description": "Small charts in cells. The standard has no words for them; LibreOffice writes them in its own (`calcext`), which are not part of the format catalog.",
+      "priority": "P2",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "They become Excel's and are written in LibreOffice's words. Groups that place their values by dates come back with values side by side: the words name no cells for the dates.",
+      "office": "Excel passes them over.",
+      "elements": [],
+      "spec": [],
+      "officeNotes": []
+    },
+    {
+      "id": "sheet.databases",
+      "area": "sheet",
+      "title": "Database ranges, filters and sorting",
+      "priority": "P1",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Ranges with filter buttons become tables or filters with their conditions, and tables are written as such ranges. How a range was sorted last, the rules of subtotals (the subtotals themselves are formulas) and the database a range came from are not kept.",
+      "elements": [
+        "table:database-range",
+        "table:database-ranges",
+        "table:database-source-query",
+        "table:database-source-sql",
+        "table:database-source-table",
+        "table:filter",
+        "table:filter-and",
+        "table:filter-condition",
+        "table:filter-or",
+        "table:filter-set-item",
+        "table:sort",
+        "table:sort-by",
+        "table:sort-groups",
+        "table:subtotal-field",
+        "table:subtotal-rule",
+        "table:subtotal-rules"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.14",
+          "title": "<table:database-ranges>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.15",
+          "title": "<table:database-range>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.16",
+          "title": "<table:database-source-sql>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.17",
+          "title": "<table:database-source-table>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.18",
+          "title": "<table:database-source-query>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.19",
+          "title": "<table:sort>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.20",
+          "title": "<table:sort-by>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.21",
+          "title": "<table:subtotal-rules>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.22",
+          "title": "<table:sort-groups>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.23",
+          "title": "<table:subtotal-rule>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.24",
+          "title": "<table:subtotal-field>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.5.2",
+          "title": "<table:filter>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.5.3",
+          "title": "<table:filter-and>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.5.4",
+          "title": "<table:filter-or>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.5.5",
+          "title": "<table:filter-condition>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.5.6",
+          "title": "<table:filter-set-item>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "sheet.pivots",
+      "area": "sheet",
+      "title": "Pivot tables",
+      "priority": "P1",
+      "difficulty": 5,
+      "status": "done",
+      "strategy": "Data pilots become living pivot tables with their fields, groups, sorting, subtotals, chosen items and ways to show values, in the form LibreOffice or Excel gave them, and are written again. They stay as cells where they come from a database, a service or a filtered range. Written without words in the standard, and so lost: filters by value other than the first or last few, ranks, shares of parents, calculated fields and items.",
+      "office": "Excel's own .ods lose captions, filters by label and value, and the compact form. Excel cannot refresh a pivot table of an .ods that stands on the whole of a table, not even in its own files.",
+      "elements": [
+        "table:data-pilot-display-info",
+        "table:data-pilot-field",
+        "table:data-pilot-field-reference",
+        "table:data-pilot-group",
+        "table:data-pilot-group-member",
+        "table:data-pilot-groups",
+        "table:data-pilot-layout-info",
+        "table:data-pilot-level",
+        "table:data-pilot-member",
+        "table:data-pilot-members",
+        "table:data-pilot-sort-info",
+        "table:data-pilot-subtotal",
+        "table:data-pilot-subtotals",
+        "table:data-pilot-table",
+        "table:data-pilot-tables",
+        "table:source-cell-range",
+        "table:source-range-address",
+        "table:source-service"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.2",
+          "title": "<table:data-pilot-tables>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.3",
+          "title": "<table:data-pilot-table>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.5",
+          "title": "<table:source-cell-range>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.6",
+          "title": "<table:source-service>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.7",
+          "title": "<table:data-pilot-field>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.8",
+          "title": "<table:data-pilot-level>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.9",
+          "title": "<table:data-pilot-subtotals>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.10",
+          "title": "<table:data-pilot-subtotal>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.11",
+          "title": "<table:data-pilot-members>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.12",
+          "title": "<table:data-pilot-member>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.13",
+          "title": "<table:data-pilot-display-info>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.14",
+          "title": "<table:data-pilot-sort-info>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.15",
+          "title": "<table:data-pilot-layout-info>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.16",
+          "title": "<table:data-pilot-field-reference>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.17",
+          "title": "<table:data-pilot-groups>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.18",
+          "title": "<table:data-pilot-group>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.19",
+          "title": "<table:data-pilot-group-member>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.14",
+          "title": "<table:source-range-address>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "sheet.links",
+      "area": "sheet",
+      "title": "Links to other files",
+      "priority": "P2",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "References to other files keep the values the file holds of them; sheets and cells taken from other files are shown as they are saved.",
+      "elements": [
+        "table:cell-range-source",
+        "table:dde-link",
+        "table:dde-links",
+        "table:table-source"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.2.6",
+          "title": "<table:table-source>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.3.1",
+          "title": "<table:cell-range-source>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.8",
+          "title": "<table:dde-links>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.7.4",
+          "title": "<table:dde-link>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "sheet.notes",
+      "area": "sheet",
+      "title": "Notes",
+      "priority": "P1",
+      "difficulty": 2,
+      "status": "done",
+      "strategy": "With their boxes, places and looks, shown or hidden.",
+      "elements": [
+        "office:annotation"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.1",
+          "title": "<office:annotation>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "sheet.shapes",
+      "area": "sheet",
+      "title": "Charts, shapes and files on sheets",
+      "priority": "P0",
+      "difficulty": 4,
+      "status": "done",
+      "strategy": "Everything drawing knows, at its cell and as large as the cells say or fixed to the page; embedded files with their picture. Slicers and timelines have no words in the standard and are left out.",
+      "office": "Excel shows the shapes, texts, pictures and charts of written files at the same place and size.",
+      "elements": [
+        "draw:frame",
+        "table:shapes"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.2.8",
+          "title": "<table:shapes>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.2",
+          "title": "<draw:frame>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "sheet.pages",
+      "area": "sheet",
+      "title": "Printing",
+      "priority": "P1",
+      "difficulty": 3,
+      "status": "done",
+      "strategy": "Page sizes, scaling, order, repeated rows and columns, breaks, headers and footers with their parts.",
+      "elements": [
+        "style:footer",
+        "style:header",
+        "style:page-layout",
+        "style:page-layout-properties",
+        "style:region-center",
+        "style:region-left",
+        "style:region-right"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.5",
+          "title": "<style:page-layout>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.10",
+          "title": "<style:header>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.12",
+          "title": "<style:footer>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.16",
+          "title": "<style:region-left>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.17",
+          "title": "<style:region-center>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.18",
+          "title": "<style:region-right>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.2",
+          "title": "<style:page-layout-properties>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "sheet.changes",
+      "area": "sheet",
+      "title": "Tracked changes of cells",
+      "priority": "P3",
+      "difficulty": 4,
+      "status": "todo",
+      "strategy": "The sheet is shown with all changes made; their history falls away.",
+      "office": "Excel passes the history over, too.",
+      "elements": [
+        "office:change-info",
+        "table:cell-address",
+        "table:cell-content-change",
+        "table:cell-content-deletion",
+        "table:change-deletion",
+        "table:change-track-table-cell",
+        "table:cut-offs",
+        "table:deletion",
+        "table:deletions",
+        "table:dependencies",
+        "table:dependency",
+        "table:insertion",
+        "table:insertion-cut-off",
+        "table:movement",
+        "table:movement-cut-off",
+        "table:previous",
+        "table:source-range-address",
+        "table:target-range-address",
+        "table:tracked-changes"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.5.7",
+          "title": "<office:change-info>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.2",
+          "title": "<table:tracked-changes>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.3",
+          "title": "<table:insertion>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.4",
+          "title": "<table:dependencies>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.5",
+          "title": "<table:dependency>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.6",
+          "title": "<table:deletions>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.7",
+          "title": "<table:cell-content-deletion>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.8",
+          "title": "<table:change-deletion>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.9",
+          "title": "<table:deletion>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.10",
+          "title": "<table:cut-offs>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.11",
+          "title": "<table:insertion-cut-off>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.12",
+          "title": "<table:movement-cut-off>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.13",
+          "title": "<table:movement>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.14",
+          "title": "<table:source-range-address>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.15",
+          "title": "<table:target-range-address>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.16",
+          "title": "<table:change-track-table-cell>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.17",
+          "title": "<table:cell-content-change>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.18",
+          "title": "<table:cell-address>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.19",
+          "title": "<table:previous>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "sheet.scenarios",
+      "area": "sheet",
+      "title": "Scenarios, consolidation and tracing",
+      "priority": "P3",
+      "difficulty": 3,
+      "status": "todo",
+      "strategy": "The cells are shown as they are; what LibreOffice remembers of its scenarios, of a consolidation and of the arrows of its detective falls away.",
+      "office": "Excel passes them over, too.",
+      "elements": [
+        "table:consolidation",
+        "table:detective",
+        "table:highlighted-range",
+        "table:operation",
+        "table:scenario"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.2.7",
+          "title": "<table:scenario>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.3.2",
+          "title": "<table:detective>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.3.3",
+          "title": "<table:operation>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.3.4",
+          "title": "<table:highlighted-range>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.7",
+          "title": "<table:consolidation>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "formula.mathml",
+      "area": "formula",
+      "title": "Mathematical formulas",
+      "description": "Formulas within documents and as files by themselves (.odf), in MathML.",
+      "priority": "P1",
+      "difficulty": 4,
+      "status": "done",
+      "strategy": "`Odf/OdfMath` turns MathML into Office's equations and back: fractions, roots, scripts, sums and integrals with their limits, fences, matrices, accents, spaces, fonts and colors. LibreOffice's own notation stands beside it in its files and is not needed. A lone formula is read as a text that holds it.",
+      "office": "PowerPoint shows every formula of an .odp at 18 points, in its own files as well.",
+      "elements": [
+        "math:math"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.6",
+          "title": "<math:math>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "database.tables",
+      "area": "database",
+      "title": "Embedded databases and their tables",
+      "priority": "P2",
+      "difficulty": 5,
+      "status": "done",
+      "strategy": "`Odf/OdfDatabase` reads the files of the two databases that lie in such a document themselves: HSQLDB 1.8 (script, log and rows, packed or not) and backups of Firebird. Every table becomes a sheet with a table on it, its columns typed. Written files hold an HSQLDB database. A database that lies elsewhere, on a server or in other files, is not opened.",
+      "elements": [
+        "db:application-connection-settings",
+        "db:auto-increment",
+        "db:character-set",
+        "db:connection-data",
+        "db:connection-resource",
+        "db:data-source",
+        "db:data-source-setting",
+        "db:data-source-setting-value",
+        "db:data-source-settings",
+        "db:database-description",
+        "db:delimiter",
+        "db:driver-settings",
+        "db:file-based-database",
+        "db:login",
+        "db:server-database",
+        "db:table-exclude-filter",
+        "db:table-filter",
+        "db:table-filter-pattern",
+        "db:table-include-filter",
+        "db:table-setting",
+        "db:table-settings",
+        "db:table-type",
+        "db:table-type-filter",
+        "office:database"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.1",
+          "title": "<office:database>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.2",
+          "title": "<db:data-source>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.3",
+          "title": "<db:connection-data>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.4",
+          "title": "<db:database-description>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.5",
+          "title": "<db:file-based-database>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.6",
+          "title": "<db:server-database>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.7",
+          "title": "<db:connection-resource>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.8",
+          "title": "<db:login>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.9",
+          "title": "<db:driver-settings>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.10",
+          "title": "<db:auto-increment>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.11",
+          "title": "<db:delimiter>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.12",
+          "title": "<db:character-set>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.13",
+          "title": "<db:table-settings>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.14",
+          "title": "<db:table-setting>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.15",
+          "title": "<db:application-connection-settings>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.16",
+          "title": "<db:table-filter>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.17",
+          "title": "<db:table-include-filter>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.18",
+          "title": "<db:table-exclude-filter>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.19",
+          "title": "<db:table-filter-pattern>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.20",
+          "title": "<db:table-type-filter>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.21",
+          "title": "<db:table-type>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.22",
+          "title": "<db:data-source-settings>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.23",
+          "title": "<db:data-source-setting>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.24",
+          "title": "<db:data-source-setting-value>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "database.queries",
+      "area": "database",
+      "title": "Queries",
+      "priority": "P2",
+      "difficulty": 4,
+      "status": "done",
+      "strategy": "A query becomes a Power Query that works its SQL out on the tables of the workbook, and is written as a query again.",
+      "elements": [
+        "db:column",
+        "db:columns",
+        "db:filter-statement",
+        "db:order-statement",
+        "db:queries",
+        "db:query",
+        "db:query-collection",
+        "db:update-table"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.26",
+          "title": "<db:queries>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.27",
+          "title": "<db:query-collection>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.28",
+          "title": "<db:query>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.29",
+          "title": "<db:order-statement>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.30",
+          "title": "<db:filter-statement>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.31",
+          "title": "<db:update-table>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.34",
+          "title": "<db:columns>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.35",
+          "title": "<db:column>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "database.definitions",
+      "area": "database",
+      "title": "Schema and representations",
+      "priority": "P3",
+      "difficulty": 2,
+      "status": "partial",
+      "strategy": "The definitions a database itself holds are used. Those beside it, and how tables were shown (widths, orders, filters), are not.",
+      "elements": [
+        "db:column-definition",
+        "db:column-definitions",
+        "db:index",
+        "db:index-column",
+        "db:index-columns",
+        "db:indices",
+        "db:key",
+        "db:key-column",
+        "db:key-columns",
+        "db:keys",
+        "db:schema-definition",
+        "db:table-definition",
+        "db:table-definitions",
+        "db:table-representation",
+        "db:table-representations"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.32",
+          "title": "<db:table-representations>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.33",
+          "title": "<db:table-representation>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.36",
+          "title": "<db:schema-definition>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.37",
+          "title": "<db:table-definitions>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.38",
+          "title": "<db:table-definition>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.39",
+          "title": "<db:column-definitions>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.40",
+          "title": "<db:column-definition>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.41",
+          "title": "<db:keys>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.42",
+          "title": "<db:key>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.43",
+          "title": "<db:key-columns>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.44",
+          "title": "<db:key-column>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.45",
+          "title": "<db:indices>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.46",
+          "title": "<db:index>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.47",
+          "title": "<db:index-columns>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.48",
+          "title": "<db:index-column>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "database.forms",
+      "area": "database",
+      "title": "Forms and reports",
+      "priority": "P3",
+      "difficulty": 4,
+      "status": "todo",
+      "strategy": "Not shown; the forms and reports of a database are texts of their own within its file.",
+      "elements": [
+        "db:component",
+        "db:component-collection",
+        "db:forms",
+        "db:reports"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.25.2",
+          "title": "<db:forms>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.25.3",
+          "title": "<db:reports>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.25.4",
+          "title": "<db:component-collection>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.25.5",
+          "title": "<db:component>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "forms.controls",
+      "area": "forms",
+      "title": "Controls",
+      "priority": "P2",
+      "difficulty": 4,
+      "status": "done",
+      "strategy": "In spreadsheets they become form controls and ActiveX controls that work: with linked cells, entries, limits and states, and are written again. In texts check boxes, lists and dates become content controls where they stand in a line; everywhere else controls are drawn as they look. The macros of buttons are not kept.",
+      "office": "Excel passes over the controls of an .ods.",
+      "elements": [
+        "draw:control",
+        "form:button",
+        "form:checkbox",
+        "form:combobox",
+        "form:date",
+        "form:file",
+        "form:fixed-text",
+        "form:form",
+        "form:formatted-text",
+        "form:frame",
+        "form:hidden",
+        "form:image",
+        "form:image-frame",
+        "form:item",
+        "form:list-property",
+        "form:list-value",
+        "form:listbox",
+        "form:number",
+        "form:option",
+        "form:password",
+        "form:properties",
+        "form:property",
+        "form:radio",
+        "form:text",
+        "form:textarea",
+        "form:time",
+        "form:value-range",
+        "office:forms"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.13",
+          "title": "<draw:control>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.2",
+          "title": "<office:forms>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.3",
+          "title": "<form:form>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.2",
+          "title": "<form:text>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.3",
+          "title": "<form:textarea>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.4",
+          "title": "<form:password>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.5",
+          "title": "<form:file>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.6",
+          "title": "<form:formatted-text>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.7",
+          "title": "<form:number>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.8",
+          "title": "<form:date>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.9",
+          "title": "<form:time>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.10",
+          "title": "<form:fixed-text>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.11",
+          "title": "<form:combobox>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.12",
+          "title": "<form:item>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.13",
+          "title": "<form:listbox>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.14",
+          "title": "<form:option>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.15",
+          "title": "<form:button>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.16",
+          "title": "<form:image>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.17",
+          "title": "<form:checkbox>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.18",
+          "title": "<form:radio>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.19",
+          "title": "<form:frame>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.20",
+          "title": "<form:image-frame>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.21",
+          "title": "<form:hidden>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.24",
+          "title": "<form:value-range>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.7",
+          "title": "<form:properties>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.8",
+          "title": "<form:property>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.9",
+          "title": "<form:list-property>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.10",
+          "title": "<form:list-value>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "forms.grids",
+      "area": "forms",
+      "title": "Grids of data and other controls",
+      "priority": "P3",
+      "difficulty": 3,
+      "status": "todo",
+      "strategy": "Tables that show a database in a form are not drawn.",
+      "elements": [
+        "form:column",
+        "form:generic-control",
+        "form:grid"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.22",
+          "title": "<form:grid>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.23",
+          "title": "<form:column>",
+          "page": 0
+        },
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.25",
+          "title": "<form:generic-control>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    },
+    {
+      "id": "forms.xforms",
+      "area": "forms",
+      "title": "XForms",
+      "priority": "P3",
+      "difficulty": 4,
+      "status": "todo",
+      "strategy": "The controls of such a text are shown; its model, bindings and submissions are not kept.",
+      "elements": [
+        "xforms:model"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.4",
+          "title": "<xforms:model>",
+          "page": 0
+        }
+      ],
+      "officeNotes": []
+    }
+  ]
+}

@@ -1,0 +1,1339 @@
+{
+  "prefix": "number",
+  "uri": "urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 27,
+    "attributes": 132,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 131,
+    "specSections": 27,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "number:am-pm",
+      "types": [],
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "number:date-style",
+        "number:time-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.23",
+          "title": "<number:am-pm>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:boolean",
+      "types": [],
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "number:boolean-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.25",
+          "title": "<number:boolean>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:boolean-style",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:country",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:language",
+          "type": "languageCode"
+        },
+        {
+          "name": "number:rfc-language-tag",
+          "type": "language"
+        },
+        {
+          "name": "number:script",
+          "type": "scriptCode"
+        },
+        {
+          "name": "number:title",
+          "type": "string"
+        },
+        {
+          "name": "number:transliteration-country",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:transliteration-format",
+          "type": "string"
+        },
+        {
+          "name": "number:transliteration-language",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:transliteration-style",
+          "type": "",
+          "values": [
+            "short",
+            "medium",
+            "long"
+          ]
+        },
+        {
+          "name": "style:display-name",
+          "type": "string"
+        },
+        {
+          "name": "style:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "style:volatile",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "number:boolean",
+        "number:text",
+        "style:map",
+        "style:text-properties"
+      ],
+      "parents": [
+        "office:automatic-styles",
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.24",
+          "title": "<number:boolean-style>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:currency-style",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:automatic-order",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "number:country",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:language",
+          "type": "languageCode"
+        },
+        {
+          "name": "number:rfc-language-tag",
+          "type": "language"
+        },
+        {
+          "name": "number:script",
+          "type": "scriptCode"
+        },
+        {
+          "name": "number:title",
+          "type": "string"
+        },
+        {
+          "name": "number:transliteration-country",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:transliteration-format",
+          "type": "string"
+        },
+        {
+          "name": "number:transliteration-language",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:transliteration-style",
+          "type": "",
+          "values": [
+            "short",
+            "medium",
+            "long"
+          ]
+        },
+        {
+          "name": "style:display-name",
+          "type": "string"
+        },
+        {
+          "name": "style:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "style:volatile",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "number:currency-symbol",
+        "number:fill-character",
+        "number:number",
+        "number:text",
+        "style:map",
+        "style:text-properties"
+      ],
+      "parents": [
+        "office:automatic-styles",
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.8",
+          "title": "<number:currency-style>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:currency-symbol",
+      "types": [],
+      "text": "text",
+      "attributes": [
+        {
+          "name": "number:country",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:language",
+          "type": "languageCode"
+        },
+        {
+          "name": "number:rfc-language-tag",
+          "type": "language"
+        },
+        {
+          "name": "number:script",
+          "type": "scriptCode"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:currency-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.9",
+          "title": "<number:currency-symbol>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:date-style",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:automatic-order",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "number:country",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:format-source",
+          "type": "",
+          "values": [
+            "fixed",
+            "language"
+          ]
+        },
+        {
+          "name": "number:language",
+          "type": "languageCode"
+        },
+        {
+          "name": "number:rfc-language-tag",
+          "type": "language"
+        },
+        {
+          "name": "number:script",
+          "type": "scriptCode"
+        },
+        {
+          "name": "number:title",
+          "type": "string"
+        },
+        {
+          "name": "number:transliteration-country",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:transliteration-format",
+          "type": "string"
+        },
+        {
+          "name": "number:transliteration-language",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:transliteration-style",
+          "type": "",
+          "values": [
+            "short",
+            "medium",
+            "long"
+          ]
+        },
+        {
+          "name": "style:display-name",
+          "type": "string"
+        },
+        {
+          "name": "style:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "style:volatile",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "number:am-pm",
+        "number:day",
+        "number:day-of-week",
+        "number:era",
+        "number:fill-character",
+        "number:hours",
+        "number:minutes",
+        "number:month",
+        "number:quarter",
+        "number:seconds",
+        "number:text",
+        "number:week-of-year",
+        "number:year",
+        "style:map",
+        "style:text-properties"
+      ],
+      "parents": [
+        "office:automatic-styles",
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.11",
+          "title": "<number:date-style>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:day",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:calendar",
+          "type": "string",
+          "values": [
+            "gregorian",
+            "gengou",
+            "ROC",
+            "hanja_yoil",
+            "hanja",
+            "hijri",
+            "jewish",
+            "buddhist"
+          ]
+        },
+        {
+          "name": "number:style",
+          "type": "",
+          "values": [
+            "short",
+            "long"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:date-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.12",
+          "title": "<number:day>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:day-of-week",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:calendar",
+          "type": "string",
+          "values": [
+            "gregorian",
+            "gengou",
+            "ROC",
+            "hanja_yoil",
+            "hanja",
+            "hijri",
+            "jewish",
+            "buddhist"
+          ]
+        },
+        {
+          "name": "number:style",
+          "type": "",
+          "values": [
+            "short",
+            "long"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:date-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.16",
+          "title": "<number:day-of-week>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:embedded-text",
+      "types": [],
+      "text": "text",
+      "attributes": [
+        {
+          "name": "number:position",
+          "type": "integer",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:number"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.4",
+          "title": "<number:embedded-text>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:era",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:calendar",
+          "type": "string",
+          "values": [
+            "gregorian",
+            "gengou",
+            "ROC",
+            "hanja_yoil",
+            "hanja",
+            "hijri",
+            "jewish",
+            "buddhist"
+          ]
+        },
+        {
+          "name": "number:style",
+          "type": "",
+          "values": [
+            "short",
+            "long"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:date-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.15",
+          "title": "<number:era>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:fill-character",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "number:currency-style",
+        "number:date-style",
+        "number:number-style",
+        "number:percentage-style",
+        "number:text-style",
+        "number:time-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.5",
+          "title": "<number:fill-character>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:fraction",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:denominator-value",
+          "type": "integer"
+        },
+        {
+          "name": "number:grouping",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "number:max-denominator-value",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "number:min-denominator-digits",
+          "type": "integer"
+        },
+        {
+          "name": "number:min-integer-digits",
+          "type": "integer"
+        },
+        {
+          "name": "number:min-numerator-digits",
+          "type": "integer"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:number-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.7",
+          "title": "<number:fraction>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:hours",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:style",
+          "type": "",
+          "values": [
+            "short",
+            "long"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:date-style",
+        "number:time-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.20",
+          "title": "<number:hours>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:minutes",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:style",
+          "type": "",
+          "values": [
+            "short",
+            "long"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:date-style",
+        "number:time-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.21",
+          "title": "<number:minutes>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:month",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:calendar",
+          "type": "string",
+          "values": [
+            "gregorian",
+            "gengou",
+            "ROC",
+            "hanja_yoil",
+            "hanja",
+            "hijri",
+            "jewish",
+            "buddhist"
+          ]
+        },
+        {
+          "name": "number:possessive-form",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "number:style",
+          "type": "",
+          "values": [
+            "short",
+            "long"
+          ]
+        },
+        {
+          "name": "number:textual",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:date-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.13",
+          "title": "<number:month>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:number",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:decimal-places",
+          "type": "integer"
+        },
+        {
+          "name": "number:decimal-replacement",
+          "type": "string"
+        },
+        {
+          "name": "number:display-factor",
+          "type": "double"
+        },
+        {
+          "name": "number:grouping",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "number:min-decimal-places",
+          "type": "integer"
+        },
+        {
+          "name": "number:min-integer-digits",
+          "type": "integer"
+        }
+      ],
+      "children": [
+        "number:embedded-text"
+      ],
+      "parents": [
+        "number:currency-style",
+        "number:number-style",
+        "number:percentage-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.3",
+          "title": "<number:number>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:number-style",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:country",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:language",
+          "type": "languageCode"
+        },
+        {
+          "name": "number:rfc-language-tag",
+          "type": "language"
+        },
+        {
+          "name": "number:script",
+          "type": "scriptCode"
+        },
+        {
+          "name": "number:title",
+          "type": "string"
+        },
+        {
+          "name": "number:transliteration-country",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:transliteration-format",
+          "type": "string"
+        },
+        {
+          "name": "number:transliteration-language",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:transliteration-style",
+          "type": "",
+          "values": [
+            "short",
+            "medium",
+            "long"
+          ]
+        },
+        {
+          "name": "style:display-name",
+          "type": "string"
+        },
+        {
+          "name": "style:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "style:volatile",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "number:fill-character",
+        "number:fraction",
+        "number:number",
+        "number:scientific-number",
+        "number:text",
+        "style:map",
+        "style:text-properties"
+      ],
+      "parents": [
+        "office:automatic-styles",
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.2",
+          "title": "<number:number-style>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:percentage-style",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:country",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:language",
+          "type": "languageCode"
+        },
+        {
+          "name": "number:rfc-language-tag",
+          "type": "language"
+        },
+        {
+          "name": "number:script",
+          "type": "scriptCode"
+        },
+        {
+          "name": "number:title",
+          "type": "string"
+        },
+        {
+          "name": "number:transliteration-country",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:transliteration-format",
+          "type": "string"
+        },
+        {
+          "name": "number:transliteration-language",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:transliteration-style",
+          "type": "",
+          "values": [
+            "short",
+            "medium",
+            "long"
+          ]
+        },
+        {
+          "name": "style:display-name",
+          "type": "string"
+        },
+        {
+          "name": "style:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "style:volatile",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "number:fill-character",
+        "number:number",
+        "number:text",
+        "style:map",
+        "style:text-properties"
+      ],
+      "parents": [
+        "office:automatic-styles",
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.10",
+          "title": "<number:percentage-style>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:quarter",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:calendar",
+          "type": "string",
+          "values": [
+            "gregorian",
+            "gengou",
+            "ROC",
+            "hanja_yoil",
+            "hanja",
+            "hijri",
+            "jewish",
+            "buddhist"
+          ]
+        },
+        {
+          "name": "number:style",
+          "type": "",
+          "values": [
+            "short",
+            "long"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:date-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.18",
+          "title": "<number:quarter>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:scientific-number",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:decimal-places",
+          "type": "integer"
+        },
+        {
+          "name": "number:exponent-interval",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "number:forced-exponent-sign",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "number:grouping",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "number:min-decimal-places",
+          "type": "integer"
+        },
+        {
+          "name": "number:min-exponent-digits",
+          "type": "integer"
+        },
+        {
+          "name": "number:min-integer-digits",
+          "type": "integer"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:number-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.6",
+          "title": "<number:scientific-number>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:seconds",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:decimal-places",
+          "type": "integer"
+        },
+        {
+          "name": "number:style",
+          "type": "",
+          "values": [
+            "short",
+            "long"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:date-style",
+        "number:time-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.22",
+          "title": "<number:seconds>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:text",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "number:boolean-style",
+        "number:currency-style",
+        "number:date-style",
+        "number:number-style",
+        "number:percentage-style",
+        "number:text-style",
+        "number:time-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.27",
+          "title": "<number:text>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:text-content",
+      "types": [],
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "number:text-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.28",
+          "title": "<number:text-content>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:text-style",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:country",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:language",
+          "type": "languageCode"
+        },
+        {
+          "name": "number:rfc-language-tag",
+          "type": "language"
+        },
+        {
+          "name": "number:script",
+          "type": "scriptCode"
+        },
+        {
+          "name": "number:title",
+          "type": "string"
+        },
+        {
+          "name": "number:transliteration-country",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:transliteration-format",
+          "type": "string"
+        },
+        {
+          "name": "number:transliteration-language",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:transliteration-style",
+          "type": "",
+          "values": [
+            "short",
+            "medium",
+            "long"
+          ]
+        },
+        {
+          "name": "style:display-name",
+          "type": "string"
+        },
+        {
+          "name": "style:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "style:volatile",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "number:fill-character",
+        "number:text",
+        "number:text-content",
+        "style:map",
+        "style:text-properties"
+      ],
+      "parents": [
+        "office:automatic-styles",
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.26",
+          "title": "<number:text-style>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:time-style",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:country",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:format-source",
+          "type": "",
+          "values": [
+            "fixed",
+            "language"
+          ]
+        },
+        {
+          "name": "number:language",
+          "type": "languageCode"
+        },
+        {
+          "name": "number:rfc-language-tag",
+          "type": "language"
+        },
+        {
+          "name": "number:script",
+          "type": "scriptCode"
+        },
+        {
+          "name": "number:title",
+          "type": "string"
+        },
+        {
+          "name": "number:transliteration-country",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:transliteration-format",
+          "type": "string"
+        },
+        {
+          "name": "number:transliteration-language",
+          "type": "countryCode"
+        },
+        {
+          "name": "number:transliteration-style",
+          "type": "",
+          "values": [
+            "short",
+            "medium",
+            "long"
+          ]
+        },
+        {
+          "name": "number:truncate-on-overflow",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:display-name",
+          "type": "string"
+        },
+        {
+          "name": "style:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "style:volatile",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "number:am-pm",
+        "number:fill-character",
+        "number:hours",
+        "number:minutes",
+        "number:seconds",
+        "number:text",
+        "style:map",
+        "style:text-properties"
+      ],
+      "parents": [
+        "office:automatic-styles",
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.19",
+          "title": "<number:time-style>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:week-of-year",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:calendar",
+          "type": "string",
+          "values": [
+            "gregorian",
+            "gengou",
+            "ROC",
+            "hanja_yoil",
+            "hanja",
+            "hijri",
+            "jewish",
+            "buddhist"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:date-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.17",
+          "title": "<number:week-of-year>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "number:year",
+      "types": [],
+      "attributes": [
+        {
+          "name": "number:calendar",
+          "type": "string",
+          "values": [
+            "gregorian",
+            "gengou",
+            "ROC",
+            "hanja_yoil",
+            "hanja",
+            "hijri",
+            "jewish",
+            "buddhist"
+          ]
+        },
+        {
+          "name": "number:style",
+          "type": "",
+          "values": [
+            "short",
+            "long"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:date-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.14",
+          "title": "<number:year>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

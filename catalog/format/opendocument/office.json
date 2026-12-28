@@ -1,0 +1,1105 @@
+{
+  "prefix": "office",
+  "uri": "urn:oasis:names:tc:opendocument:xmlns:office:1.0",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 28,
+    "attributes": 52,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 29,
+    "specSections": 27,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "office:annotation",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-point-x",
+          "type": "length"
+        },
+        {
+          "name": "draw:caption-point-y",
+          "type": "length"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:corner-radius",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:text-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "office:display",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "office:name",
+          "type": "string"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "svg:x",
+          "type": "length"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "dc:creator",
+        "dc:date",
+        "meta:creator-initials",
+        "meta:date-string",
+        "text:list",
+        "text:p"
+      ],
+      "parents": [
+        "table:covered-table-cell",
+        "table:table-cell",
+        "text:a",
+        "text:h",
+        "text:meta",
+        "text:meta-field",
+        "text:p",
+        "text:ruby-base",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.1",
+          "title": "<office:annotation>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:annotation-end",
+      "types": [],
+      "attributes": [
+        {
+          "name": "office:name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "text:a",
+        "text:h",
+        "text:meta",
+        "text:meta-field",
+        "text:p",
+        "text:ruby-base",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.2",
+          "title": "<office:annotation-end>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:automatic-styles",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "number:boolean-style",
+        "number:currency-style",
+        "number:date-style",
+        "number:number-style",
+        "number:percentage-style",
+        "number:text-style",
+        "number:time-style",
+        "style:page-layout",
+        "style:style",
+        "text:list-style"
+      ],
+      "parents": [
+        "office:document",
+        "office:document-content",
+        "office:document-styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.15.3",
+          "title": "<office:automatic-styles>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:binary-data",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "draw:fill-image",
+        "draw:image",
+        "draw:object-ole",
+        "style:background-image",
+        "text:list-level-style-image"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.5",
+          "title": "<office:binary-data>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:body",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "office:chart",
+        "office:database",
+        "office:drawing",
+        "office:image",
+        "office:presentation",
+        "office:spreadsheet",
+        "office:text"
+      ],
+      "parents": [
+        "office:document",
+        "office:document-content"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.3",
+          "title": "<office:body>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:change-info",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "dc:creator",
+        "dc:date",
+        "text:p"
+      ],
+      "parents": [
+        "table:cell-content-change",
+        "table:deletion",
+        "table:insertion",
+        "table:movement",
+        "text:deletion",
+        "text:format-change",
+        "text:insertion"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "5.5.7",
+          "title": "<office:change-info>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:chart",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "chart:chart",
+        "table:calculation-settings",
+        "table:consolidation",
+        "table:content-validations",
+        "table:data-pilot-tables",
+        "table:database-ranges",
+        "table:dde-links",
+        "table:label-ranges",
+        "table:named-expressions",
+        "text:alphabetical-index-auto-mark-file",
+        "text:dde-connection-decls",
+        "text:sequence-decls",
+        "text:user-field-decls",
+        "text:variable-decls"
+      ],
+      "parents": [
+        "office:body"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.8",
+          "title": "<office:chart>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:database",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:data-source",
+        "db:forms",
+        "db:queries",
+        "db:reports",
+        "db:schema-definition",
+        "db:table-representations"
+      ],
+      "parents": [
+        "office:body"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.1",
+          "title": "<office:database>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:dde-source",
+      "types": [],
+      "attributes": [
+        {
+          "name": "office:automatic-update",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "office:conversion-mode",
+          "type": "",
+          "values": [
+            "into-default-style-data-style",
+            "into-english-number",
+            "keep-text"
+          ]
+        },
+        {
+          "name": "office:dde-application",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "office:dde-item",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "office:dde-topic",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "office:name",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:dde-link",
+        "table:table",
+        "text:section"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.7.5",
+          "title": "<office:dde-source>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:document",
+      "global": true,
+      "types": [],
+      "attributes": [
+        {
+          "name": "grddl:transformation",
+          "type": "anyIRI"
+        },
+        {
+          "name": "office:mimetype",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "office:version",
+          "type": "",
+          "required": true,
+          "values": [
+            "1.3"
+          ]
+        }
+      ],
+      "children": [
+        "office:automatic-styles",
+        "office:body",
+        "office:font-face-decls",
+        "office:master-styles",
+        "office:meta",
+        "office:scripts",
+        "office:settings",
+        "office:styles"
+      ],
+      "parents": [
+        "db:component",
+        "draw:object"
+      ],
+      "spec": []
+    },
+    {
+      "name": "office:document-content",
+      "global": true,
+      "types": [],
+      "attributes": [
+        {
+          "name": "grddl:transformation",
+          "type": "anyIRI"
+        },
+        {
+          "name": "office:version",
+          "type": "",
+          "required": true,
+          "values": [
+            "1.3"
+          ]
+        }
+      ],
+      "children": [
+        "office:automatic-styles",
+        "office:body",
+        "office:font-face-decls",
+        "office:scripts"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.1.3.2",
+          "title": "<office:document-content>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:document-meta",
+      "global": true,
+      "types": [],
+      "attributes": [
+        {
+          "name": "grddl:transformation",
+          "type": "anyIRI"
+        },
+        {
+          "name": "office:version",
+          "type": "",
+          "required": true,
+          "values": [
+            "1.3"
+          ]
+        }
+      ],
+      "children": [
+        "office:meta"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.1.3.4",
+          "title": "<office:document-meta>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:document-settings",
+      "global": true,
+      "types": [],
+      "attributes": [
+        {
+          "name": "grddl:transformation",
+          "type": "anyIRI"
+        },
+        {
+          "name": "office:version",
+          "type": "",
+          "required": true,
+          "values": [
+            "1.3"
+          ]
+        }
+      ],
+      "children": [
+        "office:settings"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.1.3.5",
+          "title": "<office:document-settings>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:document-styles",
+      "global": true,
+      "types": [],
+      "attributes": [
+        {
+          "name": "grddl:transformation",
+          "type": "anyIRI"
+        },
+        {
+          "name": "office:version",
+          "type": "",
+          "required": true,
+          "values": [
+            "1.3"
+          ]
+        }
+      ],
+      "children": [
+        "office:automatic-styles",
+        "office:font-face-decls",
+        "office:master-styles",
+        "office:styles"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.1.3.3",
+          "title": "<office:document-styles>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:drawing",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "draw:page",
+        "table:calculation-settings",
+        "table:consolidation",
+        "table:content-validations",
+        "table:data-pilot-tables",
+        "table:database-ranges",
+        "table:dde-links",
+        "table:label-ranges",
+        "table:named-expressions",
+        "text:alphabetical-index-auto-mark-file",
+        "text:dde-connection-decls",
+        "text:sequence-decls",
+        "text:user-field-decls",
+        "text:variable-decls"
+      ],
+      "parents": [
+        "office:body"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.5",
+          "title": "<office:drawing>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:event-listeners",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "presentation:event-listener",
+        "script:event-listener"
+      ],
+      "parents": [
+        "draw:area-circle",
+        "draw:area-polygon",
+        "draw:area-rectangle",
+        "draw:caption",
+        "draw:circle",
+        "draw:connector",
+        "draw:custom-shape",
+        "draw:ellipse",
+        "draw:frame",
+        "draw:g",
+        "draw:line",
+        "draw:measure",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon",
+        "form:button",
+        "form:checkbox",
+        "form:combobox",
+        "form:date",
+        "form:file",
+        "form:fixed-text",
+        "form:form",
+        "form:formatted-text",
+        "form:frame",
+        "form:generic-control",
+        "form:grid",
+        "form:hidden",
+        "form:image",
+        "form:image-frame",
+        "form:listbox",
+        "form:number",
+        "form:password",
+        "form:radio",
+        "form:text",
+        "form:textarea",
+        "form:time",
+        "form:value-range",
+        "office:scripts",
+        "table:content-validation",
+        "text:a",
+        "text:execute-macro"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.19",
+          "title": "<office:event-listeners>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:font-face-decls",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "style:font-face"
+      ],
+      "parents": [
+        "office:document",
+        "office:document-content",
+        "office:document-styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.14",
+          "title": "<office:font-face-decls>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:forms",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:apply-design-mode",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:automatic-focus",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "form:form",
+        "xforms:model"
+      ],
+      "parents": [
+        "draw:page",
+        "office:text",
+        "presentation:notes",
+        "style:master-page",
+        "table:table"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.2",
+          "title": "<office:forms>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:image",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "draw:frame"
+      ],
+      "parents": [
+        "office:body"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.9",
+          "title": "<office:image>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:master-styles",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "draw:layer-set",
+        "style:handout-master",
+        "style:master-page"
+      ],
+      "parents": [
+        "office:document",
+        "office:document-styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.15.4",
+          "title": "<office:master-styles>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:meta",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "dc:creator",
+        "dc:date",
+        "dc:description",
+        "dc:language",
+        "dc:subject",
+        "dc:title",
+        "meta:auto-reload",
+        "meta:creation-date",
+        "meta:document-statistic",
+        "meta:editing-cycles",
+        "meta:editing-duration",
+        "meta:generator",
+        "meta:hyperlink-behaviour",
+        "meta:initial-creator",
+        "meta:keyword",
+        "meta:print-date",
+        "meta:printed-by",
+        "meta:template",
+        "meta:user-defined"
+      ],
+      "parents": [
+        "office:document",
+        "office:document-meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.2",
+          "title": "<office:meta>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:presentation",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "draw:page",
+        "presentation:date-time-decl",
+        "presentation:footer-decl",
+        "presentation:header-decl",
+        "presentation:settings",
+        "table:calculation-settings",
+        "table:consolidation",
+        "table:content-validations",
+        "table:data-pilot-tables",
+        "table:database-ranges",
+        "table:dde-links",
+        "table:label-ranges",
+        "table:named-expressions",
+        "text:alphabetical-index-auto-mark-file",
+        "text:dde-connection-decls",
+        "text:sequence-decls",
+        "text:user-field-decls",
+        "text:variable-decls"
+      ],
+      "parents": [
+        "office:body"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.6",
+          "title": "<office:presentation>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:script",
+      "types": [],
+      "text": "text",
+      "attributes": [
+        {
+          "name": "script:language",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:scripts"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.13",
+          "title": "<office:script>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:scripts",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "office:event-listeners",
+        "office:script"
+      ],
+      "parents": [
+        "office:document",
+        "office:document-content"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.12",
+          "title": "<office:scripts>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:settings",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "config:config-item-set"
+      ],
+      "parents": [
+        "office:document",
+        "office:document-settings"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.10",
+          "title": "<office:settings>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:spreadsheet",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:protection-key",
+          "type": "string"
+        },
+        {
+          "name": "table:protection-key-digest-algorithm",
+          "type": "anyIRI"
+        },
+        {
+          "name": "table:structure-protected",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "table:calculation-settings",
+        "table:consolidation",
+        "table:content-validations",
+        "table:data-pilot-tables",
+        "table:database-ranges",
+        "table:dde-links",
+        "table:label-ranges",
+        "table:named-expressions",
+        "table:table",
+        "table:tracked-changes",
+        "text:alphabetical-index-auto-mark-file",
+        "text:dde-connection-decls",
+        "text:sequence-decls",
+        "text:user-field-decls",
+        "text:variable-decls"
+      ],
+      "parents": [
+        "office:body"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.7",
+          "title": "<office:spreadsheet>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:styles",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "draw:fill-image",
+        "draw:gradient",
+        "draw:hatch",
+        "draw:marker",
+        "draw:opacity",
+        "draw:stroke-dash",
+        "number:boolean-style",
+        "number:currency-style",
+        "number:date-style",
+        "number:number-style",
+        "number:percentage-style",
+        "number:text-style",
+        "number:time-style",
+        "style:default-page-layout",
+        "style:default-style",
+        "style:presentation-page-layout",
+        "style:style",
+        "svg:linearGradient",
+        "svg:radialGradient",
+        "table:table-template",
+        "text:bibliography-configuration",
+        "text:linenumbering-configuration",
+        "text:list-style",
+        "text:notes-configuration",
+        "text:outline-style"
+      ],
+      "parents": [
+        "office:document",
+        "office:document-styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.15.2",
+          "title": "<office:styles>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "office:text",
+      "types": [],
+      "attributes": [
+        {
+          "name": "text:global",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:use-soft-page-breaks",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "dr3d:scene",
+        "draw:a",
+        "draw:caption",
+        "draw:circle",
+        "draw:connector",
+        "draw:control",
+        "draw:custom-shape",
+        "draw:ellipse",
+        "draw:frame",
+        "draw:g",
+        "draw:line",
+        "draw:measure",
+        "draw:page-thumbnail",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon",
+        "office:forms",
+        "table:calculation-settings",
+        "table:consolidation",
+        "table:content-validations",
+        "table:data-pilot-tables",
+        "table:database-ranges",
+        "table:dde-links",
+        "table:label-ranges",
+        "table:named-expressions",
+        "table:table",
+        "text:alphabetical-index",
+        "text:alphabetical-index-auto-mark-file",
+        "text:bibliography",
+        "text:change",
+        "text:change-end",
+        "text:change-start",
+        "text:dde-connection-decls",
+        "text:h",
+        "text:illustration-index",
+        "text:list",
+        "text:numbered-paragraph",
+        "text:object-index",
+        "text:p",
+        "text:page-sequence",
+        "text:section",
+        "text:sequence-decls",
+        "text:soft-page-break",
+        "text:table-index",
+        "text:table-of-content",
+        "text:tracked-changes",
+        "text:user-field-decls",
+        "text:user-index",
+        "text:variable-decls"
+      ],
+      "parents": [
+        "office:body"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.4",
+          "title": "<office:text>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

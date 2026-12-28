@@ -1,0 +1,4535 @@
+{
+  "prefix": "draw",
+  "uri": "urn:oasis:names:tc:opendocument:xmlns:drawing:1.0",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 44,
+    "attributes": 614,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 316,
+    "specSections": 43,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "draw:a",
+      "types": [],
+      "attributes": [
+        {
+          "name": "office:name",
+          "type": "string"
+        },
+        {
+          "name": "office:server-map",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "office:target-frame-name",
+          "type": "string",
+          "values": [
+            "_self",
+            "_blank",
+            "_parent",
+            "_top"
+          ]
+        },
+        {
+          "name": "office:title",
+          "type": "string"
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onRequest"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI",
+          "required": true
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "new",
+            "replace"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "simple"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "dr3d:scene",
+        "draw:caption",
+        "draw:circle",
+        "draw:connector",
+        "draw:control",
+        "draw:custom-shape",
+        "draw:ellipse",
+        "draw:frame",
+        "draw:g",
+        "draw:line",
+        "draw:measure",
+        "draw:page-thumbnail",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.12",
+          "title": "<draw:a>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:applet",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:archive",
+          "type": "string"
+        },
+        {
+          "name": "draw:code",
+          "type": "string"
+        },
+        {
+          "name": "draw:may-script",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:object",
+          "type": "string"
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onLoad"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "embed"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "values": [
+            "simple"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:param"
+      ],
+      "parents": [
+        "draw:frame"
+      ],
+      "spec": []
+    },
+    {
+      "name": "draw:area-circle",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:nohref",
+          "type": "",
+          "values": [
+            "nohref"
+          ]
+        },
+        {
+          "name": "office:name",
+          "type": "string"
+        },
+        {
+          "name": "office:target-frame-name",
+          "type": "string",
+          "values": [
+            "_self",
+            "_blank",
+            "_parent",
+            "_top"
+          ]
+        },
+        {
+          "name": "svg:cx",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "svg:cy",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "svg:r",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "new",
+            "replace"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title"
+      ],
+      "parents": [
+        "draw:image-map"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.13.4",
+          "title": "<draw:area-circle>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:area-polygon",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:nohref",
+          "type": "",
+          "values": [
+            "nohref"
+          ]
+        },
+        {
+          "name": "draw:points",
+          "type": "points",
+          "required": true
+        },
+        {
+          "name": "office:name",
+          "type": "string"
+        },
+        {
+          "name": "office:target-frame-name",
+          "type": "string",
+          "values": [
+            "_self",
+            "_blank",
+            "_parent",
+            "_top"
+          ]
+        },
+        {
+          "name": "svg:height",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "svg:viewBox",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "svg:width",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "svg:x",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "svg:y",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "new",
+            "replace"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title"
+      ],
+      "parents": [
+        "draw:image-map"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.13.5",
+          "title": "<draw:area-polygon>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:area-rectangle",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:nohref",
+          "type": "",
+          "values": [
+            "nohref"
+          ]
+        },
+        {
+          "name": "office:name",
+          "type": "string"
+        },
+        {
+          "name": "office:target-frame-name",
+          "type": "string",
+          "values": [
+            "_self",
+            "_blank",
+            "_parent",
+            "_top"
+          ]
+        },
+        {
+          "name": "svg:height",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "svg:width",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "svg:x",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "svg:y",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "new",
+            "replace"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title"
+      ],
+      "parents": [
+        "draw:image-map"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.13.3",
+          "title": "<draw:area-rectangle>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:caption",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:caption-point-x",
+          "type": "length"
+        },
+        {
+          "name": "draw:caption-point-y",
+          "type": "length"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:corner-radius",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:text-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "svg:x",
+          "type": "length"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:glue-point",
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title",
+        "text:list",
+        "text:p"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.11",
+          "title": "<draw:caption>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:circle",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:end-angle",
+          "type": "angle"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:kind",
+          "type": "",
+          "values": [
+            "full",
+            "section",
+            "cut",
+            "arc"
+          ]
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:start-angle",
+          "type": "angle"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:text-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:cx",
+          "type": "length"
+        },
+        {
+          "name": "svg:cy",
+          "type": "length"
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:r",
+          "type": "length"
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "svg:x",
+          "type": "length"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:glue-point",
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title",
+        "text:list",
+        "text:p"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.8",
+          "title": "<draw:circle>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:connector",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:end-glue-point",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "draw:end-shape",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:line-skew",
+          "type": "length"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:start-glue-point",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "draw:start-shape",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:text-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:type",
+          "type": "",
+          "values": [
+            "standard",
+            "lines",
+            "line",
+            "curve"
+          ]
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:d",
+          "type": "pathData"
+        },
+        {
+          "name": "svg:viewBox",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "svg:x1",
+          "type": "length"
+        },
+        {
+          "name": "svg:x2",
+          "type": "length"
+        },
+        {
+          "name": "svg:y1",
+          "type": "length"
+        },
+        {
+          "name": "svg:y2",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:glue-point",
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title",
+        "text:list",
+        "text:p"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.10",
+          "title": "<draw:connector>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:contour-path",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:recreate-on-edit",
+          "type": "",
+          "required": true,
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "svg:d",
+          "type": "pathData",
+          "required": true
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:viewBox",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "draw:frame"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.11.3",
+          "title": "<draw:contour-path>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:contour-polygon",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:points",
+          "type": "points",
+          "required": true
+        },
+        {
+          "name": "draw:recreate-on-edit",
+          "type": "",
+          "required": true,
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:viewBox",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "draw:frame"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.11.2",
+          "title": "<draw:contour-polygon>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:control",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:control",
+          "type": "IDREF",
+          "required": true
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:text-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "svg:x",
+          "type": "length"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:glue-point",
+        "svg:desc",
+        "svg:title"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.13",
+          "title": "<draw:control>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:custom-shape",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:data",
+          "type": "string"
+        },
+        {
+          "name": "draw:engine",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:text-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "svg:x",
+          "type": "length"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:enhanced-geometry",
+        "draw:glue-point",
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title",
+        "text:list",
+        "text:p"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.6.1",
+          "title": "<draw:custom-shape>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:ellipse",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:end-angle",
+          "type": "angle"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:kind",
+          "type": "",
+          "values": [
+            "full",
+            "section",
+            "cut",
+            "arc"
+          ]
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:start-angle",
+          "type": "angle"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:text-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:cx",
+          "type": "length"
+        },
+        {
+          "name": "svg:cy",
+          "type": "length"
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:rx",
+          "type": "length"
+        },
+        {
+          "name": "svg:ry",
+          "type": "length"
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "svg:x",
+          "type": "length"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:glue-point",
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title",
+        "text:list",
+        "text:p"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.9",
+          "title": "<draw:ellipse>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:enhanced-geometry",
+      "types": [],
+      "attributes": [
+        {
+          "name": "dr3d:projection",
+          "type": "",
+          "values": [
+            "parallel",
+            "perspective"
+          ]
+        },
+        {
+          "name": "dr3d:shade-mode",
+          "type": "",
+          "values": [
+            "flat",
+            "phong",
+            "gouraud",
+            "draft"
+          ]
+        },
+        {
+          "name": "draw:concentric-gradient-fill-allowed",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:enhanced-path",
+          "type": "string"
+        },
+        {
+          "name": "draw:extrusion",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:extrusion-allowed",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:extrusion-brightness",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "draw:extrusion-color",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:extrusion-depth",
+          "type": "length or double"
+        },
+        {
+          "name": "draw:extrusion-diffusion",
+          "type": "percent"
+        },
+        {
+          "name": "draw:extrusion-first-light-direction",
+          "type": "vector3D"
+        },
+        {
+          "name": "draw:extrusion-first-light-harsh",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:extrusion-first-light-level",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "draw:extrusion-light-face",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:extrusion-metal",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:extrusion-number-of-line-segments",
+          "type": "integer"
+        },
+        {
+          "name": "draw:extrusion-origin",
+          "type": "extrusionOrigin"
+        },
+        {
+          "name": "draw:extrusion-rotation-angle",
+          "type": "angle"
+        },
+        {
+          "name": "draw:extrusion-rotation-center",
+          "type": "vector3D"
+        },
+        {
+          "name": "draw:extrusion-second-light-direction",
+          "type": "vector3D"
+        },
+        {
+          "name": "draw:extrusion-second-light-harsh",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:extrusion-second-light-level",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "draw:extrusion-shininess",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "draw:extrusion-skew",
+          "type": "double or angle"
+        },
+        {
+          "name": "draw:extrusion-specularity",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "draw:extrusion-viewpoint",
+          "type": "point3D"
+        },
+        {
+          "name": "draw:glue-point-leaving-directions",
+          "type": "string"
+        },
+        {
+          "name": "draw:glue-point-type",
+          "type": "",
+          "values": [
+            "none",
+            "segments",
+            "rectangle"
+          ]
+        },
+        {
+          "name": "draw:glue-points",
+          "type": "string"
+        },
+        {
+          "name": "draw:mirror-horizontal",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:mirror-vertical",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:modifiers",
+          "type": "string"
+        },
+        {
+          "name": "draw:path-stretchpoint-x",
+          "type": "double"
+        },
+        {
+          "name": "draw:path-stretchpoint-y",
+          "type": "double"
+        },
+        {
+          "name": "draw:text-areas",
+          "type": "string"
+        },
+        {
+          "name": "draw:text-path",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:text-path-allowed",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:text-path-mode",
+          "type": "",
+          "values": [
+            "normal",
+            "path",
+            "shape"
+          ]
+        },
+        {
+          "name": "draw:text-path-same-letter-heights",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:text-path-scale",
+          "type": "",
+          "values": [
+            "path",
+            "shape"
+          ]
+        },
+        {
+          "name": "draw:text-rotate-angle",
+          "type": "angle"
+        },
+        {
+          "name": "draw:type",
+          "type": "string",
+          "values": [
+            "non-primitive"
+          ]
+        },
+        {
+          "name": "svg:viewBox",
+          "type": "integer"
+        }
+      ],
+      "children": [
+        "draw:equation",
+        "draw:handle"
+      ],
+      "parents": [
+        "draw:custom-shape"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.6.2",
+          "title": "<draw:enhanced-geometry>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:equation",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:formula",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "draw:enhanced-geometry"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.2.5",
+          "title": "<draw:equation>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:fill-image",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:display-name",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onLoad"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "embed"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [
+        "office:binary-data"
+      ],
+      "parents": [
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.6",
+          "title": "<draw:fill-image>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:floating-frame",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:frame-name",
+          "type": "string"
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onLoad"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI",
+          "required": true
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "embed"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "simple"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "draw:frame"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.10",
+          "title": "<draw:floating-frame>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:frame",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:copy-of",
+          "type": "string"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:text-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class",
+          "type": "",
+          "values": [
+            "title",
+            "outline",
+            "subtitle",
+            "text",
+            "graphic",
+            "object",
+            "chart",
+            "table",
+            "orgchart",
+            "page",
+            "notes",
+            "handout",
+            "header",
+            "footer",
+            "date-time",
+            "page-number"
+          ]
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:placeholder",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "presentation:user-transformed",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:rel-height",
+          "type": "percent",
+          "values": [
+            "scale",
+            "scale-min"
+          ]
+        },
+        {
+          "name": "style:rel-width",
+          "type": "percent",
+          "values": [
+            "scale",
+            "scale-min"
+          ]
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "svg:x",
+          "type": "length"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:applet",
+        "draw:contour-path",
+        "draw:contour-polygon",
+        "draw:floating-frame",
+        "draw:glue-point",
+        "draw:image",
+        "draw:image-map",
+        "draw:object",
+        "draw:object-ole",
+        "draw:plugin",
+        "draw:text-box",
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title",
+        "table:table"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:image",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.2",
+          "title": "<draw:frame>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:g",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "dr3d:scene",
+        "draw:a",
+        "draw:caption",
+        "draw:circle",
+        "draw:connector",
+        "draw:control",
+        "draw:custom-shape",
+        "draw:ellipse",
+        "draw:frame",
+        "draw:g",
+        "draw:glue-point",
+        "draw:line",
+        "draw:measure",
+        "draw:page-thumbnail",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon",
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.15",
+          "title": "<draw:g>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:glue-point",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:align",
+          "type": "",
+          "values": [
+            "top-left",
+            "top",
+            "top-right",
+            "left",
+            "center",
+            "right",
+            "bottom-left",
+            "bottom-right"
+          ]
+        },
+        {
+          "name": "draw:escape-direction",
+          "type": "",
+          "required": true,
+          "values": [
+            "auto",
+            "left",
+            "right",
+            "up",
+            "down",
+            "horizontal",
+            "vertical"
+          ]
+        },
+        {
+          "name": "draw:id",
+          "type": "nonNegativeInteger",
+          "required": true
+        },
+        {
+          "name": "svg:x",
+          "type": "length or percent",
+          "required": true
+        },
+        {
+          "name": "svg:y",
+          "type": "length or percent",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "dr3d:scene",
+        "draw:caption",
+        "draw:circle",
+        "draw:connector",
+        "draw:control",
+        "draw:custom-shape",
+        "draw:ellipse",
+        "draw:frame",
+        "draw:g",
+        "draw:line",
+        "draw:measure",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.16",
+          "title": "<draw:glue-point>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:gradient",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:angle",
+          "type": "angle"
+        },
+        {
+          "name": "draw:border",
+          "type": "percent"
+        },
+        {
+          "name": "draw:cx",
+          "type": "percent"
+        },
+        {
+          "name": "draw:cy",
+          "type": "percent"
+        },
+        {
+          "name": "draw:display-name",
+          "type": "string"
+        },
+        {
+          "name": "draw:end-color",
+          "type": "color"
+        },
+        {
+          "name": "draw:end-intensity",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "draw:name",
+          "type": "styleName"
+        },
+        {
+          "name": "draw:start-color",
+          "type": "color"
+        },
+        {
+          "name": "draw:start-intensity",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "draw:style",
+          "type": "",
+          "required": true,
+          "values": [
+            "linear",
+            "axial",
+            "radial",
+            "ellipsoid",
+            "square",
+            "rectangular"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.1",
+          "title": "<draw:gradient>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:handle",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:handle-mirror-horizontal",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:handle-mirror-vertical",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:handle-polar",
+          "type": "string"
+        },
+        {
+          "name": "draw:handle-position",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "draw:handle-radius-range-maximum",
+          "type": "string"
+        },
+        {
+          "name": "draw:handle-radius-range-minimum",
+          "type": "string"
+        },
+        {
+          "name": "draw:handle-range-x-maximum",
+          "type": "string"
+        },
+        {
+          "name": "draw:handle-range-x-minimum",
+          "type": "string"
+        },
+        {
+          "name": "draw:handle-range-y-maximum",
+          "type": "string"
+        },
+        {
+          "name": "draw:handle-range-y-minimum",
+          "type": "string"
+        },
+        {
+          "name": "draw:handle-switched",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "draw:enhanced-geometry"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.6.3",
+          "title": "<draw:handle>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:hatch",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:color",
+          "type": "color"
+        },
+        {
+          "name": "draw:display-name",
+          "type": "string"
+        },
+        {
+          "name": "draw:distance",
+          "type": "length"
+        },
+        {
+          "name": "draw:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "draw:rotation",
+          "type": "angle"
+        },
+        {
+          "name": "draw:style",
+          "type": "",
+          "required": true,
+          "values": [
+            "single",
+            "double",
+            "triple"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.5",
+          "title": "<draw:hatch>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:image",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:filter-name",
+          "type": "string"
+        },
+        {
+          "name": "draw:mime-type",
+          "type": "string"
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onLoad"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "embed"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "values": [
+            "simple"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "office:binary-data",
+        "text:list",
+        "text:p"
+      ],
+      "parents": [
+        "draw:frame"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.4",
+          "title": "<draw:image>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:image-map",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "draw:area-circle",
+        "draw:area-polygon",
+        "draw:area-rectangle"
+      ],
+      "parents": [
+        "draw:frame"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.13.2",
+          "title": "<draw:image-map>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:layer",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:display",
+          "type": "",
+          "values": [
+            "always",
+            "screen",
+            "printer",
+            "none"
+          ]
+        },
+        {
+          "name": "draw:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "draw:protected",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "svg:desc",
+        "svg:title"
+      ],
+      "parents": [
+        "draw:layer-set"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.2.3",
+          "title": "<draw:layer>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:layer-set",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "draw:layer"
+      ],
+      "parents": [
+        "draw:page",
+        "office:master-styles",
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.2.2",
+          "title": "<draw:layer-set>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:line",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:text-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:x1",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "svg:x2",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "svg:y1",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "svg:y2",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:glue-point",
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title",
+        "text:list",
+        "text:p"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.3",
+          "title": "<draw:line>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:marker",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:display-name",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "svg:d",
+          "type": "pathData",
+          "required": true
+        },
+        {
+          "name": "svg:viewBox",
+          "type": "integer",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.8",
+          "title": "<draw:marker>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:measure",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:text-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:x1",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "svg:x2",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "svg:y1",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "svg:y2",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:glue-point",
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title",
+        "text:list",
+        "text:p"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.12",
+          "title": "<draw:measure>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:object",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:notify-on-update-of-ranges",
+          "type": "cellRangeAddressList or string"
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onLoad"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "embed"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "values": [
+            "simple"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "math:math",
+        "office:document"
+      ],
+      "parents": [
+        "draw:frame"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.6.2",
+          "title": "<draw:object>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:object-ole",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:class-id",
+          "type": "string"
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onLoad"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "embed"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "values": [
+            "simple"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "office:binary-data"
+      ],
+      "parents": [
+        "draw:frame"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.6.3",
+          "title": "<draw:object-ole>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:opacity",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:angle",
+          "type": "angle"
+        },
+        {
+          "name": "draw:border",
+          "type": "percent"
+        },
+        {
+          "name": "draw:cx",
+          "type": "percent"
+        },
+        {
+          "name": "draw:cy",
+          "type": "percent"
+        },
+        {
+          "name": "draw:display-name",
+          "type": "string"
+        },
+        {
+          "name": "draw:end",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "draw:name",
+          "type": "styleName"
+        },
+        {
+          "name": "draw:start",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "draw:style",
+          "type": "",
+          "required": true,
+          "values": [
+            "linear",
+            "axial",
+            "radial",
+            "ellipsoid",
+            "square",
+            "rectangular"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.7",
+          "title": "<draw:opacity>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:page",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:master-page-name",
+          "type": "styleNameRef",
+          "required": true
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:nav-order",
+          "type": "IDREFS"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "presentation:presentation-page-layout-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "presentation:use-date-time-name",
+          "type": "string"
+        },
+        {
+          "name": "presentation:use-footer-name",
+          "type": "string"
+        },
+        {
+          "name": "presentation:use-header-name",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "anim:animate",
+        "anim:animateColor",
+        "anim:animateMotion",
+        "anim:animateTransform",
+        "anim:audio",
+        "anim:command",
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "anim:set",
+        "anim:transitionFilter",
+        "dr3d:scene",
+        "draw:a",
+        "draw:caption",
+        "draw:circle",
+        "draw:connector",
+        "draw:control",
+        "draw:custom-shape",
+        "draw:ellipse",
+        "draw:frame",
+        "draw:g",
+        "draw:layer-set",
+        "draw:line",
+        "draw:measure",
+        "draw:page-thumbnail",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon",
+        "office:forms",
+        "presentation:animations",
+        "presentation:notes",
+        "svg:desc",
+        "svg:title"
+      ],
+      "parents": [
+        "office:drawing",
+        "office:presentation"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.2.4",
+          "title": "<draw:page>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:page-thumbnail",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class",
+          "type": "",
+          "values": [
+            "title",
+            "outline",
+            "subtitle",
+            "text",
+            "graphic",
+            "object",
+            "chart",
+            "table",
+            "orgchart",
+            "page",
+            "notes",
+            "handout",
+            "header",
+            "footer",
+            "date-time",
+            "page-number"
+          ]
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:placeholder",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "presentation:user-transformed",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "svg:x",
+          "type": "length"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "svg:desc",
+        "svg:title"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.14",
+          "title": "<draw:page-thumbnail>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:param",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:value",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "draw:applet",
+        "draw:plugin"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.9",
+          "title": "<draw:param>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:path",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:text-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:d",
+          "type": "pathData",
+          "required": true
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:viewBox",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "svg:x",
+          "type": "length"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:glue-point",
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title",
+        "text:list",
+        "text:p"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.7",
+          "title": "<draw:path>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:plugin",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:mime-type",
+          "type": "string"
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onLoad"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI",
+          "required": true
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "embed"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "simple"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:param"
+      ],
+      "parents": [
+        "draw:frame"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.8",
+          "title": "<draw:plugin>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:polygon",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:points",
+          "type": "points",
+          "required": true
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:text-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:viewBox",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "svg:x",
+          "type": "length"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:glue-point",
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title",
+        "text:list",
+        "text:p"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.5",
+          "title": "<draw:polygon>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:polyline",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:points",
+          "type": "points",
+          "required": true
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:text-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:viewBox",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "svg:x",
+          "type": "length"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:glue-point",
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title",
+        "text:list",
+        "text:p"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.4",
+          "title": "<draw:polyline>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:rect",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:corner-radius",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:text-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:rx",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "svg:ry",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "svg:x",
+          "type": "length"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:glue-point",
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title",
+        "text:list",
+        "text:p"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.2",
+          "title": "<draw:rect>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:regular-polygon",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:concave",
+          "type": "",
+          "values": [
+            "false",
+            "true"
+          ]
+        },
+        {
+          "name": "draw:corners",
+          "type": "positiveInteger",
+          "required": true
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "string"
+        },
+        {
+          "name": "draw:sharpness",
+          "type": "percent"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:text-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "svg:x",
+          "type": "length"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "draw:glue-point",
+        "office:event-listeners",
+        "svg:desc",
+        "svg:title",
+        "text:list",
+        "text:p"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.6",
+          "title": "<draw:regular-polygon>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:stroke-dash",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:display-name",
+          "type": "string"
+        },
+        {
+          "name": "draw:distance",
+          "type": "length or percent"
+        },
+        {
+          "name": "draw:dots1",
+          "type": "integer"
+        },
+        {
+          "name": "draw:dots1-length",
+          "type": "length or percent"
+        },
+        {
+          "name": "draw:dots2",
+          "type": "integer"
+        },
+        {
+          "name": "draw:dots2-length",
+          "type": "length or percent"
+        },
+        {
+          "name": "draw:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "draw:style",
+          "type": "",
+          "values": [
+            "rect",
+            "round"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.9",
+          "title": "<draw:stroke-dash>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "draw:text-box",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:chain-next-name",
+          "type": "string"
+        },
+        {
+          "name": "draw:corner-radius",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:max-height",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:max-width",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:min-height",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:min-width",
+          "type": "length or percent"
+        },
+        {
+          "name": "text:id",
+          "type": "NCName"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "dr3d:scene",
+        "draw:a",
+        "draw:caption",
+        "draw:circle",
+        "draw:connector",
+        "draw:control",
+        "draw:custom-shape",
+        "draw:ellipse",
+        "draw:frame",
+        "draw:g",
+        "draw:line",
+        "draw:measure",
+        "draw:page-thumbnail",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon",
+        "table:table",
+        "text:alphabetical-index",
+        "text:bibliography",
+        "text:change",
+        "text:change-end",
+        "text:change-start",
+        "text:h",
+        "text:illustration-index",
+        "text:list",
+        "text:numbered-paragraph",
+        "text:object-index",
+        "text:p",
+        "text:section",
+        "text:soft-page-break",
+        "text:table-index",
+        "text:table-of-content",
+        "text:user-index"
+      ],
+      "parents": [
+        "draw:frame"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.4.3",
+          "title": "<draw:text-box>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

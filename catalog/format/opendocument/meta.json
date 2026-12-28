@@ -1,0 +1,444 @@
+{
+  "prefix": "meta",
+  "uri": "urn:oasis:names:tc:opendocument:xmlns:meta:1.0",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 15,
+    "attributes": 29,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 16,
+    "specSections": 15,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "meta:auto-reload",
+      "types": [],
+      "attributes": [
+        {
+          "name": "meta:delay",
+          "type": "duration"
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onLoad"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "replace"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.13",
+          "title": "<meta:auto-reload>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "meta:creation-date",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.9",
+          "title": "<meta:creation-date>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "meta:creator-initials",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:annotation"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.4",
+          "title": "<meta:creator-initials>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "meta:date-string",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:annotation"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.3",
+          "title": "<meta:date-string>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "meta:document-statistic",
+      "types": [],
+      "attributes": [
+        {
+          "name": "meta:cell-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "meta:character-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "meta:draw-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "meta:frame-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "meta:image-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "meta:non-whitespace-character-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "meta:object-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "meta:ole-object-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "meta:page-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "meta:paragraph-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "meta:row-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "meta:sentence-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "meta:syllable-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "meta:table-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "meta:word-count",
+          "type": "nonNegativeInteger"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.18",
+          "title": "<meta:document-statistic>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "meta:editing-cycles",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.16",
+          "title": "<meta:editing-cycles>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "meta:editing-duration",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.17",
+          "title": "<meta:editing-duration>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "meta:generator",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.1",
+          "title": "<meta:generator>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "meta:hyperlink-behaviour",
+      "types": [],
+      "attributes": [
+        {
+          "name": "office:target-frame-name",
+          "type": "string",
+          "values": [
+            "_self",
+            "_blank",
+            "_parent",
+            "_top"
+          ]
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "new",
+            "replace"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.14",
+          "title": "<meta:hyperlink-behaviour>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "meta:initial-creator",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.6",
+          "title": "<meta:initial-creator>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "meta:keyword",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.5",
+          "title": "<meta:keyword>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "meta:print-date",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.11",
+          "title": "<meta:print-date>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "meta:printed-by",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.8",
+          "title": "<meta:printed-by>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "meta:template",
+      "types": [],
+      "attributes": [
+        {
+          "name": "meta:date",
+          "type": "dateTime"
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onRequest"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI",
+          "required": true
+        },
+        {
+          "name": "xlink:title",
+          "type": "string"
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.2.12",
+          "title": "<meta:template>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "meta:user-defined",
+      "types": [],
+      "text": "text",
+      "attributes": [
+        {
+          "name": "meta:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "meta:value-type",
+          "type": "",
+          "values": [
+            "float",
+            "date",
+            "time",
+            "boolean",
+            "string"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:meta"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "4.3.3",
+          "title": "<meta:user-defined>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

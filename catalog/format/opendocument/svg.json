@@ -1,0 +1,408 @@
+{
+  "prefix": "svg",
+  "uri": "urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 10,
+    "attributes": 30,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 12,
+    "specSections": 10,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "svg:definition-src",
+      "types": [],
+      "attributes": [
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onRequest"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI",
+          "required": true
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "style:font-face"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.27",
+          "title": "<svg:definition-src>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "svg:desc",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "dr3d:scene",
+        "draw:area-circle",
+        "draw:area-polygon",
+        "draw:area-rectangle",
+        "draw:caption",
+        "draw:circle",
+        "draw:connector",
+        "draw:control",
+        "draw:custom-shape",
+        "draw:ellipse",
+        "draw:frame",
+        "draw:g",
+        "draw:layer",
+        "draw:line",
+        "draw:measure",
+        "draw:page",
+        "draw:page-thumbnail",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.18",
+          "title": "<svg:desc>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "svg:font-face-format",
+      "types": [],
+      "attributes": [
+        {
+          "name": "svg:string",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "svg:font-face-uri"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.28",
+          "title": "<svg:font-face-format>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "svg:font-face-name",
+      "types": [],
+      "attributes": [
+        {
+          "name": "svg:name",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "svg:font-face-src"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.25",
+          "title": "<svg:font-face-name>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "svg:font-face-src",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "svg:font-face-name",
+        "svg:font-face-uri"
+      ],
+      "parents": [
+        "style:font-face"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.24",
+          "title": "<svg:font-face-src>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "svg:font-face-uri",
+      "types": [],
+      "attributes": [
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onRequest"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI",
+          "required": true
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [
+        "svg:font-face-format"
+      ],
+      "parents": [
+        "svg:font-face-src"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.26",
+          "title": "<svg:font-face-uri>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "svg:linearGradient",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:display-name",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "svg:gradientTransform",
+          "type": "string"
+        },
+        {
+          "name": "svg:gradientUnits",
+          "type": "",
+          "values": [
+            "objectBoundingBox"
+          ]
+        },
+        {
+          "name": "svg:spreadMethod",
+          "type": "",
+          "values": [
+            "pad",
+            "reflect",
+            "repeat"
+          ]
+        },
+        {
+          "name": "svg:x1",
+          "type": "length or percent"
+        },
+        {
+          "name": "svg:x2",
+          "type": "length or percent"
+        },
+        {
+          "name": "svg:y1",
+          "type": "length or percent"
+        },
+        {
+          "name": "svg:y2",
+          "type": "length or percent"
+        }
+      ],
+      "children": [
+        "svg:stop"
+      ],
+      "parents": [
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.2",
+          "title": "<svg:linearGradient>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "svg:radialGradient",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:display-name",
+          "type": "string"
+        },
+        {
+          "name": "draw:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "svg:cx",
+          "type": "length or percent"
+        },
+        {
+          "name": "svg:cy",
+          "type": "length or percent"
+        },
+        {
+          "name": "svg:fx",
+          "type": "length or percent"
+        },
+        {
+          "name": "svg:fy",
+          "type": "length or percent"
+        },
+        {
+          "name": "svg:gradientTransform",
+          "type": "string"
+        },
+        {
+          "name": "svg:gradientUnits",
+          "type": "",
+          "values": [
+            "objectBoundingBox"
+          ]
+        },
+        {
+          "name": "svg:r",
+          "type": "length or percent"
+        },
+        {
+          "name": "svg:spreadMethod",
+          "type": "",
+          "values": [
+            "pad",
+            "reflect",
+            "repeat"
+          ]
+        }
+      ],
+      "children": [
+        "svg:stop"
+      ],
+      "parents": [
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.3",
+          "title": "<svg:radialGradient>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "svg:stop",
+      "types": [],
+      "attributes": [
+        {
+          "name": "svg:offset",
+          "type": "double or percent",
+          "required": true
+        },
+        {
+          "name": "svg:stop-color",
+          "type": "color"
+        },
+        {
+          "name": "svg:stop-opacity",
+          "type": "double"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "svg:linearGradient",
+        "svg:radialGradient"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.42.4",
+          "title": "<svg:stop>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "svg:title",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "dr3d:scene",
+        "draw:area-circle",
+        "draw:area-polygon",
+        "draw:area-rectangle",
+        "draw:caption",
+        "draw:circle",
+        "draw:connector",
+        "draw:control",
+        "draw:custom-shape",
+        "draw:ellipse",
+        "draw:frame",
+        "draw:g",
+        "draw:layer",
+        "draw:line",
+        "draw:measure",
+        "draw:page",
+        "draw:page-thumbnail",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.3.17",
+          "title": "<svg:title>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

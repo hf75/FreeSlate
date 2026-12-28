@@ -1,0 +1,1174 @@
+{
+  "prefix": "presentation",
+  "uri": "urn:oasis:names:tc:opendocument:xmlns:presentation:1.0",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 20,
+    "attributes": 80,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 305,
+    "specSections": 19,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "presentation:animation-group",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "presentation:dim",
+        "presentation:hide-shape",
+        "presentation:hide-text",
+        "presentation:play",
+        "presentation:show-shape",
+        "presentation:show-text"
+      ],
+      "parents": [
+        "presentation:animations"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.9",
+          "title": "<presentation:animation-group>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:animations",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "presentation:animation-group",
+        "presentation:dim",
+        "presentation:hide-shape",
+        "presentation:hide-text",
+        "presentation:play",
+        "presentation:show-shape",
+        "presentation:show-text"
+      ],
+      "parents": [
+        "draw:page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.1",
+          "title": "<presentation:animations>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:date-time",
+      "types": [],
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "text:a",
+        "text:h",
+        "text:meta",
+        "text:meta-field",
+        "text:p",
+        "text:ruby-base",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.5",
+          "title": "<presentation:date-time>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:date-time-decl",
+      "types": [],
+      "text": "text",
+      "attributes": [
+        {
+          "name": "presentation:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "presentation:source",
+          "type": "",
+          "required": true,
+          "values": [
+            "fixed",
+            "current-date"
+          ]
+        },
+        {
+          "name": "style:data-style-name",
+          "type": "styleNameRef"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:presentation"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.6",
+          "title": "<presentation:date-time-decl>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:dim",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:color",
+          "type": "color",
+          "required": true
+        },
+        {
+          "name": "draw:shape-id",
+          "type": "IDREF",
+          "required": true
+        }
+      ],
+      "children": [
+        "presentation:sound"
+      ],
+      "parents": [
+        "presentation:animation-group",
+        "presentation:animations"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.7",
+          "title": "<presentation:dim>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:event-listener",
+      "types": [],
+      "attributes": [
+        {
+          "name": "presentation:action",
+          "type": "",
+          "required": true,
+          "values": [
+            "none",
+            "previous-page",
+            "next-page",
+            "first-page",
+            "last-page",
+            "hide",
+            "stop",
+            "execute",
+            "show",
+            "verb",
+            "fade-out",
+            "sound",
+            "last-visited-page"
+          ]
+        },
+        {
+          "name": "presentation:direction",
+          "type": "",
+          "values": [
+            "none",
+            "from-left",
+            "from-top",
+            "from-right",
+            "from-bottom",
+            "from-center",
+            "from-upper-left",
+            "from-upper-right",
+            "from-lower-left",
+            "from-lower-right",
+            "to-left",
+            "to-top",
+            "to-right",
+            "to-bottom",
+            "to-upper-left",
+            "to-upper-right",
+            "to-lower-right",
+            "to-lower-left",
+            "path",
+            "spiral-inward-left",
+            "spiral-inward-right",
+            "spiral-outward-left",
+            "spiral-outward-right",
+            "vertical",
+            "horizontal",
+            "to-center",
+            "clockwise",
+            "counter-clockwise"
+          ]
+        },
+        {
+          "name": "presentation:effect",
+          "type": "",
+          "values": [
+            "none",
+            "fade",
+            "move",
+            "stripes",
+            "open",
+            "close",
+            "dissolve",
+            "wavyline",
+            "random",
+            "lines",
+            "laser",
+            "appear",
+            "hide",
+            "move-short",
+            "checkerboard",
+            "rotate",
+            "stretch"
+          ]
+        },
+        {
+          "name": "presentation:speed",
+          "type": "",
+          "values": [
+            "slow",
+            "medium",
+            "fast"
+          ]
+        },
+        {
+          "name": "presentation:start-scale",
+          "type": "percent"
+        },
+        {
+          "name": "presentation:verb",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "script:event-name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onRequest"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "embed"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [
+        "presentation:sound"
+      ],
+      "parents": [
+        "office:event-listeners"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.2",
+          "title": "<presentation:event-listener>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:footer",
+      "types": [],
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "text:a",
+        "text:h",
+        "text:meta",
+        "text:meta-field",
+        "text:p",
+        "text:ruby-base",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.3",
+          "title": "<presentation:footer>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:footer-decl",
+      "types": [],
+      "text": "text",
+      "attributes": [
+        {
+          "name": "presentation:name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:presentation"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.4",
+          "title": "<presentation:footer-decl>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:header",
+      "types": [],
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "text:a",
+        "text:h",
+        "text:meta",
+        "text:meta-field",
+        "text:p",
+        "text:ruby-base",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.1",
+          "title": "<presentation:header>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:header-decl",
+      "types": [],
+      "text": "text",
+      "attributes": [
+        {
+          "name": "presentation:name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:presentation"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.2",
+          "title": "<presentation:header-decl>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:hide-shape",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:shape-id",
+          "type": "IDREF",
+          "required": true
+        },
+        {
+          "name": "presentation:delay",
+          "type": "duration"
+        },
+        {
+          "name": "presentation:direction",
+          "type": "",
+          "values": [
+            "none",
+            "from-left",
+            "from-top",
+            "from-right",
+            "from-bottom",
+            "from-center",
+            "from-upper-left",
+            "from-upper-right",
+            "from-lower-left",
+            "from-lower-right",
+            "to-left",
+            "to-top",
+            "to-right",
+            "to-bottom",
+            "to-upper-left",
+            "to-upper-right",
+            "to-lower-right",
+            "to-lower-left",
+            "path",
+            "spiral-inward-left",
+            "spiral-inward-right",
+            "spiral-outward-left",
+            "spiral-outward-right",
+            "vertical",
+            "horizontal",
+            "to-center",
+            "clockwise",
+            "counter-clockwise"
+          ]
+        },
+        {
+          "name": "presentation:effect",
+          "type": "",
+          "values": [
+            "none",
+            "fade",
+            "move",
+            "stripes",
+            "open",
+            "close",
+            "dissolve",
+            "wavyline",
+            "random",
+            "lines",
+            "laser",
+            "appear",
+            "hide",
+            "move-short",
+            "checkerboard",
+            "rotate",
+            "stretch"
+          ]
+        },
+        {
+          "name": "presentation:path-id",
+          "type": "string"
+        },
+        {
+          "name": "presentation:speed",
+          "type": "",
+          "values": [
+            "slow",
+            "medium",
+            "fast"
+          ]
+        },
+        {
+          "name": "presentation:start-scale",
+          "type": "percent"
+        }
+      ],
+      "children": [
+        "presentation:sound"
+      ],
+      "parents": [
+        "presentation:animation-group",
+        "presentation:animations"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.5",
+          "title": "<presentation:hide-shape>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:hide-text",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:shape-id",
+          "type": "IDREF",
+          "required": true
+        },
+        {
+          "name": "presentation:delay",
+          "type": "duration"
+        },
+        {
+          "name": "presentation:direction",
+          "type": "",
+          "values": [
+            "none",
+            "from-left",
+            "from-top",
+            "from-right",
+            "from-bottom",
+            "from-center",
+            "from-upper-left",
+            "from-upper-right",
+            "from-lower-left",
+            "from-lower-right",
+            "to-left",
+            "to-top",
+            "to-right",
+            "to-bottom",
+            "to-upper-left",
+            "to-upper-right",
+            "to-lower-right",
+            "to-lower-left",
+            "path",
+            "spiral-inward-left",
+            "spiral-inward-right",
+            "spiral-outward-left",
+            "spiral-outward-right",
+            "vertical",
+            "horizontal",
+            "to-center",
+            "clockwise",
+            "counter-clockwise"
+          ]
+        },
+        {
+          "name": "presentation:effect",
+          "type": "",
+          "values": [
+            "none",
+            "fade",
+            "move",
+            "stripes",
+            "open",
+            "close",
+            "dissolve",
+            "wavyline",
+            "random",
+            "lines",
+            "laser",
+            "appear",
+            "hide",
+            "move-short",
+            "checkerboard",
+            "rotate",
+            "stretch"
+          ]
+        },
+        {
+          "name": "presentation:path-id",
+          "type": "string"
+        },
+        {
+          "name": "presentation:speed",
+          "type": "",
+          "values": [
+            "slow",
+            "medium",
+            "fast"
+          ]
+        },
+        {
+          "name": "presentation:start-scale",
+          "type": "percent"
+        }
+      ],
+      "children": [
+        "presentation:sound"
+      ],
+      "parents": [
+        "presentation:animation-group",
+        "presentation:animations"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.6",
+          "title": "<presentation:hide-text>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:notes",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "presentation:use-date-time-name",
+          "type": "string"
+        },
+        {
+          "name": "presentation:use-footer-name",
+          "type": "string"
+        },
+        {
+          "name": "presentation:use-header-name",
+          "type": "string"
+        },
+        {
+          "name": "style:page-layout-name",
+          "type": "styleNameRef"
+        }
+      ],
+      "children": [
+        "dr3d:scene",
+        "draw:a",
+        "draw:caption",
+        "draw:circle",
+        "draw:connector",
+        "draw:control",
+        "draw:custom-shape",
+        "draw:ellipse",
+        "draw:frame",
+        "draw:g",
+        "draw:line",
+        "draw:measure",
+        "draw:page-thumbnail",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon",
+        "office:forms"
+      ],
+      "parents": [
+        "draw:page",
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.19",
+          "title": "<presentation:notes>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:placeholder",
+      "types": [],
+      "attributes": [
+        {
+          "name": "presentation:object",
+          "type": "",
+          "required": true,
+          "values": [
+            "title",
+            "outline",
+            "subtitle",
+            "text",
+            "graphic",
+            "object",
+            "chart",
+            "table",
+            "orgchart",
+            "page",
+            "notes",
+            "handout",
+            "header",
+            "footer",
+            "date-time",
+            "page-number"
+          ]
+        },
+        {
+          "name": "svg:height",
+          "type": "length or percent",
+          "required": true
+        },
+        {
+          "name": "svg:width",
+          "type": "length or percent",
+          "required": true
+        },
+        {
+          "name": "svg:x",
+          "type": "length or percent",
+          "required": true
+        },
+        {
+          "name": "svg:y",
+          "type": "length or percent",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "style:presentation-page-layout"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.44",
+          "title": "<presentation:placeholder>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:play",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:shape-id",
+          "type": "IDREF",
+          "required": true
+        },
+        {
+          "name": "presentation:speed",
+          "type": "",
+          "values": [
+            "slow",
+            "medium",
+            "fast"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "presentation:animation-group",
+        "presentation:animations"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.8",
+          "title": "<presentation:play>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:settings",
+      "types": [],
+      "attributes": [
+        {
+          "name": "presentation:animations",
+          "type": "",
+          "values": [
+            "enabled",
+            "disabled"
+          ]
+        },
+        {
+          "name": "presentation:endless",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:force-manual",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:full-screen",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:mouse-as-pen",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:mouse-visible",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:pause",
+          "type": "duration"
+        },
+        {
+          "name": "presentation:show",
+          "type": "string"
+        },
+        {
+          "name": "presentation:show-end-of-presentation-slide",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:show-logo",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:start-page",
+          "type": "string"
+        },
+        {
+          "name": "presentation:start-with-navigator",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:stay-on-top",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:transition-on-click",
+          "type": "",
+          "values": [
+            "enabled",
+            "disabled"
+          ]
+        }
+      ],
+      "children": [
+        "presentation:show"
+      ],
+      "parents": [
+        "office:presentation"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.7",
+          "title": "<presentation:settings>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:show",
+      "types": [],
+      "attributes": [
+        {
+          "name": "presentation:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "presentation:pages",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "presentation:settings"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.9.3.8",
+          "title": "<presentation:show>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:show-shape",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:shape-id",
+          "type": "IDREF",
+          "required": true
+        },
+        {
+          "name": "presentation:delay",
+          "type": "duration"
+        },
+        {
+          "name": "presentation:direction",
+          "type": "",
+          "values": [
+            "none",
+            "from-left",
+            "from-top",
+            "from-right",
+            "from-bottom",
+            "from-center",
+            "from-upper-left",
+            "from-upper-right",
+            "from-lower-left",
+            "from-lower-right",
+            "to-left",
+            "to-top",
+            "to-right",
+            "to-bottom",
+            "to-upper-left",
+            "to-upper-right",
+            "to-lower-right",
+            "to-lower-left",
+            "path",
+            "spiral-inward-left",
+            "spiral-inward-right",
+            "spiral-outward-left",
+            "spiral-outward-right",
+            "vertical",
+            "horizontal",
+            "to-center",
+            "clockwise",
+            "counter-clockwise"
+          ]
+        },
+        {
+          "name": "presentation:effect",
+          "type": "",
+          "values": [
+            "none",
+            "fade",
+            "move",
+            "stripes",
+            "open",
+            "close",
+            "dissolve",
+            "wavyline",
+            "random",
+            "lines",
+            "laser",
+            "appear",
+            "hide",
+            "move-short",
+            "checkerboard",
+            "rotate",
+            "stretch"
+          ]
+        },
+        {
+          "name": "presentation:path-id",
+          "type": "string"
+        },
+        {
+          "name": "presentation:speed",
+          "type": "",
+          "values": [
+            "slow",
+            "medium",
+            "fast"
+          ]
+        },
+        {
+          "name": "presentation:start-scale",
+          "type": "percent"
+        }
+      ],
+      "children": [
+        "presentation:sound"
+      ],
+      "parents": [
+        "presentation:animation-group",
+        "presentation:animations"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.3",
+          "title": "<presentation:show-shape>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "presentation:show-text",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:shape-id",
+          "type": "IDREF",
+          "required": true
+        },
+        {
+          "name": "presentation:delay",
+          "type": "duration"
+        },
+        {
+          "name": "presentation:direction",
+          "type": "",
+          "values": [
+            "none",
+            "from-left",
+            "from-top",
+            "from-right",
+            "from-bottom",
+            "from-center",
+            "from-upper-left",
+            "from-upper-right",
+            "from-lower-left",
+            "from-lower-right",
+            "to-left",
+            "to-top",
+            "to-right",
+            "to-bottom",
+            "to-upper-left",
+            "to-upper-right",
+            "to-lower-right",
+            "to-lower-left",
+            "path",
+            "spiral-inward-left",
+            "spiral-inward-right",
+            "spiral-outward-left",
+            "spiral-outward-right",
+            "vertical",
+            "horizontal",
+            "to-center",
+            "clockwise",
+            "counter-clockwise"
+          ]
+        },
+        {
+          "name": "presentation:effect",
+          "type": "",
+          "values": [
+            "none",
+            "fade",
+            "move",
+            "stripes",
+            "open",
+            "close",
+            "dissolve",
+            "wavyline",
+            "random",
+            "lines",
+            "laser",
+            "appear",
+            "hide",
+            "move-short",
+            "checkerboard",
+            "rotate",
+            "stretch"
+          ]
+        },
+        {
+          "name": "presentation:path-id",
+          "type": "string"
+        },
+        {
+          "name": "presentation:speed",
+          "type": "",
+          "values": [
+            "slow",
+            "medium",
+            "fast"
+          ]
+        },
+        {
+          "name": "presentation:start-scale",
+          "type": "percent"
+        }
+      ],
+      "children": [
+        "presentation:sound"
+      ],
+      "parents": [
+        "presentation:animation-group",
+        "presentation:animations"
+      ],
+      "spec": []
+    },
+    {
+      "name": "presentation:sound",
+      "types": [],
+      "attributes": [
+        {
+          "name": "presentation:play-full",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onRequest"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI",
+          "required": true
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "new",
+            "replace"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "simple"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "presentation:dim",
+        "presentation:event-listener",
+        "presentation:hide-shape",
+        "presentation:hide-text",
+        "presentation:show-shape",
+        "presentation:show-text",
+        "style:drawing-page-properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.8.2",
+          "title": "<presentation:sound>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

@@ -6,6 +6,9 @@ public sealed class FeatureDocument
     public string Document { get; set; } = "";
     public string Title { get; set; } = "";
     public string? Description { get; set; }
+
+    /// <summary>The folder of catalog/format with the elements the features name.</summary>
+    public string Format { get; set; } = "namespaces";
     public UniverseSpec Universe { get; set; } = new();
     public List<FeatureArea> Areas { get; set; } = [];
 }

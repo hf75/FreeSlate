@@ -1,0 +1,72 @@
+{
+  "prefix": "script",
+  "uri": "urn:oasis:names:tc:opendocument:xmlns:script:1.0",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 1,
+    "attributes": 6,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 2,
+    "specSections": 1,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "script:event-listener",
+      "types": [],
+      "attributes": [
+        {
+          "name": "script:event-name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "script:language",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "script:macro-name",
+          "type": "string"
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onRequest"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:event-listeners"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.5.2",
+          "title": "<script:event-listener>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

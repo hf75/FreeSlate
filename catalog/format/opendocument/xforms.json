@@ -1,0 +1,39 @@
+{
+  "prefix": "xforms",
+  "uri": "http://www.w3.org/2002/xforms",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 1,
+    "attributes": 0,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 1,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xforms:model",
+      "types": [],
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "office:forms"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.4",
+          "title": "<xforms:model>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

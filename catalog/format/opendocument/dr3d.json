@@ -1,0 +1,515 @@
+{
+  "prefix": "dr3d",
+  "uri": "urn:oasis:names:tc:opendocument:xmlns:dr3d:1.0",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 6,
+    "attributes": 78,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 19,
+    "specSections": 6,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "dr3d:cube",
+      "types": [],
+      "attributes": [
+        {
+          "name": "dr3d:max-edge",
+          "type": "vector3D"
+        },
+        {
+          "name": "dr3d:min-edge",
+          "type": "vector3D"
+        },
+        {
+          "name": "dr3d:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "dr3d:scene"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.5.4",
+          "title": "<dr3d:cube>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "dr3d:extrude",
+      "types": [],
+      "attributes": [
+        {
+          "name": "dr3d:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:d",
+          "type": "pathData",
+          "required": true
+        },
+        {
+          "name": "svg:viewBox",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "dr3d:scene"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.5.6",
+          "title": "<dr3d:extrude>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "dr3d:light",
+      "types": [],
+      "attributes": [
+        {
+          "name": "dr3d:diffuse-color",
+          "type": "color"
+        },
+        {
+          "name": "dr3d:direction",
+          "type": "vector3D",
+          "required": true
+        },
+        {
+          "name": "dr3d:enabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "dr3d:specular",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "chart:plot-area",
+        "dr3d:scene"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.5.3",
+          "title": "<dr3d:light>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "dr3d:rotate",
+      "types": [],
+      "attributes": [
+        {
+          "name": "dr3d:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:d",
+          "type": "pathData",
+          "required": true
+        },
+        {
+          "name": "svg:viewBox",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "dr3d:scene"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.5.7",
+          "title": "<dr3d:rotate>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "dr3d:scene",
+      "types": [],
+      "attributes": [
+        {
+          "name": "dr3d:ambient-color",
+          "type": "color"
+        },
+        {
+          "name": "dr3d:distance",
+          "type": "length"
+        },
+        {
+          "name": "dr3d:focal-length",
+          "type": "length"
+        },
+        {
+          "name": "dr3d:lighting-mode",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "dr3d:projection",
+          "type": "",
+          "values": [
+            "parallel",
+            "perspective"
+          ]
+        },
+        {
+          "name": "dr3d:shade-mode",
+          "type": "",
+          "values": [
+            "flat",
+            "phong",
+            "gouraud",
+            "draft"
+          ]
+        },
+        {
+          "name": "dr3d:shadow-slant",
+          "type": "angle"
+        },
+        {
+          "name": "dr3d:transform",
+          "type": "string"
+        },
+        {
+          "name": "dr3d:vpn",
+          "type": "vector3D"
+        },
+        {
+          "name": "dr3d:vrp",
+          "type": "vector3D"
+        },
+        {
+          "name": "dr3d:vup",
+          "type": "vector3D"
+        },
+        {
+          "name": "draw:caption-id",
+          "type": "IDREF"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "svg:x",
+          "type": "length"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "table:end-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:end-x",
+          "type": "length"
+        },
+        {
+          "name": "table:end-y",
+          "type": "length"
+        },
+        {
+          "name": "table:table-background",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "dr3d:cube",
+        "dr3d:extrude",
+        "dr3d:light",
+        "dr3d:rotate",
+        "dr3d:scene",
+        "dr3d:sphere",
+        "draw:glue-point",
+        "svg:desc",
+        "svg:title"
+      ],
+      "parents": [
+        "chart:chart",
+        "dr3d:scene",
+        "draw:a",
+        "draw:g",
+        "draw:page",
+        "draw:text-box",
+        "office:text",
+        "presentation:notes",
+        "style:handout-master",
+        "style:master-page",
+        "table:covered-table-cell",
+        "table:shapes",
+        "table:table-cell",
+        "text:a",
+        "text:deletion",
+        "text:h",
+        "text:index-body",
+        "text:index-title",
+        "text:meta",
+        "text:meta-field",
+        "text:note-body",
+        "text:p",
+        "text:ruby-base",
+        "text:section",
+        "text:span"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.5.2",
+          "title": "<dr3d:scene>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "dr3d:sphere",
+      "types": [],
+      "attributes": [
+        {
+          "name": "dr3d:center",
+          "type": "vector3D"
+        },
+        {
+          "name": "dr3d:size",
+          "type": "vector3D"
+        },
+        {
+          "name": "dr3d:transform",
+          "type": "string"
+        },
+        {
+          "name": "draw:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:id",
+          "type": "NCName"
+        },
+        {
+          "name": "draw:layer",
+          "type": "string"
+        },
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:z-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "presentation:class-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "presentation:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "dr3d:scene"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.5.5",
+          "title": "<dr3d:sphere>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

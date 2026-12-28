@@ -1,0 +1,2885 @@
+{
+  "prefix": "form",
+  "uri": "urn:oasis:names:tc:opendocument:xmlns:form:1.0",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 30,
+    "attributes": 396,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 305,
+    "specSections": 30,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "form:button",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:button-type",
+          "type": "",
+          "values": [
+            "submit",
+            "reset",
+            "push",
+            "url"
+          ]
+        },
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:default-button",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:delay-for-repeat",
+          "type": "duration"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:focus-on-click",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:image-align",
+          "type": "",
+          "values": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        {
+          "name": "form:image-data",
+          "type": "anyIRI"
+        },
+        {
+          "name": "form:image-position",
+          "type": "",
+          "values": [
+            "center",
+            "start",
+            "end",
+            "top",
+            "bottom"
+          ]
+        },
+        {
+          "name": "form:label",
+          "type": "string"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:repeat",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "form:toggle",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:value",
+          "type": "string"
+        },
+        {
+          "name": "form:xforms-submission",
+          "type": "string"
+        },
+        {
+          "name": "office:target-frame",
+          "type": "string",
+          "values": [
+            "_self",
+            "_blank",
+            "_parent",
+            "_top"
+          ]
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.15",
+          "title": "<form:button>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:checkbox",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:current-state",
+          "type": "",
+          "values": [
+            "unchecked",
+            "checked",
+            "unknown"
+          ]
+        },
+        {
+          "name": "form:data-field",
+          "type": "string"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:image-align",
+          "type": "",
+          "values": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        {
+          "name": "form:image-position",
+          "type": "",
+          "values": [
+            "center",
+            "start",
+            "end",
+            "top",
+            "bottom"
+          ]
+        },
+        {
+          "name": "form:is-tristate",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:label",
+          "type": "string"
+        },
+        {
+          "name": "form:linked-cell",
+          "type": "cellAddress or string"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:state",
+          "type": "",
+          "values": [
+            "unchecked",
+            "checked",
+            "unknown"
+          ]
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "form:value",
+          "type": "string"
+        },
+        {
+          "name": "form:visual-effect",
+          "type": "",
+          "values": [
+            "flat",
+            "3d"
+          ]
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:column",
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.17",
+          "title": "<form:checkbox>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:column",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:label",
+          "type": "string"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:text-style-name",
+          "type": "styleNameRef"
+        }
+      ],
+      "children": [
+        "form:checkbox",
+        "form:combobox",
+        "form:date",
+        "form:formatted-text",
+        "form:listbox",
+        "form:number",
+        "form:text",
+        "form:textarea",
+        "form:time"
+      ],
+      "parents": [
+        "form:grid"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.23",
+          "title": "<form:column>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:combobox",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:auto-complete",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:convert-empty-to-null",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:current-value",
+          "type": "string"
+        },
+        {
+          "name": "form:data-field",
+          "type": "string"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:dropdown",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:linked-cell",
+          "type": "cellAddress or string"
+        },
+        {
+          "name": "form:list-source",
+          "type": "string"
+        },
+        {
+          "name": "form:list-source-type",
+          "type": "",
+          "values": [
+            "table",
+            "query",
+            "sql",
+            "sql-pass-through",
+            "value-list",
+            "table-fields"
+          ]
+        },
+        {
+          "name": "form:max-length",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:readonly",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:size",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:source-cell-range",
+          "type": "cellRangeAddress or string"
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "form:value",
+          "type": "string"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:item",
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:column",
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.11",
+          "title": "<form:combobox>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:connection-resource",
+      "types": [],
+      "attributes": [
+        {
+          "name": "xlink:href",
+          "type": "anyIRI",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "form:form",
+        "text:database-display",
+        "text:database-name",
+        "text:database-next",
+        "text:database-row-number",
+        "text:database-row-select"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "7.6.2",
+          "title": "<form:connection-resource>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:date",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:convert-empty-to-null",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:current-value",
+          "type": "date"
+        },
+        {
+          "name": "form:data-field",
+          "type": "string"
+        },
+        {
+          "name": "form:delay-for-repeat",
+          "type": "duration"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:linked-cell",
+          "type": "cellAddress or string"
+        },
+        {
+          "name": "form:max-length",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:max-value",
+          "type": "date"
+        },
+        {
+          "name": "form:min-value",
+          "type": "date"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:readonly",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:repeat",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:spin-button",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "form:value",
+          "type": "date"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:column",
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.8",
+          "title": "<form:date>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:file",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:current-value",
+          "type": "string"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:linked-cell",
+          "type": "cellAddress or string"
+        },
+        {
+          "name": "form:max-length",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:readonly",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "form:value",
+          "type": "string"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.5",
+          "title": "<form:file>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:fixed-text",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:for",
+          "type": "string"
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:label",
+          "type": "string"
+        },
+        {
+          "name": "form:multi-line",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.10",
+          "title": "<form:fixed-text>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:form",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:allow-deletes",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:allow-inserts",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:allow-updates",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:apply-filter",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:command",
+          "type": "string"
+        },
+        {
+          "name": "form:command-type",
+          "type": "",
+          "values": [
+            "table",
+            "query",
+            "command"
+          ]
+        },
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:datasource",
+          "type": "anyIRI or string"
+        },
+        {
+          "name": "form:detail-fields",
+          "type": "string"
+        },
+        {
+          "name": "form:enctype",
+          "type": "string"
+        },
+        {
+          "name": "form:escape-processing",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:filter",
+          "type": "string"
+        },
+        {
+          "name": "form:ignore-result",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:master-fields",
+          "type": "string"
+        },
+        {
+          "name": "form:method",
+          "type": "string",
+          "values": [
+            "get",
+            "post"
+          ]
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:navigation-mode",
+          "type": "",
+          "values": [
+            "none",
+            "current",
+            "parent"
+          ]
+        },
+        {
+          "name": "form:order",
+          "type": "string"
+        },
+        {
+          "name": "form:tab-cycle",
+          "type": "",
+          "values": [
+            "records",
+            "current",
+            "page"
+          ]
+        },
+        {
+          "name": "office:target-frame",
+          "type": "string",
+          "values": [
+            "_self",
+            "_blank",
+            "_parent",
+            "_top"
+          ]
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onRequest"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [
+        "form:button",
+        "form:checkbox",
+        "form:combobox",
+        "form:connection-resource",
+        "form:date",
+        "form:file",
+        "form:fixed-text",
+        "form:form",
+        "form:formatted-text",
+        "form:frame",
+        "form:generic-control",
+        "form:grid",
+        "form:hidden",
+        "form:image",
+        "form:image-frame",
+        "form:listbox",
+        "form:number",
+        "form:password",
+        "form:properties",
+        "form:radio",
+        "form:text",
+        "form:textarea",
+        "form:time",
+        "form:value-range",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:form",
+        "office:forms"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.3",
+          "title": "<form:form>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:formatted-text",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:convert-empty-to-null",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:current-value",
+          "type": "string"
+        },
+        {
+          "name": "form:data-field",
+          "type": "string"
+        },
+        {
+          "name": "form:delay-for-repeat",
+          "type": "duration"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:linked-cell",
+          "type": "cellAddress or string"
+        },
+        {
+          "name": "form:max-length",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:max-value",
+          "type": "string"
+        },
+        {
+          "name": "form:min-value",
+          "type": "string"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:readonly",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:repeat",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:spin-button",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "form:validation",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:value",
+          "type": "string"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:column",
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.6",
+          "title": "<form:formatted-text>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:frame",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:for",
+          "type": "string"
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:label",
+          "type": "string"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.19",
+          "title": "<form:frame>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:generic-control",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.25",
+          "title": "<form:generic-control>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:grid",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:column",
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.22",
+          "title": "<form:grid>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:hidden",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:value",
+          "type": "string"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.21",
+          "title": "<form:hidden>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:image",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:button-type",
+          "type": "",
+          "values": [
+            "submit",
+            "reset",
+            "push",
+            "url"
+          ]
+        },
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:image-data",
+          "type": "anyIRI"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "form:value",
+          "type": "string"
+        },
+        {
+          "name": "office:target-frame",
+          "type": "string",
+          "values": [
+            "_self",
+            "_blank",
+            "_parent",
+            "_top"
+          ]
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.16",
+          "title": "<form:image>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:image-frame",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:data-field",
+          "type": "string"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:image-data",
+          "type": "anyIRI"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:readonly",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.20",
+          "title": "<form:image-frame>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:item",
+      "types": [],
+      "text": "text",
+      "attributes": [
+        {
+          "name": "form:label",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "form:combobox"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.12",
+          "title": "<form:item>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:list-property",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:property-name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "office:value-type",
+          "type": "",
+          "values": [
+            "float",
+            "percentage",
+            "currency",
+            "date",
+            "time",
+            "boolean",
+            "string",
+            "void"
+          ]
+        }
+      ],
+      "children": [
+        "form:list-value"
+      ],
+      "parents": [
+        "form:properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.9",
+          "title": "<form:list-property>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:list-value",
+      "types": [],
+      "attributes": [
+        {
+          "name": "office:boolean-value",
+          "type": "",
+          "required": true,
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "office:currency",
+          "type": "string"
+        },
+        {
+          "name": "office:date-value",
+          "type": "dateOrDateTime",
+          "required": true
+        },
+        {
+          "name": "office:string-value",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "office:time-value",
+          "type": "duration",
+          "required": true
+        },
+        {
+          "name": "office:value",
+          "type": "double",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "form:list-property"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.10",
+          "title": "<form:list-value>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:listbox",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:bound-column",
+          "type": "string"
+        },
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:data-field",
+          "type": "string"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:dropdown",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:linked-cell",
+          "type": "cellAddress or string"
+        },
+        {
+          "name": "form:list-linkage-type",
+          "type": "",
+          "values": [
+            "selection",
+            "selection-indices"
+          ]
+        },
+        {
+          "name": "form:list-source",
+          "type": "string"
+        },
+        {
+          "name": "form:list-source-type",
+          "type": "",
+          "values": [
+            "table",
+            "query",
+            "sql",
+            "sql-pass-through",
+            "value-list",
+            "table-fields"
+          ]
+        },
+        {
+          "name": "form:multiple",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:size",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:source-cell-range",
+          "type": "cellRangeAddress or string"
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "form:xforms-list-source",
+          "type": "string"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:option",
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:column",
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.13",
+          "title": "<form:listbox>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:number",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:convert-empty-to-null",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:current-value",
+          "type": "double"
+        },
+        {
+          "name": "form:data-field",
+          "type": "string"
+        },
+        {
+          "name": "form:delay-for-repeat",
+          "type": "duration"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:linked-cell",
+          "type": "cellAddress or string"
+        },
+        {
+          "name": "form:max-length",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:max-value",
+          "type": "double"
+        },
+        {
+          "name": "form:min-value",
+          "type": "double"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:readonly",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:repeat",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:spin-button",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "form:value",
+          "type": "double"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:column",
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.7",
+          "title": "<form:number>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:option",
+      "types": [],
+      "text": "text",
+      "attributes": [
+        {
+          "name": "form:current-selected",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:label",
+          "type": "string"
+        },
+        {
+          "name": "form:selected",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:value",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "form:listbox"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.14",
+          "title": "<form:option>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:password",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:convert-empty-to-null",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:echo-char",
+          "type": "character"
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:linked-cell",
+          "type": "cellAddress or string"
+        },
+        {
+          "name": "form:max-length",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "form:value",
+          "type": "string"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.4",
+          "title": "<form:password>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:properties",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "form:list-property",
+        "form:property"
+      ],
+      "parents": [
+        "form:button",
+        "form:checkbox",
+        "form:combobox",
+        "form:date",
+        "form:file",
+        "form:fixed-text",
+        "form:form",
+        "form:formatted-text",
+        "form:frame",
+        "form:generic-control",
+        "form:grid",
+        "form:hidden",
+        "form:image",
+        "form:image-frame",
+        "form:listbox",
+        "form:number",
+        "form:password",
+        "form:radio",
+        "form:text",
+        "form:textarea",
+        "form:time",
+        "form:value-range"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.7",
+          "title": "<form:properties>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:property",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:property-name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "office:boolean-value",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "office:currency",
+          "type": "string"
+        },
+        {
+          "name": "office:date-value",
+          "type": "dateOrDateTime"
+        },
+        {
+          "name": "office:string-value",
+          "type": "string"
+        },
+        {
+          "name": "office:time-value",
+          "type": "duration"
+        },
+        {
+          "name": "office:value",
+          "type": "double"
+        },
+        {
+          "name": "office:value-type",
+          "type": "",
+          "values": [
+            "float",
+            "percentage",
+            "currency",
+            "date",
+            "time",
+            "boolean",
+            "string",
+            "void"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "form:properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.8",
+          "title": "<form:property>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:radio",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:current-selected",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:data-field",
+          "type": "string"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:image-align",
+          "type": "",
+          "values": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        {
+          "name": "form:image-position",
+          "type": "",
+          "values": [
+            "center",
+            "start",
+            "end",
+            "top",
+            "bottom"
+          ]
+        },
+        {
+          "name": "form:label",
+          "type": "string"
+        },
+        {
+          "name": "form:linked-cell",
+          "type": "cellAddress or string"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:selected",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "form:value",
+          "type": "string"
+        },
+        {
+          "name": "form:visual-effect",
+          "type": "",
+          "values": [
+            "flat",
+            "3d"
+          ]
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.18",
+          "title": "<form:radio>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:text",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:convert-empty-to-null",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:current-value",
+          "type": "string"
+        },
+        {
+          "name": "form:data-field",
+          "type": "string"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:linked-cell",
+          "type": "cellAddress or string"
+        },
+        {
+          "name": "form:max-length",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:readonly",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "form:value",
+          "type": "string"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:column",
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.2",
+          "title": "<form:text>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:textarea",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:convert-empty-to-null",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:current-value",
+          "type": "string"
+        },
+        {
+          "name": "form:data-field",
+          "type": "string"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:linked-cell",
+          "type": "cellAddress or string"
+        },
+        {
+          "name": "form:max-length",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:readonly",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "form:value",
+          "type": "string"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners",
+        "text:p"
+      ],
+      "parents": [
+        "form:column",
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.3",
+          "title": "<form:textarea>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:time",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:convert-empty-to-null",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:current-value",
+          "type": "time"
+        },
+        {
+          "name": "form:data-field",
+          "type": "string"
+        },
+        {
+          "name": "form:delay-for-repeat",
+          "type": "duration"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:linked-cell",
+          "type": "cellAddress or string"
+        },
+        {
+          "name": "form:max-length",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:max-value",
+          "type": "time"
+        },
+        {
+          "name": "form:min-value",
+          "type": "time"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:readonly",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:repeat",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:spin-button",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "form:value",
+          "type": "time"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:column",
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.9",
+          "title": "<form:time>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "form:value-range",
+      "types": [],
+      "attributes": [
+        {
+          "name": "form:control-implementation",
+          "type": "namespacedToken"
+        },
+        {
+          "name": "form:delay-for-repeat",
+          "type": "duration"
+        },
+        {
+          "name": "form:disabled",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:id",
+          "type": "NCName"
+        },
+        {
+          "name": "form:linked-cell",
+          "type": "cellAddress or string"
+        },
+        {
+          "name": "form:max-value",
+          "type": "integer"
+        },
+        {
+          "name": "form:min-value",
+          "type": "integer"
+        },
+        {
+          "name": "form:name",
+          "type": "string"
+        },
+        {
+          "name": "form:orientation",
+          "type": "",
+          "values": [
+            "horizontal",
+            "vertical"
+          ]
+        },
+        {
+          "name": "form:page-step-size",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "form:printable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:repeat",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:step-size",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "form:tab-index",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "form:tab-stop",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "form:title",
+          "type": "string"
+        },
+        {
+          "name": "form:value",
+          "type": "string"
+        },
+        {
+          "name": "xforms:bind",
+          "type": "string"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID",
+          "required": true
+        }
+      ],
+      "children": [
+        "form:properties",
+        "office:event-listeners"
+      ],
+      "parents": [
+        "form:form"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "13.5.24",
+          "title": "<form:value-range>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

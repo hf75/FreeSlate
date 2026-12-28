@@ -1,0 +1,172 @@
+{
+  "prefix": "config",
+  "uri": "urn:oasis:names:tc:opendocument:xmlns:config:1.0",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 5,
+    "attributes": 6,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 8,
+    "specSections": 5,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "config:config-item",
+      "types": [],
+      "text": "text",
+      "attributes": [
+        {
+          "name": "config:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "config:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "boolean",
+            "short",
+            "int",
+            "long",
+            "double",
+            "string",
+            "datetime",
+            "base64Binary"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "config:config-item-map-entry",
+        "config:config-item-set"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.10.3",
+          "title": "<config:config-item>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "config:config-item-map-entry",
+      "types": [],
+      "attributes": [
+        {
+          "name": "config:name",
+          "type": "string"
+        }
+      ],
+      "children": [
+        "config:config-item",
+        "config:config-item-map-indexed",
+        "config:config-item-map-named",
+        "config:config-item-set"
+      ],
+      "parents": [
+        "config:config-item-map-indexed",
+        "config:config-item-map-named"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.10.5",
+          "title": "<config:config-item-map-entry>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "config:config-item-map-indexed",
+      "types": [],
+      "attributes": [
+        {
+          "name": "config:name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [
+        "config:config-item-map-entry"
+      ],
+      "parents": [
+        "config:config-item-map-entry",
+        "config:config-item-set"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.10.4",
+          "title": "<config:config-item-map-indexed>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "config:config-item-map-named",
+      "types": [],
+      "attributes": [
+        {
+          "name": "config:name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [
+        "config:config-item-map-entry"
+      ],
+      "parents": [
+        "config:config-item-map-entry",
+        "config:config-item-set"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.10.6",
+          "title": "<config:config-item-map-named>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "config:config-item-set",
+      "types": [],
+      "attributes": [
+        {
+          "name": "config:name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [
+        "config:config-item",
+        "config:config-item-map-indexed",
+        "config:config-item-map-named",
+        "config:config-item-set"
+      ],
+      "parents": [
+        "config:config-item-map-entry",
+        "config:config-item-set",
+        "office:settings"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "3.10.2",
+          "title": "<config:config-item-set>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

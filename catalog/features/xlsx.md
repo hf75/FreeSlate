@@ -8,7 +8,7 @@ Target: a complete spreadsheet engine. A workbook is read into a model that an a
 ## Summary
 
 - 293 features in 32 areas
-- Coverage: 2,030 of the 2,030 elements that can occur in a XLSX file (100.0 %) are assigned to a feature
+- Coverage: 2,030 of the 2,030 elements that can occur in an XLSX file (100.0 %) are assigned to a feature
 
 Priority: **P0** needed for typical documents, **P1** common, **P2** occasional, **P3** rare or editor-only.
 Difficulty: **1** direct mapping to HTML/CSS/SVG … **5** research project.
@@ -5036,5 +5036,5 @@ PY formulas send their script and the ranges it reads to a service that runs Pyt
 
 ## Unassigned elements
 
-None: every element that can occur in a XLSX file belongs to at least one feature.
+None: every element that can occur in an XLSX file belongs to at least one feature.
 

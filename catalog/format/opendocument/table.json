@@ -1,0 +1,4043 @@
+{
+  "prefix": "table",
+  "uri": "urn:oasis:names:tc:opendocument:xmlns:table:1.0",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 98,
+    "attributes": 321,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 319,
+    "specSections": 98,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "table:background",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:style-name",
+          "type": "styleNameRef",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:table-template"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.22",
+          "title": "<table:background>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:body",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:paragraph-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "table:style-name",
+          "type": "styleNameRef",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:table-template"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.6",
+          "title": "<table:body>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:calculation-settings",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:automatic-find-labels",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:case-sensitive",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:null-year",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "table:precision-as-shown",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:search-criteria-must-apply-to-whole-cell",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:use-regular-expressions",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:use-wildcards",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "table:iteration",
+        "table:null-date"
+      ],
+      "parents": [
+        "office:chart",
+        "office:drawing",
+        "office:presentation",
+        "office:spreadsheet",
+        "office:text"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.1",
+          "title": "<table:calculation-settings>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:cell-address",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:column",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "table:row",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "table:table",
+          "type": "integer",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:cell-content-change",
+        "table:cell-content-deletion"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.18",
+          "title": "<table:cell-address>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:cell-content-change",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:acceptance-state",
+          "type": "",
+          "values": [
+            "accepted",
+            "rejected",
+            "pending"
+          ]
+        },
+        {
+          "name": "table:id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:rejecting-change-id",
+          "type": "string"
+        }
+      ],
+      "children": [
+        "office:change-info",
+        "table:cell-address",
+        "table:deletions",
+        "table:dependencies",
+        "table:previous"
+      ],
+      "parents": [
+        "table:tracked-changes"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.17",
+          "title": "<table:cell-content-change>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:cell-content-deletion",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:id",
+          "type": "string"
+        }
+      ],
+      "children": [
+        "table:cell-address",
+        "table:change-track-table-cell"
+      ],
+      "parents": [
+        "table:deletions"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.7",
+          "title": "<table:cell-content-deletion>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:cell-range-source",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:filter-name",
+          "type": "string"
+        },
+        {
+          "name": "table:filter-options",
+          "type": "string"
+        },
+        {
+          "name": "table:last-column-spanned",
+          "type": "positiveInteger",
+          "required": true
+        },
+        {
+          "name": "table:last-row-spanned",
+          "type": "positiveInteger",
+          "required": true
+        },
+        {
+          "name": "table:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:refresh-delay",
+          "type": "duration"
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onRequest"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI",
+          "required": true
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:covered-table-cell",
+        "table:table-cell"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.3.1",
+          "title": "<table:cell-range-source>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:change-deletion",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:id",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:deletions"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.8",
+          "title": "<table:change-deletion>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:change-track-table-cell",
+      "types": [],
+      "attributes": [
+        {
+          "name": "office:boolean-value",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "office:currency",
+          "type": "string"
+        },
+        {
+          "name": "office:date-value",
+          "type": "dateOrDateTime"
+        },
+        {
+          "name": "office:string-value",
+          "type": "string"
+        },
+        {
+          "name": "office:time-value",
+          "type": "duration"
+        },
+        {
+          "name": "office:value",
+          "type": "double"
+        },
+        {
+          "name": "office:value-type",
+          "type": "",
+          "values": [
+            "float",
+            "percentage",
+            "currency",
+            "date",
+            "time",
+            "boolean",
+            "string"
+          ]
+        },
+        {
+          "name": "table:cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:formula",
+          "type": "string"
+        },
+        {
+          "name": "table:matrix-covered",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:number-matrix-columns-spanned",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "table:number-matrix-rows-spanned",
+          "type": "positiveInteger"
+        }
+      ],
+      "children": [
+        "text:p"
+      ],
+      "parents": [
+        "table:cell-content-deletion",
+        "table:previous"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.16",
+          "title": "<table:change-track-table-cell>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:consolidation",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:function",
+          "type": "string",
+          "required": true,
+          "values": [
+            "average",
+            "count",
+            "countnums",
+            "max",
+            "min",
+            "product",
+            "stdev",
+            "stdevp",
+            "sum",
+            "var",
+            "varp"
+          ]
+        },
+        {
+          "name": "table:link-to-source-data",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:source-cell-range-addresses",
+          "type": "cellRangeAddressList",
+          "required": true
+        },
+        {
+          "name": "table:target-cell-address",
+          "type": "cellAddress",
+          "required": true
+        },
+        {
+          "name": "table:use-labels",
+          "type": "",
+          "values": [
+            "none",
+            "row",
+            "column",
+            "both"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "office:chart",
+        "office:drawing",
+        "office:presentation",
+        "office:spreadsheet",
+        "office:text"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.7",
+          "title": "<table:consolidation>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:content-validation",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:allow-empty-cell",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:base-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:condition",
+          "type": "string"
+        },
+        {
+          "name": "table:display-list",
+          "type": "",
+          "values": [
+            "none",
+            "unsorted",
+            "sort-ascending"
+          ]
+        },
+        {
+          "name": "table:name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [
+        "office:event-listeners",
+        "table:error-macro",
+        "table:error-message",
+        "table:help-message"
+      ],
+      "parents": [
+        "table:content-validations"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.5",
+          "title": "<table:content-validation>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:content-validations",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:content-validation"
+      ],
+      "parents": [
+        "office:chart",
+        "office:drawing",
+        "office:presentation",
+        "office:spreadsheet",
+        "office:text"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.4",
+          "title": "<table:content-validations>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:covered-table-cell",
+      "types": [],
+      "attributes": [
+        {
+          "name": "office:boolean-value",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "office:currency",
+          "type": "string"
+        },
+        {
+          "name": "office:date-value",
+          "type": "dateOrDateTime"
+        },
+        {
+          "name": "office:string-value",
+          "type": "string"
+        },
+        {
+          "name": "office:time-value",
+          "type": "duration"
+        },
+        {
+          "name": "office:value",
+          "type": "double"
+        },
+        {
+          "name": "office:value-type",
+          "type": "",
+          "values": [
+            "float",
+            "percentage",
+            "currency",
+            "date",
+            "time",
+            "boolean",
+            "string"
+          ]
+        },
+        {
+          "name": "table:content-validation-name",
+          "type": "string"
+        },
+        {
+          "name": "table:formula",
+          "type": "string"
+        },
+        {
+          "name": "table:number-columns-repeated",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "table:protect",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:protected",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "xhtml:about",
+          "type": "anyURI or SafeCURIE"
+        },
+        {
+          "name": "xhtml:content",
+          "type": "string"
+        },
+        {
+          "name": "xhtml:datatype",
+          "type": "CURIE"
+        },
+        {
+          "name": "xhtml:property",
+          "type": "CURIE"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "dr3d:scene",
+        "draw:a",
+        "draw:caption",
+        "draw:circle",
+        "draw:connector",
+        "draw:control",
+        "draw:custom-shape",
+        "draw:ellipse",
+        "draw:frame",
+        "draw:g",
+        "draw:line",
+        "draw:measure",
+        "draw:page-thumbnail",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon",
+        "office:annotation",
+        "table:cell-range-source",
+        "table:detective",
+        "table:table",
+        "text:alphabetical-index",
+        "text:bibliography",
+        "text:change",
+        "text:change-end",
+        "text:change-start",
+        "text:h",
+        "text:illustration-index",
+        "text:list",
+        "text:numbered-paragraph",
+        "text:object-index",
+        "text:p",
+        "text:section",
+        "text:soft-page-break",
+        "text:table-index",
+        "text:table-of-content",
+        "text:user-index"
+      ],
+      "parents": [
+        "table:table-row"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.5",
+          "title": "<table:covered-table-cell>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:cut-offs",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:insertion-cut-off",
+        "table:movement-cut-off"
+      ],
+      "parents": [
+        "table:deletion"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.10",
+          "title": "<table:cut-offs>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:data-pilot-display-info",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:data-field",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:display-member-mode",
+          "type": "",
+          "required": true,
+          "values": [
+            "from-top",
+            "from-bottom"
+          ]
+        },
+        {
+          "name": "table:enabled",
+          "type": "",
+          "required": true,
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:member-count",
+          "type": "nonNegativeInteger",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:data-pilot-level"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.13",
+          "title": "<table:data-pilot-display-info>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:data-pilot-field",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:function",
+          "type": "string",
+          "values": [
+            "auto",
+            "average",
+            "count",
+            "countnums",
+            "max",
+            "min",
+            "product",
+            "stdev",
+            "stdevp",
+            "sum",
+            "var",
+            "varp"
+          ]
+        },
+        {
+          "name": "table:is-data-layout-field",
+          "type": "string"
+        },
+        {
+          "name": "table:orientation",
+          "type": "",
+          "values": [
+            "row",
+            "column",
+            "data",
+            "hidden",
+            "page"
+          ]
+        },
+        {
+          "name": "table:selected-page",
+          "type": "string"
+        },
+        {
+          "name": "table:source-field-name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:used-hierarchy",
+          "type": "integer"
+        }
+      ],
+      "children": [
+        "table:data-pilot-field-reference",
+        "table:data-pilot-groups",
+        "table:data-pilot-level"
+      ],
+      "parents": [
+        "table:data-pilot-table"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.7",
+          "title": "<table:data-pilot-field>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:data-pilot-field-reference",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:field-name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:member-name",
+          "type": "string"
+        },
+        {
+          "name": "table:member-type",
+          "type": "",
+          "values": [
+            "named",
+            "previous",
+            "next"
+          ]
+        },
+        {
+          "name": "table:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "none",
+            "member-difference",
+            "member-percentage",
+            "member-percentage-difference",
+            "running-total",
+            "row-percentage",
+            "column-percentage",
+            "total-percentage",
+            "index"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:data-pilot-field"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.16",
+          "title": "<table:data-pilot-field-reference>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:data-pilot-group",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [
+        "table:data-pilot-group-member"
+      ],
+      "parents": [
+        "table:data-pilot-groups"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.18",
+          "title": "<table:data-pilot-group>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:data-pilot-group-member",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:data-pilot-group"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.19",
+          "title": "<table:data-pilot-group-member>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:data-pilot-groups",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:date-end",
+          "type": "dateOrDateTime",
+          "values": [
+            "auto"
+          ]
+        },
+        {
+          "name": "table:date-start",
+          "type": "dateOrDateTime",
+          "values": [
+            "auto"
+          ]
+        },
+        {
+          "name": "table:end",
+          "type": "double",
+          "values": [
+            "auto"
+          ]
+        },
+        {
+          "name": "table:grouped-by",
+          "type": "",
+          "values": [
+            "seconds",
+            "minutes",
+            "hours",
+            "days",
+            "months",
+            "quarters",
+            "years"
+          ]
+        },
+        {
+          "name": "table:source-field-name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:start",
+          "type": "double",
+          "values": [
+            "auto"
+          ]
+        },
+        {
+          "name": "table:step",
+          "type": "double"
+        }
+      ],
+      "children": [
+        "table:data-pilot-group"
+      ],
+      "parents": [
+        "table:data-pilot-field"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.17",
+          "title": "<table:data-pilot-groups>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:data-pilot-layout-info",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:add-empty-lines",
+          "type": "",
+          "required": true,
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:layout-mode",
+          "type": "",
+          "required": true,
+          "values": [
+            "tabular-layout",
+            "outline-subtotals-top",
+            "outline-subtotals-bottom"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:data-pilot-level"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.15",
+          "title": "<table:data-pilot-layout-info>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:data-pilot-level",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:show-empty",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "table:data-pilot-display-info",
+        "table:data-pilot-layout-info",
+        "table:data-pilot-members",
+        "table:data-pilot-sort-info",
+        "table:data-pilot-subtotals"
+      ],
+      "parents": [
+        "table:data-pilot-field"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.8",
+          "title": "<table:data-pilot-level>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:data-pilot-member",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:display",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:show-details",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:data-pilot-members"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.12",
+          "title": "<table:data-pilot-member>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:data-pilot-members",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:data-pilot-member"
+      ],
+      "parents": [
+        "table:data-pilot-level"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.11",
+          "title": "<table:data-pilot-members>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:data-pilot-sort-info",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:data-field",
+          "type": "string"
+        },
+        {
+          "name": "table:order",
+          "type": "",
+          "required": true,
+          "values": [
+            "ascending",
+            "descending"
+          ]
+        },
+        {
+          "name": "table:sort-mode",
+          "type": "",
+          "values": [
+            "data",
+            "none",
+            "manual",
+            "name"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:data-pilot-level"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.14",
+          "title": "<table:data-pilot-sort-info>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:data-pilot-subtotal",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:function",
+          "type": "string",
+          "required": true,
+          "values": [
+            "auto",
+            "average",
+            "count",
+            "countnums",
+            "max",
+            "min",
+            "product",
+            "stdev",
+            "stdevp",
+            "sum",
+            "var",
+            "varp"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:data-pilot-subtotals"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.10",
+          "title": "<table:data-pilot-subtotal>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:data-pilot-subtotals",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:data-pilot-subtotal"
+      ],
+      "parents": [
+        "table:data-pilot-level"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.9",
+          "title": "<table:data-pilot-subtotals>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:data-pilot-table",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:application-data",
+          "type": "string"
+        },
+        {
+          "name": "table:buttons",
+          "type": "cellRangeAddressList"
+        },
+        {
+          "name": "table:drill-down-on-double-click",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:grand-total",
+          "type": "",
+          "values": [
+            "none",
+            "row",
+            "column",
+            "both"
+          ]
+        },
+        {
+          "name": "table:identify-categories",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:ignore-empty-rows",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:show-filter-button",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:target-range-address",
+          "type": "cellRangeAddress",
+          "required": true
+        }
+      ],
+      "children": [
+        "table:data-pilot-field",
+        "table:database-source-query",
+        "table:database-source-sql",
+        "table:database-source-table",
+        "table:source-cell-range",
+        "table:source-service"
+      ],
+      "parents": [
+        "table:data-pilot-tables"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.3",
+          "title": "<table:data-pilot-table>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:data-pilot-tables",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:data-pilot-table"
+      ],
+      "parents": [
+        "office:chart",
+        "office:drawing",
+        "office:presentation",
+        "office:spreadsheet",
+        "office:text"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.2",
+          "title": "<table:data-pilot-tables>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:database-range",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:contains-header",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:display-filter-buttons",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:has-persistent-data",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:is-selection",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:name",
+          "type": "string"
+        },
+        {
+          "name": "table:on-update-keep-size",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:on-update-keep-styles",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:orientation",
+          "type": "",
+          "values": [
+            "column",
+            "row"
+          ]
+        },
+        {
+          "name": "table:refresh-delay",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:target-range-address",
+          "type": "cellRangeAddress",
+          "required": true
+        }
+      ],
+      "children": [
+        "table:database-source-query",
+        "table:database-source-sql",
+        "table:database-source-table",
+        "table:filter",
+        "table:sort",
+        "table:subtotal-rules"
+      ],
+      "parents": [
+        "table:database-ranges"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.15",
+          "title": "<table:database-range>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:database-ranges",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:database-range"
+      ],
+      "parents": [
+        "office:chart",
+        "office:drawing",
+        "office:presentation",
+        "office:spreadsheet",
+        "office:text"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.14",
+          "title": "<table:database-ranges>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:database-source-query",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:database-name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:query-name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:data-pilot-table",
+        "table:database-range"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.18",
+          "title": "<table:database-source-query>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:database-source-sql",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:database-name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:parse-sql-statement",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:sql-statement",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:data-pilot-table",
+        "table:database-range"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.16",
+          "title": "<table:database-source-sql>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:database-source-table",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:database-name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:database-table-name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:data-pilot-table",
+        "table:database-range"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.17",
+          "title": "<table:database-source-table>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:dde-link",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "office:dde-source",
+        "table:table"
+      ],
+      "parents": [
+        "table:dde-links"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "14.7.4",
+          "title": "<table:dde-link>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:dde-links",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:dde-link"
+      ],
+      "parents": [
+        "office:chart",
+        "office:drawing",
+        "office:presentation",
+        "office:spreadsheet",
+        "office:text"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.8",
+          "title": "<table:dde-links>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:deletion",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:acceptance-state",
+          "type": "",
+          "values": [
+            "accepted",
+            "rejected",
+            "pending"
+          ]
+        },
+        {
+          "name": "table:id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:multi-deletion-spanned",
+          "type": "integer"
+        },
+        {
+          "name": "table:position",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "table:rejecting-change-id",
+          "type": "string"
+        },
+        {
+          "name": "table:table",
+          "type": "integer"
+        },
+        {
+          "name": "table:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "row",
+            "column",
+            "table"
+          ]
+        }
+      ],
+      "children": [
+        "office:change-info",
+        "table:cut-offs",
+        "table:deletions",
+        "table:dependencies"
+      ],
+      "parents": [
+        "table:tracked-changes"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.9",
+          "title": "<table:deletion>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:deletions",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:cell-content-deletion",
+        "table:change-deletion"
+      ],
+      "parents": [
+        "table:cell-content-change",
+        "table:deletion",
+        "table:insertion",
+        "table:movement"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.6",
+          "title": "<table:deletions>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:dependencies",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:dependency"
+      ],
+      "parents": [
+        "table:cell-content-change",
+        "table:deletion",
+        "table:insertion",
+        "table:movement"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.4",
+          "title": "<table:dependencies>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:dependency",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:id",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:dependencies"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.5",
+          "title": "<table:dependency>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:desc",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "table:table"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.14",
+          "title": "<table:desc>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:detective",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:highlighted-range",
+        "table:operation"
+      ],
+      "parents": [
+        "table:covered-table-cell",
+        "table:table-cell"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.3.2",
+          "title": "<table:detective>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:error-macro",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:execute",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:content-validation"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.8",
+          "title": "<table:error-macro>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:error-message",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:display",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:message-type",
+          "type": "",
+          "values": [
+            "stop",
+            "warning",
+            "information"
+          ]
+        },
+        {
+          "name": "table:title",
+          "type": "string"
+        }
+      ],
+      "children": [
+        "text:p"
+      ],
+      "parents": [
+        "table:content-validation"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.7",
+          "title": "<table:error-message>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:even-columns",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:paragraph-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "table:style-name",
+          "type": "styleNameRef",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:table-template"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.9",
+          "title": "<table:even-columns>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:even-rows",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:paragraph-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "table:style-name",
+          "type": "styleNameRef",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:table-template"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.7",
+          "title": "<table:even-rows>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:filter",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:condition-source",
+          "type": "",
+          "values": [
+            "self",
+            "cell-range"
+          ]
+        },
+        {
+          "name": "table:condition-source-range-address",
+          "type": "cellRangeAddress"
+        },
+        {
+          "name": "table:display-duplicates",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:target-range-address",
+          "type": "cellRangeAddress"
+        }
+      ],
+      "children": [
+        "table:filter-and",
+        "table:filter-condition",
+        "table:filter-or"
+      ],
+      "parents": [
+        "table:database-range",
+        "table:source-cell-range"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.5.2",
+          "title": "<table:filter>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:filter-and",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:filter-condition",
+        "table:filter-or"
+      ],
+      "parents": [
+        "table:filter",
+        "table:filter-or"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.5.3",
+          "title": "<table:filter-and>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:filter-condition",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:case-sensitive",
+          "type": "string"
+        },
+        {
+          "name": "table:data-type",
+          "type": "",
+          "values": [
+            "text",
+            "number"
+          ]
+        },
+        {
+          "name": "table:field-number",
+          "type": "nonNegativeInteger",
+          "required": true
+        },
+        {
+          "name": "table:operator",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:value",
+          "type": "string or double",
+          "required": true
+        }
+      ],
+      "children": [
+        "table:filter-set-item"
+      ],
+      "parents": [
+        "table:filter",
+        "table:filter-and",
+        "table:filter-or"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.5.5",
+          "title": "<table:filter-condition>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:filter-or",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:filter-and",
+        "table:filter-condition"
+      ],
+      "parents": [
+        "table:filter",
+        "table:filter-and"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.5.4",
+          "title": "<table:filter-or>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:filter-set-item",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:value",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:filter-condition"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.5.6",
+          "title": "<table:filter-set-item>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:first-column",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:paragraph-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "table:style-name",
+          "type": "styleNameRef",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:table-template"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.4",
+          "title": "<table:first-column>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:first-row",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:paragraph-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "table:style-name",
+          "type": "styleNameRef",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:table-template"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.2",
+          "title": "<table:first-row>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:help-message",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:display",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:title",
+          "type": "string"
+        }
+      ],
+      "children": [
+        "text:p"
+      ],
+      "parents": [
+        "table:content-validation"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.6",
+          "title": "<table:help-message>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:highlighted-range",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:cell-range-address",
+          "type": "cellRangeAddress"
+        },
+        {
+          "name": "table:contains-error",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:direction",
+          "type": "",
+          "values": [
+            "from-another-table",
+            "to-another-table",
+            "from-same-table"
+          ]
+        },
+        {
+          "name": "table:marked-invalid",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:detective"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.3.4",
+          "title": "<table:highlighted-range>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:insertion",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:acceptance-state",
+          "type": "",
+          "values": [
+            "accepted",
+            "rejected",
+            "pending"
+          ]
+        },
+        {
+          "name": "table:count",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "table:id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:position",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "table:rejecting-change-id",
+          "type": "string"
+        },
+        {
+          "name": "table:table",
+          "type": "integer"
+        },
+        {
+          "name": "table:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "row",
+            "column",
+            "table"
+          ]
+        }
+      ],
+      "children": [
+        "office:change-info",
+        "table:deletions",
+        "table:dependencies"
+      ],
+      "parents": [
+        "table:tracked-changes"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.3",
+          "title": "<table:insertion>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:insertion-cut-off",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:position",
+          "type": "integer",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:cut-offs"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.11",
+          "title": "<table:insertion-cut-off>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:iteration",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:maximum-difference",
+          "type": "double"
+        },
+        {
+          "name": "table:status",
+          "type": "",
+          "values": [
+            "enable",
+            "disable"
+          ]
+        },
+        {
+          "name": "table:steps",
+          "type": "positiveInteger"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:calculation-settings"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.3",
+          "title": "<table:iteration>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:label-range",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:data-cell-range-address",
+          "type": "cellRangeAddress",
+          "required": true
+        },
+        {
+          "name": "table:label-cell-range-address",
+          "type": "cellRangeAddress",
+          "required": true
+        },
+        {
+          "name": "table:orientation",
+          "type": "",
+          "required": true,
+          "values": [
+            "column",
+            "row"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:label-ranges"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.9",
+          "title": "<table:label-range>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:label-ranges",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:label-range"
+      ],
+      "parents": [
+        "office:chart",
+        "office:drawing",
+        "office:presentation",
+        "office:spreadsheet",
+        "office:text"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.10",
+          "title": "<table:label-ranges>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:last-column",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:paragraph-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "table:style-name",
+          "type": "styleNameRef",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:table-template"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.5",
+          "title": "<table:last-column>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:last-row",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:paragraph-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "table:style-name",
+          "type": "styleNameRef",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:table-template"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.3",
+          "title": "<table:last-row>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:movement",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:acceptance-state",
+          "type": "",
+          "values": [
+            "accepted",
+            "rejected",
+            "pending"
+          ]
+        },
+        {
+          "name": "table:id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:rejecting-change-id",
+          "type": "string"
+        }
+      ],
+      "children": [
+        "office:change-info",
+        "table:deletions",
+        "table:dependencies",
+        "table:source-range-address",
+        "table:target-range-address"
+      ],
+      "parents": [
+        "table:tracked-changes"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.13",
+          "title": "<table:movement>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:movement-cut-off",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:end-position",
+          "type": "integer"
+        },
+        {
+          "name": "table:position",
+          "type": "integer"
+        },
+        {
+          "name": "table:start-position",
+          "type": "integer"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:cut-offs"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.12",
+          "title": "<table:movement-cut-off>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:named-expression",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:base-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:expression",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:named-expressions"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.13",
+          "title": "<table:named-expression>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:named-expressions",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:named-expression",
+        "table:named-range"
+      ],
+      "parents": [
+        "office:chart",
+        "office:drawing",
+        "office:presentation",
+        "office:spreadsheet",
+        "office:text",
+        "table:table"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.11",
+          "title": "<table:named-expressions>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:named-range",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:base-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "table:cell-range-address",
+          "type": "cellRangeAddress",
+          "required": true
+        },
+        {
+          "name": "table:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:range-usable-as",
+          "type": "",
+          "values": [
+            "none",
+            "print-range",
+            "filter",
+            "repeat-row",
+            "repeat-column"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:named-expressions"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.12",
+          "title": "<table:named-range>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:null-date",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:date-value",
+          "type": "date"
+        },
+        {
+          "name": "table:value-type",
+          "type": "",
+          "values": [
+            "date"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:calculation-settings"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.2",
+          "title": "<table:null-date>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:odd-columns",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:paragraph-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "table:style-name",
+          "type": "styleNameRef",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:table-template"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.10",
+          "title": "<table:odd-columns>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:odd-rows",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:paragraph-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "table:style-name",
+          "type": "styleNameRef",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:table-template"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.21.8",
+          "title": "<table:odd-rows>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:operation",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:index",
+          "type": "nonNegativeInteger",
+          "required": true
+        },
+        {
+          "name": "table:name",
+          "type": "",
+          "required": true,
+          "values": [
+            "trace-dependents",
+            "remove-dependents",
+            "trace-precedents",
+            "remove-precedents",
+            "trace-errors"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:detective"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.3.3",
+          "title": "<table:operation>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:previous",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:id",
+          "type": "string"
+        }
+      ],
+      "children": [
+        "table:change-track-table-cell"
+      ],
+      "parents": [
+        "table:cell-content-change"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.19",
+          "title": "<table:previous>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:scenario",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:border-color",
+          "type": "color"
+        },
+        {
+          "name": "table:comment",
+          "type": "string"
+        },
+        {
+          "name": "table:copy-back",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:copy-formulas",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:copy-styles",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:display-border",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:is-active",
+          "type": "",
+          "required": true,
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:protected",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:scenario-ranges",
+          "type": "cellRangeAddressList",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:table"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.2.7",
+          "title": "<table:scenario>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:shapes",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "dr3d:scene",
+        "draw:a",
+        "draw:caption",
+        "draw:circle",
+        "draw:connector",
+        "draw:control",
+        "draw:custom-shape",
+        "draw:ellipse",
+        "draw:frame",
+        "draw:g",
+        "draw:line",
+        "draw:measure",
+        "draw:page-thumbnail",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon"
+      ],
+      "parents": [
+        "table:table"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.2.8",
+          "title": "<table:shapes>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:sort",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:algorithm",
+          "type": "string"
+        },
+        {
+          "name": "table:bind-styles-to-content",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:case-sensitive",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:country",
+          "type": "countryCode"
+        },
+        {
+          "name": "table:embedded-number-behavior",
+          "type": "",
+          "values": [
+            "alpha-numeric",
+            "integer",
+            "double"
+          ]
+        },
+        {
+          "name": "table:language",
+          "type": "languageCode"
+        },
+        {
+          "name": "table:rfc-language-tag",
+          "type": "language"
+        },
+        {
+          "name": "table:script",
+          "type": "scriptCode"
+        },
+        {
+          "name": "table:target-range-address",
+          "type": "cellRangeAddress"
+        }
+      ],
+      "children": [
+        "table:sort-by"
+      ],
+      "parents": [
+        "table:database-range"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.19",
+          "title": "<table:sort>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:sort-by",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:data-type",
+          "type": "string",
+          "values": [
+            "text",
+            "number",
+            "automatic"
+          ]
+        },
+        {
+          "name": "table:field-number",
+          "type": "nonNegativeInteger",
+          "required": true
+        },
+        {
+          "name": "table:order",
+          "type": "",
+          "values": [
+            "ascending",
+            "descending"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:sort"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.20",
+          "title": "<table:sort-by>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:sort-groups",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:data-type",
+          "type": "string",
+          "values": [
+            "text",
+            "number",
+            "automatic"
+          ]
+        },
+        {
+          "name": "table:order",
+          "type": "",
+          "values": [
+            "ascending",
+            "descending"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:subtotal-rules"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.22",
+          "title": "<table:sort-groups>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:source-cell-range",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:cell-range-address",
+          "type": "cellRangeAddress"
+        },
+        {
+          "name": "table:name",
+          "type": "string"
+        }
+      ],
+      "children": [
+        "table:filter"
+      ],
+      "parents": [
+        "table:data-pilot-table"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.5",
+          "title": "<table:source-cell-range>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:source-range-address",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:column",
+          "type": "integer"
+        },
+        {
+          "name": "table:end-column",
+          "type": "integer"
+        },
+        {
+          "name": "table:end-row",
+          "type": "integer"
+        },
+        {
+          "name": "table:end-table",
+          "type": "integer"
+        },
+        {
+          "name": "table:row",
+          "type": "integer"
+        },
+        {
+          "name": "table:start-column",
+          "type": "integer"
+        },
+        {
+          "name": "table:start-row",
+          "type": "integer"
+        },
+        {
+          "name": "table:start-table",
+          "type": "integer"
+        },
+        {
+          "name": "table:table",
+          "type": "integer"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:movement"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.14",
+          "title": "<table:source-range-address>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:source-service",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:object-name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:password",
+          "type": "string"
+        },
+        {
+          "name": "table:source-name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "table:user-name",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:data-pilot-table"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.6.6",
+          "title": "<table:source-service>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:subtotal-field",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:field-number",
+          "type": "nonNegativeInteger",
+          "required": true
+        },
+        {
+          "name": "table:function",
+          "type": "string",
+          "required": true,
+          "values": [
+            "average",
+            "count",
+            "countnums",
+            "max",
+            "min",
+            "product",
+            "stdev",
+            "stdevp",
+            "sum",
+            "var",
+            "varp"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:subtotal-rule"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.24",
+          "title": "<table:subtotal-field>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:subtotal-rule",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:group-by-field-number",
+          "type": "nonNegativeInteger",
+          "required": true
+        }
+      ],
+      "children": [
+        "table:subtotal-field"
+      ],
+      "parents": [
+        "table:subtotal-rules"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.23",
+          "title": "<table:subtotal-rule>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:subtotal-rules",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:bind-styles-to-content",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:case-sensitive",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:page-breaks-on-group-change",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "table:sort-groups",
+        "table:subtotal-rule"
+      ],
+      "parents": [
+        "table:database-range"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.4.21",
+          "title": "<table:subtotal-rules>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:table",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:is-sub-table",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:name",
+          "type": "string"
+        },
+        {
+          "name": "table:print",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:print-ranges",
+          "type": "cellRangeAddressList"
+        },
+        {
+          "name": "table:protected",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:protection-key",
+          "type": "string"
+        },
+        {
+          "name": "table:protection-key-digest-algorithm",
+          "type": "anyIRI"
+        },
+        {
+          "name": "table:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "table:template-name",
+          "type": "string"
+        },
+        {
+          "name": "table:use-banding-columns-styles",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:use-banding-rows-styles",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:use-first-column-styles",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:use-first-row-styles",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:use-last-column-styles",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:use-last-row-styles",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "office:dde-source",
+        "office:forms",
+        "table:desc",
+        "table:named-expressions",
+        "table:scenario",
+        "table:shapes",
+        "table:table-column",
+        "table:table-column-group",
+        "table:table-columns",
+        "table:table-header-columns",
+        "table:table-header-rows",
+        "table:table-row",
+        "table:table-row-group",
+        "table:table-rows",
+        "table:table-source",
+        "table:title",
+        "text:soft-page-break"
+      ],
+      "parents": [
+        "chart:chart",
+        "draw:frame",
+        "draw:text-box",
+        "office:spreadsheet",
+        "office:text",
+        "style:footer",
+        "style:footer-first",
+        "style:footer-left",
+        "style:header",
+        "style:header-first",
+        "style:header-left",
+        "table:covered-table-cell",
+        "table:dde-link",
+        "table:table-cell",
+        "text:deletion",
+        "text:index-body",
+        "text:index-title",
+        "text:note-body",
+        "text:section"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.2",
+          "title": "<table:table>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:table-cell",
+      "types": [],
+      "attributes": [
+        {
+          "name": "office:boolean-value",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "office:currency",
+          "type": "string"
+        },
+        {
+          "name": "office:date-value",
+          "type": "dateOrDateTime"
+        },
+        {
+          "name": "office:string-value",
+          "type": "string"
+        },
+        {
+          "name": "office:time-value",
+          "type": "duration"
+        },
+        {
+          "name": "office:value",
+          "type": "double"
+        },
+        {
+          "name": "office:value-type",
+          "type": "",
+          "values": [
+            "float",
+            "percentage",
+            "currency",
+            "date",
+            "time",
+            "boolean",
+            "string"
+          ]
+        },
+        {
+          "name": "table:content-validation-name",
+          "type": "string"
+        },
+        {
+          "name": "table:formula",
+          "type": "string"
+        },
+        {
+          "name": "table:number-columns-repeated",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "table:number-columns-spanned",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "table:number-matrix-columns-spanned",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "table:number-matrix-rows-spanned",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "table:number-rows-spanned",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "table:protect",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:protected",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "xhtml:about",
+          "type": "anyURI or SafeCURIE"
+        },
+        {
+          "name": "xhtml:content",
+          "type": "string"
+        },
+        {
+          "name": "xhtml:datatype",
+          "type": "CURIE"
+        },
+        {
+          "name": "xhtml:property",
+          "type": "CURIE"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "dr3d:scene",
+        "draw:a",
+        "draw:caption",
+        "draw:circle",
+        "draw:connector",
+        "draw:control",
+        "draw:custom-shape",
+        "draw:ellipse",
+        "draw:frame",
+        "draw:g",
+        "draw:line",
+        "draw:measure",
+        "draw:page-thumbnail",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon",
+        "office:annotation",
+        "table:cell-range-source",
+        "table:detective",
+        "table:table",
+        "text:alphabetical-index",
+        "text:bibliography",
+        "text:change",
+        "text:change-end",
+        "text:change-start",
+        "text:h",
+        "text:illustration-index",
+        "text:list",
+        "text:numbered-paragraph",
+        "text:object-index",
+        "text:p",
+        "text:section",
+        "text:soft-page-break",
+        "text:table-index",
+        "text:table-of-content",
+        "text:user-index"
+      ],
+      "parents": [
+        "table:table-row"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.4",
+          "title": "<table:table-cell>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:table-column",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:default-cell-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "table:number-columns-repeated",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "table:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "table:visibility",
+          "type": "",
+          "values": [
+            "visible",
+            "collapse",
+            "filter"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:table",
+        "table:table-column-group",
+        "table:table-columns",
+        "table:table-header-columns"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.6",
+          "title": "<table:table-column>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:table-column-group",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:display",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "table:table-column",
+        "table:table-column-group",
+        "table:table-columns",
+        "table:table-header-columns"
+      ],
+      "parents": [
+        "table:table",
+        "table:table-column-group"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.10",
+          "title": "<table:table-column-group>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:table-columns",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:table-column"
+      ],
+      "parents": [
+        "table:table",
+        "table:table-column-group"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.12",
+          "title": "<table:table-columns>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:table-header-columns",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:table-column"
+      ],
+      "parents": [
+        "table:table",
+        "table:table-column-group"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.11",
+          "title": "<table:table-header-columns>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:table-header-rows",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:table-row",
+        "text:soft-page-break"
+      ],
+      "parents": [
+        "table:table",
+        "table:table-row-group"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.7",
+          "title": "<table:table-header-rows>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:table-row",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:default-cell-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "table:number-rows-repeated",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "table:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "table:visibility",
+          "type": "",
+          "values": [
+            "visible",
+            "collapse",
+            "filter"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "table:covered-table-cell",
+        "table:table-cell"
+      ],
+      "parents": [
+        "table:table",
+        "table:table-header-rows",
+        "table:table-row-group",
+        "table:table-rows"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.3",
+          "title": "<table:table-row>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:table-row-group",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:display",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "table:table-header-rows",
+        "table:table-row",
+        "table:table-row-group",
+        "table:table-rows",
+        "text:soft-page-break"
+      ],
+      "parents": [
+        "table:table",
+        "table:table-row-group"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.9",
+          "title": "<table:table-row-group>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:table-rows",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "table:table-row",
+        "text:soft-page-break"
+      ],
+      "parents": [
+        "table:table",
+        "table:table-row-group"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.8",
+          "title": "<table:table-rows>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:table-source",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:filter-name",
+          "type": "string"
+        },
+        {
+          "name": "table:filter-options",
+          "type": "string"
+        },
+        {
+          "name": "table:mode",
+          "type": "",
+          "values": [
+            "copy-all",
+            "copy-results-only"
+          ]
+        },
+        {
+          "name": "table:refresh-delay",
+          "type": "duration"
+        },
+        {
+          "name": "table:table-name",
+          "type": "string"
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onRequest"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI",
+          "required": true
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:table"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.2.6",
+          "title": "<table:table-source>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:table-template",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:first-row-end-column",
+          "type": "",
+          "required": true,
+          "values": [
+            "row",
+            "column"
+          ]
+        },
+        {
+          "name": "table:first-row-start-column",
+          "type": "",
+          "required": true,
+          "values": [
+            "row",
+            "column"
+          ]
+        },
+        {
+          "name": "table:last-row-end-column",
+          "type": "",
+          "required": true,
+          "values": [
+            "row",
+            "column"
+          ]
+        },
+        {
+          "name": "table:last-row-start-column",
+          "type": "",
+          "required": true,
+          "values": [
+            "row",
+            "column"
+          ]
+        },
+        {
+          "name": "table:name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [
+        "table:background",
+        "table:body",
+        "table:even-columns",
+        "table:even-rows",
+        "table:first-column",
+        "table:first-row",
+        "table:last-column",
+        "table:last-row",
+        "table:odd-columns",
+        "table:odd-rows"
+      ],
+      "parents": [
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.20",
+          "title": "<table:table-template>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:target-range-address",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:column",
+          "type": "integer"
+        },
+        {
+          "name": "table:end-column",
+          "type": "integer"
+        },
+        {
+          "name": "table:end-row",
+          "type": "integer"
+        },
+        {
+          "name": "table:end-table",
+          "type": "integer"
+        },
+        {
+          "name": "table:row",
+          "type": "integer"
+        },
+        {
+          "name": "table:start-column",
+          "type": "integer"
+        },
+        {
+          "name": "table:start-row",
+          "type": "integer"
+        },
+        {
+          "name": "table:start-table",
+          "type": "integer"
+        },
+        {
+          "name": "table:table",
+          "type": "integer"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "table:movement"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.15",
+          "title": "<table:target-range-address>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:title",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "table:table"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.1.13",
+          "title": "<table:title>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "table:tracked-changes",
+      "types": [],
+      "attributes": [
+        {
+          "name": "table:track-changes",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "table:cell-content-change",
+        "table:deletion",
+        "table:insertion",
+        "table:movement"
+      ],
+      "parents": [
+        "office:spreadsheet"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "9.9.2",
+          "title": "<table:tracked-changes>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

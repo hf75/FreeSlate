@@ -1,0 +1,1871 @@
+{
+  "prefix": "anim",
+  "uri": "urn:oasis:names:tc:opendocument:xmlns:animation:1.0",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 12,
+    "attributes": 248,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 363,
+    "specSections": 12,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "anim:animate",
+      "types": [],
+      "attributes": [
+        {
+          "name": "anim:formula",
+          "type": "string"
+        },
+        {
+          "name": "anim:sub-item",
+          "type": "string"
+        },
+        {
+          "name": "smil:accelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:accumulate",
+          "type": "",
+          "values": [
+            "none",
+            "sum"
+          ]
+        },
+        {
+          "name": "smil:additive",
+          "type": "",
+          "values": [
+            "replace",
+            "sum"
+          ]
+        },
+        {
+          "name": "smil:attributeName",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "smil:autoReverse",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "smil:begin",
+          "type": "string"
+        },
+        {
+          "name": "smil:by",
+          "type": "string"
+        },
+        {
+          "name": "smil:calcMode",
+          "type": "",
+          "values": [
+            "discrete",
+            "linear",
+            "paced",
+            "spline"
+          ]
+        },
+        {
+          "name": "smil:decelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:dur",
+          "type": "string"
+        },
+        {
+          "name": "smil:end",
+          "type": "string"
+        },
+        {
+          "name": "smil:fill",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "auto",
+            "default",
+            "transition"
+          ]
+        },
+        {
+          "name": "smil:fillDefault",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "transition",
+            "auto",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:from",
+          "type": "string"
+        },
+        {
+          "name": "smil:keySplines",
+          "type": "string"
+        },
+        {
+          "name": "smil:keyTimes",
+          "type": "string"
+        },
+        {
+          "name": "smil:repeatCount",
+          "type": "nonNegativeDecimal",
+          "values": [
+            "indefinite"
+          ]
+        },
+        {
+          "name": "smil:repeatDur",
+          "type": "string"
+        },
+        {
+          "name": "smil:restart",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "default"
+          ]
+        },
+        {
+          "name": "smil:restartDefault",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:targetElement",
+          "type": "IDREF"
+        },
+        {
+          "name": "smil:to",
+          "type": "string"
+        },
+        {
+          "name": "smil:values",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "draw:page",
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.2.2",
+          "title": "<anim:animate>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "anim:animateColor",
+      "types": [],
+      "attributes": [
+        {
+          "name": "anim:color-interpolation",
+          "type": "",
+          "values": [
+            "rgb",
+            "hsl"
+          ]
+        },
+        {
+          "name": "anim:color-interpolation-direction",
+          "type": "",
+          "values": [
+            "clockwise",
+            "counter-clockwise"
+          ]
+        },
+        {
+          "name": "anim:formula",
+          "type": "string"
+        },
+        {
+          "name": "anim:sub-item",
+          "type": "string"
+        },
+        {
+          "name": "smil:accelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:accumulate",
+          "type": "",
+          "values": [
+            "none",
+            "sum"
+          ]
+        },
+        {
+          "name": "smil:additive",
+          "type": "",
+          "values": [
+            "replace",
+            "sum"
+          ]
+        },
+        {
+          "name": "smil:attributeName",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "smil:autoReverse",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "smil:begin",
+          "type": "string"
+        },
+        {
+          "name": "smil:by",
+          "type": "string"
+        },
+        {
+          "name": "smil:calcMode",
+          "type": "",
+          "values": [
+            "discrete",
+            "linear",
+            "paced",
+            "spline"
+          ]
+        },
+        {
+          "name": "smil:decelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:dur",
+          "type": "string"
+        },
+        {
+          "name": "smil:end",
+          "type": "string"
+        },
+        {
+          "name": "smil:fill",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "auto",
+            "default",
+            "transition"
+          ]
+        },
+        {
+          "name": "smil:fillDefault",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "transition",
+            "auto",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:from",
+          "type": "string"
+        },
+        {
+          "name": "smil:keySplines",
+          "type": "string"
+        },
+        {
+          "name": "smil:keyTimes",
+          "type": "string"
+        },
+        {
+          "name": "smil:repeatCount",
+          "type": "nonNegativeDecimal",
+          "values": [
+            "indefinite"
+          ]
+        },
+        {
+          "name": "smil:repeatDur",
+          "type": "string"
+        },
+        {
+          "name": "smil:restart",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "default"
+          ]
+        },
+        {
+          "name": "smil:restartDefault",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:targetElement",
+          "type": "IDREF"
+        },
+        {
+          "name": "smil:to",
+          "type": "string"
+        },
+        {
+          "name": "smil:values",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "draw:page",
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.2.6",
+          "title": "<anim:animateColor>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "anim:animateMotion",
+      "types": [],
+      "attributes": [
+        {
+          "name": "anim:formula",
+          "type": "string"
+        },
+        {
+          "name": "anim:sub-item",
+          "type": "string"
+        },
+        {
+          "name": "smil:accelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:accumulate",
+          "type": "",
+          "values": [
+            "none",
+            "sum"
+          ]
+        },
+        {
+          "name": "smil:additive",
+          "type": "",
+          "values": [
+            "replace",
+            "sum"
+          ]
+        },
+        {
+          "name": "smil:attributeName",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "smil:autoReverse",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "smil:begin",
+          "type": "string"
+        },
+        {
+          "name": "smil:by",
+          "type": "string"
+        },
+        {
+          "name": "smil:calcMode",
+          "type": "",
+          "values": [
+            "discrete",
+            "linear",
+            "paced",
+            "spline"
+          ]
+        },
+        {
+          "name": "smil:decelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:dur",
+          "type": "string"
+        },
+        {
+          "name": "smil:end",
+          "type": "string"
+        },
+        {
+          "name": "smil:fill",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "auto",
+            "default",
+            "transition"
+          ]
+        },
+        {
+          "name": "smil:fillDefault",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "transition",
+            "auto",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:from",
+          "type": "string"
+        },
+        {
+          "name": "smil:keySplines",
+          "type": "string"
+        },
+        {
+          "name": "smil:keyTimes",
+          "type": "string"
+        },
+        {
+          "name": "smil:repeatCount",
+          "type": "nonNegativeDecimal",
+          "values": [
+            "indefinite"
+          ]
+        },
+        {
+          "name": "smil:repeatDur",
+          "type": "string"
+        },
+        {
+          "name": "smil:restart",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "default"
+          ]
+        },
+        {
+          "name": "smil:restartDefault",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:targetElement",
+          "type": "IDREF"
+        },
+        {
+          "name": "smil:to",
+          "type": "string"
+        },
+        {
+          "name": "smil:values",
+          "type": "string"
+        },
+        {
+          "name": "svg:origin",
+          "type": "string"
+        },
+        {
+          "name": "svg:path",
+          "type": "pathData"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "draw:page",
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.2.5",
+          "title": "<anim:animateMotion>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "anim:animateTransform",
+      "types": [],
+      "attributes": [
+        {
+          "name": "anim:formula",
+          "type": "string"
+        },
+        {
+          "name": "anim:sub-item",
+          "type": "string"
+        },
+        {
+          "name": "smil:accelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:accumulate",
+          "type": "",
+          "values": [
+            "none",
+            "sum"
+          ]
+        },
+        {
+          "name": "smil:additive",
+          "type": "",
+          "values": [
+            "replace",
+            "sum"
+          ]
+        },
+        {
+          "name": "smil:attributeName",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "smil:autoReverse",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "smil:begin",
+          "type": "string"
+        },
+        {
+          "name": "smil:by",
+          "type": "string"
+        },
+        {
+          "name": "smil:decelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:dur",
+          "type": "string"
+        },
+        {
+          "name": "smil:end",
+          "type": "string"
+        },
+        {
+          "name": "smil:fill",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "auto",
+            "default",
+            "transition"
+          ]
+        },
+        {
+          "name": "smil:fillDefault",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "transition",
+            "auto",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:from",
+          "type": "string"
+        },
+        {
+          "name": "smil:repeatCount",
+          "type": "nonNegativeDecimal",
+          "values": [
+            "indefinite"
+          ]
+        },
+        {
+          "name": "smil:repeatDur",
+          "type": "string"
+        },
+        {
+          "name": "smil:restart",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "default"
+          ]
+        },
+        {
+          "name": "smil:restartDefault",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:targetElement",
+          "type": "IDREF"
+        },
+        {
+          "name": "smil:to",
+          "type": "string"
+        },
+        {
+          "name": "smil:values",
+          "type": "string"
+        },
+        {
+          "name": "svg:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "translate",
+            "scale",
+            "rotate",
+            "skewX",
+            "skewY"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "draw:page",
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.2.3",
+          "title": "<anim:animateTransform>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "anim:audio",
+      "types": [],
+      "attributes": [
+        {
+          "name": "anim:audio-level",
+          "type": "double"
+        },
+        {
+          "name": "anim:id",
+          "type": "NCName"
+        },
+        {
+          "name": "presentation:group-id",
+          "type": "string"
+        },
+        {
+          "name": "presentation:master-element",
+          "type": "IDREF"
+        },
+        {
+          "name": "presentation:node-type",
+          "type": "",
+          "values": [
+            "default",
+            "on-click",
+            "with-previous",
+            "after-previous",
+            "timing-root",
+            "main-sequence",
+            "interactive-sequence"
+          ]
+        },
+        {
+          "name": "presentation:preset-class",
+          "type": "",
+          "values": [
+            "custom",
+            "entrance",
+            "exit",
+            "emphasis",
+            "motion-path",
+            "ole-action",
+            "media-call"
+          ]
+        },
+        {
+          "name": "presentation:preset-id",
+          "type": "string"
+        },
+        {
+          "name": "presentation:preset-sub-type",
+          "type": "string"
+        },
+        {
+          "name": "smil:begin",
+          "type": "string"
+        },
+        {
+          "name": "smil:dur",
+          "type": "string"
+        },
+        {
+          "name": "smil:end",
+          "type": "string"
+        },
+        {
+          "name": "smil:fill",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "auto",
+            "default",
+            "transition"
+          ]
+        },
+        {
+          "name": "smil:fillDefault",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "transition",
+            "auto",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:repeatCount",
+          "type": "nonNegativeDecimal",
+          "values": [
+            "indefinite"
+          ]
+        },
+        {
+          "name": "smil:repeatDur",
+          "type": "string"
+        },
+        {
+          "name": "smil:restart",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "default"
+          ]
+        },
+        {
+          "name": "smil:restartDefault",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "inherit"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "draw:page",
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.5",
+          "title": "<anim:audio>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "anim:command",
+      "types": [],
+      "attributes": [
+        {
+          "name": "anim:command",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "anim:id",
+          "type": "NCName"
+        },
+        {
+          "name": "anim:sub-item",
+          "type": "string"
+        },
+        {
+          "name": "presentation:group-id",
+          "type": "string"
+        },
+        {
+          "name": "presentation:master-element",
+          "type": "IDREF"
+        },
+        {
+          "name": "presentation:node-type",
+          "type": "",
+          "values": [
+            "default",
+            "on-click",
+            "with-previous",
+            "after-previous",
+            "timing-root",
+            "main-sequence",
+            "interactive-sequence"
+          ]
+        },
+        {
+          "name": "presentation:preset-class",
+          "type": "",
+          "values": [
+            "custom",
+            "entrance",
+            "exit",
+            "emphasis",
+            "motion-path",
+            "ole-action",
+            "media-call"
+          ]
+        },
+        {
+          "name": "presentation:preset-id",
+          "type": "string"
+        },
+        {
+          "name": "presentation:preset-sub-type",
+          "type": "string"
+        },
+        {
+          "name": "smil:begin",
+          "type": "string"
+        },
+        {
+          "name": "smil:end",
+          "type": "string"
+        },
+        {
+          "name": "smil:targetElement",
+          "type": "IDREF"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "anim:param"
+      ],
+      "parents": [
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "draw:page",
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.6.1",
+          "title": "<anim:command>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "anim:iterate",
+      "types": [],
+      "attributes": [
+        {
+          "name": "anim:id",
+          "type": "NCName"
+        },
+        {
+          "name": "anim:iterate-interval",
+          "type": "duration"
+        },
+        {
+          "name": "anim:iterate-type",
+          "type": "string"
+        },
+        {
+          "name": "anim:sub-item",
+          "type": "string"
+        },
+        {
+          "name": "presentation:group-id",
+          "type": "string"
+        },
+        {
+          "name": "presentation:master-element",
+          "type": "IDREF"
+        },
+        {
+          "name": "presentation:node-type",
+          "type": "",
+          "values": [
+            "default",
+            "on-click",
+            "with-previous",
+            "after-previous",
+            "timing-root",
+            "main-sequence",
+            "interactive-sequence"
+          ]
+        },
+        {
+          "name": "presentation:preset-class",
+          "type": "",
+          "values": [
+            "custom",
+            "entrance",
+            "exit",
+            "emphasis",
+            "motion-path",
+            "ole-action",
+            "media-call"
+          ]
+        },
+        {
+          "name": "presentation:preset-id",
+          "type": "string"
+        },
+        {
+          "name": "presentation:preset-sub-type",
+          "type": "string"
+        },
+        {
+          "name": "smil:accelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:autoReverse",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "smil:begin",
+          "type": "string"
+        },
+        {
+          "name": "smil:decelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:dur",
+          "type": "string"
+        },
+        {
+          "name": "smil:end",
+          "type": "string"
+        },
+        {
+          "name": "smil:endsync",
+          "type": "IDREF",
+          "values": [
+            "first",
+            "last",
+            "all",
+            "media"
+          ]
+        },
+        {
+          "name": "smil:fill",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "auto",
+            "default",
+            "transition"
+          ]
+        },
+        {
+          "name": "smil:fillDefault",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "transition",
+            "auto",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:repeatCount",
+          "type": "nonNegativeDecimal",
+          "values": [
+            "indefinite"
+          ]
+        },
+        {
+          "name": "smil:repeatDur",
+          "type": "string"
+        },
+        {
+          "name": "smil:restart",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "default"
+          ]
+        },
+        {
+          "name": "smil:restartDefault",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:targetElement",
+          "type": "IDREF"
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "anim:animate",
+        "anim:animateColor",
+        "anim:animateMotion",
+        "anim:animateTransform",
+        "anim:audio",
+        "anim:command",
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "anim:set",
+        "anim:transitionFilter"
+      ],
+      "parents": [
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "draw:page",
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.4.4",
+          "title": "<anim:iterate>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "anim:par",
+      "types": [],
+      "attributes": [
+        {
+          "name": "anim:id",
+          "type": "NCName"
+        },
+        {
+          "name": "presentation:group-id",
+          "type": "string"
+        },
+        {
+          "name": "presentation:master-element",
+          "type": "IDREF"
+        },
+        {
+          "name": "presentation:node-type",
+          "type": "",
+          "values": [
+            "default",
+            "on-click",
+            "with-previous",
+            "after-previous",
+            "timing-root",
+            "main-sequence",
+            "interactive-sequence"
+          ]
+        },
+        {
+          "name": "presentation:preset-class",
+          "type": "",
+          "values": [
+            "custom",
+            "entrance",
+            "exit",
+            "emphasis",
+            "motion-path",
+            "ole-action",
+            "media-call"
+          ]
+        },
+        {
+          "name": "presentation:preset-id",
+          "type": "string"
+        },
+        {
+          "name": "presentation:preset-sub-type",
+          "type": "string"
+        },
+        {
+          "name": "smil:accelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:autoReverse",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "smil:begin",
+          "type": "string"
+        },
+        {
+          "name": "smil:decelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:dur",
+          "type": "string"
+        },
+        {
+          "name": "smil:end",
+          "type": "string"
+        },
+        {
+          "name": "smil:endsync",
+          "type": "IDREF",
+          "values": [
+            "first",
+            "last",
+            "all",
+            "media"
+          ]
+        },
+        {
+          "name": "smil:fill",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "auto",
+            "default",
+            "transition"
+          ]
+        },
+        {
+          "name": "smil:fillDefault",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "transition",
+            "auto",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:repeatCount",
+          "type": "nonNegativeDecimal",
+          "values": [
+            "indefinite"
+          ]
+        },
+        {
+          "name": "smil:repeatDur",
+          "type": "string"
+        },
+        {
+          "name": "smil:restart",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "default"
+          ]
+        },
+        {
+          "name": "smil:restartDefault",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "inherit"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "anim:animate",
+        "anim:animateColor",
+        "anim:animateMotion",
+        "anim:animateTransform",
+        "anim:audio",
+        "anim:command",
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "anim:set",
+        "anim:transitionFilter"
+      ],
+      "parents": [
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "draw:page",
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.4.2",
+          "title": "<anim:par>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "anim:param",
+      "types": [],
+      "attributes": [
+        {
+          "name": "anim:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "anim:value",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "anim:command"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.6.2",
+          "title": "<anim:param>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "anim:seq",
+      "types": [],
+      "attributes": [
+        {
+          "name": "anim:id",
+          "type": "NCName"
+        },
+        {
+          "name": "presentation:group-id",
+          "type": "string"
+        },
+        {
+          "name": "presentation:master-element",
+          "type": "IDREF"
+        },
+        {
+          "name": "presentation:node-type",
+          "type": "",
+          "values": [
+            "default",
+            "on-click",
+            "with-previous",
+            "after-previous",
+            "timing-root",
+            "main-sequence",
+            "interactive-sequence"
+          ]
+        },
+        {
+          "name": "presentation:preset-class",
+          "type": "",
+          "values": [
+            "custom",
+            "entrance",
+            "exit",
+            "emphasis",
+            "motion-path",
+            "ole-action",
+            "media-call"
+          ]
+        },
+        {
+          "name": "presentation:preset-id",
+          "type": "string"
+        },
+        {
+          "name": "presentation:preset-sub-type",
+          "type": "string"
+        },
+        {
+          "name": "smil:accelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:autoReverse",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "smil:begin",
+          "type": "string"
+        },
+        {
+          "name": "smil:decelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:dur",
+          "type": "string"
+        },
+        {
+          "name": "smil:end",
+          "type": "string"
+        },
+        {
+          "name": "smil:endsync",
+          "type": "IDREF",
+          "values": [
+            "first",
+            "last",
+            "all",
+            "media"
+          ]
+        },
+        {
+          "name": "smil:fill",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "auto",
+            "default",
+            "transition"
+          ]
+        },
+        {
+          "name": "smil:fillDefault",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "transition",
+            "auto",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:repeatCount",
+          "type": "nonNegativeDecimal",
+          "values": [
+            "indefinite"
+          ]
+        },
+        {
+          "name": "smil:repeatDur",
+          "type": "string"
+        },
+        {
+          "name": "smil:restart",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "default"
+          ]
+        },
+        {
+          "name": "smil:restartDefault",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "inherit"
+          ]
+        },
+        {
+          "name": "xml:id",
+          "type": "ID"
+        }
+      ],
+      "children": [
+        "anim:animate",
+        "anim:animateColor",
+        "anim:animateMotion",
+        "anim:animateTransform",
+        "anim:audio",
+        "anim:command",
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "anim:set",
+        "anim:transitionFilter"
+      ],
+      "parents": [
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "draw:page",
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.4.3",
+          "title": "<anim:seq>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "anim:set",
+      "types": [],
+      "attributes": [
+        {
+          "name": "anim:sub-item",
+          "type": "string"
+        },
+        {
+          "name": "smil:accelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:accumulate",
+          "type": "",
+          "values": [
+            "none",
+            "sum"
+          ]
+        },
+        {
+          "name": "smil:additive",
+          "type": "",
+          "values": [
+            "replace",
+            "sum"
+          ]
+        },
+        {
+          "name": "smil:attributeName",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "smil:autoReverse",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "smil:begin",
+          "type": "string"
+        },
+        {
+          "name": "smil:decelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:dur",
+          "type": "string"
+        },
+        {
+          "name": "smil:end",
+          "type": "string"
+        },
+        {
+          "name": "smil:fill",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "auto",
+            "default",
+            "transition"
+          ]
+        },
+        {
+          "name": "smil:fillDefault",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "transition",
+            "auto",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:repeatCount",
+          "type": "nonNegativeDecimal",
+          "values": [
+            "indefinite"
+          ]
+        },
+        {
+          "name": "smil:repeatDur",
+          "type": "string"
+        },
+        {
+          "name": "smil:restart",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "default"
+          ]
+        },
+        {
+          "name": "smil:restartDefault",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:targetElement",
+          "type": "IDREF"
+        },
+        {
+          "name": "smil:to",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "draw:page",
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.2.4",
+          "title": "<anim:set>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "anim:transitionFilter",
+      "types": [],
+      "attributes": [
+        {
+          "name": "anim:formula",
+          "type": "string"
+        },
+        {
+          "name": "anim:sub-item",
+          "type": "string"
+        },
+        {
+          "name": "smil:accelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:accumulate",
+          "type": "",
+          "values": [
+            "none",
+            "sum"
+          ]
+        },
+        {
+          "name": "smil:additive",
+          "type": "",
+          "values": [
+            "replace",
+            "sum"
+          ]
+        },
+        {
+          "name": "smil:autoReverse",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "smil:begin",
+          "type": "string"
+        },
+        {
+          "name": "smil:by",
+          "type": "string"
+        },
+        {
+          "name": "smil:calcMode",
+          "type": "",
+          "values": [
+            "discrete",
+            "linear",
+            "paced",
+            "spline"
+          ]
+        },
+        {
+          "name": "smil:decelerate",
+          "type": "zeroToOneDecimal"
+        },
+        {
+          "name": "smil:direction",
+          "type": "",
+          "values": [
+            "forward",
+            "reverse"
+          ]
+        },
+        {
+          "name": "smil:dur",
+          "type": "string"
+        },
+        {
+          "name": "smil:end",
+          "type": "string"
+        },
+        {
+          "name": "smil:fadeColor",
+          "type": "color"
+        },
+        {
+          "name": "smil:fill",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "auto",
+            "default",
+            "transition"
+          ]
+        },
+        {
+          "name": "smil:fillDefault",
+          "type": "",
+          "values": [
+            "remove",
+            "freeze",
+            "hold",
+            "transition",
+            "auto",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:from",
+          "type": "string"
+        },
+        {
+          "name": "smil:mode",
+          "type": "",
+          "values": [
+            "in",
+            "out"
+          ]
+        },
+        {
+          "name": "smil:repeatCount",
+          "type": "nonNegativeDecimal",
+          "values": [
+            "indefinite"
+          ]
+        },
+        {
+          "name": "smil:repeatDur",
+          "type": "string"
+        },
+        {
+          "name": "smil:restart",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "default"
+          ]
+        },
+        {
+          "name": "smil:restartDefault",
+          "type": "",
+          "values": [
+            "never",
+            "always",
+            "whenNotActive",
+            "inherit"
+          ]
+        },
+        {
+          "name": "smil:subtype",
+          "type": "string"
+        },
+        {
+          "name": "smil:targetElement",
+          "type": "IDREF"
+        },
+        {
+          "name": "smil:to",
+          "type": "string"
+        },
+        {
+          "name": "smil:type",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "smil:values",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "draw:page",
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "15.2.7",
+          "title": "<anim:transitionFilter>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

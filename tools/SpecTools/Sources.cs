@@ -8,6 +8,7 @@ public static class Sources
     const string Ecma = "https://ecma-international.org/wp-content/uploads/";
     const string MsOpenSpecs = "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/";
     const string MsWindowsSpecs = "https://winprotocoldocs-bhdugrdyduf5h2e4.b02.azurefd.net/";
+    const string Oasis = "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/";
     const string MsSqlSpecs = "https://sqlprotocoldocs-cgcjdngdb5dee9c6.b02.azurefd.net/";
 
     public static readonly Download[] Downloads =
@@ -22,6 +23,9 @@ public static class Sources
         new(MsOpenSpecs + "MS-ODRAWXML/%5bMS-ODRAWXML%5d.pdf", "MS-ODRAWXML.pdf"),
         new(MsOpenSpecs + "MS-XLSX/%5bMS-XLSX%5d.pdf", "MS-XLSX.pdf"),
         new("https://raw.githubusercontent.com/dotnet/Open-XML-SDK/main/data/namespaces.json", "openxml-sdk-namespaces.json"),
+        new(Oasis + "part3-schema/OpenDocument-v1.3-os-part3-schema.html", "odf/part3.html"),
+        new(Oasis + "schemas/OpenDocument-v1.3-schema.rng", "odf/schemas/OpenDocument-v1.3-schema.rng"),
+        new(Oasis + "schemas/OpenDocument-v1.3-manifest-schema.rng", "odf/schemas/OpenDocument-v1.3-manifest-schema.rng"),
         // Older and binary files: workbooks, drawings, compound files with their properties, encryption.
         Microsoft("MS-XLS", folder: "ms-xls/"), Microsoft("MS-XLSB", folder: "ms-xlsb/"), Microsoft("MS-CTXLS"), Microsoft("MS-ODRAW"), Microsoft("MS-OSHARED"), Microsoft("MS-OFFCRYPTO"),
         Microsoft("MS-CFB", MsWindowsSpecs), Microsoft("MS-OLEPS", MsWindowsSpecs), Microsoft("MS-OLEDS", MsWindowsSpecs), Microsoft("MS-XCA", MsWindowsSpecs),
@@ -40,6 +44,8 @@ public static class Sources
     public static string OpcXsdDir => Path.Combine(Repo.Ecma, "part2", "xsd");
     public static string GeometriesDir => Path.Combine(Repo.Ecma, "part1", "geometries");
     public static string ArtBordersDir => Path.Combine(Repo.Ecma, "part1", "art-borders");
+    public static string OpenDocumentSchema => Path.Combine(Repo.Downloads, "odf", "schemas", "OpenDocument-v1.3-schema.rng");
+    public static string OpenDocumentText => Path.Combine(Repo.Downloads, "odf", "part3.html");
     public static string SdkNamespacesJson => Path.Combine(Repo.Downloads, "openxml-sdk-namespaces.json");
     public static string MsPdf(string doc) => Path.Combine(Repo.Downloads, doc + ".pdf");
 }

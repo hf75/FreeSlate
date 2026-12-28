@@ -29,13 +29,15 @@ public static partial class FeatureCommand
 
     public static int Run()
     {
-        var elements = LoadFormatCatalog();
+        var formats = new Dictionary<string, Dictionary<string, ElementEntry>>(StringComparer.Ordinal);
         var deserializer = new DeserializerBuilder().WithNamingConvention(CamelCaseNamingConvention.Instance).Build();
         var failed = false;
 
         foreach (var file in Directory.GetFiles(FeatureDir, "*.yaml").Order(StringComparer.Ordinal))
         {
             var document = deserializer.Deserialize<FeatureDocument>(File.ReadAllText(file));
+            if (!formats.TryGetValue(document.Format, out var elements))
+                formats[document.Format] = elements = LoadFormatCatalog(document.Format);
             var report = Check(document, elements);
             FeatureWriter.Write(report, Path.GetFileName(file));
 
@@ -49,11 +51,11 @@ public static partial class FeatureCommand
         return failed ? 1 : 0;
     }
 
-    static Dictionary<string, ElementEntry> LoadFormatCatalog()
+    static Dictionary<string, ElementEntry> LoadFormatCatalog(string format)
     {
-        var dir = Path.Combine(Repo.Catalog, "format", "namespaces");
+        var dir = Path.Combine(Repo.Catalog, "format", format);
         if (!Directory.Exists(dir))
-            throw new InvalidOperationException("Format catalog missing; run `catalog` first.");
+            throw new InvalidOperationException($"Format catalog {format} missing; run `{(format == "opendocument" ? format : "catalog")}` first.");
 
         var elements = new Dictionary<string, ElementEntry>(StringComparer.Ordinal);
         foreach (var file in Directory.GetFiles(dir, "*.json"))

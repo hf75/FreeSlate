@@ -1,0 +1,5656 @@
+{
+  "prefix": "style",
+  "uri": "urn:oasis:names:tc:opendocument:xmlns:style:1.0",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 43,
+    "attributes": 703,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 1063,
+    "specSections": 43,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "style:background-image",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:opacity",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "style:filter-name",
+          "type": "string"
+        },
+        {
+          "name": "style:position",
+          "type": "",
+          "values": [
+            "left",
+            "center",
+            "right",
+            "top",
+            "bottom"
+          ]
+        },
+        {
+          "name": "style:repeat",
+          "type": "",
+          "values": [
+            "no-repeat",
+            "repeat",
+            "stretch"
+          ]
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onLoad"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "embed"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [
+        "office:binary-data"
+      ],
+      "parents": [
+        "style:graphic-properties",
+        "style:header-footer-properties",
+        "style:page-layout-properties",
+        "style:paragraph-properties",
+        "style:section-properties",
+        "style:table-cell-properties",
+        "style:table-properties",
+        "style:table-row-properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.3",
+          "title": "<style:background-image>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:chart-properties",
+      "types": [],
+      "attributes": [
+        {
+          "name": "chart:angle-offset",
+          "type": "angle"
+        },
+        {
+          "name": "chart:auto-position",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:auto-size",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:axis-label-position",
+          "type": "",
+          "values": [
+            "near-axis",
+            "near-axis-other-side",
+            "outside-start",
+            "outside-end"
+          ]
+        },
+        {
+          "name": "chart:axis-position",
+          "type": "double",
+          "values": [
+            "start",
+            "end"
+          ]
+        },
+        {
+          "name": "chart:connect-bars",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:data-label-number",
+          "type": "",
+          "values": [
+            "none",
+            "value",
+            "percentage",
+            "value-and-percentage"
+          ]
+        },
+        {
+          "name": "chart:data-label-series",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:data-label-symbol",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:data-label-text",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:deep",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:display-label",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:error-category",
+          "type": "",
+          "values": [
+            "none",
+            "variance",
+            "standard-deviation",
+            "percentage",
+            "error-margin",
+            "constant",
+            "standard-error",
+            "cell-range"
+          ]
+        },
+        {
+          "name": "chart:error-lower-indicator",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:error-lower-limit",
+          "type": "double"
+        },
+        {
+          "name": "chart:error-lower-range",
+          "type": "cellRangeAddressList"
+        },
+        {
+          "name": "chart:error-margin",
+          "type": "double"
+        },
+        {
+          "name": "chart:error-percentage",
+          "type": "double"
+        },
+        {
+          "name": "chart:error-upper-indicator",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:error-upper-limit",
+          "type": "double"
+        },
+        {
+          "name": "chart:error-upper-range",
+          "type": "cellRangeAddressList"
+        },
+        {
+          "name": "chart:gap-width",
+          "type": "integer"
+        },
+        {
+          "name": "chart:group-bars-per-axis",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:hole-size",
+          "type": "percent"
+        },
+        {
+          "name": "chart:include-hidden-cells",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:interpolation",
+          "type": "",
+          "values": [
+            "none",
+            "cubic-spline",
+            "b-spline",
+            "step-start",
+            "step-end",
+            "step-center-x",
+            "step-center-y"
+          ]
+        },
+        {
+          "name": "chart:interval-major",
+          "type": "double"
+        },
+        {
+          "name": "chart:interval-minor-divisor",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "chart:japanese-candle-stick",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:label-arrangement",
+          "type": "",
+          "values": [
+            "side-by-side",
+            "stagger-even",
+            "stagger-odd"
+          ]
+        },
+        {
+          "name": "chart:label-position",
+          "type": "",
+          "values": [
+            "avoid-overlap",
+            "center",
+            "top",
+            "top-right",
+            "right",
+            "bottom-right",
+            "bottom",
+            "bottom-left",
+            "left",
+            "top-left",
+            "inside",
+            "outside",
+            "near-origin"
+          ]
+        },
+        {
+          "name": "chart:label-position-negative",
+          "type": "",
+          "values": [
+            "avoid-overlap",
+            "center",
+            "top",
+            "top-right",
+            "right",
+            "bottom-right",
+            "bottom",
+            "bottom-left",
+            "left",
+            "top-left",
+            "inside",
+            "outside",
+            "near-origin"
+          ]
+        },
+        {
+          "name": "chart:lines",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:link-data-style-to-source",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:logarithmic",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:maximum",
+          "type": "double"
+        },
+        {
+          "name": "chart:mean-value",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:minimum",
+          "type": "double"
+        },
+        {
+          "name": "chart:origin",
+          "type": "double"
+        },
+        {
+          "name": "chart:overlap",
+          "type": "integer"
+        },
+        {
+          "name": "chart:percentage",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:pie-offset",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "chart:regression-force-intercept",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:regression-intercept-value",
+          "type": "double"
+        },
+        {
+          "name": "chart:regression-max-degree",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "chart:regression-moving-type",
+          "type": "",
+          "values": [
+            "prior",
+            "central",
+            "averaged-abscissa"
+          ]
+        },
+        {
+          "name": "chart:regression-name",
+          "type": "string"
+        },
+        {
+          "name": "chart:regression-period",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "chart:regression-type",
+          "type": "",
+          "values": [
+            "none",
+            "linear",
+            "logarithmic",
+            "moving-average",
+            "exponential",
+            "power",
+            "polynomial"
+          ]
+        },
+        {
+          "name": "chart:reverse-direction",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:right-angled-axes",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:scale-text",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:series-source",
+          "type": "",
+          "values": [
+            "columns",
+            "rows"
+          ]
+        },
+        {
+          "name": "chart:solid-type",
+          "type": "",
+          "values": [
+            "cuboid",
+            "cylinder",
+            "cone",
+            "pyramid"
+          ]
+        },
+        {
+          "name": "chart:sort-by-x-values",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:spline-order",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "chart:spline-resolution",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "chart:stacked",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:symbol-height",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "chart:symbol-name",
+          "type": "",
+          "values": [
+            "square",
+            "diamond",
+            "arrow-down",
+            "arrow-up",
+            "arrow-right",
+            "arrow-left",
+            "bow-tie",
+            "hourglass",
+            "circle",
+            "star",
+            "x",
+            "plus",
+            "asterisk",
+            "horizontal-bar",
+            "vertical-bar"
+          ]
+        },
+        {
+          "name": "chart:symbol-type",
+          "type": "",
+          "values": [
+            "none",
+            "automatic",
+            "named-symbol",
+            "image"
+          ]
+        },
+        {
+          "name": "chart:symbol-width",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "chart:text-overlap",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:three-dimensional",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:tick-mark-position",
+          "type": "",
+          "values": [
+            "at-labels",
+            "at-axis",
+            "at-labels-and-axis"
+          ]
+        },
+        {
+          "name": "chart:tick-marks-major-inner",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:tick-marks-major-outer",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:tick-marks-minor-inner",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:tick-marks-minor-outer",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:treat-empty-cells",
+          "type": "",
+          "values": [
+            "use-zero",
+            "leave-gap",
+            "ignore"
+          ]
+        },
+        {
+          "name": "chart:vertical",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "chart:visible",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:direction",
+          "type": "",
+          "values": [
+            "ltr",
+            "ttb"
+          ]
+        },
+        {
+          "name": "style:rotation-angle",
+          "type": "angle"
+        },
+        {
+          "name": "text:line-break",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "chart:label-separator",
+        "chart:symbol-image"
+      ],
+      "parents": [
+        "style:default-style",
+        "style:style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.22",
+          "title": "<style:chart-properties>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:column",
+      "types": [],
+      "attributes": [
+        {
+          "name": "fo:end-indent",
+          "type": "length"
+        },
+        {
+          "name": "fo:space-after",
+          "type": "length"
+        },
+        {
+          "name": "fo:space-before",
+          "type": "length"
+        },
+        {
+          "name": "fo:start-indent",
+          "type": "length"
+        },
+        {
+          "name": "style:rel-width",
+          "type": "relativeLength",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "style:columns"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.13",
+          "title": "<style:column>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:column-sep",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:color",
+          "type": "color"
+        },
+        {
+          "name": "style:height",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "style:style",
+          "type": "",
+          "values": [
+            "none",
+            "solid",
+            "dotted",
+            "dashed",
+            "dot-dashed"
+          ]
+        },
+        {
+          "name": "style:vertical-align",
+          "type": "",
+          "values": [
+            "top",
+            "middle",
+            "bottom"
+          ]
+        },
+        {
+          "name": "style:width",
+          "type": "length",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "style:columns"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.14",
+          "title": "<style:column-sep>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:columns",
+      "types": [],
+      "attributes": [
+        {
+          "name": "fo:column-count",
+          "type": "positiveInteger",
+          "required": true
+        },
+        {
+          "name": "fo:column-gap",
+          "type": "length"
+        }
+      ],
+      "children": [
+        "style:column",
+        "style:column-sep"
+      ],
+      "parents": [
+        "style:graphic-properties",
+        "style:page-layout-properties",
+        "style:section-properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.12",
+          "title": "<style:columns>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:default-page-layout",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "style:footer-style",
+        "style:header-style",
+        "style:page-layout-properties"
+      ],
+      "parents": [
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.8",
+          "title": "<style:default-page-layout>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:default-style",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:family",
+          "type": "",
+          "values": [
+            "text",
+            "paragraph",
+            "section",
+            "ruby",
+            "table",
+            "table-column",
+            "table-row",
+            "table-cell",
+            "graphic",
+            "presentation",
+            "drawing-page",
+            "chart"
+          ]
+        }
+      ],
+      "children": [
+        "style:chart-properties",
+        "style:drawing-page-properties",
+        "style:graphic-properties",
+        "style:paragraph-properties",
+        "style:ruby-properties",
+        "style:section-properties",
+        "style:table-cell-properties",
+        "style:table-column-properties",
+        "style:table-properties",
+        "style:table-row-properties",
+        "style:text-properties"
+      ],
+      "parents": [
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.4",
+          "title": "<style:default-style>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:drawing-page-properties",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:background-size",
+          "type": "",
+          "values": [
+            "full",
+            "border"
+          ]
+        },
+        {
+          "name": "draw:fill",
+          "type": "",
+          "values": [
+            "none",
+            "solid",
+            "bitmap",
+            "gradient",
+            "hatch"
+          ]
+        },
+        {
+          "name": "draw:fill-color",
+          "type": "color"
+        },
+        {
+          "name": "draw:fill-gradient-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:fill-hatch-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:fill-hatch-solid",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:fill-image-height",
+          "type": "length or percent"
+        },
+        {
+          "name": "draw:fill-image-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:fill-image-ref-point",
+          "type": "",
+          "values": [
+            "top-left",
+            "top",
+            "top-right",
+            "left",
+            "center",
+            "right",
+            "bottom-left",
+            "bottom",
+            "bottom-right"
+          ]
+        },
+        {
+          "name": "draw:fill-image-ref-point-x",
+          "type": "percent"
+        },
+        {
+          "name": "draw:fill-image-ref-point-y",
+          "type": "percent"
+        },
+        {
+          "name": "draw:fill-image-width",
+          "type": "length or percent"
+        },
+        {
+          "name": "draw:gradient-step-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "draw:opacity",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "draw:opacity-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:secondary-fill-color",
+          "type": "color"
+        },
+        {
+          "name": "draw:tile-repeat-offset",
+          "type": "zeroToHundredPercent",
+          "values": [
+            "horizontal",
+            "vertical"
+          ]
+        },
+        {
+          "name": "presentation:background-objects-visible",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:background-visible",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:display-date-time",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:display-footer",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:display-header",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:display-page-number",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "presentation:duration",
+          "type": "duration"
+        },
+        {
+          "name": "presentation:transition-speed",
+          "type": "",
+          "values": [
+            "slow",
+            "medium",
+            "fast"
+          ]
+        },
+        {
+          "name": "presentation:transition-style",
+          "type": "",
+          "values": [
+            "none",
+            "fade-from-left",
+            "fade-from-top",
+            "fade-from-right",
+            "fade-from-bottom",
+            "fade-from-upperleft",
+            "fade-from-upperright",
+            "fade-from-lowerleft",
+            "fade-from-lowerright",
+            "move-from-left",
+            "move-from-top",
+            "move-from-right",
+            "move-from-bottom",
+            "move-from-upperleft",
+            "move-from-upperright",
+            "move-from-lowerleft",
+            "move-from-lowerright",
+            "uncover-to-left",
+            "uncover-to-top",
+            "uncover-to-right",
+            "uncover-to-bottom",
+            "uncover-to-upperleft",
+            "uncover-to-upperright",
+            "uncover-to-lowerleft",
+            "uncover-to-lowerright",
+            "fade-to-center",
+            "fade-from-center",
+            "vertical-stripes",
+            "horizontal-stripes",
+            "clockwise",
+            "counterclockwise",
+            "open-vertical",
+            "open-horizontal",
+            "close-vertical",
+            "close-horizontal",
+            "wavyline-from-left",
+            "wavyline-from-top",
+            "wavyline-from-right",
+            "wavyline-from-bottom",
+            "spiralin-left",
+            "spiralin-right",
+            "spiralout-left",
+            "spiralout-right",
+            "roll-from-top",
+            "roll-from-left",
+            "roll-from-right",
+            "roll-from-bottom",
+            "stretch-from-left",
+            "stretch-from-top",
+            "stretch-from-right",
+            "stretch-from-bottom",
+            "vertical-lines",
+            "horizontal-lines",
+            "dissolve",
+            "random",
+            "vertical-checkerboard",
+            "horizontal-checkerboard",
+            "interlocking-horizontal-left",
+            "interlocking-horizontal-right",
+            "interlocking-vertical-top",
+            "interlocking-vertical-bottom",
+            "fly-away",
+            "open",
+            "close",
+            "melt"
+          ]
+        },
+        {
+          "name": "presentation:transition-type",
+          "type": "",
+          "values": [
+            "manual",
+            "automatic",
+            "semi-automatic"
+          ]
+        },
+        {
+          "name": "presentation:visibility",
+          "type": "",
+          "values": [
+            "visible",
+            "hidden"
+          ]
+        },
+        {
+          "name": "smil:direction",
+          "type": "",
+          "values": [
+            "forward",
+            "reverse"
+          ]
+        },
+        {
+          "name": "smil:fadeColor",
+          "type": "color"
+        },
+        {
+          "name": "smil:subtype",
+          "type": "string"
+        },
+        {
+          "name": "smil:type",
+          "type": "string"
+        },
+        {
+          "name": "style:repeat",
+          "type": "",
+          "values": [
+            "no-repeat",
+            "repeat",
+            "stretch"
+          ]
+        },
+        {
+          "name": "svg:fill-rule",
+          "type": "",
+          "values": [
+            "nonzero",
+            "evenodd"
+          ]
+        }
+      ],
+      "children": [
+        "presentation:sound"
+      ],
+      "parents": [
+        "style:default-style",
+        "style:style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.25",
+          "title": "<style:drawing-page-properties>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:drop-cap",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:distance",
+          "type": "length"
+        },
+        {
+          "name": "style:length",
+          "type": "positiveInteger",
+          "values": [
+            "word"
+          ]
+        },
+        {
+          "name": "style:lines",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "style:style-name",
+          "type": "styleNameRef"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "style:paragraph-properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.9",
+          "title": "<style:drop-cap>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:font-face",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:font-adornments",
+          "type": "string"
+        },
+        {
+          "name": "style:font-charset",
+          "type": "textEncoding"
+        },
+        {
+          "name": "style:font-family-generic",
+          "type": "",
+          "values": [
+            "roman",
+            "swiss",
+            "modern",
+            "decorative",
+            "script",
+            "system"
+          ]
+        },
+        {
+          "name": "style:font-pitch",
+          "type": "",
+          "values": [
+            "fixed",
+            "variable"
+          ]
+        },
+        {
+          "name": "style:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "svg:accent-height",
+          "type": "integer"
+        },
+        {
+          "name": "svg:alphabetic",
+          "type": "integer"
+        },
+        {
+          "name": "svg:ascent",
+          "type": "integer"
+        },
+        {
+          "name": "svg:bbox",
+          "type": "string"
+        },
+        {
+          "name": "svg:cap-height",
+          "type": "integer"
+        },
+        {
+          "name": "svg:descent",
+          "type": "integer"
+        },
+        {
+          "name": "svg:font-family",
+          "type": "string"
+        },
+        {
+          "name": "svg:font-size",
+          "type": "positiveLength"
+        },
+        {
+          "name": "svg:font-stretch",
+          "type": "",
+          "values": [
+            "normal",
+            "ultra-condensed",
+            "extra-condensed",
+            "condensed",
+            "semi-condensed",
+            "semi-expanded",
+            "expanded",
+            "extra-expanded",
+            "ultra-expanded"
+          ]
+        },
+        {
+          "name": "svg:font-style",
+          "type": "",
+          "values": [
+            "normal",
+            "italic",
+            "oblique"
+          ]
+        },
+        {
+          "name": "svg:font-variant",
+          "type": "",
+          "values": [
+            "normal",
+            "small-caps"
+          ]
+        },
+        {
+          "name": "svg:font-weight",
+          "type": "",
+          "values": [
+            "normal",
+            "bold",
+            "100",
+            "200",
+            "300",
+            "400",
+            "500",
+            "600",
+            "700",
+            "800",
+            "900"
+          ]
+        },
+        {
+          "name": "svg:hanging",
+          "type": "integer"
+        },
+        {
+          "name": "svg:ideographic",
+          "type": "integer"
+        },
+        {
+          "name": "svg:mathematical",
+          "type": "integer"
+        },
+        {
+          "name": "svg:overline-position",
+          "type": "integer"
+        },
+        {
+          "name": "svg:overline-thickness",
+          "type": "integer"
+        },
+        {
+          "name": "svg:panose-1",
+          "type": "string"
+        },
+        {
+          "name": "svg:slope",
+          "type": "integer"
+        },
+        {
+          "name": "svg:stemh",
+          "type": "integer"
+        },
+        {
+          "name": "svg:stemv",
+          "type": "integer"
+        },
+        {
+          "name": "svg:strikethrough-position",
+          "type": "integer"
+        },
+        {
+          "name": "svg:strikethrough-thickness",
+          "type": "integer"
+        },
+        {
+          "name": "svg:underline-position",
+          "type": "integer"
+        },
+        {
+          "name": "svg:underline-thickness",
+          "type": "integer"
+        },
+        {
+          "name": "svg:unicode-range",
+          "type": "string"
+        },
+        {
+          "name": "svg:units-per-em",
+          "type": "integer"
+        },
+        {
+          "name": "svg:v-alphabetic",
+          "type": "integer"
+        },
+        {
+          "name": "svg:v-hanging",
+          "type": "integer"
+        },
+        {
+          "name": "svg:v-ideographic",
+          "type": "integer"
+        },
+        {
+          "name": "svg:v-mathematical",
+          "type": "integer"
+        },
+        {
+          "name": "svg:widths",
+          "type": "string"
+        },
+        {
+          "name": "svg:x-height",
+          "type": "integer"
+        }
+      ],
+      "children": [
+        "svg:definition-src",
+        "svg:font-face-src"
+      ],
+      "parents": [
+        "office:font-face-decls"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.23",
+          "title": "<style:font-face>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:footer",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:display",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "style:region-center",
+        "style:region-left",
+        "style:region-right",
+        "table:table",
+        "text:alphabetical-index",
+        "text:alphabetical-index-auto-mark-file",
+        "text:bibliography",
+        "text:change",
+        "text:change-end",
+        "text:change-start",
+        "text:dde-connection-decls",
+        "text:h",
+        "text:illustration-index",
+        "text:index-title",
+        "text:list",
+        "text:object-index",
+        "text:p",
+        "text:section",
+        "text:sequence-decls",
+        "text:table-index",
+        "text:table-of-content",
+        "text:tracked-changes",
+        "text:user-field-decls",
+        "text:user-index",
+        "text:variable-decls"
+      ],
+      "parents": [
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.12",
+          "title": "<style:footer>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:footer-first",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:display",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "style:region-center",
+        "style:region-left",
+        "style:region-right",
+        "table:table",
+        "text:alphabetical-index",
+        "text:alphabetical-index-auto-mark-file",
+        "text:bibliography",
+        "text:change",
+        "text:change-end",
+        "text:change-start",
+        "text:dde-connection-decls",
+        "text:h",
+        "text:illustration-index",
+        "text:index-title",
+        "text:list",
+        "text:object-index",
+        "text:p",
+        "text:section",
+        "text:sequence-decls",
+        "text:table-index",
+        "text:table-of-content",
+        "text:tracked-changes",
+        "text:user-field-decls",
+        "text:user-index",
+        "text:variable-decls"
+      ],
+      "parents": [
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.13",
+          "title": "<style:footer-first>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:footer-left",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:display",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "style:region-center",
+        "style:region-left",
+        "style:region-right",
+        "table:table",
+        "text:alphabetical-index",
+        "text:alphabetical-index-auto-mark-file",
+        "text:bibliography",
+        "text:change",
+        "text:change-end",
+        "text:change-start",
+        "text:dde-connection-decls",
+        "text:h",
+        "text:illustration-index",
+        "text:index-title",
+        "text:list",
+        "text:object-index",
+        "text:p",
+        "text:section",
+        "text:sequence-decls",
+        "text:table-index",
+        "text:table-of-content",
+        "text:tracked-changes",
+        "text:user-field-decls",
+        "text:user-index",
+        "text:variable-decls"
+      ],
+      "parents": [
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.15",
+          "title": "<style:footer-left>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:footer-style",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "style:header-footer-properties"
+      ],
+      "parents": [
+        "style:default-page-layout",
+        "style:page-layout"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.7",
+          "title": "<style:footer-style>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:footnote-sep",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:adjustment",
+          "type": "",
+          "values": [
+            "left",
+            "center",
+            "right"
+          ]
+        },
+        {
+          "name": "style:color",
+          "type": "color"
+        },
+        {
+          "name": "style:distance-after-sep",
+          "type": "length"
+        },
+        {
+          "name": "style:distance-before-sep",
+          "type": "length"
+        },
+        {
+          "name": "style:line-style",
+          "type": "",
+          "values": [
+            "none",
+            "solid",
+            "dotted",
+            "dash",
+            "long-dash",
+            "dot-dash",
+            "dot-dot-dash",
+            "wave"
+          ]
+        },
+        {
+          "name": "style:rel-width",
+          "type": "percent"
+        },
+        {
+          "name": "style:width",
+          "type": "length"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "style:page-layout-properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.4",
+          "title": "<style:footnote-sep>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:graphic-properties",
+      "types": [],
+      "attributes": [
+        {
+          "name": "dr3d:ambient-color",
+          "type": "color"
+        },
+        {
+          "name": "dr3d:back-scale",
+          "type": "percent"
+        },
+        {
+          "name": "dr3d:backface-culling",
+          "type": "",
+          "values": [
+            "enabled",
+            "disabled"
+          ]
+        },
+        {
+          "name": "dr3d:close-back",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "dr3d:close-front",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "dr3d:depth",
+          "type": "length"
+        },
+        {
+          "name": "dr3d:diffuse-color",
+          "type": "color"
+        },
+        {
+          "name": "dr3d:edge-rounding",
+          "type": "percent"
+        },
+        {
+          "name": "dr3d:edge-rounding-mode",
+          "type": "",
+          "values": [
+            "correct",
+            "attractive"
+          ]
+        },
+        {
+          "name": "dr3d:emissive-color",
+          "type": "color"
+        },
+        {
+          "name": "dr3d:end-angle",
+          "type": "angle"
+        },
+        {
+          "name": "dr3d:horizontal-segments",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "dr3d:lighting-mode",
+          "type": "",
+          "values": [
+            "standard",
+            "double-sided"
+          ]
+        },
+        {
+          "name": "dr3d:normals-direction",
+          "type": "",
+          "values": [
+            "normal",
+            "inverse"
+          ]
+        },
+        {
+          "name": "dr3d:normals-kind",
+          "type": "",
+          "values": [
+            "object",
+            "flat",
+            "sphere"
+          ]
+        },
+        {
+          "name": "dr3d:shadow",
+          "type": "",
+          "values": [
+            "visible",
+            "hidden"
+          ]
+        },
+        {
+          "name": "dr3d:shininess",
+          "type": "percent"
+        },
+        {
+          "name": "dr3d:specular-color",
+          "type": "color"
+        },
+        {
+          "name": "dr3d:texture-filter",
+          "type": "",
+          "values": [
+            "enabled",
+            "disabled"
+          ]
+        },
+        {
+          "name": "dr3d:texture-generation-mode-x",
+          "type": "",
+          "values": [
+            "object",
+            "parallel",
+            "sphere"
+          ]
+        },
+        {
+          "name": "dr3d:texture-generation-mode-y",
+          "type": "",
+          "values": [
+            "object",
+            "parallel",
+            "sphere"
+          ]
+        },
+        {
+          "name": "dr3d:texture-kind",
+          "type": "",
+          "values": [
+            "luminance",
+            "intensity",
+            "color"
+          ]
+        },
+        {
+          "name": "dr3d:texture-mode",
+          "type": "",
+          "values": [
+            "replace",
+            "modulate",
+            "blend"
+          ]
+        },
+        {
+          "name": "dr3d:vertical-segments",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "draw:auto-grow-height",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:auto-grow-width",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:blue",
+          "type": "signedZeroToHundredPercent"
+        },
+        {
+          "name": "draw:caption-angle",
+          "type": "angle"
+        },
+        {
+          "name": "draw:caption-angle-type",
+          "type": "",
+          "values": [
+            "fixed",
+            "free"
+          ]
+        },
+        {
+          "name": "draw:caption-escape",
+          "type": "length or percent"
+        },
+        {
+          "name": "draw:caption-escape-direction",
+          "type": "",
+          "values": [
+            "horizontal",
+            "vertical",
+            "auto"
+          ]
+        },
+        {
+          "name": "draw:caption-fit-line-length",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:caption-gap",
+          "type": "length"
+        },
+        {
+          "name": "draw:caption-line-length",
+          "type": "length"
+        },
+        {
+          "name": "draw:caption-type",
+          "type": "",
+          "values": [
+            "straight-line",
+            "angled-line",
+            "angled-connector-line"
+          ]
+        },
+        {
+          "name": "draw:color-inversion",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:color-mode",
+          "type": "",
+          "values": [
+            "greyscale",
+            "mono",
+            "watermark",
+            "standard"
+          ]
+        },
+        {
+          "name": "draw:contrast",
+          "type": "percent"
+        },
+        {
+          "name": "draw:decimal-places",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "draw:draw-aspect",
+          "type": "",
+          "values": [
+            "content",
+            "thumbnail",
+            "icon",
+            "print-view"
+          ]
+        },
+        {
+          "name": "draw:end-guide",
+          "type": "length"
+        },
+        {
+          "name": "draw:end-line-spacing-horizontal",
+          "type": "length"
+        },
+        {
+          "name": "draw:end-line-spacing-vertical",
+          "type": "length"
+        },
+        {
+          "name": "draw:fill",
+          "type": "",
+          "values": [
+            "none",
+            "solid",
+            "bitmap",
+            "gradient",
+            "hatch"
+          ]
+        },
+        {
+          "name": "draw:fill-color",
+          "type": "color"
+        },
+        {
+          "name": "draw:fill-gradient-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:fill-hatch-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:fill-hatch-solid",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:fill-image-height",
+          "type": "length or percent"
+        },
+        {
+          "name": "draw:fill-image-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:fill-image-ref-point",
+          "type": "",
+          "values": [
+            "top-left",
+            "top",
+            "top-right",
+            "left",
+            "center",
+            "right",
+            "bottom-left",
+            "bottom",
+            "bottom-right"
+          ]
+        },
+        {
+          "name": "draw:fill-image-ref-point-x",
+          "type": "percent"
+        },
+        {
+          "name": "draw:fill-image-ref-point-y",
+          "type": "percent"
+        },
+        {
+          "name": "draw:fill-image-width",
+          "type": "length or percent"
+        },
+        {
+          "name": "draw:fit-to-contour",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:fit-to-size",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:frame-display-border",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:frame-display-scrollbar",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:frame-margin-horizontal",
+          "type": "nonNegativePixelLength"
+        },
+        {
+          "name": "draw:frame-margin-vertical",
+          "type": "nonNegativePixelLength"
+        },
+        {
+          "name": "draw:gamma",
+          "type": "percent"
+        },
+        {
+          "name": "draw:gradient-step-count",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "draw:green",
+          "type": "signedZeroToHundredPercent"
+        },
+        {
+          "name": "draw:guide-distance",
+          "type": "length"
+        },
+        {
+          "name": "draw:guide-overhang",
+          "type": "length"
+        },
+        {
+          "name": "draw:image-opacity",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "draw:line-distance",
+          "type": "length"
+        },
+        {
+          "name": "draw:luminance",
+          "type": "signedZeroToHundredPercent"
+        },
+        {
+          "name": "draw:marker-end",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:marker-end-center",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:marker-end-width",
+          "type": "length"
+        },
+        {
+          "name": "draw:marker-start",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:marker-start-center",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:marker-start-width",
+          "type": "length"
+        },
+        {
+          "name": "draw:measure-align",
+          "type": "",
+          "values": [
+            "automatic",
+            "left-outside",
+            "inside",
+            "right-outside"
+          ]
+        },
+        {
+          "name": "draw:measure-vertical-align",
+          "type": "",
+          "values": [
+            "automatic",
+            "above",
+            "below",
+            "center"
+          ]
+        },
+        {
+          "name": "draw:ole-draw-aspect",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "draw:opacity",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "draw:opacity-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:parallel",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:placing",
+          "type": "",
+          "values": [
+            "below",
+            "above"
+          ]
+        },
+        {
+          "name": "draw:red",
+          "type": "signedZeroToHundredPercent"
+        },
+        {
+          "name": "draw:secondary-fill-color",
+          "type": "color"
+        },
+        {
+          "name": "draw:shadow",
+          "type": "",
+          "values": [
+            "visible",
+            "hidden"
+          ]
+        },
+        {
+          "name": "draw:shadow-color",
+          "type": "color"
+        },
+        {
+          "name": "draw:shadow-offset-x",
+          "type": "length"
+        },
+        {
+          "name": "draw:shadow-offset-y",
+          "type": "length"
+        },
+        {
+          "name": "draw:shadow-opacity",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "draw:show-unit",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "draw:start-guide",
+          "type": "length"
+        },
+        {
+          "name": "draw:start-line-spacing-horizontal",
+          "type": "length"
+        },
+        {
+          "name": "draw:start-line-spacing-vertical",
+          "type": "length"
+        },
+        {
+          "name": "draw:stroke",
+          "type": "",
+          "values": [
+            "none",
+            "dash",
+            "solid"
+          ]
+        },
+        {
+          "name": "draw:stroke-dash",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "draw:stroke-dash-names",
+          "type": "styleNameRefs"
+        },
+        {
+          "name": "draw:stroke-linejoin",
+          "type": "",
+          "values": [
+            "miter",
+            "round",
+            "bevel",
+            "middle",
+            "none"
+          ]
+        },
+        {
+          "name": "draw:symbol-color",
+          "type": "color"
+        },
+        {
+          "name": "draw:textarea-horizontal-align",
+          "type": "",
+          "values": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        {
+          "name": "draw:textarea-vertical-align",
+          "type": "",
+          "values": [
+            "top",
+            "middle",
+            "bottom",
+            "justify"
+          ]
+        },
+        {
+          "name": "draw:tile-repeat-offset",
+          "type": "zeroToHundredPercent",
+          "values": [
+            "horizontal",
+            "vertical"
+          ]
+        },
+        {
+          "name": "draw:unit",
+          "type": "",
+          "values": [
+            "automatic",
+            "mm",
+            "cm",
+            "m",
+            "km",
+            "pt",
+            "pc",
+            "inch",
+            "ft",
+            "mi"
+          ]
+        },
+        {
+          "name": "draw:visible-area-height",
+          "type": "positiveLength"
+        },
+        {
+          "name": "draw:visible-area-left",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "draw:visible-area-top",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "draw:visible-area-width",
+          "type": "positiveLength"
+        },
+        {
+          "name": "draw:wrap-influence-on-position",
+          "type": "",
+          "values": [
+            "iterative",
+            "once-concurrent",
+            "once-successive"
+          ]
+        },
+        {
+          "name": "fo:background-color",
+          "type": "color",
+          "values": [
+            "transparent"
+          ]
+        },
+        {
+          "name": "fo:border",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-bottom",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-left",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-right",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-top",
+          "type": "string"
+        },
+        {
+          "name": "fo:clip",
+          "type": "clipShape",
+          "values": [
+            "auto"
+          ]
+        },
+        {
+          "name": "fo:margin",
+          "type": "nonNegativeLength or percent"
+        },
+        {
+          "name": "fo:margin-bottom",
+          "type": "nonNegativeLength or percent"
+        },
+        {
+          "name": "fo:margin-left",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:margin-right",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:margin-top",
+          "type": "nonNegativeLength or percent"
+        },
+        {
+          "name": "fo:max-height",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:max-width",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:min-height",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:min-width",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:padding",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-bottom",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-left",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-right",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-top",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:wrap-option",
+          "type": "",
+          "values": [
+            "no-wrap",
+            "wrap"
+          ]
+        },
+        {
+          "name": "style:background-transparency",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "style:border-line-width",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-bottom",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-left",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-right",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-top",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:editable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:flow-with-text",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:horizontal-pos",
+          "type": "",
+          "values": [
+            "left",
+            "center",
+            "right",
+            "from-left",
+            "inside",
+            "outside",
+            "from-inside"
+          ]
+        },
+        {
+          "name": "style:horizontal-rel",
+          "type": "",
+          "values": [
+            "page",
+            "page-content",
+            "page-start-margin",
+            "page-end-margin",
+            "frame",
+            "frame-content",
+            "frame-start-margin",
+            "frame-end-margin",
+            "paragraph",
+            "paragraph-content",
+            "paragraph-start-margin",
+            "paragraph-end-margin",
+            "char"
+          ]
+        },
+        {
+          "name": "style:mirror",
+          "type": "",
+          "values": [
+            "none",
+            "vertical",
+            "horizontal",
+            "horizontal-on-odd",
+            "horizontal-on-even"
+          ]
+        },
+        {
+          "name": "style:number-wrapped-paragraphs",
+          "type": "positiveInteger",
+          "values": [
+            "no-limit"
+          ]
+        },
+        {
+          "name": "style:overflow-behavior",
+          "type": "",
+          "values": [
+            "clip",
+            "auto-create-new-frame"
+          ]
+        },
+        {
+          "name": "style:print-content",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:protect",
+          "type": "",
+          "values": [
+            "none",
+            "content",
+            "position",
+            "size"
+          ]
+        },
+        {
+          "name": "style:rel-height",
+          "type": "percent",
+          "values": [
+            "scale",
+            "scale-min"
+          ]
+        },
+        {
+          "name": "style:rel-width",
+          "type": "percent",
+          "values": [
+            "scale",
+            "scale-min"
+          ]
+        },
+        {
+          "name": "style:repeat",
+          "type": "",
+          "values": [
+            "no-repeat",
+            "repeat",
+            "stretch"
+          ]
+        },
+        {
+          "name": "style:run-through",
+          "type": "",
+          "values": [
+            "foreground",
+            "background"
+          ]
+        },
+        {
+          "name": "style:shadow",
+          "type": "string",
+          "values": [
+            "none"
+          ]
+        },
+        {
+          "name": "style:shrink-to-fit",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:vertical-pos",
+          "type": "",
+          "values": [
+            "top",
+            "middle",
+            "bottom",
+            "from-top",
+            "below"
+          ]
+        },
+        {
+          "name": "style:vertical-rel",
+          "type": "",
+          "values": [
+            "page",
+            "page-content",
+            "frame",
+            "frame-content",
+            "paragraph",
+            "paragraph-content",
+            "char",
+            "line",
+            "baseline",
+            "text"
+          ]
+        },
+        {
+          "name": "style:wrap",
+          "type": "",
+          "values": [
+            "none",
+            "left",
+            "right",
+            "parallel",
+            "dynamic",
+            "run-through",
+            "biggest"
+          ]
+        },
+        {
+          "name": "style:wrap-contour",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:wrap-contour-mode",
+          "type": "",
+          "values": [
+            "full",
+            "outside"
+          ]
+        },
+        {
+          "name": "style:wrap-dynamic-threshold",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "style:writing-mode",
+          "type": "",
+          "values": [
+            "lr-tb",
+            "rl-tb",
+            "tb-rl",
+            "tb-lr",
+            "lr",
+            "rl",
+            "tb",
+            "page"
+          ]
+        },
+        {
+          "name": "svg:fill-rule",
+          "type": "",
+          "values": [
+            "nonzero",
+            "evenodd"
+          ]
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        },
+        {
+          "name": "svg:stroke-color",
+          "type": "color"
+        },
+        {
+          "name": "svg:stroke-linecap",
+          "type": "",
+          "values": [
+            "butt",
+            "square",
+            "round"
+          ]
+        },
+        {
+          "name": "svg:stroke-opacity",
+          "type": "double or zeroToHundredPercent"
+        },
+        {
+          "name": "svg:stroke-width",
+          "type": "length"
+        },
+        {
+          "name": "svg:width",
+          "type": "length"
+        },
+        {
+          "name": "svg:x",
+          "type": "length"
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "text:anchor-page-number",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "text:anchor-type",
+          "type": "",
+          "values": [
+            "page",
+            "frame",
+            "paragraph",
+            "char",
+            "as-char"
+          ]
+        },
+        {
+          "name": "text:animation",
+          "type": "",
+          "values": [
+            "none",
+            "scroll",
+            "alternate",
+            "slide"
+          ]
+        },
+        {
+          "name": "text:animation-delay",
+          "type": "duration"
+        },
+        {
+          "name": "text:animation-direction",
+          "type": "",
+          "values": [
+            "left",
+            "right",
+            "up",
+            "down"
+          ]
+        },
+        {
+          "name": "text:animation-repeat",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "text:animation-start-inside",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:animation-steps",
+          "type": "length"
+        },
+        {
+          "name": "text:animation-stop-inside",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "style:background-image",
+        "style:columns",
+        "text:list-style"
+      ],
+      "parents": [
+        "style:default-style",
+        "style:style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.21",
+          "title": "<style:graphic-properties>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:handout-master",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "presentation:presentation-page-layout-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "presentation:use-date-time-name",
+          "type": "string"
+        },
+        {
+          "name": "presentation:use-footer-name",
+          "type": "string"
+        },
+        {
+          "name": "presentation:use-header-name",
+          "type": "string"
+        },
+        {
+          "name": "style:page-layout-name",
+          "type": "styleNameRef",
+          "required": true
+        }
+      ],
+      "children": [
+        "dr3d:scene",
+        "draw:a",
+        "draw:caption",
+        "draw:circle",
+        "draw:connector",
+        "draw:control",
+        "draw:custom-shape",
+        "draw:ellipse",
+        "draw:frame",
+        "draw:g",
+        "draw:line",
+        "draw:measure",
+        "draw:page-thumbnail",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon"
+      ],
+      "parents": [
+        "office:master-styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "10.2.1",
+          "title": "<style:handout-master>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:header",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:display",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "style:region-center",
+        "style:region-left",
+        "style:region-right",
+        "table:table",
+        "text:alphabetical-index",
+        "text:alphabetical-index-auto-mark-file",
+        "text:bibliography",
+        "text:change",
+        "text:change-end",
+        "text:change-start",
+        "text:dde-connection-decls",
+        "text:h",
+        "text:illustration-index",
+        "text:index-title",
+        "text:list",
+        "text:object-index",
+        "text:p",
+        "text:section",
+        "text:sequence-decls",
+        "text:table-index",
+        "text:table-of-content",
+        "text:tracked-changes",
+        "text:user-field-decls",
+        "text:user-index",
+        "text:variable-decls"
+      ],
+      "parents": [
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.10",
+          "title": "<style:header>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:header-first",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:display",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "style:region-center",
+        "style:region-left",
+        "style:region-right",
+        "table:table",
+        "text:alphabetical-index",
+        "text:alphabetical-index-auto-mark-file",
+        "text:bibliography",
+        "text:change",
+        "text:change-end",
+        "text:change-start",
+        "text:dde-connection-decls",
+        "text:h",
+        "text:illustration-index",
+        "text:index-title",
+        "text:list",
+        "text:object-index",
+        "text:p",
+        "text:section",
+        "text:sequence-decls",
+        "text:table-index",
+        "text:table-of-content",
+        "text:tracked-changes",
+        "text:user-field-decls",
+        "text:user-index",
+        "text:variable-decls"
+      ],
+      "parents": [
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.11",
+          "title": "<style:header-first>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:header-footer-properties",
+      "types": [],
+      "attributes": [
+        {
+          "name": "fo:background-color",
+          "type": "color",
+          "values": [
+            "transparent"
+          ]
+        },
+        {
+          "name": "fo:border",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-bottom",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-left",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-right",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-top",
+          "type": "string"
+        },
+        {
+          "name": "fo:margin",
+          "type": "nonNegativeLength or percent"
+        },
+        {
+          "name": "fo:margin-bottom",
+          "type": "nonNegativeLength or percent"
+        },
+        {
+          "name": "fo:margin-left",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:margin-right",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:margin-top",
+          "type": "nonNegativeLength or percent"
+        },
+        {
+          "name": "fo:min-height",
+          "type": "length"
+        },
+        {
+          "name": "fo:padding",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-bottom",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-left",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-right",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-top",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "style:border-line-width",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-bottom",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-left",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-right",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-top",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:dynamic-spacing",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:shadow",
+          "type": "string",
+          "values": [
+            "none"
+          ]
+        },
+        {
+          "name": "svg:height",
+          "type": "length"
+        }
+      ],
+      "children": [
+        "style:background-image"
+      ],
+      "parents": [
+        "style:footer-style",
+        "style:header-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.5",
+          "title": "<style:header-footer-properties>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:header-left",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:display",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "style:region-center",
+        "style:region-left",
+        "style:region-right",
+        "table:table",
+        "text:alphabetical-index",
+        "text:alphabetical-index-auto-mark-file",
+        "text:bibliography",
+        "text:change",
+        "text:change-end",
+        "text:change-start",
+        "text:dde-connection-decls",
+        "text:h",
+        "text:illustration-index",
+        "text:index-title",
+        "text:list",
+        "text:object-index",
+        "text:p",
+        "text:section",
+        "text:sequence-decls",
+        "text:table-index",
+        "text:table-of-content",
+        "text:tracked-changes",
+        "text:user-field-decls",
+        "text:user-index",
+        "text:variable-decls"
+      ],
+      "parents": [
+        "style:master-page"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.14",
+          "title": "<style:header-left>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:header-style",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "style:header-footer-properties"
+      ],
+      "parents": [
+        "style:default-page-layout",
+        "style:page-layout"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.6",
+          "title": "<style:header-style>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:list-level-label-alignment",
+      "types": [],
+      "attributes": [
+        {
+          "name": "fo:margin-left",
+          "type": "length"
+        },
+        {
+          "name": "fo:text-indent",
+          "type": "length"
+        },
+        {
+          "name": "text:label-followed-by",
+          "type": "",
+          "required": true,
+          "values": [
+            "listtab",
+            "space",
+            "nothing"
+          ]
+        },
+        {
+          "name": "text:list-tab-stop-position",
+          "type": "length"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "style:list-level-properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.20",
+          "title": "<style:list-level-label-alignment>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:list-level-properties",
+      "types": [],
+      "attributes": [
+        {
+          "name": "fo:height",
+          "type": "positiveLength"
+        },
+        {
+          "name": "fo:text-align",
+          "type": "",
+          "values": [
+            "start",
+            "end",
+            "left",
+            "right",
+            "center",
+            "justify"
+          ]
+        },
+        {
+          "name": "fo:width",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:font-name",
+          "type": "string"
+        },
+        {
+          "name": "style:vertical-pos",
+          "type": "",
+          "values": [
+            "top",
+            "middle",
+            "bottom",
+            "from-top",
+            "below"
+          ]
+        },
+        {
+          "name": "style:vertical-rel",
+          "type": "",
+          "values": [
+            "page",
+            "page-content",
+            "frame",
+            "frame-content",
+            "paragraph",
+            "paragraph-content",
+            "char",
+            "line",
+            "baseline",
+            "text"
+          ]
+        },
+        {
+          "name": "svg:y",
+          "type": "length"
+        },
+        {
+          "name": "text:list-level-position-and-space-mode",
+          "type": "",
+          "values": [
+            "label-width-and-position",
+            "label-alignment"
+          ]
+        },
+        {
+          "name": "text:min-label-distance",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "text:min-label-width",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "text:space-before",
+          "type": "length"
+        }
+      ],
+      "children": [
+        "style:list-level-label-alignment"
+      ],
+      "parents": [
+        "text:list-level-style-bullet",
+        "text:list-level-style-image",
+        "text:list-level-style-number",
+        "text:outline-level-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.19",
+          "title": "<style:list-level-properties>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:map",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:apply-style-name",
+          "type": "styleNameRef",
+          "required": true
+        },
+        {
+          "name": "style:base-cell-address",
+          "type": "cellAddress"
+        },
+        {
+          "name": "style:condition",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:boolean-style",
+        "number:currency-style",
+        "number:date-style",
+        "number:number-style",
+        "number:percentage-style",
+        "number:text-style",
+        "number:time-style",
+        "style:style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.3",
+          "title": "<style:map>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:master-page",
+      "types": [],
+      "attributes": [
+        {
+          "name": "draw:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "style:display-name",
+          "type": "string"
+        },
+        {
+          "name": "style:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "style:next-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "style:page-layout-name",
+          "type": "styleNameRef",
+          "required": true
+        }
+      ],
+      "children": [
+        "anim:animate",
+        "anim:animateColor",
+        "anim:animateMotion",
+        "anim:animateTransform",
+        "anim:audio",
+        "anim:command",
+        "anim:iterate",
+        "anim:par",
+        "anim:seq",
+        "anim:set",
+        "anim:transitionFilter",
+        "dr3d:scene",
+        "draw:a",
+        "draw:caption",
+        "draw:circle",
+        "draw:connector",
+        "draw:control",
+        "draw:custom-shape",
+        "draw:ellipse",
+        "draw:frame",
+        "draw:g",
+        "draw:layer-set",
+        "draw:line",
+        "draw:measure",
+        "draw:page-thumbnail",
+        "draw:path",
+        "draw:polygon",
+        "draw:polyline",
+        "draw:rect",
+        "draw:regular-polygon",
+        "office:forms",
+        "presentation:notes",
+        "style:footer",
+        "style:footer-first",
+        "style:footer-left",
+        "style:header",
+        "style:header-first",
+        "style:header-left"
+      ],
+      "parents": [
+        "office:master-styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.9",
+          "title": "<style:master-page>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:page-layout",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "style:page-usage",
+          "type": "",
+          "values": [
+            "all",
+            "left",
+            "right",
+            "mirrored"
+          ]
+        }
+      ],
+      "children": [
+        "style:footer-style",
+        "style:header-style",
+        "style:page-layout-properties"
+      ],
+      "parents": [
+        "office:automatic-styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.5",
+          "title": "<style:page-layout>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:page-layout-properties",
+      "types": [],
+      "attributes": [
+        {
+          "name": "fo:background-color",
+          "type": "color",
+          "values": [
+            "transparent"
+          ]
+        },
+        {
+          "name": "fo:border",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-bottom",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-left",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-right",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-top",
+          "type": "string"
+        },
+        {
+          "name": "fo:margin",
+          "type": "nonNegativeLength or percent"
+        },
+        {
+          "name": "fo:margin-bottom",
+          "type": "nonNegativeLength or percent"
+        },
+        {
+          "name": "fo:margin-left",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:margin-right",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:margin-top",
+          "type": "nonNegativeLength or percent"
+        },
+        {
+          "name": "fo:padding",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-bottom",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-left",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-right",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-top",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:page-height",
+          "type": "length"
+        },
+        {
+          "name": "fo:page-width",
+          "type": "length"
+        },
+        {
+          "name": "style:border-line-width",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-bottom",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-left",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-right",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-top",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:first-page-number",
+          "type": "positiveInteger",
+          "values": [
+            "continue"
+          ]
+        },
+        {
+          "name": "style:footnote-max-height",
+          "type": "length"
+        },
+        {
+          "name": "style:layout-grid-base-height",
+          "type": "length"
+        },
+        {
+          "name": "style:layout-grid-base-width",
+          "type": "length"
+        },
+        {
+          "name": "style:layout-grid-color",
+          "type": "color"
+        },
+        {
+          "name": "style:layout-grid-display",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:layout-grid-lines",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "style:layout-grid-mode",
+          "type": "",
+          "values": [
+            "none",
+            "line",
+            "both"
+          ]
+        },
+        {
+          "name": "style:layout-grid-print",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:layout-grid-ruby-below",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:layout-grid-ruby-height",
+          "type": "length"
+        },
+        {
+          "name": "style:layout-grid-snap-to",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:layout-grid-standard-mode",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:num-format",
+          "type": "string",
+          "values": [
+            "1",
+            "i",
+            "I",
+            "a",
+            "A"
+          ]
+        },
+        {
+          "name": "style:num-letter-sync",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:num-prefix",
+          "type": "string"
+        },
+        {
+          "name": "style:num-suffix",
+          "type": "string"
+        },
+        {
+          "name": "style:paper-tray-name",
+          "type": "string",
+          "values": [
+            "default"
+          ]
+        },
+        {
+          "name": "style:print",
+          "type": "",
+          "values": [
+            "headers",
+            "grid",
+            "annotations",
+            "objects",
+            "charts",
+            "drawings",
+            "formulas",
+            "zero-values"
+          ]
+        },
+        {
+          "name": "style:print-orientation",
+          "type": "",
+          "values": [
+            "portrait",
+            "landscape"
+          ]
+        },
+        {
+          "name": "style:print-page-order",
+          "type": "",
+          "values": [
+            "ttb",
+            "ltr"
+          ]
+        },
+        {
+          "name": "style:register-truth-ref-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "style:scale-to",
+          "type": "percent"
+        },
+        {
+          "name": "style:scale-to-X",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "style:scale-to-Y",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "style:scale-to-pages",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "style:shadow",
+          "type": "string",
+          "values": [
+            "none"
+          ]
+        },
+        {
+          "name": "style:table-centering",
+          "type": "",
+          "values": [
+            "horizontal",
+            "vertical",
+            "both",
+            "none"
+          ]
+        },
+        {
+          "name": "style:writing-mode",
+          "type": "",
+          "values": [
+            "lr-tb",
+            "rl-tb",
+            "tb-rl",
+            "tb-lr",
+            "lr",
+            "rl",
+            "tb",
+            "page"
+          ]
+        }
+      ],
+      "children": [
+        "style:background-image",
+        "style:columns",
+        "style:footnote-sep"
+      ],
+      "parents": [
+        "style:default-page-layout",
+        "style:page-layout"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.2",
+          "title": "<style:page-layout-properties>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:paragraph-properties",
+      "types": [],
+      "attributes": [
+        {
+          "name": "fo:background-color",
+          "type": "color",
+          "values": [
+            "transparent"
+          ]
+        },
+        {
+          "name": "fo:border",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-bottom",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-left",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-right",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-top",
+          "type": "string"
+        },
+        {
+          "name": "fo:break-after",
+          "type": "",
+          "values": [
+            "auto",
+            "column",
+            "page"
+          ]
+        },
+        {
+          "name": "fo:break-before",
+          "type": "",
+          "values": [
+            "auto",
+            "column",
+            "page"
+          ]
+        },
+        {
+          "name": "fo:hyphenation-keep",
+          "type": "",
+          "values": [
+            "auto",
+            "page"
+          ]
+        },
+        {
+          "name": "fo:hyphenation-ladder-count",
+          "type": "positiveInteger",
+          "values": [
+            "no-limit"
+          ]
+        },
+        {
+          "name": "fo:keep-together",
+          "type": "",
+          "values": [
+            "auto",
+            "always"
+          ]
+        },
+        {
+          "name": "fo:keep-with-next",
+          "type": "",
+          "values": [
+            "auto",
+            "always"
+          ]
+        },
+        {
+          "name": "fo:line-height",
+          "type": "nonNegativeLength or percent",
+          "values": [
+            "normal"
+          ]
+        },
+        {
+          "name": "fo:margin",
+          "type": "nonNegativeLength or percent"
+        },
+        {
+          "name": "fo:margin-bottom",
+          "type": "nonNegativeLength or percent"
+        },
+        {
+          "name": "fo:margin-left",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:margin-right",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:margin-top",
+          "type": "nonNegativeLength or percent"
+        },
+        {
+          "name": "fo:orphans",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "fo:padding",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-bottom",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-left",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-right",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-top",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:text-align",
+          "type": "",
+          "values": [
+            "start",
+            "end",
+            "left",
+            "right",
+            "center",
+            "justify"
+          ]
+        },
+        {
+          "name": "fo:text-align-last",
+          "type": "",
+          "values": [
+            "start",
+            "center",
+            "justify"
+          ]
+        },
+        {
+          "name": "fo:text-indent",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:widows",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "style:auto-text-indent",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:background-transparency",
+          "type": "zeroToHundredPercent"
+        },
+        {
+          "name": "style:border-line-width",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-bottom",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-left",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-right",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-top",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:contextual-spacing",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:font-independent-line-spacing",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:join-border",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:justify-single-word",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:line-break",
+          "type": "",
+          "values": [
+            "normal",
+            "strict"
+          ]
+        },
+        {
+          "name": "style:line-height-at-least",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "style:line-spacing",
+          "type": "length"
+        },
+        {
+          "name": "style:page-number",
+          "type": "nonNegativeInteger",
+          "values": [
+            "auto"
+          ]
+        },
+        {
+          "name": "style:punctuation-wrap",
+          "type": "",
+          "values": [
+            "simple",
+            "hanging"
+          ]
+        },
+        {
+          "name": "style:register-true",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:shadow",
+          "type": "string",
+          "values": [
+            "none"
+          ]
+        },
+        {
+          "name": "style:snap-to-layout-grid",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:tab-stop-distance",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "style:text-autospace",
+          "type": "",
+          "values": [
+            "none",
+            "ideograph-alpha"
+          ]
+        },
+        {
+          "name": "style:vertical-align",
+          "type": "",
+          "values": [
+            "top",
+            "middle",
+            "bottom",
+            "auto",
+            "baseline"
+          ]
+        },
+        {
+          "name": "style:writing-mode",
+          "type": "",
+          "values": [
+            "lr-tb",
+            "rl-tb",
+            "tb-rl",
+            "tb-lr",
+            "lr",
+            "rl",
+            "tb",
+            "page"
+          ]
+        },
+        {
+          "name": "style:writing-mode-automatic",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:line-number",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "text:number-lines",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "style:background-image",
+        "style:drop-cap",
+        "style:tab-stops"
+      ],
+      "parents": [
+        "style:default-style",
+        "style:style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.6",
+          "title": "<style:paragraph-properties>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:presentation-page-layout",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:display-name",
+          "type": "string"
+        },
+        {
+          "name": "style:name",
+          "type": "styleName",
+          "required": true
+        }
+      ],
+      "children": [
+        "presentation:placeholder"
+      ],
+      "parents": [
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.43",
+          "title": "<style:presentation-page-layout>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:region-center",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "text:p"
+      ],
+      "parents": [
+        "style:footer",
+        "style:footer-first",
+        "style:footer-left",
+        "style:header",
+        "style:header-first",
+        "style:header-left"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.17",
+          "title": "<style:region-center>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:region-left",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "text:p"
+      ],
+      "parents": [
+        "style:footer",
+        "style:footer-first",
+        "style:footer-left",
+        "style:header",
+        "style:header-first",
+        "style:header-left"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.16",
+          "title": "<style:region-left>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:region-right",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "text:p"
+      ],
+      "parents": [
+        "style:footer",
+        "style:footer-first",
+        "style:footer-left",
+        "style:header",
+        "style:header-first",
+        "style:header-left"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.18",
+          "title": "<style:region-right>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:ruby-properties",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:ruby-align",
+          "type": "",
+          "values": [
+            "left",
+            "center",
+            "right",
+            "distribute-letter",
+            "distribute-space"
+          ]
+        },
+        {
+          "name": "style:ruby-position",
+          "type": "",
+          "values": [
+            "above",
+            "below"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "style:default-style",
+        "style:style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.10",
+          "title": "<style:ruby-properties>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:section-properties",
+      "types": [],
+      "attributes": [
+        {
+          "name": "fo:background-color",
+          "type": "color",
+          "values": [
+            "transparent"
+          ]
+        },
+        {
+          "name": "fo:margin-left",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:margin-right",
+          "type": "length or percent"
+        },
+        {
+          "name": "style:editable",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:protect",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:writing-mode",
+          "type": "",
+          "values": [
+            "lr-tb",
+            "rl-tb",
+            "tb-rl",
+            "tb-lr",
+            "lr",
+            "rl",
+            "tb",
+            "page"
+          ]
+        },
+        {
+          "name": "text:dont-balance-text-columns",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "style:background-image",
+        "style:columns",
+        "text:notes-configuration"
+      ],
+      "parents": [
+        "style:default-style",
+        "style:style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.11",
+          "title": "<style:section-properties>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:style",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:auto-update",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:class",
+          "type": "string"
+        },
+        {
+          "name": "style:data-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "style:default-outline-level",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "style:display-name",
+          "type": "string"
+        },
+        {
+          "name": "style:family",
+          "type": "",
+          "values": [
+            "text",
+            "paragraph",
+            "section",
+            "ruby",
+            "table",
+            "table-column",
+            "table-row",
+            "table-cell",
+            "graphic",
+            "presentation",
+            "drawing-page",
+            "chart"
+          ]
+        },
+        {
+          "name": "style:list-level",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "style:list-style-name",
+          "type": "styleName"
+        },
+        {
+          "name": "style:master-page-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "style:name",
+          "type": "styleName",
+          "required": true
+        },
+        {
+          "name": "style:next-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "style:parent-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "style:percentage-data-style-name",
+          "type": "styleNameRef"
+        }
+      ],
+      "children": [
+        "style:chart-properties",
+        "style:drawing-page-properties",
+        "style:graphic-properties",
+        "style:map",
+        "style:paragraph-properties",
+        "style:ruby-properties",
+        "style:section-properties",
+        "style:table-cell-properties",
+        "style:table-column-properties",
+        "style:table-properties",
+        "style:table-row-properties",
+        "style:text-properties"
+      ],
+      "parents": [
+        "office:automatic-styles",
+        "office:styles"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.2",
+          "title": "<style:style>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:tab-stop",
+      "types": [],
+      "attributes": [
+        {
+          "name": "style:char",
+          "type": "character"
+        },
+        {
+          "name": "style:leader-color",
+          "type": "color",
+          "values": [
+            "font-color"
+          ]
+        },
+        {
+          "name": "style:leader-style",
+          "type": "",
+          "values": [
+            "none",
+            "solid",
+            "dotted",
+            "dash",
+            "long-dash",
+            "dot-dash",
+            "dot-dot-dash",
+            "wave"
+          ]
+        },
+        {
+          "name": "style:leader-text",
+          "type": "character"
+        },
+        {
+          "name": "style:leader-text-style",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "style:leader-type",
+          "type": "",
+          "values": [
+            "none",
+            "single",
+            "double"
+          ]
+        },
+        {
+          "name": "style:leader-width",
+          "type": "positiveInteger or percent or positiveLength",
+          "values": [
+            "auto",
+            "normal",
+            "bold",
+            "thin",
+            "medium",
+            "thick"
+          ]
+        },
+        {
+          "name": "style:position",
+          "type": "length",
+          "required": true
+        },
+        {
+          "name": "style:type",
+          "type": "",
+          "values": [
+            "left",
+            "center",
+            "right",
+            "char"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "style:tab-stops"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.8",
+          "title": "<style:tab-stop>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:tab-stops",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "style:tab-stop"
+      ],
+      "parents": [
+        "style:paragraph-properties"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.7",
+          "title": "<style:tab-stops>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:table-cell-properties",
+      "types": [],
+      "attributes": [
+        {
+          "name": "fo:background-color",
+          "type": "color",
+          "values": [
+            "transparent"
+          ]
+        },
+        {
+          "name": "fo:border",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-bottom",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-left",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-right",
+          "type": "string"
+        },
+        {
+          "name": "fo:border-top",
+          "type": "string"
+        },
+        {
+          "name": "fo:padding",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-bottom",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-left",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-right",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:padding-top",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "fo:wrap-option",
+          "type": "",
+          "values": [
+            "no-wrap",
+            "wrap"
+          ]
+        },
+        {
+          "name": "style:border-line-width",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-bottom",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-left",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-right",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:border-line-width-top",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:cell-protect",
+          "type": "",
+          "values": [
+            "none",
+            "hidden-and-protected",
+            "protected",
+            "formula-hidden"
+          ]
+        },
+        {
+          "name": "style:decimal-places",
+          "type": "nonNegativeInteger"
+        },
+        {
+          "name": "style:diagonal-bl-tr",
+          "type": "string"
+        },
+        {
+          "name": "style:diagonal-bl-tr-widths",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:diagonal-tl-br",
+          "type": "string"
+        },
+        {
+          "name": "style:diagonal-tl-br-widths",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:direction",
+          "type": "",
+          "values": [
+            "ltr",
+            "ttb"
+          ]
+        },
+        {
+          "name": "style:glyph-orientation-vertical",
+          "type": "",
+          "values": [
+            "auto",
+            "0",
+            "0deg",
+            "0rad",
+            "0grad"
+          ]
+        },
+        {
+          "name": "style:print-content",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:repeat-content",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:rotation-align",
+          "type": "",
+          "values": [
+            "none",
+            "bottom",
+            "top",
+            "center"
+          ]
+        },
+        {
+          "name": "style:rotation-angle",
+          "type": "angle"
+        },
+        {
+          "name": "style:shadow",
+          "type": "string",
+          "values": [
+            "none"
+          ]
+        },
+        {
+          "name": "style:shrink-to-fit",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:text-align-source",
+          "type": "",
+          "values": [
+            "fix",
+            "value-type"
+          ]
+        },
+        {
+          "name": "style:vertical-align",
+          "type": "",
+          "values": [
+            "top",
+            "middle",
+            "bottom",
+            "automatic"
+          ]
+        },
+        {
+          "name": "style:writing-mode",
+          "type": "",
+          "values": [
+            "lr-tb",
+            "rl-tb",
+            "tb-rl",
+            "tb-lr",
+            "lr",
+            "rl",
+            "tb",
+            "page"
+          ]
+        }
+      ],
+      "children": [
+        "style:background-image"
+      ],
+      "parents": [
+        "style:default-style",
+        "style:style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.18",
+          "title": "<style:table-cell-properties>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:table-column-properties",
+      "types": [],
+      "attributes": [
+        {
+          "name": "fo:break-after",
+          "type": "",
+          "values": [
+            "auto",
+            "column",
+            "page"
+          ]
+        },
+        {
+          "name": "fo:break-before",
+          "type": "",
+          "values": [
+            "auto",
+            "column",
+            "page"
+          ]
+        },
+        {
+          "name": "style:column-width",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:rel-column-width",
+          "type": "relativeLength"
+        },
+        {
+          "name": "style:use-optimal-column-width",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "style:default-style",
+        "style:style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.16",
+          "title": "<style:table-column-properties>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:table-properties",
+      "types": [],
+      "attributes": [
+        {
+          "name": "fo:background-color",
+          "type": "color",
+          "values": [
+            "transparent"
+          ]
+        },
+        {
+          "name": "fo:break-after",
+          "type": "",
+          "values": [
+            "auto",
+            "column",
+            "page"
+          ]
+        },
+        {
+          "name": "fo:break-before",
+          "type": "",
+          "values": [
+            "auto",
+            "column",
+            "page"
+          ]
+        },
+        {
+          "name": "fo:keep-with-next",
+          "type": "",
+          "values": [
+            "auto",
+            "always"
+          ]
+        },
+        {
+          "name": "fo:margin",
+          "type": "nonNegativeLength or percent"
+        },
+        {
+          "name": "fo:margin-bottom",
+          "type": "nonNegativeLength or percent"
+        },
+        {
+          "name": "fo:margin-left",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:margin-right",
+          "type": "length or percent"
+        },
+        {
+          "name": "fo:margin-top",
+          "type": "nonNegativeLength or percent"
+        },
+        {
+          "name": "style:may-break-between-rows",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:page-number",
+          "type": "nonNegativeInteger",
+          "values": [
+            "auto"
+          ]
+        },
+        {
+          "name": "style:rel-width",
+          "type": "percent"
+        },
+        {
+          "name": "style:shadow",
+          "type": "string",
+          "values": [
+            "none"
+          ]
+        },
+        {
+          "name": "style:width",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:writing-mode",
+          "type": "",
+          "values": [
+            "lr-tb",
+            "rl-tb",
+            "tb-rl",
+            "tb-lr",
+            "lr",
+            "rl",
+            "tb",
+            "page"
+          ]
+        },
+        {
+          "name": "table:align",
+          "type": "",
+          "values": [
+            "left",
+            "center",
+            "right",
+            "margins"
+          ]
+        },
+        {
+          "name": "table:border-model",
+          "type": "",
+          "values": [
+            "collapsing",
+            "separating"
+          ]
+        },
+        {
+          "name": "table:display",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "table:tab-color",
+          "type": "color"
+        }
+      ],
+      "children": [
+        "style:background-image"
+      ],
+      "parents": [
+        "style:default-style",
+        "style:style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.15",
+          "title": "<style:table-properties>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:table-row-properties",
+      "types": [],
+      "attributes": [
+        {
+          "name": "fo:background-color",
+          "type": "color",
+          "values": [
+            "transparent"
+          ]
+        },
+        {
+          "name": "fo:break-after",
+          "type": "",
+          "values": [
+            "auto",
+            "column",
+            "page"
+          ]
+        },
+        {
+          "name": "fo:break-before",
+          "type": "",
+          "values": [
+            "auto",
+            "column",
+            "page"
+          ]
+        },
+        {
+          "name": "fo:keep-together",
+          "type": "",
+          "values": [
+            "auto",
+            "always"
+          ]
+        },
+        {
+          "name": "style:min-row-height",
+          "type": "nonNegativeLength"
+        },
+        {
+          "name": "style:row-height",
+          "type": "positiveLength"
+        },
+        {
+          "name": "style:use-optimal-row-height",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "style:background-image"
+      ],
+      "parents": [
+        "style:default-style",
+        "style:style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "17.17",
+          "title": "<style:table-row-properties>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "style:text-properties",
+      "types": [],
+      "attributes": [
+        {
+          "name": "fo:background-color",
+          "type": "color",
+          "values": [
+            "transparent"
+          ]
+        },
+        {
+          "name": "fo:color",
+          "type": "color"
+        },
+        {
+          "name": "fo:country",
+          "type": "countryCode"
+        },
+        {
+          "name": "fo:font-family",
+          "type": "string"
+        },
+        {
+          "name": "fo:font-size",
+          "type": "positiveLength or percent"
+        },
+        {
+          "name": "fo:font-style",
+          "type": "",
+          "values": [
+            "normal",
+            "italic",
+            "oblique"
+          ]
+        },
+        {
+          "name": "fo:font-variant",
+          "type": "",
+          "values": [
+            "normal",
+            "small-caps"
+          ]
+        },
+        {
+          "name": "fo:font-weight",
+          "type": "",
+          "values": [
+            "normal",
+            "bold",
+            "100",
+            "200",
+            "300",
+            "400",
+            "500",
+            "600",
+            "700",
+            "800",
+            "900"
+          ]
+        },
+        {
+          "name": "fo:hyphenate",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "fo:hyphenation-push-char-count",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "fo:hyphenation-remain-char-count",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "fo:language",
+          "type": "languageCode"
+        },
+        {
+          "name": "fo:letter-spacing",
+          "type": "length",
+          "values": [
+            "normal"
+          ]
+        },
+        {
+          "name": "fo:script",
+          "type": "scriptCode"
+        },
+        {
+          "name": "fo:text-shadow",
+          "type": "string",
+          "values": [
+            "none"
+          ]
+        },
+        {
+          "name": "fo:text-transform",
+          "type": "",
+          "values": [
+            "none",
+            "lowercase",
+            "uppercase",
+            "capitalize"
+          ]
+        },
+        {
+          "name": "style:country-asian",
+          "type": "countryCode"
+        },
+        {
+          "name": "style:country-complex",
+          "type": "countryCode"
+        },
+        {
+          "name": "style:font-charset",
+          "type": "textEncoding"
+        },
+        {
+          "name": "style:font-charset-asian",
+          "type": "textEncoding"
+        },
+        {
+          "name": "style:font-charset-complex",
+          "type": "textEncoding"
+        },
+        {
+          "name": "style:font-family-asian",
+          "type": "string"
+        },
+        {
+          "name": "style:font-family-complex",
+          "type": "string"
+        },
+        {
+          "name": "style:font-family-generic",
+          "type": "",
+          "values": [
+            "roman",
+            "swiss",
+            "modern",
+            "decorative",
+            "script",
+            "system"
+          ]
+        },
+        {
+          "name": "style:font-family-generic-asian",
+          "type": "",
+          "values": [
+            "roman",
+            "swiss",
+            "modern",
+            "decorative",
+            "script",
+            "system"
+          ]
+        },
+        {
+          "name": "style:font-family-generic-complex",
+          "type": "",
+          "values": [
+            "roman",
+            "swiss",
+            "modern",
+            "decorative",
+            "script",
+            "system"
+          ]
+        },
+        {
+          "name": "style:font-name",
+          "type": "string"
+        },
+        {
+          "name": "style:font-name-asian",
+          "type": "string"
+        },
+        {
+          "name": "style:font-name-complex",
+          "type": "string"
+        },
+        {
+          "name": "style:font-pitch",
+          "type": "",
+          "values": [
+            "fixed",
+            "variable"
+          ]
+        },
+        {
+          "name": "style:font-pitch-asian",
+          "type": "",
+          "values": [
+            "fixed",
+            "variable"
+          ]
+        },
+        {
+          "name": "style:font-pitch-complex",
+          "type": "",
+          "values": [
+            "fixed",
+            "variable"
+          ]
+        },
+        {
+          "name": "style:font-relief",
+          "type": "",
+          "values": [
+            "none",
+            "embossed",
+            "engraved"
+          ]
+        },
+        {
+          "name": "style:font-size-asian",
+          "type": "positiveLength or percent"
+        },
+        {
+          "name": "style:font-size-complex",
+          "type": "positiveLength or percent"
+        },
+        {
+          "name": "style:font-size-rel",
+          "type": "length"
+        },
+        {
+          "name": "style:font-size-rel-asian",
+          "type": "length"
+        },
+        {
+          "name": "style:font-size-rel-complex",
+          "type": "length"
+        },
+        {
+          "name": "style:font-style-asian",
+          "type": "",
+          "values": [
+            "normal",
+            "italic",
+            "oblique"
+          ]
+        },
+        {
+          "name": "style:font-style-complex",
+          "type": "",
+          "values": [
+            "normal",
+            "italic",
+            "oblique"
+          ]
+        },
+        {
+          "name": "style:font-style-name",
+          "type": "string"
+        },
+        {
+          "name": "style:font-style-name-asian",
+          "type": "string"
+        },
+        {
+          "name": "style:font-style-name-complex",
+          "type": "string"
+        },
+        {
+          "name": "style:font-weight-asian",
+          "type": "",
+          "values": [
+            "normal",
+            "bold",
+            "100",
+            "200",
+            "300",
+            "400",
+            "500",
+            "600",
+            "700",
+            "800",
+            "900"
+          ]
+        },
+        {
+          "name": "style:font-weight-complex",
+          "type": "",
+          "values": [
+            "normal",
+            "bold",
+            "100",
+            "200",
+            "300",
+            "400",
+            "500",
+            "600",
+            "700",
+            "800",
+            "900"
+          ]
+        },
+        {
+          "name": "style:language-asian",
+          "type": "languageCode"
+        },
+        {
+          "name": "style:language-complex",
+          "type": "languageCode"
+        },
+        {
+          "name": "style:letter-kerning",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:rfc-language-tag",
+          "type": "language"
+        },
+        {
+          "name": "style:rfc-language-tag-asian",
+          "type": "language"
+        },
+        {
+          "name": "style:rfc-language-tag-complex",
+          "type": "language"
+        },
+        {
+          "name": "style:script-asian",
+          "type": "scriptCode"
+        },
+        {
+          "name": "style:script-complex",
+          "type": "scriptCode"
+        },
+        {
+          "name": "style:script-type",
+          "type": "",
+          "values": [
+            "latin",
+            "asian",
+            "complex",
+            "ignore"
+          ]
+        },
+        {
+          "name": "style:text-blinking",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:text-combine",
+          "type": "",
+          "values": [
+            "none",
+            "letters",
+            "lines"
+          ]
+        },
+        {
+          "name": "style:text-combine-end-char",
+          "type": "character"
+        },
+        {
+          "name": "style:text-combine-start-char",
+          "type": "character"
+        },
+        {
+          "name": "style:text-emphasize",
+          "type": "",
+          "values": [
+            "none",
+            "accent",
+            "dot",
+            "circle",
+            "disc",
+            "above",
+            "below"
+          ]
+        },
+        {
+          "name": "style:text-line-through-color",
+          "type": "color",
+          "values": [
+            "font-color"
+          ]
+        },
+        {
+          "name": "style:text-line-through-mode",
+          "type": "",
+          "values": [
+            "continuous",
+            "skip-white-space"
+          ]
+        },
+        {
+          "name": "style:text-line-through-style",
+          "type": "",
+          "values": [
+            "none",
+            "solid",
+            "dotted",
+            "dash",
+            "long-dash",
+            "dot-dash",
+            "dot-dot-dash",
+            "wave"
+          ]
+        },
+        {
+          "name": "style:text-line-through-text",
+          "type": "string"
+        },
+        {
+          "name": "style:text-line-through-text-style",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "style:text-line-through-type",
+          "type": "",
+          "values": [
+            "none",
+            "single",
+            "double"
+          ]
+        },
+        {
+          "name": "style:text-line-through-width",
+          "type": "positiveInteger or percent or positiveLength",
+          "values": [
+            "auto",
+            "normal",
+            "bold",
+            "thin",
+            "medium",
+            "thick"
+          ]
+        },
+        {
+          "name": "style:text-outline",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "style:text-overline-color",
+          "type": "color",
+          "values": [
+            "font-color"
+          ]
+        },
+        {
+          "name": "style:text-overline-mode",
+          "type": "",
+          "values": [
+            "continuous",
+            "skip-white-space"
+          ]
+        },
+        {
+          "name": "style:text-overline-style",
+          "type": "",
+          "values": [
+            "none",
+            "solid",
+            "dotted",
+            "dash",
+            "long-dash",
+            "dot-dash",
+            "dot-dot-dash",
+            "wave"
+          ]
+        },
+        {
+          "name": "style:text-overline-type",
+          "type": "",
+          "values": [
+            "none",
+            "single",
+            "double"
+          ]
+        },
+        {
+          "name": "style:text-overline-width",
+          "type": "positiveInteger or percent or positiveLength",
+          "values": [
+            "auto",
+            "normal",
+            "bold",
+            "thin",
+            "medium",
+            "thick"
+          ]
+        },
+        {
+          "name": "style:text-position",
+          "type": "percent",
+          "values": [
+            "super",
+            "sub"
+          ]
+        },
+        {
+          "name": "style:text-rotation-angle",
+          "type": "angle"
+        },
+        {
+          "name": "style:text-rotation-scale",
+          "type": "",
+          "values": [
+            "fixed",
+            "line-height"
+          ]
+        },
+        {
+          "name": "style:text-scale",
+          "type": "percent"
+        },
+        {
+          "name": "style:text-underline-color",
+          "type": "color",
+          "values": [
+            "font-color"
+          ]
+        },
+        {
+          "name": "style:text-underline-mode",
+          "type": "",
+          "values": [
+            "continuous",
+            "skip-white-space"
+          ]
+        },
+        {
+          "name": "style:text-underline-style",
+          "type": "",
+          "values": [
+            "none",
+            "solid",
+            "dotted",
+            "dash",
+            "long-dash",
+            "dot-dash",
+            "dot-dot-dash",
+            "wave"
+          ]
+        },
+        {
+          "name": "style:text-underline-type",
+          "type": "",
+          "values": [
+            "none",
+            "single",
+            "double"
+          ]
+        },
+        {
+          "name": "style:text-underline-width",
+          "type": "positiveInteger or percent or positiveLength",
+          "values": [
+            "auto",
+            "normal",
+            "bold",
+            "thin",
+            "medium",
+            "thick"
+          ]
+        },
+        {
+          "name": "style:use-window-font-color",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "text:condition",
+          "type": "",
+          "values": [
+            "none"
+          ]
+        },
+        {
+          "name": "text:display",
+          "type": "",
+          "values": [
+            "true",
+            "none",
+            "condition"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "number:boolean-style",
+        "number:currency-style",
+        "number:date-style",
+        "number:number-style",
+        "number:percentage-style",
+        "number:text-style",
+        "number:time-style",
+        "style:default-style",
+        "style:style",
+        "text:list-level-style-bullet",
+        "text:list-level-style-number",
+        "text:outline-level-style"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "16.29.29",
+          "title": "<style:text-properties>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

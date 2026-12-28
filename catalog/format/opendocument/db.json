@@ -1,0 +1,1726 @@
+{
+  "prefix": "db",
+  "uri": "urn:oasis:names:tc:opendocument:xmlns:database:1.0",
+  "area": "OpenDocument",
+  "inScope": true,
+  "source": "OpenDocument 1.3, OpenDocument-v1.3-schema.rng",
+  "counts": {
+    "elements": 50,
+    "attributes": 122,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 127,
+    "specSections": 50,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "db:application-connection-settings",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:append-table-alias-name",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:boolean-comparison-mode",
+          "type": "",
+          "values": [
+            "equal-integer",
+            "is-boolean",
+            "equal-boolean",
+            "equal-use-only-zero"
+          ]
+        },
+        {
+          "name": "db:enable-sql92-check",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:ignore-driver-privileges",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:is-table-name-length-limited",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:max-row-count",
+          "type": "integer"
+        },
+        {
+          "name": "db:suppress-version-columns",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:use-catalog",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "db:data-source-settings",
+        "db:table-filter",
+        "db:table-type-filter"
+      ],
+      "parents": [
+        "db:data-source"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.15",
+          "title": "<db:application-connection-settings>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:auto-increment",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:additional-column-statement",
+          "type": "string"
+        },
+        {
+          "name": "db:row-retrieving-statement",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "db:driver-settings"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.10",
+          "title": "<db:auto-increment>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:character-set",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:encoding",
+          "type": "textEncoding"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "db:driver-settings",
+        "db:table-setting"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.12",
+          "title": "<db:character-set>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:column",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:default-cell-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "db:description",
+          "type": "string"
+        },
+        {
+          "name": "db:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "db:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "db:title",
+          "type": "string"
+        },
+        {
+          "name": "db:visible",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "office:boolean-value",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "office:currency",
+          "type": "string"
+        },
+        {
+          "name": "office:date-value",
+          "type": "dateOrDateTime"
+        },
+        {
+          "name": "office:string-value",
+          "type": "string"
+        },
+        {
+          "name": "office:time-value",
+          "type": "duration"
+        },
+        {
+          "name": "office:value",
+          "type": "double"
+        },
+        {
+          "name": "office:value-type",
+          "type": "",
+          "values": [
+            "float",
+            "percentage",
+            "currency",
+            "date",
+            "time",
+            "boolean",
+            "string"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "db:columns"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.35",
+          "title": "<db:column>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:column-definition",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:data-type",
+          "type": "",
+          "values": [
+            "bit",
+            "boolean",
+            "tinyint",
+            "smallint",
+            "integer",
+            "bigint",
+            "float",
+            "real",
+            "double",
+            "numeric",
+            "decimal",
+            "char",
+            "varchar",
+            "longvarchar",
+            "date",
+            "time",
+            "timestmp",
+            "binary",
+            "varbinary",
+            "longvarbinary",
+            "sqlnull",
+            "other",
+            "object",
+            "distinct",
+            "struct",
+            "array",
+            "blob",
+            "clob",
+            "ref"
+          ]
+        },
+        {
+          "name": "db:is-autoincrement",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:is-empty-allowed",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:is-nullable",
+          "type": "",
+          "values": [
+            "no-nulls",
+            "nullable"
+          ]
+        },
+        {
+          "name": "db:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "db:precision",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "db:scale",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "db:type-name",
+          "type": "string"
+        },
+        {
+          "name": "office:boolean-value",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "office:currency",
+          "type": "string"
+        },
+        {
+          "name": "office:date-value",
+          "type": "dateOrDateTime"
+        },
+        {
+          "name": "office:string-value",
+          "type": "string"
+        },
+        {
+          "name": "office:time-value",
+          "type": "duration"
+        },
+        {
+          "name": "office:value",
+          "type": "double"
+        },
+        {
+          "name": "office:value-type",
+          "type": "",
+          "values": [
+            "float",
+            "percentage",
+            "currency",
+            "date",
+            "time",
+            "boolean",
+            "string"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "db:column-definitions"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.40",
+          "title": "<db:column-definition>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:column-definitions",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:column-definition"
+      ],
+      "parents": [
+        "db:table-definition"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.39",
+          "title": "<db:column-definitions>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:columns",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:column"
+      ],
+      "parents": [
+        "db:query",
+        "db:table-representation"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.34",
+          "title": "<db:columns>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:component",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:as-template",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:description",
+          "type": "string"
+        },
+        {
+          "name": "db:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "db:title",
+          "type": "string"
+        },
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onRequest"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI"
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "none"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [
+        "math:math",
+        "office:document"
+      ],
+      "parents": [
+        "db:component-collection",
+        "db:forms",
+        "db:reports"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.25.5",
+          "title": "<db:component>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:component-collection",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:description",
+          "type": "string"
+        },
+        {
+          "name": "db:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "db:title",
+          "type": "string"
+        }
+      ],
+      "children": [
+        "db:component",
+        "db:component-collection"
+      ],
+      "parents": [
+        "db:component-collection",
+        "db:forms",
+        "db:reports"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.25.4",
+          "title": "<db:component-collection>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:connection-data",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:connection-resource",
+        "db:database-description",
+        "db:login"
+      ],
+      "parents": [
+        "db:data-source"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.3",
+          "title": "<db:connection-data>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:connection-resource",
+      "types": [],
+      "attributes": [
+        {
+          "name": "xlink:actuate",
+          "type": "",
+          "values": [
+            "onRequest"
+          ]
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI",
+          "required": true
+        },
+        {
+          "name": "xlink:show",
+          "type": "",
+          "values": [
+            "none"
+          ]
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "db:connection-data"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.7",
+          "title": "<db:connection-resource>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:data-source",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:application-connection-settings",
+        "db:connection-data",
+        "db:driver-settings"
+      ],
+      "parents": [
+        "office:database"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.2",
+          "title": "<db:data-source>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:data-source-setting",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:data-source-setting-is-list",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:data-source-setting-name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "db:data-source-setting-type",
+          "type": "",
+          "required": true,
+          "values": [
+            "boolean",
+            "short",
+            "int",
+            "long",
+            "double",
+            "string"
+          ]
+        }
+      ],
+      "children": [
+        "db:data-source-setting-value"
+      ],
+      "parents": [
+        "db:data-source-settings"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.23",
+          "title": "<db:data-source-setting>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:data-source-setting-value",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "db:data-source-setting"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.24",
+          "title": "<db:data-source-setting-value>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:data-source-settings",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:data-source-setting"
+      ],
+      "parents": [
+        "db:application-connection-settings"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.22",
+          "title": "<db:data-source-settings>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:database-description",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:file-based-database",
+        "db:server-database"
+      ],
+      "parents": [
+        "db:connection-data"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.4",
+          "title": "<db:database-description>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:delimiter",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:decimal",
+          "type": "string"
+        },
+        {
+          "name": "db:field",
+          "type": "string"
+        },
+        {
+          "name": "db:string",
+          "type": "string"
+        },
+        {
+          "name": "db:thousand",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "db:driver-settings",
+        "db:table-setting"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.11",
+          "title": "<db:delimiter>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:driver-settings",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:base-dn",
+          "type": "string"
+        },
+        {
+          "name": "db:is-first-row-header-line",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:parameter-name-substitution",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:show-deleted",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:system-driver-settings",
+          "type": "string"
+        }
+      ],
+      "children": [
+        "db:auto-increment",
+        "db:character-set",
+        "db:delimiter",
+        "db:table-settings"
+      ],
+      "parents": [
+        "db:data-source"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.9",
+          "title": "<db:driver-settings>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:file-based-database",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:extension",
+          "type": "string"
+        },
+        {
+          "name": "db:media-type",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "xlink:href",
+          "type": "anyIRI",
+          "required": true
+        },
+        {
+          "name": "xlink:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "simple"
+          ]
+        }
+      ],
+      "children": [],
+      "parents": [
+        "db:database-description"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.5",
+          "title": "<db:file-based-database>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:filter-statement",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:apply-command",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:command",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "db:query",
+        "db:table-representation"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.30",
+          "title": "<db:filter-statement>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:forms",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:component",
+        "db:component-collection"
+      ],
+      "parents": [
+        "office:database"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.25.2",
+          "title": "<db:forms>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:index",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:catalog-name",
+          "type": "string"
+        },
+        {
+          "name": "db:is-clustered",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:is-unique",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [
+        "db:index-columns"
+      ],
+      "parents": [
+        "db:indices"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.46",
+          "title": "<db:index>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:index-column",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:is-ascending",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "db:index-columns"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.48",
+          "title": "<db:index-column>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:index-columns",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:index-column"
+      ],
+      "parents": [
+        "db:index"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.47",
+          "title": "<db:index-columns>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:indices",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:index"
+      ],
+      "parents": [
+        "db:table-definition"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.45",
+          "title": "<db:indices>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:key",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:delete-rule",
+          "type": "",
+          "values": [
+            "cascade",
+            "restrict",
+            "set-null",
+            "no-action",
+            "set-default"
+          ]
+        },
+        {
+          "name": "db:name",
+          "type": "string"
+        },
+        {
+          "name": "db:referenced-table-name",
+          "type": "string"
+        },
+        {
+          "name": "db:type",
+          "type": "",
+          "required": true,
+          "values": [
+            "primary",
+            "unique",
+            "foreign"
+          ]
+        },
+        {
+          "name": "db:update-rule",
+          "type": "",
+          "values": [
+            "cascade",
+            "restrict",
+            "set-null",
+            "no-action",
+            "set-default"
+          ]
+        }
+      ],
+      "children": [
+        "db:key-columns"
+      ],
+      "parents": [
+        "db:keys"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.42",
+          "title": "<db:key>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:key-column",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:name",
+          "type": "string"
+        },
+        {
+          "name": "db:related-column-name",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "db:key-columns"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.44",
+          "title": "<db:key-column>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:key-columns",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:key-column"
+      ],
+      "parents": [
+        "db:key"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.43",
+          "title": "<db:key-columns>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:keys",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:key"
+      ],
+      "parents": [
+        "db:table-definition"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.41",
+          "title": "<db:keys>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:login",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:is-password-required",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:login-timeout",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "db:use-system-user",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:user-name",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "db:connection-data"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.8",
+          "title": "<db:login>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:order-statement",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:apply-command",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:command",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "db:query",
+        "db:table-representation"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.29",
+          "title": "<db:order-statement>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:queries",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:query",
+        "db:query-collection"
+      ],
+      "parents": [
+        "office:database"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.26",
+          "title": "<db:queries>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:query",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:command",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "db:default-row-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "db:description",
+          "type": "string"
+        },
+        {
+          "name": "db:escape-processing",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "db:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "db:title",
+          "type": "string"
+        }
+      ],
+      "children": [
+        "db:columns",
+        "db:filter-statement",
+        "db:order-statement",
+        "db:update-table"
+      ],
+      "parents": [
+        "db:queries",
+        "db:query-collection"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.28",
+          "title": "<db:query>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:query-collection",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:description",
+          "type": "string"
+        },
+        {
+          "name": "db:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "db:title",
+          "type": "string"
+        }
+      ],
+      "children": [
+        "db:query",
+        "db:query-collection"
+      ],
+      "parents": [
+        "db:queries",
+        "db:query-collection"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.27",
+          "title": "<db:query-collection>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:reports",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:component",
+        "db:component-collection"
+      ],
+      "parents": [
+        "office:database"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.25.3",
+          "title": "<db:reports>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:schema-definition",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:table-definitions"
+      ],
+      "parents": [
+        "office:database"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.36",
+          "title": "<db:schema-definition>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:server-database",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:database-name",
+          "type": "string"
+        },
+        {
+          "name": "db:hostname",
+          "type": "string"
+        },
+        {
+          "name": "db:local-socket",
+          "type": "string"
+        },
+        {
+          "name": "db:port",
+          "type": "positiveInteger"
+        },
+        {
+          "name": "db:type",
+          "type": "namespacedToken",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "db:database-description"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.6",
+          "title": "<db:server-database>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:table-definition",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:catalog-name",
+          "type": "string"
+        },
+        {
+          "name": "db:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "db:schema-name",
+          "type": "string"
+        },
+        {
+          "name": "db:type",
+          "type": "string"
+        }
+      ],
+      "children": [
+        "db:column-definitions",
+        "db:indices",
+        "db:keys"
+      ],
+      "parents": [
+        "db:table-definitions"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.38",
+          "title": "<db:table-definition>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:table-definitions",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:table-definition"
+      ],
+      "parents": [
+        "db:schema-definition"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.37",
+          "title": "<db:table-definitions>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:table-exclude-filter",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:table-filter-pattern"
+      ],
+      "parents": [
+        "db:table-filter"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.18",
+          "title": "<db:table-exclude-filter>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:table-filter",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:table-exclude-filter",
+        "db:table-include-filter"
+      ],
+      "parents": [
+        "db:application-connection-settings"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.16",
+          "title": "<db:table-filter>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:table-filter-pattern",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "db:table-exclude-filter",
+        "db:table-include-filter"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.19",
+          "title": "<db:table-filter-pattern>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:table-include-filter",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:table-filter-pattern"
+      ],
+      "parents": [
+        "db:table-filter"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.17",
+          "title": "<db:table-include-filter>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:table-representation",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:catalog-name",
+          "type": "string"
+        },
+        {
+          "name": "db:default-row-style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "db:description",
+          "type": "string"
+        },
+        {
+          "name": "db:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "db:schema-name",
+          "type": "string"
+        },
+        {
+          "name": "db:style-name",
+          "type": "styleNameRef"
+        },
+        {
+          "name": "db:title",
+          "type": "string"
+        }
+      ],
+      "children": [
+        "db:columns",
+        "db:filter-statement",
+        "db:order-statement"
+      ],
+      "parents": [
+        "db:table-representations"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.33",
+          "title": "<db:table-representation>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:table-representations",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:table-representation"
+      ],
+      "parents": [
+        "office:database"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.32",
+          "title": "<db:table-representations>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:table-setting",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:is-first-row-header-line",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "db:show-deleted",
+          "type": "",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "children": [
+        "db:character-set",
+        "db:delimiter"
+      ],
+      "parents": [
+        "db:table-settings"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.14",
+          "title": "<db:table-setting>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:table-settings",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:table-setting"
+      ],
+      "parents": [
+        "db:driver-settings"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.13",
+          "title": "<db:table-settings>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:table-type",
+      "types": [],
+      "text": "text",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "db:table-type-filter"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.21",
+          "title": "<db:table-type>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:table-type-filter",
+      "types": [],
+      "attributes": [],
+      "children": [
+        "db:table-type"
+      ],
+      "parents": [
+        "db:application-connection-settings"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.20",
+          "title": "<db:table-type-filter>",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "name": "db:update-table",
+      "types": [],
+      "attributes": [
+        {
+          "name": "db:catalog-name",
+          "type": "string"
+        },
+        {
+          "name": "db:name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "db:schema-name",
+          "type": "string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "db:query"
+      ],
+      "spec": [
+        {
+          "doc": "ODF-1.3-3",
+          "section": "12.31",
+          "title": "<db:update-table>",
+          "page": 0
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}
