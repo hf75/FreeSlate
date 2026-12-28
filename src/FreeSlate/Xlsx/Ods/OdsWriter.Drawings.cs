@@ -61,7 +61,8 @@ sealed partial class OdsWriter
         (left, top) = (left - aside, top + aside);
         IEnumerable<XElement> made = drawing.Kind switch
         {
-            DrawingKind.Chart when drawing.Chart is { } chart => Charted(drawing, chart, left, top),
+            // The kinds of charts OpenDocument has no words for are shown by a picture, as in presentations.
+            DrawingKind.Chart when drawing.Chart is { } chart => Charted(drawing, chart, left, top) ?? Shaped(sheet, drawing, left, top, width, height),
             _ when controls.TryGetValue((sheet, over), out var control) => [Placed(drawing, control, left, top)],
             // They are worked in, which another program could not do.
             DrawingKind.Slicer or DrawingKind.Timeline => [],
@@ -101,10 +102,11 @@ sealed partial class OdsWriter
         return [Framed(drawing, left, top, held, new XElement(Drawn("image"), OdfOutput.Link(output.Picture(bytes))))];
     }
 
-    IEnumerable<XElement> Charted(SheetDrawing drawing, Chart chart, double left, double top)
+    /// <summary>A chart with the cells it shows; null for a kind OpenDocument does not know.</summary>
+    XElement[]? Charted(SheetDrawing drawing, Chart chart, double left, double top)
     {
         if (OdsChartWriter.Write(book, chart, drawing.Width, drawing.Height) is not var (content, named))
-            return [];
+            return null;
         var folder = output.NextObject();
         output.Package.Folder(folder + "/", "application/vnd.oasis.opendocument.chart");
         output.Package.Add(folder + "/content.xml", Xml, content);

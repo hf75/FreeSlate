@@ -62,7 +62,7 @@ public static class DocxConverter
     public static string ToHtml(string docxPath, FontLocator? fonts = null, string? password = null, double paperExtra = 0,
         CultureInfo? culture = null, bool markup = false, DateTime? printed = null)
     {
-        using var context = new DocumentContext(OpcPackage.Open(docxPath, password), fonts) { Culture = culture ?? CultureInfo.CurrentCulture, Markup = markup, Printed = printed };
+        using var context = new DocumentContext(OpcPackage.Open(docxPath, password).Holding("Word document"), fonts) { Culture = culture ?? CultureInfo.CurrentCulture, Markup = markup, Printed = printed };
         var pages = new Pages(context, culture, markup);
         var body = new StringBuilder();
         foreach (var scene in pages.Scenes())
@@ -105,7 +105,7 @@ public static class DocxConverter
     public static List<PageScene> ToScenes(string docxPath, FontLocator? fonts = null, string? password = null, CultureInfo? culture = null,
         bool markup = false, DateTime? printed = null)
     {
-        using var context = new DocumentContext(OpcPackage.Open(docxPath, password), fonts) { Culture = culture ?? CultureInfo.CurrentCulture, Markup = markup, Printed = printed };
+        using var context = new DocumentContext(OpcPackage.Open(docxPath, password).Holding("Word document"), fonts) { Culture = culture ?? CultureInfo.CurrentCulture, Markup = markup, Printed = printed };
         return [.. new Pages(context, culture, markup).Scenes()];
     }
 

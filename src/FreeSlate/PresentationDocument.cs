@@ -171,7 +171,7 @@ public sealed partial class PresentationDocument : IEditableDocument
     /// <exception cref="PasswordException">The presentation needs a password, or the password is wrong.</exception>
     public static PresentationDocument Open(byte[] bytes, string? password = null, FontLocator? fonts = null, CultureInfo? culture = null,
         bool embeddedFontsFirst = false) =>
-        new(OpcPackage.Open(bytes, password), fonts, culture ?? CultureInfo.CurrentCulture, embeddedFontsFirst);
+        new(OpcPackage.Open(bytes, password).Holding("presentation"), fonts, culture ?? CultureInfo.CurrentCulture, embeddedFontsFirst);
 
     /// <summary>The slides in their order, with their text bodies as the presentation reads now.</summary>
     public IReadOnlyList<DeckSlide> Slides =>
@@ -618,7 +618,7 @@ public sealed partial class PresentationDocument : IEditableDocument
     {
         var alone = kind is Odf.OdfKind.Formula or Odf.OdfKind.Chart or Odf.OdfKind.Image;
         if (!alone && kind is not (Odf.OdfKind.Presentation or Odf.OdfKind.Drawing))
-            throw new NotSupportedException("A presentation is saved as a presentation or a drawing of OpenDocument, not as a text or a spreadsheet.");
+            throw new NotSupportedException("A presentation is saved as a presentation or a drawing of OpenDocument, not as a text, a spreadsheet or a database.");
         // Read afresh from the package: what is drawn of the slides meanwhile stays as it is.
         var file = Odf.OdpWriter.Write(new PresentationContext(package, fonts, carriedFirst) { Culture = context.Culture }, kind != Odf.OdfKind.Presentation, template && !alone, flat || alone ? null : password);
         if (alone)

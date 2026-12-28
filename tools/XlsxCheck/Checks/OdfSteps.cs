@@ -299,6 +299,24 @@ public sealed class OdfSteps : SmallSteps
             // A database keeps its tables, not the file's title.
             Is("a PDF of a workbook as " + ending, (2, ending == ".odb" ? "" : "Two sheets"), (document.PageCount, document.Title));
         }
+        // A file of another kind says what it is, and a name of another kind makes no file.
+        void Another(string what, string file, Action<string> open)
+        {
+            try
+            {
+                open(Path.Combine(folder, file));
+                Is(what, "refused", "opened");
+            }
+            catch (InvalidDataException e)
+            {
+                Is(what, "The file is no " + what, e.Message.TrimEnd('.'));
+            }
+        }
+        Another("Word document but a workbook", "printed.xlsx", p => WordDocument.Open(p).Dispose());
+        Another("Word document but an OpenDocument spreadsheet", "printed.ods", p => DocxConverter.ToHtml(p));
+        Another("presentation but a workbook", "printed.xlsx", p => PptxConverter.ToHtml(p));
+        Another("presentation but an OpenDocument database", "printed.odb", p => PresentationDocument.Open(p).Dispose());
+        Refused<NotSupportedException>("a workbook as a text", () => book.Save(Path.Combine(folder, "book.odt")));
         Refused<NotSupportedException>("a flat workbook with a password", () => book.Save(Path.Combine(folder, "secret.fods"), "a secret"));
         Refused<NotSupportedException>("a database with a password", () => book.Save(Path.Combine(folder, "secret.odb"), "a secret"));
     }

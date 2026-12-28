@@ -84,7 +84,7 @@ namespace FreeSlate
         /// A password the file is encrypted with; it is asked for on opening. OpenDocument spreadsheets are encrypted as
         /// LibreOffice does it: Excel opens none that has a password (measured), nor any flat one.
         /// </param>
-        /// <exception cref="NotSupportedException">A password for a flat document or a database, whose files have none.</exception>
+        /// <exception cref="NotSupportedException">A password for a flat document or a database, whose files have none, or a text or a presentation of OpenDocument.</exception>
         public void Save(string path, string? password = null)
         {
             ArgumentNullException.ThrowIfNull(path);
@@ -107,6 +107,7 @@ namespace FreeSlate
                 ".ots" => Xlsx.Ods.OdsWriter.Write(this, password, template: true),
                 ".fods" => string.IsNullOrEmpty(password) ? Odf.OdfFlat.Write(ToOds()) : throw new NotSupportedException("Flat OpenDocument files are not saved with a password."),
                 ".odb" => ToArray(WorkbookFormat.Database, password),
+                _ when Odf.OdfWriter.Of(ending) != null => throw new NotSupportedException("A workbook is saved as a spreadsheet or a database of OpenDocument, not as a text, a presentation, a drawing or an object of one."),
                 _ => ToArray(password),
             };
 

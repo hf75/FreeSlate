@@ -21,6 +21,7 @@ static class OdfWriter
         ".odg" => (OdfKind.Drawing, false, false), ".otg" => (OdfKind.Drawing, true, false), ".fodg" => (OdfKind.Drawing, false, true),
         ".odc" => (OdfKind.Chart, false, false), ".otc" => (OdfKind.Chart, true, false),
         ".odi" => (OdfKind.Image, false, false), ".oti" => (OdfKind.Image, true, false), ".odf" => (OdfKind.Formula, false, false),
+        ".odb" => (OdfKind.Database, false, false),
         _ => null,
     };
 

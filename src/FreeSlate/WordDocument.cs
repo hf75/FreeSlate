@@ -286,7 +286,7 @@ public sealed partial class WordDocument : IEditableDocument
     /// <exception cref="PasswordException">The document needs a password, or the password is wrong.</exception>
     public static WordDocument Open(byte[] bytes, string? password = null, FontLocator? fonts = null, CultureInfo? culture = null, DateTime? printed = null,
         bool markup = false) =>
-        new(OpcPackage.Open(bytes, password), fonts, culture ?? CultureInfo.CurrentCulture, printed, markup);
+        new(OpcPackage.Open(bytes, password).Holding("Word document"), fonts, culture ?? CultureInfo.CurrentCulture, printed, markup);
 
     /// <summary>
     /// The author whose changes are tracked changes (Word's Track Changes: see Docx.Tracking), or null: changes are made
@@ -1776,7 +1776,7 @@ public sealed partial class WordDocument : IEditableDocument
     {
         var alone = kind is Odf.OdfKind.Formula or Odf.OdfKind.Chart or Odf.OdfKind.Image;
         if (!alone && kind is not (Odf.OdfKind.Text or Odf.OdfKind.Master))
-            throw new NotSupportedException("A text is saved as a text of OpenDocument, not as a presentation, a drawing, a spreadsheet or a page of the web.");
+            throw new NotSupportedException("A text is saved as a text of OpenDocument, not as a presentation, a drawing, a spreadsheet, a database or a page of the web.");
         if (flat && !string.IsNullOrEmpty(password))
             throw new NotSupportedException("An OpenDocument file that is one XML document cannot be encrypted.");
         // Read afresh from what a DOCX file of it holds: the document itself stays as it is.

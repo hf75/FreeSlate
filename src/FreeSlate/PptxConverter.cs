@@ -96,7 +96,7 @@ public static class PptxConverter
     public static List<Rendering.PageScene> ToScenes(string pptxPath, FontLocator? fonts = null, string? password = null, bool embeddedFontsFirst = false,
         CultureInfo? culture = null, bool hidden = false, Rendering.PixelGrid? pixels = null)
     {
-        using var context = new PresentationContext(OpcPackage.Open(pptxPath, password), fonts, embeddedFontsFirst)
+        using var context = new PresentationContext(OpcPackage.Open(pptxPath, password).Holding("presentation"), fonts, embeddedFontsFirst)
         {
             Culture = culture ?? CultureInfo.CurrentCulture,
             Pixels = pixels ?? Rendering.PixelGrid.Css,
@@ -138,7 +138,7 @@ public static class PptxConverter
     public static string ToHtml(string pptxPath, FontLocator? fonts = null, string? password = null, bool embeddedFontsFirst = false,
         CultureInfo? culture = null, Rendering.PixelGrid? pixels = null)
     {
-        using var context = new PresentationContext(OpcPackage.Open(pptxPath, password), fonts, embeddedFontsFirst)
+        using var context = new PresentationContext(OpcPackage.Open(pptxPath, password).Holding("presentation"), fonts, embeddedFontsFirst)
         {
             Culture = culture ?? CultureInfo.CurrentCulture,
             Pixels = pixels ?? Rendering.PixelGrid.Css,

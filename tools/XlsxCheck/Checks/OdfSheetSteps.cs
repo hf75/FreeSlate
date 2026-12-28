@@ -27,6 +27,7 @@ public sealed class OdfSheetSteps : SmallSteps
         Files();
         Given();
         Sparks();
+        Newer();
         Hostile();
     }
 
@@ -300,6 +301,20 @@ public sealed class OdfSheetSteps : SmallSteps
             Is("sparklines: as LibreOffice writes them", "Column True B1 S!A1:A4", $"{group.Look.Type} {group.Look.Last} {string.Join(",", group.Sparklines.Select(s => s.Cell + " " + s.Source))}");
         }
         Is("properties of its own", "Slate 3", $"{back.CustomProperties["Project"]} {back.CustomProperties["Count"]}");
+    }
+
+    /// <summary>A chart of a kind the format has no words for: its picture in its place.</summary>
+    void Newer()
+    {
+        using var book = Workbook.Create("One");
+        var sheet = book.Sheets[0];
+        sheet.PasteText("A1", "Step\tAmount\nStart\t10\nMore\t4\nLess\t-3\nEnd\t11");
+        sheet.AddChart(ChartKind.Waterfall, "A1:B5", 100, 50, 300, 180);
+        sheet.AddChart(ChartKind.Column, "A1:B5", 100, 250, 300, 180);
+        using var back = Again(book);
+        Is("newer charts: a picture and a chart", "Picture 100 50 300 180 | Chart 100 250 300 180",
+            string.Join(" | ", back.Sheets[0].Drawings.Select(d => FormattableString.Invariant($"{d.Kind} {d.Left:0} {d.Top:0} {d.Width:0} {d.Height:0}"))));
+        Is("newer charts: drawn", true, back.Sheets[0].Drawings.First().Picture is { Length: > 2000 });
     }
 
     /// <summary>Thousands of controls, and controls that are none.</summary>
