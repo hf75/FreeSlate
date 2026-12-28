@@ -37,7 +37,7 @@ public sealed partial class PdfDocument
         _ = DisplayFields;
         if (!ProtectedHistory)
         {
-            if (((int)file.Num(file.Dictionary(file.Catalog.Get("AcroForm"))?.Get("SigFlags")) & 1) != 0)
+            if (UnknownSignatures)
                 throw new UnauthorizedAccessException("Cannot verify the declared signatures.");
             return;
         }

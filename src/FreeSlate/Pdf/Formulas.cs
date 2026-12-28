@@ -196,7 +196,9 @@ public sealed class PdfFormulas : IPdfFieldHandler
         int negative = percent ? 0 : Index(args[2],3);
         if (!commit && text is "-" or "+" or "." or ",") return new(true);
         if (text.Length == 0) return new(true);
-        int inputStyle = format && separator is 2 or 3 && !text.Contains(',') ? 1 : separator;
+        // A value has a decimal point in the file, whatever its format shows, and a program gives it like that. Only several
+        // points, or a comma after them, can stand between the thousands.
+        int inputStyle = separator is 2 or 3 && !text.Contains(',') && (format || text.Count('.') < 2) ? 1 : separator;
         if (text == "Off" || !Numeric(text,inputStyle,out decimal amount))
             return format ? PdfFieldResponse.Ignored : PdfFieldResponse.Reject;
         if (!format)

@@ -66,14 +66,15 @@ public sealed partial class PdfDocument
             throw new ArgumentException("Invalid PDF field value.", nameof(values));
     }
 
-    PdfFormResult ChangeForm(string name, string[] values, int[]? specific, IPdfFieldHandler handler, bool preview)
+    /// <param name="done">Fields that have got their values already. Only what follows from that is done.</param>
+    PdfFormResult ChangeForm(string name, string[] values, int[]? specific, IPdfFieldHandler handler, bool preview, IReadOnlyList<string>? done = null)
     {
         ArgumentNullException.ThrowIfNull(handler);
         if (inActionCallback) throw new InvalidOperationException("Reentrant PDF field edit.");
         if (!AccessRights.CanFillForms) throw new UnauthorizedAccessException("PDF permissions prohibit form filling.");
         RequirePresentation();
         var entered = Binding(name);
-        if (!CanFill(entered.Field)) throw new InvalidOperationException("PDF field is read-only or cannot be filled.");
+        if (done == null && !MayFill(entered.Field)) throw new InvalidOperationException("PDF field is read-only or cannot be filled.");
         if (!SignatureRestrictions.CanChangeField(name)) throw new UnauthorizedAccessException("A PDF signature locks this form field.");
         CheckFieldValues(values);
         var before = CaptureFields();
@@ -158,14 +159,18 @@ public sealed partial class PdfDocument
         try
         {
             values = values.ToArray();
-            if (Fire(entered,"K",values) is { } typed && !typed.SequenceEqual(values))
-                (values,specific) = (typed,null);
-            if (reject || preview) return Result(!reject);
-            if (Fire(entered,"V",values) is { } validated && !validated.SequenceEqual(values))
-                (values,specific) = (validated,null);
-            if (reject) return Result(false);
-            SetValues(name,values,false,specific);
-            changes.Add(name);
+            if (done != null) changes.AddRange(done);
+            else
+            {
+                if (Fire(entered,"K",values) is { } typed && !typed.SequenceEqual(values))
+                    (values,specific) = (typed,null);
+                if (reject || preview) return Result(!reject);
+                if (Fire(entered,"V",values) is { } validated && !validated.SequenceEqual(values))
+                    (values,specific) = (validated,null);
+                if (reject) return Result(false);
+                SetValues(name,values,false,specific);
+                changes.Add(name);
+            }
 
             // Compute each field at most once in CO order. A calculated value
             // can depend on previous results, including read-only field values.
@@ -183,7 +188,7 @@ public sealed partial class PdfDocument
                 if (reject) return Result(false);
                 if (calculated == null || calculated.SequenceEqual(old)) continue;
                 SetValues(targetName,calculated,false,calculated:true);
-                if (targetName != name) changes.Add(targetName);
+                if (!changes.Contains(targetName)) changes.Add(targetName);
             }
 
             foreach (string changed in changes)
@@ -194,8 +199,9 @@ public sealed partial class PdfDocument
                 if (reject) return Result(false);
                 if (text == null) continue;
                 if (text.Length > 1) throw new InvalidDataException("A formatted PDF value must be a single string.");
+                // A value that a reset has given can belong to a field that nobody can fill.
                 SetValues(changed,e.Values,false,e.Indices.Length == 0 ? null : e.Indices,
-                    text.FirstOrDefault() ?? "",e.Rich,e.Calculated,appearanceColor);
+                    text.FirstOrDefault() ?? "",e.Rich,e.Calculated || done != null && !MayFill(Binding(changed).Field),appearanceColor);
             }
             keep = true;
             return Result(true);

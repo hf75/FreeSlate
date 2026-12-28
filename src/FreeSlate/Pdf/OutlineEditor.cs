@@ -15,6 +15,8 @@ sealed partial class PdfFile
             internal Item? Parent;
             internal readonly List<Item> Kids = [];
             internal bool Open, Changed;
+            // Where it stands in the file, and whether what is below it is shown there.
+            internal (Item Parent,int At,bool Open)? Before;
         }
 
         static readonly string[] Links = ["Parent","First","Last","Prev","Next","Count"];
@@ -46,6 +48,7 @@ sealed partial class PdfFile
                     Id = step.Raw is Reference at ? objects.Final(at) : null, Parent = step.Parent,
                     Values = ObjectPlan.Copy(d,Links), Open = objects.Number(d.Get("Count")) > 0
                 };
+                item.Before = (step.Parent,step.Parent.Kids.Count,item.Open);
                 step.Parent.Kids.Add(item);
                 if (d.Get("Next") is { } next) pending.Push((next,step.Parent));
                 if (d.Get("First") is { } first) pending.Push((first,item));
@@ -113,8 +116,10 @@ sealed partial class PdfFile
 
         internal void Write()
         {
-            foreach (var id in removed) objects.Erase(id);
             var items = Items.ToList();
+            if (removed.Count == 0 && items.TrueForAll(i => !i.Changed && i.Before?.Open == i.Open) &&
+                items.Prepend(Root).All(i => !i.Kids.Where((kid,at) => kid.Before is not { } before || before.Parent != i || before.At != at).Any())) return;
+            foreach (var id in removed) objects.Erase(id);
             if (items.Count == 0)
             {
                 if (!existed) return;

@@ -49,6 +49,7 @@ sealed partial class Interpreter
             savedPart = part;
             try { Widget(d,acro,new State(matrix,marks),field.Type,field.Flags,value,0,0,w,h); }
             finally { savedPart = WidgetPart.Live; }
+            if (!marks.Exists(Paints)) return "\n"u8.ToArray();
             var body = new StringBuilder("\nq\n");
             PaintSaved(marks,body,writing,paint);
             body.Append("Q\n");
@@ -56,7 +57,7 @@ sealed partial class Interpreter
         }
 
         using var buffer = new MemoryStream();
-        if (field.Type == "Btn" || rich)
+        if (field.Type is "Btn" or "Sig" || rich)
             buffer.Write(Draw(WidgetPart.All,Matrix.Identity));
         else if (existing == null)
         {
@@ -99,10 +100,14 @@ sealed partial class Interpreter
         return objects.Add(appearance);
     }
 
+    // 14.6.3. A clip around nothing would make a clipping sequence of the marked content.
+    static bool Paints(VectorMark mark) => mark is VectorGroup group ? group.Children.Exists(Paints) : mark is not VectorLink;
+
     static void PaintSaved(List<VectorMark> marks,StringBuilder b,WidgetFonts fonts,SavedPaint paint)
     {
         foreach (var mark in marks)
         {
+            if (!Paints(mark)) continue;
             if (b.Length > 16_777_216) throw new InvalidDataException("PDF widget content limit.");
             switch (mark)
             {
@@ -144,7 +149,6 @@ sealed partial class Interpreter
                     PaintSaved(group.Children,b,fonts,paint);
                     b.Append("Q\n");
                     break;
-                case VectorLink: break; // No new action is attached to the widget.
                 default: throw new InvalidDataException("Unsupported PDF widget appearance.");
             }
         }

@@ -189,10 +189,12 @@ public sealed partial class PdfDocument
             }
         }
 
-        internal void Finish()
+        /// <param name="untagged">What is still to be done while the annotations that go are there but have no tags any more.</param>
+        internal void Finish(Action? untagged = null)
         {
             setter.Finish();
             document.TagAnnotations(plan,created,removed);
+            untagged?.Invoke();
             if (document.ProtectedHistory) document.file.SaveNoteLists(plan,lists,removed,token);
             else
             {

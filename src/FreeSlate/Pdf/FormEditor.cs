@@ -108,11 +108,12 @@ sealed partial class PdfFile
             // 12.7.5.2.3. One export value for each widget, in the same order.
             var values = objects.Array(field.Values!.Get("Opt"));
             if (values.Length == field.Kids.Count) yield return ("Opt",values.Where((_,i) => !field.Kids[i].Gone).ToArray());
-            int flags = (int)(objects.Number(Inherited(field,"Ff")) ?? 0);
-            if ((flags & (Radio | PushButton)) != Radio || objects.Resolve(field.Values.Get("V")) is not string state || state == "Off") yield break;
-            // The button that was chosen is gone.
-            if (!field.Kids.Exists(k => !k.Gone && objects.Dictionary(objects.Dictionary(k.Values?.Get("AP"))?.Get("N"))?.ContainsKey(state) == true))
-                yield return ("V","Off");
+            if (((int)(objects.Number(Inherited(field,"Ff")) ?? 0) & PushButton) != 0) yield break;
+            // The button that was chosen is gone, or the one that is chosen once the form is reset.
+            foreach (string key in new[] { "V","DV" })
+                if (objects.Resolve(field.Values.Get(key)) is string state && state != "Off" &&
+                    !field.Kids.Exists(k => !k.Gone && objects.Dictionary(objects.Dictionary(k.Values?.Get("AP"))?.Get("N"))?.ContainsKey(state) == true))
+                    yield return (key,key == "V" ? "Off" : null);
         }
     }
 }

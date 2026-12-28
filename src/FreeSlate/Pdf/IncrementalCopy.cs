@@ -160,7 +160,7 @@ public sealed partial class PdfDocument
         if (!AccessRights.CanAssemble) throw new UnauthorizedAccessException("PDF permissions prohibit page assembly.");
         if (HasXfa) throw new NotSupportedException("Cannot replace page geometry in an XFA document.");
         _ = DisplayFields;
-        if (ProtectedHistory || ((int)file.Num(file.Dictionary(file.Catalog.Get("AcroForm"))?.Get("SigFlags")) & 1) != 0)
+        if (ProtectedHistory || UnknownSignatures)
             throw new NotSupportedException("Cannot replace page geometry in a signed PDF.");
         if (edits.Count > pages.Count) throw new ArgumentException("Too many page changes.",nameof(edits));
         var seen = new HashSet<int>();

@@ -37,9 +37,14 @@ public sealed partial class PdfDocument
     {
         if (!AccessRights.CanModify) throw new UnauthorizedAccessException("PDF permissions prohibit document changes.");
         _ = DisplayFields;
-        if (ProtectedHistory || ((int)file.Num(file.Dictionary(file.Catalog.Get("AcroForm"))?.Get("SigFlags")) & 1) != 0)
+        if (ProtectedHistory || UnknownSignatures)
             throw new UnauthorizedAccessException("Cannot authorize an unrestricted document change to a signed revision.");
     }
+
+    // Table 225. A form that says there are signatures means the fields for them, whether they have been used or not.
+    // Where there is no such field, or a signature is somewhere else, nobody can tell what was signed.
+    bool UnknownSignatures => ((int)file.Num(file.Dictionary(file.Catalog.Get("AcroForm"))?.Get("SigFlags")) & 1) != 0 &&
+        (!bindings.Values.Any(b => b?.Field.Type == "Sig") || signatures.Count != 0 || (rangeInSource ??= ContainsRange(file.Source.Span)));
 
     static string XmpStamp(DateTime utc) => utc.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
     static byte[] InfoStamp(DateTime utc) =>

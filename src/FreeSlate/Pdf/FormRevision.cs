@@ -35,6 +35,33 @@ public sealed partial class PdfDocument
             throw new UnauthorizedAccessException("Could not verify a permitted change to the signed form.");
     }
 
+    // The widgets whose looks are made anew, without regard to the ones they have.
+    IReadOnlySet<Dict>? afresh;
+
+    /// <param name="state">What the widget is called when it is on, if it is one of a button.</param>
+    void SaveLook(ObjectPlan plan,Dict acro,PdfFormField field,Dict source,Dict widget,int page,string? state,bool anew)
+    {
+        var graphics = new Interpreter(file,fonts,hidden,Page(page),_ => null);
+        var patch = plan.Patch(source);
+        var ap = anew ? new Dict() : ObjectPlan.Copy(file.Dictionary(source.Get("AP")));
+        var normal = file.Dictionary(ap.Get("N"));
+        if (state != null)
+        {
+            var current = file.Name(widget.Get("AS"),"Off");
+            patch["AS"] = current;
+            // Reuse named appearance streams. Supply missing states
+            // locally without changing another widget's AP dictionary.
+            if (normal?.Stream == null && file.Dictionary(normal?.Get(current))?.Stream != null) return;
+            var choices = normal?.Stream == null ? ObjectPlan.Copy(normal) : new Dict();
+            foreach (string name in new[] { "Off",state })
+                if (file.Dictionary(choices.Get(name))?.Stream == null)
+                    choices[name] = graphics.SaveAppearance(plan,widget,acro,field,buttonState:name);
+            ap["N"] = choices;
+        }
+        else ap["N"] = graphics.SaveAppearance(plan,widget,acro,field,normal);
+        patch["AP"] = ap;
+    }
+
     byte[] FormSuffix() => IncrementalSuffix(new PdfRevisionEdit { SaveFormValues = true },default);
 
     void BuildFormChanges(ObjectPlan plan)
@@ -135,28 +162,8 @@ public sealed partial class PdfDocument
                     if (button) plan.Patch(source)["AS"] = file.Name(widgetOverrides[source].Get("AS"),"Off");
                     continue;
                 }
-                int p = pagesOf.GetValueOrDefault(source,field.Pages.FirstOrDefault(1));
-                var graphics = new Interpreter(file,fonts,hidden,Page(p),_ => null);
-                var widget = widgetOverrides[source];
-                var patch = plan.Patch(source);
-                var ap = ObjectPlan.Copy(file.Dictionary(source.Get("AP")));
-                var normal = file.Dictionary(ap.Get("N"));
-                if (button)
-                {
-                    var current = file.Name(widget.Get("AS"),"Off");
-                    patch["AS"] = current;
-                    // Reuse named appearance streams. Supply missing states
-                    // locally without changing another widget's AP dictionary.
-                    if (normal?.Stream == null && file.Dictionary(normal?.Get(current))?.Stream != null) continue;
-                    var choices = normal?.Stream == null ? ObjectPlan.Copy(normal) : new Dict();
-                    int index = i % states.Length;
-                    foreach (string state in new[] { "Off",states[index] })
-                        if (file.Dictionary(choices.Get(state))?.Stream == null)
-                            choices[state] = graphics.SaveAppearance(plan,widget,acro,field,buttonState:state);
-                    ap["N"] = choices;
-                }
-                else ap["N"] = graphics.SaveAppearance(plan,widget,acro,field,normal);
-                patch["AP"] = ap;
+                SaveLook(plan,acro,field,source,widgetOverrides[source],pagesOf.GetValueOrDefault(source,field.Pages.FirstOrDefault(1)),
+                    button ? states[i % states.Length] : null,afresh?.Contains(source) == true);
             }
         }
         // Do not disable generation for a different field that still needs it.

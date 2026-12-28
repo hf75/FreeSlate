@@ -218,7 +218,8 @@ internal static class EditCheck
         string? Name = null,Change[]? Steps = null,string? Fails = null,int Times = 1,string? File = null,string? FilePassword = null,
         bool Bookmarks = true,string? Heading = null,bool Comments = true,bool Attachments = true,bool Scripts = true,Part[]? Files = null,string? Split = null,long Most = 0,
         string? Text = null,int Index = -1,int[]? Indices = null,CommentCheck.Note? Comment = null,CommentCheck.Note[]? Several = null,
-        LinkCheck.Lead? Link = null,LinkCheck.Lead[]? Links = null,LinkCheck.Mark? Bookmark = null,LinkCheck.Mark[]? Order = null)
+        LinkCheck.Lead? Link = null,LinkCheck.Lead[]? Links = null,LinkCheck.Mark? Bookmark = null,LinkCheck.Mark[]? Order = null,
+        ControlCheck.Box? Field = null,ControlCheck.Box[]? Fields = null,string[]? Names = null,string[]? Values = null,Dictionary<string,string>? Data = null)
     {
         internal PdfImportOptions Options() => new()
         {
@@ -229,9 +230,10 @@ internal static class EditCheck
     // One of several documents that are joined.
     internal sealed record Part(string File,string? Password = null,int[]? Pages = null,string? Title = null);
 
-    // The steps begin with the file "Into" if it is given. The other one can then be inserted under the name "*".
+    // The steps begin with the file "Into" if it is given. The other one can then be inserted under the name "*". Pages
+    // are compared "Bare", without their annotations, if some of them are new.
     internal sealed record Editing(string? Password = null,Change[]? Steps = null,Output? Save = null,bool Revision = false,int? Limit = null,
-        string? Into = null);
+        string? Into = null,bool? Bare = null);
 
     // Some steps make a new document. The session it is in replaces the one before.
     static PdfEditSession Apply(PdfEditSession session,Change step)
@@ -273,11 +275,34 @@ internal static class EditCheck
                     foreach (var inner in step.Steps!) Apply(session,inner);
                 break;
             case "split": break;
+            case "same": Same(session,step.Text,step.Most == 0 ? int.MaxValue : (int)step.Most); break;
             default:
-                if (!CommentCheck.Apply(session,step) && !LinkCheck.Apply(session,step)) throw new InvalidDataException("Unknown step "+step.Do);
+                if (!CommentCheck.Apply(session,step) && !LinkCheck.Apply(session,step) && !ControlCheck.Apply(session,step)) throw new InvalidDataException("Unknown step "+step.Do);
                 break;
         }
         return session;
+    }
+
+    // Whatever is read can be written again, and nothing is different then.
+    static void Same(PdfEditSession session,string? kind,int most)
+    {
+        var found = new List<string>();
+        void Try(string what,Action change)
+        {
+            var before = session.Document;
+            if (most-- <= 0) return;
+            try { change(); }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NotSupportedException or InvalidDataException) { found.Add($"{what} {ex.GetType().Name} {ex.Message}"); }
+            if (!ReferenceEquals(before,session.Document)) found.Add(what+" has changed.");
+        }
+        for (int page = 1; page <= session.PageCount && most > 0; page++)
+        {
+            if (kind is null or "fields") foreach (var field in session.Document.FormControls(page)) Try($"{page}: field {field.Name}",() => session.ChangeField(field));
+            if (kind is null or "links") foreach (var link in session.Document.Links(page)) Try($"{page}: link {link.Target}",() => session.ChangeLink(link));
+            if (kind is null or "comments") foreach (var comment in session.Document.Comments(page)) Try($"{page}: comment {comment.GetType().Name}",() => session.ChangeComment(comment));
+        }
+        if (kind is null or "bookmarks") foreach (var bookmark in session.Document.Bookmarks) Try($"bookmark {bookmark.Title}",() => session.ChangeBookmark(bookmark));
+        if (found.Count != 0) throw new InvalidDataException($"{found.Count} of what is there: {string.Join(" | ",found.Take(12))}");
     }
 
     static PdfEditSession Start(string path,string? password)
@@ -398,7 +423,8 @@ internal static class EditCheck
             catch (Exception ex) { error = $"{ex.GetType().Name}: {ex.Message}"; }
             finally { session?.Dispose(); }
             // A page that shows another one keeps its own annotations, and new comments lie over what is compared.
-            bool bare = wanted.Steps?.Any(s => s.Do is "replace" or "comment" or "mark" or "suggest") == true && !wanted.Steps.Any(s => s.Do == "uncomment");
+            bool bare = wanted.Bare ?? wanted.Steps?.Any(s => s.Do is "replace" or "comment" or "mark" or "suggest" or "field" or "refield" or "fill" or "reset") == true &&
+                !wanted.Steps.Any(s => s.Do is "uncomment" or "unfield");
             string line = JsonSerializer.Serialize(new { Source = job[0],Name = job[1],Base = wanted.Into,before,after,error,pages,order,bare,ms = clock.ElapsedMilliseconds });
             lock (gate) Console.WriteLine(line);
         });

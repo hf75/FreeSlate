@@ -6,8 +6,9 @@ namespace FreeSlate;
 public sealed partial class PdfDocument
 {
     /// <summary>What a document says about pages that leave it: the places that lead to them, their fields, tags
-    /// and articles. Destinations are read as the document has them before the change.</summary>
-    sealed class PageRemoval
+    /// and articles. Destinations are read as the document has them before the change. Fields can also leave alone, or
+    /// get another name.</summary>
+    sealed partial class PageRemoval
     {
         readonly PdfDocument doc;
         readonly PdfFile file;
@@ -74,6 +75,11 @@ public sealed partial class PdfDocument
         // 12.6.4. Whether an action leads to nothing any more. One for several fields or annotations forgets those that are gone.
         bool Settle(Dict action,Dict change)
         {
+            if (renamed != null)
+            {
+                Rename(action,change);
+                return false;
+            }
             switch (objects.Name(action.Get("S")))
             {
                 case "GoTo" or "GoToDp":
@@ -182,7 +188,7 @@ public sealed partial class PdfDocument
                         objects.Set(page,"SeparationInfo",rest.Length < 2 ? null : next);
                     }
                 }
-                var items = file.Array(source.Get("Annots"));
+                var items = objects.Array(objects.Dictionary(page)!.Get("Annots"));
                 if (items.Length == 0) continue;
                 var kept = new List<object?>(items.Length);
                 int before = unlinked.Count;
@@ -274,12 +280,7 @@ public sealed partial class PdfDocument
                 if (pages) Filter(names,"Pages",doc.Pairs(directory!.Get("Pages"),"Names").Where(p => p.Key is byte[] && file.Dictionary(p.Value) is { } page &&
                     doc.numbers.TryGetValue(page,out int n) && gone.Contains(n)).Select(p => (byte[])p.Key!));
             }
-            if (file.Resolve(file.Catalog.Get("OpenAction")) is object?[] start)
-            {
-                if (Lost(doc.ResolveDestination(start))) objects.Set(catalog,"OpenAction",null);
-            }
-            else SettleAction(catalog,"OpenAction");
-            SettleEvents(catalog);
+            SettleStart();
 
             void Filter(Reference owner,string key,IEnumerable<byte[]> gone)
             {
@@ -287,6 +288,17 @@ public sealed partial class PdfDocument
                 foreach (var name in gone.ToArray()) tree.Set(name,null);
                 tree.Write();
             }
+        }
+
+        // 7.7.2. What happens when the document is opened, and on its events.
+        void SettleStart()
+        {
+            if (file.Resolve(file.Catalog.Get("OpenAction")) is object?[] start)
+            {
+                if (Lost(doc.ResolveDestination(start))) objects.Set(catalog,"OpenAction",null);
+            }
+            else SettleAction(catalog,"OpenAction");
+            SettleEvents(catalog);
         }
 
         // 12.4.3. The parts of an article on the pages. The others follow each other.

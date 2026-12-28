@@ -98,7 +98,7 @@ namespace FreeSlate
                 var own = (Reference)Items(after.Page)[before.Index]!;
                 var note = objects.Dictionary(own)!;
                 var writer = Writer(after.Page);
-                Dict old = writer.Stored(before), now = writer.Stored(after);
+                Dict old = writer.Stored(before,before), now = writer.Stored(after,before);
                 bool placed = !objects.Alike(old.Get("Rect"),objects,now.Get("Rect")) || !objects.Alike(old.Get("QuadPoints"),objects,now.Get("QuadPoints"));
                 foreach (string key in old.Keys.Union(now.Keys).Append("QuadPoints"))
                 {
@@ -183,20 +183,24 @@ namespace FreeSlate.Pdf
     sealed partial class AnnotationWriter
     {
         /// <summary>12.5.6.5. The entries that express a link, without its target.</summary>
-        internal Dict Stored(PdfLink link)
+        /// <param name="before">The link as it is stored. What stays does not have to be right.</param>
+        internal Dict Stored(PdfLink link,PdfLink? before = null)
         {
-            if (link.Areas is not { Count:>0 and <= 10_000 } areas || !areas.All(Extended)) throw new ArgumentException("Expected an area on the page for a link.",nameof(link));
-            if (link.Width is not (>= 0 and <= 1000) || link.Color > 0xffffff || !Enum.IsDefined(link.Effect) ||
-                link.Dashes is { } gaps && (gaps.Count > 64 || !gaps.All(g => g is >= 0 and <= 10_000) || gaps.Count != 0 && !gaps.Any(g => g > 0)))
+            if (link.Areas is not { Count:>0 and <= 10_000 } areas || !areas.All(Extended) && before?.Areas.SequenceEqual(areas) != true)
+                throw new ArgumentException("Expected an area on the page for a link.",nameof(link));
+            if ((link.Width is not (>= 0 and <= 1000) || link.Color > 0xffffff || !Enum.IsDefined(link.Effect) ||
+                link.Dashes is { } gaps && (gaps.Count > 64 || !gaps.All(g => g is >= 0 and <= 10_000) || gaps.Count != 0 && !gaps.Any(g => g > 0))) &&
+                !(before != null && (link.Width,link.Color,link.Effect) == (before.Width,before.Color,before.Effect) && (link.Dashes ?? []).SequenceEqual(before.Dashes ?? [])))
                 throw new ArgumentException("Invalid frame of a link.",nameof(link));
-            if (link.Description == null || link.Description.Length > 1_000_000 || link.Description.Contains('\0')) throw new ArgumentException("Invalid description of a link.",nameof(link));
+            if ((link.Description == null || link.Description.Length > 1_000_000 || link.Description.Contains('\0')) && link.Description != before?.Description)
+                throw new ArgumentException("Invalid description of a link.",nameof(link));
             var d = new Dict { ["Subtype"] = "Link",["Rect"] = Boxed(Box(Around(areas.SelectMany(Corners)))) };
             bool upright = areas.Count == 1 && Corners(areas[0]).Zip(Corners(areas[0].Bounds)).All(p => Math.Abs(p.First.X-p.Second.X) < .01 && Math.Abs(p.First.Y-p.Second.Y) < .01);
             if (!upright) d["QuadPoints"] = Areas(areas);
             d["Border"] = link.Dashes is { Count:>0 } dashes && link.Width > 0 ? new object[] { 0d,0d,Length(link.Width),Boxed(dashes.Select(Length)) } : Boxed([0,0,Length(link.Width)]);
             if (link.Color is uint color) d["C"] = Rgb(color);
             if (link.Effect != PdfLinkEffect.Invert) d["H"] = link.Effect switch { PdfLinkEffect.None => "N", PdfLinkEffect.Outline => "O", _ => "P" };
-            if (link.Description.Length != 0) d["Contents"] = Said(link.Description);
+            if (link.Description!.Length != 0) d["Contents"] = Said(link.Description);
             return d;
         }
     }

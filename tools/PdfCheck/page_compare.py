@@ -31,9 +31,11 @@ def words(page):
 
 
 def bared(page):
-    """Take comments off a page, whose words MuPDF counts among those of the page."""
+    """Take comments and the boxes of a form off a page, whose words MuPDF counts among those of the page."""
     while (note := page.first_annot) is not None:
         page.delete_annot(note)
+    while (box := page.first_widget) is not None:
+        page.delete_widget(box)
     return page
 
 
