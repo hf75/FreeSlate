@@ -158,8 +158,7 @@ class TestNoteRevision(unittest.TestCase):
         self.assertEqual(self.validate(data)["Outcome"],"NoViolationsDetected")
 
     def test_decline_notes_when_the_page_requires_other_updates(self):
-        for source in (base(extra={1:doc.catalog(b"/MarkInfo << /Marked true >>")}),
-                       base().replace(b"%PDF-1.7",b"%PDF-1.4"),
+        for source in (base().replace(b"%PDF-1.7",b"%PDF-1.4"),
                        base(extra={3:doc.page(b"/Annots [5 0 R]"),5:discussions.annot(b"TrapNet")}),
                        base(extra={3:doc.page(b"/Annots true")})):
             self.amend(source,dict(Notes=[note()]),fail=True)

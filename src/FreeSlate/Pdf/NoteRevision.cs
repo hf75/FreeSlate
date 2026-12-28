@@ -32,8 +32,8 @@ public sealed partial class PdfDocument
     {
         if (!AccessRights.CanAnnotate)
             throw new UnauthorizedAccessException("PDF permissions prohibit editing annotations.");
-        if (HasXfa || IsTagged || string.CompareOrdinal(edition,"1.5") < 0)
-            throw new NotSupportedException("Editing notes requires an untagged fixed page in PDF 1.5 or later.");
+        if (HasXfa || string.CompareOrdinal(edition,"1.5") < 0)
+            throw new NotSupportedException("Editing notes requires a fixed page in PDF 1.5 or later.");
         _ = DisplayFields;
         if (!ProtectedHistory)
         {
@@ -51,7 +51,7 @@ public sealed partial class PdfDocument
     }
 
     void AddNotes(ObjectPlan plan,IReadOnlyList<PdfNoteEdit> edits,DateTime utc,CancellationToken token,string edition,
-        Dictionary<Dict,object?[]> lists,Queue<Reference> reusable)
+        Dictionary<Dict,object?[]> lists,Queue<Reference> reusable,List<(int Page,Reference Note,Reference? Beside)> created)
     {
         if (edits.Count > 100_000) throw new InvalidDataException("PDF annotation count limit.");
         bool signed = ProtectedHistory;
@@ -201,6 +201,8 @@ public sealed partial class PdfDocument
                 else if (note.State != null)
                     throw new ArgumentException("A state change requires a reply target.",nameof(edits));
                 next.Add(added);
+                // A change of state says nothing on the page.
+                if (note.State == null) created.Add((note.Page,added,dict.Get("IRT") as Reference?));
             }
 
             lists.Add(page,next.ToArray());

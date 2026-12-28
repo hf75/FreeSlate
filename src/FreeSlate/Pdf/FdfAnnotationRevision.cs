@@ -6,7 +6,7 @@ namespace FreeSlate;
 public sealed partial class PdfDocument
 {
     /// <summary>Add passive markup from an annotation-only FDF to a separate
-    /// copy of an unsigned, untagged document. Existing annotation names are
+    /// copy of an unsigned document. Existing annotation names are
     /// never replaced. Page ordinals and reply names are local to the FDF.
     /// No actions, file resources or media are activated or attached. A Redact
     /// item adds a pending mark only. It never removes underlying content.</summary>
@@ -22,8 +22,7 @@ public sealed partial class PdfDocument
             data.HasDifferences || data.HasScripts || data.EmbeddedCount!=0 || data.HasEmbeddedForm)
             throw new NotSupportedException("Expected an annotation-only FDF without scripts or embedded files.");
         CheckNotePermission("Annots.Create",Version);
-        if (ProtectedHistory || file.Catalog.Get("StructTreeRoot")!=null)
-            throw new NotSupportedException("FDF annotation copy requires an unsigned, untagged document.");
+        if (ProtectedHistory) throw new NotSupportedException("FDF annotation copy requires an unsigned document.");
         if (data.Identifiers.Count>0 && !file.MatchesFdfId(data.Identifiers[0]))
             throw new InvalidDataException("This FDF names a different PDF identifier.");
 
@@ -168,6 +167,8 @@ public sealed partial class PdfDocument
                 if (page.Get("LastModified")!=null || page.Get("PieceInfo")!=null)
                     plan.Patch(page)["LastModified"]=date;
             }
+            target.TagAnnotations(plan,additions.Where(a=>a.Item.Type!="Popup" && a.Body.Get("State")==null)
+                .Select(a=>(a.Item.Page,a.Id,a.Body.Get("IRT") as Reference?)).ToArray(),[]);
             file.SaveNoteLists(plan,lists,[],token);
         }
 

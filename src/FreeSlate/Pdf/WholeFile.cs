@@ -63,7 +63,7 @@ sealed partial class PdfFile
         Reference Indirect(object? raw,string message)
         {
             if (raw is Reference r && objects.Dictionary(r) is { Stream:null }) return objects.Final(r);
-            return raw is Dict { Stream:null } direct ? plan.Add(direct) : throw new InvalidDataException(message);
+            return raw is Dict { Stream:null } direct ? plan.Add(ObjectPlan.Copy(direct)) : throw new InvalidDataException(message);
         }
 
         // The header states the version from now on. Only what is written into
@@ -89,22 +89,6 @@ sealed partial class PdfFile
             return options.Protection is { Protects:true } protection ? protection.Edition(edition) : edition;
         }
 
-        // Set an entry of an object as planned, whether it exists already or is new.
-        void Set(Reference r,string key,object? value)
-        {
-            var owner = objects.Dictionary(r) ?? throw new InvalidDataException("Expected a PDF dictionary.");
-            if (objects.IsNew(r))
-            {
-                if (value == null) owner.Remove(key);
-                else owner[key] = value;
-                return;
-            }
-            var patch = plan.Patch(owner);
-            patch[key] = value;
-            if (owner.Stream != null) patch.Stream ??= owner.Stream;
-            objects.Refresh(owner);
-        }
-
         sealed class Branch(Reference id,object?[] kids)
         {
             internal readonly Reference Id = id;
@@ -119,10 +103,10 @@ sealed partial class PdfFile
         void SettlePages()
         {
             var catalog = objects.Dictionary(root)!;
-            if (objects.Name(catalog.Get("Type")) != "Catalog") Set(root,"Type","Catalog");
+            if (objects.Name(catalog.Get("Type")) != "Catalog") objects.Set(root,"Type","Catalog");
             var path = new Stack<Branch>();
             var top = Indirect(objects.Dictionary(root)!.Get("Pages"),"Missing PDF page tree.");
-            if (objects.Dictionary(root)!.Get("Pages") is not Reference) Set(root,"Pages",top);
+            if (objects.Dictionary(root)!.Get("Pages") is not Reference) objects.Set(root,"Pages",top);
             Enter(top,null);
             while (path.TryPeek(out var branch))
             {
@@ -131,9 +115,8 @@ sealed partial class PdfFile
                 {
                     path.Pop();
                     var node = objects.Dictionary(branch.Id)!;
-                    if (branch.Settled != null) Set(branch.Id,"Kids",branch.Settled);
-                    if (objects.Resolve(node.Get("Count")) is not double count || count != branch.Count)
-                        Set(branch.Id,"Count",branch.Count);
+                    if (branch.Settled != null) objects.Set(branch.Id,"Kids",branch.Settled);
+                    if (objects.Number(node.Get("Count")) != branch.Count) objects.Set(branch.Id,"Count",branch.Count);
                     if (path.TryPeek(out var above)) above.Count += branch.Count;
                     continue;
                 }
@@ -155,15 +138,15 @@ sealed partial class PdfFile
                 if (!pageTree.Add(id) || pageTree.Count > 500_000)
                     throw new InvalidDataException("Cycle, duplicate or limit in the PDF page tree.");
                 if (parent != null && (node.Get("Parent") is not Reference p || objects.Final(p) != parent.Id))
-                    Set(id,"Parent",parent.Id);
+                    objects.Set(id,"Parent",parent.Id);
                 var kids = objects.Resolve(node.Get("Kids"));
                 if (kids != null || objects.Name(node.Get("Type")) == "Pages")
                 {
-                    if (objects.Name(node.Get("Type")) != "Pages") Set(id,"Type","Pages");
+                    if (objects.Name(node.Get("Type")) != "Pages") objects.Set(id,"Type","Pages");
                     path.Push(new(id,kids as object?[] ?? []));
                     return;
                 }
-                if (objects.Name(node.Get("Type")) != "Page") Set(id,"Type","Page");
+                if (objects.Name(node.Get("Type")) != "Page") objects.Set(id,"Type","Page");
                 pages.Add(id);
                 if (parent != null) parent.Count++;
                 SettleAnnotations(id);
@@ -178,9 +161,9 @@ sealed partial class PdfFile
             foreach (var item in items)
             {
                 Charge();
-                if (objects.Resolve(item) is Dict { Stream:null } note) next.Add(item is Reference ? item : plan.Add(note));
+                if (objects.Resolve(item) is Dict { Stream:null } note) next.Add(item is Reference ? item : plan.Add(ObjectPlan.Copy(note)));
             }
-            Set(page,"Annots",next.Count == 0 ? null : next.ToArray());
+            objects.Set(page,"Annots",next.Count == 0 ? null : next.ToArray());
         }
 
         // A page that is not in the tree can still be named somewhere, by a link
