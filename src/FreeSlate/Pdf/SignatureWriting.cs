@@ -37,6 +37,8 @@ public sealed partial class PdfDocument
     /// for an encrypted source. PDF 1.7 and fields requiring AddRevInfo also
     /// need an explicit offline signing identity. No PDF bytes are written until the candidate
     /// has passed byte coverage, integrity, conformance and modification checks.
+    /// Faults the document had before do not prevent a signature, except faults of its
+    /// signatures and their fields: earlier ones have to be intact and verifiable.
     /// Trust is bounded by the supplied identity, anchors and verification
     /// instant. The claimed signing time itself remains unverified.
     /// Earlier revisions and all their contents remain in the result.</summary>
@@ -79,6 +81,7 @@ public sealed partial class PdfDocument
             throw new ArgumentException("Supply an offline signing identity for PDF 1.7.", nameof(identity));
         // Verify the source and issuer chain before asking a provider to sign anything.
         bool verifiedRevocation = false;
+        PriorFindings? prior = null;
         ValidateRevision(file.Original.ToArray(), Revisions.Count, null);
         var authority = identity == null ? null : new SigningAuthority(identity, request, cancellationToken);
         var suffix = file.RevisionUpdate(DateTime.UtcNow, null, plan, touchInfo: false, token: cancellationToken);
@@ -146,13 +149,17 @@ public sealed partial class PdfDocument
                 report.Issues.Count(i => i.Code == "form.seedAppearanceUnknown") == 1)
                 report = report with { Issues = report.Issues.Where(i => i.ObjectNumber != sourceSeed ||
                     i.Code != "form.seedAppearanceUnknown" || i.Severity != "Limitation").ToArray() };
-            if (!report.Completed || report.Outcome != "NoViolationsDetected" ||
-                report.EffectiveVersion != Version || report.RevisionCount != revisions)
-            {
-                var cause = report.Issues.FirstOrDefault(i => i.Severity is "Error" or "Limitation");
+            var cause = prior == null ? report.Issues.FirstOrDefault(ConcernsSigning) :
+                report.Completed && report.Outcome == "NoViolationsDetected" ? null : prior.New(report);
+            prior ??= new PriorFindings(report);
+            if (cause != null || report.EffectiveVersion != Version || report.RevisionCount != revisions || report.PageCount == 0)
                 throw new InvalidDataException("Unable to validate the signature revision. " +
                     (cause?.Code ?? "Check the version and revision boundaries."));
-            }
         }
     }
+
+    /// <summary>Whether a finding is about a signature or its field, so that another signature must not be put on top of it.</summary>
+    static bool ConcernsSigning(PdfValidationIssue issue) => issue.Severity is "Error" or "Limitation" &&
+        (issue.Clause == "12.8" || issue.Clause.StartsWith("12.8.", StringComparison.Ordinal) || issue.Clause is "12.7.4.5" or "12.7.5.5" ||
+         issue.Code.StartsWith("form.seed", StringComparison.Ordinal));
 }

@@ -156,10 +156,10 @@ class TestDeprecationPolicy(unittest.TestCase):
 
     def test_deprecation_policy_xfa_checked_revision_rejects_before_output(self):
         ordinary, strict = self.compare(opening(template=TEMPLATE, original=b""), "field")
-        # The checked compatibility path already declines an incomplete XFA
-        # validation. Exercise the original unchecked writer independently.
-        self.assertEqual((ordinary["status"], ordinary["Length"]), ("InvalidDataException", 0))
-        self.assertIn("ReaderWarning", ordinary["Message"])
+        # What the validation cannot check of this XFA form it could not check
+        # before either, which is no reason to refuse the change.
+        self.assertEqual(ordinary["status"], "written", ordinary)
+        self.assertIn("InteractiveForm/XFA", ordinary["deprecated"])
         self.assertEqual((strict["status"], strict["Length"]), ("InvalidDataException", 0))
         self.assertIn("deprecated feature", strict["Message"])
         self.assertEqual(self.original_writer["status"], "written")

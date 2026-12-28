@@ -106,11 +106,25 @@ class TestVersionRevision(unittest.TestCase):
                 (example(b"2.0"),dict(ExtensionUpdates=[spec()])),
                 (example(b"2.0"),dict(ExtensionUpdates=[spec(url="http://example.invalid/unescaped value")])),
                 (example(b"1.7").replace(b"/Root 1 0 R",b"/Root 1 0 R /ID [<1122><3344>]"),dict(TargetVersion="2.0")),
-                (example(b"1.7").replace(b"%\x81\x82\x83\x84",b"%x\x82\x83\x84"),dict(TargetVersion="2.0")),
-                (example(b"1.7",content=b"Q"),dict(TargetVersion="2.0")),
                 (signed(ec.generate_private_key(ec.SECP256R1()))[0],dict(TargetVersion="2.0"))]:
             with self.subTest(edits=edits):
                 self.amend(data,edits,fail=True)
+
+    def test_faults_of_the_source_do_not_prevent_an_upgrade(self):
+        for data,code in [
+                (example(b"1.7").replace(b"%\x81\x82\x83\x84",b"%x\x82\x83\x84"),"BinaryComment"),
+                (example(b"1.7",content=b"Q"),"GraphicsState")]:
+            with self.subTest(code=code):
+                before=self.validate(data)
+                self.assertEqual(before["Outcome"],"ViolationsFound")
+                saved=self.amend(data,dict(TargetVersion="2.0"))
+                after=self.validate(saved)
+                # An earlier save with faults in its syntax gets a line of its own.
+                def codes(report): return sorted({i["Code"] for i in report["Issues"]}-{"PriorFileSyntax"})
+                self.assertEqual((after["Outcome"],codes(after)),(before["Outcome"],codes(before)))
+                # What the change itself brings is refused as before.
+                short=data.replace(b"/Root 1 0 R",b"/Root 1 0 R /ID [<1122><3344>]")
+                self.amend(short,dict(TargetVersion="2.0"),fail=True)
 
     def test_removed_or_decreased_catalog_version_is_reported(self):
         upgraded=self.amend(base(),dict(TargetVersion="2.0"))

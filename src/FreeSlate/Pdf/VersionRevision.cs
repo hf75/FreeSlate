@@ -9,6 +9,8 @@ public sealed partial class PdfDocument
     /// <summary>Validate the complete candidate before writing any bytes. Supply the
     /// reopening credential for an encrypted source. No credential is stored with
     /// the edit. The caller retains the certificate and the destination.
+    /// An edit is refused for what it brings: errors and limitations the document
+    /// had before stay in the report and do not prevent it.
     /// A valid but unverified extension is retained and reported as a limitation.</summary>
     public PdfValidationReport WriteCheckedIncrementalCopy(Stream output, PdfRevisionEdit edit, string? password = null,
         X509Certificate2? recipient = null, CancellationToken cancellationToken = default)
@@ -45,20 +47,24 @@ public sealed partial class PdfDocument
             var structural = result with { Issues = result.Issues.Where(i =>
                 i.Severity != "Limitation" || !(i.Code == "UnverifiedExtension" ||
                 edit.Requirements != null && i.Code is "DocumentRequirement" or "DocumentPresentation")).ToArray() };
-            if (!structural.Completed || structural.Outcome != "NoViolationsDetected" ||
-                result.EffectiveVersion != (edit.TargetVersion ?? Version) ||
-                result.RevisionCount != Revisions.Count + (suffix.Length == 0 ? 0 : 1))
-            {
-                var cause = structural.Issues.FirstOrDefault(i=>i.Severity is "Error" or "Limitation");
+            bool expected = result.EffectiveVersion == (edit.TargetVersion ?? Version) &&
+                result.RevisionCount == Revisions.Count + (suffix.Length == 0 ? 0 : 1);
+            var cause = structural.Completed && structural.Outcome == "NoViolationsDetected" ? null :
+                new PriorFindings(CheckSource(password,recipient,token)).New(structural);
+            if (cause != null || !expected)
                 throw new InvalidDataException("Unable to validate the proposed PDF revision. " +
                     (cause?.Code ?? "Check version and revision boundaries."));
-            }
         }
         token.ThrowIfCancellationRequested();
         output.Write(file.Original.Span);
         if (suffix.Length != 0) output.Write(suffix);
         return report;
     }
+
+    // The findings in the document as it was opened.
+    PdfValidationReport CheckSource(string? password,X509Certificate2? recipient,CancellationToken token) =>
+        ValidateFile(checks=>new PdfFile(file.Original.ToArray(),password,recipient,diagnostics:checks,external:file.ExternalInputs),
+            password,recipient,token,true,null);
 
     void DeclareVersion(ObjectPlan plan,string target,IReadOnlyList<PdfDeveloperExtension>? replacements,
         CancellationToken token)

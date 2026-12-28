@@ -24,6 +24,7 @@ public sealed partial class PdfDocument
     /// timestamp using a separate blank field and provider. Without a new
     /// timestamp the DSS itself remains unsealed. No output bytes are
     /// published until the resulting document has been reopened and checked.
+    /// Faults the document had before, other than of its signatures, stay as they are.
     /// The caller retains all certificates and supplies any reopening credentials.</summary>
     public PdfDocumentSecurityStore WriteValidationDataCopy(Stream output, PdfValidationDataRequest request,
         PdfSignatureRequest? timestamp = null, PdfSignatureProvider? provider = null,
@@ -59,6 +60,7 @@ public sealed partial class PdfDocument
         var policy = request.Policy.Snapshot();
         var rules = policy with { CollectEvidence = pool, UseEmbeddedEvidence = true,
             OcspResponses = policy.OcspResponses.Take(257).ToArray() };
+        PriorFindings? prior = null;
         var evidence = Check(this, file.Original.ToArray(), Revisions.Count, true, false);
         var plan = file.CreatePlan();
         AppendValidationEvidence(plan, request, evidence, pool, cancellationToken);
@@ -139,13 +141,12 @@ public sealed partial class PdfDocument
             var report = ValidateFile(checks => new PdfFile(data, password, recipient,
                 diagnostics: checks, external: file.ExternalInputs), password, recipient, cancellationToken, true, null);
             report = PadesSigningRules.Resolve(report, approved, assertions);
-            if (report.Outcome != "NoViolationsDetected" || report.EffectiveVersion != Version ||
-                report.RevisionCount != revisions)
-            {
-                var cause = report.Issues.FirstOrDefault(i => i.Severity is "Error" or "Limitation");
+            var cause = prior == null ? report.Issues.FirstOrDefault(ConcernsSigning) :
+                report.Outcome == "NoViolationsDetected" ? null : prior.New(report);
+            prior ??= new PriorFindings(report);
+            if (cause != null || report.EffectiveVersion != Version || report.RevisionCount != revisions || report.PageCount == 0)
                 throw new InvalidDataException("Unable to validate the security store update. " +
                     (cause?.Code ?? "Check the version and revision boundaries."));
-            }
             return selections;
         }
 
