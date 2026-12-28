@@ -61,6 +61,20 @@ namespace FreeSlate.Pdf
                 tx/length,ty/length,(font.Vertical ? -glyph.AdvanceY : glyph.Width)*length,above*size,below*size,size));
         }
 
+        // The cells of each piece of marked content, of a page or a form.
+        readonly Dictionary<(Dict? Stream,int Id),(int First,int End)> pieces = [];
+        internal void Enclose(Dict? stream,int id,int first) => pieces[(stream,id)] = (first,Count);
+
+        /// <summary>The upright box around the letters of a piece of marked content.</summary>
+        internal PdfViewBox? Around(Dict? stream,int id)
+        {
+            if (!pieces.TryGetValue((stream,id),out var piece) || piece.End <= piece.First) return null;
+            var (x,y,r,b) = (double.MaxValue,double.MaxValue,double.MinValue,double.MinValue);
+            foreach (var cell in cells[piece.First..piece.End])
+                (x,y,r,b) = (Math.Min(x,cell.Box.Left),Math.Min(y,cell.Box.Top),Math.Max(r,cell.Box.Left+cell.Box.Width),Math.Max(b,cell.Box.Top+cell.Box.Height));
+            return new(x,y,r-x,b-y);
+        }
+
         // The letters in the order of the text. Those that a replacement text stands for are one place in it.
         internal IEnumerable<Cell> Letters() => cells.OrderBy(c => c.Start);
 

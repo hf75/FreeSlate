@@ -34,11 +34,21 @@ public sealed partial class PdfEditSession : IDisposable
         var first = source;
         if (!document.CanContinue && !document.IsSigned)
         {
-            // A damaged file is put in order first. What it shows stays the same.
-            bytes = document.Consolidated(null,default);
-            this.document = document.Next(bytes);
+            if (document.WithOwnAnnotations(default) is { } more)
+            {
+                source.Bytes.All = more;
+                first = first with { Length = more.Length };
+                this.document = document.Next(more);
+            }
+            if (!this.document.CanContinue)
+            {
+                // A damaged file is put in order first. What it shows stays the same.
+                bytes = document.Consolidated(null,default);
+                if (this.document != document) this.document.Dispose();
+                this.document = document.Next(bytes);
+                first = new(0,null,new(bytes),bytes.Length);
+            }
             document.Dispose();
-            first = new(0,null,new(bytes),bytes.Length);
         }
         states = [first];
     }
@@ -232,8 +242,9 @@ public sealed partial class PdfEditSession : IDisposable
     {
         var now = states[at];
         if (now.Bytes != source.Bytes) throw new InvalidOperationException("Only a complete file can hold what has been changed.");
+        // A file that is not damaged is a beginning of the bytes that all states share.
         var before = new ReadOnlyMemory<byte>(source.Bytes.All,0,source.Length);
-        if (now.Length == source.Length) return before.ToArray();
+        if (now.Id == source.Id) return before.ToArray();
         try { return document.SingleRevision(before,CancellationToken); }
         catch (NotSupportedException) { return now.Bytes.Until(now.Length); }
     }
@@ -259,8 +270,8 @@ public sealed partial class PdfEditSession : IDisposable
     }
 
     /// <summary>Write the bytes of the file as it was opened and all changes as one revision behind them. What was
-    /// deleted or replaced stays in such a file for everybody who looks for it. A file that was damaged can only be
-    /// saved completely.</summary>
+    /// deleted or replaced stays in such a file for everybody who looks for it. A file that was damaged, or was changed in
+    /// more than a hundred steps, can only be saved completely.</summary>
     public void SaveRevision(string path)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);

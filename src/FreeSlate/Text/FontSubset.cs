@@ -31,6 +31,12 @@ public static class FontSubset
     static extern void hb_subset_input_set_flags(IntPtr input, uint flags);
 
     [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+    static extern int hb_subset_input_pin_all_axes_to_default(IntPtr input, IntPtr face);
+
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+    static extern int hb_subset_input_pin_axis_location(IntPtr input, IntPtr face, uint axis, float value);
+
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
     static extern IntPtr hb_subset_or_fail(IntPtr face, IntPtr input);
 
     [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
@@ -53,7 +59,10 @@ public static class FontSubset
     /// <paramref name="glyphs"/> (and .notdef), the <paramref name="characters"/> mapped to theirs; null where HarfBuzz
     /// cannot cut it down (a format it does not subset).
     /// </summary>
-    public static byte[]? Subset(byte[] data, int index, IEnumerable<uint> glyphs, IEnumerable<uint> characters)
+    /// <param name="axes">The values of a variable font's axes at which its glyphs are drawn, the others at their default.</param>
+    /// <param name="settled">Whether a variable font comes out as the one instance that <paramref name="axes"/> says.</param>
+    public static byte[]? Subset(byte[] data, int index, IEnumerable<uint> glyphs, IEnumerable<uint> characters,
+        IReadOnlyList<(string Axis, float Value)>? axes = null, bool settled = false)
     {
         // In native memory of its own, which the blob frees with itself (see FontData.NativeBlob).
         var memory = Marshal.AllocHGlobal(Math.Max(1, data.Length));
@@ -73,6 +82,15 @@ public static class FontSubset
             foreach (var character in characters)
                 hb_set_add(characterSet, character);
             hb_subset_input_set_flags(input, RetainGids | NotdefOutline);
+            if (settled)
+            {
+                hb_subset_input_pin_all_axes_to_default(input, face.Handle);
+                foreach (var (axis, value) in axes ?? [])
+                {
+                    if (axis.Length == 4)
+                        hb_subset_input_pin_axis_location(input, face.Handle, (uint)(axis[0] << 24 | axis[1] << 16 | axis[2] << 8 | axis[3]), value);
+                }
+            }
             var subset = hb_subset_or_fail(face.Handle, input);
             if (subset == IntPtr.Zero)
                 return null;

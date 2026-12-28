@@ -102,7 +102,7 @@ class TestTaggedNotes(unittest.TestCase):
                 self.clean(data)
                 saved = self.amend(data, dict(Notes=[note("one"), note("two") | dict(Page=2), note("three") | dict(Page=3)]))
                 # A page without tags continues the one before it.
-                self.assertEqual(self.tree(saved), ["Document", ["Sect", ["P", 0, 1], ["Annot", "two"], ["Annot", "one"]],
+                self.assertEqual(self.tree(saved), ["Document", ["Sect", ["P", 0, 1], ["Annot", "one"], ["Annot", "two"]],
                                                     ["Sect", ["P", ["Span", 0]], ["Annot", "three"]]])
                 self.assertEqual(self.linked(saved), 3)
                 self.clean(saved)
@@ -113,7 +113,7 @@ class TestTaggedNotes(unittest.TestCase):
         for modern in (False, True):
             data = self.amend(book(modern), dict(Notes=[note("first"), note("second")]))
             saved = self.amend(data, dict(Notes=[note("answer", ReplyTo=0), note("", ReplyTo=0, State="Accepted")]))
-            self.assertEqual(self.tree(saved)[1], ["Sect", ["P", 0, 1], ["Annot", "second"], ["Annot", "first"], ["Annot", "answer"]])
+            self.assertEqual(self.tree(saved)[1], ["Sect", ["P", 0, 1], ["Annot", "first"], ["Annot", "answer"], ["Annot", "second"]])
             # A change of state says nothing on the page and has no element.
             self.assertEqual(self.linked(saved), 3)
             self.assertEqual(len(self.read(saved).pages[0]["/Annots"]), 4)

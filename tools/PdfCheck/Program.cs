@@ -1288,6 +1288,9 @@ if (args[0] == "edit-metadata" && args.Length == 4)
 if (args[0] == "office-pdf" && args.Length is >= 3 and <= 6) return OfficeCheck.Run(args);
 if (args[0] == "office-pdf-each" && args.Length == 3) return OfficeCheck.Each(args[1],args[2]);
 if (args[0] == "full-copy-contract" && args.Length == 2) return EditCheck.CopyContract(args[1]);
+if (args[0] == "comments" && args.Length == 2) return CommentCheck.List(OpenPdf(args[1]));
+if (args[0] == "links" && args.Length == 2) return LinkCheck.List(OpenPdf(args[1]));
+if (args[0] == "bookmarks" && args.Length == 2) return LinkCheck.Bookmarks(OpenPdf(args[1]));
 if (args[0] == "edit-contract" && args.Length == 2) return EditCheck.EditContract(args[1]);
 if (args[0] == "full-copy-each" && args.Length is 3 or 4) return EditCheck.Each(args[1],args[2],args.ElementAtOrDefault(3));
 if (args[0] == "edit-each" && args.Length == 4) return EditCheck.EditEach(args[1],args[2],args[3]);

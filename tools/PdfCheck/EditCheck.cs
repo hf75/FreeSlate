@@ -216,7 +216,9 @@ internal static class EditCheck
     internal sealed record Change(string Do,int[]? Pages = null,int At = 0,int By = 0,double[]? Area = null,double Width = 595.28,
         double Height = 841.89,int First = 0,int Last = 0,PdfLabelStyle Style = PdfLabelStyle.Decimal,string Prefix = "",int Start = 1,
         string? Name = null,Change[]? Steps = null,string? Fails = null,int Times = 1,string? File = null,string? FilePassword = null,
-        bool Bookmarks = true,string? Heading = null,bool Comments = true,bool Attachments = true,bool Scripts = true,Part[]? Files = null,string? Split = null,long Most = 0)
+        bool Bookmarks = true,string? Heading = null,bool Comments = true,bool Attachments = true,bool Scripts = true,Part[]? Files = null,string? Split = null,long Most = 0,
+        string? Text = null,int Index = -1,int[]? Indices = null,CommentCheck.Note? Comment = null,CommentCheck.Note[]? Several = null,
+        LinkCheck.Lead? Link = null,LinkCheck.Lead[]? Links = null,LinkCheck.Mark? Bookmark = null,LinkCheck.Mark[]? Order = null)
     {
         internal PdfImportOptions Options() => new()
         {
@@ -271,7 +273,9 @@ internal static class EditCheck
                     foreach (var inner in step.Steps!) Apply(session,inner);
                 break;
             case "split": break;
-            default: throw new InvalidDataException("Unknown step "+step.Do);
+            default:
+                if (!CommentCheck.Apply(session,step) && !LinkCheck.Apply(session,step)) throw new InvalidDataException("Unknown step "+step.Do);
+                break;
         }
         return session;
     }
@@ -393,8 +397,8 @@ internal static class EditCheck
             }
             catch (Exception ex) { error = $"{ex.GetType().Name}: {ex.Message}"; }
             finally { session?.Dispose(); }
-            // A page that shows another one keeps its own annotations.
-            bool bare = wanted.Steps?.Any(s => s.Do == "replace") == true;
+            // A page that shows another one keeps its own annotations, and new comments lie over what is compared.
+            bool bare = wanted.Steps?.Any(s => s.Do is "replace" or "comment" or "mark" or "suggest") == true && !wanted.Steps.Any(s => s.Do == "uncomment");
             string line = JsonSerializer.Serialize(new { Source = job[0],Name = job[1],Base = wanted.Into,before,after,error,pages,order,bare,ms = clock.ElapsedMilliseconds });
             lock (gate) Console.WriteLine(line);
         });

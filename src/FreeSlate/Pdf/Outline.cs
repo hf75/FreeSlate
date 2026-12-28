@@ -3,9 +3,17 @@ using FreeSlate.Pdf;
 namespace FreeSlate;
 
 /// <summary>A document outline entry in preorder. Level zero denotes
-/// a top-level entry. A heading may lack its own navigation target.</summary>
+/// a top-level entry. A heading may lack its own navigation target.
+/// <see cref="PdfEditSession.AddBookmark"/> and <see cref="PdfEditSession.SetBookmarks"/> write what says how one
+/// looks and where it leads and stands: the title, the page or the target, the level, the style, the color and whether it is
+/// open. The other values follow from these.</summary>
 public sealed record PdfBookmark(string Title, int? Page, int Level)
 {
+    /// <summary>Where it leads. A new bookmark without a target leads to the beginning of its page, or nowhere if it has
+    /// no page either.</summary>
+    public PdfTarget? Target { get; init; }
+    /// <summary>Its place in <see cref="PdfDocument.Bookmarks"/>, -1 for a new one.</summary>
+    public int Index { get; internal init; } = -1;
     public PdfDestination? Destination { get; init; }
     /// <summary>Zero-based index in the unfiltered preorder bookmark list.</summary>
     public int? ParentIndex { get; init; }
@@ -40,7 +48,8 @@ public sealed partial class PdfDocument
             {
                 Destination=target, ParentIndex=node.Parent > 0 ? node.Parent-1 : null, InitiallyVisible=node.Visible,
                 Bold=(flags&2) != 0, Italic=(flags&1) != 0, Color=rgb,
-                HasChildren=node.First != 0, InitiallyOpen=node.First != 0 && node.Open
+                HasChildren=node.First != 0, InitiallyOpen=node.First != 0 && node.Open,
+                Target=ReadTarget(d), Index=i-1
             });
         }
     }

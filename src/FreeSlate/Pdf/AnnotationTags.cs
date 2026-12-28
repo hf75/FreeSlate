@@ -18,7 +18,7 @@ public sealed partial class PdfDocument
         if (IsTagged && added.Count != 0)
         {
             var order = pages.Select(p => file.ReferenceTo(p.Page)).ToArray();
-            foreach (var (page,annotation,beside) in added) tags.AddAnnotation(annotation,order,page-1,beside);
+            tags.AddAnnotations(added.GroupBy(a => (a.Page,a.Beside)).Select(g => ((IReadOnlyList<Reference>)g.Select(a => a.Annotation).ToArray(),g.Key.Page-1,g.Key.Beside)),order);
         }
         tags.Write();
     }

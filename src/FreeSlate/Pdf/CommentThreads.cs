@@ -131,6 +131,7 @@ namespace FreeSlate.Pdf
             public bool IsBroken(int index) => broken.Contains(Root(index));
             public int Root(int index) => roots.GetValueOrDefault(index,index);
             public bool Reply(int index) => parents.ContainsKey(index) && !Group(index);
+            public int? Parent(int index) => parents.TryGetValue(index,out int parent) ? parent : null;
             public Dict? Item(int index) => entries.GetValueOrDefault(index);
 
             public Dict GroupAttributes(int index,Dict original)

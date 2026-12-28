@@ -42,13 +42,45 @@ namespace FreeSlate.Pdf
                 else if (!had && value is Dict { Stream:null } reused) plan.Reused[new(id,now.Generation)] = reused;
                 else throw new NotSupportedException("The changes cannot be written as one revision.");
             }
-            int size = later.index.Keys.Max()+1;
-            for (int id = plan.First; id < size; id++)
+            // What one step has added and a later one has given up again is left out, as is the directory of each step.
+            var added = new object?[Math.Max(0,later.index.Keys.Max()+1-plan.First)];
+            for (int i = 0; i < added.Length; i++)
+                if (later.index.TryGetValue(plan.First+i,out var place) && place.Offset >= 0) added[i] = later.Resolve(new Reference(plan.First+i,place.Generation));
+            var numbers = new int[added.Length];
+            var todo = new Stack<object?>(plan.Redefined.Values.Concat(plan.Reused.Values));
+            while (todo.TryPop(out var value))
+                switch (value)
+                {
+                    case Reference r when r.Id >= plan.First && r.Id-plan.First < added.Length:
+                        if (numbers[r.Id-plan.First]++ == 0) todo.Push(added[r.Id-plan.First]);
+                        break;
+                    case object?[] items: foreach (var item in items) todo.Push(item); break;
+                    case Dict d: foreach (var item in d.Values) todo.Push(item); break;
+                }
+            int number = plan.First;
+            for (int i = 0; i < added.Length; i++) numbers[i] = numbers[i] == 0 ? 0 : number++;
+            if (number == plan.First+added.Length) foreach (var value in added) plan.Add(value);
+            else
             {
-                var value = later.index.TryGetValue(id,out var added) && added.Offset >= 0 ? later.Resolve(new Reference(id,added.Generation)) : null;
-                plan.Add(value is Dict { Stream:not null } d && d.Get("Type") is "XRef" ? null : value);
+                for (int i = 0; i < added.Length; i++) if (numbers[i] != 0) plan.Add(Moved(added[i]));
+                foreach (var (r,value) in plan.Redefined.ToArray()) plan.Redefined[r] = Moved(value);
+                foreach (var (r,value) in plan.Reused.ToArray()) plan.Reused[r] = (Dict)Moved(value)!;
             }
             return plan;
+
+            object? Moved(object? value)
+            {
+                switch (value)
+                {
+                    case Reference r when r.Id >= plan.First && r.Id-plan.First < added.Length: return new Reference(numbers[r.Id-plan.First],0);
+                    case object?[] items: return System.Array.ConvertAll(items,Moved);
+                    case Dict d:
+                        var copy = new Dict { Stream = d.Stream,ExplicitCryptFilter = d.ExplicitCryptFilter,ClearMetadata = d.ClearMetadata };
+                        foreach (var (key,item) in d) copy.Add(key,Moved(item));
+                        return copy;
+                    default: return value;
+                }
+            }
         }
     }
 }
@@ -62,6 +94,21 @@ namespace FreeSlate
         // An editing session needs every page and annotation as an object that it can change, and a complete history.
         internal bool CanContinue => file.CanAppend && pages.All(p => p.Page.Number != null &&
             file.Array(p.Page.Get("Annots")).All(a => a is Reference));
+
+        // The document and one revision behind it that gives every annotation an object of its own. Null if none lacks one.
+        internal byte[]? WithOwnAnnotations(CancellationToken token)
+        {
+            if (!file.CanAppend || pages.Any(p => p.Page.Number == null)) return null;
+            var plan = file.CreatePlan();
+            var objects = new PdfFile.PlannedObjects(file,plan);
+            foreach (var page in pages)
+            {
+                var items = file.Array(page.Page.Get("Annots"));
+                if (items.Any(i => i is Dict { Stream:null }))
+                    objects.Set(file.ReferenceTo(page.Page),"Annots",items.Select(i => i is Dict { Stream:null } d ? objects.Add(ObjectPlan.Copy(d)) : i).ToArray());
+            }
+            return plan.Empty ? null : Appended(plan,token);
+        }
 
         internal bool IsSigned
         {
@@ -102,8 +149,9 @@ namespace FreeSlate
             if (plan.Empty) return before.ToArray();
             // Signed permissions cover the form and the annotations, never the dates of the document.
             bool dated = !start.ProtectedHistory;
-            var packet = dated ? start.Dates(plan) : null;
-            byte[] update = start.file.RevisionUpdate(DateTime.UtcNow,packet,plan,touchInfo:dated,token:token);
+            var utc = DateTime.UtcNow;
+            var packet = dated ? start.Dates(plan,utc) : null;
+            byte[] update = start.file.RevisionUpdate(utc,packet,plan,touchInfo:dated,token:token);
             var bytes = new byte[checked(before.Length+update.Length)];
             before.Span.CopyTo(bytes);
             update.CopyTo(bytes,before.Length);
@@ -111,9 +159,9 @@ namespace FreeSlate
         }
 
         // A packet that cannot be read keeps its old dates. It must not keep anybody from saving.
-        byte[]? Dates(ObjectPlan plan)
+        byte[]? Dates(ObjectPlan plan,DateTime utc)
         {
-            try { return UpdatePacketDates(DateTime.UtcNow,plan); }
+            try { return UpdatePacketDates(utc,plan); }
             catch (Exception ex) when (ex is InvalidDataException or NotSupportedException) { return null; }
         }
 
@@ -125,7 +173,7 @@ namespace FreeSlate
             var objects = new PdfFile.PlannedObjects(file,plan);
             var utc = DateTime.UtcNow;
             if (file.Info is { Number:not null } info) plan.Patch(info)["ModDate"] = InfoStamp(utc);
-            if (Dates(plan) is { } packet && file.Dictionary(file.Catalog.Get("Metadata")) is { Number:not null,Stream:not null } metadata)
+            if (Dates(plan,utc) is { } packet && file.Dictionary(file.Catalog.Get("Metadata")) is { Number:not null,Stream:not null } metadata)
             {
                 var patch = plan.Patch(metadata);
                 patch.Stream = packet;

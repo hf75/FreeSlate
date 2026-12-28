@@ -105,6 +105,7 @@ sealed partial class Interpreter
             }
         }
         if (!numbered) return;
+        TextAreas?.Enclose(owner,(int)id,span.Cells);
         var raw = text.Capture(span.Start,ref captured);
         if (owner == null) marked[(int)id] = raw.Value;
         else formText[(owner,(int)id)] = raw.Value;

@@ -92,6 +92,25 @@ sealed partial class PdfFile
             }
         }
 
+        /// <summary>Give the bookmarks another order. The level says below which one an item stands: the last one before it
+        /// with a smaller level. All that are not in the list are taken out.</summary>
+        internal void Arrange(IReadOnlyList<(Item Item,int Level)> order)
+        {
+            var all = Items.ToList();
+            foreach (var item in all.Prepend(Root)) item.Kids.Clear();
+            var path = new Stack<(Item Item,int Level)>([(Root,-1)]);
+            var kept = new HashSet<Item>();
+            foreach (var (item,level) in order)
+            {
+                while (path.Peek().Level >= level) path.Pop();
+                Insert(path.Peek().Item,int.MaxValue,item);
+                path.Push((item,level));
+                if (!kept.Add(item)) throw new InvalidOperationException("Expected every bookmark once.");
+            }
+            foreach (var item in all)
+                if (!kept.Contains(item) && item.Id is { } id) removed.Add(id);
+        }
+
         internal void Write()
         {
             foreach (var id in removed) objects.Erase(id);

@@ -130,7 +130,7 @@ sealed partial class Interpreter
                 else
                 {
                     Validate(width, height);
-                    if (jpeg) data = file.DecodeImage(d);
+                    if (jpeg) data = WrittenPicture.Unturned(file.DecodeImage(d));
                     else data = ConvertImage();
                 }
 
@@ -169,7 +169,7 @@ sealed partial class Interpreter
             catch (NotSupportedException ex) when (!Printing && dct && !jpeg)
             {
                 file.Warnings.Add(ex.Message + " (JPEG passed to backend without PDF color conversion or masks)");
-                data = file.DecodeImage(d);
+                data = WrittenPicture.Unturned(file.DecodeImage(d));
                 jpeg = true;
                 layer = null;
             }

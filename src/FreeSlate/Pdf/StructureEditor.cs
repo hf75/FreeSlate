@@ -98,12 +98,26 @@ sealed partial class PdfFile
         (Reference Parent,int At)? Place(Reference element)
         {
             if (objects.Dictionary(element)?.Get("P") is not Reference p || objects.Dictionary(p) is not { Stream:null }) return null;
+            if (places != null) return Siblings(objects.Final(p)).Places.TryGetValue(element,out int known) ? (objects.Final(p),known) : null;
             int at = System.Array.FindIndex(Kids(p),k => k is Reference r && objects.Final(r) == element);
             return at < 0 ? null : (objects.Final(p),at);
         }
 
+        // The kids of elements with the place of each, while many are looked up and none is changed.
+        Dictionary<Reference,(object?[] Kids,Dictionary<Reference,int> Places)>? places;
+
+        (object?[] Kids,Dictionary<Reference,int> Places) Siblings(Reference parent)
+        {
+            if (places!.TryGetValue(parent,out var known)) return known;
+            var kids = Kids(parent);
+            var order = new Dictionary<Reference,int>();
+            for (int i = 0; i < kids.Length; i++)
+                if (kids[i] is Reference r) order.TryAdd(objects.Final(r),i);
+            return places[parent] = (kids,order);
+        }
+
         // The place behind everything that stands on a page or, if the page has no tags, on the last one before it that has.
-        internal (Reference Parent,int At) Behind(IReadOnlyList<Reference> pages,int page)
+        (Reference Parent,int At) Behind(IReadOnlyList<Reference> pages,int page)
         {
             for (int i = page; i >= 0 && page-i < 1000; i--)
             {
@@ -120,12 +134,34 @@ sealed partial class PdfFile
                         element = parent;
                         continue;
                     }
+                    if (!Hangs(parent)) break;
                     // Beside the only element at the top there is no place for another one.
-                    return parent == root && Container(Role(objects.Dictionary(element)!)) ? (element,Kids(element).Length) : (parent,at+1);
+                    if (parent == root && Container(Role(objects.Dictionary(element)!))) return (element,Siblings(element).Kids.Length);
+                    // The annotations that have come before this one stay before it.
+                    var kids = Siblings(parent).Kids;
+                    var here = pages.Skip(i).Take(page-i+1).Select(objects.Final).ToHashSet();
+                    for (at++; at < kids.Length && Noted(kids[at],here);) at++;
+                    return (parent,at);
                 }
             }
             return Top() is { } top ? (top,0) : (root,0);
         }
+
+        // Whether an element can be reached from the root. The parent tree of a damaged file also knows others.
+        bool Hangs(Reference element)
+        {
+            var seen = new HashSet<Reference>();
+            while (element != root)
+            {
+                if (!seen.Add(element) || Place(element) is not var (parent,_)) return false;
+                element = parent;
+            }
+            return true;
+        }
+
+        // Whether an element is there only for an annotation of some pages.
+        bool Noted(object? kid,HashSet<Reference> pages) => kid is Reference r && objects.Dictionary(r) is { Stream:null } d && d.Get("S") != null &&
+            objects.Dictionary(d.Get("K")) is { Stream:null } own && objects.Name(own.Get("Type")) == "OBJR" && d.Get("Pg") is Reference p && pages.Contains(objects.Final(p));
 
         // The element at the top that holds all others.
         Reference? Top() => Kids(root) is [Reference only] && objects.Dictionary(only) is { Stream:null } d && Container(Role(d))
@@ -222,22 +258,57 @@ sealed partial class PdfFile
                 objects.Resolve(objects.Dictionary(space)?.Get("NS")) is byte[] name && objects.File.Text(name) == Modern) objects.Set(element,"NS",space);
         }
 
-        /// <summary>14.8.4.4.3 and 14.8.4.4.2. Give an annotation an element of its own, behind the content of its page or
-        /// behind another annotation, for example the comment it answers. Pages are those of the document in order.</summary>
-        internal void AddAnnotation(Reference annotation,IReadOnlyList<Reference> pages,int page,Reference? beside = null,string role = "Annot")
+        /// <summary>14.8.4.4.3 and 14.8.4.4.2. Give annotations elements of their own, behind the content of their page or
+        /// behind another annotation, for example the comment they answer. Pages are those of the document in order.</summary>
+        internal void AddAnnotations(IEnumerable<(IReadOnlyList<Reference> Annotations,int Page,Reference? Beside)> groups,IReadOnlyList<Reference> pages)
         {
             Gather();
-            var (parent,at) = beside is { } original && Annotated(original) is { } element && Place(element) is { } place
-                ? (place.Parent,place.At+1) : Behind(pages,page);
-            var node = new Dict
+            // First all the places, then everything that comes there at once: a book can have all its paragraphs side by side.
+            places = [];
+            var coming = new Dictionary<Reference,List<(int At,Reference Element)>>();
+            var made = new Dictionary<Reference,Reference>();
+            foreach (var (annotations,page,beside) in groups)
             {
-                ["Type"] = "StructElem", ["S"] = role, ["P"] = parent, ["Pg"] = pages[page],
-                ["K"] = new Dict { ["Type"] = "OBJR", ["Obj"] = annotation }
-            };
-            var added = objects.Add(node);
-            Adopt(added,parent);
-            Insert(parent,at,[added]);
-            objects.Set(annotation,"StructParent",Enter(added));
+                var original = beside is { } note ? Annotated(note) : null;
+                if (original is { } added && made.TryGetValue(added,out var home))
+                {
+                    int behind = coming[home].FindIndex(c => c.Element == added);
+                    coming[home].InsertRange(behind+1,annotations.Select(a => (coming[home][behind].At,Element(a,home,page))).ToArray());
+                    continue;
+                }
+                var (parent,at) = original is { } element && Place(element) is { } place ? (place.Parent,place.At+1) : Behind(pages,page);
+                if (!coming.TryGetValue(parent,out var list)) coming[parent] = list = [];
+                foreach (var annotation in annotations) list.Add((at,Element(annotation,parent,page)));
+            }
+            foreach (var (parent,list) in coming)
+            {
+                var kids = Siblings(parent).Kids;
+                var all = new List<object?>(kids.Length+list.Count);
+                int taken = 0;
+                foreach (var (at,element) in list.OrderBy(c => c.At))
+                {
+                    for (; taken < at; taken++) all.Add(kids[taken]);
+                    all.Add(element);
+                }
+                for (; taken < kids.Length; taken++) all.Add(kids[taken]);
+                SetKids(parent,all);
+            }
+            places = null;
+
+            Reference Element(Reference annotation,Reference parent,int page)
+            {
+                Charge();
+                var node = objects.Add(new Dict
+                {
+                    ["Type"] = "StructElem", ["P"] = parent, ["Pg"] = pages[page],
+                    ["S"] = objects.Name(objects.Dictionary(annotation)?.Get("Subtype")) switch { "Link" => "Link", "Widget" => "Form", _ => "Annot" },
+                    ["K"] = new Dict { ["Type"] = "OBJR", ["Obj"] = annotation }
+                });
+                Adopt(node,parent);
+                objects.Set(annotation,"StructParent",Enter(node));
+                made[node] = parent;
+                return node;
+            }
         }
 
         /// <summary>Take annotations out that are being deleted, with the elements that held nothing else.</summary>

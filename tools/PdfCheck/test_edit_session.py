@@ -103,10 +103,17 @@ class TestEditSession(Editing):
         repaired = self.edit(broken, DELETE)
         self.assertEqual(differences(saved, repaired, dpi=72), [])
         self.assertEqual(self.findings(repaired), set())
-        # Annotations that are no objects of their own.
-        direct = core.pdf(extra={3: doc.page(b"/Resources << >> /Annots [<< /Type /Annot /Subtype /Link /Rect [0 0 9 9] /Dest [3 0 R /Fit] >>]")})
-        saved = self.edit(direct, dict(Do="blank", At=1), order=[0, 1])
+
+    def test_annotations_that_are_no_objects_of_their_own(self):
+        data = core.pdf(extra={3: doc.page(b"/Resources << >> /Annots [<< /Type /Annot /Subtype /Link /Rect [0 0 9 9] /Dest [3 0 R /Fit] >>]")})
+        saved = self.edit(data, dict(Do="blank", At=1), order=[0, 1])
         self.assertEqual(Facts(saved).links(), [[], [[2]]])
+        # That they get some is no change of the document.
+        self.assertEqual(self.edit(data, TURN, UNDO, Revision=True), data)
+        self.assertEqual([r["Changed"] for r in self.report], [True, False])
+        saved = self.edit(data, dict(Do="blank", At=1), Revision=True, order=[0, 1], expected=HISTORY)
+        self.assertTrue(saved.startswith(data))
+        self.assertEqual((saved.count(b"startxref"), Facts(saved).links()), (data.count(b"startxref") + 1, [[], [[2]]]))
 
     def test_rights_decide_what_can_be_done(self):
         source = atlas()

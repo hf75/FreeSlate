@@ -10,6 +10,7 @@ import json
 import logging
 from pathlib import Path
 
+from PIL import Image, ImageChops
 import pymupdf as mu
 import pypdf
 
@@ -29,8 +30,26 @@ def words(page):
     return [(*(round(x, 2) for x in w[:4]), w[4]) for w in page.get_text("words", sort=False)]
 
 
+def bared(page):
+    """Take comments off a page, whose words MuPDF counts among those of the page."""
+    while (note := page.first_annot) is not None:
+        page.delete_annot(note)
+    return page
+
+
+def alike(first, second, tolerance):
+    """Whether two pictures are the same or, with a tolerance, differ by so many of 255 levels at most."""
+    if first.samples == second.samples:
+        return True
+    if not tolerance:
+        return False
+    a, b = (Image.frombytes("RGB", (p.width, p.height), p.samples) for p in (first, second))
+    return max(high for _, high in ImageChops.difference(a, b).getextrema()) <= tolerance
+
+
 def differences(before, after, pages=None, passwords=("", ""), dpi=50, limit=None, readers=True, annotations=True):
-    """Pages is a list of (number in the source, number in the result), both from zero."""
+    """Pages is a list of (number in the source, number in the result), both from zero. Without annotations the page
+    itself is compared. Comments that blend with it make MuPDF draw it as a group, which rounds colors otherwise."""
     found = []
     a, b = opened(before, passwords[0]), opened(after, passwords[1])
     with a, b:
@@ -42,12 +61,14 @@ def differences(before, after, pages=None, passwords=("", ""), dpi=50, limit=Non
             found.append("MuPDF repaired the result")
         for i, j in pages[:limit]:
             p, q = a[i], b[j]
+            if not annotations:
+                p, q = bared(p), bared(q)
             if p.rect != q.rect or p.rotation != q.rotation:
                 found.append(f"page {i}: size or rotation")
                 continue
             if words(p) != words(q):
                 found.append(f"page {i}: MuPDF text")
-            if p.get_pixmap(dpi=dpi, annots=annotations).samples != q.get_pixmap(dpi=dpi, annots=annotations).samples:
+            if not alike(p.get_pixmap(dpi=dpi, annots=annotations), q.get_pixmap(dpi=dpi, annots=annotations), 0 if annotations else 8):
                 found.append(f"page {i}: MuPDF picture")
     if readers:
         second = pypdf.PdfReader(BytesIO(after), password=passwords[1] or None)
