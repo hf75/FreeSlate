@@ -48,6 +48,11 @@ sealed class SheetPrint : SheetDevice
     /// <summary>The pages in the order they print.</summary>
     public List<PrintPage> Pages { get; } = [];
 
+    /// <summary>The sheet's hyperlinks, which its pages lead on by.</summary>
+    public IReadOnlyList<Hyperlink> Links => links ??= Sheet.Hyperlinks;
+
+    IReadOnlyList<Hyperlink>? links;
+
     /// <summary>Whether a frame is drawn around what a page prints: where gridlines or headings print.</summary>
     public bool Framed => Settings.Gridlines || Settings.Headings;
 

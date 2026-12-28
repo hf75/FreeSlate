@@ -539,9 +539,11 @@ public sealed partial class PresentationDocument : IEditableDocument
         var slide = slides[index];
         if (slide.Scene == null)
         {
-            var (width, height, items) = new SlideRenderer(new SlideContext(context, slide.Part, index + 1), paint).Scene();
+            var page = new SlideContext(context, slide.Part, index + 1);
+            var (width, height, items) = new SlideRenderer(page, paint).Scene();
             var scene = new PageScene { Number = index + 1, Paper = "", Width = width * 72 / 96, Height = height * 72 / 96, Glyphs = context.Glyphs, Fonts = context.FontLocator };
             scene.Items.AddRange(items);
+            scene.Outline.Add(SlideTitle.Entry(page));
             scene.Keeps = Rendering.Pictures.Taken(context);
             slide.Scene = scene;
         }
@@ -671,7 +673,8 @@ public sealed partial class PresentationDocument : IEditableDocument
     void Refit(Slide slide, uint shape)
     {
         var index = slides.IndexOf(slide);
-        var renderer = new SlideRenderer(new SlideContext(context, slide.Part, index + 1), paint) { Refitting = new HashSet<uint> { shape } };
+        var page = new SlideContext(context, slide.Part, index + 1);
+        var renderer = new SlideRenderer(page, paint) { Refitting = new HashSet<uint> { shape } };
         var (width, height, items) = renderer.Scene();
         if (!renderer.Fitted.TryGetValue(shape, out var fit))
             return;
@@ -729,6 +732,7 @@ public sealed partial class PresentationDocument : IEditableDocument
             // As drawn: the scene drawn to fit is the slide's.
             var scene = new PageScene { Number = index + 1, Paper = "", Width = width * 72 / 96, Height = height * 72 / 96, Glyphs = context.Glyphs, Fonts = context.FontLocator };
             scene.Items.AddRange(items);
+            scene.Outline.Add(SlideTitle.Entry(page));
             scene.Keeps = Rendering.Pictures.Taken(context);
             slide.Scene = scene;
             return;

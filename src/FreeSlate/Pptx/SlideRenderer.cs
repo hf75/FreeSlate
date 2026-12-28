@@ -705,6 +705,8 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             var duration = (string?)shape.Attribute(Opc.MarkupCompatibility.Annotation + "zoomDur") ?? "";
             shapeLink = shapeLink with { Zoom = $"{range.First},{range.Last},{back},{duration}" };
         }
+        // Where it leads on a page, on a sheet also to a place of the workbook, which only a printed one knows.
+        var leads = shapeLink ?? (copied ? null : Links.Place(NonVisual(shape)?.Element(Ns.A + "hlinkClick")));
         // Effects: the shape's effect list, else the theme effect style referenced by effectRef. Without a visible
         // fill or outline the text casts the effect.
         // The effects reach the geometry also where it leaves the shape's box (a callout's tail: LibreOffice's
@@ -988,6 +990,8 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             }
             html.Append(textLayer).Append("</div>");
             items.Add(new MarkupItem(html.ToString()));
+            if (leads != null)
+                textPlaces.Insert(0, new LinkAreaItem(leads, 0, 0, pw, ph));
             if (textPlaces.Count > 0)
                 items.Add(new BoxItem((pw, ph), ToPx(matrix), "", textPlaces));
             return;
@@ -998,13 +1002,16 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         if (missing != null)
             shapeBox.Items.Add(missing);
         AddMarkup(shapeBox.Items, textLayer);
+        // The shape leads somewhere wherever its text has no link of its own, which comes later and lies over it.
+        if (leads != null)
+            shapeBox.Items.Insert(0, new LinkAreaItem(leads, 0, 0, pw, ph));
         shapeBox.Items.AddRange(textPlaces);
         items.Add(shapeBox);
     }
 
     /// <summary>
-    /// The places among text's scene items (see PlacesItem), in the transforms and groups they stand in, and nothing
-    /// else: what keeps them where the text was laid out where it is drawn as markup (3D text, flat text of a 3D body,
+    /// The places among text's scene items (see PlacesItem) and the areas of its links, in the transforms and groups they stand in, and
+    /// nothing else: what keeps them where the text was laid out where it is drawn as markup (3D text, flat text of a 3D body,
     /// text the slide show restyles or an effect graph draws). Text being edited stands flat in its shape, as PowerPoint
     /// shows it then.
     /// </summary>
@@ -1015,8 +1022,8 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         {
             switch (item)
             {
-                case PlacesItem places:
-                    kept.Add(places);
+                case PlacesItem or LeadItem:
+                    kept.Add(item);
                     break;
                 case TransformItem transformed when PlacesOf(transformed.Items) is { Count: > 0 } inner:
                     kept.Add(transformed with { Items = inner });

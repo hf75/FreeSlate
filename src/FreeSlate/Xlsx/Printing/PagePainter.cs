@@ -43,7 +43,7 @@ sealed partial class PagePainter : SheetPainter
         (cellsLeft, cellsTop) = (xs[0], ys[0]);
     }
 
-    static PagePainter Create(PrintPage page, PrintJob job)
+    internal static PagePainter Create(PrintPage page, PrintJob job)
     {
         var (print, settings) = (page.Sheet, page.Sheet.Settings);
         int[] rows = [.. page.RowList()], columns = [.. page.ColumnList()];
@@ -121,10 +121,12 @@ sealed partial class PagePainter : SheetPainter
             Around();
             return;
         }
+        reaches = [];
         Cells();
         Boxes();
         Edges();
         Around();
+        Links();
     }
 
     /// <summary>The page's header and footer.</summary>

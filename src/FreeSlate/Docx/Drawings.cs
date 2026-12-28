@@ -8,6 +8,9 @@ namespace FreeSlate.Docx;
 /// <summary>A drawing in a run (w:drawing/wp:inline, catalog: drawing.inline): it stands in the line like a character.</summary>
 public sealed record DrawingInline(XElement Drawing, string Part, RunFormat Format) : Inline(Format)
 {
+    /// <summary>The hyperlink the drawing stands in as the text beside it does (see TextInline.Link), or null.</summary>
+    public string? Link { get; init; }
+
     /// <summary>The content of the shape's text box (wps:txbx/w:txbxContent), or null.</summary>
     public List<Block>? Text { get; init; }
 

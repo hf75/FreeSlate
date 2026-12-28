@@ -132,6 +132,8 @@ public static class HtmlScene
         List<SceneItem>? drawn = null;
         foreach (var item in items)
         {
+            if (item is LeadItem)
+                continue;
             if (!IsHtml(item))
             {
                 (drawn ??= []).Add(item);
@@ -368,7 +370,7 @@ public static class HtmlScene
                 case BookmarkItem bookmark:
                     html.Append($"<a class=\"bm\" id=\"{WebUtility.HtmlEncode(bookmark.Name)}\" style=\"left:{Px(bookmark.X)}px;top:{Px(bookmark.Y)}px\"></a>");
                     break;
-                case PlacesItem or TableRowItem:
+                case PlacesItem or TableRowItem or LeadItem:
                     break;
                 case TextItem text:
                     WriteText(text, html);

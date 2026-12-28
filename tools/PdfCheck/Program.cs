@@ -22,6 +22,8 @@ if (args.Length == 0)
         PdfCheck scan directory [--draw]    unique documents as JSON lines
         PdfCheck amend file.pdf new-output.pdf edit.json    append one combined revision
         PdfCheck amend-contract file.pdf    staged write and session checks
+        PdfCheck office-pdf file.docx new.pdf [--archive] [--without-bookmarks] [--hidden]    a Word, PowerPoint or Excel file as PDF
+        PdfCheck office-pdf-each list.txt directory    the same for many, one path per line
         PdfCheck full-copy file.pdf new.pdf [options.json]    write the document completely anew
         PdfCheck full-copy-each list.txt directory [options.json]    the same for many, source and name per line
         PdfCheck raster-pages new.pdf [--pdf20] [--object-streams]    scan pages as JSON on stdin
@@ -1281,6 +1283,8 @@ if (args[0] == "edit-metadata" && args.Length == 4)
     }
     catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 2; }
 }
+if (args[0] == "office-pdf" && args.Length is >= 3 and <= 6) return OfficeCheck.Run(args);
+if (args[0] == "office-pdf-each" && args.Length == 3) return OfficeCheck.Each(args[1],args[2]);
 if (args[0] == "full-copy-contract" && args.Length == 2) return EditCheck.CopyContract(args[1]);
 if (args[0] == "full-copy-each" && args.Length is 3 or 4) return EditCheck.Each(args[1],args[2],args.ElementAtOrDefault(3));
 if (args[0] == "full-copy" && args.Length is 3 or 4)
