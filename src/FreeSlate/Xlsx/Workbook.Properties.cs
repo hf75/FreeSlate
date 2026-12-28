@@ -50,6 +50,9 @@ public sealed partial class Workbook
         }
     }
 
+    /// <summary>When the workbook was last saved, as the program that saved it says; null where it does not.</summary>
+    public DateTime? LastSaved => Named(PropertyPart("core-properties", out _)?.Root, "modified")?.Value is { Length: > 0 } text ? Time(text) : null;
+
     static DateTime? Time(string text) =>
         DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var time) ? time : null;
 

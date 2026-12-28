@@ -38,11 +38,17 @@ public static class PdfExport
     /// <exception cref="ArgumentException">The workbook prints no page: its sheets hold nothing.</exception>
     public static void FromWorkbook(Workbook book, Stream output, string? sheet = null, bool ignorePrintAreas = false, DateTime? printed = null, bool archive = false)
     {
+        SkiaScene.Pdf(book.Pages(sheet, ignorePrintAreas, printed), output, metadata: Metadata(book, archive));
+    }
+
+    /// <summary>The PDF's information from a workbook's properties, of whatever format it was read.</summary>
+    static SKDocumentPdfMetadata Metadata(Workbook book, bool archive)
+    {
         var (metadata, properties) = (SkiaScene.PdfMetadata(), book.Properties);
         (metadata.Creator, metadata.PdfA) = ("FreeSlate", archive);
-        (metadata.Title, metadata.Author, metadata.Subject, metadata.Keywords, metadata.Creation) =
-            (properties.Title, properties.Author, properties.Subject, properties.Keywords, properties.Created);
-        SkiaScene.Pdf(book.Pages(sheet, ignorePrintAreas, printed), output, metadata: metadata);
+        (metadata.Title, metadata.Author, metadata.Subject, metadata.Keywords, metadata.Creation, metadata.Modified) =
+            (properties.Title, properties.Author, properties.Subject, properties.Keywords, properties.Created, book.LastSaved);
+        return metadata;
     }
 
     /// <summary>
@@ -55,8 +61,8 @@ public static class PdfExport
     public static void FromXlsx(string xlsxPath, Stream output, string? password = null, CultureInfo? culture = null, string? sheet = null,
         bool ignorePrintAreas = false, DateTime? printed = null, bool archive = false, FontLocator? fonts = null)
     {
-        var scenes = XlsxConverter.ToScenes(xlsxPath, password, culture, sheet, ignorePrintAreas, printed, fonts);
-        SkiaScene.Pdf(scenes, output, metadata: Metadata(xlsxPath, password, archive));
+        using var book = XlsxConverter.Opened(xlsxPath, password, culture, fonts);
+        SkiaScene.Pdf(XlsxConverter.Scenes(book, xlsxPath, sheet, ignorePrintAreas, printed), output, metadata: Metadata(book, archive));
     }
 
     /// <summary>

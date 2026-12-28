@@ -50,7 +50,7 @@ public static class XlsxConverter
         return Scenes(book, xlsxPath, sheet, ignorePrintAreas, printed);
     }
 
-    static List<PageScene> Scenes(Workbook book, string path, string? sheet, bool ignorePrintAreas, DateTime? printed)
+    internal static List<PageScene> Scenes(Workbook book, string path, string? sheet, bool ignorePrintAreas, DateTime? printed)
     {
         var full = Path.GetFullPath(path);
         return WorkbookPrint.Scenes(book, Path.GetFileName(full), (Path.GetDirectoryName(full) ?? "") + Path.DirectorySeparatorChar, printed ?? DateTime.Now,
@@ -83,7 +83,7 @@ public static class XlsxConverter
         File.WriteAllText(htmlPath, ToHtml(xlsxPath, password, culture, sheet, ignorePrintAreas, printed, fonts: fonts));
     }
 
-    static Workbook Opened(string path, string? password, CultureInfo? culture, FontLocator? fonts)
+    internal static Workbook Opened(string path, string? password, CultureInfo? culture, FontLocator? fonts)
     {
         var book = Workbook.Open(path, password, fonts);
         book.Culture = Culture.Get((culture ?? CultureInfo.CurrentCulture).Name);

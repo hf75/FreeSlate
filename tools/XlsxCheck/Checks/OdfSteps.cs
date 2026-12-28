@@ -286,6 +286,19 @@ public sealed class OdfSteps : SmallSteps
             Refused<PasswordException>("a workbook without its password", () => Workbook.Open(path));
             Refused<PasswordException>("a workbook with a wrong password", () => Workbook.Open(path, "another"));
         }
+        // Every format a workbook is saved in makes a PDF of the same pages, with the title it has.
+        book.SetProperties(new DocumentProperties { Title = "Two sheets" });
+        foreach (var ending in new[] { ".xlsx", ".xls", ".xlsb", ".ods", ".ots", ".fods", ".odb" })
+        {
+            var path = Path.Combine(folder, "printed" + ending);
+            book.Save(path);
+            using var pdf = new MemoryStream();
+            FreeSlate.Skia.PdfExport.FromXlsx(path, pdf);
+            pdf.Position = 0;
+            using var document = PdfDocument.Open(pdf);
+            // A database keeps its tables, not the file's title.
+            Is("a PDF of a workbook as " + ending, (2, ending == ".odb" ? "" : "Two sheets"), (document.PageCount, document.Title));
+        }
         Refused<NotSupportedException>("a flat workbook with a password", () => book.Save(Path.Combine(folder, "secret.fods"), "a secret"));
         Refused<NotSupportedException>("a database with a password", () => book.Save(Path.Combine(folder, "secret.odb"), "a secret"));
     }
