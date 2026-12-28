@@ -23,7 +23,7 @@ static class CheckSession
         // option and the rasterizing transition command stay out of process.
         if (job is ["replay",_,_,_,..]) return job.All(value=>!value.StartsWith("--",StringComparison.Ordinal));
         if (job is ["check-page",_,var number]) return int.TryParse(number,out int n) && n>0;
-        if (job is ["structure-layout" or "check-revision" or "check-full-copy",_,var layout])
+        if (job is ["structure-layout" or "check-revision" or "check-full-copy" or "check-edit",_,var layout])
             return Path.IsPathFullyQualified(layout) && File.Exists(layout) &&
                 string.Equals(Path.GetExtension(layout),".json",StringComparison.OrdinalIgnoreCase);
         if (job[0]!="inspect") return false;
@@ -78,6 +78,11 @@ static class CheckSession
                 {
                     page=new();
                     job=["full-copy",job[1],"-",job[2]];
+                }
+                else if (job[0]=="check-edit")
+                {
+                    page=new();
+                    job=["edit",job[1],"-",job[2]];
                 }
                 Console.SetOut(output);
                 Console.SetError(error);

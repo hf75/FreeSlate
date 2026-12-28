@@ -16,8 +16,11 @@ sealed class ObjectPlan(int first,bool whole = false)
     internal readonly Dictionary<Reference,object?[]> Arrays = [];
     internal readonly Dictionary<Reference,Dict> Reused = [];
     internal readonly HashSet<Reference> Released = [];
+    // Existing objects with another value altogether. One that is null takes
+    // its object out: whatever refers to it reads null as well (7.3.10).
+    internal readonly Dictionary<Reference,object?> Redefined = [];
     internal bool Empty => Changed.Count == 0 && Added.Count == 0 && Arrays.Count == 0 &&
-        Reused.Count == 0 && Released.Count == 0;
+        Reused.Count == 0 && Released.Count == 0 && Redefined.Count == 0;
     internal int Size => checked(first+Added.Count);
     long budget = whole ? 4L*PdfFile.Limit : PdfFile.Limit;
 

@@ -41,7 +41,7 @@ public sealed partial class PdfDocument
         bool modern => file.Version == "2.0";
         bool mixedRules;
 
-        static bool LegacyType(string role) => role is
+        internal static bool LegacyType(string role) => role is
             "Document" or "Part" or "Art" or "Sect" or "Div" or "BlockQuote" or "Caption" or
             "TOC" or "TOCI" or "Index" or "NonStruct" or "Private" or "P" or "H" or
             "H1" or "H2" or "H3" or "H4" or "H5" or "H6" or "L" or "LI" or "Lbl" or "LBody" or

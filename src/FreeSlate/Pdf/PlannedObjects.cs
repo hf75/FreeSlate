@@ -22,7 +22,8 @@ sealed partial class PdfFile
             for (int i = 0; ; i++)
             {
                 if (i > 65536) throw new InvalidDataException("Indirect reference chain limit.");
-                if (IsNew(r) || plan?.Arrays.ContainsKey(r) == true || plan?.Reused.ContainsKey(r) == true) return r;
+                if (IsNew(r) || plan?.Arrays.ContainsKey(r) == true || plan?.Reused.ContainsKey(r) == true ||
+                    plan?.Redefined.ContainsKey(r) == true) return r;
                 _ = file.Resolve(r);
                 if (!file.aliases.TryGetValue(r.Id,out var next)) return r;
                 r = next;
@@ -43,6 +44,7 @@ sealed partial class PdfFile
         {
             if (plan == null) return file.Resolve(r);
             if (plan.Released.Contains(r)) return null;
+            if (plan.Redefined.TryGetValue(r,out var other)) return other;
             if (IsNew(r)) return plan.Added[r.Id-plan.First];
             if (plan.Arrays.TryGetValue(r,out var items)) return items;
             if (plan.Reused.TryGetValue(r,out var reused)) return reused;
@@ -82,7 +84,7 @@ sealed partial class PdfFile
         {
             r = Final(r);
             var owner = Dictionary(r) ?? throw new InvalidDataException("Expected a PDF dictionary.");
-            if (IsNew(r) || Plan.Reused.ContainsKey(r))
+            if (IsNew(r) || Plan.Reused.ContainsKey(r) || Plan.Redefined.ContainsKey(r))
             {
                 if (value == null) owner.Remove(key);
                 else owner[key] = value;
@@ -92,6 +94,72 @@ sealed partial class PdfFile
             patch[key] = value;
             if (owner.Stream != null) patch.Stream ??= owner.Stream;
             Refresh(owner);
+        }
+
+        /// <summary>Take an object out of the document, with everything it still says. Whatever refers to it reads null.</summary>
+        internal void Erase(Reference r)
+        {
+            r = Final(r);
+            if (IsNew(r))
+            {
+                Plan.Added[r.Id-Plan.First] = null;
+                return;
+            }
+            if (Stored(r) == null) return;
+            Plan.Changed.Remove(r.Id);
+            Plan.Arrays.Remove(r);
+            Plan.Redefined[r] = null;
+            merged.Remove(r.Id);
+        }
+
+        // Give a new object, which was only a number so far, its value.
+        internal void Fill(Reference r,object? value)
+        {
+            if (!IsNew(r)) throw new InvalidOperationException("Expected a new PDF object.");
+            Plan.Added[r.Id-Plan.First] = value;
+        }
+
+        /// <summary>12.6.2. What comes to the place of an action that is gone: the actions that followed it.</summary>
+        internal object? Following(object? next)
+        {
+            if (Resolve(next) is not object?[] several) return next;
+            if (several.Length < 2) return several.FirstOrDefault();
+            var first = ObjectPlan.Copy(Dictionary(several[0]),"Next");
+            var own = Dictionary(several[0])!.Get("Next");
+            object?[] before = Resolve(own) switch { null => [], object?[] list => list, _ => [own] };
+            first["Next"] = before.Concat(several[1..]).ToArray();
+            return first;
+        }
+
+        /// <summary>Whether a value says the same as one of another document. What is too large to tell counts as different.</summary>
+        internal bool Alike(object? own,PlannedObjects other,object? theirs,Action? step = null)
+        {
+            int remaining = 20_000;
+            return Same(own,theirs,0);
+
+            bool Same(object? a,object? b,int depth)
+            {
+                step?.Invoke();
+                if (--remaining < 0 || depth > 16) return false;
+                (a,b) = (Resolve(a),other.Resolve(b));
+                switch (a)
+                {
+                    case null: return b == null;
+                    case byte[] text: return b is byte[] same && text.AsSpan().SequenceEqual(same);
+                    case double or int: return Number(a) == other.Number(b);
+                    case object?[] items:
+                        if (b is not object?[] others || others.Length != items.Length) return false;
+                        for (int i = 0; i < items.Length; i++)
+                            if (!Same(items[i],others[i],depth+1)) return false;
+                        return true;
+                    case Dict d:
+                        if (b is not Dict e || (d.Stream == null) != (e.Stream == null) || d.Stream != null && !d.Stream.AsSpan().SequenceEqual(e.Stream)) return false;
+                        foreach (var key in d.Keys.Union(e.Keys))
+                            if (key is not ("Length" or "Type") && !Same(d.Get(key),e.Get(key),depth+1)) return false;
+                        return true;
+                    default: return a.Equals(b);
+                }
+            }
         }
 
         // A dictionary stored inside its owner gets an object of its own, so

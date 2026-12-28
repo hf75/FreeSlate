@@ -124,6 +124,289 @@ internal static class EditCheck
         return 0;
     }
 
+    // What a program can rely on, whatever the document says. The source has one page.
+    internal static int EditContract(string source)
+    {
+        var checks = new Dictionary<string,bool>();
+        byte[] original = File.ReadAllBytes(source);
+        string own = source+".own.pdf";
+        File.WriteAllBytes(own,original);
+        var session = PdfEditSession.Open(own);
+        using (session)
+        {
+            // The file is read once and not kept open.
+            File.Delete(own);
+            var first = session.Document;
+            checks["begin"] = !session.Changed && !session.CanUndo && !session.CanRedo && !session.Undo() && !session.Redo() && session.Steps.Count == 0;
+            session.InsertBlankPage(2,200,300);
+            checks["step"] = session.Changed && session.PageCount == 2 && session.Steps is ["Insert page"] && !ReferenceEquals(first,session.Document);
+            checks["old document"] = Throws<ObjectDisposedException>(() => first.WriteFullCopy(new MemoryStream()));
+            session.CancellationToken = new(true);
+            var kept = session.Document;
+            checks["cancelled"] = Throws<OperationCanceledException>(() => session.DeletePages(1));
+            session.CancellationToken = default;
+            checks["no page"] = Throws<ArgumentOutOfRangeException>(() => session.DeletePages(3)) && Throws<ArgumentOutOfRangeException>(() => session.DeletePages(0));
+            checks["twice"] = Throws<ArgumentException>(() => session.DeletePages(1,1));
+            checks["all"] = Throws<InvalidOperationException>(() => session.DeletePages(1,2));
+            checks["places"] = Throws<ArgumentOutOfRangeException>(() => session.MovePages([1],3)) && Throws<ArgumentOutOfRangeException>(() => session.InsertBlankPage(4)) &&
+                Throws<ArgumentOutOfRangeException>(() => session.InsertBlankPage(1,0,10)) && Throws<ArgumentException>(() => session.ArrangePages([1])) &&
+                Throws<ArgumentOutOfRangeException>(() => session.RotatePages([1],45)) && Throws<ArgumentOutOfRangeException>(() => session.LabelPages(2,1,PdfLabelStyle.Decimal));
+            checks["untouched"] = ReferenceEquals(kept,session.Document) && session.Steps.Count == 1;
+            using var used = new MemoryStream([1],0,1,true);
+            checks["filled"] = Throws<ArgumentException>(() => session.Save(used)) && Throws<ArgumentException>(() => session.SaveRevision(used)) && session.Changed;
+            checks["folder"] = Throws<DirectoryNotFoundException>(() => session.Save(Path.Combine(source+".none","x.pdf"))) && session.Changed;
+            session.Save(own);
+            checks["saved"] = !session.Changed && File.Exists(own) && Directory.GetFiles(Path.GetDirectoryName(own)!,"*.tmp").Length == 0;
+            checks["undone"] = session.Undo() && session.Changed && session.PageCount == 1 && session.UndoneSteps is ["Insert page"];
+            checks["again"] = session.Redo() && !session.Changed && session.PageCount == 2;
+            session.Undo();
+            session.RotatePages([1],90);
+            checks["other way"] = !session.CanRedo && session.Changed && session.Steps is ["Rotate page 1"];
+            using (session.Group("Two at once"))
+            {
+                session.InsertBlankPage(1);
+                checks["open group"] = !session.CanUndo && !session.Undo();
+                session.InsertBlankPage(1);
+            }
+            checks["group"] = session.Steps is ["Two at once","Rotate page 1"] && session.PageCount == 3 && session.Undo() && session.PageCount == 1;
+            using (session.Group("Nothing")) { }
+            checks["empty group"] = session.Steps is ["Rotate page 1"] && session.CanRedo;
+            session.Redo();
+            session.Limit = 1;
+            checks["limit"] = session.Steps is ["Two at once"];
+            session.Limit = 0;
+            checks["no steps"] = session.Steps.Count == 0 && session.Changed && !session.CanUndo;
+            // The session itself can be a source, also for its own pages.
+            session.InsertPages(1,session.Document,[1]);
+            checks["own pages"] = session.PageCount == 4;
+            using (var part = session.ExtractPages([2,1]))
+            {
+                checks["extract"] = part.PageCount == 2 && part.Changed && !part.CanUndo && session.PageCount == 4;
+                session.InsertPages(5,part.Document);
+            }
+            checks["inserted"] = session.PageCount == 6;
+        }
+        checks["disposed"] = Throws<ObjectDisposedException>(() => session.DeletePages(1)) && Throws<ObjectDisposedException>(() => _ = session.Document) &&
+            Throws<ObjectDisposedException>(() => session.Save(new MemoryStream()));
+        session.Dispose();
+        using (var created = PdfEditSession.Create(100,200))
+        {
+            checks["created"] = created.PageCount == 1 && created.Changed && created.Document.PageInfo(1).MediaBox is [0,0,100,200];
+            using var output = new MemoryStream();
+            created.Save(output);
+            checks["stream"] = output.CanWrite && output.Length > 0 && !created.Changed;
+            output.Position = 0;
+            using var again = PdfEditSession.Open(output);
+            checks["read"] = again.PageCount == 1 && output.CanRead;
+        }
+        using (var both = PdfEditSession.CombineFiles(own,source))
+        {
+            checks["files"] = both.PageCount == 3 && both.Document.Bookmarks.Select(b => (b.Title,b.Page)).SequenceEqual(
+                [(Path.GetFileNameWithoutExtension(own),1),(Path.GetFileNameWithoutExtension(source),3)]);
+            // Nothing of it is needed any more.
+            File.Delete(own);
+        }
+        checks["none"] = Throws<InvalidOperationException>(() => PdfEditSession.CombineFiles());
+        checks["source"] = File.ReadAllBytes(source).AsSpan().SequenceEqual(original);
+        Console.WriteLine(JsonSerializer.Serialize(checks));
+        return 0;
+    }
+
+    // One change of an editing session. A step that names an exception has to end with it and to leave everything as it was.
+    internal sealed record Change(string Do,int[]? Pages = null,int At = 0,int By = 0,double[]? Area = null,double Width = 595.28,
+        double Height = 841.89,int First = 0,int Last = 0,PdfLabelStyle Style = PdfLabelStyle.Decimal,string Prefix = "",int Start = 1,
+        string? Name = null,Change[]? Steps = null,string? Fails = null,int Times = 1,string? File = null,string? FilePassword = null,
+        bool Bookmarks = true,string? Heading = null,bool Comments = true,bool Attachments = true,bool Scripts = true,Part[]? Files = null,string? Split = null,long Most = 0)
+    {
+        internal PdfImportOptions Options() => new()
+        {
+            Bookmarks = Bookmarks, Heading = Heading, Comments = Comments, Attachments = Attachments, Scripts = Scripts
+        };
+    }
+
+    // One of several documents that are joined.
+    internal sealed record Part(string File,string? Password = null,int[]? Pages = null,string? Title = null);
+
+    // The steps begin with the file "Into" if it is given. The other one can then be inserted under the name "*".
+    internal sealed record Editing(string? Password = null,Change[]? Steps = null,Output? Save = null,bool Revision = false,int? Limit = null,
+        string? Into = null);
+
+    // Some steps make a new document. The session it is in replaces the one before.
+    static PdfEditSession Apply(PdfEditSession session,Change step)
+    {
+        switch (step.Do)
+        {
+            case "extract":
+                var part = session.ExtractPages(step.Pages!,step.Options());
+                session.Dispose();
+                return part;
+            case "combine":
+                var sources = step.Files!.Select(f => PdfDocument.Open(f.File,f.Password)).ToArray();
+                try
+                {
+                    var joined = PdfEditSession.Combine(step.Files!.Select((f,i) => new PdfPageSource(sources[i],f.Pages,f.Title)).ToArray(),step.Options());
+                    session.Dispose();
+                    return joined;
+                }
+                finally { foreach (var source in sources) source.Dispose(); }
+            case "insert":
+                using (var other = PdfDocument.Open(step.File!,step.FilePassword)) session.InsertPages(step.At,other,step.Pages,step.Options());
+                break;
+            case "replace":
+                using (var other = PdfDocument.Open(step.File!,step.FilePassword)) session.ReplacePages(step.At,other,step.Pages,step.Options());
+                break;
+            case "duplicate": session.DuplicatePages(step.Pages!,step.At); break;
+            case "delete": session.DeletePages(step.Pages!); break;
+            case "move": session.MovePages(step.Pages!,step.At); break;
+            case "arrange": session.ArrangePages(step.Pages!); break;
+            case "rotate": session.RotatePages(step.Pages!,step.By); break;
+            case "crop": session.CropPages(step.Pages!,new(step.Area![0],step.Area[1],step.Area[2],step.Area[3])); break;
+            case "blank": session.InsertBlankPage(step.At,step.Width,step.Height); break;
+            case "label": session.LabelPages(step.First,step.Last,step.Style,step.Prefix,step.Start); break;
+            case "unlabel": session.RemovePageLabels(); break;
+            case "undo": if (!session.Undo()) throw new InvalidOperationException("Nothing to undo."); break;
+            case "redo": if (!session.Redo()) throw new InvalidOperationException("Nothing to do again."); break;
+            case "group":
+                using (session.Group(step.Name!))
+                    foreach (var inner in step.Steps!) Apply(session,inner);
+                break;
+            case "split": break;
+            default: throw new InvalidDataException("Unknown step "+step.Do);
+        }
+        return session;
+    }
+
+    static PdfEditSession Start(string path,string? password)
+    {
+        if (Environment.GetEnvironmentVariable("FREESLATE_PDF_CERT_PEM") is not { Length:>0 } certificate)
+            return PdfEditSession.Open(path,password ?? Environment.GetEnvironmentVariable("FREESLATE_PDF_PASSWORD"));
+        using var recipient = X509Certificate2.CreateFromPemFile(certificate,Environment.GetEnvironmentVariable("FREESLATE_PDF_KEY_PEM"));
+        return PdfEditSession.OpenWithCertificate(path,recipient);
+    }
+
+    static PdfEditSession Perform(PdfEditSession session,Editing wanted,List<object> report)
+    {
+        if (wanted.Limit is int limit) session.Limit = limit;
+        foreach (var step in wanted.Steps ?? [])
+            for (int i = 0; i < step.Times; i++)
+            {
+                var before = (session.Document,string.Join('|',session.Steps),string.Join('|',session.UndoneSteps));
+                string? error = null;
+                try { session = Apply(session,step); }
+                catch (Exception ex) when (ex.GetType().Name == step.Fails)
+                {
+                    error = ex.Message;
+                    if (before != (session.Document,string.Join('|',session.Steps),string.Join('|',session.UndoneSteps)))
+                        throw new InvalidDataException("A step that failed has changed something.");
+                }
+                if (step.Fails != null && error == null) throw new InvalidDataException("Expected "+step.Fails);
+                var parts = step.Split switch
+                {
+                    "pages" => session.SplitByPages((int)step.Most), "bookmarks" => session.SplitByBookmarks((int)step.Most),
+                    "size" => session.SplitBySize(step.Most), _ => null
+                };
+                report.Add(new { session.PageCount,session.Changed,session.Steps,session.UndoneSteps,Error = error,Parts = parts?.Select(p => new { p.First,p.Last,p.Title }) });
+            }
+        return session;
+    }
+
+    // A session with the steps of a request, saved at the end.
+    internal static int Edit(string source,string output,string request,CheckSession.Payload? probe)
+    {
+        var wanted = Request<Editing>(request);
+        var report = new List<object>();
+        using var session = Perform(Start(source,wanted.Password),wanted,report);
+        using var data = new MemoryStream();
+        if (wanted.Revision) session.SaveRevision(data);
+        else session.Save(data,wanted.Save?.Options());
+        if (session.Changed) throw new InvalidDataException("Expected a saved session.");
+        Console.WriteLine(JsonSerializer.Serialize(report));
+        return Publish(data,output,probe);
+    }
+
+    // The same steps for many documents, for comparing what the pages show with what they showed before. A page number
+    // counts from the end if it is negative, and one that a document does not have is left out.
+    internal static int EditEach(string list,string directory,string request)
+    {
+        var wanted = Request<Editing>(request);
+        var jobs = File.ReadAllLines(list).Select(l => l.Split('\t')).ToArray();
+        var gate = new Lock();
+        Parallel.ForEach(jobs,new ParallelOptions { MaxDegreeOfParallelism = Math.Min(12,Environment.ProcessorCount) },job =>
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            string? error = null;
+            long before = new FileInfo(job[0]).Length,after = 0;
+            int pages = 0;
+            // The page of the source each page came from, or of the file the source was put into as a negative number.
+            var order = new List<int>();
+            PdfEditSession? session = null;
+            try
+            {
+                session = Start(wanted.Into ?? job[0],wanted.Password);
+                pages = session.PageCount;
+                order.AddRange(Enumerable.Range(1,pages).Select(n => wanted.Into == null ? n : -n));
+                var history = new List<int[]> { order.ToArray() };
+                int at = 0;
+                foreach (var step in wanted.Steps ?? [])
+                {
+                    int count = session.PageCount;
+                    int available = step.Do is "insert" or "replace" ? CountOf(job[0]) : count;
+                    var own = step with
+                    {
+                        Pages = step.Pages?.Select(n => n < 0 ? available+1+n : n).Where(n => n >= 1 && n <= available).Distinct().ToArray(),
+                        At = step.At < 0 ? count+2+step.At : Math.Min(step.At,step.Do is "insert" or "duplicate" or "blank" ? count+1 : count),
+                        File = step.File == "*" ? job[0] : step.File, Files = step.Files?.Select(f => f.File == "*" ? f with { File = job[0] } : f).ToArray()
+                    };
+                    if (step.Do == "arrange") own = own with { Pages = Enumerable.Range(1,count).Reverse().ToArray() };
+                    if (step.Do is "delete" && own.Pages!.Length == count) continue;
+                    if (step.Do is "move") own = own with { At = Math.Min(own.At,count-own.Pages!.Length+1) };
+                    session = Apply(session,own);
+                    if (step.Do is "undo" or "redo")
+                    {
+                        order = history[at += step.Do == "undo" ? -1 : 1].ToList();
+                        continue;
+                    }
+                    if (step.Do == "insert") order.InsertRange(own.At-1,own.Pages ?? Enumerable.Range(1,available));
+                    if (step.Do == "replace") for (int i = 0; i < own.Pages!.Length; i++) order[own.At-1+i] = own.Pages[i];
+                    if (step.Do == "duplicate") order.InsertRange(own.At-1,own.Pages!.Select(n => order[n-1]).ToArray());
+                    if (step.Do == "extract") order = own.Pages!.Select(n => order[n-1]).ToList();
+                    if (step.Do == "combine") order = own.Files!.SelectMany(f => f.Pages ?? Enumerable.Range(1,CountOf(f.File))).ToList();
+                    if (step.Do == "delete") foreach (int n in own.Pages!.OrderDescending()) order.RemoveAt(n-1);
+                    if (step.Do == "arrange") order = own.Pages!.Select(n => order[n-1]).ToList();
+                    if (step.Do == "blank") order.Insert(own.At-1,0);
+                    if (step.Do == "move")
+                    {
+                        var moved = own.Pages!.Select(n => order[n-1]).ToArray();
+                        foreach (int n in own.Pages!.OrderDescending()) order.RemoveAt(n-1);
+                        order.InsertRange(own.At-1,moved);
+                    }
+                    history.RemoveRange(at+1,history.Count-at-1);
+                    history.Add(order.ToArray());
+                    at++;
+                }
+                if (session.PageCount != order.Count) throw new InvalidDataException("Unexpected number of pages.");
+                using var data = new MemoryStream();
+                if (wanted.Revision) session.SaveRevision(data);
+                else session.Save(data,wanted.Save?.Options());
+                after = data.Length;
+                File.WriteAllBytes(Path.Combine(directory,job[1]),data.ToArray());
+            }
+            catch (Exception ex) { error = $"{ex.GetType().Name}: {ex.Message}"; }
+            finally { session?.Dispose(); }
+            // A page that shows another one keeps its own annotations.
+            bool bare = wanted.Steps?.Any(s => s.Do == "replace") == true;
+            string line = JsonSerializer.Serialize(new { Source = job[0],Name = job[1],Base = wanted.Into,before,after,error,pages,order,bare,ms = clock.ElapsedMilliseconds });
+            lock (gate) Console.WriteLine(line);
+        });
+        return 0;
+    }
+
+    static int CountOf(string path)
+    {
+        using var pdf = PdfDocument.Open(path);
+        return pdf.PageCount;
+    }
+
     internal static int FullCopy(string source,string output,string? request,CheckSession.Payload? probe)
     {
         var wanted = request == null ? new Output() : Request<Output>(request);

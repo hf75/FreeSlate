@@ -251,7 +251,7 @@ sealed partial class PdfFile
             SetFilters(copy,filters[1..].Select(Convert).ToArray(),parameters.Skip(1).Select(Convert).ToArray());
         }
 
-        static void SetFilters(Dict stream,object?[] filters,object?[] parameters)
+        internal static void SetFilters(Dict stream,object?[] filters,object?[] parameters)
         {
             stream.Remove("Filter");
             stream.Remove("DecodeParms");
@@ -276,11 +276,16 @@ sealed partial class PdfFile
 
             // 14.4. The permanent identifier belongs to the document, the
             // changing one to these bytes. An old password key depends on the
-            // former, even if it is missing.
+            // former: where it is missing, an empty one gives the same key.
             var identifiers = file.FileId();
             byte[]? permanent = identifiers.FirstOrDefault() as byte[];
             byte[] result = [];
-            if (keepProtection) Finish(file.security!.For(file,Settings()),Settings());
+            if (keepProtection)
+            {
+                var settings = Settings();
+                permanent ??= file.Name(settings.Get("Filter")) == "Standard" && file.Num(settings.Get("R")) < 5 ? [] : RandomNumberGenerator.GetBytes(16);
+                Finish(file.security!.For(file,settings),settings);
+            }
             else if (options.Protection is { Protects:true } protection)
             {
                 if (permanent is not { Length:>=16 }) permanent = RandomNumberGenerator.GetBytes(16);
@@ -369,7 +374,7 @@ sealed partial class PdfFile
             if (protection is int id2) trailer["Encrypt"] = new Reference(id2,0);
             // Without a protection the same document gives the same bytes.
             byte[] changing = SHA256.HashData(buffer.GetBuffer().AsSpan(0,(int)buffer.Length))[..16];
-            if (permanent != null || !keepProtection) trailer["ID"] = new object[] { permanent ?? changing,changing };
+            trailer["ID"] = new object[] { permanent ?? changing,changing };
             if (directory is int self)
             {
                 Begin(self);

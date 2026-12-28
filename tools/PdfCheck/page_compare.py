@@ -1,7 +1,7 @@
 """Compare text and pictures of pages with MuPDF and pypdf, which only measure.
 
 From the command line: page_compare.py results.jsonl directory [--pages n] [--workers n]
-reads what "PdfCheck full-copy-each" printed and compares every result with its source.
+reads what "PdfCheck full-copy-each" or "edit-each" printed and compares every result with its source.
 """
 import argparse
 from concurrent.futures import ProcessPoolExecutor
@@ -29,7 +29,7 @@ def words(page):
     return [(*(round(x, 2) for x in w[:4]), w[4]) for w in page.get_text("words", sort=False)]
 
 
-def differences(before, after, pages=None, passwords=("", ""), dpi=50, limit=None, readers=True):
+def differences(before, after, pages=None, passwords=("", ""), dpi=50, limit=None, readers=True, annotations=True):
     """Pages is a list of (number in the source, number in the result), both from zero."""
     found = []
     a, b = opened(before, passwords[0]), opened(after, passwords[1])
@@ -47,7 +47,7 @@ def differences(before, after, pages=None, passwords=("", ""), dpi=50, limit=Non
                 continue
             if words(p) != words(q):
                 found.append(f"page {i}: MuPDF text")
-            if p.get_pixmap(dpi=dpi).samples != q.get_pixmap(dpi=dpi).samples:
+            if p.get_pixmap(dpi=dpi, annots=annotations).samples != q.get_pixmap(dpi=dpi, annots=annotations).samples:
                 found.append(f"page {i}: MuPDF picture")
     if readers:
         second = pypdf.PdfReader(BytesIO(after), password=passwords[1] or None)
@@ -66,9 +66,20 @@ def differences(before, after, pages=None, passwords=("", ""), dpi=50, limit=Non
 
 
 def measure(job):
-    source, result, limit, passwords = job
+    source, result, limit, passwords, order, base, bare = job
+    # The source page each page of the result came from. A new one has none, a negative one is of the base.
+    pages = None if order is None else [(n - 1, i) for i, n in enumerate(order) if n > 0]
     try:
-        return source, differences(Path(source).read_bytes(), Path(result).read_bytes(), passwords=passwords, limit=limit)
+        data = Path(result).read_bytes()
+        if order is not None:
+            with opened(data, passwords[1]) as made:
+                if len(made) != len(order):
+                    return source, [f"{len(order)} pages expected, {len(made)} found"]
+        found = differences(Path(source).read_bytes(), data, pages, passwords=passwords, limit=limit, annotations=not bare)
+        if base:
+            own = [(-n - 1, i) for i, n in enumerate(order) if n < 0]
+            found += ["base " + d for d in differences(Path(base).read_bytes(), data, own, passwords=passwords, limit=limit)]
+        return source, found
     except Exception as ex:
         return source, [f"{type(ex).__name__}: {ex}"]
 
@@ -83,7 +94,8 @@ def main():
     args = parser.parse_args()
     rows = [json.loads(line) for line in args.results.read_text("utf-8").splitlines() if line.startswith("{")]
     done = [r for r in rows if not r["error"]]
-    jobs = [(r["Source"], str(args.directory / r["Name"]), args.pages, ("", args.password)) for r in done]
+    jobs = [(r["Source"], str(args.directory / r["Name"]), args.pages, ("", args.password), r.get("order"), r.get("Base"), r.get("bare", False))
+            for r in done]
     with ProcessPoolExecutor(args.workers) as pool:
         bad = [(s, d) for s, d in pool.map(measure, jobs, chunksize=4) if d]
     refused = {}

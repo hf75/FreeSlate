@@ -4,7 +4,7 @@ namespace FreeSlate;
 
 public sealed partial class PdfDocument
 {
-    static void CheckNewOutput(Stream output)
+    internal static void CheckNewOutput(Stream output)
     {
         ArgumentNullException.ThrowIfNull(output);
         if (!output.CanWrite || output.CanSeek && (output.Length != 0 || output.Position != 0))

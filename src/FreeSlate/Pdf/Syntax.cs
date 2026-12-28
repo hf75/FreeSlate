@@ -68,7 +68,8 @@ sealed class Lexer(byte[] data, int start = 0, PdfDiagnostics? diagnostics = nul
     {
         Skip();
         if (token.Length > End - Position || !data.AsSpan(Position, token.Length).SequenceEqual(token) ||
-            Position + token.Length < End && !Delimiter(data[Position + token.Length])) return false;
+            // 7.2.3. A delimiter ends itself, as in ">>stream".
+            !Delimiter(token[^1]) && Position + token.Length < End && !Delimiter(data[Position + token.Length])) return false;
         Position += token.Length;
         return true;
     }

@@ -258,6 +258,12 @@ namespace FreeSlate.Pdf
                 NewDefinition(r,items);
             }
             foreach (var (r,note) in plan.Reused) NewDefinition(r,note);
+            foreach (var (r,value) in plan.Redefined)
+            {
+                if (!index.TryGetValue(r.Id,out var prior) || prior.Offset < 0 || prior.Generation != r.Generation)
+                    throw new InvalidDataException("No current object to replace.");
+                NewDefinition(r,value);
+            }
             foreach (object? item in plan.Added)
             {
                 int id = size++;

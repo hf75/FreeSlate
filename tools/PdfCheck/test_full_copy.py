@@ -23,7 +23,7 @@ from test_form_save import FONT, textbox
 from test_pdf_mac import case as sealed
 from test_recipient import encrypted as for_recipient, identity
 from test_revisions import update
-from test_security_iso import legacy, secure, standard, aes_stream
+from test_security_iso import aes_stream, legacy, secure, standard
 from test_signature_algorithms import certificate
 from test_signature_changes import initial
 from test_validation import base
@@ -277,6 +277,14 @@ class TestFullCopy(unittest.TestCase):
             p = subprocess.run([*core.CHECK, "full-copy", self.source, target], capture_output=True, timeout=30, env=env)
             self.assertEqual(p.returncode, 0, p.stderr)
             draw(target.read_bytes())
+
+    def test_a_key_that_was_made_without_an_identifier(self):
+        data = re.sub(rb" /ID \[[^\]]*\]", b"", legacy(b"reader", b"owner", identifier=b""))
+        self.assertNotIn(b"/ID", data)
+        kept = self.copy(data, passwords=("reader", "reader"))
+        # The identifier is required now, and the key has to stay the same.
+        self.assertRegex(kept, rb"/ID\[<> ?<[0-9A-F]{32}>\]|/ID\[\(\)")
+        self.assertEqual(self.copy(kept, passwords=("owner", ""), Unprotected=True).count(b"/Encrypt"), 0)
 
     def test_integrity_codes_and_foreign_protection(self):
         data, key, salt = sealed()
