@@ -355,7 +355,7 @@ sealed partial class OdfWords
                         break;
                     case "line-break":
                         var clear = (string?)element.Attribute(OdfNs.Loext + "clear");
-                        Put(new XElement(W + "br", clear is "left" or "right" or "all" ? [new XAttribute(W + "type", "textWrapping"), new XAttribute(W + "clear", clear)] : null), tone);
+                        Put(new XElement(W + "br", clear is "left" or "right" or "all" ? [new XAttribute(W + "type", "textWrapping"), new XAttribute(W + "clear", clear)] : []), tone);
                         space = true;
                         break;
                     case "a":

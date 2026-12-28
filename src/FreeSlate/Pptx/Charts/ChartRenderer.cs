@@ -3801,7 +3801,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             ? Polyline([(c, v0), (c, v1)], outline, closed: false)
             : Polyline([(v0, c), (v1, c)], outline, closed: false);
         Outline LineOf(XElement element) => element.Element(Ns.C + "spPr")?.Element(Ns.A + "ln") is { } ln
-            ? OutlineReader.Merge([(ln, colors)])
+            ? OutlineReader.Merge([(ln, colors)])!
             : new Outline(9525, new SolidFill(RgbColor.Black), "solid", "flat", "round", 8, "sng");
 
         for (var i = 0; i < category.Categories; i++)
@@ -4529,7 +4529,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var layers = new List<(XElement, ColorContext)> { legacy != null ? ThemeLine(Scheme("tx1")) : (automatic, colors) };
         if (trendline.Element(Ns.C + "spPr")?.Element(Ns.A + "ln") is { } own)
             layers.Add((own, colors));
-        return OutlineReader.Merge(layers);
+        return OutlineReader.Merge(layers)!;
     }
 
     /// <summary>
@@ -4652,7 +4652,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         {
             if (ErrorBars(group, series, alongX) is not { } bars)
                 continue;
-            var outline = bars.Element(Ns.C + "spPr")?.Element(Ns.A + "ln") is { } ln ? OutlineReader.Merge([(ln, colors)])
+            var outline = bars.Element(Ns.C + "spPr")?.Element(Ns.A + "ln") is { } ln ? OutlineReader.Merge([(ln, colors)])!
                 : new Outline(9525, new SolidFill(RgbColor.Black), "solid", "flat", "round", 8, "sng");
             var caps = !model.Says(bars, "noEndCap");
             var start = svg.Length;

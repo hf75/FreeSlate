@@ -4075,7 +4075,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             return [.. Enumerable.Range(0, count).Select(k => (page.TextLeft + k * (width + s.ColumnSpace), width))];
         }
         var columns = new List<(double Left, double Width)>();
-        var left = page.TextLeft;
+        var left = page!.TextLeft;
         for (var k = 0; k < s.Columns; k++)
         {
             var (width, space) = s.ColumnWidths is { Count: > 0 } widths ? widths[Math.Min(k, widths.Count - 1)]

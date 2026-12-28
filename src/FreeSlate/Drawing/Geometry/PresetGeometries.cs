@@ -15,7 +15,7 @@ public static class PresetGeometries
             foreach (var shape in XDocument.Load(stream).Root!.Elements())
             {
                 var definition = GeometryDefinition.Parse(shape);
-                definition.ShadeShape = !NoShadeShape.Contains(shape.Name.LocalName);
+                definition.ShadeShape = !NoShadeShape!.Contains(shape.Name.LocalName);
                 result[shape.Name.LocalName] = definition;
             }
         }

@@ -16,19 +16,19 @@ sealed class BoundedXml(XmlReader inner, int deepest = BoundedXml.Deepest) : Xml
     /// <summary>A document as XDocument.Load reads it, only so deep.</summary>
     public static XDocument Load(Stream stream, LoadOptions options = LoadOptions.None)
     {
-        using var reader = new BoundedXml(XmlReader.Create(stream, Settings(options)));
+        using var reader = new BoundedXml(XmlReader.Create(stream, Rules(options)));
         return XDocument.Load(reader, options);
     }
 
     /// <summary>A document as XDocument.Parse reads it, only so deep.</summary>
     public static XDocument Parse(string text, LoadOptions options = LoadOptions.None)
     {
-        using var reader = new BoundedXml(XmlReader.Create(new StringReader(text), Settings(options)));
+        using var reader = new BoundedXml(XmlReader.Create(new StringReader(text), Rules(options)));
         return XDocument.Load(reader, options);
     }
 
     /// <summary>What LINQ to XML itself reads with.</summary>
-    public static XmlReaderSettings Settings(LoadOptions options) => new()
+    public static XmlReaderSettings Rules(LoadOptions options) => new()
     {
         DtdProcessing = DtdProcessing.Parse, XmlResolver = null, MaxCharactersFromEntities = 10_000_000,
         IgnoreWhitespace = (options & LoadOptions.PreserveWhitespace) == 0,

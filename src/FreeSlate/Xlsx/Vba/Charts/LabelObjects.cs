@@ -275,11 +275,11 @@ sealed class PointLabelObject(SeriesObject series, int index) : DataLabelObject(
     protected override bool ShowsRange { get => series.Series.LabelCells != null; set => series.Call("DataLabels").AsObject!.Let("ShowRange", value); }
 
     /// <summary>Where the chart draws it, and how large.</summary>
-    (double X, double Y, double W, double H)? Drawn => Laid(ChartPartKind.DataLabel, null, series.Series, index)?.Told is { } box ? (box.Left, box.Top, box.Right - box.Left, box.Bottom - box.Top) : null;
+    (double X, double Y, double W, double H)? Box => Laid(ChartPartKind.DataLabel, null, series.Series, index)?.Told is { } box ? (box.Left, box.Top, box.Right - box.Left, box.Bottom - box.Top) : null;
 
-    protected override (double Left, double Top) Usual => Drawn is { } at ? (at.X - Inset, at.Y - Inset) : (0, 0);
+    protected override (double Left, double Top) Usual => Box is { } at ? (at.X - Inset, at.Y - Inset) : (0, 0);
 
-    protected override (double Width, double Height) Extent => Drawn is { } at ? (at.W, at.H) : base.Extent;
+    protected override (double Width, double Height) Extent => Box is { } at ? (at.W, at.H) : base.Extent;
 
     protected override bool IsMoved => Point.LabelOffset != null;
 
@@ -292,7 +292,7 @@ sealed class PointLabelObject(SeriesObject series, int index) : DataLabelObject(
         set
         {
             Own("the place of a label").LabelOffset = value == null ? null : (0, 0);
-            if (value is { } place && Drawn is { } at)
+            if (value is { } place && Box is { } at)
                 Point.LabelOffset = (Math.Min(place.Left, Math.Max(0, 1 - at.W / Wide)) - at.X / Wide, Math.Min(place.Top, Math.Max(0, 1 - at.H / High)) - at.Y / High);
         }
     }

@@ -44,9 +44,6 @@ sealed class XmlFlattener
         public string Order => IsId ? Header[..^"#id".Length] : Header + "/";
         public int Place;
 
-        /// <summary>The column that has the number once, where there is one.</summary>
-        public Column? Once;
-
         /// <summary>Whether what it holds comes once in the element around it, and whether all of it reads as numbers.</summary>
         public bool ComesOnce, HasValue, IsNumeric = true;
     }

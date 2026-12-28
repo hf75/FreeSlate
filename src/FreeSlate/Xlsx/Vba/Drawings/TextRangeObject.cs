@@ -122,7 +122,7 @@ sealed class TextRange2Object(VbaObject parent, Workbook book, IReadOnlyList<Tex
         t.Get("BoundHeight As Single", o => (float)o.Around.Height);
         t.Method("RotatedBounds(ByRef X1 As Single, ByRef Y1 As Single, ByRef X2 As Single, ByRef Y2 As Single, ByRef X3 As Single, ByRef Y3 As Single, ByRef x4 As Single, ByRef y4 As Single)", (o, a) =>
         {
-            var corners = o.Reach is var (start, end) ? o.Drawn.Turned(start, end) ?? throw DrawingErrors.Failed() : [];
+            var corners = o.Reached is var (start, end) ? o.Drawn.Turned(start, end) ?? throw DrawingErrors.Failed() : [];
             for (var i = 0; i < corners.Length; i++)
             {
                 a.Set(i * 2, (float)corners[i].X);
@@ -160,9 +160,9 @@ sealed class TextRange2Object(VbaObject parent, Workbook book, IReadOnlyList<Tex
     DrawnLetters Drawn => Shown is { } drawing ? new DrawnLetters(drawing) : throw DrawingErrors.Failed();
 
     /// <summary>The characters among those of the drawn text; the whole text has the end of its last paragraph too (measured).</summary>
-    (int Start, int End) Reach => First is { Start: 0, Length: null } all ? (0, all.Now.Length + 1) : (First.Now.Start, First.Now.Start + First.Now.Length);
+    (int Start, int End) Reached => First is { Start: 0, Length: null } all ? (0, all.Now.Length + 1) : (First.Now.Start, First.Now.Start + First.Now.Length);
 
-    (double Left, double Top, double Width, double Height) Around => Reach is var (start, end) && end > start ? Drawn.Around(start, end) ?? throw DrawingErrors.Failed() : throw DrawingErrors.Failed();
+    (double Left, double Top, double Width, double Height) Around => Reached is var (start, end) && end > start ? Drawn.Around(start, end) ?? throw DrawingErrors.Failed() : throw DrawingErrors.Failed();
 
     void Each(Action<TextSpan> change)
     {

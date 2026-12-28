@@ -176,7 +176,7 @@ sealed partial class OdfPresentation
         var place = OdfPlace.Of(scene);
         if (OdfScene.Body(scene, place.Width, place.Height, shape => LookOf(shape, sheet.Master), Paint(sheet)) is not var (file, view, image))
             yield break;
-        var (model, picture) = (parts.Relate(sheet.Part, ModelMarkup.Relationship, parts.Media(file, "model3d", "glb", ModelMarkup.ContentType)), parts.Picture(sheet.Part, image));
+        var (model, picture) = (parts.Relate(sheet.Part, ModelMarkup.Relationship, parts.Media(file, "model3d", "glb", ModelMarkup.ContentType)), parts.Picture(sheet.Part, image)!);
         yield return ModelMarkup.OnSlide(Named(scene, sheet, "Scene", click), place.Transform(), ModelMarkup.Element(view, model, picture), picture);
     }
 }

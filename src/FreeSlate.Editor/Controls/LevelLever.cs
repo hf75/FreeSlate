@@ -168,7 +168,7 @@ public sealed class LevelLever : Canvas
         if (barFader.IsShown)
         {
             foreach (var item in items.Children.OfType<Button>())
-                item.Classes.Set("current", item.Tag == level);
+                item.Classes.Set("current", ReferenceEquals(item.Tag, level));
             bar.Measure(Size.Infinity);
             SetLeft(bar, Math.Max(4, textLeft - Gap - Hit / 2 - 28));
             SetTop(bar, line.Top - bar.DesiredSize.Height - 10);

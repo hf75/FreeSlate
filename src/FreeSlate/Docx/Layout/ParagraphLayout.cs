@@ -1846,10 +1846,11 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             // Horizontal rules take their share of the column's width, aligned in the paragraph's text area.
             foreach (var piece in line.Pieces.Where(p => p.Drawing?.Drawing.Attribute(Vml.Rule) != null))
             {
-                var share = RuleShare(piece.Drawing!) ?? 1;
-                var ruleWidth = share > 0 ? share * (settings.ColumnWidth?.Invoke() ?? width - right - left) : piece.Drawing.Box.Width;
+                var drawing = piece.Drawing!;
+                var share = RuleShare(drawing) ?? 1;
+                var ruleWidth = share > 0 ? share * (settings.ColumnWidth?.Invoke() ?? width - right - left) : drawing.Box.Width;
                 piece.Rule = (ruleWidth, piece.Rule?.Bottom ?? 0);
-                piece.X = (string?)piece.Drawing.Drawing.Attribute(Vml.RuleAlign) switch
+                piece.X = (string?)drawing.Drawing.Attribute(Vml.RuleAlign) switch
                 {
                     "center" => left + (width - right - left - ruleWidth) / 2,
                     "right" => width - right - ruleWidth,

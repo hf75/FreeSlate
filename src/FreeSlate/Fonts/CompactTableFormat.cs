@@ -256,7 +256,7 @@ static class CompactTableFormat
         var (bytes, xBits, yBits, deltaX, deltaY, xNegative, yNegative) = Triplets[index];
         var data = 0L;
         for (var i = 1; i < bytes; i++)
-            data = data << 8 | input.Byte();
+            data = data << 8 | (uint)input.Byte();
         var total = 8 * (bytes - 1);
         var dx = (int)(data >> total - xBits & (1L << xBits) - 1) + deltaX;
         var dy = (int)(data >> total - xBits - yBits & (1L << yBits) - 1) + deltaY;

@@ -763,7 +763,7 @@ public sealed class SvgDrawing
                         break;
                     }
                     case "feMerge":
-                        made = SKImageFilter.CreateMerge([.. primitive.Elements().Where(e => e.Name.LocalName == "feMergeNode").Select(e => Input(e.Attribute("in")?.Value))]);
+                        made = SKImageFilter.CreateMerge([.. primitive.Elements().Where(e => e.Name.LocalName == "feMergeNode").Select(e => Input(e.Attribute("in")?.Value)!)]);
                         break;
                     case "feComposite":
                     {
