@@ -1727,13 +1727,14 @@ public sealed partial class WordDocument : IEditableDocument
 
     /// <summary>
     /// Saves the document as a file of the kind its name says, over the one it was opened from too: .odt, .ott (a template) and .fodt
-    /// (one XML file) are texts of OpenDocument, .odm a master text of it; any other name gives a DOCX file.
+    /// (one XML file) are texts of OpenDocument, .odm a master text of it, .odf, .odc and .odi the formula, the chart or the picture a
+    /// document holds alone; any other name gives a DOCX file.
     /// </summary>
-    /// <exception cref="NotSupportedException">The name says a presentation, a drawing or a spreadsheet of OpenDocument.</exception>
+    /// <exception cref="NotSupportedException">The name says a presentation, a drawing or a spreadsheet of OpenDocument, or one object of a document that holds more.</exception>
     public void Save(string target) => Save(target, null);
 
     /// <summary>Saves the document as a file of the kind its name says, encrypted with a password, which is asked for on opening; null or empty for none.</summary>
-    /// <exception cref="NotSupportedException">The name says a presentation, a drawing or a spreadsheet of OpenDocument, or one XML file with a password.</exception>
+    /// <exception cref="NotSupportedException">The name says a presentation, a drawing or a spreadsheet of OpenDocument, one object of a document that holds more, or one XML file with a password.</exception>
     public void Save(string target, string? password)
     {
         target = Path.GetFullPath(target);
@@ -1773,14 +1774,15 @@ public sealed partial class WordDocument : IEditableDocument
     /// <summary>The document as it reads now in OpenDocument.</summary>
     byte[] Written(Odf.OdfKind kind, bool template, bool flat, string? password)
     {
-        if (kind is not (Odf.OdfKind.Text or Odf.OdfKind.Master))
+        var alone = kind is Odf.OdfKind.Formula or Odf.OdfKind.Chart or Odf.OdfKind.Image;
+        if (!alone && kind is not (Odf.OdfKind.Text or Odf.OdfKind.Master))
             throw new NotSupportedException("A text is saved as a text of OpenDocument, not as a presentation, a drawing, a spreadsheet or a page of the web.");
         if (flat && !string.IsNullOrEmpty(password))
             throw new NotSupportedException("An OpenDocument file that is one XML document cannot be encrypted.");
         // Read afresh from what a DOCX file of it holds: the document itself stays as it is.
         using var written = new Docx.DocumentContext(OpcPackage.Open(ToArray()), fonts) { Culture = culture };
-        var file = Odf.OdtWriter.Write(written, kind, template, flat ? null : password);
-        return flat ? Odf.OdfFlat.Write(file) : file;
+        var file = Odf.OdtWriter.Write(written, alone ? Odf.OdfKind.Text : kind, template && !alone, flat || alone ? null : password);
+        return alone ? Odf.OdfAlone.Of(file, kind, template, password) : flat ? Odf.OdfFlat.Write(file) : file;
     }
 
     public void Dispose() => package.Dispose();

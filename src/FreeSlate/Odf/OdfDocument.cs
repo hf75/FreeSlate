@@ -134,6 +134,8 @@ sealed class OdfDocument
     /// </summary>
     public OdfDocument? Object(XElement element)
     {
+        if (alone != null && (string?)element.Attribute(OdfNs.XLink + "href") == Itself)
+            return alone;
         try
         {
             if (element.Elements().FirstOrDefault(e => e.Name == OdfNs.Office + "document" || e.Name.LocalName == "math") is { } within)
@@ -147,6 +149,48 @@ sealed class OdfDocument
         {
             return null;
         }
+    }
+
+    /// <summary>The object of a file that holds nothing else, which this document was made to show.</summary>
+    OdfDocument? alone;
+
+    /// <summary>The address such an object has in it.</summary>
+    const string Itself = ".";
+
+    /// <summary>
+    /// A document that shows an object which is a file by itself: a drawing of one page, as large as the chart or the picture, or a text
+    /// in which the formula stands alone.
+    /// </summary>
+    public OdfDocument Shown()
+    {
+        var (office, draw, style) = (OdfNs.Office, OdfNs.Draw, OdfNs.Style);
+        XElement Paper(string width, string height) => new(office + "automatic-styles",
+            new XElement(style + "page-layout", new XAttribute(style + "name", "Sheet"), new XElement(style + "page-layout-properties", new XAttribute(OdfNs.Fo + "page-width", width), new XAttribute(OdfNs.Fo + "page-height", height),
+                new XAttribute(OdfNs.Fo + "margin", Kind == OdfKind.Formula ? "56.7pt" : "0pt"))));
+        XElement Master() => new(office + "master-styles", new XElement(style + "master-page", new XAttribute(style + "name", "Sheet"), new XAttribute(style + "page-layout-name", "Sheet")));
+        XElement Held() => new(draw + "object", new XAttribute(OdfNs.XLink + "href", Itself));
+        XElement content;
+        if (Kind == OdfKind.Formula)
+        {
+            content = new XElement(office + "document-content", Paper("595.3pt", "841.9pt"), Master(), new XElement(office + "body", new XElement(office + "text",
+                new XElement(OdfNs.Text + "p", new XAttribute(OdfNs.Text + "style-name", "Alone"), new XElement(draw + "frame", new XAttribute(OdfNs.Text + "anchor-type", "as-char"), Held())))));
+            content.Element(office + "automatic-styles")!.Add(new XElement(style + "style", new XAttribute(style + "name", "Alone"), new XAttribute(style + "family", "paragraph"), new XAttribute(style + "master-page-name", "Sheet"),
+                new XElement(style + "paragraph-properties", new XAttribute(OdfNs.Fo + "text-align", "center"))));
+        }
+        else
+        {
+            var frame = Kind == OdfKind.Image && Body.Element(draw + "frame") is { } own ? new XElement(own) : new XElement(draw + "frame", Held());
+            string Side(string name, double usual) => OdfUnits.Points((string?)(Kind == OdfKind.Chart ? Body.Element(OdfNs.Chart + "chart") : frame)?.Attribute(OdfNs.Svg + name)) is > 1 and var points ? OdfUnits.PointText(points) : OdfUnits.PointText(usual);
+            var (width, height) = (Side("width", 453.6), Side("height", 255.15));
+            foreach (var (name, value) in new[] { ("x", "0pt"), ("y", "0pt"), ("width", width), ("height", height) })
+                frame.SetAttributeValue(OdfNs.Svg + name, value);
+            frame.SetAttributeValue(OdfNs.Text + "anchor-type", null);
+            content = new XElement(office + "document-content", Kind == OdfKind.Image ? Roots[^1].Elements().Where(e => e.Name != office + "body" && e.Name != office + "master-styles" && e.Name != office + "automatic-styles") : null, Paper(width, height), Master(),
+                new XElement(office + "body", new XElement(office + "drawing", new XElement(draw + "page", new XAttribute(draw + "name", (string?)frame.Attribute(draw + "name") ?? ""), new XAttribute(draw + "master-page-name", "Sheet"), frame))));
+            if (Kind == OdfKind.Image && Roots[^1].Element(office + "automatic-styles") is { } looks)
+                content.Element(office + "automatic-styles")!.Add(looks.Elements());
+        }
+        return new OdfDocument(package, Folder, content, Kind == OdfKind.Image && Roots.Count > 1 ? Roots[0] : null, Meta?.Parent, Settings?.Parent, Kind == OdfKind.Formula ? OdfKind.Text : OdfKind.Drawing) { alone = Kind == OdfKind.Image ? null : this };
     }
 
     /// <summary>An object that does not say which program wrote it is of the one that wrote the document.</summary>

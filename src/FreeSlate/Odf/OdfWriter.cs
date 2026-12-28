@@ -19,6 +19,8 @@ static class OdfWriter
         ".ods" => (OdfKind.Spreadsheet, false, false), ".ots" => (OdfKind.Spreadsheet, true, false), ".fods" => (OdfKind.Spreadsheet, false, true),
         ".odp" => (OdfKind.Presentation, false, false), ".otp" => (OdfKind.Presentation, true, false), ".fodp" => (OdfKind.Presentation, false, true),
         ".odg" => (OdfKind.Drawing, false, false), ".otg" => (OdfKind.Drawing, true, false), ".fodg" => (OdfKind.Drawing, false, true),
+        ".odc" => (OdfKind.Chart, false, false), ".otc" => (OdfKind.Chart, true, false),
+        ".odi" => (OdfKind.Image, false, false), ".oti" => (OdfKind.Image, true, false), ".odf" => (OdfKind.Formula, false, false),
         _ => null,
     };
 

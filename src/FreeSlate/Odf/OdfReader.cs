@@ -2,7 +2,8 @@ namespace FreeSlate.Odf;
 
 /// <summary>
 /// Reads OpenDocument files by making Office Open XML packages of them in memory: presentations and drawings become
-/// presentations, texts become text documents. Everything that opens, draws, searches, edits and saves those files works with
+/// presentations, texts become text documents; a chart or a picture that is a file by itself becomes a slide of its size, a formula a
+/// text that holds nothing else. Everything that opens, draws, searches, edits and saves those files works with
 /// OpenDocument's as well. Workbooks have a reader of their own (Xlsx/Ods), which fills cells without a package in between.
 /// </summary>
 static class OdfReader
@@ -25,6 +26,8 @@ static class OdfReader
         {
             OdfKind.Presentation or OdfKind.Drawing => OdfPresentation.Translate(document),
             OdfKind.Text or OdfKind.Master or OdfKind.Web => OdfWords.Translate(document),
+            OdfKind.Chart or OdfKind.Image => OdfPresentation.Translate(document.Shown()),
+            OdfKind.Formula => OdfWords.Translate(document.Shown()),
             _ => null,
         };
     }

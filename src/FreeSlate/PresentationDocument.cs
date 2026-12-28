@@ -567,14 +567,14 @@ public sealed partial class PresentationDocument : IEditableDocument
 
     /// <summary>
     /// Saves the presentation as a file of the kind its name says, over the one it was opened from too: .odp, .otp (a template) and .fodp
-    /// (one XML file) are presentations of OpenDocument, .odg, .otg and .fodg drawings of it, whose pages show the slides; any other
-    /// name gives a PPTX file.
+    /// (one XML file) are presentations of OpenDocument, .odg, .otg and .fodg drawings of it, whose pages show the slides, .odc, .odi
+    /// and .odf the chart, the picture or the formula a slide shows alone; any other name gives a PPTX file.
     /// </summary>
-    /// <exception cref="NotSupportedException">The name says a text or a spreadsheet of OpenDocument.</exception>
+    /// <exception cref="NotSupportedException">The name says a text or a spreadsheet of OpenDocument, or one object of a presentation that holds more.</exception>
     public void Save(string target) => Save(target, null);
 
     /// <summary>Saves the presentation as a file of the kind its name says, encrypted with a password, which is asked for on opening; null or empty for none.</summary>
-    /// <exception cref="NotSupportedException">The name says a text or a spreadsheet of OpenDocument, or one XML file with a password.</exception>
+    /// <exception cref="NotSupportedException">The name says a text or a spreadsheet of OpenDocument, one object of a presentation that holds more, or one XML file with a password.</exception>
     public void Save(string target, string? password)
     {
         target = Path.GetFullPath(target);
@@ -616,10 +616,13 @@ public sealed partial class PresentationDocument : IEditableDocument
     /// <summary>The presentation as it reads now in OpenDocument.</summary>
     byte[] Written(Odf.OdfKind kind, bool template, bool flat, string? password)
     {
-        if (kind is not (Odf.OdfKind.Presentation or Odf.OdfKind.Drawing))
+        var alone = kind is Odf.OdfKind.Formula or Odf.OdfKind.Chart or Odf.OdfKind.Image;
+        if (!alone && kind is not (Odf.OdfKind.Presentation or Odf.OdfKind.Drawing))
             throw new NotSupportedException("A presentation is saved as a presentation or a drawing of OpenDocument, not as a text or a spreadsheet.");
         // Read afresh from the package: what is drawn of the slides meanwhile stays as it is.
-        var file = Odf.OdpWriter.Write(new PresentationContext(package, fonts, carriedFirst) { Culture = context.Culture }, kind == Odf.OdfKind.Drawing, template, flat ? null : password);
+        var file = Odf.OdpWriter.Write(new PresentationContext(package, fonts, carriedFirst) { Culture = context.Culture }, kind != Odf.OdfKind.Presentation, template && !alone, flat || alone ? null : password);
+        if (alone)
+            return Odf.OdfAlone.Of(file, kind, template, password);
         if (!flat)
             return file;
         return string.IsNullOrEmpty(password) ? Odf.OdfFlat.Write(file) : throw new NotSupportedException("An OpenDocument file that is one XML document cannot be encrypted.");

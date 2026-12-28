@@ -405,10 +405,10 @@ sealed partial class OdfWords
                 properties.Add(mark);
             Order(properties, ParagraphOrder);
             var content = line.Finish();
-            // A formula alone in its paragraph Word sets in the middle, wherever the paragraph's lines stand: it says itself where it does.
-            if (!words.byOffice && content.FindIndex(e => e.Name == MathLayout.M + "oMath") is >= 0 and var at && content.All(e => e == content[at] || e.Name.LocalName is "bookmarkStart" or "bookmarkEnd"))
+            // A formula alone in its paragraph Word sets in the middle, wherever the paragraph's lines stand: it says itself where it does not.
+            if (!words.byOffice && line.Aligned != "center" && content.FindIndex(e => e.Name == MathLayout.M + "oMath") is >= 0 and var at && content.All(e => e == content[at] || e.Name.LocalName is "bookmarkStart" or "bookmarkEnd"))
                 content[at] = new XElement(MathLayout.M + "oMathPara", new XElement(MathLayout.M + "oMathParaPr", new XElement(MathLayout.M + "jc", new XAttribute(MathLayout.M + "val",
-                    line.Aligned switch { "center" => "center", "end" or "right" => "right", _ => "left" }))), content[at]);
+                    line.Aligned is "end" or "right" ? "right" : "left"))), content[at]);
             return new XElement(W + "p", properties.HasElements ? properties : null, content);
         }
 

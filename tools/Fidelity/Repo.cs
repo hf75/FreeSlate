@@ -33,7 +33,8 @@ public static class Repo
     public static readonly string[] DocumentExtensions = [".docx", ".docm", ".dotx", ".dotm"];
 
     /// <summary>OpenDocument's formats of presentations and drawings, and those of texts.</summary>
-    public static readonly string[] OdfDeckExtensions = [".odp", ".otp", ".fodp", ".odg", ".otg", ".fodg"], OdfDocumentExtensions = [".odt", ".ott", ".fodt", ".odm"];
+    public static readonly string[] OdfDeckExtensions = [".odp", ".otp", ".fodp", ".odg", ".otg", ".fodg", ".odc", ".otc", ".odi", ".oti"],
+        OdfDocumentExtensions = [".odt", ".ott", ".fodt", ".odm", ".oth", ".odf"];
 
     /// <summary>
     /// Prefix of the names of OpenDocument files, which keep their extension: "odf/made/generated/fills.odp" is one Office made
