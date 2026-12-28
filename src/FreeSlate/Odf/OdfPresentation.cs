@@ -450,7 +450,7 @@ sealed partial class OdfPresentation
     {
         var style = StyleOf(shape, master);
         // The drawn shapes of a text know nothing of the styles its frames stand on, even where theirs name one.
-        if (silent && !document.ByOffice && style is { Automatic: true } && shape.Name.LocalName != "frame")
+        if (silent && !document.ByOffice && style is { Automatic: true } && (shape.Name.LocalName != "frame" || LoneFrame(shape, master)))
             return OdfStyles.Over(styles.DefaultLook("graphic", "graphic"), style, "graphic");
         var look = style != null ? LookOf(style, "graphic") : styles.DefaultLook("graphic", "graphic");
         if (!silent || shape.Name.LocalName != "frame")
@@ -461,6 +461,13 @@ sealed partial class OdfPresentation
             look = look.Without(OdfNs.Draw + "fill", OdfNs.Draw + "fill-color");
         return Says("stroke") ? look : look.Without(OdfNs.Draw + "stroke");
     }
+
+    /// <summary>
+    /// Whether a frame in a text is a text box of the drawing tools rather than one of the text's own frames: its automatic style is
+    /// built on none (so LibreOffice tells them apart). Such a box has the line and filling of shapes, and grows with its text.
+    /// </summary>
+    internal bool LoneFrame(XElement shape, bool master) => silent && !document.ByOffice && !document.Ours && shape.Name.LocalName == "frame" && shape.Element(OdfNs.Draw + "text-box") != null
+        && StyleOf(shape, master) is { Automatic: true, Parent: null };
 
     /// <summary>A style's look; what stands below the presentation's own styles is what all shapes stand on.</summary>
     OdfLook LookOf(OdfStyle style, string kind)

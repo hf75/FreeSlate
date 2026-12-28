@@ -9,6 +9,50 @@ namespace FreeSlate.Docx.Layout;
 /// <param name="mode">The compatibility mode to lay out in, the document's (see <see cref="DocumentContext.CompatibilityMode"/>).</param>
 public sealed class LayoutProfile(DocumentContext context, int mode)
 {
+    /// <summary>
+    /// The words a text says how it was made for with where it comes from an OpenDocument file of a program but Word (a
+    /// w:compatSetting of the name openDocument, which Word passes over); null for the documents of Word. Such texts go by the
+    /// rules their authors saw, measured with LibreOffice, where these differ from Word's.
+    /// </summary>
+    readonly string[]? openDocument = context.CompatSetting("openDocument")?.Split('.');
+
+    /// <summary>Whether the text comes from an OpenDocument file of a program but Word (see <see cref="Odf.OdfWords"/>).</summary>
+    public bool OpenDocument => openDocument != null;
+
+    /// <summary>The fewest letters of a word that OpenDocument texts hyphenate, and those before and after the hyphen.</summary>
+    public int HyphenatedLetters => Told("word") ?? 5;
+    public int LettersBeforeHyphen => Told("before") ?? 2;
+    public int LettersAfterHyphen => Told("after") ?? 2;
+
+    /// <summary>
+    /// Whether the extra of a paragraph's first line stands above it, the wider of it and the extra of the line before counting, as
+    /// the programs did it first; else a line's extra stands below it alone.
+    /// </summary>
+    public bool FormerLineSpacing => Says("former");
+
+    /// <summary>
+    /// Whether the first line of a paragraph keeps its height where the spacing is less than single, the lines after it giving way
+    /// above their letters; else every line gives way, its baseline at 80 % of its height.
+    /// </summary>
+    public bool FirstLinesStayWhole => Says("wholeFirst");
+
+    /// <summary>
+    /// Whether the text is laid out on the raster of a printer of 600 dots an inch, its letters as large as whole dots make them.
+    /// </summary>
+    public bool Coarse => Says("coarse");
+
+    /// <summary>
+    /// Whether a table cell leaves out the space after its last paragraph, and the extra of its last line (measured with LibreOffice:
+    /// OpenDocument texts say so for either, the older ones by saying nothing).
+    /// </summary>
+    public bool CellsDropSpaceAfter => Says("cellsDropSpace");
+    public bool CellsDropLineExtra => Says("cellsDropExtra") || CellsDropSpaceAfter;
+
+    bool Says(string word) => openDocument?.Contains(word) == true;
+
+    /// <summary>The number one of the words says, such as "word5".</summary>
+    int? Told(string name) => openDocument?.FirstOrDefault(w => w.StartsWith(name, StringComparison.Ordinal)) is { } word && int.TryParse(word.AsSpan(name.Length), out var number) ? number : null;
+
     // Paragraph spacing and line heights.
 
     /// <summary>
@@ -30,8 +74,13 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     /// </summary>
     public bool NoSpaceRaiseLower { get; } = mode < 15 && context.Compat("noSpaceRaiseLower");
 
-    /// <summary>How the document takes line heights from fonts (w:noLeading, w:suppressTopSpacingWP; before Word 2013 only).</summary>
-    public LineHeights LineHeights { get; } = mode >= 15 ? LineHeights.Word
+    /// <summary>
+    /// How the document takes line heights from fonts (w:noLeading, w:suppressTopSpacingWP; before Word 2013 only, and in OpenDocument
+    /// texts whose settings leave the fonts' external leading out).
+    /// </summary>
+    public LineHeights LineHeights { get; } = context.CompatSetting("openDocument")?.Split('.') is { } rules
+        ? rules.Contains("coarse") ? rules.Contains("noLeading") ? LineHeights.OpenCoarseNoLeading : LineHeights.OpenCoarse : rules.Contains("noLeading") ? LineHeights.OpenNoLeading : LineHeights.Open
+        : mode >= 15 ? LineHeights.Word
         : context.Compat("suppressTopSpacingWP") ? LineHeights.WordPerfect
         : context.Compat("noLeading") ? LineHeights.NoLeading : LineHeights.Word;
 
@@ -129,15 +178,15 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
 
     /// <summary>
     /// Whether lines hyphenate only where they would end further than 0.25 in from their end, whatever
-    /// w:hyphenationZone says: from Word 2013 on.
+    /// w:hyphenationZone says: from Word 2013 on; OpenDocument texts say how far themselves.
     /// </summary>
-    public bool FixedHyphenationZone { get; } = mode >= 15;
+    public bool FixedHyphenationZone { get; } = mode >= 15 && context.CompatSetting("openDocument") == null;
 
     /// <summary>
     /// Whether justified lines squeeze their spaces to take a word, or a word's hyphenated part, that does not quite
-    /// fit: from Word 2013 on.
+    /// fit: from Word 2013 on; in OpenDocument texts where they say so (measured with LibreOffice).
     /// </summary>
-    public bool SqueezesJustifiedLines { get; } = mode >= 15;
+    public bool SqueezesJustifiedLines { get; } = mode >= 15 && context.CompatSetting("openDocument")?.Split('.').Contains("shrink") != false;
 
     /// <summary>
     /// Whether punctuation compression squeezes each mark by no more than 32 times what each gap of the line would
@@ -163,8 +212,11 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     /// </summary>
     public bool ExpandsLineBreaks { get; } = !context.Compat("doNotExpandShiftReturn");
 
-    /// <summary>Whether the tab after a list number passes the hanging indent for a custom stop after it: w:doNotUseIndentAsNumberingTabStop, before Word 2013 only (see ParagraphLayout.TabStop).</summary>
-    public bool NumberTabSkipsIndent { get; } = mode < 15 && context.Compat("doNotUseIndentAsNumberingTabStop");
+    /// <summary>
+    /// Whether the tab after a list number passes the hanging indent for a custom stop after it: w:doNotUseIndentAsNumberingTabStop, before
+    /// Word 2013 only (see ParagraphLayout.TabStop); in OpenDocument texts unless they say otherwise.
+    /// </summary>
+    public bool NumberTabSkipsIndent => OpenDocument ? Says("skipIndent") : mode < 15 && context.Compat("doNotUseIndentAsNumberingTabStop");
 
     /// <summary>
     /// Whether a custom tab stop past the right indent holds past the column's edge too, the line then reaching 22 in:
@@ -267,9 +319,10 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     /// (w:compatSetting allowHyphenationAtTrackBottom; docx/external/libreoffice/extras-ooxmlexport/
     /// tdf160518_allowHyphenationAtTrackBottom: "at-" ends page 1; tdf160518_useWord2013TrackBottomHyphenation moves
     /// the line, as without the setting; powertools/HC048-Excerpt: in mode 14 "termi-" ends a page). With
-    /// useWord2013TrackBottomHyphenation 0 the line breaks anew instead (<see cref="HyphenBreaksAnew"/>).
+    /// useWord2013TrackBottomHyphenation 0 the line breaks anew instead (<see cref="HyphenBreaksAnew"/>). Paragraphs of
+    /// OpenDocument texts say it themselves (<see cref="ParagraphFormat.HyphenKeep"/>).
     /// </summary>
-    public bool HyphenMoves { get; } = mode >= 15 && context.CompatSetting("allowHyphenationAtTrackBottom") is not ("1" or "true")
+    public bool HyphenMoves { get; } = mode >= 15 && context.CompatSetting("openDocument") == null && context.CompatSetting("allowHyphenationAtTrackBottom") is not ("1" or "true")
         && context.CompatSetting("useWord2013TrackBottomHyphenation") is not ("0" or "false");
 
     /// <summary>
@@ -278,7 +331,7 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     /// LibreOffice's extras-ooxmlexport/tdf165354: page 1 ends "except that it has an" and "atmosphere" begins page 2,
     /// where "an at-" would have fitted).
     /// </summary>
-    public bool HyphenBreaksAnew { get; } = mode >= 15 && context.CompatSetting("allowHyphenationAtTrackBottom") is not ("1" or "true")
+    public bool HyphenBreaksAnew { get; } = mode >= 15 && context.CompatSetting("openDocument") == null && context.CompatSetting("allowHyphenationAtTrackBottom") is not ("1" or "true")
         && context.CompatSetting("useWord2013TrackBottomHyphenation") is "0" or "false";
 
     /// <summary>Whether a page's last line above the notes needs room for its paragraph's space after too: from Word 2013 on.</summary>

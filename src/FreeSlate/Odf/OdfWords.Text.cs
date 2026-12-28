@@ -83,6 +83,9 @@ sealed partial class OdfWords
 
         /// <summary>Whether anything stands in the section yet, and in the document.</summary>
         bool any;
+
+        /// <summary>Whether something of it is to be seen: hidden text alone begins no page.</summary>
+        bool shown;
         string? breaks;
 
         /// <summary>Which page the text has come to, by the breaks the file says.</summary>
@@ -289,7 +292,7 @@ sealed partial class OdfWords
             var outlined = heading ? Math.Clamp(OdfUnits.Whole((string?)p.Attribute(Text("outline-level"))) ?? 1, 1, 10) : (int?)null;
             // Headings are numbered by the outline where no list holds them.
             if (item == null && outlined is <= 9 and { } level && words.Outline is { } headings && LevelOf(headings, level) is { } said && words.Numbers(level)
-                && !styles.Chain(style).Any(s => s.Attribute(Style("list-style-name")) is { Length: > 0 }))
+                && !styles.Chain(style).Any(s => s.Attribute(Style("list-style-name")) is { Length: > 0 } list && (list != "Outline" || styles.List(list, place.Master) != null)))
             {
                 var counts = (string?)p.Attribute(Text("is-list-header")) != "true";
                 if (counts)
@@ -359,7 +362,7 @@ sealed partial class OdfWords
             line.Aligned = look[Fo("text-align")];
             line.Inline(p, tone, properties);
 
-            var holder = Closed(line, line.Properties ?? properties, named, tone, place);
+            var holder = Closed(line, line.Properties ?? properties, named, words.byOffice ? tone : line.EndOf(p, tone), place);
             var before = words.Above(look);
             if (keeps && lower > 0.05 && !words.Sums && (how != null || parted > 0))
                 Distance([holder], after: false, lower);
@@ -383,6 +386,7 @@ sealed partial class OdfWords
                 Distance([holder], after: false, more);
             under = 0;
             any = true;
+            shown |= !place.Hidden;
             page += p.Descendants(Text("soft-page-break")).Count();
             if (place.Flows && look[Fo("break-after")] is "page" or "column")
                 breaks = look[Fo("break-after")];
@@ -409,7 +413,7 @@ sealed partial class OdfWords
             if (!words.byOffice && line.Aligned != "center" && content.FindIndex(e => e.Name == MathLayout.M + "oMath") is >= 0 and var at && content.All(e => e == content[at] || e.Name.LocalName is "bookmarkStart" or "bookmarkEnd"))
                 content[at] = new XElement(MathLayout.M + "oMathPara", new XElement(MathLayout.M + "oMathParaPr", new XElement(MathLayout.M + "jc", new XAttribute(MathLayout.M + "val",
                     line.Aligned is "end" or "right" ? "right" : "left"))), content[at]);
-            return new XElement(W + "p", properties.HasElements ? properties : null, content);
+            return new XElement(W + "p", properties.HasElements || properties.HasAttributes ? properties : null, content);
         }
 
         /// <summary>The page breaks before a paragraph or table: a new section where a page style is named; whether it begins a page itself.</summary>
@@ -417,30 +421,31 @@ sealed partial class OdfWords
         {
             if (!place.Flows)
                 return false;
+            var stands = any && shown;
             var before = breaks == "page" || look[Fo("break-before")] is "page" or "even-page" or "odd-page" or "left" or "right" or "auto-page";
             var master = styles.Chain(style).Select(s => s.Attribute(Style("master-page-name"))).FirstOrDefault(m => m != null);
             var now = words.sections[^1].Master;
             if (master is { Length: > 0 } && styles.MasterPage(master) is { } next)
             {
                 var number = OdfUnits.Whole(look[Style("page-number")]) is >= 0 and var n && n > 0 ? n : (int?)null;
-                if (any && next == now && Next(next) == next && number == null)
+                if (stands && next == now && Next(next) == next && number == null)
                 {
                     page++;
                     return true;
                 }
-                if (any)
+                if (stands)
                     page++;
-                words.Begin(new Section { Master = next, Number = number, Columns = words.sections[^1].Columns, Room = words.sections[^1].Room }, Result, any);
-                any = false;
+                words.Begin(new Section { Master = next, Number = number, Columns = words.sections[^1].Columns, Room = words.sections[^1].Room }, Result, stands);
+                any = shown = false;
                 return false;
             }
-            if (!before || !any)
+            if (!before || !stands)
                 return false;
             page++;
             if (words.Differs(now))
             {
                 words.Begin(new Section { Master = Next(now), Columns = words.sections[^1].Columns, Room = words.sections[^1].Room }, Result, any);
-                any = false;
+                any = shown = false;
                 return false;
             }
             return true;
@@ -571,14 +576,14 @@ sealed partial class OdfWords
             else
                 words.sections[^1] = new Section { Master = before.Master, Number = before.Number, Columns = columns, Room = (inner.Left, inner.Right) };
             breaks = null;
-            any = false;
+            any = shown = false;
             var room = Math.Max(10, inner.Width / count - (OdfUnits.Points((string?)columns!.Attribute(Fo("column-gap"))) ?? 0));
             walk(inner with { Width = room, Left = 0, Right = 0 });
             // At the end of the text only columns that are to be of one height need something after them.
             if (section.Parent == words.document.Body && !section.ElementsAfterSelf().Any() && (words.byOffice || (string?)look.Values.GetValueOrDefault(Text("dont-balance-text-columns")) == "true"))
                 return;
             words.Begin(new Section { Master = words.sections[^1].Master, Type = "continuous", Columns = before.Columns, Room = before.Room }, Result, any);
-            any = false;
+            any = shown = false;
         }
     }
 }

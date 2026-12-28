@@ -65,7 +65,7 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
     /// </summary>
     public PlacedDrawing FittedChildren(PlacedDrawing drawing, PageBox page, TextSettings settings)
     {
-        if (!drawing.ChildText!.Any(c => c.Text.Count > 0 && c.Shape.Element(Drawings.Wps + "bodyPr") is { } b && b.Element(Ns.A + "spAutoFit") != null && !Vertical(b)))
+        if (!drawing.ChildText!.Any(c => c.Text.Count > 0 && c.Shape.Element(Drawings.Wps + "bodyPr") is { } b && Grows(b) && !Vertical(b)))
             return drawing;
         var clone = new XElement(drawing.Drawing);
         var originals = drawing.Drawing.Descendants(Drawings.Wps + "wsp").ToList();
@@ -80,7 +80,7 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
                 return drawing;
             var copy = copies[index];
             children.Add((copy, text));
-            if (text.Count == 0 || child.Element(Drawings.Wps + "bodyPr") is not { } body || body.Element(Ns.A + "spAutoFit") == null || Vertical(body)
+            if (text.Count == 0 || child.Element(Drawings.Wps + "bodyPr") is not { } body || !Grows(body) || Vertical(body)
                 || Drawings.ChildRect(drawing.Drawing, child, drawing.X, drawing.Y, drawing.Width, drawing.Height) is not { H: > 0 } rect
                 || copy.Element(Drawings.Wps + "spPr")?.Element(Ns.A + "xfrm")?.Element(Ns.A + "ext") is not { } ext
                 || !double.TryParse((string?)ext.Attribute("cy"), NumberStyles.Float, CultureInfo.InvariantCulture, out var cy) || cy <= 0)
@@ -188,7 +188,7 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
     static PlacedDrawing FitToTextIn(PlacedDrawing drawing, List<Block> text, XElement body, XElement? shape, PageFields fields, TableLayout blocks,
         TextSettings settings, Drawing.Theme? theme)
     {
-        var autofit = body.Element(Ns.A + "spAutoFit") != null;
+        var autofit = Grows(body);
         var unwrapped = (string?)body.Attribute("wrap") == "none";
         // Vertical text that fits its shape makes it as wide as its lines are thick, its insets and outline beside them,
         // its height and left edge kept (docx/external/libreoffice/extras-ooxmlimport/tdf124754: two lines down a box
@@ -209,7 +209,10 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         // Lines measured where they begin: a right aligned line's length is its text's, not its place in the unwrapped
         // width (docx/external/libreoffice/extras-ooxmlexport/testWordArtWithinDraingtool: WordArt right aligned in a
         // box that does not wrap stood 100,000 pt to the right).
-        var (lines, _, _, height) = blocks.Blocks(text, unwrapped ? 1e5 : Math.Max(1, drawing.Width - l - r), settings, fields, unaligned: unwrapped);
+        var (count, gap) = unwrapped ? (1, 0) : Columns(body);
+        var (lines, _, _, height) = blocks.Blocks(text, unwrapped ? 1e5 : Math.Max(1, (drawing.Width - l - r - (count - 1) * gap) / count), settings, fields, unaligned: unwrapped);
+        if (count > 1)
+            height = Columned(lines, [], [], height, count, 0, Math.Max(0, Least(body) - t - b), grows: true).Height;
         // The shape is as wide as its longest line and the insets it had, narrower or wider than it was, its left kept,
         // whether or not it fits its height to the text (measured with docx/local/vws-*: "Hi" in a box 114 pt wide 9.4 pt
         // wide, a line of 132.1 pt 132.1 pt wide, VML's mso-wrap-style:none and DrawingML's wrap none alike; an ellipse
@@ -218,12 +221,94 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         if (unwrapped)
         {
             var longest = lines.Select(p => p.Line.Pieces.Count > 0 ? p.Left + p.Line.Pieces[^1].X + p.Line.Pieces[^1].Width : 0).DefaultIfEmpty(0).Max();
-            drawing = drawing with { Width = longest > 0 ? longest + l + r : Math.Max(drawing.Width, l + r) };
+            var wide = longest > 0 ? longest + l + r : Math.Max(drawing.Width, l + r);
+            // A shape of an OpenDocument text grows to both sides, and gets narrower where it goes by its words (measured with LibreOffice).
+            drawing = Whole(body) ? wide > drawing.Width || autofit && longest > 0 ? drawing with { X = drawing.X - (wide - drawing.Width) / 2, Width = wide } : drawing : drawing with { Width = Math.Max((body.OwnNumber("leastWidth") ?? 0) / 12700, wide) };
         }
         if (autofit)
-            drawing = drawing with { Height = height + t + b };
+        {
+            var high = Math.Max(Least(body), height + t + b);
+            // The part of a drawn shape its words stand in goes along with its height.
+            for (var i = 0; i < 6 && Whole(body); i++)
+            {
+                var (_, top, _, bottom) = Insets(body, shape, drawing.Width, high, theme);
+                high = Math.Max(Least(body), height + top + bottom);
+            }
+            // It grows down from its top, up from its bottom or both ways from its middle, as its words stand in it.
+            var up = Whole(body) ? (string?)body.Attribute("anchor") switch { "ctr" => (high - drawing.Height) / 2, "b" => high - drawing.Height, _ => 0 } : 0;
+            drawing = drawing with { Y = drawing.Y - up, Height = high };
+        }
         return drawing;
     }
+
+    /// <summary>Whether a box is as high as its text: a:spAutoFit, or the box of an OpenDocument text that says how high it is at least.</summary>
+    public static bool Grows(XElement body) => body.Element(Ns.A + "spAutoFit") != null || body.Attribute(Wml.Own + "least") != null;
+
+    /// <summary>The columns of the text of a frame of an OpenDocument text and the distance between them; Word's boxes have none.</summary>
+    static (int Count, double Gap) Columns(XElement? body) => body.OwnNumber("columns") is > 1 and var count ? ((int)Math.Min(count, 16), (body.OwnNumber("gap") ?? 0) / 12700) : (1, 0);
+
+    /// <summary>
+    /// The lines of a text as wide as a column set side by side, one column filled after the other (measured with LibreOffice).
+    /// </summary>
+    /// <param name="step">How far a column stands from the one before it.</param>
+    /// <param name="room">How high the columns are.</param>
+    /// <param name="grows">Whether they get higher, all alike, where the text needs more than there are.</param>
+    static (List<PlacedLine> Lines, List<FillRect> Fills, List<Stroke> Strokes, double Height) Columned(List<PlacedLine> lines, List<FillRect> fills, List<Stroke> strokes,
+        double height, int count, double step, double room, bool grows)
+    {
+        var order = lines.OrderBy(p => p.Top).ToList();
+        List<double> Begins(double high)
+        {
+            List<double> begins = [0];
+            foreach (var p in order)
+            {
+                if (p.Top + p.Line.FitHeight > begins[^1] + high + 0.01 && p.Top > begins[^1] + 0.01)
+                    begins.Add(p.Top);
+            }
+            return begins;
+        }
+        if (grows && Begins(room).Count > count)
+        {
+            var (low, high) = (room, Math.Max(room, height));
+            for (var i = 0; i < 30 && high - low > 0.005; i++)
+            {
+                var middle = (low + high) / 2;
+                (low, high) = Begins(middle).Count > count ? (middle, high) : (low, middle);
+            }
+            room = high;
+        }
+        var starts = Begins(room).Take(count).ToList();
+        double End(int k) => k + 1 < starts.Count ? starts[k + 1] : double.MaxValue;
+        int At(double y) => Math.Max(0, starts.FindLastIndex(s => y >= s - 0.01));
+        var tall = order.Count == 0 ? height : Enumerable.Range(0, starts.Count).Max(k => (k + 1 < starts.Count ? order.Where(p => At(p.Top) == k).Select(p => p.Top + p.Line.Height).DefaultIfEmpty(starts[k]).Max() : height) - starts[k]);
+        return (lines.Select(p => At(p.Top) is var k and > 0 ? p with { Left = p.Left + k * step, Top = p.Top - starts[k] } : p).ToList(),
+            fills.SelectMany(f => Enumerable.Range(0, starts.Count).Select(k => (K: k, Top: Math.Max(f.Y, starts[k]), Bottom: Math.Min(f.Y + f.Height, End(k)))).Where(s => s.Bottom > s.Top + 0.001)
+                .Select(s => f with { X = f.X + s.K * step, Y = s.Top - starts[s.K], Height = s.Bottom - s.Top })).ToList(),
+            strokes.Select(s => At(Math.Min(s.Y1, s.Y2)) is var k and > 0 ? s with { X1 = s.X1 + k * step, X2 = s.X2 + k * step, Y1 = s.Y1 - starts[k], Y2 = s.Y2 - starts[k] } : s).ToList(), tall);
+    }
+
+    /// <summary>
+    /// What stands behind the letters of a box of an OpenDocument text, whose automatic color goes by it (measured with LibreOffice): the
+    /// fill, over white where it lets through, of several colors their mean, of lines on nothing the lines'; null for none, where what
+    /// is behind the box counts.
+    /// </summary>
+    static RgbColor? Ground(XElement? properties, ColorContext colors)
+    {
+        RgbColor? Of(XElement? holder) => colors.ResolveChild(holder) is { } color
+            ? new RgbColor(1 - color.A + color.A * color.R, 1 - color.A + color.A * color.G, 1 - color.A + color.A * color.B) : null;
+        if (properties?.Element(Ns.A + "gradFill")?.Element(Ns.A + "gsLst") is { } stops)
+        {
+            var all = stops.Elements().Select(Of).OfType<RgbColor>().ToList();
+            return all.Count == 0 ? null : new RgbColor(all.Average(c => c.R), all.Average(c => c.G), all.Average(c => c.B));
+        }
+        return Of(properties?.Element(Ns.A + "solidFill") ?? properties?.Element(Ns.A + "pattFill")?.Element(Ns.A + "fgClr"));
+    }
+
+    /// <summary>Whether it is one of the drawn shapes of an OpenDocument text, which show all of their words.</summary>
+    static bool Whole(XElement? body) => (string?)body?.Attribute(Wml.Own + "whole") == "1";
+
+    /// <summary>The height in points a growing box has at least.</summary>
+    public static double Least(XElement body) => (body.OwnNumber("least") ?? 0) / 12700;
 
     /// <summary>
     /// A text box's text laid out in its shape's rectangle less its insets (catalog: drawing.textBoxes, measured with
@@ -266,14 +351,19 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
             settings = settings with { GridCell = null };
             // Automatic text takes the color of the shape's style (fontRef; see TextSettings.TextColor).
             settings = settings with { TextColor = drawings?.Colors.ResolveChild(shape?.Element(Drawings.Wps + "style")?.Element(Ns.A + "fontRef")) };
+            if (drawings != null && context.Profile.OpenDocument && Ground(shape?.Element(Drawings.Wps + "spPr"), drawings.Colors) is { } ground)
+                settings = settings with { Background = ground };
             // Text that does not wrap aligns in the box all the same (docx/external/libreoffice/extras-ooxmlexport/
             // testWordArtWithinDraingtool: WordArt right aligned in its box, not 100,000 pt to the right).
             var unwrapped = (string?)body?.Attribute("wrap") == "none" && vert == null;
             if (unwrapped)
                 settings = settings with { AlignIn = (1e5, Math.Max(1, areaWidth)) };
-            width = unwrapped ? 1e5 : Math.Max(1, areaWidth);
+            var (count, gap) = unwrapped ? (1, 0) : Columns(body);
+            width = unwrapped ? 1e5 : Math.Max(1, (areaWidth - (count - 1) * gap) / count);
             (lines, fills, strokes, height) = blocks.Blocks(text, width, settings, fields);
-            lastBox = blocks.Last;
+            lastBox = count > 1 ? null : blocks.Last;
+            if (count > 1)
+                (lines, fills, strokes, height) = Columned(lines, fills, strokes, height, count, width + gap, areaHeight, grows: false);
         }
         else
             return null;
@@ -366,7 +456,8 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
     /// </summary>
     static (double Left, double Top, double Right, double Bottom)? Clip(XElement? body, XElement? shape, double width, double height)
     {
-        if (Drawings.OnItsSide(shape, body))
+        // Shapes of OpenDocument texts show all of their text, however low they are.
+        if (Drawings.OnItsSide(shape, body) || Whole(body))
             return null;
         double Inset(string name, double fallback) => Math.Max(0, double.TryParse((string?)body?.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v / 12700 : fallback);
         var (left, top, right, bottom) = shape != null ? Drawings.ShapeTextRect(shape, width, height) : default;

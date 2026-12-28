@@ -22,6 +22,9 @@ sealed partial class OdfWords
     readonly OdfPresentation shapes;
     readonly bool byOffice;
 
+    /// <summary>Whether letters are kerned where nothing is said of it: in files of one piece, not in packages (measured with LibreOffice).</summary>
+    readonly bool kerned;
+
     /// <summary>Whether lines run from right to left where nothing is said of it: the first page's do.</summary>
     readonly bool backwards;
 
@@ -29,6 +32,7 @@ sealed partial class OdfWords
     {
         (this.document, styles, byOffice) = (document, document.Styles, document.ByOffice);
         tabsFromIndent = !byOffice && document.Setting("TabsRelativeToIndent") != "false";
+        kerned = !byOffice && document.Package is { Flat: true };
         compatibility = document.Ours ? document.Setting(Compatibility)?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => char.IsAsciiLetter(w[0]) && w.All(c => char.IsAsciiLetterOrDigit(c) || c is '=' or '-' or '.')).ToArray() ?? [] : [];
         older = compatibility.FirstOrDefault(w => w.StartsWith("compatibilityMode=", StringComparison.Ordinal)) is { } mode && OdfUnits.Whole(mode[18..]) is < 15;
         shapes = OdfPresentation.Within(document, parts);
@@ -102,12 +106,12 @@ sealed partial class OdfWords
     static readonly (string Name, XNamespace Space)[] Spaces =
     [
         ("w", Wml.W), ("r", Ns.R), ("wp", Drawings.Wp), ("a", Ns.A), ("pic", Drawings.Pic), ("wps", Drawings.Wps), ("wpg", Drawings.Wpg), ("m", OdfMath.M), ("mc", Opc.MarkupCompatibility.Mc), ("w14", Wml.W14),
-        ("w15", "http://schemas.microsoft.com/office/word/2012/wordml"), ("v", Vml.V), ("o", Vml.O), ("w10", Vml.W10), ("wp14", Drawings.Wp14),
+        ("w15", "http://schemas.microsoft.com/office/word/2012/wordml"), ("v", Vml.V), ("o", Vml.O), ("w10", Vml.W10), ("wp14", Drawings.Wp14), ("fs", Wml.Own),
     ];
 
     /// <summary>A part's root with the names Word's parts declare.</summary>
     static XElement Root(string name, params object?[] content) => new(W + name, Spaces.Select(s => new XAttribute(XNamespace.Xmlns + s.Name, s.Space.NamespaceName)),
-        new XAttribute(Opc.MarkupCompatibility.Mc + "Ignorable", "w14 w15 wp14"), content);
+        new XAttribute(Opc.MarkupCompatibility.Mc + "Ignorable", "w14 w15 wp14 fs"), content);
 
     // Styles.
 
@@ -260,13 +264,13 @@ sealed partial class OdfWords
             return new XElement(W + "style", new XAttribute(W + "type", type), style == standard ? new XAttribute(W + "default", 1) : null, new XAttribute(W + "styleId", style.Id), Said("name", style.Name),
                 parent != null ? Said("basedOn", parent.Id) : null, next != null ? Said("next", next) : null, linked != null ? Said("link", linked) : null,
                 source?.Attribute(Style("hidden")) == "true" || source?.Attribute(OdfNs.Loext + "hidden") == "true" ? new XElement(W + "semiHidden") : null, new XElement(W + "qFormat"),
-                lines is { HasElements: true } ? lines : null, letters is { HasElements: true } ? letters : null);
+                lines is { HasElements: true } or { HasAttributes: true } ? lines : null, letters is { HasElements: true } ? letters : null);
         }
         var defaults = new XElement(W + "docDefaults");
         var (allLetters, allLines) = (Less(new XElement(usualLetters), PlainLetters), LessParagraph(new XElement(usualLines), PlainLines));
         Order(allLetters, LetterOrder);
         Order(allLines, ParagraphOrder);
-        defaults.Add(new XElement(W + "rPrDefault", allLetters), new XElement(W + "pPrDefault", allLines.HasElements ? allLines : null));
+        defaults.Add(new XElement(W + "rPrDefault", allLetters), new XElement(W + "pPrDefault", allLines.HasElements || allLines.HasAttributes ? allLines : null));
         var root = Root("styles", defaults);
         foreach (var style in paragraphs.Values.Prepend(standard).Distinct())
         {
@@ -401,6 +405,15 @@ sealed partial class OdfWords
         var usual = styles.DefaultLook("paragraph", "paragraph");
         root.Add(Said("defaultTabStop", Twips(OdfUnits.Points(usual[Style("tab-stop-distance")]) is > 1 and var stop ? stop : 35.45)));
         On("autoHyphenation", !byOffice && styles.Common.Any(s => s.Family == "paragraph" && styles.Look(s, "text")[Fo("hyphenate")] == "true") || hyphenates);
+        var hyphenation = styles.Common.FirstOrDefault(s => s.Family == "paragraph" && s.Name == "Standard") is { } common ? styles.Look(common, "text") : styles.DefaultLook("paragraph", "text");
+        if (!byOffice && !document.Ours)
+        {
+            var lines = styles.Common.FirstOrDefault(s => s.Family == "paragraph" && s.Name == "Standard") is { } first ? styles.Look(first, "paragraph") : usual;
+            if (OdfUnits.Whole(lines[Fo("hyphenation-ladder-count")]) is > 0 and < 100 and var most)
+                root.Add(Said("consecutiveHyphenLimit", most.ToString(CultureInfo.InvariantCulture)));
+            root.Add(Said("hyphenationZone", (OdfUnits.Whole(hyphenation[OdfNs.Loext + "hyphenation-zone"]) is > 0 and < 10_000 and var near ? near : 0).ToString(CultureInfo.InvariantCulture)));
+            On("doNotHyphenateCaps", hyphenation[OdfNs.Loext + "hyphenation-no-caps"] == "true");
+        }
         On("evenAndOddHeaders", evenHeaders);
         root.Add(Said("characterSpacingControl", "doNotCompress"));
         if (NoteSettings("footnote") is { } footnotes)
@@ -419,10 +432,43 @@ sealed partial class OdfWords
         {
             if (Sums)
                 compat.Add(new XElement(W + "doNotUseHTMLParagraphAutoSpacing"));
-            if (document.Setting("DoNotJustifyLinesWithManualBreak") == "true")
+            if (document.Setting("DoNotJustifyLinesWithManualBreak") == "true" || !byOffice && document.Configured && document.Setting("DoNotJustifyLinesWithManualBreak") == null)
                 compat.Add(new XElement(W + "doNotExpandShiftReturn"));
             foreach (var (name, value) in new[] { ("compatibilityMode", "15"), ("overrideTableStyleFontSizeAndJustification", "1"), ("enableOpenTypeFeatures", byOffice ? "0" : "1"), ("doNotFlipMirrorIndents", "1"), ("differentiateMultirowTableHeaders", "1") })
                 compat.Add(Set(name, value));
+            // How the lines run and break is measured with the program these texts are made with (see LayoutProfile.OpenDocument).
+            if (!byOffice && !document.Ours)
+            {
+                var rules = new List<string> { "1" };
+                // Settings that say much but not this are those of old files, which the programs read as they were meant then.
+                if (document.Configured)
+                {
+                    if (document.Setting("AddExternalLeading") != "true")
+                        rules.Add("noLeading");
+                    if (document.Setting("PrinterIndependentLayout") != "high-resolution")
+                        rules.Add("coarse");
+                    if (document.Setting("UseFormerLineSpacing") != "false")
+                        rules.Add("former");
+                    if (document.Setting("PropLineSpacingShrinksFirstLine") != "true")
+                        rules.Add("wholeFirst");
+                    if (document.Setting("AddParaSpacingToTableCells") != "true")
+                        rules.Add("cellsDropSpace");
+                    if (document.Setting("AddParaLineSpacingToTableCells") != "true")
+                        rules.Add("cellsDropExtra");
+                }
+                if (document.Setting("JustifyLinesWithShrinking") == "true")
+                    rules.Add("shrink");
+                if (document.Setting("TabAtLeftIndentForParagraphsInList") != "true")
+                    rules.Add("skipIndent");
+                // How words are hyphenated is said for every paragraph there: for the whole document it goes by what its common style says.
+                int? Letters(XName name) => OdfUnits.Whole(hyphenation[name]);
+                foreach (var (word, number, usually) in new[] { ("word", Letters(OdfNs.Loext + "hyphenation-word-char-count"), 5), ("before", Letters(Fo("hyphenation-remain-char-count")), 2), ("after", Letters(Fo("hyphenation-push-char-count")), 2) })
+                {
+                    if (number is >= 2 and < 100 && number != usually)
+                        rules.Add(word + number.Value.ToString(CultureInfo.InvariantCulture));
+                }
+                compat.Add(Set("openDocument", string.Join('.', rules)));
+            }
         }
         root.Add(compat);
         if (variables.Count > 0)

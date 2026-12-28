@@ -58,7 +58,8 @@ public sealed class Hyphenator
     }
 
     /// <summary>The hyphenator of a language (a BCP 47 tag such as de-DE, en-US), or null where there are no patterns for it.</summary>
-    public static Hyphenator? For(string? language)
+    /// <param name="british">Whether British English is broken by its own patterns, as programs but Word do.</param>
+    public static Hyphenator? For(string? language, bool british = false)
     {
         if (string.IsNullOrEmpty(language))
             return null;
@@ -67,6 +68,7 @@ public sealed class Hyphenator
         // "arbi-trators", "applica-ble", "rea-sonable", "fi-nancial", where the British patterns give arbit-rators,
         // applic-able, reas-onable and no break in financial).
         var resource = tag.StartsWith("de", StringComparison.Ordinal) ? "hyph-de.gz"
+            : british && tag.StartsWith("en-gb", StringComparison.Ordinal) ? "hyph-en-gb.gz"
             : tag.StartsWith("en", StringComparison.Ordinal) ? "hyph-en-us.gz"
             : null;
         if (resource == null)

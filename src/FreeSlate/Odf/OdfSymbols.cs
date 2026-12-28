@@ -3,6 +3,9 @@ namespace FreeSlate.Odf;
 /// <summary>The signs OpenOffice's symbol fonts (StarSymbol, OpenSymbol) keep at places of their own, as the characters other fonts have.</summary>
 static class OdfSymbols
 {
+    /// <summary>How far a line of the symbol fonts reaches above and below the baseline, in em (measured with LibreOffice).</summary>
+    public const double Above = 0.843, Below = 0.216;
+
     static bool Symbols(string? font) => font != null
         && (font.StartsWith("StarSymbol", StringComparison.OrdinalIgnoreCase) || font.StartsWith("OpenSymbol", StringComparison.OrdinalIgnoreCase) || font.StartsWith("StarBats", StringComparison.OrdinalIgnoreCase));
 

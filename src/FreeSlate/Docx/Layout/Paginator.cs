@@ -362,6 +362,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     double pendingAfter;      // space after the previous paragraph
     Block? documentEnd;       // the body's last block, where no endnotes follow it
     double pendingOwnAfter;   // the same before contextual spacing dropped it
+    double pendingExtra;      // the extra of the previous paragraph's last line below its text (see Led)
     ParagraphBlock? previous;
 
     /// <summary>
@@ -3297,6 +3298,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             Vertical = properties.Upright != null,
             TurnEastAsian = properties.TurnEastAsian,
             LinePitch = GridPitch(properties),
+            Background = (string?)properties.Element?.Attribute(Wml.Own + "ground") is { } ground ? FreeSlate.Drawing.RgbColor.FromHex(ground) : null,
             CharacterExtra = properties.Element.Child("docGrid") is { } charGrid && charGrid.Attr("type") is "linesAndChars" or "snapToChars"
                 ? (charGrid.Number("charSpace") ?? 0) / 4096 : 0,
             CharacterExtraEastAsian = properties.Element.Child("docGrid")?.Attr("type") == "snapToChars",
@@ -3521,6 +3523,37 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         for (var i = 0; i < p.ColumnLines.Count; i++)
             p.ColumnLines[i] = (p.ColumnLines[i].X, across - p.ColumnLines[i].Bottom, across - p.ColumnLines[i].Top);
     }
+
+    /// <summary>
+    /// Whether a paragraph of an OpenDocument text keeps the hyphen at the end of a line from ending the column being filled (see
+    /// <see cref="ParagraphFormat.HyphenKeep"/>), by moving on the line or, with <paramref name="word"/>, the word alone (measured with
+    /// LibreOffice: two columns with each of its values; the page's last column ends a page, a right page's a spread).
+    /// </summary>
+    bool KeepsHyphen(ParagraphFormat format, bool word)
+    {
+        if (format.HyphenKeep is not { Length: > 0 } keep || keep.EndsWith(" word", StringComparison.Ordinal) != word)
+            return false;
+        return keep.StartsWith("column", StringComparison.Ordinal) || column == section.Columns - 1 && (keep.StartsWith("page", StringComparison.Ordinal) || page!.DisplayNumber % 2 != 0);
+    }
+
+    /// <summary>
+    /// How far down a baseline goes to stand on the lines the page keeps for the paragraphs that ask for it (the section's
+    /// <c>register</c>, see <see cref="Wml.Own"/>; measured with LibreOffice): the first as far below the top of the page's text as the
+    /// letters of the page's reference style reach, the others that style's line height apart.
+    /// </summary>
+    double ToRegister(double baseline)
+    {
+        if ((string?)section.Element?.Attribute(Wml.Own + "register") is not { } style)
+            return 0;
+        if (!registers.TryGetValue(style, out var register))
+            registers[style] = register = layout.Register(style);
+        if (register.Pitch < 1)
+            return 0;
+        var from = baseline - page!.BodyTop - register.First;
+        return Math.Max(0, Math.Ceiling((from - 0.02) / register.Pitch) * register.Pitch - from);
+    }
+
+    readonly Dictionary<string, (double First, double Pitch)> registers = new(StringComparer.Ordinal);
 
     /// <summary>The line pitch of a section's line grid (w:docGrid), or null where it has none.</summary>
     static double? GridPitch(SectionProperties properties) =>
@@ -3854,6 +3887,9 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         }
         y += after;
         var top = header ? s.Header : s.PageHeight - s.Footer - y;
+        // A footer of an OpenDocument text begins at the top of its room (see Wml.Own).
+        if (!header && context.Load(part).Root is { HasAttributes: true } root && root.OwnNumber("room") is { } room)
+            top = s.PageHeight - Math.Max((root.OwnNumber("edge") ?? 0) / 20 + y, room / 20);
         box.Move(top);
         box.Lines.AddRange(placed);
         box.Lines.AddRange(fixedBox.Lines);
@@ -4572,6 +4608,9 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         (RowBox Head, RowBox Tail)? Split(RowBox row, double top, bool force = false) =>
             Math.Min(Bottom, partEnd ?? double.MaxValue) is var end && end - top > row.TopWidth + 1 ? row.Split(end - top - row.BottomBorderWidth, force) : null;
         bool Takes(RowBox row, double top) => Fits(row, top) || Split(row, top) != null;
+        // In OpenDocument texts a row that may not split does where it stands if no page has room for all of it below
+        // the header rows (measured with LibreOffice's Cool16066_headlineAndUnsplittableRow).
+        bool Tall(RowBox row) => context.Profile.OpenDocument && row.CantSplit && !row.Header && row.Height + headersHeight > Bottom - page!.BodyTop + 0.01;
         // Before Word 2013 a row's own drawings of layoutInCell 0 that text goes around stand from the top of its part on
         // the page, however its content moves (CellAnchor.FromRowTop). Where one stands over the content of the row's part
         // here, the content goes below it, each cell's top margin below the drawing, if the line of its anchor then stays
@@ -4676,7 +4715,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 // docx/local/tbl-autofit), else moves on; one that may not split splits at the top of a column it
                 // does not fit either, and one that cannot split at all overflows. What goes on begins at its cells'
                 // content top again, however far its part here went below its drawings.
-                if (!moves && Split(row, y, force: columnEmpty) is { } parts)
+                if (!moves && Split(row, y, force: columnEmpty || Tall(row)) is { } parts)
                 {
                     PlaceRow(parts.Head, left, table.Id);
                     AddNotes(NotesOf(parts.Head));
@@ -5544,6 +5583,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         var before = bare ? 0 : SpaceBefore(paragraph);
         var spacing = SpaceAbove(before, brokeBefore);
         var gap = spacing.Here;
+        if (!columnEmpty && previous != null && lines.Count > 0)
+            gap = context.Led(gap, pendingExtra, lines[0].LeadAbove);
         balanced = false;
 
         // Keep with next and keep lines together: move the paragraph to the next column when its keep chain has to
@@ -6102,7 +6143,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             var limit = keptNotes is { } unitBefore ? Math.Min(page!.BodyBottom - unitBefore.Height, bodyEnd ?? double.MaxValue) : Bottom - notesNeeded;
             var split = false;
             // A column's last line breaks anew without its automatic hyphen (LayoutProfile.HyphenBreaksAnew).
-            if (line.AutoHyphenated && k + 1 < lines.Count && context.Profile.HyphenBreaksAnew && y + (moved ? 0 : line.Skip) is var lineTop
+            if (line.AutoHyphenated && k + 1 < lines.Count && (context.Profile.HyphenBreaksAnew || KeepsHyphen(format, word: true)) && y + (moved ? 0 : line.Skip) is var lineTop
                 && lineTop + line.FitHeight <= limit + 0.01 && lineTop + line.Height + lines[k + 1].FitHeight > limit + 0.01)
             {
                 lines = [.. lines.Take(k), .. Unhyphenated(k)];
@@ -6110,7 +6151,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             }
             // A line that ends with a hyphen does not end a column: it goes on with the line after it (measured with
             // docx/local/hyph-d).
-            var fitHeight = line.Hyphenated && k + 1 < lines.Count && context.Profile.HyphenMoves ? line.Height + lines[k + 1].FitHeight : line.FitHeight;
+            var fitHeight = line.Hyphenated && k + 1 < lines.Count && (context.Profile.HyphenMoves || KeepsHyphen(format, word: false)) ? line.Height + lines[k + 1].FitHeight : line.FitHeight;
             // Above footnotes a paragraph's last line needs its whole height and the paragraph's space after, from Word
             // 2013 on (measured with docx/local/fbn-*, fbm-*, fbo-*: a line of 24.15 pt with 10 pt after fits where
             // 34.15 pt are left above the notes, not 33 pt, without notes where 16.1 pt are; mode 14 as without;
@@ -6134,6 +6175,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             // the paragraph's own objects (measured with docx/local/anchorpush-*: a paragraph whose full-width object
             // leaves it no room on the page moves to the next with it, and the lines above keep their places).
             var skip = moved ? 0 : line.Skip;
+            var register = format.Register == true ? ToRegister(y + skip + line.Baseline) : 0;
+            skip += register;
             if (!keptLine && y + skip + line.FitHeight > limit + 0.01 && !columnEmpty && notesNeeded > 0 && y + skip + line.FitHeight <= Bottom + 0.01
                 && SplitNotes(line.Notes!, Bottom - y - skip - line.FitHeight))
                 split = true;
@@ -6213,6 +6256,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 hereAtTop = true;
                 moved = !relaid;
                 skip = relaid ? line.Skip : 0;
+                register = format.Register == true ? ToRegister(y + skip + line.Baseline) : 0;
+                skip += register;
                 // The unit goes on below the notes the new page begins with.
                 keptNotes = Bound(k) || Binds(k) ? (page!, notesHeight) : null;
                 unitNotes.Clear();
@@ -6241,7 +6286,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             // The room a later line skipped below objects stays unshaded (docx/local/psk-15, psk-14: the third of nine
             // lines below a rectangle wrapped top and bottom, white between the second and it), the first line's too
             // where the box began above it.
-            if (skip > 0.01 && (k > 0 || !pushedBox))
+            if (skip - register > 0.01 && (k > 0 || !pushedBox))
                 cuts.Add((y - skip, y, []));
             if (line.Cut is { } cut)
                 cuts.Add((y, y + line.Height, cut));
@@ -6402,6 +6447,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         }
         pendingAfter = SpaceAfter(paragraph, index + 1 < blocks.Count ? blocks[index + 1] : null);
         pendingOwnAfter = OwnAfter(paragraph);
+        pendingExtra = lines[^1].Overhang;
         if (paragraph.EndsSection != null)
             sectionBreakAfter = pendingAfter;
         // Bar tabs reach down through the space after the paragraph (measured with docx/generated/tabs).

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml.Linq;
 
 namespace FreeSlate.Docx;
@@ -33,6 +34,9 @@ public sealed class RunFormat
     /// </summary>
     public string? Emphasis, CombineBrackets;
     public bool? CombineLines, AcrossLine;
+
+    /// <summary>What the letters make their line reach above and below the baseline in points where it is not what their font does (see <see cref="Wml.Own"/>).</summary>
+    public (double Above, double Below)? Reach;
 
     /// <summary>The tracked change the run belongs to and its tracked formatting change, in the markup view (catalog: review.revisions).</summary>
     public RevisionMark? Revision;
@@ -110,6 +114,8 @@ public sealed class RunFormat
     {
         if (rPr == null)
             return;
+        if (rPr.HasAttributes && rPr.OwnNumber("above") is { } above)
+            Reach = (above / 20, (rPr.OwnNumber("below") ?? 0) / 20);
         foreach (var e in rPr.Elements())
         {
             if (e.Name.Namespace == Wml.W14)
@@ -342,6 +348,7 @@ public sealed class RunFormat
         CombineBrackets = top.CombineBrackets ?? CombineBrackets;
         CombineLines = top.CombineLines ?? CombineLines;
         AcrossLine = top.AcrossLine ?? AcrossLine;
+        Reach = top.Reach ?? Reach;
         Revision = top.Revision ?? Revision;
         Change = top.Change ?? Change;
         Deleted = top.Deleted;
@@ -419,6 +426,7 @@ public sealed class RunFormat
         && FormatValues.Same(CombineBrackets, other.CombineBrackets)
         && FormatValues.Same(CombineLines, other.CombineLines)
         && FormatValues.Same(AcrossLine, other.AcrossLine)
+        && Reach == other.Reach
         && FormatValues.Same(Revision, other.Revision)
         && FormatValues.Same(Change, other.Change)
         && FormatValues.Same(Deleted, other.Deleted)
@@ -497,6 +505,7 @@ public sealed class RunFormat
         hash.Add(CombineBrackets);
         hash.Add(CombineLines);
         hash.Add(AcrossLine);
+        hash.Add(Reach);
         hash.Add(Revision);
         hash.Add(Change);
         hash.Add(Deleted);
@@ -537,6 +546,34 @@ public sealed class RunFormat
         hash.Add(Source);
         return hash.ToHashCode();
     }
+}
+
+/// <summary>
+/// How far justified lines of OpenDocument texts give way (measured with LibreOffice): the least and the most width of the spaces
+/// between words and the width lines are broken by, as shares of their own; what the letters may move together and apart, as shares
+/// of a space; and the least and the most width of the letters themselves, as shares of their own.
+/// </summary>
+public sealed record Elasticity(double LeastWord, double Word, double LeastLetter, double MostLetter, double LeastWidth, double MostWidth)
+{
+    /// <summary>Lines that give way between their words alone, as far as it takes.</summary>
+    public static readonly Elasticity None = new(1, 1, 0, 0, 1, 1);
+
+    /// <summary>Reads what the attribute says: six numbers in percent.</summary>
+    public static Elasticity Read(string text)
+    {
+        var numbers = new double[6];
+        var parts = text.Split(' ');
+        if (parts.Length != numbers.Length)
+            return None;
+        for (var k = 0; k < numbers.Length; k++)
+        {
+            if (!double.TryParse(parts[k], NumberStyles.Float, CultureInfo.InvariantCulture, out numbers[k]))
+                return None;
+        }
+        return new(numbers[0] / 100, numbers[1] / 100, numbers[2] / 100, numbers[3] / 100, numbers[4] / 100, numbers[5] / 100);
+    }
+
+    public override string ToString() => string.Join(' ', new[] { LeastWord, Word, LeastLetter, MostLetter, LeastWidth, MostWidth }.Select(v => Math.Round(v * 100, 2).ToString(CultureInfo.InvariantCulture)));
 }
 
 /// <summary>A tab stop: position from the paragraph's left edge (points), alignment and leader.</summary>
@@ -587,6 +624,19 @@ public sealed class ParagraphFormat
     public double? Line;
     public string? LineRule;
 
+    /// <summary>
+    /// What OpenDocument texts say of lines beyond what Word knows (<see cref="Wml.Own"/>): the space between the lines, in points,
+    /// which stands above the first one too; how far the words, the letters and their widths of justified lines may give way; and
+    /// whether, where and how a line that ends with a hyphen may end a column ("column", "page", "spread", with " word" where the
+    /// word alone moves on).
+    /// </summary>
+    public double? Leading;
+    public Elasticity? Elasticity;
+    public string? HyphenKeep;
+
+    /// <summary>Whether the lines stand on the lines the page keeps for them (style:register-true; see <see cref="Wml.Own"/>).</summary>
+    public bool? Register;
+
     public bool? ContextualSpacing, KeepNext, KeepLines, PageBreakBefore, WidowControl, SuppressAutoHyphens, Bidi,
         MirrorIndents, SnapToGrid, SuppressLineNumbers, WordWrap, Kinsoku, OverflowPunctuation, TopLinePunctuation,
         AutoSpaceDE, AutoSpaceDN;
@@ -625,6 +675,13 @@ public sealed class ParagraphFormat
     {
         if (pPr == null)
             return;
+        if (pPr.HasAttributes)
+        {
+            Leading = pPr.OwnNumber("leading") is { } leading ? leading / 20 : Leading;
+            Register = (string?)pPr.Attribute(Wml.Own + "register") is { } register ? register == "1" : Register;
+            HyphenKeep = (string?)pPr.Attribute(Wml.Own + "hyphenKeep") ?? HyphenKeep;
+            Elasticity = (string?)pPr.Attribute(Wml.Own + "elasticity") is { } elastic ? FreeSlate.Docx.Elasticity.Read(elastic) : Elasticity;
+        }
         foreach (var e in pPr.Elements())
         {
             if (e.Name.Namespace != Wml.W)
@@ -713,6 +770,9 @@ public sealed class ParagraphFormat
                 case "rPr": MarkProperties = e; break;
             }
         }
+        // A share of a line's height that Word's 240ths do not hit.
+        if (pPr.HasAttributes && pPr.OwnNumber("share") is > 0 and var share)
+            Line = share * 2.4;
     }
 
     /// <summary>The properties <paramref name="top"/> sets laid over this format; tab stops accumulate.</summary>
@@ -780,6 +840,10 @@ public sealed class ParagraphFormat
         AfterAuto = top.AfterAuto ?? AfterAuto;
         Line = top.Line ?? Line;
         LineRule = top.LineRule ?? LineRule;
+        Leading = top.Leading ?? Leading;
+        Elasticity = top.Elasticity ?? Elasticity;
+        HyphenKeep = top.HyphenKeep ?? HyphenKeep;
+        Register = top.Register ?? Register;
         ContextualSpacing = top.ContextualSpacing ?? ContextualSpacing;
         KeepNext = top.KeepNext ?? KeepNext;
         KeepLines = top.KeepLines ?? KeepLines;
@@ -826,6 +890,10 @@ public sealed class ParagraphFormat
         && FormatValues.Same(AfterAuto, other.AfterAuto)
         && FormatValues.Same(Line, other.Line)
         && FormatValues.Same(LineRule, other.LineRule)
+        && FormatValues.Same(Leading, other.Leading)
+        && FormatValues.Same(Elasticity, other.Elasticity)
+        && FormatValues.Same(HyphenKeep, other.HyphenKeep)
+        && FormatValues.Same(Register, other.Register)
         && FormatValues.Same(ContextualSpacing, other.ContextualSpacing)
         && FormatValues.Same(KeepNext, other.KeepNext)
         && FormatValues.Same(KeepLines, other.KeepLines)
@@ -875,6 +943,10 @@ public sealed class ParagraphFormat
         hash.Add(AfterAuto);
         hash.Add(Line);
         hash.Add(LineRule);
+        hash.Add(Leading);
+        hash.Add(Elasticity);
+        hash.Add(HyphenKeep);
+        hash.Add(Register);
         hash.Add(ContextualSpacing);
         hash.Add(KeepNext);
         hash.Add(KeepLines);

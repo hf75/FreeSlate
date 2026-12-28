@@ -156,11 +156,17 @@ sealed partial class OdfPresentation
     {
         var holder = shape.Element(OdfNs.Draw + "text-box") ?? shape;
         var look = LookOf(shape, sheet.Master);
-        XAttribute Inset(string name, string side, double otherwise, double more) => new(name, OdfUnits.Emu((OdfUnits.Points(look[OdfNs.Fo + ("padding-" + side)]) ?? otherwise) + more));
+        // The shapes of a text keep their words nowhere from their edges where nothing is said of it (measured with LibreOffice).
+        var drawn = silent && !document.ByOffice;
+        // Of the paddings only the four sides count there, not one for all.
+        var sides = drawn && StyleOf(shape, sheet.Master) is { } said1 ? styles.Chain(said1).Select(s => s.Element.Element(OdfNs.Style + "graphic-properties")).ToList() : [];
+        string? Kept(string side) => drawn ? sides.Select(s => (string?)s?.Attribute(OdfNs.Fo + ("padding-" + side))).FirstOrDefault(s => s != null) : look[OdfNs.Fo + ("padding-" + side)];
+        XAttribute Inset(string name, string side, double otherwise, double more) => new(name, OdfUnits.Emu((OdfUnits.Points(Kept(side)) ?? (drawn ? 0 : otherwise)) + more));
         var mode = look[OdfNs.Loext + "writing-mode"] ?? look[OdfNs.Style + "writing-mode"] ?? (StyleOf(shape, sheet.Master) is { } own ? LookOf(own, "paragraph")[OdfNs.Style + "writing-mode"] : null) ?? styles.Look("paragraph", Said(shape, "text-style-name"), "paragraph", sheet.Master)[OdfNs.Style + "writing-mode"];
         // Frames of text break their lines whatever is said of it, but those that grow with their text; other shapes as they say. Office asks its own property alone.
         var frame = shape.Element(OdfNs.Draw + "text-box") != null;
-        var single = document.ByOffice || !frame ? look[OdfNs.Fo + "wrap-option"] == "no-wrap" : look[OdfNs.Draw + "auto-grow-width"] == "true";
+        // In texts only frames and custom shapes break lines at all: the words of a rectangle or an ellipse run on (measured with LibreOffice).
+        var single = drawn && !frame && custom == null || (document.ByOffice || !frame ? look[OdfNs.Fo + "wrap-option"] == "no-wrap" : look[OdfNs.Draw + "auto-grow-width"] == "true");
         // How the lines stand in the block is the paragraphs' affair; where the block stands is said by Office's files as the first paragraph's.
         var centered = !document.ByOffice && look[OdfNs.Draw + "textarea-horizontal-align"] == "center";
         var warped = custom is { TextPath: true };
@@ -175,7 +181,7 @@ sealed partial class OdfPresentation
         if (warped)
             body.Add(custom!.Bent is { } bent ? new XElement(bent) : new XElement(A + "prstTxWarp", new XAttribute("prst", custom.Warp), new XElement(A + "avLst", custom.WarpValues().Select(v => new XElement(A + "gd", new XAttribute("name", v.Name), new XAttribute("fmla", "val " + v.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)))))));
         var shrinks = look[OdfNs.Style + "shrink-to-fit"] == "true" || look[OdfNs.Draw + "fit-to-size"] == "shrink-to-fit";
-        var tall = look[OdfNs.Draw + "auto-grow-height"] is { } said ? said == "true" : usual == "grow";
+        var tall = drawn && !frame && custom == null ? false : look[OdfNs.Draw + "auto-grow-height"] is { } said ? said == "true" : usual == "grow" || drawn;
         if (look[OdfNs.Draw + "fit-to-size"] is "true" or "all" && !warped)
         {
             // Letters pulled to the size of their box: a warp that bends nothing does the same.
@@ -191,6 +197,13 @@ sealed partial class OdfPresentation
 
         if (silent)
         {
+            if (drawn && !warped)
+            {
+                body.Add(new XAttribute(Docx.Wml.Own + "whole", 1));
+                // One of any form is as high as its words, higher or lower than it says it is, unless it has none (measured with LibreOffice).
+                if (tall)
+                    body.Add(new XAttribute(Docx.Wml.Own + "least", custom != null && !frame && holder.Elements().Any(e => e.Name.Namespace == OdfNs.Text && e.Value.Length > 0) ? 0 : OdfUnits.Emu(Math.Max(0, OdfPlace.Of(shape).Height))));
+            }
             var spoken = new XElement(P + "txBody", body);
             spoken.AddAnnotation(new Speech(shape, holder));
             return spoken;
@@ -305,14 +318,15 @@ sealed partial class OdfPresentation
             place = place with { Height = least };
         var radius = OdfUnits.Points((string?)frame.Element(OdfNs.Draw + "text-box")?.Attribute(OdfNs.Draw + "corner-radius") ?? Said(frame, "corner-radius") ?? look[OdfNs.Draw + "corner-radius"]) ?? 0;
         var geometry = radius > 0 && Math.Min(place.Width, place.Height) > 0 ? Preset("roundRect", ("adj", (long)Math.Clamp(radius * 100000 / Math.Min(place.Width, place.Height), 0, 50000))) : Preset("rect");
-        var properties = Properties(sheet, look, place, geometry, "none", "none", holder != null);
+        var (fill, stroke) = LoneFrame(frame, sheet.Master) ? ("solid", "solid") : ("none", "none");
+        var properties = Properties(sheet, look, place, geometry, fill, stroke, holder != null);
         // A placeholder where its layout has it needs no place of its own.
         if (holder != null && !sheet.Masters && holder.Place is { } usual && Near(usual, place))
         {
             properties.Element(A + "xfrm")!.Remove();
             properties.Element(A + "prstGeom")!.Remove();
         }
-        var body = Body(frame, sheet, holder?.Levels, "grow");
+        var body = Body(frame, sheet, holder?.Levels, "grow", moved: radius > 0 && !document.ByOffice ? Moved(geometry, null, place) : default);
         if (sheet.Masters && holder?.Levels is { } levels)
             body.Element(A + "lstStyle")!.ReplaceWith(ListStyle(levels, BelowMaster(sheet, holder)));
         return Known(new XElement(P + "sp",
@@ -635,9 +649,18 @@ sealed partial class OdfPresentation
         var (id, vector, bytes) = Image(frame, sheet);
         if (id == null && media != null)
             id = parts.Picture(sheet.Part, Poster(media.Elements().Any(e => e.Name.LocalName == "audioFile")));
-        if (id == null && media == null)
-            return Speaks(frame) || click != null ? Drawn(new XElement(OdfNs.Draw + "rect", frame.Attributes(), frame.Elements().Where(e => e.Name.Namespace == OdfNs.Text), frame.Elements(OdfNs.Draw + "image").Elements(OdfNs.Text + "p")), sheet, click) : null;
-        var blip = new XElement(A + "blip", id != null ? new XAttribute(R + "embed", id) : null, OdfPaint.Tones(look));
+        var link = id == null && media == null ? Outside(frame.Element(OdfNs.Draw + "image")) : null;
+        if (id == null && media == null && link == null)
+        {
+            if (Speaks(frame) || click != null)
+                return Drawn(new XElement(OdfNs.Draw + "rect", frame.Attributes(), frame.Elements().Where(e => e.Name.Namespace == OdfNs.Text), frame.Elements(OdfNs.Draw + "image").Elements(OdfNs.Text + "p")), sheet, click);
+            if (held != null || frame.Element(OdfNs.Draw + "image") == null || frame.Element(OdfNs.Draw + "object") != null || (string?)frame.Attribute(OdfNs.Presentation + "placeholder") == "true")
+                return null;
+            // A picture that is not there keeps its room, thin lines around it.
+            return new XElement(P + "sp", new XElement(P + "nvSpPr", Named(frame, sheet, "Picture", click), new XElement(P + "cNvSpPr"), new XElement(P + "nvPr")), new XElement(P + "spPr", place.Transform(), Preset("rect"), new XElement(A + "noFill"),
+                new XElement(A + "ln", new XAttribute("w", 1270), new XElement(A + "solidFill", new XElement(A + "srgbClr", new XAttribute("val", "808080"))))));
+        }
+        var blip = new XElement(A + "blip", id != null ? new XAttribute(R + "embed", id) : link != null ? new XAttribute(R + "link", parts.Relate(sheet.Part, "image", link, external: true)) : null, OdfPaint.Tones(look));
         if (vector != null)
             blip.Add(OdfPictures.Vector(vector));
         if (media == null && held == null && Speaks(frame))
@@ -655,6 +678,18 @@ sealed partial class OdfPresentation
         return new XElement(P + "pic", new XElement(P + "nvPicPr", Named(frame, sheet, "Picture", click), new XElement(P + "cNvPicPr", new XElement(A + "picLocks", new XAttribute("noChangeAspect", 1))), new XElement(P + "nvPr", held, media)),
             new XElement(P + "blipFill", blip, bytes != null ? OdfPaint.Clip(look, bytes) : null, new XElement(A + "stretch", new XElement(A + "fillRect"))),
             new XElement(P + "spPr", place.Transform(), Preset("rect"), fill?.Name.LocalName == "noFill" ? null : fill, line?.Element(A + "noFill") != null ? null : line, paint.Effects(look)));
+    }
+
+    /// <summary>Where a picture stands that the file only names: an address, or a path from the file's folder; null for one that should be in the file.</summary>
+    string? Outside(XElement? image)
+    {
+        if ((string?)image?.Attribute(OdfNs.XLink + "href") is not { Length: > 0 } href || href.StartsWith('#') || href.StartsWith("vnd.sun.star", StringComparison.OrdinalIgnoreCase) || href.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+            return null;
+        if (Uri.TryCreate(href, UriKind.Absolute, out var whole) && whole.Scheme is "http" or "https" or "file" or "ftp")
+            return href;
+        // What leads out of the package begins with a step out of it.
+        var path = document.Package.Flat ? href : href.StartsWith("../", StringComparison.Ordinal) ? href[3..] : null;
+        return path is { Length: > 0 } && Uri.TryCreate(path, UriKind.Relative, out _) ? path : null;
     }
 
     /// <summary>The relationships of a frame's picture: the plain picture's and the drawing's (SVG), and the bytes of the one shown.</summary>

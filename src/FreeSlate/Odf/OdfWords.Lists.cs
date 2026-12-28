@@ -212,11 +212,19 @@ sealed partial class OdfWords
         result.Add(new XElement(W + "lvlText", Val(text)));
         if (picture != null)
             result.Add(Said("lvlPicBulletId", picture));
+        // The older way sets the text so far from the label's start at least, and from its end: as Word 6 did.
+        var old = !byOffice && !document.Ours && level.Margin == null && side == "left" && (level.Width > 0 || after == "space") && (text.Length > 0 || picture != null);
+        if (old)
+        {
+            result.Element(W + "suff")!.SetAttributeValue(W + "val", "tab");
+            result.Add(new XElement(W + "legacy", new XAttribute(W + "legacy", 1), new XAttribute(W + "legacySpace", Twips(OdfUnits.Points((string?)element.Element(Style("list-level-properties"))?.Attribute(Text("min-label-distance"))) ?? 0)),
+                new XAttribute(W + "legacyIndent", Twips(level.Width))));
+        }
         result.Add(Said("lvlJc", side));
         numbering.Indents[index] = Indent((left, 0, -hanging));
         var lines = new XElement(W + "pPr");
         if (level.Margin != null && after == "tab" && OdfUnits.Points((string?)element.Descendants(Style("list-level-label-alignment")).FirstOrDefault()?.Attribute(Text("list-tab-stop-position"))) is { } stop
-            && !(hanging > 0 && Math.Abs(stop - left) < 0.06))
+            && !((byOffice || document.Ours) && hanging > 0 && Math.Abs(stop - left) < 0.06))
             lines.Add(new XElement(W + "tabs", new XElement(W + "tab", Val("num"), new XAttribute(W + "pos", Twips(stop)))));
         var indent = new XElement(numbering.Indents[index]!);
         indent.Attribute(W + "right")!.Remove();
@@ -234,7 +242,15 @@ sealed partial class OdfWords
             foreach (var name in new[] { "sz", "szCs" })
             {
                 if (letters.Element(W + name) is { } said && (double?)said.Attribute(W + "val") is { } half)
+                {
                     said.SetAttributeValue(W + "val", Whole(Math.Max(2, half * scale)));
+                    // The sign makes its line no higher than the font it was meant in.
+                    if (name == "sz" && !byOffice && !document.Ours)
+                    {
+                        letters.SetAttributeValue(Docx.Wml.Own + "above", Twips(OdfSymbols.Above * half / 2));
+                        letters.SetAttributeValue(Docx.Wml.Own + "below", Twips(OdfSymbols.Below * half / 2));
+                    }
+                }
             }
         }
         letters.Element(W + "lang")?.Remove();

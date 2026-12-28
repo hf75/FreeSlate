@@ -281,7 +281,7 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
         }
         if (cap != null)
             line.Add(new XAttribute("cap", cap));
-        line.Add(new XElement(A + "solidFill", Color(OdfUnits.Color(look[OdfNs.Svg + "stroke-color"]) ?? "000000", Share(look[OdfNs.Svg + "stroke-opacity"], 1))));
+        line.Add(new XElement(A + "solidFill", Color(OdfUnits.Color(look[OdfNs.Svg + "stroke-color"]) ?? (document.ByOffice ? "000000" : "3465a4"), Share(look[OdfNs.Svg + "stroke-opacity"], 1))));
         line.Add(dashes ?? new XElement(A + "prstDash", new XAttribute("val", "solid")));
         line.Add(look[Draw("stroke-linejoin")] switch
         {

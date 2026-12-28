@@ -70,6 +70,12 @@ public sealed record RunStyle(
     /// <summary>Horizontal scale (w:w), 1 = 100 %.</summary>
     public double Scale { get; init; } = 1;
 
+    /// <summary>
+    /// How much wider or narrower than drawn the letters are laid out: in OpenDocument texts made for a printer's raster as wide as
+    /// letters of whole dots are (see <see cref="LayoutProfile.Coarse"/>).
+    /// </summary>
+    public double Raster { get; init; } = 1;
+
     /// <summary>The width the text is fit to (w:fitText) in points and the id of the runs fit together, or null.</summary>
     public double? FitText { get; init; }
     public string? FitTextId { get; init; }
@@ -111,7 +117,13 @@ public sealed record RunStyle(
     public LineHeights LineHeights { get; init; }
 
     /// <summary>The line metrics Word takes from the font, in points (<see cref="WordFonts.LineMetrics"/>).</summary>
-    public (double Above, double Below) Metrics => WordFonts.LineMetrics(Font.Data, Size, LineHeights);
+    public (double Above, double Below) Metrics => Lines ?? WordFonts.LineMetrics(Font.Data, Size, LineHeights);
+
+    /// <summary>
+    /// The metrics where they are not the font's: those of the font asked for where another stands in for a letter it lacks in an OpenDocument
+    /// text (measured with LibreOffice, whose lines go by the first font alone), or what the text says itself.
+    /// </summary>
+    public (double Above, double Below)? Lines { get; init; }
 
     /// <summary>
     /// Whether text of this style and another is shaped together, kerned across them: the same font, size, features
@@ -122,7 +134,7 @@ public sealed record RunStyle(
     public bool ShapesWith(RunStyle other) =>
         ReferenceEquals(this, other)
         || Font == other.Font && Size == other.Size && Bold == other.Bold && Italic == other.Italic && Features.SequenceEqual(other.Features)
-           && Spacing == other.Spacing && Scale == other.Scale && Raise == other.Raise && ScriptBase == other.ScriptBase
+           && Spacing == other.Spacing && Scale == other.Scale && Raster == other.Raster && Raise == other.Raise && ScriptBase == other.ScriptBase
            && ScriptShift == other.ScriptShift && Caps == other.Caps && SmallCaps == other.SmallCaps && Language == other.Language
            && RightToLeft == other.RightToLeft && Override == other.Override && LeftToRightEmbedding == other.LeftToRightEmbedding
            && LegacyKerning == other.LegacyKerning
@@ -135,7 +147,13 @@ public sealed record RunStyle(
 /// line gaps (w:noLeading), or as WordPerfect 5 did (w:suppressTopSpacingWP); Word follows the options before Word
 /// 2013 only.
 /// </summary>
-public enum LineHeights { Word, NoLeading, WordPerfect }
+public enum LineHeights
+{
+    Word, NoLeading, WordPerfect,
+
+    /// <summary>Those of OpenDocument texts (see <see cref="WordFonts.OpenMetrics"/>), with or without the fonts' line gaps, on a fine raster or a printer's.</summary>
+    Open, OpenNoLeading, OpenCoarse, OpenCoarseNoLeading,
+}
 
 /// <summary>What Word takes from fonts (catalog: engine.fonts, engine.lineLayout); every rule measured against Word.</summary>
 public static class WordFonts
@@ -144,6 +162,30 @@ public static class WordFonts
     public static double Ascent(FontData font) =>
         font.EastAsian ? font.WinAscent + EastAsianExtra(font)
         : font.Typo is { Use: true } typo ? typo.Ascender : font.WinAscent;
+
+    /// <summary>
+    /// The part of a line above and below the baseline as OpenDocument texts have it (measured with LibreOffice: 60 fonts at 20 pt,
+    /// five of them at twelve sizes from 8 to 24 pt on both rasters, all to the twip): the font's hhea ascender, descender and line
+    /// gap, or its OS/2 typo metrics where it sets USE_TYPO_METRICS, each in whole dots of the raster for letters of whole dots; the
+    /// two together, the first and the gap then in whole twips, the gap above the letters.
+    /// </summary>
+    public static (double Above, double Below) OpenMetrics(FontData font, double size, int raster, bool leading)
+    {
+        var (ascent, descent, gap) = font.Hhea;
+        if (font.Typo is { Use: true } typo && typo.Ascender + typo.Descender != 0)
+            (ascent, descent, gap) = (typo.Ascender, typo.Descender, typo.LineGap);
+        else if (ascent + descent == 0)
+            (ascent, descent, gap) = (font.WinAscent, font.WinDescent, 0);
+        var letters = Math.Round(size * raster / 72, MidpointRounding.AwayFromZero);
+        double Dots(double share) => Math.Round(share * letters, MidpointRounding.AwayFromZero);
+        double Twips(double dots) => Math.Round(dots * 1440 / raster, MidpointRounding.AwayFromZero);
+        var (up, whole) = (Twips(Dots(ascent)), Twips(Dots(ascent) + Dots(descent)));
+        return ((up + (leading ? Twips(Dots(gap)) : 0)) / 20, (whole - up) / 20);
+    }
+
+    /// <summary>What Word adds above and below an East Asian font's win ascent and descent, in em: 15 % of their sum, rounded to the font's units.</summary>
+    static double EastAsianExtra(FontData font) =>
+        Math.Round(0.15 * (font.WinAscent + font.WinDescent) * font.UnitsPerEm, MidpointRounding.AwayFromZero) / font.UnitsPerEm;
 
     /// <summary>
     /// The part of a single-spaced line above and below the baseline in points (measured with 14 fonts, docx/local/lm-*):
@@ -161,12 +203,10 @@ public static class WordFonts
     /// docx/local/c3-lines12: 13 pt for 11 pt Arial, Times New Roman, Calibri, Cambria, Segoe UI and Aptos, 22 pt for
     /// 20 pt Arial, 11 pt for 11 pt Courier New).
     /// </param>
-    /// <summary>What Word adds above and below an East Asian font's win ascent and descent, in em: 15 % of their sum, rounded to the font's units.</summary>
-    static double EastAsianExtra(FontData font) =>
-        Math.Round(0.15 * (font.WinAscent + font.WinDescent) * font.UnitsPerEm, MidpointRounding.AwayFromZero) / font.UnitsPerEm;
-
     public static (double Above, double Below) LineMetrics(FontData font, double size, LineHeights heights = LineHeights.Word)
     {
+        if (heights >= LineHeights.Open)
+            return OpenMetrics(font, size, heights is LineHeights.OpenCoarse or LineHeights.OpenCoarseNoLeading ? 600 : 8640, heights is LineHeights.Open or LineHeights.OpenCoarse);
         if (heights == LineHeights.WordPerfect)
         {
             var descent = font.Typo is { Use: true } t ? t.Descender : font.WinDescent;

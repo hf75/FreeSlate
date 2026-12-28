@@ -227,6 +227,12 @@ sealed partial class OdfWords
             if (mode is "rl-tb" or "rl")
                 properties.Add(new XElement(W + "bidi"));
             properties.Add(Grid(look));
+            if (!byOffice && !document.Ours && look[Style("register-truth-ref-style-name")] is { } reference && paragraphs.TryGetValue(reference, out var truth))
+                properties.SetAttributeValue(Docx.Wml.Own + "register", truth.Id);
+            // What letters of automatic color go by, wherever the page's color itself is drawn from.
+            if (!byOffice && Filled(look) && (look[OdfNs.Draw + "fill"] is { } fill ? fill == "solid" ? look[OdfNs.Draw + "fill-color"] : null : look[Fo("background-color")]) is { } ground && OdfUnits.Color(ground) is { } shade
+                && (look[OdfNs.Draw + "fill"] == null || OdfUnits.Percent(look[OdfNs.Draw + "opacity"]) is not < 0.5))
+                properties.SetAttributeValue(Docx.Wml.Own + "ground", shade);
         }
     }
 
@@ -292,7 +298,7 @@ sealed partial class OdfWords
 
     string NewArea(string kind) => $"/word/{kind}{(kind == "header" ? ++headers : ++footers).ToString(CultureInfo.InvariantCulture)}.xml";
 
-    void AddArea(string part, string kind, List<XElement> content) => parts.Add(part, Kind + kind + "+xml", Root(kind == "header" ? "hdr" : "ftr", content));
+    void AddArea(string part, string kind, List<XElement> content, params XAttribute[] says) => parts.Add(part, Kind + kind + "+xml", Root(kind == "header" ? "hdr" : "ftr", says, content));
 
     readonly Dictionary<string, string> nothing = [];
 
@@ -348,7 +354,11 @@ sealed partial class OdfWords
                 content.Insert(0, first = Tiny());
             first.Add(painted(part));
         }
-        AddArea(part, kind, content);
+        // Where the footer's text begins: at the top of its room, which it makes higher where it needs more, into the distance to the text
+        // where that gives way (see StoryOf).
+        var gives = look[Style("dynamic-spacing")] == "true" ? OdfUnits.Points(look[Fo("margin-top")]) ?? 0 : 0;
+        AddArea(part, kind, content, kind == "footer" && source != null && !byOffice && !document.Ours
+            ? [new XAttribute(Docx.Wml.Own + "edge", Twips(page.Below - shift)), new XAttribute(Docx.Wml.Own + "room", Twips(page.Bottom - room - gives))] : []);
         return part;
     }
 

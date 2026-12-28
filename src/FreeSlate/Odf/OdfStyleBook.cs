@@ -230,13 +230,21 @@ sealed class OdfOutput(string mediaType, int depth = 0, string prefix = "")
     public static IEnumerable<XAttribute> Link(string href, bool embedded = true) =>
         [new(OdfNs.XLink + "href", href), new(OdfNs.XLink + "type", "simple"), .. embedded ? new XAttribute[] { new(OdfNs.XLink + "show", "embed"), new(OdfNs.XLink + "actuate", "onLoad") } : []];
 
+    /// <summary>The attributes whose words begin with the prefix of a namespace.</summary>
+    static readonly HashSet<XName> Qualified =
+    [
+        OdfNs.Config + "name", OdfNs.Form + "control-implementation", OdfNs.Script + "language", OdfNs.Script + "event-name", OdfNs.Text + "formula", OdfNs.Text + "condition", OdfNs.Table + "formula", OdfNs.Table + "condition",
+    ];
+
     /// <summary>The root of a part with the prefixes all programs use.</summary>
     public static XElement Root(string name, params object?[] content)
     {
         var root = new XElement(OdfNs.Office + name, content);
         // Only the prefixes that are in use are declared: each part is read by itself.
         var used = root.DescendantsAndSelf().Select(e => e.Name.Namespace).Concat(root.DescendantsAndSelf().Attributes().Select(a => a.Name.Namespace)).ToHashSet();
-        root.Add(OdfNs.Usual.Where(u => used.Contains(u.Name)).Select(u => new XAttribute(XNamespace.Xmlns + u.Prefix, u.Name.NamespaceName)));
+        // Some words begin with a prefix too, and mean nothing to LibreOffice where it is not declared: the names of settings, controls and languages, formulas.
+        var spoken = root.DescendantsAndSelf().Attributes().Where(a => Qualified.Contains(a.Name)).Select(a => a.Value.IndexOf(':') is > 0 and < 9 and var colon ? a.Value[..colon] : "").ToHashSet(StringComparer.Ordinal);
+        root.Add(OdfNs.Usual.Where(u => used.Contains(u.Name) || spoken.Contains(u.Prefix)).Select(u => new XAttribute(XNamespace.Xmlns + u.Prefix, u.Name.NamespaceName)));
         if (used.Contains(Ns.A))
             root.Add(new XAttribute(XNamespace.Xmlns + "drawingml", Ns.A.NamespaceName));
         root.SetAttributeValue(OdfNs.Office + "version", OdfPackageWriter.Version);

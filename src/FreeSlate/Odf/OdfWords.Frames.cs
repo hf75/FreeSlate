@@ -147,11 +147,16 @@ sealed partial class OdfWords
                 var made = new XElement(Wps + "wsp", grouped && named != null ? Renamed(named, Wps + "cNvPr") : null,
                     shape.Name.LocalName == "cxnSp" ? new XElement(Wps + "cNvCnPr") : new XElement(Wps + "cNvSpPr", shape.Element(P + "nvSpPr")?.Element(P + "cNvSpPr")?.Attribute("txBox")),
                     Renamed(shape.Element(P + "spPr")!, Wps + "spPr"), speech != null ? Words(speech, shape, place) : null, body);
+                Shrinks(made);
                 // Word makes a shape as wide as text that does not wrap, and cuts what lies beside it.
-                if (byOffice || (string?)body.Attribute("wrap") != "none" || body.Element(A + "prstTxWarp") != null || speech!.Annotation<OdfPresentation.Speech>() is not { } spoken)
+                if (byOffice || (string?)body.Attribute("wrap") != "none" || body.Attribute(Wml.Own + "least") != null || body.Element(A + "prstTxWarp") != null || speech!.Annotation<OdfPresentation.Speech>() is not { } spoken)
                     return made;
                 body.SetAttributeValue("wrap", "square");
-                return Wide(made, shapes.Look(spoken.Shape, place.Master)[OdfNs.Draw + "textarea-horizontal-align"], grouped, named) ?? made;
+                var across = shapes.Look(spoken.Shape, place.Master)[OdfNs.Draw + "textarea-horizontal-align"];
+                // Words that stand nowhere in particular begin, end or stand in the middle as their paragraph does.
+                if (across is null or "justify")
+                    across = made.Descendants(W + "txbxContent").Elements(W + "p").FirstOrDefault()?.Element(W + "pPr")?.Element(W + "jc") is { } own ? (string?)own.Attribute(W + "val") : "left";
+                return Wide(made, across, grouped, named) ?? made;
             case "pic":
                 return new XElement(Pic + "pic", new XElement(Pic + "nvPicPr", named != null ? Renamed(named, Pic + "cNvPr") : null, new XElement(Pic + "cNvPicPr", new XElement(A + "picLocks", new XAttribute("noChangeAspect", 1)))),
                     Renamed(shape.Element(P + "blipFill")!, Pic + "blipFill"), Renamed(shape.Element(P + "spPr")!, Pic + "spPr"));
@@ -165,6 +170,18 @@ sealed partial class OdfWords
             default:
                 return null;
         }
+    }
+
+    /// <summary>A shape that grows with its text but is higher than that keeps its height, where Word's would shrink to the text.</summary>
+    void Shrinks(XElement shape)
+    {
+        if (shape.Element(Wps + "bodyPr") is not { } body || body.Attribute(Wml.Own + "least") == null || body.Element(A + "spAutoFit") is not { } fit)
+            return;
+        var size = shape.Element(Wps + "spPr")?.Element(A + "xfrm")?.Element(A + "ext");
+        double Number(XElement? of, string name) => ((double?)of?.Attribute(name) ?? 0) / 12700;
+        var needed = shape.Element(Wps + "txbx")?.Element(W + "txbxContent") is { } words ? Estimated([.. words.Elements()], Math.Max(5, Number(size, "cx") - Number(body, "lIns") - Number(body, "rIns"))) : 0;
+        if (needed + Number(body, "tIns") + Number(body, "bIns") < Number(size, "cy") * 0.8)
+            fit.ReplaceWith(new XElement(A + "noAutofit"));
     }
 
     /// <summary>
@@ -558,11 +575,15 @@ sealed partial class OdfWords
     (XElement Graphic, double Width, double Height, double Inside)? TextFrame(XElement frame, XElement box, OdfLook look, Place place)
     {
         double? Size(XElement element, XName name, double whole) => (string?)element.Attribute(name) is { } said ? OdfUnits.IsPercent(said) ? whole * OdfUnits.Percent(said) : OdfUnits.Points(said) : null;
+        var at = Sized(frame, look, OdfPlace.Of(frame), place);
         var (edges, page) = (new[] { "left", "top", "right", "bottom" }.Select(s => EdgeOf(look, s)).ToArray(), PageOf(sections.Count > 0 ? sections[^1].Master : null));
-        var least = Size(box, Fo("min-height"), page.Height);
-        var slim = Size(box, Fo("min-width"), place.Width);
-        var width = Size(frame, OdfNs.Svg + "width", place.Width) ?? (OdfUnits.Percent((string?)frame.Attribute(Style("rel-width"))) is { } share ? place.Width * share : slim ?? 100);
-        var height = Size(frame, OdfNs.Svg + "height", page.Height) ?? least ?? 20;
+        var least = Size(box, Fo("min-height"), byOffice ? page.Height : page.Height - page.Top - page.Bottom);
+        var slim = at.Width > 0 ? null : Size(box, Fo("min-width"), place.Width);
+        // A height that goes with the width is the least where it says so; a frame that says no height at all is as high as its text.
+        if (!byOffice && (at.Height <= 0 || (string?)frame.Attribute(Style("rel-height")) == "scale-min"))
+            least = Math.Max(least ?? 0, at.Height);
+        var width = at.Width > 0 ? at.Width : slim ?? 100;
+        var height = at.Height > 0 ? at.Height : least ?? 20;
         if (least is { } low && low > height)
             height = low;
         double Padded(string side) => Padding(look, side);
@@ -570,6 +591,8 @@ sealed partial class OdfWords
         // Office's own lines run along the edge of the box, and the paddings begin there.
         double Inner(string side, int at) => Padded(side) + (byOffice ? 0 : Thick(at));
         var insets = (Left: Inner("left", 0), Top: Inner("top", 1), Right: Inner("right", 2), Bottom: Inner("bottom", 3));
+        // Word's paddings begin at the inner edge of the shape's line, whether it is drawn round it or not.
+        var beyond = byOffice ? 0 : (edges.FirstOrDefault(e => e != null)?.Width ?? 0) / 2;
         var room = Math.Max(5, width - insets.Left - insets.Right);
 
         List<Lifted> lifts = [];
@@ -610,21 +633,46 @@ sealed partial class OdfWords
         var properties = new XElement(Wps + "spPr", geometry, fill, line is { } drawnLine ? drawnLine.Line() : new XElement(A + "ln", new XElement(A + "noFill")), Shadow(look) ?? paint.Effects(look));
 
         var chain = Chain(frame);
+        var mode = look[OdfNs.Loext + "writing-mode"] ?? look[Style("writing-mode")];
+        var upright = mode is "tb-rl" or "tb" or "tb-lr" or "bt-lr" or "sideways-lr" or "tb-rl90" or "sideways-rl";
         var grows = least != null || slim != null;
         // A box lower than it is said to be at least stays as high as that; Word's would shrink to its text.
         var tall = grows && (chain == null) && (slim != null || Estimated(story.Result, room) + insets.Top + insets.Bottom > height * 0.8);
-        var mode = look[OdfNs.Loext + "writing-mode"] ?? look[Style("writing-mode")];
+        long Inset(double inset) => OdfUnits.Emu(inset - half - beyond);
         var columns = look.Child(Style("columns"));
         var count = OdfUnits.Whole((string?)columns?.Attribute(Fo("column-count"))) ?? 1;
         var body = new XElement(Wps + "bodyPr", new XAttribute("rot", 0), new XAttribute("vert", mode switch { "tb-rl" or "tb" => "eaVert", "tb-lr" => "mongolianVert", "bt-lr" or "sideways-lr" => "vert270", "tb-rl90" or "sideways-rl" => "vert", _ => "horz" }),
-            new XAttribute("wrap", slim != null ? "none" : "square"), new XAttribute("lIns", OdfUnits.Emu(insets.Left - half)), new XAttribute("tIns", OdfUnits.Emu(insets.Top - half)), new XAttribute("rIns", OdfUnits.Emu(insets.Right - half)), new XAttribute("bIns", OdfUnits.Emu(insets.Bottom - half)),
+            new XAttribute("wrap", slim != null ? "none" : "square"), new XAttribute("lIns", Inset(insets.Left)), new XAttribute("tIns", Inset(insets.Top)), new XAttribute("rIns", Inset(insets.Right)), new XAttribute("bIns", Inset(insets.Bottom)),
+            grows && chain == null && !byOffice && !upright ? new XAttribute(Wml.Own + "least", OdfUnits.Emu(Math.Max(0, (least ?? 0) - 2 * half))) : null,
+            slim != null && !byOffice ? new XAttribute(Wml.Own + "leastWidth", OdfUnits.Emu(Math.Max(0, slim.Value - 2 * half))) : null,
             count > 1 ? new XAttribute("numCol", Math.Min(count, 16)) : null, count > 1 ? new XAttribute("spcCol", OdfUnits.Emu(OdfUnits.Points((string?)columns!.Attribute(Fo("column-gap"))) ?? 0)) : null,
+            count > 1 ? new XAttribute(Wml.Own + "columns", Math.Min(count, 16)) : null, count > 1 ? new XAttribute(Wml.Own + "gap", OdfUnits.Emu(OdfUnits.Points((string?)columns!.Attribute(Fo("column-gap"))) ?? 0)) : null,
             new XAttribute("anchor", look[OdfNs.Draw + "textarea-vertical-align"] switch { "middle" => "ctr", "bottom" => "b", _ => "t" }), new XAttribute("anchorCtr", 0), new XElement(A + (tall ? "spAutoFit" : "noAutofit")));
         XElement words = chain is { Place: > 0 } later ? new XElement(Wps + "linkedTxbx", new XAttribute("id", later.Chain), new XAttribute("seq", later.Place))
             : new XElement(Wps + "txbx", chain is { } own ? new XAttribute("id", own.Chain) : null, new XElement(W + "txbxContent", story.Result));
         var shape = new XElement(Wps + "wsp", new XElement(Wps + "cNvSpPr", new XAttribute("txBox", 1)), properties, words, body);
         var over = (string?)body.Attribute("anchor") is "ctr" or "b" ? Math.Max(0, height - insets.Top - insets.Bottom - Estimated(story.Result, room)) / ((string?)body.Attribute("anchor") == "b" ? 1 : 2) : 0;
         return (lifts.Count > 0 ? Together(shape, across, down, insets.Left - half, insets.Top - half + over, lifts) : Graphic(ShapeUri, shape), across, down, half);
+    }
+
+    /// <summary>
+    /// A frame's place with the size it has where that is said as a share of what stands around it (measured with LibreOffice): of the
+    /// width of the text it stands in and of the height of the page's text, or of the page; "scale" keeps to the other of the two.
+    /// </summary>
+    OdfPlace Sized(XElement frame, OdfLook look, OdfPlace at, Place place)
+    {
+        var (across, down) = ((string?)frame.Attribute(Style("rel-width")), (string?)frame.Attribute(Style("rel-height")));
+        if (across == null && down == null || at.Turn != 0)
+            return at;
+        var page = PageOf(sections.Count > 0 ? sections[^1].Master : null);
+        double? Share(string? said, bool wide) => OdfUnits.IsPercent(said) && OdfUnits.Percent(said) is > 0 and var share
+            ? share * (look[OdfNs.Loext + (wide ? "rel-width-rel" : "rel-height-rel")] == "page" ? wide ? page.Width : page.Height : wide ? place.Width : page.Height - page.Top - page.Bottom) : null;
+        var (width, height) = (byOffice && at.Width > 0 ? null : Share(across, true), byOffice ? null : Share(down, false));
+        if (across == "scale" && height != null && at is { Width: > 0, Height: > 0 })
+            width = at.Width * height / at.Height;
+        if (down is "scale" or "scale-min" && width != null && at is { Width: > 0, Height: > 0 })
+            height = at.Height * width / at.Width;
+        return at with { Width = width ?? at.Width, Height = height ?? at.Height };
     }
 
     /// <summary>About how high a text gets, in points: its letters half as wide as high, its lines a bit higher than they.</summary>
@@ -675,7 +723,7 @@ sealed partial class OdfWords
             frame = inner;
         }
         var look = shapes.Look(frame, place.Master);
-        var at = OdfPlace.Of(frame);
+        var at = Sized(frame, look, OdfPlace.Of(frame), place);
         anchor = (string?)frame.Attribute(Text("anchor-type")) ?? look[Text("anchor-type")] ?? anchor ?? (place.Framed > 0 && frame.Attribute(OdfNs.Svg + "x") == null ? "as-char" : "paragraph");
         // Notes have only what stands in their lines, and so have pictures in the text of frames.
         var stood = anchor == "as-char";
@@ -725,6 +773,8 @@ sealed partial class OdfWords
         var content = frame.Name.LocalName == "frame" ? frame.Elements().FirstOrDefault(e => (e.Name.Namespace == OdfNs.Draw || e.Name.Namespace == OdfNs.Table) && e.Name.LocalName is "text-box" or "image" or "object" or "object-ole" or "table" or "plugin" or "floating-frame" or "applet") : null;
         switch (content?.Name.LocalName)
         {
+            case "text-box" when shapes.LoneFrame(frame, place.Master):
+                break;
             case "text-box":
                 // In a frame the words of a box in the line stand there themselves, as they do where nobody knows its place: in a cell.
                 if (place.Framed > 0 && (place.Lifts == null || place.Celled || stood && new[] { "left", "top", "right", "bottom" }.All(s => EdgeOf(look, s) == null) && Ground(look) == null))
@@ -752,7 +802,15 @@ sealed partial class OdfWords
                 ? (new XElement(Mc + "AlternateContent", new XElement(Mc + "Choice", new XAttribute(XNamespace.Xmlns + "am3d", Pptx.Model3D.Am3d.NamespaceName), new XAttribute("Requires", "am3d"), first), new XElement(Mc + "Fallback", second)), up) : null;
         }
 
-        foreach (var shape in shapes.Shapes(frame, place.Part, place.Master, null))
+        // A size that is said as a share of what stands around it is told the reader of shapes as a length.
+        var told = frame;
+        if (at != OdfPlace.Of(frame))
+        {
+            told = new XElement(frame);
+            told.SetAttributeValue(OdfNs.Svg + "width", OdfUnits.PointText(at.Width));
+            told.SetAttributeValue(OdfNs.Svg + "height", OdfUnits.PointText(at.Height));
+        }
+        foreach (var shape in shapes.Shapes(told, place.Part, place.Master, null))
         {
             if (Shaped(shape, false, place) is not { } graphic)
                 continue;

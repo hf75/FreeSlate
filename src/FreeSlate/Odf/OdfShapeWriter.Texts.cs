@@ -125,7 +125,7 @@ sealed partial class OdfShapeWriter
             (grows, single) = (false, false);
         var (half, more, colors) = (thick / 2, Unseen(shape, look), page.Slide.Colors);
         var (x, y, width, height) = (look.Box.X / OdfUnits.EmuPerPoint, look.Box.Y / OdfUnits.EmuPerPoint, look.Box.W / OdfUnits.EmuPerPoint, look.Box.H / OdfUnits.EmuPerPoint);
-        XAttribute Room(string side, string name, long otherwise) => new(OdfNs.Fo + ("padding-" + side), Length(Math.Max(0, words.Inset(name, otherwise) - half + more)));
+        XAttribute Room(string side, string name, long otherwise) => new(OdfNs.Fo + ("padding-" + side), Length(Math.Max(0, words.Inset(name, otherwise) + more)));
         var effects = OdfPaintWriter.Effects(look.Effects, colors, 0, false).ToList();
         var count = int.TryParse(words.Attribute("numCol"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var said) ? said : 1;
         var properties = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(look.Fill, width, height),

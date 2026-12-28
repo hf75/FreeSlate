@@ -294,6 +294,14 @@ public sealed class DocumentContext : IDisposable
         Profile.AddsSpacing ? after + before : after + Math.Max(0, before - (ownAfter ?? after));
 
     /// <summary>
+    /// The space between two paragraphs with what the first line of the second has above it (<see cref="Layout.Line.LeadAbove"/>), below the
+    /// extra the last line of the first ends with: the wider of the two extras counts, beside the space between the paragraphs where
+    /// spaces are added up, and in texts of former line spacing that do not the widest of all three (measured with LibreOffice).
+    /// </summary>
+    public double Led(double gap, double extra, double lead) =>
+        Profile.FormerLineSpacing && !Profile.AddsSpacing ? Math.Max(0, Math.Max(gap, lead) - extra) : lead > extra ? gap + lead - extra : gap;
+
+    /// <summary>
     /// The kinsoku characters of an East Asian language (catalog: paragraph.eastAsian): the document's own lists for it
     /// (w:noLineBreaksBefore, w:noLineBreaksAfter with its w:lang) where it has them, else Word's (measured with
     /// docx/local/kinsoku-chars*: 154 candidates in Japanese, Simplified and Traditional Chinese and Korean, each

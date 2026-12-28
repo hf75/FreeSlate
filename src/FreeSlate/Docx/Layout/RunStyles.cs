@@ -127,7 +127,7 @@ public sealed class RunStyles(DocumentContext context)
         foreach (var family in emoji ? ["Segoe UI Emoji", .. Fallbacks(c, data.Serif, data.EastAsian), "Segoe UI"] : Fallbacks(c, data.Serif, data.EastAsian).Append("Segoe UI"))
         {
             if (context.Fonts.TryResolveTypeface(family, style.Bold, style.Italic) is { } font && font.Data.HasGlyph(c))
-                return fallbacks.GetOrAdd((style, family), _ => style with { Font = font });
+                return fallbacks.GetOrAdd((style, family), _ => style with { Font = font, Lines = context.Profile.OpenDocument ? style.Metrics : style.Lines });
         }
         return null;
     }
@@ -273,6 +273,7 @@ public sealed class RunStyles(DocumentContext context)
             CharacterStyle = format.Style,
             Source = format.Source,
             LineHeights = context.Profile.LineHeights,
+            Lines = format.Reach,
             Underline = revision?.Kind switch { "ins" => "single", "moveTo" => "double", _ => format.Underline is { } u && u != "none" ? u : null },
             UnderlineColor = revision?.Kind is "ins" or "moveTo" ? null : format.UnderlineColor is { Length: 6 } uc ? RgbColor.FromHex(uc) : null,
             Strike = revision?.Kind == "del" || format.Strike == true && revision?.Kind != "moveFrom",
@@ -292,6 +293,7 @@ public sealed class RunStyles(DocumentContext context)
             ScriptShift = scriptShift,
             Spacing = format.Spacing ?? 0,
             Scale = (format.Scale ?? 100) / 100,
+            Raster = context.Profile.Coarse && scriptSize > 0 ? Math.Round(scriptSize * 600 / 72, MidpointRounding.AwayFromZero) * 72 / 600 / scriptSize : 1,
             FitText = format.FitText is { } fit && fit > 0 ? fit : null,
             FitTextId = format.FitTextId,
             Caps = format.Caps == true,

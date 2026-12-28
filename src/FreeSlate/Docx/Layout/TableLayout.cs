@@ -2675,12 +2675,12 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         if (data?.Element(Docx.Drawings.Pic + "pic") == null && data?.Elements().FirstOrDefault()?.Name.LocalName is not ("wgp" or "wpc"))
             (w, h) = (Relative("sizeRelH", "pctWidth", true) ?? w, Relative("sizeRelV", "pctHeight", false) ?? h);
         var shape = data?.Element(Docx.Drawings.Wps + "wsp");
-        if (shape?.Element(Docx.Drawings.Wps + "bodyPr") is { } body && body.Element(Ns.A + "spAutoFit") != null && anchor.Text is { Count: > 0 } text
+        if (shape?.Element(Docx.Drawings.Wps + "bodyPr") is { } body && TextBoxLayout.Grows(body) && anchor.Text is { Count: > 0 } text
             && (string?)body.Attribute("vert") is null or "horz")
         {
             var (l, t, r, b) = TextBoxLayout.Insets(body, shape, w, h, context.Theme);
             var (_, _, _, height) = Blocks(text, Math.Max(1, w - l - r), scope.Settings, fields);
-            h = height + t + b;
+            h = Math.Max(TextBoxLayout.Least(body), height + t + b);
         }
         return (w, h);
     }
@@ -2921,7 +2921,10 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     // Drawings count from the paragraph's top above its own space before, as in the body. One that goes
                     // on at the top of a part keeps what its space before has more than the space after above (RowBox.Split).
                     var paragraphTop = y + (first || resumed ? 0 : after);
-                    y += first ? before : resumed ? Math.Max(0, before - flowAfter) : context.Between(after, before, ownAfter);
+                    var room = first ? before : resumed ? Math.Max(0, before - flowAfter) : context.Between(after, before, ownAfter);
+                    if (!first && !resumed && lines.Count > 0 && b > 0 && blocks[b - 1] is ParagraphBlock && (context.Profile.FormerLineSpacing || paragraph.Format.Leading is > 0))
+                        room = context.Led(room, lines[^1].Line.Overhang, paragraphs.Layout(paragraph, width, scope.Settings, fields).FirstOrDefault()?.LeadAbove ?? 0);
+                    y += room;
                     resumed = false;
                     // Paragraph borders and shading as in the body: their top and bottom lines with their space take room
                     // (measured with docx/external/libreoffice/extras-layout/fdo48718-1: bordered paragraphs in a cell 3 pt
@@ -3134,6 +3137,13 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         }
         if (pinned == null && reachesBack && (cuts == null || cuts.Count == 0))
             return Content(scope, blocks, width, fields, previous, next, edge, floats, cuts, placedFloats);
+        if (scope.OfCell && blocks.Count > 0 && blocks[^1] is ParagraphBlock)
+        {
+            if (context.Profile.CellsDropSpaceAfter)
+                after = 0;
+            if (context.Profile.CellsDropLineExtra && lines.Count > 0)
+                y -= lines[^1].Line.Overhang;
+        }
         return new CellContent(lines, fills, strokes, Math.Max(y + after, floatBottom))
         {
             Anchors = anchors, Reach = Math.Max(Math.Max(y + after, floatBottom), extent), Floated = floated.Count > 0 ? floated : null,

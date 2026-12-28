@@ -338,6 +338,22 @@ sealed partial class OdfWords
                 return new Tone(words.styles.Over(tone.Look, style, "text", withParents: true), common != null && words.letters.TryGetValue(common.Name, out var letters) ? letters : tone.Style, tone.Key + "|" + name);
             }
 
+            /// <summary>
+            /// How a paragraph's end looks: as the file says it for the end alone, or in a paragraph without a letter as the last span in it,
+            /// whose size the empty line has then (measured with LibreOffice); else as the paragraph's own letters.
+            /// </summary>
+            public Tone EndOf(XElement paragraph, Tone tone)
+            {
+                if ((string?)paragraph.Attribute(OdfNs.Loext + "marker-style-name") is { } marked)
+                    return Spanned(tone, marked);
+                if (paragraph.Descendants(Text("span")).LastOrDefault() is not { } last || paragraph.Value.Length > 0
+                    || paragraph.Descendants().Any(e => e.Name != Text("span") && e.Name != Text("a") && e.Name.LocalName is not ("bookmark" or "bookmark-start" or "bookmark-end" or "soft-page-break")))
+                    return tone;
+                foreach (var span in last.AncestorsAndSelf(Text("span")).Where(s => s.Ancestors().Contains(paragraph)).Reverse())
+                    tone = Spanned(tone, (string?)span.Attribute(Text("style-name")));
+                return tone;
+            }
+
             void Element(XElement element, Tone tone)
             {
                 switch (element.Name.LocalName)

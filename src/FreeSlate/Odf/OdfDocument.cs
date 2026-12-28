@@ -264,9 +264,22 @@ sealed class OdfDocument
         }
     }
 
-    /// <summary>A setting the program that wrote the file kept with it ("ShowChanges"), of its view or its configuration.</summary>
+    /// <summary>
+    /// A setting the program that wrote the file kept with it ("ShowChanges"), of its view or its configuration. The names of such sets
+    /// begin with a prefix whose namespace the file must declare: LibreOffice passes over sets of programs that leave it out.
+    /// </summary>
     public string? Setting(string name) =>
-        Settings?.Descendants(OdfNs.Config + "config-item").FirstOrDefault(i => (string?)i.Attribute(OdfNs.Config + "name") == name)?.Value;
+        Sets.SelectMany(s => s.Descendants(OdfNs.Config + "config-item")).FirstOrDefault(i => (string?)i.Attribute(OdfNs.Config + "name") == name)?.Value;
+
+    IEnumerable<XElement> Sets => Settings?.Elements(OdfNs.Config + "config-item-set").Where(s => ((string?)s.Attribute(OdfNs.Config + "name"))?.IndexOf(':') is > 0 and var colon
+        && s.GetNamespaceOfPrefix(((string)s.Attribute(OdfNs.Config + "name")!)[..colon]) != null) ?? [];
+
+    /// <summary>
+    /// Whether the file says how it is laid out at all: a file that does and leaves a setting out is as old as that, and goes by
+    /// how it was before there was the setting; one that says nothing goes by how texts are laid out today (measured with LibreOffice).
+    /// </summary>
+    public bool Configured => configured ??= Sets.Any(s => ((string)s.Attribute(OdfNs.Config + "name")!).EndsWith("configuration-settings", StringComparison.Ordinal) && s.HasElements);
+    bool? configured;
 
     /// <summary>A piece of what the document says of itself (dc:title, meta:keyword …).</summary>
     public string? Property(XName name) => (string?)Meta?.Element(name) is { Length: > 0 } text ? text : null;

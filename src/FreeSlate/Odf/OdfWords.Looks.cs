@@ -281,7 +281,7 @@ sealed partial class OdfWords
         if (Says(Style("text-scale")))
             result.Add(Said("w", Whole(Math.Clamp(OdfUnits.Percent(t[Style("text-scale")]) ?? 1, 0.01, 6) * 100)));
         if (Says(Style("letter-kerning")))
-            result.Add(Said("kern", t[Style("letter-kerning")] == "true" ? "2" : "0"));
+            result.Add(Said("kern", t[Style("letter-kerning")] == "true" || t[Style("letter-kerning")] == null && kerned ? "2" : "0"));
 
         var size = OdfUnits.Points(t[Scripted("font-size", side)]) ?? OdfUnits.Points(t[Fo("font-size")]);
         var raised = Raised(t[Style("text-position")]);
@@ -471,8 +471,26 @@ sealed partial class OdfWords
                 spacing.Add(new XAttribute(W + name, own));
         }
         var (height, least) = (p[Fo("line-height")], OdfUnits.Points(p[Style("line-height-at-least")]));
+        var lead = height == null || height == "normal" ? OdfUnits.Points(p[Style("line-spacing")]) ?? 0 : 0;
         var (line, rule) = OdfUnits.Percent(height) is { } share ? (share * 240, "auto") : OdfUnits.Points(height) is > 0 and var exact ? (exact * 20, "exact") : least is > 0 ? (least.Value * 20, "atLeast")
-            : OdfUnits.Points(p[Style("line-spacing")]) is > 0 and var lead ? (240 * (1 + lead / (1.17 * (OdfUnits.Points(t[Fo("font-size")]) ?? 12))), "auto") : (240, "auto");
+            : lead > 0 ? (240 * (1 + lead / (1.17 * (OdfUnits.Points(t[Fo("font-size")]) ?? 12))), "auto") : (240, "auto");
+        if (!byOffice && !document.Ours)
+        {
+            // What Word has no words for (see Wml.Own).
+            if (rule == "auto" && lead <= 0 && Math.Abs(line - Math.Round(line)) > 0.001)
+                result.SetAttributeValue(Docx.Wml.Own + "share", Math.Round(line / 2.4, 4).ToString(CultureInfo.InvariantCulture));
+            if (lead > 0 && rule == "auto")
+                result.SetAttributeValue(Docx.Wml.Own + "leading", Twips(lead));
+            if (p[Style("register-true")] == "true")
+                result.SetAttributeValue(Docx.Wml.Own + "register", 1);
+            if (p[Fo("text-align")] == "justify" && Giving(p) is { } elastic)
+                result.SetAttributeValue(Docx.Wml.Own + "elasticity", elastic);
+            if (t[Fo("hyphenate")] == "true" && p[Fo("hyphenation-keep")] == "page")
+            {
+                var kept = p[OdfNs.Loext + "hyphenation-keep-type"] is ("page" or "spread") and var type ? type : "column";
+                result.SetAttributeValue(Docx.Wml.Own + "hyphenKeep", p[OdfNs.Loext + "hyphenation-keep-line"] == "true" ? kept + " word" : kept);
+            }
+        }
         spacing.Add(new XAttribute(W + "line", Whole(Math.Clamp(line, 1, 31680))), new XAttribute(W + "lineRule", rule));
         result.Add(spacing);
         if (p[Style("auto-text-indent")] == "true" && indents == null)
@@ -496,9 +514,32 @@ sealed partial class OdfWords
         return result;
     }
 
+    /// <summary>
+    /// How far the lines of a justified paragraph give way (loext:word-spacing, -letter-spacing and -text-scale with their limits),
+    /// as <see cref="Docx.Elasticity"/> reads it; null where nothing is said of it but how far spaces grow, which bounds nothing.
+    /// </summary>
+    static string? Giving(OdfLook p)
+    {
+        double? Share(string name) => OdfUnits.Percent(p[OdfNs.Loext + name]);
+        var word = Share("word-spacing") ?? 1;
+        var limits = new Docx.Elasticity(Math.Clamp(Math.Min(word, Share("word-spacing-minimum") ?? 1), 0.1, 1), Math.Clamp(word, 1, 10), Math.Clamp(Share("letter-spacing-minimum") ?? 0, -1, 0),
+            Math.Clamp(Share("letter-spacing-maximum") ?? 0, 0, 5), Math.Clamp(Share("text-scale-minimum") ?? 1, 0.1, 1), Math.Clamp(Share("text-scale-maximum") ?? 1, 1, 10));
+        return limits == Docx.Elasticity.None ? null : limits.ToString();
+    }
+
+    /// <summary>What the attributes of our own on a paragraph's properties say where they say nothing.</summary>
+    static string Unsaid(string name) => name switch { "elasticity" => Docx.Elasticity.None.ToString(), "hyphenKeep" => "", _ => "0" };
+
     /// <summary>What a paragraph's properties say beyond what is known without them; tab stops that are known and not wanted are taken away.</summary>
     static XElement LessParagraph(XElement all, XElement? known)
     {
+        foreach (var said in known?.Attributes().ToList() ?? [])
+        {
+            if (all.Attribute(said.Name) is not { } own)
+                all.SetAttributeValue(said.Name, Unsaid(said.Name.LocalName));
+            else if (own.Value == said.Value)
+                own.Remove();
+        }
         if (known != null && all.Element(W + "tabs") is { } tabs && known.Element(W + "tabs") is { } before)
         {
             foreach (var stop in before.Elements())

@@ -10,6 +10,16 @@ public static class Wml
     public static readonly XNamespace W14 = "http://schemas.microsoft.com/office/word/2010/wordml";
     public static readonly XNamespace R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
+    /// <summary>
+    /// What OpenDocument texts say that Word's markup has no words for, in attributes of this engine's own: Word passes over them
+    /// (mc:Ignorable), the layout goes by them and the writer of OpenDocument says them again.
+    /// </summary>
+    public static readonly XNamespace Own = "urn:freeslate:layout";
+
+    /// <summary>A number one of these attributes says; null where it is not said.</summary>
+    public static double? OwnNumber(this XElement? element, string name) =>
+        double.TryParse((string?)element?.Attribute(Own + name), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null;
+
     /// <summary>The value of a w: attribute.</summary>
     public static string? Attr(this XElement? element, string name) => (string?)element?.Attribute(W + name);
 

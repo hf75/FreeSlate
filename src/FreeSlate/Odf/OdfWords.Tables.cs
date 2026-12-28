@@ -146,6 +146,7 @@ sealed partial class OdfWords
             {
                 Result.Add(result);
                 any = true;
+                shown |= !place.Hidden;
                 return;
             }
 
@@ -166,6 +167,7 @@ sealed partial class OdfWords
             under = below;
             Result.Add(result);
             any = true;
+            shown |= !place.Hidden;
             if (place.Flows && look[Fo("break-after")] is "page" or "column")
                 breaks = look[Fo("break-after")];
         }
