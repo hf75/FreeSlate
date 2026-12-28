@@ -49,6 +49,26 @@ sealed partial class LegacyDrawing
 
     internal static LegacyDrawing Read(Workbook book, string part, string text) => new(book, part, text);
 
+    /// <summary>The text of a VML drawing in the names all but few of its writers use.</summary>
+    internal static string TextOf(Opc.OpcPackage package, string part) => Common(Encoding.UTF8.GetString(package.ReadBytes(part)));
+
+    /// <summary>
+    /// The text of a VML drawing with v, o and x before the names of its three namespaces, as Excel writes them. Other programs
+    /// may call them otherwise, and those built with the Open XML SDK do ("xvml:ClientData").
+    /// </summary>
+    internal static string Common(string text)
+    {
+        foreach (var (prefix, space) in new[] { ("v", V), ("o", O), ("x", X) })
+        {
+            if (text.Contains("xmlns:" + prefix + "=", StringComparison.Ordinal)
+                || Regex.Match(text, @"xmlns:([\w.-]+)\s*=\s*[""']" + Regex.Escape(space.NamespaceName) + @"[""']", RegexOptions.CultureInvariant) is not { Success: true } given)
+                continue;
+            var other = Regex.Escape(given.Groups[1].Value);
+            text = Regex.Replace(text, @"(?<=</?|<[^<>]*\s)" + other + @":(?=\w)|(?<=\sxmlns:)" + other + @"(?=\s*=)", m => m.Value.EndsWith(':') ? prefix + ":" : prefix, RegexOptions.CultureInvariant);
+        }
+        return text;
+    }
+
     LegacyDrawing(Workbook book, string part, string text)
     {
         (this.book, Part) = (book, part);
@@ -144,7 +164,7 @@ sealed partial class LegacyDrawing
 
     /// <summary>A block of shape ids for a drawing of its own: one past those of the workbook's other drawings.</summary>
     internal static int FreeBlock(Workbook book) => 1 + book.Package.PartNames.Where(n => n.EndsWith(".vml", StringComparison.OrdinalIgnoreCase))
-        .SelectMany(n => Blocks(Encoding.UTF8.GetString(book.Package.ReadBytes(n)))).DefaultIfEmpty(0).Max();
+        .SelectMany(n => Blocks(TextOf(book.Package, n))).DefaultIfEmpty(0).Max();
 
     /// <summary>A sheet's VML drawing, made where the sheet has none.</summary>
     public static LegacyDrawing Make(Worksheet sheet)
@@ -346,7 +366,7 @@ sealed class LegacyDrawings(Workbook book)
         var bytes = book.Package.ReadBytes(part, keep: true);
         if (kept.TryGetValue(part, out var known) && ReferenceEquals(known.Bytes, bytes))
             return known.Drawing;
-        var drawing = LegacyDrawing.Read(book, part, Encoding.UTF8.GetString(bytes));
+        var drawing = LegacyDrawing.Read(book, part, LegacyDrawing.Common(Encoding.UTF8.GetString(bytes)));
         kept[part] = (bytes, drawing);
         return drawing;
     }

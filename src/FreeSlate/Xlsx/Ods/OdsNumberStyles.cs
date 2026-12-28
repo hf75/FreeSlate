@@ -28,6 +28,19 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles)
 
     string Write(string name, NumberFormat format)
     {
+        // The system's short date is one of automatic order, which every program shows as its language has it (both Excel and LibreOffice read it so; measured).
+        if (format.Code.Equals("m/d/yyyy", StringComparison.OrdinalIgnoreCase))
+        {
+            output.Start("number:date-style").Attr("style:name", name).Attr("number:automatic-order", "true");
+            foreach (var part in (ReadOnlySpan<string>)["day", "month", "year"])
+            {
+                if (part != "day")
+                    output.Start("number:text").Text("/").End();
+                output.Start("number:" + part).Attr("number:style", "long").End();
+            }
+            output.End();
+            return "date";
+        }
         var numbers = format.NumberSections.Select(Shown).ToList();
         // A section that shows a text as it is changes nothing.
         var text = format.TextSection is { } own && !(own.Tokens is [{ Kind: TokenKind.At }] && own.Color == 0) ? own : null;

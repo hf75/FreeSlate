@@ -115,14 +115,15 @@ sealed partial class OdsWriter
     /// <summary>The defined names of the workbook or of one sheet: cells as ranges, all others as expressions.</summary>
     void Names(Worksheet? sheet)
     {
-        var home = sheet ?? book.Sheets[0];
+        if ((sheet ?? book.Sheets.FirstOrDefault()) is not { } home)
+            return;
         var at = OdsFormulaWriter.Address(home, new RangeRef(0, 0, 0, 0), absolute: true);
         var begun = false;
         foreach (var name in book.Names)
         {
             if (name.Sheet != sheet || name.Name.EndsWith("_FilterDatabase", StringComparison.OrdinalIgnoreCase))
                 continue;
-            if (name.Parts is not { } parts || OdsFormulaWriter.Write(book, home, parts, 0, 0) is not { Length: > 0 } formula)
+            if (name.Parts is not { } parts || OdsFormulaWriter.Write(book, home, parts, 0, 0, named: true) is not { Length: > 0 } formula)
                 continue;
             if (!begun)
                 body.Start("table:named-expressions");

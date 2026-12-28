@@ -94,7 +94,7 @@ static partial class CommentEdits
             list.AddFirst(made);
         package.Replace(comments, PackageParts.Bytes(document));
 
-        var shapes = Encoding.UTF8.GetString(package.ReadBytes(drawing));
+        var shapes = Objects.LegacyDrawing.TextOf(package, drawing);
         var id = sheet.Workbook.Legacy.NoteIds(drawing);
         var (wide, high) = (Pixels(width, 128), Pixels(height, 86));
         string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
@@ -184,7 +184,7 @@ static partial class CommentEdits
         if (Drawing(sheet) is not { } drawing)
             return false;
         var found = false;
-        var text = Shape().Replace(Encoding.UTF8.GetString(package.ReadBytes(drawing.Target)), shape =>
+        var text = Shape().Replace(Objects.LegacyDrawing.TextOf(package, drawing.Target), shape =>
         {
             var value = shape.Value;
             if (found || value.IndexOf("ObjectType=\"Note\"", StringComparison.OrdinalIgnoreCase) < 0)

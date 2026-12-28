@@ -552,6 +552,9 @@ sealed partial class OdsWriter
                 line.Attr("table:number-matrix-columns-spanned", array.Range.Columns).Attr("table:number-matrix-rows-spanned", array.Range.Rows);
         }
         var value = cell.Value;
+        // LibreOffice passes over an error without a formula, and writes one typed into a cell as the formula of it.
+        if (formula == null && value.Kind == ValueKind.Error && (of.Arrays.Count == 0 || !of.Arrays.Values.Any(a => a.Range.Contains(r, c))))
+            line.Attr("table:formula", "of:=" + (value is { IsRichError: false, Error: >= CellError.Null and <= CellError.NotAvailable } ? value.Error : CellError.Value).Text());
         var text = "";
         switch (value.Kind)
         {

@@ -19,14 +19,15 @@ sealed class OdsFormulaWriter
     readonly Worksheet? sheet;
     readonly int row, column;
     readonly StringBuilder text = new();
-    bool unknown;
+    bool unknown, forName;
 
     OdsFormulaWriter(Workbook book, Worksheet? sheet, int row, int column) => (this.book, this.sheet, this.row, this.column) = (book, sheet, row, column);
 
     /// <summary>The formula without a namespace and equals sign, for a cell of a sheet; null where OpenFormula has no words for it.</summary>
-    public static string? Write(Workbook book, Worksheet? sheet, ParsedFormula formula, int row, int column)
+    /// <param name="named">Whether it is what a name stands for: what names no sheet there is taken on that of the cell that uses the name.</param>
+    public static string? Write(Workbook book, Worksheet? sheet, ParsedFormula formula, int row, int column, bool named = false)
     {
-        var writer = new OdsFormulaWriter(book, sheet, row, column);
+        var writer = new OdsFormulaWriter(book, sheet, row, column) { forName = named };
         writer.Node(formula.Root);
         return writer.unknown ? null : writer.text.Append(formula.Trailing).ToString();
     }
@@ -176,6 +177,12 @@ sealed class OdsFormulaWriter
             Call("BETADIST", [given[0], given[1], given[2], given.Length > 4 ? given[4] : new NumberNode(0, "0"), given.Length > 5 ? given[5] : new NumberNode(1, "1"), given[3]], function.CloseSpace);
             return;
         }
+        // Three of the old functions are those of OpenFormula with one argument said that they leave out (both Excel and LibreOffice read them so; measured).
+        if (name == "HYPGEOMDIST" && function.Arguments.Length == 4 || name == "LOGNORMDIST" && function.Arguments.Length == 3)
+        {
+            Call(name, [.. function.Arguments, name == "HYPGEOMDIST" ? new NumberNode(0, "0") : new NumberNode(1, "1")], function.CloseSpace);
+            return;
+        }
         var known = Functions.Find(function.Name) != null;
         Call(Renamed.TryGetValue(name, out var own) ? own : Microsofts.Contains(name) ? "COM.MICROSOFT." + name : known ? name : function.Name, function.Arguments, function.CloseSpace);
     }
@@ -201,8 +208,9 @@ sealed class OdsFormulaWriter
             unknown = true;
             return;
         }
+        // A name of one sheet: the sheet always in quotes and without the $$ Excel writes, which LibreOffice does not read (Excel reads both; measured).
         if (name.Sheet is { First: { } first })
-            text.Append('\'').Append(first.Replace("'", "''", StringComparison.Ordinal)).Append("'.$$").Append(name.Name);
+            text.Append('\'').Append(first.Replace("'", "''", StringComparison.Ordinal)).Append("'.").Append(name.Name);
         else
             text.Append(name.Name);
     }
@@ -222,7 +230,7 @@ sealed class OdsFormulaWriter
             return;
         }
         text.Append('[');
-        if (table.Sheet != sheet)
+        if (table.Sheet != sheet || forName)
             text.Append('$').Append(Quoted(table.Sheet.Name));
         // The formula's own row is the row it stands in, wherever it is copied to.
         var line = specifier.ThisRow ? "" : "$";
@@ -292,7 +300,7 @@ sealed class OdsFormulaWriter
         ["CHIINV"] = "LEGACY.CHIINV", ["CHISQ.DIST"] = "CHISQDIST", ["CHISQ.DIST.RT"] = "LEGACY.CHIDIST", ["CHISQ.INV"] = "CHISQINV", ["CHISQ.INV.RT"] = "LEGACY.CHIINV",
         ["CHISQ.TEST"] = "LEGACY.CHITEST", ["CHITEST"] = "LEGACY.CHITEST", ["CONFIDENCE.NORM"] = "CONFIDENCE", ["COVARIANCE.P"] = "COVAR", ["DBCS"] = "JIS",
         ["ERFC.PRECISE"] = "ERFC", ["EXPON.DIST"] = "EXPONDIST", ["F.DIST"] = "FDIST", ["F.DIST.RT"] = "LEGACY.FDIST", ["F.INV"] = "FINV", ["F.INV.RT"] = "LEGACY.FINV",
-        ["FDIST"] = "LEGACY.FDIST", ["FINV"] = "LEGACY.FINV", ["FLOOR.MATH"] = "FLOOR", ["FORMULATEXT"] = "FORMULA", ["GAMMA.DIST"] = "GAMMADIST", ["GAMMA.INV"] = "GAMMAINV",
+        ["FDIST"] = "LEGACY.FDIST", ["FINV"] = "LEGACY.FINV", ["FLOOR.MATH"] = "FLOOR", ["FORECAST.LINEAR"] = "FORECAST", ["FORMULATEXT"] = "FORMULA", ["GAMMA.DIST"] = "GAMMADIST", ["GAMMA.INV"] = "GAMMAINV",
         ["GAMMALN.PRECISE"] = "GAMMALN", ["HYPGEOM.DIST"] = "HYPGEOMDIST", ["LOGNORM.DIST"] = "LOGNORMDIST", ["LOGNORM.INV"] = "LOGINV", ["MODE.SNGL"] = "MODE",
         ["NORM.DIST"] = "NORMDIST", ["NORM.INV"] = "NORMINV", ["NORM.S.INV"] = "LEGACY.NORMSINV", ["NORMSDIST"] = "LEGACY.NORMSDIST", ["NORMSINV"] = "LEGACY.NORMSINV",
         ["PERCENTILE.INC"] = "PERCENTILE", ["PERCENTRANK.INC"] = "PERCENTRANK", ["POISSON.DIST"] = "POISSON", ["QUARTILE.INC"] = "QUARTILE", ["RANK.EQ"] = "RANK",
@@ -303,7 +311,7 @@ sealed class OdsFormulaWriter
     /// <summary>The functions written as Microsoft's own (measured; the last four after the pattern of the others).</summary>
     static readonly HashSet<string> Microsofts = new(StringComparer.Ordinal)
     {
-        "AGGREGATE", "ARRAYTOTEXT", "BAHTTEXT", "BETADIST", "CEILING", "CEILING.PRECISE", "CHOOSECOLS", "CHOOSEROWS", "CONCAT", "CONFIDENCE.T", "COVARIANCE.S",
+        "AGGREGATE", "ARRAYTOTEXT", "BAHTTEXT", "CEILING", "CEILING.PRECISE", "CHOOSECOLS", "CHOOSEROWS", "CONCAT", "CONFIDENCE.T", "COVARIANCE.S",
         "DATESTRING", "DROP", "ECMA.CEILING", "ENCODEURL", "ERF.PRECISE", "EXPAND", "F.TEST", "FIELDVALUE", "FILTER", "FILTERXML", "FLOOR", "FLOOR.PRECISE",
         "GROUPBY", "HSTACK", "HYPGEOMDIST", "IFS", "ISO.CEILING", "ISOMITTED", "ISTHAIDIGIT", "LET", "LOGNORMDIST", "MAXIFS", "MINIFS", "MODE.MULT",
         "NEGBINOM.DIST", "NETWORKDAYS.INTL", "NORM.S.DIST", "NUMBERSTRING", "PERCENTILE.EXC", "PERCENTOF", "PERCENTRANK.EXC", "PHONETIC", "PIVOTBY",

@@ -91,7 +91,7 @@ static partial class CommentEdits
         var document = package.ReadXml(comments.Target);
         var authors = document.Root!.Descendants().Where(e => e.Name.LocalName == "author").Select(a => a.Value).ToList();
         var shapes = new Dictionary<CellRef, string>();
-        foreach (Match shape in Shape().Matches(Encoding.UTF8.GetString(package.ReadBytes(drawing.Target))))
+        foreach (Match shape in Shape().Matches(Objects.LegacyDrawing.TextOf(package, drawing.Target)))
         {
             if (shape.Value.IndexOf("ObjectType=\"Note\"", StringComparison.OrdinalIgnoreCase) < 0)
                 continue;
@@ -135,7 +135,7 @@ static partial class CommentEdits
         var authors = document.Root.Element(main + "authors");
         if (authors == null)
             document.Root.AddFirst(authors = new XElement(main + "authors"));
-        var text = Encoding.UTF8.GetString(package.ReadBytes(drawing));
+        var text = Objects.LegacyDrawing.TextOf(package, drawing);
         var next = sheet.Workbook.Legacy.NoteIds(drawing, notes.Count) - 1;
         var level = sheet.Workbook.Legacy.Read(drawing).NextLevel(next + 1);
         var (from, to) = (new DrawingEdits.Geometry(source), new DrawingEdits.Geometry(sheet));
@@ -250,7 +250,7 @@ static partial class CommentEdits
         {
             // A block of shape ids of its own: one past those of the workbook's other drawings.
             var block = 1 + package.PartNames.Where(n => n.EndsWith(".vml", StringComparison.OrdinalIgnoreCase))
-                .Select(n => IdMap().Match(Encoding.UTF8.GetString(package.ReadBytes(n))))
+                .Select(n => IdMap().Match(Objects.LegacyDrawing.TextOf(package, n)))
                 .Select(m => m.Success && int.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : 0)
                 .DefaultIfEmpty(0).Max();
             drawing = SheetParts.Free(package, "/xl/drawings/vmlDrawing", ".vml");
@@ -302,7 +302,7 @@ static partial class CommentEdits
     static void Notes(CellEdit edit, Worksheet holder, string part)
     {
         var package = holder.Workbook.Package;
-        var text = Encoding.UTF8.GetString(package.ReadBytes(part));
+        var text = Objects.LegacyDrawing.TextOf(package, part);
         var changed = false;
         var result = Shape().Replace(text, shape =>
         {

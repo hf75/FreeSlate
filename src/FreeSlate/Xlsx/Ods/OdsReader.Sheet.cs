@@ -453,9 +453,30 @@ sealed partial class OdsReader
     }
 
     /// <summary>
+    /// The error a cell's text names: in English, in German, or by the numbers LibreOffice has for what Excel has no
+    /// error of its own for (Err:502, "invalid argument"); any other is #VALUE!.
+    /// </summary>
+    static string Error(string text)
+    {
+        if (CellErrors.TryParse(text, out var error))
+            return error.Text();
+        foreach (var known in (ReadOnlySpan<CellError>)[CellError.Null, CellError.Value, CellError.Reference, CellError.Name, CellError.Number, CellError.NotAvailable])
+            if (Culture.DeDE.ErrorText(known).Equals(text, StringComparison.OrdinalIgnoreCase))
+                return known.Text();
+        return (text.LastIndexOf(':') is >= 0 and var at && int.TryParse(text.AsSpan(at + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : 0) switch
+        {
+            503 or 523 => "#NUM!",
+            >= 508 and <= 517 or 525 => "#NAME?",
+            524 => "#REF!",
+            532 => "#DIV/0!",
+            _ => "#VALUE!",
+        };
+    }
+
+    /// <summary>
     /// A cell's value and formula as the markup after its reference ('&gt;&lt;v&gt;1&lt;/v&gt;&lt;/c&gt;'); null for a
-    /// cell without either. The value is the one office:value-type says (calcext:value-type Excel does not read), none
-    /// for a formula without one; every formula is marked to be calculated (ca), as Excel marks the formulas it reads
+    /// cell without either. The value is the one office:value-type says (of calcext:value-type only that it is an error,
+    /// which LibreOffice calls an empty text otherwise), none for a formula without one; every formula is marked to be calculated (ca), as Excel marks the formulas it reads
     /// from these files. Until it calculates Excel itself holds 0 for a formula that refers to a sheet by name or to a
     /// named expression and an empty text for one without a value; here the file's values stand.
     /// </summary>
@@ -466,6 +487,9 @@ sealed partial class OdsReader
         if (cell.Formula is { } written && !cell.Covered)
         {
             formula = OdsFormulas.Read(written, renamed);
+            // An error typed into a cell is written as the formula of it (see the writer).
+            if (cell is { ValueType: "error", Matrix: false } && formula is ['#', ..] && CellErrors.TryParse(formula, out _))
+                formula = null;
             if (formula != null && cell.Matrix && column == cell.First)
             {
                 var right = Math.Min(column + cell.MatrixColumns, Grid.Columns) - 1;
@@ -483,14 +507,13 @@ sealed partial class OdsReader
             matrices.RemoveAll(m => m.Bottom < row);
             result = matrices.Exists(m => row >= m.Top && column >= m.Left && column <= m.Right);
         }
-        var type = cell.ValueType;
+        var type = cell.ExtType == "error" ? "error" : cell.ValueType;
         string? kind = null;
         string? value = null;
         if (type == "error")
         {
-            var text = cell.StringValue ?? Text(cell) ?? "";
             kind = "e";
-            value = CellErrors.TryParse(text.Trim(), out var error) ? CellErrors.Text(error) : "#VALUE!";
+            value = Error((cell.StringValue is { Length: > 0 } said ? said : Text(cell) ?? "").Trim());
         }
         else
         {

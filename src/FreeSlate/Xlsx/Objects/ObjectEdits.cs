@@ -121,8 +121,8 @@ static partial class ObjectEdits
         if (LegacyDrawing.PartOf(copy) is not { } part)
             return;
         var block = 1 + package.PartNames.Where(n => n.EndsWith(".vml", StringComparison.OrdinalIgnoreCase) && !n.Equals(part, StringComparison.OrdinalIgnoreCase))
-            .SelectMany(n => LegacyDrawing.Blocks(Encoding.UTF8.GetString(package.ReadBytes(n)))).DefaultIfEmpty(0).Max();
-        var text = Encoding.UTF8.GetString(package.ReadBytes(part));
+            .SelectMany(n => LegacyDrawing.Blocks(LegacyDrawing.TextOf(package, n))).DefaultIfEmpty(0).Max();
+        var text = LegacyDrawing.TextOf(package, part);
         var ids = new Dictionary<int, int>();
         foreach (Match match in ShapeName().Matches(text))
         {
