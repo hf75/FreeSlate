@@ -163,7 +163,7 @@ public sealed class FieldEvaluator
     /// <summary>The pages of the layout in progress, where a header's STYLEREF looks back from its page.</summary>
     public List<PageBox>? Current { get; set; }
 
-    /// <summary>Whether a header's STYLEREF had to guess its page's paragraphs (no layout before): another one follows.</summary>
+    /// <summary>Whether a header's STYLEREF had to guess its page's paragraphs, or its PAGEREF the page of a bookmark (no layout before): another one follows.</summary>
     bool guessed;
 
     /// <summary>The fields of headers and footers that came out empty on a page (see <see cref="FieldInline.Unmerged"/>).</summary>
@@ -172,7 +172,7 @@ public sealed class FieldEvaluator
     /// <summary>Whether a field came out empty for the first time in the layout in progress: another one follows.</summary>
     bool newlyEmptied;
 
-    /// <summary>Whether another layout follows: a header's STYLEREF guessed, or a field came out empty for the first time.</summary>
+    /// <summary>Whether another layout follows: a header's field guessed, or one came out empty for the first time.</summary>
     internal bool Pending => guessed || newlyEmptied;
 
     /// <summary>Notes that a header's or footer's field came out empty on a page.</summary>
@@ -527,7 +527,25 @@ public sealed class FieldEvaluator
 
     /// <summary>A field's result, or null where it keeps the one Word saved; <paramref name="on"/> is the page of a header or footer.</summary>
     public string? Value(FieldInline field, PageBox? on) =>
-        Evaluated(field, on) is { } value && !(OfFirstBlocks && IsError(value)) ? value : null;
+        Evaluated(field, on) is { } value && !(OfFirstBlocks && IsError(value)) ? Cased(value, field) : null;
+
+    /// <summary>A result as the \* switch of the field has its letters: Upper, Lower, FirstCap or Caps (the first of each word); Word's error texts stay.</summary>
+    string Cased(string value, FieldInline field)
+    {
+        var how = KindOf(field).Format?.ToUpperInvariant();
+        if (how is not ("UPPER" or "LOWER" or "FIRSTCAP" or "CAPS") || value.Length == 0 || IsError(value))
+            return value;
+        var letters = (LanguageCulture(field.Format.Language) ?? context.Culture).TextInfo;
+        if (how is "UPPER" or "LOWER")
+            return how == "UPPER" ? letters.ToUpper(value) : letters.ToLower(value);
+        var text = value.ToCharArray();
+        for (var i = 0; i < (how == "CAPS" ? text.Length : 1); i++)
+        {
+            if (i == 0 || char.IsWhiteSpace(text[i - 1]))
+                text[i] = letters.ToUpper(text[i]);
+        }
+        return new string(text);
+    }
 
     string? Evaluated(FieldInline field, PageBox? on)
     {
@@ -536,25 +554,21 @@ public sealed class FieldEvaluator
         var format = NumberText.FieldFormat(numberFormat);
         var paragraph = paragraphOf.GetValueOrDefault(field);
         var page = on ?? (paragraph != null ? paragraphPages.GetValueOrDefault(paragraph.Id) : null);
-        if (field.Nested != null || FieldInline.IsCalculated(field.Instruction))
-        {
-            // In the body only what hangs on the page is calculated (see FieldInline.IsCalculated): "IF { DOCPROPERTY x } = "x" ..." keeps its
-            // saved result there.
-            if (on == null && !(field.OfPages && page != null && pages.Count > 0))
-                return null;
-            // What a field shows is one of the words of the instruction it stands in, whatever it says.
-            var worded = type is "IF" or "QUOTE";
-            var instruction = field.Nested != null ? Composed(field, on, page, worded) : field.Instruction;
-            var parts = worded ? Words(instruction).ConvertAll(w => w.Replace(OneBlank, ' ').Replace(OneQuote, '"')) : [];
-            return type switch
-            {
-                "IF" => Condition(parts),
-                "QUOTE" => parts.Count > 1 ? parts[1] : null,
-                _ => FieldFormula.Result(instruction, context.Culture, field.Format.Language, new Nowhere(this)),
-            };
-        }
+        var calculated = FieldInline.IsCalculated(field.Instruction);
+        // In the body only what hangs on the page is calculated (see FieldInline.IsCalculated): "IF { DOCPROPERTY x } = "x" ..." keeps its
+        // saved result there.
+        if ((calculated || field.Nested != null && type == "IF") && on == null && !(field.OfPages && page != null && pages.Count > 0))
+            return null;
+        if (calculated && type != "QUOTE")
+            return FieldFormula.Result(field.Nested != null ? Composed(field, on, page, false) : field.Instruction, context.Culture, field.Format.Language, new Nowhere(this));
+        // What a field shows is one of the words of the instruction it stands in, whatever it says: "PAGEREF { QUOTE "place" }" is the page
+        // of the bookmark of that name, in the body too (measured with Word).
+        if (field.Nested != null)
+            words = Words(Composed(field, on, page, true)).ConvertAll(w => w.Replace(OneBlank, ' ').Replace(OneQuote, '"'));
         switch (type)
         {
+            case "QUOTE":
+                return words.Count > 1 ? words[1] : null;
             case "PAGE" when page != null:
                 return page.ChapterPrefix + NumberText.Format(page.DisplayNumber, format ?? page.Section.PageNumberFormat);
             case "NUMPAGES" when pages.Count > 0:
@@ -575,6 +589,10 @@ public sealed class FieldEvaluator
                     return T($"on page {number}", $"Seite {number}");
                 return paragraph != null && Above(words[1], paragraph) ? T("above", "oben") : T("below", "unten");
             }
+            // A header's or footer's is laid out before anything knows where the bookmark stands.
+            case "PAGEREF" when on != null && pages.Count == 0 && words.Count > 1 && bookmarks.ContainsKey(words[1]):
+                guessed = true;
+                return null;
             case "PAGEREF" when words.Count > 1 && !bookmarks.ContainsKey(words[1]):
                 return T("Error! Bookmark not defined.", "Fehler! Textmarke nicht definiert.");
             // NOTEREF: the mark of the note in the bookmark, Word's error where the bookmark is missing (measured with
@@ -604,7 +622,7 @@ public sealed class FieldEvaluator
             // keeps its saved "maybe" in modes 11 to 15 and without one, a header's prints "yes"; ifg-*: with a PAGEREF,
             // REF, SEQ, DATE, NUMPAGES, PAGE or STYLEREF beside it the body's prints "yes" too, with a header's PAGE not;
             // docx/external/libreoffice/extras-ooxmlimport/tdf125038c, found by agent BK).
-            case "IF" when on != null || bodyUpdates:
+            case "IF" when on != null || bodyUpdates || field.Nested != null:
                 return Condition(words);
             // Headers and footers show a document property as it is when Word prints, Word's error where the package has
             // none of that name or it is empty; the body keeps the result Word saved (measured with docx/local/dpp-*: a
@@ -613,6 +631,20 @@ public sealed class FieldEvaluator
             // extras-odfexport/tdf151100, found by agent BL).
             case "DOCPROPERTY" when on != null && words.Count > 1:
                 return DocumentProperty(words[1]);
+            // What the document says of itself; its own words, where the field has any, are what it says from now on. One that says no author
+            // gets the name of Word's user, whom nobody knows here: the saved one stays (measured, see FieldInline.IsTold).
+            case "TITLE" or "SUBJECT" or "AUTHOR" or "KEYWORDS" or "COMMENTS" when on != null:
+                if (words.Count > 1 && !words[1].StartsWith('\\'))
+                    return words[1];
+                properties ??= Properties();
+                return properties.GetValueOrDefault(type) is { Length: > 0 } said ? said : type == "AUTHOR" ? null : "";
+            case "MERGEFIELD" when on != null:
+            {
+                if (words.Count < 2 || words[1].StartsWith('\\'))
+                    return T("Error! No bookmark name given.", "Fehler! Es wurde kein Textmarkenname vergeben.");
+                string? Beside(string name) => words.IndexOf(name) is var i and >= 0 && i + 1 < words.Count ? words[i + 1] : null;
+                return Beside("\\b") + "«" + words[1] + "»" + Beside("\\f");
+            }
             case "REF" when words.Count > 1 && !words[1].StartsWith('\\'):
                 // REF: the bookmark's text, or with \n the number of its paragraph.
                 if (!bookmarks.TryGetValue(words[1], out var marked))

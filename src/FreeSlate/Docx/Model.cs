@@ -167,6 +167,14 @@ public sealed record FieldInline(string Instruction, RunFormat Format, List<Inli
     /// </summary>
     public static bool IsCalculated(string instruction) => instruction.AsSpan().TrimStart().StartsWith("=") || TypeOf(instruction) == "QUOTE";
 
+    /// <summary>
+    /// The fields that tell of the document or of the record of a mail merge: headers, footers and what stands round notes that go on show
+    /// them as Word works them out when it prints, a record's as "«Name»" since there is none; elsewhere they show their saved result
+    /// (measured with Word on fields saved with wrong results; docx/external/libreoffice/writerfilter-dmapper/field-char-height-header-toc,
+    /// extras-odfexport/tdf135144, whose footer names an empty title).
+    /// </summary>
+    public static bool IsTold(string instruction) => TypeOf(instruction) is "TITLE" or "SUBJECT" or "AUTHOR" or "KEYWORDS" or "COMMENTS" or "MERGEFIELD";
+
     /// <summary>The paragraph numbering fields, which number the paragraphs they stand in (catalog: field.evaluation).</summary>
     public static bool IsAutoNumber(string instruction) => TypeOf(instruction) is "AUTONUM" or "AUTONUMLGL" or "AUTONUMOUT" or "BIDIOUTLINE";
 }
@@ -2276,7 +2284,7 @@ public sealed partial class ModelReader(DocumentContext context)
                 case "fldSimple" when field.Within is { } outer:
                     outer.Nest(new FieldInline(e.Attr("instr") ?? "", outer.Format, [new TextInline(string.Concat(e.Descendants(Wml.W + "t").Select(t => t.Value)), outer.Format)]));
                     break;
-                case "fldSimple" when (FieldInline.IsPageField(e.Attr("instr") ?? "") || onEveryPage && FieldInline.IsCalculated(e.Attr("instr") ?? ""))
+                case "fldSimple" when (FieldInline.IsPageField(e.Attr("instr") ?? "") || onEveryPage && (FieldInline.IsCalculated(e.Attr("instr") ?? "") || FieldInline.IsTold(e.Attr("instr") ?? "")))
                     && e.Attr("fldLock") is not ("1" or "true" or "on"):
                     var cached = new List<Inline>();
                     ReadInlines(e, paragraphStyle, cached, new FieldState());
@@ -2630,6 +2638,7 @@ public sealed partial class ModelReader(DocumentContext context)
                             frame.InResult = true;
                             frame.SeparateFormat = format;
                             if (!frame.Locked && (FieldInline.IsPageField(frame.Instruction.ToString()) || frame.CurrentDate != null
+                                    || onEveryPage && FieldInline.IsTold(frame.Instruction.ToString())
                                     || FieldInline.IsCalculated(frame.Instruction.ToString())
                                         && (onEveryPage || frame.Nested != null && new FieldInline("", format, []) { Nested = frame.Nested }.OfPages)))
                                 frame.Cached = [];
@@ -2669,12 +2678,12 @@ public sealed partial class ModelReader(DocumentContext context)
                                     field.Target(content).Add(AutoNumber(instruction, e, ended.InstructionFormat ?? ended.Format) with { Xml = BegunHere(ended, e) });
                                 break;
                             }
-                            if (ended.Cached == null && !ended.InResult && !ended.Locked && !field.Hidden && FieldInline.IsPageField(instruction) && instruction.Trim().Length > 0)
+                            if (ended.Cached == null && !ended.InResult && !ended.Locked && !field.Hidden && (FieldInline.IsPageField(instruction) || onEveryPage && FieldInline.IsTold(instruction)) && instruction.Trim().Length > 0)
                                 ended.Cached = [];
                             // A field nested in another's instruction shows nothing of its own.
                             field.Within?.Nest(new FieldInline(instruction, ended.Format, ended.Said is { Length: > 0 } said ? [new TextInline(said.ToString(), ended.Format)] : []) { Nested = ended.Nested });
                             if (ended.Cached != null && !field.Hidden)
-                                field.Target(content).Add(new FieldInline(ended.CurrentDate ?? instruction, ResultFormat(ended, instruction), ended.Cached) { Nested = ended.Nested, ErrorFormat = ended.SeparateFormat, Chapter = (string?)ended.Begin?.Attribute(Wml.Own + "chapter"), Xml = BegunHere(ended, e) });
+                                field.Target(content).Add(new FieldInline(ended.CurrentDate ?? instruction, ResultFormat(ended, instruction), ended.Cached) { Nested = ended.CurrentDate == null ? ended.Nested : null, ErrorFormat = ended.SeparateFormat, Chapter = (string?)ended.Begin?.Attribute(Wml.Own + "chapter"), Xml = BegunHere(ended, e) });
                             break;
                     }
                     break;
