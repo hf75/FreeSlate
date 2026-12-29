@@ -14,8 +14,13 @@ sealed class OdfStyleBook(string prefix)
     readonly Dictionary<string, string> known = new(StringComparer.Ordinal);
     readonly Dictionary<string, int> counts = new(StringComparer.Ordinal);
 
+    readonly Dictionary<string, XElement> named = new(StringComparer.Ordinal);
+
     /// <summary>The styles made so far.</summary>
     public List<XElement> Made { get; } = [];
+
+    /// <summary>The style of a name; null where none of these is called so.</summary>
+    public XElement? Find(string name) => named.GetValueOrDefault(name);
 
     static string Letters(string family) => family switch
     {
@@ -29,7 +34,7 @@ sealed class OdfStyleBook(string prefix)
             return name;
         var number = counts[letters] = counts.GetValueOrDefault(letters) + 1;
         name = prefix + letters + number.ToString(CultureInfo.InvariantCulture);
-        Made.Add(make(name));
+        Made.Add(named[name] = make(name));
         return known[key] = name;
     }
 
@@ -266,9 +271,54 @@ sealed class OdfOutput(string mediaType, int depth = 0, string prefix = "")
         return root;
     }
 
+    /// <summary>The automatic styles others were put in place of by <see cref="Whole"/>.</summary>
+    readonly HashSet<string> replaced = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The automatic style that says itself all that one of paragraphs or letters looks like with the styles it stands on: the words of a shape that are its own
+    /// know nothing of common styles in LibreOffice, nor do its paragraphs know the distances that go for all of them (measured).
+    /// </summary>
+    public string Whole(string family, string name)
+    {
+        var own = Styles.Find(name);
+        var chain = new List<XElement>();
+        XElement? Known(string kind, string? at) => Common.Find(e => e.Name.LocalName == kind && (string?)e.Attribute(OdfNs.Style + "family") == family && (string?)e.Attribute(OdfNs.Style + "name") == at);
+        for (var next = own ?? Known("style", name); next != null && chain.Count < 64; next = Known("style", (string?)next.Attribute(OdfNs.Style + "parent-style-name")))
+            chain.Insert(0, next);
+        if (chain.Count == 0 || chain.Count == 1 && own != null && family == "text")
+            return name;
+        if (family == "paragraph" && Known("default-style", null) is { } usual)
+            chain.Insert(0, usual);
+        XElement? Said(string group)
+        {
+            var look = chain.Aggregate(OdfLook.Empty, (l, style) => l.With(style.Element(OdfNs.Style + group)));
+            var automatic = look[OdfNs.Style + "use-window-font-color"] == "true";
+            var values = look.Values.Where(v => v.Key != OdfNs.Style + "tab-stop-distance" && !(automatic && v.Key == OdfNs.Fo + "color")).Select(v => new XAttribute(v.Key, v.Value)).ToList();
+            var parts = look.Children.Select(c => new XElement(c)).ToList();
+            return values.Count + parts.Count > 0 ? new XElement(OdfNs.Style + group, values, parts) : null;
+        }
+        if (own != null)
+            replaced.Add(name);
+        return Styles.Style(family, [own == null ? new XAttribute(OdfNs.Style + "parent-style-name", name) : null,
+            .. (own?.Attributes() ?? []).Where(a => a.Name != OdfNs.Style + "name" && a.Name != OdfNs.Style + "family").Select(a => new XAttribute(a)), Said("paragraph-properties"), Said("text-properties")]);
+    }
+
+    /// <summary>Leaves out the automatic styles that others were put in place of, where nothing names them.</summary>
+    void Forget(OdfStyleBook book, IEnumerable<XElement> content)
+    {
+        var used = content.SelectMany(c => c.DescendantsAndSelf().Attributes()).Where(a => a.Name.LocalName.EndsWith("style-name", StringComparison.Ordinal)).Select(a => a.Value).ToHashSet(StringComparer.Ordinal);
+        book.Made.RemoveAll(style => (string?)style.Attribute(OdfNs.Style + "name") is { } name && replaced.Contains(name) && !used.Contains(name));
+    }
+
     /// <summary>The document whose body, master pages, properties and settings are given.</summary>
     public byte[] Finish(XElement body, IEnumerable<XElement> masters, XElement meta, XElement settings, string? password)
     {
+        if (replaced.Count > 0)
+        {
+            masters = [.. masters];
+            Forget(Pages, [body, .. Pages.Made]);
+            Forget(MasterPages, [.. masters, .. MasterPages.Made]);
+        }
         static XElement? Holder(string name, IEnumerable<XElement> content) => content.ToList() is { Count: > 0 } list ? new XElement(OdfNs.Office + name, list) : null;
         Package.Add("content.xml", Root("document-content", Holder("font-face-decls", faces), Holder("automatic-styles", Pages.Made), new XElement(OdfNs.Office + "body", body)));
         Package.Add("styles.xml", Root("document-styles", Holder("font-face-decls", faces.Select(f => new XElement(f))), new XElement(OdfNs.Office + "styles", Definitions, Common), Holder("automatic-styles", MasterPages.Made), Holder("master-styles", masters)));

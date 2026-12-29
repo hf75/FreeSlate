@@ -674,14 +674,16 @@ sealed partial class OdfMerge
         return look;
     }
 
-    /// <summary>Whether the links of a paragraph stand within its spans (<see cref="OdfTextWriter.Inward"/>): everywhere but in a text itself and in its frames.</summary>
+    /// <summary>Whether the links of a paragraph stand within its spans (<see cref="OdfTextWriter.Inward"/>): everywhere but in a text itself, in its frames and in shapes whose words are one.</summary>
     static bool Inward(XElement paragraph, Side side, bool master)
     {
         if (side.Body.Name != Office("text"))
             return true;
         var around = paragraph.Ancestors().FirstOrDefault(e => e.Name == Office("annotation") || e.Name == Text("note") || e.Name == Draw("frame") || e.Name != Draw("text-box") && IsShape(e));
-        return around != null && around.Name != Text("note")
-            && (around.Name != Draw("frame") || around.Parent?.Name == Draw("g") || side.Looks.Find("graphic", (string?)around.Attribute(Draw("style-name")), master)?.Element.Attribute(Style("parent-style-name")) == null);
+        if (around == null || around.Name == Text("note"))
+            return false;
+        var below = (string?)side.Looks.Find("graphic", (string?)around.Attribute(Draw("style-name")), master)?.Element.Attribute(Style("parent-style-name"));
+        return around.Name == Draw("frame") ? around.Parent?.Name == Draw("g") || below == null : around.Name != Draw("custom-shape") || below != "Frame";
     }
 
     /// <summary>Puts letters and what stands among them into a paragraph, each within what is to stand round it.</summary>

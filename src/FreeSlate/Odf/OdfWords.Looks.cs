@@ -476,6 +476,9 @@ sealed partial class OdfWords
     /// <summary>What stands above a paragraph, in points; in our own files what it has beyond that where a page begins with it.</summary>
     double Above(OdfLook p) => document.Ours && OdfUnits.Whole(p[W + "before"]) is { } own ? own / 20.0 : OdfUnits.Points(p[Fo("margin-top")]) ?? 0;
 
+    /// <summary>What stands below it; in our own files also where that is said as the room of the shape it ends (<see cref="OdtWriter"/>).</summary>
+    double Under(OdfLook p) => document.Ours && OdfUnits.Whole(p[W + "after"]) is { } own ? own / 20.0 : OdfUnits.Points(p[Fo("margin-bottom")]) ?? 0;
+
     /// <summary>A look's properties of paragraphs as Word's, every one said.</summary>
     /// <param name="indents">The indents to take in place of the look's own: those of a paragraph in a list.</param>
     XElement Paragraph(OdfLook p, OdfLook t, (double Left, double Right, double First)? indents = null)
@@ -524,7 +527,7 @@ sealed partial class OdfWords
         result.Add(Flag("snapToGrid", p[Style("snap-to-layout-grid")] != "false"));
 
         var spacing = new XElement(W + "spacing", new XAttribute(W + "before", Twips(Math.Clamp(Above(p), 0, 1584))),
-            new XAttribute(W + "after", Twips(Math.Clamp(OdfUnits.Points(p[Fo("margin-bottom")]) ?? 0, 0, 1584))));
+            new XAttribute(W + "after", Twips(Math.Clamp(Under(p), 0, 1584))));
         foreach (var name in document.Ours ? new[] { "beforeAutospacing", "afterAutospacing" } : [])
         {
             if (p[W + name] is ("0" or "1") and var own)

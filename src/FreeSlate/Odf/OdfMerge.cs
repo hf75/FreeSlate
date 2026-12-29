@@ -322,7 +322,8 @@ sealed partial class OdfMerge
             element.Attributes().Where(a => a.Name.Namespace == Docx.Wml.Own && a.Name != OdfMarks.Repeated && element.Name.LocalName != "scenario" && (a.Name.LocalName != "code" || element.Name != Text("bibliography-mark") && element.Attribute(Table("formula")) == null)).Remove();
             if (element.Annotation<Former>() is { } former)
                 element.Name = former.Name;
-            else if (element.Name.Namespace == OdfNs.Table && element.Parent is { } parent && parent.Name.Namespace == OdfNs.Loext && parent.Name.LocalName.StartsWith("table", StringComparison.Ordinal))
+            else if (element.Name.Namespace == OdfNs.Table && element.Parent is { } parent && (parent.Name.Namespace == OdfNs.Loext && parent.Name.LocalName.StartsWith("table", StringComparison.Ordinal)
+                || parent.Name.Namespace == OdfNs.Draw && element.Name == Table("table") && parent.Name.LocalName is not ("text-box" or "frame")))
                 element.Name = OdfNs.Loext + element.Name.LocalName;
         }
         OdfMarks.Fold(root);

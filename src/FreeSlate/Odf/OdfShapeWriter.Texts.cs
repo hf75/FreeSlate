@@ -26,6 +26,45 @@ sealed partial class OdfShapeWriter
         return made.Count > 0 ? made[0] : null;
     }
 
+    /// <summary>What LibreOffice shows of a text also where the words are a shape's own (measured): letters, blanks, breaks, links, lists without their signs, and what only marks a place.</summary>
+    static readonly HashSet<string> Plain = new(StringComparer.Ordinal)
+    {
+        "p", "h", "span", "a", "s", "tab", "line-break", "soft-page-break", "list", "list-item", "list-header", "number", "meta", "conditional-text", "bookmark", "bookmark-start", "bookmark-end",
+        "reference-mark", "reference-mark-start", "reference-mark-end", "toc-mark", "toc-mark-start", "toc-mark-end", "user-index-mark", "user-index-mark-start", "user-index-mark-end",
+        "alphabetical-index-mark", "alphabetical-index-mark-start", "alphabetical-index-mark-end", "change", "change-start", "change-end",
+    };
+
+    /// <summary>Whether the words of a shape hold what LibreOffice shows only where they are a frame of the text: a table, a picture or a field.</summary>
+    static bool Holds(XElement words) => words.DescendantsAndSelf().Any(e => e.Name.Namespace == OdfNs.Table || e.Name.Namespace == OdfNs.Draw || e.Name.Namespace == OdfNs.Text && !Plain.Contains(e.Name.LocalName));
+
+    /// <summary>Has the words of a shape that are its own say themselves all they look like, and has their links stand where they are seen.</summary>
+    void Alone(XElement words)
+    {
+        OdfTextWriter.Inward(words);
+        foreach (var e in words.DescendantsAndSelf().Where(e => e.Name.Namespace == OdfNs.Text && e.Name.LocalName is "p" or "h" or "span"))
+        {
+            if (e.Attribute(OdfNs.Text + "style-name") is { } style)
+                style.Value = output.Whole(e.Name.LocalName == "span" ? "text" : "paragraph", style.Value);
+        }
+    }
+
+    /// <summary>
+    /// Whether LibreOffice would show the words of the shape that is written next beside it were they a frame of the text (measured): those in a group that begins
+    /// below the top of its room in the line stand higher than their shapes by as much, and those of a shape that keeps to the left or right of its room begin
+    /// or end where the shape does, not where its text does. Words that are the shape's own stay where they are, but hold nothing but text.
+    /// </summary>
+    public bool Adrift { get; set; }
+
+    /// <summary>How far down the uppermost of a group's shapes begins, in points.</summary>
+    public static double Top(XElement group, Sheet page)
+    {
+        IEnumerable<double> Tops(XElement shape, SlideRenderer.Placement placement) => shape.Name.LocalName == "grpSp"
+            ? SlideRenderer.Members(shape).SelectMany(m => Tops(m, page.Renderer.Inside(shape, page.Part, placement)))
+            : page.Renderer.Look(shape, page.Part, placement, page.Held) is { Box: var (x, y, w, h), Turn: var turn }
+                ? [new OdfPlace(x / OdfUnits.EmuPerPoint, y / OdfUnits.EmuPerPoint, w / OdfUnits.EmuPerPoint, h / OdfUnits.EmuPerPoint, turn).Bounds.Top] : [];
+        return Tops(group, SlideRenderer.OnPage).DefaultIfEmpty(0).Min();
+    }
+
     /// <summary>The box round what is drawn of elements, in points.</summary>
     static (double Left, double Top, double Right, double Bottom)? Around(IEnumerable<XElement> elements)
     {
@@ -126,16 +165,17 @@ sealed partial class OdfShapeWriter
         var upright = Upright(words.Attribute("vert"));
         if (upright.Length > 0)
             (grows, single) = (false, false);
-        var (half, more, colors) = (thick / 2, Unseen(shape, look), page.Slide.Colors);
+        var (half, more, colors) = (thick / 2, Kept(shape, look, apart: false), page.Slide.Colors);
         var (x, y, width, height) = (look.Box.X / OdfUnits.EmuPerPoint, look.Box.Y / OdfUnits.EmuPerPoint, look.Box.W / OdfUnits.EmuPerPoint, look.Box.H / OdfUnits.EmuPerPoint);
-        XAttribute Room(string side, string name, long otherwise) => new(OdfNs.Fo + ("padding-" + side), Length(Math.Max(0, words.Inset(name, otherwise) + more)));
+        var sides = Sides(words.Attribute("vert"), apart: true);
+        XAttribute Room(string side, string name) => new(OdfNs.Fo + ("padding-" + side), Length(Math.Max(0, Inset(words, name) + more)));
         var effects = OdfPaintWriter.Effects(look.Effects, colors, 0, false).ToList();
         var count = int.TryParse(words.Attribute("numCol"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var said) ? said : 1;
         var properties = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(look.Fill, width, height),
             look.Fill switch { SolidFill { Color: var color } when color.A > 0.995 => new XAttribute(OdfNs.Fo + "background-color", color.ToHex()), NoFill => new XAttribute(OdfNs.Fo + "background-color", "transparent"), _ => null },
             // The border is all the line a frame has: Word takes none for no border either.
-            thick > 0 ? null : new XAttribute(Draw("stroke"), "none"), line, Room("left", "lIns", 91440), Room("right", "rIns", 91440), Room("top", "tIns", 45720), Room("bottom", "bIns", 45720), effects, Thrown(effects) ?? new XAttribute(OdfNs.Style + "shadow", "none"),
-            new XAttribute(Draw("textarea-vertical-align"), words.Attribute("anchor") switch { "ctr" => "middle", "b" => "bottom", _ => "top" }), upright, Decorative(shape), stands(half),
+            thick > 0 ? null : new XAttribute(Draw("stroke"), "none"), line, Room("left", sides.Left), Room("right", sides.Right), Room("top", sides.Top), Room("bottom", sides.Bottom), effects, Thrown(effects) ?? new XAttribute(OdfNs.Style + "shadow", "none"),
+            new XAttribute(Draw("textarea-vertical-align"), words.Attribute("anchor") switch { "ctr" => "middle", "b" => "bottom", _ => "top" }), Rest(words), upright, Decorative(shape), stands(half),
             count > 1 ? new XElement(OdfNs.Style + "columns", new XAttribute(OdfNs.Fo + "column-count", count), new XAttribute(OdfNs.Fo + "column-gap", Length(words.Inset("spcCol", 0)))) : null);
         return Named(new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", Real, properties)), single ? null : new XAttribute(Svg("width"), Length(width + thick)),
             grows ? null : new XAttribute(Svg("height"), Length(height + thick)), new XAttribute(Svg("x"), Length(x - half)), new XAttribute(Svg("y"), Length(y - half)),
@@ -143,23 +183,13 @@ sealed partial class OdfShapeWriter
                 grows ? new XAttribute(OdfNs.Fo + "min-height", Length(height + thick)) : null, content)), shape, first: false);
     });
 
-    /// <summary>A shape whose text holds more than a shape's may: the shape, and over it a frame with the text.</summary>
-    XElement? Covered(XElement shape, ShapeLook look, TextRenderer.Looks words, List<XElement> content, XElement properties, XElement geometry) => Together(shape, () =>
+    /// <summary>What of the room at the bottom of a shape is the one below its last paragraph, as the paragraph's own words say it too.</summary>
+    static XAttribute? Rest(TextRenderer.Looks words) => words.Attribute(Docx.Wml.Own + "after") is { } rest ? new XAttribute(Docx.Wml.W + "after", rest) : null;
+
+    /// <summary>Gives the tables in a shape the names LibreOffice has for them: the standard has none there.</summary>
+    static void Extended(List<XElement> content)
     {
-        const double Px = 9525;
-        var (left, top, right, bottom) = (look.Drawn.TextLeft * Px, look.Drawn.TextTop * Px, look.Drawn.TextRight * Px, look.Drawn.TextBottom * Px);
-        if (right - left < Px || bottom - top < Px)
-            (left, top, right, bottom) = (0, 0, look.Box.W, look.Box.H);
-        // The middle of the text turns about the middle of the shape.
-        var (dx, dy) = ((left + right) / 2 - look.Box.W / 2, (top + bottom) / 2 - look.Box.H / 2);
-        var (sin, cos) = Math.SinCos(look.Turn * Math.PI / 180);
-        var (x, y) = (look.Box.X + look.Box.W / 2 + dx * cos - dy * sin, look.Box.Y + look.Box.H / 2 + dx * sin + dy * cos);
-        var over = new XElement(OdfNs.Style + "graphic-properties", new XAttribute(Draw("fill"), "none"), new XAttribute(Draw("stroke"), "none"), Body(words, frame: true));
-        return
-        [
-            new XElement(Draw("custom-shape"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", properties)), Place(look.Box, look.Turn), geometry),
-            new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", over, Direction(words))), Place((x - (right - left) / 2, y - (bottom - top) / 2, right - left, bottom - top), look.Turn),
-                new XElement(Draw("text-box"), content)),
-        ];
-    });
+        foreach (var element in content.SelectMany(e => e.DescendantsAndSelf()).Where(e => e.Name.Namespace == OdfNs.Table).ToList())
+            element.Name = OdfNs.Loext + element.Name.LocalName;
+    }
 }

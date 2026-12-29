@@ -280,7 +280,7 @@ sealed partial class OdtWriter
                 // The level's indents stand over those of the style, unless the style is in a list itself and says its own.
                 below = named.Indented && (named.Listed != null || named.Outlined) ? below.Where(part => part != Indent) : below.With(writer.IndentsOf(num, at));
             }
-            writer.CharacterIndents(format, direct.Style);
+            writer.OwnUnits(format, direct.Style);
             if (format.FirstLineChars is { } characters && characters != 0 && p.Descendants(W + "r").FirstOrDefault(r => r.Elements(W + "t").Any(t => t.Value.Length > 0)) is { } run
                 && writer.LooksOf(styleId, run.Child("rPr"), tableRun).Format is { Size: { } size } letter)
                 format.ApplyCharacterUnits(styles.Run(styles.DefaultParagraphStyle, null, null).Size ?? 10, size + (letter.Spacing ?? 0) * (writer.context.Profile.BalanceSpaces ? 2 : 1));
@@ -325,6 +325,12 @@ sealed partial class OdtWriter
 
         /// <summary>What the paragraph written last has below it, in points: Word takes it off what stands above the next at the top of a page.</summary>
         double lower;
+
+        /// <summary>
+        /// Whether the room below the last paragraph of a box is said as the box's own: LibreOffice leaves it out where the text stands in the middle or
+        /// at the bottom, Word counts it (measured).
+        /// </summary>
+        public bool Settles { get; init; }
 
         /// <summary>The automatic style of a paragraph, or the name of its common one where that says it all.</summary>
         string Styled(Look look, OdfSaid said, params XObject?[] own)
@@ -414,6 +420,10 @@ sealed partial class OdtWriter
                 said = Without(said, "above", new XAttribute(Fo("margin-top"), Points(apart)));
             (parted, flowed) = (null, true);
             lower = OdfUnits.Points((string?)said.Said("below", Fo("margin-bottom"))) ?? 0;
+            if (Settles && lower > 0.01 && last.Parent?.Name == W + "txbxContent" && !last.ElementsAfterSelf().Any(e => e.Name.LocalName is "p" or "tbl" or "sdt"))
+            {
+                said = Without(said, "below", new XAttribute(Fo("margin-bottom"), "0pt"), new XAttribute(W + "after", (int)Math.Round(lower * 20)));
+            }
             if (line.Stops is { } stops)
                 said = Without(said, "tabs", writer.Stops(stops));
             var own = new List<XObject?>();

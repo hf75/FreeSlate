@@ -186,21 +186,40 @@ sealed partial class OdfPresentation
         var strict = drawn || !document.ByOffice && !document.Ours;
         var sides = strict ? styles.Chain(StyleOf(shape, sheet.Master) ?? styles.Below).Append(styles.Default("graphic")).Select(s => s?.Element.Element(OdfNs.Style + "graphic-properties")).ToList() : [];
         string? Kept(string side) => strict ? sides.Select(s => (string?)s?.Attribute(OdfNs.Fo + ("padding-" + side))).FirstOrDefault(s => s != null) : look[OdfNs.Fo + ("padding-" + side)];
-        XAttribute Inset(string name, string side, double otherwise, double more) => new(name, OdfUnits.Emu((OdfUnits.Points(Kept(side)) ?? (strict ? 0 : otherwise)) + more));
+        // In our own files the room below the last paragraph of a text is among that of the shape.
+        var rest = document.Ours && OdfUnits.Whole(look[Docx.Wml.W + "after"]) is { } ended ? ended / 20.0 : 0;
+        // Words of a shape that are a frame of the text stand without regard to the line around it (measured with LibreOffice), where Word keeps them away by half its width.
+        var apart = silent && !document.ByOffice && shape.Name.LocalName == "custom-shape" && StyleOf(shape, sheet.Master)?.Parent == "Frame";
+        var edge = apart && look[OdfNs.Draw + "stroke"] != "none" ? Math.Max(0, OdfUnits.Points(look[OdfNs.Svg + "stroke-width"]) ?? 0) / 2 : 0;
         var mode = look[OdfNs.Loext + "writing-mode"] ?? look[OdfNs.Style + "writing-mode"] ?? (StyleOf(shape, sheet.Master) is { } own ? LookOf(own, "paragraph")[OdfNs.Style + "writing-mode"] : null) ?? styles.Look("paragraph", Said(shape, "text-style-name"), "paragraph", sheet.Master)[OdfNs.Style + "writing-mode"];
+        var direction = mode switch { "tb-rl" or "tb" => "eaVert", "tb-lr" => "mongolianVert", "sideways-rl" or "tb-rl90" => "vert", "sideways-lr" or "bt-lr" => "vert270", _ => "horz" };
+        var paddings = OdfShapeWriter.Sides(document.ByOffice ? null : direction, apart);
+        XAttribute Inset(string name, double otherwise, double more)
+        {
+            var side = name == paddings.Left ? "left" : name == paddings.Top ? "top" : name == paddings.Right ? "right" : "bottom";
+            return new(name, OdfUnits.Emu((OdfUnits.Points(Kept(side)) ?? (strict ? 0 : otherwise)) + more - edge));
+        }
         // Frames of text break their lines whatever is said of it, but those that grow with their text; other shapes as they say. Office asks its own property alone.
         var frame = shape.Element(OdfNs.Draw + "text-box") != null;
         // In texts only frames and custom shapes break lines at all: the words of a rectangle or an ellipse run on (measured with LibreOffice).
         var single = drawn && !frame && custom == null || (document.ByOffice || !frame ? look[OdfNs.Fo + "wrap-option"] == "no-wrap" : look[OdfNs.Draw + "auto-grow-width"] == "true");
         // How the lines stand in the block is the paragraphs' affair; where the block stands is said by Office's files as the first paragraph's.
-        var centered = !document.ByOffice && look[OdfNs.Draw + "textarea-horizontal-align"] == "center";
+        var (level, stands) = (look[OdfNs.Draw + "textarea-horizontal-align"], look[OdfNs.Draw + "textarea-vertical-align"]);
+        var centered = !document.ByOffice && level == "center";
+        var anchor = stands switch { "middle" => "ctr", "bottom" => "b", "justify" => "just", _ => "t" };
+        // Of turned lines the first stands at the right, and that is where a text is said to stand that begins there: always in Office's files, elsewhere where the
+        // lines run down without their letters being turned (measured with both).
+        if (!apart && (document.ByOffice ? !silent && direction != "horz" : direction == "eaVert"))
+            (anchor, centered) = (level switch { "center" => "ctr", "left" or "justify" => "b", _ => "t" }, stands == "middle");
         var warped = custom is { TextPath: true };
         var body = new XElement(A + "bodyPr",
-            custom != null && Math.Abs(custom.TextTurn % 360) > 0.01 ? new XAttribute("rot", (long)Math.Round(custom.TextTurn * 60000)) : null,
-            new XAttribute("vert", mode switch { "tb-rl" or "tb" => "eaVert", "tb-lr" => "mongolianVert", "sideways-rl" or "tb-rl90" => "vert", "sideways-lr" or "bt-lr" => "vert270", _ => "horz" }),
+            custom is { Upright: true } ? new XAttribute("upright", 1)
+                : custom != null && Math.Abs(custom.TextTurn % 360) > 0.01 ? new XAttribute("rot", (long)Math.Round(custom.TextTurn * (custom.FlipH != custom.FlipV || custom.Mirrored ? 60000 : -60000))) : null,
+            !silent && look[OdfNs.Style + "overflow-behavior"] == "clip" ? new XAttribute("vertOverflow", "clip") : null,
+            new XAttribute("vert", direction),
             new XAttribute("wrap", single && !warped ? "none" : "square"),
-            Inset("lIns", "left", 7.0866, moved.Left), Inset("tIns", "top", 3.5433, moved.Top), Inset("rIns", "right", 7.0866, moved.Right), Inset("bIns", "bottom", 3.5433, moved.Bottom),
-            new XAttribute("anchor", look[OdfNs.Draw + "textarea-vertical-align"] switch { "middle" => "ctr", "bottom" => "b", "justify" => "just", _ => "t" }), new XAttribute("anchorCtr", centered ? 1 : 0));
+            Inset("lIns", 7.0866, moved.Left), Inset("tIns", 3.5433, moved.Top), Inset("rIns", 7.0866, moved.Right), Inset("bIns", 3.5433, moved.Bottom - rest),
+            new XAttribute("anchor", anchor), new XAttribute("anchorCtr", centered ? 1 : 0));
         if (look.Child(OdfNs.Style + "columns") is { } columns && OdfUnits.Whole((string?)columns.Attribute(OdfNs.Fo + "column-count")) is > 1 and var count)
             body.Add(new XAttribute("numCol", Math.Min(count, 16)), new XAttribute("spcCol", OdfUnits.Emu(OdfUnits.Points((string?)columns.Attribute(OdfNs.Fo + "column-gap")) ?? 0)));
         if (warped)
@@ -417,6 +436,9 @@ sealed partial class OdfPresentation
                             var box = custom.TextBox();
                             if (custom.Mirrored && box is var (l, t, r, b))
                                 box = (place.Width - r, t, place.Width - l, b);
+                            // The room of words that stand upright in a shape on its side is written the other way round (see OdfShapeWriter.Turned).
+                            if (custom.Upright && (place.Turn % 180 + 180) % 180 is >= 45 and < 135 && box is var (from, above, to, below))
+                                box = ((from + to - below + above) / 2, (above + below - to + from) / 2, (from + to + below - above) / 2, (above + below + to - from) / 2);
                             moved = Moved(geometry, box, place);
                             if (custom.Mirrored)
                                 moved = (moved.Right, moved.Top, moved.Left, moved.Bottom);
@@ -648,14 +670,18 @@ sealed partial class OdfPresentation
     XElement? Group(XElement group, Sheet sheet, XElement? click)
     {
         var names = Named(group, sheet, "Group", click);
-        var shapes = Shapes(group.Elements(), sheet, null).ToList();
-        return shapes.Count == 0 ? null : Grouped(names, shapes);
+        // What our own files have in it only for the room it takes in its line is none of its shapes.
+        var room = group.Elements().FirstOrDefault(e => e.Attribute(Docx.Wml.Own + "extent") != null);
+        var shapes = Shapes(group.Elements().Where(e => e != room), sheet, null).ToList();
+        return shapes.Count == 0 ? null : Grouped(names, shapes, room != null ? OdfPlace.Of(room) : null);
     }
 
-    /// <summary>Shapes as one group, whose box is the one around them.</summary>
-    static XElement Grouped(XElement names, List<XElement> shapes)
+    /// <summary>Shapes as one group, whose box is the one around them, or a larger one that is given.</summary>
+    static XElement Grouped(XElement names, List<XElement> shapes, OdfPlace? room = null)
     {
-        var (left, top, right, bottom) = (double.MaxValue, double.MaxValue, double.MinValue, double.MinValue);
+        var (left, top, right, bottom) = room is { } whole
+            ? (whole.X * OdfUnits.EmuPerPoint, whole.Y * OdfUnits.EmuPerPoint, (whole.X + whole.Width) * OdfUnits.EmuPerPoint, (whole.Y + whole.Height) * OdfUnits.EmuPerPoint)
+            : (double.MaxValue, double.MaxValue, double.MinValue, double.MinValue);
         foreach (var shape in shapes)
         {
             if (((shape.Element(P + "spPr") ?? shape.Element(P + "grpSpPr"))?.Element(A + "xfrm") ?? shape.Element(P + "xfrm")) is not { } transform)

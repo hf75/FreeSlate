@@ -251,7 +251,6 @@ sealed partial class OdfShapeWriter
         var line = look.Preset != null && Lines.Contains(look.Preset);
         var words = sheet.Renderer.TextOf(look, sheet.Held);
         var told = shape.Annotation<Told>()?.Content;
-        told?.ForEach(OdfTextWriter.Inward);
         var speaks = told != null ? told.Any(e => e.HasElements || e.Value.Length > 0) : words != null && words.Holder.Descendants().Any(e => e.Name == Ns.A + "t" && e.Value.Length > 0 || e.Name == Ns.A + "fld" || e.Name == Equations.Equation.A14 + "m");
         if (line && !speaks || shape.Name.LocalName == "cxnSp" && look.Preset != null && (look.Preset.StartsWith("bentConnector", StringComparison.Ordinal) || look.Preset.StartsWith("curvedConnector", StringComparison.Ordinal)))
         {
@@ -268,24 +267,32 @@ sealed partial class OdfShapeWriter
         var single = words?.Attribute("wrap") == "none";
         var grows = words?.Element("noAutofit", "normAutofit", "spAutoFit")?.Name.LocalName == "spAutoFit";
         // A frame whose lines do not break takes their width everywhere but in Office: only one that has it anyhow is a frame.
-        var frame = plain && words != null && (held || shape.Element(Ns.P + "nvSpPr")?.Element(Ns.P + "cNvSpPr").Bool("txBox") == true && !(single && !grows)) && Turned(shape, words, look) is null;
+        // Nor has a frame lines that run up, or down with the letters turned that would stand upright there.
+        var turned = words?.Attribute("vert") is "vert270" || words?.Attribute("vert") == "vert" && words.Holder.Value.EnumerateRunes().Any(r => FreeSlate.Text.Scripts.Upright(r.Value));
+        var frame = plain && words != null && (held || shape.Element(Ns.P + "nvSpPr")?.Element(Ns.P + "cNvSpPr").Bool("txBox") == true && !(single && !grows) && !turned) && Turned(shape, words, look) is null;
+        var direction = words != null ? Direction(words, frame) : null;
+        var (box, turn) = words != null && !frame ? Turned(shape, words, look) ?? (null, 0) : (null, 0);
+        // The words of a shape in a text are a frame of that text to LibreOffice, where the style says so: tables, pictures, fields, the signs of lists and what the
+        // common styles say are seen in no other. They stand upright there whatever becomes of the shape.
+        var apart = told != null && speaks && (told.Exists(Holds) || Math.Abs(Math.IEEERemainder(look.Turn + turn, 360)) < 0.01 && (!Adrift || told.Exists(e => e.DescendantsAndSelf(OdfNs.Text + "list").Any())));
+        if (!apart)
+            told?.ForEach(Alone);
         var properties = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(line ? Fill.None : look.Fill, width, height, look.Turn, look.Mirrored), paint.Line(look.Outline, ends || line),
-            OdfPaintWriter.Effects(look.Effects, colors, look.Turn, look.Mirrored), words != null ? Body(words, frame, Unseen(shape, look), Spare(shape)) : null, words != null ? Upright(words.Attribute("vert")) : null, Decorative(shape));
-        var direction = words != null ? Direction(words) : null;
-        if (frame)
+            OdfPaintWriter.Effects(look.Effects, colors, look.Turn, look.Mirrored), words != null ? Body(words, frame, Kept(shape, look, apart), Spare(shape), apart, cut: told != null && !apart) : null, words != null ? Upright(words.Attribute("vert")) : null, Decorative(shape));
+        if (frame && !apart)
         {
             var said = Styled(shape, empty: !speaks && !sheet.Pattern && held, properties, direction);
             return Named(new XElement(Draw("frame"), said, Place(look.Box, look.Turn), Scale(words!), new XElement(Draw("text-box"), told ?? Words(shape, words!))), shape, first: false);
         }
-        var (box, turn) = words != null ? Turned(shape, words, look) ?? (null, 0) : (null, 0);
         properties.Add(OdfSolidWriter.Sides(look.Solid, colors));
         var geometry = OdfGeometryWriter.Write(look, box, turn);
+        if (words?.Attribute("upright") is "1" or "true")
+            geometry.Add(new XAttribute(Docx.Wml.Own + "upright", 1));
         OdfSolidWriter.Deepen(geometry, look.Scene, look.Solid, colors);
-        // The words of a shape are paragraphs and lists; whatever else stands in them stands in a frame over it.
-        if (told?.Any(e => e.DescendantsAndSelf().Any(d => d.Name.Namespace == OdfNs.Table || d.Name.Namespace == OdfNs.Draw || d.Name == OdfNs.Text + "note")) == true)
-            return Covered(shape, look, words!, told, properties, geometry);
-        return Named(new XElement(Draw("custom-shape"), Styled(shape, empty: false, properties, direction), Place(look.Box, look.Turn), words != null ? Scale(words) : null, words != null ? told ?? Words(shape, words) : null,
-            geometry), shape, first: true);
+        if (apart)
+            Extended(told!);
+        return Named(new XElement(Draw("custom-shape"), Styled(shape, empty: false, apart ? Real : null, properties, direction), Place(look.Box, look.Turn), words != null ? Scale(words) : null,
+            words != null ? told ?? Words(shape, words) : null, geometry), shape, first: true);
     }
 
     /// <summary>What a paragraph of a shape is called by the effects on it.</summary>
@@ -307,31 +314,46 @@ sealed partial class OdfShapeWriter
         return result;
     }
 
-    /// <summary>Where a text stands that has a place or a turn of its own: its box in thousandths of a point of the shape, and its turn; null for one that has neither.</summary>
+    /// <summary>
+    /// Where a text stands that has a place or a turn of its own: its box in thousandths of a point of the shape, and how far it is turned in it as it is seen, clockwise;
+    /// null for one that has neither.
+    /// </summary>
     static ((double, double, double, double)? Box, double Turn)? Turned(XElement shape, TextRenderer.Looks words, ShapeLook look)
     {
-        var turn = (long.TryParse(words.Attribute("rot"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var rot) ? rot / 60000.0 : 0) - (words.Attribute("upright") is "1" or "true" ? look.Turn : 0);
+        // In a shape that is mirrored a text turns the other way round, as the slide renderer has it. One that stands upright takes the turn of the shape back, and
+        // where that lies on its side its room lies the other way round in it (see SlideRenderer).
+        var sense = look.Mirrored ? -1 : 1;
+        var upright = words.Attribute("upright") is "1" or "true";
+        var turn = (long.TryParse(words.Attribute("rot"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var rot) ? rot / 60000.0 : 0) * sense - (upright ? look.Turn : 0);
+        if (upright && (look.Turn % 180 + 180) % 180 is >= 45 and < 135)
+        {
+            var (across, down) = ((look.Drawn.TextLeft + look.Drawn.TextRight) / 2 * 750, (look.Drawn.TextTop + look.Drawn.TextBottom) / 2 * 750);
+            var (wide, high) = ((look.Drawn.TextBottom - look.Drawn.TextTop) / 2 * 750, (look.Drawn.TextRight - look.Drawn.TextLeft) / 2 * 750);
+            return ((across - wide, down - high, across + wide, down + high), turn);
+        }
         if (shape.Element(Ns.P + "txXfrm") is not { } own || own.Element(Ns.A + "ext") is not { } size || own.Element(Ns.A + "off") is not { } at || shape.Element(Ns.P + "spPr")?.Element(Ns.A + "xfrm") is not { } stands
             || stands.Element(Ns.A + "off") is not { } corner || stands.Element(Ns.A + "ext") is not { } extent)
             return turn != 0 ? (null, turn) : null;
         // The words of a diagram's shape have a box beside the shape's, in the same coordinates.
-        var scale = extent.Long("cx") is > 0 and var across ? look.Box.W / across : 1;
+        var scale = extent.Long("cx") is > 0 and var whole ? look.Box.W / whole : 1;
         var (w, h) = ((size.Long("cx") ?? 0) * scale, (size.Long("cy") ?? 0) * scale);
         var (dx, dy) = (((at.Long("x") ?? 0) + (size.Long("cx") ?? 0) / 2.0 - (corner.Long("x") ?? 0) - (extent.Long("cx") ?? 0) / 2.0) * scale,
             ((at.Long("y") ?? 0) + (size.Long("cy") ?? 0) / 2.0 - (corner.Long("y") ?? 0) - (extent.Long("cy") ?? 0) / 2.0) * scale);
         var (sin, cos) = Math.SinCos(-(stands.Long("rot") ?? 0) / 60000.0 * Math.PI / 180);
         var (x, y) = (look.Box.W / 2 + dx * cos - dy * sin, look.Box.H / 2 + dx * sin + dy * cos);
-        return (((x - w / 2) / 12.7, (y - h / 2) / 12.7, (x + w / 2) / 12.7, (y + h / 2) / 12.7), turn + (own.Long("rot") ?? 0) / 60000.0);
+        return (((x - w / 2) / 12.7, (y - h / 2) / 12.7, (x + w / 2) / 12.7, (y + h / 2) / 12.7), turn + (own.Long("rot") ?? 0) / 60000.0 * sense);
     }
 
     static XAttribute? Decorative(XElement shape) =>
         SlideRenderer.Identity(shape)?.Descendants().FirstOrDefault(e => e.Name.LocalName == "decorative").Bool("val") == true ? new XAttribute(OdfNs.Loext + "decorative", "true") : null;
 
     /// <summary>The way the lines run, where they do not run across, and how high they are: the shape's style says it as if it were its paragraphs'.</summary>
-    XElement? Direction(TextRenderer.Looks words)
+    /// <param name="frame">Whether it is a frame of text, whose lines LibreOffice turns by the common word alone, and only to run down (measured).</param>
+    XElement? Direction(TextRenderer.Looks words, bool frame = false)
     {
         XAttribute[] runs = words.Attribute("vert") switch
         {
+            "vert" when frame => [new XAttribute(OdfNs.Style + "writing-mode", "tb-rl"), new XAttribute(OdfNs.Loext + "writing-mode", "tb-rl90")],
             "vert" => [new XAttribute(OdfNs.Style + "writing-mode", "sideways-rl"), new XAttribute(OdfNs.Loext + "writing-mode", "tb-rl90")],
             "vert270" => [new XAttribute(OdfNs.Style + "writing-mode", "sideways-lr"), new XAttribute(OdfNs.Loext + "writing-mode", "bt-lr")],
             "eaVert" or "wordArtVert" or "wordArtVertRtl" => [new XAttribute(OdfNs.Style + "writing-mode", "tb-rl")],
@@ -354,31 +376,70 @@ sealed partial class OdfShapeWriter
             yield return new XAttribute(Ns.A + "lnSpcReduction", closer);
     }
 
-    /// <summary>Half the width of a line around a shape of Word's that is not drawn: Word keeps its text away from it all the same.</summary>
-    static double Unseen(XElement shape, ShapeLook look) =>
-        look.Outline is { Visible: false, WidthEmu: > 0 and var width } && shape.Annotation<Docx.Drawings.Shaped>() != null
+    /// <summary>
+    /// Half the width of the line around a shape of Word's, by which Word keeps its text away from it, drawn or not. LibreOffice does the same for lines that are drawn,
+    /// but where the words are a frame of the text (measured).
+    /// </summary>
+    static double Kept(XElement shape, ShapeLook look, bool apart) =>
+        look.Outline is { WidthEmu: > 0 and var width } line && (apart || !line.Visible) && shape.Annotation<Docx.Drawings.Shaped>() != null
         && (shape.Element(Ns.P + "spPr")?.Element(Ns.A + "ln")?.Attribute("w") != null || shape.Element(Ns.P + "style")?.Element(Ns.A + "lnRef").Int("idx") is > 0) ? width / OdfUnits.EmuPerPoint / 2 : 0;
 
     /// <summary>How much wider the words of a diagram may be: their size is chosen so that they just fit, by letters as wide as they are, not as a printer sets them.</summary>
     static double Spare(XElement shape) => shape.Name.LocalName == "sp" && shape.Name.Namespace != Ns.P ? 0.25 : 0;
 
+    /// <summary>
+    /// The insets of a text by the padding that holds each, for its left, top, right and bottom. LibreOffice counts the sides from the text, whose left is where its
+    /// lines begin, also where they run down or up; where they run up in a frame of a text that is their end (measured). Office counts them from the page.
+    /// </summary>
+    /// <param name="apart">Whether the words are a frame of a text.</param>
+    public static (string Left, string Top, string Right, string Bottom) Sides(string? direction, bool apart) => direction switch
+    {
+        "vert" or "eaVert" or "wordArtVert" or "wordArtVertRtl" => ("tIns", "rIns", "bIns", "lIns"),
+        "vert270" when !apart => ("bIns", "lIns", "tIns", "rIns"),
+        "vert270" or "mongolianVert" => ("tIns", "lIns", "bIns", "rIns"),
+        _ => ("lIns", "tIns", "rIns", "bIns"),
+    };
+
+    static double Inset(TextRenderer.Looks words, string name) => words.Inset(name, name is "lIns" or "rIns" ? 91440 : 45720);
+
     /// <summary>How a text stands in its shape.</summary>
     /// <param name="frame">Whether the shape is a frame, whose lines break unless it grows with them.</param>
     /// <param name="more">How much further from its edges it stands.</param>
     /// <param name="spare">How much its lines may go beyond that on either side.</param>
-    public static IEnumerable<XObject> Body(TextRenderer.Looks words, bool frame, double more = 0, double spare = 0)
+    /// <param name="apart">Whether the words are a frame of the text the shape is in.</param>
+    /// <param name="cut">Whether what finds no room is not shown, though the shape does not say so: Word's do so all.</param>
+    public static IEnumerable<XObject> Body(TextRenderer.Looks words, bool frame, double more = 0, double spare = 0, bool apart = false, bool cut = false)
     {
-        XAttribute Room(string side, string name, long otherwise, double less = 0) => new(OdfNs.Fo + ("padding-" + side), OdfUnits.Text(Math.Max(Math.Min(0, words.Inset(name, otherwise)), words.Inset(name, otherwise) + more - less)) + "pt");
-        yield return Room("left", "lIns", 91440, spare);
-        yield return Room("right", "rIns", 91440, spare);
-        yield return Room("top", "tIns", 45720);
-        yield return Room("bottom", "bIns", 45720);
-        yield return new XAttribute(Draw("textarea-vertical-align"), words.Attribute("anchor") switch { "ctr" => "middle", "b" => "bottom", "just" or "dist" => "justify", _ => "top" });
+        var (left, top, right, bottom) = Sides(words.Attribute("vert"), apart);
+        XAttribute Room(string side, string name, double less = 0)
+        {
+            var inset = Inset(words, name);
+            return new(OdfNs.Fo + ("padding-" + side), OdfUnits.Text(Math.Max(Math.Min(0, inset), inset + more - less)) + "pt");
+        }
+        yield return Room("left", left, spare);
+        yield return Room("right", right, spare);
+        yield return Room("top", top);
+        yield return Room("bottom", bottom);
+        if (Rest(words) is { } rest)
+            yield return rest;
         var single = words.Attribute("wrap") == "none";
-        yield return new XAttribute(Draw("textarea-horizontal-align"), words.Attribute("anchorCtr") is "1" or "true" ? "center"
-            : !single ? "justify" : words.Paragraphs().FirstOrDefault()?.Attribute("algn") switch { "ctr" => "center", "r" => "right", _ => "left" });
+        var (anchor, central, along) = (words.Attribute("anchor"), words.Attribute("anchorCtr") is "1" or "true", single ? words.Paragraphs().FirstOrDefault()?.Attribute("algn") : null);
+        if (!apart && words.Attribute("vert") is "eaVert" or "wordArtVert" or "wordArtVertRtl")
+        {
+            // Lines that run down without their letters being turned: the first stands at the right, and the words go by the shape, not by the text (measured).
+            yield return new XAttribute(Draw("textarea-vertical-align"), central ? "middle" : !single ? "justify" : along switch { "ctr" => "middle", "r" => "bottom", _ => "top" });
+            yield return new XAttribute(Draw("textarea-horizontal-align"), anchor switch { "ctr" => "center", "b" => "left", _ => "right" });
+        }
+        else
+        {
+            yield return new XAttribute(Draw("textarea-vertical-align"), anchor switch { "ctr" => "middle", "b" => "bottom", "just" or "dist" => "justify", _ => "top" });
+            yield return new XAttribute(Draw("textarea-horizontal-align"), central ? "center" : !single ? "justify" : along switch { "ctr" => "center", "r" => "right", _ => "left" });
+        }
         yield return new XAttribute(OdfNs.Fo + "wrap-option", single ? "no-wrap" : "wrap");
         var fit = words.Element("noAutofit", "normAutofit", "spAutoFit")?.Name.LocalName;
+        // Lines that find no room are not shown then, the first standing at the top whatever is said of it (measured).
+        if (words.Attribute("vertOverflow") is "clip" or "ellipsis" || cut && fit != "spAutoFit")
+            yield return new XAttribute(OdfNs.Style + "overflow-behavior", "clip");
         yield return new XAttribute(Draw("auto-grow-height"), fit == "spAutoFit" ? "true" : "false");
         if (fit == "spAutoFit" && long.TryParse(words.Attribute(Docx.Wml.Own + "least"), out var least))
             yield return new XAttribute(OdfNs.Fo + "min-height", OdfUnits.PointText(least / OdfUnits.EmuPerPoint));

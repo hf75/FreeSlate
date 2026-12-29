@@ -137,7 +137,12 @@ sealed partial class OdfWords
                 {
                     // Word's text turns with its shape, by quarters against it, or stands level.
                     body.SetAttributeValue("rot", null);
-                    var whole = turn + ((double?)shape.Element(P + "spPr")?.Element(A + "xfrm")?.Attribute("rot") ?? 0) / 60000;
+                    // In one that is mirrored it turns the other way round, and with one turned over it stands on its head.
+                    var stands = shape.Element(P + "spPr")?.Element(A + "xfrm");
+                    var (flipH, flipV) = (stands.Bool("flipH") == true, stands.Bool("flipV") == true);
+                    if (flipH != flipV)
+                        turn = -turn;
+                    var whole = turn + ((double?)stands?.Attribute("rot") ?? 0) / 60000 + (flipV ? 180 : 0);
                     static bool Near(double angle, double wanted) => Math.Abs(((angle - wanted) % 360 + 540) % 360 - 180) < 1;
                     if (Near(whole, 0) && !Near(turn, 0))
                         body.SetAttributeValue("upright", 1);
@@ -246,7 +251,7 @@ sealed partial class OdfWords
         if (body.Annotation<OdfPresentation.Speech>() is { } speech)
         {
             var (source, holder) = speech;
-            if (!holder.Elements().Any(e => e.Name == Text("list") || (e.Name == Text("p") || e.Name == Text("h")) && (e.Value.Length > 0 || e.HasElements)))
+            if (!holder.Elements().Any(e => e.Name == Text("list") || e.Name == OdfNs.Table + "table" || (e.Name == Text("p") || e.Name == Text("h")) && (e.Value.Length > 0 || e.HasElements)))
                 return null;
             double Extent(string name) => ((double?)shape.Element(P + "spPr")?.Element(A + "xfrm")?.Element(A + "ext")?.Attribute(name) ?? 0) / 12700;
             var across = Extent("cx");
@@ -587,11 +592,17 @@ sealed partial class OdfWords
         var height = at.Height > 0 ? at.Height : least ?? 20;
         if (least is { } low && low > height)
             height = low;
-        double Padded(string side) => Padding(look, side);
+        double Padded(string side) => side == "bottom" && document.Ours && OdfUnits.Whole(look[W + "after"]) is { } rest ? Math.Max(0, Padding(look, side) - rest / 20.0) : Padding(look, side);
         double Thick(int side) => edges[side]?.Width ?? 0;
         // Office's own lines run along the edge of the box, and the paddings begin there.
         double Inner(string side, int at) => Padded(side) + (byOffice ? 0 : Thick(at));
-        var insets = (Left: Inner("left", 0), Top: Inner("top", 1), Right: Inner("right", 2), Bottom: Inner("bottom", 3));
+        var direction = (look[OdfNs.Loext + "writing-mode"] ?? look[Style("writing-mode")]) switch
+        {
+            "tb-rl" or "tb" => "eaVert", "tb-lr" => "mongolianVert", "bt-lr" or "sideways-lr" => "vert270", "tb-rl90" or "sideways-rl" => "vert", _ => "horz",
+        };
+        var paddings = OdfShapeWriter.Sides(byOffice ? null : direction, apart: true);
+        string Side(string inset) => inset == paddings.Left ? "left" : inset == paddings.Top ? "top" : inset == paddings.Right ? "right" : "bottom";
+        var insets = (Left: Inner(Side("lIns"), 0), Top: Inner(Side("tIns"), 1), Right: Inner(Side("rIns"), 2), Bottom: Inner(Side("bIns"), 3));
         // Word's paddings begin at the inner edge of the shape's line, whether it is drawn round it or not.
         var beyond = byOffice ? 0 : (edges.FirstOrDefault(e => e != null)?.Width ?? 0) / 2;
         var room = Math.Max(5, width - insets.Left - insets.Right);
@@ -634,15 +645,14 @@ sealed partial class OdfWords
         var properties = new XElement(Wps + "spPr", geometry, fill, line is { } drawnLine ? drawnLine.Line() : new XElement(A + "ln", new XElement(A + "noFill")), Shadow(look) ?? paint.Effects(look));
 
         var chain = Chain(frame);
-        var mode = look[OdfNs.Loext + "writing-mode"] ?? look[Style("writing-mode")];
-        var upright = mode is "tb-rl" or "tb" or "tb-lr" or "bt-lr" or "sideways-lr" or "tb-rl90" or "sideways-rl";
+        var upright = direction != "horz";
         var grows = least != null || slim != null;
         // A box lower than it is said to be at least stays as high as that; Word's would shrink to its text.
         var tall = grows && (chain == null) && (slim != null || Estimated(story.Result, room) + insets.Top + insets.Bottom > height * 0.8);
         long Inset(double inset) => OdfUnits.Emu(inset - half - beyond);
         var columns = look.Child(Style("columns"));
         var count = OdfUnits.Whole((string?)columns?.Attribute(Fo("column-count"))) ?? 1;
-        var body = new XElement(Wps + "bodyPr", new XAttribute("rot", 0), new XAttribute("vert", mode switch { "tb-rl" or "tb" => "eaVert", "tb-lr" => "mongolianVert", "bt-lr" or "sideways-lr" => "vert270", "tb-rl90" or "sideways-rl" => "vert", _ => "horz" }),
+        var body = new XElement(Wps + "bodyPr", new XAttribute("rot", 0), new XAttribute("vert", direction),
             new XAttribute("wrap", slim != null ? "none" : "square"), new XAttribute("lIns", Inset(insets.Left)), new XAttribute("tIns", Inset(insets.Top)), new XAttribute("rIns", Inset(insets.Right)), new XAttribute("bIns", Inset(insets.Bottom)),
             grows && chain == null && !byOffice && !upright ? new XAttribute(Wml.Own + "least", OdfUnits.Emu(Math.Max(0, (least ?? 0) - 2 * half))) : null,
             slim != null && !byOffice ? new XAttribute(Wml.Own + "leastWidth", OdfUnits.Emu(Math.Max(0, slim.Value - 2 * half))) : null,

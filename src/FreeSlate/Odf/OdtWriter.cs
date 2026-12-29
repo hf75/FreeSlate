@@ -230,7 +230,7 @@ sealed partial class OdtWriter
                 return known;
             var parent = style.BasedOn != null && style.BasedOn != style.Id && styles.Find(style.BasedOn) is { Type: "paragraph" } below && !styles.Chain(below.Id).Any(s => s.Id == style.Id) ? Paragraph(below) : null;
             var format = styles.Paragraph(style.Id, null);
-            CharacterIndents(format, style.Id);
+            OwnUnits(format, style.Id);
             var own = new ParagraphFormat();
             own.Apply(style.ParagraphProperties);
             var listed = LevelOf(format, style.Id) is { } level && ListOf(format.NumberingId) is { } ? (format.NumberingId!, level) : ((string, int)?)null;
@@ -239,7 +239,7 @@ sealed partial class OdtWriter
             {
                 // The level's own indents stand below those the style says beside its number.
                 format = styles.Paragraph(style.Id, null, said.ParagraphProperties, null, numberingUnderStyle: true);
-                CharacterIndents(format, style.Id);
+                OwnUnits(format, style.Id);
                 baseLines = baseLines.With(IndentsOf(num, at));
             }
             var (allLines, letters) = (Lines(format, listed: listed != null), Letters(styles.Run(style.Id, null, null)));
@@ -279,7 +279,8 @@ sealed partial class OdtWriter
                 (parent != null ? said.Less(LettersOf(style.BasedOn!)) : said).Element(Style("text-properties"))));
         }
         output.Common.Add(Defined("graphic", "Graphics", "Graphics"));
-        output.Common.Add(Defined("graphic", "Frame", "Frame"));
+        // Without an anchor there the words of a shape that stands in a centred line, or in a group in it, stay behind at its left in LibreOffice (measured).
+        output.Common.Add(Defined("graphic", "Frame", "Frame", new XElement(Style("graphic-properties"), new XAttribute(Text("anchor-type"), "paragraph"))));
         // Headings are numbered by lists of their own where they are: the outline itself counts nothing.
         output.Common.Add(new XElement(Text("outline-style"), new XAttribute(Style("name"), "Outline"), Enumerable.Range(1, 10).Select(level => new XElement(Text("outline-level-style"), new XAttribute(Text("level"), level),
             new XAttribute(Style("num-format"), ""), new XElement(Style("list-level-properties"), new XAttribute(Text("list-level-position-and-space-mode"), "label-alignment"),
@@ -300,8 +301,10 @@ sealed partial class OdtWriter
 
     XAttribute Hyphens(ParagraphFormat format) => new(Fo("hyphenate"), context.Settings.Child("autoHyphenation").OnOff() == true && format.SuppressAutoHyphens != true ? "true" : "false");
 
-    void CharacterIndents(ParagraphFormat format, string? styleId)
+    /// <summary>A paragraph's indents in characters and its spacing in lines in points.</summary>
+    void OwnUnits(ParagraphFormat format, string? styleId)
     {
+        format.ApplyLineUnits(ParagraphFormat.LineUnit(SectionAt?.Element));
         if (format.LeftChars is null or 0 && format.RightChars is null or 0 && format.FirstLineChars is null or 0)
             return;
         var normal = styles.Run(styles.DefaultParagraphStyle, null, null).Size ?? 10;

@@ -35,8 +35,9 @@ static class OdfGeometryWriter
             new XAttribute(Draw("type"), !look.Mirrored && look.Preset is "rect" ? "rectangle" : look.Preset is "ellipse" ? "ellipse" : "non-primitive"),
             new XAttribute(Draw("text-areas"), string.Join(' ', new[] { look.Mirrored ? Across(text.Item3) : text.Item1, text.Item2, look.Mirrored ? Across(text.Item1) : text.Item3, text.Item4 }.Select(N))),
             new XAttribute(Draw("enhanced-path"), Path(drawn, Across, shades: false)), shaded ? new XAttribute(OdfNs.DrawOoo + "enhanced-path", Path(drawn, Across, shades: true)) : null);
+        // Like that of a transform this angle counts against the clock.
         if (Math.Abs(turn % 360) > 0.001)
-            result.Add(new XAttribute(Draw("text-rotate-angle"), OdfUnits.Text(turn, 4)));
+            result.Add(new XAttribute(Draw("text-rotate-angle"), OdfUnits.Text(-turn, 4)));
         if (bends)
             return result;
         var sites = Sites(look);

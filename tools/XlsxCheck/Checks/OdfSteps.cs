@@ -146,7 +146,7 @@ public sealed class OdfSteps : SmallSteps
         {
             using var word = WordDocument.Open(document.ToArray(WordFormat.OpenXml));
             var written = word.ToArray(WordFormat.OpenDocument);
-            Is("links of a text", ("a>span>there", "span>here", "span>in a shape"),
+            Is("links of a text", ("a>span>there", "span>here", "p>span>in a shape"),
                 ("a>" + string.Join('|', Links(written).Split('|').Where(l => l.EndsWith("there", StringComparison.Ordinal)).Select(l => l[(l.IndexOf('>') + 1)..])), Links(written, "annotation"), Links(written, "custom-shape")));
         }
     }

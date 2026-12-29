@@ -226,13 +226,24 @@ sealed partial class OdtWriter
                     made = new XElement(Draw("a"), new XAttribute(OdfNs.XLink + "type", "simple"), new XAttribute(OdfNs.XLink + "href", to), made);
             }
             var held = shape.Name.LocalName == "pic" && look != null && OdfShapeWriter.Framing(look.Outline) is var (_, thick) ? thick / 2 : 0;
-            made ??= shapes.InText(shape, sheet, around => Stands(held, around));
+            // What of the shape its words do not take at its left and right, in points.
+            var (before, behind) = look is { Drawn: var drawn } ? (drawn.TextLeft * 0.75, width - drawn.TextRight * 0.75) : (0, 0);
+            shapes.Adrift = alone && turn == 0 && stands?.Aligned switch { null => 0, "left" or "inside" => before, "right" or "outside" => behind, _ => Math.Abs(before - behind) } > 1;
+            // A group in the line that begins below the top of its room is not shown at all by LibreOffice where that is much, and its words stand higher than their
+            // shapes (measured). So its room is one of its shapes, though not seen, as LibreOffice itself has it for a canvas.
+            var (offset, roomy) = (Drawings.EffectOffset(drawing), Drawings.Box(drawing));
+            var sunk = inline && !alone && !writer.marking && offset.Top + OdfShapeWriter.Top(shape, sheet) > 2;
+            made ??= shapes.InText(shape, sheet, around => Stands(held, sunk ? (-offset.Left, -offset.Top, roomy.Width - offset.Left, roomy.Height - offset.Top) : around));
+            shapes.Adrift = false;
             if (made == null)
                 return null;
 
             var frame = made;
             while (frame.Name == Draw("a") && frame.Elements().FirstOrDefault() is { } inner)
                 frame = inner;
+            if (sunk && frame.Elements().FirstOrDefault(e => e.Name.Namespace == OdfNs.Draw && e.Name.LocalName != "glue-point") is { } lowest)
+                lowest.AddBeforeSelf(new XElement(Draw("rect"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", new XElement(Style("graphic-properties"), new XAttribute(Draw("fill"), "none"), new XAttribute(Draw("stroke"), "none")))),
+                    new XAttribute(Svg("x"), Points(-offset.Left)), new XAttribute(Svg("y"), Points(-offset.Top)), new XAttribute(Svg("width"), Points(roomy.Width)), new XAttribute(Svg("height"), Points(roomy.Height)), new XAttribute(Wml.Own + "extent", "1")));
             writer.Hand(drawing, frame);
             if (inline)
             {
@@ -362,7 +373,10 @@ sealed partial class OdtWriter
                 var room = (string?)body?.Attribute("vert") is null or "horz" ? wide - left - right - Inset("lIns", 7.2) - Inset("rIns", 7.2) : high - top - bottom - Inset("tIns", 3.6) - Inset("bIns", 3.6);
                 if (OdfUnits.Whole((string?)body?.Attribute("numCol")) is > 1 and var columns)
                     room = (room - (columns - 1) * Inset("spcCol", 0)) / columns;
-                var flow = new Flow(writer, Part, FlowKind.Box, room, this);
+                var flow = new Flow(writer, Part, FlowKind.Box, room, this)
+                {
+                    Settles = !writer.marking && (string?)body?.Attribute("anchor") is "ctr" or "b" && (string?)body?.Attribute("vert") is null or "horz",
+                };
                 // Black is what letters without a color are anyway.
                 var outside = writer.ink;
                 writer.ink = writer.drawings.Colors.ResolveChild(source.Element(Drawings.Wps + "style")?.Element(Ns.A + "fontRef")) is { } color && color.R + color.G + color.B > 0.01 ? color : null;
@@ -370,10 +384,33 @@ sealed partial class OdtWriter
                     flow.Walk(content.Elements());
                 flow.Finish();
                 writer.ink = outside;
+                if (content != null && flow.Settles && (int)Math.Round(Below(source, content, body, wide, high) * 20) is > 0 and var rest)
+                {
+                    said.Elements().First().SetAttributeValue("bIns", OdfUnits.Emu(Inset("bIns", 3.6) + rest / 20.0));
+                    said.Elements().First().SetAttributeValue(Wml.Own + "after", rest);
+                }
                 said.Add(new XElement(Ns.A + "p"));
                 one.Add(said);
                 one.AddAnnotation(new OdfShapeWriter.Told([.. flow.Root.Elements()]));
             }
+        }
+
+        /// <summary>
+        /// The room below the last letters of a box whose text stands in the middle or at the bottom, in points: what the last line is higher than they are and
+        /// what its paragraph has below it. Word counts it as far as the box has room for it, and has longer texts begin at the top; LibreOffice does not count
+        /// it (measured with both).
+        /// </summary>
+        double Below(XElement source, XElement content, XElement? body, double wide, double high)
+        {
+            if (content.Elements().LastOrDefault()?.Name == W + "tbl")
+                return 0;
+            var (left, top, right, bottom) = TextBoxLayout.Insets(body, source, wide, high, writer.context.Theme);
+            var pitch = Kind is FlowKind.Body or FlowKind.Cell && writer.SectionAt is { } section ? Paginator.GridPitch(section) : null;
+            var (lines, _, _, height) = writer.Tables.Blocks(writer.Measured.Box(content), Math.Max(1, wide - left - right), new TextSettings { LinePitch = pitch }, new PageFields(1, "decimal", 0, 0));
+            if (lines.Count == 0)
+                return 0;
+            var letters = lines.Max(l => l.Top + l.Line.FitHeight);
+            return body != null && TextBoxLayout.Grows(body) ? height - letters : Math.Clamp(high - top - bottom - letters, 0, height - letters);
         }
 
         /// <summary>Words that bend along a path: they are those of a slide, which alone can.</summary>
