@@ -356,6 +356,17 @@ sealed partial class OdsReader
 
     // ---------------------------------------------------------------- conditional formats
 
+    /// <summary>How many rules the sheet read last has.</summary>
+    (Worksheet? Sheet, int Count) ruled;
+
+    /// <summary>Gives cells a rule behind those of the sheet that were read before.</summary>
+    void Give(Worksheet sheet, List<RangeRef> ranges, ConditionalRule rule)
+    {
+        var priority = (ruled.Sheet == sheet ? ruled.Count : 0) + 1;
+        sheet.AddConditionalFormat(ranges, rule, false, priority);
+        ruled = (sheet, priority);
+    }
+
     /// <summary>The conditions of the cells' styles, those of OpenDocument itself (style:map).</summary>
     void Maps(OdsSheet from, Worksheet sheet)
     {
@@ -393,7 +404,7 @@ sealed partial class OdsReader
                     else
                         return;
                     // The first condition that holds is the one that counts.
-                    sheet.AddConditionalFormat(ranges, rule with { Look = Look(map.ApplyStyle), StopIfTrue = true }, false);
+                    Give(sheet, ranges, rule with { Look = Look(map.ApplyStyle), StopIfTrue = true });
                 });
             }
         }
@@ -416,7 +427,7 @@ sealed partial class OdsReader
                 Try(() =>
                 {
                     if (Entry(entries[i], from, to) is { } rule)
-                        sheet.AddConditionalFormat(ranges, rule with { StopIfTrue = (string?)entries[i].Attribute(Docx.Wml.Own + "stop") is { } said ? said == "true" : more && rule.Look != null }, false);
+                        Give(sheet, ranges, rule with { StopIfTrue = (string?)entries[i].Attribute(Docx.Wml.Own + "stop") is { } said ? said == "true" : more && rule.IsCondition });
                 });
             }
         }

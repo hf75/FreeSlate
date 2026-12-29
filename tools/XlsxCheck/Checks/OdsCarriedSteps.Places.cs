@@ -84,8 +84,8 @@ public sealed partial class OdsCarriedSteps
     /// <summary>Conditional formats the engine does not know stay beside those that are changed, and a rule goes on not to stop the next.</summary>
     void Beside()
     {
-        static string Format(string range, string value) => $"<calcext:conditional-format calcext:target-range-address=\"{range}\"><calcext:condition calcext:apply-style-name=\"Mark\" calcext:value=\"{value}\" calcext:base-cell-address=\"{range.Split(':')[0]}\"/></calcext:conditional-format>";
-        var table = Book(Row(Number(1), Number(2), Number(3)), common: "<style:style style:name=\"Mark\" style:family=\"table-cell\" style:parent-style-name=\"Default\"><style:text-properties fo:font-weight=\"bold\"/></style:style>", columns: Columns(3, "Default"));
+        static string Format(string range, string value, string style = "Mark") => $"<calcext:conditional-format calcext:target-range-address=\"{range}\"><calcext:condition calcext:apply-style-name=\"{style}\" calcext:value=\"{value}\" calcext:base-cell-address=\"{range.Split(':')[0]}\"/></calcext:conditional-format>";
+        var table = Book(Row(Number(1), Number(2), Number(3)), common: "<style:style style:name=\"Mark\" style:family=\"table-cell\" style:parent-style-name=\"Default\"><style:text-properties fo:font-weight=\"bold\"/></style:style><style:style style:name=\"Nothing\" style:family=\"table-cell\" style:parent-style-name=\"Default\"/>", columns: Columns(3, "Default"));
         var file = Changed(table, "content.xml", ("</table:table>", $"<calcext:conditional-formats>{Format("S.A1:S.A1", "&gt;2")}{Format("S.B1:S.B1", "as-tomorrow(3)")}{Format("S.C1:S.C1", "above-average(")}</calcext:conditional-formats></table:table>"));
         static string Rules(byte[] file) => string.Join(' ', Part(file, "content.xml").Descendants().Where(e => e.Name.LocalName == "condition").Select(e => $"{Of(e.Parent, "target-range-address")!.Replace("S.", "", StringComparison.Ordinal)}{Of(e, "value")}"));
         using (var book = Workbook.Open(file))
@@ -97,6 +97,24 @@ public sealed partial class OdsCarriedSteps
             Is("a rule the engine does not know", "A2:A2>2 A2:A2<1 B2:B2as-tomorrow(3) C2:C2above-average(", Rules(saved));
             using var again = Workbook.Open(saved);
             Is("a rule does not stop the next", "False False False", string.Join(' ', again.Sheets[0].ConditionalRules.Select(r => r.Rule.StopIfTrue)));
+        }
+        // Rules for the same cells in several groups, which the workbook has as one; a rule whose style says nothing.
+        static string Read(Workbook book) => string.Join(' ', book.Sheets[0].ConditionalRules.OrderBy(r => r.Ranges[0].Column).Select(r => $"{r.Rule.First}{(r.Rule.StopIfTrue ? "!" : "")}"));
+        file = Changed(table, "content.xml", ("</table:table>", $"<calcext:conditional-formats>{Format("S.A1:S.B1", "&gt;2")}{Format("S.C1:S.C1", "=7", "Nothing")}{Format("S.A1:S.B1", "&lt;1", "Nothing")}</calcext:conditional-formats></table:table>"));
+        using (var book = Workbook.Open(file))
+        {
+            var was = Read(book);
+            book.Sheets[0].InsertRows(0, 1);
+            var saved = Saved(book);
+            Is("rules for the same cells in several groups", "A2:B2>2 C2:C2=7 A2:B2<1", Rules(saved));
+            using (var again = Workbook.Open(saved))
+                Is("are read as they were", was, Read(again));
+            book.Sheets[0].AddConditionalFormat("A2:B2", ConditionalRule.Cell(ComparisonOperator.Equal, 5) with { Look = new FormatChange { Italic = true } });
+            book.Sheets[0].AddConditionalFormat("C2:C2", ConditionalRule.Cell(ComparisonOperator.Equal, 6) with { Look = new FormatChange { Italic = true } });
+            var (now, more) = (Read(book), Saved(book));
+            Is("with one more they are one group", 2, Part(more, "content.xml").Descendants().Count(e => e.Name.LocalName == "conditional-format"));
+            using (var again = Workbook.Open(more))
+                Is("and are read as the workbook has them", now, Read(again));
         }
     }
 

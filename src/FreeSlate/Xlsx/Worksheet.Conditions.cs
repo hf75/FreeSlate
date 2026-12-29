@@ -41,7 +41,8 @@ public sealed partial class Worksheet
         AddConditionalFormat(parts, rule, first);
     }
 
-    internal void AddConditionalFormat(IReadOnlyList<RangeRef> ranges, ConditionalRule rule, bool first)
+    /// <param name="given">The priority where the caller counts the rules himself, one who gives thousands of them: to look through all that are there for each would take long.</param>
+    internal void AddConditionalFormat(IReadOnlyList<RangeRef> ranges, ConditionalRule rule, bool first, int? given = null)
     {
         ArgumentNullException.ThrowIfNull(rule);
         foreach (var range in ranges)
@@ -51,7 +52,7 @@ public sealed partial class Worksheet
         var (at, where) = (CheckRule(rule, ranges), SheetMarkup.Sqref(ranges));
         // Values of a pivot table get the rule by the parts of the table they are, which the table keeps.
         var table = Pivot.PivotConditions.Of(this, ranges);
-        var priority = 1 + Priorities().DefaultIfEmpty(0).Max();
+        var priority = given ?? 1 + Priorities().DefaultIfEmpty(0).Max();
         if (first)
         {
             ShiftPriorities();
@@ -197,7 +198,7 @@ public sealed partial class Worksheet
     void PutRule(XElement made, string where)
     {
         XNamespace main = MainNamespace;
-        foreach (var section in Sections.Where(s => s.Name == "conditionalFormatting" && s.Markup != null))
+        foreach (var section in Sections.Where(s => s.Name == "conditionalFormatting" && s.Markup?.Contains(where, StringComparison.Ordinal) == true))
         {
             if (SheetMarkup.Parse(section.Markup!) is not { } format || (string?)format.Attribute("sqref") != where || (string?)format.Attribute("pivot") is "1" or "true")
                 continue;

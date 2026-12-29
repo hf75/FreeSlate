@@ -17,9 +17,11 @@ static class OdsText
     const int MaxLength = 1 << 20;
 
     /// <summary>Reads the paragraph the reader stands on and moves behind it.</summary>
-    /// <param name="reader">The reader.</param>
-    /// <param name="asItStands">Whether white space is meant as it stands: in the cells of files neither Excel nor this engine wrote.</param>
-    public static OdsParagraph Paragraph(XmlReader reader, bool asItStands = false)
+    /// <param name="asWritten">
+    /// Whether the white space stays as the markup has it, line breaks as line breaks. LibreOffice does so in cells (measured with
+    /// 26.8), against the standard, and itself writes blanks as they are where a cell has several paragraphs or a link.
+    /// </param>
+    public static OdsParagraph Paragraph(XmlReader reader, bool asWritten = false)
     {
         var paragraph = new OdsParagraph();
         var characters = new List<(char C, bool Kept, string? Style)>();
@@ -40,12 +42,13 @@ static class OdsText
             {
                 case XmlNodeType.Text or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace or XmlNodeType.CDATA:
                     outside |= depthOfLink == 0 && !string.IsNullOrWhiteSpace(reader.Value);
-                    spaced = asItStands && depthOfLink > 0 && reader.Value.EndsWith(' ');
-                    foreach (var c in reader.Value)
+                    spaced = asWritten && depthOfLink > 0 && reader.Value.EndsWith(' ');
+                    // A carriage return said by its number begins a line as well, one with a line feed behind it a single one (measured).
+                    foreach (var c in asWritten ? reader.Value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n') : reader.Value)
                     {
                         // A tab within a link is one: as an element LibreOffice would leave it out there (see the writer).
                         if (characters.Count < MaxLength)
-                            characters.Add((c, asItStands || c == '\t' && depthOfLink > 0, styles.Peek()));
+                            characters.Add((c, asWritten || c == '\t' && depthOfLink > 0, styles.Peek()));
                     }
                     reader.Read();
                     break;

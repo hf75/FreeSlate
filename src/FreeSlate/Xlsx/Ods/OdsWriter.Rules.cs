@@ -208,7 +208,7 @@ sealed partial class OdsWriter
             for (var i = 0; i < rules.Count; i++)
             {
                 // In LibreOffice the first condition that holds is the one that counts, in Excel all are joined that do not say they end it: a note of our own keeps that.
-                var ends = rules[i].Rule.Look != null && rules.Skip(i + 1).Any(r => r.Rule.Kind is not (ConditionKind.ColorScale or ConditionKind.DataBar or ConditionKind.Icons));
+                var ends = rules[i].Rule.IsCondition && rules.Skip(i + 1).Any(r => r.Rule.IsCondition);
                 Condition(sheet, rules[i], rules[i].Rule.StopIfTrue == ends ? null : ends ? "false" : "true");
             }
             body.End();

@@ -794,7 +794,7 @@ sealed partial class OdfMerge
             }
             if (made.Name == Text("reference-format"))
                 continue;
-            if (attribute.IsNamespaceDeclaration || attribute.Name.Namespace == Docx.Wml.Own || attribute.Name.Namespace == Ns.A && !ours)
+            if (attribute.IsNamespaceDeclaration || attribute.Name.Namespace == Docx.Wml.Own && attribute.Name.LocalName != "stop" || attribute.Name.Namespace == Ns.A && !ours)
                 continue;
             if (attribute.Name == OdfNs.Xml + "id" || attribute.Name == Text("id") || attribute.Name == Draw("id") && from.Name != Draw("glue-point") || attribute.Name == Draw("start-shape") || attribute.Name == Draw("end-shape"))
                 made.SetAttributeValue(attribute.Name, IdOf(attribute.Value));

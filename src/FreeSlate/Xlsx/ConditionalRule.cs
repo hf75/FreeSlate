@@ -216,6 +216,10 @@ public sealed record IconSetLook
 public sealed record ConditionalRule
 {
     public ConditionKind Kind { get; init; }
+
+    /// <summary>Whether it holds for a cell or not, as all but scales, bars and icons do, which show every value in its own way.</summary>
+    internal bool IsCondition => Kind is not (ConditionKind.ColorScale or ConditionKind.DataBar or ConditionKind.Icons);
+
     public ComparisonOperator Operator { get; init; }
 
     /// <summary>The value compared with, or the formula, as the file writes it (without the equals sign).</summary>

@@ -83,6 +83,8 @@ public sealed partial class OdsCarriedSteps
             return string.Join(" | ", Enumerable.Range(0, 9).Select(i => Spelled(book.Sheets[0].Text(i / 4, i % 4))));
         }
         Is("white space in a file of LibreOffice", "a_ | _a | a__b | a>b | a/b | a___b | a__ | a__b | _", Read(Book(rows)));
+        using (var returns = Workbook.Open(Book(Row(Cell("a&#13;b"), Cell("a&#13;&#10;b"), Cell("a&#13;")))))
+            Is("carriage returns in a file of LibreOffice", "a/b a/b a/", string.Join(' ', Enumerable.Range(0, 3).Select(c => Spelled(returns.Sheets[0].Text(0, c)))));
         Is("white space in a file of Excel", "a | a | a_b | a_b | a_b | a___b | a__ | a_b | ", Read(Book(rows, generator: "MicrosoftOffice/16.0 MicrosoftExcel")));
         // Changed in place the other cells stay as they are, and what is written into one is read as it was meant.
         using var changed = Workbook.Open(Book(rows));

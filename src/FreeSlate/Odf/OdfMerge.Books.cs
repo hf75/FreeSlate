@@ -60,8 +60,9 @@ sealed partial class OdfMerge
                 }
             }
             Learnt(leaf, changing);
-            foreach (var (mine, old) in (leaf.Own.Element(Calcext("conditional-formats"))?.Elements() ?? []).Zip(leaf.Was!.Element(Calcext("conditional-formats"))?.Elements() ?? []))
-                Applied(mine, old);
+            var rules = leaf.Was!.Element(Calcext("conditional-formats"))?.Elements().ToList() ?? [];
+            foreach (var (mine, old) in (Together(leaf.Own.Element(Calcext("conditional-formats"))?.Elements().ToList() ?? [], rules) ?? []).Zip(rules))
+                Applied(mine.Count == 1 ? mine[0] : new XElement(mine[0].Name, mine.Elements()), old);
         }
     }
 
@@ -668,25 +669,17 @@ sealed partial class OdfMerge
         if (was == null && now == null || was != null && now != null && Canon(was, before, master: false) == Canon(now, after, master: false))
             return;
         var (olds, news) = (was?.Elements().ToList() ?? [], now?.Elements().ToList() ?? []);
-        var mine = own?.Elements().ToList();
-        // Those the workbook could not take stay where they are: the others are found by the cells they are for.
-        var strange = new List<(XElement? After, XElement One)>();
-        if (mine != null && mine.Count > olds.Count && olds.ConvertAll(o => mine.Find(m => Meant(m) == Meant(o))) is var found && !found.Contains(null) && found.Distinct().Count() == found.Count)
-        {
-            for (var i = 0; i < mine.Count; i++)
-            {
-                if (!found.Contains(mine[i]))
-                    strange.Add((i > 0 ? mine[i - 1] : null, mine[i]));
-            }
-            mine = found!;
-        }
-        if (news.Count == 0 && strange.Count == 0)
+        var mine = own?.Elements().ToList() ?? [];
+        // Those the workbook could not take stay where they are.
+        var together = own == null ? null : Together(mine, olds);
+        var staying = new HashSet<XElement>(together == null ? [] : mine.Except(together.SelectMany(t => t)));
+        if (news.Count == 0 && staying.Count == 0)
         {
             own?.Remove();
             return;
         }
-        List<XElement> made;
-        if (mine != null && mine.Count == olds.Count)
+        List<XElement> made = [];
+        if (together != null)
         {
             // Those that are still there are found by what they say; where as many are there as before, by their places.
             string[] first = [.. olds.Select(e => Canon(e, before, master: false))], second = [.. news.Select(e => Canon(e, after, master: false))];
@@ -705,24 +698,42 @@ sealed partial class OdfMerge
                 if (from[i] < 0 && !taken[i])
                     (from[i], taken[i]) = (i, true);
             }
-            made = [];
             for (var i = 0; i < news.Count; i++)
             {
-                if (from[i] < 0)
+                var kept = from[i] < 0 ? [] : together[from[i]];
+                // A rule more or less where they stand in several groups: which it would be one of cannot be told.
+                if (kept.Count == 0 || kept.Count > 1 && olds[from[i]].Elements().Count() != news[i].Elements().Count())
                 {
                     made.Add(Shown(Import(news[i], master: false)));
                     continue;
                 }
-                var kept = mine[from[i]];
                 if (first[from[i]] != second[i])
-                    Carry(kept, olds[from[i]], news[i], master: false);
-                made.Add(Shown(kept));
+                {
+                    var at = 0;
+                    foreach (var group in kept)
+                    {
+                        var count = kept.Count > 1 ? group.Elements().Count() : int.MaxValue;
+                        Carry(group, Part(olds[from[i]], at, count), Part(news[i], at, count), master: false);
+                        at += count;
+                    }
+                }
+                made.Add(Shown(kept[0]));
+                staying.UnionWith(kept.Skip(1));
             }
         }
         else
-            made = [.. news.Select(e => Shown(Import(e, master: false)))];
-        foreach (var (after, one) in strange)
-            made.Insert(after == null ? 0 : made.IndexOf(after) + 1, one);
+            made.AddRange(news.Select(e => Shown(Import(e, master: false))));
+        var there = made.ToHashSet();
+        for (var i = 0; i < mine.Count; i++)
+        {
+            if (!staying.Contains(mine[i]))
+                continue;
+            var last = i - 1;
+            while (last >= 0 && !there.Contains(mine[last]))
+                last--;
+            made.Insert(last < 0 ? 0 : made.IndexOf(mine[last]) + 1, mine[i]);
+            there.Add(mine[i]);
+        }
         if (own == null)
             Enter(leaf.Own, own = new XElement(name), Leaves);
         if (!own.Elements().SequenceEqual(made))
@@ -731,10 +742,7 @@ sealed partial class OdfMerge
             own.Add(made);
         }
 
-        // The cells a group is for, however they are said.
-        static string Meant(XElement group) => string.Join(' ', group.DescendantsAndSelf().Attributes().Where(a => a.Name == Calcext("target-range-address") || a.Name == Calcext("cell-address"))
-            .SelectMany(a => a.Value.Replace("$", "", StringComparison.Ordinal).Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            .Select(r => string.Join(':', r.Split(':').Select(c => c[(c.LastIndexOf('.') + 1)..]).Distinct())).Order(StringComparer.Ordinal));
+        static XElement Part(XElement group, int first, int count) => count == int.MaxValue ? group : new(group.Name, group.Attributes(), group.Elements().Skip(first).Take(count));
 
         // These name a style as it is shown, not as it is called in the file.
         XElement Shown(XElement group)
@@ -746,6 +754,44 @@ sealed partial class OdfMerge
             }
             return group;
         }
+    }
+
+    /// <summary>
+    /// The groups of a file beside each that is told of it, found by the cells they are for where there are more: the rules for the same cells may stand in several groups, which the workbook has as
+    /// one, and some it could not take. Null where they cannot be told apart.
+    /// </summary>
+    static List<List<XElement>>? Together(List<XElement> mine, List<XElement> olds)
+    {
+        if (mine.Count == olds.Count)
+            return mine.ConvertAll(m => new List<XElement> { m });
+        var there = mine.ToLookup(Meant);
+        var found = olds.ConvertAll(o => there[Meant(o)].ToList());
+        if (found.Exists(f => f.Count == 0) || found.Select(f => f[0]).Distinct().Count() < found.Count)
+            return null;
+        for (var i = 0; i < found.Count; i++)
+        {
+            if (found[i].Count == 1)
+                continue;
+            // Those whose rules follow one another as they are told; the workbook could not take the others.
+            var rules = olds[i].Elements().Select(e => e.Name).ToList();
+            var (at, taken) = (0, new List<XElement>());
+            foreach (var group in found[i])
+            {
+                var names = group.Elements().Select(e => e.Name).ToList();
+                if (names.Count > 0 && at + names.Count <= rules.Count && names.SequenceEqual(rules.GetRange(at, names.Count)))
+                {
+                    taken.Add(group);
+                    at += names.Count;
+                }
+            }
+            found[i] = at == rules.Count ? taken : [found[i][0]];
+        }
+        return found;
+
+        // The cells a group is for, however they are said.
+        static string Meant(XElement group) => string.Join(' ', group.DescendantsAndSelf().Attributes().Where(a => a.Name == Calcext("target-range-address") || a.Name == Calcext("cell-address"))
+            .SelectMany(a => a.Value.Replace("$", "", StringComparison.Ordinal).Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Select(r => string.Join(':', r.Split(':').Select(c => c[(c.LastIndexOf('.') + 1)..]).Distinct())).Order(StringComparer.Ordinal));
     }
 
     // ---------------------------------------------------------------- names, filters, pivot tables
