@@ -20,12 +20,13 @@ public sealed partial class PdfDocument
 
     /// <summary>A reader that goes through everything a page draws, also what lies on layers that are off. It takes note of the text
     /// that the page has at the moment and of what makes lines and paragraphs.</summary>
-    internal Interpreter ContentReader(PdfPage page,CancellationToken token)
+    /// <param name="forms">Whether it takes note of the shapes of paths, so that they can be compared.</param>
+    internal Interpreter ContentReader(PdfPage page,CancellationToken token,bool forms = false)
     {
         var eyes = new Interpreter(file,fonts,hidden,page,_ => null) { LayerUsage = activeLayerUsage,ViewZoom = viewZoom };
         return new(file,fonts,new LayerVisibility { IgnoreAll = true },page,_ => null)
         {
-            Trace = new(token) { Looks = true, Rules = [], Shown = eyes.Visible }, TraceToken = token,
+            Trace = new(token) { Looks = true, Rules = [], Forms = forms, Shown = eyes.Visible }, TraceToken = token,
             TextAreas = new(page.Width,page.Height) { Every = true }
         };
     }

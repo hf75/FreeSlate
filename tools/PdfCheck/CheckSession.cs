@@ -21,6 +21,7 @@ static class CheckSession
         if (job is ["validate" or "requirements" or "history",_] or ["history",_,"--validate"]) return true;
         if (job[0] is "items" or "comments" or "links" or "bookmarks" or "controls" or "settings")
             return job.Skip(2).All(value=>int.TryParse(value,out int page) && page>0);
+        if (job[0]=="versions") return job.Length is 3 or 4 && Path.IsPathFullyQualified(job[2]) && File.Exists(job[2]);
         // The replay host only records requests. The two-document target
         // option and the rasterizing transition command stay out of process.
         if (job is ["replay",_,_,_,..]) return job.All(value=>!value.StartsWith("--",StringComparison.Ordinal));

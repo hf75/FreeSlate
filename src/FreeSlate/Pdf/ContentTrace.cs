@@ -91,7 +91,60 @@ sealed class ContentTrace(CancellationToken token)
         /// <summary>Whether lines meet in it, whose corner can reach far beyond them.</summary>
         internal bool Corners;
         internal double[] Dash = [];
+        /// <summary>Only there if the trace takes note of it.</summary>
+        internal Form? Form;
     }
+
+    /// <summary>What tells the shape of a path from others, wherever it stands on the page and whatever its operators are: how long its
+    /// lines are, the area inside of them, where their middle is in its box, and how far they are from it.</summary>
+    /// <param name="Upright">Whether all of its lines go across or upright.</param>
+    internal sealed record Form(double Length,double Area,double X,double Y,double Wide,double High,double Skew,bool Upright)
+    {
+        internal static Form Of(string path,Matrix ctm)
+        {
+            double length = 0, area = 0, x = 0, y = 0, xx = 0, yy = 0, xy = 0;
+            bool upright = true;
+            var box = Nothing;
+            (double X,double Y) start = default, pen = default;
+            foreach (var piece in PathData.Read(path,ctm))
+                switch (piece.Kind)
+                {
+                    case 'M': start = pen = piece.First; break;
+                    case 'L': Go(piece.First); break;
+                    case 'Z': Go(start); break;
+                    default:
+                        Go(piece.First);
+                        Go(piece.Second);
+                        Go(piece.End);
+                        upright = false;
+                        break;
+                }
+            if (length == 0) return new(0,0,0,0,0,0,0,true);
+            (x,y) = (x/length,y/length);
+            static double Spread(double sum) => Math.Sign(sum)*Math.Sqrt(Math.Abs(sum));
+            return new(length,area,x-box.X,y-box.Y,Spread(xx/length-x*x),Spread(yy/length-y*y),Spread(xy/length-x*y),upright);
+
+            void Go((double X,double Y) to)
+            {
+                double way = double.Hypot(to.X-pen.X,to.Y-pen.Y), mx = (to.X+pen.X)/2, my = (to.Y+pen.Y)/2;
+                area += ((pen.X-start.X)*(to.Y-start.Y)-(to.X-start.X)*(pen.Y-start.Y))/2;
+                (length,x,y,xx,yy,xy) = (length+way,x+way*mx,y+way*my,xx+way*mx*mx,yy+way*my*my,xy+way*mx*my);
+                upright &= Math.Abs(to.X-pen.X) < .05 || Math.Abs(to.Y-pen.Y) < .05;
+                box = Around(Around(box,pen.X,pen.Y),to.X,to.Y);
+                pen = to;
+            }
+        }
+
+        internal bool Alike(Form other)
+        {
+            double near = .3+.002*Math.Max(Wide+High,other.Wide+other.High);
+            return Math.Abs(Length-other.Length) <= .5+.004*Length && Math.Abs(Area-other.Area) <= 1+.6*Math.Sqrt(Math.Abs(Area))+.004*Math.Abs(Area) && Math.Abs(X-other.X) <= near && Math.Abs(Y-other.Y) <= near &&
+                Math.Abs(Wide-other.Wide) <= near && Math.Abs(High-other.High) <= near && Math.Abs(Skew-other.Skew) <= 3*near;
+        }
+    }
+
+    /// <summary>Whether it takes note of the shapes of paths.</summary>
+    internal bool Forms { get; init; }
 
     internal sealed class ImageMark(int at,Matrix ctm,Dict image) : Mark(at,ctm)
     {
@@ -395,6 +448,7 @@ sealed partial class Interpreter
             if (fill && surfaces != null && s.ClipExact && Opaque(s) && Trace.Layer == null) look.Covers = Within(surfaces,s.ClipBox);
             // One that is only a clip path draws nothing.
             if (fill || stroke) mark.Look = look;
+            if (Trace.Forms && (filled || drawn)) mark.Form = ContentTrace.Form.Of(path.ToString(),s.Ctm);
             if ((filled || drawn) && Trace.Rules != null && patternDepth == 0 && maskDepth == 0) Trace.Rule(mark,path);
             if (clip != null)
             {

@@ -127,6 +127,7 @@ def probe(check, verb, source, *extra, timeout):
               (verb == "history" and extra in ((), ("--validate",))) or
               (verb in ("items", "comments", "links", "bookmarks", "controls", "settings") and len(extra) <= 126 and
                all(str(x).isdecimal() for x in extra)) or
+              (verb == "versions" and len(extra) in (1, 2) and Path(extra[0]).is_absolute() and Path(extra[0]).is_file() and not (len(extra) == 2 and Path(extra[1]).is_file())) or
               (verb == "replay" and 2 <= len(extra) <= 126 and
                all(not str(x).startswith("--") for x in extra)) or
               (verb == "inspect" and len(extra) <= 126 and

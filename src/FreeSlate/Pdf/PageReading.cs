@@ -149,37 +149,40 @@ sealed class PageReading
     {
         const double same = .15, wide = 12, thin = 3, apart = 8;
         var result = all.ToList();
-        var open = new Dictionary<(bool,uint?,bool,int),List<List<Rule>>>();
-        var lines = new List<List<Rule>>();
-        foreach (var (rule,flat) in result.Where(r => !r.Side).Select(r => (Rule:r,Flat:r.Box.T-r.Box.Y < thin && r.Box.R-r.Box.X < wide && r.Box.R-r.Box.X >= r.Box.T-r.Box.Y))
-            .Where(r => r.Flat || r.Rule.Box.R-r.Rule.Box.X < thin && r.Rule.Box.T-r.Rule.Box.Y < wide).OrderBy(r => r.Flat ? r.Rule.Box.X : r.Rule.Box.Y))
+        foreach (bool flat in new[] { true,false })
         {
-            var box = Turned(rule,flat);
-            var (fill,color,level) = (rule.Mark.Fill,(rule.Mark.Fill ? rule.Mark.Fills : rule.Mark.Strokes)?.Color,(int)Math.Round(box.Y));
-            List<Rule>? line = null;
-            for (int i = -1; i <= 1 && line == null; i++)
-                line = open.GetValueOrDefault((fill,color,flat,level+i))?.FindLast(l => Turned(l[0],flat) is var a && Turned(l[^1],flat) is var b &&
-                    Math.Abs(a.Y-box.Y) < same && Math.Abs(a.T-box.T) < same && box.X-b.R is > 0 and < apart);
-            if (line == null)
+            var open = new Dictionary<(bool,uint?,int),List<List<Rule>>>();
+            var lines = new List<List<Rule>>();
+            // The last dash of a line can be so short that it is higher than wide.
+            foreach (var (rule,box) in result.Where(r => !r.Side && r.Pieces == null).Select(r => (Rule:r,Box:Turned(r,flat)))
+                .Where(r => r.Box is var (x,y,to,t) && t-y < thin && to-x < wide && (to-x >= t-y || t-y < 1)).OrderBy(r => r.Box.X))
             {
-                lines.Add(line = []);
-                if (!open.TryGetValue((fill,color,flat,level),out var list)) open[(fill,color,flat,level)] = list = [];
-                // Those that have ended long ago are not needed any more.
-                if (list.Count > 50) list.RemoveAt(0);
-                list.Add(line);
+                var (fill,color,level) = (rule.Mark.Fill,(rule.Mark.Fill ? rule.Mark.Fills : rule.Mark.Strokes)?.Color,(int)Math.Round(box.Y));
+                List<Rule>? line = null;
+                for (int i = -1; i <= 1 && line == null; i++)
+                    line = open.GetValueOrDefault((fill,color,level+i))?.FindLast(l => Turned(l[0],flat) is var a && Turned(l[^1],flat) is var b &&
+                        Math.Abs(a.Y-box.Y) < same && Math.Abs(a.T-box.T) < same && box.X-b.R is > 0 and < apart);
+                if (line == null)
+                {
+                    lines.Add(line = []);
+                    if (!open.TryGetValue((fill,color,level),out var list)) open[(fill,color,level)] = list = [];
+                    // Those that have ended long ago are not needed any more.
+                    if (list.Count > 50) list.RemoveAt(0);
+                    list.Add(line);
+                }
+                line.Add(rule);
             }
-            line.Add(rule);
+            var pieces = new HashSet<Rule>(ReferenceEqualityComparer.Instance);
+            foreach (var line in lines)
+            {
+                if (line.Count < 3) continue;
+                var box = line[0].Box;
+                foreach (var piece in line) box = ContentTrace.Union(box,piece.Box);
+                pieces.UnionWith(line);
+                result.Add(new(line[0].Mark,box,false) { Pieces = line });
+            }
+            if (pieces.Count != 0) result.RemoveAll(pieces.Contains);
         }
-        var pieces = new HashSet<Rule>(ReferenceEqualityComparer.Instance);
-        foreach (var line in lines)
-        {
-            if (line.Count < 3) continue;
-            var box = line[0].Box;
-            foreach (var piece in line) box = ContentTrace.Union(box,piece.Box);
-            pieces.UnionWith(line);
-            result.Add(new(line[0].Mark,box,false) { Pieces = line });
-        }
-        if (pieces.Count != 0) result.RemoveAll(pieces.Contains);
         return result;
 
         static (double X,double Y,double R,double T) Turned(Rule rule,bool flat) => rule.Box is var (x,y,r,t) && flat ? (x,y,r,t) : (rule.Box.Y,rule.Box.X,rule.Box.T,rule.Box.R);
@@ -1045,6 +1048,20 @@ sealed class PageReading
         }
         double middle = (letter.From+letter.To)/2;
         return (list.Exists(l => l.Below && l.From < middle && l.To > middle),list.Exists(l => !l.Below && l.From < middle && l.To > middle));
+    }
+
+    /// <summary>What draws nothing but lines below words or through them.</summary>
+    internal HashSet<ContentTrace.PathMark> Underlining()
+    {
+        var result = new HashSet<ContentTrace.PathMark>(ReferenceEqualityComparer.Instance);
+        foreach (var line in Lines)
+        {
+            var box = line.Box;
+            foreach (var rule in rules.Near((box.X-2,box.Y-2,box.R+2,box.T+2)))
+                if (!rule.Side && rule.Box is var (x,y,r,t) && Math.Abs(line.Across(x,y)-line.Across(r,t)) < .25*line.Size && Underlines(rule,line))
+                    result.UnionWith(rule.Pieces?.Select(p => p.Mark) ?? (rule.Mark.Figures == 1 ? [rule.Mark] : []));
+        }
+        return result;
     }
 
     internal Dict? ElementOf(Line line) => Element(line.Letters.Find(l => !l.Blank)!);

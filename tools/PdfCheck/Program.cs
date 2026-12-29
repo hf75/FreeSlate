@@ -1294,6 +1294,8 @@ if (args[0] == "settings" && args.Length == 2) return SettingCheck.List(OpenPdf(
 if (args[0] == "items" && args.Length >= 2) return ItemCheck.List(OpenPdf(args[1]),args[2..]);
 if (args[0] == "pictures" && args.Length == 4) return ItemCheck.Pictures(OpenPdf(args[1]),int.Parse(args[2]),args[3]);
 if (args[0] == "content-contract" && args.Length == 2) return ItemCheck.Contract(args[1]);
+if (args[0] == "versions" && args.Length is 3 or 4) return CompareCheck.Compare(OpenPdf(args[1]),OpenPdf(args[2]),args.ElementAtOrDefault(3));
+if (args[0] == "looks" && args.Length is 6 or 7) return CompareCheck.Looks(OpenPdf(args[1]),int.Parse(args[2]),OpenPdf(args[3]),int.Parse(args[4]),args[5],args.ElementAtOrDefault(6));
 if (args[0] == "scans" && args.Length == 2) return ReadingCheck.Scans(OpenPdf(args[1]));
 if (args[0] == "scan" && args.Length is >= 4 and <= 6) return ReadingCheck.Scan(args);
 if (args[0] == "ocr" && args.Length >= 2) return ReadingCheck.Text(args);
