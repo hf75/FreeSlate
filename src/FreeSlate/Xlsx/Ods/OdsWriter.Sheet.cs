@@ -73,6 +73,9 @@ sealed partial class OdsWriter
     sealed class Special
     {
         public CellNote? Note;
+        public System.Xml.Linq.XElement? Comment;
+        public SheetNotes.Box? Box;
+        public DateTime? Written;
         public readonly List<Auditing.SheetMarks.Arrow> Arrows = [];
         public bool Circled;
         public List<(SheetDrawing Drawing, int Height)> Drawings = [];
@@ -154,11 +157,24 @@ sealed partial class OdsWriter
             sheet.Areas.AddRange(sheet.Styled.Areas.Select(r => new Area(r, AreaKind.Styled, 0)));
         }
         sheet.Areas.Sort((a, b) => a.Range.Row.CompareTo(b.Range.Row));
-        foreach (var note in of.Notes)
+        var notes = of.Notes;
+        foreach (var note in notes)
             sheet.At(note.Cell.Row, note.Cell.Column).Note = note;
+        if (notes.Count > 0)
+        {
+            foreach (var note in CommentEdits.Notes(of, new RangeRef(0, 0, Grid.Rows - 1, Grid.Columns - 1)))
+                sheet.At(note.Cell.Row, note.Cell.Column).Comment = note.Comment;
+            foreach (var box in SheetNotes.Read(of)?.Boxes ?? [])
+                sheet.At(box.Cell.Row, box.Cell.Column).Box = box;
+        }
         // A thread of comments, for which the format has no words, comes as a note of all that was written.
         foreach (var thread in of.Comments)
-            sheet.At(thread.Cell.Row, thread.Cell.Column).Note = new CellNote(thread.Cell, string.Join('\n', thread.Comments.Select(c => of.Workbook.Person(c.Author) + ": " + c.Text)), thread.Author, false);
+        {
+            var special = sheet.At(thread.Cell.Row, thread.Cell.Column);
+            (special.Comment, special.Box) = (null, null);
+            special.Note = new CellNote(thread.Cell, string.Join('\n', thread.Comments.Select(c => of.Workbook.Person(c.Author) + ": " + c.Text)), thread.Author, false);
+            special.Written = thread.Comments.FirstOrDefault()?.Date;
+        }
         Marks(sheet);
         foreach (var (drawing, height) in of.Drawings.Select((d, i) => (d, i)))
             (Hangs(drawing) && drawing.From is { } from && told == null ? sheet.At(from.Row, from.Column).Drawings : sheet.Loose).Add((drawing, height));
@@ -775,13 +791,7 @@ sealed partial class OdsWriter
     void Fastened(Sheet sheet, int r, int c, Special? special, Action? paragraphs)
     {
         if (special?.Note is { } note)
-        {
-            line.Start("office:annotation").Attr("office:display", note.Visible ? "true" : null);
-            if (book.Person(note.Author) is { Length: > 0 } author)
-                line.Start("dc:creator").Text(Clean(author)).End();
-            Paragraphs(line, note.Text);
-            line.End();
-        }
+            Annotation(sheet.Of, note, special);
         Marks(sheet, special);
         paragraphs?.Invoke();
         foreach (var (drawing, height) in special?.Drawings ?? [])

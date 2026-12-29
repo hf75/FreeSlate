@@ -298,7 +298,7 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
     }
 
     /// <summary>Dashes in shares of the line's width; a hair line counts as one of a point.</summary>
-    static XElement? Dashes(XElement dash, double width)
+    public static XElement? Dashes(XElement dash, double width)
     {
         var unit = width > 0 ? width : 1;
         long Length(string name, double otherwise) => (string?)dash.Attribute(Draw(name)) is { } text ? OdfUnits.Percent(text) is { } share ? Thousandths(share) : OdfUnits.Points(text) is { } points ? Thousandths(points / unit) : Thousandths(otherwise) : Thousandths(otherwise);

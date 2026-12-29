@@ -398,8 +398,8 @@ sealed partial class OdfMerge
     /// <param name="letters">Whether what it says of letters counts.</param>
     string? Restyled(string family, string? own, string? was, string? now, bool master, bool context = false, bool letters = true)
     {
-        // The styles of a workbook are called by what they say.
-        if (tells != null && was == now || LookOf(before, family, was, master) == LookOf(after, family, now, master))
+        // The styles of a workbook are called by what they say; those of drawings name gradients, pictures and the like besides, whose names say nothing.
+        if (tells != null && was == now && family != "graphic" || LookOf(before, family, was, master) == LookOf(after, family, now, master))
             return own;
         if (restyled.TryGetValue((family, own, was, now, master, context, letters), out var known))
             return known;

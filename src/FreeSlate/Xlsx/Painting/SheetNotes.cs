@@ -176,18 +176,19 @@ sealed partial class SheetNotes
     }
 
     /// <summary>The runs of a comment's text; what one leaves out of its font is as in the workbook's default font.</summary>
-    static List<RichTextRun> Runs(XElement comment, CellFont font)
+    public static List<RichTextRun> Letters(XElement comment, CellFont font)
     {
         if (comment.Elements().FirstOrDefault(e => e.Name.LocalName == "text") is not { } text)
             return [];
         using var reader = text.CreateReader();
         reader.MoveToContent();
         var read = RichText.Read(reader);
-        var runs = read is RichText rich ? rich.Runs(font, font) : [new RichTextRun(read as string ?? "", font)];
-        // A tab takes no room (measured).
-        return runs.ConvertAll(r => r.Text.AsSpan().ContainsAny('\r', '\t')
-            ? r with { Text = r.Text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Replace("\t", "", StringComparison.Ordinal) } : r);
+        return read is RichText rich ? rich.Runs(font, font) : [new RichTextRun(read as string ?? "", font)];
     }
+
+    /// <summary>These runs as they are drawn: a tab takes no room (measured).</summary>
+    static List<RichTextRun> Runs(XElement comment, CellFont font) => Letters(comment, font).ConvertAll(r => r.Text.AsSpan().ContainsAny('\r', '\t')
+        ? r with { Text = r.Text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Replace("\t", "", StringComparison.Ordinal) } : r);
 
     // ---------------------------------------------------------------- the look
 

@@ -142,6 +142,9 @@ static partial class CommentEdits
         return visible ? shape.Replace("</x:ClientData>", "<x:Visible/></x:ClientData>", StringComparison.OrdinalIgnoreCase) : shape;
     });
 
+    /// <summary>Whether a note's box always shows: the word may stand there and say that it does not.</summary>
+    internal static bool Shows(string shape) => VisibleElement().Match(shape) is { Success: true } said && !said.Value.Contains(">False<", StringComparison.OrdinalIgnoreCase) && !said.Value.Contains(">f<", StringComparison.Ordinal);
+
     [System.Text.RegularExpressions.GeneratedRegex(@"<x:Visible\s*/>|<x:Visible>[^<]*</x:Visible>", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
     private static partial System.Text.RegularExpressions.Regex VisibleElement();
 

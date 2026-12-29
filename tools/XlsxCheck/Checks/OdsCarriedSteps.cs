@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
 using FreeSlate;
+using FreeSlate.Drawing;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Styles;
 
@@ -23,6 +24,7 @@ public sealed partial class OdsCarriedSteps : SmallSteps
         Names();
         Records();
         Pages();
+        Notes();
     }
 
     const string Open = "urn:oasis:names:tc:opendocument:xmlns:";
@@ -249,6 +251,106 @@ public sealed partial class OdsCarriedSteps : SmallSteps
             writer.Write(markup.Replace(end, text, StringComparison.Ordinal));
         }
         return stream.ToArray();
+    }
+
+    /// <summary>Notes: where their boxes lie, how they look and how their letters do.</summary>
+    void Notes()
+    {
+        static string Box(Workbook book, string cell)
+        {
+            var box = book.Sheets[0].NoteBox(cell)!;
+            return string.Create(CultureInfo.InvariantCulture, $"{box.Left:0.##} {box.Top:0.##} {box.Width:0.##} {box.Height:0.##} {box.Fill?.ToHex() ?? "-"} {box.Line?.ToHex() ?? "-"} {box.LineWidth:0.##} {box.LineDash ?? "-"} {box.HasShadow} {box.HorizontalAlignment} {box.VerticalAlignment} {(box.Margins is var (left, top, right, bottom) ? string.Create(CultureInfo.InvariantCulture, $"{left:0.##},{top:0.##},{right:0.##},{bottom:0.##}") : "-")}");
+        }
+        // Which piece a line's end belongs to does not matter, nor whether black is said.
+        static string Runs(Workbook book, int row, int column) => string.Join("|", book.Sheets[0].NoteRuns(row, column).Select(r => string.Create(CultureInfo.InvariantCulture, $"{r.Text.Trim('\n')}:{r.Font.Name} {r.Font.Size}{(r.Font.Bold ? " b" : "")}{(r.Font.Italic ? " i" : "")} {Color(book, r.Font.Color).Replace("#000000", "auto", StringComparison.Ordinal)}")));
+        static XElement Annotation(byte[] file, int index) => Part(file, "content.xml").Descendants().Where(e => e.Name.LocalName == "annotation").ElementAt(index);
+        static string Place(XElement note) => $"{Of(note, "x") ?? "-"} {Of(note, "y") ?? "-"} {Of(note, "width") ?? "-"} {Of(note, "height") ?? "-"}";
+        static string Look(byte[] file, XElement note, params string[] names)
+        {
+            var style = Part(file, "content.xml").Descendants().First(e => e.Name.LocalName == "style" && Of(e, "name") == Of(note, "style-name"));
+            var said = style.Elements().SelectMany(e => e.Attributes()).ToList();
+            return string.Join(' ', names.Select(n => said.Find(a => a.Name.LocalName == n)?.Value ?? "-"));
+        }
+        using (var book = Workbook.Create("S"))
+        {
+            var sheet = book.Sheets[0];
+            sheet["A1"] = 1;
+            sheet.SetNote("B2", "One two\n three", "Me");
+            sheet.FormatNoteText(1, 1, 4, 3, new FormatChange { Bold = false, Italic = true, FontColor = StyleColor.FromRgb(0xFF0000), FontSize = 12 });
+            var box = sheet.NoteBox("B2")!;
+            box.Place(150, 30, 90, 45);
+            (box.Fill, box.Line, box.LineWidth, box.LineDash, box.HasShadow, box.HorizontalAlignment, box.VerticalAlignment, box.Margins) = (new RgbColor(0, 1, 0), new RgbColor(0, 0, 1), 3, "dash", true, HorizontalAlignment.Center, VerticalAlignment.Bottom, (1, 2, 3, 4));
+            sheet.SetNote("D9", "Plain", "Me");
+            var file = Saved(book);
+            var note = Annotation(file, 0);
+            Is("a note's place", "150pt 30pt 90pt 45pt", Place(note));
+            Is("a note's look", "dash 3pt #0000ff solid #00ff00 visible bottom 1pt 2pt 3pt 4pt", Look(file, note, "stroke", "stroke-width", "stroke-color", "fill", "fill-color", "shadow", "textarea-vertical-align", "padding-left", "padding-top", "padding-right", "padding-bottom"));
+            Is("a note's letters", "One two| three", string.Join('|', note.Elements().Where(e => e.Name.LocalName == "p").Select(p => string.Concat(p.DescendantNodes().Select(n => n is XText t ? t.Value : n is XElement { Name.LocalName: "s" } ? " " : "")))));
+            using var again = Workbook.Open(file);
+            Is("a note's box read again", Box(book, "B2"), Box(again, "B2"));
+            Is("a note's letters read again", Runs(book, 1, 1), Runs(again, 1, 1));
+            Is("a new note's look", "solid 0.75pt #000000 solid #ffffe1 hidden top - - - -", Look(file, Annotation(file, 1), "stroke", "stroke-width", "stroke-color", "fill", "fill-color", "shadow", "textarea-vertical-align", "padding-left", "padding-top", "padding-right", "padding-bottom"));
+        }
+        // Files of LibreOffice: what a note does not say its style of notes does, the file's own or the program's.
+        const string letters = "<style:style style:name=\"T1\" style:family=\"text\"><style:text-properties fo:font-weight=\"bold\" fo:color=\"#0000ff\"/></style:style><style:style style:name=\"P1\" style:family=\"paragraph\"><style:paragraph-properties fo:text-align=\"center\"/><style:text-properties fo:font-size=\"8pt\"/></style:style>"
+            + "<style:style style:name=\"gr1\" style:family=\"graphic\"><style:graphic-properties draw:fill-color=\"#ffff00\" draw:shadow=\"hidden\"/></style:style>";
+        const string place = "svg:x=\"144pt\" svg:y=\"15pt\" svg:width=\"72pt\" svg:height=\"36pt\"";
+        static string Note(string more, string text, string head = "") => $"<office:annotation {more}>{head}{text}</office:annotation>";
+        const string words = "<text:p text:style-name=\"P1\"><text:span text:style-name=\"T1\">bold</text:span> and plain</text:p><text:p>second</text:p>";
+        var rows = Row(Cell("a", more: Note($"draw:style-name=\"gr1\" {place} draw:caption-point-x=\"-10pt\" draw:caption-point-y=\"-5pt\"", words, "<dc:creator>Me</dc:creator><dc:date>2024-05-06T00:00:00</dc:date>")), Cell("b", more: Note("office:display=\"true\"", "<text:p>no place</text:p>")));
+        const string styled = "<style:style style:name=\"Note\" style:family=\"graphic\"><style:graphic-properties draw:stroke=\"solid\" svg:stroke-color=\"#ff0000\" svg:stroke-width=\"2pt\" draw:fill=\"solid\" draw:fill-color=\"#00ffff\" draw:shadow=\"hidden\" fo:padding=\"5pt\"/><style:text-properties fo:font-family=\"Arial\" fo:font-size=\"7pt\"/></style:style>";
+        using (var book = Workbook.Open(Book(rows, letters)))
+        {
+            Is("a note of LibreOffice", "144 15 72 36 #ffff00 #3465a4 0.75 - False Center Top -", Box(book, "A1"));
+            Is("its letters", "bold:Liberation Sans 8 b #0000FF| and plain:Liberation Sans 8 auto|second:Liberation Sans 10 auto", Runs(book, 0, 0));
+            Is("a note that says nothing", "#ffffc0 #3465a4 0.75 - True Left Top -", string.Join(' ', Box(book, "B1").Split(' ')[4..]));
+        }
+        using (var book = Workbook.Open(Book(rows, letters, styled)))
+        {
+            Is("a note with the file's style", "#ffff00 #ff0000 2 - False Center Top 5,5,5,5", string.Join(' ', Box(book, "A1").Split(' ')[4..]));
+            Is("its letters with the file's style", "bold:Arial 8 b #0000FF", Runs(book, 0, 0).Split('|')[0]);
+        }
+        // In place: the box goes with its cell, one without a place stays without, and nothing else is touched.
+        var original = Book(rows, letters);
+        using (var book = Workbook.Open(original))
+        {
+            book.Sheets[0].InsertRows(0, 2);
+            var file = Saved(book);
+            Is("a note's place after rows were put in", "144pt 40.5pt 72pt 36pt -10pt", Place(Annotation(file, 0)) + " " + Of(Annotation(file, 0), "caption-point-x"));
+            Is("no place after rows were put in", "- - - -", Place(Annotation(file, 1)));
+            using var again = Workbook.Open(file);
+            Is("the box after rows were put in", Box(book, "A3"), Box(again, "A3"));
+        }
+        using (var book = Workbook.Open(original))
+        {
+            book.Sheets[0]["C1"] = 1;
+            var file = Saved(book);
+            Is("notes nobody changed", string.Concat(Enumerable.Range(0, 2).Select(i => Annotation(original, i).ToString(SaveOptions.DisableFormatting))), string.Concat(Enumerable.Range(0, 2).Select(i => Annotation(file, i).ToString(SaveOptions.DisableFormatting))));
+            book.Sheets[0].NoteBox("A1")!.Fill = new RgbColor(1, 0, 0);
+            book.Sheets[0].NoteBox("B1")!.Place(300, 100, 80, 40);
+            book.Sheets[0].FormatNoteText(0, 0, 0, 4, new FormatChange { Italic = true });
+            file = Saved(book);
+            Is("a note's color changed in place", "#ff0000 hidden - 144pt 15pt 72pt 36pt", Look(file, Annotation(file, 0), "fill-color", "shadow", "stroke") + " " + Place(Annotation(file, 0)));
+            Is("a note moved in place", "300pt 100pt 80pt 40pt", string.Join(' ', Place(Annotation(file, 1)).Split(' ').Select(p => Math.Round(double.Parse(p[..^2], CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture) + "pt")));
+            Is("what else the note says", "Me 2024-05-06T00:00:00", string.Join(' ', Annotation(file, 0).Elements().Where(e => e.Name.LocalName is "creator" or "date").Select(e => e.Value)));
+            using var again = Workbook.Open(file);
+            Is("letters changed in place", Runs(book, 0, 0), Runs(again, 0, 0));
+            Is("boxes changed in place", Box(book, "A1") + "; " + Box(book, "B1"), Box(again, "A1") + "; " + Box(again, "B1"));
+        }
+        // A new note beside those of LibreOffice.
+        using (var book = Workbook.Open(original))
+        {
+            book.Sheets[0].SetNote("D4", "new", "Me");
+            using var again = Workbook.Open(Saved(book));
+            Is("a new note in place", Box(book, "D4") + Runs(book, 3, 3), Box(again, "D4") + Runs(again, 3, 3));
+        }
+        // A box that says of itself that it does not show.
+        using (var book = Workbook.Create("S"))
+        {
+            book.Sheets[0].SetNote("A1", "hidden");
+            using var made = Workbook.Open(Beside(book.ToArray(), "xl/drawings/vmlDrawing1.vml", "</x:ClientData>", "<x:Visible>False</x:Visible></x:ClientData>"));
+            Is("a note that says it is not shown", "False", $"{made.Sheets[0].Notes[0].Visible}");
+        }
     }
 
     /// <summary>Pages: a paper nobody chose is not said, and the first page's number is.</summary>

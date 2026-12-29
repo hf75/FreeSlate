@@ -33,7 +33,7 @@ sealed partial class OdsWriter
         (this.book, culture, this.marks) = (book, book.Culture, marks);
         told = marks != null ? new OdsTold() : null;
         styles = new OdsStyleWriter(book, told != null);
-        output = new OdfOutput(MediaType + (template ? "-template" : ""), prefix: "D") { Marking = told != null };
+        output = new OdfOutput(MediaType + (template ? "-template" : ""), prefix: "D", telling: told != null) { Marking = told != null };
     }
 
     /// <summary>What a workbook that was read from a file of OpenDocument comes to, to be held against what it came to before.</summary>

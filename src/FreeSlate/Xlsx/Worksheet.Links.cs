@@ -146,7 +146,7 @@ public sealed partial class Worksheet
         {
             Load();
             return CommentEdits.Notes(this, new RangeRef(0, 0, Grid.Rows - 1, Grid.Columns - 1))
-                .Select(n => new CellNote(n.Cell, CommentEdits.Text(n.Comment), string.IsNullOrEmpty(n.Author) ? null : n.Author, n.Shape.Contains("<x:Visible", StringComparison.OrdinalIgnoreCase))).ToList();
+                .Select(n => new CellNote(n.Cell, CommentEdits.Text(n.Comment), string.IsNullOrEmpty(n.Author) ? null : n.Author, CommentEdits.Shows(n.Shape))).ToList();
         }
     }
 

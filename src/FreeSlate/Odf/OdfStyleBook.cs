@@ -9,7 +9,8 @@ namespace FreeSlate.Odf;
 /// name them ("P1" for a paragraph's, "T1" for that of letters, "gr1" for a shape's).
 /// </summary>
 /// <param name="prefix">What stands before the names: the styles of the master pages must not be called like those of the pages.</param>
-sealed class OdfStyleBook(string prefix)
+/// <param name="telling">Whether the names are made of what the styles say, for two writings to be held against each other by them.</param>
+sealed class OdfStyleBook(string prefix, bool telling = false)
 {
     readonly Dictionary<string, string> known = new(StringComparer.Ordinal);
     readonly Dictionary<string, int> counts = new(StringComparer.Ordinal);
@@ -32,8 +33,13 @@ sealed class OdfStyleBook(string prefix)
     {
         if (known.TryGetValue(key, out var name))
             return name;
-        var number = counts[letters] = counts.GetValueOrDefault(letters) + 1;
-        name = prefix + letters + number.ToString(CultureInfo.InvariantCulture);
+        if (telling)
+            name = Xlsx.Ods.OdsTold.Called(prefix + letters, key);
+        else
+        {
+            var number = counts[letters] = counts.GetValueOrDefault(letters) + 1;
+            name = prefix + letters + number.ToString(CultureInfo.InvariantCulture);
+        }
         Made.Add(named[name] = make(name));
         return known[key] = name;
     }
@@ -70,7 +76,8 @@ sealed class OdfStyleBook(string prefix)
 /// </summary>
 /// <param name="depth">How many documents it stands within.</param>
 /// <param name="prefix">What the names of its pages' styles begin with, where others stand beside them.</param>
-sealed class OdfOutput(string mediaType, int depth = 0, string prefix = "")
+/// <param name="telling">Whether the names of its pages' styles are made of what these say.</param>
+sealed class OdfOutput(string mediaType, int depth = 0, string prefix = "", bool telling = false)
 {
     public int Depth => depth;
 
@@ -79,7 +86,7 @@ sealed class OdfOutput(string mediaType, int depth = 0, string prefix = "")
 
     public OdfPackageWriter Package { get; } = new(mediaType);
 
-    public OdfStyleBook Pages { get; } = new(prefix);
+    public OdfStyleBook Pages { get; } = new(prefix, telling);
     public OdfStyleBook MasterPages { get; } = new("M");
 
     /// <summary>Whether what is written now stands on a master page.</summary>

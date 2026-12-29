@@ -656,7 +656,7 @@ sealed partial class OdfMerge
 
     readonly Dictionary<string, List<Written>> parsed = new(StringComparer.Ordinal);
 
-    static readonly string Opening = "<x" + string.Concat(OdfNs.Usual.Select(u => $" xmlns:{u.Prefix}=\"{u.Name.NamespaceName}\"")) + ">";
+    static readonly string Opening = "<x" + string.Concat(OdfNs.Usual.Select(u => $" xmlns:{u.Prefix}=\"{u.Name.NamespaceName}\"")) + $" xmlns:fs=\"{Docx.Wml.Own.NamespaceName}\">";
 
     /// <summary>The cells of a row from their markup.</summary>
     List<Written> Cells(string markup)
@@ -929,7 +929,20 @@ sealed partial class OdfMerge
             if (now.Element(creator) is { } author)
                 there.AddFirst(new XElement(author));
         }
-        if (was.Elements(Text("p")).Select(p => p.Value).SequenceEqual(now.Elements(Text("p")).Select(p => p.Value)))
+        // A place the file gives the box is one on the sheet: it moves with the cell. One it leaves to the program is given only where the box was moved from its cell or made larger.
+        var moved = (string?)was.Attribute(OdsWriter.NotePlace) != (string?)now.Attribute(OdsWriter.NotePlace);
+        if (moved || there.Attribute(Svg("x")) != null || there.Attribute(Svg("y")) != null)
+        {
+            foreach (var name in new[] { Svg("width"), Svg("height"), Svg("x"), Svg("y") }.Where(n => moved && there.Attribute(n) == null || (string?)was.Attribute(n) != (string?)now.Attribute(n)))
+                there.SetAttributeValue(name, (string?)now.Attribute(name));
+            // Where the line to the cell ends is said from the box.
+            if (moved)
+                there.Attributes().Where(a => a.Name == Draw("caption-point-x") || a.Name == Draw("caption-point-y")).Remove();
+        }
+        var look = Draw("style-name");
+        if (Restyled("graphic", (string?)there.Attribute(look), (string?)was.Attribute(look), (string?)now.Attribute(look), master: false) is var style && style != (string?)there.Attribute(look))
+            there.SetAttributeValue(look, style);
+        if (was.Elements(Text("p")).ToList() is var olds && now.Elements(Text("p")).ToList() is var news && olds.Count == news.Count && olds.Zip(news).All(p => XNode.DeepEquals(p.First, p.Second)))
             return;
         there.Elements().Where(e => Paragraph(e) || e.Name == Text("list")).ToList().ForEach(e => e.Remove());
         there.Add(now.Elements(Text("p")).Select(p => Import(p, master: false)));
