@@ -615,10 +615,31 @@ public sealed class ParagraphFormat
             Right = right / 100 * normalSize;
     }
 
-    /// <summary>Space before and after in points; their line-unit and automatic variants.</summary>
+    /// <summary>Space before and after in points; their line-unit (in hundredths of a line) and automatic variants.</summary>
     public double? Before, After;
     public double? BeforeLines, AfterLines;
     public bool? BeforeAuto, AfterAuto;
+
+    /// <summary>
+    /// The space before and after in lines in points, over that in twips, whichever of the styles or the paragraph says which: 0 lines leave the
+    /// twips (measured in Word's PDFs of 23 paragraphs each: before="600" with beforeLines="100" 12 pt, before="300" over a style of 100 lines
+    /// 12 pt, beforeLines="0" over it the 15 pt, in Word 2010's mode too; automatic space goes before both).
+    /// </summary>
+    /// <param name="line">How high a line counts (<see cref="LineUnit"/>), in points.</param>
+    public void ApplyLineUnits(double line)
+    {
+        if (BeforeLines is { } before && before != 0)
+            Before = before / 100 * line;
+        if (AfterLines is { } after && after != 0)
+            After = after / 100 * line;
+    }
+
+    /// <summary>
+    /// What a line of <see cref="BeforeLines"/> is in a section, in points: the pitch of its grid (w:docGrid of the types lines, linesAndChars and
+    /// snapToChars), in cells and paragraphs that do not snap to it too, 12 points without one, whatever pitch it says (measured as above).
+    /// </summary>
+    public static double LineUnit(XElement? section) =>
+        section.Child("docGrid") is { } grid && grid.Attr("type") is "lines" or "linesAndChars" or "snapToChars" && grid.Twips("linePitch") is > 0 and var pitch ? pitch : 12;
 
     /// <summary>w:spacing/@line (twips, or 240ths of a line for auto) and @lineRule.</summary>
     public double? Line;

@@ -2988,9 +2988,11 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     }
                     // At the cell's end a list item keeps its auto space after, other paragraphs none (measured with
                     // docx/local/acl-list, acl-mixed, acl-14: numbered items 14 pt above the cell's bottom line, plain
-                    // paragraphs on it; docx/external/libreoffice/extras-ooxmlexport/tdf132802).
+                    // paragraphs on it; docx/external/libreoffice/extras-ooxmlexport/tdf132802). At the end of a text box
+                    // it counts as any space does: text in the middle stands 7 pt higher for it, at the bottom 14 pt
+                    // (measured with boxes of 50 pt, one paragraph and two, in modes 14 and 15), and at a note's end.
                     ownAfter = paragraph.Format.AfterAuto == true && autoSpacing
-                        ? (b == blocks.Count - 1 ? (paragraph.Label != null ? 14 : 0)
+                        ? (b == blocks.Count - 1 ? (paragraph.Label != null || !scope.OfCell ? 14 : 0)
                             : blocks[b + 1] is ParagraphBlock nextParagraph && ListPair(paragraph, nextParagraph) ? 0 : 14)
                         : paragraph.Format.After ?? 0;
                     after = !spaced && following == style ? 0 : ownAfter;

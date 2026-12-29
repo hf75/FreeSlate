@@ -1823,9 +1823,10 @@ public sealed partial class ModelReader(DocumentContext context)
     /// </summary>
     readonly List<XElement> strayBreaks = [];
 
-    /// <summary>A paragraph's indents in characters in points (ParagraphFormat.ApplyCharacterUnits).</summary>
-    void CharacterIndents(ParagraphFormat format, string? styleId)
+    /// <summary>A paragraph's indents in characters and its spacing in lines in points (ParagraphFormat.ApplyCharacterUnits, ApplyLineUnits).</summary>
+    void OwnUnits(ParagraphFormat format, string? styleId)
     {
+        format.ApplyLineUnits(ParagraphFormat.LineUnit(currentSection.Properties));
         if (format.LeftChars is null or 0 && format.RightChars is null or 0 && format.FirstLineChars is null or 0)
             return;
         var normal = context.Styles.Run(context.Styles.DefaultParagraphStyle, null, null).Size ?? 10;
@@ -1909,7 +1910,7 @@ public sealed partial class ModelReader(DocumentContext context)
         if (direct.NumberingId == "0")
             (format.Left, format.FirstLine, format.LeftChars, format.FirstLineChars)
                 = (direct.Left, direct.FirstLine, direct.LeftChars, direct.FirstLineChars);
-        CharacterIndents(format, direct.Style);
+        OwnUnits(format, direct.Style);
         var styleId = context.Styles.ParagraphStyleOf(direct.Style);
         var markDirect = new RunFormat();
         markDirect.Apply(pPr.Child("rPr"));
@@ -1927,7 +1928,7 @@ public sealed partial class ModelReader(DocumentContext context)
         if ((number ? Ask(new ListStep(format.NumberingId, format.NumberingLevel ?? 0, mark.Language)) as (string Text, NumberingLevel Level, string Own)? : null) is { } next)
         {
             format = context.Styles.Paragraph(direct.Style, direct, next.Level.ParagraphProperties, tableParagraph, numberingUnderStyle: direct.NumberingId == null);
-            CharacterIndents(format, direct.Style);
+            OwnUnits(format, direct.Style);
             var levelRun = new RunFormat();
             levelRun.Apply(next.Level.RunProperties);
             // The number takes the mark's highlight but not its shading, the paragraph style's neither: only the
@@ -2035,10 +2036,11 @@ public sealed partial class ModelReader(DocumentContext context)
         return result.Count > 0 ? result : null;
     }
 
-    List<Block>? TextBox(XElement drawing)
+    List<Block>? TextBox(XElement drawing) => Drawings.TextBoxContent(drawing) is { } content ? Box(content) : null;
+
+    /// <summary>The blocks of what a text box holds (w:txbxContent).</summary>
+    public List<Block> Box(XElement content)
     {
-        if (Drawings.TextBoxContent(drawing) is not { } content)
-            return null;
         var (savedParagraph, savedRun) = (tableParagraph, tableRun);
         (tableParagraph, tableRun) = (null, null);
         var blocks = new List<Block>();

@@ -3590,7 +3590,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     readonly Dictionary<string, (double First, double Pitch)> registers = new(StringComparer.Ordinal);
 
     /// <summary>The line pitch of a section's line grid (w:docGrid), or null where it has none.</summary>
-    static double? GridPitch(SectionProperties properties) =>
+    internal static double? GridPitch(SectionProperties properties) =>
         properties.Element.Child("docGrid") is { } grid && grid.Attr("type") is "lines" or "linesAndChars" or "snapToChars" && grid.Twips("linePitch") is { } pitch && pitch > 0
             ? pitch : null;
 
@@ -4239,8 +4239,6 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // docx/local/fau-both, fau-after: notes 14 pt apart, the last 14 pt above the bottom margin, the first 14 pt
         // below the separator's paragraph; fau-note: the separator's own paragraph without it; docx/external/
         // libreoffice/extras-ooxmlexport/tdf104354_firstParaInSection).
-        if (blocks?.LastOrDefault() is ParagraphBlock { Format.AfterAuto: true } && !context.Profile.AddsSpacing && lines.Count > 0)
-            height += 14;
         return noteBoxes[(key, width)] = new NoteBox(lines, fills, strokes, height);
     }
 

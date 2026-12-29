@@ -1042,8 +1042,12 @@ areas:
           after, auto spacing of HTML paragraphs, contextual spacing between paragraphs of the same style. How Word
           derives single line height from the font tables is measured, not assumed. The space above a paragraph comes
           from one rule: all of the space between it and the paragraph above within a column, at a column's top what
-          the way the column began leaves of it, and whether a break dropped it there.
+          the way the column began leaves of it, and whether a break dropped it there. Spacing in lines (beforeLines,
+          afterLines) goes before that in twips.
         office: >-
+          A line of beforeLines is 12 pt, or the pitch of the section's grid of lines, in cells and in paragraphs that do
+          not snap to it too; 0 lines leave the twips; automatic spacing goes before both, and at the end of a text box
+          and of a note its 14 pt count, at a cell's end only below an item of a list.
           A single line is the font's hhea ascender, descender and line gap; the baseline lies the larger of the line
           gaps (hhea against OS/2 win, as DirectWrite does; OS/2 typo metrics where USE_TYPO_METRICS is set) plus the
           ascent below the line's top. Fonts for East Asian code pages (OS/2 ulCodePageRange1 bits 17 to 21) are 1.3
