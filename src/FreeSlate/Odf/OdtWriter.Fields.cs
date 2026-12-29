@@ -55,7 +55,7 @@ sealed partial class OdtWriter
     }
 
     /// <summary>The words of a field's code: its kind, its arguments without their quotes, and its switches.</summary>
-    static List<string> WordsOf(string code)
+    internal static List<string> WordsOf(string code)
     {
         var words = new List<string>();
         var word = new StringBuilder();
@@ -495,6 +495,8 @@ sealed partial class OdtWriter
             XElement Dated(string name) => writer.DateField(name, field.Switch("\\@"), language, shown, field.Locked);
             XElement Plain(string name) => new(Text(name), field.Locked ? new XAttribute(Text("fixed"), "true") : null, shown);
             var first = field.First;
+            if (field.Type == "CITATION" && shown.Length > 0)
+                return writer.CitationOf(field.Begin, field.Code.ToString(), shown);
             if (field.Type is "=" or "IF" && Original(field.Begin, field.Code.ToString()) is { } original)
             {
                 if (field.Type == "IF")
@@ -622,7 +624,7 @@ sealed partial class OdtWriter
                             if (depth == 1 && e.Attr("fldCharType") == "separate")
                             {
                                 field.InResult = true;
-                                if (field.Type is not ("TOC" or "INDEX" or "BIBLIOGRAPHY"))
+                                if (!Parted(field))
                                     break;
                             }
                             if (depth == 0)
@@ -632,15 +634,40 @@ sealed partial class OdtWriter
                             }
                         }
                     }
-                    if (field.Type is not ("TOC" or "INDEX" or "BIBLIOGRAPHY") || last == null || !field.InResult)
+                    if (!Parted(field) || last == null || !field.InResult || field.Type == "INCLUDETEXT" && !Alone(begin, last))
                         continue;
-                    var element = IndexOf(field);
+                    var element = field.Type == "INCLUDETEXT" ? Included(field) : IndexOf(field);
                     index = new Index(element, last, Holder);
                     Put(element);
-                    Holder = element.Element(Text("index-body"))!;
+                    Holder = element.Element(Text("index-body")) ?? element;
                     return;
                 }
             }
+        }
+
+        /// <summary>Whether what a field shows is a part of the text of its own.</summary>
+        bool Parted(Field field) => field.Type is "TOC" or "INDEX" or "BIBLIOGRAPHY" || !writer.marking && field.Type == "INCLUDETEXT" && field.First is { Length: > 0 };
+
+        /// <summary>Whether a field holds whole paragraphs that stand beside each other: nothing before it in its first, nothing behind it in its last.</summary>
+        static bool Alone(XElement begin, XElement end)
+        {
+            static XElement? Paragraph(XElement e) => e.Ancestors(W + "p").FirstOrDefault();
+            static bool Shows(XElement e) => e.Name.LocalName is "t" or "tab" or "br" or "drawing" or "pict" or "object" or "sym" or "footnoteReference" or "endnoteReference";
+            return Paragraph(begin) is { } first && Paragraph(end) is { } last && first.Parent == last.Parent
+                && !first.Descendants().TakeWhile(e => e != begin).Any(Shows) && !last.Descendants().SkipWhile(e => e != end).Any(Shows);
+        }
+
+        /// <summary>The part of the text that comes from another file.</summary>
+        XElement Included(Field field)
+        {
+            var path = field.First!;
+            if (!path.Contains("://", StringComparison.Ordinal))
+                path = path.Replace("%", "%25").Replace("#", "%23").Replace("?", "%3F");
+            var place = field.Words.Count > 2 && !field.Words[2].StartsWith('\\') ? field.Words[2] : null;
+            return new XElement(Text("section"), new XAttribute(Text("style-name"), output.Styles.Style("section", new XElement(Style("section-properties"), new XAttribute(Style("editable"), "false")))),
+                new XAttribute(Text("name"), "Section" + (++writer.parts).ToString(CultureInfo.InvariantCulture)),
+                new XElement(Text("section-source"), new XAttribute(OdfNs.XLink + "type", "simple"), new XAttribute(OdfNs.XLink + "href", Address(path)),
+                    place != null ? new XAttribute(Text("section-name"), place) : null));
         }
 
         /// <summary>Ends the index whose field ends in a paragraph just written; whichever is open for none.</summary>

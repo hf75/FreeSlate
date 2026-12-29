@@ -51,6 +51,9 @@ public sealed partial class OdfTextSteps : SmallSteps
             TypedOver();
             Conditions();
             ConditionalTexts();
+            LinkedParts();
+            Marks();
+            Citations();
         }
         finally
         {
@@ -304,6 +307,90 @@ public sealed partial class OdfTextSteps : SmallSteps
         Is("ODF: conditions stay in the file", 5, Regex.Matches(Content(Flat(document)), "<text:conditional-text ").Count);
         using var word = WordDocument.Open(document.ToArray(WordFormat.OpenXml));
         Is("ODF: and in one written anew", 4, Regex.Matches(Content(word.ToArray(WordFormat.OpenDocument)), "<text:conditional-text ").Count);
+    }
+
+    /// <summary>Parts of a text that come from other files are the results of fields that name them.</summary>
+    void LinkedParts()
+    {
+        var file = File("<text:section text:name=\"A\" text:protected=\"true\"><text:section-source xlink:href=\"../part%20one.odt\" text:filter-name=\"writer8\"/>" + P("first") + P("second") + "</text:section>" + P("between")
+            + "<text:section text:name=\"B\"><text:section-source xlink:href=\"file:///C:/texts/two.odt\" text:section-name=\"Some part\"/>" + P("third") + "</text:section>"
+            + "<text:section text:name=\"C\"><text:section-source text:section-name=\"A\"/>" + P("own") + "</text:section>" + P("end"));
+        using var document = WordDocument.Open(file);
+        Is("ODF: parts from other files", "INCLUDETEXT \"part one.odt\" -> firstsecond | INCLUDETEXT \"C:\\\\texts\\\\two.odt\" \"Some part\" -> third", Said(Fields(document)));
+        Set(document, "second", "second word");
+        Is("ODF: the links stay in the file", 3, Regex.Matches(Content(Flat(document)), "<text:section-source ").Count);
+        using var word = WordDocument.Open(document.ToArray(WordFormat.OpenXml));
+        var saved = Content(word.ToArray(WordFormat.OpenDocument));
+        Is("ODF: and are in a new one", "../part%20one.odt|file:///C:/texts/two.odt", string.Join('|', Regex.Matches(saved, "<text:section-source [^>]*xlink:href=\"([^\"]*)\"").Select(m => m.Groups[1].Value)));
+        Is("ODF: with all they hold", true, Regex.IsMatch(saved, "<text:section [^>]*><text:section-source [^>]*/><text:p [^>]*>first</text:p><text:p [^>]*>second word</text:p></text:section><text:p [^>]*>between</text:p><text:section "));
+    }
+
+    /// <summary>The marks of a bibliography become Word's citations, their data its sources.</summary>
+    void Marks()
+    {
+        static string Mark(string name, string shown, string data) => $"<text:bibliography-mark text:identifier=\"{name}\" {data}>{shown}</text:bibliography-mark>";
+        const string Book = "text:bibliography-type=\"book\" text:author=\"Smith, John A.; Miller, Ann\" text:title=\"A title\" text:year=\"2001\" text:custom2=\"kept\"",
+            Thesis = "text:bibliography-type=\"phdthesis\" text:author=\"J. Doe\" text:title=\"On all\" text:year=\"1999\" text:school=\"A school\"";
+        var file = File(P("One " + Mark("Smi 01", "[Smi 01]", Book) + ", two " + Mark("ref", "[ref]", Thesis) + ", three " + Mark("Ref", "[Ref]", "text:bibliography-type=\"www\" text:title=\"A page\" text:url=\"http://example.com/\"") + ", again "
+            + Mark("Smi 01", "[Smi 01]", Book) + ".") + P("end"));
+        var document = WordDocument.Open(file);
+        Is("ODF: marks are citations", "CITATION \"Smi 01\" -> [Smi 01] | CITATION ref -> [ref] | CITATION \"Ref 2\" -> [Ref] | CITATION \"Smi 01\" -> [Smi 01]", Said(Fields(document)));
+        Is("ODF: with their sources", "Smi 01 (Book): Smith/John/A., Miller/Ann/; Title=A title, Year=2001, Custom2=kept | ref (Report): J. Doe; Title=On all, Year=1999, Institution=A school, BibliographyType=phdthesis"
+            + " | Ref 2 (InternetSite): ; Title=A page, URL=http://example.com/", Said(document.Sources));
+        Set(document, "end", "the end");
+        Is("ODF: marks stay in the file", string.Concat(Regex.Matches(Content(file), "<text:bibliography-mark .*?</text:bibliography-mark>").Select(m => m.Value)),
+            string.Concat(Regex.Matches(Content(Flat(document)), "<text:bibliography-mark .*?</text:bibliography-mark>").Select(m => m.Value)));
+        using var word = WordDocument.Open(document.ToArray(WordFormat.OpenXml));
+        var saved = Content(word.ToArray(WordFormat.OpenDocument));
+        Is("ODF: and are the same in a new one", 2, Regex.Matches(saved, Regex.Escape("text:identifier=\"Smi 01\" " + "text:bibliography-type=\"book\" text:author=\"Smith, John A.; Miller, Ann\" text:title=\"A title\" text:year=\"2001\" text:custom2=\"kept\"")).Count);
+        Is("ODF: a thesis too", true, saved.Contains("text:identifier=\"ref\" text:bibliography-type=\"phdthesis\" text:author=\"J. Doe\" text:title=\"On all\" text:year=\"1999\" text:school=\"A school\""));
+        Is("ODF: formatted as Word does", true, document.RefreshCitations());
+        Is("ODF: with names and years", "CITATION \"Smi 01\" -> (Smith & Miller, 2001) | CITATION ref -> (J. Doe, 1999) | CITATION \"Ref 2\" -> (A page, n.d.) | CITATION \"Smi 01\" -> (Smith & Miller, 2001)", Said(Fields(document)));
+        // LibreOffice shows the title of a mark that begins as a citation of Word's does, and nothing round it.
+        Is("ODF: which other programs show", 4, Regex.Matches(Content(Flat(document)), "text:identifier=\"[^\"]*CITATION [^>]*text:title=\"\\([^>]*\\)\"").Count);
+    }
+
+    static string Said(FreeSlate.Docx.Citations.SourceList? list) => string.Join(" | ", list?.Sources.Select(s => $"{s.Tag} ({s.Type}): "
+        + (s.Role("Author") is { } authors ? authors.Corporate ?? string.Join(", ", authors.People.Select(p => p.Last + "/" + p.First + "/" + p.Middle)) : "") + "; " + string.Join(", ", s.Fields.Select(f => f.Key + "=" + f.Value))) ?? []);
+
+    /// <summary>Word's citations in OpenDocument: shown alike, with all their sources, and the same again in Word.</summary>
+    void Citations()
+    {
+        FreeSlate.Docx.Citations.Source[] sources =
+        [
+            new("Smi01", "Book", new Dictionary<string, FreeSlate.Docx.Citations.Contributors> { ["Author"] = new([new("Smith", "John", "A.")]) }, [new("Title", "A title"), new("Year", "2001"), new("City", "London")]),
+            new("Jon03", "JournalArticle", new Dictionary<string, FreeSlate.Docx.Citations.Contributors> { ["Author"] = new([new("Jones", "Mary")]) }, [new("Title", "On things"), new("JournalName", "Things"), new("Year", "2003")]),
+            new("W3C", "InternetSite", new Dictionary<string, FreeSlate.Docx.Citations.Contributors> { ["Author"] = new([], "W3C") }, [new("Title", "Names"), new("Year", "2006"), new("YearAccessed", "2020")]),
+            new("None", "Film", new Dictionary<string, FreeSlate.Docx.Citations.Contributors>(), [new("Title", "Nobody cites this")]),
+        ];
+        foreach (var (style, shown, marks) in new[]
+        {
+            ("APA", "(Smith, 2001) (Jones, 2003) (Smith, 2001, p. 12) (Smith, 2001; W3C, 2006)", "Smith, 2001|Jones, 2003| CITATION Smi01 \\p 12 \\l 1033 | CITATION Smi01 \\l 1033 \\m W3C "),
+            ("IEEE", "[1] [2] [1, p. 12] [1, 3]", "1|2| CITATION Smi01 \\p 12 \\l 1033 | CITATION Smi01 \\l 1033 \\m W3C "),
+        })
+        {
+            var document = WordDocument.Open(File(P("a") + P("b") + P("c") + P("d") + P("end")));
+            using var word = WordDocument.Open(document.ToArray(WordFormat.OpenXml));
+            Field(word, "a", " CITATION Smi01 \\l 1033 ", "?");
+            Field(word, "b", " CITATION Jon03 \\l 1033 ", "?");
+            Field(word, "c", " CITATION Smi01 \\p 12 \\l 1033 ", "?");
+            Field(word, "d", " CITATION Smi01 \\l 1033 \\m W3C ", "?");
+            word.SetSources(new([.. sources], style == "APA" ? "\\APASixthEditionOfficeOnline.xsl" : "\\IEEE2006OfficeOnline.xsl", style));
+            word.RefreshCitations();
+            Is(style + ": citations", shown, string.Join(' ', Fields(word).Select(f => f.Shown)));
+            var saved = word.ToArray(WordFormat.OpenDocument);
+            var content = Content(saved);
+            Is(style + ": short names of the marks", marks, string.Join('|', Regex.Matches(content, "<text:bibliography-mark text:identifier=\"([^\"]*)\"").Select(m => m.Groups[1].Value)));
+            Is(style + ": what they show", shown, string.Join(' ', Regex.Matches(content, "<text:bibliography-mark [^>]*>([^<]*)<").Select(m => m.Groups[1].Value)));
+            using var again = WordDocument.Open(saved);
+            Is(style + ": the same fields again", Said(Fields(word)), Said(Fields(again)));
+            Is(style + ": the same sources again", Said(word.Sources), Said(again.Sources));
+            Is(style + ": and their style", word.Sources!.SelectedStyle, again.Sources?.SelectedStyle);
+            Set(again, "end", "the end");
+            var changed = again.ToArray(WordFormat.OpenDocument);
+            static string Marks(byte[] file) => string.Concat(Regex.Matches(Content(file), "<text:bibliography-mark .*?</text:bibliography-mark>").Select(m => Regex.Replace(m.Value, "p[0-9]+:|xmlns:p[0-9]+=", "own:")));
+            Is(style + ": and in a file saved again", Marks(saved), Marks(changed));
+        }
     }
 
     /// <summary>Sets a paragraph that says one thing to say another.</summary>

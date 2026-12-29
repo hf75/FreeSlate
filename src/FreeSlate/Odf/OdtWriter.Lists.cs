@@ -117,7 +117,7 @@ sealed partial class OdtWriter
         var format = counts && places.Contains(index) ? FormatOf(level.Legal && level.Format != "decimalZero" ? "decimal" : level.Format) : "";
         return new XElement(Text("list-level-style-number"), at, places.Count > 0 ? new XAttribute(Loext("num-list-format"), Places().Replace(shown, "%$1%")) : null,
             before.Length > 0 ? new XAttribute(Style("num-prefix"), before) : null, after.Length > 0 ? new XAttribute(Style("num-suffix"), after) : null, new XAttribute(Style("num-format"), format),
-            format is "a" or "A" ? new XAttribute(Style("num-letter-sync"), "true") : null, new XAttribute(Text("start-value"), Math.Max(0, level.Start)),
+            format is "a" or "A" ? new XAttribute(Style("num-letter-sync"), "true") : null, level.Start > 0 || counts ? new XAttribute(Text("start-value"), Math.Max(0, level.Start)) : null,
             plain && places.Count > 1 ? new XAttribute(Text("display-levels"), places.Count) : null, level.Legal ? new XAttribute(Loext("is-legal"), "true") : null, properties, looks);
     }
 

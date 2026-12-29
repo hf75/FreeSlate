@@ -114,6 +114,7 @@ sealed partial class OdfWords
         parts.Relate(Main, "theme", "/word/theme/theme1.xml");
         parts.Add("/word/theme/theme1.xml", "application/vnd.openxmlformats-officedocument.theme+xml", Theme());
         AddSettings();
+        AddSources();
         OdfProperties.Add(document, parts, "Pages", null);
         return parts.ToArray();
     }

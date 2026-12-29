@@ -73,6 +73,7 @@ sealed partial class OdtWriter
         AddStyles();
         AddNotesSettings();
         var body = Body();
+        AddCitationSettings();
         output.Carry(context.Carried);
         var statistics = new List<XAttribute>();
         if (context.Package.FirstRelationship("/", "extended-properties")?.Target is { } part && context.Package.Exists(part) && context.Package.ReadXml(part).Root is { } counts)
@@ -119,7 +120,8 @@ sealed partial class OdtWriter
             items.OrderBy(i => i.Name, StringComparer.Ordinal).Select(i => Item(i.Name, i.Value)),
             // Without this word a program may lay the text out by the resolution of the printer it finds, and ask that printer for every font.
             new XElement(OdfNs.Config + "config-item", new XAttribute(OdfNs.Config + "name", "PrinterIndependentLayout"), new XAttribute(OdfNs.Config + "type", "string"), "high-resolution"),
-            Compatibility() is { } words ? new XElement(OdfNs.Config + "config-item", new XAttribute(OdfNs.Config + "name", OdfWords.Compatibility), new XAttribute(OdfNs.Config + "type", "string"), words) : null));
+            Compatibility() is { } words ? new XElement(OdfNs.Config + "config-item", new XAttribute(OdfNs.Config + "name", OdfWords.Compatibility), new XAttribute(OdfNs.Config + "type", "string"), words) : null,
+            !marking && SourcesText() is { } sources ? new XElement(OdfNs.Config + "config-item", new XAttribute(OdfNs.Config + "name", OdfSources.Setting), new XAttribute(OdfNs.Config + "type", "string"), sources) : null));
     }
 
     /// <summary>

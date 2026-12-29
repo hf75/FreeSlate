@@ -177,7 +177,10 @@ sealed partial class OdfWords
                         Table(element, place);
                         break;
                     case "section" when element.Name.Namespace == OdfNs.Text:
-                        Part(element, place);
+                        if (Included(element) is { } source)
+                            Part(element, place, inner => Within(source, inner, () => Walk(element.Elements(), inner)));
+                        else
+                            Part(element, place);
                         break;
                     case "table-of-content" or "illustration-index" or "table-index" or "object-index" or "user-index" or "alphabetical-index" or "bibliography" when element.Name.Namespace == OdfNs.Text:
                         Index(element, place);

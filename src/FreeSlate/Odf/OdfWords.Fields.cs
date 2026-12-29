@@ -257,6 +257,9 @@ sealed partial class OdfWords
                     case "drop-down":
                         DropDown(element, tone);
                         return;
+                    case "bibliography-mark":
+                        Cite(element, tone);
+                        return;
                     case "alphabetical-index-mark" or "alphabetical-index-mark-start":
                         Entry("XE", element, "alphabetical-index-mark-end", tone);
                         return;
@@ -581,19 +584,39 @@ sealed partial class OdfWords
             Part(index, place, inner =>
             {
                 Walk(body.Elements(Text("index-title")), inner);
-                var at = Result.Count;
-                Walk(body.Elements().Where(e => e.Name != Text("index-title")), inner);
-                var lines = Result.Skip(at).Where(r => r.Name == W + "p").ToList();
-                if (lines.Count == 0 || Code(index) is not { } code)
-                    return;
-                static XElement Char(string type) => new(W + "r", new XElement(W + "fldChar", new XAttribute(W + "fldCharType", type)));
-                XElement[] begin = [Char("begin"), new XElement(W + "r", new XElement(W + "instrText", new XAttribute(OdfNs.Xml + "space", "preserve"), " " + code + " ")), Char("separate")];
-                if (lines[0].Element(W + "pPr") is { } properties)
-                    properties.AddAfterSelf(begin);
-                else
-                    lines[0].AddFirst(begin);
-                lines[^1].Add(Char("end"));
+                Within(Code(index), inner, () => Walk(body.Elements().Where(e => e.Name != Text("index-title")), inner));
             });
+        }
+
+        /// <summary>Makes what is read the result of a field, from its first paragraph to its last.</summary>
+        void Within(string? code, Place place, Action read)
+        {
+            var at = Result.Count;
+            read();
+            var lines = Result.Skip(at).Where(r => r.Name == W + "p").ToList();
+            if (lines.Count == 0 || code == null || place.Hidden)
+                return;
+            static XElement Char(string type) => new(W + "r", new XElement(W + "fldChar", new XAttribute(W + "fldCharType", type)));
+            XElement[] begin = [Char("begin"), new XElement(W + "r", new XElement(W + "instrText", new XAttribute(OdfNs.Xml + "space", "preserve"), " " + code + " ")), Char("separate")];
+            if (lines[0].Element(W + "pPr") is { } properties)
+                properties.AddAfterSelf(begin);
+            else
+                lines[0].AddFirst(begin);
+            lines[^1].Add(Char("end"));
+        }
+
+        /// <summary>The field that names the file a part of the text comes from; null for one that is the text's own, or taken from another place of it.</summary>
+        static string? Included(XElement section)
+        {
+            if (section.Element(Text("section-source")) is not { } source || (string?)source.Attribute(OdfNs.XLink + "href") is not { Length: > 0 } href || href[0] == '#')
+                return null;
+            // What lies beside the document is named from its package.
+            var path = href.StartsWith("file:///", StringComparison.OrdinalIgnoreCase) ? Uri.UnescapeDataString(href[8..]).Replace('/', '\\')
+                : href.StartsWith("file://", StringComparison.OrdinalIgnoreCase) ? Uri.UnescapeDataString(href[5..]).Replace('/', '\\')
+                : href.Contains("://", StringComparison.Ordinal) ? href : Uri.UnescapeDataString(href.StartsWith("../", StringComparison.Ordinal) ? href[3..] : href);
+            var place = (string?)source.Attribute(Text("section-name"));
+            return path.Contains('"', StringComparison.Ordinal) ? null : "INCLUDETEXT \"" + path.Replace("\\", "\\\\") + "\""
+                + (place is { Length: > 0 } && !place.Contains('"', StringComparison.Ordinal) ? place.Contains(' ', StringComparison.Ordinal) ? " \"" + place + "\"" : " " + place : "");
         }
 
         string? Code(XElement index)

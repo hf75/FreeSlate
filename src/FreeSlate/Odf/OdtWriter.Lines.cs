@@ -483,7 +483,8 @@ sealed partial class OdtWriter
         {
             var said = control.Child("sdtPr");
             var bound = said != null ? new DataBinding(writer.context).Text(said) : null;
-            if (Instructing || said == null)
+            // What Word keeps round a citation says no more than the citation itself.
+            if (Instructing || said == null || said.Child("citation") != null)
             {
                 Inlines(content.Elements(), line);
                 return;
