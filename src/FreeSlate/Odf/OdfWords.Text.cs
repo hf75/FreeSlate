@@ -481,7 +481,7 @@ sealed partial class OdfWords
             if (keeps && lower > 0.05 && !words.Sums && !words.BreaksDrop && !words.BreaksOverlap && (how != null || parted > 0))
                 Distance([holder], after: false, lower);
             holder.AddAnnotation(new Room(before, OdfUnits.Points(look[Fo("margin-bottom")]) ?? 0));
-            if (before > 0 && (!words.SpacesStart && (broken || !any) || column && words.BreaksDrop))
+            if (before > 0 && (!words.SpacesStart && (broken || !any) || column && words.BreaksDrop && !words.document.Ours))
             {
                 Distance([holder], after: false, -before);
                 before = 0;

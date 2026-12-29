@@ -369,35 +369,31 @@ sealed partial class OdtWriter
                 return;
             }
             var result = marker.NodesAfterSelf().ToList();
-            // It looks as most of what it shows does.
-            string? style = null;
-            var (found, most) = (false, 0);
+            // It looks as most of what it shows does, the letters without a span among them.
+            var looks = new List<(string? Style, int Letters)>();
             var shown = new StringBuilder();
-            bool Simple(XNode node)
+            bool Shows(string? look, string letters)
             {
-                switch (node)
-                {
-                    case XText text:
-                        found = true;
-                        shown.Append(text.Value);
-                        return true;
-                    case XElement e when e.Name == Text("s"):
-                        shown.Append(' ', OdfUnits.Whole((string?)e.Attribute(Text("c"))) ?? 1);
-                        return found = true;
-                    case XElement e when e.Name == Text("tab") || e.Name == Text("line-break"):
-                        shown.Append(e.Name.LocalName == "tab" ? '\t' : ' ');
-                        return found = true;
-                    case XElement e when e.Name == Text("span"):
-                        if (!found || e.Value.Length > most)
-                            (style, most) = ((string?)e.Attribute(Text("style-name")), e.Value.Length);
-                        return e.Nodes().ToList().All(Simple);
-                    case XElement e when Unseen(e):
-                        return true;
-                    default:
-                        return false;
-                }
+                shown.Append(letters);
+                var at = looks.FindIndex(l => l.Style == look);
+                if (at < 0)
+                    looks.Add((look, letters.Length));
+                else
+                    looks[at] = (look, looks[at].Letters + letters.Length);
+                return true;
             }
-            var said = marker.Parent == line.Holder && result.All(Simple) ? ElementOf(field, shown.ToString(), writer.LooksOf(line.StyleId, field.Properties, tableRun).Format.Language) : null;
+            bool Simple(XNode node, string? look) => node switch
+            {
+                XText text => Shows(look, text.Value),
+                XElement e when e.Name == Text("s") => Shows(look, new string(' ', OdfUnits.Whole((string?)e.Attribute(Text("c"))) ?? 1)),
+                XElement e when e.Name == Text("tab") => Shows(look, "\t"),
+                XElement e when e.Name == Text("line-break") => Shows(look, " "),
+                XElement e when e.Name == Text("span") => e.Nodes().ToList().All(n => Simple(n, (string?)e.Attribute(Text("style-name")))),
+                XElement e => Unseen(e),
+                _ => false,
+            };
+            var said = marker.Parent == line.Holder && result.All(n => Simple(n, null)) ? ElementOf(field, shown.ToString(), writer.LooksOf(line.StyleId, field.Properties, tableRun).Format.Language) : null;
+            var style = looks.Count > 0 ? looks.MaxBy(l => l.Letters).Style : null;
             if (said == null)
             {
                 // The mark has the letters of the code, which what is worked out for it takes over.

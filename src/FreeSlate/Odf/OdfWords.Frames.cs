@@ -647,15 +647,16 @@ sealed partial class OdfWords
         var chain = Chain(frame);
         var upright = direction != "horz";
         var grows = least != null || slim != null;
-        // A box lower than it is said to be at least stays as high as that; Word's would shrink to its text.
-        var tall = grows && (chain == null) && (slim != null || Estimated(story.Result, room) + insets.Top + insets.Bottom > height * 0.8);
+        // A box lower than it is said to be at least stays as high as that; Word's own shrink to their text.
+        var fits = document.Ours && (string?)box.Attribute(W + "hRule") == "auto";
+        var tall = grows && (chain == null) && (fits || slim != null || Estimated(story.Result, room) + insets.Top + insets.Bottom > height * 0.8);
         long Inset(double inset) => OdfUnits.Emu(inset - half - beyond);
         var columns = look.Child(Style("columns"));
         var count = OdfUnits.Whole((string?)columns?.Attribute(Fo("column-count"))) ?? 1;
         var body = new XElement(Wps + "bodyPr", new XAttribute("rot", 0), new XAttribute("vert", direction),
             new XAttribute("wrap", slim != null ? "none" : "square"), new XAttribute("lIns", Inset(insets.Left)), new XAttribute("tIns", Inset(insets.Top)), new XAttribute("rIns", Inset(insets.Right)), new XAttribute("bIns", Inset(insets.Bottom)),
-            grows && chain == null && !byOffice && !upright ? new XAttribute(Wml.Own + "least", OdfUnits.Emu(Math.Max(0, (least ?? 0) - 2 * half))) : null,
-            slim != null && !byOffice ? new XAttribute(Wml.Own + "leastWidth", OdfUnits.Emu(Math.Max(0, slim.Value - 2 * half))) : null,
+            grows && chain == null && !byOffice && !upright && !fits ? new XAttribute(Wml.Own + "least", OdfUnits.Emu(Math.Max(0, (least ?? 0) - 2 * half))) : null,
+            slim != null && !byOffice && !fits ? new XAttribute(Wml.Own + "leastWidth", OdfUnits.Emu(Math.Max(0, slim.Value - 2 * half))) : null,
             count > 1 ? new XAttribute("numCol", Math.Min(count, 16)) : null, count > 1 ? new XAttribute("spcCol", OdfUnits.Emu(OdfUnits.Points((string?)columns!.Attribute(Fo("column-gap"))) ?? 0)) : null,
             count > 1 ? new XAttribute(Wml.Own + "columns", Math.Min(count, 16)) : null, count > 1 ? new XAttribute(Wml.Own + "gap", OdfUnits.Emu(OdfUnits.Points((string?)columns!.Attribute(Fo("column-gap"))) ?? 0)) : null,
             new XAttribute("anchor", look[OdfNs.Draw + "textarea-vertical-align"] switch { "middle" => "ctr", "bottom" => "b", _ => "t" }), new XAttribute("anchorCtr", 0), new XElement(A + (tall ? "spAutoFit" : "noAutofit")));

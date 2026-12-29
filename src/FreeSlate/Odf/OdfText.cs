@@ -254,7 +254,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             ['１', ..] => frame == "Period" ? "arabicDbPeriod" : "arabicDbPlain",
             ['一', ..] => after == "．" ? "ea1JpnChsDbPeriod" : frame == "Period" ? "ea1JpnKorPeriod" : "ea1JpnKorPlain",
             ['א', ..] => "hebrew2Minus",
-            ['أ', ..] => format.Contains('ت', StringComparison.Ordinal) ? "arabic1Minus" : "arabic2Minus",
+            ['أ' or 'ا', ..] => format.Contains('ت', StringComparison.Ordinal) ? "arabic1Minus" : "arabic2Minus",
             ['ก', ..] => "thaiAlpha" + framed,
             ['๑', ..] => "thaiNum" + framed,
             ['अ', ..] => "hindiAlphaPeriod",

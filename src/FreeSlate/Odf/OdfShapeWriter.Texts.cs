@@ -180,7 +180,8 @@ sealed partial class OdfShapeWriter
         return Named(new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", Real, properties)), single ? null : new XAttribute(Svg("width"), Length(width + thick)),
             grows ? null : new XAttribute(Svg("height"), Length(height + thick)), new XAttribute(Svg("x"), Length(x - half)), new XAttribute(Svg("y"), Length(y - half)),
             new XElement(Draw("text-box"), next != null ? new XAttribute(Draw("chain-next-name"), next) : null, single ? new XAttribute(OdfNs.Fo + "min-width", Length(width + thick)) : null,
-                grows ? new XAttribute(OdfNs.Fo + "min-height", Length(height + thick)) : null, content)), shape, first: false);
+                // Word's box shrinks to its text as well: others know a least height only, so that is said besides.
+                grows ? new XAttribute(OdfNs.Fo + "min-height", Length(height + thick)) : null, grows ? new XAttribute(Docx.Wml.W + "hRule", "auto") : null, content)), shape, first: false);
     });
 
     /// <summary>What of the room at the bottom of a shape is the one below its last paragraph, as the paragraph's own words say it too.</summary>
