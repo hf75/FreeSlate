@@ -147,8 +147,24 @@ sealed partial class OdfWords
                 result.Add(Said("numRestart", at == "page" && kind != "endnote" ? "eachPage" : "eachSect"));
         }
         if ((kind == "footnote" ? footnotes : endnotes).Count > 0 || NoteLine() != null)
-            result.Add(new XElement(W + kind, new XAttribute(W + "id", -1)), new XElement(W + kind, new XAttribute(W + "id", 0)));
+            result.Add(new XElement(W + kind, new XAttribute(W + "id", -1)), new XElement(W + kind, new XAttribute(W + "id", 0)), kind == "footnote" && Notice(forward: true) != null ? new XElement(W + kind, new XAttribute(W + "id", -2)) : null);
         return result.HasElements ? result : null;
+    }
+
+    /// <summary>
+    /// What stands below a footnote that goes on on the next page, or above the rest of it there, with the number of the other page right behind it, as
+    /// LibreOffice shows it (at the end of the note's last line there, in a line of its own in Word); null where the file has no words for it.
+    /// </summary>
+    XElement? Notice(bool forward)
+    {
+        // The names of the standard, which has nothing but words here, are not those the programs use.
+        var way = forward ? "forward" : "backward";
+        if (Notes("footnote") is not { } notes || (notes.Element(Text("footnote-continuation-notice-" + way)) ?? notes.Element(Text("note-continuation-notice-" + way))) is not { Value: { Length: > 0 } words } said)
+            return null;
+        var content = said.Name.LocalName.StartsWith("note", StringComparison.Ordinal) ? words : (string?)said.Attribute(Wml.Own + "code")
+            ?? string.Concat(words, "\u2983 = \u2983 PAGE \u29991\u2984", forward ? " + 1 \u29992\u2984" : " - 1 \u29990\u2984");
+        return new XElement(W + "p", new XElement(W + "pPr", Said("pStyle", NamedOf(styles.Find("paragraph", (string?)notes.Attribute(Text("default-style-name")))).Id)),
+            (Unfolded(content, coded: false, out _) ?? [Spelled(words)]).Select(e => new XElement(W + "r", e)));
     }
 
     /// <summary>What the page style of the first pages says of the line over the notes; null where that is Word's own.</summary>
@@ -189,10 +205,11 @@ sealed partial class OdfWords
                     new XElement(W + "spacing", new XAttribute(W + "before", Twips(before)), new XAttribute(W + "after", Twips(after)), new XAttribute(W + "line", 20), new XAttribute(W + "lineRule", "exact")),
                     Indent((left, right, 0)), new XElement(W + "rPr", Said("sz", "2"))));
             }
-            XElement Rule(int id, string type, XElement content) => new(W + kind, new XAttribute(W + "type", type), new XAttribute(W + "id", id), content);
+            XElement Rule(int id, string type, params XElement?[] content) => new(W + kind, new XAttribute(W + "type", type), new XAttribute(W + "id", id), content);
             var plain = new XElement(W + "p", new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "after", 0), new XAttribute(W + "line", 240), new XAttribute(W + "lineRule", "auto"))), new XElement(W + "r", new XElement(W + "continuationSeparator")));
             parts.Relate(Main, kind + "s", part);
-            parts.Add(part, Kind + kind + "s+xml", Root(kind + "s", Rule(-1, "separator", separator), Rule(0, "continuationSeparator", line != null && !separator.Descendants(W + "separator").Any() ? new XElement(separator) : plain), notes));
+            parts.Add(part, Kind + kind + "s+xml", Root(kind + "s", Rule(-1, "separator", separator), Rule(0, "continuationSeparator", line != null && !separator.Descendants(W + "separator").Any() ? new XElement(separator) : plain, kind == "footnote" ? Notice(forward: false) : null),
+                kind == "footnote" && Notice(forward: true) is { } notice ? Rule(-2, "continuationNotice", notice) : null, notes));
         }
     }
 

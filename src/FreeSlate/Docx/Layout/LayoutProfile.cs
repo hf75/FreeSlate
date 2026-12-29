@@ -349,6 +349,12 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     /// </summary>
     public bool CountsContinuationNotice { get; } = mode < 15;
 
+    /// <summary>
+    /// Whether notes that go on from the page before stand under the continuation separator, as before Word 2013; from then on under the
+    /// separator of any others (see Paginator.PlaceNotes), but in OpenDocument texts that have words for it.
+    /// </summary>
+    public bool ContinuesUnderOwnSeparator { get; } = mode < 15 || context.CompatSetting("openDocument")?.Split('.').Contains("backward") == true;
+
     // Tables.
 
     /// <summary>

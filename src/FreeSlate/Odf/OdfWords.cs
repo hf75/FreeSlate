@@ -487,6 +487,8 @@ sealed partial class OdfWords
                     rules.Add("shrink");
                 if (document.Setting("TabAtLeftIndentForParagraphsInList") != "true")
                     rules.Add("skipIndent");
+                if (Notice(forward: false) != null)
+                    rules.Add("backward");
                 // How words are hyphenated is said for every paragraph there: for the whole document it goes by what its common style says.
                 int? Letters(XName name) => OdfUnits.Whole(hyphenation[name]);
                 foreach (var (word, number, usually) in new[] { ("word", Letters(OdfNs.Loext + "hyphenation-word-char-count"), 5), ("before", Letters(Fo("hyphenation-remain-char-count")), 2), ("after", Letters(Fo("hyphenation-push-char-count")), 2) })

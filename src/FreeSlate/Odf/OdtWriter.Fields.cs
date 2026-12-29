@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using FreeSlate.Docx;
 
@@ -9,6 +10,17 @@ namespace FreeSlate.Odf;
 sealed partial class OdtWriter
 {
     const string Marked = "vnd.oasis.opendocument.field.";
+
+    /// <summary>
+    /// Our own word for the code of a field with fields in it, each within these brackets with what it shows behind the bar (other programs
+    /// have the code with what those showed), and the signs themselves.
+    /// </summary>
+    internal const string NestedCode = "freeslate.nested";
+    internal const char FieldOpens = '\u2983', FieldShows = '\u2999', FieldCloses = '\u2984';
+
+    /// <summary>The number of a page so many pages on, as Word calculates it: "= { PAGE } + 1".</summary>
+    [GeneratedRegex(@"^\s*=\s*\u2983\s*PAGE\s*(\\\*\s*\w+\s*)*(\u2999[^\u2984]*)?\u2984\s*(?<way>[+-])\s*(?<by>\d{1,3})\s*(\\\*\s*\w+\s*)*$", RegexOptions.IgnoreCase)]
+    internal static partial Regex PageAway();
 
     /// <summary>The counters of the text's sequences, and the variables its fields show with their values.</summary>
     readonly SortedSet<string> sequences = new(StringComparer.Ordinal);
@@ -188,6 +200,10 @@ sealed partial class OdtWriter
             public XElement? Begin { get; } = begin;
             public StringBuilder Code { get; } = new();
 
+            /// <summary>Its code with the fields in it (see <see cref="NestedCode"/>), and whether there are any.</summary>
+            public StringBuilder Whole { get; } = new();
+            public bool Nests { get; set; }
+
             /// <summary>The properties of its code's first letters.</summary>
             public XElement? Properties { get; set; }
             public bool InResult { get; set; }
@@ -223,13 +239,25 @@ sealed partial class OdtWriter
         /// <summary>Whether what is read now is the code of a field rather than what is seen.</summary>
         bool Instructing => fields.Count > 0 && fields.Any(f => !f.InResult);
 
-        void BeginField(XElement? begin, Line line) => fields.Push(new Field(begin) { Simple = begin == null });
+        /// <summary>The field whose code is being read, with all that stands in it.</summary>
+        Field Outer => fields.Last(f => !f.InResult);
+
+        void BeginField(XElement? begin, Line line)
+        {
+            if (Instructing)
+            {
+                Outer.Whole.Append(FieldOpens);
+                Outer.Nests = true;
+            }
+            fields.Push(new Field(begin) { Simple = begin == null });
+        }
 
         /// <summary>The code a field within the code of another works out belongs to that one's.</summary>
         void Gather(string text, XElement? properties)
         {
             var field = fields.First(f => !f.InResult);
             field.Code.Append(text);
+            Outer.Whole.Append(text);
             if (text.AsSpan().Trim().Length > 0)
                 field.Properties ??= properties;
         }
@@ -239,7 +267,10 @@ sealed partial class OdtWriter
             var field = fields.Peek();
             field.InResult = true;
             if (Instructing)
+            {
+                Outer.Whole.Append(FieldShows);
                 return;
+            }
             if (Calculated && field.Type == "=")
             {
                 field.Passed = true;
@@ -307,7 +338,10 @@ sealed partial class OdtWriter
         {
             var field = fields.Pop();
             if (Instructing)
+            {
+                Outer.Whole.Append(FieldCloses);
                 return;
+            }
             if (field.Link != null)
             {
                 line.CloseLink();
@@ -397,7 +431,8 @@ sealed partial class OdtWriter
                     form.Child("textInput").Child("type").Val() is { } type ? Param("Type", type) : null, form.Child("textInput").Child("maxLength").Val() is { } longest ? Param("MaxLength", longest) : null,
                     form.Child("textInput").Child("default").Val() is { } preset ? Param("Content", preset) : null, form.Child("textInput").Child("format").Val() is { } format ? Param("Format", format) : null);
             }
-            return new XElement(OdfNs.Field + "fieldmark-start", new XAttribute(Text("name"), ""), new XAttribute(OdfNs.Field + "type", Marked + "UNHANDLED"), Param(Marked + "code", field.Code.ToString()));
+            return new XElement(OdfNs.Field + "fieldmark-start", new XAttribute(Text("name"), ""), new XAttribute(OdfNs.Field + "type", Marked + "UNHANDLED"), Param(Marked + "code", field.Code.ToString()),
+                field.Nests ? Param(NestedCode, field.Whole.ToString()) : null);
         }
 
         /// <summary>A field that shows nothing the file has kept.</summary>
@@ -507,6 +542,14 @@ sealed partial class OdtWriter
                 var worth = FieldFormula.Sum(shown, writer.context.Culture)?.Value ?? 0;
                 return new XElement(Text((string?)field.Begin.Attribute(Wml.Own + "as") ?? "expression"), new XAttribute(Text("formula"), original), new XAttribute(OdfNs.Office + "value-type", "float"), new XAttribute(OdfNs.Office + "value", OdfCalc.Text(worth)),
                     !writer.marking && OdfCalc.Look(shown, worth, writer.context.Culture, out _) is { } look ? new XAttribute(Style("data-style-name"), output.Styles.Data(look)) : null, shown);
+            }
+            if (field.Nests)
+            {
+                // Only the numbers of other pages have a word here.
+                if (PageAway().Match(field.Whole.ToString()) is not { Success: true } away)
+                    return null;
+                var (by, back) = (int.Parse(away.Groups["by"].Value, CultureInfo.InvariantCulture), away.Groups["way"].Value == "-");
+                return new XElement(Text("page-number"), new XAttribute(Text("select-page"), by != 1 ? "current" : back ? "previous" : "next"), by != 1 ? new XAttribute(Text("page-adjust"), back ? -by : by) : null, Written(), shown);
             }
             switch (field.Type)
             {

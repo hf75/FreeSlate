@@ -111,8 +111,6 @@ sealed partial class OdfWords
                 space = false;
             }
 
-            static XElement Instruction(string code) => new(W + "instrText", new XAttribute(OdfNs.Xml + "space", "preserve"), code);
-
             /// <summary>The page number so many pages on.</summary>
             void OtherPage(int by, string format, Tone tone, Action show)
             {
@@ -519,7 +517,11 @@ sealed partial class OdfWords
                         if (string.IsNullOrEmpty(code))
                             break;
                         Char("begin", type == "FORMTEXT" ? Data(new XElement(W + "textInput")) : null);
-                        Put(Instruction(" " + code + " "), tone);
+                        // Fields in its code stand in our own word for that, as long as nobody has changed the one others know.
+                        if (Param(OdtWriter.NestedCode) is { } nested && Unfolded(nested, coded: true, out var flat) is { } parts && flat.Trim() == code)
+                            parts.ForEach(p => Put(p, tone));
+                        else
+                            Put(Instruction(" " + code + " "), tone);
                         Char("separate");
                         break;
                     case "fieldmark-end":

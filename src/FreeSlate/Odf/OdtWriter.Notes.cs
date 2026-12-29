@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Docx;
 
@@ -55,8 +56,94 @@ sealed partial class OdtWriter
                 paragraph != null ? new XAttribute(Text("default-style-name"), paragraph) : null,
                 new XAttribute(Text("start-value"), Math.Max(0, (OdfUnits.Whole(Value("numStart")) ?? 1) - 1)), new XAttribute(Style("num-format"), FormatOf(Value("numFmt") ?? (endnote ? "lowerRoman" : "decimal"))),
                 endnote ? null : new XAttribute(Text("start-numbering-at"), Value("numRestart") switch { "eachPage" => "page", "eachSect" => "chapter", _ => "document" }),
-                endnote ? null : new XAttribute(Text("footnotes-position"), Value("pos") switch { "beneathText" => "text", "sectEnd" => "section", "docEnd" => "document", _ => "page" })));
+                endnote ? null : new XAttribute(Text("footnotes-position"), Value("pos") switch { "beneathText" => "text", "sectEnd" => "section", "docEnd" => "document", _ => "page" }),
+                endnote ? null : Notices(notes.Values, settings)));
         }
+    }
+
+    /// <summary>
+    /// The words below a footnote that goes on on the next page and above its rest there, where Word shows them. LibreOffice sets the other page's number behind
+    /// them and has names of its own for them, beside which stand those of the standard.
+    /// </summary>
+    IEnumerable<XElement> Notices(IEnumerable<XElement> notes, XElement? settings)
+    {
+        var made = new List<XElement>();
+        foreach (var (type, way) in new[] { ("continuationNotice", "forward"), ("continuationSeparator", "backward") })
+        {
+            if (notes.FirstOrDefault(n => n.Attr("type") == type) is not { } note
+                || !(type == "continuationNotice" ? settings?.Elements(W + "footnote").Any(n => n.Attr("id") == note.Attr("id")) == true : context.Profile.ContinuesUnderOwnSeparator))
+                continue;
+            var (words, whole, numbered) = Words(note);
+            if (words.Trim().Length == 0)
+                continue;
+            made.Add(new XElement(Text("footnote-continuation-notice-" + way), numbered ? null : new XAttribute(Wml.Own + "code", whole), numbered || words[^1] == ' ' ? words : words + " "));
+            made.Add(new XElement(Text("note-continuation-notice-" + way), words));
+        }
+        return made.OrderBy(n => n.Name.LocalName, StringComparer.Ordinal).OrderBy(n => n.Name.LocalName.EndsWith("backward", StringComparison.Ordinal));
+    }
+
+    /// <summary>What a note that is no note says.</summary>
+    /// <param name="Said">Its words, without the numbers of pages, which would be right on one only.</param>
+    /// <param name="Whole">All of it, with the fields in their brackets (see <see cref="NestedCode"/>).</param>
+    /// <param name="Numbered">Whether it is these words and then the number of the page before or after.</param>
+    static (string Said, string Whole, bool Numbered) Words(XElement note)
+    {
+        var (said, whole, code) = (new StringBuilder(), new StringBuilder(), new StringBuilder());
+        // The fields that are open, and whether each shows already.
+        var fields = new Stack<bool>();
+        var (paged, numbered) = (false, -1);
+        void Say(string text)
+        {
+            whole.Append(text);
+            if (fields.Any(shows => !shows))
+                code.Append(text);
+            else if (!paged)
+                said.Append(text);
+        }
+        foreach (var e in note.Descendants())
+        {
+            switch (e.Name.LocalName)
+            {
+                case "p" when whole.Length > 0:
+                    Say(" ");
+                    break;
+                case "t" or "instrText":
+                    Say(e.Value);
+                    break;
+                case "tab" or "br" when e.Parent?.Name == W + "r":
+                    Say(" ");
+                    break;
+                case "fldChar" when e.Attr("fldCharType") == "begin":
+                    if (fields.Count == 0)
+                        code.Clear();
+                    else
+                        code.Append(FieldOpens);
+                    whole.Append(FieldOpens);
+                    fields.Push(false);
+                    break;
+                case "fldChar" when e.Attr("fldCharType") == "separate" && fields.Count > 0:
+                    fields.Pop();
+                    whole.Append(FieldShows);
+                    if (fields.Any(shows => !shows))
+                        code.Append(FieldShows);
+                    fields.Push(true);
+                    paged |= fields.Count == 1 && code.ToString().Contains("PAGE", StringComparison.OrdinalIgnoreCase);
+                    break;
+                case "fldChar" when fields.Count > 0:
+                    fields.Pop();
+                    whole.Append(FieldCloses);
+                    if (fields.Count > 0)
+                    {
+                        code.Append(FieldCloses);
+                        break;
+                    }
+                    paged = false;
+                    if (PageAway().Match(code.ToString()) is { Success: true } away && away.Groups["by"].Value == "1" && note.Attr("type") == (away.Groups["way"].Value == "+" ? "continuationNotice" : "continuationSeparator"))
+                        numbered = whole.Length;
+                    break;
+            }
+        }
+        return (said.ToString(), whole.ToString(), numbered > 0 && whole.ToString(numbered, whole.Length - numbered).Trim().Length == 0 && whole.ToString().StartsWith(said.ToString().TrimEnd(), StringComparison.Ordinal));
     }
 
     /// <summary>The comments of the text: each with its number in its thread, and whether it is settled.</summary>

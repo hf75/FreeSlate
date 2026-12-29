@@ -116,6 +116,18 @@ public sealed record FieldInline(string Instruction, RunFormat Format, List<Inli
     /// </summary>
     public string? Chapter { get; init; }
 
+    /// <summary>
+    /// The fields within the instruction, by where in it their results go: "IF  &lt;  "more" "end"" with a PAGE at 4 and a NUMPAGES
+    /// at 7; null for a field without any.
+    /// </summary>
+    public IReadOnlyList<(int At, FieldInline Field)>? Nested { get; init; }
+
+    /// <summary>
+    /// Whether what the field shows hangs on the page it stands on by a field in its instruction (PAGE, NUMPAGES, SECTIONPAGES):
+    /// Word calculates it as it prints, wherever it stands.
+    /// </summary>
+    public bool OfPages => Nested != null && Nested.Any(n => n.Field.Type is "PAGE" or "NUMPAGES" or "SECTIONPAGES" || n.Field.OfPages);
+
     /// <summary>The number format of the field's \* switch ("Arabic", "roman", "ALPHABETIC" …), or null.</summary>
     public string? NumberFormat
     {
@@ -146,6 +158,14 @@ public sealed record FieldInline(string Instruction, RunFormat Format, List<Inli
     public static bool IsPageField(string instruction) => TypeOf(instruction) is "PAGE" or "NUMPAGES" or "SECTIONPAGES" or "PAGEREF"
         or "STYLEREF" or "SEQ" or "SECTION" or "DATE" or "TIME" or "PRINTDATE" or "SAVEDATE" or "IF" or "REF" or "SYMBOL" or "NOTEREF" or "LISTNUM"
         or "AUTONUM" or "AUTONUMLGL" or "AUTONUMOUT" or "BIDIOUTLINE" or "DOCPROPERTY" or "";
+
+    /// <summary>
+    /// The fields that put together or calculate what is in their instruction: a formula and QUOTE. Headers, footers and what stands
+    /// round notes that go on show them as they come out on each page, the body and the notes only those that hang on the page
+    /// (FieldInline.OfPages); elsewhere they show their saved result (measured with Word: "= 1 + 1" saved as "?" prints 2 in a header and
+    /// in a footer, "?" in the body and in a note, "= { PAGE } + 1" the next page's number in all of them).
+    /// </summary>
+    public static bool IsCalculated(string instruction) => instruction.AsSpan().TrimStart().StartsWith("=") || TypeOf(instruction) == "QUOTE";
 
     /// <summary>The paragraph numbering fields, which number the paragraphs they stand in (catalog: field.evaluation).</summary>
     public static bool IsAutoNumber(string instruction) => TypeOf(instruction) is "AUTONUM" or "AUTONUMLGL" or "AUTONUMOUT" or "BIDIOUTLINE";
@@ -563,6 +583,12 @@ public sealed partial class ModelReader(DocumentContext context)
     /// whose first control showing it stands in one (see Shown), which reading the stories anew gives anew (see Restory).
     /// </summary>
     bool readingStory, storiesShowPlaceholders;
+
+    /// <summary>
+    /// Whether what is read now shows on every page it is on as its fields come out there: a header or footer, the separators of notes and
+    /// the notice below those that go on (see FieldInline.IsCalculated).
+    /// </summary>
+    bool onEveryPage;
     readonly HashSet<string> storyFirsts = new(StringComparer.Ordinal);
 
     /// <summary>
@@ -1036,7 +1062,9 @@ public sealed partial class ModelReader(DocumentContext context)
             var counting = counter;
             if (type == "normal" && !NoteNumbers.Marks.ContainsKey((endnotes, id)))
                 counter = new ListCounter(context.Numbering);
+            onEveryPage = type != "normal";
             ReadBlocks(note, blocks);
+            onEveryPage = false;
             counter = counting;
             JoinHidden(blocks, cell: false);
             // A note without paragraphs takes the room of an empty one (measured with docx/local/fnempty-*: the
@@ -1331,7 +1359,7 @@ public sealed partial class ModelReader(DocumentContext context)
                     storyCounter.Next(normal.NumberingId, normal.NumberingLevel ?? 0);
             }
         }
-        (counter, currentPart, readingStory) = (storyCounter, part, true);
+        (counter, currentPart, readingStory, onEveryPage) = (storyCounter, part, true, true);
         try
         {
             if (context.Load(part).Root is { } root)
@@ -1343,7 +1371,7 @@ public sealed partial class ModelReader(DocumentContext context)
         }
         finally
         {
-            (counter, currentPart, readingStory) = (bodyCounter, bodyPart, false);
+            (counter, currentPart, readingStory, onEveryPage) = (bodyCounter, bodyPart, false, false);
         }
     }
 
@@ -2042,6 +2070,10 @@ public sealed partial class ModelReader(DocumentContext context)
             /// <summary>Whether the field is locked (w:fldLock): Word keeps its saved result.</summary>
             public bool Locked;
 
+            /// <summary>The fields in its instruction (see FieldInline.Nested), and its saved text where it is one of another's itself.</summary>
+            public List<(int At, FieldInline Field)>? Nested;
+            public System.Text.StringBuilder? Said;
+
             /// <summary>Its beginning (w:fldChar), which an edit goes before and from which it is taken away (see Inline.Xml).</summary>
             public XElement? Begin;
 
@@ -2051,12 +2083,18 @@ public sealed partial class ModelReader(DocumentContext context)
             /// </summary>
             public string? CurrentDate;
 
+            /// <summary>Takes a field into the instruction where that is now.</summary>
+            public void Nest(FieldInline field) => (Nested ??= []).Add((Instruction.Length, field));
+
             /// <summary>Whether the field prints no result (SET, ASK), once its instruction is read.</summary>
             public bool Silent => silent ??= Instruction.ToString().TrimStart().Split(' ', 2)[0].ToUpperInvariant() is "SET" or "ASK";
             bool? silent;
         }
 
         public readonly Stack<Frame> Frames = new();
+
+        /// <summary>The field whose instruction what is read now stands in, or null.</summary>
+        public Frame? Within => Frames.TryPeek(out var frame) && !frame.InResult ? frame : null;
 
         /// <summary>
         /// How many fields begun in the paragraph have no end in their story (see ModelReader.Unclosed): their instruction
@@ -2233,7 +2271,11 @@ public sealed partial class ModelReader(DocumentContext context)
                     (bidiOverride, bidiEmbedding) = saved;
                     break;
                 }
-                case "fldSimple" when FieldInline.IsPageField(e.Attr("instr") ?? "") && e.Attr("fldLock") is not ("1" or "true" or "on"):
+                case "fldSimple" when field.Within is { } outer:
+                    outer.Nest(new FieldInline(e.Attr("instr") ?? "", outer.Format, [new TextInline(string.Concat(e.Descendants(Wml.W + "t").Select(t => t.Value)), outer.Format)]));
+                    break;
+                case "fldSimple" when (FieldInline.IsPageField(e.Attr("instr") ?? "") || onEveryPage && FieldInline.IsCalculated(e.Attr("instr") ?? ""))
+                    && e.Attr("fldLock") is not ("1" or "true" or "on"):
                     var cached = new List<Inline>();
                     ReadInlines(e, paragraphStyle, cached, new FieldState());
                     var styleFormat = context.Styles.Run(paragraphStyle, null, null, tableRun);
@@ -2585,7 +2627,9 @@ public sealed partial class ModelReader(DocumentContext context)
                             var frame = field.Frames.Peek();
                             frame.InResult = true;
                             frame.SeparateFormat = format;
-                            if (!frame.Locked && (FieldInline.IsPageField(frame.Instruction.ToString()) || frame.CurrentDate != null))
+                            if (!frame.Locked && (FieldInline.IsPageField(frame.Instruction.ToString()) || frame.CurrentDate != null
+                                    || FieldInline.IsCalculated(frame.Instruction.ToString())
+                                        && (onEveryPage || frame.Nested != null && new FieldInline("", format, []) { Nested = frame.Nested }.OfPages)))
                                 frame.Cached = [];
                             break;
                         case "end" when field.Frames.Count > 0:
@@ -2626,8 +2670,9 @@ public sealed partial class ModelReader(DocumentContext context)
                             if (ended.Cached == null && !ended.InResult && !ended.Locked && !field.Hidden && FieldInline.IsPageField(instruction) && instruction.Trim().Length > 0)
                                 ended.Cached = [];
                             // A field nested in another's instruction shows nothing of its own.
+                            field.Within?.Nest(new FieldInline(instruction, ended.Format, ended.Said is { Length: > 0 } said ? [new TextInline(said.ToString(), ended.Format)] : []) { Nested = ended.Nested });
                             if (ended.Cached != null && !field.Hidden)
-                                field.Target(content).Add(new FieldInline(ended.CurrentDate ?? instruction, ResultFormat(ended, instruction), ended.Cached) { ErrorFormat = ended.SeparateFormat, Chapter = (string?)ended.Begin?.Attribute(Wml.Own + "chapter"), Xml = BegunHere(ended, e) });
+                                field.Target(content).Add(new FieldInline(ended.CurrentDate ?? instruction, ResultFormat(ended, instruction), ended.Cached) { Nested = ended.Nested, ErrorFormat = ended.SeparateFormat, Chapter = (string?)ended.Begin?.Attribute(Wml.Own + "chapter"), Xml = BegunHere(ended, e) });
                             break;
                     }
                     break;
@@ -2650,6 +2695,8 @@ public sealed partial class ModelReader(DocumentContext context)
                     break;
                 case "t":
                 case "delText" when context.Markup:
+                    if (field.Frames.TryPeek(out var inner) && inner.InResult && field.Hidden)
+                        (inner.Said ??= new()).Append(e.Value);
                     if (!field.Hidden)
                         // Line feeds and carriage returns in the text show as spaces, CR LF as one (measured with
                         // docx/local/wtcontrol: Word breaks no line there; tabs stay tabs).

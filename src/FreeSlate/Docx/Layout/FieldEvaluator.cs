@@ -340,10 +340,10 @@ public sealed class FieldEvaluator
                     continue;
                 paragraphOf[field] = paragraph;
                 var type = KindOf(field).Type;
-                bodyUpdates |= !boxed && type is not ("IF" or "SYMBOL" or "DOCPROPERTY" or "");
-                if (type is "PAGE" or "SECTIONPAGES" || type == "PAGEREF" && WordsOf(field).Contains("\\p"))
+                bodyUpdates |= !boxed && (field.OfPages || type is not ("IF" or "SYMBOL" or "DOCPROPERTY" or "" or "QUOTE") && !FieldInline.IsCalculated(field.Instruction));
+                if (type is "PAGE" or "SECTIONPAGES" || field.OfPages || type == "PAGEREF" && WordsOf(field).Contains("\\p"))
                     pagedParagraphs.Add(paragraph.Id);
-                if (Paged(type))
+                if (Paged(field))
                     pagedFields.Add(field);
                 sections[field] = section;
                 if (type == "SEQ")
@@ -416,7 +416,7 @@ public sealed class FieldEvaluator
         (bodyUpdates, properties) = (source.bodyUpdates, source.properties);
         (sequences, sections, paragraphOf, bookmarks, noteMarks) = (source.sequences, source.sections, source.paragraphOf, source.bookmarks, source.noteMarks);
         (covered, instructionWords, pagedParagraphs) = (source.covered, source.instructionWords, source.pagedParagraphs);
-        (instructionKinds, pagedFields) = (source.instructionKinds, source.pagedFields);
+        (instructionKinds, pagedFields, CountsPages) = (source.instructionKinds, source.pagedFields, source.CountsPages);
     }
 
     /// <summary>
@@ -467,9 +467,12 @@ public sealed class FieldEvaluator
     internal ParagraphBlock? ParagraphOf(FieldInline field) => paragraphOf.GetValueOrDefault(field);
 
     /// <summary>Whether a field's result depends on the pages.</summary>
-    public static bool Paged(FieldInline field) => Paged(field.Type);
+    public static bool Paged(FieldInline field) => Paged(field.Type) || field.OfPages;
 
     static bool Paged(string type) => type is "PAGE" or "NUMPAGES" or "SECTIONPAGES" or "PAGEREF" or "STYLEREF";
+
+    /// <summary>Whether something the pages are laid out with but the body, a note, says how many pages there are.</summary>
+    internal bool CountsPages { get; init; }
 
     /// <summary>Takes in the pages of a layout; whether a result that depends on them changed.</summary>
     public bool Update(List<PageBox> laid)
@@ -477,7 +480,7 @@ public sealed class FieldEvaluator
         var before = new Dictionary<FieldInline, string?>(ReferenceEqualityComparer.Instance);
         foreach (var field in pagedFields)
             before[field] = Value(field, null);
-        var again = guessed || newlyEmptied;
+        var again = guessed || newlyEmptied || CountsPages && pages.Count != laid.Count;
         (guessed, newlyEmptied) = (false, false);
         // The layout's pages as the fields read them from now on: without what stands on them (see PageBox.Facts), as
         // the checkpoints of the next layout keep them (see Take), which would else keep this layout alive whole; but
@@ -533,6 +536,23 @@ public sealed class FieldEvaluator
         var format = NumberText.FieldFormat(numberFormat);
         var paragraph = paragraphOf.GetValueOrDefault(field);
         var page = on ?? (paragraph != null ? paragraphPages.GetValueOrDefault(paragraph.Id) : null);
+        if (field.Nested != null || FieldInline.IsCalculated(field.Instruction))
+        {
+            // In the body only what hangs on the page is calculated (see FieldInline.IsCalculated): "IF { DOCPROPERTY x } = "x" ..." keeps its
+            // saved result there.
+            if (on == null && !(field.OfPages && page != null && pages.Count > 0))
+                return null;
+            // What a field shows is one of the words of the instruction it stands in, whatever it says.
+            var worded = type is "IF" or "QUOTE";
+            var instruction = field.Nested != null ? Composed(field, on, page, worded) : field.Instruction;
+            var parts = worded ? Words(instruction).ConvertAll(w => w.Replace(OneBlank, ' ').Replace(OneQuote, '"')) : [];
+            return type switch
+            {
+                "IF" => Condition(parts),
+                "QUOTE" => parts.Count > 1 ? parts[1] : null,
+                _ => FieldFormula.Result(instruction, context.Culture, field.Format.Language, new Nowhere(this)),
+            };
+        }
         switch (type)
         {
             case "PAGE" when page != null:
@@ -609,6 +629,33 @@ public sealed class FieldEvaluator
             }
         }
         return null;
+    }
+
+    const char OneBlank = '\uF8F0', OneQuote = '\uF8F1';
+
+    /// <summary>A field's instruction with the results of the fields in it, each as one word where it is <paramref name="worded"/>.</summary>
+    string Composed(FieldInline field, PageBox? on, PageBox? page, bool worded)
+    {
+        var (text, from) = (new StringBuilder(), 0);
+        foreach (var (at, nested) in field.Nested!)
+        {
+            text.Append(field.Instruction, from, at - from);
+            from = at;
+            var said = Value(nested, nested.OfPages || nested.Type is "PAGE" or "NUMPAGES" or "SECTIONPAGES" ? page : on)
+                ?? string.Concat(nested.Cached.OfType<TextInline>().Select(t => t.Text));
+            text.Append(worded ? said.Replace(' ', OneBlank).Replace('"', OneQuote) : said);
+        }
+        return text.Append(field.Instruction, from, field.Instruction.Length - from).ToString();
+    }
+
+    /// <summary>What a formula on a page can look up: the document's bookmarks, no table.</summary>
+    sealed class Nowhere(FieldEvaluator fields) : FieldFormula.IPlace
+    {
+        public (int Row, int Cell) At => (0, 0);
+
+        public string? Bookmark(string name) => fields.bookmarks.TryGetValue(name, out var marked) ? marked.Text.ToString() : null;
+
+        public FieldFormula.ICells? Table(string? bookmark) => null;
     }
 
     /// <summary>

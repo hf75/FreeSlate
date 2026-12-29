@@ -436,8 +436,8 @@ public sealed record PageFields(int Page, string PageFormat, int Pages, int Sect
         return field.Type switch
         {
             "PAGE" => Chapter + NumberText.Format(Page, format ?? PageFormat),
-            "NUMPAGES" => NumberText.Format(Pages, format),
-            "SECTIONPAGES" => NumberText.Format(SectionPages, format),
+            "NUMPAGES" when Pages > 0 => NumberText.Format(Pages, format),
+            "SECTIONPAGES" when SectionPages > 0 => NumberText.Format(SectionPages, format),
             _ => null,
         };
     }

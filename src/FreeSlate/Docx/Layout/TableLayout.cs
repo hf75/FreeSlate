@@ -2981,7 +2981,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                         // Widow control holds where rows split from Word 2013 on (docx/local/rs3-*14, rs3-*12).
                         lines.Add(new PlacedLine(line, 0, y)
                         {
-                            Widow = (paragraph.Format.WidowControl ?? true) && context.Profile.SplitRowsKeepLines,
+                            Widow = (paragraph.Format.WidowControl ?? true) && (context.Profile.SplitRowsKeepLines || !scope.OfCell),
                             Lead = !first && lines.Count == firstLine ? Math.Max(0, before - flowAfter) : 0,
                         });
                         y += line.Height;

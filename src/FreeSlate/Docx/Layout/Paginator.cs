@@ -588,7 +588,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             }
         }
         // Fields Word computes when it prints: those that depend on the pages take them from a layout before.
-        layout.Evaluator ??= new FieldEvaluator(context, blocks);
+        layout.Evaluator ??= new FieldEvaluator(context, blocks) { CountsPages = footnotes?.Values.Any(note => note.Any(b => Counts(b, pages: true))) == true };
         foreach (var step in Run())
             yield return step;
         firstLaid = firstRun && checkpoints is { Count: > 0 } ? (laid!, checkpoints, result, settings, resultTaken) : null;
@@ -2485,7 +2485,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     static readonly FieldInfo[] flowFields = typeof(Paginator).GetFields(BindingFlags.Instance | BindingFlags.NonPublic)
         .Where(f => !f.Name.StartsWith('<') && f.Name is not (nameof(pages) or nameof(page) or nameof(flow) or nameof(paragraphNumber) or nameof(tables)
             or nameof(keptLines) or nameof(laidTables)
-            or nameof(noteBoxes) or nameof(storyOwners) or nameof(checkpoints) or nameof(checkpointPage) or nameof(settledCopy) or nameof(fieldsCopy)
+            or nameof(noteBoxes) or nameof(pagedNotes) or nameof(storyOwners) or nameof(checkpoints) or nameof(checkpointPage) or nameof(settledCopy) or nameof(fieldsCopy)
             or nameof(input) or nameof(laid) or nameof(settledRun) or nameof(lookBack) or nameof(reads) or nameof(stops) or nameof(stopPages)
             or nameof(stopSettings) or nameof(stoppedAt) or nameof(stopFinished) or nameof(taken) or nameof(knownEnds) or nameof(finishedPages)
             or nameof(sectionEnds) or nameof(paused) or nameof(pauseAt) or nameof(pausedHere) or nameof(refields)
@@ -3483,6 +3483,12 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // PlaceFloatingTable).
         for (var waiting = blank ? 0 : floatingRests.Count; waiting > 0; waiting--)
             floatingRests.Dequeue()();
+        // A page that notes going on fill has no text.
+        if (!blank && (carried != null || deferredNotes.Count > 0))
+        {
+            sectionShown = true;
+            NewPage(properties);
+        }
     }
 
     /// <summary>
@@ -4037,6 +4043,13 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     /// <summary>Whether kept lines ran into the current page's notes, which then yield (YieldNotes).</summary>
     bool notesYield;
 
+    /// <summary>
+    /// Whether what begins the page in hand leaves its notes too little room though it cannot go on to the next page: they yield then, as
+    /// those of kept lines do (measured with own probes: two notes of 260 words each in a page's first line, the second after the first on
+    /// the pages after).
+    /// </summary>
+    bool NotesYield => page != null && NoteColumns().Count == 1 && y > page.BodyBottom - notesHeight + 0.01;
+
     /// <summary>Notes kept lines left no room for, whole, which go first on the next page.</summary>
     readonly List<string> deferredNotes = [];
 
@@ -4086,6 +4099,21 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     }
 
     readonly Dictionary<(string, double), NoteBox> noteBoxes = [];
+
+    /// <summary>Which notes hold fields that show the page they stand on: those are laid out for every page they come to.</summary>
+    readonly Dictionary<string, bool> pagedNotes = new(StringComparer.Ordinal);
+
+    bool Paged(string id) => pagedNotes.TryGetValue(id, out var paged) ? paged : pagedNotes[id] = footnotes?.GetValueOrDefault(id)?.Any(b => Counts(b, pages: false)) == true;
+
+    /// <summary>Whether a block shows the number of its page or how many there are, or only the latter.</summary>
+    static bool Counts(Block block, bool pages) => block switch
+    {
+        ParagraphBlock paragraph => paragraph.Content.Any(i => i is FieldInline field && Of(field, pages)),
+        TableBlock table => table.Table.Rows.Any(r => r.Cells.Any(c => c.Blocks.Any(b => Counts(b, pages)))),
+        _ => false,
+    };
+
+    static bool Of(FieldInline field, bool pages) => field.Type is "NUMPAGES" or "SECTIONPAGES" || !pages && field.Type == "PAGE" || field.Nested?.Any(n => Of(n.Field, pages)) == true;
 
     static readonly XNamespace W15 = "http://schemas.microsoft.com/office/word/2012/wordml";
 
@@ -4155,7 +4183,10 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     NoteBox Note(string id)
     {
         var width = NoteColumns()[0].Width;
-        if (noteBoxes.TryGetValue((id, width), out var box))
+        // Fields of pages show the page the note, the separator or the notice stands on (measured with Word: "= { PAGE } + 1" in each).
+        var fields = page != null && Paged(id) ? new PageFields(page.DisplayNumber, page.Section.PageNumberFormat, 0, 0) { Chapter = page.ChapterPrefix, On = page } : null;
+        var key = fields != null ? id + "\u0001" + page!.Number.ToString(System.Globalization.CultureInfo.InvariantCulture) : id;
+        if (noteBoxes.TryGetValue((key, width), out var box))
             return box;
         var blocks = footnotes != null && footnotes.TryGetValue(id, out var found) ? found : null;
         // Separators keep off the section's line grid (LibreOffice's extras-ooxmlexport/tdf143399: lines of 15.6 pt,
@@ -4163,7 +4194,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         var pitch = settings.LinePitch;
         if (id is "separator" or "continuationSeparator")
             settings = settings with { LinePitch = null };
-        var (lines, fills, strokes, height) = blocks != null ? tables.Blocks(blocks, width, settings, null) : ([], [], [], 0);
+        var (lines, fills, strokes, height) = blocks != null ? tables.Blocks(blocks, width, settings, fields) : ([], [], [], 0);
         settings = settings with { LinePitch = pitch };
         // A note's last paragraph keeps its HTML auto space after below it, the separator's too (measured with
         // docx/local/fau-both, fau-after: notes 14 pt apart, the last 14 pt above the bottom margin, the first 14 pt
@@ -4171,7 +4202,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // libreoffice/extras-ooxmlexport/tdf104354_firstParaInSection).
         if (blocks?.LastOrDefault() is ParagraphBlock { Format.AfterAuto: true } && !context.Profile.AddsSpacing && lines.Count > 0)
             height += 14;
-        return noteBoxes[(id, width)] = new NoteBox(lines, fills, strokes, height);
+        return noteBoxes[(key, width)] = new NoteBox(lines, fills, strokes, height);
     }
 
     /// <summary>
@@ -4182,8 +4213,22 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     /// extras-ooxmlexport/tdf141660).
     /// </summary>
     double SeparatorHeight => footnotes == null ? 0
-        : (footnotes.ContainsKey("separator") ? Note("separator").Height : 0)
-          + (context.Profile.CountsContinuationNotice && footnotes.ContainsKey("continuationNotice") ? Note("continuationNotice").Height : 0);
+        : (footnotes.ContainsKey(Separator) ? Note(Separator).Height : 0) + (context.Profile.CountsContinuationNotice ? NoticeHeight : 0);
+
+    /// <summary>
+    /// What stands above the notes of the page in hand: before Word 2013 the continuation separator with all it says where the first goes on
+    /// from the page before, else and from Word 2013 on the separator (measured with own probes: a continuation separator of its line and
+    /// a paragraph with the page's number, or of nothing but text, printed in mode 14, in mode 15 the 144 pt line of the separator).
+    /// </summary>
+    string Separator => carriedHere != null && context.Profile.ContinuesUnderOwnSeparator && footnotes!.ContainsKey("continuationSeparator") ? "continuationSeparator" : "separator";
+
+    double NoticeHeight => footnotes != null && footnotes.ContainsKey("continuationNotice") ? Note("continuationNotice").Height : 0;
+
+    /// <summary>
+    /// The room of the notice below a note that goes on on the next page, which from Word 2013 on is only there on such pages (measured with
+    /// own probes: notices of a line and of two, and an empty one, which takes its line too).
+    /// </summary>
+    double GoingOn => context.Profile.CountsContinuationNotice ? 0 : NoticeHeight;
 
     /// <summary>
     /// The height footnotes need below the text (catalog: note.footnotes): their content in the text width, and the
@@ -4226,6 +4271,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         pageNotes.AddRange(kept);
         if (splitNote is { } split)
             notesHeight -= Note(split.Id).Height - split.Shown.Height;
+        if (carried != null)
+            notesHeight += GoingOn;
     }
 
     /// <summary>
@@ -4245,12 +4292,14 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         var whole = ids.Take(ids.Count - 1).Sum(id => Note(id).Height);
         if (whole > room + 0.01)
             return false;
-        var (shown, rest) = Note(ids[^1]).Cut(room - whole);
+        if (Note(ids[^1]).Height <= room - whole + 0.01)
+            return false;
+        var (shown, rest) = Note(ids[^1]).Cut(room - whole - GoingOn);
         if (shown == null || rest == null)
             return false;
         AddNotes(ids);
         splitNote = (ids[^1], shown);
-        notesHeight -= Note(ids[^1]).Height - shown.Height;
+        notesHeight -= Note(ids[^1]).Height - shown.Height - GoingOn;
         carried = rest;
         return true;
     }
@@ -4284,8 +4333,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             page.Strokes.AddRange(box.Strokes.Select(s => s.Offset(x, at)));
             at += box.Height;
         }
-        if (footnotes.ContainsKey("separator"))
-            Put(Note("separator"));
+        if (footnotes.ContainsKey(Separator))
+            Put(Note(Separator));
         if (carriedHere != null)
             Put(carriedHere);
         page.Footnotes.AddRange(pageNotes);
@@ -4308,6 +4357,9 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             foreach (var id in pageNotes)
                 Put(splitNote is { } split && split.Id == id ? split.Shown : Note(id));
         }
+        // Below notes that go on on the next page stands the notice of that.
+        if (carried != null && footnotes.ContainsKey("continuationNotice"))
+            Put(Note("continuationNotice"));
         pageNotes.Clear();
         notesHeight = 0;
         (splitNote, carriedHere, bodyEnd, noteSection) = (null, null, null, null);
@@ -4315,8 +4367,9 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     }
 
     /// <summary>
-    /// The part of a note continued from the page before that a new page shows (Word's continuation separator prints as
-    /// its separator, measured with docx/local/fnpages-a and -d), leaving the text some room on pages it would fill.
+    /// The part of a note continued from the page before that a new page shows: as much of it as the page has room for, of which it leaves
+    /// the text nothing where it goes on further (measured with own probes: a note of 500 words over five small pages, none of the text on
+    /// those between).
     /// </summary>
     void ContinueNotes()
     {
@@ -4324,14 +4377,33 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             return;
         if (carried != null)
         {
-            var room = page.BodyBottom - page.BodyTop - SeparatorHeight - 36;
-            var (shown, rest) = carried.Cut(Math.Max(room, carried.Lines.Count > 0 ? carried.Lines[0].Line.Height : 0));
-            (carriedHere, carried) = (shown ?? carried, shown == null ? null : rest);
-            notesHeight = SeparatorHeight + carriedHere.Height;
+            var whole = carriedHere = carried;
+            var room = page.BodyBottom - page.BodyTop - SeparatorHeight;
+            var (shown, rest) = whole.Cut(room);
+            if (rest != null)
+                (shown, rest) = whole.Cut(Math.Max(room - GoingOn, whole.Lines.Count > 0 ? whole.Lines[0].Top + whole.Lines[0].Line.Height : 0));
+            (carriedHere, carried) = (shown ?? whole, shown == null ? null : rest);
+            notesHeight = SeparatorHeight + carriedHere.Height + (carried != null ? GoingOn : 0);
         }
-        // Notes kept lines left no room for follow, before the page's own.
-        AddNotes(deferredNotes.ToList());
-        deferredNotes.Clear();
+        // Notes kept lines left no room for follow, before the page's own, as many as there is room for: the first that does not fit goes on
+        // on the next page with those after it.
+        while (deferredNotes.Count > 0 && carried == null)
+        {
+            var id = deferredNotes[0];
+            var room = page.BodyBottom - page.BodyTop - notesHeight - (pageNotes.Count == 0 && carriedHere == null ? SeparatorHeight : 0);
+            if (Note(id).Height > room + 0.01 && NoteColumns().Count == 1)
+            {
+                var (shown, rest) = Note(id).Cut(room - GoingOn);
+                if (shown == null && (pageNotes.Count > 0 || carriedHere != null))
+                    break;
+                if (shown != null && rest != null)
+                    (splitNote, carried) = ((id, shown), rest);
+            }
+            deferredNotes.RemoveAt(0);
+            AddNotes([id]);
+            if (carried != null)
+                RecountNotes();
+        }
     }
 
     /// <summary>
@@ -4374,7 +4446,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 room -= note.Height;
                 continue;
             }
-            var (shown, rest) = note.Cut(room);
+            var (shown, rest) = note.Cut(room - GoingOn);
             if (shown != null && rest != null)
             {
                 stays.Add(pageNotes[i]);
@@ -4703,7 +4775,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 row = row.With(mergedDown);
                 mergedDown.Clear();
             }
-            var broke = false;
+            var (broke, noteSplit) = (false, false);
             // A row kept with the next one that begins a keep chain inside the table goes to the next column with it
             // where the chain does not fit here (measured with docx/local/tkr-e, tkr-g; docx/external/libreoffice/
             // extras-ooxmlexport/tdf104061_tableSectionColumns: a heading row before a row of 173 pt at least).
@@ -4712,6 +4784,14 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             row = Around(row);
             while (moves || !Fits(row, y))
             {
+                // A row stays where it fits itself and its last note shows a line at least, as a line of text does (see SplitNotes; measured
+                // with own probes: rows with notes of 300 and 420 words in modes 14 and 15).
+                if (!moves && NotesOf(row) is { Count: > 0 } notes && Math.Min(Bottom, partEnd ?? double.MaxValue) - y - row.Height - row.BottomBorderWidth is > -0.01
+                    && SplitNotes(notes, Bottom - y - row.Height - row.BottomBorderWidth))
+                {
+                    noteSplit = true;
+                    break;
+                }
                 // A row that does not fit splits at a line of each cell (unless it may not split, measured with
                 // docx/local/tbl-autofit), else moves on; one that may not split splits at the top of a column it
                 // does not fit either, and one that cannot split at all overflows. What goes on begins at its cells'
@@ -4723,7 +4803,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     last = parts.Head;
                     row = down > 0 ? parts.Tail.Lowered(-down) : parts.Tail;
                 }
-                else if (columnEmpty)
+                else if (columnEmpty && carriedHere == null)
                     break;
                 else if (down > 0)
                     row = row.Lowered(-down);
@@ -4763,8 +4843,15 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 if (k > r && k < Math.Min(box.Rows.Count, r + along.Rows))
                     row = row.With(cell, along.Part(reach - y - row.TopWidth));
             }
+            var began = columnEmpty;
             PlaceRow(row, left, table.Id);
-            AddNotes(NotesOf(row));
+            if (noteSplit)
+                bodyEnd = y;
+            else
+            {
+                AddNotes(NotesOf(row));
+                notesYield |= began && NotesYield;
+            }
             last = row;
         }
         // Lines merged down past the last row stand below it.
@@ -6166,7 +6253,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             var keptLine = keptNotes != null;
             var notesNeeded = NotesHeight(line.Notes);
             var limit = keptNotes is { } unitBefore ? Math.Min(page!.BodyBottom - unitBefore.Height, bodyEnd ?? double.MaxValue) : Bottom - notesNeeded;
-            var split = false;
+            var (split, began) = (false, columnEmpty);
             // A column's last line breaks anew without its automatic hyphen (LayoutProfile.HyphenBreaksAnew).
             if (line.AutoHyphenated && k + 1 < lines.Count && (context.Profile.HyphenBreaksAnew || KeepsHyphen(format, word: true)) && y + (moved ? 0 : line.Skip) is var lineTop
                 && lineTop + line.FitHeight <= limit + 0.01 && lineTop + line.Height + lines[k + 1].FitHeight > limit + 0.01)
@@ -6202,8 +6289,9 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             var skip = moved ? 0 : line.Skip;
             var register = format.Register == true ? ToRegister(y + skip + line.Baseline) : 0;
             skip += register;
-            if (!keptLine && y + skip + line.FitHeight > limit + 0.01 && !columnEmpty && notesNeeded > 0 && y + skip + line.FitHeight <= Bottom + 0.01
-                && SplitNotes(line.Notes!, Bottom - y - skip - line.FitHeight))
+            if (!keptLine && y + skip + line.FitHeight > limit + 0.01 && notesNeeded > 0 && y + skip + line.FitHeight <= Bottom + 0.01
+                && SplitNotes(line.Notes!, Bottom - y - skip - Math.Max(line.FitHeight, k == lines.Count - 1
+                    ? line.Height + SpaceAfter(paragraph, index + 1 < blocks.Count ? blocks[index + 1] : null) : 0)))
                 split = true;
             // A line of nothing but a page or column break stays where it is, past the bottom too: it moves nothing on
             // (measured with docx/external/libreoffice/extras-ooxmlexport/FDO77715: headings that begin with a column
@@ -6214,7 +6302,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             // new page stays too, no page of its own (measured with docx/local/sbe-15, sbe-14, sbe-after: after a full
             // page, in modes 14 and 15, also below space after; sbe-text: one with text moves; docx/external/
             // libreoffice/extras-ooxmlexport/section_break_after_table, tdf136589_paraHadField).
-            else if ((y + skip + fitHeight > limit + 0.01 || k == takenAlong && page == firstLineTop.Page && column == firstColumn) && (!columnEmpty || skip > 0.01 && page!.FloatingTables.Count > 0) && !BreakOnly(line)
+            else if ((y + skip + fitHeight > limit + 0.01 || k == takenAlong && page == firstLineTop.Page && column == firstColumn) && (!columnEmpty || carriedHere != null || skip > 0.01 && page!.FloatingTables.Count > 0) && !BreakOnly(line)
                      && !MarkBeforePage(paragraph) && !MarkLine(paragraph, lines, k))
             {
                 // Widow and orphan control: no single first line at the bottom, no single last line at the top
@@ -6339,6 +6427,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             {
                 var had = pageNotes.Count;
                 AddNotes(line.Notes);
+                if (line.Notes is { Count: > 0 } && began && keptNotes == null)
+                    notesYield |= NotesYield;
                 if (keptNotes != null)
                 {
                     unitNotes.AddRange(pageNotes.Skip(had));

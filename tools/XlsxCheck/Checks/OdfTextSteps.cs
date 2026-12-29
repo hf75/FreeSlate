@@ -54,6 +54,8 @@ public sealed partial class OdfTextSteps : SmallSteps
             LinkedParts();
             Marks();
             Citations();
+            Notices();
+            FieldsWithin();
         }
         finally
         {
@@ -243,7 +245,10 @@ public sealed partial class OdfTextSteps : SmallSteps
             if (document.Text(paragraph) != said)
                 continue;
             document.Replace(paragraph, 0, said.Length, "");
-            document.InsertMarkup(paragraph, 0, "<w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText xml:space=\"preserve\">" + code.Replace("<", "&lt;") + "</w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>"
+            // Fields within its code stand in braces.
+            var inner = Regex.Replace(code.Replace("<", "&lt;"), "[{}]", m => "</w:instrText></w:r>" + (m.Value == "{" ? "<w:r><w:fldChar w:fldCharType=\"begin\"/></w:r>"
+                : "<w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>7</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r>") + "<w:r><w:instrText xml:space=\"preserve\">");
+            document.InsertMarkup(paragraph, 0, "<w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText xml:space=\"preserve\">" + inner + "</w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>"
                 + shows + "</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r>");
             return;
         }
@@ -391,6 +396,75 @@ public sealed partial class OdfTextSteps : SmallSteps
             static string Marks(byte[] file) => string.Concat(Regex.Matches(Content(file), "<text:bibliography-mark .*?</text:bibliography-mark>").Select(m => Regex.Replace(m.Value, "p[0-9]+:|xmlns:p[0-9]+=", "own:")));
             Is(style + ": and in a file saved again", Marks(saved), Marks(changed));
         }
+    }
+
+    /// <summary>What the lines of each page say, from its top to its bottom.</summary>
+    List<List<string>> Lines(WordDocument document, string ending)
+    {
+        var path = Path.Combine(at, "lines" + ending);
+        document.Save(path);
+        static IEnumerable<FreeSlate.Rendering.TextItem> All(IEnumerable<FreeSlate.Rendering.SceneItem> items) =>
+            items.SelectMany(i => i is FreeSlate.Rendering.IHoldsItems holder ? All(holder.Items) : i is FreeSlate.Rendering.TextItem text ? [text] : []);
+        return [.. DocxConverter.ToScenes(path).Select(s => All(s.Items).GroupBy(t => Math.Round(t.Y)).OrderBy(g => g.Key).Select(g => string.Concat(g.OrderBy(t => t.X).Select(t => t.Text)).Trim()).Where(l => l.Length > 0).ToList())];
+    }
+
+    /// <summary>Footnotes that go on over several pages, with the words below and above them there.</summary>
+    void Notices()
+    {
+        const string pages = "<style:page-layout style:name=\"pm\"><style:page-layout-properties fo:page-width=\"14cm\" fo:page-height=\"12cm\" fo:margin-top=\"2cm\" fo:margin-bottom=\"2cm\" fo:margin-left=\"2cm\" fo:margin-right=\"2cm\"/></style:page-layout>";
+        const string master = "<style:master-page style:name=\"Standard\" style:page-layout-name=\"pm\"/>";
+        static string Configuration(string words) => "<text:notes-configuration text:note-class=\"footnote\" style:num-format=\"1\" text:start-value=\"0\">" + words + "</text:notes-configuration>";
+        var note = "<text:note text:id=\"ftn1\" text:note-class=\"footnote\"><text:note-citation>1</text:note-citation><text:note-body>" + P(string.Join(' ', Enumerable.Range(1, 500).Select(i => "n" + i))) + "</text:note-body></text:note>";
+        var body = P("Begin" + note) + string.Concat(Enumerable.Range(1, 5).Select(i => P("Line " + i)));
+        // The words above the rest of a note and those below it, and whether text stands on the page.
+        static string Told(List<List<string>> lines) => string.Join(" | ", lines.Select(l =>
+        {
+            var said = l.FindIndex(s => s.StartsWith("from", StringComparison.Ordinal));
+            var words = l.FindIndex(s => Regex.IsMatch(s, "\\bn[0-9]+\\b"));
+            return (l.Any(s => s.StartsWith("Line", StringComparison.Ordinal) || s.StartsWith("Begin", StringComparison.Ordinal)) ? "text " : "") + (said >= 0 && said == words - 1 ? l[said] + " " : said >= 0 ? "elsewhere " : "")
+                + (words >= 0 ? "note" : "") + (l[^1].StartsWith("on ", StringComparison.Ordinal) ? " " + l[^1] : "");
+        }));
+        foreach (var (what, words, wanted) in new[]
+        {
+            ("LibreOffice's words", "<text:footnote-continuation-notice-forward>on </text:footnote-continuation-notice-forward><text:footnote-continuation-notice-backward>from </text:footnote-continuation-notice-backward>",
+                "text note on 2 | from 1 note on 3 | from 2 note on 4 | text from 3 note"),
+            ("the standard's words", "<text:note-continuation-notice-forward>on and on</text:note-continuation-notice-forward>", "text note on and on | note on and on | note on and on | text note"),
+            ("no words", "", "text note | note | note | text note"),
+        })
+        {
+            using var document = WordDocument.Open(File(body, Configuration(words), pages, master));
+            Is("Notes that go on, " + what, wanted, Told(Lines(document, ".fodt")));
+            using (var word = WordDocument.Open(document.ToArray(WordFormat.OpenXml)))
+            {
+                Is("Notes that go on, " + what + ", as a Word document", wanted, Told(Lines(word, ".docx")));
+                using var anew = WordDocument.Open(word.ToArray(WordFormat.OpenDocument));
+                Is("Notes that go on, " + what + ", written anew", wanted, Told(Lines(anew, ".odt")));
+            }
+            Set(document, "Line 5", "The last line");
+            var saved = Encoding.UTF8.GetString(Flat(document));
+            Is("Notes that go on, " + what + ", in the file saved again", words, Regex.Match(saved, "(?<=<text:notes-configuration [^>]*note-class=\"footnote\"[^>]*>).*?(?=</text:notes-configuration>)").Value);
+        }
+    }
+
+    /// <summary>Fields in the codes of others, which pages work out for themselves.</summary>
+    void FieldsWithin()
+    {
+        using var document = WordDocument.Open(File(string.Concat("abcdefg".Select(c => P(c.ToString())))));
+        using var word = WordDocument.Open(document.ToArray(WordFormat.OpenXml));
+        foreach (var (at, code) in new[]
+        {
+            ("a", " = { PAGE } + 1 "), ("b", " IF { PAGE } < { NUMPAGES } \"more\" \"the end\" "), ("c", " QUOTE \"p{ PAGE }\" "), ("d", " = { PAGE } - 1 "), ("e", " = { PAGE } + 12 "),
+            ("f", " IF { = MOD({ PAGE };2) } = 0 \"even\" \"odd\" "), ("g", " = 1 + 1 "),
+        })
+            Field(word, at, code, "?");
+        const string shown = "2|the end|p1|0|13|odd|?";
+        Is("Fields within fields", shown, string.Join('|', Lines(word, ".docx")[0]));
+        var saved = word.ToArray(WordFormat.OpenDocument);
+        Is("Fields within fields, in the words OpenDocument has", "next|previous|current 12", string.Join('|', Regex.Matches(Content(saved), "<text:page-number text:select-page=\"([a-z]+)\"(?: text:page-adjust=\"([-0-9]+)\")?").Select(m => (m.Groups[1].Value + " " + m.Groups[2].Value).Trim())));
+        using var again = WordDocument.Open(saved);
+        Is("Fields within fields, read again", shown, string.Join('|', Lines(again, ".docx")[0]));
+        static string Codes(WordDocument document) => string.Join('|', Fields(document).Select(f => Regex.Replace(f.Code, " +", " ")));
+        Is("Fields within fields, their codes", Codes(word), Codes(again));
     }
 
     /// <summary>Sets a paragraph that says one thing to say another.</summary>

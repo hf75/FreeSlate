@@ -91,6 +91,38 @@ sealed partial class OdfWords
 
     static XElement Spelled(string text) => new(W + "t", new XAttribute(OdfNs.Xml + "space", "preserve"), text);
 
+    static XElement Instruction(string code) => new(W + "instrText", new XAttribute(OdfNs.Xml + "space", "preserve"), code);
+
+    static XElement Sign(string type) => new(W + "fldChar", new XAttribute(W + "fldCharType", type));
+
+    /// <summary>The words, codes and signs of a text with fields in it (see <see cref="OdtWriter.NestedCode"/>); null where its brackets do not go together.</summary>
+    /// <param name="coded">Whether it is the code of a field itself.</param>
+    /// <param name="flat">The text with nothing but what the fields show.</param>
+    static List<XElement>? Unfolded(string text, bool coded, out string flat)
+    {
+        flat = "";
+        var (result, seen, showing) = (new List<XElement>(), new StringBuilder(), new Stack<bool>());
+        for (int at = 0, end; at < text.Length; at = end)
+        {
+            if (text[at] is OdtWriter.FieldOpens or OdtWriter.FieldShows or OdtWriter.FieldCloses)
+            {
+                end = at + 1;
+                if (text[at] != OdtWriter.FieldOpens && (!showing.TryPop(out var shown) || shown && text[at] == OdtWriter.FieldShows))
+                    return null;
+                if (text[at] != OdtWriter.FieldCloses)
+                    showing.Push(text[at] == OdtWriter.FieldShows);
+                result.Add(Sign(text[at] switch { OdtWriter.FieldOpens => "begin", OdtWriter.FieldShows => "separate", _ => "end" }));
+                continue;
+            }
+            end = text.IndexOfAny([OdtWriter.FieldOpens, OdtWriter.FieldShows, OdtWriter.FieldCloses], at) is >= 0 and var next ? next : text.Length;
+            if (showing.All(s => s))
+                seen.Append(text, at, end - at);
+            result.Add((showing.TryPeek(out var shows) ? shows : !coded) ? Spelled(text[at..end]) : Instruction(text[at..end]));
+        }
+        flat = seen.ToString();
+        return showing.Count == 0 ? result : null;
+    }
+
     /// <summary>A story of the document: the body, a header, a note, the text of a frame or a cell.</summary>
     sealed partial class Story
     {
