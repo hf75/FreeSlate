@@ -121,7 +121,7 @@ static class OdfSignatures
 
         /// <summary>What stands where a certificate would, where the signature has none.</summary>
         protected override KeySignature? Key(SignedElement root) =>
-            root.Children("KeyInfo").SelectMany(k => k.Children("PGPData")).FirstOrDefault() is { } data && !root.Children("KeyInfo").Any(k => k.Child("X509Data") != null) ? new KeySignature(data, trust, tries) : null;
+            root.Children("KeyInfo").SelectMany(k => k.Children("PGPData")).FirstOrDefault() is { } data && !root.Children("KeyInfo").Any(k => k.Child("X509Data") != null) ? new KeySignature(data, Trust, Tries) : null;
 
         protected override void Rest(SignerCertificate? certificate, KeySignature? key)
         {

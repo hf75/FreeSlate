@@ -318,9 +318,9 @@ sealed class KeptObject(Worksheet sheet, int id, KeptKind kind, XElement? entry,
         get
         {
             var said = new System.Text.StringBuilder(Settings?.ToString(SaveOptions.DisableFormatting));
-            if (Shape is { } shape)
+            if (Shape?.Element is { } shape)
             {
-                var looks = new XElement(shape.Element);
+                var looks = new XElement(shape);
                 looks.Attribute("style")?.Remove();
                 looks.Descendants().Where(e => e.Name.LocalName == "Anchor").Remove();
                 said.Append(looks.ToString(SaveOptions.DisableFormatting));

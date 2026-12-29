@@ -10,6 +10,10 @@ namespace FreeSlate.Opc;
 /// <param name="tries">How often keys may still be tried for the signatures of the file.</param>
 abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
 {
+    /// <summary>Whom to trust, and how often keys may still be tried.</summary>
+    protected readonly SignatureTrust Trust = trust;
+    protected readonly SignatureTries Tries = tries;
+
     public const string Dsig = "http://www.w3.org/2000/09/xmldsig#";
 
     /// <summary>The largest signature read, how many of them and how many references: more no program writes, and reading them would take a file's reader hostage.</summary>
@@ -182,7 +186,7 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
     /// </summary>
     SignatureState Vouched(SignerCertificate signer, List<SignerCertificate> others, List<string> findings)
     {
-        var time = trust.Time ?? DateTimeOffset.UtcNow;
+        var time = Trust.Time ?? DateTimeOffset.UtcNow;
         if (!signer.Covers(time))
         {
             var end = time < signer.NotBefore ? signer.NotBefore : signer.NotAfter;
@@ -196,18 +200,18 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
             findings.Add("The certificate is not meant for signing.");
             return SignatureState.Untrusted;
         }
-        var issuers = trust.Roots.Concat(trust.Others).Concat(others).ToList();
+        var issuers = Trust.Roots.Concat(Trust.Others).Concat(others).ToList();
         var waiting = new Stack<(SignerCertificate Certificate, int Between)>();
         var seen = new HashSet<SignerCertificate>();
         waiting.Push((signer, 0));
         while (!signer.Unknown && waiting.TryPop(out var at))
         {
-            if (trust.Roots.Any(r => r.Same(at.Certificate)))
+            if (Trust.Roots.Any(r => r.Same(at.Certificate)))
                 return SignatureState.Valid;
             foreach (var issuer in issuers)
             {
                 // A file could bring certificates enough to keep a machine busy.
-                if (at.Between > 8 || seen.Contains(issuer) || !issuer.Names(at.Certificate) || issuer.Unknown || !issuer.Covers(time) || !tries.Take() || !issuer.Gave(at.Certificate, at.Between))
+                if (at.Between > 8 || seen.Contains(issuer) || !issuer.Names(at.Certificate) || issuer.Unknown || !issuer.Covers(time) || !Tries.Take() || !issuer.Gave(at.Certificate, at.Between))
                     continue;
                 seen.Add(issuer);
                 waiting.Push((issuer, at.Between + 1));

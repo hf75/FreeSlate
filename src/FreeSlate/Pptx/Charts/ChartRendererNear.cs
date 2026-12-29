@@ -24,7 +24,7 @@ public sealed partial class ChartRenderer
     const double NearTick = 4.252, NearMinorTick = 3.175, NearGap = 2.835;
 
     /// <summary>The chart's box, and as much larger as the labels of such axes reach beyond it.</summary>
-    Box reach;
+    Box reach = new(0, 0, 0, 0);
 
     /// <summary>Tells of a label of an axis: a box from one place to another along its line, so high, turned around a point in the middle of its height.</summary>
     void Reach(double x, double y, double from, double to, double high, double turn = 0)
