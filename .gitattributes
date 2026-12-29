@@ -6,6 +6,7 @@
 *.xlsx binary
 *.pdf binary
 *.ttf binary
+*.onnx binary
 
 # GitHub's language bar counts what the project is written in, not the questions its tests put to Excel.
 tests/corpus/** -linguist-detectable

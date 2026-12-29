@@ -37,21 +37,28 @@ sealed partial class PdfFile
         /// <param name="pages">The pages of the document in order.</param>
         /// <param name="page">The number of the page among them.</param>
         /// <param name="content">The number of the marked content.</param>
-        internal Reference AddContent(IReadOnlyList<Reference> pages,int page,string role,int content,byte[]? alternative = null,Dict? attributes = null)
+        internal void AddContent(IReadOnlyList<Reference> pages,int page,string role,int content,byte[]? alternative = null,Dict? attributes = null) =>
+            AddContents(pages,page,role,[content],alternative,attributes);
+
+        /// <summary>The same for several parts of the page, which are read one after the other.</summary>
+        internal void AddContents(IReadOnlyList<Reference> pages,int page,string role,IReadOnlyList<int> contents,byte[]? alternative = null,Dict? attributes = null)
         {
-            Charge();
+            Charge(contents.Count);
             Gather();
             places = [];
             var (parent,at) = Behind(pages,page);
             places = null;
-            var element = new Dict { ["Type"] = "StructElem",["S"] = role,["P"] = parent,["Pg"] = pages[page],["K"] = (double)content };
-            if (alternative != null) element["Alt"] = alternative;
-            if (attributes != null) element["A"] = attributes;
-            var id = objects.Add(element);
-            Adopt(id,parent);
-            Insert(parent,at,[id]);
-            Enter(pages[page],[(content,id)]);
-            return id;
+            var added = new List<(int Content,Reference Element)>();
+            foreach (int content in contents)
+            {
+                var element = new Dict { ["Type"] = "StructElem",["S"] = role,["P"] = parent,["Pg"] = pages[page],["K"] = (double)content };
+                if (alternative != null) element["Alt"] = alternative;
+                if (attributes != null) element["A"] = attributes;
+                added.Add((content,objects.Add(element)));
+                Adopt(added[^1].Element,parent);
+            }
+            Insert(parent,at,[.. added.Select(a => a.Element)]);
+            Enter(pages[page],added);
         }
 
         /// <summary>14.9.3. Say what a picture shows, for those who cannot see it.</summary>

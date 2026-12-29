@@ -429,7 +429,7 @@ namespace FreeSlate.Pdf
             d["BaseFont"] = outlines ? name : name+"-Identity-H";
             d["Encoding"] = "Identity-H";
             d["DescendantFonts"] = new object[] { plan.Add(child) };
-            d["ToUnicode"] = plan.Add(PageOverlay.Stream(Encoding.ASCII.GetBytes(Meanings(face))));
+            d["ToUnicode"] = plan.Add(PageOverlay.Stream(Encoding.ASCII.GetBytes(Meanings(face.Used.Where(g => g.Value.Length != 0).Select(g => (g.Key,g.Value))))));
 
             byte[]? Table(string tag) => tables.TryGetValue(tag,out var t) ? program[t.At..(t.At+t.Length)] : font.Table(tag);
         }
@@ -466,12 +466,13 @@ namespace FreeSlate.Pdf
             return result.ToArray();
         }
 
-        static string Meanings(Glyphs face)
+        /// <summary>9.10.3. A map that tells which text the codes of a font stand for.</summary>
+        internal static string Meanings(IEnumerable<(uint Code,string Text)> letters)
         {
             var map = new StringBuilder("/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n"+
                 "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n"+
                 "1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n");
-            foreach (var part in face.Used.Where(g => g.Value.Length != 0).Chunk(100))
+            foreach (var part in letters.Chunk(100))
             {
                 map.Append(part.Length).Append(" beginbfchar\n");
                 foreach (var (glyph,text) in part)

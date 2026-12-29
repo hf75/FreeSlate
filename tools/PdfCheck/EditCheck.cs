@@ -231,7 +231,7 @@ internal static class EditCheck
         PdfPageElements Elements = PdfPageElements.All,PdfHiddenData Which = PdfHiddenData.All,
         PdfShrinkOptions? Shrink = null,PdfMetadataEdit? Properties = null,System.Text.Json.Nodes.JsonObject? View = null,PdfAttachedFile[]? Attached = null,
         SettingCheck.Revision? Edit = null,string? To = null,bool Wrap = true,PdfTextLook? Look = null,double[]? From = null,PdfTextFormat? Format = null,
-        PdfPictureOptions? Picture = null,byte[]? Image = null,double Turn = 0,double Scale = 1)
+        PdfPictureOptions? Picture = null,byte[]? Image = null,double Turn = 0,double Scale = 1,PdfRecognitionOptions? Recognition = null,ReadingCheck.Word[][]? Lines = null)
     {
         internal PdfImportOptions Options() => new()
         {
@@ -314,7 +314,7 @@ internal static class EditCheck
             case "same": Same(session,step.Text,step.Most == 0 ? int.MaxValue : (int)step.Most); break;
             default:
                 if (!CommentCheck.Apply(session,step) && !LinkCheck.Apply(session,step) && !ControlCheck.Apply(session,step) && !SettingCheck.Apply(session,step) &&
-                    !ItemCheck.Apply(session,step)) throw new InvalidDataException("Unknown step "+step.Do);
+                    !ItemCheck.Apply(session,step) && !ReadingCheck.Apply(session,step)) throw new InvalidDataException("Unknown step "+step.Do);
                 break;
         }
         return session;
@@ -371,7 +371,7 @@ internal static class EditCheck
             {
                 var before = (session.Document,string.Join('|',session.Steps),string.Join('|',session.UndoneSteps));
                 string? error = null;
-                (Hidden,Saved) = (null,null);
+                (Hidden,Saved,ReadingCheck.Read) = (null,null,null);
                 try { session = Apply(session,step); }
                 catch (Exception ex) when (ex.GetType().Name == step.Fails)
                 {
@@ -385,7 +385,7 @@ internal static class EditCheck
                     "pages" => session.SplitByPages((int)step.Most), "bookmarks" => session.SplitByBookmarks((int)step.Most),
                     "size" => session.SplitBySize(step.Most), _ => null
                 };
-                report.Add(new { session.PageCount,session.Changed,session.Steps,session.UndoneSteps,Error = error,Parts = parts?.Select(p => new { p.First,p.Last,p.Title }),Hidden = Findings(),Saved });
+                report.Add(new { session.PageCount,session.Changed,session.Steps,session.UndoneSteps,Error = error,Parts = parts?.Select(p => new { p.First,p.Last,p.Title }),Hidden = Findings(),Saved,ReadingCheck.Read });
             }
         return session;
     }

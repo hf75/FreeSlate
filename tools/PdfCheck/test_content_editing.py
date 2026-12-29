@@ -170,8 +170,8 @@ def elements(data):
     """The elements below the document: their type, their entries and the numbers of their content on the page."""
     document = pypdf.PdfReader(BytesIO(data)).root_object["/StructTreeRoot"]["/K"]
     document = document[0] if isinstance(document, list) else document
-    found = []
-    for kid in document.get_object()["/K"]:
+    found, below = [], document.get_object()["/K"]
+    for kid in below if isinstance(below, list) else [below]:
         kid = kid.get_object()
         below = kid.get("/K", [])
         found.append((kid["/S"][1:], kid, [k.get("/MCID") if isinstance(k, dict) else k for k in (below if isinstance(below, list) else [below])]))

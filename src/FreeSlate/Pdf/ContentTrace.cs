@@ -152,6 +152,15 @@ sealed class ContentTrace(CancellationToken token)
     /// <summary>Forms whose operator does not draw them any more.</summary>
     internal readonly HashSet<Run> Left = new(ReferenceEqualityComparer.Instance);
 
+    /// <summary>The pictures that show on the page, without masks and patterns.</summary>
+    internal IEnumerable<(Run Run,ImageMark Mark)> Pictures()
+    {
+        foreach (var run in Runs)
+            if (!PageSight.Apart(run))
+                foreach (var mark in run.Marks)
+                    if (mark is ImageMark { Hidden:false,Look.Blank:false } picture) yield return (run,picture);
+    }
+
     /// <summary>Whether the page does not get to a program any more.</summary>
     internal bool IsLeft(Run? run)
     {

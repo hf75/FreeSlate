@@ -96,7 +96,8 @@ static class TrueTypeCutting
         return parts;
     }
 
-    static byte[] Written(ReadOnlySpan<byte> version,List<(string Tag,int Start,byte[] Data)> tables)
+    /// <summary>A font file. The tables come in the order of their beginnings.</summary>
+    internal static byte[] Written(ReadOnlySpan<byte> version,List<(string Tag,int Start,byte[] Data)> tables)
     {
         int count = tables.Count, power = 1, exponent = 0;
         while (2*power <= count) (power,exponent) = (2*power,exponent+1);

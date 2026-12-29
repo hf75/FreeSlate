@@ -38,10 +38,8 @@ namespace FreeSlate.Pdf
             Validate(width,height);
             string codec = Codec(image);
             bool stencil = file.Resolve(image.Get("ImageMask")) is true, inside = codec == "JPXDecode" && file.Num(image.Get("SMaskInData")) > 0;
-            var soft = inside ? null : file.Dictionary(image.Get("SMask"));
-            var mask = inside ? null : soft ?? (stencil ? null : file.Dictionary(image.Get("Mask")));
             var decode = file.Numbers(image.Get("Decode"));
-            bool plain = !stencil && !inside && mask == null && !image.ContainsKey("Mask");
+            bool plain = !stencil && !inside && Masks(image).Mask == null && !image.ContainsKey("Mask");
             if (plain && codec is "DCTDecode" or "DCT" && decode.Where((v,i) => v != i%2).Count() == 0 && ImageParameters(image)?.Get("ColorTransform") == null)
             {
                 var stored = file.DecodeImage(image);
@@ -61,7 +59,20 @@ namespace FreeSlate.Pdf
                     return (Metafiles.Png.EncodeBits(width,height,rows),false);
                 }
             }
-            if (mask == null) return (Metafiles.Png.Encode(width,height,Raster(image,space,width,height,tint,null,true)),false);
+            var (wide,high,rgba) = Colored(image,resources,tint);
+            return (Metafiles.Png.Encode(wide,high,rgba),false);
+        }
+
+        /// <summary>The pixels of a picture: red, green, blue and opacity.</summary>
+        internal (int Width,int Height,byte[] Rgba) Colored(Dict image,Dict resources,uint tint)
+        {
+            pixels = imageSamples = 0;
+            if (!file.DataAvailable(image)) throw new NotSupportedException("The data of this picture are in another file.");
+            var space = ImageSpace(image,resources);
+            int width = (int)file.Num(image.Get("Width")), height = (int)file.Num(image.Get("Height"));
+            Validate(width,height);
+            var (soft,mask) = Masks(image);
+            if (mask == null) return (width,height,Raster(image,space,width,height,tint,null,true));
 
             // 11.6.5.2. Picture and mask can have pixels of different sizes.
             int w = (int)file.Num(mask.Get("Width")), h = (int)file.Num(mask.Get("Height"));
@@ -74,7 +85,7 @@ namespace FreeSlate.Pdf
             bool same = w == width && h == height;
             var opacity = new OpacityPlane(samples,low,high,soft != null && same ? file.Numbers(mask.Get("Matte")) : []);
             var colors = Raster(image,space,width,height,tint,opacity,same);
-            if (same) return (Metafiles.Png.Encode(width,height,colors),false);
+            if (same) return (width,height,colors);
             int wide = Math.Max(w,width), high2 = Math.Max(h,height);
             CheckImageDimensions(wide,high2);
             var result = new byte[wide*high2*4];
@@ -88,7 +99,15 @@ namespace FreeSlate.Pdf
                     result[at+3] = (byte)Math.Round(opacity.At((int)((long)x*w/wide),below)*255);
                 }
             }
-            return (Metafiles.Png.Encode(wide,high2,result),false);
+            return (wide,high2,result);
+        }
+
+        // 8.9.6. A picture of its own that says what can be seen, soft or not.
+        internal (Dict? Soft,Dict? Mask) Masks(Dict image)
+        {
+            if (Codec(image) == "JPXDecode" && file.Num(image.Get("SMaskInData")) > 0) return default;
+            var soft = file.Dictionary(image.Get("SMask"));
+            return (soft,soft ?? (file.Resolve(image.Get("ImageMask")) is true ? null : file.Dictionary(image.Get("Mask"))));
         }
     }
 

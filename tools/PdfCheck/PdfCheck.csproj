@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/FreeSlate.Skia/FreeSlate.Skia.csproj" />
+    <ProjectReference Include="../../src/FreeSlate.Ocr/FreeSlate.Ocr.csproj" />
     <Compile Include="../Fidelity/Compare/ImageCompare.cs" Link="ImageCompare.cs" />
   </ItemGroup>
   <Import Project="../../src/FreeSlate/Pdf/PdfFonts.targets" />
