@@ -406,6 +406,9 @@ public sealed class FontData : IDisposable
         ? string.Join(',', Variations.Select(v => v.Axis + "=" + v.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)))
         : Weight > 0 ? "wght=" + Weight.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
 
+    /// <summary>The values the axes of this instance of a variable font are set to, the others standing at their defaults; none for the default one.</summary>
+    public IReadOnlyList<(string Axis, float Value)> Axes => Variations ?? (Weight > 0 ? [("wght", Weight)] : []);
+
     /// <summary>The same variable font set to another weight (wght axis).</summary>
     public FontData Weighted(float weight) => new(memory ?? File.ReadAllBytes(Path), Path, Family, Index, memory != null, advanceExtra, weight, null, standing, standingAs);
 

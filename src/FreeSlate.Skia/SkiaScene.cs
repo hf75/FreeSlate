@@ -262,11 +262,15 @@ public static partial class SkiaScene
     public static SKDocumentPdfMetadata PdfMetadata() =>
         new() { Producer = "FreeSlate", RasterDpi = 300, EncodingQuality = SKDocumentPdfMetadata.DefaultEncodingQuality };
 
-    /// <summary>The fonts as Skia's typefaces, made once; null where Skia cannot read one (its glyphs are drawn from outlines).</summary>
+    /// <summary>
+    /// The fonts as Skia's typefaces, made once; null where Skia cannot read one (its glyphs are drawn from outlines). Of a variable
+    /// font Skia sets the file's default instance, so another one (its bold, its condensed letters) is made a font of its own.
+    /// </summary>
     static readonly ConditionalWeakTable<FontData, SKTypeface?[]> typefaces = [];
 
-    internal static SKTypeface? Typeface(FontData font) => typefaces.GetValue(font, f =>
-        [f.Memory is { } bytes ? SKTypeface.FromData(SKData.CreateCopy(bytes.Span), f.Index) : SKTypeface.FromFile(f.Path, f.Index)])[0];
+    internal static SKTypeface? Typeface(FontData font) => typefaces.GetValue(font, f => [f.Axes.Count > 0
+        ? FontSubset.Instance(f.Memory?.ToArray() ?? File.ReadAllBytes(f.Path), f.Index, f.Axes) is { } instance ? SKTypeface.FromData(SKData.CreateCopy(instance)) : null
+        : f.Memory is { } bytes ? SKTypeface.FromData(SKData.CreateCopy(bytes.Span), f.Index) : SKTypeface.FromFile(f.Path, f.Index)])[0];
 
     /// <summary>The outlines of a font's glyphs as paths in font units (see FontData.Outline), made once.</summary>
     static readonly ConditionalWeakTable<FontData, Dictionary<uint, SKPath?>> outlines = [];
