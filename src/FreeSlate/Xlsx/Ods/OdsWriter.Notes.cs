@@ -21,9 +21,7 @@ sealed partial class OdsWriter
         if (at.Box is { } box)
         {
             // Both programs measure the place from the sheet's corner (measured).
-            if (measured.Sheet != sheet)
-                measured = (sheet, DrawingEdits.Geometry.Of(sheet));
-            var cells = measured.Cells!;
+            var cells = Measured(sheet);
             var (left, top) = cells.Place((box.Anchor.Column, box.Anchor.ColumnOffset, box.Anchor.Row, box.Anchor.RowOffset));
             var (right, bottom) = cells.Place((box.Anchor.ToColumn, box.Anchor.ToColumnOffset, box.Anchor.ToRow, box.Anchor.ToRowOffset));
             static string Length(long emu) => Points(emu / OdfUnits.EmuPerPoint);

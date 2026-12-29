@@ -27,7 +27,8 @@ sealed partial class OdfMerge
             if (own != null && original.Looks.Find(family, own, ofMaster: false) != null && look != null)
                 likes.TryAdd((family, false, LookOf(before, family, look, master: false)), own);
         }
-        Like("table-cell", Standard, told!.Styles.GetValueOrDefault(Standard));
+        if (told!.Styles.TryGetValue(Standard, out var plain))
+            likes.TryAdd(("table-cell", false, LookOf(before, "table-cell", plain, master: false)), Standard);
         // A style that says when its cells look otherwise is like none but that of such cells.
         var changing = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (name, look) in told.Styles)
@@ -327,6 +328,124 @@ sealed partial class OdfMerge
         return trail[at].From < 0 ? -1 : trail[at].From + line - trail[at].First;
     }
 
+    static readonly XName[] Ending = [Table("end-cell-address"), Table("end-x"), Table("end-y")];
+
+    /// <summary>
+    /// The cell of the file a drawing hangs on; null for one that hangs on none. It need not be the one the workbook has it hang on: that takes the corner of what is turned as
+    /// if it were not, and a cell for the place of what lies further from its corner than it reaches.
+    /// </summary>
+    static (int Row, int Column)? Held(Leaf leaf, XElement own)
+    {
+        if (own.Ancestors().FirstOrDefault(e => e.Name.Namespace == OdfNs.Table && e.Name.LocalName is "table-cell" or "covered-table-cell") is not { Parent: { } line } cell)
+            return null;
+        if (leaf.Starts == null)
+        {
+            var rows = RowsOf(leaf.Own).ToList();
+            leaf.Starts = rows.Zip(Counted(rows, Table("number-rows-repeated"), Bounds.Rows, rows: true)).ToDictionary(r => r.First, r => r.Second.First);
+        }
+        var cells = Counted(cell.ElementsBeforeSelf().Where(e => e.Name.LocalName is "table-cell" or "covered-table-cell"), Table("number-columns-repeated"), Bounds.Columns);
+        return leaf.Starts.TryGetValue(line, out var row) ? (row, cells.Count == 0 ? 0 : cells[^1].First + cells[^1].Count) : null;
+    }
+
+    /// <summary>Where a line of the file is now; -1 for one that is gone.</summary>
+    static int Ahead((int First, int From)[] trail, int line)
+    {
+        for (var i = 0; i < trail.Length; i++)
+        {
+            var end = i + 1 < trail.Length ? trail[i + 1].First - trail[i].First : int.MaxValue;
+            if (trail[i].From >= 0 && line >= trail[i].From && line - trail[i].From < end)
+                return trail[i].First + line - trail[i].From;
+        }
+        return -1;
+    }
+
+    /// <summary>Says the place of a line, or of all that is grouped, from a point that lies elsewhere.</summary>
+    static void Shift(XElement own, double across, double down)
+    {
+        if (own.Name == Draw("g"))
+        {
+            foreach (var each in own.Elements().Where(e => e.Name == Draw("g") || e.Attributes().Any(a => Spots.Contains(a.Name))))
+                Shift(each, across, down);
+            return;
+        }
+        var unit = UnitOf(own);
+        void By(string name, double by, bool always = false)
+        {
+            if (OdfUnits.Points((string?)own.Attribute(Svg(name))) is var at && (at != null || always))
+                own.SetAttributeValue(Svg(name), Measured((at ?? 0) + by, unit));
+        }
+        if (own.Attribute(Svg("x1")) != null)
+        {
+            foreach (var end in new[] { "1", "2" })
+            {
+                By("x" + end, across);
+                By("y" + end, down);
+            }
+        }
+        else if ((string?)own.Attribute(Draw("transform")) is { Length: > 0 } turned)
+            own.SetAttributeValue(Draw("transform"), Pushed(turned, across, down, unit));
+        else
+        {
+            By("x", across, always: true);
+            By("y", down, always: true);
+        }
+    }
+
+    /// <summary>
+    /// Says anew in which cell a drawing ends, by its place and its size as the file says them: it may be turned, leant or mirrored there in another way than the workbook
+    /// says it, and columns and rows may be larger by parts of a pixel, while LibreOffice stretches it to that place.
+    /// </summary>
+    static XElement Ended(Leaf leaf, XElement drawn, (int Row, int Column)? cell)
+    {
+        if (cell is not { } from || drawn.DescendantsAndSelf().FirstOrDefault(e => e.Attribute(Ending[0]) != null) is not { } own)
+            return drawn;
+        double? Said(string name) => OdfUnits.Points((string?)own.Attribute(Svg(name)));
+        var turn = OdfMatrix.Parse((string?)own.Attribute(Draw("transform")) ?? "");
+        (double X, double Y) corner;
+        if (Said("width") is { } width && Said("height") is { } height)
+        {
+            var (left, top) = turn.Apply(Said("x") ?? 0, Said("y") ?? 0);
+            corner = (left + width, top + height);
+        }
+        else if (Said("x1") is { } x1 && Said("y1") is { } y1 && Said("x2") is { } x2 && Said("y2") is { } y2)
+        {
+            var (one, other) = (turn.Apply(x1, y1), turn.Apply(x2, y2));
+            corner = (Math.Max(one.X, other.X), Math.Max(one.Y, other.Y));
+        }
+        else
+            return drawn;
+        if (leaf.Lines.Reach?.Invoke(from, corner.X, corner.Y) is { } end)
+        {
+            var unit = UnitOf(own);
+            own.SetAttributeValue(Ending[0], end.Cell);
+            own.SetAttributeValue(Ending[1], Measured(end.Across, unit));
+            own.SetAttributeValue(Ending[2], Measured(end.Down, unit));
+        }
+        return drawn;
+    }
+
+    /// <summary>Where only the columns beneath a drawing or only its rows changed, its end across the others stays as the file says it, which may be a little beside the size it says.</summary>
+    static void Halved(XElement own, string?[] said, XElement was, XElement now)
+    {
+        static Match Corner(string? address) => Cornered().Match(address ?? "");
+        var (held, told, first, second) = (Corner(said[0]), Corner((string?)own.Attribute(Ending[0])), Corner((string?)was.Attribute(Ending[0])), Corner((string?)now.Attribute(Ending[0])));
+        if (!held.Success || !told.Success || !first.Success || !second.Success)
+            return;
+        var kept = new bool[3];
+        for (var i = 1; i < 3; i++)
+            kept[i] = first.Groups[i + 1].Value == second.Groups[i + 1].Value && (string?)was.Attribute(Ending[i]) == (string?)now.Attribute(Ending[i]);
+        own.SetAttributeValue(Ending[0], told.Groups[1].Value + (kept[1] ? held : told).Groups[2].Value + (kept[2] ? held : told).Groups[3].Value);
+        for (var i = 1; i < 3; i++)
+        {
+            if (kept[i])
+                own.SetAttributeValue(Ending[i], said[i]);
+        }
+    }
+
+    /// <summary>The address of a cell: its sheet, its column, its row, with the signs that fix them.</summary>
+    [GeneratedRegex(@"^(.*?)(\$?[A-Za-z]{1,3})(\$?[0-9]+)$", RegexOptions.CultureInvariant | RegexOptions.Singleline)]
+    private static partial Regex Cornered();
+
     /// <summary>Carries over what was changed in what is drawn on a sheet. What comes new to cells, or to others than before, is put there with these.</summary>
     void Drawn(Leaf leaf)
     {
@@ -369,7 +488,7 @@ sealed partial class OdfMerge
             var number = Number(shape);
             if (number == null || !was.TryGetValue(number, out var old) || !original.Numbered.TryGetValue(number, out var own))
             {
-                Stand(Import(Whole(shape), master: false), Cell(shape));
+                Stand(Ended(leaf, Import(Whole(shape), master: false), Cell(shape)), Cell(shape));
                 continue;
             }
             if (!done.Add(number))
@@ -383,11 +502,30 @@ sealed partial class OdfMerge
                 _ => true,
             };
             var spots = old.Count == 1 && fresh.Count == 1 && Spots.Any(s => (string?)old[0].Attribute(s) != (string?)shape.Attribute(s));
+            // Its own cell may be another, and go without the one the workbook has it on.
+            var held = before1 != null ? Held(leaf, own) : null;
+            (int, int)? stands = held is { } mine && trail != null && Ahead(trail.Rows, mine.Row) is >= 0 and var row && Ahead(trail.Columns, mine.Column) is >= 0 and var column ? (row, column) : null;
+            moved |= held != null && stands == null;
+            var simple = own.Name != Draw("g") && own.Attribute(Svg("x1")) == null;
+            if (held is { } hangs && before1 is { } counted && hangs != counted && leaf.Old?.Corner is { } corner)
+            {
+                var (one, other) = (corner(hangs), corner(counted));
+                var (across, down) = (one.Across - other.Across, one.Down - other.Down);
+                // Where what lies between the two has become larger or smaller, only the one the workbook has it on took it along.
+                if (stands is { } first && after1 is { } second && leaf.Lines.Corner is { } fresher)
+                {
+                    (one, other) = (fresher(first), fresher(second));
+                    moved |= Math.Abs(one.Across - other.Across - across) > 0.05 || Math.Abs(one.Down - other.Down - down) > 0.05;
+                }
+                if ((moved || spots) && !simple)
+                    Shift(own, across, down);
+            }
             if (old.Count == fresh.Count && old.Zip(fresh).All(p => Same(p.First, p.Second)))
             {
                 if (moved)
                 {
-                    Move(own, old[0], shape);
+                    if (simple)
+                        Move(own, old[0], shape);
                     Stand(Whole(own), after1);
                 }
             }
@@ -396,7 +534,7 @@ sealed partial class OdfMerge
                 Paragraphed(own, old[0], shape);
                 if (old.Count == 1 && fresh.Count == 1 && Shape(own, old[0], shape, leaf.Own))
                 {
-                    if (moved && !spots && own.Name != Draw("g") && own.Attribute(Svg("x1")) == null)
+                    if (moved && !spots && simple)
                         Move(own, old[0], shape);
                     if (moved || spots)
                         Stand(Whole(own), after1);
@@ -405,10 +543,19 @@ sealed partial class OdfMerge
                 {
                     Whole(own).Remove();
                     foreach (var each in fresh)
-                        Stand(Import(Whole(each), master: false), Cell(each));
+                        Stand(Ended(leaf, Import(Whole(each), master: false), Cell(each)), Cell(each));
                     continue;
                 }
             }
+            // Its end went along with the cells before: what is still another is said as a whole, for the file may say the same edge between two cells of the other one.
+            var ended = Ending.Any(e => (string?)old[0].Attribute(e) != (string?)shape.Attribute(e));
+            var said = Array.ConvertAll(Ending, e => (string?)own.Attribute(e));
+            foreach (var name in ended ? Ending : [])
+                own.SetAttributeValue(name, (string?)shape.Attribute(name));
+            if (moved || spots || ended)
+                Ended(leaf, own, moved || spots ? after1 : stands);
+            if (!moved && (spots || ended))
+                Halved(own, said, old[0], shape);
             if (layered)
                 own.SetAttributeValue(Draw("z-index"), (string?)shape.Attribute(Draw("z-index")));
         }
@@ -520,13 +667,24 @@ sealed partial class OdfMerge
         var (own, was, now) = (leaf.Own.Element(name), leaf.Was?.Element(name), leaf.Now.Element(name));
         if (was == null && now == null || was != null && now != null && Canon(was, before, master: false) == Canon(now, after, master: false))
             return;
-        if (now == null)
+        var (olds, news) = (was?.Elements().ToList() ?? [], now?.Elements().ToList() ?? []);
+        var mine = own?.Elements().ToList();
+        // Those the workbook could not take stay where they are: the others are found by the cells they are for.
+        var strange = new List<(XElement? After, XElement One)>();
+        if (mine != null && mine.Count > olds.Count && olds.ConvertAll(o => mine.Find(m => Meant(m) == Meant(o))) is var found && !found.Contains(null) && found.Distinct().Count() == found.Count)
+        {
+            for (var i = 0; i < mine.Count; i++)
+            {
+                if (!found.Contains(mine[i]))
+                    strange.Add((i > 0 ? mine[i - 1] : null, mine[i]));
+            }
+            mine = found!;
+        }
+        if (news.Count == 0 && strange.Count == 0)
         {
             own?.Remove();
             return;
         }
-        var (olds, news) = (was?.Elements().ToList() ?? [], now.Elements().ToList());
-        var mine = own?.Elements().ToList();
         List<XElement> made;
         if (mine != null && mine.Count == olds.Count)
         {
@@ -563,6 +721,8 @@ sealed partial class OdfMerge
         }
         else
             made = [.. news.Select(e => Shown(Import(e, master: false)))];
+        foreach (var (after, one) in strange)
+            made.Insert(after == null ? 0 : made.IndexOf(after) + 1, one);
         if (own == null)
             Enter(leaf.Own, own = new XElement(name), Leaves);
         if (!own.Elements().SequenceEqual(made))
@@ -570,6 +730,11 @@ sealed partial class OdfMerge
             own.Elements().Remove();
             own.Add(made);
         }
+
+        // The cells a group is for, however they are said.
+        static string Meant(XElement group) => string.Join(' ', group.DescendantsAndSelf().Attributes().Where(a => a.Name == Calcext("target-range-address") || a.Name == Calcext("cell-address"))
+            .SelectMany(a => a.Value.Replace("$", "", StringComparison.Ordinal).Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Select(r => string.Join(':', r.Split(':').Select(c => c[(c.LastIndexOf('.') + 1)..]).Distinct())).Order(StringComparer.Ordinal));
 
         // These name a style as it is shown, not as it is called in the file.
         XElement Shown(XElement group)
@@ -586,7 +751,7 @@ sealed partial class OdfMerge
     // ---------------------------------------------------------------- names, filters, pivot tables
 
     /// <summary>Carries over what was changed in the names of cells and expressions, those of the workbook or of a sheet.</summary>
-    void Named(XElement own, XElement? was, XElement now) => Kept(own, was, now, Table("named-expressions"), e => (string?)e.Attribute(Table("name")), (mine, old, fresh) =>
+    void Named(XElement own, XElement? was, XElement now) => Kept(own, was, now, Table("named-expressions"), CallOf, (mine, old, fresh) =>
     {
         // A name counts from a cell of its own: with what it stands for goes from where.
         static string Said(XElement e) => (string?)e.Attribute(Table("cell-range-address")) ?? (string?)e.Attribute(Table("expression")) ?? "";
@@ -601,6 +766,9 @@ sealed partial class OdfMerge
         if (((string?)mine.Attribute(usable))?.Split(' ', StringSplitOptions.RemoveEmptyEntries) is { } uses && (uses.Contains("hidden") || mine.Name == Table("named-expression")))
             mine.SetAttributeValue(usable, mine.Name != Table("named-expression") && uses.Where(u => u != "hidden").ToArray() is { Length: > 0 } others ? string.Join(' ', others) : null);
     });
+
+    /// <summary>What a name is called: LibreOffice keeps those Excel has of its own, like that of the range that prints, as they stand in a workbook.</summary>
+    static string? CallOf(XElement e) => (string?)e.Attribute(Table("name")) is { } name && name.StartsWith("_xlnm.", StringComparison.Ordinal) ? name[6..] : (string?)e.Attribute(Table("name"));
 
     /// <summary>Carries over what was changed in the ranges with filters: where their data come from stays, and what is reckoned for their groups.</summary>
     void Ranges(XElement own, XElement was, XElement now)
@@ -831,7 +999,7 @@ sealed partial class OdfMerge
 
     /// <summary>What names cells in the file and is not said by the workbook: it is to name them where they are now, and their sheets by the names these have now.</summary>
     static readonly HashSet<string> Addressed = ["label-cell-range-address", "data-cell-range-address", "source-cell-range-addresses", "target-cell-address", "scenario-ranges",
-        "cell-range-address", "target-range-address", "buttons"];
+        "cell-range-address", "target-range-address", "buttons", "end-cell-address"];
 
     /// <summary>
     /// Has addresses of the file, before anything else is carried over, name what they named: rows, columns and sheets have
@@ -853,17 +1021,8 @@ sealed partial class OdfMerge
         }
         if (homes.All(h => h.Key == h.Value.Name && h.Value.Leaf.Lines.Origin is { Rows.Length: 1, Columns.Length: 1 }))
             return;
-        static int Ahead((int First, int From)[] trail, int line)
-        {
-            for (var i = 0; i < trail.Length; i++)
-            {
-                var end = i + 1 < trail.Length ? trail[i + 1].First - trail[i].First : int.MaxValue;
-                if (trail[i].From >= 0 && line >= trail[i].From && line - trail[i].From < end)
-                    return trail[i].First + line - trail[i].From;
-            }
-            return -1;
-        }
-        string Moved(string address, string? table)
+
+        string Moved(string address, string? table, bool within)
         {
             var home = table;
             // Where the cell before stood that a range begins with.
@@ -873,7 +1032,7 @@ sealed partial class OdfMerge
                 var sheet = match.Groups["sheet"].Value;
                 var fixedly = sheet.StartsWith('$');
                 var plain = fixedly ? sheet[1..] : sheet;
-                if (plain.Length > 0)
+                if (plain.Length > 0 && !within)
                     home = plain.StartsWith('\'') ? plain[1..^1].Replace("''", "'", StringComparison.Ordinal) : plain;
                 if (home == null || !homes.TryGetValue(home, out var to) || to.Leaf.Lines.Origin is not { } origin)
                     return match.Value;
@@ -899,6 +1058,8 @@ sealed partial class OdfMerge
             var plain = name.StartsWith('\'') ? name[1..^1].Replace("''", "'", StringComparison.Ordinal) : name;
             return homes.TryGetValue(plain, out var to) && to.Name != plain ? OdsFormulaWriter.Quoted(to.Name) : name;
         }
+        // Names the workbook does not have are nowhere else: those it has go with what they stand for.
+        var names = content == original.Content ? before.Content.Descendants().Where(e => e.Name.LocalName is "named-range" or "named-expression").Select(CallOf).ToHashSet() : null;
         foreach (var element in content.Descendants())
         {
             if (renamed)
@@ -919,10 +1080,13 @@ sealed partial class OdfMerge
                     }
                 }
             }
-            foreach (var attribute in element.Attributes().Where(a => Addressed.Contains(a.Name.LocalName) && a.Name.Namespace == OdfNs.Table && element.Name != Table("named-range")))
+            foreach (var attribute in element.Attributes().Where(a => Addressed.Contains(a.Name.LocalName) && (a.Name.Namespace == OdfNs.Table || a.Name == Calcext("target-range-address"))
+                && (element.Name != Table("named-range") || names?.Contains(CallOf(element)) == false)))
             {
-                var table = attribute.Value is ['.', ..] ? (string?)element.Ancestors(Table("table")).FirstOrDefault()?.Attribute(Table("name")) : null;
-                var moved = Moved(attribute.Value, table);
+                // A conditional format is one of the sheet it stands in, whichever sheet its cells are said to be of.
+                var within = attribute.Name.Namespace != OdfNs.Table;
+                var table = within || attribute.Value is ['.', ..] ? (string?)element.Ancestors(Table("table")).FirstOrDefault()?.Attribute(Table("name")) : null;
+                var moved = Moved(attribute.Value, table, within);
                 if (moved != attribute.Value)
                     attribute.Value = moved;
             }

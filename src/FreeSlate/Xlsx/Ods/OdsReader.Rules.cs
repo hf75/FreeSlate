@@ -85,10 +85,19 @@ sealed partial class OdsReader
             Pivots(book);
         Charted(book);
         // Only now: a protected sheet takes nothing more.
+        var hashes = new Lazy<Dictionary<string, int>>(OdsKey.All);
         for (var i = 0; i < sheets.Count && i < book.Sheets.Count; i++)
         {
-            if (sheets[i].Protected)
-                Try(() => book.Sheets[i].Protect(allow: sheets[i].Allowed));
+            if (!sheets[i].Protected)
+                continue;
+            Try(() => book.Sheets[i].Protect(allow: sheets[i].Allowed));
+            if (sheets[i].Key is { } key)
+                Try(() => book.Sheets[i].Ask(key, hashes));
+        }
+        if (structured)
+        {
+            Try(() => book.Protect());
+            book.Key = structureKey;
         }
         Try(() => History(book));
         for (var i = 0; i < sheets.Count && i < book.Sheets.Count; i++)
@@ -96,9 +105,10 @@ sealed partial class OdsReader
         // LibreOffice keeps a number as it was typed also where it calculates with what cells show (measured); here a cell holds what is calculated with.
         if (asShown)
             book.RoundAll();
-        // A program that does not calculate leaves the values out, or says 0 of all.
-        var uncounted = book.Said != null && counted > 1 && zeros == counted;
-        if (uncounted || valueless && book.Said != null)
+        // A program that does not calculate leaves the values out, or says 0 of all: where the file is changed in place, these are what it says, so that all of them are replaced
+        // (a few of them alone would make the others look like values).
+        var uncounted = book.Said != null && counted > 1 && zeros == counted && marks == null;
+        if (uncounted || valueless && book.Said != null && marks is not { Checks: true })
             book.Calculator.Fill(uncounted);
         book.Calculator.Trust();
         onPaper.Revision = book.Revision;
@@ -485,7 +495,8 @@ sealed partial class OdsReader
             if (Inside(value, name) is { } both && Parts(both, ',') is { Count: 2 } two)
                 return new ConditionalRule { Kind = ConditionKind.Cell, Operator = between, First = Read(two[0]), Second = Read(two[1]) };
         }
-        return value switch
+        // LibreOffice 4 wrote two of these with a bracket behind.
+        return value.TrimEnd('(') switch
         {
             "duplicate" => ConditionalRule.Duplicates(),
             "unique" => ConditionalRule.Uniques(),
@@ -548,7 +559,7 @@ sealed partial class OdsReader
     /// has for its own filter becomes the sheet's filter. A table has no merged cells: a range with such ones stays what it
     /// is, as in Excel (measured).
     /// </summary>
-    static void Database(OdsRange from, Worksheet sheet)
+    void Database(OdsRange from, Worksheet sheet)
     {
         var range = RangeRef.Parse(from.Range.Replace("$", "", StringComparison.Ordinal));
         if (from.Name.Length == 0 || from.Name.StartsWith("__Anonymous", StringComparison.Ordinal))
@@ -557,7 +568,17 @@ sealed partial class OdsReader
                 Filtering.Put(sheet, range, [.. Filter(from.Filter, sheet, range), .. Sorted(from.Sort, range, true, false, sheet.MainNamespace)]);
             return;
         }
-        if (range.LastRow == range.Row && from.Headed || sheet.MergedRanges.Any(range.Intersects))
+        var none = range.LastRow == range.Row && from.Headed || sheet.MergedRanges.Any(range.Intersects);
+        // A table is called for by the texts its columns begin with, and Excel writes some where there are none. LibreOffice leaves the cells as they are: there it is the name of some cells, which may have a filter.
+        if (styles.ByOthers && (none || from.Headed && !Topped(sheet, range)))
+        {
+            if (from.Buttons && sheet.AutoFilterRange == null)
+                Filtering.Put(sheet, range, [.. Filter(from.Filter, sheet, range), .. Sorted(from.Sort, range, true, false, sheet.MainNamespace)]);
+            if (sheet.Workbook.Names.Find(from.Name, null) == null)
+                sheet.Workbook.Names.Set(from.Name, Queries.Places.Of(sheet, range)).OfData = true;
+            return;
+        }
+        if (none)
             return;
         var table = Editing.TableMaker.Make(sheet, range, from.Name, true, bare: !from.Headed);
         table.StyleName = null;
@@ -576,6 +597,18 @@ sealed partial class OdsReader
                     root.AddFirst(sort);
             });
         }
+    }
+
+    /// <summary>Whether the first row of a range holds a text of its own in each cell, by which the columns of a table can be called.</summary>
+    static bool Topped(Worksheet sheet, RangeRef range)
+    {
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (var c = range.Column; c <= range.LastColumn; c++)
+        {
+            if (sheet[range.Row, c] is not { IsText: true, Rich: null, Text: { Length: > 0 } text } || sheet.HasFormula(range.Row, c) || !names.Add(text))
+                return false;
+        }
+        return true;
     }
 
     /// <summary>How a range was sorted last (table:sort), as Excel keeps it: the rows of data, and a condition for each column that counted; none where it says nothing Excel knows.</summary>

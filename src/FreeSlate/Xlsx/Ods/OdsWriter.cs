@@ -46,7 +46,7 @@ sealed partial class OdsWriter
         return writer.told;
     }
 
-    /// <exception cref="InvalidOperationException">A sheet is protected with a password; Excel refuses such a workbook, too.</exception>
+    /// <exception cref="InvalidOperationException">A sheet is protected with a password of which only the hash is known that Excel writes since 2013; Excel refuses any with a password.</exception>
     /// <param name="password">What the file is encrypted with, as LibreOffice does it; Excel opens no such file.</param>
     public static byte[] Write(Workbook book, string? password = null, bool template = false)
     {
@@ -58,7 +58,7 @@ sealed partial class OdsWriter
     static readonly string NoPassword = Convert.ToBase64String(System.Security.Cryptography.SHA1.HashData([]));
 
     /// <summary>Refuses a workbook the format cannot carry over.</summary>
-    /// <exception cref="InvalidOperationException">A sheet or the history of changes is protected with a password.</exception>
+    /// <exception cref="InvalidOperationException">A sheet or the history of changes is protected with a password that a file cannot say.</exception>
     public static void Allow(Workbook book)
     {
         if (book.SharingAsksPassword)
@@ -66,9 +66,19 @@ sealed partial class OdsWriter
         foreach (var sheet in book.Sheets)
         {
             sheet.Load();
-            if (Refusals.ProtectionOf(sheet) is { } protection && Passwords.Has(protection, ""))
-                throw new InvalidOperationException($"The sheet {sheet.Name} is protected with a password, which an OpenDocument file cannot carry over. Take the protection away first.");
+            if (sheet.AsksPassword && Key(sheet) == null)
+                throw new InvalidOperationException($"The sheet {sheet.Name} is protected with a password of which only Excel's hash is known, and an OpenDocument file cannot carry that over. Take the protection away first, or protect the sheet anew.");
         }
+    }
+
+    /// <summary>What a file says of the password of a sheet's protection: what is known of it, or what LibreOffice makes of Excel's short hash. Null for none.</summary>
+    static OdsKey? Key(Worksheet sheet) => Refusals.ProtectionOf(sheet) is not { } protection ? null
+        : sheet.Key ?? (protection.Attribute("hashValue") == null && Passwords.Short(protection, "") is > 0 and var hash ? OdsKey.Of(hash) : null);
+
+    void Said(OdsKey? key)
+    {
+        if (key != null)
+            body.Attr("table:protection-key", key.Value).Attr("table:protection-key-digest-algorithm", key.Algorithm).Attr("loext:protection-key-digest-algorithm-2", key.Behind);
     }
 
     /// <summary>A color as #RRGGBB.</summary>
@@ -84,6 +94,8 @@ sealed partial class OdsWriter
         {
             foreach (var (name, format) in marks!.Formats)
                 told.Styles[name] = styles.Cell(format).Name;
+            // Cells that name no style have this one, also where the file says nothing of it.
+            told.Styles.TryAdd("Default", styles.Cell(0).Name);
         }
         styles.Name(output.Faces.Select(f => (string?)f.Attribute(OdfNs.Style + "name") ?? ""));
         var content = new Markup();
@@ -130,6 +142,9 @@ sealed partial class OdsWriter
         body.Start("office:spreadsheet");
         if (book.IsProtected)
             body.Attr("table:structure-protected", "true");
+        // Excel does not open a file that has a password for its structure: it is only told where a file that says one is changed in place.
+        if (book.IsProtected && told != null)
+            Said(book.Key);
         Changes();
         body.Start("table:calculation-settings").Attr("table:case-sensitive", "false").Attr("table:search-criteria-must-apply-to-whole-cell", "true").Attr("table:use-wildcards", "true")
             .Attr("table:use-regular-expressions", "false").Attr("table:automatic-find-labels", "false").Attr("table:precision-as-shown", book.PrecisionAsDisplayed ? "true" : null);
@@ -160,7 +175,7 @@ sealed partial class OdsWriter
         {
             if (name.Sheet != sheet || name.Name.EndsWith("_FilterDatabase", StringComparison.OrdinalIgnoreCase))
                 continue;
-            if (name.Parts is not { } parts || OdsFormulaWriter.Write(book, home, parts, 0, 0, named: true) is not { Length: > 0 } formula)
+            if (name.Parts is not { } parts || OdsFormulaWriter.Write(book, home, parts, 0, 0, named: true) is not { Length: > 0 } formula || OfData(name) != null)
                 continue;
             if (!begun)
                 body.Start("table:named-expressions");
@@ -178,14 +193,19 @@ sealed partial class OdsWriter
     }
 
     /// <summary>The cells a formula names and nothing more, with absolute references, as an address; null for any other.</summary>
-    static string? Cells(Formulas.ParsedFormula formula, Worksheet home)
+    static string? Cells(Formulas.ParsedFormula formula, Worksheet home) => Spanning(formula, home) is var (sheet, range) ? OdsFormulaWriter.Address(sheet, range, absolute: true) : null;
+
+    static (Worksheet Sheet, RangeRef Range)? Spanning(Formulas.ParsedFormula formula, Worksheet home)
     {
         if (formula.Root is not Formulas.RefNode { Kind: Formulas.RefKind.Cell or Formulas.RefKind.Area, RowAbsolute1: true, ColumnAbsolute1: true } reference
             || reference.Kind == Formulas.RefKind.Area && !(reference.RowAbsolute2 && reference.ColumnAbsolute2) || reference.Sheet is { Book: not (null or "0") } or { Last: not null })
             return null;
         var sheet = reference.Sheet?.First is { } first ? home.Workbook.Sheets.FirstOrDefault(s => s.Name.Equals(first, StringComparison.OrdinalIgnoreCase)) : home;
-        return sheet == null ? null : OdsFormulaWriter.Address(sheet, reference.Resolve(0, 0), absolute: true);
+        return sheet == null ? null : (sheet, reference.Resolve(0, 0));
     }
+
+    /// <summary>The cells of a name the file has as a range of data, which is told as one where that file is changed in place; null for any other.</summary>
+    (Worksheet Sheet, RangeRef Range)? OfData(DefinedName name) => told != null && name is { OfData: true, Hidden: false, Parts: { } parts } && book.Sheets.Count > 0 ? Spanning(parts, book.Sheets[0]) : null;
 
     // ---------------------------------------------------------------- what the file says of itself
 
@@ -290,8 +310,17 @@ sealed partial class OdsWriter
         return clean.ToString();
     }
 
-    /// <summary>A text as the content of a paragraph: a blank more than one in a row, at the start or the end as text:s, tabs as text:tab.</summary>
-    static void Characters(Markup output, string text, bool start = true, bool end = true)
+    /// <summary>
+    /// A text as the content of a paragraph: a blank more than one in a row, at the start or the end as text:s, tabs as text:tab. Of a link in a cell LibreOffice leaves such elements out and
+    /// takes the characters as they stand, while others make one blank of several (measured): there all the blanks stand, and those the others miss are said behind them.
+    /// </summary>
+    /// <param name="output">Where to write.</param>
+    /// <param name="text">The text, or a piece of it.</param>
+    /// <param name="start">Whether blanks at its start would fall away.</param>
+    /// <param name="end">Whether blanks at its end would fall away.</param>
+    /// <param name="linked">Whether the text stands in the link of a cell.</param>
+    /// <returns>Whether blanks that follow a linked text would fall away, since it ends with one that stands as it is.</returns>
+    static bool Characters(Markup output, string text, bool start = true, bool end = true, bool linked = false)
     {
         text = Clean(text);
         var from = 0;
@@ -304,6 +333,11 @@ sealed partial class OdsWriter
             }
             if (text[i] != ' ')
             {
+                if (linked && text[i] == '\t')
+                {
+                    i++;
+                    continue;
+                }
                 if (i > from)
                     output.Text(text[from..i]);
                 output.Start(text[i] == '\t' ? "text:tab" : "text:line-break").End();
@@ -313,6 +347,25 @@ sealed partial class OdsWriter
             var run = i;
             while (run < text.Length && text[run] == ' ')
                 run++;
+            if (linked)
+            {
+                var (leading, trailing) = (i == 0 && start, run == text.Length && end);
+                // A single blank at the end would be two for the others, if it stood before the one that is said.
+                var stand = run - i == 1 && trailing && !leading ? i : run;
+                var missing = run - i - (leading || stand == i ? 0 : 1);
+                if (missing > 0)
+                {
+                    if (stand > from)
+                        output.Text(text[from..stand]);
+                    output.Start("text:s");
+                    if (missing > 1)
+                        output.Attr("text:c", missing);
+                    output.End();
+                    from = run;
+                }
+                i = run;
+                continue;
+            }
             // One blank between two characters is itself.
             var plain = !(i == 0 && start) && !(run == text.Length && end) && !(i > 0 && text[i - 1] is '\t' or '\n') ? 1 : 0;
             if (run - i == plain)
@@ -330,5 +383,6 @@ sealed partial class OdsWriter
         }
         if (from < text.Length)
             output.Text(from == 0 ? text : text[from..]);
+        return from < text.Length && text[^1] == ' ';
     }
 }

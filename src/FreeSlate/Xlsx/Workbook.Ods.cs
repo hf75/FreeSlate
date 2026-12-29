@@ -88,6 +88,9 @@ public sealed partial class Workbook
     /// A workbook that was opened from an OpenDocument spreadsheet is saved as that file again, in which only what was changed since is
     /// changed: what the engine has no words for stays in it to the letter.
     /// </remarks>
-    /// <exception cref="InvalidOperationException">A sheet is protected with a password; the format cannot carry it over.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// A sheet is protected with a password of which only the hash is known that Excel writes since 2013; the format cannot carry it over. The short hash of older files can be said in it,
+    /// and so can a password that was given to <see cref="Worksheet.Protect"/> since the workbook was opened.
+    /// </exception>
     public byte[] ToOds() => InOpenDocument(false, false, null);
 }

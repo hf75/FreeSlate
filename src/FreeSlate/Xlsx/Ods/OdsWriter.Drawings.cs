@@ -92,14 +92,17 @@ sealed partial class OdsWriter
     (int Row, int Column, double Left, double Top)? Ends(Worksheet sheet, SheetDrawing drawing, XElement element)
     {
         if ((string?)element.Attribute(Drawn("transform")) is not { } turned || drawing.From is not { } from)
-            return drawing.To;
+            return drawing.To is { } to ? Within(sheet, to) : null;
         var (across, down) = OdfMatrix.Parse(turned).Apply(0, 0);
         double Size(string name) => OdfUnits.Points((string?)element.Attribute(OdfNs.Svg + name)) ?? 0;
-        if (measured.Sheet != sheet)
-            measured = (sheet, DrawingEdits.Geometry.Of(sheet));
-        var cells = measured.Cells!;
+        return Reached(Measured(sheet), (from.Row, from.Column), across + Size("width"), down + Size("height"));
+    }
+
+    /// <summary>The cell a place lies in that is so many points to the right of another cell's corner and below it, and how far it lies in it.</summary>
+    static (int Row, int Column, double Left, double Top)? Reached(DrawingEdits.Geometry cells, (int Row, int Column) from, double across, double down)
+    {
         var (left, top) = cells.Place((from.Column, 0, from.Row, 0));
-        var (x, y) = (left + (long)((across + Size("width")) * OdfUnits.EmuPerPoint), top + (long)((down + Size("height")) * OdfUnits.EmuPerPoint));
+        var (x, y) = (left + (long)(across * OdfUnits.EmuPerPoint), top + (long)(down * OdfUnits.EmuPerPoint));
         if (x < 0 || y < 0)
             return null;
         cells.Reach(y);
@@ -107,8 +110,38 @@ sealed partial class OdsWriter
         return (row, column, aside / OdfUnits.EmuPerPoint, below / OdfUnits.EmuPerPoint);
     }
 
+    /// <summary>Like <see cref="measured"/>, with the sizes the file says where another program wrote it.</summary>
+    (Worksheet? Sheet, DrawingEdits.Geometry? Cells) exactly;
+
+    DrawingEdits.Geometry Exactly(Worksheet sheet)
+    {
+        if (book.Said == null)
+            return Measured(sheet);
+        if (exactly.Sheet != sheet)
+            exactly = (sheet, new DrawingEdits.Geometry(sheet, said: book.Said));
+        return exactly.Cells!;
+    }
+
+    /// <summary>
+    /// A corner as far into its cell as that reaches: where columns or rows were made smaller, the workbook still holds how far it lay in them before, which LibreOffice
+    /// would take at its word (measured).
+    /// </summary>
+    (int Row, int Column, double Left, double Top) Within(Worksheet sheet, (int Row, int Column, double Left, double Top) corner)
+    {
+        var cells = Measured(sheet);
+        var ((left, top), (right, bottom)) = (cells.Place((corner.Column, 0, corner.Row, 0)), cells.Place((corner.Column, int.MaxValue, corner.Row, int.MaxValue)));
+        return corner with { Left = Math.Min(corner.Left, (right - left) / OdfUnits.EmuPerPoint), Top = Math.Min(corner.Top, (bottom - top) / OdfUnits.EmuPerPoint) };
+    }
+
     /// <summary>The columns and rows of the sheet asked for last.</summary>
     (Worksheet? Sheet, DrawingEdits.Geometry? Cells) measured;
+
+    DrawingEdits.Geometry Measured(Worksheet sheet)
+    {
+        if (measured.Sheet != sheet)
+            measured = (sheet, DrawingEdits.Geometry.Of(sheet));
+        return measured.Cells!;
+    }
 
     /// <summary>Whether a drawing moves with the cell it begins in.</summary>
     static bool Hangs(SheetDrawing drawing) => drawing.From != null && drawing.Placement != DrawingPlacement.Fixed;
@@ -118,7 +151,7 @@ sealed partial class OdsWriter
     {
         // A drawing measures from the corner of the cell it hangs on; an object lying more across than along by the box it stands in then.
         var fastened = Hangs(drawing);
-        var (left, top) = fastened && drawing.From is { } from ? (from.Left, from.Top) : (drawing.Left, drawing.Top);
+        var (left, top) = fastened && drawing.From is { } from && Within(sheet, from) is var first ? (first.Left, first.Top) : (drawing.Left, drawing.Top);
         var (width, height, turned) = (drawing.Width, drawing.Height, drawing.Rotation);
         // The chart of a sheet of its own fills the page it prints on.
         if (!sheet.HasCells && drawing.Kind == DrawingKind.Chart && Room(sheet) is ( > 36, > 36) room)

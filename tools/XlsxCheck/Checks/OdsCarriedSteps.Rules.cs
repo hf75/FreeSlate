@@ -113,6 +113,12 @@ public sealed partial class OdsCarriedSteps
         Is("our own file without the word", true, Shows(without));
         var theirs = Changed(without, "meta.xml", ("<meta:generator>FreeSlate", "<meta:generator>LibreOffice/26.8"));
         Is("a file of LibreOffice without it", false, Shows(theirs));
+        // A column of the source has lost its header: LibreOffice calls it by its letters.
+        foreach (var (called, way, wanted) in new[] { ("Spalte B", "row", "Who, Spalte B, Much: Who Spalte B"), ("Nothing", "hidden", "Who, Column B, Much: Who") })
+        {
+            using var lost = Workbook.Open(Changed(theirs, "content.xml", ("<text:p>What</text:p>", "<text:p/>"), ("table:source-field-name=\"What\" table:orientation=\"row\"", $"table:source-field-name=\"{called}\" table:orientation=\"{way}\"")));
+            Is("a source without a header, " + called, wanted, lost.PivotTables.FirstOrDefault() is not { } read ? "none" : string.Join(", ", read.Cache.Fields.Select(f => f.Name)) + ": " + string.Join(' ', read.RowFields.Select(f => f.SourceName)));
+        }
         using var other = Workbook.Open(theirs);
         other.PivotTables.First().ShowButtons = true;
         Is("switched on in place", ("true auto auto sum", true), (Told(Saved(other)), Shows(Saved(other))));
@@ -135,6 +141,42 @@ public sealed partial class OdsCarriedSteps
         {
             using var again = Workbook.Open(file);
             Is("the entries of " + name, wanted, Listed(again));
+        }
+    }
+
+    /// <summary>A text that stands while its shape is turned: a file counts its turn against the clock (measured with LibreOffice), and its box lies across the shape.</summary>
+    void Standing()
+    {
+        using var book = Workbook.Create("S");
+        book.Sheets[0].AddShape("rect", 100, 100, 30, 120, "up").Rotation = 90;
+        static string Body(byte[] ods)
+        {
+            using var book = Workbook.Open(ods);
+            var body = Part(book.ToArray(WorkbookFormat.OpenXml), "xl/drawings/drawing1.xml").Descendants().First(e => e.Name.LocalName == "bodyPr");
+            return $"{Of(body, "upright") ?? "-"} {Of(body, "rot") ?? "-"}";
+        }
+        static string Told(byte[] file) => string.Join(" | ", Part(file, "content.xml").Descendants().Where(e => e.Name.LocalName == "enhanced-geometry").Select(e => $"{Of(e, "text-areas")} / {Of(e, "text-rotate-angle") ?? "-"}"));
+        Is("a text turned with its shape", ("0 0 30000 120000 / -", "- -"), (Told(Saved(book)), Body(Saved(book))));
+        using var other = Workbook.Open(Changed(book.ToArray(WorkbookFormat.OpenXml), "xl/drawings/drawing1.xml", ("<a:bodyPr", "<a:bodyPr upright=\"1\"")));
+        var file = Saved(other);
+        Is("a text that stands", ("-45000 45000 75000 75000 / 90", "1 -"), (Told(file), Body(file)));
+        Is("a text turned against its shape", "- -5400000", Body(Changed(file, "content.xml", ("upright=\"1\"", "upright=\"0\""))).Replace("0 -", "- -", StringComparison.Ordinal));
+
+        // The turn of a text goes with the mirrors of its shape in a workbook, and never does in an OpenDocument file (measured with LibreOffice).
+        foreach (var (mirrors, wanted) in new[] { ("", "-45"), (" flipH=\"1\"", "45"), (" flipV=\"1\"", "45"), (" flipH=\"1\" flipV=\"1\"", "-45") })
+        {
+            using var plain = Workbook.Create("S");
+            plain.Sheets[0].AddShape("rtTriangle", 100, 100, 90, 60, "turned");
+            using var turned = Workbook.Open(Changed(plain.ToArray(WorkbookFormat.OpenXml), "xl/drawings/drawing1.xml", ("<a:bodyPr", "<a:bodyPr rot=\"2700000\""), ("<a:xfrm", $"<a:xfrm{mirrors}")));
+            var made = Saved(turned);
+            Is($"a turned text in a shape with the mirrors{mirrors}", (wanted, "- 2700000"), (Told(made).Split(" / ")[1], Body(made)));
+        }
+        const string Look = "<style:style style:name=\"g\" style:family=\"graphic\"><style:graphic-properties draw:auto-grow-height=\"false\"/></style:style>";
+        foreach (var (mirrors, wanted) in new[] { ("", -90), (" draw:mirror-horizontal=\"true\"", 90), (" draw:mirror-vertical=\"true\"", 90), (" draw:mirror-horizontal=\"true\" draw:mirror-vertical=\"true\"", -90) })
+        {
+            var shape = "<table:shapes><draw:custom-shape draw:name=\"One\" draw:style-name=\"g\" svg:x=\"10pt\" svg:y=\"50pt\" svg:width=\"90pt\" svg:height=\"60pt\"><text:p>a</text:p>"
+                + $"<draw:enhanced-geometry svg:viewBox=\"0 0 100 100\"{mirrors} draw:text-rotate-angle=\"90\" draw:type=\"non-primitive\" draw:enhanced-path=\"M 0 0 L 100 0 100 70 0 100 Z N\"/></draw:custom-shape></table:shapes>";
+            Is($"a turned text of LibreOffice's in a shape with the mirrors{mirrors}", $"- {wanted * 60000}", Body(Book(Row(Number(1)), Look, columns: shape + Columns(1, "Default"))));
         }
     }
 

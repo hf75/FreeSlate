@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Ods;
@@ -50,12 +51,12 @@ sealed partial class OdfMerge
             whole = Merged(before.Labelled != null && !checks);
             if (checks)
             {
-                var said = again(whole, null);
+                var said = again(whole, new OdsMarks { Checks = true });
                 // A label may stand for other cells now, or for none.
                 if (said.Labelled?.Exists(c => c.Sheet.Index >= book.Sheets.Count || c.Sheet.Formula(c.Row, c.Column) != book.Sheets[c.Sheet.Index].Formula(c.Row, c.Column)) == true)
                 {
                     said.Dispose();
-                    said = again(whole = Merged(true), null);
+                    said = again(whole = Merged(true), new OdsMarks { Checks = true });
                 }
                 using (said)
                     Compare(said, book, () => again(OdsWriter.Write(book, null, false), null));
@@ -96,6 +97,9 @@ sealed partial class OdfMerge
 
         /// <summary>Whether cells that say no style may look otherwise than before, or stand in other columns.</summary>
         public bool Look;
+
+        /// <summary>The first row each element of the file stands for, once that was asked.</summary>
+        public Dictionary<XElement, int>? Starts;
 
         /// <summary>What comes to hang on cells, by their rows and columns.</summary>
         public readonly SortedDictionary<int, SortedDictionary<int, List<XElement>>> Hangs = [];
@@ -507,6 +511,7 @@ sealed partial class OdfMerge
         var olds = leaf.Old?.Columns ?? [];
         var trail = leaf.Fresh ? New : leaf.Lines.Origin!.Columns;
         leaf.Look = trail is not [(0, 0)];
+        var far = Reaching(leaf) >= OdsReader.FullHeight;
         var turns = new List<Turn>();
         var gap = new List<Turn>();
         var beyond = -1;
@@ -535,7 +540,17 @@ sealed partial class OdfMerge
                 continue;
             }
             var said = (string?)owns[run.Own].Attribute(Table("default-cell-style-name"));
-            var cell = was!.Cell == now.Cell ? said : Celled(said, was.Cell, now.Cell);
+            // Where the table ends before the sheet does its columns have no format of their own: a cell that says nothing looks as the style its column names all the same.
+            // What was changed then was changed of the plain style, not of that one.
+            var cell = was!.Cell == now.Cell ? said : told!.Styles.GetValueOrDefault(said ?? Standard) is { } meant && meant != was.Cell ? Named(Look, "table-cell", now.Cell!, master: false) : Celled(said, was.Cell, now.Cell);
+            if (told!.Styles.GetValueOrDefault(cell ?? Standard) is { } reads && reads != now.Cell)
+            {
+                // With as many rows as it gets now that would be the format of all cells below: only those that have it are to say it.
+                if (far)
+                    cell = Named(Look, "table-cell", now.Cell!, master: false);
+                else
+                    Array.Fill(leaf.Usual, reads, run.At, run.Count);
+            }
             Array.Fill(leaf.Last, cell, run.At, run.Count);
             leaf.Look |= !Alike(cell, said);
             Action<XElement>? change = null;
@@ -566,6 +581,23 @@ sealed partial class OdfMerge
     }
 
     // ---------------------------------------------------------------- rows
+
+    /// <summary>How many rows the table comes to have: those beyond what the file says are only said where something of them has changed.</summary>
+    static int Reaching(Leaf leaf)
+    {
+        var counts = Counted(RowsOf(leaf.Own), Table("number-rows-repeated"), Bounds.Rows, rows: true);
+        var (olds, news) = (leaf.Old?.Rows ?? [], leaf.Lines.Rows);
+        var (reach, beyond) = (0, -1);
+        foreach (var run in Runs(counts, [.. olds.Select(l => (l.First, l.Count))], [.. news.Select(l => (l.First, l.Count))], leaf.Fresh ? New : leaf.Lines.Origin!.Rows))
+        {
+            var (was, now) = (run.Was >= 0 ? olds[run.Was] : null, news[run.Now]);
+            if (run.Own < 0 && (was != null && was with { First = now.First, Count = now.Count } == now || run.Now == beyond))
+                beyond = run.Now;
+            else
+                (reach, beyond) = (run.At + run.Count, -1);
+        }
+        return reach;
+    }
 
     void SheetRows(Leaf leaf)
     {
@@ -621,6 +653,7 @@ sealed partial class OdfMerge
         }
         if (turns.Count == 0 && owns.Count > 0 && gap.Count > 0)
             turns.Add(gap[0] with { Count = 1 });
+
         if (turns.TrueForAll(t => t is { Own: >= 0, Make: null } && t.Count == counts[t.Own].Count && t.Was == t.Now) && turns.Count == counts.Count(c => c.Count > 0))
             return;
         var lines = Arrange(owns, counts, turns, Table("table-row"), Table("number-rows-repeated"), first => Enter(leaf.Own, first, Leaves));
@@ -696,9 +729,9 @@ sealed partial class OdfMerge
             news = Split(news, hangs.Keys);
         var turns = new List<Turn>();
         var gap = new List<Turn>();
-        // The cells beyond the last ones the file has: how they are to look. And the last ones: how they look, and whether they say so and nothing else.
+        // The cells beyond the last ones the file has: how they are to look. And the last ones: how they look, whether they are empty and say it, and whether they say nothing else.
         var rest = new List<(int At, string? Style)>();
-        (string? Style, bool Plain) tail = default;
+        (string? Style, bool Plain, bool Alone) tail = default;
         // Styled cells to a row's end are the row's for Excel, and those of the style Default as good as none.
         var end = counts.FindLastIndex(c => c.Count > 0);
         foreach (var run in Runs(counts, [.. olds.Select(c => (c.First, c.Count))], [.. news.Select(c => (c.First, c.Count))], trail, leaf.Width))
@@ -711,7 +744,7 @@ sealed partial class OdfMerge
                 foreach (var (at, count) in Stretches(leaf, run, null, usual))
                 {
                     // Empty cells beside others of the same look are more of these: one alone at the end would no longer be the row's look.
-                    if (hung == null && gap.Count == 0 && tail.Plain && tail.Style == now.Style && !now.At.HasElements && now.At.Name == Table("table-cell") && now.At.Attributes().Count() == 1
+                    if (hung == null && gap.Count == 0 && tail is { Plain: true, Alone: true } && tail.Style == now.Style && !now.At.HasElements && now.At.Name == Table("table-cell") && now.At.Attributes().Count() == 1
                         && turns.Count > 0 && turns[^1] is { Own: >= 0 } beside && !owns[beside.Own].HasElements)
                     {
                         turns[^1] = beside with { Count = beside.Count + count };
@@ -731,7 +764,7 @@ sealed partial class OdfMerge
                         gap.Clear();
                         rest.Clear();
                         turns.Add(fresh);
-                        tail = (now.Style, !now.At.HasElements && now.Style != leaf.Usual[at]);
+                        tail = (now.Style, !now.At.HasElements && now.Style != leaf.Usual[at], now.At.Attributes().Count() == 1);
                     }
                 }
                 continue;
@@ -761,11 +794,11 @@ sealed partial class OdfMerge
                     hung?.ForEach(own.Add);
                 };
                 Add(turns, new Turn(run.Own, count, change, "", ""));
-                tail = (now.Style, now.At.Name == Table("table-cell") && !now.At.HasElements && (says ?? said) is not (null or Standard));
+                tail = (now.Style, now.At.Name == Table("table-cell") && !now.At.HasElements && (says ?? said) is not (null or Standard), now.At.Attributes().Count() == 1);
             }
         }
-        // Empty cells of one look at the end of a row are the whole row's for Excel, else those beyond have the look of their columns: where that is not theirs they are said.
-        var formed = tail.Plain && turns.Count > 0 && turns[^1].Count > 1 && turns.Sum(t => t.Count) >= leaf.Width;
+        // Empty cells of one look at the end of a row may be the whole row's, else those beyond have the look of their columns: where that is not theirs they are said.
+        var formed = tail.Plain && turns.Count > 0 && OdsReader.Rowwide(turns[^1].Count, turns.Sum(t => t.Count), leaf.Width, (int)(OdfUnits.Whole((string?)row.Attribute(Table("number-rows-repeated"))) ?? 1));
         if (usual == null && rest.Exists(r => r.Style != (formed ? tail.Style : leaf.Usual[r.At])))
             turns.AddRange(gap);
         if (!turns.TrueForAll(t => t is { Own: >= 0, Make: null } && t.Count == counts[t.Own].Count) || turns.Count != counts.Count(c => c.Count > 0))
@@ -868,7 +901,7 @@ sealed partial class OdfMerge
             }
         }
         foreach (var name in Spans.Where(s => Of(was, s) != Of(now, s)))
-            own.SetAttributeValue(name, Of(now, name));
+            own.SetAttributeValue(name, name == Spans[0] ? Loosely(Of(own, name), Of(now, name)) : Of(now, name));
         var (first, second) = (was.Elements(Text("p")).ToList(), now.Elements(Text("p")).ToList());
         var spoken = !first.Select(Letters).SequenceEqual(second.Select(Letters));
         // A formula the workbook could not read has gone with the value it had.
@@ -897,6 +930,29 @@ sealed partial class OdfMerge
             own.AddFirst(made);
         there.Remove();
     }
+
+    /// <summary>
+    /// A formula with the sheets named as the file named them: without a dollar sign, where it named them so, a sheet is counted from the cell's own, and another one is
+    /// meant once the cell is copied to another sheet. A workbook knows nothing of that.
+    /// </summary>
+    static string? Loosely(string? own, string? now)
+    {
+        if (own == null || now == null || !now.Contains("[$", StringComparison.Ordinal) && !now.Contains(":$", StringComparison.Ordinal))
+            return now;
+        var (olds, news) = (References().Matches(own), References().Matches(now));
+        if (olds.Count != news.Count)
+            return now;
+        var at = 0;
+        return References().Replace(now, reference =>
+        {
+            var before = SheetNames().Matches(olds[at++].Value).Select(s => (s.Value, Fixed: s.Index > 0 && olds[at - 1].Value[s.Index - 1] == '$')).ToList();
+            var name = 0;
+            return FixedNames().Replace(reference.Value, s => name++ < before.Count && before[name - 1] is (var said, false) && said == s.Value.TrimStart('$') ? said : s.Value);
+        });
+    }
+
+    [GeneratedRegex(@"(?<=[\[:])\$?(?:'(?:[^']|'')+'|[^\s.:'$#\[\]]+)(?=\.)")]
+    private static partial Regex FixedNames();
 
     /// <summary>The letters of a paragraph in a cell.</summary>
     static string Letters(XElement paragraph) => string.Concat(paragraph.DescendantNodes().Select(n => n switch

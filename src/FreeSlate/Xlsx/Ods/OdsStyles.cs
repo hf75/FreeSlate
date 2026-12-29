@@ -271,6 +271,13 @@ sealed class OdsStyles
                     // What kind a font is mostly stands with its declaration alone.
                     set.TryAdd("style:font-family-generic", face.Generic ?? "system");
                 }
+                // A name that is declared nowhere names no font to LibreOffice (measured).
+                else if (declared != null && ByOthers)
+                {
+                    set.Remove("style:font-name");
+                    if (set.TryGetValue("fo:font-family", out var described))
+                        set["style:font-name"] = Unquote(described);
+                }
             }
             // Lines of a border given apart (style:background-image and the like are not read).
             foreach (var inner in child.Elements())

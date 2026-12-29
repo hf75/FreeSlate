@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Xml;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Editing;
 
 namespace FreeSlate.Odf;
 
@@ -226,22 +227,30 @@ sealed partial class OdfMerge
             if (first.Sheets[i].HasCells != second.Sheets[i].HasCells || !first.Sheets[i].HasCells)
                 continue;
             string Told(CellRef cell, CellValue one, CellValue other) => $"{first.Sheets[i].Name}!{cell} {one} / {other}";
-            // What a formula nobody has calculated yet comes to is found when the file is opened.
-            var open = second.Sheets[i].FilledCells().Where(c => c.HasFormula && c.Value.Kind == ValueKind.Empty).Select(c => c.Cell).ToHashSet();
-            using var others = second.Sheets[i].FilledCells().Where(c => Shows(c.Value)).GetEnumerator();
+            // What a formula nobody has calculated yet comes to is found when the file is opened, and so is what one comes to that the file gives no value of.
+            static HashSet<CellRef> Waiting(Worksheet sheet) => sheet.FilledCells().Where(c => c.HasFormula && c.Value.Kind == ValueKind.Empty).Select(c => c.Cell).ToHashSet();
+            var (open, unsaid, sheet) = (Waiting(second.Sheets[i]), Waiting(first.Sheets[i]), second.Sheets[i]);
+            // The cells an array formula fills are found with its first.
+            bool Found(Worksheet of, CellRef cell) =>
+                (open.Count > 0 || unsaid.Count > 0) && (of.ArrayRange(cell.Row, cell.Column)?.First ?? cell) is var home && (open.Contains(home) || unsaid.Contains(home));
+            using var others = sheet.FilledCells().Where(c => Shows(c.Value) && !Found(sheet, c.Cell)).GetEnumerator();
             foreach (var cell in first.Sheets[i].FilledCells())
             {
-                if (!Shows(cell.Value) || open.Contains(cell.Cell))
+                if (!Shows(cell.Value) || Found(first.Sheets[i], cell.Cell))
                     continue;
                 if (!others.MoveNext())
                     return Told(cell.Cell, cell.Value, default);
-                if (others.Current is var other && (other.Cell != cell.Cell || !Alike(cell.Value, other.Value)))
+                if (others.Current is var other && (other.Cell != cell.Cell || !Alike(cell.Value, other.Value) && !(Counted(cell.Value) && Counted(other.Value))))
                     return other.Cell == cell.Cell ? Told(cell.Cell, cell.Value, other.Value) : Told(cell.Cell, cell.Value, default) + ", " + Told(other.Cell, default, other.Value);
             }
             if (others.MoveNext())
                 return Told(others.Current.Cell, default, others.Current.Value);
         }
         return null;
+
+        // The name a table gives a column that has none in the file: it counts them.
+        bool Counted(CellValue value) => value.IsText && value.Text.AsSpan().TrimEnd("0123456789") is var word && word.Length < value.Text.Length
+            && (word.SequenceEqual(RangeTables.Word(first)) || word.SequenceEqual(RangeTables.Word(second)));
     }
 
     static bool Shows(CellValue value) => value.Kind != ValueKind.Empty && !(value.IsText && value.Text.Length == 0);

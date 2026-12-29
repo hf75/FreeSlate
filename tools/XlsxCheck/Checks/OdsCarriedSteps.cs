@@ -30,9 +30,25 @@ public sealed partial class OdsCarriedSteps : SmallSteps
         Rules();
         Signs();
         Entries();
+        Standing();
+        Reach();
+        Joined();
+        Beside();
+        Uncounted();
+        Ends();
+        Papers();
+        Called();
+        Beneath();
+        Headless();
+        Little();
+        Elsewhere();
+        Keys();
+        Usual();
         Kept();
         Days();
         Links();
+        Leading();
+        Blanks();
         Locked();
         Spread();
     }
@@ -523,7 +539,7 @@ public sealed partial class OdsCarriedSteps : SmallSteps
         {
             other.Sheets[0].PageSetup = other.Sheets[0].PageSetup with { Scale = 80 };
             using var read = Workbook.Open(Saved(other));
-            Is("a page changed in a file without one", "9 80 AsDisplayed", Set(read.Sheets[0]));
+            Is("a page changed in a file without one", "0 80 AsDisplayed", Set(read.Sheets[0]));
         }
     }
 }

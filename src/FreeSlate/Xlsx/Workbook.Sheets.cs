@@ -255,7 +255,7 @@ public sealed partial class Workbook
         SheetParts.Add(Package, this.part, part, bytes, type, Package.ContentType(sheet.Part));
         var copies = SheetParts.CopyRelated(Package, sheet.Part, part);
         Xlsx.XmlData.XmlBindings.Renumber(this, part, copies);
-        var copy = new Worksheet(this, name, sheet.Kind, sheet.Visibility, part) { Origin = sheet.Origin is { } origin ? origin with { Copied = true } : null };
+        var copy = new Worksheet(this, name, sheet.Kind, sheet.Visibility, part) { Origin = sheet.Origin is { } origin ? origin with { Copied = true } : null, Key = sheet.Key };
         var tables = CopyTables(sheet, copies);
         Xlsx.Sorting.NamedViewPart.Copied(this, part, copies);
         foreach (var copied in copies.Values)

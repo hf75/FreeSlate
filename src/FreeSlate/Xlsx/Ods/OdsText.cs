@@ -8,6 +8,8 @@ namespace FreeSlate.Xlsx.Ods;
 /// The text of a paragraph (text:p) as a cell holds it (ODF 1.3 part 3, 6.1.2): white space of the markup collapsed
 /// to single blanks and taken away at the paragraph's ends, the blanks, tabs and line breaks written as elements of
 /// their own (text:s, text:tab, text:line-break) kept, spans with their text styles, the targets of links.
+/// LibreOffice takes nothing away in cells: it reads white space as it stands, a new line of the markup as one of the text,
+/// and writes blanks at the end of a text and several in a row that way (measured).
 /// </summary>
 static class OdsText
 {
@@ -15,15 +17,13 @@ static class OdsText
     const int MaxLength = 1 << 20;
 
     /// <summary>Reads the paragraph the reader stands on and moves behind it.</summary>
-    /// <param name="asWritten">
-    /// Whether the white space stays as the markup has it, line breaks as line breaks. LibreOffice does so in cells (measured with
-    /// 26.8), against the standard, and itself writes blanks as they are where a cell has several paragraphs or a link.
-    /// </param>
-    public static OdsParagraph Paragraph(XmlReader reader, bool asWritten = false)
+    /// <param name="reader">The reader.</param>
+    /// <param name="asItStands">Whether white space is meant as it stands: in the cells of files neither Excel nor this engine wrote.</param>
+    public static OdsParagraph Paragraph(XmlReader reader, bool asItStands = false)
     {
         var paragraph = new OdsParagraph();
         var characters = new List<(char C, bool Kept, string? Style)>();
-        var (depthOfLink, outside) = (0, false);
+        var (depthOfLink, outside, spaced) = (0, false, false);
         if (reader.IsEmptyElement)
         {
             reader.Read();
@@ -40,10 +40,12 @@ static class OdsText
             {
                 case XmlNodeType.Text or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace or XmlNodeType.CDATA:
                     outside |= depthOfLink == 0 && !string.IsNullOrWhiteSpace(reader.Value);
+                    spaced = asItStands && depthOfLink > 0 && reader.Value.EndsWith(' ');
                     foreach (var c in reader.Value)
                     {
-                        if (characters.Count < MaxLength && (!asWritten || c != '\r'))
-                            characters.Add((c, asWritten, styles.Peek()));
+                        // A tab within a link is one: as an element LibreOffice would leave it out there (see the writer).
+                        if (characters.Count < MaxLength)
+                            characters.Add((c, asItStands || c == '\t' && depthOfLink > 0, styles.Peek()));
                     }
                     reader.Read();
                     break;
@@ -58,8 +60,10 @@ static class OdsText
                     {
                         case "s":
                             var count = int.TryParse(reader.GetAttribute("c", OdsNs.Text), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? Math.Clamp(n, 1, MaxLength) : 1;
-                            for (var i = 0; i < count && characters.Count < MaxLength; i++)
+                            // Behind the blanks of a link that stand as they are these are the same once more, for the programs that make one of several (see the writer).
+                            for (var i = 0; i < count && !spaced && characters.Count < MaxLength; i++)
                                 characters.Add((' ', true, styles.Peek()));
+                            spaced = false;
                             reader.Skip();
                             break;
                         case "tab":

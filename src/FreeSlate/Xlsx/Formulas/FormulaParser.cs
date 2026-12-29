@@ -473,10 +473,27 @@ sealed partial class FormulaParser
         // refuses it (measured: =#BEZUG!A1 in German, =#REF!R1C1 by numbers).
         if (error == CellError.Reference && !alone && syntax.Culture == null && !syntax.ByNumbers)
         {
-            while (at < text.Length && (char.IsLetterOrDigit(text[at]) || text[at] is '$' or '_' or '.' || text[at] == ':' && at + 1 < text.Length && (char.IsLetterOrDigit(text[at + 1]) || text[at + 1] == '$')))
-                at++;
+            while (at < text.Length)
+            {
+                if (text[at] != ':')
+                {
+                    if (!Belongs(at))
+                        break;
+                    at++;
+                    continue;
+                }
+                // A cell that is gone may begin a range whose other end is there still, or is given by a function: #REF!:INDIRECT("A5").
+                var end = at + 1;
+                while (end < text.Length && Belongs(end))
+                    end++;
+                if (at == named || end == at + 1 || end < text.Length && text[end] is '(' or '!')
+                    break;
+                at = end;
+            }
         }
         return new ErrorNode(error, syntax.Culture == null ? text[start..at] : error.Text() + text[named..at]);
+
+        bool Belongs(int i) => char.IsLetterOrDigit(text[i]) || text[i] is '$' or '_' or '.';
     }
 
     ArrayNode Array()

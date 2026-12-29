@@ -145,10 +145,11 @@ public sealed partial class Workbook
     /// </summary>
     public void Protect(string? password = null)
     {
-        if (ProtectionElement is { } there && Passwords.Has(there, "workbook"))
+        if (ProtectionElement is { } there && Passwords.Has(there, "workbook") || IsProtected && Key != null)
             throw new InvalidOperationException("The workbook is protected with a password already.");
         Refusals.Unshared(this);
         ProtectionElement?.Remove();
+        Key = null;
         var made = MadeProtection();
         if (!string.IsNullOrEmpty(password))
             Passwords.Write(made, password, "workbook", "workbookAlgorithmName", "workbookHashValue", "workbookSaltValue", "workbookSpinCount");
@@ -156,6 +157,9 @@ public sealed partial class Workbook
         partChanged = true;
         Touched();
     }
+
+    /// <summary>What an OpenDocument file says of the password of the workbook's structure. It counts only while the structure is protected.</summary>
+    internal Xlsx.Ods.OdsKey? Key { get; set; }
 
     /// <summary>A new element of the workbook's protection in the schema's place: before the views and the sheets.</summary>
     XElement MadeProtection()
@@ -177,6 +181,8 @@ public sealed partial class Workbook
         if (ProtectionElement is not { } protection)
             return;
         Refusals.Unshared(this);
+        if (IsProtected && !Passwords.Has(protection, "workbook"))
+            Key?.Check(password);
         Passwords.Check(protection, password, "workbook", "workbookAlgorithmName", "workbookHashValue", "workbookSaltValue", "workbookSpinCount");
         protection.Remove();
         partChanged = true;

@@ -30,6 +30,9 @@ sealed partial class OdsReader
 
         /// <summary>The columns in runs of the same format: first, last, format.</summary>
         public readonly List<(int First, int Last, int Format)> Runs = [];
+
+        /// <summary>Whether the columns themselves have these formats, not only the cells of the rows the table has.</summary>
+        public bool Whole = true;
     }
 
     /// <summary>A merged range and the format Excel gives each of its cells.</summary>
@@ -55,7 +58,8 @@ sealed partial class OdsReader
                     continue;
                 var c = cell.First;
                 var style = cell.Style ?? row.DefaultCellStyle ?? columns.Style[c];
-                var filled = cell.ValueType != null || cell.Formula != null || cell.Paragraphs is { Count: > 0 };
+                // In LibreOffice what is written into it later looks as its style says.
+                var filled = cell.ValueType != null || cell.Formula != null || cell.Paragraphs is { Count: > 0 } || styles.ByOthers;
                 var format = filled ? style != null ? formats.Of(style) : columns.Format[c] : formats.EmptyMerged(style);
                 for (var repeat = 0; repeat < row.Count; repeat++)
                 {
@@ -68,6 +72,28 @@ sealed partial class OdsReader
         }
         return merges;
     }
+
+    /// <summary>The fewest columns of a table whose rows are formatted as a whole by their last cells (up to IV, the last column sheets once had).</summary>
+    const int FullWidth = 256;
+
+    /// <summary>
+    /// The fewest rows of a table whose columns are formatted as a whole by the style they name for their cells (measured: with 65,373 rows Excel gives the format to the column, with
+    /// 32,003 to the cells of these rows).
+    /// </summary>
+    internal const int FullHeight = 65_000;
+
+    /// <summary>More styled cells with nothing in them than this are kept as the format of their row or column, though that goes on beyond the table.</summary>
+    const int ManyCells = 500_000;
+
+    /// <summary>
+    /// Whether styled cells with nothing in them at the end of a row are the row's format, which the cells beyond the table have as well: where they reach the column IV (measured: S1 to
+    /// XFD1 of one style is the row's, and so is O1 to IV1 in a table of 256 columns, but nothing that ends before; LibreOffice writes only the columns it needs).
+    /// </summary>
+    /// <param name="cells">How many cells these are.</param>
+    /// <param name="end">The column behind them.</param>
+    /// <param name="width">How many columns the table has.</param>
+    /// <param name="rows">How often the row stands there.</param>
+    internal static bool Rowwide(int cells, int end, int width, int rows) => cells > 1 && end >= width && (end >= FullWidth || cells * (long)rows > ManyCells);
 
     byte[] Sheet(OdsSheet sheet, int index, bool active, OdsSettings settings, SheetLayout layout)
     {
@@ -97,6 +123,8 @@ sealed partial class OdsReader
                 listed--;
         }
         var hides = listed < sheet.Rows.Count && sheet.Rows[listed].First < Grid.Rows / 2;
+        // Where the columns themselves have no format, their cells are given what the column says of them.
+        var clothing = !columns.Whole && columns.Runs.Exists(r => r.Format != 0);
         foreach (var row in hides ? sheet.Rows.Take(listed) : sheet.Rows)
         {
             if (row.Count == 0)
@@ -106,17 +134,14 @@ sealed partial class OdsReader
             var usual = follows == follow && said == standard || follows && plain;
             var rowHidden = row.Visibility is "collapse" or "filter";
             var rowFormat = row.DefaultCellStyle != null ? formats.Of(row.DefaultCellStyle) : -1;
-            // Styled cells repeated to the end of the row without anything in them are the row's format (measured: S1 to
-            // XFD1 of one style is the row's, and so is O1 to IV1 in a table of 256 columns).
-            var trailing = row.Cells.Count > 0 && row.Cells[^1] is { Covered: false, Style: not null, HasContent: false, Count: > 1 } last
-                           && last.First + last.Count >= tableColumns ? last : null;
-            // The style Default as the row's is none: the columns' formats stay (measured: a row of Default to its end takes its columns'
-            // styles, one of another style that looks like Default does not).
+            var trailing = row.Cells.Count > 0 && row.Cells[^1] is { Covered: false, Style: not null, HasContent: false } last && Rowwide(last.Count, last.First + last.Count, tableColumns, row.Count) ? last : null;
+            // The style Default as the row's is none for Excel: the columns' formats stay (measured: a row of Default to its end takes its columns'
+            // styles, one of another style that looks like Default does not). For LibreOffice it is a style like others.
             if (trailing != null)
             {
                 var trailingFormat = formats.Of(trailing.Style);
                 if (rowFormat < 0)
-                    rowFormat = trailing.Style == "Default" ? -1 : trailingFormat;
+                    rowFormat = trailing.Style == "Default" && !(styles.ByOthers && columns.Runs.Exists(r => r.Last >= trailing.First && r.Format != trailingFormat)) ? -1 : trailingFormat;
                 else if (trailingFormat != rowFormat)
                     trailing = null;
             }
@@ -125,7 +150,8 @@ sealed partial class OdsReader
             var level = Math.Min(row.Level, 7);
             // Rows repeated beyond the last one with anything in them are not written where they say nothing of their own.
             var plainRow = usual && !rowHidden && rowFormat < 0 && level == 0;
-            var hasCells = row.Cells.Any(c => c.HasContent || c.Style != null || c.Covered);
+            var clothed = clothing && row.DefaultCellStyle == null;
+            var hasCells = row.Cells.Any(c => c.HasContent || c.Style != null || c.Covered || clothed);
             if (plainRow && !hasCells && !hides)
                 continue;
             // Rows repeated to the end of the grid with nothing in them are the sheet's rows beyond those used, but for hidden ones and those of another height (measured).
@@ -158,7 +184,7 @@ sealed partial class OdsReader
                     while (inMerge < open.Count && open[inMerge].Right < cell.First)
                         inMerge++;
                     var touched = inMerge < open.Count && open[inMerge].Left < cell.First + cell.Count;
-                    if (cell.Style == null && !cell.HasContent && !touched && !rowFromTrailing)
+                    if (cell.Style == null && !cell.HasContent && !touched && !rowFromTrailing && !clothed)
                         continue;
                     var style = cell.Style != null ? formats.Of(cell.Style) : -1;
                     var end = Math.Min(cell.First + cell.Count, Grid.Columns);
@@ -172,7 +198,7 @@ sealed partial class OdsReader
                             if (first >= end)
                                 break;
                             var own = style >= 0 ? style : columnFormat;
-                            if (own == (rowFormat >= 0 ? rowFormat : columnFormat))
+                            if (own == (rowFormat >= 0 ? rowFormat : columns.Whole ? columnFormat : 0))
                                 continue;
                             for (var c = Math.Max(first, cell.First); c <= lastColumnOfRun && c < end; c++)
                             {
@@ -194,10 +220,11 @@ sealed partial class OdsReader
                     {
                         while (inMerge < open.Count && open[inMerge].Right < c)
                             inMerge++;
-                        var inherited = rowFormat >= 0 ? rowFormat : columns.Format[c];
+                        var inherited = rowFormat >= 0 ? rowFormat : columns.Whole ? columns.Format[c] : 0;
                         var format = inMerge < open.Count && open[inMerge].Left <= c ? open[inMerge].Format
-                            : style >= 0 ? style : rowFromTrailing ? columns.Format[c] : inherited;
-                        if (cell.Annotation != null && !cell.Covered)
+                            : style >= 0 ? style : row.DefaultCellStyle != null ? rowFormat : columns.Format[c];
+                        // Cells that others are joined over keep what they hold: their formulas count, and it is there again when they are taken apart (measured with LibreOffice; Excel writes nothing there).
+                        if (cell.Annotation != null)
                             notes.Add((r, c, cell));
                         var content = Content(cell, r, c, cell.Style ?? row.DefaultCellStyle ?? columns.Style[c]);
                         if (content == null && format == inherited)
@@ -226,7 +253,7 @@ sealed partial class OdsReader
                             firstColumn = Math.Min(firstColumn, c);
                             lastColumn = Math.Max(lastColumn, c);
                         }
-                        if (!cell.Covered && cell.Paragraphs is { } paragraphs && paragraphs.TrueForAll(p => p.Linked || p.Runs.Count == 0) && paragraphs.SelectMany(p => p.Links).FirstOrDefault() is ({ } target, var tip))
+                        if (cell.Paragraphs is { } paragraphs && paragraphs.TrueForAll(p => p.Linked || p.Runs.Count == 0) && paragraphs.SelectMany(p => p.Links).FirstOrDefault() is ({ } target, var tip))
                             links.Add((reference, target, tip));
                     }
                 }
@@ -387,6 +414,9 @@ sealed partial class OdsReader
             info.DefaultPixels = standard;
         }
         Array.Fill(info.Pixels, standard);
+        // The style a column names for its cells is that of the rows the table has. LibreOffice writes only the rows it needs.
+        var rows = sheet.Rows.Count > 0 ? sheet.Rows[^1].First + sheet.Rows[^1].Count : Grid.Rows;
+        info.Whole = rows >= FullHeight || sheet.Columns.Where(c => c.DefaultCellStyle != null && formats.Of(c.DefaultCellStyle) != 0).Sum(c => (long)c.Count) * rows > ManyCells;
         foreach (var column in sheet.Columns)
         {
             var style = styles.Find(column.Style, "table-column");
@@ -410,12 +440,13 @@ sealed partial class OdsReader
             }
             if (column.First > last)
                 continue;
-            var shape = Shape(pixels, format, hidden, level, custom: true, layout);
+            var own = info.Whole ? format : 0;
+            var shape = Shape(pixels, own, hidden, level, custom: true, layout);
             if (last == Grid.Columns - 1 && last > column.First)
             {
                 Add(column.First, column.First, shape);
-                if (format != 0 || hidden || level > 0)
-                    Add(column.First + 1, last, Shape(pixels, format, hidden, level, custom: false, layout));
+                if (own != 0 || hidden || level > 0)
+                    Add(column.First + 1, last, Shape(pixels, own, hidden, level, custom: false, layout));
                 else
                     info.DefaultPixels = pixels == standard && !usual ? 0 : pixels;
             }
@@ -620,7 +651,7 @@ sealed partial class OdsReader
         }
         string? formula = null;
         var array = "";
-        if (cell.Formula is { } written && !cell.Covered)
+        if (cell.Formula is { } written)
         {
             formula = OdsFormulas.Read(written, renamed, written.Contains('\'') ? Labelled : null);
             // An error typed into a cell is written as the formula of it, its type beside it (see the writer). Excel writes both

@@ -295,14 +295,8 @@ sealed partial class OdfMerge
     {
         var (first, second) = (OdfPlace.Of(was), OdfPlace.Of(now));
         double? Said(string name) => OdfUnits.Points((string?)own.Attribute(Svg(name)));
-        var unit = own.Attributes().Where(a => Spots.Contains(a.Name)).Select(a => Measure().Match(a.Value)).FirstOrDefault(m => m.Success)?.Value ?? "pt";
-        string Length(double points) => unit switch
-        {
-            "cm" => OdfUnits.Text(points * 2.54 / 72, 4) + "cm",
-            "mm" => OdfUnits.Text(points * 25.4 / 72, 3) + "mm",
-            "in" => OdfUnits.Text(points / 72, 5) + "in",
-            _ => OdfUnits.Text(points, 4) + "pt",
-        };
+        var unit = UnitOf(own);
+        string Length(double points) => Measured(points, unit);
         // As much larger as it has become.
         double Grown(string name, double from, double to)
         {
@@ -327,7 +321,12 @@ sealed partial class OdfMerge
             return;
         }
         var (x, y) = OdfMatrix.Parse(turned).Apply(left + width / 2, top + height / 2);
-        var (across, down) = (middle.X - x, middle.Y - y);
+        own.SetAttributeValue(Draw("transform"), Pushed(turned, middle.X - x, middle.Y - y, unit));
+    }
+
+    /// <summary>What is done to a shape, with a push at its end.</summary>
+    static string Pushed(string turned, double across, double down, string unit)
+    {
         // The last thing done to it is to move it.
         var last = turned.LastIndexOf("translate", StringComparison.Ordinal);
         if (last >= 0 && turned.IndexOf(')', last) is var end && end >= 0 && end == turned.LastIndexOf(')'))
@@ -335,17 +334,66 @@ sealed partial class OdfMerge
             var moved = OdfMatrix.Parse(turned[last..]);
             (turned, across, down) = (turned[..last].TrimEnd(), across + moved.E, down + moved.F);
         }
-        own.SetAttributeValue(Draw("transform"), $"{turned} translate ({Length(across)} {Length(down)})".TrimStart());
+        return $"{turned} translate ({Measured(across, unit)} {Measured(down, unit)})".TrimStart();
     }
 
     [GeneratedRegex("(?<=[0-9.])(?:cm|mm|in|pt)")]
     private static partial Regex Measure();
+
+    /// <summary>The unit the file says the place of a shape in.</summary>
+    static string UnitOf(XElement shape) => shape.Attributes().Where(a => Spots.Contains(a.Name)).Select(a => Measure().Match(a.Value)).FirstOrDefault(m => m.Success)?.Value ?? "pt";
+
+    static string Measured(double points, string unit) => unit switch
+    {
+        "cm" => OdfUnits.Text(points * 2.54 / 72, 4) + "cm",
+        "mm" => OdfUnits.Text(points * 25.4 / 72, 3) + "mm",
+        "in" => OdfUnits.Text(points / 72, 5) + "in",
+        _ => OdfUnits.Text(points, 4) + "pt",
+    };
+
+    /// <summary>
+    /// A line of dimension is written as a group of lines with its words: where these are the same elsewhere, or longer, it goes from where it went to where they go.
+    /// False where more was changed.
+    /// </summary>
+    bool Spanned(XElement own, XElement was, XElement now)
+    {
+        string Rest(XElement group, Side side)
+        {
+            var copy = new XElement(group);
+            foreach (var element in copy.DescendantsAndSelf())
+                element.Attributes().Where(a => Spots.Contains(a.Name) || Ending.Contains(a.Name)).Remove();
+            return Canon(copy, side, master: false);
+        }
+        if (Rest(was, before) != Rest(now, after))
+            return false;
+        // The box its lines fill.
+        static (double Left, double Top, double Width, double Height)? Box(XElement group)
+        {
+            double[] All(string one, string other) => [.. group.Elements().Attributes().Where(a => a.Name == Svg(one) || a.Name == Svg(other)).Select(a => OdfUnits.Points(a.Value)).OfType<double>()];
+            var (across, down) = (All("x1", "x2"), All("y1", "y2"));
+            return across.Length == 0 || down.Length == 0 ? null : (across.Min(), down.Min(), across.Max() - across.Min(), down.Max() - down.Min());
+        }
+        if (Box(was) is not { } from || Box(now) is not { } to)
+            return false;
+        var unit = UnitOf(own);
+        foreach (var (names, first, second, had, has) in new[] { (new[] { "x1", "x2" }, from.Left, to.Left, from.Width, to.Width), (["y1", "y2"], from.Top, to.Top, from.Height, to.Height) })
+        {
+            foreach (var name in names)
+            {
+                if (OdfUnits.Points((string?)own.Attribute(Svg(name))) is { } at)
+                    own.SetAttributeValue(Svg(name), Measured(second + (at - first) * (had > 0.01 ? has / had : 1), unit));
+            }
+        }
+        return true;
+    }
 
     /// <summary>Carries over what was changed in a shape; false where it is one the file says in another way than the document could.</summary>
     bool Shape(XElement own, XElement was, XElement now, XElement page)
     {
         if (was.Name != now.Name)
             return false;
+        if (own.Name == Draw("measure") && now.Name == Draw("g"))
+            return Spanned(own, was, now);
         // For a scene in three dimensions there is a picture: that can be put elsewhere, and no more.
         if (own.Name == OdfNs.Dr3d + "scene")
         {

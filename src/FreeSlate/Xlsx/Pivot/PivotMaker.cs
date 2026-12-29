@@ -219,7 +219,8 @@ namespace FreeSlate.Xlsx.Pivot
         }
 
         /// <summary>Makes a cache of a source, with its records.</summary>
-        public static PivotCache AddCache(Workbook book, XNamespace main, XElement source)
+        /// <param name="unnamed">What columns without a header are called (<see cref="PivotSource.Read(PivotCache, Func{int, string}?)"/>).</param>
+        public static PivotCache AddCache(Workbook book, XNamespace main, XElement source, Func<int, string>? unnamed = null)
         {
             var package = book.Package;
             var root = new XElement(main + "pivotCacheDefinition", new XAttribute(XNamespace.Xmlns + "r", PivotCache.RelationshipsNamespace),
@@ -234,7 +235,7 @@ namespace FreeSlate.Xlsx.Pivot
             var cache = book.CacheOf(part);
             try
             {
-                cache.Renew(PivotSource.Read(cache));
+                cache.Renew(PivotSource.Read(cache, unnamed));
             }
             catch
             {

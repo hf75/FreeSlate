@@ -7,6 +7,9 @@ namespace FreeSlate.Xlsx.Ods;
 /// <summary>What of a file the drawings and cell formats of a workbook were made of, noted while it is read (see <see cref="OdfMerge"/>).</summary>
 sealed class OdsMarks
 {
+    /// <summary>Whether the file is only held against a workbook: what its formulas come to that it gives no value of is not worked out then.</summary>
+    public bool Checks { get; init; }
+
     /// <summary>The shapes of the file, by the table they stand in and the number the drawing made of them has there: each its place among all elements of the content.</summary>
     readonly Dictionary<(int Table, string Id), string> shapes = [];
 

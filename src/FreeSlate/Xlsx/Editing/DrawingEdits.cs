@@ -243,6 +243,7 @@ sealed class DrawingEdits
         readonly int defaultRow;
         readonly Worksheet sheet;
         readonly Fitting fitting;
+        readonly Printing.SaidSizes? said;
 
         /// <summary>The pixels of a row without a height of its own.</summary>
         public int DefaultRow => defaultRow;
@@ -252,25 +253,31 @@ sealed class DrawingEdits
 
         /// <param name="sheet">The sheet.</param>
         /// <param name="rows">How many rows to look at, where the places below them are not asked for; <see cref="Reach"/> looks at more.</param>
-        public Geometry(Worksheet sheet, int rows = Grid.Rows)
+        /// <param name="said">What the file the workbook was read from says of its columns and rows, where these are to be as large as it says and not in whole pixels.</param>
+        public Geometry(Worksheet sheet, int rows = Grid.Rows, Printing.SaidSizes? said = null)
         {
-            this.sheet = sheet;
+            (this.sheet, this.said) = (sheet, said);
             sheet.MarkupChanged();
             var widths = sheet.ColumnsInPixels();
             for (var c = 0; c < Grid.Columns; c++)
-                columnLeft[c + 1] = columnLeft[c] + widths[c] * PixelEmus;
+                columnLeft[c + 1] = columnLeft[c] + (said != null && widths[c] > 0 ? (long)(said.WidthOf(widths[c]) * 12700) : widths[c] * PixelEmus);
             fitting = new Fitting(sheet);
             defaultRow = fitting.Unlisted;
             rowTop.Add(0);
             for (var r = 0; r < Math.Min(sheet.Cells.RowCount, rows); r++)
-                rowTop.Add(rowTop[^1] + RowPixels(r) * PixelEmus);
+                rowTop.Add(rowTop[^1] + Tall(r));
         }
+
+        long Tall(int row) => said != null && sheet.Cells.Row(row) is { } kept && (kept.Flags & Cells.RowFlags.Hidden) == 0 && !double.IsNaN(kept.Height)
+            ? (long)(said.HeightOf(kept.Height) * 12700) : Emus(RowPixels(row));
+
+        long Emus(int pixels) => said != null && pixels > 0 ? (long)(said.HeightOf(pixels * 0.75) * 12700) : pixels * PixelEmus;
 
         /// <summary>Looks at so many rows more that they reach below a place.</summary>
         public void Reach(long y)
         {
             while (rowTop.Count <= sheet.Cells.RowCount && rowTop[^1] <= y)
-                rowTop.Add(rowTop[^1] + RowPixels(rowTop.Count - 1) * PixelEmus);
+                rowTop.Add(rowTop[^1] + Tall(rowTop.Count - 1));
         }
 
         int RowPixels(int r) => RowPixels(sheet, fitting, r);
@@ -285,7 +292,7 @@ sealed class DrawingEdits
             return double.IsNaN(row.Height) ? fitting.Row(r) : row.Pixels;
         }
 
-        long Top(int row) => row < rowTop.Count ? rowTop[row] : rowTop[^1] + (long)(row - rowTop.Count + 1) * defaultRow * PixelEmus;
+        long Top(int row) => row < rowTop.Count ? rowTop[row] : rowTop[^1] + (row - rowTop.Count + 1) * Emus(defaultRow);
 
         /// <summary>Where a corner lies: as far into its cell as its offset says, or as the cell reaches where that is smaller now (measured).</summary>
         public (long X, long Y) Place((int Column, long ColumnOffset, int Row, long RowOffset) marker)
@@ -310,7 +317,7 @@ sealed class DrawingEdits
             var column = low;
             int row;
             if (y >= rowTop[^1])
-                row = (int)Math.Min(Grid.Rows - 1, rowTop.Count - 1 + (y - rowTop[^1]) / Math.Max(1, defaultRow * PixelEmus));
+                row = (int)Math.Min(Grid.Rows - 1, rowTop.Count - 1 + (y - rowTop[^1]) / Math.Max(1, Emus(defaultRow)));
             else
             {
                 (low, high) = (0, rowTop.Count - 1);

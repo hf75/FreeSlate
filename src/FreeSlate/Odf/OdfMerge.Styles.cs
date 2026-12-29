@@ -84,8 +84,8 @@ sealed partial class OdfMerge
 
     static readonly HashSet<string> Paints = ["gradient", "hatch", "fill-image", "marker", "opacity", "stroke-dash"];
 
-    /// <summary>Whether an attribute only says what a thing is called or where it stands among others.</summary>
-    static bool Passed(XElement e, XName attribute) => attribute.Namespace == Docx.Wml.Own || attribute.Namespace == XNamespace.Xmlns || attribute == OdfNs.Xml + "id" || attribute == Text("id") || attribute == Draw("id")
+    /// <summary>Whether an attribute only says what a thing is called or where it stands among others; so do the notes of our own but one: that a rule of a conditional format does not stop the others.</summary>
+    static bool Passed(XElement e, XName attribute) => attribute.Namespace == Docx.Wml.Own && attribute.LocalName != "stop" || attribute.Namespace == XNamespace.Xmlns || attribute == OdfNs.Xml + "id" || attribute == Text("id") || attribute == Draw("id")
         || attribute == Style("name") || attribute == Draw("z-index") || attribute == Draw("display-name") || attribute == Text("continue-list")
         || attribute == Text("ref-name") && e.Name == Text("sequence") || attribute == Draw("name") && e.Name.Namespace == OdfNs.Draw && Paints.Contains(e.Name.LocalName)
         || attribute == Table("name") && e.Name == Table("table") || attribute == Text("name") && e.Name == Text("section")
@@ -607,8 +607,7 @@ sealed partial class OdfMerge
             case Linked:
                 return names[key] = EntryFor(name);
             case Face:
-                Declare(name);
-                return names[key] = name;
+                return names[key] = Declare(name);
             default:
                 return name;
         }
@@ -666,18 +665,33 @@ sealed partial class OdfMerge
         return automatic[(true, said)] = free;
     }
 
-    /// <summary>Declares a font in both parts of the file, where they do not know it.</summary>
-    void Declare(string name)
+    /// <summary>
+    /// Declares a font in both parts of the file, where they do not know it, and tells its name there: one that names no other. Styles may name a font that is declared
+    /// nowhere, which means nothing to LibreOffice and is to go on so.
+    /// </summary>
+    string Declare(string name)
     {
         if (!after.Looks.Fonts.TryGetValue(name, out var font))
-            return;
+            return name;
+        var free = name;
+        for (var i = 1; original.Looks.Fonts.TryGetValue(free, out var other) ? other.Family != font.Family : Undeclared.Contains(free); i++)
+            free = name + Say(i);
         foreach (var master in new[] { false, true })
         {
             var holder = HolderOf("font-face-decls", master);
-            if (!holder.Elements(Style("font-face")).Any(f => (string?)f.Attribute(Style("name")) == name))
-                holder.Add(new XElement(font.Element.Name, font.Element.Attributes().Where(a => !a.IsNamespaceDeclaration)));
+            if (holder.Elements(Style("font-face")).Any(f => (string?)f.Attribute(Style("name")) == free))
+                continue;
+            var made = new XElement(font.Element.Name, font.Element.Attributes().Where(a => !a.IsNamespaceDeclaration));
+            made.SetAttributeValue(Style("name"), free);
+            holder.Add(made);
         }
+        return free;
     }
+
+    /// <summary>The names of fonts the file uses and declares nowhere.</summary>
+    HashSet<string> Undeclared => undeclared ??= [.. new[] { original.Styles, original.Content }.Distinct().SelectMany(r => r.Descendants(Style("text-properties"))).Attributes()
+        .Where(a => a.Name == Style("font-name") || a.Name == Style("font-name-asian") || a.Name == Style("font-name-complex")).Select(a => a.Value).Where(n => !original.Looks.Fonts.ContainsKey(n))];
+    HashSet<string>? undeclared;
 
     /// <summary>The automatic styles of the file by what they come to in the document written of it.</summary>
     Dictionary<(string Family, bool Master, string Look), string> Likes => likes ??= ReadLikes();

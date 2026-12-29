@@ -131,6 +131,9 @@ public sealed class DefinedName
     /// <summary>The workbook, once the name is one of its names.</summary>
     internal Workbook? Book;
 
+    /// <summary>Whether the file has the name not among its names, but as that of a range of data (table:database-range of an OpenDocument file) which is no table for its first row holds no headings.</summary>
+    internal bool OfData;
+
     /// <summary>The name's element as the file wrote it: what else it says (a comment, a function group) is kept when the names are written again.</summary>
     internal System.Xml.Linq.XElement? Markup { get; init; }
 

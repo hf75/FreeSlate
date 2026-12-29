@@ -71,13 +71,14 @@ sealed partial class OdsReader
             Header = header, Footer = footer, DifferentEvenPages = even, EvenHeader = left != null ? Region(left) : even ? header : new PageText(), EvenFooter = leftFoot != null ? Region(leftFoot) : even ? footer : new PageText(),
             DifferentFirstPage = opening, FirstHeader = first != null ? Region(first) : opening ? header : new PageText(), FirstFooter = firstFoot != null ? Region(firstFoot) : opening ? footer : new PageText(),
         };
-        // A paper none of the usual ones is as large as is named by its sides; one the file does not say is none, whatever Excel makes of a page set up by hand.
+        // A paper none of the usual ones is as large as is named by its sides. One the file does not say is unknown, which Excel writes as 0 when it saves such a file as a
+        // workbook of its own: without a number it would be Letter.
         var sized = width > 0 && height > 0;
-        if (sheet.PageSetup.PaperSize != 0 && !sized || sized && Paper.Number(width, height) == 0)
+        if (!sized || Paper.Number(width, height) == 0)
         {
             Editing.SheetSections.Change(sheet, "pageSetup", setup =>
             {
-                setup.SetAttributeValue("paperSize", null);
+                setup.SetAttributeValue("paperSize", sized ? null : 0);
                 setup.SetAttributeValue("paperWidth", sized ? Number(Math.Round(width, 3)) + "mm" : null);
                 setup.SetAttributeValue("paperHeight", sized ? Number(Math.Round(height, 3)) + "mm" : null);
             });

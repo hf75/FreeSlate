@@ -15,8 +15,8 @@ sealed partial class OdsWriter
     /// <summary>The paper of a sheet as it lies before the reader, in millimetres.</summary>
     (double Width, double Height) Sides(Worksheet sheet)
     {
-        var setup = sheet.PageSetup;
-        var paper = (sheet.HasCells ? PrintSettings.Read(sheet).PaperMillimetres : null) ?? Paper.Size(setup.PaperSize == 0 ? culturePaper : setup.PaperSize);
+        var (setup, read) = (sheet.PageSetup, PrintSettings.Read(sheet));
+        var paper = (sheet.HasCells ? read.PaperMillimetres : null) ?? Paper.Size(setup.PaperSize != 0 ? setup.PaperSize : read.PaperLeftOut ? 1 : culturePaper);
         return setup.Orientation == PageOrientation.Landscape ? (paper.Height, paper.Width) : paper;
     }
 
@@ -37,9 +37,9 @@ sealed partial class OdsWriter
         static string Inches(double value) => value.ToString("0.####", CultureInfo.InvariantCulture) + "in";
         var margins = setup.Margins;
 
-        // A workbook that names no paper prints on what the reader's printer has, and so does a page that says no size. One that lies on
-        // its side has to say it, or it stands upright in LibreOffice (measured).
-        var sized = landscape || setup.PaperSize != 0 || !sheet.HasCells || PrintSettings.Read(sheet).PaperMillimetres != null;
+        // A workbook that says nothing of its pages prints on what the reader's printer has, and so does a page that says no size. One that
+        // lies on its side has to say it, or it stands upright in LibreOffice (measured).
+        var sized = landscape || setup.PaperSize != 0 || !sheet.HasCells || PrintSettings.Read(sheet) is { PaperMillimetres: not null } or { PaperLeftOut: true };
         // The margin reaches to the header, whose height takes the page to where the cells begin (as Excel writes and reads it).
         var layout = Markup.Piece();
         layout.Start("style:page-layout-properties").Attr("fo:page-width", sized ? Millimetres(width) : null).Attr("fo:page-height", sized ? Millimetres(height) : null)

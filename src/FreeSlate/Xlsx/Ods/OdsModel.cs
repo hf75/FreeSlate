@@ -17,6 +17,9 @@ sealed class OdsSheet(string name)
     public string? StyleName { get; init; }
     public bool Protected { get; init; }
 
+    /// <summary>What the file says of the protection's password; null for one without.</summary>
+    public OdsKey? Key { get; init; }
+
     /// <summary>What the protection still allows: to select cells where the file does not say.</summary>
     public SheetAllowances Allowed { get; set; } = SheetAllowances.Usual;
     public bool Hidden { get; set; }

@@ -44,7 +44,7 @@ sealed partial class OdsReader
         var fields = from.Elements(PilotField).ToList();
         var shown = fields.Count(f => Told(f, "orientation") is "row" or "column" or "page" or "data");
         if (shown is 0 or > MaxPivotFields || OdsReferences.Address(Told(from, "target-range-address")) is not var (named, area) || Home(book, named) is not { HasCells: true } sheet
-            || from.Element(OdsNs.XTable + "source-cell-range") is not { } origin || Source(book, origin) is not var (source, values, records))
+            || from.Element(OdsNs.XTable + "source-cell-range") is not { } origin || Source(book, origin) is not var (source, values, records, headers))
             return;
         var grouped = fields.Where(f => f.Element(PilotGroups) != null).ToList();
         var key = string.Join('\n', grouped.Select(g => Told(g, "source-field-name") + g.Element(PilotGroups)).Prepend(source.ToString()));
@@ -54,9 +54,16 @@ sealed partial class OdsReader
                 return;
             pivotValues -= values;
             var main = source.Name.Namespace;
-            cache = PivotMaker.AddCache(book, main, new XElement(main + "cacheSource", new XAttribute("type", "worksheet"), source));
+            // LibreOffice calls a column without a header by its letters, in the words of its own language ("Column C", "Spalte C"; measured).
+            string Unnamed(int column)
+            {
+                var letters = " " + CellRef.ColumnName(column);
+                return fields.Select(f => Told(f, "source-field-name")).FirstOrDefault(n => n?.EndsWith(letters, StringComparison.Ordinal) == true && !headers.Contains(n)) ?? "Column" + letters;
+            }
+            cache = PivotMaker.AddCache(book, main, new XElement(main + "cacheSource", new XAttribute("type", "worksheet"), source), Unnamed);
             caches.Add(key, cache);
-            if (!Group(cache, grouped))
+            // Values that cannot be grouped as the file says (a text among days) stand for themselves; without the field that is made of the groups there is no table.
+            if (!Group(cache, grouped) && grouped.Exists(g => Grouped(g) != (Told(g, "source-field-name") ?? "")))
                 return;
         }
         var work = (long)shown * shown * records;
@@ -70,8 +77,8 @@ sealed partial class OdsReader
         PivotMaker.Put(sheet, cache, place, Told(from, "name") ?? "", table => Fill(table, from, fields, ByExcel, opens: ByExcel || Ours));
     }
 
-    /// <summary>What a table summarizes, how many values that are and how many records; null where it is nowhere in the workbook.</summary>
-    (XElement Source, long Values, long Records)? Source(Workbook book, XElement from)
+    /// <summary>What a table summarizes, how many values that are and how many records, and the texts of its first row; null where it is nowhere in the workbook.</summary>
+    (XElement Source, long Values, long Records, HashSet<string> Headers)? Source(Workbook book, XElement from)
     {
         var main = XNamespace.Get(book.Sheets[0].MainNamespace);
         XElement source;
@@ -90,7 +97,7 @@ sealed partial class OdsReader
         else
             return null;
         var records = Math.Max(1L, Math.Min(range.LastRow, sheet.UsedRange?.LastRow ?? 0) - range.Row + 1);
-        return (source, records * range.Columns, records);
+        return (source, records * range.Columns, records, Enumerable.Range(range.Column, range.Columns).Select(c => sheet.Called(range.Row, c)).ToHashSet(StringComparer.Ordinal));
     }
 
     // ----------------------------------------------------------------------------------------------------------

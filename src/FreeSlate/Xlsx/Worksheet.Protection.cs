@@ -156,9 +156,10 @@ public sealed partial class Worksheet
         }
         RangeEditor.Ready(this);
         Refusals.Unshared(Workbook);
-        if (Refusals.ProtectionOf(this) is { } there && Passwords.Has(there, ""))
+        if (AsksPassword)
             throw new InvalidOperationException("The sheet is protected with a password already.");
         Unlocked.Clear();
+        Key = string.IsNullOrEmpty(password) ? null : Ods.OdsKey.Of(password);
         SheetSections.Change(this, "sheetProtection", protection =>
         {
             protection.RemoveAll();
@@ -174,8 +175,9 @@ public sealed partial class Worksheet
     internal void ProtectChart(string? password, bool contents, bool objects)
     {
         Refusals.Unshared(Workbook);
-        if (Refusals.ProtectionOf(this) is { } there && Passwords.Has(there, ""))
+        if (AsksPassword)
             throw new InvalidOperationException("The sheet is protected with a password already.");
+        Key = string.IsNullOrEmpty(password) ? null : Ods.OdsKey.Of(password);
         SheetSections.Change(this, "sheetProtection", protection =>
         {
             protection.RemoveAll();
@@ -196,8 +198,29 @@ public sealed partial class Worksheet
         if (Refusals.ProtectionOf(this) is not { } protection)
             return;
         Refusals.Unshared(Workbook);
-        Passwords.Check(protection, password, "", "algorithmName", "hashValue", "saltValue", "spinCount");
+        if (Passwords.Has(protection, ""))
+            Passwords.Check(protection, password, "", "algorithmName", "hashValue", "saltValue", "spinCount");
+        else
+            Key?.Check(password);
         SheetSections.Change(this, "sheetProtection", p => p.RemoveAll());
+    }
+
+    /// <summary>
+    /// The password of the sheet's protection as an OpenDocument file keeps it: of such a file it is the only thing known of the password, and a password that was just given is kept for one,
+    /// since it cannot be made of what Excel's files say. It counts only while the sheet is protected.
+    /// </summary>
+    internal Ods.OdsKey? Key { get; set; }
+
+    /// <summary>Whether the sheet is protected with a password.</summary>
+    internal bool AsksPassword => Refusals.ProtectionOf(this) is { } protection && (Passwords.Has(protection, "") || Key != null);
+
+    /// <summary>Gives the protection of a sheet read from an OpenDocument file its password: the short hash of Excel's where the file has that one, else what the file says.</summary>
+    internal void Ask(Ods.OdsKey key, Lazy<Dictionary<string, int>> hashes)
+    {
+        if (key.Hash(hashes) is { } hash)
+            SheetSections.Change(this, "sheetProtection", protection => protection.SetAttributeValue("password", hash.ToString("X4", System.Globalization.CultureInfo.InvariantCulture)));
+        else
+            Key = key;
     }
 }
 
@@ -239,16 +262,20 @@ static class Passwords
             if (Convert.ToBase64String(made) == wanted)
                 return;
         }
-        else if (int.TryParse((string?)protection.Attribute(prefix.Length == 0 ? "password" : prefix + "Password"), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out var old) && old == Old(password))
+        else if (Short(protection, prefix) is { } old && (old == Old(password) || old == Old(password, whole: true)))
             return;
         throw new PasswordException("The password is wrong.", wrongPassword: true);
     }
 
-    /// <summary>The hash of sixteen bits that Excel wrote before 2013 (and that .xls files have).</summary>
-    internal static int Old(string password)
+    /// <summary>The hash of sixteen bits a protection has; null for none.</summary>
+    internal static int? Short(XElement protection, string prefix) =>
+        int.TryParse((string?)protection.Attribute(prefix.Length == 0 ? "password" : prefix + "Password"), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out var hash) ? hash : null;
+
+    /// <summary>The hash of sixteen bits that Excel wrote before 2013 (and that .xls files have): of fifteen letters, or of the whole password, as LibreOffice takes it (measured).</summary>
+    internal static int Old(string password, bool whole = false)
     {
         var hash = 0;
-        var text = password.Length > 15 ? password[..15] : password;
+        var text = password.Length > 15 && !whole ? password[..15] : password;
         for (var i = text.Length - 1; i >= 0; i--)
         {
             hash ^= text[i] & 0xFF;

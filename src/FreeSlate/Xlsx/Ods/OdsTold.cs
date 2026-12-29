@@ -43,6 +43,15 @@ sealed class OdsTable(OdsOrigin? origin)
     public OdsOrigin? Origin { get; } = origin;
     public List<OdsLines> Columns { get; } = [];
     public List<OdsLines> Rows { get; } = [];
+
+    /// <summary>
+    /// The cell a place lies in that is so many points to the right of another cell's corner and below it, and how far it lies in it, with columns and rows as large as
+    /// the file says; null for one beyond the sheet's corner.
+    /// </summary>
+    public Func<(int Row, int Column), double, double, (string Cell, double Across, double Down)?>? Reach { get; init; }
+
+    /// <summary>How many points the corner of a cell is from that of the sheet, with columns and rows as large as the file says.</summary>
+    public Func<(int Row, int Column), (double Across, double Down)>? Corner { get; init; }
 }
 
 /// <summary>Columns or rows next to each other that are alike.</summary>

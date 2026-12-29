@@ -84,7 +84,12 @@ sealed partial class OdsWriter
     void Table(Worksheet of)
     {
         of.Load();
-        told?.Tables.Add(new OdsTable(of.Origin));
+        told?.Tables.Add(new OdsTable(of.Origin)
+        {
+            Reach = (from, across, down) => Reached(Exactly(of), from, across, down) is { } end
+                ? (OdsFormulaWriter.Address(of, new RangeRef(end.Row, end.Column, end.Row, end.Column)), end.Left, end.Top) : null,
+            Corner = cell => Exactly(of).Place((cell.Column, 0, cell.Row, 0)) is var (left, top) ? (left / Odf.OdfUnits.EmuPerPoint, top / Odf.OdfUnits.EmuPerPoint) : default,
+        });
         var visible = of.Visibility == SheetVisibility.Visible;
         var tab = of.TabColor is { } color ? book.Styles.Resolve(color) : null;
         var page = Page(of);
@@ -92,6 +97,7 @@ sealed partial class OdsWriter
         var locked = Refusals.ProtectionOf(of) != null;
         if (locked)
             body.Attr("table:protected", "true");
+        Said(Key(of));
         if (!of.HasCells)
         {
             // OpenDocument has no sheets without cells: the chart stands on an empty one.
@@ -676,7 +682,7 @@ sealed partial class OdsWriter
                 if (text.Length == 0)
                     return;
                 line.Start("text:p");
-                Linked(sheet, link, () => Characters(line, text));
+                Linked(link == null ? null : Target(link, sheet.Of), link, text);
                 line.End();
             });
         }
@@ -735,60 +741,75 @@ sealed partial class OdsWriter
     {
         var font = book.Styles.CellFormat(format).Font;
         var runs = item is RichText rich ? rich.Runs(font, book.Styles.DefaultFont) : [];
+        var target = link == null ? null : Target(link, sheet.Of);
         if (runs.Count == 0)
         {
             var text = item is RichText plain ? plain.Text : (string?)item ?? "";
             foreach (var each in text.ReplaceLineEndings("\n").Split('\n'))
             {
                 line.Start("text:p");
-                Linked(sheet, link, () => Characters(line, each));
+                Linked(target, link, each);
                 line.End();
             }
             return;
         }
-        var paragraphs = new List<List<(string Text, CellFont Font)>> { new() };
+        var paragraphs = new List<List<(string Text, string? Style)>> { new() };
         foreach (var run in runs)
         {
-            var lines = run.Text.ReplaceLineEndings("\n").Split('\n');
+            var (lines, style) = (run.Text.ReplaceLineEndings("\n").Split('\n'), styles.Run(run.Font, font));
             for (var i = 0; i < lines.Length; i++)
             {
                 if (i > 0)
                     paragraphs.Add([]);
                 if (lines[i].Length > 0)
-                    paragraphs[^1].Add((lines[i], run.Font));
+                    paragraphs[^1].Add((lines[i], style));
             }
         }
         foreach (var paragraph in paragraphs)
         {
             line.Start("text:p");
-            Linked(sheet, link, () =>
+            // Beside letters with a look of their own LibreOffice gives a link of none theirs: there the cell's is said (measured).
+            if (target != null && paragraph.Exists(p => p.Style != paragraph[0].Style) && paragraph.Exists(p => p.Style == null))
             {
-                for (var i = 0; i < paragraph.Count; i++)
-                {
-                    var (text, look) = paragraph[i];
-                    var style = styles.Run(look, font);
-                    if (style != null)
-                        line.Start("text:span").Attr("text:style-name", style);
-                    Characters(line, text, i == 0 || paragraph[i - 1].Text.EndsWith(' '), i == paragraph.Count - 1);
-                    if (style != null)
-                        line.End();
-                }
-            });
+                var usual = styles.TextStyle(styles.Properties(font));
+                Linked(target, link, paragraph.ConvertAll(p => (p.Text, (string?)(p.Style ?? usual))));
+            }
+            else
+                Linked(target, link, paragraph);
             line.End();
         }
     }
 
-    /// <summary>Writes a text within a link where the cell has one.</summary>
-    void Linked(Sheet sheet, Hyperlink? link, Action text)
+    /// <summary>Writes a paragraph's letters that have the cell's look, within a link where they lead somewhere.</summary>
+    void Linked(string? target, Hyperlink? link, string text)
     {
-        if (link == null || Target(link, sheet.Of) is not { } target)
+        if (target == null)
+            Characters(line, text);
+        else if (text.Length > 0)
+            Linked(target, link, [(text, null)]);
+    }
+
+    /// <summary>
+    /// Writes a paragraph's letters by their looks, within links where they lead somewhere. Of a link in a cell LibreOffice shows the characters that stand directly in it and nothing else:
+    /// each look has one of its own, within its span, as LibreOffice writes them. For Excel a cell is a link where one holds all of its text; of a text in several looks it keeps the letters (measured).
+    /// </summary>
+    void Linked(string? target, Hyperlink? link, List<(string Text, string? Style)> pieces)
+    {
+        var open = true;
+        for (var i = 0; i < pieces.Count;)
         {
-            text();
-            return;
+            var style = pieces[i].Style;
+            if (style != null)
+                line.Start("text:span").Attr("text:style-name", style);
+            if (target != null)
+                line.Start("text:a").Attr("xlink:href", target).Attr("xlink:type", "simple").Attr("office:title", string.IsNullOrEmpty(link?.Tip) ? null : Clean(link.Tip));
+            for (; i < pieces.Count && pieces[i].Style == style; i++)
+                open = Characters(line, pieces[i].Text, open || target == null && pieces[i - 1].Text.EndsWith(' '), i == pieces.Count - 1, linked: target != null);
+            if (target != null)
+                line.End();
+            if (style != null)
+                line.End();
         }
-        line.Start("text:a").Attr("xlink:href", target).Attr("xlink:type", "simple").Attr("office:title", string.IsNullOrEmpty(link.Tip) ? null : Clean(link.Tip));
-        text();
-        line.End();
     }
 
     /// <summary>Where a link leads: an address, a file beside the workbook (which is one step up from within the file), or a place in the workbook.</summary>

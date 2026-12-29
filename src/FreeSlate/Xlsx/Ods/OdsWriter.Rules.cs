@@ -331,11 +331,19 @@ sealed partial class OdsWriter
                 continue;
             foreach (var table in sheet.Tables)
                 Range(sheet, table.Range, table.Name, table.HeaderRows > 0, table.TotalsRows > 0, Sorting.Filtering.Markup(table), Sorting.KeptSort.Markup(table));
-            if (sheet.AutoFilterRange is { } own)
+            var (own, filter) = (sheet.AutoFilterRange, sheet.AutoFilterRange != null ? Sorting.Filtering.Markup(sheet) : null);
+            var sort = filter?.Elements().FirstOrDefault(e => e.Name.LocalName == "sortState");
+            // The filter may be that of a range the file has a name for.
+            foreach (var name in book.Names)
             {
-                var filter = Sorting.Filtering.Markup(sheet);
-                Range(sheet, own, null, true, false, filter, filter?.Elements().FirstOrDefault(e => e.Name.LocalName == "sortState"));
+                if (OfData(name) is not var (on, range) || on != sheet)
+                    continue;
+                Range(sheet, range, name.Name, true, false, range == own ? filter : null, range == own ? sort : null);
+                if (range == own)
+                    own = null;
             }
+            if (own is { } filtered)
+                Range(sheet, filtered, null, true, false, filter, sort);
         }
         if (begun)
             body.End();

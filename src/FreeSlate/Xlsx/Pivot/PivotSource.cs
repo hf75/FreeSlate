@@ -26,13 +26,14 @@ sealed partial class PivotSource
     public required int Count { get; init; }
 
     /// <summary>Reads what a cache takes its records from.</summary>
+    /// <param name="unnamed">What a column is called that has no header, by its number in the sheet; none may be without one where this is null, as in Excel.</param>
     /// <exception cref="InvalidOperationException">The source is outside the workbook, is not there, or is no list.</exception>
-    public static PivotSource Read(PivotCache cache)
+    public static PivotSource Read(PivotCache cache, Func<int, string>? unnamed = null)
     {
         if (cache.SourceKind == PivotSourceKind.Consolidation)
             return cache.HasRangesOutside ? throw new InvalidOperationException(Outside) : Consolidated(cache);
         var (sheet, range) = Find(cache);
-        return Read(sheet, range);
+        return Read(sheet, range, unnamed);
     }
 
     /// <summary>Where a cache's source lies now.</summary>
@@ -84,7 +85,7 @@ sealed partial class PivotSource
     /// Reads a range: the headers of its first row and the records below them. Rows below the last one the sheet uses
     /// count as one blank record together (measured: A1:C20 and A:C over seven rows both have six records and a blank one).
     /// </summary>
-    public static PivotSource Read(Worksheet sheet, RangeRef range)
+    public static PivotSource Read(Worksheet sheet, RangeRef range, Func<int, string>? unnamed = null)
     {
         if (range.Rows < 2)
             throw new InvalidOperationException("A PivotTable report needs a row of headers and at least one row of data below it.");
@@ -98,7 +99,7 @@ sealed partial class PivotSource
             var value = sheet[range.Row, range.Column + c];
             var text = value.IsText ? value.Text : sheet.Called(range.Row, range.Column + c);
             if (text.Length == 0)
-                throw new InvalidOperationException(NoList);
+                text = unnamed?.Invoke(range.Column + c) ?? throw new InvalidOperationException(NoList);
             names[c] = Unique(text, taken);
             taken.Add(names[c]);
         }

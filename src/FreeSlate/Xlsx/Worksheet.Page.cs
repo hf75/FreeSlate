@@ -253,6 +253,7 @@ public sealed partial class Worksheet
                         margins.SetAttributeValue(name, Number(inches));
                 });
             }
+            var unsaid = SheetSections.Find(this, "pageSetup") is not { HasAttributes: true };
             SheetSections.Change(this, "pageSetup", setup =>
             {
                 void Set(string name, object? to) => setup.SetAttributeValue(name, to);
@@ -285,9 +286,10 @@ public sealed partial class Worksheet
                 Set("firstPageNumber", value.FirstPageNumber);
                 SheetSections.Flag(setup, "useFirstPageNumber", value.FirstPageNumber != null, false);
                 // Excel takes an element that names no paper for one of Letter, which it prints smaller on A4: named is the paper the
-                // sheet printed on without it.
-                if (value.PaperSize == 0 && had.PaperSize == 0 && setup.HasAttributes && setup.Attribute("paperSize") == null && setup.Attribute("paperWidth") == null)
-                    Set("paperSize", 9);
+                // sheet printed on without it. One that was there before without a name goes on to mean Letter, and what a file of
+                // LibreOffice does not say stays unsaid.
+                if (unsaid && value.PaperSize == 0 && had.PaperSize == 0 && setup.HasAttributes && setup.Attribute("paperSize") == null && setup.Attribute("paperWidth") == null)
+                    Set("paperSize", Workbook.Said != null ? 0 : 9);
             });
             if (value.Header == had.Header && value.Footer == had.Footer && value.EvenHeader == had.EvenHeader && value.EvenFooter == had.EvenFooter && value.FirstHeader == had.FirstHeader && value.FirstFooter == had.FirstFooter
                 && value.DifferentEvenPages == had.DifferentEvenPages && value.DifferentFirstPage == had.DifferentFirstPage && value.HeadersScale == had.HeadersScale && value.HeadersAlign == had.HeadersAlign)

@@ -157,8 +157,14 @@ sealed partial class OdsReader
             reader.Read();
     }
 
+    /// <summary>Whether the structure of the spreadsheet is protected, and what the file says of the password.</summary>
+    bool structured;
+    OdsKey? structureKey;
+
     void Spreadsheet(XmlReader reader)
     {
+        structured = reader.GetAttribute("structure-protected", OdsNs.Table) == "true";
+        structureKey = OdsKey.Read(reader);
         if (reader.IsEmptyElement)
         {
             reader.Read();
@@ -357,6 +363,7 @@ sealed partial class OdsReader
         {
             StyleName = reader.GetAttribute("style-name", OdsNs.Table),
             Protected = reader.GetAttribute("protected", OdsNs.Table) == "true",
+            Key = OdsKey.Read(reader),
             PrintRanges = reader.GetAttribute("print-ranges", OdsNs.Table),
             Prints = reader.GetAttribute("print", OdsNs.Table) != "false",
             Table = place,
@@ -612,7 +619,7 @@ sealed partial class OdsReader
                     continue;
                 }
                 if (reader.NamespaceURI == OdsNs.Text && reader.LocalName is "p" or "h")
-                    paragraphs.Add(OdsText.Paragraph(reader, asWritten: !ByExcel && !Ours));
+                    paragraphs.Add(OdsText.Paragraph(reader, styles.ByOthers));
                 else if (reader.NamespaceURI == OdsNs.Office && reader.LocalName == "annotation")
                     cell.Annotation = (XElement)XNode.ReadFrom(reader);
                 else if (reader.NamespaceURI == OdsNs.Draw)
