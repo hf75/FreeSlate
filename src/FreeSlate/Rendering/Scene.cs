@@ -546,6 +546,9 @@ public sealed record MathGlyphItem(FontData Font, uint Glyph, double Size, doubl
     public string? Character { get; init; }
     public int ScriptLevel { get; init; }
     public string? Id { get; init; }
+
+    /// <summary>The character an outline shows (a stretched bracket's), for formats whose readers search and copy text; null for a sign's further parts.</summary>
+    public string? Text { get; init; }
 }
 
 /// <summary>
@@ -573,7 +576,11 @@ public sealed record GlyphRunItem(FontData Font, double X, double Y, double Scal
 /// from the run's origin; Stretch the factor of equalized character height (its ink from the baseline to the font's
 /// ascent, the place then where its outline's origin lands).
 /// </summary>
-public readonly record struct RunGlyph(string Id, uint Glyph, double X, double Y, double? Stretch = null);
+public readonly record struct RunGlyph(string Id, uint Glyph, double X, double Y, double? Stretch = null)
+{
+    /// <summary>The place in the run's text where the characters begin that the glyph stands for.</summary>
+    public int Cluster { get; init; }
+}
 
 /// <summary>
 /// Slide text set by the backend in CSS pixels: its characters on the baseline Y at their places (Positions, one per

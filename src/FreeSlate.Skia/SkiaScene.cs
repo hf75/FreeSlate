@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.RegularExpressions;
 using FreeSlate.Drawing;
 using FreeSlate.Html;
@@ -216,7 +217,19 @@ public static partial class SkiaScene
     {
         readonly Dictionary<SKTypeface, (HashSet<uint> Glyphs, HashSet<uint> Characters)> used = new(ReferenceEqualityComparer.Instance);
         readonly Dictionary<SKTypeface, SKTypeface> subsets = new(ReferenceEqualityComparer.Instance);
+        readonly Dictionary<SKTypeface, IReadOnlyDictionary<char, char>?> signs = new(ReferenceEqualityComparer.Instance);
         bool gathering = true;
+
+        /// <summary>What some codes of a font of signs are besides (see PdfSigns); null for other fonts.</summary>
+        IReadOnlyDictionary<char, char>? Signs(SKTypeface typeface)
+        {
+            if (!signs.TryGetValue(typeface, out var found))
+                signs[typeface] = found = PdfSigns.Of(typeface.FamilyName);
+            return found;
+        }
+
+        /// <summary>The text that letters of a typeface are in the file.</summary>
+        public string Read(SKTypeface typeface, string text) => Signs(typeface) is { } found ? PdfSigns.Read(text, found) : text;
 
         /// <summary>The typeface glyphs of <paramref name="typeface"/> are drawn in, noting them and the text's characters while gathering.</summary>
         public SKTypeface Typeface(SKTypeface typeface, IEnumerable<uint> glyphs, string? text)
@@ -228,6 +241,8 @@ public static partial class SkiaScene
             noted.Glyphs.UnionWith(glyphs);
             foreach (var rune in (text ?? "").EnumerateRunes())
                 noted.Characters.Add((uint)rune.Value);
+            if (text != null && Signs(typeface) != null)
+                noted.Characters.UnionWith(Read(typeface, text).Select(c => (uint)c));
             return typeface;
         }
 
@@ -243,7 +258,7 @@ public static partial class SkiaScene
                 var data = new byte[stream.Length];
                 if (stream.Read(data, data.Length) != data.Length)
                     continue;
-                if (FontSubset.Subset(data, index, glyphs, characters) is { } subset && SKTypeface.FromData(SKData.CreateCopy(subset)) is { } cut)
+                if (FontSubset.Subset(data, index, glyphs, characters, Signs(typeface)) is { } subset && SKTypeface.FromData(SKData.CreateCopy(subset)) is { } cut)
                     subsets[typeface] = cut;
             }
         }
@@ -1015,16 +1030,8 @@ public static partial class SkiaScene
                     // The browser slants italic of a font without an italic face.
                     SkewX = text.Italic && !typeface.IsItalic ? -0.21f : 0,
                 };
-                using var builder = new SKTextBlobBuilder();
-                var run = builder.AllocatePositionedRun(face, glyphs.Length);
-                var ids = run.Glyphs;
-                var points = run.Positions;
-                for (var i = 0; i < glyphs.Length; i++)
-                {
-                    ids[i] = (ushort)glyphs[i].Id;
-                    points[i] = new SKPoint(Px(text.X + places[i] * text.Scale), Px(text.Y - glyphs[i].OffsetY * text.Size));
-                }
-                using var blob = builder.Build();
+                using var blob = Letters(face, text.Text, glyphs.Length, i => (glyphs[i].Id, glyphs[i].Cluster,
+                    new SKPoint(Px(text.X + places[i] * text.Scale), Px(text.Y - glyphs[i].OffsetY * text.Size))));
                 if (blob == null)
                     return;
                 if (bold != null)
@@ -1061,6 +1068,86 @@ public static partial class SkiaScene
                 }
                 canvas.Restore();
             }
+        }
+
+        /// <summary>
+        /// Letters at their places. Into a PDF they go with the text they stand for, each with the place in it where its characters begin
+        /// (Cluster): what the font does not say itself (one letter for the "tti" of Formatting, the forms letters take in Arabic, a
+        /// letter two characters share, a space left out) its readers search and copy as it was written.
+        /// </summary>
+        SKTextBlob? Letters(SKFont face, string? text, int count, Func<int, (uint Glyph, int Cluster, SKPoint Place)> letter)
+        {
+            using var builder = new SKTextBlobBuilder();
+            if (subsets == null || string.IsNullOrEmpty(text) || count == 0)
+            {
+                var drawn = builder.AllocatePositionedRun(face, count);
+                var ids = drawn.Glyphs;
+                var places = drawn.Positions;
+                for (var i = 0; i < count; i++)
+                {
+                    var (glyph, _, place) = letter(i);
+                    (ids[i], places[i]) = ((ushort)glyph, place);
+                }
+                return builder.Build();
+            }
+            text = subsets.Read(face.Typeface, text);
+            var letters = new (uint Glyph, int Cluster, SKPoint Place)[count];
+            for (var i = 0; i < count; i++)
+                letters[i] = letter(i);
+            var begins = Array.ConvertAll(letters, l => Math.Clamp(l.Cluster, 0, text.Length - 1));
+            if (begins[0] > begins[^1] || begins[0] == begins[^1] && text.AsSpan().ContainsAnyInRange('\u0590', '\u08FF'))
+                text = Drawn(text, begins);
+            else
+            {
+                // What stands before the first letter (a space without one) goes with it, as what follows a letter goes with that.
+                var first = begins.Min();
+                begins = Array.ConvertAll(begins, b => b == first ? 0 : b);
+            }
+            // Where every UTF-16 unit of the text begins in its bytes; halves of characters stand as U+FFFD.
+            var bytes = new byte[Encoding.UTF8.GetMaxByteCount(text.Length)];
+            var starts = new uint[text.Length];
+            var length = 0;
+            for (var i = 0; i < text.Length;)
+            {
+                Rune.DecodeFromUtf16(text.AsSpan(i), out var rune, out var units);
+                starts.AsSpan(i, units).Fill((uint)length);
+                length += rune.EncodeToUtf8(bytes.AsSpan(length));
+                i += units;
+            }
+            var run = builder.AllocatePositionedTextRun(face, count, length);
+            bytes.AsSpan(0, length).CopyTo(run.Text);
+            var glyphs = run.Glyphs;
+            var points = run.Positions;
+            var clusters = run.Clusters;
+            for (var i = 0; i < count; i++)
+                (glyphs[i], points[i], clusters[i]) = ((ushort)letters[i].Glyph, letters[i].Place, starts[begins[i]]);
+            return builder.Build();
+        }
+
+        /// <summary>
+        /// The characters of letters that are read from the right in the order these are drawn, from the left, as Word writes them: marked as
+        /// reversed, readers would turn each letter's by itself. A space without a letter of its own is left out: it goes with the letter before
+        /// it and would stand on the other side of that; readers find such gaps by the letters' places.
+        /// </summary>
+        /// <param name="begins">Where each letter's characters begin, in the text and then in what is returned.</param>
+        static string Drawn(string text, int[] begins)
+        {
+            var all = begins.Distinct().Order().ToList();
+            var drawn = new StringBuilder(text.Length);
+            for (int i = 0, last = -1; i < begins.Length; i++)
+            {
+                var at = begins[i];
+                if (at == last)
+                {
+                    begins[i] = begins[i - 1];
+                    continue;
+                }
+                var next = all.BinarySearch(at) + 1;
+                var own = text[at..(next < all.Count ? all[next] : text.Length)];
+                (begins[i], last) = (drawn.Length, at);
+                drawn.Append(own.AsSpan().TrimEnd() is { Length: > 0 } letter ? letter : own);
+            }
+            return drawn.ToString();
         }
 
         /// <summary>A fill and the stroke that emboldens it as one paint, filling and stroking at once (see Text).</summary>
@@ -1116,14 +1203,12 @@ public static partial class SkiaScene
         void MathGlyph(MathGlyphItem item)
         {
             using var fill = Brush(item.Color);
-            if (TypefaceFor(item.Font, [item.Glyph], item.Character) is { } typeface)
+            // In a PDF the parts of a stretched sign after its first are drawn: as letters they would be text of their own.
+            var text = item.Character ?? item.Text;
+            if ((subsets == null || text != null) && TypefaceFor(item.Font, [item.Glyph], text) is { } typeface)
             {
                 using var face = new SKFont(typeface, Px(item.Size)) { Subpixel = true, LinearMetrics = true, Hinting = SKFontHinting.None, Edging = SKFontEdging.Antialias };
-                using var builder = new SKTextBlobBuilder();
-                var run = builder.AllocatePositionedRun(face, 1);
-                run.Glyphs[0] = (ushort)item.Glyph;
-                run.Positions[0] = new SKPoint(Px(item.X), Px(item.Y));
-                using var blob = builder.Build();
+                using var blob = Letters(face, text, 1, _ => (item.Glyph, 0, new SKPoint(Px(item.X), Px(item.Y))));
                 if (blob != null)
                     canvas.DrawText(blob, 0, 0, fill);
                 return;
@@ -1147,17 +1232,12 @@ public static partial class SkiaScene
             if (glyphs.Length > 0 && TypefaceFor(label.Font, glyphs.Select(g => g.Id), label.Text) is { } typeface)
             {
                 using var face = new SKFont(typeface, Px(label.Size)) { Subpixel = true, LinearMetrics = true, Hinting = SKFontHinting.None, Edging = SKFontEdging.Antialias };
-                using var builder = new SKTextBlobBuilder();
-                var run = builder.AllocatePositionedRun(face, glyphs.Length);
-                var ids = run.Glyphs;
-                var points = run.Positions;
-                for (var i = 0; i < glyphs.Length; i++)
+                using var blob = Letters(face, label.Text, glyphs.Length, i =>
                 {
-                    ids[i] = (ushort)glyphs[i].Id;
-                    points[i] = new SKPoint(Px(x + glyphs[i].OffsetX * label.Size), Px(label.Y - glyphs[i].OffsetY * label.Size));
+                    var place = new SKPoint(Px(x + glyphs[i].OffsetX * label.Size), Px(label.Y - glyphs[i].OffsetY * label.Size));
                     x += glyphs[i].Advance * label.Size;
-                }
-                using var blob = builder.Build();
+                    return (glyphs[i].Id, glyphs[i].Cluster, place);
+                });
                 if (blob != null)
                     canvas.DrawText(blob, 0, 0, fill);
                 return;
@@ -1364,16 +1444,8 @@ public static partial class SkiaScene
             if (subsets != null && run.Glyphs.Count > 0 && run.Glyphs.TrueForAll(g => g.Stretch == null) && TypefaceFor(run.Font, run.Glyphs.Select(g => g.Glyph), run.Text) is { } typeface)
             {
                 using var face = new SKFont(typeface, (float)(run.Scale * run.Font.UnitsPerEm)) { Subpixel = true, LinearMetrics = true, Hinting = SKFontHinting.None, Edging = SKFontEdging.Antialias };
-                using var builder = new SKTextBlobBuilder();
-                var set = builder.AllocatePositionedRun(face, run.Glyphs.Count);
-                var ids = set.Glyphs;
-                var points = set.Positions;
-                for (var i = 0; i < run.Glyphs.Count; i++)
-                {
-                    ids[i] = (ushort)run.Glyphs[i].Glyph;
-                    points[i] = new SKPoint((float)(run.X + run.Glyphs[i].X * run.Scale), (float)(run.Y + run.Glyphs[i].Y * run.Scale));
-                }
-                using var blob = builder.Build();
+                using var blob = Letters(face, run.Text, run.Glyphs.Count, i => (run.Glyphs[i].Glyph, run.Glyphs[i].Cluster,
+                    new SKPoint((float)(run.X + run.Glyphs[i].X * run.Scale), (float)(run.Y + run.Glyphs[i].Y * run.Scale))));
                 using var letters = Brush(plain ? run.Color : run.Color with { A = 1 / 255.0 });
                 if (blob != null)
                     canvas.DrawText(blob, 0, 0, letters);
@@ -1470,16 +1542,8 @@ public static partial class SkiaScene
                     // The browser slants italic of a font without an italic face and emboldens bold of one without a bold face.
                     SkewX = item.Italic && !typeface.IsItalic ? -0.21f : 0, Embolden = item.Bold && !typeface.IsBold,
                 };
-                using var builder = new SKTextBlobBuilder();
-                var run = builder.AllocatePositionedRun(face, glyphs.Length);
-                var ids = run.Glyphs;
-                var points = run.Positions;
-                for (var i = 0; i < glyphs.Length; i++)
-                {
-                    ids[i] = (ushort)glyphs[i].Id;
-                    points[i] = new SKPoint((float)places[i], (float)(item.Y - glyphs[i].OffsetY * size));
-                }
-                using var blob = builder.Build();
+                using var blob = Letters(face, item.Text, glyphs.Length,
+                    i => (glyphs[i].Id, glyphs[i].Cluster, new SKPoint((float)places[i], (float)(item.Y - glyphs[i].OffsetY * size))));
                 if (blob != null)
                     canvas.DrawText(blob, 0, 0, fill);
             }

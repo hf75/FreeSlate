@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 
 namespace FreeSlate.Text;
@@ -62,7 +63,8 @@ public static class FontSubset
     /// <paramref name="glyphs"/> (and .notdef), the <paramref name="characters"/> mapped to theirs; of a variable font its
     /// default instance, which varies no more. Null where HarfBuzz cannot cut it down (a format it does not subset).
     /// </summary>
-    public static byte[]? Subset(byte[] data, int index, IEnumerable<uint> glyphs, IEnumerable<uint> characters) => Cut(data, index, (input, face) =>
+    /// <param name="signs">For a font of signs, which has codes of its own from U+F020 on, the characters that some of these are besides.</param>
+    public static byte[]? Subset(byte[] data, int index, IEnumerable<uint> glyphs, IEnumerable<uint> characters, IReadOnlyDictionary<char, char>? signs = null) => Cut(Mapped(data, index, signs), index, (input, face) =>
     {
         var glyphSet = hb_subset_input_glyph_set(input);
         hb_set_add(glyphSet, 0);
@@ -74,6 +76,85 @@ public static class FontSubset
         hb_subset_input_set_flags(input, RetainGids | NotdefOutline);
         _ = hb_subset_input_pin_all_axes_to_default(input, face);
     });
+
+    /// <summary>
+    /// A font whose only mapping is one of signs (platform 3, encoding 0: Symbol, Wingdings), which HarfBuzz leaves out of a subset, with one of
+    /// characters in its place: its codes, U+F020 to U+F0FF, and what some of them are besides. Other fonts as they are.
+    /// </summary>
+    static byte[] Mapped(byte[] data, int index, IReadOnlyDictionary<char, char>? signs)
+    {
+        var entry = Signs(data, index);
+        if (entry < 0)
+            return data;
+        var pairs = new SortedDictionary<uint, uint>();
+        using (var face = Face(data, index))
+        using (var font = new HarfBuzzSharp.Font(face))
+        {
+            for (var code = '\uF020'; code <= '\uF0FF'; code++)
+            {
+                if (!font.TryGetGlyph(code, out var glyph) || glyph == 0)
+                    continue;
+                pairs[code] = glyph;
+                if (signs != null && signs.TryGetValue(code, out var character))
+                    pairs.TryAdd(character, glyph);
+            }
+        }
+        if (pairs.Count == 0)
+            return data;
+        // One mapping, of platform 3 and encoding 10 in format 12: each character with its glyph. It stands behind the rest of the file.
+        var start = (data.Length + 3) & ~3;
+        var mapped = new byte[start + 28 + 12 * pairs.Count];
+        data.CopyTo(mapped, 0);
+        var map = mapped.AsSpan(start);
+        BinaryPrimitives.WriteUInt16BigEndian(map[2..], 1);
+        BinaryPrimitives.WriteUInt16BigEndian(map[4..], 3);
+        BinaryPrimitives.WriteUInt16BigEndian(map[6..], 10);
+        BinaryPrimitives.WriteUInt32BigEndian(map[8..], 12);
+        BinaryPrimitives.WriteUInt16BigEndian(map[12..], 12);
+        BinaryPrimitives.WriteUInt32BigEndian(map[16..], (uint)(16 + 12 * pairs.Count));
+        BinaryPrimitives.WriteUInt32BigEndian(map[24..], (uint)pairs.Count);
+        var group = map[28..];
+        foreach (var (character, glyph) in pairs)
+        {
+            BinaryPrimitives.WriteUInt32BigEndian(group, character);
+            BinaryPrimitives.WriteUInt32BigEndian(group[4..], character);
+            BinaryPrimitives.WriteUInt32BigEndian(group[8..], glyph);
+            group = group[12..];
+        }
+        BinaryPrimitives.WriteUInt32BigEndian(mapped.AsSpan(entry + 8), (uint)start);
+        BinaryPrimitives.WriteUInt32BigEndian(mapped.AsSpan(entry + 12), (uint)(mapped.Length - start));
+        return mapped;
+    }
+
+    /// <summary>Where the directory of a font names its mapping (cmap) that has nothing but signs; -1 for other fonts.</summary>
+    static int Signs(ReadOnlySpan<byte> data, int index)
+    {
+        var start = data.StartsWith("ttcf"u8) && index >= 0 ? Number(data, 12 + 4L * index, 4) : 0;
+        for (var table = 0; table < Number(data, start + 4, 2); table++)
+        {
+            var entry = start + 12 + 16L * table;
+            if (Number(data, entry, 4) != 0x636D6170) // cmap
+                continue;
+            var (map, signs) = (Number(data, entry + 8, 4), false);
+            for (var k = 0; k < Number(data, map + 2, 2); k++)
+            {
+                switch (Number(data, map + 4 + 8L * k, 2), Number(data, map + 6 + 8L * k, 2))
+                {
+                    case (3, 0):
+                        signs = true;
+                        break;
+                    case (0, _) or (3, _):
+                        return -1;
+                }
+            }
+            return signs && entry + 16 <= data.Length ? (int)entry : -1;
+        }
+        return -1;
+    }
+
+    /// <summary>A number of so many bytes in a font, 0 beyond its end.</summary>
+    static long Number(ReadOnlySpan<byte> data, long at, int size) => at < 0 || at + size > data.Length ? 0
+        : size == 2 ? BinaryPrimitives.ReadUInt16BigEndian(data[(int)at..]) : BinaryPrimitives.ReadUInt32BigEndian(data[(int)at..]);
 
     /// <summary>
     /// An instance of the variable font of <paramref name="data"/> as a font of its own that varies no more: every glyph at its
@@ -88,14 +169,19 @@ public static class FontSubset
             _ = hb_subset_input_pin_axis_location(input, face, (uint)(axis[0] << 24 | axis[1] << 16 | axis[2] << 8 | axis[3]), value);
     });
 
-    /// <summary>What HarfBuzz's subsetter makes of a font as it is told, null where it makes nothing.</summary>
-    static byte[]? Cut(byte[] data, int index, Action<IntPtr, IntPtr> tell)
+    /// <summary>A font as HarfBuzz reads it, in native memory of its own, which goes with it (see FontData.NativeBlob).</summary>
+    static HarfBuzzSharp.Face Face(byte[] data, int index)
     {
-        // In native memory of its own, which the blob frees with itself (see FontData.NativeBlob).
         var memory = Marshal.AllocHGlobal(Math.Max(1, data.Length));
         Marshal.Copy(data, 0, memory, data.Length);
         using var blob = new HarfBuzzSharp.Blob(memory, data.Length, HarfBuzzSharp.MemoryMode.ReadOnly, () => Marshal.FreeHGlobal(memory));
-        using var face = new HarfBuzzSharp.Face(blob, index);
+        return new HarfBuzzSharp.Face(blob, index);
+    }
+
+    /// <summary>What HarfBuzz's subsetter makes of a font as it is told, null where it makes nothing.</summary>
+    static byte[]? Cut(byte[] data, int index, Action<IntPtr, IntPtr> tell)
+    {
+        using var face = Face(data, index);
         var input = hb_subset_input_create_or_fail();
         if (input == IntPtr.Zero)
             return null;

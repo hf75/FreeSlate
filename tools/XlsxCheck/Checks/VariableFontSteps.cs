@@ -90,7 +90,7 @@ public sealed class VariableFontSteps : SmallSteps
 
     // ---------------------------------------------------------------- files that use it
 
-    static byte[] Package(params (string Name, string Text)[] parts)
+    internal static byte[] Package(params (string Name, string Text)[] parts)
     {
         using var file = new MemoryStream();
         using (var package = new ZipArchive(file, ZipArchiveMode.Create, leaveOpen: true))
@@ -117,17 +117,32 @@ public sealed class VariableFontSteps : SmallSteps
     static byte[] Document(int points)
     {
         string Line(string font, string bold) => $"<w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"0\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"{font}\" w:hAnsi=\"{font}\"/>{bold}<w:sz w:val=\"{2 * points}\"/></w:rPr><w:t>H</w:t></w:r></w:p>";
-        return Package(Types(("word/document.xml", "wordprocessingml.document.main")), Relations("_rels/.rels", ("officeDocument", "word/document.xml")),
-            ("word/document.xml", $"<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body>{Line("Probe", "")}{Line("Probe", "<w:b/>")}{Line("Probe Light", "")}"
+        return Document(Line("Probe", "") + Line("Probe", "<w:b/>") + Line("Probe Light", ""));
+    }
+
+    /// <summary>A document of these paragraphs on a small page, of the newest mode: Word joins letters since that of 2010.</summary>
+    internal static byte[] Document(string paragraphs)
+    {
+        const string mode = "<w:settings xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:compat><w:compatSetting w:name=\"compatibilityMode\" w:uri=\"http://schemas.microsoft.com/office/word\" w:val=\"15\"/></w:compat></w:settings>";
+        const string spaces = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\"";
+        return Package(Types(("word/document.xml", "wordprocessingml.document.main"), ("word/settings.xml", "wordprocessingml.settings")), Relations("_rels/.rels", ("officeDocument", "word/document.xml")),
+            Relations("word/_rels/document.xml.rels", ("settings", "settings.xml")), ("word/settings.xml", mode),
+            ("word/document.xml", $"<w:document {spaces}><w:body>{paragraphs}"
                 + "<w:sectPr><w:pgSz w:w=\"6000\" w:h=\"12000\"/><w:pgMar w:top=\"400\" w:right=\"400\" w:bottom=\"400\" w:left=\"400\" w:header=\"0\" w:footer=\"0\" w:gutter=\"0\"/></w:sectPr></w:body></w:document>"));
     }
 
     /// <summary>The same on a slide.</summary>
     static byte[] Slide(int points)
     {
+        string Line(string font, string bold) => $"<a:p><a:r><a:rPr lang=\"en-US\" sz=\"{100 * points}\"{bold}><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:latin typeface=\"{font}\"/></a:rPr><a:t>H</a:t></a:r></a:p>";
+        return Slide(Line("Probe", "") + Line("Probe", " b=\"1\"") + Line("Probe Light", ""));
+    }
+
+    /// <summary>A slide with a text box of these paragraphs.</summary>
+    internal static byte[] Slide(string paragraphs)
+    {
         const string spaces = "xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:r=\"" + Office + "\"";
         const string group = "<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>";
-        string Line(string font, string bold) => $"<a:p><a:r><a:rPr lang=\"en-US\" sz=\"{100 * points}\"{bold}><a:solidFill><a:srgbClr val=\"000000\"/></a:solidFill><a:latin typeface=\"{font}\"/></a:rPr><a:t>H</a:t></a:r></a:p>";
         const string colors = "<a:dk1><a:srgbClr val=\"000000\"/></a:dk1><a:lt1><a:srgbClr val=\"FFFFFF\"/></a:lt1><a:dk2><a:srgbClr val=\"000000\"/></a:dk2><a:lt2><a:srgbClr val=\"FFFFFF\"/></a:lt2>";
         var accents = string.Concat(new[] { "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink" }.Select(n => $"<a:{n}><a:srgbClr val=\"808080\"/></a:{n}>"));
         const string face = "<a:latin typeface=\"Probe\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/>", fill = "<a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill>", effect = "<a:effectStyle><a:effectLst/></a:effectStyle>";
@@ -140,7 +155,7 @@ public sealed class VariableFontSteps : SmallSteps
             Relations("ppt/slideMasters/_rels/slideMaster1.xml.rels", ("slideLayout", "../slideLayouts/slideLayout1.xml"), ("theme", "../theme/theme1.xml")),
             ("ppt/presentation.xml", $"<p:presentation {spaces}><p:sldMasterIdLst><p:sldMasterId id=\"2147483648\" r:id=\"rId1\"/></p:sldMasterIdLst><p:sldIdLst><p:sldId id=\"256\" r:id=\"rId2\"/></p:sldIdLst><p:sldSz cx=\"3810000\" cy=\"7620000\"/><p:notesSz cx=\"6858000\" cy=\"9144000\"/></p:presentation>"),
             ("ppt/slides/slide1.xml", $"<p:sld {spaces}><p:cSld><p:spTree>{group}<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Text\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"254000\" y=\"254000\"/><a:ext cx=\"3302000\" cy=\"7112000\"/></a:xfrm>"
-                + $"<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap=\"square\" lIns=\"0\" tIns=\"0\" rIns=\"0\" bIns=\"0\"/><a:lstStyle/>{Line("Probe", "")}{Line("Probe", " b=\"1\"")}{Line("Probe Light", "")}</p:txBody></p:sp></p:spTree></p:cSld></p:sld>"),
+                + $"<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap=\"square\" lIns=\"0\" tIns=\"0\" rIns=\"0\" bIns=\"0\"/><a:lstStyle/>{paragraphs}</p:txBody></p:sp></p:spTree></p:cSld></p:sld>"),
             ("ppt/slideLayouts/slideLayout1.xml", $"<p:sldLayout {spaces} type=\"blank\"><p:cSld name=\"Blank\"><p:spTree>{group}</p:spTree></p:cSld></p:sldLayout>"),
             ("ppt/slideMasters/slideMaster1.xml", $"<p:sldMaster {spaces}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree>{group}</p:spTree></p:cSld><p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" "
                 + "accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/><p:sldLayoutIdLst><p:sldLayoutId id=\"2147483649\" r:id=\"rId1\"/></p:sldLayoutIdLst></p:sldMaster>"),

@@ -1440,10 +1440,10 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                     // Equalized character height (a:rPr normalizeH): the glyph's ink from the baseline to the font's
                     // ascent (measured: every letter of 32 pt Calibri 40 px tall, descenders lifted onto the baseline).
                     var k = data.WinAscent * data.UnitsPerEm / (top - bottom);
-                    units.Add(new RunGlyph(id, glyphs[i].Id, gx, gy + bottom * k, k));
+                    units.Add(new RunGlyph(id, glyphs[i].Id, gx, gy + bottom * k, k) { Cluster = glyphs[i].Cluster });
                     continue;
                 }
-                units.Add(new RunGlyph(id, glyphs[i].Id, gx, gy));
+                units.Add(new RunGlyph(id, glyphs[i].Id, gx, gy) { Cluster = glyphs[i].Cluster });
             }
             var decorations = Decorations(run, style, data, x, y);
             var grouped = filter != null || decorations.Count > 0;

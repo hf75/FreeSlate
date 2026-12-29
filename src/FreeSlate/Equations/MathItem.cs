@@ -99,7 +99,7 @@ public sealed class MathCanvas(Html.GlyphCache glyphs)
         }
         if (glyphs.Id(glyph.Font, glyph.Glyph) is not { } id)
             return;
-        items.Add(new MathGlyphItem(glyph.Font, glyph.Glyph, glyph.Size, x, y, glyph.Color) { Id = id });
+        items.Add(new MathGlyphItem(glyph.Font, glyph.Glyph, glyph.Size, x, y, glyph.Color) { Id = id, Text = glyph.Text });
         if (glyph.Text != null)
             text.Append(glyph.Text);
     }
