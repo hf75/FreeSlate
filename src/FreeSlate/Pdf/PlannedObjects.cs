@@ -96,19 +96,42 @@ sealed partial class PdfFile
             Refresh(owner);
         }
 
+        /// <summary>Give a stream other content. Everything else it says stays.</summary>
+        internal void Rewrite(Reference r,byte[] content)
+        {
+            r = Final(r);
+            var owner = Dictionary(r);
+            if (owner?.Stream == null) throw new InvalidDataException("Expected a PDF stream.");
+            var stream = PageOverlay.Stream(content);
+            foreach (var key in new[] { "Filter","DecodeParms","F","FFilter","FDecodeParms","DL" })
+                if (owner.ContainsKey(key) || stream.ContainsKey(key)) Set(r,key,stream.Get(key));
+            if (IsNew(r) || Plan.Reused.ContainsKey(r) || Plan.Redefined.ContainsKey(r)) owner.Stream = stream.Stream;
+            else
+            {
+                Plan.Patch(owner).Stream = stream.Stream;
+                Refresh(owner);
+            }
+        }
+
         /// <summary>Take an object out of the document, with everything it still says. Whatever refers to it reads null.</summary>
         internal void Erase(Reference r)
         {
             r = Final(r);
+            if (IsNew(r) || Stored(r) != null) Become(r,null);
+        }
+
+        /// <summary>Let another object take the place of one, for everything that refers to it.</summary>
+        internal void Become(Reference r,object? value)
+        {
+            r = Final(r);
             if (IsNew(r))
             {
-                Plan.Added[r.Id-Plan.First] = null;
+                Plan.Added[r.Id-Plan.First] = value;
                 return;
             }
-            if (Stored(r) == null) return;
             Plan.Changed.Remove(r.Id);
             Plan.Arrays.Remove(r);
-            Plan.Redefined[r] = null;
+            Plan.Redefined[r] = value;
             merged.Remove(r.Id);
         }
 

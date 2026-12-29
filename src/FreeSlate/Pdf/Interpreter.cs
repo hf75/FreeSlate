@@ -36,6 +36,9 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
         public object? FillSpace = "DeviceGray", StrokeSpace = "DeviceGray";
         public Dict? Pattern, StrokePattern;
         public PaintSelection.Frame? Brush, StrokeBrush;
+        // The operators that chose the patterns.
+        public (ContentTrace.Run Run, int At)? FillSetter, StrokeSetter;
+        public (double X, double Y, double R, double T) ClipBox;
         public bool SelectedMask;
         public Matrix PatternBase;
         public State? PatternParent;
@@ -318,6 +321,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
     {
         var caller = Selection?.Current;
         Selection?.Enter(owner, kind, brush);
+        var traced = Trace?.Enter(data, resources, owner, kind);
         var previous = (intent, colorResources, blackPoint, structureScope, spanLanguage, structuralRun);
         try
         {
@@ -331,6 +335,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
         {
             (intent, colorResources, blackPoint, structureScope, spanLanguage, structuralRun) = previous;
             if (caller.HasValue) Selection!.Current = caller.Value;
+            if (traced.HasValue) Trace!.Leave(traced.Value);
         }
     }
 
@@ -405,6 +410,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
             py = startY = y;
             closed = segment = hasLength = false;
             path.Append('M').Append(N(x)).Append(' ').Append(N(y));
+            Trace?.Reach(x, y);
         }
         void Close()
         {
@@ -424,6 +430,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
             px = D(i); py = D(i + 1);
             hasLength |= px != startX || py != startY;
             path.Append(op).Append(N(px)).Append(' ').Append(N(py));
+            Trace?.Reach(px, py);
         }
         void Paint(bool fill, bool stroke, bool evenOdd)
         {
@@ -431,7 +438,8 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
             bool draw = show && (path.Length != 0 || points != null) && (fill || stroke);
             if (!show && validation != null && (path.Length != 0 || points != null))
                 CheckSuppressedPatterns(s,resources,fill,stroke);
-            if (draw || clip != null)
+            if (Trace != null) TracePath(s, resources, fill, stroke, evenOdd, clip);
+            else if (draw || clip != null)
             {
                 var geometry = new VectorGeometry(path.ToString(), s.Ctm, evenOdd)
                     { Flatness = s.Flatness, PixelPoints = points?.ToArray(), GlyphStencil = s.GlyphStencil };
@@ -479,6 +487,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
             if (++operations > 8_000_000) throw lex.Error("Operator limit");
             var op = keyword.Value;
             Selection?.Seek(offset);
+            if (Trace != null) Trace.At = offset;
             validation?.Operator(op, args, s, offset, compatibility,lex.HasLiteralPair,
                 structureScope.IllustrationOwner==(owner ?? page.Page) ? structureScope : default);
             if (!checkingAlternatives && show && structureScope.Bounds!=null &&
@@ -525,6 +534,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                 case "re":
                     Begin(D(0), D(1));
                     path.Append('h').Append(N(D(2))).Append('v').Append(N(D(3))).Append('h').Append(N(-D(2)));
+                    Trace?.Reach(D(0) + D(2), D(1) + D(3));
                     hasLength = D(2) != 0 || D(3) != 0;
                     Close();
                     break;
@@ -551,6 +561,11 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                         if (stroke) s.StrokeBrush = Selection.Current;
                         else s.Brush = Selection.Current;
                     }
+                    if (Trace?.Current is { } program)
+                    {
+                        if (stroke) s.StrokeSetter = (program, offset);
+                        else s.FillSetter = (program, offset);
+                    }
                     SetColor(s, stroke, cs, args.OfType<double>().ToArray(),
                         op is "SCN" or "scn" && args.LastOrDefault() is string ? Find("Pattern", args.Count - 1) : null);
                     break;
@@ -568,8 +583,12 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                         // 8.8.2. Neither a visible nor a hidden Do dispatches
                         // these bytes as PDF. The separate resource audit
                         // checks the program, including the PDF 2.0 exclusion.
-                        if (file.PostScriptObject(x)) break;
-                        if (show && x.Get("Alternates") != null && file.Name(x.Get("Subtype")) == "Image")
+                        if (file.PostScriptObject(x))
+                        {
+                            Trace?.Add(new ContentTrace.UnreadMark(offset, s.Ctm));
+                            break;
+                        }
+                        if (show && Trace == null && x.Get("Alternates") != null && file.Name(x.Get("Subtype")) == "Image")
                         {
                             var selected = AlternateImage(x);
                             if (selected != null && (!s.Stencil || file.Resolve(selected.Get("ImageMask")) is true))
@@ -589,6 +608,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                         }
                         else
                         {
+                            Trace?.Add(new ContentTrace.UnreadMark(offset, s.Ctm));
                             if (file.UnknownFeature!=null && file.Name(x.Get("Subtype"))!="")
                                 file.UnknownFeature?.Invoke("XObject");
                             file.Warnings.Add("Unsupported XObject");
@@ -643,13 +663,17 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                     int textPart = 0;
                     foreach (var token in operandText as object?[] ?? [operandText])
                     {
-                        if (Selection != null) Selection.TextPart = textPart++;
+                        if (Selection != null) Selection.TextPart = textPart;
+                        if (Trace != null) Trace.Part = textPart;
+                        textPart++;
                         if (token is double advance)
                         {
                             double delta = -advance * s.Size / 1000;
                             s.Text = s.Text.Then(s.Font?.Vertical == true ? Matrix.Translate(0, delta) : Matrix.Translate(delta * s.Scale, 0));
                         }
-                        if (token is byte[] literal && s.Font != null) Show(s, literal, resources, textClip, show, reverse);
+                        if (token is not byte[] literal) continue;
+                        if (s.Font != null) Show(s, literal, resources, textClip, show, reverse);
+                        else if (Trace != null) TraceLost(s, literal);
                     }
                     break;
                 case "BDC": case "BMC":
@@ -709,10 +733,12 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
         List<string>? reversed = reverse && show && glyphDepth == 0 && maskDepth == 0 && patternDepth == 0 ? [] : null;
         int length = 0;
         bool word = false, space = false, badSpace = false;
+        var traced = Trace == null ? null : TraceText(s, bytes);
         for (int i = 0; i < bytes.Length;)
         {
             if (++operations > 8_000_000 || glyphs.Count >= 1_000_000) throw new InvalidDataException("PDF glyph limit.");
             if (Selection != null) Selection.GlyphOffset = i;
+            int start = i;
             var g = font.Next(bytes, ref i);
             if (!checkingAlternatives) file.StructureItems?.Letter(structureScope,page.Page,g.Source,g.Text);
             int before = text.Length;
@@ -730,7 +756,8 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                     else word = true;
                 }
             // Text clipping, like path clipping, persists beyond a hidden marked-content span.
-            if (show || s.Mode >= 4 && font.Type3 == null) DrawLetter(s, g, resources, clip, visible: show);
+            if (traced != null) TraceLetter(s, traced, g, start, i - start);
+            else if (show || s.Mode >= 4 && font.Type3 == null) DrawLetter(s, g, resources, clip, visible: show);
             if (file.Validating)
             {
                 if (font.Type3 is { } type3 && (!show || s.Mode == 3 ||

@@ -10,38 +10,21 @@ sealed class PageOverlay
 {
     readonly PdfFile.PlannedObjects objects;
     readonly Reference page;
-    readonly Dict resources;
-    readonly HashSet<string> own = [];
+    readonly ResourceNames resources;
     readonly StringBuilder under = new(), over = new();
 
     /// <param name="shared">The resources the page has so far, also from the page tree.</param>
     internal PageOverlay(PdfFile.PlannedObjects objects,Reference page,object? shared)
     {
         (this.objects,this.page) = (objects,page);
-        resources = ObjectPlan.Copy(objects.Dictionary(shared));
+        resources = new(objects,shared);
     }
 
     internal StringBuilder Under => under;
     internal StringBuilder Over => over;
 
     /// <summary>The name by which a program of the page refers to a resource.</summary>
-    internal string Use(string category,object value,string prefix)
-    {
-        if (resources.Get(category) is not Dict || !own.Contains(category))
-        {
-            // Other pages can draw from the same dictionary.
-            resources[category] = ObjectPlan.Copy(objects.Dictionary(resources.Get(category)));
-            own.Add(category);
-        }
-        var names = (Dict)resources[category]!;
-        foreach (var (known,item) in names)
-            if (Equals(item,value) || value is Reference a && item is Reference b && objects.Final(a) == objects.Final(b)) return PdfFile.PdfName(known);
-        int number = 1;
-        string name;
-        do name = prefix+number++.ToString(CultureInfo.InvariantCulture); while (names.ContainsKey(name));
-        names[name] = value;
-        return PdfFile.PdfName(name);
-    }
+    internal string Use(string category,object value,string prefix) => resources.Use(category,value,prefix);
 
     internal static string Number(double value)
     {
@@ -87,7 +70,7 @@ sealed class PageOverlay
         if (before.Length != 0) contents.Insert(0,Program(before));
         if (behind.Length != 0) contents.Add(Program(behind));
         objects.Set(page,"Contents",contents.Count == 1 ? contents[0] : contents.ToArray());
-        objects.Set(page,"Resources",resources);
+        objects.Set(page,"Resources",resources.Entries);
 
         Reference Program(string text) => objects.Add(Stream(Encoding.Latin1.GetBytes(text)));
     }

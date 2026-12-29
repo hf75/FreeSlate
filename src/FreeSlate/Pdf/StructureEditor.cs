@@ -336,6 +336,27 @@ sealed partial class PdfFile
             Detach(emptied);
         }
 
+        /// <summary>14.9. Take back what elements say in place of their content, because some of it is gone. The ones above them can
+        /// say it as well, and in a title.</summary>
+        /// <param name="contents">The entries of the parent tree, and which marked content of them it is.</param>
+        internal void Forget(IEnumerable<(int Key,int? Content)> contents)
+        {
+            var seen = new HashSet<Reference>();
+            foreach (var (key,content) in contents.Distinct())
+            {
+                Charge();
+                var entry = parents.Find(key);
+                if (content is int number) entry = objects.Array(entry).ElementAtOrDefault(number);
+                for (var element = ElementOf(entry); element is { } at && at != root && seen.Add(at);)
+                {
+                    var d = objects.Dictionary(at)!;
+                    foreach (string said in new[] { "ActualText","Alt","E","T" })
+                        if (d.ContainsKey(said)) objects.Set(at,said,null);
+                    element = objects.Dictionary(at)!.Get("P") is Reference above && objects.Dictionary(above) is { Stream:null } ? objects.Final(above) : null;
+                }
+            }
+        }
+
         // 14.8.4.4.2. The words of a link or a note without its annotation are words like others.
         internal void Unlink(Reference element)
         {

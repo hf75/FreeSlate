@@ -303,7 +303,7 @@ public sealed partial class PdfDocument
             var there = tops.Select(e => (object?)elements[e].To).ToArray();
             if (Alone)
             {
-                foreach (Reference top in there) objects.Set(top,"P",tags!.Root);
+                foreach (var top in there.OfType<Reference>()) objects.Set(top,"P",tags!.Root);
                 tags!.SetKids(tags.Root,there);
                 return;
             }
@@ -317,7 +317,7 @@ public sealed partial class PdfDocument
             else
             {
                 part = objects.Add(new Dict { ["Type"] = "StructElem", ["S"] = "Part" });
-                foreach (Reference top in there) objects.Set(top,"P",part);
+                foreach (var top in there.OfType<Reference>()) objects.Set(top,"P",part);
                 tags!.SetKids(part,there);
             }
             if (!within && objects.Dictionary(part)!.Get("Lang") == null && origin.Resolve(from.Catalog.Get("Lang")) is byte[] language &&

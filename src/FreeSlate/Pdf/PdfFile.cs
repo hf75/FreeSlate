@@ -22,7 +22,8 @@ sealed partial class PdfFile
     public Dict? Info => Dictionary(trailer.Get("Info"));
     public string Version { get; }
     public const int Limit = 128 * 1024 * 1024;
-    long remaining = 512L * 1024 * 1024;
+    const long Budget = 512L * 1024 * 1024;
+    long remaining = Budget;
     internal bool DecodeBudgetExceeded => remaining < 0;
 
     public void Charge(int bytes)

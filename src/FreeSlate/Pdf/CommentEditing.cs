@@ -151,42 +151,47 @@ public sealed partial class PdfDocument
         /// others of their group and their windows.</summary>
         internal void Delete(IReadOnlyList<PdfComment> comments)
         {
-            foreach (var group in comments.GroupBy(c => c.Page))
+            foreach (var group in comments.GroupBy(c => c.Page)) Delete(group.Key,group.Select(c => document.Current(c).Index),locked:false);
+        }
+
+        /// <param name="indices">Where the annotations stand in the list of the page.</param>
+        /// <param name="locked">Whether those go as well that are protected against changes.</param>
+        internal void Delete(int number,IEnumerable<int> indices,bool locked) => Take(number,Related(number,indices,locked));
+
+        /// <summary>Annotations with those that go with them.</summary>
+        internal HashSet<int> Related(int number,IEnumerable<int> indices,bool locked)
+        {
+            var items = Items(number);
+            var page = document.Page(number).Page;
+            var layout = document.file.Threads(page);
+            var gone = new HashSet<int>();
+            var todo = new Stack<int>(indices);
+            var windows = new Dictionary<Dict,List<int>>();
+            var answers = new Dictionary<int,List<int>>();
+            for (int i = 0; i < items.Length; i++)
             {
-                var items = Items(group.Key);
-                var page = document.Page(group.Key).Page;
-                var layout = document.file.Threads(page);
-                var gone = new HashSet<int>();
-                var todo = new Stack<int>(group.Select(c => document.Current(c).Index));
-                touched.Add(group.Key);
-                var windows = new Dictionary<Dict,List<int>>();
-                var answers = new Dictionary<int,List<int>>();
-                for (int i = 0; i < items.Length; i++)
+                if (layout.Parent(i) is int parent)
                 {
-                    if (layout.Parent(i) is int parent)
-                    {
-                        if (!answers.TryGetValue(parent,out var list)) answers[parent] = list = [];
-                        list.Add(i);
-                    }
-                    if (document.file.Dictionary(items[i]) is { } d && d.Get("Subtype") is "Popup" && document.file.Dictionary(d.Get("Parent")) is { } owner)
-                    {
-                        if (!windows.TryGetValue(owner,out var list)) windows[owner] = list = [];
-                        list.Add(i);
-                    }
+                    if (!answers.TryGetValue(parent,out var list)) answers[parent] = list = [];
+                    list.Add(i);
                 }
-                while (todo.TryPop(out int index))
+                if (document.file.Dictionary(items[i]) is { } d && d.Get("Subtype") is "Popup" && document.file.Dictionary(d.Get("Parent")) is { } owner)
                 {
-                    if (!gone.Add(index)) continue;
-                    CheckLock(items[index]);
-                    if (layout.Group(index)) todo.Push(layout.Root(index));
-                    foreach (int other in answers.GetValueOrDefault(index) ?? []) todo.Push(other);
-                    var own = document.file.Dictionary(items[index])!;
-                    foreach (int window in windows.GetValueOrDefault(own) ?? []) todo.Push(window);
-                    if (own.Get("Popup") is Reference popup && Array.IndexOf(items,popup) is >= 0 and var at) todo.Push(at);
+                    if (!windows.TryGetValue(owner,out var list)) windows[owner] = list = [];
+                    list.Add(i);
                 }
-                foreach (int index in gone) removed.Add((Reference)items[index]!);
-                lists[page] = items.Where((_,i) => !gone.Contains(i)).ToArray();
             }
+            while (todo.TryPop(out int index))
+            {
+                if (!gone.Add(index)) continue;
+                if (!locked) CheckLock(items[index]);
+                if (layout.Group(index)) todo.Push(layout.Root(index));
+                foreach (int other in answers.GetValueOrDefault(index) ?? []) todo.Push(other);
+                var own = document.file.Dictionary(items[index])!;
+                foreach (int window in windows.GetValueOrDefault(own) ?? []) todo.Push(window);
+                if (own.Get("Popup") is Reference popup && Array.IndexOf(items,popup) is >= 0 and var at) todo.Push(at);
+            }
+            return gone;
         }
 
         /// <param name="untagged">What is still to be done while the annotations that go are there but have no tags any more.</param>

@@ -24,6 +24,11 @@ sealed partial class Interpreter
     // pattern supplies a background. Apply the mask, blend and opacity once.
     void Shade(State s, Dict shading, bool pattern = false)
     {
+        if (Trace != null)
+        {
+            Trace.Add(new ContentTrace.ShadingMark(Trace.At, s.Ctm, shading, s.ClipBox));
+            return;
+        }
         int type = (int)file.Num(shading.Get("ShadingType"));
         if (file.Validating) CheckShading(shading, type);
         if (type is < 1 or > 7)

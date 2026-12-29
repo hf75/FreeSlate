@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using FreeSlate.Pdf;
 
 namespace FreeSlate;
@@ -37,19 +38,13 @@ public sealed partial class PdfEditSession
     /// <returns>The marks, one for each place where the text stands.</returns>
     public IReadOnlyList<PdfComment> MarkText(string text,PdfComment? like = null,bool matchCase = false,IReadOnlyList<int>? pages = null)
     {
-        ObjectDisposedException.ThrowIf(disposed,this);
-        ArgumentException.ThrowIfNullOrWhiteSpace(text);
-        var wanted = pages == null ? null : Checked(pages).ToHashSet();
-        var marks = new List<(int,PdfComment)>();
-        PdfPageText? page = null;
-        foreach (var hit in document.FindText(text,matchCase,cancellationToken:CancellationToken))
-        {
-            if (wanted?.Contains(hit.Page) == false) continue;
-            if (page?.Page != hit.Page) page = document.PageText(hit.Page);
-            if (page.Areas(new(hit.Start,hit.Length)) is { Count:>0 } areas) marks.Add((hit.Page,Mark(like,areas)));
-        }
-        return Add("Mark text",marks);
+        return Add("Mark text",Places(text,matchCase,pages).Select(p => (p.Page,Mark(like,p.Areas))).ToArray());
     }
+
+    /// <summary>Mark everything a pattern finds in the text of the pages, for example one of the <see cref="PdfTextPatterns"/>.</summary>
+    /// <inheritdoc cref="MarkText(string, PdfComment?, bool, IReadOnlyList{int}?)"/>
+    public IReadOnlyList<PdfComment> MarkText(Regex pattern,PdfComment? like = null,IReadOnlyList<int>? pages = null) =>
+        Add("Mark text",Places(pattern,pages).Select(p => (p.Page,Mark(like,p.Areas))).ToArray());
 
     /// <summary>Mark some of the text of a page.</summary>
     /// <param name="range">What is to be marked, as <see cref="PdfDocument.PageText"/> gives it.</param>

@@ -22,6 +22,7 @@ sealed partial class PdfFont : IDisposable
     readonly double missing, defaultY, defaultAdvance;
     readonly bool composite, embedded, symbolic, customMap;
     readonly bool directTrueType;
+    readonly Dictionary<int,string>? toldNames;
     readonly bool legacyLatin;
     readonly PdfFile? validating, checkingSimple;
     bool notedMissingWidth;
@@ -211,6 +212,8 @@ sealed partial class PdfFont : IDisposable
                         directTrueType = symbolic || file.Resolve(font.Get("Encoding")) == null;
                         if (directTrueType)
                         {
+                            // 9.10.2. The names still tell the characters.
+                            toldNames = differences.Select(d => (d.Key,Text:PdfFontTables.Unicode(d.Value))).Where(d => d.Text.Length != 0).ToDictionary(d => d.Key,d => d.Text);
                             differences.Clear();
                             names = PdfFontTables.Encoding(Name+"Encoding");
                         }
@@ -882,6 +885,7 @@ sealed partial class PdfFont : IDisposable
         {
             text = LatinText(code,scalar);
             source = !composite && !directTrueType ? PdfUnicodeSource.GlyphName : PdfUnicodeSource.Recovery;
+            if (toldNames != null && toldNames.TryGetValue(code,out var name)) (text,source) = (name,PdfUnicodeSource.GlyphName);
         }
         if (text.Length == 0) source = PdfUnicodeSource.Unresolved;
         if (Type3 != null)

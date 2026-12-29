@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using FreeSlate;
 
 // Comments as a request describes them, and as a document has them.
@@ -101,6 +102,12 @@ internal static class CommentCheck
             var all = session.Document.Comments(step.At);
             return step.Index < 0 ? all[^-step.Index] : all.First(c => c.Index == step.Index);
         }
+        void Counted(int count)
+        {
+            if (step.Most != 0 && count != step.Most) throw new InvalidDataException($"Expected {step.Most} places and not {count}.");
+        }
+        // One of the patterns that come along, or an own one.
+        static Regex Pattern(string text) => typeof(PdfTextPatterns).GetProperty(text)?.GetValue(null) as Regex ?? new(text);
         switch (step.Do)
         {
             case "author": session.Author = step.Text!; break;
@@ -127,7 +134,15 @@ internal static class CommentCheck
             case "check": session.CheckComment(Chosen(),step.By != 0); break;
             case "mark":
                 if (step.Last > 0) session.MarkText(step.At,new PdfTextRange(step.First,step.Last),step.Comment?.New());
+                else if (step.Name != null) Counted(session.MarkText(Pattern(step.Name),step.Comment?.New(),step.Pages).Count);
                 else session.MarkText(step.Text!,step.Comment?.New(),step.By != 0,step.Pages);
+                break;
+            case "apply": Counted(session.ApplyRedactions(step.Pages ?? [])); break;
+            case "redact":
+                var look = (PdfRedactionMark?)step.Comment?.New();
+                if (step.Text != null) Counted(session.RedactText(step.Text,look,step.By != 0,step.Pages));
+                else if (step.Name != null) Counted(session.RedactText(Pattern(step.Name),look,step.Pages));
+                else session.Redact(step.At,step.Several?.Select(n => (PdfRedactionMark)n.New()).ToArray() ?? [look!]);
                 break;
             case "suggest": session.SuggestText(step.At,new(step.First,step.Last),step.Text!); break;
             default: return false;

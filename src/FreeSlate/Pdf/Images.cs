@@ -85,6 +85,11 @@ sealed partial class Interpreter
 
     void Image(State s, Dict d, Dict resources)
     {
+        if (Trace != null)
+        {
+            TraceImage(s, d, resources);
+            return;
+        }
         if (!file.DataAvailable(d))
         {
             file.Warnings.Add("External PDF stream data is unavailable.");

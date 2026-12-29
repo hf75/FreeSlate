@@ -320,13 +320,19 @@ public sealed partial class PdfDocument
 
         internal void DeleteControls(IReadOnlySet<Reference> gone)
         {
-            var removal = new PageRemoval(document,objects,[],token);
             for (int number = 1; number <= document.PageCount; number++)
             {
                 var items = document.file.Array(document.Page(number).Page.Get("Annots"));
                 var places = Enumerable.Range(0,items.Length).Where(i => items[i] is Reference r && gone.Contains(objects.Final(r))).ToHashSet();
                 if (places.Count != 0) Take(number,places);
             }
+            FinishControls(gone);
+        }
+
+        /// <summary>Take the boxes out of the form as well that have been taken out of the pages.</summary>
+        internal void FinishControls(IReadOnlySet<Reference> gone)
+        {
+            var removal = new PageRemoval(document,objects,[],token);
             Finish(() => removal.TakeFields(gone));
             removal.ForgetFields();
             var form = objects.Dictionary(objects.Dictionary(Catalog)!.Get("AcroForm"));

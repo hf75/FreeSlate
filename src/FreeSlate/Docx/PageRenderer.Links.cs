@@ -96,10 +96,10 @@ public sealed partial class PageRenderer
             else if (inline is DrawingInline { Link: { Length: > 0 } linked })
                 (targets ??= [])[at] = linked;
             // A mark of its own (w:customMarkFollows) is the rest of the run.
-            else if (marked.Run != null && inline.Xml?.Parent == marked.Run)
+            else if (marked is { Run: not null, Place: { } place } && inline.Xml?.Parent == marked.Run)
             {
                 for (var i = 0; i < ParagraphText.Length(inline); i++)
-                    targets![at + i] = marked.Place;
+                    targets![at + i] = place;
             }
             at += ParagraphText.Length(inline);
         }

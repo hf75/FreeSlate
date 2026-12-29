@@ -5,8 +5,8 @@ namespace FreeSlate.Pdf;
 // ISO 32000-1, 7.4. Filters run in dictionary order, each with its own parameters.
 sealed partial class PdfFile
 {
-    readonly Dictionary<Dict, byte[]> decoded = [];
-    readonly Dictionary<Dict, byte[]> compressedImages = [];
+    Dictionary<Dict, byte[]> decoded = [];
+    Dictionary<Dict, byte[]> compressedImages = [];
 
     // Keep an encoded terminal image only for the image consumer. A stream
     // requested as bytes must traverse the whole chain, even if a different
@@ -18,6 +18,20 @@ sealed partial class PdfFile
         var filter = FilterNames(stream);
         string last = Name(filter is object?[] items ? items.LastOrDefault() : filter);
         return DecodeCore(stream, last is "DCTDecode" or "DCT" or "JPXDecode" or "JBIG2Decode");
+    }
+
+    // One of many parts of a task that goes over a whole document. It gets the budget of a document for itself, and
+    // what was decoded for it is forgotten afterwards.
+    internal IDisposable Part()
+    {
+        var part = new DecodedPart(this, decoded, compressedImages, remaining);
+        (decoded, compressedImages, remaining) = ([], [], Budget);
+        return part;
+    }
+
+    sealed class DecodedPart(PdfFile file, Dictionary<Dict, byte[]> decoded, Dictionary<Dict, byte[]> images, long remaining) : IDisposable
+    {
+        public void Dispose() => (file.decoded, file.compressedImages, file.remaining) = (decoded, images, remaining);
     }
 
     byte[] DecodeCore(Dict stream, bool retainCodec, bool bypassCache = false)

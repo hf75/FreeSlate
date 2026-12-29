@@ -165,9 +165,10 @@ sealed partial class Interpreter
                 if ((x == r || y == t) && file.Num(d.Get("PatternType")) == 1)
                     clip = clip with { PatternBoundary = (x,y,r-x,t-y) };
                 child = Clip(child, [clip]);
+                if (Trace != null) child.ClipBox = ContentTrace.Common(child.ClipBox, ContentTrace.Mapped(child.Ctm, (x, y, r, t)));
             }
             Execute(file.Decode(d), child, local, d, kind: maskSource ? "SoftMask" : kind, brush: brush);
-            if (members != null)
+            if (members != null && Trace == null)
             {
                 if (child.Knockout) members = KnockOut(members);
                 members = ConvertMembers(members,blending,parent,child.Ctm,file.Rectangle(d.Get("BBox")),s);

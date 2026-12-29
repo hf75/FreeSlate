@@ -20,7 +20,7 @@ from test_timestamp_policy import OfflineTrust
 PENDING = ("ReaderWarning", "Limitation")  # A mark for redaction says that nothing has been removed yet.
 
 
-def sheet(rotation=0, unit=1, modern=False, box=(0, 0, 240, 340), content=b"", extra=None, entries=b"", catalog=b""):
+def sheet(rotation=0, unit=1, modern=False, box=(0, 0, 240, 340), content=b"", extra=None, entries=b"", catalog=b"", resources=b""):
     """A page that is 240 points wide and 340 high as it is shown. Its font has letters that are six points wide."""
     x, y, w, h = box
     if rotation % 180:
@@ -29,12 +29,17 @@ def sheet(rotation=0, unit=1, modern=False, box=(0, 0, 240, 340), content=b"", e
     parts = {
         "root": b"<< /Type /Catalog /Pages @pages " + catalog + b" >>",
         "pages": b"<< /Type /Pages /Kids [@page] /Count 1 >>",
-        "page": b"<< /Type /Page /Parent @pages /MediaBox " + size + b" /Rotate %d /UserUnit %g /Resources << /Font << /F @font >> >> /Contents @content " % (rotation, unit) +
+        "page": b"<< /Type /Page /Parent @pages /MediaBox " + size + b" /Rotate %d /UserUnit %g /Resources << %s >> /Contents @content " % (rotation, unit, resourced(resources)) +
                 entries + b" >>",
         "font": b"<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>",
         "content": core.stream(content)}
     parts.update(extra or {})
     return build(parts, modern)
+
+
+def resourced(entries):
+    """The resources of the page with its font among them."""
+    return entries.replace(b"/Font <<", b"/Font << /F @font", 1) if b"/Font <<" in entries else b"/Font << /F @font >> " + entries
 
 
 # One of each kind, with the values that have to be read again.

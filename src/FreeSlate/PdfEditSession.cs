@@ -200,7 +200,8 @@ public sealed partial class PdfEditSession : IDisposable
     }
 
     // One step. A plan without a change makes none.
-    void Step(string name,Action<PdfDocument,ObjectPlan> change)
+    /// <param name="forget">Whether nothing of what the step changes may stay in the file, so that it begins new bytes.</param>
+    void Step(string name,Action<PdfDocument,ObjectPlan> change,bool forget = false)
     {
         ObjectDisposedException.ThrowIf(disposed,this);
         CancellationToken.ThrowIfCancellationRequested();
@@ -208,7 +209,7 @@ public sealed partial class PdfEditSession : IDisposable
         change(document,plan);
         if (plan.Empty && plan.NewInfo == null) return;
         // A step that brings very much, or one after very many others, begins new bytes instead of continuing the old ones.
-        bool whole = !document.IsSigned && (document.Source.HasLongHistory || plan.Added.Count > 200_000 ||
+        bool whole = forget || !document.IsSigned && (document.Source.HasLongHistory || plan.Added.Count > 200_000 ||
             plan.Added.Sum(a => (a as Dict)?.Stream?.LongLength ?? 0) > 64L << 20);
         var bytes = whole ? document.Consolidated(plan,CancellationToken) : document.Appended(plan,CancellationToken);
         var next = document.Next(bytes);
