@@ -111,6 +111,19 @@ public sealed partial class OdfDatabaseSteps
             Is("its picture lies in the document", Convert.ToHexString(Picture), Convert.ToHexString(package.Read("Pictures/Database1.png")));
         using var text = data.Forms[0].OpenText();
         Is("opened it is a text", "A form", Lines(text).First());
+        // The signs of numbers are those of the workbook's language, whatever language the thread speaks.
+        var speaks = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+            data.Book.Culture = Culture.Get("en-US");
+            using var english = data.Forms[1].OpenText();
+            Is("a field in the language of the workbook", (true, "de-DE"), (string.Join('|', Pieces(english).SelectMany(p => p).Select(t => t.Text)).Contains("1234.50", StringComparison.Ordinal), CultureInfo.CurrentCulture.Name));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = speaks;
+        }
 
         // How a table is shown goes for the fields of its columns, through queries and statements alike.
         const string Looks = "<db:queries><db:query db:name=\"All\" db:command=\"SELECT &quot;Amount&quot; AS &quot;A&quot;, &quot;Day&quot; FROM &quot;Sales&quot;\"/></db:queries><db:table-representations><db:table-representation db:name=\"Sales\"><db:columns><db:column db:name=\"Amount\" db:style-name=\"formsum\"/><db:column db:name=\"Day\" db:style-name=\"formday\"/></db:columns></db:table-representation></db:table-representations>";

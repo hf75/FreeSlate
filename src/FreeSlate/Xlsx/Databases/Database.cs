@@ -31,7 +31,21 @@ public sealed class Database
     }
 
     /// <summary>A form or a report as the text it is, in the language of the workbook.</summary>
-    internal WordDocument Text(byte[] document, FontLocator? fonts)
+    internal WordDocument Text(byte[] document, FontLocator? fonts) => Speaking(culture => WordDocument.Open(document, fonts: fonts, culture: culture));
+
+    /// <summary>A form or a report as the workbook it is, in the language of this one.</summary>
+    internal Workbook Sheet(byte[] document, FontLocator? fonts)
+    {
+        var made = Speaking(_ => Workbook.Open(document, fonts: fonts));
+        made.Culture = book.Culture;
+        return made;
+    }
+
+    /// <summary>
+    /// Opens a document in the language of the workbook. What the fields of a form show is written while it is opened, with the signs the thread's
+    /// language has for numbers and days: for so long that is the workbook's one.
+    /// </summary>
+    T Speaking<T>(Func<CultureInfo?, T> open)
     {
         CultureInfo? culture = null;
         try
@@ -42,15 +56,16 @@ public sealed class Database
         {
             // A runtime without the data of languages has its own one only.
         }
-        return WordDocument.Open(document, fonts: fonts, culture: culture);
-    }
-
-    /// <summary>A form or a report as the workbook it is, in the language of this one.</summary>
-    internal Workbook Sheet(byte[] document, FontLocator? fonts)
-    {
-        var made = Workbook.Open(document, fonts: fonts);
-        made.Culture = book.Culture;
-        return made;
+        var before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = culture ?? before;
+            return open(culture);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
     }
 
     internal OdfDatabase Said => said;
