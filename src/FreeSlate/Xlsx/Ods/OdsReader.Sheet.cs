@@ -235,11 +235,13 @@ sealed partial class OdsReader
                 data.Append("<row r=\"").Append((r + 1).ToString(CultureInfo.InvariantCulture)).Append('"');
                 if (rowFormat >= 0)
                     data.Append(" s=\"").Append(rowFormat.ToString(CultureInfo.InvariantCulture)).Append("\" customFormat=\"1\"");
-                // Said also where all rows have it; rows that follow what they hold are given one only where they hold nothing.
+                // Said also where all rows have it; rows that follow what they hold are given one only where they hold nothing: what the
+                // default font needs, or for a format of the row's own what Excel or we found that its letters need. In files of other
+                // programs these are fitted anew, as Excel does (measured: 18 points for letters of 14, whatever the file says).
                 if (!follows)
                     data.Append(" ht=\"").Append(Number(said)).Append("\" customHeight=\"1\"");
-                else if (cells.Length == 0 && !usual)
-                    data.Append(" ht=\"").Append(Number(layout.RowHeight)).Append('"');
+                else if (cells.Length == 0 && !usual && (rowFormat < 0 || ByExcel || Ours))
+                    data.Append(" ht=\"").Append(Number(rowFormat < 0 ? layout.RowHeight : said)).Append('"');
                 else
                     sheet.Follows |= !follow;
                 if (rowHidden)
@@ -621,8 +623,9 @@ sealed partial class OdsReader
         if (cell.Formula is { } written && !cell.Covered)
         {
             formula = OdsFormulas.Read(written, renamed, written.Contains('\'') ? Labelled : null);
-            // An error typed into a cell is written as the formula of it (see the writer).
-            if (cell is { ValueType: "error", Matrix: false } && formula is ['#', ..] && CellErrors.TryParse(formula, out _))
+            // An error typed into a cell is written as the formula of it, its type beside it (see the writer). Excel writes both
+            // without that and reads both as formulas.
+            if (cell is { ValueType: "error", ExtType: "error", Matrix: false } && formula is ['#', ..] && CellErrors.TryParse(formula, out _))
                 formula = null;
             if (formula != null && cell.Matrix && column == cell.First)
             {

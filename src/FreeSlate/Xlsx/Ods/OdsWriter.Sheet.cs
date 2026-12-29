@@ -586,7 +586,8 @@ sealed partial class OdsWriter
     bool Content(Sheet sheet, int r, int c, in Cell cell, int format, string type, Special? fastened)
     {
         var of = sheet.Of;
-        var formula = cell.Formula is { } own && FormulaText.Parts(own) is { } parts ? OdsFormulaWriter.Write(book, of, parts, r, c) : null;
+        var parts = cell.Formula is { } own ? FormulaText.Parts(own) : null;
+        var formula = parts != null ? OdsFormulaWriter.Write(book, of, parts, r, c) : null;
         if (formula != null)
         {
             line.Attr("table:formula", "of:=" + formula);
@@ -611,7 +612,10 @@ sealed partial class OdsWriter
             case ValueKind.Error:
                 // The newer errors are #VALUE! there, as entities and pictures are (measured: #CALC!, #FIELD!, #BLOCKED!).
                 var error = value.IsRichError ? CellError.Value : value.Error;
-                line.Attr("office:value-type", "error").Attr("office:string-value", error.Text()).Attr("calcext:value-type", "error");
+                line.Attr("office:value-type", "error").Attr("office:string-value", error.Text());
+                // A formula that is nothing but an error (=#REF!, of cells deleted since) stands without the error's type, as Excel writes it: so it is told from one typed in.
+                if (formula == null || parts?.Root is not ErrorNode)
+                    line.Attr("calcext:value-type", "error");
                 text = culture.ErrorText(error);
                 break;
             case ValueKind.Text:

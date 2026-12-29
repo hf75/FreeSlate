@@ -28,6 +28,8 @@ public sealed class OdfSheetSteps : SmallSteps
         Given();
         Sparks();
         Newer();
+        Errors();
+        Rows();
         Hostile();
     }
 
@@ -315,6 +317,49 @@ public sealed class OdfSheetSteps : SmallSteps
         Is("newer charts: a picture and a chart", "Picture 100 50 300 180 | Chart 100 250 300 180",
             string.Join(" | ", back.Sheets[0].Drawings.Select(d => FormattableString.Invariant($"{d.Kind} {d.Left:0} {d.Top:0} {d.Width:0} {d.Height:0}"))));
         Is("newer charts: drawn", true, back.Sheets[0].Drawings.First().Picture is { Length: > 2000 });
+    }
+
+    /// <summary>
+    /// An error typed into a cell is written as a formula, without which LibreOffice passes over it; a formula that is nothing but an
+    /// error (=#REF!, of cells deleted since) stays one. Excel writes both as formulas and reads them so.
+    /// </summary>
+    void Errors()
+    {
+        static string Told(Workbook book) => string.Join(", ", Enumerable.Range(0, 4).Select(r => (book.Sheets[0].Formula(r, 0) ?? "typed") + " " + CellErrors.Text(book.Sheets[0][r, 0].Error)));
+        using var book = Workbook.Create("S");
+        var sheet = book.Sheets[0];
+        sheet[0, 0] = CellValue.From(CellError.NotAvailable);
+        sheet.SetFormula(1, 0, "=#DIV/0!");
+        sheet.SetFormula(2, 0, "=#REF!");
+        sheet.SetFormula(3, 0, "=#REF!+1");
+        book.Calculate();
+        const string wanted = "typed #N/A, =#DIV/0! #DIV/0!, =#REF! #REF!, =#REF!+1 #REF!";
+        Is("errors: before", wanted, Told(book));
+        using var back = Again(book);
+        Is("errors: typed ones and formulas", wanted, Told(back));
+        using var twice = Again(back);
+        Is("errors: saved twice", wanted, Told(twice));
+        static string Cell(string error) => $"<table:table-row><table:table-cell office:value-type=\"error\" office:string-value=\"{error}\" table:formula=\"of:={error}\"><text:p>{error}</text:p></table:table-cell></table:table-row>";
+        using var excels = Workbook.Open(Flat("", Cell("#VALUE!") + Cell("#N/A") + Cell("#REF!") + Cell("#NUM!")));
+        Is("errors: as Excel writes them", "=#VALUE! #VALUE!, =#N/A #N/A, =#REF! #REF!, =#NUM! #NUM!", Told(excels));
+    }
+
+    /// <summary>A row without cells, but with a format in large letters, is as high as these need.</summary>
+    void Rows()
+    {
+        static string Heights(Workbook book) => string.Join(", ", Enumerable.Range(0, 5).Select(r => book.Sheets[0].RowHeight(r)));
+        // With a column in larger letters the sheet's rows have another height than the default font needs.
+        foreach (var column in new[] { 11, 14 })
+        {
+            using var book = Workbook.Create("S");
+            var sheet = book.Sheets[0];
+            sheet[0, 0] = "usual letters";
+            sheet.Format("B:B", new FormatChange { FontSize = column });
+            sheet.Format("4:4", new FormatChange { FontSize = 24 });
+            using var back = Again(book);
+            Is($"rows: an empty one in large letters beside {column} is higher", true, sheet.RowHeight(3) > 1.5 * sheet.RowHeight(4));
+            Is($"rows: and stays it beside {column}", Heights(book), Heights(back));
+        }
     }
 
     /// <summary>Thousands of controls, and controls that are none.</summary>
