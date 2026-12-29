@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Odf;
@@ -27,6 +28,7 @@ public sealed class OdfSteps : SmallSteps
         Flat();
         Texts(folder);
         Decks(folder);
+        Kept(folder);
         Alone(folder);
         Formulas();
         Deep();
@@ -181,6 +183,116 @@ public sealed class OdfSteps : SmallSteps
             }
             Refused<NotSupportedException>("a deck of texts as a chart", () => deck.Save(Path.Combine(folder, "deck.odc")));
         }
+    }
+
+    // ---------------------------------------------------------------- saving into the file that was read
+
+    /// <summary>A file with much in it the engine knows nothing of: scripts, settings, styles nobody uses, entries of its own.</summary>
+    static byte[] Rich(string kind, string styles, string body)
+    {
+        var writer = new OdfPackageWriter("application/vnd.oasis.opendocument." + kind);
+        void Part(string name, string root, string inside) =>
+            writer.Add(name, "text/xml", Encoding.UTF8.GetBytes($"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<office:{root} {Declared} xmlns:own=\"urn:some:program\" own:mark=\"7\">{inside}</office:{root}>"));
+        Part("content.xml", "document-content", "<office:scripts><office:script own:language=\"none\">do nothing</office:script></office:scripts>"
+            + $"<office:automatic-styles><style:style style:name=\"Nobody\" style:family=\"paragraph\"><style:paragraph-properties own:odd=\"yes\" fo:margin-left=\"3mm\"/></style:style>{styles}</office:automatic-styles>"
+            + $"<office:body><office:{kind}>{body}</office:{kind}></office:body>");
+        Part("styles.xml", "document-styles", "<office:styles><style:style style:name=\"Standard\" style:family=\"paragraph\"/><style:style style:name=\"Unused\" style:family=\"paragraph\"><style:text-properties fo:color=\"#123456\"/></style:style></office:styles>"
+            + "<office:automatic-styles><style:page-layout style:name=\"P\"><style:page-layout-properties fo:page-width=\"20cm\" fo:page-height=\"15cm\" fo:margin-left=\"1cm\" fo:margin-right=\"1cm\" fo:margin-top=\"1cm\" fo:margin-bottom=\"1cm\"/></style:page-layout></office:automatic-styles>"
+            + "<office:master-styles><style:master-page style:name=\"Standard\" style:page-layout-name=\"P\"/></office:master-styles>");
+        writer.Add("Basic/Standard/Module1.xml", "text/xml", "<module>Sub Main : End Sub</module>"u8.ToArray());
+        writer.Add("Thumbnails/thumbnail.png", "image/png", [1, 2, 3, 4, 5]);
+        writer.Add("Something/else.bin", "", [.. Enumerable.Range(0, 200).Select(i => (byte)i)]);
+        return writer.ToArray();
+    }
+
+    /// <summary>What two packages hold otherwise: the names of the entries, and of content.xml the pieces between the letters that are the same before and behind.</summary>
+    static string Otherwise(byte[] before, byte[] after)
+    {
+        static Dictionary<string, byte[]> Entries(byte[] file)
+        {
+            using var zip = new ZipArchive(new MemoryStream(file));
+            return zip.Entries.ToDictionary(e => e.FullName, e =>
+            {
+                using var stream = e.Open();
+                var copy = new MemoryStream();
+                stream.CopyTo(copy);
+                return copy.ToArray();
+            });
+        }
+        var (old, now) = (Entries(before), Entries(after));
+        // The small picture of the first page shows what was: it goes, and out of the list of the entries.
+        var said = old.Keys.Union(now.Keys).Where(n => n is not ("Thumbnails/thumbnail.png" or "META-INF/manifest.xml") && (!old.TryGetValue(n, out var a) || !now.TryGetValue(n, out var b) || !a.AsSpan().SequenceEqual(b))).ToList();
+        if (!said.Contains("content.xml"))
+            return string.Join(",", said);
+        // The root may declare more prefixes than it did.
+        string Inside(Dictionary<string, byte[]> entries) =>
+            string.Concat(XDocument.Parse(Encoding.UTF8.GetString(entries["content.xml"]), LoadOptions.PreserveWhitespace).Root!.Nodes().Select(n => n.ToString(SaveOptions.DisableFormatting)));
+        var (one, other) = (Inside(old), Inside(now));
+        var start = one.AsSpan().CommonPrefixLength(other);
+        var end = 0;
+        while (end < Math.Min(one.Length, other.Length) - start && one[^(end + 1)] == other[^(end + 1)])
+            end++;
+        return $"{string.Join(",", said)}: {one[start..^end]} -> {other[start..^end]}";
+    }
+
+    /// <summary>A file that was read and saved again: the same bytes where nothing was changed, and else only what was changed.</summary>
+    void Kept(string folder)
+    {
+        string To(string name) => Path.Combine(folder, "kept-" + name);
+        var file = Rich("text", "", "<text:p text:style-name=\"Standard\" own:id=\"a\">One <text:span own:why=\"so\">two</text:span> three</text:p><own:thing own:size=\"9\"/><text:p>four five</text:p><text:p>six</text:p>");
+        using (var document = WordDocument.Open(file))
+        {
+            document.Save(To("same.odt"));
+            Is("a text saved as it was", true, file.AsSpan().SequenceEqual(File.ReadAllBytes(To("same.odt"))));
+            var second = document.Next(document.Beginning!.Value)!.Value;
+            document.Replace(second, 5, 4, "changed");
+            document.Save(To("word.odt"));
+            Is("a word of a text changed", "content.xml: five -> changed", Otherwise(file, File.ReadAllBytes(To("word.odt"))));
+            document.Replace(document.Beginning!.Value, 0, 3, "The first");
+            document.Save(To("words.fodt"));
+            using var flat = WordDocument.Open(To("words.fodt"));
+            Is("saved as a flat file", "The first two three|four changed|six", Said(flat));
+            Is("the scripts are in it", true, File.ReadAllText(To("words.fodt")).Contains("do nothing", StringComparison.Ordinal));
+            // LibreOffice takes a package for a broken one whose manifest names another version than its content.
+            using (var older = WordDocument.Open(Encoding.UTF8.GetBytes(Regex.Replace(File.ReadAllText(To("words.fodt")), "office:version=\"[^\"]*\"", "office:version=\"1.2\""))))
+            {
+                older.Replace(older.Beginning!.Value, 0, 3, "All");
+                older.Save(To("older.odt"));
+                using var package = ZipFile.OpenRead(To("older.odt"));
+                Is("the version a package names", "1.2", string.Join(" ", new[] { "META-INF/manifest.xml", "content.xml", "styles.xml" }.SelectMany(name =>
+                {
+                    using var reader = new StreamReader(package.GetEntry(name)!.Open());
+                    return Regex.Matches(reader.ReadToEnd(), "(?:manifest|office):version=\"([^\"]*)\"").Select(m => m.Groups[1].Value);
+                }).Distinct()));
+            }
+            document.Save(To("secret.odt"), "a secret");
+            using var secret = WordDocument.Open(To("secret.odt"), "a secret");
+            Is("saved with a password", "The first two three|four changed|six", Said(secret));
+        }
+        file = Rich("presentation", "", "<draw:page draw:name=\"p1\" draw:master-page-name=\"Standard\" own:id=\"b\"><draw:rect svg:x=\"1cm\" svg:y=\"1cm\" svg:width=\"5cm\" svg:height=\"2cm\" own:kind=\"box\"><text:p>One two</text:p></draw:rect>"
+            + "<draw:rect svg:x=\"1cm\" svg:y=\"5cm\" svg:width=\"5cm\" svg:height=\"2cm\"><text:p>three</text:p></draw:rect></draw:page>");
+        using (var deck = PresentationDocument.Open(file))
+        {
+            deck.Save(To("same.odp"));
+            Is("a presentation saved as it was", true, file.AsSpan().SequenceEqual(File.ReadAllBytes(To("same.odp"))));
+            deck.Replace(deck.Slides[0].Bodies[0].Paragraphs[0], 4, 3, "changed");
+            deck.Save(To("word.odp"));
+            Is("a word of a slide changed", "content.xml: two -> changed", Otherwise(file, File.ReadAllBytes(To("word.odp"))));
+        }
+        file = Rich("spreadsheet", "", "<table:table table:name=\"One\" own:id=\"c\"><table:table-column table:number-columns-repeated=\"3\"/>"
+            + "<table:table-row><table:table-cell office:value-type=\"float\" office:value=\"1\" own:why=\"so\"><text:p>1</text:p></table:table-cell><table:table-cell office:value-type=\"string\"><text:p>two</text:p></table:table-cell><table:table-cell/></table:table-row>"
+            + "<table:table-row table:number-rows-repeated=\"4\"><table:table-cell office:value-type=\"float\" office:value=\"3\"><text:p>3</text:p></table:table-cell><table:table-cell table:number-columns-repeated=\"2\"/></table:table-row></table:table><own:thing/>");
+        var book = Workbook.Open(file);
+        book.Save(To("same.ods"));
+        Is("a workbook saved as it was", true, file.AsSpan().SequenceEqual(File.ReadAllBytes(To("same.ods"))));
+        book.Sheets[0].SetValue(0, 1, CellValue.From("changed"));
+        book.Save(To("word.ods"));
+        Is("a word in a cell changed", "content.xml: two -> changed", Otherwise(file, File.ReadAllBytes(To("word.ods"))));
+        book.Sheets[0].SetValue(3, 0, CellValue.From(30.0));
+        book.Save(To("row.ods"));
+        var again = Workbook.Open(To("row.ods"));
+        Is("one of repeated rows changed", "1,changed|3,|3,|30,|3,", Shown(again.Sheets[0]));
+        Is("the others are repeated still", "content.xml", Otherwise(file, File.ReadAllBytes(To("row.ods"))).Split(':')[0]);
     }
 
     // ---------------------------------------------------------------- a chart, a picture, a formula alone

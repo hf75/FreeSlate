@@ -60,6 +60,9 @@ sealed class ChangeRecords(Workbook book, XNamespace main, Func<Worksheet, int> 
         return first + ":" + last;
     }
 
+    /// <summary>What a cell held that was lost with a change, for the record of that one.</summary>
+    public XElement Held(Worksheet sheet, LoggedCell cell) => new(main + "rcc", new XAttribute("rId", "0"), new XAttribute("sId", number(sheet)), cell.Element(main + "nc"));
+
     /// <summary>What a line that is taken out takes along, for the record of it: the references it takes cells from, its format, its cells with their contents and formats.</summary>
     public IEnumerable<XElement> Taken(LineEdit edit)
     {

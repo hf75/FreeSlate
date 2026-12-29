@@ -127,8 +127,11 @@ sealed partial class OdfMerge
                         if (side == after && (!owners.TryGetValue(numbers, out var known) || !Untouched(known) && Untouched(element)))
                             owners[numbers] = element;
                     }
-                    if ((string?)element.Attribute(OdfNs.Xml + "id") is { } id)
+                    var id = (string?)element.Attribute(OdfNs.Xml + "id");
+                    if (id != null)
                         side.Ids.TryAdd(id, element);
+                    if (side == original)
+                        usedIds.UnionWith(new[] { id, (string?)element.Attribute(Text("id")), (string?)element.Attribute(Draw("id")) }.OfType<string>());
                     if (element.Name == Text("note") && (string?)element.Attribute(Text("id")) is { } noted)
                         side.Notes.TryAdd(noted, element);
                     else if (element.Name == Office("annotation") && (string?)element.Attribute(Office("name")) is { } said)
@@ -195,8 +198,10 @@ sealed partial class OdfMerge
             var anew = write(now);
             using var first = OdfPackage.Open(write(was));
             using var second = OdfPackage.Open(anew);
-            whole = new OdfMerge(package, first, second).Merged();
-            Compare(whole, now, anew);
+            var merge = new OdfMerge(package, first, second);
+            var counted = kind is OdfKind.Presentation or OdfKind.Drawing && new[] { merge.original.Content, merge.original.Styles }.Any(p => p.Descendants(Text("page-count")).Any());
+            whole = merge.Merged();
+            Compare(whole, now, anew, counted);
         }
         return Given(whole, type, template, flat, password);
     }

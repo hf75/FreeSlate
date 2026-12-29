@@ -325,6 +325,8 @@ sealed partial class OdtWriter
 
         void Run(XElement r, Line line)
         {
+            if (signs.Contains(r))
+                return;
             var properties = r.Child("rPr");
             var (format, said) = writer.LooksOf(line.StyleId, properties, tableRun);
             var character = properties.Child("rStyle").Val();

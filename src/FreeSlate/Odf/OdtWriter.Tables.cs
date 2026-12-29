@@ -32,7 +32,15 @@ sealed partial class OdtWriter
             var format = model.Format;
             var rows = model.Rows.Where(r => !r.Format.Hidden && r.Cells.Count > 0).ToList();
             if (rows.Count == 0)
+            {
+                // A table nothing is seen of is a hidden part of the text.
+                var unseen = new XElement(tbl);
+                unseen.Descendants(W + "hidden").Where(e => e.Parent!.Name == W + "trPr").ToList().ForEach(e => e.Remove());
+                unseen.Descendants(W + "vanish").ToList().ForEach(e => e.Remove());
+                if (unseen.Elements(W + "tr").Any(r => r.Elements(W + "tc").Any()))
+                    Hide([unseen]);
                 return;
+            }
             if (format.Floating == null && Kind != FlowKind.Cell && FrameOf(tbl) is { } around)
                 format.Floating = writer.reader.Floating(around);
             // In notes, comments and boxes a table stands in the text whatever it says.

@@ -493,7 +493,7 @@ sealed partial class OdfMerge
             var number = original.Ids.Count;
             do
                 free = "control" + Say(++number);
-            while (original.Ids.ContainsKey(free) || !newIds.Add(free));
+            while (usedIds.Contains(free) || !newIds.Add(free));
             made.SetAttributeValue(Form("id"), free);
             made.SetAttributeValue(OdfNs.Xml + "id", free);
             form.Add(made);
@@ -743,7 +743,7 @@ sealed partial class OdfMerge
         if (mine == null)
         {
             // The file says nothing of its tables: it does where that is not as it was.
-            if (XNode.DeepEquals(was.Parent, now.Parent) || after.Settings is not { } said)
+            if (!asksSettings && XNode.DeepEquals(was.Parent, now.Parent) || after.Settings is not { } said)
                 return;
             if (original.Settings is not { } root)
             {

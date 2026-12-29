@@ -111,6 +111,11 @@ sealed partial class OdtWriter
                 return;
             foreach (var mark in told.Select(p => p.Child("pPr").Child("rPr")))
                 mark?.Elements(W + "vanish").Remove();
+            Hide(told);
+        }
+
+        void Hide(List<XElement> told)
+        {
             var inner = new Flow(writer, Part, FlowKind.Frame, Width, this);
             inner.Walk(told);
             inner.Finish();

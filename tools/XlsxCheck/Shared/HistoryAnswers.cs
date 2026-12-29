@@ -72,7 +72,7 @@ public static partial class HistoryAnswers
     }
 
     /// <summary>What two lists of facts differ in, a line each; nothing where they say the same in the same order.</summary>
-    /// <param name="otherwise">What is wanted of the engine in place of Excel's facts of the same beginning, up to the tab, one after the other; "- text" for facts that are not wanted at all, "+ text" behind it for one in their place.</param>
+    /// <param name="otherwise">What is wanted of the engine in place of Excel's facts of the same beginning, up to the tab, one after the other; "- text" for facts that are not wanted at all, "-1 text" for the first of them, "+ text" behind it for one in their place.</param>
     /// <param name="lost">Whether the references a change took cells from are held against each other too: not where changes were taken back, for these say what the cells show anyway.</param>
     public static string Difference(IReadOnlyList<string> excel, IReadOnlyList<string> given, IReadOnlyList<string> otherwise, bool lost)
     {
@@ -85,6 +85,13 @@ public static partial class HistoryAnswers
             {
                 place = wanted.FindIndex(f => f.StartsWith(other[2..], StringComparison.Ordinal));
                 wanted.RemoveAll(f => f.StartsWith(other[2..], StringComparison.Ordinal));
+                continue;
+            }
+            if (other.StartsWith("-1 ", StringComparison.Ordinal))
+            {
+                place = wanted.FindIndex(f => f.StartsWith(other[3..], StringComparison.Ordinal));
+                if (place >= 0)
+                    wanted.RemoveAt(place);
                 continue;
             }
             if (other.StartsWith("+ ", StringComparison.Ordinal))
@@ -123,14 +130,25 @@ public static partial class HistoryAnswers
     /// <summary>
     /// The facts without what the engine does not write: changes of formats and notes and names that belong to a view, which have no number,
     /// with the saves that have no others. Formats are not held against each other (Excel writes out all of a font), only whether there are
-    /// any: the cells say what comes back. A number is the same with fifteen digits and with seventeen.
+    /// any: the cells say what comes back. A number is the same with fifteen digits and with seventeen. Of the format of a line that comes back
+    /// Excel says it holds for the cells that were there before; those of others that wait for the line it says twice.
     /// </summary>
-    static List<string> Comparable(IReadOnlyList<string> facts, bool lost) =>
+    static List<string> Comparable(IReadOnlyList<string> facts, bool lost)
+    {
+        var said = Said(facts, lost);
+        return [.. said.Where((f, i) => i == 0 || f != said[i - 1] || !f.StartsWith("log   <rcc rId=\"0\"", StringComparison.Ordinal))];
+    }
+
+    [GeneratedRegex("(?<=^log   <rfmt sheetId=\"[0-9]+\" xfDxf=\"1\" sqref=\")(?:[A-Z]+([0-9]+):[A-Z]+\\1|([A-Z]+)[0-9]+:\\2[0-9]+)(?=\")")]
+    private static partial Regex Line();
+
+    static List<string> Said(IReadOnlyList<string> facts, bool lost) =>
     [
         .. facts.Where(f => !(f.StartsWith("save ", StringComparison.Ordinal) && !f.Contains(" minRId=", StringComparison.Ordinal))
                 && !(f.StartsWith("log <", StringComparison.Ordinal) && (f[5..].StartsWith("rfmt ", StringComparison.Ordinal) || f[5..].StartsWith("rcmt ", StringComparison.Ordinal) || f[5..].StartsWith("rdn rId=\"0\"", StringComparison.Ordinal)))
                 && (lost || !f.StartsWith("log   <undo ", StringComparison.Ordinal)))
-            .Select(f => f.StartsWith("log ", StringComparison.Ordinal) ? Number().Replace(Format().Replace(f, "<$1 />"), m => "<v>" + double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture).ToString("R", CultureInfo.InvariantCulture) + "</v>") : f),
+            .Select(f => f.StartsWith("log ", StringComparison.Ordinal) ? Number().Replace(Format().Replace(f, "<$1 />"), m => "<v>" + double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture).ToString("R", CultureInfo.InvariantCulture) + "</v>") : f)
+            .Select(f => Line().Replace(f, m => m.Groups[1].Value + m.Groups[2].Value)),
     ];
 
     [GeneratedRegex("<(odxf|ndxf|dxf)>.*?</\\1>")]

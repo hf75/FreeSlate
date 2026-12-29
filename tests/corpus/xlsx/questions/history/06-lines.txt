@@ -184,3 +184,207 @@ set A1 "first"
 set A2 "second"
 rename More Other
 ? list
+
+== cells moved, then the rows they came from gone one after the other
+by Ann
+move A4:B5 E8
+delete 4:4
+delete 4:4
+? reject
+! cell Data!C3\t=SUM(A4:A6)
+
+== cells moved, then the rows they went to gone one after the other
+by Ann
+move A4:B5 E8
+delete 8:8
+delete 8:8
+? reject
+! cell Data!C2\t=A5*2
+! cell More!A1\t=Data!A5+1
+
+== cells moved, then the lower row they came from gone first
+by Ann
+move A4:B5 E8
+delete 5:5
+delete 4:4
+? reject
+! cell Data!C3\t=SUM(A4:A6)
+
+== rows put in, then gone with those around them, one after the other
+by Ann
+insert 8:9
+delete 7:7
+delete 7:7
+delete 7:7
+delete 7:7
+delete 7:7
+? reject
+
+== rows put in, then gone with those around them at once
+by Ann
+insert 8:9
+delete 7:11
+? reject
+
+# From here on a row and a column cross that are both out. The cell where they do comes back with the later one of the two, also in Excel: that
+# is, if both are rejected at once. Which goes first is another thing then: once such a cell waits for its row or its column Excel goes on with the
+# second change, not with the last.
+
+== a column gone, then rows across it
+by Ann
+delete A:A
+delete 2:3
+? reject
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+
+== rows gone, then a column across them
+by Ann
+delete 2:3
+delete A:A
+? reject
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+! cell More!A1\t=Data!A5+1
+
+== a column gone, then rows across it put in
+by Ann
+delete A:A
+insert 2:3
+? reject
+! cell Data!C3\t=SUM(A4:A6)
+
+== cells moved away, then rows across where they went
+by Ann
+move A2:B4 F2
+delete 3:3
+delete F:F
+? reject
+! cell Data!C3\t=SUM(A4:A6)
+
+== a column gone, then rows apart
+by Ann
+delete A:A
+delete 2:2
+delete 5:5
+delete 7:7
+set D9 1
+? reject
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+
+== rows apart gone, then a column
+by Ann
+delete 2:2
+delete 5:5
+delete 7:7
+delete A:A
+set D9 1
+? reject
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+! cell More!A1\t=Data!A5+1
+
+== a row gone, then a column, then rows
+by Ann
+delete 2:2
+delete A:A
+delete 5:5
+delete 7:7
+? reject
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+! cell More!A1\t=Data!A5+1
+
+== rows and columns gone in turns
+by Ann
+delete 2:2
+delete A:A
+delete 5:5
+delete A:A
+set D8 1
+? reject
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+! cell More!A1\t=Data!A5+1
+
+== a column with nothing in it gone, then rows
+by Ann
+delete D:D
+delete 2:2
+delete 5:5
+delete 7:7
+? reject
+! cell Data!C3\t=SUM(A4:A6)
+
+== a cell, then a column gone, then rows
+by Ann
+set E1 1
+by Ben
+delete A:A
+delete 2:2
+delete 5:5
+delete 7:7
+? reject
+! cell Data!C3\t=SUM(A4:A6)
+
+== a column gone, then a row, nothing else that crosses
+by Ann
+delete A:A
+delete 2:2
+set D8 1
+set E9 2
+set E10 3
+? reject
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+
+== a column gone, then a row by another one
+by Ann
+delete A:A
+by Ben
+delete 2:2
+by Ann
+set D8 1
+set E9 2
+# Excel has forgotten the cell once the first rejection is done.
+? reject who=Ann ; reject who=Ben
+! cell Data!C2\t=SUM(A3:A5)
+! cell Data!A2\t3
+! cell Data!A2\t2
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+! -1 log   <rfmt sheetId="1" xfDxf="1" sqref="2"
+! + log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+! + log   <rfmt sheetId="1" xfDxf="1" sqref="2" start="0" length="0"><dxf /></rfmt>
+
+== moved onto cells whose row and column go
+by Ann
+move C2 A6
+delete 6:6
+delete A:A
+# Excel says of an area that it lost its edge to the cells moved onto it, though it did not.
+! -1 log   <undo index="65535" exp="area" dr="A4:A6"
+? reject
+! cell Data!C3\t=SUM(A4:A6)
+
+== a cell changed whose row and column go
+by Ann
+set A5 500
+by Ben
+delete 5:5
+delete A:A
+? reject
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+! cell More!A1\t=Data!A5+1
+
+== cells moved whose row and column go in part
+by Ann
+move A5:B6 F5
+by Ben
+delete 5:5
+delete F:F
+? reject who=Ann
+! cell Data!C2\t=A5*2
+! cell More!A1\t=Data!A5+1

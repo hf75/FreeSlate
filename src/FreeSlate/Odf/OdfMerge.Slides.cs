@@ -105,7 +105,8 @@ sealed partial class OdfMerge
     {
         var copy = new XElement(page);
         var fresh = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var element in copy.DescendantsAndSelf())
+        // The points where connectors stick are numbered within their shapes.
+        foreach (var element in copy.DescendantsAndSelf().Where(e => e.Name != Draw("glue-point")))
         {
             foreach (var name in Known)
             {
@@ -116,7 +117,7 @@ sealed partial class OdfMerge
                     var number = 1;
                     do
                         free = id.Value + "_" + Say(++number);
-                    while (original.Ids.ContainsKey(free) || !newIds.Add(free));
+                    while (usedIds.Contains(free) || !newIds.Add(free));
                     fresh[id.Value] = free;
                 }
                 id.Value = free;
@@ -365,6 +366,8 @@ sealed partial class OdfMerge
             else if (now.Name != Draw("g"))
                 Move(own, was, now);
         }
+        if (own.Name == Draw("control") && now.Name != own.Name)
+            return Control(own, was, now);
         if (own.Name == Draw("g") != (now.Name == Draw("g")))
             return now.Name == Draw("g") && Parted(own, was, now);
         Object(own, was, now, master: false, placed: now.Name != Draw("g"));
@@ -375,6 +378,25 @@ sealed partial class OdfMerge
             Grid(table, old, fresh, master: false);
         if (now.Name == Draw("g"))
             Layer(own, was, now, page);
+        return true;
+    }
+
+    /// <summary>A control is shown as a shape with its words, which are the form's: carries over what was changed in them.</summary>
+    bool Control(XElement own, XElement was, XElement now)
+    {
+        static string Words(XElement shape) => string.Join("\n", shape.Descendants(Text("p")).Select(p => string.Concat(p.DescendantNodes().Select(n => n is XText t ? t.Value : n is XElement e && e.Name == Text("s") ? " " : ""))));
+        var (old, fresh) = (Words(was), Words(now));
+        if (old == fresh)
+            return true;
+        var id = (string?)own.Attribute(Draw("control"));
+        if (original.Body.Descendants().FirstOrDefault(e => e.Name.Namespace == OdfNs.Form && ((string?)e.Attribute(OdfNs.Xml + "id") ?? (string?)e.Attribute(Form("id"))) == id) is not { } form)
+            return false;
+        // The sign of a box or a button to choose with is no word of its label.
+        if (form.Name.LocalName is "checkbox" or "radio" && fresh.Length > 1 && fresh[0] is '☑' or '☐' or '◉' or '○')
+            (old, fresh) = (old.Length > 1 ? old[1..].TrimStart() : old, fresh[1..].TrimStart());
+        if (new[] { "label", "current-value", "value" }.FirstOrDefault(n => form.Attribute(Form(n)) != null) is not { } name || (string?)form.Attribute(Form(name)) != old)
+            return false;
+        form.SetAttributeValue(Form(name), fresh);
         return true;
     }
 }

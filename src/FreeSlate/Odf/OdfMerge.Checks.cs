@@ -30,15 +30,17 @@ sealed partial class OdfMerge
     /// <summary>Holds what the file says now against the document: the words of its texts, in their order.</summary>
     /// <param name="now">The document as it is.</param>
     /// <param name="anew">What it is written as where it is written anew: what that cannot say need not be in the file either.</param>
+    /// <param name="counted">Whether the number of its slides stands somewhere: slides have no field for it, and so numbers do not count.</param>
     /// <exception cref="InvalidDataException">The file reads otherwise.</exception>
-    static void Compare(byte[] whole, byte[] now, byte[] anew)
+    static void Compare(byte[] whole, byte[] now, byte[] anew, bool counted)
     {
-        static List<string> Read(byte[] file)
+        List<string> Said(byte[] office) => counted ? [.. Words(office).Select(w => string.Concat(w.Where(c => !char.IsAsciiDigit(c))))] : Words(office);
+        List<string> Read(byte[] file)
         {
             using var package = OpcPackage.Open(file);
-            return Words(package.Origin!);
+            return Said(package.Origin!);
         }
-        var (said, wanted) = (Read(whole), Words(now));
+        var (said, wanted) = (Read(whole), Said(now));
         if (Apart(said, wanted) is { } apart && Apart(said, Read(anew)) != null)
             throw new InvalidDataException("What was changed cannot be said in the file: " + apart) { Data = { ["file"] = whole } };
     }
@@ -49,7 +51,8 @@ sealed partial class OdfMerge
         for (var i = 0; i < Math.Max(first.Count, second.Count); i++)
         {
             var (one, other) = (i < first.Count ? first[i] : "", i < second.Count ? second[i] : "");
-            if (one == other)
+            // What a file has written around the numbers of all its notes, a new one has too.
+            if (one == other || one.StartsWith(OfNote) && other.StartsWith(OfNote) && one.EndsWith(other[1..], StringComparison.Ordinal) && one.Length - other.Length <= 20)
                 continue;
             var at = Math.Max(0, one.AsSpan().CommonPrefixLength(other) - 8);
             return $"{one.AsSpan(at, Math.Min(40, one.Length - at))} / {other.AsSpan(at, Math.Min(40, other.Length - at))}";
@@ -57,66 +60,149 @@ sealed partial class OdfMerge
         return null;
     }
 
-    /// <summary>The letters of a document of Office, without blanks: those of its text or of its slides one after the other, then those of all else that has text.</summary>
+    const char OfNote = '\u0001';
+
+    /// <summary>
+    /// The letters of a document of Office, without blanks: those of its text or of its slides one after the other, then those of all else that has text and that the document
+    /// names. What fields come to does not count: it goes with the pages, the time, the names of the file.
+    /// </summary>
     static List<string> Words(byte[] office)
     {
-        var (main, others) = (new List<(int Place, string Words)>(), new List<string>());
         using var archive = new ZipArchive(new MemoryStream(office, writable: false));
+        // What the text names: notes and comments by their numbers, headers and footers by their relationships.
+        var named = new List<string>();
+        var slides = new List<(int Place, string Words)>();
+        var notes = new List<string>();
+        var parts = new HashSet<string>(StringComparer.Ordinal);
+        if (archive.GetEntry("word/document.xml") is { } text)
+        {
+            using (var stream = text.Open())
+                slides.Add((0, string.Concat(Letters(stream, named).Values.SelectMany(v => v))));
+            var there = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (archive.GetEntry("word/_rels/document.xml.rels") is { } relations)
+            {
+                using var stream = relations.Open();
+                foreach (var relation in BoundedXml.Load(stream).Root!.Elements())
+                    there[(string?)relation.Attribute("Id") ?? ""] = "word/" + (string?)relation.Attribute("Target");
+            }
+            foreach (var name in named.Distinct(StringComparer.Ordinal))
+            {
+                if (there.GetValueOrDefault(name) is { } part)
+                    parts.Add(part);
+            }
+            foreach (var kind in new[] { "footnote", "endnote", "comment" })
+            {
+                if (archive.GetEntry($"word/{kind}s.xml") is not { } part)
+                    continue;
+                using var stream = part.Open();
+                var held = Letters(stream, null);
+                foreach (var name in named.Where(n => n.StartsWith(kind, StringComparison.Ordinal)).Distinct(StringComparer.Ordinal))
+                    notes.AddRange(held.GetValueOrDefault(name, []).Where(p => p.Length > 0).Select(p => (kind == "comment" ? "" : OfNote) + p));
+            }
+        }
+        var others = new HashSet<string>(StringComparer.Ordinal);
         foreach (var entry in archive.Entries)
         {
             var name = entry.FullName;
-            if (!name.EndsWith(".xml", StringComparison.Ordinal) || name.Contains("_rels", StringComparison.Ordinal))
-                continue;
-            var last = name[(name.LastIndexOf('/') + 1)..^4];
-            var kind = last.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
-            var text = name.StartsWith("word/", StringComparison.Ordinal) && kind is "document" or "header" or "footer" or "footnotes" or "endnotes" or "comments";
-            if (!text && !name.StartsWith("ppt/slides/", StringComparison.Ordinal) && !name.StartsWith("ppt/notesSlides/", StringComparison.Ordinal))
+            var slide = name.StartsWith("ppt/slides/slide", StringComparison.Ordinal) && name.EndsWith(".xml", StringComparison.Ordinal);
+            if (!slide && !parts.Contains(name) && !(name.StartsWith("ppt/notesSlides/", StringComparison.Ordinal) && name.EndsWith(".xml", StringComparison.Ordinal)))
                 continue;
             using var stream = entry.Open();
             // The shapes of a slide stand one over the other: which of them comes first is no matter of words.
-            var letters = string.Concat(text ? Letters(stream) : Letters(stream).Order(StringComparer.Ordinal));
+            var letters = string.Concat(Letters(stream, null).Values.SelectMany(v => v).Order(StringComparer.Ordinal));
             if (letters.Length == 0)
                 continue;
-            if (kind is "document" or "slide")
-                main.Add((int.TryParse(last[kind.Length..], out var number) ? number : 0, letters));
+            if (slide)
+                slides.Add((int.TryParse(name.AsSpan(16, name.Length - 20), out var number) ? number : 0, letters));
             else
                 others.Add(letters);
         }
-        others.Sort(StringComparer.Ordinal);
-        return [.. main.OrderBy(m => m.Place).Select(m => m.Words), .. others];
+        return [.. slides.OrderBy(m => m.Place).Select(m => m.Words), .. notes, .. others.Order(StringComparer.Ordinal)];
     }
 
-    /// <summary>The letters of a part by its paragraphs. What stands there once more for older programs does not count.</summary>
-    static List<string> Letters(Stream part)
+    /// <summary>
+    /// The letters of a part by its paragraphs, those of each note or comment ("footnote2") by themselves. What stands there once more for older programs does not count, nor what fields show
+    /// that are no text of somebody's.
+    /// </summary>
+    /// <param name="named">Filled with the notes, comments, headers and footers the part names.</param>
+    static Dictionary<string, List<string>> Letters(Stream part, List<string>? named)
     {
-        var (all, letters) = (new List<string>(), new System.Text.StringBuilder());
+        var (all, letters, holder) = (new Dictionary<string, List<string>>(StringComparer.Ordinal), new System.Text.StringBuilder(), "");
+        // The fields that are open, each with what it says and whether its result counts.
+        var fields = new List<(System.Text.StringBuilder Says, bool Result, bool Counts)>();
+        void Line()
+        {
+            if (!all.TryGetValue(holder, out var lines))
+                all[holder] = lines = [];
+            if (letters.Length > 0)
+                lines.Add(letters.ToString());
+            letters.Clear();
+        }
+        static bool Written(string says) =>
+            says.TrimStart() is var said && new[] { "TOC", "INDEX", "TOA", "HYPERLINK", "BIBLIOGRAPHY", "CITATION", "ADDIN", "FORM", "QUOTE" }.Any(k => said.StartsWith(k, StringComparison.OrdinalIgnoreCase));
         using var reader = XmlReader.Create(part, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, CheckCharacters = false });
-        var within = false;
+        var within = "";
         while (!reader.EOF)
         {
-            if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "Fallback")
+            if (reader.NodeType == XmlNodeType.Element)
             {
-                reader.Skip();
-                continue;
-            }
-            if (reader.NodeType == XmlNodeType.EndElement && reader.LocalName == "p" && letters.Length > 0)
-            {
-                all.Add(letters.ToString());
-                letters.Clear();
-            }
-            if (reader.NodeType is XmlNodeType.Element or XmlNodeType.EndElement)
-                within = reader.NodeType == XmlNodeType.Element && !reader.IsEmptyElement && reader.LocalName is "t" or "delText";
-            else if (within && reader.NodeType is XmlNodeType.Text or XmlNodeType.CDATA)
-            {
-                foreach (var c in reader.Value)
+                var name = reader.LocalName;
+                if (name is "Fallback" or "fld" || name == "fldSimple" && !Written(reader.GetAttribute("instr", reader.NamespaceURI) ?? ""))
                 {
-                    if (!char.IsWhiteSpace(c))
-                        letters.Append(c);
+                    reader.Skip();
+                    continue;
+                }
+                switch (name)
+                {
+                    case "footnoteReference" or "endnoteReference" or "commentReference":
+                        named?.Add(name[..^9] + reader.GetAttribute("id", reader.NamespaceURI));
+                        break;
+                    case "headerReference" or "footerReference":
+                        named?.Add(reader.GetAttribute("id", Ns.R.NamespaceName) ?? "");
+                        break;
+                    case "footnote" or "endnote" or "comment":
+                        Line();
+                        holder = name + reader.GetAttribute("id", reader.NamespaceURI);
+                        break;
+                    case "fldChar":
+                        switch (reader.GetAttribute("fldCharType", reader.NamespaceURI))
+                        {
+                            case "begin":
+                                fields.Add((new(), false, true));
+                                break;
+                            case "separate" when fields.Count > 0:
+                                fields[^1] = fields[^1] with { Result = true, Counts = Written(fields[^1].Says.ToString()) };
+                                break;
+                            case "end" when fields.Count > 0:
+                                fields.RemoveAt(fields.Count - 1);
+                                break;
+                        }
+                        break;
+                }
+                within = reader.IsEmptyElement ? "" : name;
+            }
+            else if (reader.NodeType == XmlNodeType.EndElement)
+            {
+                if (reader.LocalName == "p")
+                    Line();
+                within = "";
+            }
+            else if (reader.NodeType is XmlNodeType.Text or XmlNodeType.CDATA)
+            {
+                if (within == "instrText" && fields is [.., { Result: false } open])
+                    open.Says.Append(reader.Value);
+                else if (within is "t" or "delText" && fields.TrueForAll(f => f.Counts))
+                {
+                    foreach (var c in reader.Value)
+                    {
+                        if (!char.IsWhiteSpace(c))
+                            letters.Append(c);
+                    }
                 }
             }
             reader.Read();
         }
-        all.Add(letters.ToString());
+        Line();
         return all;
     }
 

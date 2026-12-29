@@ -712,7 +712,8 @@ sealed partial class OdfMerge
         || (string?)style?.Element.Element(Style(style.Family + "-properties"))?.Attribute(Fo("break-before")) is not (null or "auto");
 
     readonly Dictionary<string, string> ids = new(StringComparer.Ordinal);
-    readonly HashSet<string> newIds = new(StringComparer.Ordinal);
+    /// <summary>What the file calls its elements, and what was called so anew.</summary>
+    readonly HashSet<string> usedIds = new(StringComparer.Ordinal), newIds = new(StringComparer.Ordinal);
 
     /// <summary>An id of the document as it is now, as one the file does not have.</summary>
     string IdOf(string id)
@@ -720,7 +721,7 @@ sealed partial class OdfMerge
         if (ids.TryGetValue(id, out var known))
             return known;
         var free = id;
-        for (var i = 1; original.Ids.ContainsKey(free) || !newIds.Add(free); i++)
+        for (var i = 1; usedIds.Contains(free) || !newIds.Add(free); i++)
             free = id + "_" + Say(i);
         return ids[id] = free;
     }
@@ -770,14 +771,15 @@ sealed partial class OdfMerge
             }
             if (attribute.Name == OdfNs.XLink + "href" && attribute.Value is ['#', ..] && after.Called.ContainsKey(attribute.Value[1..]))
             {
-                made.SetAttributeValue(attribute.Name, "#" + MarkOf(attribute.Value[1..]).Name);
+                // What stands for the name of a frame or the words of a heading is called as the link to it.
+                made.SetAttributeValue(attribute.Name, MarkOf(attribute.Value[1..]).Name is var aim && aim.StartsWith('#') ? aim : "#" + aim);
                 continue;
             }
             if (made.Name == Text("reference-format"))
                 continue;
             if (attribute.IsNamespaceDeclaration || attribute.Name.Namespace == Docx.Wml.Own || attribute.Name.Namespace == Ns.A && !ours)
                 continue;
-            if (attribute.Name == OdfNs.Xml + "id" || attribute.Name == Text("id") || attribute.Name == Draw("id") || attribute.Name == Draw("start-shape") || attribute.Name == Draw("end-shape"))
+            if (attribute.Name == OdfNs.Xml + "id" || attribute.Name == Text("id") || attribute.Name == Draw("id") && from.Name != Draw("glue-point") || attribute.Name == Draw("start-shape") || attribute.Name == Draw("end-shape"))
                 made.SetAttributeValue(attribute.Name, IdOf(attribute.Value));
             else if (attribute.Name == Text("continue-list"))
                 made.SetAttributeValue(attribute.Name, ListId(attribute.Value));
@@ -1083,6 +1085,9 @@ sealed partial class OdfMerge
             Area(kind, own!, was.Element(Style(kind)), now.Element(Style(kind)));
     }
 
+    /// <summary>The headers and footers of the file that were changed, with what they are now: several kinds of pages may show one.</summary>
+    readonly Dictionary<XElement, string> areas = [];
+
     /// <summary>Carries over what was changed in one header or footer.</summary>
     void Area(string kind, List<XElement> pages, XElement? was, XElement? now)
     {
@@ -1096,6 +1101,13 @@ sealed partial class OdfMerge
         {
             own?.Remove();
             return;
+        }
+        if (own != null && !areas.TryAdd(own, Canon(now, after, master: true)))
+        {
+            if (areas[own] == Canon(now, after, master: true))
+                return;
+            // Those pages show another now.
+            (own, name) = (page.Element(Style(kind)) is { } apart && apart != own ? apart : null, kind);
         }
         if (own != null && was != null && (string?)now.Attribute(OdfMarks.Number) == (string?)was.Attribute(OdfMarks.Number) && now.Attribute(OdfMarks.Number) != null)
         {

@@ -335,7 +335,8 @@ sealed class OdfPackage : IDisposable
         {
             if (said.TryGetValue(name, out var known))
                 return known;
-            var entry = new XElement(m + "file-entry", new XAttribute(m + "full-path", name), name.EndsWith('/') ? new XAttribute(m + "version", OdfPackageWriter.Version) : null, new XAttribute(m + "media-type", type));
+            var entry = new XElement(m + "file-entry", new XAttribute(m + "full-path", name),
+                name.EndsWith('/') ? new XAttribute(m + "version", Version(added.FirstOrDefault(a => a.Name == name + "content.xml").Bytes)) : null, new XAttribute(m + "media-type", type));
             manifest.Add(entry);
             return said[name] = entry;
         }
@@ -383,10 +384,26 @@ sealed class OdfPackage : IDisposable
         return buffer.ToArray();
     }
 
+    /// <summary>The version a manifest has to name for the document in a folder ("" for the package's own), which is what its content names.</summary>
+    public string Version(string folder = "") => Version(TryRead(folder + "content.xml"));
+
+    static string Version(byte[]? content)
+    {
+        try
+        {
+            using var reader = content != null ? Reader(content) : null;
+            return OdfPackageWriter.For(reader?.MoveToContent() == XmlNodeType.Element ? reader.GetAttribute("version", OdfNs.Office.NamespaceName) : null);
+        }
+        catch (XmlException)
+        {
+            return OdfPackageWriter.For(null);
+        }
+    }
+
     /// <summary>A document that lies in a folder of the package, "Object 1/", as a file of its own.</summary>
     public byte[] Part(string folder)
     {
-        var writer = new OdfPackageWriter(TypeOf(folder) is { Length: > 0 } type ? type : MediaType ?? "");
+        var writer = new OdfPackageWriter(TypeOf(folder) is { Length: > 0 } type ? type : MediaType ?? "") { Named = Version(folder) };
         foreach (var name in Names.Where(n => n.Length > folder.Length && n.StartsWith(folder, StringComparison.Ordinal) && !n.EndsWith('/')).ToList())
             writer.Add(name[folder.Length..], TypeOf(name), Read(name));
         return writer.ToArray();
@@ -434,9 +451,15 @@ sealed class OdfPackageWriter(string mediaType)
 {
     readonly List<(string Name, string Type, byte[] Bytes)> parts = [];
     readonly HashSet<string> names = new(StringComparer.Ordinal);
-    readonly List<(string Name, string Type)> folders = [];
+    readonly List<(string Name, string Type, string Version)> folders = [];
 
     public const string Version = "1.3";
+
+    /// <summary>The version the manifest names: that of the document's parts, or LibreOffice takes the package for a broken one.</summary>
+    public string Named { get; init; } = Version;
+
+    /// <summary>The version a manifest has to name for a part that names one, or none: manifests have had it since 1.2.</summary>
+    public static string For(string? version) => version != null && string.CompareOrdinal(version, "1.2") > 0 ? version : "1.2";
 
     public string MediaType { get; } = mediaType;
 
@@ -451,7 +474,7 @@ sealed class OdfPackageWriter(string mediaType)
     public void Add(string name, XElement root) => Add(name, "text/xml", Bytes(root));
 
     /// <summary>Names a folder that is a document of its own, "Object 1/", with its type.</summary>
-    public void Folder(string name, string type) => folders.Add((name, type));
+    public void Folder(string name, string type, string version = Version) => folders.Add((name, type, version));
 
     /// <summary>An XML part as bytes: UTF-8 without a byte order mark, no white space of its own, which OpenDocument would read as text.</summary>
     public static byte[] Bytes(XElement root)
@@ -466,10 +489,10 @@ sealed class OdfPackageWriter(string mediaType)
     public byte[] ToArray(string? password = null)
     {
         var m = OdfNs.Manifest;
-        var manifest = new XElement(m + "manifest", new XAttribute(XNamespace.Xmlns + "manifest", m.NamespaceName), new XAttribute(m + "version", Version),
-            new XElement(m + "file-entry", new XAttribute(m + "full-path", "/"), new XAttribute(m + "version", Version), new XAttribute(m + "media-type", MediaType)));
-        foreach (var (name, type) in folders)
-            manifest.Add(new XElement(m + "file-entry", new XAttribute(m + "full-path", name), new XAttribute(m + "version", Version), new XAttribute(m + "media-type", type)));
+        var manifest = new XElement(m + "manifest", new XAttribute(XNamespace.Xmlns + "manifest", m.NamespaceName), new XAttribute(m + "version", Named),
+            new XElement(m + "file-entry", new XAttribute(m + "full-path", "/"), new XAttribute(m + "version", Named), new XAttribute(m + "media-type", MediaType)));
+        foreach (var (name, type, version) in folders)
+            manifest.Add(new XElement(m + "file-entry", new XAttribute(m + "full-path", name), new XAttribute(m + "version", version), new XAttribute(m + "media-type", type)));
         var (key, salt) = string.IsNullOrEmpty(password) ? (null, null) : OdfCrypto.NewKey(password);
         using var buffer = new MemoryStream();
         using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))

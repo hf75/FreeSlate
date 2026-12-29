@@ -136,6 +136,7 @@ sealed partial class OdfMerge
             own.Attributes().Where(a => a.Name.LocalName.StartsWith("protection-key", StringComparison.Ordinal)).Remove();
         Counting(own, was, now);
         Order(own, mine, leaves, places.Keys.Where(t => !taken.Contains(t)));
+        Changes(own, was, now, leaves);
         foreach (var leaf in leaves)
             Sheet(leaf);
         Named(own, was, now);
@@ -151,13 +152,14 @@ sealed partial class OdfMerge
 
     /// <summary>What stands in a table besides its columns and rows, in its order: these count as one.</summary>
     static readonly XName[] Leaves = [Office("event-listeners"), Table("title"), Table("desc"), Table("table-protection"), Table("table-source"), Office("dde-source"), Table("scenario"), Office("forms"), Table("shapes"),
-        Table("table-column"), Table("named-expressions"), Calcext("conditional-formats"), Calcext("sparkline-groups")];
+        Table("table-column"), Table("table-row"), Table("named-expressions"), Calcext("conditional-formats"), Calcext("sparkline-groups")];
 
     /// <summary>Puts an element where the standard has it among others.</summary>
     static void Enter(XElement holder, XElement child, XName[] order)
     {
-        int Rank(XElement e) => Array.IndexOf(order, e.Name) is >= 0 and var rank ? rank : e.Name.Namespace == OdfNs.Table && e.Name.LocalName.Contains("column", StringComparison.Ordinal)
-            || e.Name == Table("table-row") || e.Name == Table("table-rows") || e.Name == Table("table-header-rows") || e.Name == Table("table-row-group") ? Array.IndexOf(order, Table("table-column")) : -1;
+        int Rank(XElement e) => Array.IndexOf(order, e.Name) is >= 0 and var rank ? rank : e.Name.Namespace != OdfNs.Table ? -1
+            : e.Name.LocalName is "table-header-columns" or "table-columns" or "table-column-group" ? Array.IndexOf(order, Table("table-column"))
+            : e.Name.LocalName is "table-header-rows" or "table-rows" or "table-row-group" ? Array.IndexOf(order, Table("table-row")) : -1;
         var own = Rank(child);
         if (holder.Elements().FirstOrDefault(e => Rank(e) > own) is { } next)
             next.AddBeforeSelf(child);
@@ -523,6 +525,9 @@ sealed partial class OdfMerge
             gap.Clear();
             Add(turns, new Turn(run.Own, run.Count, change, was.Groups, now.Groups));
         }
+        // Without any column it would be no table.
+        if (turns.Count == 0 && owns.Count > 0 && gap.Count > 0)
+            turns.Add(gap[0] with { Count = 1 });
         leaf.Width = turns.Sum(t => t.Count);
         if (turns.TrueForAll(t => t is { Own: >= 0, Make: null } && t.Count == counts[t.Own].Count && t.Was == t.Now) && turns.Count == counts.Count(c => c.Count > 0))
             return;
@@ -584,6 +589,8 @@ sealed partial class OdfMerge
             gap.Clear();
             Add(turns, new Turn(run.Own, run.Count, change, was!.Groups, now.Groups));
         }
+        if (turns.Count == 0 && owns.Count > 0 && gap.Count > 0)
+            turns.Add(gap[0] with { Count = 1 });
         if (turns.TrueForAll(t => t is { Own: >= 0, Make: null } && t.Count == counts[t.Own].Count && t.Was == t.Now) && turns.Count == counts.Count(c => c.Count > 0))
             return;
         var lines = Arrange(owns, counts, turns, Table("table-row"), Table("number-rows-repeated"), first => Enter(leaf.Own, first, Leaves));
@@ -733,6 +740,9 @@ sealed partial class OdfMerge
             turns.AddRange(gap);
         if (!turns.TrueForAll(t => t is { Own: >= 0, Make: null } && t.Count == counts[t.Own].Count) || turns.Count != counts.Count(c => c.Count > 0))
             Arrange(owns, counts, turns, Table("table-cell"), Table("number-columns-repeated"), row.Add);
+        // A row has a cell, whatever it says: programs refuse the file otherwise.
+        if (!CellsOf(row).Any())
+            row.Add(new XElement(Table("table-cell"), leaf.Width > 1 ? new XAttribute(Table("number-columns-repeated"), Say(leaf.Width)) : null));
     }
 
     static List<Written> Split(List<Written> cells, IEnumerable<int> alone)

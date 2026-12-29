@@ -485,6 +485,9 @@ sealed partial class OdfMerge
             p.AddAfterSelf(x);
             return;
         }
+        // The title of an index stands within it, which Office has no word for: what comes between it and the lines goes with the title.
+        if (p?.Ancestors(Text("index-title")).FirstOrDefault() is { } title && n != null && title != holder && title.Ancestors().Contains(holder) && title.Ancestors().FirstOrDefault(e => Indexes.Contains(e.Name.LocalName)) is { } index && n.Ancestors().Contains(index))
+            holder = title;
         Insert(x, holder, p, n);
     }
 
@@ -581,7 +584,7 @@ sealed partial class OdfMerge
         if ((string?)list.Attribute(OdfNs.Xml + "id") is { Length: > 0 } known)
             return known;
         var id = "list1";
-        for (var i = 1; original.Ids.ContainsKey(id) || !newIds.Add(id); i++)
+        for (var i = 1; usedIds.Contains(id) || !newIds.Add(id); i++)
             id = "list" + Say(i);
         list.SetAttributeValue(OdfNs.Xml + "id", id);
         return id;

@@ -246,18 +246,29 @@ sealed partial class OdtWriter
 
         // Notes.
 
+        /// <summary>The runs that hold nothing but the sign of the note before them.</summary>
+        readonly HashSet<XElement> signs = [];
+
         void Note(XElement reference, string id, Line line, string? style, XElement run)
         {
             var endnote = reference.Name.LocalName == "endnoteReference";
             var custom = reference.Attr("customMarkFollows") is "1" or "true" or "on";
             var (part, notes) = writer.NotesOf(endnote);
             var number = writer.Numbers.Reference(new NoteStep(endnote, custom ? null : id, writer.section, writer.SectionAt?.Element)) ?? "";
-            var sign = custom ? string.Concat(run.Elements().SkipWhile(e => e != reference).Select(e => e.Name.LocalName switch
+            string Sign(IEnumerable<XElement> elements) => string.Concat(elements.Select(e => e.Name.LocalName switch
             {
                 "t" => e.Value,
                 "sym" when int.TryParse(e.Attr("char"), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var c) && c is > 31 and < 0xD800 or >= 0xE000 and < 0xFFFE => ((char)c).ToString(),
                 _ => "",
-            })) : null;
+            }));
+            var sign = custom ? Sign(run.Elements().SkipWhile(e => e != reference)) : null;
+            // The sign may stand in a run of its own, in the same style.
+            if (sign == "" && run.ElementsAfterSelf().FirstOrDefault(e => !e.Name.LocalName.StartsWith("bookmark", StringComparison.Ordinal)) is { Name.LocalName: "r" } next
+                && next.Child("rPr").Child("rStyle").Val() is { } like && like == run.Child("rPr").Child("rStyle").Val() && Sign(next.Elements()) is { Length: > 0 and < 12 } apart)
+            {
+                sign = apart;
+                signs.Add(next);
+            }
             var flow = new Flow(writer, part ?? Part, FlowKind.Note, writer.SectionAt is { } at ? at.PageWidth - at.Left - at.Right : Width, this);
             if (notes.TryGetValue(id, out var note))
                 flow.Walk(note.Elements());

@@ -31,7 +31,8 @@ sealed class Rejection
 
     /// <summary>
     /// Rejects those of the changes given that can be, and puts what does it into a log; how many were taken back. The first of
-    /// them goes first, then the last and so on back to the second: the order Excel takes them in (measured).
+    /// them goes first, then the last and so on back to the second, or the second and so on to the last where the first leaves cells that wait for
+    /// a row or a column to come back: the order Excel takes them in (measured).
     /// </summary>
     public static int Of(Workbook book, ChangeHistory history, IReadOnlyList<ChangeHistory.Entry> meant, ChangeLog.Save save, Func<Worksheet, int> number)
     {
@@ -43,8 +44,12 @@ sealed class Rejection
         history.Renew();
         // What earlier rejections left open: the history's own formulas may have cells again they had lost.
         rejection.GiveBack();
+        history.Await();
+        var waiting = history.Awaiting;
         rejection.Reject(list[0]);
-        for (var i = list.Count - 1; i > 0; i--)
+        if (history.Awaiting <= waiting)
+            list.Reverse(1, list.Count - 1);
+        for (var i = 1; i < list.Count; i++)
             rejection.Reject(list[i]);
         rejection.Bounded();
         if (rejection.made.Exists(e => e.Kind == TrackedChangeKind.SheetRenamed))
@@ -133,14 +138,15 @@ sealed class Rejection
                 var record = records.Lines(++last, edit, true);
                 Apply(edit);
                 Done(record, entry, sheet);
-                var element = entry.Record.Element;
-                var main = element.Name.Namespace;
-                var look = LoggedFormat.Place(book.Styles, 0, element.Elements(main + "rfmt").FirstOrDefault(e => ChangeLog.Flag(e, "xfDxf"))?.Element(main + "dxf"));
+                var look = LineLook(entry);
                 if (look != 0)
                     sheet.Restyle(line, _ => look);
                 Put(sheet, away, look);
                 record.Add(GiveBack(entry));
-                record.Add(records.Line(edit, true));
+                // Cells that waited for the line come first, those that waited longest last (measured).
+                var late = away.Where(c => c.From != entry && c.Held != null).Select(c => c.Cell).Distinct().Reverse().ToList();
+                record.Add(late.Select(c => records.Contents(sheet, new RangeRef(c), look)));
+                record.Add(records.Line(edit, true).Where(e => late.Count == 0 || !CellRef.TryParse((string?)e.Element(e.Name.Namespace + "nc")?.Attribute("r"), out var at) || !late.Contains(at)));
                 break;
             }
             case TrackedChangeKind.CellsMoved when entry.From is { } from && !entry.Spots[0].Gone:
@@ -235,17 +241,29 @@ sealed class Rejection
             held.Put(sheet, at);
     }
 
+    /// <summary>The format of a line that was taken out, which the log leaves out where it says those of its cells.</summary>
+    int LineLook(ChangeHistory.Entry entry)
+    {
+        var element = entry.Record.Element;
+        var main = element.Name.Namespace;
+        return LoggedFormat.Place(book.Styles, 0, element.Elements(main + "rfmt").FirstOrDefault(e => ChangeLog.Flag(e, "xfDxf"))?.Element(main + "dxf"));
+    }
+
     /// <summary>Puts cells back a change had taken away, once it is taken back.</summary>
-    /// <param name="line">The format of the line the cells are in, which the log leaves out.</param>
+    /// <param name="line">The format they have there.</param>
     void Put(Worksheet sheet, List<ChangeHistory.Kept> away, int line)
     {
         // Their formulas name each other again, and themselves.
         GiveFormulas();
+        ChangeHistory.Entry? from = null;
+        var own = 0;
         foreach (var cell in away)
         {
             if (cell.Held != null)
                 Put(sheet, cell.Cell, cell.Formula is { } formula ? cell.Held with { Formula = formula.Text } : cell.Held);
-            if (LoggedFormat.Place(book.Styles, line, cell.Look) is var look && look != line)
+            if (from != cell.From)
+                (from, own) = (cell.From, cell.From.Kind == TrackedChangeKind.CellsMoved ? 0 : LineLook(cell.From));
+            if (LoggedFormat.Place(book.Styles, own, cell.Look) is var look && look != line)
                 sheet.Restyle(new RangeRef(cell.Cell), _ => look);
         }
         history.Returned(away);
@@ -266,7 +284,7 @@ sealed class Rejection
         {
             if (loss.At is { Gone: true })
                 continue;
-            var area = history.Wanted(entry, loss.Reference.Area, loss.Left is { Gone: false } left ? left.Area : null) ?? loss.Reference.Area;
+            var area = history.Wanted(entry, loss.Reference.Area, loss.Left is { Gone: false } left ? left.Area : null, out _) ?? loss.Reference.Area;
             elements.Add((loss.Reference with { Area = area, Cell = loss.At?.Area.First ?? default }).Element(history.Log.Main, records.Number));
         }
         history.Waiting.AddRange(GiveBack(entry, entry.Lost.FindAll(l => !history.Waits(entry, l))).Select(l => (entry, l)));
@@ -300,7 +318,7 @@ sealed class Rejection
             Put(formula, before);
     }
 
-    /// <returns>Those that have to wait on: edges of areas that nothing is there of yet.</returns>
+    /// <returns>Those that have to wait on: edges of areas that nothing is there of yet, and cells whose rows or columns another change has out.</returns>
     List<ChangeHistory.Loss> GiveBack(ChangeHistory.Entry entry, List<ChangeHistory.Loss> lost)
     {
         var waiting = new List<ChangeHistory.Loss>();
@@ -376,9 +394,16 @@ sealed class Rejection
         return places;
     }
 
+    /// <summary>Whether a formula lost others of its references that are not given back yet.</summary>
+    bool Open(ChangeHistory.Loss loss)
+    {
+        var holder = ChangeHistory.Holder.Of(loss);
+        return history.Spend(history.Waiting.Count) && history.Waiting.Exists(w => !ReferenceEquals(w.Loss, loss) && ChangeHistory.Holder.Of(w.Loss) == holder);
+    }
+
     /// <summary>A formula with the references again that a change had taken cells from; null where it is not certain which they are.</summary>
     /// <param name="written">The formula, where it is one of the history's.</param>
-    /// <param name="waiting">Gets the edges of areas that others have taken whole.</param>
+    /// <param name="waiting">Gets the edges of areas that others have taken whole, and what crosses rows or columns that are out.</param>
     ParsedFormula? Given(ChangeHistory.Entry entry, List<ChangeHistory.Loss> losses, ParsedFormula formula, Worksheet? sheet, CellRef home, ChangeHistory.Written? written, List<ChangeHistory.Loss> waiting)
     {
         var operands = FormulaOperands.Of(formula);
@@ -393,12 +418,13 @@ sealed class Rejection
             var there = operands.Where(o => o.Node is RefNode node && !made.ContainsKey(node) && ReferenceEquals(Of(node.Sheet, sheet), left.Sheet) && node.Resolve(home.Row, home.Column).Contains(left.Area)).ToList();
             if (there.Count == 0)
             {
-                if (holes.Count > 0)
+                // What it names may lack another edge still.
+                if (holes.Count > 0 || Open(loss))
                     waiting.Add(loss);
                 continue;
             }
             var node = there.Find(o => o.Token >= 0 && o.Token == loss.Reference.Token).Node ?? there.Find(o => ((RefNode)o.Node).Resolve(home.Row, home.Column) == left.Area).Node ?? there[0].Node;
-            if (history.Given(entry, loss.Reference, node, sheet, home) is { } reference)
+            if (history.Given(entry, loss.Reference, node, sheet, home, out _) is { } reference)
                 made[node] = reference;
         }
 
@@ -413,8 +439,12 @@ sealed class Rejection
             holes = whole.ConvertAll(l => l.Reference.Token < 0 ? default : holes.Find(h => h.Token == l.Reference.Token));
         for (var i = 0; i < whole.Count; i++)
         {
-            if (holes[i].Node is ErrorNode hole && hole.Text.StartsWith('#') != whole[i].Reference.Prefixed && history.Given(entry, whole[i].Reference, hole, sheet, home) is { } reference)
+            if (holes[i].Node is not ErrorNode hole || hole.Text.StartsWith('#') == whole[i].Reference.Prefixed)
+                continue;
+            if (history.Given(entry, whole[i].Reference, hole, sheet, home, out var waits) is { } reference)
                 made[hole] = reference;
+            else if (waits)
+                waiting.Add(whole[i]);
         }
         return made.Count == 0 ? null : new ExchangedOperands(made).Of(formula);
     }

@@ -55,9 +55,6 @@ set A3 "in"
 set B3 "in"
 ? list
 ? reject
-# Excel names a column that comes back without the rows that were put in and are out again.
-! - log   <rfmt sheetId="1" xfDxf="1" sqref="E1:E1048574"
-! + log   <rfmt sheetId="1" xfDxf="1" sqref="E1:E1048576" start="0" length="0"><dxf /></rfmt>
 
 == rows deleted together
 by Ann

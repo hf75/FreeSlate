@@ -52,10 +52,15 @@ sealed partial class OdsWriter
         return new OdsWriter(book, template).Package(password);
     }
 
+    /// <summary>What keeps the history of changes from being ended where no password is asked for: the key made of an empty one.</summary>
+    static readonly string NoPassword = Convert.ToBase64String(System.Security.Cryptography.SHA1.HashData([]));
+
     /// <summary>Refuses a workbook the format cannot carry over.</summary>
-    /// <exception cref="InvalidOperationException">A sheet is protected with a password.</exception>
+    /// <exception cref="InvalidOperationException">A sheet or the history of changes is protected with a password.</exception>
     public static void Allow(Workbook book)
     {
+        if (book.SharingAsksPassword)
+            throw new InvalidOperationException("The history of changes is protected with a password, which an OpenDocument file cannot carry over. Take the protection away first.");
         foreach (var sheet in book.Sheets)
         {
             sheet.Load();
@@ -123,6 +128,7 @@ sealed partial class OdsWriter
         body.Start("office:spreadsheet");
         if (book.IsProtected)
             body.Attr("table:structure-protected", "true");
+        Changes();
         body.Start("table:calculation-settings").Attr("table:case-sensitive", "false").Attr("table:search-criteria-must-apply-to-whole-cell", "true").Attr("table:use-wildcards", "true")
             .Attr("table:use-regular-expressions", "false").Attr("table:automatic-find-labels", "false");
         if (book.Date1904)
@@ -277,6 +283,11 @@ sealed partial class OdsWriter
         Flag("ShowZeroValues", shown.Zeros);
         Flag("HasColumnRowHeaders", shown.Headings);
         Flag("IsOutlineSymbolsSet", shown.OutlineSymbols);
+        if (book.IsSharingProtected)
+        {
+            output.End().End().End().Start("config:config-item-set").Attr("config:name", "ooo:configuration-settings");
+            Item("TrackedChangesProtectionKey", "base64Binary", NoPassword);
+        }
         return output.ToArray();
     }
 

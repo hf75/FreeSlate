@@ -21,6 +21,9 @@ sealed class OdsSettings
     /// <summary>The view's own items (ShowGrid, HasColumnRowHeaders, ShowZeroValues …), by name.</summary>
     public Dictionary<string, string> View { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>The items of the document itself (ooo:configuration-settings), by name.</summary>
+    public Dictionary<string, string> Document { get; } = new(StringComparer.Ordinal);
+
     public static OdsSettings Read(byte[] bytes)
     {
         var settings = new OdsSettings();
@@ -32,6 +35,11 @@ sealed class OdsSettings
                 return settings;
             foreach (var set in root.Descendants(OdsNs.XConfig + "config-item-set"))
             {
+                if ((string?)set.Attribute(OdsNs.XConfig + "name") == "ooo:configuration-settings")
+                {
+                    foreach (var item in set.Elements(OdsNs.XConfig + "config-item"))
+                        settings.Document.TryAdd((string?)item.Attribute(OdsNs.XConfig + "name") ?? "", item.Value);
+                }
                 if ((string?)set.Attribute(OdsNs.XConfig + "name") != "ooo:view-settings")
                     continue;
                 var views = set.Elements(OdsNs.XConfig + "config-item-map-indexed").FirstOrDefault(e => (string?)e.Attribute(OdsNs.XConfig + "name") == "Views");

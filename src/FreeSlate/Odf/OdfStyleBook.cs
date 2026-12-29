@@ -209,9 +209,9 @@ sealed class OdfOutput(string mediaType, int depth = 0, string prefix = "")
     {
         using var inner = OdfPackage.Open(bytes);
         var folder = NextObject();
-        Package.Folder(folder + "/", inner.MediaType ?? "");
+        Package.Folder(folder + "/", inner.MediaType ?? "", inner.Version());
         foreach (var name in inner.Folders)
-            Package.Folder(folder + "/" + name, inner.TypeOf(name));
+            Package.Folder(folder + "/" + name, inner.TypeOf(name), inner.Version(name));
         foreach (var name in inner.Names.Where(n => !n.EndsWith('/') && n != "mimetype" && !n.StartsWith("META-INF/", StringComparison.Ordinal) && !n.StartsWith("Thumbnails/", StringComparison.Ordinal)))
             Package.Add(folder + "/" + name, inner.TypeOf(name), inner.Read(name));
         return "./" + folder;

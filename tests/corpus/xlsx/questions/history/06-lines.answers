@@ -1417,3 +1417,2004 @@ list 5	Ann	Änderung in der Zelle	Data	B9	1	<leer>
 list 6	Ann	Änderung in der Zelle	Third	A1	first	<leer>
 list 7	Ann	Änderung in der Zelle	Third	A2	second	<leer>
 list 8	Ann	Arbeitsblatt umbenannt	Other		Other	More
+== cells moved, then the rows they came from gone one after the other	1AA334D76C9D
+cell Data!A10	12
+cell Data!A11
+cell Data!A12
+cell Data!A4	6
+cell Data!A5	7
+cell Data!A6	8
+cell Data!A7	9
+cell Data!A8	10
+cell Data!A9	11
+cell Data!B10	t12
+cell Data!B11
+cell Data!B12
+cell Data!B4	t6
+cell Data!B5	t7
+cell Data!B6	t8
+cell Data!B7	t9
+cell Data!B8	t10
+cell Data!B9	t11
+cell Data!C2	=E7*2
+cell Data!C3	=SUM(A4:A4)
+cell Data!E6	4
+cell Data!E7	5
+cell Data!F6	t4
+cell Data!F7	t5
+cell More!A1	=Data!E7+1
+save maxRId=3 maxSheetId=3 minRId=1 sheets=1,2
+log <rm rId="1" sheetId="1" source="A4:B5" destination="E8:F9" sourceSheetId="1" />
+log <rrc rId="2" sId="1" ref="A4:XFD4" action="deleteRow" />
+log   <undo index="65535" exp="area" dr="A4:A6" r="C3" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A4:XFD4" start="0" length="0" />
+log <rrc rId="3" sId="1" ref="A4:XFD4" action="deleteRow" />
+log   <undo index="65535" exp="area" dr="A4:A5" r="C3" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A4:XFD4" start="0" length="0" />
+? reject
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=A5*2
+cell Data!C3	=SUM(A6:A6)
+cell Data!E6
+cell Data!E7
+cell Data!F6
+cell Data!F7
+cell More!A1	=Data!A5+1
+save maxRId=6 maxSheetId=3 minRId=4 sheets=1,2 reviewed=4,5,6
+log <rrc rId="4" ua="1" sId="1" ref="A4:XFD4" action="insertRow" />
+log   <undo index="65535" exp="area" dr="A4:A5" r="C3" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A4:XFD4" start="0" length="0"><dxf /></rfmt>
+log <rcft rId="2" ua="1" sheetId="1" />
+log <rrc rId="5" ua="1" sId="1" ref="A5:XFD5" action="insertRow" />
+log   <undo index="65535" exp="area" dr="A4:A5" r="C3" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A5:XFD5" start="0" length="0"><dxf /></rfmt>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rm rId="6" ua="1" sheetId="1" source="E8:F9" destination="A4:B5" sourceSheetId="1" />
+log <rcft rId="1" ua="1" sheetId="1" />
+== cells moved, then the rows they went to gone one after the other	11D0A9CFAC7A
+cell Data!A10	12
+cell Data!A11
+cell Data!A12
+cell Data!A4
+cell Data!A5
+cell Data!A8	10
+cell Data!A9	11
+cell Data!B10	t12
+cell Data!B11
+cell Data!B12
+cell Data!B4
+cell Data!B5
+cell Data!B8	t10
+cell Data!B9	t11
+cell Data!C2	=#REF!*2
+cell More!A1	=Data!#REF!+1
+save maxRId=3 maxSheetId=3 minRId=1 sheets=1,2
+log <rm rId="1" sheetId="1" source="A4:B5" destination="E8:F9" sourceSheetId="1" />
+log <rrc rId="2" sId="1" ref="A8:XFD8" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A8:XFD8" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A8"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B8" t="inlineStr"><is><t>t8</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="E8"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="F8" t="inlineStr"><is><t>t4</t></is></nc></rcc>
+log <rrc rId="3" sId="1" ref="A8:XFD8" action="deleteRow" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="E8" r="A1" sId="2" />
+log   <undo index="0" exp="ref" v="1" dr="E8" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A8:XFD8" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A8"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B8" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="E8"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="F8" t="inlineStr"><is><t>t5</t></is></nc></rcc>
+? reject
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=A4*2
+cell More!A1	=Data!A4+1
+save maxRId=6 maxSheetId=3 minRId=4 sheets=1,2 reviewed=4,5,6
+log <rrc rId="4" ua="1" sId="1" ref="A8:XFD8" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A8:XFD8" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B8" t="inlineStr"><is><t>t8</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="E8"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="F8" t="inlineStr"><is><t>t4</t></is></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+log <rrc rId="5" ua="1" sId="1" ref="A9:XFD9" action="insertRow" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="E8" r="A1" sId="2" />
+log   <undo index="0" exp="ref" v="1" dr="E8" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A9:XFD9" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B9" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="E9"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="F9" t="inlineStr"><is><t>t5</t></is></nc></rcc>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rm rId="6" ua="1" sheetId="1" source="E8:F9" destination="A4:B5" sourceSheetId="1" />
+log <rcft rId="1" ua="1" sheetId="1" />
+== cells moved, then the lower row they came from gone first	0D222232B80B
+cell Data!A10	12
+cell Data!A11
+cell Data!A12
+cell Data!A4	6
+cell Data!A5	7
+cell Data!A6	8
+cell Data!A7	9
+cell Data!A8	10
+cell Data!A9	11
+cell Data!B10	t12
+cell Data!B11
+cell Data!B12
+cell Data!B4	t6
+cell Data!B5	t7
+cell Data!B6	t8
+cell Data!B7	t9
+cell Data!B8	t10
+cell Data!B9	t11
+cell Data!C2	=E7*2
+cell Data!C3	=SUM(A4:A4)
+cell Data!E6	4
+cell Data!E7	5
+cell Data!F6	t4
+cell Data!F7	t5
+cell More!A1	=Data!E7+1
+save maxRId=3 maxSheetId=3 minRId=1 sheets=1,2
+log <rm rId="1" sheetId="1" source="A4:B5" destination="E8:F9" sourceSheetId="1" />
+log <rrc rId="2" sId="1" ref="A5:XFD5" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A5:XFD5" start="0" length="0" />
+log <rrc rId="3" sId="1" ref="A4:XFD4" action="deleteRow" />
+log   <undo index="65535" exp="area" dr="A4:A5" r="C3" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A4:XFD4" start="0" length="0" />
+? reject
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=A5*2
+cell Data!C3	=SUM(A6:A6)
+cell Data!E6
+cell Data!E7
+cell Data!F6
+cell Data!F7
+cell More!A1	=Data!A5+1
+save maxRId=6 maxSheetId=3 minRId=4 sheets=1,2 reviewed=4,5,6
+log <rrc rId="4" ua="1" sId="1" ref="A4:XFD4" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A4:XFD4" start="0" length="0"><dxf /></rfmt>
+log <rcft rId="2" ua="1" sheetId="1" />
+log <rrc rId="5" ua="1" sId="1" ref="A4:XFD4" action="insertRow" />
+log   <undo index="65535" exp="area" dr="A4:A5" r="C3" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A4:XFD4" start="0" length="0"><dxf /></rfmt>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rm rId="6" ua="1" sheetId="1" source="E8:F9" destination="A4:B5" sourceSheetId="1" />
+log <rcft rId="1" ua="1" sheetId="1" />
+== rows put in, then gone with those around them, one after the other	6DE22B7742D8
+cell Data!A10
+cell Data!A11
+cell Data!A12
+cell Data!A7	10
+cell Data!A8	11
+cell Data!A9	12
+cell Data!B10
+cell Data!B11
+cell Data!B12
+cell Data!B7	t10
+cell Data!B8	t11
+cell Data!B9	t12
+save maxRId=6 maxSheetId=3 minRId=1 sheets=1,2
+log <rrc rId="1" sId="1" ref="A8:XFD9" action="insertRow" />
+log <rrc rId="2" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A7"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t7</t></is></nc></rcc>
+log <rrc rId="3" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log <rrc rId="4" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log <rrc rId="5" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A7"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t8</t></is></nc></rcc>
+log <rrc rId="6" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A7"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+? reject
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+save maxRId=13 maxSheetId=3 minRId=7 sheets=1,2 reviewed=7,8,9,10,11,12,13
+log <rrc rId="7" ua="1" sId="1" ref="A7:XFD7" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0"><dxf /></rfmt>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rrc rId="8" ua="1" sId="1" ref="A8:XFD8" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A8:XFD8" start="0" length="0"><dxf /></rfmt>
+log <rcft rId="4" ua="1" sheetId="1" />
+log <rrc rId="9" ua="1" sId="1" ref="A8:XFD8" action="deleteRow" />
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rrc rId="10" ua="1" sId="1" ref="A7:XFD7" action="deleteRow" />
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rrc rId="11" ua="1" sId="1" ref="A7:XFD7" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+log <rcft rId="6" ua="1" sheetId="1" />
+log <rrc rId="12" ua="1" sId="1" ref="A7:XFD7" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t8</t></is></nc></rcc>
+log <rcft rId="5" ua="1" sheetId="1" />
+log <rrc rId="13" ua="1" sId="1" ref="A7:XFD7" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t7</t></is></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+== rows put in, then gone with those around them at once	3FE979DE8110
+cell Data!A10
+cell Data!A11
+cell Data!A12
+cell Data!A7	10
+cell Data!A8	11
+cell Data!A9	12
+cell Data!B10
+cell Data!B11
+cell Data!B12
+cell Data!B7	t10
+cell Data!B8	t11
+cell Data!B9	t12
+save maxRId=6 maxSheetId=3 minRId=1 sheets=1,2
+log <rrc rId="1" sId="1" ref="A8:XFD9" action="insertRow" />
+log <rrc rId="2" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A7"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t7</t></is></nc></rcc>
+log <rrc rId="3" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log <rrc rId="4" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log <rrc rId="5" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A7"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t8</t></is></nc></rcc>
+log <rrc rId="6" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A7"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+? reject
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+save maxRId=13 maxSheetId=3 minRId=7 sheets=1,2 reviewed=7,8,9,10,11,12,13
+log <rrc rId="7" ua="1" sId="1" ref="A7:XFD7" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0"><dxf /></rfmt>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rrc rId="8" ua="1" sId="1" ref="A8:XFD8" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A8:XFD8" start="0" length="0"><dxf /></rfmt>
+log <rcft rId="4" ua="1" sheetId="1" />
+log <rrc rId="9" ua="1" sId="1" ref="A8:XFD8" action="deleteRow" />
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rrc rId="10" ua="1" sId="1" ref="A7:XFD7" action="deleteRow" />
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rrc rId="11" ua="1" sId="1" ref="A7:XFD7" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+log <rcft rId="6" ua="1" sheetId="1" />
+log <rrc rId="12" ua="1" sId="1" ref="A7:XFD7" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t8</t></is></nc></rcc>
+log <rcft rId="5" ua="1" sheetId="1" />
+log <rrc rId="13" ua="1" sId="1" ref="A7:XFD7" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t7</t></is></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+== a column gone, then rows across it	752476CCD10E
+cell Data!A1	t1
+cell Data!A10	t12
+cell Data!A11
+cell Data!A12
+cell Data!A2	t4
+cell Data!A3	t5
+cell Data!A4	t6
+cell Data!A5	t7
+cell Data!A6	t8
+cell Data!A7	t9
+cell Data!A8	t10
+cell Data!A9	t11
+cell Data!B1
+cell Data!B10
+cell Data!B11
+cell Data!B12
+cell Data!B2
+cell Data!B3
+cell Data!B4
+cell Data!B5
+cell Data!B6
+cell Data!B7
+cell Data!B8
+cell Data!B9
+cell Data!C2
+cell Data!C3
+cell More!A1	=Data!#REF!+1
+save maxRId=3 maxSheetId=3 minRId=1 sheets=1,2
+log <rrc rId="1" sId="1" ref="A1:A1048576" action="deleteCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A5" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A4:A6" r="C3" sId="1" />
+log   <undo index="0" exp="ref" v="1" dr="A5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A12"><v>12</v></nc></rcc>
+log <rrc rId="2" sId="1" ref="A2:XFD2" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFD2" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2"><f>#REF!*2</f></nc></rcc>
+log <rrc rId="3" sId="1" ref="A2:XFD2" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFD2" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A2" t="inlineStr"><is><t>t3</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2"><f>SUM(#REF!)</f></nc></rcc>
+? reject
+cell Data!A1	1
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A2	2
+cell Data!A3	3
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B1	t1
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B2	t2
+cell Data!B3	t3
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=#REF!*2
+cell Data!C3	=SUM(#REF!)
+cell More!A1	=Data!A5+1
+save maxRId=6 maxSheetId=3 minRId=4 sheets=1,2 reviewed=4,5,6
+log <rrc rId="4" ua="1" sId="1" ref="A1:A1048576" action="insertCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A3" r="A1" sId="2" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048574" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>12</v></nc></rcc>
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rrc rId="5" ua="1" sId="1" ref="A2:XFD2" action="insertRow" />
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="B2:XFD2" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="B2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="C2"><f>#REF!*2</f></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+log <rrc rId="6" ua="1" sId="1" ref="A3:XFD3" action="insertRow" />
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="B3:XFD3" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="B3" t="inlineStr"><is><t>t3</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="C3"><f>SUM(#REF!)</f></nc></rcc>
+log <rcft rId="3" ua="1" sheetId="1" />
+== rows gone, then a column across them	3617C8204589
+cell Data!A1	t1
+cell Data!A10	t12
+cell Data!A11
+cell Data!A12
+cell Data!A2	t4
+cell Data!A3	t5
+cell Data!A4	t6
+cell Data!A5	t7
+cell Data!A6	t8
+cell Data!A7	t9
+cell Data!A8	t10
+cell Data!A9	t11
+cell Data!B1
+cell Data!B10
+cell Data!B11
+cell Data!B12
+cell Data!B2
+cell Data!B3
+cell Data!B4
+cell Data!B5
+cell Data!B6
+cell Data!B7
+cell Data!B8
+cell Data!B9
+cell Data!C2
+cell Data!C3
+cell More!A1	=Data!#REF!+1
+save maxRId=3 maxSheetId=3 minRId=1 sheets=1,2
+log <rrc rId="1" sId="1" ref="A2:XFD2" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFD2" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="C2"><f>A5*2</f></nc></rcc>
+log <rrc rId="2" sId="1" ref="A2:XFD2" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFD2" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A2"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2" t="inlineStr"><is><t>t3</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="C2"><f>SUM(A3:A5)</f></nc></rcc>
+log <rrc rId="3" sId="1" ref="A1:A1048576" action="deleteCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A3" r="A1" sId="2" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>12</v></nc></rcc>
+? reject
+cell Data!A1	1
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A2	2
+cell Data!A3	3
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B1	t1
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B2	t2
+cell Data!B3	t3
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=#REF!*2
+cell Data!C3	=SUM(#REF!)
+cell More!A1	=Data!A3+1
+save maxRId=6 maxSheetId=3 minRId=4 sheets=1,2 reviewed=4,5,6
+log <rrc rId="4" ua="1" sId="1" ref="A2:XFD2" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFC2" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2"><f>#REF!*2</f></nc></rcc>
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rrc rId="5" ua="1" sId="1" ref="A3:XFD3" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A3:XFC3" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A3" t="inlineStr"><is><t>t3</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B3"><f>SUM(#REF!)</f></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+log <rrc rId="6" ua="1" sId="1" ref="A1:A1048576" action="insertCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A3" r="A1" sId="2" />
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A12"><v>12</v></nc></rcc>
+log <rcft rId="3" ua="1" sheetId="1" />
+== a column gone, then rows across it put in	D6A97C358ECD
+cell Data!A1	t1
+cell Data!A10	t8
+cell Data!A11	t9
+cell Data!A12	t10
+cell Data!A13	t11
+cell Data!A14	t12
+cell Data!A2
+cell Data!A3
+cell Data!A4	t2
+cell Data!A5	t3
+cell Data!A6	t4
+cell Data!A7	t5
+cell Data!A8	t6
+cell Data!A9	t7
+cell Data!B1
+cell Data!B10
+cell Data!B11
+cell Data!B12
+cell Data!B2
+cell Data!B3
+cell Data!B4	=#REF!*2
+cell Data!B5	=SUM(#REF!)
+cell Data!B6
+cell Data!B7
+cell Data!B8
+cell Data!B9
+cell Data!C2
+cell Data!C3
+cell More!A1	=Data!#REF!+1
+save maxRId=2 maxSheetId=3 minRId=1 sheets=1,2
+log <rrc rId="1" sId="1" ref="A1:A1048576" action="deleteCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A5" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A4:A6" r="C3" sId="1" />
+log   <undo index="0" exp="ref" v="1" dr="A5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A12"><v>12</v></nc></rcc>
+log <rrc rId="2" sId="1" ref="A2:XFD3" action="insertRow" />
+? reject
+cell Data!A1	1
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A13
+cell Data!A14
+cell Data!A2	2
+cell Data!A3	3
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B1	t1
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B2	t2
+cell Data!B3	t3
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=A5*2
+cell Data!C3	=SUM(#REF!)
+cell More!A1	=Data!A5+1
+save maxRId=5 maxSheetId=3 minRId=3 sheets=1,2 reviewed=3,4,5
+log <rrc rId="3" ua="1" sId="1" ref="A1:A1048576" action="insertCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A7" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A6:A8" r="C5" sId="1" />
+log   <undo index="0" exp="ref" v="1" dr="A7" r="C4" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A12"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A13"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A14"><v>12</v></nc></rcc>
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rrc rId="4" ua="1" sId="1" ref="A3:XFD3" action="deleteRow" />
+log <rcft rId="2" ua="1" sheetId="1" />
+log <rrc rId="5" ua="1" sId="1" ref="A2:XFD2" action="deleteRow" />
+log <rcft rId="2" ua="1" sheetId="1" />
+== cells moved away, then rows across where they went	9E91F902C111
+cell Data!A10	11
+cell Data!A11	12
+cell Data!A12
+cell Data!A2
+cell Data!A3
+cell Data!A4	5
+cell Data!A5	6
+cell Data!A6	7
+cell Data!A7	8
+cell Data!A8	9
+cell Data!A9	10
+cell Data!B10	t11
+cell Data!B11	t12
+cell Data!B12
+cell Data!B2
+cell Data!B3
+cell Data!B4	t5
+cell Data!B5	t6
+cell Data!B6	t7
+cell Data!B7	t8
+cell Data!B8	t9
+cell Data!B9	t10
+cell Data!C2	=A4*2
+cell Data!C3
+cell Data!F2	t2
+cell Data!F3	t4
+cell More!A1	=Data!A4+1
+save maxRId=3 maxSheetId=3 minRId=1 sheets=1,2
+log <rm rId="1" sheetId="1" source="A2:B4" destination="F2:G4" sourceSheetId="1" />
+log <rrc rId="2" sId="1" ref="A3:XFD3" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A3:XFD3" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="C3"><f>SUM(A4:A6)</f></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="F3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="G3" t="inlineStr"><is><t>t3</t></is></nc></rcc>
+log <rrc rId="3" sId="1" ref="F1:F1048576" action="deleteCol" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="F1:F1048576" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="F2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="F3"><v>4</v></nc></rcc>
+? reject
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A2	2
+cell Data!A3	3
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B2	t2
+cell Data!B3	t3
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=A5*2
+cell Data!C3	=SUM(A5:A6)
+cell Data!F2
+cell Data!F3
+cell More!A1	=Data!A5+1
+save maxRId=6 maxSheetId=3 minRId=4 sheets=1,2 reviewed=4,5,6
+log <rrc rId="4" ua="1" sId="1" ref="A3:XFD3" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A3:XFC3" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="C3"><f>SUM(A4:A6)</f></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="F3" t="inlineStr"><is><t>t3</t></is></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+log <rrc rId="5" ua="1" sId="1" ref="F1:F1048576" action="insertCol" />
+log   <rcc rId="0" sId="1"><nc r="F3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="F3"><v>3</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="F1:F1048576" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="F2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="F4"><v>4</v></nc></rcc>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rm rId="6" ua="1" sheetId="1" source="F2:G4" destination="A2:B4" sourceSheetId="1" />
+log <rcft rId="1" ua="1" sheetId="1" />
+== a column gone, then rows apart	A612861FE3DD
+cell Data!A1	t1
+cell Data!A10
+cell Data!A11
+cell Data!A12
+cell Data!A2	t3
+cell Data!A3	t4
+cell Data!A4	t5
+cell Data!A5	t7
+cell Data!A6	t8
+cell Data!A7	t10
+cell Data!A8	t11
+cell Data!A9	t12
+cell Data!B1
+cell Data!B10
+cell Data!B11
+cell Data!B12
+cell Data!B2	=SUM(#REF!)
+cell Data!B3
+cell Data!B4
+cell Data!B5
+cell Data!B6
+cell Data!B7
+cell Data!B8
+cell Data!B9
+cell Data!C2
+cell Data!C3
+cell Data!D9	1
+cell More!A1	=Data!#REF!+1
+save maxRId=5 maxSheetId=3 minRId=1 sheets=1,2
+log <rrc rId="1" sId="1" ref="A1:A1048576" action="deleteCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A5" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A4:A6" r="C3" sId="1" />
+log   <undo index="0" exp="ref" v="1" dr="A5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A12"><v>12</v></nc></rcc>
+log <rrc rId="2" sId="1" ref="A2:XFD2" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFD2" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2"><f>#REF!*2</f></nc></rcc>
+log <rrc rId="3" sId="1" ref="A5:XFD5" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A5:XFD5" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A5" t="inlineStr"><is><t>t6</t></is></nc></rcc>
+log <rrc rId="4" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A7" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+log <rcc rId="5" sId="1"><nc r="D9"><v>1</v></nc></rcc>
+? reject
+cell Data!A1	1
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A2	2
+cell Data!A3	3
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B1	t1
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B2	t2
+cell Data!B3	t3
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=#REF!*2
+cell Data!C3	=SUM(#REF!)
+cell Data!D9
+cell More!A1	=Data!A5+1
+save maxRId=10 maxSheetId=3 minRId=6 sheets=1,2 reviewed=6,7,8,9,10
+log <rrc rId="6" ua="1" sId="1" ref="A1:A1048576" action="insertCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A4" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A3:A4" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048573" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>12</v></nc></rcc>
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rrc rId="7" ua="1" sId="1" ref="A2:XFD2" action="insertRow" />
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="B2:XFD2" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="B2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="C2"><f>#REF!*2</f></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+log <rrc rId="8" ua="1" sId="1" ref="A6:XFD6" action="insertRow" />
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="B6:XFD6" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="B6" t="inlineStr"><is><t>t6</t></is></nc></rcc>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rrc rId="9" ua="1" sId="1" ref="A9:XFD9" action="insertRow" />
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="B9:XFD9" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="B9" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+log <rcft rId="4" ua="1" sheetId="1" />
+log <rcc rId="10" ua="1" sId="1"><nc r="E12" /></rcc>
+log <rcft rId="5" ua="1" sheetId="1" />
+== rows apart gone, then a column	010A51FDC1CB
+cell Data!A1	t1
+cell Data!A10
+cell Data!A11
+cell Data!A12
+cell Data!A2	t3
+cell Data!A3	t4
+cell Data!A4	t5
+cell Data!A5	t7
+cell Data!A6	t8
+cell Data!A7	t10
+cell Data!A8	t11
+cell Data!A9	t12
+cell Data!B1
+cell Data!B10
+cell Data!B11
+cell Data!B12
+cell Data!B2	=SUM(#REF!)
+cell Data!B3
+cell Data!B4
+cell Data!B5
+cell Data!B6
+cell Data!B7
+cell Data!B8
+cell Data!B9
+cell Data!C2
+cell Data!C3
+cell Data!D9	1
+cell More!A1	=Data!#REF!+1
+save maxRId=5 maxSheetId=3 minRId=1 sheets=1,2
+log <rrc rId="1" sId="1" ref="A2:XFD2" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFD2" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="C2"><f>A5*2</f></nc></rcc>
+log <rrc rId="2" sId="1" ref="A5:XFD5" action="deleteRow" />
+log   <undo index="65535" exp="area" dr="A3:A5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A5:XFD5" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A5"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B5" t="inlineStr"><is><t>t6</t></is></nc></rcc>
+log <rrc rId="3" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A7"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+log <rrc rId="4" sId="1" ref="A1:A1048576" action="deleteCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A4" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A3:A4" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>12</v></nc></rcc>
+log <rcc rId="5" sId="1"><nc r="D9"><v>1</v></nc></rcc>
+? reject
+cell Data!A1	1
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A2	2
+cell Data!A3	3
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B1	t1
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B2	t2
+cell Data!B3	t3
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=#REF!*2
+cell Data!C3	=SUM(#REF!)
+cell Data!D9
+cell More!A1	=Data!A4+1
+save maxRId=10 maxSheetId=3 minRId=6 sheets=1,2 reviewed=6,7,8,9,10
+log <rrc rId="6" ua="1" sId="1" ref="A2:XFD2" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFC2" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2"><f>#REF!*2</f></nc></rcc>
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rrc rId="7" ua="1" sId="1" ref="A6:XFD6" action="insertRow" />
+log   <undo index="65535" exp="areaError" dr="A3:A5" r="B2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A6:XFC6" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A6" t="inlineStr"><is><t>t6</t></is></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+log <rrc rId="8" ua="1" sId="1" ref="A9:XFD9" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A9:XFC9" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A9" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rrc rId="9" ua="1" sId="1" ref="A1:A1048576" action="insertCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A4" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A3:A4" r="C2" sId="1" />
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A12"><v>12</v></nc></rcc>
+log <rcft rId="4" ua="1" sheetId="1" />
+log <rcc rId="10" ua="1" sId="1"><nc r="E12" /></rcc>
+log <rcft rId="5" ua="1" sheetId="1" />
+== a row gone, then a column, then rows	213FBE83E5C0
+cell Data!A1	t1
+cell Data!A10
+cell Data!A11
+cell Data!A12
+cell Data!A2	t3
+cell Data!A3	t4
+cell Data!A4	t5
+cell Data!A5	t7
+cell Data!A6	t8
+cell Data!A7	t10
+cell Data!A8	t11
+cell Data!A9	t12
+cell Data!B1
+cell Data!B10
+cell Data!B11
+cell Data!B12
+cell Data!B2	=SUM(#REF!)
+cell Data!B3
+cell Data!B4
+cell Data!B5
+cell Data!B6
+cell Data!B7
+cell Data!B8
+cell Data!B9
+cell Data!C2
+cell Data!C3
+cell More!A1	=Data!#REF!+1
+save maxRId=4 maxSheetId=3 minRId=1 sheets=1,2
+log <rrc rId="1" sId="1" ref="A2:XFD2" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFD2" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="C2"><f>A5*2</f></nc></rcc>
+log <rrc rId="2" sId="1" ref="A1:A1048576" action="deleteCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A4" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A3:A5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>12</v></nc></rcc>
+log <rrc rId="3" sId="1" ref="A5:XFD5" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A5:XFD5" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A5" t="inlineStr"><is><t>t6</t></is></nc></rcc>
+log <rrc rId="4" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A7" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+? reject
+cell Data!A1	1
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A2	2
+cell Data!A3	3
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B1	t1
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B2	t2
+cell Data!B3	t3
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=#REF!*2
+cell Data!C3	=SUM(#REF!)
+cell More!A1	=Data!A4+1
+save maxRId=8 maxSheetId=3 minRId=5 sheets=1,2 reviewed=5,6,7,8
+log <rrc rId="5" ua="1" sId="1" ref="A2:XFD2" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFC2" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2"><f>#REF!*2</f></nc></rcc>
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rrc rId="6" ua="1" sId="1" ref="A1:A1048576" action="insertCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A4" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A3:A5" r="C2" sId="1" />
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048574" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>12</v></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+log <rrc rId="7" ua="1" sId="1" ref="A6:XFD6" action="insertRow" />
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="B6:XFD6" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="B6" t="inlineStr"><is><t>t6</t></is></nc></rcc>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rrc rId="8" ua="1" sId="1" ref="A9:XFD9" action="insertRow" />
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="B9:XFD9" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="B9" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+log <rcft rId="4" ua="1" sheetId="1" />
+== rows and columns gone in turns	0AE8DECAE8E5
+cell Data!A1
+cell Data!A10
+cell Data!A11
+cell Data!A12
+cell Data!A2	=SUM(#REF!)
+cell Data!A3
+cell Data!A4
+cell Data!A5
+cell Data!A6
+cell Data!A7
+cell Data!A8
+cell Data!A9
+cell Data!B1
+cell Data!B10
+cell Data!B11
+cell Data!B12
+cell Data!B2
+cell Data!B3
+cell Data!B4
+cell Data!B5
+cell Data!B6
+cell Data!B7
+cell Data!B8
+cell Data!B9
+cell Data!C2
+cell Data!C3
+cell Data!D8	1
+cell More!A1	=Data!#REF!+1
+save maxRId=5 maxSheetId=3 minRId=1 sheets=1,2
+log <rrc rId="1" sId="1" ref="A2:XFD2" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFD2" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="C2"><f>A5*2</f></nc></rcc>
+log <rrc rId="2" sId="1" ref="A1:A1048576" action="deleteCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A4" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A3:A5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>12</v></nc></rcc>
+log <rrc rId="3" sId="1" ref="A5:XFD5" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A5:XFD5" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A5" t="inlineStr"><is><t>t6</t></is></nc></rcc>
+log <rrc rId="4" sId="1" ref="A1:A1048576" action="deleteCol" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A1" t="inlineStr"><is><t>t1</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2" t="inlineStr"><is><t>t3</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3" t="inlineStr"><is><t>t4</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4" t="inlineStr"><is><t>t5</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5" t="inlineStr"><is><t>t7</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6" t="inlineStr"><is><t>t8</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8" t="inlineStr"><is><t>t10</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9" t="inlineStr"><is><t>t11</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10" t="inlineStr"><is><t>t12</t></is></nc></rcc>
+log <rcc rId="5" sId="1"><nc r="D8"><v>1</v></nc></rcc>
+? reject
+cell Data!A1	1
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A2	2
+cell Data!A3	3
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B1	t1
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B2	t2
+cell Data!B3	t3
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=#REF!*2
+cell Data!C3	=SUM(#REF!)
+cell Data!D8
+cell More!A1	=Data!A4+1
+save maxRId=10 maxSheetId=3 minRId=6 sheets=1,2 reviewed=6,7,8,9,10
+log <rrc rId="6" ua="1" sId="1" ref="A2:XFD2" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFB2" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A2"><f>#REF!*2</f></nc></rcc>
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rrc rId="7" ua="1" sId="1" ref="A1:A1048576" action="insertCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A4" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A3:A5" r="B2" sId="1" />
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048575" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>12</v></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+log <rrc rId="8" ua="1" sId="1" ref="A6:XFD6" action="insertRow" />
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="B6:XFC6" start="0" length="0"><dxf /></rfmt>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rrc rId="9" ua="1" sId="1" ref="B1:B1048576" action="insertCol" />
+log   <rcc rId="0" sId="1"><nc r="B6" t="inlineStr"><is><t>t6</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B6" t="inlineStr"><is><t>t6</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="B1:B1048576" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="B1" t="inlineStr"><is><t>t1</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B3" t="inlineStr"><is><t>t3</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B4" t="inlineStr"><is><t>t4</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B5" t="inlineStr"><is><t>t5</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t7</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B8" t="inlineStr"><is><t>t8</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B9" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B10" t="inlineStr"><is><t>t10</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B11" t="inlineStr"><is><t>t11</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B12" t="inlineStr"><is><t>t12</t></is></nc></rcc>
+log <rcft rId="4" ua="1" sheetId="1" />
+log <rcc rId="10" ua="1" sId="1"><nc r="F10" /></rcc>
+log <rcft rId="5" ua="1" sheetId="1" />
+== a column with nothing in it gone, then rows	4FAEB19AA662
+cell Data!A10
+cell Data!A11
+cell Data!A12
+cell Data!A2	3
+cell Data!A3	4
+cell Data!A4	5
+cell Data!A5	7
+cell Data!A6	8
+cell Data!A7	10
+cell Data!A8	11
+cell Data!A9	12
+cell Data!B10
+cell Data!B11
+cell Data!B12
+cell Data!B2	t3
+cell Data!B3	t4
+cell Data!B4	t5
+cell Data!B5	t7
+cell Data!B6	t8
+cell Data!B7	t10
+cell Data!B8	t11
+cell Data!B9	t12
+cell Data!C2	=SUM(A3:A4)
+cell Data!C3
+cell More!A1	=Data!A4+1
+save maxRId=4 maxSheetId=3 minRId=1 sheets=1,2
+log <rrc rId="1" sId="1" ref="D1:D1048576" action="deleteCol" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="D1:D1048576" start="0" length="0" />
+log <rrc rId="2" sId="1" ref="A2:XFD2" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFD2" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="C2"><f>A5*2</f></nc></rcc>
+log <rrc rId="3" sId="1" ref="A5:XFD5" action="deleteRow" />
+log   <undo index="65535" exp="area" dr="A3:A5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A5:XFD5" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A5"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B5" t="inlineStr"><is><t>t6</t></is></nc></rcc>
+log <rrc rId="4" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A7"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+? reject
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A2	2
+cell Data!A3	3
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B2	t2
+cell Data!B3	t3
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=A5*2
+cell Data!C3	=SUM(A4:A5)
+cell More!A1	=Data!A5+1
+save maxRId=8 maxSheetId=3 minRId=5 sheets=1,2 reviewed=5,6,7,8
+log <rrc rId="5" ua="1" sId="1" ref="D1:D1048576" action="insertCol" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="D1:D1048573" start="0" length="0"><dxf /></rfmt>
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rrc rId="6" ua="1" sId="1" ref="A7:XFD7" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+log <rcft rId="4" ua="1" sheetId="1" />
+log <rrc rId="7" ua="1" sId="1" ref="A5:XFD5" action="insertRow" />
+log   <undo index="65535" exp="area" dr="A3:A5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A5:XFD5" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B5" t="inlineStr"><is><t>t6</t></is></nc></rcc>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rrc rId="8" ua="1" sId="1" ref="A2:XFD2" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFD2" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="C2"><f>A5*2</f></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+== a cell, then a column gone, then rows	7AEA37A399A8
+cell Data!A1	t1
+cell Data!A10
+cell Data!A11
+cell Data!A12
+cell Data!A2	t3
+cell Data!A3	t4
+cell Data!A4	t5
+cell Data!A5	t7
+cell Data!A6	t8
+cell Data!A7	t10
+cell Data!A8	t11
+cell Data!A9	t12
+cell Data!B1
+cell Data!B10
+cell Data!B11
+cell Data!B12
+cell Data!B2	=SUM(#REF!)
+cell Data!B3
+cell Data!B4
+cell Data!B5
+cell Data!B6
+cell Data!B7
+cell Data!B8
+cell Data!B9
+cell Data!C2
+cell Data!C3
+cell Data!D1	1
+cell More!A1	=Data!#REF!+1
+save maxSheetId=3 minRId=1 sheets=1,2
+log <rcc rId="1" sId="1"><nc r="E1"><v>1</v></nc></rcc>
+save maxRId=5 maxSheetId=3 minRId=2 sheets=1,2
+log <rrc rId="2" sId="1" ref="A1:A1048576" action="deleteCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A5" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A4:A6" r="C3" sId="1" />
+log   <undo index="0" exp="ref" v="1" dr="A5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A12"><v>12</v></nc></rcc>
+log <rrc rId="3" sId="1" ref="A2:XFD2" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFD2" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2"><f>#REF!*2</f></nc></rcc>
+log <rrc rId="4" sId="1" ref="A5:XFD5" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A5:XFD5" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A5" t="inlineStr"><is><t>t6</t></is></nc></rcc>
+log <rrc rId="5" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A7" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+? reject
+cell Data!A1	1
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A2	2
+cell Data!A3	3
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B1	t1
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B2	t2
+cell Data!B3	t3
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=A5*2
+cell Data!C3	=SUM(#REF!)
+cell Data!D1
+cell More!A1	=Data!A5+1
+save maxRId=10 maxSheetId=3 minRId=6 sheets=1,2 reviewed=6,7,8,9,10
+log <rcc rId="6" ua="1" sId="1"><nc r="D1" /></rcc>
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rrc rId="7" ua="1" sId="1" ref="A7:XFD7" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A7" t="inlineStr"><is><t>t9</t></is></nc></rcc>
+log <rcft rId="5" ua="1" sheetId="1" />
+log <rrc rId="8" ua="1" sId="1" ref="A5:XFD5" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A5:XFD5" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A5" t="inlineStr"><is><t>t6</t></is></nc></rcc>
+log <rcft rId="4" ua="1" sheetId="1" />
+log <rrc rId="9" ua="1" sId="1" ref="A2:XFD2" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFD2" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2"><f>#REF!*2</f></nc></rcc>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rrc rId="10" ua="1" sId="1" ref="A1:A1048576" action="insertCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A5" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A4:A6" r="C3" sId="1" />
+log   <undo index="0" exp="ref" v="1" dr="A5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A12"><v>12</v></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+== a column gone, then a row, nothing else that crosses	27801674C500
+cell Data!A1	t1
+cell Data!A10	t11
+cell Data!A11	t12
+cell Data!A12
+cell Data!A2	t3
+cell Data!A3	t4
+cell Data!A4	t5
+cell Data!A5	t6
+cell Data!A6	t7
+cell Data!A7	t8
+cell Data!A8	t9
+cell Data!A9	t10
+cell Data!B1
+cell Data!B10
+cell Data!B11
+cell Data!B12
+cell Data!B2	=SUM(#REF!)
+cell Data!B3
+cell Data!B4
+cell Data!B5
+cell Data!B6
+cell Data!B7
+cell Data!B8
+cell Data!B9
+cell Data!C2
+cell Data!C3
+cell Data!D8	1
+cell Data!E10	3
+cell Data!E9	2
+cell More!A1	=Data!#REF!+1
+save maxRId=5 maxSheetId=3 minRId=1 sheets=1,2
+log <rrc rId="1" sId="1" ref="A1:A1048576" action="deleteCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A5" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A4:A6" r="C3" sId="1" />
+log   <undo index="0" exp="ref" v="1" dr="A5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A12"><v>12</v></nc></rcc>
+log <rrc rId="2" sId="1" ref="A2:XFD2" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFD2" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2"><f>#REF!*2</f></nc></rcc>
+log <rcc rId="3" sId="1"><nc r="D8"><v>1</v></nc></rcc>
+log <rcc rId="4" sId="1"><nc r="E9"><v>2</v></nc></rcc>
+log <rcc rId="5" sId="1"><nc r="E10"><v>3</v></nc></rcc>
+? reject
+cell Data!A1	1
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A2	2
+cell Data!A3	3
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B1	t1
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B2	t2
+cell Data!B3	t3
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=#REF!*2
+cell Data!C3	=SUM(#REF!)
+cell Data!D8
+cell Data!E10
+cell Data!E9
+cell More!A1	=Data!A5+1
+save maxRId=10 maxSheetId=3 minRId=6 sheets=1,2 reviewed=6,7,8,9,10
+log <rrc rId="6" ua="1" sId="1" ref="A1:A1048576" action="insertCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A4" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A3:A5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048575" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>12</v></nc></rcc>
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rrc rId="7" ua="1" sId="1" ref="A2:XFD2" action="insertRow" />
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="B2:XFD2" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="B2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="C2"><f>#REF!*2</f></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+log <rcc rId="8" ua="1" sId="1"><nc r="E9" /></rcc>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rcc rId="9" ua="1" sId="1"><nc r="F10" /></rcc>
+log <rcft rId="4" ua="1" sheetId="1" />
+log <rcc rId="10" ua="1" sId="1"><nc r="F11" /></rcc>
+log <rcft rId="5" ua="1" sheetId="1" />
+== a column gone, then a row by another one	16B5540EDB34
+cell Data!A1	t1
+cell Data!A10	t11
+cell Data!A11	t12
+cell Data!A12
+cell Data!A2	t3
+cell Data!A3	t4
+cell Data!A4	t5
+cell Data!A5	t6
+cell Data!A6	t7
+cell Data!A7	t8
+cell Data!A8	t9
+cell Data!A9	t10
+cell Data!B1
+cell Data!B10
+cell Data!B11
+cell Data!B12
+cell Data!B2	=SUM(#REF!)
+cell Data!B3
+cell Data!B4
+cell Data!B5
+cell Data!B6
+cell Data!B7
+cell Data!B8
+cell Data!B9
+cell Data!C2
+cell Data!C3
+cell Data!D8	1
+cell Data!E9	2
+cell More!A1	=Data!#REF!+1
+save maxSheetId=3 minRId=1 sheets=1,2
+log <rrc rId="1" sId="1" ref="A1:A1048576" action="deleteCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A5" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A4:A6" r="C3" sId="1" />
+log   <undo index="0" exp="ref" v="1" dr="A5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A12"><v>12</v></nc></rcc>
+save maxSheetId=3 minRId=2 sheets=1,2
+log <rrc rId="2" sId="1" ref="A2:XFD2" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A2:XFD2" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B2"><f>#REF!*2</f></nc></rcc>
+save maxRId=4 maxSheetId=3 minRId=3 sheets=1,2
+log <rcc rId="3" sId="1"><nc r="D8"><v>1</v></nc></rcc>
+log <rcc rId="4" sId="1"><nc r="E9"><v>2</v></nc></rcc>
+? reject who=Ann ; reject who=Ben
+cell Data!A1	1
+cell Data!A10	11
+cell Data!A11	12
+cell Data!A2	3
+cell Data!A3	4
+cell Data!A4	5
+cell Data!A5	6
+cell Data!A6	7
+cell Data!A7	8
+cell Data!A8	9
+cell Data!A9	10
+cell Data!B1	t1
+cell Data!B10	t11
+cell Data!B11	t12
+cell Data!B2	t3
+cell Data!B3	t4
+cell Data!B4	t5
+cell Data!B5	t6
+cell Data!B6	t7
+cell Data!B7	t8
+cell Data!B8	t9
+cell Data!B9	t10
+cell Data!C2	=SUM(#REF!)
+cell Data!D8
+cell Data!E9
+cell More!A1	=Data!A4+1
+save maxRId=7 maxSheetId=3 minRId=5 sheets=1,2 reviewed=5,6,7
+log <rrc rId="5" ua="1" sId="1" ref="A1:A1048576" action="insertCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A4" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A3:A5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048575" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>12</v></nc></rcc>
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rcc rId="6" ua="1" sId="1"><nc r="E8" /></rcc>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rcc rId="7" ua="1" sId="1"><nc r="F9" /></rcc>
+log <rcft rId="4" ua="1" sheetId="1" />
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A2
+cell Data!A3	3
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B2	t2
+cell Data!B3	t3
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=#REF!*2
+cell Data!C3	=SUM(#REF!)
+cell More!A1	=Data!A5+1
+save maxSheetId=3 minRId=8 sheets=1,2 reviewed=8
+log <rrc rId="8" ua="1" sId="1" ref="A2:XFD2" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="B2:XFD2" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="B2" t="inlineStr"><is><t>t2</t></is></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="C2"><f>#REF!*2</f></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+== moved onto cells whose row and column go	E42420B02D95
+cell Data!A1	t1
+cell Data!A10	t11
+cell Data!A11	t12
+cell Data!A12
+cell Data!A2	t2
+cell Data!A3	t3
+cell Data!A4	t4
+cell Data!A5	t5
+cell Data!A6	t7
+cell Data!A7	t8
+cell Data!A8	t9
+cell Data!A9	t10
+cell Data!B1
+cell Data!B10
+cell Data!B11
+cell Data!B12
+cell Data!B2
+cell Data!B3	=SUM(#REF!)
+cell Data!B4
+cell Data!B5
+cell Data!B6
+cell Data!B7
+cell Data!B8
+cell Data!B9
+cell Data!C2
+cell Data!C3
+cell More!A1	=Data!#REF!+1
+save maxRId=3 maxSheetId=3 minRId=1 sheets=1,2
+log <rm rId="1" sheetId="1" source="C2" destination="A6" sourceSheetId="1" />
+log   <undo index="65535" exp="area" dr="A4:A6" r="C3" sId="1" />
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log <rrc rId="2" sId="1" ref="A6:XFD6" action="deleteRow" />
+log   <undo index="65535" exp="area" dr="A4:A6" r="C3" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A6:XFD6" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A6"><f>A5*2</f></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B6" t="inlineStr"><is><t>t6</t></is></nc></rcc>
+log <rrc rId="3" sId="1" ref="A1:A1048576" action="deleteCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A5" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A4:A5" r="C3" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>12</v></nc></rcc>
+? reject
+cell Data!A1	1
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A2	2
+cell Data!A3	3
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B1	t1
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B2	t2
+cell Data!B3	t3
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=A5*2
+cell Data!C3	=SUM(#REF!)
+cell More!A1	=Data!A5+1
+save maxRId=6 maxSheetId=3 minRId=4 sheets=1,2 reviewed=4,5,6
+log <rrc rId="4" ua="1" sId="1" ref="A6:XFD6" action="insertRow" />
+log   <undo index="65535" exp="areaError" dr="A4:A6" r="B3" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A6:XFC6" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A6" t="inlineStr"><is><t>t6</t></is></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+log <rrc rId="5" ua="1" sId="1" ref="A1:A1048576" action="insertCol" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A5" r="A1" sId="2" />
+log   <undo index="65535" exp="area" dr="A4:A5" r="C3" sId="1" />
+log   <rcc rId="0" sId="1"><nc r="A6"><f>A5*2</f></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><f>A5*2</f></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A12"><v>12</v></nc></rcc>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rm rId="6" ua="1" sheetId="1" source="A6" destination="C2" sourceSheetId="1" />
+log   <undo index="65535" exp="area" dr="A4:A6" r="C3" sId="1" />
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log <rcft rId="1" ua="1" sheetId="1" />
+== a cell changed whose row and column go	AF861A9685A1
+cell Data!A1	t1
+cell Data!A10	t11
+cell Data!A11	t12
+cell Data!A12
+cell Data!A2	t2
+cell Data!A3	t3
+cell Data!A4	t4
+cell Data!A5	t6
+cell Data!A6	t7
+cell Data!A7	t8
+cell Data!A8	t9
+cell Data!A9	t10
+cell Data!B1
+cell Data!B10
+cell Data!B11
+cell Data!B12
+cell Data!B2	=#REF!*2
+cell Data!B3	=SUM(#REF!)
+cell Data!B4
+cell Data!B5
+cell Data!B6
+cell Data!B7
+cell Data!B8
+cell Data!B9
+cell Data!C2
+cell Data!C3
+cell More!A1	=Data!#REF!+1
+save maxSheetId=3 minRId=1 sheets=1,2
+log <rcc rId="1" sId="1"><oc r="A5"><v>5</v></oc><nc r="A5"><v>500</v></nc></rcc>
+save maxRId=3 maxSheetId=3 minRId=2 sheets=1,2
+log <rrc rId="2" sId="1" ref="A5:XFD5" action="deleteRow" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="A5" r="A1" sId="2" />
+log   <undo index="0" exp="ref" v="1" dr="A5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A5:XFD5" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A5"><v>500</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B5" t="inlineStr"><is><t>t5</t></is></nc></rcc>
+log <rrc rId="3" sId="1" ref="A1:A1048576" action="deleteCol" />
+log   <undo index="65535" exp="area" dr="A4:A5" r="C3" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>12</v></nc></rcc>
+? reject
+cell Data!A1	1
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A2	2
+cell Data!A3	3
+cell Data!A4	4
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B1	t1
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B2	t2
+cell Data!B3	t3
+cell Data!B4	t4
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C2	=#REF!*2
+cell Data!C3	=SUM(#REF!)
+save maxRId=6 maxSheetId=3 minRId=4 sheets=1,2 reviewed=4,5,6
+log <rrc rId="4" ua="1" sId="1" ref="A5:XFD5" action="insertRow" />
+log   <undo index="0" exp="refError" ref3D="1" v="1" dr="A5" r="A1" sId="2" />
+log   <undo index="0" exp="refError" v="1" dr="A5" r="B2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A5:XFC5" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A5" t="inlineStr"><is><t>t5</t></is></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+log <rrc rId="5" ua="1" sId="1" ref="A1:A1048576" action="insertCol" />
+log   <undo index="65535" exp="area" dr="A4:A5" r="C3" sId="1" />
+log   <rcc rId="0" sId="1"><nc r="A5"><v>500</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A5"><v>500</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="A1:A1048576" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A2"><v>2</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A3"><v>3</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A4"><v>4</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A6"><v>6</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>7</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A9"><v>9</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A10"><v>10</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A11"><v>11</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="A12"><v>12</v></nc></rcc>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rcc rId="6" ua="1" sId="1"><nc r="A5"><v>5</v></nc></rcc>
+log <rcft rId="1" ua="1" sheetId="1" />
+== cells moved whose row and column go in part	72034EC6FAB3
+cell Data!A10	11
+cell Data!A11	12
+cell Data!A12
+cell Data!A5
+cell Data!A6	7
+cell Data!A7	8
+cell Data!A8	9
+cell Data!A9	10
+cell Data!B10	t11
+cell Data!B11	t12
+cell Data!B12
+cell Data!B5
+cell Data!B6	t7
+cell Data!B7	t8
+cell Data!B8	t9
+cell Data!B9	t10
+cell Data!C2	=#REF!*2
+cell Data!C3	=SUM(A4:A5)
+cell Data!F5	t6
+cell More!A1	=Data!#REF!+1
+save maxSheetId=3 minRId=1 sheets=1,2
+log <rm rId="1" sheetId="1" source="A5:B6" destination="F5:G6" sourceSheetId="1" />
+save maxRId=3 maxSheetId=3 minRId=2 sheets=1,2
+log <rrc rId="2" sId="1" ref="A5:XFD5" action="deleteRow" />
+log   <undo index="0" exp="ref" ref3D="1" v="1" dr="F5" r="A1" sId="2" />
+log   <undo index="0" exp="ref" v="1" dr="F5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A5:XFD5" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="F5"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="G5" t="inlineStr"><is><t>t5</t></is></nc></rcc>
+log <rrc rId="3" sId="1" ref="F1:F1048576" action="deleteCol" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="F1:F1048576" start="0" length="0" />
+log   <rcc rId="0" sId="1"><nc r="F5"><v>6</v></nc></rcc>
+? reject who=Ann
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A5	5
+cell Data!A6	6
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B5	t5
+cell Data!B6	t6
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C3	=SUM(A4:A6)
+cell Data!F5
+save maxRId=6 maxSheetId=3 minRId=4 sheets=1,2 reviewed=4,5,6
+log <rrc rId="4" ua="1" sId="1" ref="A5:XFD5" action="insertRow" />
+log   <undo index="0" exp="refError" ref3D="1" v="1" dr="F5" r="A1" sId="2" />
+log   <undo index="0" exp="refError" v="1" dr="F5" r="C2" sId="1" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A5:XFC5" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="F5" t="inlineStr"><is><t>t5</t></is></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+log <rrc rId="5" ua="1" sId="1" ref="F1:F1048576" action="insertCol" />
+log   <rcc rId="0" sId="1"><nc r="F5"><v>5</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="F5"><v>5</v></nc></rcc>
+log   <rfmt sheetId="1" xfDxf="1" sqref="F1:F1048576" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1"><nc r="F6"><v>6</v></nc></rcc>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rm rId="6" ua="1" sheetId="1" source="F5:G6" destination="A5:B6" sourceSheetId="1" />
+log <rcft rId="1" ua="1" sheetId="1" />

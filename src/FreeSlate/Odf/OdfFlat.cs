@@ -90,7 +90,8 @@ static class OdfFlat
         }
         if (root?.Name != OdfNs.Office + "document")
             throw new InvalidDataException("The file is no OpenDocument file: it holds no document.");
-        var writer = new OdfPackageWriter((string?)root.Attribute(OdfNs.Office + "mimetype") ?? "");
+        static string Named(XElement document) => OdfPackageWriter.For((string?)document.Attribute(OdfNs.Office + "version"));
+        var writer = new OdfPackageWriter((string?)root.Attribute(OdfNs.Office + "mimetype") ?? "") { Named = Named(root) };
         var (pictures, objects) = (0, 0);
         Apart(root, "");
         return writer.ToArray();
@@ -123,7 +124,7 @@ static class OdfFlat
                 {
                     var name = "Object " + (++objects).ToString(CultureInfo.InvariantCulture);
                     held.Remove();
-                    writer.Folder(folder + name + "/", (string?)held.Attribute(OdfNs.Office + "mimetype") ?? "application/vnd.oasis.opendocument.formula");
+                    writer.Folder(folder + name + "/", (string?)held.Attribute(OdfNs.Office + "mimetype") ?? "application/vnd.oasis.opendocument.formula", Named(held));
                     if (held.Name == OdfNs.Office + "document")
                         Apart(held, folder + name + "/");
                     else

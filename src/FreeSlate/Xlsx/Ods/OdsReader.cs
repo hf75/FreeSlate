@@ -53,6 +53,7 @@ sealed partial class OdsReader
         }
         ReadContent(package.Read("content.xml"));
         var settings = package.TryRead("settings.xml") is { } settingsPart ? OdsSettings.Read(settingsPart) : new OdsSettings();
+        historyLocked = settings.Document.GetValueOrDefault("TrackedChangesProtectionKey") is { Length: > 0 };
         if (sheets.Count == 0)
             sheets.Add(new OdsSheet("Sheet1"));
         Rename();
@@ -176,6 +177,9 @@ sealed partial class OdsReader
             {
                 case "calculation-settings":
                     CalculationSettings((XElement)XNode.ReadFrom(reader));
+                    break;
+                case "tracked-changes":
+                    changes = (XElement)XNode.ReadFrom(reader);
                     break;
                 case "content-validations":
                     Validations((XElement)XNode.ReadFrom(reader));

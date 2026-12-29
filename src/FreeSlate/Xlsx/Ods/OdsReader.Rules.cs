@@ -74,6 +74,7 @@ sealed partial class OdsReader
             if (sheets[i].Protected)
                 Try(() => book.Sheets[i].Protect());
         }
+        Try(() => History(book));
     }
 
     /// <summary>Takes a step the file asks for where the workbook takes it: what it refuses is left out, as Excel leaves it out.</summary>

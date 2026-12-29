@@ -2,6 +2,8 @@ using XlsxCheck;
 using XlsxCheck.Checks;
 using XlsxCheck.Excel;
 
+// What goes wrong where changes are carried into a file of another format is thrown here, not passed over.
+FreeSlate.Odf.OdfMerge.Strict = true;
 var command = args.FirstOrDefault() ?? "help";
 var rest = args.Skip(1).ToList();
 var filters = rest.Where(a => !a.StartsWith("--", StringComparison.Ordinal)).ToList();

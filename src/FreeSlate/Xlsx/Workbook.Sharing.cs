@@ -5,6 +5,7 @@ using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Ods;
 using FreeSlate.Xlsx.Sharing;
 
 namespace FreeSlate;
@@ -63,8 +64,47 @@ public sealed partial class Workbook
         });
     }
 
+    /// <summary>
+    /// Has the workbook be shared with a history of its own: that of a file of another format it was read from. A workbook that cannot be shared
+    /// stays as it is.
+    /// </summary>
+    /// <param name="tell">Tells what was changed, given what makes the records.</param>
+    /// <param name="accepted">The numbers of the changes that were accepted, filled as they are told.</param>
+    internal void Adopt(Func<ChangeRecords, List<OdsSave>> tell, IReadOnlySet<int> accepted, bool locked)
+    {
+        if (Tables.Count > 0 || IsShared)
+            return;
+        var main = markup.Root!.Name.Namespace;
+        var numbers = Numbered();
+        var ids = SheetIds(numbers);
+        var saves = tell(new ChangeRecords(this, main, s => numbers.GetValueOrDefault(s)));
+        var parts = NoParts();
+        ChangeLog.Create(Package, parts, part, main, saves.FirstOrDefault()?.User ?? "", saves.FirstOrDefault()?.Time ?? default, ids);
+        Put(Package, parts);
+        if (ChangeLog.Read(Package, part) is not { } log)
+            return;
+        parts = NoParts();
+        // The other format has no days after which changes are forgotten.
+        log.Days = short.MaxValue;
+        foreach (var (user, time, records) in saves)
+        {
+            var save = log.Begin(user, time, ids);
+            save.Records.AddRange(records.Select(r => new ChangeLog.Record(save, r)));
+            log.Write(Package, parts, save);
+        }
+        if (accepted.Count > 0)
+            log.Review(accepted);
+        log.WriteHeaders(parts);
+        Put(Package, parts);
+        if (locked)
+            ProtectSharing();
+    }
+
     /// <summary>Whether the sharing is protected: it cannot be stopped, and so the history stays.</summary>
     public bool IsSharingProtected => SheetSections.Flag(ProtectionElement, "lockRevision", false);
+
+    /// <summary>Whether a password is needed to take the protection of the sharing away.</summary>
+    internal bool SharingAsksPassword => IsSharingProtected && ProtectionElement is { } protection && Passwords.Has(protection, "revisions");
 
     /// <summary>
     /// Protects the sharing (Review &gt; Protect and Share Workbook): it cannot be stopped, which would take the history away. A
@@ -330,6 +370,18 @@ public sealed partial class Workbook
         var (_, edits, saves) = Told();
         log.Saves.AddRange(saves);
         return new ChangeHistory(this, log, SheetNumbers(), edits);
+    }
+
+    /// <summary>
+    /// The history of a shared workbook as a file of another format is to tell it: with what was changed since the workbook was saved, which is taken as
+    /// saved now. Null for a workbook without a history.
+    /// </summary>
+    internal ChangeHistory? ToldHistory()
+    {
+        if (!IsShared)
+            return null;
+        var parts = WithHistory(SavedParts());
+        return ChangeLog.Read(parts.Count > 0 ? With(parts) : Package, part) is { } log ? new ChangeHistory(this, log, SheetNumbers(), [], still: true) : null;
     }
 
     /// <summary>Adds what was changed in a shared workbook to its history, for the parts that are saved.</summary>
