@@ -161,8 +161,8 @@ public sealed partial class PdfDocument
         /// <summary>Annotations with those that go with them.</summary>
         internal HashSet<int> Related(int number,IEnumerable<int> indices,bool locked)
         {
-            var items = Items(number);
             var page = document.Page(number).Page;
+            var items = document.file.Array(page.Get("Annots"));
             var layout = document.file.Threads(page);
             var gone = new HashSet<int>();
             var todo = new Stack<int>(indices);

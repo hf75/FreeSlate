@@ -110,35 +110,14 @@ public sealed partial class PdfDocument
         }
 
         // 12.6. An action that leads to one of the pages drops out of its sequence. Null if nothing is left of it.
-        object? Settle(object? raw,int depth = 0)
+        object? Settle(object? raw)
         {
             Charge();
-            if (depth > 48 || objects.Dictionary(raw) is not { Stream:null } action) return raw;
-            var next = action.Get("Next");
-            object? rest = next;
-            if (objects.Resolve(next) is object?[] several)
+            return objects.Actions(raw,(action,change) =>
             {
-                var kept = new List<object?>();
-                foreach (var item in several)
-                    if (Settle(item,depth+1) is { } left) kept.Add(left);
-                if (kept.Count != several.Length || kept.Where((k,i) => !ReferenceEquals(k,several[i]) && !Equals(k,several[i])).Any())
-                    rest = kept.Count == 0 ? null : kept.ToArray();
-            }
-            else if (next != null) rest = Settle(next,depth+1);
-            var change = new Dict();
-            if (Settle(action,change)) return objects.Following(rest);
-            if (!ReferenceEquals(rest,next) && !Equals(rest,next)) change["Next"] = rest;
-            if (change.Count == 0) return raw;
-            if (raw is Reference r)
-            {
-                foreach (var (key,value) in change) objects.Set(r,key,value);
-                return raw;
-            }
-            var copy = ObjectPlan.Copy(action);
-            foreach (var (key,value) in change)
-                if (value == null) copy.Remove(key);
-                else copy[key] = value;
-            return copy;
+                Charge();
+                return Settle(action,change);
+            });
         }
 
         // Whether anything is left of an object's own action.
@@ -147,24 +126,15 @@ public sealed partial class PdfDocument
             var raw = objects.Dictionary(owner)!.Get(key);
             if (raw == null) return true;
             var next = Settle(raw);
-            if (!ReferenceEquals(next,raw) && !Equals(next,raw)) objects.Set(owner,key,next);
+            if (!PdfFile.PlannedObjects.Same(next,raw)) objects.Set(owner,key,next);
             return next != null;
         }
 
         // 12.6.3. What happens on events.
         void SettleEvents(Reference owner)
         {
-            if (objects.Dictionary(objects.Dictionary(owner)!.Get("AA")) is not { Stream:null } events) return;
-            Dict? copy = null;
-            foreach (var (name,raw) in events.ToArray())
-            {
-                var next = Settle(raw);
-                if (ReferenceEquals(next,raw) || Equals(next,raw)) continue;
-                copy ??= ObjectPlan.Copy(events);
-                if (next == null) copy.Remove(name);
-                else copy[name] = next;
-            }
-            if (copy != null) objects.Set(owner,"AA",copy.Count == 0 ? null : copy);
+            var raw = objects.Dictionary(owner)!.Get("AA");
+            if (objects.Events(raw,(_,action) => Settle(action)) is var next && !PdfFile.PlannedObjects.Same(next,raw)) objects.Set(owner,"AA",next);
         }
 
         // The pages that stay: links that lead nowhere any more go, the plates of a separated page are fewer.
@@ -239,7 +209,7 @@ public sealed partial class PdfDocument
                 {
                     var next = Settle(action);
                     lost = next == null;
-                    if (!lost && !ReferenceEquals(next,action) && !Equals(next,action))
+                    if (!lost && !PdfFile.PlannedObjects.Same(next,action))
                     {
                         outline.Set(item,"A",next);
                         changed = true;

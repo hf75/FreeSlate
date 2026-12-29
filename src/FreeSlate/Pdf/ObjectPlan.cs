@@ -9,6 +9,10 @@ sealed class ObjectPlan(int first,bool whole = false)
 {
     internal int First => first;
     internal Reference? NewInfo;
+    // Whether the document loses its properties and gets an identifier that has nothing to do with the old one.
+    internal bool Anonymous;
+    // Whether the step is one although it changes no object, because the file is written anew.
+    internal bool Anew;
     internal readonly SortedDictionary<int,Dict> Changed = [];
     internal readonly List<object?> Added = [];
     // Replacing an array and recycling a previously freed number do not
@@ -19,8 +23,20 @@ sealed class ObjectPlan(int first,bool whole = false)
     // Existing objects with another value altogether. One that is null takes
     // its object out: whatever refers to it reads null as well (7.3.10).
     internal readonly Dictionary<Reference,object?> Redefined = [];
-    internal bool Empty => Changed.Count == 0 && Added.Count == 0 && Arrays.Count == 0 &&
+    internal bool Empty => !Anonymous && !Anew && Changed.Count == 0 && Added.Count == 0 && Arrays.Count == 0 &&
         Reused.Count == 0 && Released.Count == 0 && Redefined.Count == 0;
+    // Nothing of what was planned is to be done.
+    internal void Clear()
+    {
+        (NewInfo,Anonymous,Anew) = (null,false,false);
+        Changed.Clear();
+        Added.Clear();
+        Arrays.Clear();
+        Reused.Clear();
+        Released.Clear();
+        Redefined.Clear();
+    }
+
     internal int Size => checked(first+Added.Count);
     long budget = whole ? 4L*PdfFile.Limit : PdfFile.Limit;
 

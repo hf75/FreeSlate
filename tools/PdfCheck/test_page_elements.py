@@ -109,6 +109,14 @@ class TestPageElements(ProviderFixtures, Elements):
         self.assertEqual(kinds, [("/Background", None, edges)] * 2 + [("/Pagination", "/Watermark", None)] * 2)
         self.assertEqual(self.sections(out)[0]["/BBox"], [0, 0, 340, 240])
         self.alike(sheet(90, content=b"1 0 0 rg 140 90 60 60 re f"), self.edit(out, dict(Do="plain", Most=4)))
+        # A new background lies over an earlier one, but not where that moves what follows it.
+        for lead, moved in ((b"q %s Q EMC", 0), (b"%s EMC", 50)):
+            earlier = b"/Artifact <</Type /Background /Attached [/Top /Bottom /Left /Right]>> BDC " + lead % b"1 0 0 1 50 0 cm 0 1 0 rg 0 0 40 40 re f"
+            out = self.edit(sheet(extra=dict(content=b"[@lead @rest]", lead=core.stream(earlier), rest=core.stream(b"1 0 0 rg 100 100 20 20 re f"))), dict(Do="background", Background=dict(Color=0xFFFFCC)))
+            shown = drawn(out)
+            self.assertEqual(patch(shown, (255, 0, 0), 2), [100 + moved, 220, 120 + moved, 240])
+            self.assertEqual(shown[10, 10].tolist(), [255, 255, 204])
+            self.assertEqual(shown[660, 140].tolist(), [0, 255, 0] if moved else [255, 255, 204])
 
     def test_letterheads_stay_what_they_are(self):
         paper = atlas(first=b"<< /Type /Page /Parent @front /Contents @w_first /Annots [@link1] /Rotate 0 /CropBox [10 10 110 90] >>", w_first=core.stream(b"0 1 0 rg 10 60 100 30 re f 0 g BT /F 12 Tf 20 70 Td (Letterhead) Tj ET 0 0 1 rg 100 100 50 50 re f"))

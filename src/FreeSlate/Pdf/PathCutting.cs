@@ -78,8 +78,7 @@ sealed class ConvexArea
         return far;
     }
 
-    /// <summary>What the area has in common with another one.</summary>
-    internal double Shared(ConvexArea other)
+    IReadOnlyList<(double X,double Y)> Inside(ConvexArea other)
     {
         IReadOnlyList<(double X,double Y)> left = Corners;
         for (int i = 0; i < other.Corners.Length && left.Count >= 3; i++)
@@ -87,8 +86,31 @@ sealed class ConvexArea
             var (x,y,outX,outY) = other.Side(i);
             left = Behind(left,p => (p.X-x)*outX+(p.Y-y)*outY);
         }
-        return left.Count < 3 ? 0 : Measure(left);
+        return left;
     }
+
+    /// <summary>How much the area has in common with another one.</summary>
+    internal double Shared(ConvexArea other) => Inside(other) is { Count:>=3 } left ? Measure(left) : 0;
+
+    /// <summary>What the area has in common with another one.</summary>
+    internal ConvexArea? Common(ConvexArea other) => Inside(other) is { Count:>=3 } left ? Around(left) : null;
+
+    /// <summary>What the area has besides another one, in several parts if need be.</summary>
+    internal List<ConvexArea> Beside(ConvexArea other)
+    {
+        var result = new List<ConvexArea>();
+        IReadOnlyList<(double X,double Y)> left = Corners;
+        for (int i = 0; i < other.Corners.Length && left.Count >= 3; i++)
+        {
+            var (x,y,outX,outY) = other.Side(i);
+            if (Behind(left,p => -((p.X-x)*outX+(p.Y-y)*outY)) is { Count:>=3 } part && Around(part) is { } own) result.Add(own);
+            left = Behind(left,p => (p.X-x)*outX+(p.Y-y)*outY);
+        }
+        return result;
+    }
+
+    /// <summary>Whether it is a box whose sides go across and down.</summary>
+    internal bool Upright => Corners.Length == 4 && Enumerable.Range(0,4).All(i => Corners[i] is var a && Corners[(i+1)%4] is var b && (Math.Abs(a.X-b.X) < 1e-3 || Math.Abs(a.Y-b.Y) < 1e-3));
 
     /// <summary>The area without a margin along its sides. None if nothing is left.</summary>
     internal ConvexArea? Without(double margin)
@@ -262,6 +284,57 @@ sealed record PathFigure(List<PathPiece> Pieces,bool Closed)
 /// a line are the lines outside.</summary>
 static class PathCutting
 {
+    /// <summary>The surfaces a path fills, or parts of them, as far as they are easy to tell. None if it fills anything else.</summary>
+    internal static List<ConvexArea>? Surfaces(StringBuilder path,Html.Matrix ctm,bool evenOdd)
+    {
+        // Who draws a drawing covers nothing on purpose.
+        if (path.Length is 0 or > 1000) return null;
+        var figures = new List<(ConvexArea Area,bool Turned)>();
+        var ends = new List<(double X,double Y)>();
+        var all = new List<(double X,double Y)>();
+        bool fine = true;
+        foreach (var piece in Metafiles.PathData.Read(path.ToString(),ctm))
+        {
+            if (piece.Kind == 'M') Finish();
+            if (piece.Kind == 'Z') continue;
+            all.Add(piece.First);
+            if (piece.Kind == 'C') all.AddRange([piece.Second,piece.End]);
+            ends.Add(piece.Kind == 'C' ? piece.End : piece.First);
+        }
+        Finish();
+        if (!fine || figures.Count is 0 or > 24) return null;
+        // 8.5.3.3. Where figures lie over each other they can make a hole.
+        if (figures.Count > 1 && (evenOdd || figures.Exists(f => f.Turned != figures[0].Turned)))
+            for (int i = 0; i < figures.Count; i++)
+                for (int k = 0; k < i; k++)
+                    if (PathFigure.Meet(figures[i].Area.Box,figures[k].Area.Box)) return null;
+        return figures.ConvertAll(f => f.Area);
+
+        // A figure without any dent is filled at least between the points on its outline.
+        void Finish()
+        {
+            if (ends.Count > 2 && ConvexArea.Around(all) is { } hull)
+            {
+                double size = Turned(all);
+                fine &= Math.Abs(Math.Abs(size)-hull.Size) <= 1e-6*hull.Size+1e-9;
+                if (fine && ConvexArea.Around(ends) is { } area) figures.Add((area,size < 0));
+            }
+            ends.Clear();
+            all.Clear();
+        }
+
+        static double Turned(List<(double X,double Y)> points)
+        {
+            double sum = 0;
+            for (int i = 0; i < points.Count; i++)
+            {
+                var (a,b) = (points[i],points[(i+1)%points.Count]);
+                sum += (a.X-points[0].X)*(b.Y-points[0].Y)-(b.X-points[0].X)*(a.Y-points[0].Y);
+            }
+            return sum/2;
+        }
+    }
+
     /// <summary>The figures of the operators that make a path.</summary>
     internal static List<PathFigure> Figures(IEnumerable<ContentOperation> operations)
     {

@@ -93,7 +93,7 @@ sealed class AreaRemoval
     }
 
     /// <summary>The operators that make the path another one draws, and its figures.</summary>
-    static (List<int> Places,List<PathFigure> Figures) Made(List<ContentOperation> operations,int index)
+    internal static (List<int> Places,List<PathFigure> Figures) Made(List<ContentOperation> operations,int index)
     {
         int first = index;
         while (first > 0 && operations[first-1].Name is not ("S" or "s" or "f" or "F" or "f*" or "B" or "B*" or "b" or "b*" or "n")) first--;
@@ -367,7 +367,7 @@ sealed class AreaRemoval
 
     // 9.4.3. The operator with the letters that stay. The others become one number that moves the pen as far as all of them together,
     // because the ways of single letters would tell which ones they were.
-    static string Shown(ProgramEdit edit,int index,Dictionary<int,(ContentTrace.TextMark Text,bool[] Gone)> parts)
+    internal static string Shown(ProgramEdit edit,int index,Dictionary<int,(ContentTrace.TextMark Text,bool[] Gone)> parts)
     {
         var operation = edit.Operations[index];
         var program = new StringBuilder();
@@ -508,7 +508,7 @@ sealed class AreaRemoval
     internal static readonly string[] Said = ["ActualText","Alt","E"];
 
     // 14.6.2. References have to stand in the resources.
-    static bool Direct(object? value) => value switch
+    internal static bool Direct(object? value) => value switch
     {
         Reference => false, Dict d => d.Stream == null && d.Values.All(Direct), object?[] items => items.All(Direct), _ => true
     };

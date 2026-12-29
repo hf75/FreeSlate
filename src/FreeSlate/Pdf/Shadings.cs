@@ -26,7 +26,7 @@ sealed partial class Interpreter
     {
         if (Trace != null)
         {
-            Trace.Add(new ContentTrace.ShadingMark(Trace.At, s.Ctm, shading, s.ClipBox));
+            Trace.Add(new ContentTrace.ShadingMark(Trace.At, s.Ctm, shading, s.ClipBox) { Look = Trace.Looks ? Look(s) : null });
             return;
         }
         int type = (int)file.Num(shading.Get("ShadingType"));

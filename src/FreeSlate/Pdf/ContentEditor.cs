@@ -12,6 +12,21 @@ sealed class ProgramEdit(ContentTrace.Run run,List<ContentOperation> operations,
     internal ResourceNames Names => names;
     internal bool Changed => replaced.Count != 0;
 
+    /// <summary>7.2.4. Whether anything is written between the operators that no program reads.</summary>
+    internal bool Commented
+    {
+        get
+        {
+            int at = 0;
+            foreach (var operation in operations)
+            {
+                if (run.Data.AsSpan(at..operation.Start).IndexOfAnyExcept("\0\t\n\f\r "u8) >= 0) return true;
+                at = operation.End;
+            }
+            return run.Data.AsSpan(at).IndexOfAnyExcept("\0\t\n\f\r "u8) >= 0;
+        }
+    }
+
     /// <summary>The operator that stands at a place of the program.</summary>
     internal int IndexOf(int at)
     {
@@ -117,7 +132,9 @@ sealed class ProgramEdit(ContentTrace.Run run,List<ContentOperation> operations,
             {
                 "Do" => ("XObject",last), "gs" => ("ExtGState",last), "sh" => ("Shading",last), "cs" or "CS" => ("ColorSpace",last),
                 "scn" or "SCN" => ("Pattern",last), "Tf" => ("Font",op.Operands.FirstOrDefault() as string),
-                "BDC" or "DP" => ("Properties",op.Operands.Length == 2 ? last : null), "BI" => ("ColorSpace",op.Image?.Get("ColorSpace") as string),
+                "BDC" or "DP" => ("Properties",op.Operands.Length == 2 ? last : null),
+                // 8.9.7. A palette can stand on a color space that has a name.
+                "BI" => ("ColorSpace",(op.Image?.Get("ColorSpace") is object?[] { Length:>1 } palette ? palette[1] : op.Image?.Get("ColorSpace")) as string),
                 _ => ("",null)
             };
             if (name != null) used.Add((category,name));
@@ -326,11 +343,16 @@ sealed class DrawnObjects(PdfFile file,IReadOnlyList<PdfPage> pages,Func<PdfPage
     // 8.7.4.2. A pattern that only leads to a shading.
     Dict? Painted(string category,object? raw) => category == "Pattern" && file.Dictionary(raw) is { Stream:null } pattern ? pattern : null;
 
+    // Pages that share a dictionary also share what it leads to.
+    readonly Dictionary<Dict,HashSet<Dict>> shared = new(ReferenceEqualityComparer.Instance);
+
     // Everything the dictionaries lead to.
     HashSet<Dict> Named(int i)
     {
         if (named[i] is { } known) return known;
+        if (i < pages.Count && shared.TryGetValue(pages[i].Resources,out var same)) return named[i] = same;
         var found = new HashSet<Dict>(ReferenceEqualityComparer.Instance);
+        if (i < pages.Count) shared[pages[i].Resources] = found;
         var open = new Stack<Dict>();
         foreach (var (own,_,resources) in Programs(i))
         {
@@ -357,10 +379,18 @@ sealed class DrawnObjects(PdfFile file,IReadOnlyList<PdfPage> pages,Func<PdfPage
     HashSet<Dict> Drawn(int i)
     {
         if (drawn[i] is { } known) return known;
+        return drawn[i] = Reach(Programs(i),reader(pages[Math.Min(i,pages.Count-1)]));
+    }
+
+    /// <summary>What is drawn by something else than the pages themselves: by annotations and by pages that are not in the document yet.</summary>
+    internal HashSet<Dict> Aside() => Drawn(pages.Count);
+
+    /// <summary>Everything that some programs draw, with what those draw in turn.</summary>
+    internal HashSet<Dict> Reach(IEnumerable<(Dict? Own,Func<byte[]?> Program,Dict Resources)> several,Interpreter programs)
+    {
         var found = new HashSet<Dict>(ReferenceEqualityComparer.Instance);
-        var programs = reader(pages[Math.Min(i,pages.Count-1)]);
         var open = new Stack<(byte[] Program,Dict Resources)>();
-        foreach (var (own,program,resources) in Programs(i))
+        foreach (var (own,program,resources) in several)
             if ((own == null || found.Add(own)) && program() is { } first) open.Push((first,resources));
         while (open.TryPop(out var next))
         {
@@ -384,7 +414,7 @@ sealed class DrawnObjects(PdfFile file,IReadOnlyList<PdfPage> pages,Func<PdfPage
                     open.Push((file.Decode(item),file.ProgramResources(item,next.Resources)));
             }
         }
-        return drawn[i] = found;
+        return found;
     }
 
     /// <summary>What a page draws once it has been changed. Copies for it are not among them.</summary>

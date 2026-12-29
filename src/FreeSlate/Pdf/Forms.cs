@@ -156,7 +156,9 @@ sealed partial class Interpreter
                     Output = members = [], InTransparencyGroup = true, FillAlpha = 1, StrokeAlpha = 1, Blend = "normal",
                     Mask = null, MaskTransfer = null, Knockout = file.Resolve(group?.Get("K")) is true,
                     SuppressTransfer = s.SuppressTransfer || s.FillAlpha != 1 || s.Mask != null || s.Blend != "normal",
-                    Backdrop = isolated ? null : Before(s)
+                    Backdrop = isolated ? null : Before(s),
+                    Veiled = s.Veiled || s.FillAlpha != 1 || s.Mask != null || s.Blend != "normal" || file.Resolve(group?.Get("K")) is true,
+                    Fade = s.Fade * s.FillAlpha
                 };
             }
             if (file.Rectangle(d.Get("BBox")) is [var x, var y, var r, var t])
@@ -165,7 +167,11 @@ sealed partial class Interpreter
                 if ((x == r || y == t) && file.Num(d.Get("PatternType")) == 1)
                     clip = clip with { PatternBoundary = (x,y,r-x,t-y) };
                 child = Clip(child, [clip]);
-                if (Trace != null) child.ClipBox = ContentTrace.Common(child.ClipBox, ContentTrace.Mapped(child.Ctm, (x, y, r, t)));
+                if (Trace != null)
+                {
+                    child.ClipBox = ContentTrace.Common(child.ClipBox, ContentTrace.Mapped(child.Ctm, (x, y, r, t)));
+                    child.ClipExact &= ContentTrace.Upright(child.Ctm);
+                }
             }
             Execute(file.Decode(d), child, local, d, kind: maskSource ? "SoftMask" : kind, brush: brush);
             if (members != null && Trace == null)

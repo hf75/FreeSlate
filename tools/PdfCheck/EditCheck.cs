@@ -228,7 +228,7 @@ internal static class EditCheck
         LinkCheck.Lead? Link = null,LinkCheck.Lead[]? Links = null,LinkCheck.Mark? Bookmark = null,LinkCheck.Mark[]? Order = null,
         ControlCheck.Box? Field = null,ControlCheck.Box[]? Fields = null,string[]? Names = null,string[]? Values = null,Dictionary<string,string>? Data = null,
         PdfFlattenOptions? Flat = null,PdfWatermark? Watermark = null,PdfPageBackground? Background = null,PdfHeaderFooter? Edges = null,PdfBatesNumbers? Bates = null,
-        PdfPageElements Elements = PdfPageElements.All)
+        PdfPageElements Elements = PdfPageElements.All,PdfHiddenData Which = PdfHiddenData.All)
     {
         internal PdfImportOptions Options() => new()
         {
@@ -298,6 +298,14 @@ internal static class EditCheck
                 int removed = session.RemovePageElements(step.Elements,step.Pages ?? []);
                 if (step.Most != 0 && removed != step.Most) throw new InvalidDataException("Removed "+removed.ToString(CultureInfo.InvariantCulture)+" elements.");
                 break;
+            case "hidden": Hidden = session.FindHiddenData(step.Which); break;
+            case "unhide":
+                // What is found is what goes, and nothing of it can be found afterwards.
+                var there = step.Fails == null ? session.FindHiddenData(step.Which) : [];
+                Hidden = session.RemoveHiddenData(step.Which);
+                if (!Hidden.SequenceEqual(there)) throw new InvalidDataException("Found something else than what is gone: "+Difference(there,Hidden));
+                if (session.FindHiddenData(step.Which) is var rest && rest.Count > step.Most) throw new InvalidDataException("Still there: "+string.Join(" | ",rest.Take(12)));
+                break;
             case "split": break;
             case "same": Same(session,step.Text,step.Most == 0 ? int.MaxValue : (int)step.Most); break;
             default:
@@ -306,6 +314,18 @@ internal static class EditCheck
         }
         return session;
     }
+
+    // What the last step that looked for hidden data has found.
+    [ThreadStatic] static IReadOnlyList<PdfHiddenItem>? Hidden;
+
+    static string Difference(IReadOnlyList<PdfHiddenItem> found,IReadOnlyList<PdfHiddenItem> gone) =>
+        $"{found.Count}/{gone.Count}, only found: {string.Join(" | ",found.Except(gone).Take(6))}, only gone: {string.Join(" | ",gone.Except(found).Take(6))}";
+
+    static object? Findings() => Hidden?.Select(h => new
+    {
+        Kind = h.Kind.ToString(),h.Page,h.Text,
+        Area = h.Area is { } a ? new[] { a.TopLeft.X,a.TopLeft.Y,a.TopRight.X,a.TopRight.Y,a.BottomLeft.X,a.BottomLeft.Y,a.BottomRight.X,a.BottomRight.Y }.Select(v => Math.Round(v,2)) : null
+    }).ToArray();
 
     // Whatever is read can be written again, and nothing is different then.
     static void Same(PdfEditSession session,string? kind,int most)
@@ -345,6 +365,7 @@ internal static class EditCheck
             {
                 var before = (session.Document,string.Join('|',session.Steps),string.Join('|',session.UndoneSteps));
                 string? error = null;
+                Hidden = null;
                 try { session = Apply(session,step); }
                 catch (Exception ex) when (ex.GetType().Name == step.Fails)
                 {
@@ -358,7 +379,7 @@ internal static class EditCheck
                     "pages" => session.SplitByPages((int)step.Most), "bookmarks" => session.SplitByBookmarks((int)step.Most),
                     "size" => session.SplitBySize(step.Most), _ => null
                 };
-                report.Add(new { session.PageCount,session.Changed,session.Steps,session.UndoneSteps,Error = error,Parts = parts?.Select(p => new { p.First,p.Last,p.Title }) });
+                report.Add(new { session.PageCount,session.Changed,session.Steps,session.UndoneSteps,Error = error,Parts = parts?.Select(p => new { p.First,p.Last,p.Title }),Hidden = Findings() });
             }
         return session;
     }
@@ -393,6 +414,7 @@ internal static class EditCheck
             // The page of the source each page came from, or of the file the source was put into as a negative number.
             var order = new List<int>();
             PdfEditSession? session = null;
+            Hidden = null;
             try
             {
                 session = Start(wanted.Into ?? job[0],wanted.Password);
@@ -449,7 +471,8 @@ internal static class EditCheck
             // A page that shows another one keeps its own annotations, and new comments lie over what is compared.
             bool bare = wanted.Bare ?? wanted.Steps?.Any(s => s.Do is "replace" or "comment" or "mark" or "suggest" or "field" or "refield" or "fill" or "reset") == true &&
                 !wanted.Steps.Any(s => s.Do is "uncomment" or "unfield");
-            string line = JsonSerializer.Serialize(new { Source = job[0],Name = job[1],Base = wanted.Into,before,after,error,pages,order,bare,ms = clock.ElapsedMilliseconds });
+            string line = JsonSerializer.Serialize(new { Source = job[0],Name = job[1],Base = wanted.Into,before,after,error,pages,order,bare,ms = clock.ElapsedMilliseconds,
+                hidden = Hidden?.GroupBy(h => h.Kind).ToDictionary(g => g.Key.ToString(),g => g.Count()) });
             lock (gate) Console.WriteLine(line);
         });
         return 0;

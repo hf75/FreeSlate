@@ -39,6 +39,9 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
         // The operators that chose the patterns.
         public (ContentTrace.Run Run, int At)? FillSetter, StrokeSetter;
         public (double X, double Y, double R, double T) ClipBox;
+        // Whether the clip path is this box, and what the groups around do to everything in them.
+        public bool ClipExact = true, Veiled;
+        public double Fade = 1;
         public bool SelectedMask;
         public Matrix PatternBase;
         public State? PatternParent;
@@ -322,6 +325,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
         var caller = Selection?.Current;
         Selection?.Enter(owner, kind, brush);
         var traced = Trace?.Enter(data, resources, owner, kind);
+        if (traced.HasValue && kind == "Form" && file.Dictionary(owner?.Get("OC")) is { } layer) Trace!.Layer = new(layer, Trace.Layer);
         var previous = (intent, colorResources, blackPoint, structureScope, spanLanguage, structuralRun);
         try
         {
@@ -438,7 +442,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
             bool draw = show && (path.Length != 0 || points != null) && (fill || stroke);
             if (!show && validation != null && (path.Length != 0 || points != null))
                 CheckSuppressedPatterns(s,resources,fill,stroke);
-            if (Trace != null) TracePath(s, resources, fill, stroke, evenOdd, clip);
+            if (Trace != null) TracePath(s, resources, fill, stroke, evenOdd, clip, path);
             else if (draw || clip != null)
             {
                 var geometry = new VectorGeometry(path.ToString(), s.Ctm, evenOdd)
@@ -680,6 +684,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                     if (scopes.Count >= 256) throw lex.Error("Marked content depth");
                     var properties = op == "BMC" ? null : A(1) as Dict ?? Find("Properties", 1);
                     scopes.Push(BeginSpan(show,reverse,Key(0),properties));
+                    Trace?.Open(Key(0) == "OC" && A(1) is string ? properties : null);
                     // A nested structural run inherits from the structure
                     // tree even if a surrounding unstructured span has Lang.
                     if (file.Resolve(properties?.Get("MCID")) != null) { spanLanguage = null; structuralRun=true; }
@@ -693,6 +698,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                     break;
                 case "EMC":
                     if (!scopes.TryPop(out var scope)) break;
+                    Trace?.Close();
                     if (show && glyphDepth == 0 && maskDepth == 0 && patternDepth == 0)
                         EndSpan(scope,owner);
                     (show,reverse,structureScope,spanLanguage,structuralRun) = (scope.Visible,scope.Reverse,scope.Structure,scope.Language,scope.Structured);

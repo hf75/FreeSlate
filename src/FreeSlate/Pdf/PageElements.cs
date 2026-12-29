@@ -70,6 +70,8 @@ public sealed partial class PdfDocument
                 {
                     if (ops[i].Name == "q") continue;
                     if ((document.ElementKind(ops[i],page) & (PdfPageElements.Watermarks|PdfPageElements.Backgrounds)) == 0 || Closing(ops,i) is not int end) return false;
+                    // One that moves what follows it belongs to that.
+                    if (reader.Isolation(program[ops[i].Start..ops[end].End],page.Resources,token) != null) return false;
                     i = end;
                 }
                 return complete;

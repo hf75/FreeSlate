@@ -49,6 +49,149 @@ sealed partial class Interpreter
         catch (InvalidDataException ex) when (!PdfDiagnostics.IsProcessingLimit(ex)) { return null; }
     }
 
+    /// <summary>Whether a picture can be drawn at all.</summary>
+    internal bool Readable(Dict image,Dict resources)
+    {
+        pixels = imageSamples = 0;
+        try
+        {
+            if (!file.DataAvailable(image)) return false;
+            int width = (int)file.Num(image.Get("Width")), height = (int)file.Num(image.Get("Height"));
+            Validate(width,height);
+            _ = DecodeSamples(image,ImageSpace(image,resources),width,height);
+            return true;
+        }
+        catch (Exception ex) when (ex is NotSupportedException or InvalidDataException) { return false; }
+    }
+
+    /// <summary>Whether some areas of a picture, or of its masks, hold more than a single color, so that something can be
+    /// recognized there. Areas that have been blanked hold nothing.</summary>
+    /// <param name="areas">The areas in the unit square the picture fills.</param>
+    /// <returns>For each of the areas whether it does.</returns>
+    internal bool[] Shows(Dict image,Dict resources,IReadOnlyList<ConvexArea> areas,Matrix ctm)
+    {
+        var result = new bool[areas.Count];
+        pixels = imageSamples = 0;
+        try
+        {
+            if (!file.DataAvailable(image)) return result;
+            Look(image,ImageSpace(image,resources));
+            foreach (string key in new[] { "SMask","Mask" })
+                if (file.Dictionary(image.Get(key)) is { Stream:not null } mask && file.DataAvailable(mask)) Look(mask,ImageSpace(mask,resources) ?? "DeviceGray");
+            return result;
+        }
+        catch (Exception ex) when (ex is NotSupportedException or InvalidDataException) { return new bool[areas.Count]; }
+
+        void Look(Dict plane,object? space)
+        {
+            int width = (int)file.Num(plane.Get("Width")), height = (int)file.Num(plane.Get("Height"));
+            Validate(width,height);
+            PixelData? data = null;
+            for (int i = 0; i < result.Length; i++)
+                if (!result[i] && PixelAreas.Of([areas[i]],width,height,Coarse(ctm,width,height)) is { Any:true } own)
+                    result[i] = Varied(data ??= DecodeSamples(plane,space,width,height),own,Codec(plane) is "DCTDecode" or "DCT");
+        }
+    }
+
+    bool Varied(PixelData data,PixelAreas own,bool photo)
+    {
+        int width = own.Width, height = own.Height;
+        // JPEG stores blocks. One that is blanked has a single color again, and where an area ends within a block some of the
+        // rest shines through. The colors of up to four blocks belong together.
+        int side = photo ? 16 : 1, channels = data.Stored;
+        var low = new int[channels];
+        var high = new int[channels];
+        Array.Fill(low,int.MaxValue);
+        Array.Fill(high,int.MinValue);
+        var inside = new bool[side][];
+        for (int j = 0; j < side; j++) inside[j] = new bool[width];
+        for (int top = 0; top < height; top += side)
+        {
+            TraceToken.ThrowIfCancellationRequested();
+            int rows = Math.Min(side,height-top);
+            bool any = false;
+            for (int j = 0; j < rows; j++)
+            {
+                Array.Clear(inside[j]);
+                foreach (var (from,to) in own.Row(top+j))
+                {
+                    inside[j].AsSpan(from,to-from).Fill(true);
+                    any = true;
+                }
+            }
+            if (!any) continue;
+            for (int left = 0; left < width; left += side)
+            {
+                int columns = Math.Min(side,width-left), count = 0;
+                for (int j = 0; j < rows; j++) count += inside[j].AsSpan(left,columns).Count(true);
+                if (count == 0) continue;
+                if (count < rows*columns)
+                {
+                    if (Edge(top,left,rows,columns)) return true;
+                    continue;
+                }
+                double least = double.MaxValue, most = double.MinValue;
+                for (int j = 0; j < rows; j++)
+                    for (int i = 0; i < columns; i++)
+                    {
+                        // Colors that are stored with fewer pixels flow a little into the block next to them, light does not.
+                        if (photo && (Math.Min(i,j) < 2 || j >= rows-2 || i >= columns-2))
+                        {
+                            double light = Light(top+j,left+i);
+                            (least,most) = (Math.Min(least,light),Math.Max(most,light));
+                            continue;
+                        }
+                        for (int c = 0; c < channels; c++)
+                        {
+                            int sample = PdfFile.Sample(data.Bytes,(top+j)*data.Stride,(left+i)*channels+c,data.Bits);
+                            low[c] = Math.Min(low[c],sample);
+                            high[c] = Math.Max(high[c],sample);
+                        }
+                    }
+                if (most-least > 48) return true;
+                for (int c = 0; c < channels; c++)
+                    if (high[c]-low[c] > (photo ? 16 : 0)) return true;
+            }
+        }
+        return false;
+
+        // Whether some pixels of an area stand out clearly from the rest of their block.
+        bool Edge(int top,int left,int rows,int columns)
+        {
+            for (int v = 0; v < rows; v += 8)
+                for (int h = 0; h < columns; h += 8)
+                {
+                    double sum = 0, least = double.MaxValue, most = double.MinValue;
+                    int beside = 0, far = 0;
+                    for (int pass = 0; pass < 2; pass++)
+                        for (int j = v; j < Math.Min(v+8,rows); j++)
+                            for (int i = h; i < Math.Min(h+8,columns); i++)
+                            {
+                                double light = Light(top+j,left+i);
+                                if (pass == 0 && !inside[j][left+i])
+                                {
+                                    sum += light;
+                                    beside++;
+                                }
+                                if (pass == 0 || !inside[j][left+i]) continue;
+                                (least,most) = (Math.Min(least,light),Math.Max(most,light));
+                                if (beside != 0 && Math.Abs(light-sum/beside) > 48) far++;
+                            }
+                    if (beside == 0 ? most-least > 48 : far >= 4) return true;
+                }
+            return false;
+        }
+
+        double Light(int y,int x)
+        {
+            double Sample(int c) => PdfFile.Sample(data.Bytes,y*data.Stride,x*channels+c,data.Bits);
+            return channels < 3 ? Sample(0) : .299*Sample(0)+.587*Sample(1)+.114*Sample(2)+(channels > 3 ? Sample(3) : 0);
+        }
+    }
+
+    // What a pixel shows of more than a point and a half is there for everybody to see beside an area it reaches into.
+    static bool Coarse(Matrix ctm,int width,int height) => Math.Max(Math.Sqrt(ctm.A*ctm.A+ctm.B*ctm.B)/width,Math.Sqrt(ctm.C*ctm.C+ctm.D*ctm.D)/height) > 1.5;
+
     // What says something about the picture that is not true any more, or shows it as it was.
     static readonly string[] Shown = ["Alternates","OPI","Metadata","PieceInfo","LastModified"];
     static Dict Copy(Dict image) => ObjectPlan.Copy(image,[..Shown,"Length","Filter","DecodeParms","F","FFilter","FDecodeParms","DL","SMaskInData"]);
@@ -67,9 +210,7 @@ sealed partial class Interpreter
         opacity = null;
         int width = (int)file.Num(image.Get("Width")), height = (int)file.Num(image.Get("Height"));
         Validate(width,height);
-        // What a pixel shows of more than a point and a half is there for everybody to see beside the area.
-        bool large = Math.Max(Math.Sqrt(ctm.A*ctm.A+ctm.B*ctm.B)/width,Math.Sqrt(ctm.C*ctm.C+ctm.D*ctm.D)/height) > 1.5;
-        var pixels = PixelAreas.Of(areas,width,height,large);
+        var pixels = PixelAreas.Of(areas,width,height,Coarse(ctm,width,height));
         cut |= pixels.Partly;
         if (!pixels.Any) return null;
         var codec = Codec(image);

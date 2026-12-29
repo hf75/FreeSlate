@@ -311,7 +311,8 @@ sealed partial class PdfFile
             }
         }
 
-        /// <summary>Take annotations out that are being deleted, with the elements that held nothing else.</summary>
+        /// <summary>Take annotations out that are being deleted, or pictures and forms that nothing draws any more, with the elements
+        /// that held nothing else.</summary>
         internal void RemoveAnnotations(IReadOnlyCollection<Reference> annotations)
         {
             var gone = annotations.Select(objects.Final).ToHashSet();
@@ -339,8 +340,10 @@ sealed partial class PdfFile
         /// <summary>14.9. Take back what elements say in place of their content, because some of it is gone. The ones above them can
         /// say it as well, and in a title.</summary>
         /// <param name="contents">The entries of the parent tree, and which marked content of them it is.</param>
-        internal void Forget(IEnumerable<(int Key,int? Content)> contents)
+        /// <param name="entries">What they are not to say any more, everything without a list.</param>
+        internal void Forget(IEnumerable<(int Key,int? Content)> contents,params string[] entries)
         {
+            if (entries.Length == 0) entries = ["ActualText","Alt","E","T"];
             var seen = new HashSet<Reference>();
             foreach (var (key,content) in contents.Distinct())
             {
@@ -350,11 +353,48 @@ sealed partial class PdfFile
                 for (var element = ElementOf(entry); element is { } at && at != root && seen.Add(at);)
                 {
                     var d = objects.Dictionary(at)!;
-                    foreach (string said in new[] { "ActualText","Alt","E","T" })
+                    foreach (string said in entries)
                         if (d.ContainsKey(said)) objects.Set(at,said,null);
                     element = objects.Dictionary(at)!.Get("P") is Reference above && objects.Dictionary(above) is { Stream:null } ? objects.Final(above) : null;
                 }
             }
+        }
+
+        /// <summary>Take marked content out that the pages do not have any more, with the elements that held nothing else.</summary>
+        /// <param name="owner">The page, or the form that has content of its own.</param>
+        /// <param name="contents">The numbers of the content, or all of it.</param>
+        internal void RemoveContents(IEnumerable<(Reference Owner,int Key,IReadOnlySet<int>? Contents)> several)
+        {
+            var emptied = new List<Reference>();
+            foreach (var (owner,key,contents) in several)
+            {
+                var raw = parents.Find(key);
+                if (objects.Resolve(raw) is not object?[] entries) continue;
+                Charge(entries.Length+1);
+                var rest = (object?[])entries.Clone();
+                foreach (var group in Enumerable.Range(0,entries.Length).Where(n => contents?.Contains(n) != false && ElementOf(entries[n]) != null).GroupBy(n => ElementOf(entries[n])!.Value).ToArray())
+                {
+                    var gone = group.ToHashSet();
+                    foreach (int n in gone) rest[n] = null;
+                    var page = objects.Dictionary(group.Key)!.Get("Pg");
+                    var kids = Kids(group.Key);
+                    var left = kids.Where(Stays).ToArray();
+                    if (left.Length == kids.Length) continue;
+                    SetKids(group.Key,left);
+                    if (left.Length == 0) emptied.Add(group.Key);
+                    else Unlink(group.Key);
+
+                    bool Here(object? place) => place is Reference r && objects.Final(r) == owner;
+                    bool Stays(object? kid)
+                    {
+                        if (objects.Natural(kid) is int own) return !gone.Contains(own) || !Here(page);
+                        if (objects.Dictionary(kid) is not { Stream:null } item || item.Get("S") != null || objects.Natural(item.Get("MCID")) is not int number || !gone.Contains(number)) return true;
+                        return !Here(item.Get("Stm") ?? item.Get("Pg") ?? page);
+                    }
+                }
+                parents.Set(key,contents == null ? null : raw is Reference ? objects.Add(rest) : rest);
+            }
+            Detach(emptied);
         }
 
         // 14.8.4.4.2. The words of a link or a note without its annotation are words like others.

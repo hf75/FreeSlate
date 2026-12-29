@@ -49,7 +49,7 @@ sealed partial class PdfFile
             if (file.security?.PrivateHandler == true)
                 throw new NotSupportedException("A private decryption handler cannot authorize a complete copy.");
             root = Indirect(file.trailer.Get("Root"),"Missing PDF catalog.");
-            info = plan.NewInfo ?? (file.Info is { Stream:null } ? Indirect(file.trailer.Get("Info"),"Invalid PDF Info entry.") : null);
+            info = plan.Anonymous ? null : plan.NewInfo ?? (file.Info is { Stream:null } ? Indirect(file.trailer.Get("Info"),"Invalid PDF Info entry.") : null);
             version = Edition();
         }
 
@@ -277,7 +277,7 @@ sealed partial class PdfFile
             // 14.4. The permanent identifier belongs to the document, the
             // changing one to these bytes. An old password key depends on the
             // former: where it is missing, an empty one gives the same key.
-            var identifiers = file.FileId();
+            var identifiers = plan.Anonymous && !keepProtection ? [] : file.FileId();
             byte[]? permanent = identifiers.FirstOrDefault() as byte[];
             byte[] result = [];
             if (keepProtection)

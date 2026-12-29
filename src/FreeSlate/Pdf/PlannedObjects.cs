@@ -113,6 +113,22 @@ sealed partial class PdfFile
             }
         }
 
+        /// <summary>Give a picture other data in the form in which it is stored already.</summary>
+        internal void Refill(Reference r,byte[] data,string filter,object? parameters)
+        {
+            r = Final(r);
+            var owner = Dictionary(r);
+            if (owner?.Stream == null) throw new InvalidDataException("Expected a PDF stream.");
+            foreach (var (key,value) in new (string,object?)[] { ("Filter",filter),("DecodeParms",parameters),("DL",null) })
+                if (value != null || owner.ContainsKey(key)) Set(r,key,value);
+            if (IsNew(r) || Plan.Reused.ContainsKey(r) || Plan.Redefined.ContainsKey(r)) owner.Stream = data;
+            else
+            {
+                Plan.Patch(owner).Stream = data;
+                Refresh(owner);
+            }
+        }
+
         /// <summary>Take an object out of the document, with everything it still says. Whatever refers to it reads null.</summary>
         internal void Erase(Reference r)
         {
@@ -154,13 +170,65 @@ sealed partial class PdfFile
             return first;
         }
 
+        /// <summary>Whether a value is still the one that was there.</summary>
+        internal static bool Same(object? now,object? before) => ReferenceEquals(now,before) || now is Reference && Equals(now,before);
+
+        /// <summary>12.6. What is left of an action and of those that follow it. Null if this is nothing.</summary>
+        /// <param name="goes">Whether an action drops out of its sequence. Otherwise it can name the entries that change.</param>
+        internal object? Actions(object? raw,Func<Dict,Dict,bool> goes,int depth = 0)
+        {
+            if (depth > 48 || Dictionary(raw) is not { Stream:null } action) return raw;
+            var next = action.Get("Next");
+            object? rest = next;
+            if (Resolve(next) is object?[] several)
+            {
+                var kept = new List<object?>();
+                foreach (var item in several)
+                    if (Actions(item,goes,depth+1) is { } left) kept.Add(left);
+                if (kept.Count != several.Length || kept.Where((k,i) => !Same(k,several[i])).Any()) rest = kept.Count == 0 ? null : kept.ToArray();
+            }
+            else if (next != null) rest = Actions(next,goes,depth+1);
+            var change = new Dict();
+            if (goes(action,change)) return Following(rest);
+            if (!Same(rest,next)) change["Next"] = rest;
+            if (change.Count == 0) return raw;
+            if (raw is Reference r)
+            {
+                foreach (var (key,value) in change) Set(r,key,value);
+                return raw;
+            }
+            return Changed(action,change);
+        }
+
+        /// <summary>12.6.3. What is left of the actions that belong to the events of an object.</summary>
+        /// <param name="rest">What is left of one of them, by the name of its event.</param>
+        internal object? Events(object? raw,Func<string,object?,object?> rest)
+        {
+            if (Dictionary(raw) is not { Stream:null } events) return raw;
+            var change = new Dict();
+            foreach (var (name,action) in events.ToArray())
+                if (rest(name,action) is var next && !Same(next,action)) change[name] = next;
+            if (change.Count == 0) return raw;
+            var copy = Changed(events,change);
+            return copy.Count == 0 ? null : copy;
+        }
+
+        static Dict Changed(Dict source,Dict change)
+        {
+            var copy = ObjectPlan.Copy(source);
+            foreach (var (key,value) in change)
+                if (value == null) copy.Remove(key);
+                else copy[key] = value;
+            return copy;
+        }
+
         /// <summary>Whether a value says the same as one of another document. What is too large to tell counts as different.</summary>
         internal bool Alike(object? own,PlannedObjects other,object? theirs,Action? step = null)
         {
             int remaining = 20_000;
-            return Same(own,theirs,0);
+            return Agree(own,theirs,0);
 
-            bool Same(object? a,object? b,int depth)
+            bool Agree(object? a,object? b,int depth)
             {
                 step?.Invoke();
                 if (--remaining < 0 || depth > 16) return false;
@@ -173,12 +241,12 @@ sealed partial class PdfFile
                     case object?[] items:
                         if (b is not object?[] others || others.Length != items.Length) return false;
                         for (int i = 0; i < items.Length; i++)
-                            if (!Same(items[i],others[i],depth+1)) return false;
+                            if (!Agree(items[i],others[i],depth+1)) return false;
                         return true;
                     case Dict d:
                         if (b is not Dict e || (d.Stream == null) != (e.Stream == null) || d.Stream != null && !d.Stream.AsSpan().SequenceEqual(e.Stream)) return false;
                         foreach (var key in d.Keys.Union(e.Keys))
-                            if (key is not ("Length" or "Type") && !Same(d.Get(key),e.Get(key),depth+1)) return false;
+                            if (key is not ("Length" or "Type") && !Agree(d.Get(key),e.Get(key),depth+1)) return false;
                         return true;
                     default: return a.Equals(b);
                 }

@@ -22,6 +22,31 @@ sealed class ContentTrace(CancellationToken token)
         /// <summary>The cell of a pattern that shows up in several places.</summary>
         internal bool Repeated;
         internal readonly List<Mark> Marks = [];
+        /// <summary>The layers around it, those that the program itself has parts on, and how many parts of the callers are open.</summary>
+        internal Scope? Around;
+        internal readonly List<Dict> Layers = [];
+        internal int Depth;
+    }
+
+    /// <summary>8.11. The layers on which something is drawn, the innermost one first. It is seen where all of them are.</summary>
+    internal sealed record Scope(Dict Layer,Scope? Outer);
+
+    /// <summary>How a mark looks on the page, as far as it matters for whether anybody can see it.</summary>
+    /// <param name="order">When it is drawn. What comes later lies above it.</param>
+    /// <param name="exact">Whether the clip path is precisely the box.</param>
+    internal sealed class Look(int order,Scope? layer,(double X,double Y,double R,double T) clip,bool exact)
+    {
+        internal readonly int Order = order;
+        internal readonly Scope? Layer = layer;
+        /// <summary>What the clip paths leave of the page at most.</summary>
+        internal readonly (double X,double Y,double R,double T) Clip = clip;
+        internal readonly bool Exact = exact;
+        /// <summary>Whether it leaves no trace on the page: text that is only there to be found, or something completely transparent.</summary>
+        internal bool Blank;
+        /// <summary>The color of all of it, if there is just one.</summary>
+        internal uint? Color;
+        /// <summary>The surfaces it has that let nothing through.</summary>
+        internal IReadOnlyList<ConvexArea> Covers = [];
     }
 
     /// <param name="at">Where the operator stands in the program.</param>
@@ -30,22 +55,30 @@ sealed class ContentTrace(CancellationToken token)
     {
         internal readonly int At = at;
         internal readonly Matrix Ctm = ctm;
+        /// <summary>Only there if the trace takes note of it.</summary>
+        internal Look? Look;
     }
 
     internal sealed class PathMark(int at,Matrix ctm,bool fill,bool stroke,bool evenOdd,bool? clip,(double X,double Y,double R,double T) box) : Mark(at,ctm)
     {
         internal readonly bool Fill = fill, Stroke = stroke, EvenOdd = evenOdd;
+        /// <summary>Whether it is only a clip path.</summary>
+        internal bool Unpainted => !Fill && !Stroke;
         /// <summary>Whether it becomes the clip path as well, and then whether by the even-odd rule.</summary>
         internal readonly bool? Clip = clip;
         internal readonly (double X,double Y,double R,double T) Box = box;
         internal double Width, Miter, Phase;
-        internal int Cap, Join;
+        internal int Cap, Join, Figures;
+        /// <summary>Whether lines meet in it, whose corner can reach far beyond them.</summary>
+        internal bool Corners;
         internal double[] Dash = [];
     }
 
     internal sealed class ImageMark(int at,Matrix ctm,Dict image) : Mark(at,ctm)
     {
         internal readonly Dict Image = image;
+        /// <summary>In pixels.</summary>
+        internal int Width, Height;
     }
 
     /// <param name="pattern">The pattern whose shading it is, if the operator only chooses it. Then the matrix is the one of the
@@ -89,7 +122,25 @@ sealed class ContentTrace(CancellationToken token)
     internal readonly HashSet<Mark> Gone = new(ReferenceEqualityComparer.Instance);
     internal Run? Current;
     internal int At, Part;
-    int remaining = 4_000_000;
+    int remaining = 4_000_000, order;
+
+    /// <summary>Whether to take note of how everything looks.</summary>
+    internal bool Looks { get; init; }
+    internal Scope? Layer;
+    readonly Stack<Scope?> parts = new();
+
+    /// <summary>14.6.2. A part of a program begins, which can belong to a layer.</summary>
+    internal void Open(Dict? layer)
+    {
+        parts.Push(Layer);
+        if (layer == null) return;
+        Layer = new(layer,Layer);
+        Current!.Layers.Add(layer);
+    }
+
+    internal void Close() => Layer = parts.Pop();
+
+    internal int Next() => order++;
 
     internal void Charge()
     {
@@ -107,11 +158,16 @@ sealed class ContentTrace(CancellationToken token)
     {
         Charge();
         var before = (Current,At);
-        Runs.Add(Current = new(data,resources,owner,kind,before.Current,before.At));
+        Runs.Add(Current = new(data,resources,owner,kind,before.Current,before.At) { Around = Layer, Depth = parts.Count });
         return before;
     }
 
-    internal void Leave((Run? Run,int At) before) => (Current,At) = before;
+    internal void Leave((Run? Run,int At) before)
+    {
+        Layer = Current!.Around;
+        while (parts.Count > Current.Depth) parts.Pop();
+        (Current,At) = before;
+    }
 
     // The path that is being made.
     (double X,double Y,double R,double T) box = Nothing;
@@ -134,6 +190,8 @@ sealed class ContentTrace(CancellationToken token)
 
     readonly Dictionary<string,(double X,double Y,double R,double T)?> outlines = new(ReferenceEqualityComparer.Instance);
     internal readonly Dictionary<Dict,(double X,double Y,double R,double T)?> Procedures = [];
+    /// <summary>The resources of the font whose letters these programs are.</summary>
+    internal readonly Dictionary<Dict,Dict?> Lettering = [];
 
     /// <summary>What an outline covers in its own units.</summary>
     internal (double X,double Y,double R,double T)? Extent(string path)
@@ -148,6 +206,9 @@ sealed class ContentTrace(CancellationToken token)
         }
         return outlines[path] = box.R < box.X ? null : box;
     }
+
+    /// <summary>Whether a box is one again on the page.</summary>
+    internal static bool Upright(Matrix m) => Math.Abs(m.B)+Math.Abs(m.C) < 1e-6*(Math.Abs(m.A)+Math.Abs(m.D)) || Math.Abs(m.A)+Math.Abs(m.D) < 1e-6*(Math.Abs(m.B)+Math.Abs(m.C));
 
     internal static (double X,double Y,double R,double T) Mapped(Matrix m,(double X,double Y,double R,double T) box)
     {
@@ -192,15 +253,39 @@ sealed partial class Interpreter
         if (program != null) Execute(program,new State(page.Transform,[]) { ClipBox = (-1e6,-1e6,1e6,1e6) },page.Resources);
     }
 
-    void TracePath(State s,Dict resources,bool fill,bool stroke,bool evenOdd,bool? clip)
+    void TracePath(State s,Dict resources,bool fill,bool stroke,bool evenOdd,bool? clip,StringBuilder path)
     {
         var box = Trace!.TakeBox();
-        if (box.R < box.X) return;
-        Trace.Add(new ContentTrace.PathMark(Trace.At,s.Ctm,fill,stroke,evenOdd,clip,box)
+        if (box.R < box.X)
+        {
+            s.ClipExact &= clip == null;
+            return;
+        }
+        var mark = new ContentTrace.PathMark(Trace.At,s.Ctm,fill,stroke,evenOdd,clip,box)
         {
             Width = s.Width, Miter = s.Miter, Cap = s.Cap, Join = s.Join, Dash = s.Dash, Phase = s.Offset
-        });
+        };
+        Trace.Add(mark);
         var shape = ContentTrace.Mapped(s.Ctm,box);
+        if (Trace.Looks)
+        {
+            // A plain box tells at once what the page shows from now on.
+            var surfaces = clip != null || fill && Opaque(s) ? PathCutting.Surfaces(path,s.Ctm,clip ?? evenOdd) : null;
+            var look = Look(s);
+            int lines = 0;
+            for (int i = 0; i < path.Length; i++)
+                if (path[i] == 'M') mark.Figures++;
+                else if (path[i] == 'L') lines++;
+                else mark.Corners |= path[i] is 'C' or 'h' or 'Z' or 'z';
+            mark.Corners |= lines > mark.Figures;
+            (bool filled,bool drawn) = (fill && Paints(s,false),stroke && Paints(s,true));
+            look.Blank = !filled && !drawn;
+            look.Color = Only(s,filled,drawn);
+            if (fill && surfaces != null && s.ClipExact && Opaque(s) && Trace.Layer == null) look.Covers = Within(surfaces,s.ClipBox);
+            // One that is only a clip path draws nothing.
+            if (fill || stroke) mark.Look = look;
+            if (clip != null) s.ClipExact &= surfaces is [{ Upright:true } only] && only.Box is var own && Math.Abs(own.X-shape.X)+Math.Abs(own.Y-shape.Y)+Math.Abs(own.R-shape.R)+Math.Abs(own.T-shape.T) < .01;
+        }
         if (fill) TracePattern(s,s.Pattern,s.FillSetter,ContentTrace.Common(shape,s.ClipBox),resources);
         if (stroke) TracePattern(s,s.StrokePattern,s.StrokeSetter,ContentTrace.Common(shape,s.ClipBox),resources);
         if (clip != null) s.ClipBox = ContentTrace.Common(s.ClipBox,shape);
@@ -208,7 +293,20 @@ sealed partial class Interpreter
 
     void TraceImage(State s,Dict image,Dict resources)
     {
-        Trace!.Add(new ContentTrace.ImageMark(Trace.At,s.Ctm,image));
+        var mark = new ContentTrace.ImageMark(Trace!.At,s.Ctm,image) { Width = (int)file.Num(image.Get("Width")),Height = (int)file.Num(image.Get("Height")) };
+        Trace.Add(mark);
+        if (Trace.Looks)
+        {
+            var outer = Trace.Layer;
+            if (file.Dictionary(image.Get("OC")) is { } layer) Trace.Layer = new(layer,outer);
+            mark.Look = Look(s);
+            mark.Look.Blank = s.FillAlpha == 0 || s.Fade == 0;
+            // 11.6.5.2. It lets something through if anything says so.
+            if (Trace.Layer == null && s.ClipExact && Opaque(s with { Pattern = null,Fill = 0xff000000 }) && file.Resolve(image.Get("ImageMask")) is not true && image.Get("SMask") == null &&
+                image.Get("Mask") == null && file.Num(image.Get("SMaskInData")) == 0 && ConvexArea.Around(ContentTrace.Corners((0,0,1,1)).Select(s.Ctm.Map)) is { } whole)
+                mark.Look.Covers = Within([whole],s.ClipBox);
+            Trace.Layer = outer;
+        }
         if (file.Resolve(image.Get("ImageMask")) is true) TracePattern(s,s.Pattern,s.FillSetter,ContentTrace.Mapped(s.Ctm,(0,0,1,1)),resources);
     }
 
@@ -251,14 +349,14 @@ sealed partial class Interpreter
         patternDepth++;
         try
         {
-            Trace.Leave(key);
+            (Trace.Current,Trace.At) = key;
             var place = cell.Then(Matrix.Translate(first*dx,low*dy)).Then(matrix.Invert());
             Form((s.PatternParent ?? s) with { Ctm = place,Pattern = null,StrokePattern = null },pattern,resources,kind:"Pattern");
         }
         finally
         {
             patternDepth--;
-            Trace.Leave(before);
+            (Trace.Current,Trace.At) = before;
         }
         if (Trace.Runs.Count > number) Trace.Cells[key] = (Trace.Runs[number],(int)first,(int)low);
     }
@@ -273,7 +371,44 @@ sealed partial class Interpreter
             Font = s.Font, Size = s.Size, CharSpace = s.CharSpace, WordSpace = s.WordSpace, Scale = s.Scale, Rise = s.Rise, Mode = s.Mode, Text = s.Text
         };
         Trace.Add(mark);
+        if (!Trace.Looks) return mark;
+        bool shapes = s.Font!.Type3 != null, filled = (shapes || (s.Mode & 3) is 0 or 2) && Paints(s,false), drawn = !shapes && (s.Mode & 3) is 1 or 2 && Paints(s,true);
+        mark.Look = Look(s);
+        mark.Look.Blank = s.Mode == 3 || s.Size == 0 || !filled && !drawn;
+        mark.Look.Color = shapes ? null : Only(s,filled,drawn);
+        // 9.3.6. Letters can be a clip path as well.
+        if (s.Mode >= 4 && !shapes) s.ClipExact = false;
         return mark;
+    }
+
+    ContentTrace.Look Look(State s) => new(Trace!.Next(),Trace.Layer,s.ClipBox,s.ClipExact);
+
+    // Whether filling, or drawing a line, leaves anything on the page.
+    static bool Paints(State s,bool stroke) => s.Fade != 0 && (stroke ? s.StrokeAlpha : s.FillAlpha) != 0 && ((stroke ? s.StrokePattern : s.Pattern) != null || (stroke ? s.Stroke : s.Fill) >> 24 != 0);
+
+    uint? Only(State s,bool filled,bool drawn)
+    {
+        if (s.Blend != "normal" || filled && s.Pattern != null || drawn && s.StrokePattern != null) return null;
+        // 8.6.6.4. White ink can be there for a paper that is not white.
+        if (filled && SpaceName(s.FillSpace) is "Separation" or "DeviceN" || drawn && SpaceName(s.StrokeSpace) is "Separation" or "DeviceN") return null;
+        return filled && drawn && s.Fill != s.Stroke ? null : filled ? s.Fill : drawn ? s.Stroke : null;
+    }
+
+    static bool Opaque(State s) => s is { FillAlpha:1,Mask:null,Blend:"normal",Pattern:null,FillOverprint:false,Veiled:false } && s.Fill >> 24 == 255;
+
+    static List<ConvexArea> Within(IEnumerable<ConvexArea> surfaces,(double X,double Y,double R,double T) clip)
+    {
+        var result = new List<ConvexArea>();
+        ConvexArea? frame = null;
+        foreach (var surface in surfaces)
+        {
+            var (x,y,r,t) = surface.Box;
+            if (x >= clip.X && y >= clip.Y && r <= clip.R && t <= clip.T) result.Add(surface);
+            else if (clip.R > clip.X && clip.T > clip.Y && (frame ??= ConvexArea.Around(ContentTrace.Corners(clip))!).Common(surface) is { } part) result.Add(part);
+        }
+        // What is thinner covers no letter.
+        result.RemoveAll(a => a.Box is var b && (b.R-b.X < 1 || b.T-b.Y < 1));
+        return result;
     }
 
     void TraceLetter(State s,ContentTrace.TextMark mark,PdfFont.Letter g,int at,int length)
@@ -293,6 +428,7 @@ sealed partial class Interpreter
     (double X,double Y,double R,double T)? ProcedureInk(PdfType3 font,PdfType3.Program program)
     {
         if (Trace!.Procedures.TryGetValue(program.Stream,out var known)) return known;
+        Trace.Lettering[program.Stream] = font.Resources;
         (double X,double Y,double R,double T)? ink = null;
         if (program.Bounds is [var x,var y,var r,var t] && r > x && t > y) ink = (x,y,r,t);
         else if (Trace.Depth < 4)
