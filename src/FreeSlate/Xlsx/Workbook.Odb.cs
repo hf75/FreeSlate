@@ -47,7 +47,7 @@ public sealed partial class Workbook
         DatabaseSheets.Fill(book, database);
         // A view is a query that is asked like a table.
         var queries = database.Tables.Where(t => t.Statement != null).Select(t => new DatabaseQuery(t.Name, t.Statement!, t.Description)).Concat(database.Queries).ToList();
-        book.Database = new Database(book, bytes, database) { Unshown = DatabaseSheets.Ask(book, tables, queries) };
+        book.Database = new Database(book, package.Plain(), database) { Unshown = DatabaseSheets.Ask(book, tables, queries) };
         return book;
     }
 

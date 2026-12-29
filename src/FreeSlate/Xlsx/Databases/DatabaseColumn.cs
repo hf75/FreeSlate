@@ -1,3 +1,5 @@
+using FreeSlate.Xlsx.Formats;
+
 namespace FreeSlate.Xlsx.Databases;
 
 /// <summary>What the values of a database's column are.</summary>
@@ -63,4 +65,7 @@ public sealed record DatabaseColumn
 
     /// <summary>Whether its decimal numbers always have all their places, zeros at the end and all, as Firebird keeps them; HSQLDB keeps them as they were put in.</summary>
     internal bool IsFilled { get; init; }
+
+    /// <summary>The number format its table shows its values in, where that is another than the one of their type: fields of forms take it over.</summary>
+    internal NumberFormat? Format { get; init; }
 }

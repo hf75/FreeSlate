@@ -61,6 +61,8 @@ sealed class GatheredTable(string name, Worksheet sheet, DatabaseTable? known)
             }
             else
                 column = Fresh(c, Headers[c].Length > 0 ? Headers[c] : "Column" + (c + 1).ToString(CultureInfo.InvariantCulture), made);
+            if (Shown(c, column) is { } format)
+                column = column with { Format = format };
             var free = column.Name;
             for (var n = 2; columns.Exists(k => k.Name.Equals(free, StringComparison.Ordinal) || column != null && From[c] < 0 && k.Name.Equals(free, StringComparison.OrdinalIgnoreCase)); n++)
                 free = column.Name + n.ToString(CultureInfo.InvariantCulture);
@@ -80,6 +82,19 @@ sealed class GatheredTable(string name, Worksheet sheet, DatabaseTable? known)
         if (columns.Exists(k => k.Formula != null))
             OdfStatement.Reckon(columns, made, OdfDialect.Firebird);
         return rows = new(columns, made);
+    }
+
+    /// <summary>The number format of the first value of a column, where it is another than its type has by itself.</summary>
+    NumberFormat? Shown(int c, DatabaseColumn column)
+    {
+        for (var row = Data?.Row ?? 0; row <= (Data?.LastRow ?? -1); row++)
+        {
+            if (sheet[row, First + c].IsEmpty)
+                continue;
+            var style = sheet.Style(row, First + c);
+            return style.NumberFormatCode is var code && (code is "General" or "@" || code == DatabaseSheets.Format(column, sheet.Workbook.Culture)) ? null : style.NumberFormat(sheet.Workbook.Culture);
+        }
+        return null;
     }
 
     /// <summary>Which column of the file each is: the one of its header; and one with a header of its own that stands where that of one has gone, that one with another name.</summary>
@@ -235,6 +250,16 @@ static partial class DatabaseSheets
         }
     }
 
+    /// <summary>The number format the values of a column have by their type; null for the usual one.</summary>
+    public static string? Format(DatabaseColumn column, Culture culture) => column.Type switch
+    {
+        DatabaseType.Date => SourceCells.Format(SourceType.Date, culture),
+        DatabaseType.Moment => SourceCells.Format(SourceType.DateTime, culture),
+        DatabaseType.Time => SourceCells.Format(SourceType.Time, culture),
+        DatabaseType.Decimal when column.Digits is > 0 and <= 30 => "0." + new string('0', column.Digits),
+        _ => null,
+    };
+
     static void Fill(Worksheet sheet, DatabaseTable table)
     {
         var columns = Math.Min(table.Fields.Count, Grid.Columns);
@@ -245,14 +270,7 @@ static partial class DatabaseSheets
         {
             var column = table.Fields[c];
             sheet[0, c] = column.Name.Length > 255 ? column.Name[..255] : column.Name;
-            var format = column.Type switch
-            {
-                DatabaseType.Date => SourceCells.Format(SourceType.Date, sheet.Workbook.Culture),
-                DatabaseType.Moment => SourceCells.Format(SourceType.DateTime, sheet.Workbook.Culture),
-                DatabaseType.Time => SourceCells.Format(SourceType.Time, sheet.Workbook.Culture),
-                DatabaseType.Decimal when column.Digits is > 0 and <= 30 => "0." + new string('0', column.Digits),
-                _ => null,
-            };
+            var format = Format(column, sheet.Workbook.Culture);
             var exact = true;
             for (var r = 0; r < rows; r++)
             {

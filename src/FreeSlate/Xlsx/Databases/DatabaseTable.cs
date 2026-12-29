@@ -108,6 +108,9 @@ public sealed class DatabaseRows
     /// </summary>
     public IReadOnlyList<IReadOnlyList<object?>> Rows { get; }
 
+    /// <summary>Whether its statement puts them into an order.</summary>
+    internal bool IsOrdered { get; set; }
+
     /// <summary>The place of a column by its name, whatever the case of its letters where none has it exactly; -1 for none.</summary>
     internal int Find(string name)
     {

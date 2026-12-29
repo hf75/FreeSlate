@@ -1,3 +1,5 @@
+using System.Globalization;
+using FreeSlate.Fonts;
 using FreeSlate.Odf;
 
 namespace FreeSlate.Xlsx.Databases;
@@ -11,10 +13,45 @@ public sealed class Database
     readonly Workbook book;
     readonly OdfDatabase said;
 
-    internal Database(Workbook book, byte[] file, OdfDatabase said) => (this.book, File, this.said) = (book, file, said);
+    internal Database(Workbook book, byte[] file, OdfDatabase said)
+    {
+        (this.book, File, this.said) = (book, file, said);
+        Forms = said.Forms.ConvertAll(f => new DatabaseForm(this, f));
+        Reports = said.Reports.ConvertAll(r => new DatabaseReport(this, r));
+    }
 
-    /// <summary>The file as it was opened.</summary>
+    /// <summary>The file as it was opened, without its password.</summary>
     internal byte[] File { get; }
+
+    /// <summary>Reads something of the file.</summary>
+    internal T Package<T>(Func<OdfPackage, T> read)
+    {
+        using var package = OdfPackage.Open(File);
+        return read(package);
+    }
+
+    /// <summary>A form or a report as the text it is, in the language of the workbook.</summary>
+    internal WordDocument Text(byte[] document, FontLocator? fonts)
+    {
+        CultureInfo? culture = null;
+        try
+        {
+            culture = CultureInfo.GetCultureInfo(book.Culture.RegionName);
+        }
+        catch (CultureNotFoundException)
+        {
+            // A runtime without the data of languages has its own one only.
+        }
+        return WordDocument.Open(document, fonts: fonts, culture: culture);
+    }
+
+    /// <summary>A form or a report as the workbook it is, in the language of this one.</summary>
+    internal Workbook Sheet(byte[] document, FontLocator? fonts)
+    {
+        var made = Workbook.Open(document, fonts: fonts);
+        made.Culture = book.Culture;
+        return made;
+    }
 
     internal OdfDatabase Said => said;
 
@@ -38,6 +75,12 @@ public sealed class Database
     /// <summary>The queries of the file that are none of the workbook's.</summary>
     internal IReadOnlyList<DatabaseQuery> Unshown { get; init; } = [];
 
+    /// <summary>The forms, in the order the file has them.</summary>
+    public IReadOnlyList<DatabaseForm> Forms { get; }
+
+    /// <summary>The reports, in the order the file has them.</summary>
+    public IReadOnlyList<DatabaseReport> Reports { get; }
+
     /// <summary>
     /// The values of the parameters statements name: for "... WHERE "Year" = :year" the one of "year". A text, a number, a logical value, a day, a
     /// time; without one here a parameter is nothing.
@@ -56,8 +99,34 @@ public sealed class Database
         return asking.Named(source, true) ?? OdfStatement.Ask(source, asking);
     }
 
+    /// <summary>
+    /// The rows of a form, a report or a list: those of the table or query of a name, or of a statement, which a further condition lets through, in an order
+    /// that goes before the one of the statement; null where there is no table or query of the name.
+    /// </summary>
+    /// <param name="ordering">The order, which may hang on the columns there are.</param>
+    /// <exception cref="FormatException">The statement, the condition or the order can not be read or worked out.</exception>
+    internal DatabaseRows? Rows(string source, bool isStatement, string? filter, Func<DatabaseRows, string?> ordering, OdfAsking asking)
+    {
+        if ((isStatement ? source : Statement(source)) is { } statement)
+            return OdfStatement.Ask(statement, filter, ordering, asking);
+        return asking.Named(source, true) is { } rows ? OdfStatement.Arranged(rows, filter, ordering(rows), asking) : null;
+    }
+
+    /// <summary>The statement of the query or the view of a name; null where a table has it, or nothing.</summary>
+    string? Statement(string name)
+    {
+        foreach (var comparison in new[] { StringComparison.Ordinal, StringComparison.OrdinalIgnoreCase })
+        {
+            if (DatabaseSheets.Tables(book, this).Exists(t => t.Name.Equals(name, comparison)))
+                return null;
+            if ((said.Tables.Find(t => t.Statement != null && t.Name.Equals(name, comparison))?.Statement ?? DatabaseSheets.Queries(book).Concat(Unshown).FirstOrDefault(q => q.Name.Equals(name, comparison))?.Statement) is { } statement)
+                return statement;
+        }
+        return null;
+    }
+
     /// <summary>What statements are asked of.</summary>
-    /// <param name="parameter">The values of parameters that do not come from <see cref="Parameters"/>.</param>
+    /// <param name="parameter">The values of the parameters they name; null for those <see cref="Parameters"/> has.</param>
     internal OdfAsking Asking(Func<string, object?>? parameter)
     {
         var known = new Dictionary<string, DatabaseRows>(StringComparer.Ordinal);
@@ -86,6 +155,6 @@ public sealed class Database
             return null;
         }
         return asking = new OdfAsking(Named, said.IsFirebird ? OdfDialect.Firebird : said.IsCollated ? OdfDialect.Hsql : OdfDialect.HsqlPlain,
-            name => Parameters.TryGetValue(name, out var value) ? value : parameter?.Invoke(name), book.Culture);
+            parameter ?? (name => Parameters.TryGetValue(name, out var value) ? value : null), book.Culture);
     }
 }

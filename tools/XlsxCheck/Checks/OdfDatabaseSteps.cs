@@ -18,8 +18,11 @@ public sealed partial class OdfDatabaseSteps : SmallSteps
 {
     public override string Name => "odfdatabases";
 
+    string at = "";
+
     public override void Run(string folder)
     {
+        at = folder;
         Definitions();
         Statements();
         Looks();
@@ -27,6 +30,8 @@ public sealed partial class OdfDatabaseSteps : SmallSteps
         Elsewhere();
         Backup();
         Damaged();
+        Reports();
+        Forms();
     }
 
     // ---------------------------------------------------------------- files

@@ -54,6 +54,23 @@ sealed partial class OdfStatement
             : one is DatabaseType.Date or DatabaseType.Moment && other is DatabaseType.Date or DatabaseType.Moment ? DatabaseType.Moment : DatabaseType.Text;
     }
 
+    /// <summary>A double as Java writes it, which HSQLDB is made in: with a digit behind the point, and from ten million on with a power of ten.</summary>
+    internal static string Java(double real)
+    {
+        if (!double.IsFinite(real))
+            return double.IsNaN(real) ? "NaN" : real > 0 ? "Infinity" : "-Infinity";
+        var size = Math.Abs(real);
+        if (size == 0 || size is >= 1e-3 and < 1e7)
+        {
+            var plain = real.ToString("0.0###################", CultureInfo.InvariantCulture);
+            return double.Parse(plain, CultureInfo.InvariantCulture) == real ? plain : real.ToString("R", CultureInfo.InvariantCulture);
+        }
+        var digits = real.ToString("E16", CultureInfo.InvariantCulture);
+        var shortest = real.ToString("R", CultureInfo.InvariantCulture);
+        var (power, letters) = (int.Parse(digits[(digits.IndexOf('E', StringComparison.Ordinal) + 1)..], CultureInfo.InvariantCulture), string.Concat(shortest.Split('E')[0].Where(char.IsAsciiDigit)).TrimStart('0').TrimEnd('0'));
+        return $"{(real < 0 ? "-" : "")}{letters[..1]}.{(letters.Length > 1 ? letters[1..] : "0")}E{power.ToString(CultureInfo.InvariantCulture)}";
+    }
+
     sealed partial class Worker
     {
         // ------------------------------------------------ columns and types
@@ -459,23 +476,6 @@ sealed partial class OdfStatement
         /// <summary>The value of an expression as a text: a moment at midnight has its time, a day has none.</summary>
         string Text(object value, Node of, Scope scope) => value is DateTime { TimeOfDay: { Ticks: 0 } } midnight && Described(of, scope).Type == DatabaseType.Moment
             ? midnight.ToString(Fire ? "yyyy-MM-dd HH:mm:ss.ffff" : "yyyy-MM-dd HH:mm:ss.fffffff00", CultureInfo.InvariantCulture) : Text(value);
-
-        /// <summary>A double as Java writes it, which HSQLDB is made in: with a digit behind the point, and from ten million on with a power of ten.</summary>
-        static string Java(double real)
-        {
-            if (!double.IsFinite(real))
-                return double.IsNaN(real) ? "NaN" : real > 0 ? "Infinity" : "-Infinity";
-            var size = Math.Abs(real);
-            if (size == 0 || size is >= 1e-3 and < 1e7)
-            {
-                var plain = real.ToString("0.0###################", CultureInfo.InvariantCulture);
-                return double.Parse(plain, CultureInfo.InvariantCulture) == real ? plain : real.ToString("R", CultureInfo.InvariantCulture);
-            }
-            var digits = real.ToString("E16", CultureInfo.InvariantCulture);
-            var shortest = real.ToString("R", CultureInfo.InvariantCulture);
-            var (power, letters) = (int.Parse(digits[(digits.IndexOf('E', StringComparison.Ordinal) + 1)..], CultureInfo.InvariantCulture), string.Concat(shortest.Split('E')[0].Where(char.IsAsciiDigit)).TrimStart('0').TrimEnd('0'));
-            return $"{(real < 0 ? "-" : "")}{letters[..1]}.{(letters.Length > 1 ? letters[1..] : "0")}E{power.ToString(CultureInfo.InvariantCulture)}";
-        }
 
         /// <summary>A double as Firebird writes it: with sixteen digits.</summary>
         static string Sixteen(double real)

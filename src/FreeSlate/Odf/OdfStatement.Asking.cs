@@ -100,9 +100,45 @@ sealed partial class OdfStatement
 
     /// <summary>Asks a statement.</summary>
     /// <exception cref="FormatException">It can not be read or worked out: a table is not there, a number is divided by zero.</exception>
-    public static DatabaseRows Ask(string statement, OdfAsking asking) => new Worker(asking).Answer(Parse(statement).question, null);
+    public static DatabaseRows Ask(string statement, OdfAsking asking)
+    {
+        var question = Parse(statement).question;
+        var rows = new Worker(asking).Answer(question, null);
+        rows.IsOrdered = question.Orders.Count > 0;
+        return rows;
+    }
 
-    /// <summary>The rows a condition holds for, in the order of others: what a form or a report does with those of its table, query or statement.</summary>
+    /// <summary>
+    /// Asks a statement for the rows a further condition holds for, in an order that goes before its own: what a form or a report does. Both may also name
+    /// columns of its tables it does not ask for.
+    /// </summary>
+    /// <param name="ordering">The order, which may hang on the columns the statement gives.</param>
+    /// <exception cref="FormatException">It can not be read or worked out.</exception>
+    public static DatabaseRows Ask(string statement, string? filter, Func<DatabaseRows, string?> ordering, OdfAsking asking)
+    {
+        var rows = Ask(statement, asking);
+        var orders = ordering(rows);
+        try
+        {
+            return Arranged(rows, filter, orders, asking);
+        }
+        catch (FormatException)
+        {
+            var question = Parse(statement).question;
+            if (question.Both != null || question.Groups.Count > 0 || question.Having != null)
+                throw;
+            if (!string.IsNullOrWhiteSpace(filter))
+                question.Where = question.Where == null ? Condition(filter) : new Pair("AND", question.Where, Condition(filter));
+            if (!string.IsNullOrWhiteSpace(orders))
+                question.Orders.InsertRange(0, Ordering(orders));
+            return new Worker(asking).Answer(question, null);
+        }
+    }
+
+    /// <summary>
+    /// The rows a condition holds for, in the order of others: what a form or a report does with those of its table, query or statement. An order the
+    /// statement has itself goes on where the other one says nothing.
+    /// </summary>
     public static DatabaseRows Arranged(DatabaseRows rows, string? filter, string? orders, OdfAsking asking)
     {
         if (string.IsNullOrWhiteSpace(filter) && string.IsNullOrWhiteSpace(orders))
@@ -129,9 +165,9 @@ sealed partial class OdfStatement
                 scope.Row = r;
                 return (Row: r, Keys: ordering.Select(o => worker.Value(o.Of, scope)).ToArray());
             }).ToList();
-            kept = [.. worker.Ordered(keyed, k => k.Keys, ordering).Select(k => k.Row)];
+            kept = [.. worker.Ordered(keyed, k => k.Keys, ordering, stays: rows.IsOrdered).Select(k => k.Row)];
         }
-        return new(rows.Columns, kept);
+        return new(rows.Columns, kept) { IsOrdered = rows.IsOrdered };
     }
 
     /// <summary>What a condition says of a single row; null where it can not say.</summary>
@@ -181,25 +217,31 @@ sealed partial class OdfStatement
 
         public DatabaseRows Answer(Question question, Scope? outer)
         {
-            if (question.Known is { } known)
-                return known;
+            if (question.Known is { } answer)
+                return answer;
             if (++asking.Depth > 60)
                 throw new FormatException("The statement asks statements that ask it.");
-            var before = lowest;
+            var (before, known) = (lowest, asking.Before.Count);
             lowest = int.MaxValue;
-            foreach (var (name, names, asked) in question.Before)
+            try
             {
-                var rows = Answer(asked, outer);
-                asking.Before.Push((name, names.Count == 0 ? rows : new([.. rows.Columns.Select((c, i) => i < names.Count ? c with { Name = names[i] } : c)], (IReadOnlyList<object?[]>)rows.Rows)));
+                foreach (var (name, names, asked) in question.Before)
+                {
+                    var rows = Answer(asked, outer);
+                    asking.Before.Push((name, names.Count == 0 ? rows : new([.. rows.Columns.Select((c, i) => i < names.Count ? c with { Name = names[i] } : c)], (IReadOnlyList<object?[]>)rows.Rows)));
+                }
+                var result = question.Both != null ? Together(question, outer) : Selected(question, outer);
+                if (lowest > (outer?.Level ?? -1))
+                    question.Known = result;
+                return result;
             }
-            var result = question.Both != null ? Together(question, outer) : Selected(question, outer);
-            foreach (var _ in question.Before)
-                asking.Before.Pop();
-            if (lowest > (outer?.Level ?? -1))
-                question.Known = result;
-            lowest = Math.Min(lowest, before);
-            asking.Depth--;
-            return result;
+            finally
+            {
+                while (asking.Before.Count > known)
+                    asking.Before.Pop();
+                lowest = Math.Min(lowest, before);
+                asking.Depth--;
+            }
         }
 
         DatabaseRows Together(Question question, Scope? outer)
@@ -542,8 +584,12 @@ sealed partial class OdfStatement
             return Ordered(rows.FindAll(seen.Add), r => r, [.. columns.Select(c => new Order(new Constant(null, c.Type), false, null))]);
         }
 
-        /// <summary>Puts rows into an order: nothing comes before everything, and what is alike stays as it was.</summary>
-        public List<T> Ordered<T>(List<T> rows, Func<T, object?[]> keys, List<Order> orders)
+        /// <summary>
+        /// Puts rows into an order: nothing comes before everything. What is alike stays as it was in Firebird; HSQLDB turns it round, but for the two of
+        /// a pair where the rows are even in number (measured): the last of them come first.
+        /// </summary>
+        /// <param name="stays">Whether what is alike stays as it was in any case.</param>
+        public List<T> Ordered<T>(List<T> rows, Func<T, object?[]> keys, List<Order> orders, bool stays = false)
         {
             var sorted = rows.Select((r, i) => (Row: r, Keys: keys(r).Select(k => k is string text && asking.Dialect == OdfDialect.Hsql ? OdfCollation.Of(text) : k).ToArray(), Place: i)).ToArray();
             asking.Step(rows.Count);
@@ -562,7 +608,7 @@ sealed partial class OdfStatement
                     if (result != 0)
                         return order.Descending ? -result : result;
                 }
-                return a.Place.CompareTo(b.Place);
+                return stays || Fire || sorted.Length % 2 == 0 && a.Place / 2 == b.Place / 2 ? a.Place.CompareTo(b.Place) : b.Place.CompareTo(a.Place);
             });
             return [.. sorted.Select(s => s.Row)];
         }

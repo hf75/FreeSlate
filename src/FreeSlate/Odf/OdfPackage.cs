@@ -525,9 +525,10 @@ sealed class OdfPackage : IDisposable
     }
 
     /// <summary>A document that lies in a folder of the package, "Object 1/", as a file of its own.</summary>
-    public byte[] Part(string folder)
+    /// <param name="kind">What the document is where the file does not say it; null for what the file itself is.</param>
+    public byte[] Part(string folder, string? kind = null)
     {
-        var writer = new OdfPackageWriter(TypeOf(folder) is { Length: > 0 } type ? type : MediaType ?? "") { Named = Version(folder) };
+        var writer = new OdfPackageWriter(TypeOf(folder) is { Length: > 0 } type ? type : kind ?? MediaType ?? "") { Named = Version(folder) };
         foreach (var name in Names.Where(n => n.Length > folder.Length && n.StartsWith(folder, StringComparison.Ordinal) && !n.EndsWith('/')).ToList())
             writer.Add(name[folder.Length..], TypeOf(name), Read(name));
         return writer.ToArray();

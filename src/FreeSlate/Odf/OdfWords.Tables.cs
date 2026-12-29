@@ -156,7 +156,13 @@ sealed partial class OdfWords
             if (words.document.Ours && under + above < 0.05 && Result.LastOrDefault()?.Name == W + "tbl")
                 broken = false;
             else if (Result.LastOrDefault() is { } last && last.Name == W + "tbl")
-                Result.Add(Tiny(Math.Max(1, words.Sums ? under + above : Math.Max(under, above))));
+            {
+                var between = Tiny(words.Sums ? under + above : Math.Max(under, above));
+                // A table that stays with what follows it stays with the table behind it.
+                if (last.Elements(W + "tr").LastOrDefault()?.Descendants(W + "keepNext").Any() == true)
+                    between.Element(W + "pPr")!.AddFirst(new XElement(W + "keepNext"));
+                Result.Add(between);
+            }
             else if (above > 0.05 && Result.LastOrDefault() is { } before && before.Name == W + "p" && any && before.Annotation<Room>() is { } room)
             {
                 var more = words.Sums ? above : Math.Max(0, above - room.After);
