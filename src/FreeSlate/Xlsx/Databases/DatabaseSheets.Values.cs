@@ -32,12 +32,13 @@ static partial class DatabaseSheets
             case DatabaseType.Text:
                 return cell.IsText ? cell.Text : sheet.Text(row, place);
             case DatabaseType.Whole:
-                return number is { } whole && whole == Math.Floor(whole) && Math.Abs(whole) < 9.3e18 ? (decimal)new BigInteger(whole) : null;
+                return number is { } whole && whole == Math.Floor(whole) && whole is >= long.MinValue and < long.MaxValue ? (decimal)new BigInteger(whole) : null;
             case DatabaseType.Decimal:
                 if (number is not { } said || Math.Abs(said) >= 7e27)
                     return null;
-                var rounded = Math.Round(said == Math.Floor(said) ? (decimal)new BigInteger(said) : (decimal)said, Math.Min(28, column.Digits), MidpointRounding.AwayFromZero);
-                return column.IsFilled ? Odf.OdfStatement.Scaled(rounded, column.Digits) : rounded;
+                var value = said == Math.Floor(said) ? (decimal)new BigInteger(said) : (decimal)said;
+                // A column whose type says no size takes a number as it is (measured).
+                return column.IsFree ? value : Odf.OdfStatement.Scaled(Math.Round(value, Math.Min(28, column.Digits), MidpointRounding.AwayFromZero), column.Digits);
             case DatabaseType.Real:
                 return number;
             case DatabaseType.Logical:

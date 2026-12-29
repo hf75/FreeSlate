@@ -19,6 +19,8 @@ sealed partial class OdfDatabase
             foreach (var (_, _, values) in relation.Rows)
                 table.Rows.Add([.. places.Select(p => p < 0 ? null : values[p])]);
             OdfStatement.Reckon(table.Fields, table.Rows, OdfDialect.Firebird);
+            if (order.Find(c => c.Counter != null)?.Counter is { } counter && backup.Counters.TryGetValue(counter, out var last))
+                table.Next = last.Value + 1;
             Tables.Add(table);
         }
         foreach (var bond in backup.Bonds)
@@ -39,6 +41,11 @@ sealed partial class OdfDatabase
                 table.Names.Add(new(index.Columns, key.Table, key.Columns, Rule(update), Rule(delete)));
             }
         }
+        foreach (var (name, index) in backup.Indexes)
+        {
+            if (index is { IsUnique: true, Columns.Count: > 0 } && !backup.Bonds.Exists(b => b.Index == name && b.Kind == "PRIMARY KEY"))
+                Tables.Find(t => t.Name == index.Table)?.Uniques.Add(index.Columns);
+        }
     }
 
     static DatabaseColumn Described(FirebirdBackup.Column column)
@@ -52,9 +59,9 @@ sealed partial class OdfDatabase
         {
             7 => "SMALLINT", 8 => "INTEGER", 16 => "BIGINT", 26 => "INT128", 10 => "FLOAT", 11 or 27 => "DOUBLE PRECISION", 12 => "DATE", 13 => "TIME", 35 => "TIMESTAMP", 23 => "BOOLEAN", 14 => "CHAR", 37 => "VARCHAR", _ => "BLOB",
         };
-        return new(column.Name, type, Math.Max(0, -column.Scale), column.Type is 14 or 37 ? column.Letters : 0)
+        return new(column.Name, type, Math.Max(0, -column.Scale), column.Type is 14 or 37 ? column.Letters : type == DatabaseType.Decimal ? column.Precision : 0)
         {
-            Kind = type == DatabaseType.Decimal ? column.Subtype == 1 ? "NUMERIC" : "DECIMAL" : name, IsRequired = column.IsRequired, IsCounted = column.Counter != null, IsFilled = true, Default = column.Default, Description = column.Remark, Formula = column.Formula,
+            Kind = type == DatabaseType.Decimal ? column.Subtype == 1 ? "NUMERIC" : "DECIMAL" : name, IsRequired = column.IsRequired, IsCounted = column.Counter != null, Default = column.Default, Description = column.Remark, Formula = column.Formula,
         };
     }
 }

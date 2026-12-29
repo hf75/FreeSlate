@@ -11,8 +11,8 @@ namespace XlsxCheck.Checks;
 
 /// <summary>
 /// Databases of OpenDocument (.odb), built here in code: how their tables, views, keys and remarks are read, what statements answer, how tables
-/// are shown, bytes and pictures, databases that lie elsewhere, and backups of Firebird. The answers of the statements are those LibreOffice 26.8
-/// gave with the same rows.
+/// are shown, bytes and pictures, databases that lie elsewhere, backups of Firebird, reports, forms, and what saving makes of the file. The answers of
+/// the statements are those LibreOffice 26.8 gave with the same rows.
 /// </summary>
 public sealed partial class OdfDatabaseSteps : SmallSteps
 {
@@ -32,6 +32,7 @@ public sealed partial class OdfDatabaseSteps : SmallSteps
         Damaged();
         Reports();
         Forms();
+        Savings();
     }
 
     // ---------------------------------------------------------------- files
@@ -255,7 +256,7 @@ public sealed partial class OdfDatabaseSteps : SmallSteps
             if (data.Tables.All(t => t.Name != name))
                 return null;
             var rows = data.Read(name);
-            return new([.. rows.Columns.Select(c => new DatabaseColumn(c.Name, c.Type, c.Digits, c.Length) { Kind = c.Kind == "CHAR" ? "CHAR" : "VARCHAR", IsFilled = true })],
+            return new([.. rows.Columns.Select(c => new DatabaseColumn(c.Name, c.Type, c.Digits, c.Length) { Kind = c.Kind == "CHAR" ? "CHAR" : "VARCHAR" })],
                 [.. rows.Rows.Select(r => r.Select((v, i) => v is decimal number ? OdfStatement.Scaled(number, rows.Columns[i].Digits) : v).ToArray())]);
         }
         foreach (var line in Fire.Split('\n', StringSplitOptions.RemoveEmptyEntries))

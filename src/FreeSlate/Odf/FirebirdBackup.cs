@@ -7,25 +7,25 @@ namespace FreeSlate.Odf;
 /// byte for its kind and what is said of it - a number, its length, its bytes - up to a 0. Long values (statements, remarks, programs) stand
 /// behind their attribute: that says how many bytes follow. The kinds and numbers were found by reading databases of our own to their end.
 /// </summary>
-sealed class FirebirdBackup
+sealed partial class FirebirdBackup
 {
     /// <summary>The kinds of records that matter here.</summary>
-    const int Head = 0, Domain = 2, Table = 3, Field = 4, Index = 5, Row = 6, Long = 7, Rows = 8, End = 9, Finish = 10, FunctionEnd = 17, Counter = 26, ProcedureEnd = 29, Constraint = 31, Reference = 32;
+    const int Head = 0, Domain = 2, Table = 3, Field = 4, Index = 5, Row = 6, Long = 7, Rows = 8, End = 9, Finish = 10, Trigger = 13, FunctionEnd = 17, Right = 22, Counter = 26, ProcedureEnd = 29, Constraint = 31, Reference = 32, Link = 33;
 
     /// <summary>The numbers of a table's records: its name; a column's type, length and so on.</summary>
     const int Named = 1, FieldDomain = 2, FieldType = 8, FieldSubtype = 9, FieldLength = 10, FieldScale = 11, FieldPosition = 13, FieldNumber = 22, FieldComputed = 23, FieldArray = 29, FieldRequired = 38,
-        FieldCharacters = 41, FieldCharset = 42, FieldCounter = 46, DefaultSaid = 39, FormulaSaid = 37, RemarkSaid = 35;
+        FieldCharacters = 41, FieldCharset = 42, FieldPrecision = 44, FieldCounter = 46, DefaultSaid = 39, FormulaSaid = 37, RemarkSaid = 35;
 
     /// <summary>The attributes whose four bytes tell how many bytes of a long value follow, by the kind of the record.</summary>
     static ReadOnlySpan<byte> LongOnes(int kind) => kind switch
     {
-        1 => [10], Domain => [15, 18, 20, 35, 36, 37, 39], Table => [2, 13, 14], Field => [15, 35, 39], Index => [9, 10, 11], 13 => [2, 3, 10, 11, 14], 15 => [9, 13, 14, 16], Counter => [4], 27 => [5, 7, 8, 13], 28 => [7, 8], 30 => [4], 35 => [10], _ => [],
+        1 => [10], Domain => [15, 18, 20, 35, 36, 37, 39], Table => [2, 13, 14], Field => [15, 35, 39], Index => [9, 10, 11], Trigger => [2, 3, 10, 11, 14], 15 => [9, 13, 14, 16], Counter => [4], 27 => [5, 7, 8, 13], 28 => [7, 8], 30 => [4], 35 => [10], _ => [],
     };
 
-    /// <summary>What a record says: the last value of each number, and all of them in their order.</summary>
+    /// <summary>What a record says: the last value of each number, and all of them in their order with the places they stand at in the file.</summary>
     sealed class Said
     {
-        public List<(int Number, byte[] Value)> All { get; } = [];
+        public List<(int Number, byte[] Value, int From, int To)> All { get; } = [];
 
         public byte[]? Find(int number) => All.FindLast(a => a.Number == number).Value;
 
@@ -47,6 +47,9 @@ sealed class FirebirdBackup
 
         /// <summary>Below zero, how many digits of a whole number stand after the point.</summary>
         public int Scale { get; init; }
+
+        /// <summary>How many digits its decimal numbers have; 0 where that is not said.</summary>
+        public int Precision { get; init; }
 
         public int Subtype { get; init; }
 
@@ -117,11 +120,20 @@ sealed class FirebirdBackup
 
     public List<Bond> Bonds { get; } = [];
 
-    /// <summary>The indexes by their names: the table, its columns, and for one of a foreign key the index of the key it names.</summary>
-    public Dictionary<string, (string Table, List<string> Columns, string? Key)> Indexes { get; } = new(StringComparer.Ordinal);
+    /// <summary>The indexes by their names: the table, its columns, for one of a foreign key the index of the key it names, and whether no two rows may be alike in it.</summary>
+    public Dictionary<string, (string Table, List<string> Columns, string? Key, bool IsUnique)> Indexes { get; } = new(StringComparer.Ordinal);
 
     /// <summary>What becomes of rows that name others, by the name of their foreign key: on a change, on a deletion.</summary>
     public Dictionary<string, (string? OnUpdate, string? OnDelete)> Rules { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>A record that is no row: where it stands, what it says, and the table or view it tells of; null for the end of one.</summary>
+    sealed record Part(int Kind, int From, int To, Said? Said, Relation? Of);
+
+    /// <summary>The records in the order of the file, but for those of the rows.</summary>
+    readonly List<Part> parts = [];
+
+    /// <summary>Whether the file was read to its end.</summary>
+    bool isWhole;
 
     /// <summary>The counters by their names: the number they stand at, and where that stands in the file.</summary>
     public Dictionary<string, (long Value, int Place)> Counters { get; } = new(StringComparer.Ordinal);
@@ -143,20 +155,26 @@ sealed class FirebirdBackup
         var domains = new Dictionary<string, Said>(StringComparer.Ordinal);
         Relation? defined = null;
         var filled = new HashSet<string>(StringComparer.Ordinal);
+        result.parts.Add(new(Head, 0, at, head, null));
         while (at < file.Length)
         {
+            var begun = at;
             var kind = file[at++];
             if (kind == Finish)
-                break;
-            if (kind == End)
             {
-                defined = null;
+                result.isWhole = true;
+                break;
+            }
+            if (kind is End or FunctionEnd or ProcedureEnd)
+            {
+                result.parts.Add(new(kind, begun, at, null, defined));
+                defined = kind == End ? null : defined;
                 continue;
             }
-            if (kind is FunctionEnd or ProcedureEnd)
-                continue;
             if (result.Record(ref at, kind) is not { } said)
                 break;
+            var one = result.parts.Count;
+            result.parts.Add(new(kind, begun, at, said, defined));
             switch (kind)
             {
                 case Domain when said.Text(Named) is { } name:
@@ -167,16 +185,18 @@ sealed class FirebirdBackup
                     // The tables of the database itself are none of the user's.
                     if (!name.StartsWith("RDB$", StringComparison.Ordinal) && !name.StartsWith("MON$", StringComparison.Ordinal) && !name.StartsWith("SEC$", StringComparison.Ordinal))
                         result.Relations.Add(defined);
+                    result.parts[one] = result.parts[one] with { Of = defined };
                     break;
                 case Field when defined != null && said.Text(Named) is { } name:
                     defined.Columns.Add(Described(name, said, domains.GetValueOrDefault(said.Text(FieldDomain) ?? "")));
                     break;
                 case Rows when said.Text(Named) is { } name && result.Relations.Find(r => r.Name == name) is { } relation:
                     filled.Add(name);
+                    result.parts[one] = result.parts[one] with { Of = relation };
                     result.Fill(relation, ref at, packed, ref most);
                     break;
                 case Counter when said.Text(Named) is { } name && said.Find(3) is { Length: 8 } number:
-                    result.Counters[name] = (BitConverter.ToInt64(number), at);
+                    result.Counters[name] = (BitConverter.ToInt64(number), said.All.FindLast(a => a.Number == 3).To - 8);
                     break;
                 case Constraint when said.Text(Named) is { } name && said.Text(2) is { } type && said.Text(3) is { } table:
                     result.Bonds.Add(new(name, type, table, said.Text(6)));
@@ -205,7 +225,7 @@ sealed class FirebirdBackup
         var computed = said.Whole(FieldComputed) != 0;
         return new Column
         {
-            Name = name, Type = said.Whole(FieldType), Length = Math.Max(0, said.Whole(FieldLength)), Subtype = said.Whole(FieldSubtype), Scale = said.Whole(FieldScale), Position = said.Whole(FieldPosition),
+            Name = name, Type = said.Whole(FieldType), Length = Math.Max(0, said.Whole(FieldLength)), Subtype = said.Whole(FieldSubtype), Scale = said.Whole(FieldScale), Precision = Math.Max(0, domain?.Whole(FieldPrecision) ?? 0), Position = said.Whole(FieldPosition),
             Number = said.Whole(FieldNumber), Charset = said.Find(FieldCharset) != null ? said.Whole(FieldCharset) : domain?.Whole(FieldCharset) ?? 0,
             IsRequired = said.Whole(FieldRequired) != 0 || domain?.Whole(FieldRequired) is > 0, IsArray = said.Whole(FieldArray) > 0, Counter = said.Text(FieldCounter),
             Default = Source(said.Text(DefaultSaid) ?? domain?.Text(DefaultSaid), "DEFAULT"), Remark = said.Text(RemarkSaid) is { Length: > 0 } remark ? remark : null,
@@ -222,17 +242,17 @@ sealed class FirebirdBackup
         {
             if (at + 2 > file.Length || at + 2 + file[at + 1] > file.Length)
                 return null;
-            var value = file.AsSpan(at + 2, file[at + 1]);
+            var (from, value) = (at, file[(at + 2)..(at + 2 + file[at + 1])]);
             at += 2 + value.Length;
             if (value.Length == 4 && counted.Contains(number))
             {
                 var length = BitConverter.ToInt32(value);
                 if (length < 0 || length > file.Length - at)
                     return null;
-                value = file.AsSpan(at, length);
+                value = file[at..(at + length)];
                 at += length;
             }
-            result.All.Add((number, value.ToArray()));
+            result.All.Add((number, value, from, at));
         }
         return at++ < file.Length ? result : null;
     }
@@ -258,8 +278,9 @@ sealed class FirebirdBackup
             {
                 if (Record(ref at, Index) is not { } said)
                     return;
+                parts.Add(new(Index, place, at, said, relation));
                 if (said.Text(Named) is { } name)
-                    Indexes[name] = (relation.Name, [.. said.All.Where(a => a.Number == 5).Select(a => Read(a.Value).TrimEnd('\0', ' '))], said.Text(8));
+                    Indexes[name] = (relation.Name, [.. said.All.Where(a => a.Number == 5).Select(a => Read(a.Value).TrimEnd('\0', ' '))], said.Text(8), said.Whole(4) != 0);
                 continue;
             }
             if (relation.From == 0)
@@ -274,6 +295,8 @@ sealed class FirebirdBackup
                 }
                 begun = place;
                 values = most-- > 0 ? Decoded(bytes, columns) : null;
+                // Rows there is no room for are none that could be written again.
+                relation.IsStrange |= values == null;
             }
             else if (kind == Long)
             {
@@ -289,6 +312,7 @@ sealed class FirebirdBackup
             {
                 Done(place);
                 relation.To = place;
+                parts.Add(new(End, place, at, null, relation));
                 return;
             }
             else

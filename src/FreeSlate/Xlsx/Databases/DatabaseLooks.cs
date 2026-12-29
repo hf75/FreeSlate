@@ -62,12 +62,16 @@ sealed class DatabaseLooks
             var style = (string?)column.Attribute(Db + "style-name");
             if (OdfUnits.Points(styles.Find(style, "table-column")?.Get("column", "style:column-width")) is > 0 and var width)
                 sheet.SetColumnCentimeters(place, place, Math.Min(Widest, width / 72 * 2.54));
+            var cells = styles.Find((string?)column.Attribute(Db + "default-cell-style-name"), "table-cell");
             var change = new FormatChange
             {
-                NumberFormat = styles.DataStyle(styles.Find(style, "table-column")?.DataStyle ?? styles.Find((string?)column.Attribute(Db + "default-cell-style-name"), "table-cell")?.DataStyle) is { } format
+                NumberFormat = styles.DataStyle(styles.Find(style, "table-column")?.DataStyle ?? cells?.DataStyle) is { } format
                     && OdsNumberFormats.Code(styles, format) is var code && NumberFormat.TryParse(code, out _) ? code : null,
-                // LibreOffice writes "start" for every column, whatever it is.
-                Horizontal = styles.Find((string?)column.Attribute(Db + "default-cell-style-name"), "table-cell")?.Get("paragraph", "fo:text-align") switch { "end" or "right" => HorizontalAlignment.Right, "center" => HorizontalAlignment.Center, _ => null },
+                // LibreOffice writes "start" for every column, whatever it is: it is meant where it is said to be.
+                Horizontal = cells?.Get("paragraph", "fo:text-align") switch
+                {
+                    "end" or "right" => HorizontalAlignment.Right, "center" => HorizontalAlignment.Center, "start" or "left" when cells.Get("cell", "style:text-align-source") == "fix" => HorizontalAlignment.Left, _ => null,
+                },
             };
             if (change.NumberFormat != null || change.Horizontal != null)
                 sheet.Format(new RangeRef(first, place, last, place), change);

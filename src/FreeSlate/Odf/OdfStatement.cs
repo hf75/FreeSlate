@@ -227,7 +227,7 @@ sealed partial class OdfStatement
 
     enum PieceKind { Word, Name, Text, Number, Sign, Parameter, End }
 
-    readonly record struct Piece(PieceKind Kind, string Text, int Place, string Raw = "");
+    readonly record struct Piece(PieceKind Kind, string Text, int Place, string Raw = "", int End = 0);
 
     static List<Piece> Pieces(string text)
     {
@@ -259,7 +259,7 @@ sealed partial class OdfStatement
                         break;
                 }
                 i++;
-                result.Add(new(c == '\'' ? PieceKind.Text : PieceKind.Name, made.ToString(), start));
+                result.Add(new(c == '\'' ? PieceKind.Text : PieceKind.Name, made.ToString(), start, "", i));
             }
             else if (char.IsAsciiDigit(c) || c == '.' && char.IsAsciiDigit(next))
             {
@@ -282,7 +282,7 @@ sealed partial class OdfStatement
             {
                 while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] is '_' or '$'))
                     i++;
-                result.Add(new(PieceKind.Word, text[start..i].ToUpperInvariant(), start, text[start..i]));
+                result.Add(new(PieceKind.Word, text[start..i].ToUpperInvariant(), start, text[start..i], i));
             }
             else
             {

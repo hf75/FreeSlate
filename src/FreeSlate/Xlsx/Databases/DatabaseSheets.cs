@@ -57,7 +57,11 @@ sealed class GatheredTable(string name, Worksheet sheet, DatabaseTable? known)
                 if (known!.Headers[From[c]] != Headers[c])
                     column = column with { Name = Headers[c] };
                 if (!Fits(c, column, made))
-                    column = Fresh(c, column.Name, made) with { Description = column.Description, IsKey = column.IsKey, IsRequired = column.IsRequired, Default = column.Default };
+                {
+                    // A default is a value of the type the column had.
+                    var fresh = Fresh(c, column.Name, made);
+                    column = fresh with { Description = column.Description, IsKey = column.IsKey, IsRequired = column.IsRequired, Default = fresh.Type == column.Type ? column.Default : null };
+                }
             }
             else
                 column = Fresh(c, Headers[c].Length > 0 ? Headers[c] : "Column" + (c + 1).ToString(CultureInfo.InvariantCulture), made);
@@ -84,17 +88,24 @@ sealed class GatheredTable(string name, Worksheet sheet, DatabaseTable? known)
         return rows = new(columns, made);
     }
 
-    /// <summary>The number format of the first value of a column, where it is another than its type has by itself.</summary>
-    NumberFormat? Shown(int c, DatabaseColumn column)
+    /// <summary>The row of the sheet a column has its first value in; -1 for a column without values.</summary>
+    public int Filled(int column)
     {
         for (var row = Data?.Row ?? 0; row <= (Data?.LastRow ?? -1); row++)
         {
-            if (sheet[row, First + c].IsEmpty)
-                continue;
-            var style = sheet.Style(row, First + c);
-            return style.NumberFormatCode is var code && (code is "General" or "@" || code == DatabaseSheets.Format(column, sheet.Workbook.Culture)) ? null : style.NumberFormat(sheet.Workbook.Culture);
+            if (!sheet[row, First + column].IsEmpty)
+                return row;
         }
-        return null;
+        return -1;
+    }
+
+    /// <summary>The number format of the first value of a column, where it is another than its type has by itself.</summary>
+    NumberFormat? Shown(int c, DatabaseColumn column)
+    {
+        if (Filled(c) is not (>= 0 and var row))
+            return null;
+        var style = sheet.Style(row, First + c);
+        return style.NumberFormatCode is var code && (code is "General" or "@" || code == DatabaseSheets.Format(column, sheet.Workbook.Culture)) ? null : style.NumberFormat(sheet.Workbook.Culture);
     }
 
     /// <summary>Which column of the file each is: the one of its header; and one with a header of its own that stands where that of one has gone, that one with another name.</summary>
@@ -319,9 +330,13 @@ static partial class DatabaseSheets
         var tables = new List<GatheredTable>();
         // A sheet that was made for a table is called as it is; another name is another name for the table.
         string Name(DatabaseTable? table, Worksheet sheet, string other) => table != null && (sheet.Name == table.Called || !ReferenceEquals(sheet, table.On)) ? table.Name : table != null ? sheet.Name : other;
+        // What a query of the database gives is no table of it where a sheet shows it.
+        var results = book.Queries.Where(q => Asked(q) != null).SelectMany(q => q.Tables).Select(t => t.Table).ToHashSet();
         foreach (var sheet in book.Sheets.Where(s => s.Kind == SheetKind.Worksheet))
         {
-            var own = sheet.Tables.ToList();
+            var own = sheet.Tables.Where(t => !results.Contains(t)).ToList();
+            if (own.Count == 0 && sheet.Tables.Any())
+                continue;
             foreach (var table in own)
             {
                 var of = known.Find(k => ReferenceEquals(k.Listed, table));
@@ -369,12 +384,15 @@ static partial class DatabaseSheets
         var queries = new List<DatabaseQuery>();
         foreach (var query in book.Queries)
         {
-            if (query.Steps["Statement"]?.Formula is { } said && query.Steps["Function"]?.Formula.Contains("SqlExpression.ToExpression", StringComparison.Ordinal) == true
-                && MashupFormula.Parse(said).Root is LiteralExpression { Value: MText { Text: { } statement } })
+            if (Asked(query) is { } statement)
                 queries.Add(new(query.Name, Named(statement, '[', '"', out _), query.Description is { Length: > 0 } remark ? remark : null));
         }
         return queries;
     }
+
+    /// <summary>The statement a query asks by, with its names in the marks of the language M; null for one that is worked out otherwise.</summary>
+    static string? Asked(Query query) => query.Steps["Statement"]?.Formula is { } said && query.Steps["Function"]?.Formula.Contains("SqlExpression.ToExpression", StringComparison.Ordinal) == true
+        && MashupFormula.Parse(said).Root is LiteralExpression { Value: MText { Text: { } statement } } ? statement : null;
 
     /// <summary>
     /// Makes queries of the workbook of statements, each worked out when it is loaded or looked at. They ask the tables on the sheets, and each other,
@@ -383,25 +401,13 @@ static partial class DatabaseSheets
     /// <returns>Those the workbook has no place for: their names are none a query may have, or are taken.</returns>
     public static List<DatabaseQuery> Ask(Workbook book, IReadOnlyList<DatabaseTable> tables, IReadOnlyList<DatabaseQuery> queries)
     {
-        var known = new List<(string Name, string Formula)>();
-        foreach (var table in tables)
-        {
-            if (table.Listed is { } listed)
-                known.Add((table.Name, $"Excel.CurrentWorkbook(){{[Name = {MWriter.TextText(listed.Name)}]}}[Content]"));
-        }
-        foreach (var query in queries)
-        {
-            if (book.Queries[query.Name] == null && !known.Exists(k => k.Name == query.Name))
-                known.Add((query.Name, MashupNames.Text(query.Name)));
-        }
+        var known = Known(tables, queries.Where(q => book.Queries[q.Name] == null).Select(q => q.Name));
         var left = new List<DatabaseQuery>();
         foreach (var query in queries)
         {
-            var asked = Named(query.Statement, '"', '[', out var names);
-            var record = known.Where(k => k.Name != query.Name && names.Contains(k.Name)).Select(k => $"{MashupNames.FieldText(k.Name)} = {k.Formula}");
             try
             {
-                book.Queries.Add(query.Name, $"let\n    Tables = [{string.Join(", ", record)}],\n    Statement = {MWriter.TextText(asked)},\n    Function = Expression.Evaluate(SqlExpression.ToExpression(Statement, Tables), #shared),\n    Result = Function(Tables)\nin\n    Result", query.Description);
+                book.Queries.Add(query.Name, Formula(query, known), query.Description);
             }
             catch (InvalidOperationException)
             {
@@ -409,6 +415,44 @@ static partial class DatabaseSheets
             }
         }
         return left;
+    }
+
+    /// <summary>Adds a query that asks by a statement to the workbook, or has the one of its name ask that.</summary>
+    /// <exception cref="InvalidOperationException">The name is none a query may have.</exception>
+    public static void Set(Workbook book, IReadOnlyList<DatabaseTable> tables, DatabaseQuery query)
+    {
+        var formula = Formula(query, Known(tables, Queries(book).Select(q => q.Name)));
+        if (book.Queries[query.Name] is not { } old || old.Name != query.Name)
+        {
+            book.Queries.Add(query.Name, formula, query.Description);
+            return;
+        }
+        old.Formula = formula;
+        if (query.Description != null)
+            old.Description = query.Description;
+    }
+
+    /// <summary>What a statement may ask by the names of a database, and how the language M calls it.</summary>
+    static List<(string Name, string Formula)> Known(IReadOnlyList<DatabaseTable> tables, IEnumerable<string> queries)
+    {
+        var known = new List<(string Name, string Formula)>();
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var table in tables)
+        {
+            if (table.Listed is { } listed && names.Add(table.Name))
+                known.Add((table.Name, $"Excel.CurrentWorkbook(){{[Name = {MWriter.TextText(listed.Name)}]}}[Content]"));
+        }
+        foreach (var name in queries.Where(names.Add))
+            known.Add((name, MashupNames.Text(name)));
+        return known;
+    }
+
+    /// <summary>A query of the workbook that asks by a statement.</summary>
+    static string Formula(DatabaseQuery query, List<(string Name, string Formula)> known)
+    {
+        var asked = Named(query.Statement, '"', '[', out var names);
+        var record = known.Where(k => k.Name != query.Name && names.Contains(k.Name)).Select(k => $"{MashupNames.FieldText(k.Name)} = {k.Formula}");
+        return $"let\n    Tables = [{string.Join(", ", record)}],\n    Statement = {MWriter.TextText(asked)},\n    Function = Expression.Evaluate(SqlExpression.ToExpression(Statement, Tables), #shared),\n    Result = Function(Tables)\nin\n    Result";
     }
 
     /// <summary>A statement with its names in other marks ("name" or [name]), and the names and words in it.</summary>

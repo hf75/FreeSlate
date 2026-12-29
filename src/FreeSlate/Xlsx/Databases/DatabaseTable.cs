@@ -74,6 +74,15 @@ public sealed class DatabaseTable
 
     /// <summary>Whether it has rows with nothing in them at all.</summary>
     internal bool HasBare { get; set; }
+
+    /// <summary>The columns beside its key of which no two rows may have the same values.</summary>
+    internal List<IReadOnlyList<string>> Uniques { get; } = [];
+
+    /// <summary>The number its next row gets in the column the database counts itself.</summary>
+    internal long Next { get; set; }
+
+    /// <summary>How its sheet showed it when the file was opened.</summary>
+    internal DatabaseShape? Shape { get; set; }
 }
 
 /// <summary>A query a database keeps: a statement of the language SQL under a name.</summary>

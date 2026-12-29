@@ -72,8 +72,26 @@ public sealed class Database
     /// <summary>The queries, as the workbook has them now (see <see cref="Workbook.Queries"/>), with those that have a name no query of a workbook may have.</summary>
     public IReadOnlyList<DatabaseQuery> Queries => [.. DatabaseSheets.Queries(book).Concat(Unshown).Where(q => said.Tables.TrueForAll(t => t.Statement == null || t.Name != q.Name))];
 
+    /// <summary>
+    /// Adds a query to the database, or has the one of its name, or a view, ask something else. It is one of the workbook's queries (<see cref="Workbook.Queries"/>),
+    /// where it is also deleted or gets another name.
+    /// </summary>
+    /// <param name="name">Its name, behind those of the folders it is to lie in and a slash.</param>
+    /// <param name="statement">What it asks, in the language SQL.</param>
+    /// <param name="description">A remark on it; null for the one it has.</param>
+    /// <exception cref="InvalidOperationException">The name is none a query may have.</exception>
+    public void SetQuery(string name, string statement, string? description = null)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentNullException.ThrowIfNull(statement);
+        DatabaseSheets.Set(book, said.Tables, new(name, statement, description));
+    }
+
     /// <summary>The queries of the file that are none of the workbook's.</summary>
     internal IReadOnlyList<DatabaseQuery> Unshown { get; init; } = [];
+
+    /// <summary>The queries and views as the workbook had them when it was opened.</summary>
+    internal IReadOnlyList<DatabaseQuery> Asked { get; init; } = [];
 
     /// <summary>The forms, in the order the file has them.</summary>
     public IReadOnlyList<DatabaseForm> Forms { get; }
@@ -119,7 +137,7 @@ public sealed class Database
         {
             if (DatabaseSheets.Tables(book, this).Exists(t => t.Name.Equals(name, comparison)))
                 return null;
-            if ((said.Tables.Find(t => t.Statement != null && t.Name.Equals(name, comparison))?.Statement ?? DatabaseSheets.Queries(book).Concat(Unshown).FirstOrDefault(q => q.Name.Equals(name, comparison))?.Statement) is { } statement)
+            if (DatabaseSheets.Queries(book).Concat(Unshown).FirstOrDefault(q => q.Name.Equals(name, comparison))?.Statement is { } statement)
                 return statement;
         }
         return null;
@@ -127,34 +145,44 @@ public sealed class Database
 
     /// <summary>What statements are asked of.</summary>
     /// <param name="parameter">The values of the parameters they name; null for those <see cref="Parameters"/> has.</param>
-    internal OdfAsking Asking(Func<string, object?>? parameter)
+    internal OdfAsking Asking(Func<string, object?>? parameter) => Asking(Sources, said.IsFirebird ? OdfDialect.Firebird : said.IsCollated ? OdfDialect.Hsql : OdfDialect.HsqlPlain,
+        parameter ?? (name => Parameters.TryGetValue(name, out var value) ? value : null), book.Culture);
+
+    /// <summary>The tables, views and queries there are, those that go before others of the same name first.</summary>
+    List<Source> Sources()
+    {
+        var tables = DatabaseSheets.Tables(book, this);
+        // A table that has got another name still has the one the statements, forms and reports of the file know it by.
+        return [.. tables.Select(t => new Source(t.Name, t.Read, null)), .. DatabaseSheets.Queries(book).Concat(Unshown).Select(q => new Source(q.Name, null, q.Statement)),
+            .. tables.Where(t => t.Known != null && t.Known.Name != t.Name).Select(t => new Source(t.Known!.Name, t.Read, null))];
+    }
+
+    /// <summary>What gives rows by a name: a table, or a statement.</summary>
+    internal sealed record Source(string Name, Func<DatabaseRows>? Rows, string? Statement);
+
+    /// <summary>What statements are asked of.</summary>
+    /// <param name="all">What there is, fetched when something is asked first; of several with one name the first counts.</param>
+    internal static OdfAsking Asking(Func<List<Source>> all, OdfDialect dialect, Func<string, object?> parameter, Culture culture)
     {
         var known = new Dictionary<string, DatabaseRows>(StringComparer.Ordinal);
-        List<GatheredTable>? tables = null;
-        List<DatabaseQuery>? queries = null;
+        List<Source>? sources = null;
         OdfAsking? asking = null;
         DatabaseRows? Named(string name, bool quoted)
         {
             if (known.TryGetValue(name, out var rows))
                 return rows;
-            tables ??= DatabaseSheets.Tables(book, this);
-            queries ??= [.. DatabaseSheets.Queries(book), .. Unshown];
+            sources ??= all();
             for (var pass = 0; pass < 3; pass++)
             {
                 // As it stands; in capitals, which is what a name without quotation marks means; whatever the size of its letters.
                 if (pass == 1 && quoted)
                     continue;
                 var (wanted, comparison) = (pass == 1 ? name.ToUpperInvariant() : name, pass == 2 ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
-                if (tables.Find(t => t.Name.Equals(wanted, comparison)) is { } table)
-                    rows = table.Read();
-                else if ((said.Tables.Find(t => t.Statement != null && t.Name.Equals(wanted, comparison))?.Statement ?? queries.Find(q => q.Name.Equals(wanted, comparison))?.Statement) is { } statement)
-                    rows = OdfStatement.Ask(statement, asking!);
-                if (rows != null)
-                    return known[name] = rows;
+                if (sources.Find(s => s.Name.Equals(wanted, comparison)) is { } source)
+                    return known[name] = source.Rows?.Invoke() ?? OdfStatement.Ask(source.Statement!, asking!);
             }
             return null;
         }
-        return asking = new OdfAsking(Named, said.IsFirebird ? OdfDialect.Firebird : said.IsCollated ? OdfDialect.Hsql : OdfDialect.HsqlPlain,
-            parameter ?? (name => Parameters.TryGetValue(name, out var value) ? value : null), book.Culture);
+        return asking = new OdfAsking(Named, dialect, parameter, culture);
     }
 }

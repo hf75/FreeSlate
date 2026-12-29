@@ -47,7 +47,13 @@ public sealed partial class Workbook
         DatabaseSheets.Fill(book, database);
         // A view is a query that is asked like a table.
         var queries = database.Tables.Where(t => t.Statement != null).Select(t => new DatabaseQuery(t.Name, t.Statement!, t.Description)).Concat(database.Queries).ToList();
-        book.Database = new Database(book, package.Plain(), database) { Unshown = DatabaseSheets.Ask(book, tables, queries) };
+        var unshown = DatabaseSheets.Ask(book, tables, queries);
+        book.Database = new Database(book, package.Plain(), database) { Unshown = unshown, Asked = DatabaseSheets.Queries(book) };
+        foreach (var table in DatabaseSheets.Tables(book, book.Database))
+        {
+            if (table.Known is { } known)
+                known.Shape = DatabaseShape.Of(table, known.Fields.Count);
+        }
         return book;
     }
 
@@ -59,11 +65,23 @@ public sealed partial class Workbook
     /// becomes a table of the database, named as its sheet where that has no other; a sheet without tables is one itself, its
     /// first row the names of the columns where it holds nothing but texts. A column is of the type all its values have (whole or
     /// decimal numbers, dates, times, logical values, pictures, else texts), and the first one tells the rows apart where no two of its
-    /// values are alike. Formulas are kept by their results, and nothing of how cells look is. The queries of a database that was
-    /// opened are written as they stand; those of the workbook in the language M have no place in a database.
+    /// values are alike. Formulas are kept by their results. Queries in the language M have no place in a database.
+    /// <para>
+    /// A database that was opened (<see cref="Database"/>) is the file it was with what has changed since: rows, columns and tables with their
+    /// keys and relations, how tables are shown (widths, number formats, hidden columns, order, filters), queries. Its forms, reports, scripts and
+    /// settings stay as they are, and where nothing has changed the bytes are the same. A sheet with another name is a table with another name,
+    /// which queries, forms and reports then name so too; a sheet that is deleted is a table that goes. A column with another header has another
+    /// name, and gets a wider type where its values need one. The number of a new row that the database counts itself may be left out.
+    /// </para>
     /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// The database would not take what the sheets hold: a row without a value its column must have, two rows with the same key, one that names a row of
+    /// another table that is not there; or its data lie elsewhere and have been changed.
+    /// </exception>
     public byte[] ToOdb()
     {
+        if (Database is { } database)
+            return DatabaseSaving.Save(this, database);
         var tables = DatabaseSheets.Tables(this, null).ConvertAll(t =>
         {
             var table = new DatabaseTable(t.Name);

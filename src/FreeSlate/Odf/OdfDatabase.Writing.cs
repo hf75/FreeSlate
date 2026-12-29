@@ -21,43 +21,38 @@ sealed partial class OdfDatabase
             new XElement(db + "application-connection-settings", Said(db + "is-table-name-length-limited", "false"), Said(db + "append-table-alias-name", "false"), Said(db + "max-row-count", "100"),
                 new XElement(db + "table-filter", new XElement(db + "table-include-filter", new XElement(db + "table-filter-pattern", "%"))))),
             queries.Count > 0 ? new XElement(db + "queries", queries.Select(q => new XElement(db + "query", Said(db + "name", q.Name), Said(db + "command", q.Statement), q.Description is { Length: > 0 } remark ? Said(db + "description", remark) : null))) : null))));
-        writer.Add("database/properties", "", Encoding.ASCII.GetBytes(string.Join('\n', "#HSQL Database Engine 1.8.0.10", "hsqldb.script_format=0", "runtime.gc_interval=0", "sql.enforce_strict_size=true",
-            "hsqldb.cache_size_scale=8", "readonly=false", "hsqldb.nio_data_file=false", "hsqldb.cache_scale=13", "version=1.8.0", "hsqldb.default_table_type=cached", "hsqldb.cache_file_scale=1", "hsqldb.lock_file=true",
-            "hsqldb.log_size=10", "modified=no", "hsqldb.cache_version=1.7.0", "hsqldb.original_version=1.8.0", "hsqldb.compatible_version=1.8.0", "")));
+        writer.Add("database/properties", "", Encoding.ASCII.GetBytes(NewProperties));
         writer.Add("database/script", "", Encoding.ASCII.GetBytes(Script(tables, culture)));
         return writer.ToArray();
     }
 
+    static readonly string NewProperties = string.Join('\n', "#HSQL Database Engine 1.8.0.10", "hsqldb.script_format=0", "runtime.gc_interval=0", "sql.enforce_strict_size=true",
+        "hsqldb.cache_size_scale=8", "readonly=false", "hsqldb.nio_data_file=false", "hsqldb.cache_scale=13", "version=1.8.0", "hsqldb.default_table_type=cached", "hsqldb.cache_file_scale=1", "hsqldb.lock_file=true",
+        "hsqldb.log_size=10", "modified=no", "hsqldb.cache_version=1.7.0", "hsqldb.original_version=1.8.0", "hsqldb.compatible_version=1.8.0", "");
+
     static string Script(IReadOnlyList<DatabaseTable> tables, Culture culture)
     {
         var text = new StringBuilder();
-        // One statement a line; what is not a plain sign stands by its number.
+        // One statement a line.
         void Line(string line)
         {
-            for (var i = 0; i < line.Length; i++)
-            {
-                if (line[i] is >= ' ' and <= '~' && !(line[i] == '\\' && i + 1 < line.Length && line[i + 1] == 'u'))
-                    text.Append(line[i]);
-                else
-                    text.Append("\\u").Append(((int)line[i]).ToString("x4", CultureInfo.InvariantCulture));
-            }
+            Escaped(line, text);
             text.Append('\n');
         }
-        static string Name(string name) => '"' + name.Replace("\"", "\"\"", StringComparison.Ordinal) + '"';
         var used = new HashSet<string>(StringComparer.Ordinal);
         var names = tables.Select(t =>
         {
             var free = t.Name;
             for (var n = 2; !used.Add(free); n++)
                 free = t.Name + n.ToString(CultureInfo.InvariantCulture);
-            return Name(free);
+            return Quoted(free);
         }).ToList();
         Line($"SET DATABASE COLLATION \"{(culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "German" : "Latin1_General")}\"");
         Line("CREATE SCHEMA PUBLIC AUTHORIZATION DBA");
         for (var i = 0; i < tables.Count; i++)
         {
             if (tables[i].Columns.Count > 0)
-                Line($"CREATE MEMORY TABLE {names[i]}({string.Join(',', tables[i].Columns.Select(c => Name(c.Name) + " " + Type(c) + (c.IsKey ? " NOT NULL PRIMARY KEY" : "")))})");
+                Line($"CREATE MEMORY TABLE {names[i]}({string.Join(',', tables[i].Columns.Select(c => Quoted(c.Name) + " " + Type(c) + (c.IsKey ? " NOT NULL PRIMARY KEY" : "")))})");
         }
         Line("CREATE USER SA PASSWORD \"\"");
         Line("GRANT DBA TO SA");
@@ -90,7 +85,8 @@ sealed partial class OdfDatabase
         null => "NULL",
         bool logical => logical ? "TRUE" : "FALSE",
         decimal number => number.ToString(CultureInfo.InvariantCulture),
-        double number => double.IsFinite(number) ? Short(number) : "NULL",
+        // The file's own way to write what is no finite number.
+        double number => double.IsFinite(number) ? Short(number) : double.IsNaN(number) ? "0E0/0E0" : number > 0 ? "1E0/0" : "-1E0/0",
         DateTime moment => $"'{moment.ToString(type == DatabaseType.Date ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm:ss.fffffff00", CultureInfo.InvariantCulture)}'",
         TimeSpan time => $"'{time.ToString("hh\\:mm\\:ss", CultureInfo.InvariantCulture)}'",
         byte[] bytes => $"'{Convert.ToHexStringLower(bytes)}'",

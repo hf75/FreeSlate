@@ -162,21 +162,18 @@ sealed partial class OdfDatabase
     }
 
     /// <summary>
-    /// Adds what the content says of the tables beside the data: definitions (db:schema-definition), remarks, and, where the data lie elsewhere,
-    /// the tables themselves as far as the file tells of them.
+    /// Adds what the content says of the tables beside the data: remarks, and, where the data lie elsewhere, the tables themselves as far as the file
+    /// tells of them, with their definitions (db:schema-definition).
     /// </summary>
     void Said(XElement body)
     {
-        foreach (var definition in body.Elements(Db + "schema-definition").Elements(Db + "table-definitions").Elements(Db + "table-definition"))
+        // A database in the file knows its tables best itself.
+        foreach (var definition in IsEmbedded ? [] : body.Elements(Db + "schema-definition").Elements(Db + "table-definitions").Elements(Db + "table-definition"))
         {
             if ((string?)definition.Attribute(Db + "name") is not { Length: > 0 } name)
                 continue;
             if (Tables.Find(t => t.Name == name) is not { } table)
-            {
-                if (IsEmbedded)
-                    continue;
                 Tables.Add(table = new DatabaseTable(name));
-            }
             Defined(definition, table);
         }
         foreach (var shown in body.Elements(Db + "table-representations").Elements(Db + "table-representation"))

@@ -16,6 +16,9 @@ sealed partial class OdfDatabase
 
         /// <summary>The types by their names in the statement, those the rows of the file have: how a row's bytes are read follows them.</summary>
         public List<string> Types { get; } = [];
+
+        /// <summary>What is said of its columns together and has a name of its own: a relation, or columns whose values are all different.</summary>
+        public Dictionary<string, object> Bonds { get; } = new(StringComparer.Ordinal);
     }
 
     /// <summary>The statements that define the database, in their order and as they stand in its script and its log.</summary>
@@ -29,7 +32,7 @@ sealed partial class OdfDatabase
         var kept = new Dictionary<string, Kept>(StringComparer.Ordinal);
         if (Property("hsqldb.script_format") is not (null or "0"))
             throw new InvalidDataException("The database's script is not kept as text.");
-        foreach (var line in Lines(package.Read("database/script")))
+        foreach (var (_, line) in Lines(package.Read("database/script")))
             Statement(line, kept);
         var rows = package.TryRead("database/data");
         if (rows is not { Length: > 0 } && package.TryRead("database/backup") is { Length: > 2 } packed)
@@ -43,7 +46,7 @@ sealed partial class OdfDatabase
         // What was done since the rows were last written out.
         if (package.TryRead("database/log") is { } log)
         {
-            foreach (var line in Lines(log))
+            foreach (var (_, line) in Lines(log))
                 Statement(line, kept);
         }
     }
@@ -69,8 +72,11 @@ sealed partial class OdfDatabase
         }
     }
 
-    /// <summary>The statements of a script: one on each line, letters beyond ASCII written as \uXXXX, the session's number before it in the log.</summary>
-    static IEnumerable<string> Lines(byte[] script)
+    /// <summary>
+    /// The statements of a script, one on each line, as they stand there and with their letters beyond ASCII, which are written as \uXXXX. In the log the
+    /// session's number stands before them; it is left out.
+    /// </summary>
+    static IEnumerable<(string Raw, string Text)> Lines(byte[] script)
     {
         foreach (var raw in Encoding.Latin1.GetString(script).Split('\n'))
         {
@@ -81,7 +87,7 @@ sealed partial class OdfDatabase
                 continue;
             if (!line.Contains("\\u", StringComparison.Ordinal))
             {
-                yield return line;
+                yield return (line, line);
                 continue;
             }
             var text = new StringBuilder(line.Length);
@@ -95,7 +101,7 @@ sealed partial class OdfDatabase
                 else
                     text.Append(line[i]);
             }
-            yield return text.ToString();
+            yield return (line, text.ToString());
         }
     }
 
@@ -108,10 +114,12 @@ sealed partial class OdfDatabase
         public bool IsSign(string sign) => Kind == Sign && Text == sign;
     }
 
-    static List<Token> Tokens(string statement)
+    /// <summary>The pieces of a statement.</summary>
+    /// <param name="most">After how many of them there is enough.</param>
+    static List<Token> Tokens(string statement, int most = int.MaxValue)
     {
         var result = new List<Token>();
-        for (var i = 0; i < statement.Length;)
+        for (var i = 0; i < statement.Length && result.Count < most;)
         {
             var c = statement[i];
             if (char.IsWhiteSpace(c))
@@ -235,6 +243,8 @@ sealed partial class OdfDatabase
                     Tables.Add(made);
                 }
             }
+            else if (reading.Take("UNIQUE") && reading.Take("INDEX") && reading.Named() != null && reading.Take("ON") && Known(reading.Named()) is { } alone && reading.Names() is { Count: > 0 } columns)
+                alone.Table.Uniques.Add(columns);
             else if (reading.Take("TABLE") && reading.Named() is { } name && reading.TakeSign("("))
             {
                 var made = new Kept(new DatabaseTable(name));
@@ -265,6 +275,8 @@ sealed partial class OdfDatabase
                 // One number for each index and the next number of a column that counts.
                 var numbers = tokens[reading.At].Text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(n => long.TryParse(n, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value) ? value : -1).ToArray();
                 table.Roots = numbers.Length > 0 ? numbers[..^1] : [];
+                if (numbers.Length > 0 && table.Table.Fields.Exists(f => f.IsCounted))
+                    table.Table.Next = Math.Max(table.Table.Next, numbers[^1]);
             }
         }
         else if (reading.Take("DELETE"))
@@ -303,16 +315,30 @@ sealed partial class OdfDatabase
             var column = reading.Take("COLUMN");
             var before = fields.Count;
             Columns(line, tokens, reading.At, changed, column);
-            // The file of rows is as old as the script: the rows read from there have no values for it.
-            if (fields.Count > before)
-            {
-                for (var r = 0; r < changed.Table.Rows.Count; r++)
-                    changed.Table.Rows[r] = [.. changed.Table.Rows[r], .. new object?[fields.Count - before]];
-            }
+            if (fields.Count == before)
+                return;
+            // The rows that are there get the column's default (measured), and it may stand before another one.
+            var (made, at) = (fields[^1], tokens.FindIndex(t => t.Is("BEFORE")) is > 0 and var word && word + 1 < tokens.Count ? fields.FindIndex(f => f.Name == tokens[word + 1].Text) : -1);
+            at = at < 0 ? before : at;
+            fields.RemoveAt(before);
+            fields.Insert(at, made);
+            var start = 0;
+            var value = made.Default != null && Tokens(made.Default) is { Count: 1 } usual ? Value(usual, ref start, made) : null;
+            for (var r = 0; r < changed.Table.Rows.Count; r++)
+                changed.Table.Rows[r] = [.. changed.Table.Rows[r].Take(at), value, .. changed.Table.Rows[r].Skip(at)];
         }
         else if (reading.Take("DROP"))
         {
-            if (!reading.Take("CONSTRAINT") && (reading.Take("COLUMN") || true) && reading.Named() is { } gone && fields.FindIndex(f => f.Name == gone) is >= 0 and var at)
+            if (reading.Take("CONSTRAINT"))
+            {
+                if (reading.Named() is not { } bond || !changed.Bonds.Remove(bond, out var said))
+                    return;
+                if (said is DatabaseRelation relation)
+                    changed.Table.Names.Remove(relation);
+                else
+                    changed.Table.Uniques.Remove((IReadOnlyList<string>)said);
+            }
+            else if ((reading.Take("COLUMN") || true) && reading.Named() is { } gone && fields.FindIndex(f => f.Name == gone) is >= 0 and var at)
             {
                 fields.RemoveAt(at);
                 for (var r = 0; r < changed.Table.Rows.Count; r++)
@@ -323,7 +349,43 @@ sealed partial class OdfDatabase
         {
             if (reading.Take("RENAME") && reading.Take("TO") && reading.Named() is { } called)
                 fields[place] = fields[place] with { Name = called };
+            else if (reading.Take("RESTART"))
+            {
+                if (reading.Take("WITH") && !reading.Over && Whole(tokens[reading.At]) is { } next)
+                    changed.Table.Next = Math.Max(changed.Table.Next, next);
+            }
+            else if (reading.Take("SET"))
+            {
+                fields[place] = reading.Take("DEFAULT") && !reading.Over ? fields[place] with { Default = line[tokens[reading.At].Start..] }
+                    : reading.Take("NOT") ? fields[place] with { IsRequired = true } : reading.Take("NULL") ? fields[place] with { IsRequired = false } : fields[place];
+            }
+            else if (reading.Take("DROP"))
+                fields[place] = fields[place] with { Default = null };
+            else
+                Retyped(line, tokens, reading.At - 1, changed.Table, place);
         }
+    }
+
+    /// <summary>Gives a column that is there another definition, and its values the type that says.</summary>
+    static void Retyped(string line, List<Token> tokens, int at, DatabaseTable table, int place)
+    {
+        var said = new Kept(new DatabaseTable(table.Name));
+        Columns(line, tokens, at, said, true);
+        if (said.Table.Fields is not [var made])
+            return;
+        var (old, name) = (table.Fields[place], Quoted(table.Fields[place].Name));
+        made = made with { IsKey = made.IsKey || old.IsKey, IsCounted = made.IsCounted || old.IsCounted };
+        // The values are worked out in a column of their own behind the others.
+        for (var r = 0; r < table.Rows.Count; r++)
+            table.Rows[r] = [.. table.Rows[r], null];
+        OdfStatement.Reckon([.. table.Fields, made with { Name = "", Formula = $"CAST({name} AS {TypeOf(made)})" }], table.Rows, OdfDialect.HsqlPlain);
+        for (var r = 0; r < table.Rows.Count; r++)
+        {
+            var row = table.Rows[r];
+            row[place] = row[^1];
+            table.Rows[r] = row[..^1];
+        }
+        table.Fields[place] = made;
     }
 
     /// <summary>The columns between the brackets of a table's statement, and what is said of all of them together: its key and the tables its rows name.</summary>
@@ -343,21 +405,25 @@ sealed partial class OdfDatabase
                 var usual = piece.FindIndex(t => t.Is("DEFAULT"));
                 if (usual > 0 && piece[usual - 1].Is("BY"))
                     usual = -1;
-                var after = usual < 0 ? -1 : piece.FindIndex(usual + 1, t => t.Is("NOT") || t.Is("PRIMARY") || t.Is("UNIQUE") || t.Is("CHECK") || t.Is("CONSTRAINT") || t.Is("GENERATED"));
+                var after = usual < 0 ? -1 : piece.FindIndex(usual + 1, t => t.Is("NOT") || t.Is("PRIMARY") || t.Is("UNIQUE") || t.Is("CHECK") || t.Is("CONSTRAINT") || t.Is("GENERATED") || t.Is("BEFORE"));
+                if (piece.FindIndex(t => t.Is("START")) is > 0 and var start && start + 2 < piece.Count && piece[start + 1].Is("WITH") && Whole(piece[start + 2]) is { } first)
+                    to.Table.Next = first;
                 to.Types.Add(type);
                 to.Table.Fields.Add(new(piece[0].Text, Kind(type), Kind(type) == DatabaseType.Decimal ? Said(1) : 0, Said(0), Has("PRIMARY", "KEY"))
                 {
-                    Kind = type, IsRequired = Has("NOT", "NULL"), IsCounted = piece.Exists(t => t.Is("IDENTITY")),
+                    Kind = type, IsRequired = Has("NOT", "NULL"), IsCounted = piece.Exists(t => t.Is("IDENTITY")), IsFree = Kind(type) == DatabaseType.Decimal && Said(0) == 0,
                     Default = usual < 0 || usual + 1 >= piece.Count ? null : line[piece[usual + 1].Start..piece[(after < 0 ? piece.Count : after) - 1].End],
                 });
             }
             else if (piece.Count > 1)
-                Constraint(tokens, at, to.Table);
+                Constraint(tokens, at, to);
             if (alone || end >= tokens.Count || tokens[end].IsSign(")"))
                 break;
             at = end + 1;
         }
     }
+
+    static long? Whole(Token token) => token.Kind == Token.Number && long.TryParse(token.Text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number) ? number : null;
 
     static bool IsConstraint(Token token) => token.Kind == Token.Word && token.Text is "CONSTRAINT" or "PRIMARY" or "UNIQUE" or "FOREIGN" or "CHECK";
 
@@ -375,12 +441,21 @@ sealed partial class OdfDatabase
     }
 
     /// <summary>What is said of a table's columns together.</summary>
-    static void Constraint(List<Token> tokens, int at, DatabaseTable table)
+    static void Constraint(List<Token> tokens, int at, Kept to)
     {
         var reading = new Reading(tokens) { At = at };
-        if (reading.Take("CONSTRAINT"))
-            reading.Named();
-        if (reading.Take("PRIMARY") && reading.Take("KEY"))
+        var table = to.Table;
+        var called = reading.Take("CONSTRAINT") ? reading.Named() : null;
+        if (reading.Take("UNIQUE"))
+        {
+            if (reading.Names() is { Count: > 0 } alone)
+            {
+                table.Uniques.Add(alone);
+                if (called != null)
+                    to.Bonds[called] = alone;
+            }
+        }
+        else if (reading.Take("PRIMARY") && reading.Take("KEY"))
         {
             foreach (var name in reading.Names())
             {
@@ -405,6 +480,8 @@ sealed partial class OdfDatabase
                 (update, delete) = deletes ? (update, rule) : (rule, delete);
             }
             table.Names.Add(new(columns, other, named, update, delete));
+            if (called != null)
+                to.Bonds[called] = table.Names[^1];
         }
     }
 
@@ -417,11 +494,12 @@ sealed partial class OdfDatabase
         if (token.Kind == Token.Word)
         {
             object? word = token.Text switch { "TRUE" => true, "FALSE" => false, _ => null };
-            // A number of no finite value is written as a division.
             while (at < tokens.Count && !tokens[at].IsSign(",") && !tokens[at].IsSign(")"))
                 at++;
             return word;
         }
+        // A number of no finite value is written as a division by zero.
+        var isDivided = token.Kind == Token.Number && at < tokens.Count && tokens[at].IsSign("/");
         while (at < tokens.Count && !tokens[at].IsSign(",") && !tokens[at].IsSign(")") && !tokens[at].Is("AND"))
             at++;
         var text = token.Text;
@@ -432,7 +510,7 @@ sealed partial class OdfDatabase
             case DatabaseType.Whole or DatabaseType.Decimal when decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number):
                 return number;
             case DatabaseType.Whole or DatabaseType.Decimal or DatabaseType.Real:
-                return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var real) ? real : null;
+                return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var real) ? isDivided ? real / 0 : real : null;
             case DatabaseType.Logical:
                 return text is "1" || text.Equals("true", StringComparison.OrdinalIgnoreCase);
             case DatabaseType.Date or DatabaseType.Moment:
@@ -557,6 +635,23 @@ sealed partial class OdfDatabase
             }
         }
         return row;
+    }
+
+    /// <summary>A number as a whole one with so many of its digits behind the point, rounded where it has more.</summary>
+    internal static System.Numerics.BigInteger Unscaled(decimal number, int scale)
+    {
+        Span<int> parts = stackalloc int[4];
+        decimal.GetBits(number, parts);
+        var digits = (new System.Numerics.BigInteger((uint)parts[2]) << 64) + (new System.Numerics.BigInteger((uint)parts[1]) << 32) + (uint)parts[0];
+        var places = parts[3] >> 16 & 0xFF;
+        if (places <= scale)
+            digits *= System.Numerics.BigInteger.Pow(10, scale - places);
+        else
+        {
+            var size = System.Numerics.BigInteger.Pow(10, places - scale);
+            digits = (digits + size / 2) / size;
+        }
+        return parts[3] < 0 ? -digits : digits;
     }
 
     /// <summary>A number of so many digits after the point: a decimal one, or a double where that has no room for it.</summary>
