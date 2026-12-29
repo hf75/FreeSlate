@@ -411,7 +411,9 @@ Shapes, their geometry, fills and lines, frames, pictures and objects, in every 
 
 `drawing.textBoxes` · P0 · difficulty 3 · done
 
-**Rendering:** Boxes that grow with their text, text that shrinks to its box, columns, vertical text, insets and alignment, boxes chained to each other in texts.
+**Rendering:** Boxes that grow with their text, text that shrinks to its box or is cut there, columns, insets and alignment, boxes chained to each other in texts; text that runs down, up or as East Asian lines do, text turned by itself or standing upright in a turned shape; tables, pictures, lists and fields in boxes and in drawn shapes of texts.
+
+**Office behaviour:** LibreOffice shows tables, pictures, lists and fields only in shapes whose words are a frame of the text, and those never turn with the shape; it counts the insets of turned text from the text, Office from the page. Of 197 Word documents with text in shapes 81 % of the words stand in LibreOffice's print of the file made of them where Word's has them, to 2 points.
 
 **Elements (3):** [`draw:frame`](../format/opendocument/draw.md#drawframe), [`draw:text-box`](../format/opendocument/draw.md#drawtext-box), [`style:columns`](../format/opendocument/style.md#stylecolumns)
 

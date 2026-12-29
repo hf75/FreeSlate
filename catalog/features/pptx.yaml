@@ -3150,7 +3150,8 @@ areas:
           scaled to the viewport; images and fonts embedded or next to it; no external dependencies. Slides can be
           drawn for device pixels of their own (PixelGrid): scaled to them, outlines, rectangles and chart lines placed
           on the slide's pixels first and then where PowerPoint's antialiasing samples the device's, text and table
-          borders on the device's.
+          borders on the device's. In PDF files the text says itself what it reads where its font does not (docx
+          engine.output).
         office: >-
           Every corpus deck converts to one self-contained document. PowerPoint's own picture of a slide whose size is
           no whole number of pixels covers the size rounded half up on each side, shapes across as on the slide and
@@ -3202,7 +3203,8 @@ areas:
           metrics (those of Compatifont and open-metric-fonts for 193 families, Calibri, Cambria, Aptos, Arial and
           Times New Roman among them; they give the pairs of the originals' kern tables their values, which
           PowerPoint kerns by, so the lines break as with the originals; see docx engine.fonts) and Office cloud
-          fonts (Aptos); subset and embed them as WOFF2, so the browser draws with exactly the font we measured.
+          fonts (Aptos); subset and embed them as WOFF2, so the browser draws with exactly the font we measured. In
+          pictures and PDF files an instance of a variable font is a font of its own with that instance's outlines.
         office: >-
           PowerPoint renders text from 30 pixels per em on unhinted (cap height and x-height exactly as
           designed), below that hinted with crisp horizontal edges on whole-pixel baselines (22 pt hinted, 23

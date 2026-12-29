@@ -2710,7 +2710,9 @@ areas:
         status: done
         strategy: >-
           Page-dependent fields (PAGE, NUMPAGES, SECTIONPAGES, PAGEREF, STYLEREF in headers) are computed after
-          pagination; others keep their cached result unless Word is measured to update them.
+          pagination, in cells for the page their row stands on. In headers and footers the fields that tell of the
+          document or of a mail merge are worked out as Word does when it prints. Others keep their cached result
+          unless Word is measured to update them.
         office: >-
           Measured with docx/local/fields, a document whose fields saved wrong results, printed by Word: Word computes
           PAGE, NUMPAGES, SECTIONPAGES, PAGEREF (the bookmark's page in its section's format; \p above, below or on
@@ -2836,7 +2838,7 @@ areas:
         priority: P1
         difficulty: 1
         status: done
-        strategy: HTML anchors; REF and PAGEREF fields and hyperlinks refer to them.
+        strategy: HTML anchors, in cells, frames and text boxes too; REF and PAGEREF fields and hyperlinks refer to them.
         office: >-
           Bookmarks become HTML anchors where their paragraph begins on its page. A bookmark between paragraphs (as
           before the first paragraph of a content control) starts at the next paragraph and ends after the one before
@@ -5290,6 +5292,8 @@ areas:
           One self-contained HTML file: fixed-size page boxes with absolutely positioned glyph runs, SVG for
           drawings, embedded fonts and pictures; print CSS keeps one page per sheet. Every step onto Word's 600 dpi
           device (0.12 pt dots, twips five twelfths of one) is named in one place by the rounding Word takes there.
+          In PDF files the text says itself what it reads (ActualText) where its font does not: joined letters, Arabic
+          in the order it is written, bullets of symbol fonts, brackets of equations.
         office: >-
           One self-contained HTML file: a fixed-size section per page with a named @page per paper size (printed,
           every page keeps its size), text as SVG text at our positions in the fonts we measured with (fonts the
@@ -5563,6 +5567,7 @@ areas:
           twins: 94 of 96 files alike, two within 0.25 pt in a line (nine advances of Sitka Display Semibold are a
           unit wider than Windows rounds the instance's). Twins of families whose originals were not at hand
           (Office's cloud fonts that were not loaded) are unmeasured and keep their own line metrics.
+          In pictures and PDF files an instance of a variable font is a font of its own with that instance's outlines.
         office: >-
           Installed, embedded and Office cloud fonts (Aptos) as in pptx, with Word's own substitution of missing
           families (font.table) and theme fonts (font.theme). A character the run's font lacks is measured and drawn
