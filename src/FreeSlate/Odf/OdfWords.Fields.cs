@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using FreeSlate.Docx;
 
@@ -65,6 +66,30 @@ sealed partial class OdfWords
         _ => "",
     };
 
+    /// <summary>
+    /// The code of Word's field for a formula, and the formula as the file has it, which goes beside the code; null for one Word has no
+    /// words for. Our own files say the code as well.
+    /// </summary>
+    (string Code, string? Said)? FormulaOf(XElement element, XName name, XElement? style)
+    {
+        if ((string?)element.Attribute(name) is not { Length: > 0 } said)
+            return null;
+        if (document.Ours && (string?)element.Attribute(Wml.Own + "code") is { Length: > 0 } code)
+            return (code, null);
+        var culture = CultureInfo.CurrentCulture;
+        if (OdfCalc.Read(said, table => calculated.TryGetValue(table, out var aim) ? MarkName(aim) : null) is not { } term)
+            return null;
+        // A share is a hundred times what it is in Word's pictures.
+        var share = style?.Name == OdfNs.Number + "percentage-style";
+        if (share)
+            term = new FieldFormula.Pair("*", term, new FieldFormula.Literal(new FieldFormula.Amount(100)));
+        return ("=" + OdfCalc.Word(term, culture) + (OdfCalc.Picture(style, culture) is { } picture ? " \\# \"" + picture + "\"" : ""), said);
+    }
+
+    /// <summary>A condition that compares a field of a database ("[data.table.field]") or of the document with a word or a figure.</summary>
+    [GeneratedRegex("""^\s*(?:ooow:)?\s*\(?\s*(?:\[[^\]]*?([^\].]+)\]|([\p{L}_][\p{L}\p{N}_]*))\s*(==|!=|<=|>=|<|>|\bEQ\b|\bNEQ\b|\bLEQ\b|\bGEQ\b|\bL\b|\bG\b)\s*(?:"([^"]*)"|(-?[0-9]+(?:[.,][0-9]+)?))\s*\)?\s*$""", RegexOptions.IgnoreCase)]
+    private static partial Regex Comparison();
+
     static string Quoted(string text) => "\"" + text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";
 
     sealed partial class Story
@@ -75,9 +100,10 @@ sealed partial class OdfWords
         sealed partial class Line
         {
             /// <summary>A field: what works it out, and what it shows until somebody does.</summary>
-            void Coded(string code, Tone tone, Action show, string? chapter = null)
+            void Coded(string code, Tone tone, Action show, string? chapter = null, string? formula = null, string? kind = null)
             {
-                Put(new XElement(W + "fldChar", new XAttribute(W + "fldCharType", "begin"), chapter != null ? new XAttribute(Wml.Own + "chapter", chapter) : null), tone);
+                Put(new XElement(W + "fldChar", new XAttribute(W + "fldCharType", "begin"), chapter != null ? new XAttribute(Wml.Own + "chapter", chapter) : null,
+                    formula != null ? (object[])[new XAttribute(Wml.Own + "formula", formula), new XAttribute(Wml.Own + "code", code), new XAttribute(Wml.Own + "as", kind!)] : null), tone);
                 Put(Instruction(" " + code + " "), tone);
                 Put(new XElement(W + "fldChar", new XAttribute(W + "fldCharType", "separate")), tone);
                 show();
@@ -212,6 +238,12 @@ sealed partial class OdfWords
                         break;
                     case "database-next" or "database-row-select":
                         return;
+                    case "table-formula" or "expression" when words.FormulaOf(element, Text("formula"), words.styles.Data((string?)element.Attribute(Style("data-style-name")), place.Master)) is var (calculation, written):
+                        Coded(calculation, tone, Show, formula: written, kind: written != null ? element.Name.LocalName : null);
+                        return;
+                    case "conditional-text" when Said("condition") is { Length: > 0 } condition:
+                        Conditional(element, condition, tone, Show);
+                        return;
                     case "placeholder":
                         code = "MACROBUTTON None " + element.Value;
                         Put(new XElement(W + "fldChar", new XAttribute(W + "fldCharType", "begin")), tone);
@@ -247,6 +279,57 @@ sealed partial class OdfWords
                     Show();
                 else
                     Coded(code, tone, Show);
+            }
+
+            /// <summary>
+            /// A text that depends on a condition: Word's IF field, where the condition compares a field of a database or of the document with
+            /// a word or a figure; what it shows for any other. What it asks shows a value that has the condition come to what the file says.
+            /// </summary>
+            void Conditional(XElement element, string condition, Tone tone, Action show)
+            {
+                var compared = Comparison().Match(condition);
+                if (!compared.Success)
+                {
+                    show();
+                    return;
+                }
+                string Either(string name) => (string?)element.Attribute(Text(name)) ?? "";
+                var (then, otherwise) = (Either("string-value-if-true"), Either("string-value-if-false"));
+                var sign = compared.Groups[3].Value.ToUpperInvariant() switch { "==" or "EQ" => "=", "!=" or "NEQ" => "<>", "L" => "<", "G" => ">", "LEQ" => "<=", "GEQ" => ">=", var other => other };
+                var (word, figure) = (compared.Groups[4].Value, compared.Groups[5].Value);
+                var holds = element.Value == then && then != otherwise;
+                var number = double.TryParse(figure.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var known) ? known : 0;
+                var like = figure.Length > 0 ? figure : word;
+                // Something the condition holds for, or does not.
+                var value = (sign is "=" or "<=" or ">=") == holds ? like : figure.Length > 0 ? (number + (sign is "<" or ">=" ? -1 : 1)).ToString(CultureInfo.CurrentCulture) : like.Length > 0 ? "" : "-";
+                var name = compared.Groups[1].Success ? compared.Groups[1].Value : compared.Groups[2].Value;
+                var asked = compared.Groups[1].Success ? "MERGEFIELD " + Quoted(name) : words.variables.ContainsKey(name) ? "DOCVARIABLE " + Quoted(name) : null;
+                if (words.variables.TryGetValue(name, out var set) && !compared.Groups[1].Success)
+                    value = set;
+                var rest = " " + sign + " " + (figure.Length > 0 ? figure : Quoted(word)) + " " + Quoted(then) + " " + Quoted(otherwise) + " ";
+                XElement Char(string type) => new(W + "fldChar", new XAttribute(W + "fldCharType", type));
+                var begin = Char("begin");
+                begin.Add(new XAttribute(Wml.Own + "formula", condition), new XAttribute(Wml.Own + "code", ("IF " + value + rest).Trim()));
+                // Word has no variables of its own in the text; what depends on one stays as it is.
+                if (asked == null)
+                    begin.Add(new XAttribute(W + "fldLock", 1));
+                Put(begin, tone);
+                Put(Instruction(" IF "), tone);
+                if (asked != null)
+                {
+                    Put(Char("begin"), tone);
+                    Put(Instruction(" " + asked + " "), tone);
+                    Put(Char("separate"), tone);
+                    Put(Spelled(value), tone);
+                    Put(Char("end"), tone);
+                }
+                else
+                    Put(Instruction(value.Length == 0 || value.Any(char.IsWhiteSpace) ? Quoted(value) : value), tone);
+                Put(Instruction(rest), tone);
+                Put(Char("separate"), tone);
+                show();
+                Put(Char("end"), tone);
+                space = false;
             }
 
             /// <summary>

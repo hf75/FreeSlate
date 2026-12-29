@@ -252,7 +252,7 @@ sealed partial class OdfWords
             var area = shape.Element(P + "spPr") is { } geometry ? Drawings.ShapeTextRect(new XElement("shape", Renamed(geometry, Wps + "spPr")), across, Extent("cy")) : default;
             across -= area.Left + area.Right;
             var below = shapes.Letters(source, place.Master);
-            var story = new Story(this, new Place { Part = place.Part, Master = place.Master, Width = Math.Max(5, across - Inset("lIns") - Inset("rIns")), Hidden = place.Hidden, Framed = place.Framed + 1, Below = below });
+            var story = new Story(this, new Place { Part = place.Part, Master = place.Master, Width = Math.Max(5, across - Inset("lIns") - Inset("rIns")), Hidden = place.Hidden, Framed = place.Framed + 1, Below = below, Holders = holder.Name == OdfNs.Draw + "text-box" ? place.Holders.Push("text-box()") : place.Holders });
             story.Walk(new XElement("words", holder.Elements().Where(e => e.Name.Namespace == OdfNs.Text && e.Name.LocalName is "p" or "h" or "list" or "section" || e.Name.Namespace == OdfNs.Table)));
             story.Finish();
             content = story.Result;
@@ -596,7 +596,7 @@ sealed partial class OdfWords
         var room = Math.Max(5, width - insets.Left - insets.Right);
 
         List<Lifted> lifts = [];
-        var story = new Story(this, new Place { Part = place.Part, Master = place.Master, Width = room, Hidden = place.Hidden, Framed = place.Framed + 1, Lifts = lifts });
+        var story = new Story(this, new Place { Part = place.Part, Master = place.Master, Width = room, Hidden = place.Hidden, Framed = place.Framed + 1, Lifts = lifts, Holders = place.Holders.Push("text-box()") });
         story.Walk(box);
         story.Finish();
 

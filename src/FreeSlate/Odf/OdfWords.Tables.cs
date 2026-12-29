@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using FreeSlate.Docx;
 
 namespace FreeSlate.Odf;
 
@@ -345,6 +346,27 @@ sealed partial class OdfWords
             return result;
         }
 
+        OdfStyle? StyleOf(XElement cell, XElement row, Place place) =>
+            styles.Find("table-cell", (string?)cell.Attribute(OdfNs.Table + "style-name") ?? (string?)row.Attribute(OdfNs.Table + "default-cell-style-name"), place.Master);
+
+        /// <summary>Makes a field of what a calculated cell shows: Word calculates in fields.</summary>
+        static void Calculated(List<XElement> content, (string Code, string? Said) formula)
+        {
+            if (content is not [{ } p] || p.Name != W + "p")
+                return;
+            var shown = p.Elements().Where(e => e.Name != W + "pPr").ToList();
+            var (first, last) = (shown.Find(e => e.Name == W + "r"), shown.FindLast(e => e.Name == W + "r"));
+            if (first == null || p.Descendants().Any(e => e.Name.LocalName is "fldChar" or "drawing" or "pict" or "ins" or "del"))
+                return;
+            XElement Run(XElement sign) => new(W + "r", first.Element(W + "rPr") is { } look ? new XElement(look) : null, sign);
+            XElement Char(string kind) => new(W + "fldChar", new XAttribute(W + "fldCharType", kind));
+            var begin = Char("begin");
+            if (formula.Said != null)
+                begin.Add(new XAttribute(Wml.Own + "formula", formula.Said), new XAttribute(Wml.Own + "code", formula.Code));
+            first.AddBeforeSelf(Run(begin), Run(new XElement(W + "instrText", new XAttribute(OdfNs.Xml + "space", "preserve"), " " + formula.Code + " ")), Run(Char("separate")));
+            last!.AddAfterSelf(Run(Char("end")));
+        }
+
         XElement Cell(XElement cell, XElement row, Place place, long width, int span, int down, string? ground, bool hidden, bool broken)
         {
             var look = styles.Look("table-cell", (string?)cell.Attribute(OdfNs.Table + "style-name") ?? (string?)row.Attribute(OdfNs.Table + "default-cell-style-name"), "table-cell", place.Master);
@@ -361,12 +383,15 @@ sealed partial class OdfWords
             double Line(string side) => EdgeOf(look, side)?.Width ?? 0;
             var inner = Within(place with
             {
+                Holders = place.Holders.Push(row.Parent?.Name == OdfNs.Table + "table-header-rows" ? "table-header()" : "table()"),
                 Width = Math.Max(5, width / 20.0 - Room("left") - Room("right") - (words.byOffice ? (Line("left") + Line("right")) / 2 : 0)), Left = 0, Right = 0, Area = null, Columned = false, Flows = false, Celled = true, Ground = null, Hidden = place.Hidden || hidden, Backwards = Runs(look) ?? place.Backwards,
             });
             inner.gone = gone;
             var content = cell.Elements().Any(e => e.Name.Namespace == OdfNs.Text && e.Name.LocalName is not "soft-page-break" || e.Name == OdfNs.Table + "table") ? cell : new XElement(cell.Name, cell.Elements(), new XElement(Text("p")));
             inner.Walk(content);
             inner.Finish();
+            if (words.FormulaOf(cell, OdfNs.Table + "formula", styles.Data(StyleOf(cell, row, place)?.Element.Attribute(Style("data-style-name"))?.Value, place.Master)) is { } formula)
+                Calculated(inner.Result, formula);
             if (broken && inner.Result.FirstOrDefault(p => p.Name == W + "p") is { } first)
             {
                 var lines = first.Element(W + "pPr");

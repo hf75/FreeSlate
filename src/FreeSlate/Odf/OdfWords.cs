@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Docx;
@@ -88,6 +89,9 @@ sealed partial class OdfWords
 
         /// <summary>Whether it stands in a table's cell.</summary>
         public bool Celled { get; init; }
+
+        /// <summary>What holds it, from the outermost in, as styles that depend on it say that: "section()", "table()", "footnote()" and the like.</summary>
+        public ImmutableStack<string> Holders { get; init; } = [];
 
         /// <summary>What paragraphs without a named style look like, where it is not the standard one: the words of a drawn shape.</summary>
         public (OdfLook Paragraph, OdfLook Text)? Below { get; init; }

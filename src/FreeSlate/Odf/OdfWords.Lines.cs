@@ -76,7 +76,19 @@ sealed partial class OdfWords
             if (found != null)
                 targets.TryAdd(found, link.Value);
         }
+        // The tables formulas name the cells of.
+        foreach (var formula in document.Body.Descendants().Attributes().Where(a => a.Name.LocalName == "formula"))
+        {
+            foreach (var table in OdfCalc.Tables(formula.Value))
+            {
+                if (document.Body.Descendants(OdfNs.Table + "table").FirstOrDefault(t => (string?)t.Attribute(OdfNs.Table + "name") == table) is { } named && named.Descendants(Text("p")).FirstOrDefault() is { } first)
+                    targets.TryAdd(first, calculated[table] = "#" + table + "|table");
+            }
+        }
     }
+
+    /// <summary>What the tables that formulas name are aimed at by.</summary>
+    readonly Dictionary<string, string> calculated = new(StringComparer.Ordinal);
 
     /// <summary>What a link within the document aims at: its name and its kind, "" for a mark; null for a link that leads out.</summary>
     static (string Name, string Kind)? Aim(string href)
@@ -684,7 +696,7 @@ sealed partial class OdfWords
 
                 var part = kind == "footnote" ? Footnotes : Endnotes;
                 var page = words.PageOf(words.sections[^1].Master);
-                var inner = new Story(words, new Place { Part = part, Width = page.Width - page.Left - page.Right, Hidden = place.Hidden });
+                var inner = new Story(words, new Place { Part = part, Width = page.Width - page.Left - page.Right, Hidden = place.Hidden, Holders = [kind + "()"] });
                 if (note.Element(Text("note-body")) is { } body)
                     inner.Walk(body);
                 // The note's number stands before its first letters, in our own files those of the table it begins with; OpenOffice sets it where the

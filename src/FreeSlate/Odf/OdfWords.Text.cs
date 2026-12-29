@@ -56,6 +56,37 @@ sealed partial class OdfWords
 
     Named NamedOf(OdfStyle? style) => styles.Chain(style).FirstOrDefault(s => !s.Automatic) is { } common && paragraphs.TryGetValue(common.Name, out var named) ? named : standard;
 
+    /// <summary>
+    /// The style a paragraph has where it stands: one with conditions gives way to others in what holds the paragraph (tables, text boxes, notes, sections, headers),
+    /// the innermost first, then for the level of a heading and that of a list; what the paragraph itself says goes over these, too.
+    /// </summary>
+    OdfStyle? StyleIn(OdfStyle? style, Place place, int? outline, int? list)
+    {
+        if (styles.Chain(style).FirstOrDefault(s => !s.Automatic) is not { } common || common.Element.Element(Style("map")) == null)
+            return style;
+        static string Level(string kind, int level) => kind + "-level()=" + level.ToString(CultureInfo.InvariantCulture);
+        var maps = common.Element.Elements(Style("map")).Select(m => (Condition: string.Concat((((string?)m.Attribute(Style("condition"))) ?? "").Where(c => !char.IsWhiteSpace(c))), Style: (string?)m.Attribute(Style("apply-style-name")))).ToList();
+        foreach (var holds in place.Holders.Concat([outline is { } heading ? Level("outline", heading) : "", list is { } item ? Level("list", item) : ""]))
+        {
+            if (holds.Length == 0 || maps.Find(m => m.Condition == holds || m.Condition.EndsWith(":" + holds, StringComparison.Ordinal)).Style is not { } name
+                || styles.Find("paragraph", name, ofMaster: true) is not { Automatic: false } other || other == common)
+                continue;
+            if (style == common)
+                return other;
+            if (!given.TryGetValue((style!, other), out var made))
+            {
+                var element = new XElement(style!.Element);
+                element.SetAttributeValue(Style("parent-style-name"), other.Name);
+                given[(style, other)] = made = new OdfStyle(style.Name, style.Family, element, style.Automatic, style.Master);
+            }
+            return made;
+        }
+        return style;
+    }
+
+    /// <summary>The styles of paragraphs whose own style gives way to another one.</summary>
+    readonly Dictionary<(OdfStyle, OdfStyle), OdfStyle> given = [];
+
     int drawings, marks, revisions;
 
     static XElement Spelled(string text) => new(W + "t", new XAttribute(OdfNs.Xml + "space", "preserve"), text);
@@ -235,7 +266,7 @@ sealed partial class OdfWords
             style ??= styles.Chain(styles.Find("paragraph", (string?)p.Attribute(Text("style-name")), place.Master)).Select(s => styles.List(s.Attribute(Style("list-style-name")), place.Master)).FirstOrDefault(l => l != null);
             if (LevelOf(style, depth) is not { } level)
             {
-                Paragraph(p, place, null);
+                Paragraph(p, place, null, depth);
                 return;
             }
             if (item != null)
@@ -284,11 +315,12 @@ sealed partial class OdfWords
 
         // Paragraphs.
 
-        void Paragraph(XElement p, Place place, Item? item)
+        /// <param name="depth">The level of the list it stands in, from 1; null where that has no look and for one outside of lists.</param>
+        void Paragraph(XElement p, Place place, Item? item, int? depth = null)
         {
             var from = Result.Count;
             var heading = p.Name == Text("h");
-            var style = styles.Find("paragraph", (string?)p.Attribute(Text("style-name")), place.Master);
+            var style = words.StyleIn(styles.Find("paragraph", (string?)p.Attribute(Text("style-name")), place.Master), place, heading ? OdfUnits.Whole((string?)p.Attribute(Text("outline-level"))) ?? 1 : null, item?.Level + 1 ?? depth);
             var named = words.NamedOf(style);
             var (look, text) = words.LooksOf(style, place.Below);
             var outlined = heading ? Math.Clamp(OdfUnits.Whole((string?)p.Attribute(Text("outline-level"))) ?? 1, 1, 10) : (int?)null;
@@ -630,7 +662,7 @@ sealed partial class OdfWords
             double Beside(string side) => OdfUnits.Points(look[Fo("margin-" + side)]) ?? 0;
             var (left, right) = (Beside("left"), Beside("right"));
             var area = place.Area ?? (place.Left, place.Right, place.Width);
-            var inner = place with { Area = area, Left = area.Left + left, Right = area.Right + right, Width = Math.Max(10, area.Width - left - right), Hidden = place.Hidden || hidden, Ground = words.Ground(look) ?? place.Ground, Backwards = Runs(look) ?? place.Backwards };
+            var inner = place with { Holders = section.Name == Text("section") ? place.Holders.Push("section()") : place.Holders, Area = area, Left = area.Left + left, Right = area.Right + right, Width = Math.Max(10, area.Width - left - right), Hidden = place.Hidden || hidden, Ground = words.Ground(look) ?? place.Ground, Backwards = Runs(look) ?? place.Backwards };
             var columns = look.Child(Style("columns"));
             var count = OdfUnits.Whole((string?)columns?.Attribute(Fo("column-count"))) ?? 1;
             if (!place.Flows || count < 2 && !place.Columned || hidden)

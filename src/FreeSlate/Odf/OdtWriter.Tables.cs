@@ -56,6 +56,7 @@ sealed partial class OdtWriter
                 Write(new XElement(W + "p", new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "before", 0), new XAttribute(W + "after", 0), new XAttribute(W + "line", 20), new XAttribute(W + "lineRule", "exact")),
                     new XElement(W + "rPr", new XElement(W + "sz", new XAttribute(W + "val", 2)), new XElement(W + "szCs", new XAttribute(W + "val", 2))))));
             var number = (++writer.tables).ToString(CultureInfo.InvariantCulture);
+            var sums = Calculation.Read(model, c => read.GetValueOrDefault(c).Cell, writer.context.Culture, writer.marking);
 
             // The table: how wide it is, and where it stands.
             var backwards = format.BidiVisual;
@@ -158,8 +159,9 @@ sealed partial class OdtWriter
                         mode != null ? new XAttribute(mode == "bt-lr" ? Loext("writing-mode") : Style("writing-mode"), mode) : null,
                         cell.Format.NoWrap ? new XAttribute(Fo("wrap-option"), "no-wrap") : null, cell.Format.FitText ? new XAttribute(Style("shrink-to-fit"), "true") : null,
                         Diagonal(cell.CellBorders.TopLeftToBottomRight, "tl-br"), Diagonal(cell.CellBorders.TopRightToBottomLeft, "bl-tr"));
-                    var written = new XElement(OdfNs.Table + "table-cell", new XAttribute(OdfNs.Table + "style-name", output.Styles.Style("table-cell", properties)), wide > 1 ? new XAttribute(OdfNs.Table + "number-columns-spanned", wide) : null,
-                        down > 1 ? new XAttribute(OdfNs.Table + "number-rows-spanned", down) : null, new XAttribute(OdfNs.Office + "value-type", "string"));
+                    var worth = sums?.Of(cell);
+                    var written = new XElement(OdfNs.Table + "table-cell", new XAttribute(OdfNs.Table + "style-name", output.Styles.Style("table-cell", worth?.Style is { } data ? new XAttribute(Style("data-style-name"), output.Styles.Data(data)) : null, properties)), wide > 1 ? new XAttribute(OdfNs.Table + "number-columns-spanned", wide) : null,
+                        down > 1 ? new XAttribute(OdfNs.Table + "number-rows-spanned", down) : null, worth?.Attributes ?? [new XAttribute(OdfNs.Office + "value-type", "string")]);
                     said.Add(written);
                     if (!read.TryGetValue(cell, out var content))
                     {
@@ -168,7 +170,7 @@ sealed partial class OdtWriter
                     }
                     writer.Hand(content.Cell, written);
                     var inner = Enumerable.Range(k, wide).Sum(i => grid[i]) - left - right - (Edge.Of(Line("left"), "left", true).Width + Edge.Of(Line("right"), "right", true).Width) / 2;
-                    var flow = new Flow(writer, Part, FlowKind.Cell, mode is "tb-rl" or "bt-lr" or "tb-lr" ? Math.Max(inner, row.Format.Height ?? 0) : inner, this, (content.Paragraph, content.Run));
+                    var flow = new Flow(writer, Part, FlowKind.Cell, mode is "tb-rl" or "bt-lr" or "tb-lr" ? Math.Max(inner, row.Format.Height ?? 0) : inner, this, (content.Paragraph, content.Run)) { Calculated = worth is { Live: true } };
                     flow.Walk(content.Cell.Elements());
                     flow.Finish();
                     written.Add(flow.Root.Nodes());

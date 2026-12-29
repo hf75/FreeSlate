@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml.Linq;
 
 namespace FreeSlate.Odf;
@@ -289,11 +290,69 @@ sealed partial class OdfMerge
         if (own.Attribute(Table("style-name")) == null && LookOf(before, "table-cell", (string?)was.Attribute(Table("style-name")), master) != LookOf(after, "table-cell", (string?)now.Attribute(Table("style-name")), master)
             && (string?)own.Parent?.Attribute(Table("default-cell-style-name")) is { Length: > 0 } usual)
             own.SetAttributeValue(Table("style-name"), usual);
-        Reform(own, was, now, master, name => name == Office("value-type"));
+        Reform(own, was, now, master, name => name == Office("value-type") || name == Office("value") || name == Table("formula"));
+        Worth(own, was, now);
         used.Add(own);
         if ((string?)was.Attribute(OdfMarks.Print) == (string?)now.Attribute(OdfMarks.Print))
             Claim(own);
         else
             Story(own, was, now, master);
+    }
+
+    /// <summary>
+    /// Carries over what a cell is worth: programs show that in the cell's format, whatever its text says, and count with it. So where the text
+    /// was changed the number goes with it, or goes away with what calculated it.
+    /// </summary>
+    void Worth(XElement own, XElement was, XElement now)
+    {
+        var (formula, kind, number) = (Table("formula"), Office("value-type"), Office("value"));
+        var code = Docx.Wml.Own + "code";
+        string? Of(XElement cell, XName name) => (string?)cell.Attribute(name);
+        static string Said(XElement cell) => string.Join('\n', cell.Elements(Text("p")).Select(p => string.Concat(p.DescendantNodes().Select(n => n is XText text ? text.Value : n is XElement { Name.LocalName: "s" } ? " " : ""))));
+        var (old, fresh) = (Said(was), Said(now));
+        if (Of(was, formula) != Of(now, formula))
+        {
+            foreach (var name in new[] { formula, kind, number, code })
+                own.SetAttributeValue(name, name == code && !ours ? null : Of(now, name));
+            return;
+        }
+        var counted = Of(now, number);
+        if (old == fresh && Of(was, number) == counted || Of(own, kind) is null or "string" && Of(now, formula) == null)
+            return;
+        if (Of(now, formula) == null)
+        {
+            // Nothing the document knows of calculates it any more.
+            own.SetAttributeValue(formula, null);
+            own.SetAttributeValue(code, null);
+        }
+        if (counted == null && Of(own, kind) is "float" or "currency" or "percentage" && OdfUnits.Number(Of(own, number)) is { } before)
+        {
+            // The new text is read as the old one has to be to come to the old number.
+            var share = Of(own, kind) == "percentage" ? 100 : 1;
+            double? Read(string text, CultureInfo culture)
+            {
+                text = text.Trim();
+                var (first, last) = (text.AsSpan().IndexOfAnyInRange('0', '9'), text.AsSpan().LastIndexOfAnyInRange('0', '9'));
+                if (first < 0)
+                    return null;
+                if (first > 0 && culture.NumberFormat.NumberDecimalSeparator == text[first - 1].ToString())
+                    first--;
+                var around = text[..first] + text[(last + 1)..];
+                return around.Any(char.IsLetter) && !text[..first].Concat(text[(last + 1)..]).All(c => !char.IsLetter(c) || old.Contains(c, StringComparison.Ordinal)) ? null
+                    : OdfCalc.Plain(text[first..(last + 1)], culture) is { } value ? (around.Contains('-', StringComparison.Ordinal) || around.Contains('−', StringComparison.Ordinal) ? -value : value) / share : null;
+            }
+            var usual = new[] { CultureInfo.CurrentCulture, CultureInfo.InvariantCulture, CultureInfo.GetCultureInfo("de-DE"), CultureInfo.GetCultureInfo("fr-FR"), CultureInfo.GetCultureInfo("de-CH") };
+            var spoken = usual.FirstOrDefault(c => Read(old, c) is { } value && Math.Abs(value - before) <= 0.5 * Math.Pow(10, -old.Count(char.IsAsciiDigit)) + 0.01 * Math.Abs(before)) ?? usual[0];
+            if (Read(fresh, spoken) is { } value)
+                counted = OdfCalc.Text(Math.Round(value, 14));
+        }
+        if (counted != null)
+        {
+            own.SetAttributeValue(number, counted);
+            return;
+        }
+        foreach (var name in own.Attributes().Where(a => a.Name.Namespace == OdfNs.Office && a.Name.LocalName.EndsWith("value", StringComparison.Ordinal)).Select(a => a.Name).ToList())
+            own.SetAttributeValue(name, null);
+        own.SetAttributeValue(kind, "string");
     }
 }

@@ -217,6 +217,9 @@ sealed partial class OdtWriter
 
         readonly Stack<Field> fields = new();
 
+        /// <summary>Whether this is a cell that is calculated: the field within it is not told then.</summary>
+        public bool Calculated { get; init; }
+
         /// <summary>Whether what is read now is the code of a field rather than what is seen.</summary>
         bool Instructing => fields.Count > 0 && fields.Any(f => !f.InResult);
 
@@ -237,6 +240,11 @@ sealed partial class OdtWriter
             field.InResult = true;
             if (Instructing)
                 return;
+            if (Calculated && field.Type == "=")
+            {
+                field.Passed = true;
+                return;
+            }
             switch (field.Type)
             {
                 case "HYPERLINK":
@@ -487,6 +495,17 @@ sealed partial class OdtWriter
             XElement Dated(string name) => writer.DateField(name, field.Switch("\\@"), language, shown, field.Locked);
             XElement Plain(string name) => new(Text(name), field.Locked ? new XAttribute(Text("fixed"), "true") : null, shown);
             var first = field.First;
+            if (field.Type is "=" or "IF" && Original(field.Begin, field.Code.ToString()) is { } original)
+            {
+                if (field.Type == "IF")
+                {
+                    return new XElement(Text("conditional-text"), new XAttribute(Text("condition"), original), new XAttribute(Text("string-value-if-true"), field.Words is [.., var then, _] ? then : ""),
+                        new XAttribute(Text("string-value-if-false"), field.Words is [.., var otherwise] ? otherwise : ""), shown);
+                }
+                var worth = FieldFormula.Sum(shown, writer.context.Culture)?.Value ?? 0;
+                return new XElement(Text((string?)field.Begin.Attribute(Wml.Own + "as") ?? "expression"), new XAttribute(Text("formula"), original), new XAttribute(OdfNs.Office + "value-type", "float"), new XAttribute(OdfNs.Office + "value", OdfCalc.Text(worth)),
+                    !writer.marking && OdfCalc.Look(shown, worth, writer.context.Culture, out _) is { } look ? new XAttribute(Style("data-style-name"), output.Styles.Data(look)) : null, shown);
+            }
             switch (field.Type)
             {
                 case "PAGE":

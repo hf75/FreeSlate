@@ -312,7 +312,7 @@ sealed partial class OdfMerge
     {
         foreach (var element in root.DescendantsAndSelf())
         {
-            element.Attributes().Where(a => a.Name.Namespace == Docx.Wml.Own && a.Name != OdfMarks.Repeated && element.Name.LocalName != "scenario").Remove();
+            element.Attributes().Where(a => a.Name.Namespace == Docx.Wml.Own && a.Name != OdfMarks.Repeated && element.Name.LocalName != "scenario" && (a.Name.LocalName != "code" || element.Attribute(Table("formula")) == null)).Remove();
             if (element.Annotation<Former>() is { } former)
                 element.Name = former.Name;
             else if (element.Name.Namespace == OdfNs.Table && element.Parent is { } parent && parent.Name.Namespace == OdfNs.Loext && parent.Name.LocalName.StartsWith("table", StringComparison.Ordinal))

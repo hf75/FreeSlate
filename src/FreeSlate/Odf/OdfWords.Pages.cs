@@ -345,7 +345,7 @@ sealed partial class OdfWords
         List<XElement> content = [Tiny()];
         if (source != null)
         {
-            var place = new Place { Part = part, Master = true, Width = page.Width - page.Left - page.Right - Beside("left") - Beside("right"), Left = Beside("left"), Right = Beside("right") };
+            var place = new Place { Part = part, Master = true, Holders = [kind + "()"], Width = page.Width - page.Left - page.Right - Beside("left") - Beside("right"), Left = Beside("left"), Right = Beside("right") };
             var story = new Story(this, place);
             story.Walk(source);
             story.Finish();
