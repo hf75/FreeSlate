@@ -16,6 +16,8 @@ sealed class ResourceNames(PdfFile.PlannedObjects objects,object? shared)
     Dict Names(string category)
     {
         if (own.Add(category)) Entries[category] = ObjectPlan.Copy(objects.Dictionary(Entries.Get(category)));
+        // 14.2. Who still says for old printers what a program needs would have to say more now.
+        if (Entries.ContainsKey("ProcSet")) Entries["ProcSet"] = new object[] { "PDF","Text","ImageB","ImageC","ImageI" };
         return (Dict)Entries[category]!;
     }
 

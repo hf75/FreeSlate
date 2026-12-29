@@ -123,7 +123,7 @@ sealed partial class AnnotationWriter
     // A picture on a button is a form of its own.
     Reference Icon(byte[] data)
     {
-        var picture = WrittenPicture.Add(plan,data,token);
+        var picture = WrittenPicture.Add(objects,data,1,opaque:true,token);
         var at = Matrix.Scale(picture.Width,picture.Height).Then(picture.Upright);
         return plan.Add(new Dict
         {

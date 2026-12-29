@@ -10,8 +10,14 @@ internal static class EditCheck
     static readonly JsonSerializerOptions Json = new()
     {
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, AllowDuplicateProperties = false,
-        Converters = { new JsonStringEnumConverter(allowIntegerValues:false) }
+        Converters = { new JsonStringEnumConverter(allowIntegerValues:false),new Language() }
     };
+
+    sealed class Language : JsonConverter<CultureInfo>
+    {
+        public override CultureInfo Read(ref Utf8JsonReader reader,Type type,JsonSerializerOptions options) => CultureInfo.GetCultureInfo(reader.GetString()!);
+        public override void Write(Utf8JsonWriter writer,CultureInfo value,JsonSerializerOptions options) => writer.WriteStringValue(value.Name);
+    }
 
     internal sealed record Output(string? Password = null,bool Unprotected = false,string? Owner = null,string? Open = null,
         string? Single = null,string[]? Permissions = null,bool Aes128 = false,string[]? Recipients = null,string? Version = null,
@@ -221,7 +227,8 @@ internal static class EditCheck
         string? Text = null,int Index = -1,int[]? Indices = null,CommentCheck.Note? Comment = null,CommentCheck.Note[]? Several = null,
         LinkCheck.Lead? Link = null,LinkCheck.Lead[]? Links = null,LinkCheck.Mark? Bookmark = null,LinkCheck.Mark[]? Order = null,
         ControlCheck.Box? Field = null,ControlCheck.Box[]? Fields = null,string[]? Names = null,string[]? Values = null,Dictionary<string,string>? Data = null,
-        PdfFlattenOptions? Flat = null)
+        PdfFlattenOptions? Flat = null,PdfWatermark? Watermark = null,PdfPageBackground? Background = null,PdfHeaderFooter? Edges = null,PdfBatesNumbers? Bates = null,
+        PdfPageElements Elements = PdfPageElements.All)
     {
         internal PdfImportOptions Options() => new()
         {
@@ -279,6 +286,17 @@ internal static class EditCheck
             case "flatten":
                 int flattened = session.Flatten(step.Flat);
                 if (step.Most != 0 && flattened != step.Most) throw new InvalidDataException("Flattened "+flattened.ToString(CultureInfo.InvariantCulture)+" fields and comments.");
+                break;
+            case "watermark": session.AddWatermark(step.Watermark!,step.Pages ?? []); break;
+            case "background": session.AddBackground(step.Background!,step.Pages ?? []); break;
+            case "edges": session.AddHeaderFooter(step.Edges!,step.Pages ?? []); break;
+            case "bates":
+                long next = session.AddBatesNumbers(step.Bates!,step.Pages ?? []);
+                if (step.Most != 0 && next != step.Most) throw new InvalidDataException("The next number is "+next.ToString(CultureInfo.InvariantCulture)+".");
+                break;
+            case "plain":
+                int removed = session.RemovePageElements(step.Elements,step.Pages ?? []);
+                if (step.Most != 0 && removed != step.Most) throw new InvalidDataException("Removed "+removed.ToString(CultureInfo.InvariantCulture)+" elements.");
                 break;
             case "split": break;
             case "same": Same(session,step.Text,step.Most == 0 ? int.MaxValue : (int)step.Most); break;

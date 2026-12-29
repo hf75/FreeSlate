@@ -4,27 +4,38 @@ using FreeSlate.Metafiles;
 
 namespace FreeSlate.Pdf;
 
-/// <summary>A picture that is put into a file. A JPEG picture stays the one it is, others are stored without a loss.</summary>
+/// <summary>A picture that is put into a file. A JPEG picture stays the one it is, others are stored without a loss, and the page of
+/// a PDF file is a form.</summary>
 /// <param name="Width">Its width as it is to be seen, in points.</param>
 /// <param name="Upright">Puts the unit square of the picture in the unit square in which it is seen upright, both of
 /// them with their origin at the lower left corner.</param>
 sealed record WrittenPicture(Reference Image,double Width,double Height,Matrix Upright)
 {
     /// <summary>The size of a picture as it is to be seen, in points, and how it gets upright.</summary>
-    internal static (double Width,double Height,Matrix Upright) Measure(byte[] data)
+    /// <param name="page">The number of the page, if it is a PDF file.</param>
+    internal static (double Width,double Height,Matrix Upright) Measure(byte[] data,int page = 1)
     {
+        if (IsPdf(data)) return PdfDocument.MeasurePage(data,page);
         var (width,height,dpiX,dpiY) = ImageInfo.Read(data);
-        if (width <= 0 || height <= 0) throw new InvalidDataException("Expected a picture in one of the formats PNG, JPEG, GIF, BMP and TIFF.");
+        if (width <= 0 || height <= 0) throw new InvalidDataException(Expected);
         double w = width*72d/(dpiX > 0 ? dpiX : 96), h = height*72d/(dpiY > 0 ? dpiY : 96);
         var turn = Orientation(data);
         return turn is { A:0 } ? (h,w,turn) : (w,h,turn);
     }
 
-    internal static WrittenPicture Add(ObjectPlan plan,byte[] data,CancellationToken token)
+    const string Expected = "Expected a picture in one of the formats PNG, JPEG, GIF, BMP and TIFF, or a PDF file.";
+
+    // 7.5.2. Something else can stand before the header.
+    static bool IsPdf(byte[] data) => data.AsSpan(0,Math.Min(1024,data.Length)).IndexOf("%PDF-"u8) >= 0;
+
+    /// <param name="page">The number of the page, if it is a PDF file.</param>
+    /// <param name="opaque">Whether nothing behind it can be seen through it.</param>
+    internal static WrittenPicture Add(PdfFile.PlannedObjects objects,byte[] data,int page,bool opaque,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        var image = Jpeg(plan,data) ?? Plain(plan,data,token) ??
-            throw new InvalidDataException("Expected a picture in one of the formats PNG, JPEG, GIF, BMP and TIFF.");
+        if (IsPdf(data)) return PdfDocument.PageForm(objects,data,page,!opaque,token);
+        var plan = objects.Plan;
+        var image = Jpeg(plan,data) ?? Plain(plan,data,token) ?? throw new InvalidDataException(Expected);
         var (width,height,upright) = Measure(data);
         return new(image,width,height,upright);
     }

@@ -193,7 +193,7 @@ public sealed record PdfPushButton(string Name,PdfViewBox Area) : PdfFormControl
     /// <summary>What happens on a click.</summary>
     public PdfTarget? Target { get; init; }
 
-    /// <summary>A picture on the button (PNG, JPEG, GIF, BMP or TIFF). It is not read back: null for a button of a
+    /// <summary>A picture on the button (PNG, JPEG, GIF, BMP, TIFF or the first page of a PDF). It is not read back: null for a button of a
     /// document, and null leaves the one that is there. <see cref="Layout"/> decides whether it is shown.</summary>
     public byte[]? Picture { get; init; }
     public PdfButtonLayout Layout { get; init; }

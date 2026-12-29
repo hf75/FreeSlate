@@ -23,6 +23,9 @@ sealed class PageOverlay
     internal StringBuilder Under => under;
     internal StringBuilder Over => over;
 
+    /// <summary>How many of the stored programs stay behind what is drawn behind the others.</summary>
+    internal int Below { get; set; }
+
     /// <summary>The name by which a program of the page refers to a resource.</summary>
     internal string Use(string category,object value,string prefix) => resources.Use(category,value,prefix);
 
@@ -67,7 +70,7 @@ sealed class PageOverlay
             before += string.Concat(Enumerable.Repeat("q\n",save));
             behind = string.Concat(Enumerable.Repeat("Q\n",restore))+behind;
         }
-        if (before.Length != 0) contents.Insert(0,Program(before));
+        if (before.Length != 0) contents.Insert(Below,Program(before));
         if (behind.Length != 0) contents.Add(Program(behind));
         objects.Set(page,"Contents",contents.Count == 1 ? contents[0] : contents.ToArray());
         objects.Set(page,"Resources",resources.Entries);

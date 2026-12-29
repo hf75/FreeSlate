@@ -80,6 +80,33 @@ sealed class ProgramEdit(ContentTrace.Run run,List<ContentOperation> operations,
         return Encoding.Latin1.GetString(buffer.ToArray());
     }
 
+    /// <summary>A program in which some parts are replaced, everything else stays byte by byte. The parts are given in their order.</summary>
+    internal static byte[] Spliced(byte[] program,IReadOnlyList<(int From,int To,string Text)> parts)
+    {
+        if (parts.Count == 0) return program;
+        var result = new MemoryStream(program.Length);
+        int at = 0;
+        foreach (var (from,to,text) in parts)
+        {
+            result.Write(program.AsSpan(at..from));
+            result.Write(Encoding.Latin1.GetBytes(text));
+            at = to;
+        }
+        result.Write(program.AsSpan(at));
+        return result.ToArray();
+    }
+
+    /// <summary>7.8.3. Whether a program draws something that has no resources of its own and uses the ones of the program instead.</summary>
+    internal static bool Shares(PdfFile file,Dict resources,IEnumerable<(string Category,string Name)> used)
+    {
+        foreach (var (category,name) in used)
+        {
+            if (category is not ("XObject" or "Font") || file.Dictionary(file.Dictionary(resources.Get(category))?.Get(name)) is not { } item) continue;
+            if (file.Name(item.Get("Subtype")) is "Form" or "Type3" && file.Dictionary(item.Get("Resources")) == null) return true;
+        }
+        return false;
+    }
+
     /// <summary>The resources that operators name.</summary>
     internal static void Used(IEnumerable<ContentOperation> operations,HashSet<(string Category,string Name)> used)
     {

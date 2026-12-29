@@ -157,7 +157,8 @@ public sealed record PdfStamp(PdfViewBox Area) : PdfComment
     /// NotForPublicRelease, Sold and TopSecret.</summary>
     public string Label { get; init; } = "";
 
-    /// <summary>A PNG, JPEG, GIF, BMP or TIFF file to be shown instead of a label. It is not read back.</summary>
+    /// <summary>A PNG, JPEG, GIF, BMP or TIFF file to be shown instead of a label, or a PDF file of which the first page is shown. It
+    /// is not read back.</summary>
     public byte[]? Picture { get; init; }
 }
 

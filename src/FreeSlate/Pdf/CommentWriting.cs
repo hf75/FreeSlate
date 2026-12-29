@@ -549,7 +549,7 @@ sealed partial class AnnotationWriter
         var program = new StringBuilder();
         if (sign.Picture is { } data)
         {
-            var picture = WrittenPicture.Add(plan,data,token);
+            var picture = WrittenPicture.Add(objects,data,1,sign.Opacity == 1,token);
             resources["XObject"] = new Dict { ["Im"] = picture.Image };
             program.Append("q ").Append(PageOverlay.Numbers(Matrix.Scale(w,h).Then(picture.Upright))).Append(" cm /Im Do Q\n");
             return Form(w,h,program.ToString(),resources,sign.Opacity);
