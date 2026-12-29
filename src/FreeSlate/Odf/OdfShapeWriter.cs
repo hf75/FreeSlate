@@ -251,6 +251,7 @@ sealed partial class OdfShapeWriter
         var line = look.Preset != null && Lines.Contains(look.Preset);
         var words = sheet.Renderer.TextOf(look, sheet.Held);
         var told = shape.Annotation<Told>()?.Content;
+        told?.ForEach(OdfTextWriter.Inward);
         var speaks = told != null ? told.Any(e => e.HasElements || e.Value.Length > 0) : words != null && words.Holder.Descendants().Any(e => e.Name == Ns.A + "t" && e.Value.Length > 0 || e.Name == Ns.A + "fld" || e.Name == Equations.Equation.A14 + "m");
         if (line && !speaks || shape.Name.LocalName == "cxnSp" && look.Preset != null && (look.Preset.StartsWith("bentConnector", StringComparison.Ordinal) || look.Preset.StartsWith("curvedConnector", StringComparison.Ordinal)))
         {

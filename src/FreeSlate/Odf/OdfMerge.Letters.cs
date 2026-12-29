@@ -492,6 +492,8 @@ sealed partial class OdfMerge
                 Reform(target, was[of[mine[^1]]], now[q], master, letters: alike);
             Fill(target, puts);
             filled.Add(target);
+            if (target.Parent != null ? Inward(target, original, master) : Inward(now[q], after, master))
+                filled.ForEach(OdfTextWriter.Inward);
             results.Add(filled);
 
             // Goes on with the next of the paragraphs that are one here.
@@ -670,6 +672,16 @@ sealed partial class OdfMerge
         foreach (var span in around.Where(e => e.Name == Text("span")))
             Lay("text", (string?)span.Attribute(Text("style-name")));
         return look;
+    }
+
+    /// <summary>Whether the links of a paragraph stand within its spans (<see cref="OdfTextWriter.Inward"/>): everywhere but in a text itself and in its frames.</summary>
+    static bool Inward(XElement paragraph, Side side, bool master)
+    {
+        if (side.Body.Name != Office("text"))
+            return true;
+        var around = paragraph.Ancestors().FirstOrDefault(e => e.Name == Office("annotation") || e.Name == Text("note") || e.Name == Draw("frame") || e.Name != Draw("text-box") && IsShape(e));
+        return around != null && around.Name != Text("note")
+            && (around.Name != Draw("frame") || around.Parent?.Name == Draw("g") || side.Looks.Find("graphic", (string?)around.Attribute(Draw("style-name")), master)?.Element.Attribute(Style("parent-style-name")) == null);
     }
 
     /// <summary>Puts letters and what stands among them into a paragraph, each within what is to stand round it.</summary>

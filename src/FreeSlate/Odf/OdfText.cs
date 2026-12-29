@@ -611,8 +611,12 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
         public void Inline(XElement holder, OdfLook look, XElement? click)
         {
             foreach (var node in holder.Nodes())
-                Node(node, look, click);
+                Node(node, look, click ?? Between(node));
         }
+
+        /// <summary>The link of blanks, tabs and breaks that stand between two links to the same place: a link itself holds only letters in the shapes of LibreOffice.</summary>
+        XElement? Between(XNode node) => node is XElement { Name.LocalName: "s" or "tab" or "line-break", PreviousNode: XElement before, NextNode: XElement behind } && before.Name == Text("a") && behind.Name == Text("a")
+            && (string?)before.Attribute(OdfNs.XLink + "href") is { Length: > 0 } href && (string?)behind.Attribute(OdfNs.XLink + "href") == href ? text.link(place.Part, href) : null;
 
         void Node(XNode node, OdfLook look, XElement? click)
         {

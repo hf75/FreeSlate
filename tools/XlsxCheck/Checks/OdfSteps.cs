@@ -26,6 +26,8 @@ public sealed class OdfSteps : SmallSteps
     {
         Ciphers();
         Flat();
+        Links();
+        Twice();
         Texts(folder);
         Decks(folder);
         Kept(folder);
@@ -97,6 +99,89 @@ public sealed class OdfSteps : SmallSteps
         Is("a flat spreadsheet", ("Numbers", 2.5, "=A1*2", 5.0), (cells.Sheets[0].Name, cells.Sheets[0]["A1"].Number, cells.Sheets[0].Formula(0, 1), cells.Sheets[0]["B1"].Number));
         Refused<InvalidDataException>("a text as a workbook", () => Workbook.Open(text));
         Refused<InvalidDataException>("a workbook's markup cut short", () => Workbook.Open(text[..^20]));
+    }
+
+    /// <summary>
+    /// LibreOffice shows of a link in a shape or a comment only the letters that stand right in it: links are written within the spans there, and
+    /// blanks, tabs and breaks beside them. In a text itself they stand round the spans.
+    /// </summary>
+    void Links()
+    {
+        const string Styles = "<office:automatic-styles><style:style style:name=\"T1\" style:family=\"text\"><style:text-properties fo:color=\"#ff0000\"/></style:style></office:automatic-styles>";
+        static string Link(string inside) => $"<text:a xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://example.org/\">{inside}</text:a>";
+        static string Shape(string text, string more = "") => $"<draw:custom-shape {more} svg:x=\"1cm\" svg:y=\"1cm\" svg:width=\"10cm\" svg:height=\"3cm\">{text}<draw:enhanced-geometry svg:viewBox=\"0 0 21600 21600\" "
+            + "draw:type=\"rectangle\" draw:enhanced-path=\"M 0 0 L 21600 0 21600 21600 0 21600 0 0 Z N\"/></draw:custom-shape>";
+        static string Links(byte[] file, string within = "p")
+        {
+            using var package = OdfPackage.Open(file);
+            return string.Join('|', OdfPackage.Xml(package.Read("content.xml")).Descendants(OdfNs.Text + "a").Where(a => a.Ancestors().Any(e => e.Name.LocalName == within))
+                .Select(a => $"{a.Parent!.Name.LocalName}>{(a.HasElements ? string.Concat(a.Elements().Select(e => e.Name.LocalName + ">")) : "")}{a.Value}"));
+        }
+
+        var slides = Flat("presentation", $"{Styles}<office:body><office:presentation><draw:page draw:name=\"p1\">"
+            + Shape($"<text:p>See {Link("<text:span text:style-name=\"T1\">one<text:s text:c=\"3\"/>two<text:tab/>three</text:span>")}.</text:p><text:p>Or <text:span text:style-name=\"T1\">{Link("four")}<text:s text:c=\"2\"/>{Link("five")}</text:span></text:p>")
+            + "</draw:page></office:presentation></office:body>");
+        using (var deck = PresentationDocument.Open(slides))
+        {
+            Is("words of links on slides", "See one   two\tthree.|Or four  five", Said(deck));
+            using var office = PresentationDocument.Open(deck.ToArray(PresentationFormat.OpenXml));
+            var written = office.ToArray(PresentationFormat.OpenDocument);
+            Is("links on slides as they are written", "span>one |span>two|span>three|span>four |span>five", Links(written));
+            using var again = PresentationDocument.Open(written);
+            XNamespace a = "http://schemas.openxmlformats.org/drawingml/2006/main";
+            using var zip = new ZipArchive(new MemoryStream(again.ToArray(PresentationFormat.OpenXml)));
+            using var slide = zip.GetEntry("ppt/slides/slide1.xml")!.Open();
+            Is("what a click on them leads from", "one   two\tthree|four  five",
+                string.Join('|', XElement.Load(slide).Descendants(a + "p").Select(p => string.Concat(p.Elements(a + "r").Where(r => r.Descendants(a + "hlinkClick").Any()).Select(r => (string?)r.Element(a + "t"))))));
+            // Both forms are the one LibreOffice shows where the paragraph was changed.
+            foreach (var paragraph in deck.Slides[0].Bodies.SelectMany(b => b.Paragraphs).ToList())
+                deck.Format(paragraph, 0, deck.Text(paragraph).Length, new TextFormatting { Bold = true });
+            Is("links of a file that was changed", "span>one|span>two|span>three|span>four|span>five", Links(deck.ToArray(PresentationFormat.OpenDocument)));
+        }
+
+        var text = Flat("text", $"{Styles}<office:body><office:text><text:p>Go {Link("<text:span text:style-name=\"T1\">there</text:span>")}"
+            + $"<office:annotation office:name=\"1\"><text:p>or {Link("<text:span text:style-name=\"T1\">here</text:span>")}</text:p></office:annotation></text:p>"
+            + $"<text:p>{Shape($"<text:p>{Link("<text:span text:style-name=\"T1\">in a shape</text:span>")}</text:p>", "text:anchor-type=\"paragraph\"")}</text:p></office:text></office:body>");
+        using (var document = WordDocument.Open(text))
+        {
+            using var word = WordDocument.Open(document.ToArray(WordFormat.OpenXml));
+            var written = word.ToArray(WordFormat.OpenDocument);
+            Is("links of a text", ("a>span>there", "span>here", "span>in a shape"),
+                ("a>" + string.Join('|', Links(written).Split('|').Where(l => l.EndsWith("there", StringComparison.Ordinal)).Select(l => l[(l.IndexOf('>') + 1)..])), Links(written, "annotation"), Links(written, "custom-shape")));
+        }
+    }
+
+    /// <summary>LibreOffice shows an embedded object in one place only: one that a file saved again has in several has an entry for each, and a picture.</summary>
+    void Twice()
+    {
+        static string Objects(byte[] file)
+        {
+            using var package = OdfPackage.Open(file);
+            string Entry(XElement? e) => ((string?)e?.Attribute(OdfNs.XLink + "href") ?? "-")[2..] is var name && (package.TryRead(name) ?? package.TryRead(name + "/content.xml")) is { } bytes ? $"{name} ({bytes.Length}, {package.TypeOf(name)})" : "nothing";
+            return string.Join('|', OdfPackage.Xml(package.Read("content.xml")).Descendants().Where(e => e.Name.LocalName is "object" or "object-ole").Select(e => Entry(e) + (e.Parent!.Element(OdfNs.Draw + "image") is { } shows ? " " + Entry(shows) : "")));
+        }
+
+        var writer = new OdfPackageWriter("application/vnd.oasis.opendocument.presentation");
+        writer.Add("content.xml", "text/xml", Encoding.UTF8.GetBytes($"<office:document-content {Declared} xmlns:xlink=\"http://www.w3.org/1999/xlink\"><office:body><office:presentation><draw:page draw:name=\"p1\">"
+            + "<draw:frame svg:x=\"1cm\" svg:y=\"1cm\" svg:width=\"5cm\" svg:height=\"5cm\"><draw:object-ole xlink:type=\"simple\" xlink:href=\"./Object 1\"/><draw:image xlink:type=\"simple\" xlink:href=\"./ObjectReplacements/Object 1\"/></draw:frame>"
+            + "</draw:page></office:presentation></office:body></office:document-content>"));
+        writer.Add("Object 1", "application/vnd.sun.star.oleobject", new byte[700]);
+        writer.Add("ObjectReplacements/Object 1", "image/png", Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="));
+        using (var deck = PresentationDocument.Open(writer.ToArray()))
+        {
+            deck.DuplicateSlide(deck.Slides[0].Id);
+            const string First = "Object 1 (700, application/vnd.sun.star.oleobject) ObjectReplacements/Object 1 (70, image/png)";
+            Is("an object on a slide that was duplicated", First + "|" + First.Replace("Object 1", "Object 2", StringComparison.Ordinal), Objects(deck.ToArray(PresentationFormat.OpenDocument)));
+        }
+
+        var book = Workbook.Create("Data", "Chart");
+        for (var i = 0; i < 3; i++)
+            book.Sheets[0][i, 0] = i + 1.0;
+        book.Sheets[1].AddChart(ChartKind.Column, "Data!A1:A3", 10, 10, 200, 100);
+        book = Workbook.Open(book.ToOds());
+        book.CopySheet(book.Sheets[1], after: book.Sheets[1]);
+        var charts = Objects(book.ToOds()).Split('|');
+        Is("the chart of a sheet that was copied", (2, 2), (charts.Length, charts.Where(c => c != "nothing").Select(c => c.Split(' ')[1]).Distinct().Count()));
     }
 
     // ---------------------------------------------------------------- what comes back

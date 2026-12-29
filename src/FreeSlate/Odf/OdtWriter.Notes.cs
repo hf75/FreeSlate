@@ -428,6 +428,7 @@ sealed partial class OdtWriter
             var flow = new Flow(writer, writer.commentsPart!, FlowKind.Comment, 200);
             flow.Walk(comment.Elements());
             flow.Finish();
+            OdfTextWriter.Inward(flow.Root);
             line.Note(writer.Hand(comment, new XElement(OdfNs.Office + "annotation", new XAttribute(OdfNs.Office + "name", id), done ? new XAttribute(Loext("resolved"), "true") : null, parent != null ? new XAttribute(Loext("parent-name"), parent) : null,
                 new XElement(OdfNs.Dc + "creator", comment.Attr("author") ?? ""), DateOf(comment.Attr("date")) is { } date ? new XElement(OdfNs.Dc + "date", date) : null,
                 comment.Attr("initials") is { Length: > 0 } initials ? new XElement(OdfNs.Meta + "creator-initials", initials) : null, flow.Root.Nodes())));

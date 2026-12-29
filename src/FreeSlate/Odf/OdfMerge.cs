@@ -274,6 +274,7 @@ sealed partial class OdfMerge
             Objects();
         }
         Gone();
+        Apart();
         Records();
         if (tells == null)
             Statement();

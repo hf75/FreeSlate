@@ -917,7 +917,6 @@ sealed partial class OdfMerge
         if (brought.TryGetValue(content, out var known))
             return known;
         var package = after.Package;
-        bool Exists(string name) => original.Package.Exists(name) || original.Package.Names.Any(n => n.StartsWith(name + "/", StringComparison.Ordinal)) || added.Any(a => a.Name == name || a.Name == name + "/");
         if (package.Exists(entry))
         {
             var bytes = package.Read(entry);
@@ -928,21 +927,70 @@ sealed partial class OdfMerge
             }
             var (stem, ending) = entry.LastIndexOf('.') is var dot && dot > entry.LastIndexOf('/') ? (entry[..dot], entry[dot..]) : (entry, "");
             var free = entry;
-            for (var i = 1; Exists(free); i++)
+            for (var i = 1; Taken(free); i++)
                 free = stem + "_" + Say(i) + ending;
             added.Add((free, package.TypeOf(entry), bytes));
             return brought[content] = address.StartsWith("./", StringComparison.Ordinal) ? "./" + free : free;
         }
-        var number = 1;
-        while (Exists("Object " + Say(number)))
-            number++;
-        var (folder, whole) = ("Object " + Say(number), entry.TrimEnd('/') + "/");
+        var (folder, whole) = (NextObject(), entry.TrimEnd('/') + "/");
         added.Add((folder + "/", package.TypeOf(whole), null));
         foreach (var inner in package.Folders.Where(f => f.Length > whole.Length && f.StartsWith(whole, StringComparison.Ordinal)))
             added.Add((folder + "/" + inner[whole.Length..], package.TypeOf(inner), null));
         foreach (var name in package.Names.Where(n => n.StartsWith(whole, StringComparison.Ordinal) && !n.EndsWith('/')).ToList())
             added.Add((folder + "/" + name[whole.Length..], package.TypeOf(name), package.Read(name)));
         return brought[content] = "./" + folder;
+    }
+
+    /// <summary>Whether the package has an entry or a folder of a name, or gets one.</summary>
+    bool Taken(string name) => original.Package.Exists(name) || original.Package.Names.Any(n => n.StartsWith(name + "/", StringComparison.Ordinal)) || added.Any(a => a.Name == name || a.Name == name + "/");
+
+    /// <summary>The name of an object that comes to the package.</summary>
+    string NextObject()
+    {
+        var number = 1;
+        while (Taken("Object " + Say(number)) || Taken(Replacing + Say(number)))
+            number++;
+        return "Object " + Say(number);
+    }
+
+    /// <summary>What the names of the pictures of objects begin with, that are shown by those that do not know these.</summary>
+    const string Replacing = "ObjectReplacements/Object ";
+
+    /// <summary>
+    /// Gives an object that stands in several places an entry for each of them, and a picture: LibreOffice shows it in the first of them only, and
+    /// a sign in the others (measured).
+    /// </summary>
+    void Apart()
+    {
+        // The entries of an object as they are to be: those of the file, with what was changed in them, and those that have come to it.
+        List<(string Name, string Type, byte[]? Bytes)> Entries(string name) =>
+        [
+            .. original.Package.Folders.Where(f => f.StartsWith(name + "/", StringComparison.Ordinal)).Select(f => (f, original.Package.TypeOf(f), (byte[]?)null)),
+            .. original.Package.Names.Where(n => n == name || n.StartsWith(name + "/", StringComparison.Ordinal) && !n.EndsWith('/')).Select(n => (n, original.Package.TypeOf(n), (byte[]?)(parts.GetValueOrDefault(n) ?? original.Package.Read(n)))),
+            .. added.Where(a => a.Name == name || a.Name.StartsWith(name + "/", StringComparison.Ordinal)),
+        ];
+        static string Plain(string address) => (address.StartsWith("./", StringComparison.Ordinal) ? address[2..] : address).TrimEnd('/');
+
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var shown in new[] { original.Content, original.Styles }.SelectMany(root => root.Descendants()).Where(e => e.Name == Draw("object") || e.Name == Draw("object-ole")).ToList())
+        {
+            if (shown.Attribute(OdfNs.XLink + "href") is not { Value: [not '#', ..] } link)
+                continue;
+            var name = EntryOf(link.Value, original)?.TrimEnd('/') ?? Plain(link.Value);
+            if (seen.Add(name) || Entries(name) is not { Count: > 0 } entries)
+                continue;
+            var free = NextObject();
+            foreach (var (entry, type, bytes) in entries)
+                added.Add((free + entry[name.Length..], type, bytes));
+            link.Value = "./" + free;
+            foreach (var picture in shown.Parent!.Elements(Draw("image")).Select(i => i.Attribute(OdfNs.XLink + "href")).OfType<XAttribute>())
+            {
+                if (Plain(picture.Value) is not { Length: > 0 } shows || !shows.StartsWith("ObjectReplacements/", StringComparison.Ordinal) || Entries(shows) is not [var (_, kind, drawn)])
+                    continue;
+                added.Add(("ObjectReplacements/" + free, kind, drawn));
+                picture.Value = "./ObjectReplacements/" + free;
+            }
+        }
     }
 
     // The common styles, and the styles of the pages.

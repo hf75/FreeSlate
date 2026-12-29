@@ -364,13 +364,40 @@ sealed class OdfTextWriter(OdfOutput output)
         return result;
     }
 
-    /// <summary>Adds a run's content under its style, within a link where a click on it leads somewhere.</summary>
+    /// <summary>Adds a run's content under its style, its letters as links where a click on it leads somewhere.</summary>
     void Span(XElement paragraph, TextRenderer.RunLook look, List<XNode> content, string words = "", bool symbols = false)
     {
         if (content.Count == 0)
             return;
         var span = new XElement(Text("span"), new XAttribute(Text("style-name"), output.Styles.Style("text", Properties(look, words, symbols))), content);
-        paragraph.Add(look.Link is { } link && Address(link) is { } address ? new XElement(Text("a"), OdfOutput.Link(address, embedded: false), span) : span);
+        if (look.Link is { } link && Address(link) is { } address)
+            Linked(span, new XElement(Text("a"), OdfOutput.Link(address, embedded: false)));
+        paragraph.Add(span);
+    }
+
+    /// <summary>
+    /// Puts the links of a text within its spans, right round their letters, as LibreOffice wants them in shapes and comments: it shows nothing
+    /// there of the spans, blanks, tabs and breaks a link holds (measured). In a text itself and in its frames links stand round the spans.
+    /// </summary>
+    public static void Inward(XElement text)
+    {
+        foreach (var link in text.Descendants(Text("a")).Where(a => a.Elements().Any() && a.Element(OdfNs.Office + "event-listeners") == null).ToList())
+        {
+            Linked(link, link);
+            link.ReplaceWith(link.Nodes());
+        }
+    }
+
+    /// <summary>Makes the letters right within an element and its spans links like the one given.</summary>
+    static void Linked(XElement holder, XElement link)
+    {
+        foreach (var node in holder.Nodes().ToList())
+        {
+            if (node is XText letters)
+                letters.ReplaceWith(new XElement(link.Name, link.Attributes(), new XText(letters.Value)));
+            else if (node is XElement span && span.Name == Text("span"))
+                Linked(span, link);
+        }
     }
 
     /// <summary>The private signs of a symbol font apart from the letters around them.</summary>
