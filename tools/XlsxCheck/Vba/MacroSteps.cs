@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.IO.Compression;
+using System.Security.Cryptography;
 using System.Text;
 using FreeSlate;
 using FreeSlate.Opc;
@@ -418,6 +420,14 @@ public sealed class MacroSteps : SmallSteps
         broken[36 + BitConverter.ToInt32(broken) - 9] ^= 1;
         Is("another signature than the key's", "The signature was not made with the certificate it has, or it was changed.", Of((VbaSignatureKind.Legacy, broken)).Findings.Single());
         Is("no signature at all", "Legacy: , The signature is damaged.", Of((VbaSignatureKind.Legacy, new byte[100])).ToString());
+        // To look whether a number of 16384 bits could be a key's would take ten seconds.
+        using (var another = RSA.Create(2048))
+        {
+            var large = new ProjectSigner(Checks.OdfSignatureSteps.LargeCertificate(another)) { Key = another };
+            var watch = Stopwatch.StartNew();
+            Is("the largest key there is", "The signature was not made with the certificate it has, or it was changed.", string.Join('|', One(large).Findings.Take(1)));
+            Is("the largest key there is, soon", true, watch.Elapsed < TimeSpan.FromSeconds(6));
+        }
 
         // Old workbooks have the signature among their properties, documents and decks as workbooks do.
         var path = Path.Combine(folder, "signed.xls");

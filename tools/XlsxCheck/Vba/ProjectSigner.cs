@@ -27,6 +27,9 @@ sealed record ProjectSigner(X509Certificate2 Signer)
     public bool Token { get; init; }
     public DateTimeOffset Time { get; init; } = new(2026, 3, 4, 5, 6, 7, TimeSpan.Zero);
 
+    /// <summary>The key that signs, where it is another than the one of the signer's certificate.</summary>
+    public RSA? Key { get; init; }
+
     /// <summary>What happens to the bytes that are digested, to sign something else.</summary>
     public Func<byte[], byte[]> Before { get; init; } = static b => b;
 
@@ -156,7 +159,7 @@ sealed record ProjectSigner(X509Certificate2 Signer)
             }
         }
         var signed = attributes.Encode();
-        var value = signer.GetRSAPrivateKey() is { } key ? key.SignData(signed, Hash, RSASignaturePadding.Pkcs1) : signer.GetECDsaPrivateKey()!.SignData(signed, Hash, DSASignatureFormat.Rfc3279DerSequence);
+        var value = ((signer == Signer ? Key : null) ?? signer.GetRSAPrivateKey()) is { } key ? key.SignData(signed, Hash, RSASignaturePadding.Pkcs1) : signer.GetECDsaPrivateKey()!.SignData(signed, Hash, DSASignatureFormat.Rfc3279DerSequence);
         using (writer.PushSequence())
         {
             writer.WriteInteger(1);

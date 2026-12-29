@@ -3,7 +3,6 @@ using System.Security.Cryptography;
 using FreeSlate.Opc;
 using Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Crypto;
-using Org.BouncyCastle.Crypto.Digests;
 using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Crypto.Signers;
 using Big = Org.BouncyCastle.Math.BigInteger;
@@ -176,16 +175,14 @@ sealed class SignedMessage
 
     static DateTimeOffset TimeOf(AsnReader reader) => reader.PeekTag().HasSameClassAndValue(Asn1Tag.UtcTime) ? reader.ReadUtcTime() : reader.ReadGeneralizedTime();
 
+    /// <summary>The digests signatures are made with, and the numbers that stand for them.</summary>
+    static readonly (string Id, string? Name)[] digests =
+    [
+        ("1.2.840.113549.2.5", "MD5"), ("1.3.14.3.2.26", "SHA1"), ("2.16.840.1.101.3.4.2.1", "SHA256"), ("2.16.840.1.101.3.4.2.2", "SHA384"), ("2.16.840.1.101.3.4.2.3", "SHA512"),
+    ];
+
     /// <summary>The name of a digest its number stands for; null for one that is not known.</summary>
-    public static string? Hash(string id) => id switch
-    {
-        "1.2.840.113549.2.5" => "MD5",
-        "1.3.14.3.2.26" => "SHA1",
-        "2.16.840.1.101.3.4.2.1" => "SHA256",
-        "2.16.840.1.101.3.4.2.2" => "SHA384",
-        "2.16.840.1.101.3.4.2.3" => "SHA512",
-        _ => null,
-    };
+    public static string? Hash(string id) => Array.Find(digests, d => d.Id == id).Name;
 
     public static byte[] Digest(string hash, byte[] bytes) => hash switch
     {
@@ -258,13 +255,7 @@ sealed class SignedMessage
                 if (key == Rsa)
                 {
                     var pair = new AsnReader(point, AsnEncodingRules.BER).ReadSequence();
-                    var (modulus, exponent) = (pair.ReadIntegerBytes().ToArray(), pair.ReadIntegerBytes().ToArray());
-                    if (modulus.Length is < 64 or > 2049 || exponent.Length is 0 or > 8)
-                        return false;
-                    var signer = new RsaDigestSigner(hash switch { "MD5" => new MD5Digest(), "SHA1" => new Sha1Digest(), "SHA384" => new Sha384Digest(), "SHA512" => new Sha512Digest(), _ => new Sha256Digest() });
-                    signer.Init(false, new RsaKeyParameters(false, new Big(1, modulus), new Big(1, exponent)));
-                    signer.BlockUpdate(bytes, 0, bytes.Length);
-                    return signer.VerifySignature(value);
+                    return new RsaPublic(pair.ReadIntegerBytes().Span, pair.ReadIntegerBytes().Span).Holds(Array.Find(digests, d => d.Name == hash).Id, Digest(hash, bytes), value);
                 }
                 // Only the curves that have a name: one described by numbers could be made to fit any signature.
                 if (parameters == null || new AsnReader(parameters, AsnEncodingRules.BER) is var named && !named.PeekTag().HasSameClassAndValue(Asn1Tag.ObjectIdentifier)
@@ -275,7 +266,7 @@ sealed class SignedMessage
                 check.Init(false, new ECPublicKeyParameters(curve.Curve.DecodePoint(point), new ECDomainParameters(curve)));
                 return check.VerifySignature(Digest(hash, bytes), new Big(1, two.ReadIntegerBytes().ToArray()), new Big(1, two.ReadIntegerBytes().ToArray()));
             }
-            catch (Exception e) when (e is AsnContentException or CryptoException or ArithmeticException or ArgumentException or InvalidOperationException or IOException)
+            catch (Exception e) when (e is AsnContentException or CryptoException or ArithmeticException or ArgumentException or InvalidOperationException or InvalidDataException or IOException)
             {
                 return false;
             }

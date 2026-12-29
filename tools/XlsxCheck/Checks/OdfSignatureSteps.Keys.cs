@@ -642,7 +642,7 @@ public sealed partial class OdfSignatureSteps
     }
 
     /// <summary>A certificate of a key of 16384 bits nobody has the secret of.</summary>
-    static X509Certificate2 LargeCertificate(RSA authority)
+    internal static X509Certificate2 LargeCertificate(RSA authority)
     {
         var writer = new System.Formats.Asn1.AsnWriter(System.Formats.Asn1.AsnEncodingRules.DER);
         using (writer.PushSequence())
