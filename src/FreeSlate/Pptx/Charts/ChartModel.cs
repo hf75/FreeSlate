@@ -3,6 +3,9 @@ using System.Xml.Linq;
 
 namespace FreeSlate.Pptx.Charts;
 
+/// <summary>Remarks a series none of whose cells shows, as an annotation: it is no part of the picture, though the file has it.</summary>
+sealed class Unseen;
+
 /// <summary>One data series (c:ser) with its cached values (ECMA-376 Part 1, §21.2.2).</summary>
 public sealed class ChartSeries
 {
@@ -34,6 +37,11 @@ public sealed class ChartSeries
 
     /// <summary>The number format of a value: its own, as its cell has it, or that of the series.</summary>
     internal string FormatAt(int point) => ValueFormats.GetValueOrDefault(point) ?? FormatCode;
+
+    /// <summary>The format of the first size of a bubble, and those of single ones that have others.</summary>
+    internal (string Code, Dictionary<int, string> Own) SizeFormats { get; init; } = ("General", []);
+
+    internal string SizeFormatAt(int point) => SizeFormats.Own.GetValueOrDefault(point) ?? SizeFormats.Code;
 
     /// <summary>
     /// The outer levels of multi-level categories (c:multiLvlStrCache), innermost first after
@@ -115,6 +123,16 @@ public sealed class ChartGroup
     public bool IsBubble => Type == "bubbleChart";
     public bool IsSurface => Type is "surfaceChart" or "surface3DChart";
     public bool IsRadar => Type == "radarChart";
+
+    /// <summary>
+    /// The format of the first number that stands along an axis of values: of points these are the ones across on their first axis and the ones up on the other (measured in Excel);
+    /// null for a group without series.
+    /// </summary>
+    internal string? FormatAlong(ChartAxis axis) => Series.Count == 0 ? null
+        : IsScatter && AxisIds.Count > 0 && AxisIds[0] == axis.Id ? Series[0].CategoryFormats.GetValueOrDefault(0) ?? Series[0].CategoryFormatCode : Series[0].FormatAt(0);
+
+    /// <summary>Which of the kinds lies beneath which.</summary>
+    internal int Layer => IsPie ? 0 : IsArea ? 1 : IsBar ? 2 : IsRadar ? 4 : IsScatter ? 5 : 3;
 
     /// <summary>A radar chart of filled polygons (c:radarStyle val="filled").</summary>
     public bool IsFilledRadar => IsRadar && ChartModel.Val(Element, "radarStyle") == "filled";
@@ -255,12 +273,20 @@ public sealed class ChartModel
         }
         foreach (var axis in model.Axes)
             Place(axis, model);
+        // The kinds lie over one another in an order of their own, wherever the file has them, and in the legend likewise; the same kind on the first axes lies beneath that on the second ones
+        // (measured in Excel).
+        var layered = model.Groups.OrderBy(g => g.Layer).ThenBy(g => model.Axes.Count == 0 || g.AxisIds.Count == 0 || g.AxisIds.Contains(model.Axes[0].Id) ? 0 : 1).ToList();
+        model.Groups.Clear();
+        model.Groups.AddRange(layered);
         // The name of one without a name tells its index, whatever its place (measured in all three programs).
         foreach (var series in model.AllSeries.Where(s => !s.IsNamed))
             series.Name = (culture.TwoLetterISOLanguageName == "de" ? "Datenreihen" : "Series") + (series.Index + 1).ToString(CultureInfo.InvariantCulture);
+        // One whose cell has no words has none for Office either; LibreOffice calls it by its column.
+        foreach (var series in model.AllSeries.Where(s => s.Name.Length == 0))
+            series.Name = ChartRemarks.Read(series.Element, "name") ?? "";
         foreach (var group in model.Groups)
         {
-            if (model.Axes.FirstOrDefault(a => group.AxisIds.Contains(a.Id) && (model.Says(a.Element, "auto") ? a.Kind is "dateAx" or "catAx" && HasDates(group) : a.Kind == "dateAx")) is { } dates)
+            if (model.Axes.FirstOrDefault(a => model.CountsDays(a, group)) is { } dates)
                 SpreadDates(group, dates, model.Date1904 ? From1904 : 0);
         }
         return model;
@@ -272,6 +298,10 @@ public sealed class ChartModel
         try { return lang != null ? CultureInfo.GetCultureInfo(lang) : CultureInfo.InvariantCulture; }
         catch (CultureNotFoundException) { return CultureInfo.InvariantCulture; }
     }
+
+    /// <summary>Whether an axis is one of a group's and counts its days: where it says so and, if its kind is left to the names, these are days.</summary>
+    internal bool CountsDays(ChartAxis axis, ChartGroup group) =>
+        group.AxisIds.Contains(axis.Id) && (Says(axis.Element, "auto") ? axis.Kind is "dateAx" or "catAx" && HasDates(group) : axis.Kind == "dateAx");
 
     /// <summary>Whether the first categories a group names are days: numbers in the format of a date.</summary>
     static bool HasDates(ChartGroup group) =>
@@ -294,7 +324,7 @@ public sealed class ChartModel
             Backwards = ChartRemarks.Read(element, "direction") == "counterClockwise",
             HoleSize = Number(element, "holeSize") ?? (element.Element(Ns.C + "holeSize") != null ? 10 : 0),
             // As the file lists them: what c:order says counts in none of the programs (measured).
-            Series = element.Elements(Ns.C + "ser").Select(s => ReadSeries(s, culture, date1904)).ToList(),
+            Series = element.Elements(Ns.C + "ser").Where(s => s.Annotation<Unseen>() == null).Select(s => ReadSeries(s, culture, date1904)).ToList(),
             AxisIds = element.Elements(Ns.C + "axId").Select(a => a.Int("val") ?? 0).ToList(),
         };
     }
@@ -389,10 +419,11 @@ public sealed class ChartModel
         var (values, format) = Numbers(ser.Element(Ns.C + "val") ?? ser.Element(Ns.C + "yVal"));
         var categories = ser.Element(Ns.C + "cat") ?? ser.Element(Ns.C + "xVal");
         var (xValues, _) = Numbers(ser.Element(Ns.C + "xVal"));
-        var (bubbleSizes, _) = Numbers(ser.Element(Ns.C + "bubbleSize"));
+        var (bubbleSizes, sizeFormat) = Numbers(ser.Element(Ns.C + "bubbleSize"));
         return new ChartSeries
         {
             BubbleSizes = bubbleSizes,
+            SizeFormats = (sizeFormat, Formats(ser.Element(Ns.C + "bubbleSize"))),
             Element = ser,
             Index = ser.Element(Ns.C + "idx").Int("val") ?? 0,
             Name = Strings(ser.Element(Ns.C + "tx"), culture, date1904).FirstOrDefault() ?? "",

@@ -17,7 +17,7 @@ namespace FreeSlate.Odf;
 
 /// <summary>
 /// A chart as a document of its own, as OpenDocument keeps them within others: the counterpart of <see cref="OdfChart"/>. Its numbers
-/// stand in a table within it, and every look is said as the engine draws it.
+/// stand in a table within it or, on a sheet, in the cells of the workbook, and every look is said as the engine draws it.
 /// </summary>
 sealed class OdfChartWriter
 {
@@ -45,19 +45,39 @@ sealed class OdfChartWriter
     /// <summary>The chart's own table: the head of each column and its cells.</summary>
     readonly List<(XElement Head, List<XElement> Cells)> table = [];
 
-    OdfChartWriter(OdfOutput output, ChartRenderer.Looks looks, CultureInfo culture)
+    /// <summary>The addresses of the cells a reference of Office names; null for a chart whose numbers are its own.</summary>
+    readonly Func<string, string?>? sheets;
+
+    /// <summary>
+    /// The pivot table a chart shows. Its cells hold more than the chart does, their totals, so that the chart brings its numbers itself,
+    /// as Excel writes it; LibreOffice takes them from the table that is named (measured).
+    /// </summary>
+    readonly string? pivot;
+
+    /// <summary>
+    /// Whether only some of the numbers and names come from cells. LibreOffice shows of such a chart what stands in its own table and
+    /// nothing else (measured), so that all of it stands there; where it comes from is told to this engine beside it.
+    /// </summary>
+    readonly bool apart;
+
+    OdfChartWriter(OdfOutput output, ChartRenderer.Looks looks, CultureInfo culture, Func<string, string?>? sheets)
     {
         (this.output, this.looks, model, paint) = (output, looks, looks.Model, new OdfPaintWriter(output));
+        // One none of whose series shows cells is like those of texts and slides.
+        this.sheets = sheets != null && model.AllSeries.Any(s => Formula(ValuesOf(s)) is { } formula && sheets(formula) != null) ? sheets : null;
+        pivot = this.sheets != null && model.ChartSpace.Element(Ns.C + "pivotSource")?.Element(Ns.C + "name")?.Value is { Length: > 0 } source ? source[(source.LastIndexOf('!') + 1)..] : null;
         this.culture = Culture.Get(culture.Name.Length > 0 ? culture.Name : "en-US");
         numbers = new OdsNumberStyles(data, this.culture, Workbook.Create("1").Styles);
+        apart = Mixed();
     }
 
     /// <summary>The chart as the package of a document.</summary>
     /// <param name="shapes">Writes the shapes that lie on it.</param>
-    public static byte[] Write(ChartRenderer.Looks looks, CultureInfo culture, int depth, Func<OdfOutput, IEnumerable<XElement>?>? shapes = null, XElement? meta = null, string? password = null)
+    /// <param name="sheets">For a chart on a sheet the addresses of the cells a reference names; null where it names none of the workbook.</param>
+    public static byte[] Write(ChartRenderer.Looks looks, CultureInfo culture, int depth, Func<OdfOutput, IEnumerable<XElement>?>? shapes = null, XElement? meta = null, string? password = null, Func<string, string?>? sheets = null)
     {
         var output = new OdfOutput(MediaType, depth);
-        var writer = new OdfChartWriter(output, looks, culture);
+        var writer = new OdfChartWriter(output, looks, culture, sheets);
         var chart = writer.Chart(shapes?.Invoke(output) ?? []);
         writer.AddFormats();
         return output.Finish(new XElement(OdfNs.Office + "chart", chart), [], meta ?? new XElement(OdfNs.Office + "meta", new XElement(OdfNs.Meta + "generator", OdfOutput.Generator)), new XElement(OdfNs.Office + "settings"), password);
@@ -128,6 +148,58 @@ sealed class OdfChartWriter
         }
     }
 
+    // ---------------------------------------------------------------- the cells of a workbook
+
+    static XElement? ValuesOf(ChartSeries series) => series.Element.Element(Ns.C + "val") ?? series.Element.Element(Ns.C + "yVal");
+
+    static string? Formula(XElement? part) => part?.Descendants(Ns.C + "f").FirstOrDefault()?.Value is { Length: > 0 } formula ? formula : null;
+
+    /// <summary>The addresses of the cells a part of a chart takes from a workbook; null for one that does not.</summary>
+    string? Source(XElement? part) => apart ? null : Told(part);
+
+    string? Told(XElement? part) => sheets != null && pivot == null && Formula(part) is { } formula ? sheets(formula) : null;
+
+    /// <summary>Where numbers come from that stand in the chart's own table beside others: what this engine reads instead of the attribute of that name.</summary>
+    XAttribute? From(string name, XElement? part) => apart && Told(part) is { } cells ? new XAttribute(Ns.C + name, cells) : null;
+
+    /// <summary>What error bars of one's own go up and down by where that is the same for all points: a list of a single number.</summary>
+    (double Up, double Down)? Constant(XElement bars)
+    {
+        double? One(string side) => bars.Element(Ns.C + side) is not { } given ? 0 : Told(given) == null && ChartModel.Numbers(given).Values is [{ } only] ? only : null;
+        return One("plus") is { } up && One("minus") is { } down ? (up, down) : null;
+    }
+
+    bool Mixed()
+    {
+        var (there, here) = (false, false);
+        void See(XElement? part, bool needed)
+        {
+            if (Told(part) != null)
+                there = true;
+            else
+                here |= needed;
+        }
+        foreach (var group in model.Groups)
+        {
+            foreach (var series in group.Series)
+            {
+                See(ValuesOf(series), true);
+                if (group.IsScatter)
+                    See(series.Element.Element(Ns.C + "xVal"), group.Series.Exists(s => s.XValues.Count > 0));
+                if (group.IsBubble)
+                    See(series.Element.Element(Ns.C + "bubbleSize"), true);
+                foreach (var bars in series.Element.Elements(Ns.C + "errBars").Where(b => ChartModel.Val(b, "errValType") == "cust" && Constant(b) == null))
+                {
+                    See(bars.Element(Ns.C + "plus"), bars.Element(Ns.C + "plus") != null);
+                    See(bars.Element(Ns.C + "minus"), bars.Element(Ns.C + "minus") != null);
+                }
+            }
+        }
+        var named = model.Groups.Where(g => !g.IsScatter).SelectMany(g => g.Series).ToList();
+        here |= !named.Exists(s => Told(s.Element.Element(Ns.C + "cat")) != null) && named.Exists(s => s.Categories.Count > 0 || s.CategoryNumbers.Count > 0 || s.Listed != null);
+        return there && here;
+    }
+
     // ---------------------------------------------------------------- the table
 
     static XElement Cell(double? number) => number is { } value && double.IsFinite(value)
@@ -136,6 +208,14 @@ sealed class OdfChartWriter
 
     static XElement Cell(string words, List<string>? levels = null) => new(T("table-cell"), words.Length > 0 ? new XAttribute(OdfNs.Office + "value-type", "string") : null, Paragraph(words),
         levels != null ? new XElement(OdfNs.Text + "list", levels.Select(l => new XElement(OdfNs.Text + "list-item", Paragraph(l)))) : null);
+
+    /// <summary>A number that has another format than the others beside it, for this engine; a program that knows the cells takes it from them.</summary>
+    static XElement Formed(XElement cell, string format, string usual)
+    {
+        if (format != usual)
+            cell.Add(new XAttribute(Ns.C + "formatCode", format));
+        return cell;
+    }
 
     static XElement Counted(XElement cell, double number)
     {
@@ -171,8 +251,10 @@ sealed class OdfChartWriter
         return ($"{Own}.${name}$2:.${name}${Math.Max(cells.Count, 1) + 1}", $"{Own}.${name}$1");
     }
 
-    XElement Table()
+    XElement? Table()
     {
+        if (table.Count == 0)
+            return null;
         var rows = table.Max(c => c.Cells.Count);
         return new XElement(T("table"), new XAttribute(T("name"), Own),
             new XElement(T("table-header-columns"), new XElement(T("table-column"))),
@@ -181,18 +263,45 @@ sealed class OdfChartWriter
             new XElement(T("table-rows"), Enumerable.Range(0, rows).Select(row => new XElement(T("table-row"), table.Select(c => row < c.Cells.Count ? c.Cells[row] : Cell((double?)null))))));
     }
 
+    static bool Named(ChartSeries series) => series.Categories.Count > 0 || series.CategoryNumbers.Count > 0 || series.Listed != null;
+
+    /// <summary>Where the names at the first axes stand.</summary>
+    string? shared;
+
+    /// <summary>The series whose names stand at the second axes where these are others than those of the first; null where they are the same.</summary>
+    ChartSeries? Otherwise(List<ChartGroup> groups)
+    {
+        var first = model.Groups.Where(g => !g.IsScatter).SelectMany(g => g.Series).FirstOrDefault(Named);
+        return groups.Where(g => !g.IsScatter).SelectMany(g => g.Series).FirstOrDefault(Named) is { } mine && first != null && mine != first && !Same() ? mine : null;
+
+        bool Same()
+        {
+            var (own, other) = (mine!.Element.Element(Ns.C + "cat"), first!.Element.Element(Ns.C + "cat"));
+            return Formula(own) is { } cells && Formula(other) is { } those ? cells == those : mine.Categories.SequenceEqual(first.Categories) && mine.OuterCategories.Count == first.OuterCategories.Count;
+        }
+    }
+
     /// <summary>The first column: the names of the points, which all series share.</summary>
     /// <returns>Its address where the chart has names, else null.</returns>
     string? Names(ChartAxis? axis)
     {
+        if (sheets != null && model.Groups.Where(g => !g.IsScatter).SelectMany(g => g.Series).Select(s => Source(s.Element.Element(Ns.C + "cat"))).FirstOrDefault(c => c != null) is { } there)
+            return there;
         var count = model.AllSeries.Select(s => (s.Listed?.Values ?? s.Values).Count).DefaultIfEmpty(0).Max();
-        var named = model.Groups.Where(g => !g.IsScatter).SelectMany(g => g.Series).FirstOrDefault(s => s.Categories.Count > 0 || s.CategoryNumbers.Count > 0 || s.Listed != null);
+        var named = model.Groups.Where(g => !g.IsScatter).SelectMany(g => g.Series).FirstOrDefault(Named);
         if (named == null)
         {
+            if (sheets != null)
+                return null;
             Column("", [.. Enumerable.Range(1, Math.Max(count, 1)).Select(i => Cell(i.ToString(CultureInfo.InvariantCulture)))]);
             return null;
         }
-        if (axis?.Kind == "dateAx" || named.CategoryNumbers.Count > 0)
+        return Names(axis, named);
+    }
+
+    string Names(ChartAxis? axis, ChartSeries named)
+    {
+        if (Days(axis) || named.CategoryNumbers.Count > 0)
         {
             var (days, format) = ChartModel.Numbers(named.Element.Element(Ns.C + "cat"));
             if (days.Exists(d => d != null))
@@ -200,8 +309,11 @@ sealed class OdfChartWriter
                 // Files that count from 1904 name days that stand elsewhere here.
                 var shift = model.Date1904 && NumberFormat.Parse(axis?.OwnFormat ?? format).IsDateTime ? ChartModel.From1904 : 0;
                 // LibreOffice takes numbers for days: those that are only names, such as years, stand as words, and for this engine as numbers too.
-                if (axis?.Kind != "dateAx")
-                    return Column("", [.. days.Select((d, i) => d == null || looks.Category(named, i) is not { Length: > 0 } shown ? Cell(d + shift) : Counted(Cell(shown), d.Value + shift))]).Cells;
+                if (!Days(axis))
+                {
+                    return Column("", [.. days.Select((d, i) => Formed(d == null || looks.Category(named, i) is not { Length: > 0 } shown ? Cell(d + shift) : Counted(Cell(shown), d.Value + shift),
+                        named.CategoryFormats.GetValueOrDefault(i) ?? named.CategoryFormatCode, named.CategoryFormatCode))]).Cells;
+                }
                 return Column("", [.. days.Select(d => Cell(d + shift))]).Cells;
             }
         }
@@ -230,6 +342,12 @@ sealed class OdfChartWriter
         _ => "chart:line",
     };
 
+    /// <summary>Whether an axis counts days.</summary>
+    bool Days(ChartAxis? axis) => axis != null && model.Groups.Exists(g => model.CountsDays(axis, g));
+
+    /// <summary>Whether a group is of rings. In a chart of rings they call themselves circles, or LibreOffice draws nothing (measured).</summary>
+    static bool Ringed(ChartGroup group) => group.Type == "doughnutChart";
+
     /// <summary>Whether the chart is a scene in depth; so is a surface seen from straight above, its map.</summary>
     bool Deep => model.Groups.Exists(g => g.IsSurface || g.Type.Contains("3D", StringComparison.Ordinal));
 
@@ -238,36 +356,57 @@ sealed class OdfChartWriter
         var groups = model.Groups.Where(g => g.Series.Count > 0).ToList();
         if (groups.Count == 0)
             groups = model.Groups;
-        var lead = groups.Find(g => g.Type == "stockChart") ?? groups.Find(g => g.IsBar) ?? groups.FirstOrDefault();
+        // What is said of being stacked goes for the kind of the first series alone in LibreOffice: a stacked one leads, columns before others.
+        var lead = groups.Find(g => g.Type == "stockChart") ?? groups.Find(g => g is { IsBar: true, Stacked: true }) ?? groups.Find(g => g is { IsPie: false, Stacked: true }) ?? groups.Find(g => g.IsBar) ?? groups.Find(g => !g.IsPie) ?? groups.FirstOrDefault();
         var round = lead?.IsPie == true;
-        // The axes of the first group are the first ones.
-        var first = model.Groups.FirstOrDefault(g => !g.IsPie)?.AxisIds ?? [];
-        bool Second(ChartGroup group) => !group.IsPie && group.AxisIds.Count > 0 && !group.AxisIds.Exists(first.Contains);
+        // The first axes are those the file lists before the others, whichever group comes first (measured in Excel).
+        var first = (model.Groups.Find(g => !g.IsPie && model.Axes.Count > 0 && g.AxisIds.Contains(model.Axes[0].Id)) ?? model.Groups.Find(g => !g.IsPie))?.AxisIds ?? [];
+        // Pies among others stand on the second ones, which only say that they are there (measured: what Excel writes into .ods).
+        bool Second(ChartGroup group) => group.IsPie ? !round : group.AxisIds.Count > 0 && !group.AxisIds.Exists(first.Contains);
 
         XObject[] whole = lead == null ? [] : [.. Whole(lead, groups)];
         var said = new XElement(H("chart"), new XAttribute(OdfNs.Svg + "width", OdfUnits.PointText(looks.Size.Width)), new XAttribute(OdfNs.Svg + "height", OdfUnits.PointText(looks.Size.Height)),
-            new XAttribute(OdfNs.XLink + "href", "."), new XAttribute(OdfNs.XLink + "type", "simple"), new XAttribute(H("class"), lead == null ? "chart:bar" : Class(lead)), Style(whole, Painted(looks.Ground), looks.Usual));
+            new XAttribute(OdfNs.XLink + "href", sheets != null && !apart ? ".." : "."), new XAttribute(OdfNs.XLink + "type", "simple"), new XAttribute(H("class"), lead == null ? "chart:bar" : Class(lead)), Style(whole, Painted(looks.Ground), looks.Usual));
         if (lead is { Type: "ofPieChart", Series: [var split, ..] })
             said.Add(Split(lead, split));
+        if (pivot != null)
+        {
+            var (buttons, visible) = Xlsx.Pivot.PivotCharts.Buttons(model.ChartSpace);
+            said.Add(new XAttribute(Loext("data-pilot-source"), pivot), new XAttribute(Ns.C + "fieldButtons", (int)buttons), visible ? null : new XAttribute(Ns.C + "dropZonesVisible", 0));
+        }
         if (model.Says(model.ChartSpace, "roundedCorners", missing: false))
             said.Add(new XAttribute(Ns.C + "roundedCorners", 1));
+        if (!model.Says(model.Chart, "showDLblsOverMax", missing: true))
+            said.Add(new XAttribute(Ns.C + "showDLblsOverMax", 0));
         if (looks.Title is { } title)
-            said.Add(Title("title", title, model.Title, 0));
+            said.Add(Title(H("title"), title, model.Title, 0));
         if (model.Legend is { } legend)
             said.Add(Legend(legend));
         said.Add(shapes);
 
-        var plot = new XElement(H("plot-area"), Style(whole, []), new XAttribute(H("data-source-has-labels"), "both"), Places());
+        // The frame around a chart in depth and around a pie has no place of its own: walls are what other programs know.
+        var plot = new XElement(H("plot-area"), Style(whole, (Deep || round) && looks.Plot is var ground && (ground.Fill is not NoFill || ground.Line is { Visible: true }) ? Painted(ground) : []), new XAttribute(H("data-source-has-labels"), "both"), Places());
         if (Deep)
+        {
             plot.Add(View(round));
+            // How high and how deep it is against its width, and that its place is that of the walls, only this engine knows.
+            foreach (var share in new[] { "hPercent", "depthPercent" })
+            {
+                if (ChartModel.Number(model.Chart.Element(Ns.C + "view3D"), share) is { } said3D)
+                    plot.Add(new XAttribute(Ns.C + share, Real(said3D)));
+            }
+            if (looks.Layout is { Inner: true })
+                plot.Add(new XAttribute(Ns.C + "layoutTarget", "inner"));
+        }
         if (looks.Layout is { Inner: true } inner && !Deep)
             plot.Add(new XElement(OdfNs.ChartOoo + "coordinate-region", Box(inner.X, inner.Y, inner.W, inner.H)));
         if (round)
         {
-            Names(null);
+            var names = Names(null);
             // A pie goes with the clock where its axis of values is turned round.
-            var names = table.Count > 0 && groups.SelectMany(g => g.Series).Any(s => s.Categories.Count > 0) ? $"{Own}.$A$2:.$A${table[0].Cells.Count + 1}" : null;
-            plot.Add(new XElement(H("axis"), Say("dimension", "x"), Say("name", "primary-x"), Style([Say("visible", false)], paint.Line(null, false)), names != null ? new XElement(H("categories"), new XAttribute(T("cell-range-address"), names)) : null),
+            if (sheets == null)
+                names = table.Count > 0 && groups.SelectMany(g => g.Series).Any(s => s.Categories.Count > 0) ? $"{Own}.$A$2:.$A${table[0].Cells.Count + 1}" : null;
+            plot.Add(new XElement(H("axis"), Say("dimension", "x"), Say("name", "primary-x"), Style([Say("visible", false)], paint.Line(null, false)), names != null ? Categories(names, null, groups) : null),
                 new XElement(H("axis"), Say("dimension", "y"), Say("name", "primary-y"), Style([Say("visible", false), Say("reverse-direction", lead?.Backwards != true)], paint.Line(null, false))));
         }
         else
@@ -277,17 +416,28 @@ sealed class OdfChartWriter
                 var mine = groups.Where(g => Second(g) == second).ToList();
                 if (mine.Count == 0 && second)
                     break;
-                plot.Add(Axes(mine.Count > 0 ? mine : groups, second));
+                if (second && mine.TrueForAll(g => g.IsPie))
+                    plot.Add(new XElement(H("axis"), Say("dimension", "y"), Say("name", "secondary-y")));
+                else
+                    plot.Add(Axes(mine.Count > 0 ? [.. mine.OrderBy(g => g.IsPie)] : groups, second));
             }
         }
-        var series = groups.SelectMany(g => Ordered(g).Select(s => (Group: g, Series: s))).ToList();
+        var series = (lead is { Stacked: true } ? groups.OrderBy(g => g.Type != lead.Type) : groups.AsEnumerable()).SelectMany(g => Ordered(g).Select(s => (Group: g, Series: s))).ToList();
         // Areas one behind the other stand here from the front to the back.
-        if (lead is { Stacked: false } && !Deep && series.Count(s => s.Group.IsArea) > 1)
+        var areas = Enumerable.Range(0, series.Count).Where(i => series[i].Group.IsArea).ToList();
+        if (areas.Count > 1 && !series[areas[0]].Group.Stacked && !Deep)
         {
-            var (from, to) = (series.FindIndex(s => s.Group.IsArea), series.FindLastIndex(s => s.Group.IsArea));
-            series.Reverse(from, to - from + 1);
+            foreach (var (place, area) in areas.Zip(areas.Select(i => series[i]).Reverse().ToList()))
+                series[place] = area;
         }
-        plot.Add(series.Select(s => Series(s.Group, s.Series, Second(s.Group), lead!)));
+        // Where each stands for one who reads this: the prices of a stock are exchanged again.
+        var at = series.Select((s, i) => (s.Series, Place: i)).ToDictionary(s => s.Series, s => s.Place);
+        foreach (var group in groups.Where(g => g.Type == "stockChart"))
+        {
+            foreach (var (one, place) in group.Series.Zip(group.Series.Select(s => at[s]).Order()).ToList())
+                at[one] = place;
+        }
+        plot.Add(series.Select(s => Series(s.Group, s.Series, Second(s.Group), lead!, at[s.Series])));
         if (groups.Find(g => g.Type == "stockChart") is { } stock)
             plot.Add(Stock(stock));
         if (!round)
@@ -298,7 +448,8 @@ sealed class OdfChartWriter
             if (model.PlotArea?.Element(Ns.C + "dTable") is { } beneath)
             {
                 XAttribute Shown(string name, string of) => new(Loext(name), model.Says(beneath, of) ? "true" : "false");
-                plot.Add(new XElement(Loext("data-table"), Style([Shown("show-horizontal-border", "showHorzBorder"), Shown("show-vertical-border", "showVertBorder"), Shown("show-outline", "showOutline"), Shown("show-keys", "showKeys")],
+                // It stands beside the plot area, not in it.
+                said.Add(new XElement(Loext("data-table"), Style([Shown("show-horizontal-border", "showHorzBorder"), Shown("show-vertical-border", "showVertBorder"), Shown("show-outline", "showOutline"), Shown("show-keys", "showKeys")],
                     paint.Line(beneath.Element(Ns.C + "spPr")?.Element(Ns.A + "ln") != null ? looks.Of(beneath).Line : looks.Thin(null), ends: false), looks.Letters(beneath, "dataTable"))));
             }
         }
@@ -322,8 +473,9 @@ sealed class OdfChartWriter
         }
         foreach (var how in Stacked(lead))
             yield return how;
-        yield return Say("vertical", lead.Horizontal);
-        yield return Say("connect-bars", lead.Element.Element(Ns.C + "serLines") != null && lead.IsBar);
+        var bars = groups.Find(g => g.IsBar);
+        yield return Say("vertical", bars?.Horizontal ?? lead.Horizontal);
+        yield return Say("connect-bars", bars?.Element.Element(Ns.C + "serLines") != null);
         if (groups.Exists(g => g.HasLines))
         {
             var lines = groups.Where(g => g.HasLines).ToList();
@@ -331,11 +483,12 @@ sealed class OdfChartWriter
             yield return Say("symbol-type", lines.Exists(g => g.Series.Exists(s => looks.Marker(g, s, -1) != null)) ? "automatic" : "none");
             yield return Say("interpolation", lines.TrueForAll(g => g.Series.TrueForAll(s => model.Says(s.Element, "smooth"))) ? "cubic-spline" : "none");
         }
-        // Where a pie begins: one in depth is turned round for it.
-        if (lead.IsPie && (Deep ? looks.View.Y : lead.FirstSliceAngle) % 360 is var start && start != 0)
-            yield return Say("angle-offset", Whole((450 - start) % 360));
-        if (lead.Type == "doughnutChart")
-            yield return Say("hole-size", OdfUnits.PercentText(lead.HoleSize / 100));
+        // Where a pie begins: one in depth is turned round for it. The standard counts against the clock from the right,
+        // Excel with it from the top. At the top both begin with an angle in a unit, which neither of the two programs reads: each takes its own zero then.
+        if (groups.Find(g => g.IsPie) is { } pie)
+            yield return Say("angle-offset", (Deep ? looks.View.Y : pie.FirstSliceAngle) % 360 is var start && start != 0 ? Whole((450 - start) % 360) : "90deg");
+        if (groups.Find(Ringed) is { } ring)
+            yield return Say("hole-size", OdfUnits.PercentText(ring.HoleSize / 100));
         if (lead.Type == "stockChart")
             yield return Say("japanese-candle-stick", lead.Element.Element(Ns.C + "upDownBars") != null);
         yield return Say("include-hidden-cells", !model.Says(model.Chart, "plotVisOnly"));
@@ -357,6 +510,16 @@ sealed class OdfChartWriter
         }
         if (!beside.SetEquals(Enumerable.Range(series.Values.Count - beside.Count, beside.Count)))
             yield return new XAttribute(Ns.C + "custSplit", string.Join(' ', beside.Order()));
+        // By what the points were parted: OpenDocument only counts them.
+        if (ChartModel.Val(group.Element, "splitType") is not ("pos" or "cust") and var how)
+        {
+            yield return new XAttribute(Ns.C + "splitType", how ?? "auto");
+            if (ChartModel.Val(group.Element, "splitPos") is { } by)
+                yield return new XAttribute(Ns.C + "splitPos", by);
+        }
+        // Other programs always draw lines between the two.
+        if (group.Element.Element(Ns.C + "serLines") == null)
+            yield return new XAttribute(Ns.C + "serLines", 0);
     }
 
     static XAttribute[] Stacked(ChartGroup group) => [Say("stacked", group is { Stacked: true, PercentStacked: false }), Say("percentage", group.PercentStacked)];
@@ -397,14 +560,16 @@ sealed class OdfChartWriter
     // ---------------------------------------------------------------- texts
 
     /// <summary>A title: its words, in spans where they look otherwise than the first of them.</summary>
-    XElement Title(string name, TextRenderer.Looks words, XElement? element, double otherwise)
+    XElement Title(XName name, TextRenderer.Looks words, XElement? element, double otherwise)
     {
         var body = element?.Element(Ns.C + "tx")?.Element(Ns.C + "rich") ?? element?.Element(Ns.C + "txPr");
         var (turn, stacked) = ChartRenderer.Looks.Turn(body, otherwise);
         var paragraphs = words.Paragraphs().ToList();
         var letters = (paragraphs.Find(p => p.Speaks) ?? paragraphs[0]).First;
-        var place = looks.Place(element);
-        return new XElement(H(name), place is var (x, y, _, _) ? Box(x, y, null, null) : null, Style([Angle(turn), stacked ? new XAttribute(OdfNs.Style + "direction", "ttb") : null], Painted(looks.Of(element)), letters),
+        var place = element?.Name.LocalName == "dispUnitsLbl" ? null : looks.Place(element);
+        // The lines of a title stand in its middle where nothing else is said, which only this engine is told.
+        var aside = paragraphs.Count > 1 && paragraphs[0].Holder.Element(Ns.A + "pPr").Str("algn") is { } side && side != "ctr" ? new XAttribute(Ns.C + "algn", side is "r" ? "r" : "l") : null;
+        return new XElement(name, aside, Source(element?.Element(Ns.C + "tx")) is { } cell ? new XAttribute(T("cell-range"), cell) : null, place is var (x, y, _, _) ? Box(x, y, null, null) : null, Style([Angle(turn), stacked ? new XAttribute(OdfNs.Style + "direction", "ttb") : null], Painted(looks.Of(element)), letters),
             Words(paragraphs, letters));
     }
 
@@ -457,6 +622,8 @@ sealed class OdfChartWriter
             result.Add(new XAttribute(OdfNs.Style + "legend-expansion", "high"));
         if (model.Says(legend, "overlay"))
             result.Add(new XAttribute(Loext("overlay"), "true"));
+        if (ChartRemarks.Read(legend, "order") is { } order)
+            result.Add(new XAttribute(Ns.C + "order", order));
         result.Add(Style([], Painted(looks.Of(legend)), looks.Letters(legend, "legend")));
         return result;
     }
@@ -470,7 +637,22 @@ sealed class OdfChartWriter
         var x = numbered ? all.Find(a => a.IsValue && a.Horizontal) ?? all.FirstOrDefault() : all.Find(a => a.Kind is "catAx" or "dateAx");
         var y = all.Find(a => a.IsValue && a != x);
         var names = second ? null : Names(x);
-        yield return Axis("x", second, x, y, groups, numbered ? null : names);
+        if (!second && !numbered)
+            shared = names;
+        var across = Axis("x", second, x, y, groups, numbered ? null : names);
+        // Excel wants the names said at the second axes as at the first. Others that the points there have would stand at the first axes in LibreOffice, and turn
+        // a chart with a table of its own inside out: they are said for this engine only.
+        if (second && !numbered && shared != null)
+        {
+            var cat = Otherwise(groups)?.Element.Element(Ns.C + "cat");
+            var own = Told(cat);
+            object?[] others = [new XElement(H("categories"), new XAttribute(T("cell-range-address"), shared), own != null ? new XAttribute(Ns.C + "cell-range-address", own) : null), own == null && cat != null ? Kept(cat) : null];
+            if (across.Element(H("grid")) is { } grid)
+                grid.AddBeforeSelf(others);
+            else
+                across.Add(others);
+        }
+        yield return across;
         yield return Axis("y", second, y, x, groups, null);
         if (Deep && all.Find(a => a.Kind == "serAx") is { } z)
             yield return Axis("z", second, z, null, groups, null);
@@ -481,7 +663,9 @@ sealed class OdfChartWriter
         var said = new List<XObject?> { Say("visible", axis is { Deleted: false }) };
         XAttribute? format = null;
         var unit = 1.0;
-        (string Text, TextRenderer.RunLook Letters)? units = null;
+        // Numbers can be shown in thousands, millions and so on; LibreOffice takes any other unit for one of these, so that other programs are given the numbers themselves.
+        var plain = false;
+        (XElement Label, TextRenderer.Looks Text)? units = null;
         if (axis != null)
         {
             if (axis.IsValue)
@@ -498,11 +682,13 @@ sealed class OdfChartWriter
                         said.Add(Say("interval-minor-divisor", Whole(Math.Max(1, step / part))));
                 }
                 unit = ChartRenderer.Looks.Divisor(axis);
+                plain = unit is not (1 or 1e3 or 1e6 or 1e9 or 1e12);
                 units = looks.Unit(axis);
             }
             else if (ChartModel.Number(axis.Element, "tickLblSkip") is > 1 and var skip)
                 said.Add(Say("interval-major", Whole(skip)));
-            said.Add(Say("reverse-direction", axis.Reversed));
+            // OpenDocument's nets go against the clock where nothing else is said (Excel lets those of all files go with it).
+            said.Add(Say("reverse-direction", axis.Reversed != (dimension == "x" && groups.Exists(g => g.IsRadar))));
             foreach (var (which, marks) in new[] { ("major", axis.MajorTickMark), ("minor", axis.MinorTickMark) })
                 said.AddRange([Say($"tick-marks-{which}-inner", marks is "in" or "cross"), Say($"tick-marks-{which}-outer", marks is "out" or "cross")]);
             said.Add(Say("display-label", axis.TickLabelPosition != "none"));
@@ -517,11 +703,15 @@ sealed class OdfChartWriter
             var code = looks.Format(axis);
             // Its cells say nothing of how their numbers are shown.
             // An axis of dates shows bare numbers as dates where nothing is said.
-            var dated = dimension == "x" && axis.Kind == "dateAx" && code is null or "General";
-            said.Add(Say("link-data-style-to-source", code is null or "General" && !dated));
-            format = Format(dated ? "0" : unit == 1 || code != null && !NumberFormat.Parse(code).IsGeneral ? code : "0.0", unit: unit);
-            // Categories stand between the ticks where the other axis says so: with bars they always do.
-            if (dimension == "x" && names != null && other is { IsValue: true } && other.CrossBetween != "midCat" && !groups.Exists(g => g.IsBar))
+            var dated = dimension == "x" && Days(axis) && code is null or "General";
+            var linked = axis.Element.Element(Ns.C + "numFmt") is var own && (own == null || own.Bool("sourceLinked") == true);
+            var cells = sheets != null && !apart;
+            said.Add(Say("link-data-style-to-source", cells ? linked : !dated && (code == null || linked && code == "General")));
+            if (sheets != null && apart && linked)
+                said.Add(new XAttribute(Ns.C + "sourceLinked", 1));
+            format = Format(dated ? "0" : unit == 1 || plain || code != null && !NumberFormat.Parse(code).IsGeneral ? code : "0.0", unit: plain ? 1 : unit);
+            // Categories stand between the ticks where the other axis says so: with bars they always do, and a net would get one more corner.
+            if (dimension == "x" && names != null && other is { IsValue: true } && other.CrossBetween != "midCat" && !groups.Exists(g => g.IsBar || g.IsRadar))
                 said.Add(new XAttribute(OdfNs.Loext + "major-origin", "0.5"));
         }
         if (dimension == "y" && groups.Find(g => g.IsBar) is { } bars)
@@ -531,12 +721,20 @@ sealed class OdfChartWriter
         }
         var result = new XElement(H("axis"), Say("dimension", dimension), dimension == "z" ? Say("name", "primary-z") : Say("name", (second ? "secondary-" : "primary-") + dimension));
         if (dimension == "x" && axis != null && names != null)
-            result.Add(new XAttribute(OdfNs.ChartOoo + "axis-type", axis.Kind == "dateAx" ? "date" : "text"));
+        {
+            result.Add(new XAttribute(OdfNs.ChartOoo + "axis-type", Days(axis) ? "date" : "text"));
+            // Whether the names decide that, for this engine.
+            if (model.Says(axis.Element, "auto") is var auto && auto != Days(axis))
+                result.Add(new XAttribute(Ns.C + "auto", auto ? 1 : 0));
+        }
         result.Add(Style(said, axis == null ? paint.Line(null, false) : paint.Line(looks.Line(axis), ends: false),
             axis == null ? null : looks.Letters(axis.Element, axis.IsValue ? "valueAxis" : axis.Kind == "serAx" ? "seriesAxis" : "categoryAxis"), format));
         // What the format has no words for, for this engine.
         if (axis is { IsValue: true } && other != null && axis.CrossBetween == "midCat" && !groups[0].IsScatter)
             result.Add(new XAttribute(Ns.C + "crossBetween", "midCat"));
+        // Where it stands at zero because somebody said so its title stays where it is.
+        if (axis?.CrossesAt == 0)
+            result.Add(new XAttribute(Ns.C + "crossesAt", 0));
         if (axis?.LogBase is { } root && root != 10)
             result.Add(new XAttribute(Ns.C + "logBase", Real(root)));
         if (axis != null && unit != 1)
@@ -544,21 +742,34 @@ sealed class OdfChartWriter
             result.Add(ChartModel.Val(axis.Element.Element(Ns.C + "dispUnits")!, "builtInUnit") is { } known ? new XAttribute(Ns.C + "builtInUnit", known) : new XAttribute(Ns.C + "custUnit", Real(unit)),
                 new XAttribute(Ns.C + "formatCode", looks.Format(axis) ?? "General"), units != null ? new XAttribute(Ns.C + "dispUnitsLbl", 1) : null);
         }
-        if (axis?.Kind == "dateAx")
+        if (axis != null && Days(axis))
             result.Add(DateScale(axis));
         if (axis != null && looks.TitleOf(axis) is { } title)
-            result.Add(Title("title", title, axis.Title, axis.Horizontal ? 0 : -90));
-        else if (units is var (words, letters))
+            result.Add(Title(H("title"), title, axis.Title, axis.Horizontal ? 0 : -90));
+        else if (units is var (label, words))
+        {
             // The unit the numbers are counted in is the title of an axis that has none.
-            result.Add(new XElement(H("title"), new XAttribute(Ns.C + "dispUnitsLbl", 1), Style([Angle(axis!.Horizontal ? 0 : -90)], [], letters), Paragraph(words)));
+            var unitName = Title(plain ? Ns.C + "title" : H("title"), words, label, axis!.Horizontal ? 0 : -90);
+            unitName.Add(new XAttribute(Ns.C + "dispUnitsLbl", 1), label.Element(Ns.C + "tx") is { } typed && typed.Element(Ns.C + "rich") != null ? Kept(typed) : null,
+                label.Element(Ns.C + "layout") is { HasElements: true } moved ? Kept(moved) : null);
+            result.Add(unitName);
+        }
         if (names != null)
-            result.Add(new XElement(H("categories"), new XAttribute(T("cell-range-address"), names)));
+            result.Add(Categories(names, axis, model.Groups));
         foreach (var (kind, grid) in new[] { ("major", axis?.MajorGridlines), ("minor", axis?.MinorGridlines) })
         {
             if (grid != null)
                 result.Add(new XElement(H("grid"), Say("class", kind), Style([], paint.Line(looks.Grid(grid), ends: false))));
         }
         return result;
+    }
+
+    /// <summary>Where the names of the points stand; those that are numbers have a format of their own, which a table beneath the chart shows.</summary>
+    XElement Categories(string names, ChartAxis? axis, List<ChartGroup> groups)
+    {
+        var code = groups.SelectMany(g => g.Series).Select(s => (string?)s.Element.Element(Ns.C + "cat")?.Descendants(Ns.C + "formatCode").FirstOrDefault()).FirstOrDefault(c => c != null);
+        var from = groups.Where(g => !g.IsScatter).SelectMany(g => g.Series).Select(s => From("cell-range-address", s.Element.Element(Ns.C + "cat"))).FirstOrDefault(a => a != null);
+        return new XElement(H("categories"), new XAttribute(T("cell-range-address"), names), from, code is { Length: > 0 } && code != (axis != null ? looks.Format(axis) : "General") ? new XAttribute(Ns.C + "formatCode", code) : null);
     }
 
     XElement DateScale(ChartAxis axis)
@@ -583,6 +794,8 @@ sealed class OdfChartWriter
         if (!group.HasLines)
         {
             var painted = paint.Fill(fill, 100, 100).ToList();
+            if (Bare(group, series) && Fill.MainColor(fill) is { } main)
+                line = new Outline(12700, new SolidFill(main), "solid", "flat", "round", 800000, "sng");
             // Pictures that are piled up in a bar instead of being drawn out over it.
             if (fill is PictureFill && Pile(series) is "stack" or "stackScale" && painted.Find(a => a.Name == OdfNs.Style + "repeat") is { } repeat)
                 repeat.Value = "repeat";
@@ -593,6 +806,12 @@ sealed class OdfChartWriter
         color ??= Fill.MainColor(line?.Fill ?? fill);
         return [new XAttribute(OdfNs.Draw + "fill", "none"), .. color is { } mark ? new[] { new XAttribute(OdfNs.Draw + "fill-color", mark.ToHex()) } : [], .. paint.Line(line, ends: false)];
     }
+
+    /// <summary>
+    /// Whether the areas of a net have no edges. Excel does not survive the word for filled nets (measured), and other programs show the
+    /// lines of one without it, so that those have the color of the areas; this engine leaves them out again.
+    /// </summary>
+    bool Bare(ChartGroup group, ChartSeries series) => group.IsFilledRadar && looks.Outline(group, series, -1) is not { Visible: true };
 
     static string? Pile(ChartSeries series) => series.Element.Element(Ns.C + "pictureOptions") is { } options ? ChartModel.Val(options, "pictureFormat") : null;
 
@@ -618,13 +837,15 @@ sealed class OdfChartWriter
     }
 
     /// <summary>What the labels of points say: their parts, place and frame.</summary>
-    static IEnumerable<XObject> Labels(ChartGroup group, ChartRenderer.LabelLook? label)
+    static IEnumerable<XObject?> Labels(ChartGroup group, ChartRenderer.LabelLook? label)
     {
         if (label == null)
             return [Say("data-label-number", "none"), Say("data-label-text", false), Say("data-label-symbol", false), Say("data-label-series", false)];
-        var result = new List<XObject>
+        var result = new List<XObject?>
         {
             Say("data-label-number", (label.Value || label.Bubble, label.Percent) switch { (true, true) => "value-and-percentage", (true, _) => "value", (_, true) => "percentage", _ => "none" }),
+            // The value of a bubble is its size, for Excel how high it stands.
+            group.IsBubble && label.Value ? new XAttribute(Ns.C + "showVal", label.Bubble ? "both" : "1") : null,
             Say("data-label-text", label.Category), Say("data-label-symbol", label.Key), Say("data-label-series", label.Series), new XAttribute(Loext("data-label-series"), label.Series ? "true" : "false"),
         };
         // Where nothing is said each kind of chart has its own place for them, which other programs do not know.
@@ -643,9 +864,17 @@ sealed class OdfChartWriter
         return result;
     }
 
-    /// <summary>The formats of the numbers labels show: of values, and of shares.</summary>
+    /// <summary>The formats of the numbers labels show: of values, and of shares, which have that of the values beside them where it is one of shares.</summary>
     XAttribute?[] Formats(ChartRenderer.LabelLook? label, string usual) =>
-        [Format(label is { Format: { } own } && (label.Value || !label.Percent) ? own : usual), label is { Percent: true } ? Format(label is { Value: false, Format: { } share } ? share : "0%", "percentage-data-style-name") : null];
+        [Format(label is { Format: { } own } && (label.Value || !label.Percent) ? own : usual), label is { Percent: true } ? Format(label.Format is { } share && (!label.Value || share.Contains('%', StringComparison.Ordinal)) ? share : "0%", "percentage-data-style-name") : null];
+
+    /// <summary>Whether labels show numbers as their cells do. LibreOffice knows no formats of a chart's own table, and has a language's own for shares: what they are shown in is said there, and for this engine that it was not chosen.</summary>
+    XObject?[] Linked(ChartRenderer.LabelLook? label, string usual, bool point)
+    {
+        var linked = label?.Format == null;
+        var told = linked && (label == null || !label.Percent && (sheets != null && !apart || NumberFormat.Parse(usual).IsGeneral));
+        return [Say("link-data-style-to-source", told), told || !linked && !point ? null : new XAttribute(Ns.C + "sourceLinked", linked ? 1 : 0)];
+    }
 
     /// <summary>How a series or one of its points looks (−1 for the series).</summary>
     XAttribute Look(ChartGroup group, ChartSeries series, int point, ChartGroup lead, ChartRenderer.LabelLook? label)
@@ -674,33 +903,61 @@ sealed class OdfChartWriter
         said.AddRange(Labels(group, label));
         if (point < 0 && label != null && series.Element.Element(Ns.C + "dLbls") is { } labels)
             said.Add(new XAttribute(Loext("custom-leader-lines"), labels.Descendants().Any(e => e.Name.LocalName == "showLeaderLines" && e.Str("val") is null or "1" or "true") ? "true" : "false"));
-        said.Add(Say("link-data-style-to-source", label?.Format == null));
-        return Style(said, Drawn(group, series, point, marker), label?.Letters, Formats(label, series.FormatAt(Math.Max(point, 0))));
+        var usual = series.FormatAt(Math.Max(point, 0));
+        said.AddRange(Linked(label, usual, point >= 0));
+        if (point < 0 && ChartRenderer.MeanLine(series) != null)
+            said.Add(Say("mean-value", true));
+        if (Bare(group, series))
+            said.Add(new XAttribute(Ns.C + "noLine", 1));
+        return Style(said, Drawn(group, series, point, marker), label?.Letters, Formats(label, usual));
     }
 
-    XElement Series(ChartGroup group, ChartSeries series, bool second, ChartGroup lead)
+    /// <param name="place">Which of the series it is in the file, for those that read it.</param>
+    XElement Series(ChartGroup group, ChartSeries series, bool second, ChartGroup lead, int place)
     {
         var values = series.Listed?.Values ?? series.Values;
         var name = series.Name;
         string? places = null, sizes = null;
-        if (group.IsScatter)
-            places = Column("X", [.. (series.XValues.Count > 0 ? series.XValues : [.. Enumerable.Range(1, values.Count).Select(i => (double?)i)]).Select(Cell)], shared: true).Cells;
-        var (cells, head) = Column(name, [.. values.Select(Cell)]);
-        if (group.IsBubble)
-            sizes = Column(name, [.. series.BubbleSizes.Select(Cell)]).Cells;
+        // Points nobody says a place of stand one after the other, on a sheet without a word where that is so for all.
+        if (group.IsScatter && (sheets == null || series.XValues.Count > 0 || group.Series.Exists(s => s.XValues.Count > 0)))
+        {
+            places = Source(series.Element.Element(Ns.C + "xVal")) ?? Column("X", [.. (series.XValues.Count > 0 ? series.XValues : [.. Enumerable.Range(1, values.Count).Select(i => (double?)i)])
+                .Select((v, i) => Formed(Cell(v), series.CategoryFormats.GetValueOrDefault(i) ?? series.CategoryFormatCode, "General"))], shared: true).Cells;
+        }
+        var tx = series.Element.Element(Ns.C + "tx");
         var label = looks.Label(group, series, -1);
+        var usual = label?.Format ?? series.FormatAt(0);
+        var (cells, head) = Source(ValuesOf(series)) is { } there ? (there, null)
+            : Column(name, [.. values.Select((v, i) => Formed(Cell(v), (series.Listed?.Formats ?? series.ValueFormats).GetValueOrDefault(i) ?? series.FormatCode, usual))]);
+        head = Source(tx) ?? head;
+        if (group.IsBubble)
+            sizes = Source(series.Element.Element(Ns.C + "bubbleSize")) ?? Column(name, [.. series.BubbleSizes.Select((v, i) => Formed(Cell(v), series.SizeFormatAt(i), "General"))]).Cells;
         var style = Look(group, series, -1, lead, label);
-        var result = new XElement(H("series"), new XAttribute(H("values-cell-range-address"), sizes ?? cells), new XAttribute(H("label-cell-address"), head), new XAttribute(H("class"), Class(group)),
-            new XAttribute(H("attached-axis"), second ? "secondary-y" : "primary-y"), style);
+        var result = new XElement(H("series"), new XAttribute(H("values-cell-range-address"), sizes ?? cells), head != null ? new XAttribute(H("label-cell-address"), head) : null,
+            From("values-cell-range-address", group.IsBubble ? series.Element.Element(Ns.C + "bubbleSize") : ValuesOf(series)), From("label-cell-address", tx), new XAttribute(H("class"), Ringed(lead) && group.IsPie ? "chart:circle" : Class(group)),
+            group.IsBubble && model.Says(series.Element, "bubble3D") ? new XAttribute(Ns.C + "bubble3D", 1) : null,
+            Ringed(lead) && group.IsPie && !Ringed(group) ? new XAttribute(Ns.C + "pie", 1) : null, new XAttribute(H("attached-axis"), second ? "secondary-y" : "primary-y"),
+            // Pies that stand before the others lie behind them, on the first axes.
+            second && group.IsPie && model.Groups.IndexOf(group) < model.Groups.FindIndex(g => !g.IsPie) ? new XAttribute(Ns.C + "primary", 1) : null, style);
+        // The number and the place it has in the chart, where these are others than in the file.
+        if ((int)(ChartModel.Number(series.Element, "order") ?? series.Index) is var order && (order != place || series.Index != place))
+            result.Add(new XAttribute(Ns.C + "idx", series.Index), new XAttribute(Ns.C + "order", order));
+        // A name that comes from no cell; the one Office gives a series without is only this for this engine.
+        if (sheets != null && name.Length > 0)
+            result.Add(head == null ? new XAttribute(Loext("label-string"), $"\"{name.Replace("\"", "\"\"", StringComparison.Ordinal)}\"") : null, tx == null ? new XAttribute(Ns.C + "auto", 1) : null);
         var hidden = model.Legend?.Elements(Ns.C + "legendEntry").Where(e => model.Says(e, "delete", missing: false)).Select(e => e.Element(Ns.C + "idx").Int("val") ?? -1).ToHashSet() ?? [];
         var varied = ChartRenderer.Looks.Varied(group);
         if (!varied && hidden.Contains(series.Index))
             result.Add(new XAttribute(Loext("hide-legend"), "true"));
         // The sizes of bubbles are their values; where they stand comes with the place upward first.
         if (sizes != null)
-            result.Add(new XElement(H("domain"), new XAttribute(T("cell-range-address"), cells)));
+            result.Add(new XElement(H("domain"), new XAttribute(T("cell-range-address"), cells), From("cell-range-address", ValuesOf(series))));
         if (places != null)
-            result.Add(new XElement(H("domain"), new XAttribute(T("cell-range-address"), places)));
+            result.Add(new XElement(H("domain"), new XAttribute(T("cell-range-address"), places), From("cell-range-address", series.Element.Element(Ns.C + "xVal"))));
+        if (series == Ordered(group).First() && Unsaid(group) is { Count: > 0 } kept)
+            result.Add(new XElement(Ns.C + "group", kept));
+        if (ChartRenderer.MeanLine(series) is { } mean)
+            result.Add(new XElement(H("mean-value"), Style([], paint.Line(looks.Mean(mean, group, series), ends: false))));
         result.Add(series.Element.Elements(Ns.C + "trendline").Select(t => Trend(t, group, series)));
         foreach (var across in group.IsScatter ? new[] { false, true } : [false])
         {
@@ -709,6 +966,46 @@ sealed class OdfChartWriter
         }
         result.Add(group.IsSurface ? series == group.Series[0] ? looks.Steps(group).Select(s => new XElement(H("data-point"), Style([], Painted(s)))) : [] : Points(group, series, lead, varied, style.Value, values.Count, hidden));
         return result;
+    }
+
+    /// <summary>
+    /// What of a group OpenDocument has no words for, which is kept for this engine: how large bubbles are, how deep bars stand, and the
+    /// lines from points down, between the highest and the lowest ones and from bar to bar.
+    /// </summary>
+    List<XElement> Unsaid(ChartGroup group)
+    {
+        var result = new List<XElement>();
+        foreach (var part in group.Element.Elements().Where(e => e.Name.Namespace == Ns.C))
+        {
+            var said = part.Name.LocalName switch
+            {
+                "bubbleScale" => part.Str("val") is null or "100",
+                "gapDepth" => part.Str("val") is null or "150",
+                "showNegBubbles" => part.Str("val") is "0" or "false",
+                "sizeRepresents" => part.Str("val") is null or "area",
+                "serLines" => !part.HasElements,
+                "hiLowLines" or "upDownBars" => group.Type == "stockChart",
+                "dropLines" => false,
+                "wireframe" => part.Str("val") is not ("1" or "true"),
+                _ => true,
+            };
+            if (said)
+                continue;
+            result.Add(Kept(part));
+        }
+        return result;
+    }
+
+    /// <summary>A piece of the chart as this engine finds it again, its colors by themselves: the file has no theme.</summary>
+    XElement Kept(XElement part)
+    {
+        var kept = new XElement(part);
+        foreach (var color in kept.Descendants(Ns.A + "schemeClr").ToList())
+        {
+            var plain = looks.Colors.Resolve(color);
+            color.ReplaceWith(OdfPaint.Color(plain.ToHex()[1..], plain.A));
+        }
+        return kept;
     }
 
     /// <summary>Where a point of a series stands among those the engine has of it: an axis of dates has a place for every day.</summary>
@@ -757,7 +1054,8 @@ sealed class OdfChartWriter
                 made.Add((style, words, shift, gone, 1));
         }
         return made.Select(p => new XElement(H("data-point"), p.Style != null ? new XAttribute(H("style-name"), p.Style) : null, p.Times > 1 ? new XAttribute(H("repeated"), p.Times) : null,
-            p.Hidden ? new XAttribute(Loext("hide-legend"), "true") : null, p.Shift, p.Label));
+            // LibreOffice does not survive such a point of a ring among others: it is a word for this engine alone there.
+            !p.Hidden ? null : Ringed(group) && !Ringed(lead) ? new XAttribute(Ns.C + "hideLegend", 1) : new XAttribute(Loext("hide-legend"), "true"), p.Shift, p.Label));
     }
 
     XElement Trend(XElement trendline, ChartGroup group, ChartSeries series)
@@ -772,10 +1070,12 @@ sealed class OdfChartWriter
             Add("regression-max-degree", Whole(ChartModel.Number(trendline, "order") ?? 2));
         if (kind == "moving-average")
             Add("regression-period", Whole(ChartModel.Number(trendline, "period") ?? 2));
+        if (kind == "moving-average" && ChartRemarks.Read(trendline, "moving") is { } above)
+            Add("regression-moving-type", above);
         if (ChartModel.Number(trendline, "forward") is > 0 and var forward)
-            Add("regression-extrapolate-forward", Real(forward));
+            said.Add(new XAttribute(Loext("regression-extrapolate-forward"), Real(forward)));
         if (ChartModel.Number(trendline, "backward") is > 0 and var backward)
-            Add("regression-extrapolate-backward", Real(backward));
+            said.Add(new XAttribute(Loext("regression-extrapolate-backward"), Real(backward)));
         if (ChartModel.Number(trendline, "intercept") is { } start)
         {
             Add("regression-force-intercept", "true");
@@ -787,8 +1087,17 @@ sealed class OdfChartWriter
         {
             var label = trendline.Element(Ns.C + "trendlineLbl");
             var code = label?.Element(Ns.C + "numFmt") is { } format && format.Bool("sourceLinked") != true ? format.Str("formatCode") : null;
-            words = new XElement(H("equation"), Say("display-equation", equation), Say("display-r-square", squared),
-                Style([], Painted(looks.Of(label)), looks.Letters(label, "trendlineLabel"), Format(code is "General" ? null : code)));
+            var placed = label?.Element(Ns.C + "layout")?.Element(Ns.C + "manualLayout") is { } manual && ChartModel.Val(manual, "xMode") == "edge" && ChartModel.Val(manual, "yMode") == "edge" ? looks.Place(label) : null;
+            // LibreOffice puts words without a place at the beginning of the line and shows all digits of their numbers: it is told what Office does by itself.
+            var auto = placed == null ? looks.WordsAt(series, trendline) : null;
+            var brief = code is null or "General" ? ChartRenderer.Looks.Short(trendline, group, series, squared) : null;
+            words = new XElement(H("equation"), Say("display-equation", equation), Say("display-r-square", squared), placed is var (x, y, _, _) ? Box(x, y, null, null) : auto is var (left, top) ? Box(left, top, null, null) : null,
+                auto != null ? new XAttribute(Ns.C + "auto", 1) : null, brief != null ? new XAttribute(Ns.C + "formatCode", "General") : null,
+                Style([], Painted(looks.Of(label)), looks.Letters(label, "trendlineLabel"), Format(brief ?? (code is "General" ? null : code))),
+                // Words somebody wrote in place of the equation have no place in OpenDocument.
+                label?.Element(Ns.C + "tx") is { } typed ? Kept(typed) : null,
+                // Nor has the way somebody moved it from where Office puts it.
+                auto != null && label?.Element(Ns.C + "layout") is { HasElements: true } moved ? Kept(moved) : null);
         }
         return new XElement(H("regression-curve"), Style(said, paint.Line(looks.Trend(trendline, group, series), ends: false)), words);
     }
@@ -803,24 +1112,34 @@ sealed class OdfChartWriter
             case "percentage":
                 said.AddRange([Say("error-category", "percentage"), Say("error-percentage", Real(amount))]);
                 break;
-            case "stdDev":
+            case "stdDev" when amount == 1:
                 said.Add(Say("error-category", "standard-deviation"));
+                break;
+            case "stdDev":
+                // OpenDocument has a word for one deviation only: bars as long as several of them are what other programs can draw.
+                var far = ChartRenderer.Looks.Reaches(group, series, bars, across).OfType<(double Low, double Middle, double High)>().Select(r => Math.Max(r.High - r.Middle, r.Middle - r.Low)).DefaultIfEmpty(0).Max();
+                said.AddRange([Say("error-category", "constant"), Say("error-upper-limit", Real(far)), Say("error-lower-limit", Real(far)), new XAttribute(Ns.C + "deviations", Real(amount))]);
                 break;
             case "stdErr":
                 said.Add(Say("error-category", "standard-error"));
+                break;
+            case "cust" when Constant(bars) is var (up, down):
+                said.AddRange([Say("error-category", "constant"), Say("error-upper-limit", Real(up)), Say("error-lower-limit", Real(down))]);
                 break;
             case "cust":
                 said.Add(Say("error-category", "cell-range"));
                 foreach (var (part, name) in new[] { ("plus", "error-upper-range"), ("minus", "error-lower-range") })
                 {
                     if (bars.Element(Ns.C + part) is { } given)
-                        said.Add(Say(name, Column(part == "plus" ? "+" : "−", [.. ChartModel.Numbers(given).Values.Select(Cell)], shared: true).Cells));
+                        said.AddRange([Say(name, Source(given) ?? Column(part == "plus" ? "+" : "−", [.. ChartModel.Numbers(given).Values.Select(Cell)], shared: true).Cells), From(name, given)]);
                 }
                 break;
             default:
                 said.AddRange([Say("error-category", "constant"), Say("error-upper-limit", Real(amount)), Say("error-lower-limit", Real(amount))]);
                 break;
         }
+        if (model.Says(bars, "noEndCap"))
+            said.Add(new XAttribute(Ns.C + "noEndCap", 1));
         return new XElement(H("error-indicator"), Say("dimension", across ? "x" : "y"), Style(said, paint.Line(looks.Thin(bars), ends: false)));
     }
 

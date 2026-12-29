@@ -62,7 +62,12 @@ public sealed partial class ChartRenderer
         public (Fill Fill, Outline? Line) Plot => Area(Model.PlotArea?.Element(Ns.C + "spPr"), chart.legacy != null && !Model.Groups.Exists(g => g.IsPie) ? chart.LegacyPlotArea() : null);
 
         /// <summary>A wall or the floor of a chart in depth.</summary>
-        public (Fill Fill, Outline? Line) Wall(string name) => Area(Model.Chart.Element(Ns.C + name)?.Element(Ns.C + "spPr"), chart.legacy is { Level: >= 4 } && chart.OfWord ? chart.LegacyPlotArea() : null);
+        public (Fill Fill, Outline? Line) Wall(string name)
+        {
+            var wall = Model.Chart.Element(Ns.C + name);
+            var (fill, line) = Area(wall?.Element(Ns.C + "spPr"), chart.legacy is { Level: >= 4 } && chart.OfWord ? chart.LegacyPlotArea() : null);
+            return (fill, name == "floor" ? chart.FloorLine(wall) ?? line : line);
+        }
 
         public Fill Read(XElement fill) => chart.ReadFill(fill);
 
@@ -94,9 +99,9 @@ public sealed partial class ChartRenderer
 
         public TextRenderer.Looks? TitleOf(ChartAxis axis) => axis.Title is { } title ? Text(title, chart.AxisTitleWords(title), chart.AxisTitleLayers) : null;
 
-        /// <summary>The text of the label that names the unit of an axis; null where it has none.</summary>
-        public (string Text, TextRenderer.RunLook Letters)? Unit(ChartAxis axis) =>
-            chart.UnitLabel(axis) is { } unit ? (unit.Text, Letters(axis.Element.Element(Ns.C + "dispUnits")?.Element(Ns.C + "dispUnitsLbl"), "valueAxis")) : null;
+        /// <summary>The label that names the unit of an axis, and its text; null where it has none.</summary>
+        public (XElement Label, TextRenderer.Looks Text)? Unit(ChartAxis axis) =>
+            chart.UnitLabel(axis) is { } unit && axis.Element.Element(Ns.C + "dispUnits")?.Element(Ns.C + "dispUnitsLbl") is { } label ? (label, Text(label, unit.Text, chart.UnitLayers)) : null;
 
         /// <summary>What the numbers at an axis are divided by.</summary>
         public static double Divisor(ChartAxis axis) => DisplayUnit(axis);
@@ -113,7 +118,7 @@ public sealed partial class ChartRenderer
             var groups = Model.Groups.Where(g => g.AxisIds.Contains(axis.Id)).ToList();
             if (!axis.IsValue)
                 return groups.SelectMany(g => g.Series).FirstOrDefault(s => s.CategoryNumbers.Count > 0)?.CategoryFormatCode;
-            return groups.Count > 0 && groups.TrueForAll(g => g.PercentStacked) ? "0%" : groups.SelectMany(g => g.Series).FirstOrDefault()?.FormatAt(0);
+            return groups.Count > 0 && groups.TrueForAll(g => g.PercentStacked) ? "0%" : groups.Select(g => g.FormatAlong(axis)).FirstOrDefault(f => f != null);
         }
 
         public Fill Fill(ChartGroup group, ChartSeries series, int point) => chart.PointFill(group, series, point);
@@ -169,6 +174,41 @@ public sealed partial class ChartRenderer
         public string Category(ChartSeries series, int point) => chart.CategoryName(series, point);
 
         public Outline Trend(XElement trendline, ChartGroup group, ChartSeries series) => chart.TrendOutline(trendline, group, series);
+
+        /// <summary>Where the words at a trend line of a series begin where nothing says a place; null where none are drawn.</summary>
+        public (double X, double Y)? WordsAt(ChartSeries series, XElement trendline)
+        {
+            if (!drawn)
+            {
+                chart.Render(chart.width, chart.height, 0, 0);
+                drawn = true;
+            }
+            return chart.equations.TryGetValue((series.Index, trendline.ElementsBeforeSelf(trendline.Name).Count()), out var box) ? (box.X, box.Y) : null;
+        }
+
+        bool drawn;
+
+        /// <summary>
+        /// The format that shows the numbers of a trend line's words about as short as Office does without one, for programs that show all their digits: four decimals, or powers of ten where these say
+        /// nothing; null where the numbers are short by themselves.
+        /// </summary>
+        public static string? Short(XElement trendline, ChartGroup group, ChartSeries series, bool squared)
+        {
+            var numbers = new List<double>();
+            string Take(double number)
+            {
+                numbers.Add(Math.Abs(number));
+                return "";
+            }
+            if (Fit(trendline, DataPoints(group, series), Take, Take) is not { } fit)
+                return null;
+            if (squared && fit.RSquared is { } likeness)
+                numbers.Add(likeness);
+            numbers.RemoveAll(n => n == 0 || !double.IsFinite(n));
+            return numbers.TrueForAll(n => Math.Abs(n - Math.Round(n, 4)) <= 1e-12 * n) ? null : numbers.Exists(n => n < 0.001) ? "0.0000E+00" : "0.0000";
+        }
+
+        public Outline Mean(XElement mean, ChartGroup group, ChartSeries series) => chart.MeanOutline(mean, group, series);
 
         public static XElement? Bars(ChartGroup group, ChartSeries series, bool alongX) => ErrorBars(group, series, alongX);
 

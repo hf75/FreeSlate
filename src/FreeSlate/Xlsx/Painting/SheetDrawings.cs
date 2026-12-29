@@ -555,17 +555,18 @@ sealed class SheetDrawings
     }
 
     /// <summary>Gives the charts of an object the values of their cells (see ChartValues), each chart part once.</summary>
-    void Live(XElement shape)
+    /// <param name="all">Those of hidden cells too.</param>
+    public void Live(XElement shape, bool all = false)
     {
         var package = book.Package;
         foreach (var chart in shape.Descendants().Where(e => e.Name == Ns.C + "chart" || e.Name == Charts.ExtendedXml.Cx + "chart"))
         {
             if (chart.Attribute(Ns.R + "id")?.Value is { } id && package.Relationship(part, id) is { External: false } link)
-                Live(link.Target, chart.Name != Ns.C + "chart");
+                Live(link.Target, chart.Name != Ns.C + "chart", all);
         }
     }
 
-    void Live(string chart, bool extended)
+    void Live(string chart, bool extended, bool all = false)
     {
         if (presentation == null || !book.Package.Exists(chart) || !live.Add(chart))
             return;
@@ -576,7 +577,7 @@ sealed class SheetDrawings
                 ExtendedValues.Fill(chartPart, sheet);
             else
             {
-                ChartValues.Fill(chartPart, sheet);
+                ChartValues.Fill(chartPart, sheet, all);
                 if (chartPart.Root is { } root)
                     Pivot.PivotCharts.Name(root, book);
                 // The shapes in it may show texts of cells, too.

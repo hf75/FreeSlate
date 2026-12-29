@@ -87,7 +87,7 @@ sealed partial class OdfPresentation
         var (width, height) = (OdfUnits.Points((string?)own?.Attribute(OdfNs.Svg + "width")) ?? 0, OdfUnits.Points((string?)own?.Attribute(OdfNs.Svg + "height")) ?? 0);
         // LibreOffice shows a chart of another size as a picture that is made larger or smaller, letters and all.
         var scale = !document.ByOffice && width > 0 && height > 0 && place.Width > 0 && place.Height > 0 ? Math.Sqrt(place.Width / width * place.Height / height) : 1;
-        return OdfChart.Add(parts, folder, sheet.Part, chart, scale) is { } id
+        return OdfChart.Add(parts, folder, sheet.Part, chart, scale, cells) is { } id
             ? GraphicFrame(frame, sheet, click, held, place, "Chart", ChartUri, new XElement(Ns.C + "chart", new XAttribute(XNamespace.Xmlns + "c", Ns.C), new XAttribute(Ns.R + "id", id))) : null;
     }
 

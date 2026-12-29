@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Xlsx;
@@ -23,7 +24,7 @@ public sealed class ChartSteps : SmallSteps
 
     public override void Run(string folder)
     {
-        foreach (var steps in new Action[] { Newer, Followed, Copied, Kept, Untouched, Alone, Letters, Single, Odd, Refusals, Undone })
+        foreach (var steps in new Action[] { Newer, Followed, Copied, Kept, Untouched, Alone, Letters, Single, Odd, Layered, Formats, Refusals, Undone })
         {
             try
             {
@@ -273,6 +274,10 @@ public sealed class ChartSteps : SmallSteps
         using var bins = Data();
         bins.Sheets[0].AddChart(ChartKind.Histogram, "B1:B6", "E2:K16").Groups[0].Bins = new ChartBins(BinKind.Width, 10);
         Drawn("bins of next to nothing", bins, "<cx:binSize val=\"10\" />", "<cx:binSize val=\"1E-300\" />");
+        using var nets = Data();
+        nets.Sheets[0].Enter("A3", "");
+        nets.Sheets[0].AddChart(ChartKind.Radar, "A1:C6", "E2:K16");
+        Drawn("a net with a corner that has no name", nets, "<c:radarStyle ", "<c:radarStyle ");
 
         void Drawn(string what, Workbook book, string old, string text)
         {
@@ -297,6 +302,149 @@ public sealed class ChartSteps : SmallSteps
             var page = Task.Run(() => { using var opened = Workbook.Open(file.ToArray()); return XlsxConverter.ToHtml(opened).Contains("<svg", StringComparison.Ordinal); });
             Is($"{what}: drawn", true, page.Wait(TimeSpan.FromSeconds(30)) && page.Result);
         }
+    }
+
+    /// <summary>
+    /// The kinds lie over one another in an order of their own, wherever the file has them, and one on the second axes over the same kind on the first; the legend names them so
+    /// (measured in Excel: ten mixtures, each with its groups in three orders).
+    /// </summary>
+    void Layered()
+    {
+        foreach (var (series, wanted) in new[] { ("Dots Rope Posts Field", "Field Posts Rope Dots"), ("Rope High Posts Field", "Field Posts High Rope"), ("Rope Posts Cake Field", "Cake Field Posts Rope"), ("Rope Posts Net", "Posts Rope Net"), ("Rope Veil Field", "Field Veil Rope") })
+        {
+            using var book = Workbook.Create();
+            var (sheet, names) = (book.Sheets[0], series.Split(' '));
+            for (var row = 0; row < 9; row++)
+            {
+                sheet[row, 0] = row == 0 ? "" : "n" + row;
+                for (var i = 0; i < names.Length; i++)
+                    sheet[row, i + 1] = row == 0 ? names[i] : 2.0 + (row * (i + 2) + i) % 7;
+            }
+            var chart = sheet.AddChart(ChartKind.Column, $"A1:{(char)('A' + names.Length)}9", "J2:R24");
+            foreach (var one in chart.Series.ToList())
+            {
+                one.Kind = one.Name switch { "Dots" => ChartKind.ScatterLines, "Rope" => ChartKind.Line, "Field" or "Veil" => ChartKind.Area, "Cake" => ChartKind.Pie, "Net" => ChartKind.Radar, _ => ChartKind.Column };
+                if (one.Name is "High" or "Veil")
+                    chart.Series.First(s => s.Name == one.Name).OnSecondAxis = true;
+            }
+            chart.Legend = LegendPosition.Bottom;
+            var bytes = book.ToArray();
+            foreach (var turned in new[] { false, true })
+            {
+                using var opened = Workbook.Open(turned ? Reversed(bytes) : bytes);
+                var page = XlsxConverter.ToHtml(opened);
+                Is($"the kinds of {series}{(turned ? ", turned round in the file" : "")}", wanted, string.Join(' ', names.OrderBy(n => page.LastIndexOf(">" + n + "<", StringComparison.Ordinal))));
+            }
+        }
+
+        // The same workbook with the groups of its chart in the opposite order.
+        static byte[] Reversed(byte[] bytes)
+        {
+            using var file = new MemoryStream();
+            file.Write(bytes);
+            using (var package = new ZipArchive(file, ZipArchiveMode.Update, leaveOpen: true))
+            {
+                using var part = package.Entries.First(e => e.FullName.StartsWith("xl/charts/chart", StringComparison.Ordinal)).Open();
+                var chart = XDocument.Load(part);
+                var groups = chart.Descendants().Where(e => e.Name.LocalName.EndsWith("Chart", StringComparison.Ordinal) && e.Parent!.Name.LocalName == "plotArea").ToList();
+                var before = groups[0].ElementsBeforeSelf().Last();
+                groups.ForEach(g => g.Remove());
+                before.AddAfterSelf(groups.AsEnumerable().Reverse());
+                part.Position = 0;
+                part.SetLength(0);
+                chart.Save(part);
+            }
+            return file.ToArray();
+        }
+    }
+
+    /// <summary>Every number of a chart stands there in the format of its own cell (measured in Excel: 22 charts with 14 mixtures of formats).</summary>
+    void Formats()
+    {
+        string[] codes = ["0.00", "0%", "0.0\" x\"", "General", "#,##0.0"];
+        using (var book = Mixed(out var sheet))
+        {
+            var chart = sheet.AddChart(ChartKind.Column, "A1:B6", "F2:M18");
+            chart.Series[0].Labels = new() { Value = true };
+            Shows("labels", book, ["3.50", "200%", "4.0 x", "8", "6.5"]);
+            chart.Series[0].Labels = new() { Value = true, NumberFormat = "0.000" };
+            Shows("labels with a format of their own", book, ["3.500", "2.000", "4.000", "8.000", "6.500"]);
+            // The axis takes the format of the first cell, whatever stands in it.
+            (chart.ValueAxis!.Maximum, chart.ValueAxis.MajorUnit) = (10, 5);
+            Shows("the axis", book, ["0.00", "5.00", "10.00"]);
+        }
+        using (var book = Mixed(out var sheet))
+        {
+            for (var row = 1; row <= 5; row++)
+                sheet[row, 0] = row * 1.5;
+            Format(sheet, 0, 1);
+            sheet.AddChart(ChartKind.Column, "A1:B6", "F2:M18").Series[0].Categories = "=$A$2:$A$6";
+            Shows("names", book, ["150%", "3.0 x", "4.5", "6.0", "7.50"]);
+            sheet.Charts.Single().DataTable = new();
+            Shows("the table beneath", book, ["3.50", "200%", "4.0 x", "8", "6.5"]);
+        }
+        using (var book = Mixed(out var sheet))
+        {
+            Format(sheet, 1, 2);
+            Format(sheet, 2, 0);
+            var points = sheet.AddChart(ChartKind.Scatter, "C1:C6", "F2:M18");
+            (points.Series[0].Categories, points.Series[0].Values, points.Legend) = ("=$B$2:$B$6", "=$C$2:$C$6", null);
+            (points.CategoryAxis!.Minimum, points.CategoryAxis.Maximum, points.CategoryAxis.MajorUnit) = (0, 9, 3);
+            Shows("the axis across of points, by the first number across", book, ["0.0 x", "3.0 x", "6.0 x", "9.0 x"]);
+            points.Series[0].Labels = new() { Value = true };
+            Shows("labels of points", book, ["1.25", "625%", "4.2 x", "2.5", "7.3"]);
+        }
+        using (var book = Mixed(out var sheet))
+        {
+            // A name from a cell without words is none; the room of the title stays.
+            sheet.AddChart(ChartKind.Column, "A1:B6", "F2:M18").Title = "x";
+            var bytes = Reworked(book.ToArray(), root => root.Descendants().First(e => e.Name.LocalName == "title").Elements().Where(e => e.Name.LocalName == "tx").Remove());
+            Shows("a title by its only series", Workbook.Open(bytes), ["North"]);
+            using var opened = Workbook.Open(bytes);
+            opened.Sheets[0]["B1"] = CellValue.Empty;
+            Is("a title by a cell without words", false, Regex.IsMatch(XlsxConverter.ToHtml(opened), "Chart Title|Diagrammtitel"));
+        }
+
+        void Format(Worksheet sheet, int column, int from)
+        {
+            for (var row = 0; row < 5; row++)
+                sheet.SetNumberFormat(row + 1, column, codes[(row + from) % 5]);
+        }
+
+        Workbook Mixed(out Worksheet sheet)
+        {
+            var book = Workbook.Create("Data");
+            (book.Culture, sheet) = (Culture.Get("en-US"), book.Sheets[0]);
+            (sheet["B1"], sheet["C1"]) = ("North", "South");
+            double[] north = [3.5, 2, 4, 8, 6.5], south = [1.25, 6.25, 4.2, 2.5, 7.25];
+            for (var row = 0; row < 5; row++)
+                (sheet[row + 1, 0], sheet[row + 1, 1], sheet[row + 1, 2]) = ("n" + (row + 1), north[row], south[row]);
+            Format(sheet, 1, 0);
+            return book;
+        }
+
+        void Shows(string what, Workbook book, string[] wanted)
+        {
+            // The cells themselves show the same words: only what is drawn counts.
+            var words = Regex.Matches(string.Concat(Regex.Matches(XlsxConverter.ToHtml(book), "<svg.*?</svg>", RegexOptions.Singleline).Select(m => m.Value)), ">([^<>]+)</(?:text|tspan)>").Select(m => m.Groups[1].Value.Replace('\u00A0', ' ')).ToHashSet();
+            Is(what, "", string.Join(", ", wanted.Where(w => !words.Contains(w))));
+        }
+    }
+
+    static byte[] Reworked(byte[] bytes, Action<XElement> change)
+    {
+        using var file = new MemoryStream();
+        file.Write(bytes);
+        using (var package = new ZipArchive(file, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            using var part = package.Entries.First(e => e.FullName.StartsWith("xl/charts/chart", StringComparison.Ordinal)).Open();
+            var chart = XDocument.Load(part);
+            change(chart.Root!);
+            part.Position = 0;
+            part.SetLength(0);
+            chart.Save(part);
+        }
+        return file.ToArray();
     }
 
     void Refusals()

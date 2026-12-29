@@ -211,7 +211,7 @@ static class SeriesValues
     }
 
     /// <summary>Whether none of the cells of a series shows: Excel leaves it out of the series then (measured: vbaexcel3/11, OddCells).</summary>
-    public static bool AreHidden(Worksheet sheet, ChartSeries series) => !series.Holder.ShowsHiddenCells && !series.Holder.OfTable && series.Values is { } formula && ChartCells.Of(sheet, formula) is { } cells && (cells.Hides(true) || cells.Hides(false));
+    public static bool AreHidden(Worksheet sheet, ChartSeries series) => !series.Holder.ShowsHiddenCells && !series.Holder.OfTable && series.Values is { } formula && ChartCells.Of(sheet, formula) is { IsHidden: true };
 
     static IReadOnlyList<VbaValue> All(Worksheet sheet, ChartSeries series, SeriesPart part, bool told)
     {

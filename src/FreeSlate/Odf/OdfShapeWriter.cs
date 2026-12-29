@@ -56,6 +56,9 @@ sealed partial class OdfShapeWriter
         /// <summary>Where a link on a shape of a text leads: there it stands round the shape; null for pages, where a click does what it says.</summary>
         public Func<XElement, string?>? Leads { get; init; }
 
+        /// <summary>The addresses of the cells a reference of a chart names; null for pages that lie in no workbook.</summary>
+        public Func<string, string?>? Cells { get; init; }
+
         /// <summary>The name of a shape for others, by its number.</summary>
         public string? Name(string? id) => Prefix != null && id != null ? Prefix + id : null;
     }
@@ -138,7 +141,8 @@ sealed partial class OdfShapeWriter
 
     /// <summary>Gives an element its shape's name, number and description, says that it is not to be seen, and what a click on it does.</summary>
     /// <param name="first">Whether they stand before the element's content; in a frame they stand behind it.</param>
-    XElement Named(XElement made, XElement shape, bool first)
+    /// <param name="areas">The parts of a picture that lead somewhere.</param>
+    XElement Named(XElement made, XElement shape, bool first, XElement? areas = null)
     {
         var said = SlideRenderer.Identity(shape);
         var attributes = new List<XAttribute>();
@@ -157,7 +161,7 @@ sealed partial class OdfShapeWriter
         if (first)
             made.AddFirst(words, clicks);
         else
-            made.Add(clicks, words);
+            made.Add(clicks, areas, words);
         return made;
     }
 
@@ -489,7 +493,8 @@ sealed partial class OdfShapeWriter
             box = (box.X - more / 2, box.Y - more / 2, box.W + more, box.H + more);
         }
         return Named(new XElement(Draw("frame"), Styled(named, empty: false, properties), Place(box, look.Turn), media,
-            pictures.Select(p => new XElement(Draw("image"), OdfOutput.Link(output.Picture(p))))), named, first: false);
+            pictures.Select(p => new XElement(Draw("image"), OdfOutput.Link(output.Picture(p))))), named, first: false,
+            OdfAreas.Write(SlideRenderer.Identity(shape), pictures.Count > 0 && OdfPictures.Size(pictures[0]) is { Width: > 0, Height: > 0 } own ? own : (width, height), link => sheet.Leads != null ? sheet.Leads(link) : Address(link)));
     }
 
     /// <summary>The address of a picture that is not kept in the file.</summary>

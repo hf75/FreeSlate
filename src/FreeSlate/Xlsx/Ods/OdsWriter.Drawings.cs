@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Odf;
+using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Objects;
 using FreeSlate.Xlsx.Painting;
 
@@ -16,24 +17,61 @@ sealed partial class OdsWriter
     static XName Drawn(string name) => OdfNs.Draw + name;
 
     /// <summary>What writes the shapes of a drawing, with the page they are drawn on.</summary>
-    readonly Dictionary<string, (OdfShapeWriter Writer, OdfShapeWriter.Sheet Page)> grounds = new(StringComparer.Ordinal);
+    readonly Dictionary<string, (OdfShapeWriter Writer, OdfShapeWriter.Sheet Page, SheetDrawings Drawings)> grounds = new(StringComparer.Ordinal);
 
-    (OdfShapeWriter Writer, OdfShapeWriter.Sheet Page) PageOf(Worksheet sheet, string part)
+    (OdfShapeWriter Writer, OdfShapeWriter.Sheet Page, SheetDrawings Drawings) PageOf(Worksheet sheet, string part)
     {
         if (grounds.TryGetValue(part, out var known))
             return known;
-        var (context, renderer) = SheetDrawings.Of(sheet, part).Looks();
+        var drawings = SheetDrawings.Of(sheet, part);
+        var (context, renderer) = drawings.Looks();
         // Shapes are called by names only where lines hold on to some.
         var held = part.Length > 0 ? sheet.Drawings.Where(d => d.Kept == null && d.Kind is DrawingKind.Shape or DrawingKind.Picture or DrawingKind.Connector or DrawingKind.Group).Select(d => d.Markup).ToList() : [];
         var fastened = held.Exists(s => s.Descendants().Any(e => e.Name == Ns.A + "stCxn" || e.Name == Ns.A + "endCxn"));
         var page = new OdfShapeWriter.Sheet(renderer, renderer.Page, part, Held: false, Prefix: fastened ? $"sheet{(grounds.Count + 1).ToString(CultureInfo.InvariantCulture)}_" : null)
         {
             Leads = link => ObjectLinks.Read(book.Package, part, link.Parent) is { } to ? Target(new Hyperlink(default, to.Address, to.Location, to.Tip)) : null,
+            Cells = formula => Charted(sheet, formula),
         };
         var writer = new OdfShapeWriter(output, context);
         if (fastened)
             writer.Know(held.Select(s => SheetDrawings.AsSlide(s)), page);
-        return grounds[part] = (writer, page);
+        return grounds[part] = (writer, page, drawings);
+    }
+
+    /// <summary>The cells a reference of a chart names as addresses, one after the other; null where it names none of this workbook.</summary>
+    string? Charted(Worksheet sheet, string reference)
+    {
+        var ranges = new List<(Worksheet Sheet, RangeRef Range)>();
+        if (Formulas.FormulaParser.TryParse(reference.TrimStart('='), 0, 0) is not { } parsed || !Take(parsed.Root) || ranges.Count == 0)
+            return null;
+        // The sheet is named without a sign of fixed places, which Excel would take for a part of its name.
+        return string.Join(" ", ranges.Select(r => OdsFormulaWriter.Address(r.Sheet, r.Range, absolute: true)[1..].Replace(":$" + OdsFormulaWriter.Quoted(r.Sheet.Name) + ".", ":.", StringComparison.Ordinal)));
+
+        Worksheet? Named(string name) => book.Sheets.FirstOrDefault(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        bool Take(Formulas.Node node)
+        {
+            switch (node)
+            {
+                case Formulas.ParenNode paren:
+                    return Take(paren.Inner);
+                case Formulas.BinaryNode { Op: Formulas.BinaryOp.Union }:
+                    var areas = new Stack<Formulas.Node>();
+                    for (; node is Formulas.BinaryNode { Op: Formulas.BinaryOp.Union } both; node = both.Left)
+                        areas.Push(both.Right);
+                    var taken = Take(node);
+                    while (taken && areas.TryPop(out var area))
+                        taken = Take(area);
+                    return taken;
+                case Formulas.RefNode { Sheet: { Book: null or "0", First: { } first, Last: null } } cells when Named(first) is { } there:
+                    ranges.Add((there, cells.Resolve(0, 0)));
+                    return true;
+                case Formulas.NameNode name when book.Names.Find(name.Name, name.Sheet?.First is { } home ? Named(home) : sheet)?.Parts is { Root: Formulas.RefNode } at:
+                    return Take(at.Root);
+                default:
+                    return false;
+            }
+        }
     }
 
     /// <summary>Drawings that hang on no cell, and those of a sheet without cells: measured from the sheet's corner.</summary>
@@ -47,6 +85,31 @@ sealed partial class OdsWriter
             body.Start("table:shapes").Raw(shapes.Written).End();
     }
 
+    /// <summary>
+    /// Where an object ends that grows with its cells. One that is turned ends where its box would as if it were not, seen from where its
+    /// corner came to lie: LibreOffice stretches the object to that place (measured).
+    /// </summary>
+    (int Row, int Column, double Left, double Top)? Ends(Worksheet sheet, SheetDrawing drawing, XElement element)
+    {
+        if ((string?)element.Attribute(Drawn("transform")) is not { } turned || drawing.From is not { } from)
+            return drawing.To;
+        var (across, down) = OdfMatrix.Parse(turned).Apply(0, 0);
+        double Size(string name) => OdfUnits.Points((string?)element.Attribute(OdfNs.Svg + name)) ?? 0;
+        if (measured.Sheet != sheet)
+            measured = (sheet, DrawingEdits.Geometry.Of(sheet));
+        var cells = measured.Cells!;
+        var (left, top) = cells.Place((from.Column, 0, from.Row, 0));
+        var (x, y) = (left + (long)((across + Size("width")) * OdfUnits.EmuPerPoint), top + (long)((down + Size("height")) * OdfUnits.EmuPerPoint));
+        if (x < 0 || y < 0)
+            return null;
+        cells.Reach(y);
+        var (column, aside, row, below) = cells.Marker(x, y);
+        return (row, column, aside / OdfUnits.EmuPerPoint, below / OdfUnits.EmuPerPoint);
+    }
+
+    /// <summary>The columns and rows of the sheet asked for last.</summary>
+    (Worksheet? Sheet, DrawingEdits.Geometry? Cells) measured;
+
     /// <summary>Whether a drawing moves with the cell it begins in.</summary>
     static bool Hangs(SheetDrawing drawing) => drawing.From != null && drawing.Placement != DrawingPlacement.Fixed;
 
@@ -57,12 +120,14 @@ sealed partial class OdsWriter
         var fastened = Hangs(drawing);
         var (left, top) = fastened && drawing.From is { } from ? (from.Left, from.Top) : (drawing.Left, drawing.Top);
         var (width, height, turned) = (drawing.Width, drawing.Height, drawing.Rotation);
+        // The chart of a sheet of its own fills the page it prints on.
+        if (!sheet.HasCells && drawing.Kind == DrawingKind.Chart && Room(sheet) is ( > 36, > 36) room)
+            (width, height) = room;
         var aside = fastened && ObjectFrame.Lies(turned) ? (width - height) / 2 : 0;
         (left, top) = (left - aside, top + aside);
         IEnumerable<XElement> made = drawing.Kind switch
         {
             // The kinds of charts OpenDocument has no words for are shown by a picture, as in presentations.
-            DrawingKind.Chart when drawing.Chart is { } chart => Charted(drawing, chart, left, top) ?? Shaped(sheet, drawing, left, top, width, height),
             _ when controls.TryGetValue((sheet, over), out var control) => [Placed(drawing, control, left, top)],
             // They are worked in, which another program could not do.
             DrawingKind.Slicer or DrawingKind.Timeline => [],
@@ -79,7 +144,7 @@ sealed partial class OdsWriter
                 stands.SetAttributeValue(OdfMarks.Number, number);
             if (told != null && fastened && drawing.From is { } cell)
                 stands.Add(new XAttribute(OdsTold.Row, cell.Row), new XAttribute(OdsTold.Column, cell.Column));
-            if (fastened && drawing.Placement == DrawingPlacement.MoveAndSize && drawing.To is { } end)
+            if (fastened && drawing.Placement == DrawingPlacement.MoveAndSize && Ends(sheet, drawing, stands) is { } end)
             {
                 stands.Add(new XAttribute(OdfNs.Table + "end-cell-address", OdsFormulaWriter.Address(sheet, new RangeRef(end.Row, end.Column, end.Row, end.Column))),
                     new XAttribute(OdfNs.Table + "end-x", Points(end.Left)), new XAttribute(OdfNs.Table + "end-y", Points(end.Top)));
@@ -90,8 +155,9 @@ sealed partial class OdsWriter
 
     IEnumerable<XElement> Shaped(Worksheet sheet, SheetDrawing drawing, double left, double top, double width, double height)
     {
-        var (writer, page) = PageOf(sheet, drawing.Part);
+        var (writer, page, drawings) = PageOf(sheet, drawing.Part);
         var shape = SheetDrawings.AsSlide(LinkedTexts.Shown(drawing.Markup, sheet), left, top, width, height);
+        drawings.Live(shape, all: true);
         if (marks != null)
         {
             foreach (var named in shape.Descendants().Where(e => e.Name.LocalName == "cNvPr").ToList())
@@ -111,18 +177,6 @@ sealed partial class OdsWriter
         var held = drawing.Kind == DrawingKind.Embedded && drawing.Kept is { Link: { External: false } link } && book.Package.Exists(link.Target)
             ? PageOf(drawing.Sheet, drawing.Part).Writer.Embedded(link.Target, drawing.Embedded!.ProgramId) : null;
         return [Framed(drawing, left, top, held, new XElement(Drawn("image"), OdfOutput.Link(output.Picture(bytes))))];
-    }
-
-    /// <summary>A chart with the cells it shows; null for a kind OpenDocument does not know.</summary>
-    XElement[]? Charted(SheetDrawing drawing, Chart chart, double left, double top)
-    {
-        if (OdsChartWriter.Write(book, chart, drawing.Width, drawing.Height) is not var (content, named))
-            return null;
-        var folder = output.NextObject();
-        output.Package.Folder(folder + "/", "application/vnd.oasis.opendocument.chart");
-        output.Package.Add(folder + "/content.xml", Xml, content);
-        output.Package.Add(folder + "/styles.xml", Xml, named);
-        return [Framed(drawing, left, top, new XElement(Drawn("object"), OdfOutput.Link("./" + folder)))];
     }
 
     XElement Framed(SheetDrawing drawing, double left, double top, params XElement?[] content)

@@ -330,6 +330,9 @@ sealed class OdfStyles
 
     public OdfStyle? Default(string family) => defaults.GetValueOrDefault(family);
 
+    /// <summary>What a family of styles is by default in a document that does not say it.</summary>
+    public void Presume(string family, XElement element) => defaults.TryAdd(family, new OdfStyle("", family, element, automatic: false, master: false));
+
     /// <summary>The style and those it is built on, itself first; the default style of its family is not among them.</summary>
     public IEnumerable<OdfStyle> Chain(OdfStyle? style)
     {

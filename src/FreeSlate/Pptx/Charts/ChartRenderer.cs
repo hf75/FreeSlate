@@ -808,6 +808,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         // A single series names the chart; one without a name leaves the default title (scratch/triage/
         // 2026-10-14_agents AA-2: docx/external/libreoffice/extras-ooxmlexport/chart-size, Word "Diagrammtitel").
         var named = element == null || isNamed ? single?.Name : null;
+        // The cell that names it may be empty: then Excel leaves the room of the title empty.
+        if (slide.Presentation.Excel && named == "" && element?.Element(Ns.C + "tx") == null)
+            return "";
         return element?.Element(Ns.C + "tx")?.Element(Ns.C + "strRef")?.Descendants(Ns.C + "v").FirstOrDefault()?.Value
             ?? (string.IsNullOrEmpty(named) ? null : named)
             ?? (culture.TwoLetterISOLanguageName == "de" ? "Diagrammtitel" : "Chart Title");
@@ -1066,7 +1069,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 "CATEGORYNAME" => CategoryName(series, point),
                 "SERIESNAME" => series.Name,
                 "PERCENTAGE" => value is { } p ? Percent(series, point, p, series.Values.Sum(v => Math.Abs(v ?? 0)), formatCode) : null,
-                "BUBBLESIZE" => group.IsBubble ? Told(BubbleSize(series, point), formatCode ?? "General") : null,
+                "BUBBLESIZE" => group.IsBubble ? Told(BubbleSize(series, point), formatCode ?? series.SizeFormatAt(point)) : null,
                 "CELLRANGE" => rangeText,
                 _ => null,
             };
@@ -1130,7 +1133,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             if (spec.Category) parts.Add(FullName(series, point) ?? RestName(series, point) ?? CategoryName(series, point));
             if (spec.Value) parts.Add(Told(value, spec.FormatCode ?? series.FormatAt(point)));
             if (spec.Percent) parts.Add(Percent(series, point, value, total, spec.FormatCode));
-            if (spec.BubbleSize) parts.Add(Told(BubbleSize(series, point), spec.FormatCode ?? "General"));
+            if (spec.BubbleSize) parts.Add(Told(BubbleSize(series, point), spec.FormatCode ?? series.SizeFormatAt(point)));
         }
         return [.. parts.SelectMany((part, i) => Pieces(i == 0 ? part : spec.Separator + part))];
     }
@@ -1479,9 +1482,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             }
             // Beside others a pie is listed by the name of the series it shows, and rings by those of all.
             var list = group.Series.Take(Mixed && group is { IsPie: true, Type: not "doughnutChart" } ? 1 : int.MaxValue).Select((s, k) => (s, k)).ToList();
-            // Bars side by side, and stacked columns, lines and areas in a legend at the side, list their series in their
-            // visual order (measured in all three programs on 36 kinds, and with LibreOffice's stacked-non-stacked-mix-y-axis, Series 3, 2, 1 at the right).
-            if (SeenUpward(group) && (!group.Stacked || (ChartModel.Val(element, "legendPos") ?? "r") is "r" or "l"))
+            if (Upward(group))
                 list.Reverse();
             foreach (var (series, k) in list)
             {
@@ -1496,6 +1497,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         {
             foreach (var series in group.Series)
             {
+                if (MeanLine(series) is { } mean)
+                    entries.Add(new LegendEntry(MeanName(series.Name, German), Fill.None, MeanOutline(mean, group, series), true, null, series.Index) { Of = (plotOrder.GetValueOrDefault(series), -1) });
                 foreach (var trendline in series.Element.Elements(Ns.C + "trendline"))
                 {
                     if (!deleted.Contains(index++))
@@ -1505,8 +1508,18 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         }
         if (entries.Count == 0)
             return null;
+        // LibreOffice lists each kind of series as a whole, whatever axes they stand on, and each series with its lines behind it.
+        if (ChartRemarks.Read(element, "order") == "kinds")
+        {
+            var listed = model.Groups.GroupBy(g => g.Type).SelectMany(kind => kind.SelectMany(g => g.Series).OrderBy(s => Upward(kind.First()) ? -s.Index : s.Index)).Select(s => plotOrder.GetValueOrDefault(s)).ToList();
+            entries = [.. entries.OrderBy(e => listed.IndexOf(e.Of.Series))];
+        }
         if (ex != null)
             return ExLegend(element, style, entries, title);
+
+        // Bars side by side, and stacked columns, lines and areas in a legend at the side, list their series in their
+        // visual order (measured in all three programs on 36 kinds, and with LibreOffice's stacked-non-stacked-mix-y-axis, Series 3, 2, 1 at the right).
+        bool Upward(ChartGroup group) => SeenUpward(group) && (!group.Stacked || (ChartModel.Val(element, "legendPos") ?? "r") is "r" or "l");
 
         var position = ChartModel.Val(element, "legendPos") ?? "r";
         var lineHeight = LineHeight(style);
@@ -3195,7 +3208,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         if (layout.Axis.OwnFormat == null && layout.Groups.Count > 0 && layout.Groups.All(g => g.PercentStacked))
             return "0%";
         // An axis without a format of its own takes that of the first value.
-        return layout.Axis.OwnFormat ?? layout.Groups.SelectMany(g => g.Series).FirstOrDefault()?.FormatAt(0) ?? layout.Axis.FormatCode;
+        return layout.Axis.OwnFormat ?? layout.Groups.Select(g => g.FormatAlong(layout.Axis)).FirstOrDefault(f => f != null) ?? layout.Axis.FormatCode;
     }
 
     /// <summary>The value ranges a group contributes to an axis (stacked groups contribute their sums).</summary>
@@ -4396,8 +4409,13 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             {
                 var period = Math.Max(2, (int)(ChartModel.Number(trendline, "period") ?? 2));
                 var points = new List<(double X, double Y)>();
+                // LibreOffice can put them above the middle of their values or the mean of their places, too.
+                var kind = ChartRemarks.Read(trendline, "moving");
                 for (var i = period - 1; i < data.Count; i++)
-                    points.Add((data[i].X, data.Skip(i - period + 1).Take(period).Average(p => p.Y)));
+                {
+                    var those = data.Skip(i - period + 1).Take(period).ToList();
+                    points.Add((kind switch { "central" => those[(period - 1) / 2].X, "averaged-abscissa" => those.Average(p => p.X), _ => data[i].X }, those.Average(p => p.Y)));
+                }
                 return points.Count < 2 ? null : new Trend(null, points, [], null);
             }
             case "poly":
@@ -4497,7 +4515,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     {
         if (trendline.Element(Ns.C + "name")?.Value is { Length: > 0 } name)
             return name;
-        return TrendName(ChartModel.Val(trendline, "trendlineType") ?? "linear", (int)(ChartModel.Number(trendline, "period") ?? 2), series.Name, culture.TwoLetterISOLanguageName == "de");
+        return TrendName(ChartModel.Val(trendline, "trendlineType") ?? "linear", (int)(ChartModel.Number(trendline, "period") ?? 2), series.Name, German);
     }
 
     /// <summary>The name Office gives a trendline (the German ones measured: vbaexcel3/11, Trends).</summary>
@@ -4513,6 +4531,26 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             _ => "Linear",
         };
         return $"{name} ({series})";
+    }
+
+    bool German => culture.TwoLetterISOLanguageName == "de";
+
+    /// <summary>The line at the mean of a series' values, which OpenDocument's charts can have; null for none.</summary>
+    internal static XElement? MeanLine(ChartSeries series) => ChartRemarks.Piece(series.Element, "mean");
+
+    /// <summary>What LibreOffice calls it in the legend.</summary>
+    internal static string MeanName(string series, bool german) => $"{(german ? "Mittelwert" : "Mean")} ({series})";
+
+    /// <summary>How it is drawn: like the series' own lines, unless it says more.</summary>
+    Outline MeanOutline(XElement mean, ChartGroup group, ChartSeries series)
+    {
+        var color = SeriesOutline(group, series) is { Visible: true, Fill: SolidFill line } ? line.Color
+            : PointFill(group, series, -1) is SolidFill fill ? fill.Color : AutoColor(series.Index);
+        var automatic = new XElement(Ns.A + "ln", new XAttribute("w", "9525"), new XElement(Ns.A + "solidFill", new XElement(Ns.A + "srgbClr", new XAttribute("val", color.ToHex().TrimStart('#')))));
+        var layers = new List<(XElement, ColorContext)> { (automatic, colors) };
+        if (mean.Element(Ns.C + "spPr")?.Element(Ns.A + "ln") is { } own)
+            layers.Add((own, colors));
+        return OutlineReader.Merge(layers)!;
     }
 
     /// <summary>
@@ -4532,6 +4570,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         return OutlineReader.Merge(layers)!;
     }
 
+    /// <summary>Where the words at the trend lines were drawn: by the number of the series and the line's place among its own.</summary>
+    readonly Dictionary<(int Series, int Line), Box> equations = [];
+
     /// <summary>
     /// The trendlines of a series, clipped to the plot area, with their equation and R² labels (see <see cref="TrendLabel"/>).
     /// </summary>
@@ -4539,6 +4580,13 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     {
         var svg = new StringBuilder();
         var data = DataPoints(group, series);
+        if (MeanLine(series) is { } mean && data.Count > 0)
+        {
+            // From one edge of the plot area to the other.
+            var (x, y) = frame.Point(data[0].X, data.Average(p => p.Y));
+            List<(double X, double Y)> line = group.Horizontal ? [(x, plot.Y), (x, plot.Bottom)] : [(plot.X, y), (plot.Right, y)];
+            svg.Append(Cut(plot)).Append(Effected(mean.Element(Ns.C + "spPr"), Polyline(line, MeanOutline(mean, group, series), closed: false), Around(Bounds(line)))).Append("</g>");
+        }
         var number = -1;
         foreach (var trendline in series.Element.Elements(Ns.C + "trendline"))
         {
@@ -4592,8 +4640,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 if (trend.At(last) is { } height && double.IsFinite(height))
                     end = frame.Point(last, height);
             }
-            var (said, box) = TrendLabel(label, new XElement(Ns.C + "rich", paragraphs), end, plot);
+            var (said, box) = TrendLabel(label, new XElement(Ns.C + "rich", paragraphs), end, plot, ChartRemarks.Read(label, "place") == "corner" ? (curve.Min(p => p.X), curve.Min(p => p.Y)) : null);
             dataLabels.Append(Mark(ChartPartKind.TrendlineLabel, said, box, plotOrder.GetValueOrDefault(series), number));
+            equations[(series.Index, number)] = box;
         }
         return svg.ToString();
     }
@@ -4629,13 +4678,16 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 "percentage" => (Math.Abs(value) * amount / 100 * part, Math.Abs(value) * amount / 100 * part),
                 "stdDev" => (amount * deviation, amount * deviation),
                 "stdErr" => (deviation / Math.Sqrt(all.Count), deviation / Math.Sqrt(all.Count)),
-                "cust" => ((ups.ElementAtOrDefault(i) ?? 0) * part, (downs.ElementAtOrDefault(i) ?? 0) * part),
+                "cust" => (Own(ups, i) * part, Own(downs, i) * part),
                 _ => (amount * part, amount * part),
             };
             if (kind == "stdDev")
                 center = mean;
             return (type is "both" or "minus" ? center - minus : center, center, type is "both" or "plus" ? center + plus : center);
         })];
+
+        // A single number goes for all points; of several each for its own (measured in Excel).
+        static double Own(List<double?> own, int point) => (own.Count == 1 ? own[0] : own.ElementAtOrDefault(point)) ?? 0;
     }
 
     /// <summary>
@@ -5166,21 +5218,26 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var cy = plot.Y + plot.H / 2;
         var (cx, r) = (left + diameter / 2, diameter / 2);
 
-        // The main pie: the combined slice centered towards the second plot (90°, clockwise from the top).
+        // The main pie: the combined slice centered towards the second plot (90°, clockwise from the top). One that goes against the
+        // clock begins at the upper edge of that slice, its second pie at the top and its bar at the foot (measured in LibreOffice).
+        var back = group.Backwards;
         var otherSweep = other / total * 360;
-        var angle = 90 + otherSweep / 2;
+        var angle = back ? 90 - otherSweep / 2 : 90 + otherSweep / 2;
         var beside = new List<PieText>();
         for (var i = 0; i < n; i++)
         {
             if (second.Contains(i) || series.Values[i] == null)
                 continue;
             var sweep = values[i] / total * 360;
+            if (back)
+                angle -= sweep;
             if (sweep > 0)
                 svg.Append(ShapePart(series, i, Around(SliceBounds(cx, cy, r, 0, angle, sweep)), PointFill(group, series, i), PointOutline(series, i), (f, o) => SlicePath(f, o, cx, cy, r, 0, angle, sweep)));
             // Its label as a pie's (see PieLabel).
             if (DataLabel(group, series, i) is { } spec)
                 PieLabel(spec, series, i, values[i], total, FlatSlice(cx, cy, r, angle, sweep), beside);
-            angle += sweep;
+            if (!back)
+                angle += sweep;
         }
         if (other > 0)
         {
@@ -5199,7 +5256,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         {
             var w = secondWidth * diameter;
             var y = cy - height / 2;
-            foreach (var i in second.OrderBy(i => i))
+            foreach (var i in second.OrderBy(i => back ? -i : i))
             {
                 var h = other > 0 ? values[i] / other * height : 0;
                 if (h > 0)
@@ -5222,16 +5279,19 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         else
         {
             var (cx2, r2) = (secondLeft + height / 2, height / 2);
-            var a = 90 + otherSweep / 2;
+            var a = back ? 0 : 90 + otherSweep / 2;
             var besideSecond = new List<PieText>();
             foreach (var i in second.OrderBy(i => i))
             {
                 var sweep = other > 0 ? values[i] / other * 360 : 0;
+                if (back)
+                    a -= sweep;
                 if (sweep > 0)
                     svg.Append(ShapePart(series, i, Around(SliceBounds(cx2, cy, r2, 0, a, sweep)), PointFill(group, series, i), PointOutline(series, i), (f, o) => SlicePath(f, o, cx2, cy, r2, 0, a, sweep)));
                 if (series.Values[i] != null && DataLabel(group, series, i) is { } spec)
                     PieLabel(spec, series, i, values[i], total, FlatSlice(cx2, cy, r2, a, sweep), besideSecond);
-                a += sweep;
+                if (!back)
+                    a += sweep;
             }
             DrawBeside(besideSecond);
             (top, bottom) = ((cx2, cy - r2), (cx2, cy + r2));

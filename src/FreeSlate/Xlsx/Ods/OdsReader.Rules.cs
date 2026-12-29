@@ -72,6 +72,7 @@ sealed partial class OdsReader
         }
         if (pivots.Count > 0)
             Pivots(book);
+        Charted(book);
         // Only now: a protected sheet takes nothing more.
         for (var i = 0; i < sheets.Count && i < book.Sheets.Count; i++)
         {

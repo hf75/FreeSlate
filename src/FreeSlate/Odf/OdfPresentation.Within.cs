@@ -40,7 +40,8 @@ sealed partial class OdfPresentation
     public IEnumerable<XElement> Shapes(XElement element, string part, bool master, XElement? click) => Shape(element, On(part, master), click);
 
     /// <summary>What names a shape (p:cNvPr).</summary>
-    public XElement Named(XElement shape, string part, bool master, string usual, XElement? click) => Named(shape, On(part, master), usual, click);
+    /// <param name="leads">What a click on an address does, for the areas of a picture.</param>
+    public XElement Named(XElement shape, string part, bool master, string usual, XElement? click, Func<string, XElement?> leads) => Named(shape, On(part, master), usual, click, leads);
 
     /// <summary>How a shape looks: its style's graphic properties.</summary>
     public OdfLook Look(XElement shape, bool master) => LookOf(shape, master);

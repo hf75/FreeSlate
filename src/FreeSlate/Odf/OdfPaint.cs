@@ -11,6 +11,9 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
 {
     static readonly XNamespace A = Ns.A, R = Ns.R;
 
+    /// <summary>The color of lines that name none.</summary>
+    public string Ink { get; init; } = document.ByOffice ? "000000" : "3465a4";
+
     /// <summary>A color of DrawingML with its opacity, a share of one.</summary>
     public static XElement Color(string rgb, double opacity = 1) =>
         new(A + "srgbClr", new XAttribute("val", rgb), opacity < 0.9995 ? new XElement(A + "alpha", new XAttribute("val", Thousandths(Math.Clamp(opacity, 0, 1)))) : null);
@@ -281,7 +284,7 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
         }
         if (cap != null)
             line.Add(new XAttribute("cap", cap));
-        line.Add(new XElement(A + "solidFill", Color(OdfUnits.Color(look[OdfNs.Svg + "stroke-color"]) ?? (document.ByOffice ? "000000" : "3465a4"), Share(look[OdfNs.Svg + "stroke-opacity"], 1))));
+        line.Add(new XElement(A + "solidFill", Color(OdfUnits.Color(look[OdfNs.Svg + "stroke-color"]) ?? Ink, Share(look[OdfNs.Svg + "stroke-opacity"], 1))));
         line.Add(dashes ?? new XElement(A + "prstDash", new XAttribute("val", "solid")));
         line.Add(look[Draw("stroke-linejoin")] switch
         {

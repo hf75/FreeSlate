@@ -22,12 +22,18 @@ static class ChartValues
 
     /// <summary>Fills the caches of the references of a chart part that name cells of the workbook.</summary>
     /// <param name="sheet">The sheet the chart lies on, whose names a reference may use.</param>
-    public static void Fill(XDocument chart, Worksheet sheet)
+    /// <param name="all">Whether hidden cells count too, for one that wants to know what the chart has rather than what it shows.</param>
+    public static void Fill(XDocument chart, Worksheet sheet, bool all = false)
     {
         // A pivot chart shows its pivot table's values, which the caches keep (poi's WithChartSheet).
         if (chart.Root is not { } root || root.Element(C + "pivotSource") != null)
             return;
-        var visibleOnly = root.Element(C + "chart")?.Element(C + "plotVisOnly") is not { } only || only.Attribute("val")?.Value is not ("0" or "false");
+        var visibleOnly = !all && (root.Element(C + "chart")?.Element(C + "plotVisOnly") is not { } only || only.Attribute("val")?.Value is not ("0" or "false"));
+        // A series of a hidden column or row is no part of the chart, unless all are such.
+        var series = visibleOnly ? root.Descendants(C + "ser").ToList() : [];
+        var unseen = series.Where(s => (s.Element(C + "val") ?? s.Element(C + "yVal"))?.Descendants(C + "f").FirstOrDefault()?.Value is { } values && ChartCells.Of(sheet, values) is { IsHidden: true }).ToList();
+        if (unseen.Count < series.Count)
+            unseen.ForEach(s => s.AddAnnotation(new Pptx.Charts.Unseen()));
         foreach (var source in root.Descendants().Where(e => e.Name == C + "numRef" || e.Name == C + "strRef").ToList())
         {
             if (source.Element(C + "f") is not { } formula || Referenced(sheet, formula.Value, visibleOnly) is not { } cells)
@@ -95,13 +101,22 @@ static class ChartValues
     }
 
     /// <summary>
-    /// A cache of numbers: the first cell's number format, a point for each cell with a value. A text counts as zero
+    /// A cache of numbers: the first cell's number format, a point for each cell with a value, which says its own format where
+    /// that is another one, since labels, names and the table beneath a chart show it (measured). A text counts as zero
     /// and so does an error other than #N/A, an entity and a picture, as Excel plots them, TRUE as one; an empty cell and
     /// #N/A give no point.
     /// </summary>
     static XElement Numbers(List<(Worksheet Sheet, int Row, int Column)> cells)
     {
-        var format = cells.Count > 0 ? cells[0].Sheet.Style(cells[0].Row, cells[0].Column).NumberFormatCode : "General";
+        var codes = new Dictionary<int, string>();
+        string Code((Worksheet Sheet, int Row, int Column) cell)
+        {
+            var style = cell.Sheet.StyleIndex(cell.Row, cell.Column);
+            if (!codes.TryGetValue(style, out var code))
+                codes[style] = code = cell.Sheet.Style(cell.Row, cell.Column).NumberFormatCode;
+            return code;
+        }
+        var format = cells.Count > 0 ? Code(cells[0]) : "General";
         var cache = new XElement(C + "numCache", new XElement(C + "formatCode", format), new XElement(C + "ptCount", new XAttribute("val", cells.Count)));
         for (var k = 0; k < cells.Count; k++)
         {
@@ -114,8 +129,12 @@ static class ChartValues
                 ValueKind.Error when value.Error == CellError.NotAvailable => null,
                 _ => 0,
             };
-            if (number is { } plotted)
-                cache.Add(Point(k, plotted.ToString("R", CultureInfo.InvariantCulture)));
+            if (number is not { } plotted)
+                continue;
+            var point = Point(k, plotted.ToString("R", CultureInfo.InvariantCulture));
+            if (Code(cells[k]) is var own && own != format)
+                point.SetAttributeValue("formatCode", own);
+            cache.Add(point);
         }
         return cache;
     }

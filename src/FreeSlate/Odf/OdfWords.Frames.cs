@@ -745,10 +745,11 @@ sealed partial class OdfWords
         var stood = anchor == "as-char";
         var framed = place.Framed > 0 && !stood && (Shows(frame) == "image" && look[Style("wrap")] != "run-through" || Shows(frame) is "object" or "object-ole" && !Charted(frame));
         var inline = stood || framed || place.Part is Footnotes or Endnotes or Comments;
-        var click = link is { Length: > 0 } ? new XElement(A + "hlinkClick", new XAttribute(R + "id", parts.Relate(place.Part, "hyperlink", Aim(link) is var (name, kind) ? "#" + MarkName(kind.Length == 0 ? name : link) : link.StartsWith("../", StringComparison.Ordinal) ? link[3..] : link, external: true))) : null;
+        XElement Leads(string to) => new(A + "hlinkClick", new XAttribute(R + "id", parts.Relate(place.Part, "hyperlink", Aim(to) is var (name, kind) ? "#" + MarkName(kind.Length == 0 ? name : to) : to.StartsWith("../", StringComparison.Ordinal) ? to[3..] : to, external: true)));
+        var click = link is { Length: > 0 } ? Leads(link) : null;
         XElement Named(string usual)
         {
-            var said = shapes.Named(frame, place.Part, place.Master, usual, click);
+            var said = shapes.Named(frame, place.Part, place.Master, usual, click, Leads);
             var result = new XElement(Wp + "docPr", said.Attributes(), said.Elements());
             drawings++;
             return result;

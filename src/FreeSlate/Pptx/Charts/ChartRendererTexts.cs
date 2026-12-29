@@ -362,7 +362,8 @@ public sealed partial class ChartRenderer
     /// bottom; it stays in the chart also where it was moved (measured with the frames of labels at the ends of the plot area
     /// and of long ones).
     /// </summary>
-    (string Markup, Box Box) TrendLabel(XElement? label, XElement words, (double X, double Y) end, Box plot)
+    /// <param name="corner">Where its own upper left corner stands; null for its usual place.</param>
+    (string Markup, Box Box) TrendLabel(XElement? label, XElement words, (double X, double Y) end, Box plot, (double X, double Y)? corner = null)
     {
         var (rich, txPr) = (label?.Element(Ns.C + "tx")?.Element(Ns.C + "rich"), label?.Element(Ns.C + "txPr"));
         List<XElement?> Under(XElement? own) => Layers(own, "trendlineLabel", new XElement(Ns.A + "defRPr", new XAttribute("sz", "1000")));
@@ -370,7 +371,7 @@ public sealed partial class ChartRenderer
         var block = Boxed((rich ?? txPr)?.Element(Ns.A + "bodyPr"), 0, plot.W, plot.H, sides, (room, wrap) => rich != null ? OwnText(rich, txPr, Under, room, wrap)
             : (text.ChartRich(words, Under(DefRPr(txPr)), room, wrap), text.ChartStyle(Under(DefRPr(txPr)))));
         var (w, h) = block.Bounds;
-        var box = InChart(Shifted(label, new Box(end.X - TrendLabelGap - w, Math.Max(plot.Y + TrendLabelGap, Math.Min(end.Y - h / 2, plot.Bottom - h)), w, h)));
+        var box = InChart(Shifted(label, corner is { } at ? new Box(at.X, at.Y, w, h) : new Box(end.X - TrendLabelGap - w, Math.Max(plot.Y + TrendLabelGap, Math.Min(end.Y - h / 2, plot.Bottom - h)), w, h)));
         return (Draw(block, box.X + w / 2, box.Y + h / 2, label?.Element(Ns.C + "spPr")), box);
     }
 
@@ -402,9 +403,10 @@ public sealed partial class ChartRenderer
         var words = rich != null ? "" : DisplayUnitText(axis);
         if (rich == null && words.Length == 0)
             return null;
-        List<XElement?> Under(XElement? own) => Layers(own, "axisTitle", LegacyText("title", 10));
-        return OwnBlock(rich, words, txPr, Under, axis.Horizontal ? 0 : -90, wide, high);
+        return OwnBlock(rich, words, txPr, UnitLayers, axis.Horizontal ? 0 : -90, wide, high);
     }
+
+    List<XElement?> UnitLayers(XElement? own) => Layers(own, "axisTitle", LegacyText("title", 10));
 
     /// <summary>
     /// The label of an axis's unit beyond its labels, at the end of the plot area where they are highest: at the top beside it, at

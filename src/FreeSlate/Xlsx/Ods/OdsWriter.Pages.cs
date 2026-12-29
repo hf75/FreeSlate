@@ -12,13 +12,27 @@ sealed partial class OdsWriter
     readonly Markup layouts = Markup.Piece(), masters = Markup.Piece(), pageTexts = Markup.Piece();
     readonly Dictionary<string, string> pages = new(StringComparer.Ordinal), pageStyles = new(StringComparer.Ordinal);
 
+    /// <summary>The paper of a sheet as it lies before the reader, in millimetres.</summary>
+    (double Width, double Height) Sides(Worksheet sheet)
+    {
+        var setup = sheet.PageSetup;
+        var paper = (sheet.HasCells ? PrintSettings.Read(sheet).PaperMillimetres : null) ?? Paper.Size(setup.PaperSize == 0 ? culturePaper : setup.PaperSize);
+        return setup.Orientation == PageOrientation.Landscape ? (paper.Height, paper.Width) : paper;
+    }
+
+    /// <summary>What a page of a sheet has room for between its margins, in points.</summary>
+    (double Width, double Height) Room(Worksheet sheet)
+    {
+        var ((width, height), margins) = (Sides(sheet), sheet.PageSetup.Margins);
+        return (width * 72 / 25.4 - (margins.Left + margins.Right) * 72, height * 72 / 25.4 - (margins.Top + margins.Bottom) * 72);
+    }
+
     /// <summary>The master page a sheet prints on.</summary>
     string Page(Worksheet sheet)
     {
         var setup = sheet.PageSetup;
-        var paper = sheet.HasCells ? PrintSettings.Read(sheet).PaperMillimetres ?? Paper.Size(setup.PaperSize == 0 ? culturePaper : setup.PaperSize) : Paper.Size(setup.PaperSize == 0 ? culturePaper : setup.PaperSize);
         var landscape = setup.Orientation == PageOrientation.Landscape;
-        var (width, height) = landscape ? (paper.Height, paper.Width) : paper;
+        var (width, height) = Sides(sheet);
         static string Millimetres(double value) => value.ToString("0.##", CultureInfo.InvariantCulture) + "mm";
         static string Inches(double value) => value.ToString("0.####", CultureInfo.InvariantCulture) + "in";
         var margins = setup.Margins;
@@ -29,7 +43,10 @@ sealed partial class OdsWriter
             .Attr("fo:margin-top", Inches(Math.Min(margins.Header, margins.Top))).Attr("fo:margin-bottom", Inches(Math.Min(margins.Footer, margins.Bottom)))
             .Attr("fo:margin-left", Inches(margins.Left)).Attr("fo:margin-right", Inches(margins.Right)).Attr("style:print-orientation", landscape ? "landscape" : "portrait")
             .Attr("style:print-page-order", setup.OverThenDown ? "ltr" : "ttb").Attr("style:first-page-number", setup.FirstPageNumber?.ToString(CultureInfo.InvariantCulture) ?? "continue");
-        if (setup.Fit is { } fit)
+        // The one object of a sheet without cells prints on one page.
+        if (!sheet.HasCells)
+            layout.Attr("style:scale-to-pages", 1).Attr("style:scale-to-X", 1).Attr("style:scale-to-Y", 1);
+        else if (setup.Fit is { } fit)
         {
             if (fit is { Wide: > 0, High: > 0 } && fit.Wide * fit.High == 1)
                 layout.Attr("style:scale-to-pages", 1);

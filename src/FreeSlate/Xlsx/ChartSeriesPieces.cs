@@ -21,6 +21,31 @@ public enum ColumnShape
 
 public sealed partial class ChartSeries
 {
+    // --- The mean ------------------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Whether a line across the plot shows the mean of the values, as LibreOffice draws it. OpenDocument has a word for it. Excel has no such line:
+    /// it passes over the note of it that its own formats keep, and drops that when it saves the workbook.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">This kind of chart has no lines that are calculated from its values.</exception>
+    public bool ShowsMean
+    {
+        get => Pptx.Charts.ChartRemarks.Piece(Element, "mean") != null;
+        set
+        {
+            if (value == ShowsMean)
+                return;
+            if (value)
+                Measured(true);
+            chart.Change(() => Pptx.Charts.ChartRemarks.Put(Element, "mean", value ? [new XElement(C + "spPr")] : null));
+        }
+    }
+
+    /// <summary>The look of the line that shows the mean of the values.</summary>
+    public ShapeLook MeanLook => ShowsMean
+        ? new(() => Pptx.Charts.ChartRemarks.Piece(Element, "mean") ?? throw new InvalidOperationException("The series does not show its mean."), "spPr", c => chart.Change(c), 9525, ["spPr"])
+        : throw new InvalidOperationException("The series does not show its mean.");
+
     // --- Trend lines ----------------------------------------------------------------------------------------------------
 
     static readonly string[] TrendPieces = ["name", "spPr", "trendlineType", "order", "period", "forward", "backward", "intercept", "dispRSqr", "dispEq", "trendlineLbl", "extLst"];

@@ -38,13 +38,15 @@ public sealed class OdsChartSteps : SmallSteps
         {
             var charts = book.Sheets[0].Charts.ToList();
             Is("charts", fills.Length + 1, charts.Count);
+            // OpenDocument has angles as they are drawn: Office's go with the sides of the chart, 200 by 150 points here.
+            string[] drawn = [Told(fills[0]), Told(fills[1]).Replace("at 30:", $"at {37.59:0.##}:", StringComparison.Ordinal), Told(fills[2]), Told(fills[3]).Replace("at 135:", $"at {126.87:0.##}:", StringComparison.Ordinal), "at 90: 0 0000FF 1 FF0000", Told(fills[5])];
             for (var i = 0; i < fills.Length; i++)
-                Is($"gradient {i + 1}", Told(fills[i]), Told(charts[i].Look.Gradient));
+                Is($"gradient {i + 1}", drawn[i], Told(charts[i].Look.Gradient));
             var last = charts[^1];
             Is("title", "Chart Title", last.Title);
             Is("seen through", (0.7, 0x0000FFu), (Math.Round(last.Look.Transparency, 2), last.Look.Fill!.Value.Argb & 0xFFFFFF));
-            // OpenDocument has no patterns: the color one has from afar stands for it.
-            Is("pattern", 0xFE7F7Fu, (last.Series[0].Look.Fill?.Argb ?? 0) & 0xFFFFFF);
+            // A pattern is a small picture that is laid side by side, and comes back as what it was.
+            Is("pattern", (ShapePattern.WideDiagonalUp, 0xFF0000u, 0xFFFFFFu), last.Series[0].Look.Pattern is { } pattern ? (pattern.Pattern, (pattern.Foreground?.Argb ?? 0) & 0xFFFFFF, (pattern.Background?.Argb ?? 0) & 0xFFFFFF) : default);
             Is("gradient of a series", Told(fills[2]), Told(last.Series[1].Look.Gradient));
         }
         MadeUp(folder);

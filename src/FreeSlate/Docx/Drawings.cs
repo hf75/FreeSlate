@@ -1176,6 +1176,13 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
         // Word keeps a picture's hyperlink on wp:docPr (catalog: drawing.inline): the picture links there.
         if (own != null && docPr?.Element(Ns.A + "hlinkClick") is { } link && element.Element(Ns.A + "hlinkClick") == null)
             element.AddFirst(new XElement(link));
+        // And with it the parts of a picture that lead somewhere.
+        if (own != null && Pptx.PictureAreas.Of(docPr).ToList() is { Count: > 0 } areas && !Pptx.PictureAreas.Of(element).Any())
+        {
+            if (element.Element(Ns.A + "extLst") is not { } more)
+                element.Add(more = new XElement(Ns.A + "extLst"));
+            more.Add(Pptx.PictureAreas.Extension(areas.Select(a => new XElement(a))));
+        }
         return element;
     }
 

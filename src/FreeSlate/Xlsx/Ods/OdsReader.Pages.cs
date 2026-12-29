@@ -24,7 +24,8 @@ sealed partial class OdsReader
         var printed = (Said(OdsNs.XStyle, "print") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var centered = Said(OdsNs.XStyle, "table-centering");
         PageFit? fit = null;
-        if (Whole(Said(OdsNs.XStyle, "scale-to-X")) is var across && Whole(Said(OdsNs.XStyle, "scale-to-Y")) is var down && (across > 0 || down > 0))
+        // Files of the version before write the two in LibreOffice's own namespace.
+        if (Whole(Said(OdsNs.XStyle, "scale-to-X") ?? Said(OdsNs.XLoext, "scale-to-X")) is var across && Whole(Said(OdsNs.XStyle, "scale-to-Y") ?? Said(OdsNs.XLoext, "scale-to-Y")) is var down && (across > 0 || down > 0))
             fit = new PageFit(across ?? 0, down ?? 0);
         else if (Whole(Said(OdsNs.XStyle, "scale-to-pages")) is > 0 and var pages)
             fit = new PageFit(1, pages);

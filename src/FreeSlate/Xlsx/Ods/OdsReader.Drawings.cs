@@ -57,18 +57,9 @@ sealed partial class OdsReader
         switch (kind)
         {
             // A chart shows the sheet's cells, and can do so in no group: what is in one with it stands by itself.
-            case "g" or "a" when element.Descendants(OdsNs.XDraw + "object").Any(o => Charted(o) != null):
+            case "g" or "a" when element.Descendants(OdsNs.XDraw + "object").Any(Charted):
                 foreach (var part in element.Elements())
                     Draw(sheet, part, left, top, fastened);
-                break;
-            case "frame" when Chart(sheet, element, left, top) is { } chart:
-                numbering = null;
-                Made(chart, element);
-                if ((string?)element.Attribute(OdsNs.XDraw + "name") is { Length: > 0 } name)
-                    chart.Name = name;
-                if ((element.Element(OdsNs.XSvg + "desc")?.Value ?? element.Element(OdsNs.XSvg + "title")?.Value) is { Length: > 0 } words)
-                    chart.Description = words;
-                chart.Placement = Placement(element, fastened);
                 break;
             case "control" when Controlled(sheet, element, left, top, fastened):
                 numbering = null;
@@ -83,25 +74,13 @@ sealed partial class OdsReader
     static DrawingPlacement Placement(XElement element, bool fastened) =>
         !fastened ? DrawingPlacement.Fixed : element.Attribute(OdsNs.XTable + "end-cell-address") != null ? DrawingPlacement.MoveAndSize : DrawingPlacement.Move;
 
-    /// <summary>The content of an object that is a chart, and its styles; null for another one.</summary>
-    (XElement Content, byte[]? Styles)? Charted(XElement held)
+    /// <summary>Whether an object is a chart.</summary>
+    bool Charted(XElement held)
     {
         var folder = ((string?)held.Attribute(OdsNs.XLinkNs + "href") ?? "").TrimEnd('/');
         if (folder.StartsWith("./", StringComparison.Ordinal))
             folder = folder[2..];
-        return folder.Length > 0 && package.TryRead(folder + "/content.xml") is { Length: > 0 } bytes && OdfPackage.Xml(bytes).Root is { } content && OdsChartReader.Of(content) != null
-            ? (content, package.TryRead(folder + "/styles.xml")) : null;
-    }
-
-    SheetDrawing? Chart(Worksheet sheet, XElement frame, double left, double top)
-    {
-        double Length(string name) => OdsUnits.Points((string?)frame.Attribute(OdsNs.XSvg + name)) ?? 0;
-        foreach (var held in frame.Elements(OdsNs.XDraw + "object"))
-        {
-            if (Charted(held) is var (content, looks)
-                && OdsChartReader.Add(sheet, content, looks, (Math.Max(0, left + Length("x")), Math.Max(0, top + Length("y")), Length("width"), Length("height")), renamed, ByExcel) is { } chart)
-                return chart.Drawing;
-        }
-        return null;
+        return folder.Length > 0 && package.TryRead(folder + "/content.xml") is { Length: > 0 } bytes
+            && OdfPackage.Xml(bytes).Root?.Element(OdsNs.XOffice + "body")?.Element(OdsNs.XOffice + "chart")?.Element(OdfNs.Chart + "chart") != null;
     }
 }

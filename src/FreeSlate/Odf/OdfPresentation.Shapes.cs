@@ -68,7 +68,7 @@ sealed partial class OdfPresentation
     }
 
     /// <summary>A shape's number, name, description and what a click on it does (p:cNvPr).</summary>
-    XElement Named(XElement shape, Sheet sheet, string usual, XElement? click)
+    XElement Named(XElement shape, Sheet sheet, string usual, XElement? click, Func<string, XElement?>? leads = null)
     {
         var (first, second) = ((string?)shape.Attribute(OdfNs.Xml + "id"), Said(shape, "id"));
         var id = (first ?? second) is { } name ? sheet.Numbered(name) : sheet.Next();
@@ -96,6 +96,20 @@ sealed partial class OdfPresentation
         {
             XNamespace adec = "http://schemas.microsoft.com/office/drawing/2017/decorative";
             result.Add(new XElement(A + "extLst", new XElement(A + "ext", new XAttribute("uri", "{C183D7F6-B498-43B3-948B-1728B52AA6E4}"), new XElement(adec + "decorative", new XAttribute(XNamespace.Xmlns + "adec", adec.NamespaceName), new XAttribute("val", 1)))));
+        }
+        // In a text its own name for the picture has them (wp:docPr), but for one in a group.
+        if (shape.Element(OdfNs.Draw + "image-map") != null && (!silent || leads != null || shape.Parent?.Name == OdfNs.Draw + "g"))
+        {
+            // The picture's own size, that of its frame where it cannot be read.
+            var size = shape.Elements(OdfNs.Draw + "image").Select(document.Bytes).FirstOrDefault(b => b is { Length: > 0 }) is { } bytes && OdfPictures.Size(OdfPictures.Shown(bytes)) is { Width: > 0, Height: > 0 } own3
+                ? own3 : (OdfUnits.Points((string?)shape.Attribute(OdfNs.Svg + "width")) ?? 0, OdfUnits.Points((string?)shape.Attribute(OdfNs.Svg + "height")) ?? 0);
+            if (OdfAreas.Read(shape, size, leads ?? (href => Click(sheet.Part, href))) is { } areas)
+            {
+                if (result.Element(A + "extLst") is { } more)
+                    more.Add(areas);
+                else
+                    result.Add(new XElement(A + "extLst", areas));
+            }
         }
         return result;
     }

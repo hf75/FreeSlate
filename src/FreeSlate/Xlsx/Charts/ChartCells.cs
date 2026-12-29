@@ -140,6 +140,9 @@ sealed class ChartCells
     public bool Hides(bool down, int line = 0) =>
         areas.TrueForAll(a => a.Values == null && (down ? HidesColumn(a.Sheet, a.Range.Column + line) : HidesRow(a.Sheet, a.Range.Row + line)));
 
+    /// <summary>Whether the column or row the cells lie in is hidden: one of several cells that are hidden leaves the others.</summary>
+    public bool IsHidden => Down is { } down ? Hides(down) : Hides(true) || Hides(false);
+
     static bool HidesColumn(Worksheet sheet, int column) => sheet.ColumnPixels(column) == 0;
 
     static bool HidesRow(Worksheet sheet, int row) => sheet.Cells.Row(row) is { } stored ? (stored.Flags & RowFlags.Hidden) != 0 : sheet.Cells.HidesNew;

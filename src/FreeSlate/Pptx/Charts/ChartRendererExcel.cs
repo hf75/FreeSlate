@@ -469,6 +469,8 @@ public sealed partial class ChartRenderer
     /// <summary>The lines of a text at most as wide as the room, but at least one letter each.</summary>
     static List<string> ExcelLines(string text, TextStyle style, double room)
     {
+        if (text.Length == 0)
+            return [text];
         var letter = text.Distinct().Max(c => Width(c.ToString(), style));
         var lines = WrapCharacters(text, style, Math.Max(room, letter + 0.01));
         return lines.Count == 0 ? [text] : lines;

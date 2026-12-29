@@ -306,14 +306,36 @@ static class OdsNumberFormats
     {
         if (text.Length == 0)
             return;
-        if (text == "%" && kind == "percentage")
+        if (kind == "percentage" && text.IndexOf('%', StringComparison.Ordinal) is >= 0 and var sign && !Percents(code))
+        {
+            // " %" in languages that put a space before the sign.
+            if (text[..sign] == " ")
+                code.Append(' ');
+            else
+                Literal(code, text[..sign], "");
             code.Append('%');
+            Literal(code, text[(sign + 1)..], "");
+        }
         else if (text == "-" && kind is "date" or "time")
             code.Append("\\-");
         else if (text == "/" && kind is "date" or "time")
             code.Append('/');
         else
             code.Append('"').Append(text.Replace("\"", "\"\\\"\"", StringComparison.Ordinal)).Append('"');
+    }
+
+    /// <summary>Whether the section a code ends with has a percent sign that is none of its texts.</summary>
+    static bool Percents(StringBuilder code)
+    {
+        var (quoted, found) = (false, false);
+        for (var i = 0; i < code.Length; i++)
+        {
+            if (code[i] == '"')
+                quoted = !quoted;
+            else if (!quoted)
+                found = code[i] == '%' || found && code[i] != ';';
+        }
+        return found;
     }
 
     /// <summary>The name of a section's color in a code where it is one of Excel's names; black and the others are left out (measured).</summary>

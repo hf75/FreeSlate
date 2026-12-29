@@ -378,9 +378,10 @@ public sealed partial class ChartRenderer
             // Surfaces are ⌊(categories + series − 1) / 2⌋ category widths high (measured on 16 grids of 2 to 8
             // categories and 2 to 5 series, in perspective and with right-angle axes), areas in rows with their categories
             // on the edges, too (measured in Excel on 64 of two to nine series).
-            var rowWidths = Math.Floor((points + nSer - (frame.Between ? 0 : 1)) / 2.0);
+            // One category alone has a width all the same.
+            var rowWidths = Math.Max(1, Math.Floor((points + nSer - (frame.Between ? 0 : 1)) / 2.0));
             if (columns)
-                (frame.W, frame.H) = (1, rows ? ratio * rowWidths / points : frame.Between ? ratio : ratio * (nCat - 1) * c);
+                (frame.W, frame.H) = (1, rows ? ratio * rowWidths / points : frame.Between ? ratio : ratio * Math.Max(1, nCat - 1) * c);
             else
                 (frame.W, frame.H) = (1 / Math.Max(1e-9, ratio), 1);
             var unit = Math.Min(frame.W, frame.H);

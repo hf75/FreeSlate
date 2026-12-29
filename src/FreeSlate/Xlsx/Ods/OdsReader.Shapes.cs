@@ -3,6 +3,7 @@ using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Odf;
 using FreeSlate.Opc;
+using FreeSlate.Xlsx.Drawings;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.IO;
 using FreeSlate.Xlsx.Objects;
@@ -31,16 +32,13 @@ sealed partial class OdsReader
     readonly Dictionary<string, string> numbers = new(StringComparer.Ordinal);
 
     /// <summary>What reads the shapes, once there are some.</summary>
-    OdfPresentation Shapes
+    OdfPresentation Shapes(Workbook book)
     {
-        get
-        {
-            if (shapes != null)
-                return shapes;
-            var all = sheets.SelectMany(s => s.Rows.SelectMany(r => r.Cells).SelectMany(c => c.Shapes ?? []).Concat(s.Shapes?.Elements() ?? []));
-            var document = OdfDocument.Around(package, looks, commonLooks, package.Beside("meta.xml"), all.Concat(forms));
-            return shapes = OdfPresentation.Beside(document, made, "/xl", place => OdsReferences.ToExcel(Uri.UnescapeDataString(place.TrimStart('#')), renamed) is { } to ? "#" + to : null, marks != null);
-        }
+        if (shapes != null)
+            return shapes;
+        var all = sheets.SelectMany(s => s.Rows.SelectMany(r => r.Cells).SelectMany(c => c.Shapes ?? []).Concat(s.Shapes?.Elements() ?? []));
+        var document = OdfDocument.Around(package, looks, commonLooks, package.Beside("meta.xml"), all.Concat(forms));
+        return shapes = OdfPresentation.Beside(document, made, "/xl", place => OdsReferences.ToExcel(Uri.UnescapeDataString(place.TrimStart('#')), renamed) is { } to ? "#" + to : null, marks != null, new ChartSheets(book, renamed));
     }
 
     /// <summary>Takes in what of the file the drawings are made of, where that is asked for.</summary>
@@ -81,7 +79,7 @@ sealed partial class OdsReader
     {
         // A link stands round what it leads away from.
         var stands = element.Name == OdsNs.XDraw + "a" && element.Elements().FirstOrDefault() is { } linked ? linked : element;
-        foreach (var (shape, _) in Shapes.Loose(Drawn, [element]))
+        foreach (var (shape, _) in Shapes(sheet.Workbook).Loose(Drawn, [element]))
         {
             if (Embedded(sheet, shape, left, top) is { } embedded)
             {
@@ -99,7 +97,7 @@ sealed partial class OdsReader
             // Its box is anchored before it is turned.
             transform.SetAttributeValue("rot", null);
             var (x, y) = (left + frame.X / OdfUnits.EmuPerPoint, top + frame.Y / OdfUnits.EmuPerPoint);
-            var put = sheet.AddMade(object_.Name.LocalName switch { "grpSp" => "Group", "cxnSp" => "Line", "pic" => "Picture", _ => "Shape" }, Math.Max(0, x), Math.Max(0, y),
+            var put = sheet.AddMade(object_.Name.LocalName switch { "grpSp" => "Group", "cxnSp" => "Line", "pic" => "Picture", "graphicFrame" => ObjectNames.Chart(sheet.Workbook.Culture), _ => "Shape" }, Math.Max(0, x), Math.Max(0, y),
                 frame.Width / OdfUnits.EmuPerPoint, frame.Height / OdfUnits.EmuPerPoint, (part, id, name) => Settled(sheet, keeps, (string?)stands.Attribute(OdsNs.XDraw + "name"), part, id, name), Numbers(sheet));
             put.Turn(x, y, frame.Turn);
             put.Placement = Placement(stands, fastened);

@@ -965,6 +965,16 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         drawn.AddRange(content);
         List<SceneItem> Linking(List<SceneItem> linked) => shapeLink != null ? [new WrappedItem(Links.Open(shapeLink), linked, "</a>")] : linked;
         var canvas = Linking(drawn);
+        // The parts of a picture that lead somewhere of their own lie over it, the first one on top.
+        if (shape.Name.LocalName == "pic" && !copied)
+        {
+            foreach (var area in PictureAreas.Of(NonVisual(shape)).Reverse())
+            {
+                if ((string?)area.Attribute("off") != "1" && Links.Resolve(area.Element(Ns.A + "hlinkClick"), part, slide.Presentation) is { } leads)
+                    canvas.Add(new WrappedItem(Links.Open(leads with { Tooltip = (string?)area.Attribute("title") ?? (string?)area.Attribute("descr") ?? leads.Tooltip }),
+                        [new ShapePathItem(PictureAreas.Path(area, pw, ph), new NoFill(), null, " fill=\"transparent\"")], "</a>"));
+            }
+        }
         var over = new StringBuilder();
         var missing = shape.Name.LocalName == "pic" ? MissingPicture(shape, part, pw, ph, Grid(slideMatrix)) : null;
         if (shape.Name.LocalName == "pic" && !copied)

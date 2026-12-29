@@ -315,7 +315,7 @@ sealed partial class OdfShapeWriter
         // The shapes on it are written into its own document, before the chart is worked out: both take the letters of the same page.
         List<XElement>? Shapes(OdfOutput inner) => sheet.Renderer.OnChart(part, box.W, box.H, (shapes, drawing) =>
             new OdfShapeWriter(inner, context) { SlideName = SlideName, Even = Even }.Shapes(shapes, new Sheet(sheet.Renderer, sheet.Slide, drawing, Held: false, Prefix: null)));
-        var bytes = sheet.Renderer.Said(part, width, height, looks => OdfChartWriter.Write(looks, context.Culture, output.Depth + 1, Shapes));
+        var bytes = sheet.Renderer.Said(part, width, height, looks => OdfChartWriter.Write(looks, context.Culture, output.Depth + 1, Shapes, sheets: sheet.Cells));
         return bytes == null ? null : Named(new XElement(Draw("frame"), Styled(frame, empty: false, new XElement(OdfNs.Style + "graphic-properties", new XAttribute(Draw("fill"), "none"), new XAttribute(Draw("stroke"), "none"))),
             Place(box, 0), new XElement(Draw("object"), OdfOutput.Link(output.Document(bytes)))), frame, first: false);
     }

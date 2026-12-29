@@ -256,8 +256,12 @@ sealed class OdfOutput(string mediaType, int depth = 0, string prefix = "")
         // Some words begin with a prefix too, and mean nothing to LibreOffice where it is not declared: the names of settings, controls and languages, formulas.
         var spoken = root.DescendantsAndSelf().Attributes().Where(a => Qualified.Contains(a.Name)).Select(a => a.Value.IndexOf(':') is > 0 and < 9 and var colon ? a.Value[..colon] : "").ToHashSet(StringComparer.Ordinal);
         root.Add(OdfNs.Usual.Where(u => used.Contains(u.Name) || spoken.Contains(u.Prefix)).Select(u => new XAttribute(XNamespace.Xmlns + u.Prefix, u.Name.NamespaceName)));
-        if (used.Contains(Ns.A))
-            root.Add(new XAttribute(XNamespace.Xmlns + "drawingml", Ns.A.NamespaceName));
+        // What OpenDocument has no words for stands in those of Office and in this engine's own.
+        foreach (var (prefix, space) in new (string, XNamespace)[] { ("drawingml", Ns.A), ("c", Ns.C), ("w", Docx.Wml.W), ("fs", Docx.Wml.Own) })
+        {
+            if (used.Contains(space))
+                root.Add(new XAttribute(XNamespace.Xmlns + prefix, space.NamespaceName));
+        }
         root.SetAttributeValue(OdfNs.Office + "version", OdfPackageWriter.Version);
         return root;
     }

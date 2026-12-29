@@ -107,25 +107,25 @@ sealed partial class ChartRenderer
             if (total <= 0)
                 continue;
             var combined = other / total * 360;
-            var (angle, below, top) = (90 + combined / 2, 90 + combined / 2, main.Y - beside.High / 2);
+            var (angle, below, top) = group.Backwards ? (90 - combined / 2, 0, main.Y + beside.High / 2) : (90 + combined / 2, 90 + combined / 2, main.Y - beside.High / 2);
             for (var i = 0; i < values.Count; i++)
             {
                 if (!second.Contains(i))
-                {
-                    told.Append(SliceSpot(series, i, main.X, main.Y, main.R, 0, angle, values[i] / total * 360));
-                    angle += values[i] / total * 360;
-                }
+                    told.Append(SliceSpot(series, i, main.X, main.Y, main.R, 0, Next(ref angle, values[i] / total * 360), values[i] / total * 360));
                 else if (other > 0 && beside.Bar)
-                {
-                    told.Append(BodySpot(series, i, new Box(beside.Left, top, beside.High / 2, values[i] / other * beside.High)));
-                    top += values[i] / other * beside.High;
-                }
+                    told.Append(BodySpot(series, i, new Box(beside.Left, Next(ref top, values[i] / other * beside.High), beside.High / 2, values[i] / other * beside.High)));
                 else if (other > 0)
-                {
-                    told.Append(SliceSpot(series, i, beside.Left + beside.High / 2, main.Y, beside.High / 2, 0, below, values[i] / other * 360));
-                    below += values[i] / other * 360;
-                }
+                    told.Append(SliceSpot(series, i, beside.Left + beside.High / 2, main.Y, beside.High / 2, 0, Next(ref below, values[i] / other * 360), values[i] / other * 360));
             }
+
+            // Where a part begins, and on to the next one: forward, or back for a chart that goes against the clock.
+            double Next(ref double at, double step)
+            {
+                var from = group.Backwards ? at - step : at;
+                at = group.Backwards ? at - step : at + step;
+                return from;
+            }
+
             if (other > 0)
                 told.Append(SliceSpot(series, values.Count, main.X, main.Y, main.R, 0, 90 - combined / 2, combined));
         }
