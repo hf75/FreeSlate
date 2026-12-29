@@ -93,6 +93,9 @@ sealed partial class OdsReader
         Try(() => History(book));
         for (var i = 0; i < sheets.Count && i < book.Sheets.Count; i++)
             Trace(sheets[i], book.Sheets[i]);
+        // LibreOffice keeps a number as it was typed also where it calculates with what cells show (measured); here a cell holds what is calculated with.
+        if (asShown)
+            book.RoundAll();
         // A program that does not calculate leaves the values out, or says 0 of all.
         var uncounted = book.Said != null && counted > 1 && zeros == counted;
         if (uncounted || valueless && book.Said != null)
@@ -522,7 +525,7 @@ sealed partial class OdsReader
         {
             Bold = weight == null ? null : OdsCellFormats.Bold(weight), Italic = slant == null ? null : slant is "italic" or "oblique", Strike = strike == null ? null : strike != "none",
             Underline = line == null ? null : line == "none" ? UnderlineStyle.None : text.GetValueOrDefault("style:text-underline-type") == "double" ? UnderlineStyle.Double : UnderlineStyle.Single,
-            FontColor = Paint(text.GetValueOrDefault("fo:color")), Fill = Paint(cell.GetValueOrDefault("fo:background-color")) is { } fill ? CellFill.Solid(fill) : null,
+            FontColor = Paint(OdsStyles.Letters(text)) ?? (text.GetValueOrDefault("style:use-window-font-color") == "true" ? StyleColor.Automatic : null), Fill = Paint(cell.GetValueOrDefault("fo:background-color")) is { } fill ? CellFill.Solid(fill) : null,
             Border = lined ? new Styles.CellBorder { Left = Edge("left"), Right = Edge("right"), Top = Edge("top"), Bottom = Edge("bottom") } : null,
             NumberFormat = number is null or "General" ? null : number,
         };

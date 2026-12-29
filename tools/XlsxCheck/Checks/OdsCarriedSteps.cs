@@ -1,0 +1,268 @@
+using System.Globalization;
+using System.IO.Compression;
+using System.Text;
+using System.Xml.Linq;
+using FreeSlate;
+using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Styles;
+
+namespace XlsxCheck.Checks;
+
+/// <summary>
+/// What a workbook comes to in a file of OpenDocument, in the words LibreOffice has for it (which were read from files it wrote
+/// itself), what is read of such words again, and what becomes of them where a file is changed in place.
+/// </summary>
+public sealed partial class OdsCarriedSteps : SmallSteps
+{
+    public override string Name => "odfcarried";
+
+    public override void Run(string folder)
+    {
+        Letters();
+        Settings();
+        Names();
+        Records();
+        Pages();
+    }
+
+    const string Open = "urn:oasis:names:tc:opendocument:xmlns:";
+    const string Known = $"xmlns:office=\"{Open}office:1.0\" xmlns:style=\"{Open}style:1.0\" xmlns:text=\"{Open}text:1.0\" xmlns:table=\"{Open}table:1.0\" xmlns:fo=\"{Open}xsl-fo-compatible:1.0\" xmlns:svg=\"{Open}svg-compatible:1.0\" "
+        + $"xmlns:number=\"{Open}datastyle:1.0\" xmlns:meta=\"{Open}meta:1.0\" xmlns:of=\"{Open}of:1.2\" xmlns:draw=\"{Open}drawing:1.0\" xmlns:config=\"{Open}config:1.0\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" "
+        + "xmlns:calcext=\"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0\" xmlns:loext=\"urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0\" xmlns:ooo=\"http://openoffice.org/2004/office\"";
+
+    /// <summary>The parts of a file as a program writes it: its styles, what stands before and behind its one table S, what it says of itself, its settings.</summary>
+    static byte[] Book(string rows, string styles = "", string common = "", string before = "", string after = "", string meta = "", string? settings = null, string generator = "LibreOffice/26.8", string columns = "<table:table-column table:number-columns-repeated=\"4\"/>")
+    {
+        using var stream = new MemoryStream();
+        using (var package = new ZipArchive(stream, ZipArchiveMode.Create, true))
+        {
+            void Add(string name, string text)
+            {
+                using var part = package.CreateEntry(name, name == "mimetype" ? CompressionLevel.NoCompression : CompressionLevel.Optimal).Open();
+                part.Write(Encoding.UTF8.GetBytes(text));
+            }
+            static string Part(string root, string content) => $"<?xml version=\"1.0\" encoding=\"UTF-8\"?><office:{root} {Known} office:version=\"1.3\">{content}</office:{root}>";
+            Add("mimetype", "application/vnd.oasis.opendocument.spreadsheet");
+            Add("META-INF/manifest.xml", "<manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\"><manifest:file-entry manifest:full-path=\"/\" manifest:media-type=\"application/vnd.oasis.opendocument.spreadsheet\"/>"
+                + string.Concat(new[] { "content.xml", "styles.xml", "meta.xml" }.Append(settings != null ? "settings.xml" : null).OfType<string>().Select(n => $"<manifest:file-entry manifest:full-path=\"{n}\" manifest:media-type=\"text/xml\"/>")) + "</manifest:manifest>");
+            Add("content.xml", Part("document-content", $"<office:automatic-styles>{styles}</office:automatic-styles><office:body><office:spreadsheet>{before}<table:table table:name=\"S\">{columns}{rows}</table:table>{after}</office:spreadsheet></office:body>"));
+            Add("styles.xml", Part("document-styles", $"<office:styles><style:default-style style:family=\"table-cell\"><style:text-properties fo:font-size=\"10pt\"/></style:default-style><style:style style:name=\"Default\" style:family=\"table-cell\"/>{common}</office:styles>"));
+            Add("meta.xml", Part("document-meta", $"<office:meta><meta:generator>{generator}</meta:generator>{meta}</office:meta>"));
+            if (settings != null)
+                Add("settings.xml", Part("document-settings", $"<office:settings>{settings}</office:settings>"));
+        }
+        return stream.ToArray();
+    }
+
+    static string Row(params string[] cells) => $"<table:table-row>{string.Concat(cells)}</table:table-row>";
+
+    static string Cell(string text, string? look = null, string more = "") =>
+        $"<table:table-cell{(look == null ? "" : $" table:style-name=\"{look}\"")} office:value-type=\"string\">{more}<text:p>{text}</text:p></table:table-cell>";
+
+    static string Number(double value, string? look = null, string? formula = null) =>
+        $"<table:table-cell{(look == null ? "" : $" table:style-name=\"{look}\"")}{(formula == null ? "" : $" table:formula=\"of:{formula}\"")} office:value-type=\"float\" office:value=\"{value.ToString("R", CultureInfo.InvariantCulture)}\"/>";
+
+    static string Style(string name, string text, string parent = "Default", string cell = "") => $"<style:style style:name=\"{name}\" style:family=\"table-cell\" style:parent-style-name=\"{parent}\">{(cell.Length > 0 ? $"<style:table-cell-properties {cell}/>" : "")}<style:text-properties {text}/></style:style>";
+
+    /// <summary>The workbook as such a file: in place where it was read from one, else a new one.</summary>
+    static byte[] Saved(Workbook book) => book.ToArray(WorkbookFormat.OpenDocument);
+
+    static XElement Part(byte[] file, string name)
+    {
+        using var package = new ZipArchive(new MemoryStream(file));
+        using var part = package.GetEntry(name)!.Open();
+        return XDocument.Load(part).Root!;
+    }
+
+    static string? Of(XElement? element, string name) => (string?)element?.Attributes().FirstOrDefault(a => a.Name.LocalName == name);
+
+    /// <summary>What the style of a cell of the first table says of its letters, its own words and no others.</summary>
+    static string Said(byte[] file, int row, int column, params string[] names)
+    {
+        var content = Part(file, "content.xml");
+        var cell = content.Descendants().First(e => e.Name.LocalName == "table").Elements().Where(e => e.Name.LocalName == "table-row").ElementAt(row).Elements().ElementAt(column);
+        var style = content.Descendants().FirstOrDefault(e => e.Name.LocalName == "style" && Of(e, "name") == Of(cell, "style-name"));
+        var text = style?.Elements().FirstOrDefault(e => e.Name.LocalName == "text-properties");
+        return string.Join(' ', names.Select(n => Of(text, n) ?? "-"));
+    }
+
+    /// <summary>What the letters of a cell are colored: "auto", or red, green and blue.</summary>
+    static string Color(Workbook book, int row, int column) => Color(book, book.Sheets[0].Style(row, column).Font.Color);
+
+    static string Color(Workbook book, StyleColor? color) => color is not { Kind: not ColorKind.Automatic } said ? "auto" : "#" + ((book.Styles.Resolve(said) ?? 0) & 0xFFFFFF).ToString("X6", CultureInfo.InvariantCulture);
+
+    static string Colors(Workbook book, int count) => string.Join(' ', Enumerable.Range(0, count).Select(c => Color(book, 0, c)));
+
+    /// <summary>Letters whose color is left to the program, which are white on a dark cell in LibreOffice, and those that are given one.</summary>
+    void Letters()
+    {
+        using (var book = Workbook.Create("S"))
+        {
+            var sheet = book.Sheets[0];
+            foreach (var (cell, color) in new (string, StyleColor)[] { ("A1", StyleColor.Automatic), ("B1", StyleColor.FromRgb(0xFF0000)), ("C1", StyleColor.FromRgb(0)) })
+            {
+                sheet[cell] = "x";
+                sheet.Format(cell, new FormatChange { FontColor = color, Bold = true });
+            }
+            var file = Saved(book);
+            Is("letters left to the program", "#000000 true", Said(file, 0, 0, "color", "use-window-font-color"));
+            // The style all cells are built on gives them black already.
+            Is("letters given a color", "#FF0000 - - -", Said(file, 0, 1, "color", "use-window-font-color") + " " + Said(file, 0, 2, "color", "use-window-font-color"));
+            using var again = Workbook.Open(file);
+            Is("letters read again", "auto #FF0000 #000000", Colors(again, 3));
+        }
+        // In a style the word wins over a color beside it, and either over what the style it is built on says.
+        var styles = Style("red", "fo:color=\"#ff0000\"") + Style("free", "style:use-window-font-color=\"true\"", "Red") + Style("both", "fo:color=\"#00ff00\" style:use-window-font-color=\"true\"") + Style("given", "fo:color=\"#0000ff\"", "Free") + Style("left", "fo:font-weight=\"bold\"", "Red");
+        var common = Style("Red", "fo:color=\"#ff0000\"") + Style("Free", "style:use-window-font-color=\"true\"");
+        var other = Book(Row(Cell("a", "red"), Cell("b", "free"), Cell("c", "both"), Cell("d", "given"), Cell("e", "left")), styles, common);
+        using (var book = Workbook.Open(other))
+        {
+            Is("colors of LibreOffice", "#FF0000 auto auto #0000FF #FF0000", Colors(book, 5));
+            var sheet = book.Sheets[0];
+            // Red to automatic, automatic to black, automatic to red, and what stays.
+            sheet.Format("A1", new FormatChange { FontColor = StyleColor.Automatic });
+            sheet.Format("B1", new FormatChange { FontColor = StyleColor.FromRgb(0) });
+            sheet.Format("C1", new FormatChange { FontColor = StyleColor.FromRgb(0xFF0000) });
+            sheet.Format("E1", new FormatChange { FontColor = StyleColor.Automatic });
+            var file = Saved(book);
+            Is("colors changed in place", "- true|#000000 -|#FF0000 -|#0000ff -|- true", string.Join('|', Enumerable.Range(0, 5).Select(c => Said(file, 0, c, "color", "use-window-font-color"))));
+            using var again = Workbook.Open(file);
+            Is("colors changed in place, read again", "auto #000000 #FF0000 #0000FF auto", Colors(again, 5));
+        }
+    }
+
+    static string Item(string name, string type, string value) => $"<config:config-item config:name=\"{name}\" config:type=\"{type}\">{value}</config:config-item>";
+
+    static string Set(string name, string items) => $"<config:config-item-set config:name=\"ooo:{name}\">{items}</config:config-item-set>";
+
+    static string Setting(byte[] file, string name) => string.Join(',', Part(file, "settings.xml").Descendants().Where(e => Of(e, "name") == name && e.Name.LocalName == "config-item").Select(e => e.Value));
+
+    /// <summary>How the workbook calculates and is to be opened.</summary>
+    void Settings()
+    {
+        static string Told(Workbook book) => $"{book.CalculationMode} {book.ReadOnlyRecommended} {book.PrecisionAsDisplayed} {book.Iterate} {book.MaxIterations} {book.MaxChange.ToString(CultureInfo.InvariantCulture)}";
+        using (var book = Workbook.Create("S"))
+        {
+            book.Sheets[0]["A1"] = 1;
+            var plain = Saved(book);
+            // LibreOffice's ADDRESS and INDIRECT speak of cells as Excel's do by this.
+            Is("settings of a usual workbook", "2 - - - 0", $"{Setting(plain, "SyntaxStringRef")} {(Setting(plain, "AutoCalculate") is { Length: > 0 } auto ? auto : "-")} {(Setting(plain, "LoadReadonly") is { Length: > 0 } only ? only : "-")} "
+                + $"{Of(Part(plain, "content.xml").Descendants().First(e => e.Name.LocalName == "calculation-settings"), "precision-as-shown") ?? "-"} {Part(plain, "content.xml").Descendants().Count(e => e.Name.LocalName == "iteration")}");
+            (book.CalculationMode, book.ReadOnlyRecommended, book.PrecisionAsDisplayed, book.MaxIterations, book.MaxChange) = (CalculationMode.Manual, true, true, 50, 0.01);
+            var file = Saved(book);
+            Is("settings of LibreOffice", "false true", Setting(file, "AutoCalculate") + " " + Setting(file, "LoadReadonly"));
+            using var again = Workbook.Open(file);
+            Is("settings read again", "Manual True True False 50 0.01", Told(again));
+        }
+        // Changed in place, in a file that has settings, in one that has none, and in one with others.
+        foreach (var (what, settings) in new[] { ("with", Set("view-settings", Item("VisibleAreaTop", "int", "7")) + Set("configuration-settings", Item("AutoCalculate", "boolean", "true") + Item("SyntaxStringRef", "short", "7"))), ("without", null), ("with others", Set("other", Item("X", "int", "1"))) })
+        {
+            using var book = Workbook.Open(Book(Row(Number(1)), settings: settings));
+            Is("settings of a file " + what, "Automatic False", $"{book.CalculationMode} {book.ReadOnlyRecommended}");
+            (book.CalculationMode, book.ReadOnlyRecommended) = (CalculationMode.Manual, true);
+            var file = Saved(book);
+            Is("settings changed in a file " + what, what == "with" ? "false true 7 7" : what == "without" ? "false true  " : "false true  1", $"{Setting(file, "AutoCalculate")} {Setting(file, "LoadReadonly")} {Setting(file, "SyntaxStringRef")} {Setting(file, what == "with" ? "VisibleAreaTop" : "X")}".TrimEnd() + (what == "without" ? "  " : ""));
+            using var again = Workbook.Open(file);
+            Is("settings changed, read again " + what, "Manual True", $"{again.CalculationMode} {again.ReadOnlyRecommended}");
+            (again.CalculationMode, again.ReadOnlyRecommended) = (CalculationMode.Automatic, false);
+            using var back = Workbook.Open(Saved(again));
+            Is("settings as they were " + what, "Automatic False", $"{back.CalculationMode} {back.ReadOnlyRecommended}");
+        }
+        // Where it calculates with what cells show, LibreOffice keeps what was typed.
+        var two = "<number:number-style style:name=\"N2\"><number:number number:decimal-places=\"2\" number:min-decimal-places=\"2\" number:min-integer-digits=\"1\"/></number:number-style><style:style style:name=\"two\" style:family=\"table-cell\" style:data-style-name=\"N2\"/>";
+        using (var book = Workbook.Open(Book(Row(Number(1.239, "two"), Number(2.48, formula: "=[.A1]*2")), two, before: "<table:calculation-settings table:precision-as-shown=\"true\"/>")))
+        {
+            book.Calculate();
+            Is("calculated with what cells show", "1.24 2.48", string.Create(CultureInfo.InvariantCulture, $"{book.Sheets[0]["A1"].Number} {book.Sheets[0]["B1"].Number}"));
+            book.Sheets[0]["C1"] = 5;
+            Is("what was typed stays", "1.239", Of(Part(Saved(book), "content.xml").Descendants().First(e => e.Name.LocalName == "table-cell"), "value"));
+        }
+    }
+
+    /// <summary>Names no list shows.</summary>
+    void Names()
+    {
+        static string Told(Workbook book) => string.Join("; ", book.Names.OrderBy(n => n.Name, StringComparer.Ordinal).Select(n => $"{n.Name}{(n.Hidden ? "*" : "")} {n.Formula}"));
+        static string Words(byte[] file) => string.Join("; ", Part(file, "content.xml").Descendants().Where(e => e.Name.LocalName is "named-range" or "named-expression").OrderBy(e => Of(e, "name"), StringComparer.Ordinal)
+            .Select(e => $"{Of(e, "name")} {e.Name.LocalName[6..]} {Of(e, "cell-range-address") ?? Of(e, "expression")} {Of(e, "range-usable-as") ?? "-"} {Of(e, "hidden") ?? "-"}"));
+        using (var book = Workbook.Create("S"))
+        {
+            book.Names.Set("cells", "=S!$A$1:$A$2").Hidden = true;
+            book.Names.Set("sum", "=SUM(S!$A$1:$A$2)").Hidden = true;
+            book.Names.Set("seen", "=S!$B$1");
+            var file = Saved(book);
+            Is("hidden names", "cells expression of:=[$S.$A$1:.$A$2] - true; seen range $S.$B$1 - -; sum expression of:=SUM([$S.$A$1:.$A$2]) - true", Words(file));
+            using var again = Workbook.Open(file);
+            Is("hidden names read again", Told(book), Told(again));
+        }
+        const string names = "<table:named-expressions><table:named-range table:name=\"a\" table:base-cell-address=\"$S.$A$1\" table:cell-range-address=\"$S.$A$1\" table:range-usable-as=\"hidden\"/>"
+            + "<table:named-range table:name=\"b\" table:base-cell-address=\"$S.$A$1\" table:cell-range-address=\"$S.$B$1\" table:range-usable-as=\"filter hidden\"/><table:named-expression table:name=\"c\" table:base-cell-address=\"$S.$A$1\" table:expression=\"[$S.$C$1]+1\" loext:hidden=\"true\"/>"
+            + "<table:named-range table:name=\"d\" table:base-cell-address=\"$S.$A$1\" table:cell-range-address=\"$S.$D$1\" table:range-usable-as=\"print-range\"/></table:named-expressions>";
+        using (var book = Workbook.Open(Book(Row(Number(1), Number(2), Number(3), Number(4)), after: names)))
+        {
+            Is("hidden names of LibreOffice", "a* =S!$A$1; b* =S!$B$1; c* =S!$C$1+1; d =S!$D$1", Told(book));
+            book.Names["b"]!.Hidden = false;
+            book.Names["c"]!.Hidden = false;
+            book.Names["d"]!.Hidden = true;
+            var file = Saved(book);
+            Is("hidden names changed in place", "a range $S.$A$1 hidden -; b range $S.$B$1 filter -; c expression of:=[$S.$C$1]+1 - -; d expression of:=[$S.$D$1] - true", Words(file));
+            using var again = Workbook.Open(file);
+            Is("hidden names changed, read again", Told(book), Told(again));
+        }
+    }
+
+    /// <summary>What the file says of itself.</summary>
+    void Records()
+    {
+        static string Told(byte[] file) => string.Join("; ", Part(file, "meta.xml").Elements().First().Elements().Where(e => e.Name.LocalName != "generator").Select(e => $"{(Of(e, "name") is { } name ? name : e.Name.LocalName)}={e.Value}"));
+        using var book = Workbook.Create("S");
+        book.SetProperties(new DocumentProperties { Title = "One", Subject = "Two", Author = "First", Keywords = "a, b", Comments = "Some", Category = "Kind", Company = "Firm", Manager = "Head", Created = new DateTime(2024, 5, 6, 7, 8, 9, DateTimeKind.Utc) });
+        // What Excel says beside it: who saved it last, when it was printed, how often and how long it was worked at.
+        using var made = Workbook.Open(Beside(book.ToArray(), "docProps/core.xml", "</cp:coreProperties>", "<cp:lastModifiedBy>Last</cp:lastModifiedBy><cp:revision>4</cp:revision><cp:lastPrinted>2024-06-01T10:00:00Z</cp:lastPrinted><dc:language>de-DE</dc:language></cp:coreProperties>"));
+        var file = Saved(made);
+        const string wanted = "title=One; subject=Two; description=Some; keyword=a; keyword=b; initial-creator=First; creator=Last; creation-date=2024-05-06T07:08:09; print-date=2024-06-01T10:00:00; language=de-DE; editing-cycles=4; Category=Kind; Company=Firm; Manager=Head";
+        Is("what the file says of itself", wanted, Told(file));
+        using var again = Workbook.Open(file);
+        Is("properties read again", "One Two First a, b Some Kind Firm Head 0", $"{again.Properties.Title} {again.Properties.Subject} {again.Properties.Author} {again.Properties.Keywords} {again.Properties.Comments} {again.Properties.Category} {again.Properties.Company} {again.Properties.Manager} {again.CustomProperties.Count}");
+        using var other = Workbook.Open(again.ToArray());
+        Is("what the file says of itself, by way of .xlsx", wanted, Told(Saved(other)));
+        // In place only what was changed is another.
+        again.SetProperties(new DocumentProperties { Title = "Three", Category = "Sort" });
+        Is("properties changed in place", wanted.Replace("title=One", "title=Three", StringComparison.Ordinal).Replace("Category=Kind", "Category=Sort", StringComparison.Ordinal), Told(Saved(again)));
+        made.RemovesPersonalInformation = true;
+        Is("without who worked on it", "title=One; subject=Two; description=Some; keyword=a; keyword=b; creation-date=2024-05-06T07:08:09; print-date=2024-06-01T10:00:00; language=de-DE; editing-cycles=4; Category=Kind", Told(Saved(made)));
+    }
+
+    /// <summary>A workbook with something put into a part in place of a word of its end.</summary>
+    static byte[] Beside(byte[] file, string part, string end, string text)
+    {
+        using var stream = new MemoryStream();
+        stream.Write(file);
+        using (var package = new ZipArchive(stream, ZipArchiveMode.Update, true))
+        {
+            var entry = package.GetEntry(part)!;
+            string markup;
+            using (var reader = new StreamReader(entry.Open()))
+                markup = reader.ReadToEnd();
+            entry.Delete();
+            using var writer = new StreamWriter(package.CreateEntry(part).Open());
+            writer.Write(markup.Replace(end, text, StringComparison.Ordinal));
+        }
+        return stream.ToArray();
+    }
+
+    /// <summary>Pages: a paper nobody chose is not said, and the first page's number is.</summary>
+    void Pages()
+    {
+        static string Told(byte[] file) => string.Join("; ", Part(file, "styles.xml").Descendants().Where(e => e.Name.LocalName == "page-layout").Select(l => l.Elements().First())
+            .Select(p => $"{Of(p, "page-width") ?? "-"} {Of(p, "page-height") ?? "-"} {Of(p, "print-orientation") ?? "-"} {Of(p, "first-page-number") ?? "-"}")) + " " + string.Join(',', Part(file, "styles.xml").Descendants().Where(e => e.Name.LocalName == "master-page").Select(m => Of(m, "display-name") ?? "-"));
+        using var book = Workbook.Create("A sheet");
+        var sheet = book.Sheets[0];
+        sheet["A1"] = 1;
+        Is("a page nobody chose", "- - portrait continue PageStyle_A sheet", Told(Saved(book)));
+        sheet.PageSetup = sheet.PageSetup with { PaperSize = 9, FirstPageNumber = 3 };
+        Is("a page of A4", "210mm 297mm portrait 3 PageStyle_A sheet", Told(Saved(book)));
+        using var again = Workbook.Open(Saved(book));
+        Is("the page read again", "9 3", $"{again.Sheets[0].PageSetup.PaperSize} {again.Sheets[0].PageSetup.FirstPageNumber}");
+    }
+}

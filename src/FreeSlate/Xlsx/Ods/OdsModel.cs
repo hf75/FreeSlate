@@ -100,5 +100,5 @@ sealed class OdsParagraph
     public string Text => string.Concat(Runs.Select(r => r.Text));
 }
 
-/// <summary>A defined name: a named range or expression of the document or of one table, its formula as the file writes it.</summary>
-sealed record OdsName(string Name, OdsSheet? Sheet, string Formula);
+/// <summary>A defined name: a named range or expression of the document or of one table, its formula as the file writes it, and whether it is kept from the lists of names.</summary>
+sealed record OdsName(string Name, OdsSheet? Sheet, string Formula, bool Hidden);

@@ -12,29 +12,37 @@ sealed partial class OdfMerge
     /// <summary>Whether the file has no settings and what it is to say now asks for some.</summary>
     bool asksSettings;
 
-    /// <summary>Carries over whether the keeping of changes is protected: the settings say that with the key of the password.</summary>
-    void Locked()
+    /// <summary>What the settings say of the workbook itself, each with the word for what is usual, where nothing is said.</summary>
+    static readonly (string Name, string Usual)[] OfBook = [("TrackedChangesProtectionKey", ""), ("AutoCalculate", "true"), ("LoadReadonly", "false")];
+
+    /// <summary>Carries over what was changed in these settings: the key that protects the keeping of changes, whether formulas are worked out by themselves, whether the file is to be opened for reading.</summary>
+    void Settled()
     {
-        const string Key = "TrackedChangesProtectionKey", Set = "ooo:configuration-settings";
+        const string Holder = "ooo:configuration-settings";
         static XElement? Named(XElement? holder, string kind, string name) => holder?.Descendants(Config(kind)).FirstOrDefault(i => (string?)i.Attribute(Config("name")) == name);
-        var said = Named(after.Settings, "config-item", Key);
-        if (Named(original.Settings, "config-item", Key) is { } key)
-            key.Value = said?.Value ?? "";
-        else if (said == null)
-            return;
-        else if (original.Settings?.Element(Office("settings")) is { } holder)
+        foreach (var (name, usual) in OfBook)
         {
-            if (Named(holder, "config-item-set", Set) is { } set)
+            var (was, said) = (Named(before.Settings, "config-item", name), Named(after.Settings, "config-item", name));
+            if ((was?.Value ?? usual) == (said?.Value ?? usual))
+                continue;
+            if (Named(original.Settings, "config-item", name) is { } own)
+                own.Value = said?.Value ?? usual;
+            else if (said == null)
+                continue;
+            else if (original.Settings?.Element(Office("settings")) is { } settings)
+            {
+                var set = Named(settings, "config-item-set", Holder);
+                if (set == null)
+                    settings.Add(set = new XElement(Config("config-item-set"), new XAttribute(Config("name"), Holder)));
                 set.Add(new XElement(said));
+            }
             else
-                holder.Add(new XElement(said.Parent!));
+            {
+                asksSettings = true;
+                continue;
+            }
+            settingsChanged = true;
         }
-        else
-        {
-            asksSettings = true;
-            return;
-        }
-        settingsChanged = true;
     }
 
     void Changes(XElement own, XElement was, XElement now, List<Leaf> leaves)
@@ -43,8 +51,6 @@ sealed partial class OdfMerge
         var (first, second, there) = (was.Element(name), now.Element(name), own.Element(name));
         if (first == null && second == null || first != null && second != null && Canon(first, before, master: false) == Canon(second, after, master: false))
             return;
-        if (first?.Attribute(Table("protected")) != null != (second?.Attribute(Table("protected")) != null))
-            Locked();
         if (second == null)
         {
             there?.Remove();

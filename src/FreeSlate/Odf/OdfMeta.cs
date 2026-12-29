@@ -7,13 +7,16 @@ namespace FreeSlate.Odf;
 /// <summary>What a document of Office says of itself, as OpenDocument keeps it (meta.xml): the counterpart of <see cref="OdfProperties"/>.</summary>
 static class OdfMeta
 {
-    static readonly XNamespace Cp = "http://schemas.openxmlformats.org/package/2006/metadata/core-properties", Terms = "http://purl.org/dc/terms/",
-        App = "http://schemas.openxmlformats.org/officeDocument/2006/extended-properties", Custom = "http://schemas.openxmlformats.org/officeDocument/2006/custom-properties",
-        Types = "http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes";
+    static readonly XNamespace Cp = "http://schemas.openxmlformats.org/package/2006/metadata/core-properties", Terms = "http://purl.org/dc/terms/";
 
     /// <summary>The properties of a package's document.</summary>
     /// <param name="counted">How many pages, words and the like it has, as attributes of its statistics.</param>
-    public static XElement Write(OpcPackage package, Func<string, XDocument> load, params XAttribute[] counted)
+    public static XElement Write(OpcPackage package, Func<string, XDocument> load, params XAttribute[] counted) => Write(package, load, true, counted);
+
+    /// <summary>The properties of a package's document, with or without who worked on it.</summary>
+    /// <param name="people">Whether the names of the author, of who saved it last, of the manager and the company are said.</param>
+    /// <param name="counted">How many pages, words and the like it has, as attributes of its statistics.</param>
+    public static XElement Write(OpcPackage package, Func<string, XDocument> load, bool people, params XAttribute[] counted)
     {
         XElement? Load(string type) => package.FirstRelationship("/", type)?.Target is { } part && package.Exists(part) ? load(part).Root : null;
         var (core, app, own) = (Load("core-properties"), Load("extended-properties"), Load("custom-properties"));
@@ -29,28 +32,31 @@ static class OdfMeta
                 meta.Add(new XElement(OdfNs.Meta + "user-defined", new XAttribute(OdfNs.Meta + "name", name), new XAttribute(OdfNs.Meta + "value-type", type), Clean(text)));
         }
         string? Core(XName name) => core?.Element(name)?.Value.Trim();
+        // In a strict package these two parts have names of other spaces.
+        string? App(string name) => app?.Elements().FirstOrDefault(e => e.Name.LocalName == name)?.Value;
         Say(OdfNs.Dc + "title", Core(OdfNs.Dc + "title"));
         Say(OdfNs.Dc + "subject", Core(OdfNs.Dc + "subject"));
         Say(OdfNs.Dc + "description", Core(OdfNs.Dc + "description"));
         foreach (var word in (Core(Cp + "keywords") ?? "").Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             Say(OdfNs.Meta + "keyword", word);
-        Say(OdfNs.Meta + "initial-creator", Core(OdfNs.Dc + "creator"));
-        Say(OdfNs.Dc + "creator", Core(Cp + "lastModifiedBy"));
+        Say(OdfNs.Meta + "initial-creator", people ? Core(OdfNs.Dc + "creator") : null);
+        Say(OdfNs.Dc + "creator", people ? Core(Cp + "lastModifiedBy") : null);
         Say(OdfNs.Meta + "creation-date", OdfProperties.Date(Core(Terms + "created")));
         Say(OdfNs.Dc + "date", OdfProperties.Date(Core(Terms + "modified")));
+        Say(OdfNs.Meta + "print-date", OdfProperties.Date(Core(Cp + "lastPrinted")));
         Say(OdfNs.Dc + "language", Core(OdfNs.Dc + "language"));
         if (int.TryParse(Core(Cp + "revision"), NumberStyles.None, CultureInfo.InvariantCulture, out var cycles))
             Say(OdfNs.Meta + "editing-cycles", cycles.ToString(CultureInfo.InvariantCulture));
-        if (long.TryParse(app?.Element(App + "TotalTime")?.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var minutes) && minutes is > 0 and < 100_000_000)
+        if (long.TryParse(App("TotalTime"), NumberStyles.None, CultureInfo.InvariantCulture, out var minutes) && minutes is > 0 and < 100_000_000)
             Say(OdfNs.Meta + "editing-duration", string.Create(CultureInfo.InvariantCulture, $"PT{minutes / 60}H{minutes % 60}M0S"));
         if (counted.Length > 0)
             meta.Add(new XElement(OdfNs.Meta + "document-statistic", counted));
         Own("Category", Core(Cp + "category"));
-        Own("Company", app?.Element(App + "Company")?.Value);
-        Own("Manager", app?.Element(App + "Manager")?.Value);
-        foreach (var property in own?.Elements(Custom + "property") ?? [])
+        Own("Company", people ? App("Company") : null);
+        Own("Manager", people ? App("Manager") : null);
+        foreach (var property in own?.Elements().Where(e => e.Name.LocalName == "property") ?? [])
         {
-            if (property.Str("name") is not { Length: > 0 } name || property.Elements().FirstOrDefault(e => e.Name.Namespace == Types) is not { } value)
+            if (property.Str("name") is not { Length: > 0 } name || property.Elements().FirstOrDefault() is not { } value)
                 continue;
             switch (value.Name.LocalName)
             {

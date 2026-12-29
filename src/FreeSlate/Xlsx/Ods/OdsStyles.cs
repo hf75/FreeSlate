@@ -309,22 +309,36 @@ sealed class OdsStyles
         for (var i = chain.Count - 1; i >= 0; i--)
         {
             if (chain[i].Properties.TryGetValue(kind, out var set))
-            {
-                // What a style says of all four sides is nearer than what one it is built on says of each.
-                foreach (var all in new[] { "fo:border", "fo:padding" })
-                {
-                    if (set.ContainsKey(all))
-                    {
-                        foreach (var side in new[] { "-left", "-right", "-top", "-bottom" })
-                            result.Remove(all + side);
-                    }
-                }
-                foreach (var (key, value) in set)
-                    result[key] = value;
-            }
+                Lay(result, set);
         }
         return result;
     }
+
+    /// <summary>Lays the properties of a style over those of what it is built on or applied to.</summary>
+    public static void Lay(Dictionary<string, string> over, Dictionary<string, string> set)
+    {
+        // What a style says of all four sides is nearer than what one it is built on says of each.
+        foreach (var all in new[] { "fo:border", "fo:padding" })
+        {
+            if (set.ContainsKey(all))
+            {
+                foreach (var side in new[] { "-left", "-right", "-top", "-bottom" })
+                    over.Remove(all + side);
+            }
+        }
+        // A color ends the automatic one of the styles before.
+        if (set.ContainsKey("fo:color"))
+            over.Remove("style:use-window-font-color");
+        foreach (var (key, value) in set)
+            over[key] = value;
+    }
+
+    /// <summary>
+    /// The color text properties give the letters; null for the automatic one, that of the window's text, and where nothing is
+    /// said. The nearest style that says one or the other decides, and one that says both is automatic (measured with
+    /// LibreOffice 26.8; to Excel the color stands, whose own files never leave it to the program).
+    /// </summary>
+    public static string? Letters(Dictionary<string, string> text) => text.GetValueOrDefault("style:use-window-font-color") == "true" ? null : text.GetValueOrDefault("fo:color");
 
     /// <summary>
     /// What a style says of a kind itself and by the styles it is built on, without the style Default and the family's
@@ -333,13 +347,10 @@ sealed class OdsStyles
     public Dictionary<string, string> Said(OdsStyle? style, string kind)
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var each in Chain(style))
+        foreach (var each in Chain(style).Reverse())
         {
             if (each.Properties.TryGetValue(kind, out var set))
-            {
-                foreach (var (key, value) in set)
-                    result.TryAdd(key, value);
-            }
+                Lay(result, set);
         }
         return result;
     }

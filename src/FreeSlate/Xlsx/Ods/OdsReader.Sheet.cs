@@ -753,8 +753,7 @@ sealed partial class OdsReader
             if (runFonts.TryGetValue((styleName, span), out var font))
                 return font;
             var letters = new Dictionary<string, string>(styles.Resolved(styles.Find(styleName, "table-cell") ?? formats.DefaultStyle, "text"), StringComparer.Ordinal);
-            foreach (var (key, value) in styles.Said(styles.Find(span, "text"), "text"))
-                letters[key] = value;
+            OdsStyles.Lay(letters, styles.Said(styles.Find(span, "text"), "text"));
             return runFonts[(styleName, span)] = formats.Font(letters).Replace("font>", "rPr>", StringComparison.Ordinal).Replace("<name ", "<rFont ", StringComparison.Ordinal);
         }
         var own = Look(null);

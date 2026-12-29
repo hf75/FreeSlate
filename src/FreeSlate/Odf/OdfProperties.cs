@@ -60,13 +60,14 @@ static class OdfProperties
 
     /// <summary>The properties a user gave a document, as a part of an Office document (docProps/custom.xml); null for none.</summary>
     /// <param name="meta">What the document says of itself (office:meta).</param>
-    public static XElement? Own(XElement? meta)
+    /// <param name="but">The names of those that have a place elsewhere.</param>
+    public static XElement? Own(XElement? meta, params string[] but)
     {
         XNamespace custom = "http://schemas.openxmlformats.org/officeDocument/2006/custom-properties", vt = "http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes";
         var own = new List<XElement>();
         foreach (var said in meta?.Elements(OdfNs.Meta + "user-defined") ?? [])
         {
-            if ((string?)said.Attribute(OdfNs.Meta + "name") is not { Length: > 0 } name || own.Any(o => string.Equals((string?)o.Attribute("name"), name, StringComparison.OrdinalIgnoreCase)))
+            if ((string?)said.Attribute(OdfNs.Meta + "name") is not { Length: > 0 } name || but.Contains(name) || own.Any(o => string.Equals((string?)o.Attribute("name"), name, StringComparison.OrdinalIgnoreCase)))
                 continue;
             var value = (string?)said.Attribute(OdfNs.Meta + "value-type") switch
             {

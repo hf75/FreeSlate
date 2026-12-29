@@ -230,12 +230,15 @@ sealed partial class OdfMerge
                 but = name => name == based.Name || kept?.Invoke(name) == true;
             }
         }
+        // A color that was left to the program is given now, though both call the same one: it is to be said.
+        var free = Style("use-window-font-color");
+        var given = (string?)was?.Attribute(free) == "true" && (string?)now.Attribute(free) != "true";
         foreach (var name in (was?.Attributes() ?? []).Concat(now.Attributes()).Select(a => a.Name).Distinct().ToList())
         {
             if (Passed(now, name) || but?.Invoke(name) == true)
                 continue;
             var (first, second) = (was?.Attribute(name), now.Attribute(name));
-            if (first != null && second != null && Meaning(before, was!, first, master) == Meaning(after, now, second, master))
+            if (first != null && second != null && !(given && name == Fo("color")) && Meaning(before, was!, first, master) == Meaning(after, now, second, master))
                 continue;
             if (second == null)
                 Unsay(to, name);

@@ -165,6 +165,7 @@ sealed partial class OdfMerge
         Pilots(own, was, now);
         Consolidated(own, was, now);
         Unheld();
+        Settled();
         Views(leaves);
     }
 

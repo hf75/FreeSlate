@@ -38,7 +38,7 @@ sealed partial class OdsReader
             parts.Add((name, Sheet(sheets[i], i, i == active, settings, layout)));
             overrides.Add(("/" + name, "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"));
         }
-        parts.Add(("xl/workbook.xml", Workbook(active)));
+        parts.Add(("xl/workbook.xml", Workbook(active, settings)));
         overrides.Add(("/xl/workbook.xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"));
         var relationships = new StringBuilder(XmlOut.Declaration).Append($"<Relationships xmlns=\"{PackageRelationships}\">");
         for (var i = 0; i < sheets.Count; i++)
@@ -125,10 +125,12 @@ sealed partial class OdsReader
     /// <summary>What a sheet's columns and rows are measured with: the default font's widest digit, the default row height.</summary>
     sealed record SheetLayout(int Digit, double RowHeight);
 
-    byte[] Workbook(int active)
+    byte[] Workbook(int active, OdsSettings settings)
     {
         var xml = new StringBuilder(XmlOut.Declaration)
             .Append($"<workbook xmlns=\"{Main}\" xmlns:r=\"{RelationshipsNs}\">");
+        if (settings.Document.GetValueOrDefault("LoadReadonly") == "true")
+            xml.Append("<fileSharing readOnlyRecommended=\"1\"/>");
         if (Date1904)
             xml.Append("<workbookPr date1904=\"1\"/>");
         xml.Append("<bookViews><workbookView");
@@ -159,9 +161,15 @@ sealed partial class OdsReader
             xml.Append("</definedNames>");
         }
         xml.Append("<calcPr calcId=\"0\"");
-        if ((string?)iteration?.Attribute(OdsNs.XTable + "status") == "enable")
+        // LibreOffice says this in its own settings.
+        if (settings.Document.GetValueOrDefault("AutoCalculate") == "false")
+            xml.Append(" calcMode=\"manual\"");
+        if (asShown)
+            xml.Append(" fullPrecision=\"0\"");
+        if (iteration != null)
         {
-            xml.Append(" iterate=\"1\"");
+            if ((string?)iteration.Attribute(OdsNs.XTable + "status") == "enable")
+                xml.Append(" iterate=\"1\"");
             if (Whole((string?)iteration.Attribute(OdsNs.XTable + "steps")) is { } steps and not (0 or 100))
                 xml.Append(" iterateCount=\"").Append(Math.Min(steps, 32767).ToString(CultureInfo.InvariantCulture)).Append('"');
             if (double.TryParse((string?)iteration.Attribute(OdsNs.XTable + "maximum-difference"), NumberStyles.Float, CultureInfo.InvariantCulture, out var change) && double.IsFinite(change) && change >= 0 && change != 0.001)
@@ -181,7 +189,7 @@ sealed partial class OdsReader
             // The names Excel has a use for itself it writes without their prefix here (measured: Print_Area is _xlnm.Print_Area).
             var called = Array.Exists(BuiltIn, b => b.Equals(name.Name, StringComparison.OrdinalIgnoreCase)) ? "_xlnm." + name.Name : name.Name;
             if (OdsFormulas.Read(name.Formula, renamed) is { } formula && !list.Any(n => n.Sheet == sheet && string.Equals(n.Name, called, StringComparison.OrdinalIgnoreCase)))
-                list.Add((called, sheet, formula, false));
+                list.Add((called, sheet, formula, name.Hidden));
         }
         list.Sort((a, b) =>
         {
@@ -199,6 +207,7 @@ sealed partial class OdsReader
         var core = new StringBuilder(XmlOut.Declaration)
             .Append("<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" ")
             .Append("xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:dcmitype=\"http://purl.org/dc/dcmitype/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">");
+        var program = new StringBuilder();
         if (package.TryRead("meta.xml") is { } meta)
         {
             try
@@ -206,6 +215,9 @@ sealed partial class OdsReader
                 using var reader = OdfPackage.Reader(meta);
                 var root = XDocument.Load(reader).Root?.Element(OdsNs.XOffice + "meta");
                 string? Text(XNamespace ns, string name) => root?.Element(ns + name)?.Value is { Length: > 0 } value ? value : null;
+                // This engine's own words for what OpenDocument has none for.
+                string[] ours = Ours ? ["Category", "Company", "Manager"] : [];
+                string? Named(string name) => ours.Contains(name) ? root?.Elements(OdsNs.XMeta + "user-defined").FirstOrDefault(p => (string?)p.Attribute(OdsNs.XMeta + "name") == name)?.Value : null;
                 void Add(string element, string? value, string? attributes = null)
                 {
                     if (value != null)
@@ -215,12 +227,24 @@ sealed partial class OdsReader
                 Add("dc:subject", Text(OdsNs.XDc, "subject"));
                 Add("dc:creator", Text(OdsNs.XMeta, "initial-creator"));
                 var keywords = root?.Elements(OdsNs.XMeta + "keyword").Select(k => k.Value).Where(k => k.Length > 0).ToList();
-                Add("cp:keywords", keywords is { Count: > 0 } ? string.Join(" ", keywords) : null);
+                // Excel joins its words with blanks (measured), all others with commas.
+                Add("cp:keywords", keywords is { Count: > 0 } ? string.Join(ByExcel ? " " : ", ", keywords) : null);
                 Add("dc:description", Text(OdsNs.XDc, "description"));
                 Add("cp:lastModifiedBy", Text(OdsNs.XDc, "creator"));
+                Add("cp:revision", Text(OdsNs.XMeta, "editing-cycles"));
+                Add("cp:lastPrinted", Date(Text(OdsNs.XMeta, "print-date")));
                 Add("dcterms:created", Date(Text(OdsNs.XMeta, "creation-date")), " xsi:type=\"dcterms:W3CDTF\"");
                 Add("dcterms:modified", Date(Text(OdsNs.XDc, "date")), " xsi:type=\"dcterms:W3CDTF\"");
-                if (OdfProperties.Own(root) is { } own)
+                Add("cp:category", Named("Category"));
+                Add("dc:language", Text(OdsNs.XDc, "language"));
+                if (OdfUnits.Seconds(Text(OdsNs.XMeta, "editing-duration")) is > 0 and < 1e10 and var seconds)
+                    program.Append("<TotalTime>").Append(((long)Math.Round(seconds / 60)).ToString(CultureInfo.InvariantCulture)).Append("</TotalTime>");
+                foreach (var name in new[] { "Manager", "Company" })
+                {
+                    if (Named(name) is { } value)
+                        program.Append('<').Append(name).Append('>').Append(XmlOut.Escape(value, attribute: false)).Append("</").Append(name).Append('>');
+                }
+                if (OdfProperties.Own(root, ours) is { } own)
                 {
                     parts.Add(("docProps/custom.xml", PackageParts.Bytes(new XDocument(own))));
                     overrides.Add(("/docProps/custom.xml", OdfProperties.CustomType));
@@ -239,7 +263,7 @@ sealed partial class OdsReader
             .Append("<TitlesOfParts><vt:vector size=\"").Append(sheets.Count.ToString(CultureInfo.InvariantCulture)).Append("\" baseType=\"lpstr\">");
         foreach (var sheet in sheets)
             app.Append("<vt:lpstr>").Append(XmlOut.Escape(sheet.Name, attribute: false)).Append("</vt:lpstr>");
-        app.Append("</vt:vector></TitlesOfParts><LinksUpToDate>false</LinksUpToDate><SharedDoc>false</SharedDoc><HyperlinksChanged>false</HyperlinksChanged><AppVersion>16.0300</AppVersion></Properties>");
+        app.Append("</vt:vector></TitlesOfParts>").Append(program).Append("<LinksUpToDate>false</LinksUpToDate><SharedDoc>false</SharedDoc><HyperlinksChanged>false</HyperlinksChanged><AppVersion>16.0300</AppVersion></Properties>");
         parts.Add(("docProps/app.xml", Encoding.UTF8.GetBytes(app.ToString())));
         overrides.Add(("/docProps/app.xml", "application/vnd.openxmlformats-officedocument.extended-properties+xml"));
     }

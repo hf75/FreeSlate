@@ -37,12 +37,15 @@ sealed partial class OdsWriter
         static string Inches(double value) => value.ToString("0.####", CultureInfo.InvariantCulture) + "in";
         var margins = setup.Margins;
 
+        // A workbook that names no paper prints on what the reader's printer has, and so does a page that says no size. One that lies on
+        // its side has to say it, or it stands upright in LibreOffice (measured).
+        var sized = landscape || setup.PaperSize != 0 || !sheet.HasCells || PrintSettings.Read(sheet).PaperMillimetres != null;
         // The margin reaches to the header, whose height takes the page to where the cells begin (as Excel writes and reads it).
         var layout = Markup.Piece();
-        layout.Start("style:page-layout-properties").Attr("fo:page-width", Millimetres(width)).Attr("fo:page-height", Millimetres(height))
+        layout.Start("style:page-layout-properties").Attr("fo:page-width", sized ? Millimetres(width) : null).Attr("fo:page-height", sized ? Millimetres(height) : null)
             .Attr("fo:margin-top", Inches(Math.Min(margins.Header, margins.Top))).Attr("fo:margin-bottom", Inches(Math.Min(margins.Footer, margins.Bottom)))
             .Attr("fo:margin-left", Inches(margins.Left)).Attr("fo:margin-right", Inches(margins.Right)).Attr("style:print-orientation", landscape ? "landscape" : "portrait")
-            .Attr("style:print-page-order", setup.OverThenDown ? "ltr" : "ttb").Attr("style:first-page-number", setup.FirstPageNumber?.ToString(CultureInfo.InvariantCulture) ?? "continue");
+            .Attr("style:print-page-order", setup.OverThenDown ? "ltr" : "ttb").Attr("style:first-page-number", setup.FirstPageNumber is >= 0 and var first ? first.ToString(CultureInfo.InvariantCulture) : "continue");
         // The one object of a sheet without cells prints on one page.
         if (!sheet.HasCells)
             layout.Attr("style:scale-to-pages", 1).Attr("style:scale-to-X", 1).Attr("style:scale-to-Y", 1);
@@ -88,7 +91,8 @@ sealed partial class OdsWriter
             pages[key] = name = told != null ? OdsTold.Called("mp", key) : "mp" + number;
             var room = told != null ? OdsTold.Called("pm", key) : "pm" + number;
             layouts.Start("style:page-layout").Attr("style:name", room).Raw(looks).End();
-            masters.Start("style:master-page").Attr("style:name", name).Attr("style:page-layout-name", room).Raw(texts).End();
+            // LibreOffice calls the page of a sheet of Excel's by the sheet, and its lists of styles show the name.
+            masters.Start("style:master-page").Attr("style:name", name).Attr("style:display-name", told != null ? null : "PageStyle_" + sheet.Name).Attr("style:page-layout-name", room).Raw(texts).End();
         }
         return name;
     }

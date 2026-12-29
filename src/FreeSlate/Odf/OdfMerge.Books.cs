@@ -590,11 +590,16 @@ sealed partial class OdfMerge
     {
         // A name counts from a cell of its own: with what it stands for goes from where.
         static string Said(XElement e) => (string?)e.Attribute(Table("cell-range-address")) ?? (string?)e.Attribute(Table("expression")) ?? "";
-        if (Said(old) == Said(fresh) && old.Name == fresh.Name)
+        var hidden = OdfNs.Loext + "hidden";
+        if (Said(old) == Said(fresh) && old.Name == fresh.Name && (string?)old.Attribute(hidden) == (string?)fresh.Attribute(hidden))
             return;
         mine.Name = fresh.Name;
-        foreach (var name in new[] { Table("cell-range-address"), Table("expression"), Table("base-cell-address") })
+        foreach (var name in new[] { Table("cell-range-address"), Table("expression"), Table("base-cell-address"), hidden })
             mine.SetAttributeValue(name, (string?)fresh.Attribute(name));
+        // LibreOffice says of a range that is not listed that it may be used as "hidden".
+        var usable = Table("range-usable-as");
+        if (((string?)mine.Attribute(usable))?.Split(' ', StringSplitOptions.RemoveEmptyEntries) is { } uses && (uses.Contains("hidden") || mine.Name == Table("named-expression")))
+            mine.SetAttributeValue(usable, mine.Name != Table("named-expression") && uses.Where(u => u != "hidden").ToArray() is { Length: > 0 } others ? string.Join(' ', others) : null);
     });
 
     /// <summary>Carries over what was changed in the ranges with filters: how the file sorts them and where their data come from stays.</summary>
@@ -762,9 +767,9 @@ sealed partial class OdfMerge
                 set.Add(views.Elements(view).Select(e => new XElement(e)));
                 settingsChanged = true;
             }
-            else if (root.Element(Office("settings")) is { } bare && !bare.Elements(Config("config-item-set")).Any(s => ((string?)s.Attribute(Config("name")))?.EndsWith("view-settings", StringComparison.Ordinal) == true))
+            else if (root.Element(Office("settings")) is { } bare && now.Ancestors(Config("config-item-set")).LastOrDefault() is { } seen)
             {
-                bare.AddFirst(said.Element(Office("settings"))!.Elements().Select(e => new XElement(e)));
+                bare.AddFirst(new XElement(seen));
                 settingsChanged = true;
             }
             return;

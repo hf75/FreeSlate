@@ -127,7 +127,9 @@ sealed partial class OdsReader
                     case XElement { Name.LocalName: "span" } span:
                         {
                             var style = styles.Page((string?)span.Attribute(OdsNs.XText + "style-name"));
-                            Walk(span, style == null ? look : Letter(new Dictionary<string, string>(normal.Concat(styles.Said(style, "text")).GroupBy(p => p.Key).Select(g => g.Last()), StringComparer.Ordinal)));
+                            var letters = new Dictionary<string, string>(normal, StringComparer.Ordinal);
+                            OdsStyles.Lay(letters, styles.Said(style, "text"));
+                            Walk(span, style == null ? look : Letter(letters));
                             break;
                         }
                     case XElement field:
@@ -194,7 +196,7 @@ sealed partial class OdsReader
         var line = text.GetValueOrDefault("style:text-underline-style") is null or "none" ? 0 : text.GetValueOrDefault("style:text-underline-type") == "double" ? 2 : 1;
         var shift = text.GetValueOrDefault("style:text-position")?.TrimStart() is { Length: > 0 } position ? position.StartsWith("super", StringComparison.Ordinal) ? 1 : position.StartsWith("sub", StringComparison.Ordinal) || position[0] == '-' ? -1
             : position[0] == '0' ? 0 : 1 : 0;
-        var color = OdsCellFormats.Color(text.GetValueOrDefault("fo:color")) is { Length: 8 } argb ? argb[2..].ToUpperInvariant() : null;
+        var color = OdsCellFormats.Color(OdsStyles.Letters(text)) is { Length: 8 } argb ? argb[2..].ToUpperInvariant() : null;
         return new PageFont(family, (int)Math.Round(OdsUnits.Points(text.GetValueOrDefault("fo:font-size")) ?? formats.UsualSize), OdsCellFormats.Bold(text.GetValueOrDefault("fo:font-weight") ?? ""),
             text.GetValueOrDefault("fo:font-style") is "italic" or "oblique", line, (text.GetValueOrDefault("style:text-line-through-style") ?? "none") != "none", shift, color == "000000" ? null : color);
     }

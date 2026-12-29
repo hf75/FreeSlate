@@ -195,10 +195,10 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
         // of another program it is what LibreOffice takes: Liberation Sans of 10 points (measured).
         var size = OdsUnits.Points(text.GetValueOrDefault("fo:font-size")) ?? UsualSize;
         font.Append("<sz val=\"").Append(Number(Math.Round(size * 20, MidpointRounding.AwayFromZero) / 20)).Append("\"/>");
-        // The color a style or one it is built on gives stands, also over style:use-window-font-color (measured).
-        if (Color(text.GetValueOrDefault("fo:color")) is { } color)
+        // Letters that are left to the program have no color of their own; those of which nothing is said are of the theme's in a file of Excel's.
+        if (Color(OdsStyles.Letters(text)) is { } color)
             font.Append("<color rgb=\"").Append(color).Append("\"/>");
-        else
+        else if (Sizes == null && text.GetValueOrDefault("style:use-window-font-color") != "true")
             font.Append("<color theme=\"1\"/>");
         var family = FontName(text);
         font.Append("<name val=\"").Append(XmlOut.Escape(family ?? UsualFont, attribute: true)).Append("\"/>");

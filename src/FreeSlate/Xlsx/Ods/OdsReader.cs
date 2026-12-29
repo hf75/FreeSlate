@@ -223,7 +223,11 @@ sealed partial class OdsReader
             nullDate = day.Date;
         labels.Finds = (string?)settings.Attribute(OdsNs.XTable + "automatic-find-labels") != "false";
         iteration = settings.Element(OdsNs.XTable + "iteration");
+        asShown = (string?)settings.Attribute(OdsNs.XTable + "precision-as-shown") == "true";
     }
+
+    /// <summary>Whether formulas count with what the cells show instead of what they hold.</summary>
+    bool asShown;
 
     /// <summary>How often formulas that lead back to themselves are calculated, where the file says it.</summary>
     XElement? iteration;
@@ -313,8 +317,10 @@ sealed partial class OdsReader
                 var expression = (string?)child.Attribute(OdsNs.XTable + "expression");
                 formula = expression == null || expression.Contains(':') && expression.IndexOf(':') < expression.IndexOf('=') ? expression : "of:=" + expression.TrimStart('=');
             }
+            // How LibreOffice says it, which has one word for ranges and one for expressions.
+            var hidden = (string?)child.Attribute(OdsNs.XLoext + "hidden") == "true" || ((string?)child.Attribute(OdsNs.XTable + "range-usable-as"))?.Split(' ').Contains("hidden") == true;
             if (formula != null)
-                names.Add(new OdsName(name, sheet, formula));
+                names.Add(new OdsName(name, sheet, formula, hidden));
         }
     }
 

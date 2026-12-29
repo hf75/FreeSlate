@@ -52,10 +52,17 @@ sealed class OdsStyleWriter
 
     static readonly string[] TextNames =
     [
-        "fo:color", "style:font-name", "style:font-name-asian", "style:font-name-complex", "fo:font-size", "style:font-size-asian", "style:font-size-complex",
+        "fo:color", LeftToProgram, "style:font-name", "style:font-name-asian", "style:font-name-complex", "fo:font-size", "style:font-size-asian", "style:font-size-complex",
         "fo:font-weight", "style:font-weight-asian", "style:font-weight-complex", "fo:font-style", "style:font-style-asian", "style:font-style-complex",
         "style:text-underline-style", "style:text-underline-type", "style:text-line-through-style", "style:text-position", "style:text-outline", "fo:text-shadow",
     ];
+
+    /// <summary>
+    /// The word for letters whose color is left to the program. It goes beside the black that Excel takes them for, which knows no such
+    /// letters in a file and lets the color stand; to LibreOffice the word stands over the color of the same style, and a color over the
+    /// word of the style it is built on (measured with both).
+    /// </summary>
+    const string LeftToProgram = "style:use-window-font-color";
 
     public OdsStyleWriter(Workbook book, bool told = false)
     {
@@ -165,7 +172,8 @@ sealed class OdsStyleWriter
         var begun = false;
         for (var i = 0; i < names.Length; i++)
         {
-            if (values[i] is not { } value || parent != null && parent[i] == value)
+            // Black letters built on automatic ones have to say their color, though those have the same beside their word.
+            if (values[i] is not { } value || parent != null && parent[i] == value && !(names[i] == "fo:color" && parent[i + 1] != values[i + 1]))
                 continue;
             if (!begun)
                 output.Start(element);
@@ -208,9 +216,10 @@ sealed class OdsStyleWriter
         fonts.Add(font.Name);
         var size = font.Size.ToString("0.##", CultureInfo.InvariantCulture) + "pt";
         var (weight, slant) = (font.Bold ? "bold" : "normal", font.Italic ? "italic" : "normal");
+        var color = Color(font.Color);
         return
         [
-            Color(font.Color) ?? "#000000", font.Name, font.Name, font.Name, size, size, size, weight, weight, weight, slant, slant, slant,
+            color ?? "#000000", color == null ? "true" : null, font.Name, font.Name, font.Name, size, size, size, weight, weight, weight, slant, slant, slant,
             font.Underline == UnderlineStyle.None ? "none" : "solid", font.Underline == UnderlineStyle.None ? "none" : Twice(font.Underline) ? "double" : "single", font.Strike ? "solid" : "none",
             Position(font.VerticalAlign), font.Outline ? "true" : "false", font.Shadow ? "1pt 1pt" : "none",
         ];
@@ -325,9 +334,10 @@ sealed class OdsStyleWriter
         var size = look.FontSize is { } points ? points.ToString("0.##", CultureInfo.InvariantCulture) + "pt" : null;
         var weight = look.Bold is { } bold ? bold ? "bold" : "normal" : null;
         var slant = look.Italic is { } italic ? italic ? "italic" : "normal" : null;
+        var free = look.FontColor is { Kind: ColorKind.Automatic };
         string?[] text =
         [
-            Color(look.FontColor), look.FontName, look.FontName, look.FontName, size, size, size, weight, weight, weight, slant, slant, slant,
+            free ? "#000000" : Color(look.FontColor), free ? "true" : null, look.FontName, look.FontName, look.FontName, size, size, size, weight, weight, weight, slant, slant, slant,
             look.Underline is { } line ? line == UnderlineStyle.None ? "none" : "solid" : null, look.Underline is { } kind ? kind == UnderlineStyle.None ? "none" : Twice(kind) ? "double" : "single" : null,
             look.Strike is { } strike ? strike ? "solid" : "none" : null, look.VerticalAlign is { } raised ? Position(raised) : null, null, null,
         ];

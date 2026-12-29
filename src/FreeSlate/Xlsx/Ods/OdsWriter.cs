@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Text;
+using System.Xml;
+using System.Xml.Linq;
 using FreeSlate.Odf;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Sorting;
@@ -104,7 +106,7 @@ sealed partial class OdsWriter
 
         output.Package.Add("content.xml", Xml, content.ToArray());
         output.Package.Add("styles.xml", Xml, looks.ToArray());
-        output.Package.Add("meta.xml", Xml, Meta());
+        output.Package.Add("meta.xml", Meta());
         output.Package.Add("settings.xml", Xml, Settings());
         return output.Package.ToArray(password);
     }
@@ -130,11 +132,12 @@ sealed partial class OdsWriter
             body.Attr("table:structure-protected", "true");
         Changes();
         body.Start("table:calculation-settings").Attr("table:case-sensitive", "false").Attr("table:search-criteria-must-apply-to-whole-cell", "true").Attr("table:use-wildcards", "true")
-            .Attr("table:use-regular-expressions", "false").Attr("table:automatic-find-labels", "false");
+            .Attr("table:use-regular-expressions", "false").Attr("table:automatic-find-labels", "false").Attr("table:precision-as-shown", book.PrecisionAsDisplayed ? "true" : null);
         if (book.Date1904)
             body.Start("table:null-date").Attr("table:value-type", "date").Attr("table:date-value", "1904-01-01").End();
-        if (book.Iterate)
-            body.Start("table:iteration").Attr("table:status", "enable").Attr("table:steps", book.MaxIterations).Attr("table:maximum-difference", book.MaxChange).End();
+        // The numbers of an iteration that is switched off are kept for when it is switched on.
+        if (book.Iterate || book.MaxIterations != 100 || book.MaxChange != 0.001)
+            body.Start("table:iteration").Attr("table:status", book.Iterate ? "enable" : null).Attr("table:steps", book.MaxIterations).Attr("table:maximum-difference", book.MaxChange).End();
         body.End();
         Validations();
         foreach (var sheet in book.Sheets)
@@ -163,10 +166,11 @@ sealed partial class OdsWriter
                 body.Start("table:named-expressions");
             begun = true;
             var shown = name.Name.StartsWith("_xlnm.", StringComparison.OrdinalIgnoreCase) ? name.Name[6..] : name.Name;
-            if (Cells(name.Parts, home) is { } cells)
+            // A name that is not listed is an expression whatever it stands for: the word LibreOffice has for hidden ranges is none of the standard's (measured), that for expressions is of a space of its own.
+            if (!name.Hidden && Cells(name.Parts, home) is { } cells)
                 body.Start("table:named-range").Attr("table:name", shown).Attr("table:cell-range-address", cells);
             else
-                body.Start("table:named-expression").Attr("table:name", shown).Attr("table:expression", "of:=" + formula);
+                body.Start("table:named-expression").Attr("table:name", shown).Attr("table:expression", "of:=" + formula).Attr("loext:hidden", name.Hidden ? "true" : null);
             body.Attr("table:base-cell-address", at).End();
         }
         if (begun)
@@ -185,53 +189,22 @@ sealed partial class OdsWriter
 
     // ---------------------------------------------------------------- what the file says of itself
 
-    byte[] Meta()
+    XElement Meta()
     {
-        var output = new Markup();
-        output.Start("office:document-meta").Attr("xmlns:office", OdsNs.Office).Attr("xmlns:meta", OdsNs.Meta).Attr("xmlns:dc", OdsNs.Dc).Attr("office:version", Version).Start("office:meta");
-        var properties = book.Properties;
-        void Say(string element, string? text)
+        // A part that cannot be read says nothing.
+        XDocument Load(string part)
         {
-            if (!string.IsNullOrEmpty(text))
-                output.Start(element).Text(Clean(text)).End();
-        }
-        Say("meta:generator", "FreeSlate");
-        Say("dc:title", properties.Title);
-        Say("dc:subject", properties.Subject);
-        Say("dc:description", properties.Comments);
-        foreach (var word in (properties.Keywords ?? "").Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            Say("meta:keyword", word);
-        var people = !book.RemovesPersonalInformation;
-        Say("meta:initial-creator", people ? properties.Author : null);
-        Say("dc:creator", people ? properties.Author : null);
-        Say("meta:creation-date", properties.Created?.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture));
-        void Own(string name, string? text, string type = "string")
-        {
-            if (!string.IsNullOrEmpty(text))
-                output.Start("meta:user-defined").Attr("meta:name", name).Attr("meta:value-type", type).Text(Clean(text)).End();
-        }
-        Own("Category", properties.Category);
-        Own("Company", people ? properties.Company : null);
-        Own("Manager", people ? properties.Manager : null);
-        foreach (var (name, value) in book.CustomProperties)
-        {
-            switch (value)
+            try
             {
-                case DateTime date:
-                    Own(name, date.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture), "date");
-                    break;
-                case bool flag:
-                    Own(name, flag ? "true" : "false", "boolean");
-                    break;
-                case IFormattable number:
-                    Own(name, number.ToString(null, CultureInfo.InvariantCulture), "float");
-                    break;
-                default:
-                    Own(name, value?.ToString());
-                    break;
+                using var stream = new MemoryStream(book.Package.ReadBytes(part), false);
+                return XDocument.Load(stream);
+            }
+            catch (XmlException)
+            {
+                return new XDocument();
             }
         }
-        return output.ToArray();
+        return OdfOutput.Root("document-meta", OdfMeta.Write(book.Package, Load, !book.RemovesPersonalInformation));
     }
 
     /// <summary>How the window shows the sheets, in the items LibreOffice has for it.</summary>
@@ -287,11 +260,16 @@ sealed partial class OdsWriter
         Flag("ShowZeroValues", shown.Zeros);
         Flag("HasColumnRowHeaders", shown.Headings);
         Flag("IsOutlineSymbolsSet", shown.OutlineSymbols);
+        output.End().End().End().Start("config:config-item-set").Attr("config:name", "ooo:configuration-settings");
+        // LibreOffice's ADDRESS and INDIRECT speak of cells as Excel's do by this (measured: 'My sheet'!$B$1 instead of 'My sheet'.$B$1). A file that is changed in place keeps its own word.
+        if (told == null)
+            Whole("SyntaxStringRef", 2, "short");
+        if (book.CalculationMode == CalculationMode.Manual)
+            Flag("AutoCalculate", false);
+        if (book.ReadOnlyRecommended)
+            Flag("LoadReadonly", true);
         if (book.IsSharingProtected)
-        {
-            output.End().End().End().Start("config:config-item-set").Attr("config:name", "ooo:configuration-settings");
             Item("TrackedChangesProtectionKey", "base64Binary", NoPassword);
-        }
         return output.ToArray();
     }
 

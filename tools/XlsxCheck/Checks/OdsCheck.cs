@@ -294,7 +294,7 @@ public static partial class OdsCheck
             format.NumberFormatCode.Replace("\"", "", StringComparison.Ordinal).Replace("\\", "", StringComparison.Ordinal),
             $"{font.Name} {font.Size.ToString(CultureInfo.InvariantCulture)}{(font.Bold ? " b" : "")}{(font.Italic ? " i" : "")}{(font.Strike ? " s" : "")}"
             + $"{(font.Underline != UnderlineStyle.None ? " u" + font.Underline : "")}{(font.VerticalAlign != FontVerticalAlign.Baseline ? " " + font.VerticalAlign : "")}"
-            + $"{(font.Outline ? " outline" : "")}{(font.Shadow ? " shadow" : "")} {Color(font.Color)}",
+            + $"{(font.Outline ? " outline" : "")}{(font.Shadow ? " shadow" : "")} {Ink(font.Color)}",
             fill.Pattern == FillPattern.None ? "none" : $"{fill.Pattern} {Color(fill.Foreground)} {Color(fill.Background)}{(fill.Gradient != null ? " gradient" : "")}",
             $"{Edge(border.Left)} {Edge(border.Right)} {Edge(border.Top)} {Edge(border.Bottom)}{(border.DiagonalUp || border.DiagonalDown ? $" diagonal {(border.DiagonalUp ? "up" : "")}{(border.DiagonalDown ? "down" : "")} {Edge(border.Diagonal)}" : "")}",
             $"{alignment.Horizontal} {alignment.Vertical}{(alignment.WrapText ? " wrap" : "")}{(alignment.ShrinkToFit ? " shrink" : "")}"
@@ -304,6 +304,9 @@ public static partial class OdsCheck
     }
 
     static string Edge(BorderEdge edge) => edge.Style == BorderStyle.None ? "-" : $"{edge.Style}:{Color(edge.Color)}";
+
+    /// <summary>The color of letters: Excel gives those the file leaves to the program the theme's black, which are automatic here.</summary>
+    static string Ink(StyleColor? color) => color is { Kind: ColorKind.Theme, Value: 1, Tint: 0 } ? "auto" : Color(color);
 
     /// <summary>A color as the check compares it: automatic for none, else its kind and value (theme colors with their tint).</summary>
     static string Color(StyleColor? color) => color switch

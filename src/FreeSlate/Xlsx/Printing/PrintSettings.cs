@@ -181,8 +181,9 @@ sealed class PrintSettings
                     HorizontalDpi = (int)Math.Clamp(Number(reader.GetAttribute("horizontalDpi")) ?? 600, 0, int.MaxValue);
                     VerticalDpi = (int)Math.Clamp(Number(reader.GetAttribute("verticalDpi")) ?? 600, 0, int.MaxValue);
                     OverThenDown = reader.GetAttribute("pageOrder") == "overThenDown";
-                    if (Flag(reader.GetAttribute("useFirstPageNumber")) && Number(reader.GetAttribute("firstPageNumber")) is { } first)
-                        FirstPageNumber = (int)first;
+                    // One that is asked for and not said is 1, as the schema has it and Excel writes it into an OpenDocument file.
+                    if (Flag(reader.GetAttribute("useFirstPageNumber")))
+                        FirstPageNumber = (int)(Number(reader.GetAttribute("firstPageNumber")) ?? 1);
                     BlackAndWhite = Flag(reader.GetAttribute("blackAndWhite"));
                     Draft = Flag(reader.GetAttribute("draft"));
                     Errors = reader.GetAttribute("errors") ?? Errors;
