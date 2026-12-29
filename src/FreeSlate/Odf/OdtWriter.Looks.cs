@@ -327,7 +327,7 @@ sealed partial class OdtWriter
             new XAttribute(Style("join-border"), between || borders?.Attribute(Wml.Own + "alone") != null ? "false" : "true")]);
         said.Say("ground", new XAttribute(Fo("background-color"), format.Shading != null && Shading.Color(format.Shading) is { } shade ? Hex(shade) : "transparent"));
         said.Say("tabs", Stops(format.Tabs));
-        said.Say("numbered lines", new XAttribute(Text("number-lines"), format.SuppressLineNumbers == true ? "false" : "true"), new XAttribute(Text("line-number"), 0));
+        said.Say("numbered lines", new XAttribute(Text("number-lines"), format.SuppressLineNumbers == true ? "false" : "true"), new XAttribute(Text("line-number"), format.LineNumber ?? 0));
         said.Say("direction", new XAttribute(Style("writing-mode"), backwards ? "rl-tb" : "lr-tb"));
         said.Say("stand", new XAttribute(Style("vertical-align"), format.TextAlignment switch { "top" => "top", "center" => "middle", "bottom" => "bottom", "baseline" => "baseline", _ => "auto" }));
         said.Say("grid", new XAttribute(Style("snap-to-layout-grid"), format.SnapToGrid == false ? "false" : "true"));

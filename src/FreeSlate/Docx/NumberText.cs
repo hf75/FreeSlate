@@ -34,6 +34,9 @@ public static class NumberText
         "lowerRoman" => Roman(n).ToLowerInvariant(),
         "upperLetter" => Letters("ABCDEFGHIJKLMNOPQRSTUVWXYZ", n),
         "lowerLetter" => Letters("abcdefghijklmnopqrstuvwxyz", n),
+        // Ways of our own names (see Wml.NumberFormat).
+        "upperAlphabet" => Alphabet(n),
+        "lowerAlphabet" => Alphabet(n).ToLowerInvariant(),
         "ordinal" => NumberWords.Ordinal(n, language),
         "cardinalText" => NumberWords.Cardinal(n, language),
         "ordinalText" => NumberWords.OrdinalText(n, language),
@@ -130,6 +133,17 @@ public static class NumberText
     /// </summary>
     static string Letters(string alphabet, int n) =>
         n <= 0 ? Decimal(n) : new string(alphabet[(n - 1) % alphabet.Length], (n - 1) / alphabet.Length % 30 + 1);
+
+    /// <summary>Latin letters that go on after z as the columns of a sheet do (27 → AA, 28 → AB).</summary>
+    static string Alphabet(int n)
+    {
+        if (n <= 0)
+            return Decimal(n);
+        var letters = "";
+        for (; n > 0; n = (n - 1) / 26)
+            letters = (char)('A' + (n - 1) % 26) + letters;
+        return letters;
+    }
 
     /// <summary>A letter of an alphabet, repeated after the last one (27 → AA, 28 → BB).</summary>
     static string Repeated(string alphabet, int n)

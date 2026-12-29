@@ -316,7 +316,10 @@ sealed partial class OdtWriter
         var style = styles.All.FirstOrDefault(s => s.Type == "character" && string.Equals(s.Name, "line number", StringComparison.OrdinalIgnoreCase));
         output.Common.Add(new XElement(Text("linenumbering-configuration"), style != null && letters.TryGetValue(style.Id, out var named) ? new XAttribute(Text("style-name"), named.Name) : null, new XAttribute(Text("number-lines"), "true"),
             new XAttribute(Text("increment"), Math.Max(1, (int)(numbered.Number("countBy") ?? 1))), new XAttribute(Text("offset"), Points(numbered.Twips("distance") is > 0 and var distance ? distance : 18)),
-            new XAttribute(Style("num-format"), "1"), new XAttribute(Text("number-position"), "left"), new XAttribute(Text("count-empty-lines"), "true"), new XAttribute(Text("count-in-text-boxes"), "false"),
-            new XAttribute(Text("restart-on-page"), numbered.Attr("restart") is null or "newPage" ? "true" : "false")));
+            new XAttribute(Style("num-format"), FormatOf((string?)numbered.Attribute(Wml.Own + "format"))), Synchronous((string?)numbered.Attribute(Wml.Own + "format")),
+            new XAttribute(Text("number-position"), (string?)numbered.Attribute(Wml.Own + "place") ?? "left"),
+            new XAttribute(Text("count-empty-lines"), (string?)numbered.Attribute(Wml.Own + "empty") == "0" ? "false" : "true"), new XAttribute(Text("count-in-text-boxes"), "false"),
+            new XAttribute(Text("restart-on-page"), numbered.Attr("restart") is null or "newPage" ? "true" : "false"),
+            numbered.Attribute(Wml.Own + "between") is { } between ? new XElement(Text("linenumbering-separator"), new XAttribute(Text("increment"), (string?)numbered.Attribute(Wml.Own + "betweenBy") ?? "1"), between.Value) : null));
     }
 }

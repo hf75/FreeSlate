@@ -6,6 +6,11 @@ using FreeSlate.Drawing;
 
 namespace FreeSlate.Docx.Layout;
 
+/// <summary>What line numbering needs to know of a line it counts, which lines of a column share.</summary>
+/// <param name="Right">Where its column ends.</param>
+/// <param name="From">The number it has instead of the next one.</param>
+public sealed record LineCount(double Right, int? From);
+
 /// <summary>
 /// A line placed on a page: its left edge (the column's) and its top, in points from the page's top left; a line of
 /// rotated text (table cells, catalog: table.cells) turns by <paramref name="Angle"/> degrees clockwise about a point
@@ -23,8 +28,8 @@ public sealed record PlacedLine(Line Line, double Left, double Top, double Angle
     /// </summary>
     public (double X, double Y)? InlineOrigin { get; init; }
 
-    /// <summary>A line of the body that line numbering counts (not in tables, notes or suppressed paragraphs).</summary>
-    public bool Numbered { get; init; }
+    /// <summary>What line numbering needs to know of a line of the body that it counts; null for others (in tables, notes or suppressed paragraphs).</summary>
+    public LineCount? Numbered { get; init; }
 
     /// <summary>A line of a header or footer, whose inline drawings lie behind the body's text (PageRenderer).</summary>
     public bool Story { get; init; }
@@ -298,6 +303,10 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
 
     /// <summary>Where the current section's columns begin on this page (below an earlier section of the page).</summary>
     double columnTop;
+
+    /// <summary>How far the columns before the current one reach down on this page.</summary>
+    double columnsBottom;
+
 
     /// <summary>The lines of the current section on this page with the space before each, for balancing its columns.</summary>
     readonly List<FlowLine> flow = [];
@@ -661,7 +670,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             var (own, settings) = (page.Section.Element.Child("footnotePr"), context.Settings.Child("footnotePr"));
             if ((own.Child("numRestart").Val() ?? settings.Child("numRestart").Val()) != "eachPage")
                 continue;
-            var format = own.Child("numFmt").Val() ?? settings.Child("numFmt").Val() ?? "decimal";
+            var format = own.Child("numFmt").NumberFormat() ?? settings.Child("numFmt").NumberFormat() ?? "decimal";
             var k = 0;
             foreach (var id in page.Footnotes)
                 marks[(false, id)] = NumberText.Format(++k, format);
@@ -706,14 +715,26 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             var every = (int)(numbering.Number("countBy") ?? 1);
             var distance = numbering.Twips("distance") ?? 18;
             var restart = numbering.Attr("restart") ?? "newPage";
+            // What OpenDocument says beyond Word: the side the numbers stand at, how they are written, what stands at lines between them and whether empty
+            // lines count (measured with LibreOffice, for which odd pages are right ones also where the margins are not mirrored).
+            var place = (string?)numbering.Attribute(Wml.Own + "place");
+            var format = (string?)numbering.Attribute(Wml.Own + "format");
+            var (between, betweenEvery) = ((string?)numbering.Attribute(Wml.Own + "between"), (int?)numbering.Attribute(Wml.Own + "betweenBy") ?? 0);
+            var withEmpty = (string?)numbering.Attribute(Wml.Own + "empty") != "0";
+            var atRight = place == "right" || place is "inner" or "inside" or "outer" or "outside" && page.DisplayNumber % 2 == 0 == place.StartsWith("in", StringComparison.Ordinal);
             if (section < 0 || restart == "newPage" || restart == "newSection" && page.SectionIndex != section)
                 count = start;
             section = page.SectionIndex;
-            foreach (var placed in page.Lines.Where(l => l.Numbered))
+            foreach (var placed in page.Lines)
             {
-                count++;
-                if (count % every == 0 && taken?[k] != true)
-                    page.LineNumbers.Add((count.ToString(System.Globalization.CultureInfo.InvariantCulture), style!, placed.Left - distance, placed.Top + placed.Line.Baseline));
+                if (placed.Numbered is not { } counted || !withEmpty && placed.Line.Pieces.Count == 0)
+                    continue;
+                count = counted.From ?? count + 1;
+                if (taken?[k] == true)
+                    continue;
+                var shown = count % every == 0 ? NumberText.Format(count, format) : betweenEvery > 0 && count % betweenEvery == 0 ? between : null;
+                if (shown != null)
+                    page.LineNumbers.Add((shown, style!, atRight ? counted.Right + distance + style!.Font.Data.Width(shown, false) * style.Size : placed.Left - distance, placed.Top + placed.Line.Baseline));
             }
         }
     }
@@ -2485,7 +2506,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     static readonly FieldInfo[] flowFields = typeof(Paginator).GetFields(BindingFlags.Instance | BindingFlags.NonPublic)
         .Where(f => !f.Name.StartsWith('<') && f.Name is not (nameof(pages) or nameof(page) or nameof(flow) or nameof(paragraphNumber) or nameof(tables)
             or nameof(keptLines) or nameof(laidTables)
-            or nameof(noteBoxes) or nameof(pagedNotes) or nameof(storyOwners) or nameof(checkpoints) or nameof(checkpointPage) or nameof(settledCopy) or nameof(fieldsCopy)
+            or nameof(noteBoxes) or nameof(pagedNotes) or nameof(lineCount) or nameof(storyOwners) or nameof(checkpoints) or nameof(checkpointPage) or nameof(settledCopy) or nameof(fieldsCopy)
             or nameof(input) or nameof(laid) or nameof(settledRun) or nameof(lookBack) or nameof(reads) or nameof(stops) or nameof(stopPages)
             or nameof(stopSettings) or nameof(stoppedAt) or nameof(stopFinished) or nameof(taken) or nameof(knownEnds) or nameof(finishedPages)
             or nameof(sectionEnds) or nameof(paused) or nameof(pauseAt) or nameof(pausedHere) or nameof(refields)
@@ -3047,9 +3068,15 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 Place(sectionBlocks, sectionBlocks.Count - 1);
             // A continuous section break balances the columns above it, before Word 2013 unless w:noColumnBalance
             // (measured with docx/local/colsect-h, -i: mode 12 leaves the lines in the first column, mode 15 balances).
-            if (s + 1 < sections.Count && sections[s + 1].Properties.Start == "continuous" && section.Columns > 1
-                && context.Profile.BalancesColumns)
-                Balance();
+            // Columns that stay as they are filled have what follows them below the longest (measured with Word 365, modes 12
+            // and 14 with w:noColumnBalance: on the next page where the first column is full; LibreOffice's likewise).
+            if (s + 1 < sections.Count && sections[s + 1].Properties.Start == "continuous" && section.Columns > 1)
+            {
+                if (context.Profile.BalancesColumns && section.Element?.Child("cols")?.Attribute(Wml.Own + "unbalanced") == null)
+                    Balance();
+                else if (column > 0 && columnsBottom > y)
+                    y = columnsBottom;
+            }
             CloseColumns();
         }
         if (stoppedAt != null)
@@ -3354,7 +3381,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // balanced columns above hold that space already; at the top of a page nothing, docx/local/pbs-4).
         if (!balanced && !columnEmpty)
             y += pendingAfter;
-        columnTop = y;
+        columnTop = columnsBottom = y;
         columnBroken = null;
         column = 0;
         columnEmpty = true;
@@ -3453,7 +3480,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         pages.Add(page);
         column = 0;
         y = page.BodyTop;
-        columnTop = y;
+        columnTop = columnsBottom = y;
         columnBroken = null;
         columnEmpty = true;
         flow.Clear();
@@ -3974,6 +4001,18 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         }
     }
 
+    LineCount? Counted(ParagraphFormat format, int column, bool first)
+    {
+        if (format.SuppressLineNumbers == true)
+            return null;
+        var (left, width) = Column(column);
+        var from = first && format.LineNumber is > 0 and var number ? number : (int?)null;
+        return lineCount is { } last && last.Right == left + width && last.From == from ? last : lineCount = new(left + width, from);
+    }
+
+    /// <summary>The last of those, which lines of a column share.</summary>
+    LineCount? lineCount;
+
     (double Left, double Width) Column(int index)
     {
         var s = section;
@@ -4470,6 +4509,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         if (column + 1 < section.Columns)
         {
             column++;
+            columnsBottom = Math.Max(columnsBottom, y);
             if (!natural && context.Profile.BreaksKeepColumns)
                 columnBroken ??= columnTop;
             y = columnTop;
@@ -6405,7 +6445,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 cuts.Add((y, y + line.Height, cut));
             page!.Lines.Add(new PlacedLine(line, left + Mirror(format), y)
             {
-                Numbered = format.SuppressLineNumbers != true,
+                Numbered = Counted(format, column, first: k == 0),
                 HangTop = k == 0 && paragraphStart?.Part.Page == page ? Math.Min(y, paragraphStart.Value.Part.Top) : null,
                 SectionMark = paragraph.EndsSection != null && !paragraph.Shows,
             });
@@ -6979,7 +7019,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             });
             page.Lines.Add(new PlacedLine(line, Column(c).Left + Mirror(block.Format), columnTop + top)
             {
-                Numbered = block.Format.SuppressLineNumbers != true,
+                Numbered = Counted(block.Format, c, first: number == 0),
                 HangTop = number == 0 ? columnTop + top : null,
             });
             var columnEnds = i + 1 == result.Count || result[i + 1].Column != c;
@@ -7491,7 +7531,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         }
         var room = Math.Max(0, bottom - top - used);
         // Where each paragraph of the text begins (not those of tables or notes) and how far it moves down.
-        var starts = align == "both" ? page.Lines.Where(l => l.Numbered && l.Line.First && !l.SectionMark).Select(l => l.Top).Distinct().Order().ToList() : [];
+        var starts = align == "both" ? page.Lines.Where(l => l.Numbered != null && l.Line.First && !l.SectionMark).Select(l => l.Top).Distinct().Order().ToList() : [];
         if (align == "both" && starts.Count < 2)
             return;
         double Shift(double y)

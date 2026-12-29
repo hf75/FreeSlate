@@ -75,7 +75,7 @@ public sealed class NoteNumbers(XElement? settings)
     {
         var name = step.Endnote ? "endnotePr" : "footnotePr";
         var (own, document) = (step.SectionProperties.Child(name), settings.Child(name));
-        string? Value(string property) => own.Child(property).Val() ?? document.Child(property).Val();
+        string? Value(string property) => own.Child(property).NumberFormat() ?? document.Child(property).NumberFormat();
         var kind = step.Endnote ? 1 : 0;
         if (Value("numRestart") == "eachSect" && sectionsSeen[kind] != step.Section)
             counts[kind] = 0;

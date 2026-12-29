@@ -174,21 +174,50 @@ sealed partial class OdfWords
             if (waiting.Count > 0)
             {
                 foreach (var (_, frame) in waiting)
-                {
-                    if (words.Drawing(frame, start, null, standing: true) is not { } drawing)
-                        continue;
-                    if (drawing.Annotation<Floater>() is { } floater)
-                    {
-                        // It stands at the frame itself, not in its text.
-                        Move(floater.Shape, floater.Stands?.Across ?? 0, floater.Stands?.Down ?? 0);
-                        start.Lifts!.Add(new Lifted(floater.Shape, floater.Stands is { Behind: true }, OfFrame: true));
-                    }
-                    else
-                        (Result.LastOrDefault(r => r.Name == W + "p") ?? Result[^1]).Add(new XElement(W + "r", drawing));
-                }
+                    Stand(frame, Result.LastOrDefault(r => r.Name == W + "p") ?? Result[^1]);
                 waiting.Clear();
             }
         }
+
+        /// <summary>Has a frame of the page stand at a paragraph.</summary>
+        void Stand(XElement frame, XElement paragraph)
+        {
+            if (words.Drawing(frame, start, null, standing: true) is not { } drawing)
+                return;
+            if (drawing.Annotation<Floater>() is { } floater)
+            {
+                // It stands at the frame itself, not in its text.
+                Move(floater.Shape, floater.Stands?.Across ?? 0, floater.Stands?.Down ?? 0);
+                start.Lifts!.Add(new Lifted(floater.Shape, floater.Stands is { Behind: true }, OfFrame: true));
+            }
+            else
+                paragraph.Add(new XElement(W + "r", drawing));
+        }
+
+        /// <summary>
+        /// A text without a flow of its own (text:page-sequence, as desktop publishing has it): as many pages as it names, each of the
+        /// page style it names, with nothing on them but the frames that stand there.
+        /// </summary>
+        void Pages(XElement sequence)
+        {
+            var frames = sequence.ElementsAfterSelf().Where(e => e.Name.Namespace == OdfNs.Draw || e.Name.Namespace == OdfNs.Dr3d).ToLookup(PageOf);
+            foreach (var sheet in sequence.Elements(Text("page")))
+            {
+                var master = styles.MasterPage((string?)sheet.Attribute(Text("master-page-name")) ?? "") ?? words.sections[^1].Master;
+                words.Begin(new Section { Master = master }, Result, any: placed > 0);
+                var paragraph = Tiny();
+                Result.Add(paragraph);
+                foreach (var frame in frames[++placed])
+                    Stand(frame, paragraph);
+            }
+            page = Math.Max(1, placed);
+            any = true;
+        }
+
+        /// <summary>How many pages such a text has got, whose frames stand already.</summary>
+        int placed;
+
+        static int PageOf(XElement frame) => (string?)frame.Attribute(Text("anchor-type")) == "page" ? Math.Max(1, OdfUnits.Whole((string?)frame.Attribute(Text("anchor-page-number"))) ?? 1) : 1;
 
         void Walk(IEnumerable<XElement> elements, Place place)
         {
@@ -223,6 +252,9 @@ sealed partial class OdfWords
                     case "soft-page-break":
                         page++;
                         break;
+                    case "page-sequence" when place.Flows:
+                        Pages(element);
+                        break;
                     case "change-start" when words.changes.TryGetValue((string?)element.Attribute(Text("change-id")) ?? "", out var change):
                         open.Add(change);
                         break;
@@ -233,8 +265,8 @@ sealed partial class OdfWords
                         Removed(gone, place);
                         break;
                     default:
-                        if (element.Name.Namespace == OdfNs.Draw || element.Name.Namespace == OdfNs.Dr3d)
-                            waiting.Add(((string?)element.Attribute(Text("anchor-type")) == "page" ? Math.Max(1, OdfUnits.Whole((string?)element.Attribute(Text("anchor-page-number"))) ?? 1) : 1, element));
+                        if ((element.Name.Namespace == OdfNs.Draw || element.Name.Namespace == OdfNs.Dr3d) && !(place.Flows && PageOf(element) <= placed))
+                            waiting.Add((PageOf(element), element));
                         break;
                 }
             }

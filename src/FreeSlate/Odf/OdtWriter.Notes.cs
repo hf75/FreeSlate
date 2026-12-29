@@ -44,7 +44,7 @@ sealed partial class OdtWriter
             var settings = context.Settings.Child(kind + "Pr");
             // The section's own say stands over the document's; OpenDocument has one for all.
             var section = context.Document.Descendants(W + "sectPr").Select(s => s.Child(kind + "Pr")).FirstOrDefault(p => p != null);
-            string? Value(string name) => section.Child(name).Val() ?? settings.Child(name).Val();
+            string? Value(string name) => section.Child(name).NumberFormat() ?? settings.Child(name).NumberFormat();
             string Letters(string? id) => id != null && letters.TryGetValue(id, out var named) ? named.Name : Neutral;
             var first = notes.Values.Where(n => n.Attr("type") is null or "normal").SelectMany(n => n.Descendants(W + "r")).FirstOrDefault(r => r.Child(kind + "Ref") != null);
             var refers = context.Document.Descendants(W + "r").FirstOrDefault(r => r.Child(kind + "Reference") != null);
@@ -54,7 +54,7 @@ sealed partial class OdtWriter
                 new XAttribute(Text("citation-style-name"), Letters(first != null ? first.Child("rPr").Child("rStyle").Val() : usual)),
                 new XAttribute(Text("citation-body-style-name"), Letters(refers != null ? refers.Child("rPr").Child("rStyle").Val() : usual)),
                 paragraph != null ? new XAttribute(Text("default-style-name"), paragraph) : null,
-                new XAttribute(Text("start-value"), Math.Max(0, (OdfUnits.Whole(Value("numStart")) ?? 1) - 1)), new XAttribute(Style("num-format"), FormatOf(Value("numFmt") ?? (endnote ? "lowerRoman" : "decimal"))),
+                new XAttribute(Text("start-value"), Math.Max(0, (OdfUnits.Whole(Value("numStart")) ?? 1) - 1)), new XAttribute(Style("num-format"), FormatOf(Value("numFmt") ?? (endnote ? "lowerRoman" : "decimal"))), Synchronous(Value("numFmt")),
                 endnote ? null : new XAttribute(Text("start-numbering-at"), Value("numRestart") switch { "eachPage" => "page", "eachSect" => "chapter", _ => "document" }),
                 endnote ? null : new XAttribute(Text("footnotes-position"), Value("pos") switch { "beneathText" => "text", "sectEnd" => "section", "docEnd" => "document", _ => "page" }),
                 endnote ? null : Notices(notes.Values, settings)));

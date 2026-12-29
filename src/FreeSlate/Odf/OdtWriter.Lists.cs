@@ -117,7 +117,7 @@ sealed partial class OdtWriter
         var format = counts && places.Contains(index) ? FormatOf(level.Legal && level.Format != "decimalZero" ? "decimal" : level.Format) : "";
         return new XElement(Text("list-level-style-number"), at, places.Count > 0 ? new XAttribute(Loext("num-list-format"), Places().Replace(shown, "%$1%")) : null,
             before.Length > 0 ? new XAttribute(Style("num-prefix"), before) : null, after.Length > 0 ? new XAttribute(Style("num-suffix"), after) : null, new XAttribute(Style("num-format"), format),
-            format is "a" or "A" ? new XAttribute(Style("num-letter-sync"), "true") : null, level.Start > 0 || counts ? new XAttribute(Text("start-value"), Math.Max(0, level.Start)) : null,
+            format.Length > 0 ? Synchronous(level.Format) : null, level.Start > 0 || counts ? new XAttribute(Text("start-value"), Math.Max(0, level.Start)) : null,
             plain && places.Count > 1 ? new XAttribute(Text("display-levels"), places.Count) : null, level.Legal ? new XAttribute(Loext("is-legal"), "true") : null, properties, looks);
     }
 
@@ -138,11 +138,14 @@ sealed partial class OdtWriter
     /// OpenDocument's word for a way to write numbers. Beyond the digits, letters and Roman numbers a program goes by the first of them,
     /// and knows them only as LibreOffice writes them, to the letter.
     /// </summary>
+    /// <summary>Word's letters go on after z as AA, BB, CC.</summary>
+    static XAttribute? Synchronous(string? format) => format is "lowerLetter" or "upperLetter" ? new XAttribute(Style("num-letter-sync"), "true") : null;
+
     static string FormatOf(string? format) => format switch
     {
         null or "decimal" or "decimalHalfWidth" or "numberInDash" => "1",
         "none" or "bullet" => "",
-        "lowerLetter" => "a", "upperLetter" => "A", "lowerRoman" => "i", "upperRoman" => "I",
+        "lowerLetter" or "lowerAlphabet" => "a", "upperLetter" or "upperAlphabet" => "A", "lowerRoman" => "i", "upperRoman" => "I",
         "ordinal" => "1st", "cardinalText" => "One", "ordinalText" => "First", "chicago" => "*, †, ‡, §, **, ††, ...",
         "decimalZero" => "01, 02, 03, ...", "decimalZero3" => "001, 002, 003, ...", "decimalZero4" => "0001, 0002, 0003, ...", "decimalZero5" => "00001, 00002, 00003, ...",
         "decimalEnclosedCircle" or "decimalEnclosedCircleChinese" => "①, ②, ③, ...", "decimalEnclosedFullstop" => "⒈, ⒉, ⒊, ...", "decimalEnclosedParen" => "⑴, ⑵, ⑶, ...",

@@ -139,7 +139,7 @@ sealed partial class OdfWords
         {
             if (kind == "endnote" ? false : (string?)said.Attribute(Text("footnotes-position")) == "document")
                 result.Add(Said("pos", "beneathText"));
-            result.Add(Said("numFmt", FormatOf((string?)said.Attribute(Style("num-format")) ?? (kind == "endnote" ? "i" : "1")).Format));
+            result.Add(new XElement(W + "numFmt", Format("val", (string?)said.Attribute(Style("num-format")) ?? (kind == "endnote" ? "i" : "1"), (string?)said.Attribute(Style("num-letter-sync")))));
             // OpenOffice counts from nought here.
             if (OdfUnits.Whole((string?)said.Attribute(Text("start-value"))) is > 0 and var start)
                 result.Add(Said("numStart", (start + 1).ToString(CultureInfo.InvariantCulture)));

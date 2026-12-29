@@ -56,6 +56,10 @@ public sealed partial class OdfTextSteps : SmallSteps
             Citations();
             Notices();
             FieldsWithin();
+            NumberedLines();
+            Columns();
+            Letters();
+            Sheets();
         }
         finally
         {
@@ -443,6 +447,120 @@ public sealed partial class OdfTextSteps : SmallSteps
             Set(document, "Line 5", "The last line");
             var saved = Encoding.UTF8.GetString(Flat(document));
             Is("Notes that go on, " + what + ", in the file saved again", words, Regex.Match(saved, "(?<=<text:notes-configuration [^>]*note-class=\"footnote\"[^>]*>).*?(?=</text:notes-configuration>)").Value);
+        }
+    }
+
+    /// <summary>Each page's lines with the numbers before or after them.</summary>
+    string Numbered(WordDocument document, string ending)
+    {
+        var path = Path.Combine(at, "numbered" + ending);
+        document.Save(path);
+        static IEnumerable<FreeSlate.Rendering.SceneItem> All(IEnumerable<FreeSlate.Rendering.SceneItem> items) =>
+            items.SelectMany(i => i is FreeSlate.Rendering.IHoldsItems holder ? All(holder.Items) : [i]);
+        return string.Join(" | ", DocxConverter.ToScenes(path).Select(s => All(s.Items).ToList()).Select(items => string.Join(' ', items.OfType<FreeSlate.Rendering.TextItem>().Select(t => (t.Text, t.X, t.Y))
+            .Concat(items.OfType<FreeSlate.Rendering.LabelItem>().Select(l => ("[" + l.Text + "]", l.X, l.Y))).GroupBy(t => Math.Round(t.Y / 10)).OrderBy(g => g.Key).Select(g => string.Concat(g.OrderBy(t => t.X).Select(t => t.Item1.Trim()))))));
+    }
+
+    /// <summary>Numbers of lines as OpenDocument has them.</summary>
+    void NumberedLines()
+    {
+        const string pages = "<style:page-layout style:name=\"pm\"><style:page-layout-properties fo:page-width=\"14cm\" fo:page-height=\"8cm\" fo:margin-top=\"2cm\" fo:margin-bottom=\"2cm\" fo:margin-left=\"3cm\" fo:margin-right=\"3cm\"/></style:page-layout>"
+            + "<style:style style:name=\"Off\" style:family=\"paragraph\"><style:paragraph-properties text:number-lines=\"false\"/></style:style>"
+            + "<style:style style:name=\"From\" style:family=\"paragraph\"><style:paragraph-properties text:number-lines=\"true\" text:line-number=\"30\"/></style:style>";
+        const string master = "<style:master-page style:name=\"Standard\" style:page-layout-name=\"pm\"/>";
+        var body = P("a") + P("b") + P("") + P("c") + P("d", "Off") + P("e") + P("f") + P("g") + P("h") + P("i") + P("j") + P("k") + P("l", "From") + P("m");
+        foreach (var (what, said, wanted) in new[]
+        {
+            ("as Word has them", "text:increment=\"1\" style:num-format=\"1\" text:number-position=\"left\"", "[1]a [2]b [3] [4]c d [5]e [6]f [7]g | [8]h [9]i [10]j [11]k [30]l [31]m"),
+            ("on the right", "text:increment=\"2\" style:num-format=\"i\" text:number-position=\"right\"", "a b[ii] c[iv] d e f[vi] g | h[viii] i j[x] k l[xxx] m"),
+            ("outside", "text:increment=\"1\" style:num-format=\"A\" text:number-position=\"outer\"", "a[A] b[B] [C] c[D] d e[E] f[F] g[G] | [H]h [I]i [J]j [K]k [AD]l [AE]m"),
+            ("inside, in LibreOffice's word", "text:increment=\"1\" style:num-format=\"a\" style:num-letter-sync=\"true\" text:number-position=\"inside\"", "[a]a [b]b [c] [d]c d [e]e [f]f [g]g | h[h] i[i] j[j] k[k] l[dd] m[ee]"),
+            ("without empty lines, anew on each page", "text:increment=\"1\" style:num-format=\"1\" text:number-position=\"left\" text:count-empty-lines=\"false\" text:restart-on-page=\"true\"", "[1]a [2]b [3]c d [4]e [5]f [6]g | [1]h [2]i [3]j [4]k [30]l [31]m"),
+            ("with signs between", "text:increment=\"3\" style:num-format=\"1\" text:number-position=\"left\"><text:linenumbering-separator text:increment=\"2\">*</text:linenumbering-separator><!--", "a [*]b [3] [*]c d e [6]f g | [*]h [9]i [*]j k [30]l m"),
+        })
+        {
+            var configuration = $"<text:linenumbering-configuration text:number-lines=\"true\" text:offset=\"0.5cm\" {said}" + (said.EndsWith("<!--", StringComparison.Ordinal) ? "--></text:linenumbering-configuration>" : "/>");
+            using var document = WordDocument.Open(File(body, configuration, pages, master));
+            Is("Numbers of lines, " + what, wanted, Numbered(document, ".fodt"));
+            using (var word = WordDocument.Open(document.ToArray(WordFormat.OpenXml)))
+            {
+                Is("Numbers of lines, " + what + ", as a Word document", wanted, Numbered(word, ".docx"));
+                using var anew = WordDocument.Open(word.ToArray(WordFormat.OpenDocument));
+                Is("Numbers of lines, " + what + ", written anew", wanted, Numbered(anew, ".odt"));
+            }
+            Set(document, "m", "n");
+            Is("Numbers of lines, " + what + ", in the file saved again", wanted.Replace('m', 'n'), Numbered(document, ".odt"));
+        }
+    }
+
+    /// <summary>Columns that are filled one after the other, and what stands below them.</summary>
+    void Columns()
+    {
+        const string master = "<style:master-page style:name=\"Standard\" style:page-layout-name=\"pm\"/>";
+        static string Automatic(string balanced, string columns) => "<style:page-layout style:name=\"pm\"><style:page-layout-properties fo:page-width=\"14cm\" fo:page-height=\"8cm\" fo:margin-top=\"2cm\" fo:margin-bottom=\"2cm\" fo:margin-left=\"2cm\" fo:margin-right=\"2cm\"/></style:page-layout>"
+            + $"<style:style style:name=\"Sec\" style:family=\"section\"><style:section-properties text:dont-balance-text-columns=\"{balanced}\">{columns}</style:section-properties></style:style>";
+        const string two = "<style:columns fo:column-count=\"2\" fo:column-gap=\"1cm\"><style:column style:rel-width=\"1*\"/><style:column style:rel-width=\"3*\"/></style:columns>";
+        const string uneven = "<style:columns fo:column-count=\"2\"><style:column style:rel-width=\"1*\"/><style:column style:rel-width=\"3*\"/></style:columns>";
+        static string Body(int count) => P("above") + "<text:section text:style-name=\"Sec\" text:name=\"S\">" + string.Concat(Enumerable.Range(1, count).Select(i => P("w" + i))) + "</text:section>" + P("below");
+        foreach (var (what, automatic, count, wanted) in new[]
+        {
+            ("of one height", Automatic("false", two), 6, "above w1w4 w2w5 w3w6 below"),
+            ("filled one after the other", Automatic("true", two), 5, "above w1 w2 w3 w4 w5 below"),
+            ("filled up to the page's end", Automatic("true", two), 9, "above w1w8 w2w9 w3 w4 w5 w6 w7 | below"),
+        })
+        {
+            using var document = WordDocument.Open(File(Body(count), "", automatic, master));
+            Is("Columns " + what, wanted, Numbered(document, ".fodt"));
+            using var word = WordDocument.Open(document.ToArray(WordFormat.OpenXml));
+            using var anew = WordDocument.Open(word.ToArray(WordFormat.OpenDocument));
+            Is("Columns " + what + ", written anew", wanted, Numbered(anew, ".odt"));
+        }
+        // Where the second column begins: LibreOffice goes by the gap where the columns say nothing of indents, else by their shares.
+        foreach (var (what, columns, wanted) in new[] { ("with a gap", two, 57 + (283.5 + 28.35) / 2), ("without one", uneven, 56.7 + 283.5 / 4) })
+        {
+            using var document = WordDocument.Open(File(Body(6), "", Automatic("false", columns), master));
+            Is("The second column " + what, true, Math.Abs(Drawn(document).OfType<FreeSlate.Rendering.TextItem>().First(t => t.Text.StartsWith("w4", StringComparison.Ordinal)).X - wanted) < 0.7);
+        }
+    }
+
+    /// <summary>A text of pages that hold nothing but frames.</summary>
+    void Sheets()
+    {
+        static string Layout(string name, string width) => $"<style:page-layout style:name=\"{name}\"><style:page-layout-properties fo:page-width=\"{width}\" fo:page-height=\"12cm\" fo:margin-top=\"2cm\" fo:margin-bottom=\"2cm\" fo:margin-left=\"2cm\" fo:margin-right=\"2cm\"/></style:page-layout>";
+        const string master = "<style:master-page style:name=\"Standard\" style:page-layout-name=\"pm\"/><style:master-page style:name=\"Wide\" style:page-layout-name=\"pw\"/>";
+        const string look = "<style:style style:name=\"Fr\" style:family=\"graphic\"><style:graphic-properties style:vertical-pos=\"from-top\" style:vertical-rel=\"page\" style:horizontal-pos=\"from-left\" style:horizontal-rel=\"page\" fo:padding=\"0cm\" fo:border=\"none\"/></style:style>";
+        static string Frame(int page, string at, string text) => $"<draw:frame draw:style-name=\"Fr\" draw:name=\"F{text}\" text:anchor-type=\"page\" text:anchor-page-number=\"{page}\" svg:x=\"3cm\" svg:y=\"{at}\" svg:width=\"6cm\"><draw:text-box fo:min-height=\"1cm\">{P(text)}</draw:text-box></draw:frame>";
+        using var document = WordDocument.Open(File("<text:page-sequence><text:page text:master-page-name=\"Standard\"/><text:page text:master-page-name=\"Wide\"/><text:page text:master-page-name=\"Wide\"/><text:page text:master-page-name=\"Standard\"/></text:page-sequence>"
+            + Frame(2, "3cm", "second") + Frame(1, "6cm", "first") + Frame(4, "3cm", "last") + Frame(2, "7cm", "again"), "", Layout("pm", "14cm") + Layout("pw", "20cm") + look, master));
+        string Told(WordDocument said, string ending) => string.Join(" | ", Lines(said, ending).Select(l => string.Join(' ', l))) + " " + string.Join(' ', DocxConverter.ToScenes(Path.Combine(at, "lines" + ending)).Select(s => Math.Round(s.Width / 72 * 2.54)));
+        const string wanted = "first | second again |  | last 14 20 20 14";
+        Is("Pages of frames alone", wanted, Told(document, ".fodt"));
+        using var word = WordDocument.Open(document.ToArray(WordFormat.OpenXml));
+        Is("Pages of frames alone, as a Word document", wanted, Told(word, ".docx"));
+        using var anew = WordDocument.Open(word.ToArray(WordFormat.OpenDocument));
+        Is("Pages of frames alone, written anew", wanted, Told(anew, ".odt"));
+        Is("Pages of frames alone, in the file saved unchanged", true, Encoding.UTF8.GetString(Flat(document)).Contains("<text:page-sequence>", StringComparison.Ordinal));
+    }
+
+    /// <summary>Letters that count on after z.</summary>
+    void Letters()
+    {
+        static string Style(string synchronous) => $"<text:list-style style:name=\"L\"><text:list-level-style-number text:level=\"1\" style:num-suffix=\".\" style:num-format=\"a\"{synchronous}><style:list-level-properties text:list-level-position-and-space-mode=\"label-alignment\">"
+            + "<style:list-level-label-alignment text:label-followed-by=\"space\"/></style:list-level-properties></text:list-level-style-number></text:list-style>";
+        var body = "<text:list text:style-name=\"L\">" + string.Concat(Enumerable.Range(1, 54).Select(i => "<text:list-item>" + P("x") + "</text:list-item>")) + "</text:list>";
+        string Told(WordDocument document, string ending)
+        {
+            var lines = Lines(document, ending).SelectMany(p => p).ToList();
+            return $"{lines[0]} {lines[25]} {lines[26]} {lines[27]} {lines[52]}";
+        }
+        foreach (var (what, synchronous, wanted) in new[] { ("as in a sheet's columns", "", "a. x z. x aa. x ab. x ba. x"), ("all alike", " style:num-letter-sync=\"true\"", "a. x z. x aa. x bb. x aaa. x") })
+        {
+            using var document = WordDocument.Open(File(body, "", Style(synchronous)));
+            Is("Letters " + what, wanted, Told(document, ".fodt"));
+            using var word = WordDocument.Open(document.ToArray(WordFormat.OpenXml));
+            Is("Letters " + what + ", as a Word document", wanted, Told(word, ".docx"));
+            using var anew = WordDocument.Open(word.ToArray(WordFormat.OpenDocument));
+            Is("Letters " + what + ", written anew", wanted, Told(anew, ".odt"));
         }
     }
 

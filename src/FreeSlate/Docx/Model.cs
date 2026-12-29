@@ -370,7 +370,7 @@ public sealed class SectionProperties
         s.TitlePage = sectPr.Child("titlePg").OnOff() == true;
         var numbering = sectPr.Child("pgNumType");
         s.PageNumberStart = (int?)numbering.Number("start");
-        s.PageNumberFormat = numbering.Attr("fmt") ?? "decimal";
+        s.PageNumberFormat = numbering.NumberFormat("fmt") ?? "decimal";
         s.ChapterLevel = (int?)numbering.Number("chapStyle") is { } chapter and >= 1 and <= 9 ? chapter : null;
         s.ChapterSeparator = numbering.Attr("chapSep") switch
         {

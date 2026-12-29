@@ -637,6 +637,9 @@ public sealed class ParagraphFormat
     /// <summary>Whether the lines stand on the lines the page keeps for them (style:register-true; see <see cref="Wml.Own"/>).</summary>
     public bool? Register;
 
+    /// <summary>The number the paragraph's first line has where lines are numbered, instead of going on (fs:from; 0 for going on).</summary>
+    public int? LineNumber;
+
     public bool? ContextualSpacing, KeepNext, KeepLines, PageBreakBefore, WidowControl, SuppressAutoHyphens, Bidi,
         MirrorIndents, SnapToGrid, SuppressLineNumbers, WordWrap, Kinsoku, OverflowPunctuation, TopLinePunctuation,
         AutoSpaceDE, AutoSpaceDN;
@@ -730,7 +733,10 @@ public sealed class ParagraphFormat
                 case "bidi": Bidi = e.OnOff(); break;
                 case "mirrorIndents": MirrorIndents = e.OnOff(); break;
                 case "snapToGrid": SnapToGrid = e.OnOff(); break;
-                case "suppressLineNumbers": SuppressLineNumbers = e.OnOff(); break;
+                case "suppressLineNumbers":
+                    SuppressLineNumbers = e.OnOff();
+                    LineNumber = (int?)e.Attribute(Wml.Own + "from") ?? LineNumber;
+                    break;
                 case "divId": DivId = e.Val(); break;
                 case "textAlignment": TextAlignment = e.Val(); break;
                 case "wordWrap": WordWrap = e.OnOff(); break;
@@ -844,6 +850,7 @@ public sealed class ParagraphFormat
         Elasticity = top.Elasticity ?? Elasticity;
         HyphenKeep = top.HyphenKeep ?? HyphenKeep;
         Register = top.Register ?? Register;
+        LineNumber = top.LineNumber ?? LineNumber;
         ContextualSpacing = top.ContextualSpacing ?? ContextualSpacing;
         KeepNext = top.KeepNext ?? KeepNext;
         KeepLines = top.KeepLines ?? KeepLines;
@@ -894,6 +901,7 @@ public sealed class ParagraphFormat
         && FormatValues.Same(Elasticity, other.Elasticity)
         && FormatValues.Same(HyphenKeep, other.HyphenKeep)
         && FormatValues.Same(Register, other.Register)
+        && FormatValues.Same(LineNumber, other.LineNumber)
         && FormatValues.Same(ContextualSpacing, other.ContextualSpacing)
         && FormatValues.Same(KeepNext, other.KeepNext)
         && FormatValues.Same(KeepLines, other.KeepLines)
@@ -947,6 +955,7 @@ public sealed class ParagraphFormat
         hash.Add(Elasticity);
         hash.Add(HyphenKeep);
         hash.Add(Register);
+        hash.Add(LineNumber);
         hash.Add(ContextualSpacing);
         hash.Add(KeepNext);
         hash.Add(KeepLines);

@@ -86,7 +86,7 @@ sealed partial class OdtWriter
                     output.OnMaster = false;
                     part = output.Styles.Style("section", new XElement(Style("section-properties"), new XAttribute(Fo("margin-left"), Points(beside)), new XAttribute(Fo("margin-right"), Points(after)),
                         // Columns before a break on the same page end alike; the last ones are filled one after the other.
-                        new XAttribute(Text("dont-balance-text-columns"), last || !context.Profile.BalancesColumns ? "true" : "false"), new XAttribute(Style("editable"), "false"), Columns(one)));
+                        new XAttribute(Text("dont-balance-text-columns"), last || !context.Profile.BalancesColumns || one.Element?.Child("cols")?.Attribute(Wml.Own + "unbalanced") != null ? "true" : "false"), new XAttribute(Style("editable"), "false"), Columns(one)));
                     output.OnMaster = true;
                 }
                 plans.Add(new Plan(one == group[0] ? master : null, part, one.Start == "nextColumn" && one != group[0], one.Columns > 1 ? one.ColumnWidths is [var (first, _), ..] ? first : (width - (one.Columns - 1) * one.ColumnSpace) / one.Columns : width));
@@ -107,10 +107,10 @@ sealed partial class OdtWriter
             new XAttribute(Style("style"), "solid")) : null;
         if (section.Columns < 2)
             return new XElement(Style("columns"), new XAttribute(Fo("column-count"), 1), new XAttribute(Fo("column-gap"), "0pt"));
-        // Each column takes half of the gaps beside it.
+        // Each column takes half of the gaps beside it. LibreOffice makes all columns alike where a gap is said for them, too.
         var own = section.ColumnWidths is { } said && said.Count >= section.Columns ? said.Take(section.Columns).ToList() : null;
         var each = own?.Select((c, i) => (c.Width, Before: i > 0 ? own[i - 1].Space / 2 : 0, After: i + 1 < own.Count ? c.Space / 2 : 0)).ToList();
-        return new XElement(Style("columns"), new XAttribute(Fo("column-count"), section.Columns), new XAttribute(Fo("column-gap"), Points(own != null ? 0 : section.ColumnSpace)), line,
+        return new XElement(Style("columns"), new XAttribute(Fo("column-count"), section.Columns), own == null ? new XAttribute(Fo("column-gap"), Points(section.ColumnSpace)) : null, line,
             each?.Select(c => new XElement(Style("column"), new XAttribute(Style("rel-width"), ((int)Math.Round((c.Width + c.Before + c.After) * 20)).ToString(CultureInfo.InvariantCulture) + "*"), new XAttribute(Fo("start-indent"), Points(c.Before)),
                 new XAttribute(Fo("end-indent"), Points(c.After)))));
     }
@@ -220,7 +220,7 @@ sealed partial class OdtWriter
         var format = FormatOf(section.PageNumberFormat);
         var shadow = Sides.Select(Line).FirstOrDefault(l => l is { Shadow: true });
         var properties = new XElement(Style("page-layout-properties"), new XAttribute(Fo("page-width"), Points(section.PageWidth)), new XAttribute(Fo("page-height"), Points(section.PageHeight)),
-            new XAttribute(Style("num-format"), format), new XAttribute(Style("print-orientation"), section.PageWidth > section.PageHeight ? "landscape" : "portrait"),
+            new XAttribute(Style("num-format"), format), Synchronous(section.PageNumberFormat), new XAttribute(Style("print-orientation"), section.PageWidth > section.PageHeight ? "landscape" : "portrait"),
             Sides.Select(s => new XAttribute(Fo("margin-" + s), Points(margins[s].Outside))), borders != null ? Edges(Line, "", padding: s => margins[s].Within) : null,
             shadow != null ? new XAttribute(Style("shadow"), $"#000000 {Points(shadow.Total)} {Points(shadow.Total)}") : null,
             new XAttribute(Style("writing-mode"), section.TextDirection switch { "tbRl" or "btLr" or "tbRlV" => "tb-rl", "tbLrV" => "tb-lr", _ => section.Element.Child("bidi").OnOff() == true ? "rl-tb" : "lr-tb" }),

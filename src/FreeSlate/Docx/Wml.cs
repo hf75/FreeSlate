@@ -29,6 +29,12 @@ public static class Wml
     /// <summary>The w:val attribute.</summary>
     public static string? Val(this XElement? element) => element.Attr("val");
 
+    /// <summary>
+    /// A number format, also one Word has none for (fs:letters: letters that go on after z as AA, AB, AC … as in OpenDocument
+    /// texts, for which the format itself names the nearest of Word's).
+    /// </summary>
+    public static string? NumberFormat(this XElement? element, string attribute = "val") => element.Attr(Own + "letters") ?? element.Attr(attribute);
+
     /// <summary>A w: attribute as a number (ST_TwipsMeasure, ST_SignedTwipsMeasure, ST_DecimalNumber …); null when absent or not a number.</summary>
     public static double? Number(this XElement? element, string name)
     {

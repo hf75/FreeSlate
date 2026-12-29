@@ -96,6 +96,13 @@ sealed partial class OdfWords
         return result;
     }
 
+    /// <summary>Word's name for the way an element has numbers written, and beside it what letters do after z where that is not what they do in Word.</summary>
+    static XObject[] Format(string attribute, string? format, string? synchronous)
+    {
+        var name = FormatOf(format).Format;
+        return format is "a" or "A" && synchronous != "true" ? [new XAttribute(W + attribute, name), new XAttribute(Docx.Wml.Own + "letters", format == "a" ? "lowerAlphabet" : "upperAlphabet")] : [new XAttribute(W + attribute, name)];
+    }
+
     /// <summary>Word's name for a way of writing numbers, and for one it only knows by its first numbers those.</summary>
     static (string Format, string? Custom) FormatOf(string? format) => format switch
     {
@@ -205,7 +212,7 @@ sealed partial class OdfWords
                 }
                 break;
         }
-        result.Add(custom == null ? Said("numFmt", format) : new XElement(Opc.MarkupCompatibility.Mc + "AlternateContent",
+        result.Add(custom == null ? format is "lowerLetter" or "upperLetter" ? new XElement(W + "numFmt", Format("val", (string?)element.Attribute(Style("num-format")), (string?)element.Attribute(Style("num-letter-sync")))) : Said("numFmt", format) : new XElement(Opc.MarkupCompatibility.Mc + "AlternateContent",
             new XElement(Opc.MarkupCompatibility.Mc + "Choice", new XAttribute("Requires", "w14"), new XElement(W + "numFmt", Val(format), new XAttribute(W + "format", custom))),
             new XElement(Opc.MarkupCompatibility.Mc + "Fallback", Said("numFmt", "decimal"))));
 

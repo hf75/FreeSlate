@@ -219,11 +219,18 @@ sealed partial class OdfWords
             {
                 properties.Add(new XElement(W + "lnNumType", new XAttribute(W + "countBy", Math.Max(1, OdfUnits.Whole((string?)lines.Attribute(Text("increment"))) ?? 1)),
                     OdfUnits.Points((string?)lines.Attribute(Text("offset"))) is > 0 and var offset ? new XAttribute(W + "distance", Twips(offset)) : null,
-                    new XAttribute(W + "restart", (string?)lines.Attribute(Text("restart-on-page")) == "true" ? "newPage" : "continuous")));
+                    new XAttribute(W + "restart", (string?)lines.Attribute(Text("restart-on-page")) == "true" ? "newPage" : "continuous"),
+                    // What Word has no word for (see Paginator.NumberLines).
+                    // LibreOffice says inside and outside where the standard has inner and outer, and knows only its own words.
+                    (string?)lines.Attribute(Text("number-position")) is ("right" or "inner" or "inside" or "outer" or "outside") and var side ? new XAttribute(Docx.Wml.Own + "place", side) : null,
+                    Format("format", (string?)lines.Attribute(Style("num-format")) ?? "1", (string?)lines.Attribute(Style("num-letter-sync")))[^1] is XAttribute { Value: not ("decimal" or "none") } written ? new XAttribute(Docx.Wml.Own + "format", written.Value) : null,
+                    (string?)lines.Attribute(Text("count-empty-lines")) == "false" ? new XAttribute(Docx.Wml.Own + "empty", 0) : null,
+                    lines.Element(Text("linenumbering-separator")) is { Value.Length: > 0 } between && OdfUnits.Whole((string?)between.Attribute(Text("increment"))) is > 0 and var betweenBy
+                        ? (object[])[new XAttribute(Docx.Wml.Own + "between", between.Value), new XAttribute(Docx.Wml.Own + "betweenBy", betweenBy)] : null));
             }
             var format = FormatOf(look[Style("num-format")] ?? "1").Format;
             if (section.Number != null || format is not ("decimal" or "none"))
-                properties.Add(new XElement(W + "pgNumType", format is not ("decimal" or "none") ? new XAttribute(W + "fmt", format) : null, section.Number is { } number ? new XAttribute(W + "start", number) : null));
+                properties.Add(new XElement(W + "pgNumType", format is not ("decimal" or "none") ? Format("fmt", look[Style("num-format")], look[Style("num-letter-sync")]) : null, section.Number is { } number ? new XAttribute(W + "start", number) : null));
             properties.Add(Columns(section.Columns ?? look.Child(Style("columns")), page.Width - page.Left - page.Right - section.Room.Left - section.Room.Right));
             if (title)
                 properties.Add(new XElement(W + "titlePg"));
@@ -272,9 +279,12 @@ sealed partial class OdfWords
         var each = said?.Elements(Style("column")).ToList() ?? [];
         var result = new XElement(W + "cols", count > 1 ? new XAttribute(W + "num", count) : null, new XAttribute(W + "space", Twips(gap ?? 0)));
         // Word writes the line between columns without saying what it is like.
+        if (count > 1 && (string?)said!.Parent?.Attribute(Text("dont-balance-text-columns")) == "true")
+            result.SetAttributeValue(Docx.Wml.Own + "unbalanced", 1);
         if (count > 1 && said!.Element(Style("column-sep")) is { } line && (OdfUnits.Points((string?)line.Attribute(Style("width"))) ?? 1) > 0 && (string?)line.Attribute(Style("style")) != "none")
             result.SetAttributeValue(W + "sep", 1);
-        if (count == 1 || each.Count < count)
+        // The gap is meant for columns that say nothing of themselves; LibreOffice goes by it wherever there is one.
+        if (count == 1 || each.Count < count || gap > 0 && each.All(c => (OdfUnits.Points((string?)c.Attribute(Fo("start-indent"))) ?? 0) == 0 && (OdfUnits.Points((string?)c.Attribute(Fo("end-indent"))) ?? 0) == 0))
             return result;
         static double Of(XElement column, string name) => OdfUnits.Points((string?)column.Attribute(Fo(name))) ?? 0;
         var shares = each.Take(count).Select(c => OdfUnits.Number(((string?)c.Attribute(Style("rel-width")))?.TrimEnd('*')) is > 0 and var share ? share : 1).ToList();

@@ -37,7 +37,7 @@ public sealed class NumberingLevel
             // A level without w:start counts from 0 (measured with docx/local/ns-*: "0.", "1.", "2." in modes 12 to 15,
             // a level below "0.0"; docx/external/libreoffice/extras-ooxmlexport/tdf132754).
             Start = (int)(lvl.Child("start").Number("val") ?? 0),
-            Format = lvl.Child("numFmt").Val() ?? "decimal",
+            Format = lvl.Child("numFmt").NumberFormat() ?? "decimal",
             Text = lvl.Child("lvlText").Val(),
             Justification = lvl.Child("lvlJc").Val() ?? "left",
             Suffix = lvl.Child("suff").Val() ?? "tab",
@@ -470,5 +470,5 @@ public sealed class ListCounter(NumberingDefinitions definitions)
     /// <summary>A list number in a format: letters and roman numbers have none for 0 (measured with docx/local/ns-upperLetter,
     /// ns-lowerRoman: ".", "A.", "B." and ".", "i.", "ii." where the level counts from 0).</summary>
     static string Number(int value, string format, string? language) =>
-        value <= 0 && format is "upperLetter" or "lowerLetter" or "upperRoman" or "lowerRoman" ? "" : NumberText.Format(value, format, language);
+        value <= 0 && format is "upperLetter" or "lowerLetter" or "upperRoman" or "lowerRoman" or "upperAlphabet" or "lowerAlphabet" ? "" : NumberText.Format(value, format, language);
 }

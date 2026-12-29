@@ -485,7 +485,10 @@ sealed partial class OdfWords
         result.Add(Flag("keepLines", p[Fo("keep-together")] == "always"));
         result.Add(Flag("pageBreakBefore", p[Fo("break-before")] == "page"));
         result.Add(Flag("widowControl", OdfUnits.Whole(p[Fo("widows")]) is > 0 || OdfUnits.Whole(p[Fo("orphans")]) is > 0));
-        result.Add(Flag("suppressLineNumbers", p[Text("number-lines")] == "false"));
+        var uncounted = Flag("suppressLineNumbers", p[Text("number-lines")] == "false");
+        if (OdfUnits.Whole(p[Text("line-number")]) is > 0 and var from)
+            uncounted.SetAttributeValue(Docx.Wml.Own + "from", from);
+        result.Add(uncounted);
         var borders = new XElement(W + "pBdr");
         var shadow = p[Style("shadow")] is not (null or "none");
         foreach (var side in new[] { "top", "left", "bottom", "right" })
