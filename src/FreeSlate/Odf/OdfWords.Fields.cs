@@ -656,7 +656,7 @@ sealed partial class OdfWords
         headings ??= [.. document.Body.Descendants(Text("h")).GroupBy(h => Math.Clamp(OdfUnits.Whole((string?)h.Attribute(Text("outline-level"))) ?? 1, 1, 9))
             .Select(g => (Level: g.Key, Name: g.Select(h => styles.Chain(styles.Find("paragraph", (string?)h.Attribute(Text("style-name")))).FirstOrDefault(s => !s.Automatic) is { } common
                 && paragraphs.TryGetValue(common.Name, out var named) ? named.Name : null).Where(n => n != null).GroupBy(n => n).OrderByDescending(n => n.Count()).FirstOrDefault()?.Key))
-            .Where(h => h.Name != null).OrderBy(h => h.Level)!];
+            .Where(h => h.Name != null).Select(h => (h.Level, Name: h.Name!)).OrderBy(h => h.Level)];
         return headings.LastOrDefault(h => h.Level <= level).Name is not { } name ? null
             : name.StartsWith("heading ", StringComparison.OrdinalIgnoreCase) && OdfUnits.Whole(name[8..]) is >= 1 and <= 9 ? name[8..] : Quoted(name);
     }

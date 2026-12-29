@@ -58,7 +58,7 @@ sealed partial class OdsWriter
                         body.Attr("table:id", Named(before.Record.Id));
                     last[spot!] = entry;
                     // One that takes another back does not say what it found there.
-                    Held(on, at, spot, before != null && entry.Record.Undoes && entry.Old == ChangeHistory.Content.Nothing ? before.New : entry.Old);
+                    Held(on, at, spot!, before != null && entry.Record.Undoes && entry.Old == ChangeHistory.Content.Nothing ? before.New : entry.Old);
                     body.End();
                     break;
                 case TrackedChangeKind.CellsMoved:

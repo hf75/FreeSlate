@@ -540,7 +540,7 @@ sealed partial class OdtWriter
                         new XAttribute(Text("string-value-if-false"), field.Words is [.., var otherwise] ? otherwise : ""), shown);
                 }
                 var worth = FieldFormula.Sum(shown, writer.context.Culture)?.Value ?? 0;
-                return new XElement(Text((string?)field.Begin.Attribute(Wml.Own + "as") ?? "expression"), new XAttribute(Text("formula"), original), new XAttribute(OdfNs.Office + "value-type", "float"), new XAttribute(OdfNs.Office + "value", OdfCalc.Text(worth)),
+                return new XElement(Text((string?)field.Begin?.Attribute(Wml.Own + "as") ?? "expression"), new XAttribute(Text("formula"), original), new XAttribute(OdfNs.Office + "value-type", "float"), new XAttribute(OdfNs.Office + "value", OdfCalc.Text(worth)),
                     !writer.marking && OdfCalc.Look(shown, worth, writer.context.Culture, out _) is { } look ? new XAttribute(Style("data-style-name"), output.Styles.Data(look)) : null, shown);
             }
             if (field.Nests)

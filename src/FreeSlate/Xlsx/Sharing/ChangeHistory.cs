@@ -53,6 +53,7 @@ sealed class ChangeHistory
     public sealed class Written(ParsedFormula parts, CellRef home, Spot? at)
     {
         public ParsedFormula Parts = parts;
+        readonly ParsedFormula former = parts;
         public CellRef Home => home;
 
         /// <summary>The cell; null for a defined name's formula.</summary>
@@ -69,7 +70,7 @@ sealed class ChangeHistory
 
         /// <summary>Whether it lost cells it named; and how it read before any change that came after it.</summary>
         public bool Lost;
-        public string Before => FormulaWriter.Write(parts, home.Row, home.Column);
+        public string Before => FormulaWriter.Write(former, home.Row, home.Column);
     }
 
     /// <summary>What has a content that changes: a cell, or a defined name (in capitals) with the sheet it belongs to.</summary>

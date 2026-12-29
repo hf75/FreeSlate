@@ -752,7 +752,7 @@ sealed partial class OdfPresentation
         if (Uri.TryCreate(href, UriKind.Absolute, out var whole) && whole.Scheme is "http" or "https" or "file" or "ftp")
             return href;
         // What leads out of the package begins with a step out of it.
-        var path = document.Package.Flat ? href : href.StartsWith("../", StringComparison.Ordinal) ? href[3..] : null;
+        var path = document.Package is null or { Flat: true } ? href : href.StartsWith("../", StringComparison.Ordinal) ? href[3..] : null;
         return path is { Length: > 0 } && Uri.TryCreate(path, UriKind.Relative, out _) ? path : null;
     }
 
