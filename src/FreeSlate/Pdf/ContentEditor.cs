@@ -326,6 +326,9 @@ sealed class DrawnObjects(PdfFile file,IReadOnlyList<PdfPage> pages,Func<PdfPage
         }
     }
 
+    /// <summary>What the programs of annotations and of pages that are not in the document yet draw with.</summary>
+    internal IEnumerable<Dict> Others => Programs(pages.Count).Select(p => p.Resources);
+
     static readonly string[] Categories = ["XObject","Pattern","Shading","ExtGState","Font"];
 
     // What an entry of a resource dictionary makes a program draw.

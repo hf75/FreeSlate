@@ -113,7 +113,11 @@ sealed class ContentTrace(CancellationToken token)
     /// <param name="Place">From the em of the letter, which stands on the line at its origin, to the page.</param>
     /// <param name="Ink">What it covers in this em: left, bottom, right, top. None if it draws nothing.</param>
     internal readonly record struct Letter(int At,int Length,string Text,double Back,Matrix Place,double Width,
-        (double X,double Y,double R,double T)? Ink);
+        (double X,double Y,double R,double T)? Ink)
+    {
+        /// <summary>The number of what draws it in the program of the font.</summary>
+        internal uint Glyph { get; init; }
+    }
 
     internal readonly List<Run> Runs = [];
     /// <summary>Patterns whose cell shows up in several places.</summary>
@@ -421,7 +425,7 @@ sealed partial class Interpreter
         if (font.Type3 is { } type3) ink = type3.Lookup(g.Procedure) is { } program ? ProcedureInk(type3,program) : null;
         else if (g.Path.Length != 0 && Trace.Extent(g.Path) is { } box) ink = ContentTrace.Mapped(g.InkTransform(1),box);
         double spacing = s.CharSpace+(g.Space ? s.WordSpace : 0), advance = font.Vertical ? g.AdvanceY : g.Width;
-        mark.Letters.Add(new(at,length,g.Text,s.Size == 0 ? 0 : -1000*(advance+spacing/s.Size),s.Ctm.Then(local),g.Width,ink));
+        mark.Letters.Add(new(at,length,g.Text,s.Size == 0 ? 0 : -1000*(advance+spacing/s.Size),s.Ctm.Then(local),g.Width,ink) { Glyph = g.Id });
     }
 
     // 9.6.5. The glyph says what it covers, or it is found out by carrying it out.
