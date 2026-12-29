@@ -680,7 +680,7 @@ sealed class SheetDrawings
     public static double Pixels(long emu) => emu / EmuPerPixel;
 
     /// <summary>An offset into a column or row in printer pixels: as much of the printed cell as the EMU are of it on the screen.</summary>
-    public static double Offset(long emu, int printed, double screen) => screen <= 0 ? 0 : Math.Min(printed, emu / EmuPerPixel * printed / screen);
+    public static double Offset(long emu, double printed, double screen) => screen <= 0 ? 0 : Math.Min(printed, emu / EmuPerPixel * printed / screen);
 
     /// <summary>A size in EMU in a device's pixels: its own size on paper, scaled with the sheet (d-objects, d-extent X7), and on the screen.</summary>
     public static double Size(long emu, SheetDevice device) =>

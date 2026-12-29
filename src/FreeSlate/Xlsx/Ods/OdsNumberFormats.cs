@@ -224,7 +224,7 @@ static class OdsNumberFormats
         var languages = new List<string>();
         foreach (var map in style.Maps.Take(3))
         {
-            // Two conditions for one style are one section to Excel, two to LibreOffice (both measured).
+            // Two conditions for one style are two sections to LibreOffice (measured); in the files this engine wrote for a while they are one, that of all numbers before a text's.
             if (styles.DataStyle(map.ApplyStyle) is not { } applied || !seen.Add(applied.Name) && (!styles.ByOthers || applied == style))
                 continue;
             var (color, language, body) = Section(applied);

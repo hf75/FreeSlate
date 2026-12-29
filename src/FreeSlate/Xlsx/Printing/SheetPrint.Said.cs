@@ -1,6 +1,7 @@
 using FreeSlate.Text;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Painting;
 using FreeSlate.Xlsx.Rich;
 using FreeSlate.Xlsx.Styles;
 
@@ -36,6 +37,26 @@ sealed partial class SheetPrint
     public int RoomAbove => OfPoints(around.Room.Top);
 
     public int RoomBelow => OfPoints(around.Room.Bottom);
+
+    /// <summary>
+    /// The cells an object lies over as far as it is seen: LibreOffice takes the corners of one that is turned, which lie beside the cells of its frame, and one that lies on the edge of two cells for
+    /// one in the second (measured).
+    /// </summary>
+    RangeRef Under(SheetDrawings.Anchor anchor)
+    {
+        if (!AsSaid || anchor.At == null && anchor.Turn % 180 == 0)
+            return new(anchor.Row, anchor.Column, anchor.ToRow, anchor.ToColumn);
+        // EMU in a hundredth of a millimeter.
+        const double Unit = 360;
+        static double Into(SaidLines lines, int line, long offset, double screen) => lines.Place(line) is var (start, size) ? start + SheetDrawings.Offset(offset, size, screen) : 0;
+        var (left, top) = anchor.At is var (x, y) ? (x / Unit, y / Unit)
+            : (Into(saidColumns!, anchor.Column, anchor.ColumnOffset, ScreenWidth(anchor.Column)), Into(saidRows!, anchor.Row, anchor.RowOffset, ScreenHeight(anchor.Row)));
+        var (right, bottom) = anchor.At != null || anchor.Sized ? (left + anchor.Width / Unit, top + anchor.Height / Unit)
+            : (Into(saidColumns!, anchor.ToColumn, anchor.ToColumnOffset, ScreenWidth(anchor.ToColumn)), Into(saidRows!, anchor.ToRow, anchor.ToRowOffset, ScreenHeight(anchor.ToRow)));
+        (left, top, right, bottom) = anchor.Covers(left, top, right, bottom);
+        return new(saidRows!.Holding(top, anchor.Row, Grid.Rows - 1), saidColumns!.Holding(left, anchor.Column, Grid.Columns - 1),
+            saidRows.Holding(bottom, anchor.ToRow, Grid.Rows - 1), saidColumns.Holding(right, anchor.ToColumn, Grid.Columns - 1));
+    }
 
     /// <summary>How much of a page these columns, or these rows, are taken to fill where its cells are centred.</summary>
     public double Extent(int[] lines, bool rows) =>

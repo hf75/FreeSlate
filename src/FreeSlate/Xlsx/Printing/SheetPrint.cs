@@ -402,7 +402,8 @@ sealed partial class SheetPrint : SheetDevice
     {
         foreach (var anchor in (Drawings?.Anchors ?? []).Concat(PrintedBoxes.Select(b => b.Anchor)))
         {
-            var reach = new RangeRef(0, 0, anchor.ToRow, anchor.ToColumn);
+            var under = Under(anchor);
+            var reach = new RangeRef(0, 0, under.LastRow, under.LastColumn);
             range = range is { } cells ? cells.Union(reach) : reach;
         }
         foreach (var (row, column) in Sparklines?.Cells ?? [])

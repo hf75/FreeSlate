@@ -221,6 +221,28 @@ sealed class SaidLines(Func<int, double> points)
         return (int)(Pixels(known[line]) - (line > 0 ? Pixels(known[line - 1]) : 0));
     }
 
+    /// <summary>Where a row or column begins at 100 percent and how large it is, in hundredths of a millimeter.</summary>
+    public (double Start, double Size) Place(int line)
+    {
+        Size(line, 100);
+        var known = ends[100];
+        var start = line > 0 ? known[line - 1] : 0;
+        return (start, known[line] - start);
+    }
+
+    /// <summary>The row or column a place lies in, given in such hundredths; on the edge of two it is in the second.</summary>
+    /// <param name="near">One it is not far from.</param>
+    /// <param name="last">The last there is.</param>
+    public int Holding(double place, int near, int last)
+    {
+        place = Math.Round(place);
+        while (near > 0 && Place(near).Start > place)
+            near--;
+        while (near < last && Place(near) is var (start, size) && start + size <= place)
+            near++;
+        return near;
+    }
+
     double Points(int line)
     {
         while (sizes.Count <= line)

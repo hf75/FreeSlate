@@ -120,6 +120,34 @@ public sealed partial class OdsCarriedSteps
         }
     }
 
+    /// <summary>LibreOffice prints as far as the corners of a turned drawing reach, not only the cells of its frame.</summary>
+    void Corners()
+    {
+        const string cells = "<style:style style:name=\"w\" style:family=\"table-column\"><style:table-column-properties style:column-width=\"20mm\"/></style:style><style:style style:name=\"r\" style:family=\"table-row\"><style:table-row-properties style:row-height=\"10mm\" style:use-optimal-row-height=\"false\"/></style:style>";
+        // Four columns and eight rows to a page.
+        const string pages = "<office:automatic-styles><style:page-layout style:name=\"L\"><style:page-layout-properties fo:page-width=\"101mm\" fo:page-height=\"101mm\" fo:margin-left=\"10mm\" fo:margin-right=\"10mm\" fo:margin-top=\"10mm\" fo:margin-bottom=\"10mm\"/></style:page-layout></office:automatic-styles><office:master-styles><style:master-page style:name=\"Default\" style:page-layout-name=\"L\"/></office:master-styles>";
+        static byte[] Drawn(double x, double y, double width, double height, double degrees)
+        {
+            var (sin, cos) = Math.SinCos(degrees * Math.PI / 180);
+            var shape = FormattableString.Invariant($"<draw:custom-shape svg:width=\"{width}mm\" svg:height=\"{height}mm\" draw:transform=\"rotate ({-degrees * Math.PI / 180:0.######}) translate ({x - width / 2 * cos + height / 2 * sin:0.###}mm {y - width / 2 * sin - height / 2 * cos:0.###}mm)\"><draw:enhanced-geometry svg:viewBox=\"0 0 100 100\" draw:type=\"rectangle\" draw:enhanced-path=\"M 0 0 L 100 0 100 100 0 100 Z N\"/></draw:custom-shape>");
+            return Book("<table:table-row table:style-name=\"r\" table:number-rows-repeated=\"30\"><table:table-cell table:number-columns-repeated=\"20\"/></table:table-row>", cells, pages: pages,
+                columns: $"<table:shapes>{shape}</table:shapes><table:table-column table:style-name=\"w\" table:number-columns-repeated=\"20\"/>");
+        }
+        foreach (var (name, file, wanted) in new[]
+        {
+            ("a drawing in the middle of a page", Drawn(40, 65, 60, 10, 0), 1),
+            ("turned so that a corner lies on the next", Drawn(40, 65, 60, 10, 30), 2),
+            ("the other way", Drawn(40, 65, 60, 10, -30), 2),
+            ("turned by more than an eighth", Drawn(40, 58, 60, 10, 60), 2),
+            ("with a corner on the page beside it", Drawn(70, 40, 30, 10, 60), 2),
+            ("standing upright", Drawn(40, 48, 60, 10, 90), 1),
+        })
+        {
+            using var book = Workbook.Open(file);
+            Is("pages of " + name, wanted, book.Pages().Count);
+        }
+    }
+
     /// <summary>Drawings end within their last cell also where that became smaller: LibreOffice takes a place beyond it at its word.</summary>
     void Ends()
     {

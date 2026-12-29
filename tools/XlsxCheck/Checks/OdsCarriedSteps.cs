@@ -52,6 +52,7 @@ public sealed partial class OdsCarriedSteps : SmallSteps
         Unseen();
         Locked();
         Spread();
+        Corners();
     }
 
     const string Open = "urn:oasis:names:tc:opendocument:xmlns:";
@@ -59,8 +60,9 @@ public sealed partial class OdsCarriedSteps : SmallSteps
         + $"xmlns:number=\"{Open}datastyle:1.0\" xmlns:meta=\"{Open}meta:1.0\" xmlns:of=\"{Open}of:1.2\" xmlns:draw=\"{Open}drawing:1.0\" xmlns:config=\"{Open}config:1.0\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" "
         + "xmlns:calcext=\"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0\" xmlns:loext=\"urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0\" xmlns:ooo=\"http://openoffice.org/2004/office\"";
 
-    /// <summary>The parts of a file as a program writes it: its styles, what stands before and behind its one table S, what it says of itself, its settings.</summary>
-    static byte[] Book(string rows, string styles = "", string common = "", string before = "", string after = "", string meta = "", string? settings = null, string generator = "LibreOffice/26.8", string columns = "<table:table-column table:number-columns-repeated=\"4\"/>")
+    /// <summary>The parts of a file as a program writes it: its styles, what stands before and behind its one table S, what it says of itself, its settings, its pages.</summary>
+    static byte[] Book(string rows, string styles = "", string common = "", string before = "", string after = "", string meta = "", string? settings = null, string generator = "LibreOffice/26.8", string columns = "<table:table-column table:number-columns-repeated=\"4\"/>",
+        string pages = "")
     {
         using var stream = new MemoryStream();
         using (var package = new ZipArchive(stream, ZipArchiveMode.Create, true))
@@ -75,7 +77,7 @@ public sealed partial class OdsCarriedSteps : SmallSteps
             Add("META-INF/manifest.xml", "<manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\"><manifest:file-entry manifest:full-path=\"/\" manifest:media-type=\"application/vnd.oasis.opendocument.spreadsheet\"/>"
                 + string.Concat(new[] { "content.xml", "styles.xml", "meta.xml" }.Append(settings != null ? "settings.xml" : null).OfType<string>().Select(n => $"<manifest:file-entry manifest:full-path=\"{n}\" manifest:media-type=\"text/xml\"/>")) + "</manifest:manifest>");
             Add("content.xml", Part("document-content", $"<office:automatic-styles>{styles}</office:automatic-styles><office:body><office:spreadsheet>{before}<table:table table:name=\"S\">{columns}{rows}</table:table>{after}</office:spreadsheet></office:body>"));
-            Add("styles.xml", Part("document-styles", $"<office:styles><style:default-style style:family=\"table-cell\"><style:text-properties fo:font-size=\"10pt\"/></style:default-style><style:style style:name=\"Default\" style:family=\"table-cell\"/>{common}</office:styles>"));
+            Add("styles.xml", Part("document-styles", $"<office:styles><style:default-style style:family=\"table-cell\"><style:text-properties fo:font-size=\"10pt\"/></style:default-style><style:style style:name=\"Default\" style:family=\"table-cell\"/>{common}</office:styles>{pages}"));
             Add("meta.xml", Part("document-meta", $"<office:meta><meta:generator>{generator}</meta:generator>{meta}</office:meta>"));
             if (settings != null)
                 Add("settings.xml", Part("document-settings", $"<office:settings>{settings}</office:settings>"));
