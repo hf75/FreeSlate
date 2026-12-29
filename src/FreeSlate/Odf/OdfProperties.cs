@@ -9,9 +9,10 @@ static class OdfProperties
     static readonly XNamespace Cp = "http://schemas.openxmlformats.org/package/2006/metadata/core-properties", Dc = "http://purl.org/dc/elements/1.1/", Terms = "http://purl.org/dc/terms/",
         Xsi = "http://www.w3.org/2001/XMLSchema-instance";
 
-    /// <summary>A date as Office's parts write it ("2010-02-05T10:00:00Z"); null for none.</summary>
+    /// <summary>A date as Office's parts write it ("2010-02-05T10:00:00Z"), without the letter; null for none. One that says how far its clock is from universal time is told in that, wherever the computer stands.</summary>
     public static string? Date(string? text) =>
-        text != null && DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date) ? date.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture) : null;
+        text != null && DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var date)
+            ? date.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture) : null;
 
     /// <summary>Writes the core properties of an Office document.</summary>
     public static void Core(OdfDocument document, XElement core)

@@ -40,20 +40,30 @@ sealed class OdfDocument
     /// OpenOffice.org and LibreOffice before its version 26.2 wrote them, and so LibreOffice reads the files of these (measured with
     /// files that name eight programs). Else they are the beginning and the end of the lines, as the standard says.
     /// </summary>
-    public bool StartIsLeft
+    public bool StartIsLeft => ByOldOffice || LibreOffice is { } version && version.CompareTo((26, 2)) < 0;
+
+    /// <summary>Whether StarOffice or OpenOffice.org wrote the file, from which LibreOffice comes.</summary>
+    bool ByOldOffice => Generator.StartsWith("OpenOffice.org/", StringComparison.Ordinal) || Generator.StartsWith("StarOffice/", StringComparison.Ordinal);
+
+    /// <summary>The version of LibreOffice that wrote the file; null for another program.</summary>
+    (int Major, int Minor)? LibreOffice
     {
         get
         {
-            var name = Generator.AsSpan();
-            if (name.StartsWith("OpenOffice.org/", StringComparison.Ordinal) || name.StartsWith("StarOffice/", StringComparison.Ordinal))
-                return true;
-            if (!name.StartsWith("LibreOffice", StringComparison.Ordinal) || name.IndexOf('/') is not (>= 0 and var slash))
-                return false;
-            var version = name[(slash + 1)..].ToString().Split('.', '$', ' ');
+            if (!Generator.StartsWith("LibreOffice", StringComparison.Ordinal) || Generator.IndexOf('/') is not (>= 0 and var slash))
+                return null;
+            var version = Generator[(slash + 1)..].Split('.', '$', ' ');
             return version is [var major, var minor, ..] && int.TryParse(major, NumberStyles.None, CultureInfo.InvariantCulture, out var first) && int.TryParse(minor, NumberStyles.None, CultureInfo.InvariantCulture, out var second)
-                && (first < 26 || first == 26 && second < 2);
+                ? (first, second) : null;
         }
     }
+
+    /// <summary>
+    /// The colors of the fillings and the lines of drawings where a file says none. A program leaves out what is usual in it: that was another blue before LibreOffice 4.2, with black lines, and
+    /// is one more in Apache's OpenOffice 4. LibreOffice takes the colors of the program that wrote the file where that has a default style of drawings (measured with files that name 21 programs).
+    /// </summary>
+    public (string Fill, string Line) Usual => ByOffice ? ("729FCF", "000000") : Kind == OdfKind.Chart || Styles.Default("graphic") == null ? ("729FCF", "3465A4")
+        : ByOldOffice || LibreOffice is { } version && version.CompareTo((4, 2)) < 0 ? ("99CCFF", "000000") : Generator.StartsWith("OpenOffice/4", StringComparison.Ordinal) ? ("CFE7F5", "808080") : ("729FCF", "3465A4");
 
     /// <summary>
     /// Whether this engine wrote it. What such a file says means the same as in any other; only what other programs leave open

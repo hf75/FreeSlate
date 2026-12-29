@@ -23,8 +23,9 @@ static class OdfGeometryWriter
     /// <summary>A shape's geometry.</summary>
     /// <param name="box">Where its text stands, in units of the path, where that is not the geometry's own place for it.</param>
     /// <param name="turn">How far its text is turned in it, clockwise in degrees.</param>
+    /// <param name="upright">Whether that is so because its text does not turn with the shape.</param>
     /// <param name="bends">Whether the outline is that a text is bent by: nothing holds on to it, and its name is another matter.</param>
-    public static XElement Write(ShapeLook look, (double Left, double Top, double Right, double Bottom)? box = null, double turn = 0, bool bends = false)
+    public static XElement Write(ShapeLook look, (double Left, double Top, double Right, double Bottom)? box = null, double turn = 0, bool upright = false, bool bends = false)
     {
         var drawn = look.Drawn;
         var (width, height) = (Math.Max(1, Math.Round(look.Box.W / 12.7)), Math.Max(1, Math.Round(look.Box.H / 12.7)));
@@ -35,7 +36,7 @@ static class OdfGeometryWriter
             new XAttribute(Draw("type"), !look.Mirrored && look.Preset is "rect" ? "rectangle" : look.Preset is "ellipse" ? "ellipse" : "non-primitive"),
             new XAttribute(Draw("text-areas"), string.Join(' ', new[] { look.Mirrored ? Across(text.Item3) : text.Item1, text.Item2, look.Mirrored ? Across(text.Item1) : text.Item3, text.Item4 }.Select(N))),
             new XAttribute(Draw("enhanced-path"), Path(drawn, Across, shades: false)), shaded ? new XAttribute(OdfNs.DrawOoo + "enhanced-path", Path(drawn, Across, shades: true)) : null);
-        // Like that of a transform this angle counts against the clock.
+        // Like that of a transform this angle counts against the clock (measured with LibreOffice).
         if (Math.Abs(turn % 360) > 0.001)
             result.Add(new XAttribute(Draw("text-rotate-angle"), OdfUnits.Text(-turn, 4)));
         if (bends)
@@ -46,7 +47,23 @@ static class OdfGeometryWriter
         // The shape by its name, or as its file draws it: with its handles, for those that know them. A picture in a mirrored one is mirrored already.
         if (Said(look) is { } said && !(look.Mirrored && look.Fill is Drawing.PictureFill))
             result.Add(look.Mirrored ? new XElement(Ns.A + "xfrm", new XAttribute("flipH", 1)) : null, said);
+        if (upright)
+            result.Add(new XElement(Ns.A + "bodyPr", new XAttribute("upright", 1)));
         return result;
+    }
+
+    /// <summary>
+    /// The box of a text that does not turn with its shape, as it lies in the shape before that is turned: as large as the geometry's own, its sides changed where the
+    /// shape stands on its side (as the engine draws it, measured in PowerPoint). Null where it is the geometry's own.
+    /// </summary>
+    public static (double Left, double Top, double Right, double Bottom)? Standing(ShapeLook look)
+    {
+        if ((look.Turn % 360 + 360) % 360 is not (>= 45 and < 135 or >= 225 and < 315))
+            return null;
+        var text = look.Drawn;
+        var (x, y) = ((text.TextLeft + text.TextRight) / 2, (text.TextTop + text.TextBottom) / 2);
+        var (across, down) = ((text.TextBottom - text.TextTop) / 2, (text.TextRight - text.TextLeft) / 2);
+        return ((x - across) * Unit, (y - down) * Unit, (x + across) * Unit, (y + down) * Unit);
     }
 
     static XElement? Said(ShapeLook look)

@@ -285,9 +285,7 @@ sealed partial class OdfShapeWriter
             return Named(new XElement(Draw("frame"), said, Place(look.Box, look.Turn), Scale(words!), new XElement(Draw("text-box"), told ?? Words(shape, words!))), shape, first: false);
         }
         properties.Add(OdfSolidWriter.Sides(look.Solid, colors));
-        var geometry = OdfGeometryWriter.Write(look, box, turn);
-        if (words?.Attribute("upright") is "1" or "true")
-            geometry.Add(new XAttribute(Docx.Wml.Own + "upright", 1));
+        var geometry = OdfGeometryWriter.Write(look, box, turn, words != null && IsUpright(words));
         OdfSolidWriter.Deepen(geometry, look.Scene, look.Solid, colors);
         if (apart)
             Extended(told!);
@@ -314,32 +312,31 @@ sealed partial class OdfShapeWriter
         return result;
     }
 
+    /// <summary>Whether a shape's text does not turn with it.</summary>
+    static bool IsUpright(TextRenderer.Looks words) => words.Attribute("upright") is "1" or "true";
+
     /// <summary>
     /// Where a text stands that has a place or a turn of its own: its box in thousandths of a point of the shape, and how far it is turned in it as it is seen, clockwise;
     /// null for one that has neither.
     /// </summary>
     static ((double, double, double, double)? Box, double Turn)? Turned(XElement shape, TextRenderer.Looks words, ShapeLook look)
     {
-        // In a shape that is mirrored a text turns the other way round, as the slide renderer has it. One that stands upright takes the turn of the shape back, and
-        // where that lies on its side its room lies the other way round in it (see SlideRenderer).
-        var sense = look.Mirrored ? -1 : 1;
-        var upright = words.Attribute("upright") is "1" or "true";
+        // In a shape that is mirrored a text turns the other way round, as the slide renderer has it, unless it stands upright: that takes the turn of the shape back,
+        // and where the shape lies on its side its room lies the other way round in it (see SlideRenderer).
+        var upright = IsUpright(words);
+        var sense = look.Mirrored && !upright ? -1 : 1;
         var turn = (long.TryParse(words.Attribute("rot"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var rot) ? rot / 60000.0 : 0) * sense - (upright ? look.Turn : 0);
-        if (upright && (look.Turn % 180 + 180) % 180 is >= 45 and < 135)
-        {
-            var (across, down) = ((look.Drawn.TextLeft + look.Drawn.TextRight) / 2 * 750, (look.Drawn.TextTop + look.Drawn.TextBottom) / 2 * 750);
-            var (wide, high) = ((look.Drawn.TextBottom - look.Drawn.TextTop) / 2 * 750, (look.Drawn.TextRight - look.Drawn.TextLeft) / 2 * 750);
-            return ((across - wide, down - high, across + wide, down + high), turn);
-        }
-        if (shape.Element(Ns.P + "txXfrm") is not { } own || own.Element(Ns.A + "ext") is not { } size || own.Element(Ns.A + "off") is not { } at || shape.Element(Ns.P + "spPr")?.Element(Ns.A + "xfrm") is not { } stands
-            || stands.Element(Ns.A + "off") is not { } corner || stands.Element(Ns.A + "ext") is not { } extent)
+        if (upright && OdfGeometryWriter.Standing(look) is { } room)
+            return (room, turn);
+        if (shape.Element(Ns.P + "txXfrm") is not { } own || own.Element(Ns.A + "ext") is not { } size || own.Element(Ns.A + "off") is not { } at || shape.Element(Ns.P + "spPr")?.Element(Ns.A + "xfrm") is not { } place
+            || place.Element(Ns.A + "off") is not { } corner || place.Element(Ns.A + "ext") is not { } extent)
             return turn != 0 ? (null, turn) : null;
         // The words of a diagram's shape have a box beside the shape's, in the same coordinates.
         var scale = extent.Long("cx") is > 0 and var whole ? look.Box.W / whole : 1;
         var (w, h) = ((size.Long("cx") ?? 0) * scale, (size.Long("cy") ?? 0) * scale);
         var (dx, dy) = (((at.Long("x") ?? 0) + (size.Long("cx") ?? 0) / 2.0 - (corner.Long("x") ?? 0) - (extent.Long("cx") ?? 0) / 2.0) * scale,
             ((at.Long("y") ?? 0) + (size.Long("cy") ?? 0) / 2.0 - (corner.Long("y") ?? 0) - (extent.Long("cy") ?? 0) / 2.0) * scale);
-        var (sin, cos) = Math.SinCos(-(stands.Long("rot") ?? 0) / 60000.0 * Math.PI / 180);
+        var (sin, cos) = Math.SinCos(-(place.Long("rot") ?? 0) / 60000.0 * Math.PI / 180);
         var (x, y) = (look.Box.W / 2 + dx * cos - dy * sin, look.Box.H / 2 + dx * sin + dy * cos);
         return (((x - w / 2) / 12.7, (y - h / 2) / 12.7, (x + w / 2) / 12.7, (y + h / 2) / 12.7), turn + (own.Long("rot") ?? 0) / 60000.0 * sense);
     }

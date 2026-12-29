@@ -96,11 +96,14 @@ sealed class OdfCustomShape
     /// <summary>Whether the text runs along the path, as Fontwork's does.</summary>
     public bool TextPath => Attribute("text-path") == "true";
 
-    /// <summary>The text's own turn as it is seen, against the clock in degrees, whether the shape is mirrored or not (measured with LibreOffice).</summary>
-    public double TextTurn => OdfUnits.Number(Attribute("text-rotate-angle") ?? (string?)geometry.Attribute(OdfNs.Loext + "text-rotate-angle")) ?? 0;
+    /// <summary>
+    /// The text's own turn as it is seen, clockwise in degrees, whether the shape is mirrored or not: the file counts the other way (measured with LibreOffice; Office
+    /// knows no such turn).
+    /// </summary>
+    public double TextTurn => -(OdfUnits.Number(Attribute("text-rotate-angle") ?? (string?)geometry.Attribute(OdfNs.Loext + "text-rotate-angle")) ?? 0);
 
-    /// <summary>Whether that turn takes back the shape's: an own word beside it.</summary>
-    public bool Upright => (string?)geometry.Attribute(Docx.Wml.Own + "upright") == "1";
+    /// <summary>Whether the text does not turn with the shape, as the file says it in DrawingML's words: its turn is that of the shape back again then, and its own.</summary>
+    public bool Upright => geometry.Element(Ns.A + "bodyPr").Bool("upright") == true;
 
     /// <summary>A named preset the shape is one of, with its adjustable values as DrawingML counts them; null for one that is known by its path alone.</summary>
     public (string Preset, (string Name, long Value)[] Values)? Preset()

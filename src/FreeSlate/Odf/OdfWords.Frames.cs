@@ -146,7 +146,7 @@ sealed partial class OdfWords
                     static bool Near(double angle, double wanted) => Math.Abs(((angle - wanted) % 360 + 540) % 360 - 180) < 1;
                     if (Near(whole, 0) && !Near(turn, 0))
                         body.SetAttributeValue("upright", 1);
-                    else if ((string?)body.Attribute("vert") is null or "horz" && (Near(turn, 90) || Near(turn, 270)))
+                    else if (body.Bool("upright") != true && (string?)body.Attribute("vert") is null or "horz" && (Near(turn, 90) || Near(turn, 270)))
                         body.SetAttributeValue("vert", Near(turn, 90) ? "vert" : "vert270");
                 }
                 var made = new XElement(Wps + "wsp", grouped && named != null ? Renamed(named, Wps + "cNvPr") : null,

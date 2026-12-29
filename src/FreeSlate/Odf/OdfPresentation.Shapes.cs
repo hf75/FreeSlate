@@ -176,7 +176,8 @@ sealed partial class OdfPresentation
     /// <summary>The text of a shape with the way it stands in it (p:txBody).</summary>
     /// <param name="levels">What the text's placeholder says of its levels; null for a shape that is none.</param>
     /// <param name="usual">Whether a shape whose look says nothing of it grows with its text: "grow", or "none".</param>
-    XElement Body(XElement shape, Sheet sheet, (XElement Paragraph, XElement Run)[]? levels, string usual, OdfCustomShape? custom = null, (double Left, double Top, double Right, double Bottom) moved = default)
+    /// <param name="stands">Where a custom shape stands, with its turn and its mirrors.</param>
+    XElement Body(XElement shape, Sheet sheet, (XElement Paragraph, XElement Run)[]? levels, string usual, OdfCustomShape? custom = null, (double Left, double Top, double Right, double Bottom) moved = default, OdfPlace stands = default)
     {
         var holder = shape.Element(OdfNs.Draw + "text-box") ?? shape;
         var look = LookOf(shape, sheet.Master);
@@ -204,17 +205,20 @@ sealed partial class OdfPresentation
         // In texts only frames and custom shapes break lines at all: the words of a rectangle or an ellipse run on (measured with LibreOffice).
         var single = drawn && !frame && custom == null || (document.ByOffice || !frame ? look[OdfNs.Fo + "wrap-option"] == "no-wrap" : look[OdfNs.Draw + "auto-grow-width"] == "true");
         // How the lines stand in the block is the paragraphs' affair; where the block stands is said by Office's files as the first paragraph's.
-        var (level, stands) = (look[OdfNs.Draw + "textarea-horizontal-align"], look[OdfNs.Draw + "textarea-vertical-align"]);
+        var (level, standing) = (look[OdfNs.Draw + "textarea-horizontal-align"], look[OdfNs.Draw + "textarea-vertical-align"]);
         var centered = !document.ByOffice && level == "center";
-        var anchor = stands switch { "middle" => "ctr", "bottom" => "b", "justify" => "just", _ => "t" };
+        var anchor = standing switch { "middle" => "ctr", "bottom" => "b", "justify" => "just", _ => "t" };
         // Of turned lines the first stands at the right, and that is where a text is said to stand that begins there: always in Office's files, elsewhere where the
         // lines run down without their letters being turned (measured with both).
         if (!apart && (document.ByOffice ? !silent && direction != "horz" : direction == "eaVert"))
-            (anchor, centered) = (level switch { "center" => "ctr", "left" or "justify" => "b", _ => "t" }, stands == "middle");
+            (anchor, centered) = (level switch { "center" => "ctr", "left" or "justify" => "b", _ => "t" }, standing == "middle");
         var warped = custom is { TextPath: true };
+        var upright = custom is { Upright: true };
+        // The text's own turn is not mirrored with the shape (measured with LibreOffice); in DrawingML it goes the other way round in a shape that is mirrored once,
+        // unless the text stands whatever its shape does.
+        var turned = custom == null ? 0 : upright ? custom.TextTurn + stands.Turn + (stands.FlipV ? 180 : 0) : stands.FlipH != stands.FlipV ? -custom.TextTurn : custom.TextTurn;
         var body = new XElement(A + "bodyPr",
-            custom is { Upright: true } ? new XAttribute("upright", 1)
-                : custom != null && Math.Abs(custom.TextTurn % 360) > 0.01 ? new XAttribute("rot", (long)Math.Round(custom.TextTurn * (custom.FlipH != custom.FlipV || custom.Mirrored ? 60000 : -60000))) : null,
+            Math.Abs(turned % 360) > 0.01 ? new XAttribute("rot", (long)Math.Round(turned * 60000)) : null, upright ? new XAttribute("upright", 1) : null,
             !silent && look[OdfNs.Style + "overflow-behavior"] == "clip" ? new XAttribute("vertOverflow", "clip") : null,
             new XAttribute("vert", direction),
             new XAttribute("wrap", single && !warped ? "none" : "square"),
@@ -431,14 +435,12 @@ sealed partial class OdfPresentation
                     if (!custom.TextPath)
                     {
                         geometry = custom.Drawn();
-                        if ((string?)geometry.Attribute("prst") != null || custom.TextBox() != null && custom.HasOriginal)
+                        // Words that stand upright have the room the geometry itself gives them (see OdfShapeWriter.Turned).
+                        if (!custom.Upright && ((string?)geometry.Attribute("prst") != null || custom.TextBox() != null && custom.HasOriginal))
                         {
                             var box = custom.TextBox();
                             if (custom.Mirrored && box is var (l, t, r, b))
                                 box = (place.Width - r, t, place.Width - l, b);
-                            // The room of words that stand upright in a shape on its side is written the other way round (see OdfShapeWriter.Turned).
-                            if (custom.Upright && (place.Turn % 180 + 180) % 180 is >= 45 and < 135 && box is var (from, above, to, below))
-                                box = ((from + to - below + above) / 2, (above + below - to + from) / 2, (from + to + below - above) / 2, (above + below + to - from) / 2);
                             moved = Moved(geometry, box, place);
                             if (custom.Mirrored)
                                 moved = (moved.Right, moved.Top, moved.Left, moved.Bottom);
@@ -491,7 +493,7 @@ sealed partial class OdfPresentation
         var (kind, held) = ((string?)shape.Attribute(OdfNs.Presentation + "class"), (Holder?)null);
         if (kind != null)
             held = sheet.Holds?.Invoke(kind);
-        var body = Body(shape, sheet, held?.Levels, "none", custom, moved);
+        var body = Body(shape, sheet, held?.Levels, "none", custom, moved, place);
         if (sheet.Masters && held?.Levels is { } levels)
             body.Element(A + "lstStyle")?.ReplaceWith(ListStyle(levels, BelowMaster(sheet, held)));
         return Known(new XElement(P + "sp",

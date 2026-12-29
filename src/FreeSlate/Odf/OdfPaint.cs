@@ -12,7 +12,10 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
     static readonly XNamespace A = Ns.A, R = Ns.R;
 
     /// <summary>The color of lines that name none.</summary>
-    public string Ink { get; init; } = document.ByOffice ? "000000" : "3465a4";
+    public string Ink { get; init; } = document.Usual.Line;
+
+    /// <summary>The color of fillings that name none.</summary>
+    readonly string paper = document.Usual.Fill;
 
     /// <summary>A color of DrawingML with its opacity, a share of one.</summary>
     public static XElement Color(string rgb, double opacity = 1) =>
@@ -36,12 +39,12 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
         switch (kind)
         {
             case "solid":
-                var color = OdfUnits.Color(look[Draw("fill-color")]) ?? "729FCF";
+                var color = OdfUnits.Color(look[Draw("fill-color")]) ?? paper;
                 return veil != null ? Gradient(veil, _ => (color, 1), veil: true) : new XElement(A + "solidFill", Color(color, opacity));
             case "gradient":
                 var gradient = document.Styles.Paint("gradient", look[Draw("fill-gradient-name")]);
                 if (gradient == null)
-                    return look[Draw("fill-color")] is { } plain ? new XElement(A + "solidFill", Color(OdfUnits.Color(plain) ?? "729FCF", opacity)) : new XElement(A + "noFill");
+                    return look[Draw("fill-color")] is { } plain ? new XElement(A + "solidFill", Color(OdfUnits.Color(plain) ?? paper, opacity)) : new XElement(A + "noFill");
                 return Gradient(gradient, null, veil: false, opacity, veil);
             case "hatch":
                 var hatch = document.Styles.Paint("hatch", look[Draw("fill-hatch-name")]);
