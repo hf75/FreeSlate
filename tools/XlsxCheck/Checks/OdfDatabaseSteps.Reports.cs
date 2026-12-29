@@ -174,7 +174,12 @@ public sealed partial class OdfDatabaseSteps
         Is("opened it is a text", "Region:|North|2|1.234,50|31.12.1899", string.Join("|", Lines(text).Where(l => l.Length > 0).Skip(1).Take(5)));
         Is("its page", "Head | The sales | Region: | North | 2 | 1.234,50 | 31.12.1899 | 3 | 0,25 | Sum | 1.234,75 | Region: | South | 1 | 10,50 | 07.02.2020 | 4 | -3,00 | Sum | 7,50 | All | 1.242,25 | Page 1 of 1", Pages(text));
         using (var package = OdfPackage.Open(data.Reports[0].Written(false)))
+        {
             Is("its title is the report's", "All sales", OdfPackage.Xml(package.Read("meta.xml")).Descendants(OdfNs.Dc + "title").Single().Value);
+            // LibreOffice lays the texts of its reports out as those of its first versions, without the room fonts ask for between lines.
+            var settings = OdfPackage.Xml(package.Read("settings.xml")).Descendants(OdfNs.Config + "config-item").ToDictionary(i => (string)i.Attribute(OdfNs.Config + "name")!, i => i.Value);
+            Is("it is laid out as an old text", "false,false,true,disabled", string.Join(",", new[] { "AddExternalLeading", "MinRowHeightInclBorder", "TableRowKeep", "PrinterIndependentLayout" }.Select(n => settings.GetValueOrDefault(n))));
+        }
 
         // What is printed is what the sheets have now.
         var book = Workbook.Open(Hsql(Sold, "<db:reports><db:component db:name=\"R\" xlink:href=\"reports/Obj1\"/></db:reports>", "", ("reports/Obj1/content.xml", Design(Part("detail", "=field:[ID]|=field:[Region]")))));

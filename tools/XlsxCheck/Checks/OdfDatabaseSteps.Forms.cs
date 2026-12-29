@@ -122,7 +122,9 @@ public sealed partial class OdfDatabaseSteps
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
             data.Book.Culture = Culture.Get("en-US");
             using var english = data.Forms[1].OpenText();
-            Is("a field in the language of the workbook", (true, "de-DE"), (string.Join('|', Pieces(english).SelectMany(p => p).Select(t => t.Text)).Contains("1234.50", StringComparison.Ordinal), CultureInfo.CurrentCulture.Name));
+            // Looked at as a text of Word, whose words stand: a file of OpenDocument would say its fields anew.
+            var said = Encoding.UTF8.GetString(Files(english.ToArray())["word/document.xml"]).Split('>').Select(p => p.Split('<')[0]).ToList();
+            Is("a field in the language of the workbook", (true, "de-DE"), (said.Contains("1,234.50") || said.Contains("1234.50"), CultureInfo.CurrentCulture.Name));
         }
         finally
         {
