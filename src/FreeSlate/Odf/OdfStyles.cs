@@ -149,6 +149,7 @@ sealed class OdfStyles
 {
     readonly Dictionary<(string, string), OdfStyle> common = [], content = [], master = [];
     readonly Dictionary<string, OdfStyle> defaults = new(StringComparer.Ordinal);
+    readonly HashSet<string> presumed = new(StringComparer.Ordinal);
     readonly Dictionary<string, XElement> commonLists = new(StringComparer.Ordinal), contentLists = new(StringComparer.Ordinal), masterLists = new(StringComparer.Ordinal);
     readonly Dictionary<string, XElement> commonData = new(StringComparer.Ordinal), contentData = new(StringComparer.Ordinal), masterData = new(StringComparer.Ordinal);
     readonly Dictionary<(XName, string), XElement> paints = [];
@@ -337,7 +338,14 @@ sealed class OdfStyles
     public OdfStyle? Default(string family) => defaults.GetValueOrDefault(family);
 
     /// <summary>What a family of styles is by default in a document that does not say it.</summary>
-    public void Presume(string family, XElement element) => defaults.TryAdd(family, new OdfStyle("", family, element, automatic: false, master: false));
+    public void Presume(string family, XElement element)
+    {
+        if (defaults.TryAdd(family, new OdfStyle("", family, element, automatic: false, master: false)))
+            presumed.Add(family);
+    }
+
+    /// <summary>Whether the document itself says what a family of styles is by default.</summary>
+    public bool Says(string family) => defaults.ContainsKey(family) && !presumed.Contains(family);
 
     /// <summary>The style and those it is built on, itself first; the default style of its family is not among them.</summary>
     public IEnumerable<OdfStyle> Chain(OdfStyle? style)

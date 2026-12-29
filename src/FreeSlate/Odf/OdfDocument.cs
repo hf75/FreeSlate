@@ -62,7 +62,7 @@ sealed class OdfDocument
     /// The colors of the fillings and the lines of drawings where a file says none. A program leaves out what is usual in it: that was another blue before LibreOffice 4.2, with black lines, and
     /// is one more in Apache's OpenOffice 4. LibreOffice takes the colors of the program that wrote the file where that has a default style of drawings (measured with files that name 21 programs).
     /// </summary>
-    public (string Fill, string Line) Usual => ByOffice ? ("729FCF", "000000") : Kind == OdfKind.Chart || Styles.Default("graphic") == null ? ("729FCF", "3465A4")
+    public (string Fill, string Line) Usual => ByOffice ? ("729FCF", "000000") : Kind == OdfKind.Chart || !Styles.Says("graphic") ? ("729FCF", "3465A4")
         : ByOldOffice || LibreOffice is { } version && version.CompareTo((4, 2)) < 0 ? ("99CCFF", "000000") : Generator.StartsWith("OpenOffice/4", StringComparison.Ordinal) ? ("CFE7F5", "808080") : ("729FCF", "3465A4");
 
     /// <summary>
