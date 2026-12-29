@@ -641,7 +641,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             }
         }
 
-        /// <summary>White space as OpenDocument counts it: a run of it is one space, and none stands at a paragraph's start.</summary>
+        /// <summary>White space as OpenDocument counts it: a run of it is one space, and none stands at a paragraph's start; behind a line break it does (measured).</summary>
         string Collapsed(string value)
         {
             var result = new StringBuilder(value.Length);
@@ -682,7 +682,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
                     break;
                 case "line-break":
                     result.Add(new XElement(A + "br", text.Run(A + "rPr", look, place, Last)));
-                    space = true;
+                    space = false;
                     break;
                 case "a":
                     var styled = text.styles.Over(look, text.styles.Find("text", (string?)element.Attribute(Text("style-name")), place.Master), "text", withParents: true);

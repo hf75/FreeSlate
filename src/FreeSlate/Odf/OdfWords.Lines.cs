@@ -351,7 +351,7 @@ sealed partial class OdfWords
                 }
             }
 
-            /// <summary>White space as OpenDocument counts it: a run of it is one space, and none stands at a paragraph's start.</summary>
+            /// <summary>White space as OpenDocument counts it: a run of it is one space, and none stands at a paragraph's start; behind a line break it does (measured).</summary>
             string Collapsed(string value)
             {
                 var result = new StringBuilder(value.Length);
@@ -414,7 +414,7 @@ sealed partial class OdfWords
                     case "line-break":
                         var clear = (string?)element.Attribute(OdfNs.Loext + "clear");
                         Put(new XElement(W + "br", clear is "left" or "right" or "all" ? [new XAttribute(W + "type", "textWrapping"), new XAttribute(W + "clear", clear)] : []), tone);
-                        space = true;
+                        space = false;
                         break;
                     case "a":
                         Link(element, tone);

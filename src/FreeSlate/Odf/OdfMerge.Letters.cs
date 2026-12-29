@@ -52,7 +52,7 @@ sealed partial class OdfMerge
     static bool Blank(XElement e, bool before)
     {
         if (e.Name.Namespace == OdfNs.Text)
-            return e.Name.LocalName == "line-break" || before && e.Name.LocalName is not ("s" or "tab" or "note" or "ruby") && NoFields.Contains(e.Name.LocalName);
+            return before && e.Name.LocalName is not ("s" or "tab" or "line-break" or "note" or "ruby") && NoFields.Contains(e.Name.LocalName);
         return before && (e.Name.Namespace == OdfNs.Office || e.Name.Namespace == OdfNs.Loext && e.Name.LocalName != "content-control");
     }
 

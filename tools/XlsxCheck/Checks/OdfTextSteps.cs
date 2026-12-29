@@ -59,6 +59,7 @@ public sealed partial class OdfTextSteps : SmallSteps
             NumberedLines();
             Columns();
             Letters();
+            Blanks();
             Sheets();
         }
         finally
@@ -543,6 +544,28 @@ public sealed partial class OdfTextSteps : SmallSteps
         using var anew = WordDocument.Open(word.ToArray(WordFormat.OpenDocument));
         Is("Pages of frames alone, written anew", wanted, Told(anew, ".odt"));
         Is("Pages of frames alone, in the file saved unchanged", true, Encoding.UTF8.GetString(Flat(document)).Contains("<text:page-sequence>", StringComparison.Ordinal));
+    }
+
+    /// <summary>White space: a run of it is one blank, none stands at a paragraph's start, one does behind a line break.</summary>
+    void Blanks()
+    {
+        using var document = WordDocument.Open(File(P("  a \n  b") + P("one<text:line-break/> two") + P("one<text:line-break/><text:s/>three") + P("one<text:tab/> four")));
+        static string Said(WordDocument document)
+        {
+            var texts = new List<string>();
+            for (var at = document.Beginning; at is { } paragraph; at = document.Next(paragraph))
+                texts.Add(document.Text(paragraph).Replace('\t', '>').Replace('\v', '/').Replace('\n', '/'));
+            return string.Join('|', texts);
+        }
+        const string wanted = "a b|one/ two|one/ three|one> four";
+        Is("Blanks", wanted, Said(document));
+        var second = document.Next(document.Beginning!.Value)!.Value;
+        document.Format(second, 0, document.Text(second).Length, new TextFormatting { Color = "FF0000" });
+        foreach (var (what, bytes) in new[] { ("saved again", document.ToArray(WordFormat.OpenDocument)), ("as a Word document", document.ToArray(WordFormat.OpenXml)) })
+        {
+            using var again = WordDocument.Open(bytes);
+            Is("Blanks, " + what, wanted, Said(again));
+        }
     }
 
     /// <summary>Letters that count on after z.</summary>
