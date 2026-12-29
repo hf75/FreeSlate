@@ -271,7 +271,9 @@ sealed partial class SheetConditions
             switch (child.Name.LocalName)
             {
                 case "formula" or "f":
-                    rule.Formulas.Add(child.Value);
+                    // Programs that leave formulas empty mean the others.
+                    if (!string.IsNullOrWhiteSpace(child.Value))
+                        rule.Formulas.Add(child.Value);
                     break;
                 case "dxf":
                     // A rule of the extensions has its format with it, as those whose formulas refer to other sheets.

@@ -1367,8 +1367,14 @@ sealed partial class XlsxParts
                 var (originRow, originColumn) = (validation.Ranges[0].Row1, validation.Ranges[0].Column1);
                 if (validation.Formula1 != null)
                 {
-                    var text = literal ? owner.ListText(validation.Formula1) : owner.decoder.Text(validation.Formula1, FormulaPlace.Range, index, originRow, originColumn);
-                    if (text != null)
+                    string? listed = null;
+                    var text = literal ? owner.ListText(validation.Formula1, out listed) : owner.decoder.Text(validation.Formula1, FormulaPlace.Range, index, originRow, originColumn);
+                    if (listed != null)
+                    {
+                        markup.Raw("<mc:AlternateContent xmlns:x12ac=\"http://schemas.microsoft.com/office/spreadsheetml/2011/1/ac\" xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"><mc:Choice Requires=\"x12ac\"><x12ac:list>")
+                            .Text(listed).Raw("</x12ac:list></mc:Choice><mc:Fallback><formula1>").Text(text!).Raw("</formula1></mc:Fallback></mc:AlternateContent>");
+                    }
+                    else if (text != null)
                         markup.Raw("<formula1>").Text(text).Raw("</formula1>");
                 }
                 if (validation.Formula2 != null && type is not 3 and not 7)
@@ -1676,8 +1682,10 @@ sealed partial class XlsxParts
 
     /// <summary>A rule of a conditional format: a comparison with the cell's value or a formula, its formats among the DXFs.</summary>
     /// <summary>The items of a list a validation gives in place: its text with the items separated by zeros, as Excel writes it ("a,b,c").</summary>
-    string? ListText(XlsFormula formula)
+    /// <param name="listed">The items as newer files have them where one holds a comma of its own.</param>
+    string? ListText(XlsFormula formula, out string? listed)
     {
+        listed = null;
         var tokens = formula.Tokens;
         if (tokens.Length < 3 || tokens[0] != 0x17)
             return decoder.Text(formula, FormulaPlace.Range, 0, 0, 0);
@@ -1687,6 +1695,8 @@ sealed partial class XlsxParts
         if (3 + length > tokens.Length)
             return null;
         var text = wide ? Encoding.Unicode.GetString(tokens, 3, length) : Encoding.Latin1.GetString(tokens, 3, length);
+        if (text.Contains('\0') && text.Contains(','))
+            listed = DataValidation.List(text.Split('\0')).Listed;
         return "\"" + text.Replace('\0', ',').Replace("\"", "\"\"") + "\"";
     }
 }

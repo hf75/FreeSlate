@@ -47,7 +47,8 @@ sealed partial class OdsWriter
         var cache = table.Cache;
         body.Start("table:data-pilot-table").Attr("table:name", table.Name).Attr("table:target-range-address", OdsFormulaWriter.Address(table.Sheet, table.TableRange))
             .Attr("table:grand-total", (table.RowGrandTotals, table.ColumnGrandTotals) switch { (true, true) => null, (false, true) => "row", (true, false) => "column", _ => "none" })
-            .Attr("table:buttons", Buttons(table)).Attr("table:show-filter-button", "false").Attr("table:drill-down-on-double-click", table.AllowDetails ? null : "false");
+            .Attr("table:buttons", Buttons(table)).Attr("table:show-filter-button", "false").Attr("table:drill-down-on-double-click", table.AllowDetails ? null : "false")
+            .Attr("loext:show-drill-down-buttons", table.ShowButtons ? "true" : "false");
         if (table.GrandTotalCaption is { Length: > 0 } total)
         {
             foreach (var (there, which) in new[] { (table.ColumnGrandTotals, "row"), (table.RowGrandTotals, "column") })
@@ -134,7 +135,7 @@ sealed partial class OdsWriter
         // An item of a filter that shows one alone; the others are not hidden by hand.
         var one = axis == "page" && table.Definition.PageFields.Find(p => p.Field == field.Index) is { Item: >= 0 and var item } && item < own.Items.Count ? item : -1;
         var names = Labels(source);
-        Named(source, axis).Attr("tableooo:display-name", field.Caption == source.Name ? null : field.Caption)
+        Named(source, axis).Attr("table:function", "auto").Attr("tableooo:display-name", field.Caption == source.Name ? null : field.Caption)
             .Attr("table:selected-page", one >= 0 && (uint)own.Items[one].Index < (uint)names.Length ? names[own.Items[one].Index] : null);
         body.Start("table:data-pilot-level").Attr("table:show-empty", field.ShowAllItems ? "true" : "false").Attr("calcext:repeat-item-labels", field.RepeatLabels ? "true" : null);
         if (own.HasSubtotals)

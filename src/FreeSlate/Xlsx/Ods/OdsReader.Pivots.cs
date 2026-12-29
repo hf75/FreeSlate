@@ -67,7 +67,7 @@ sealed partial class OdsReader
         var range = RangeRef.Parse(area.Replace("$", "", StringComparison.Ordinal));
         var above = fields.Count(f => Told(f, "orientation") == "page") + (Told(from, "show-filter-button") != "false" ? 1 : 0);
         var place = range with { Row = Math.Min(above > 0 ? range.Row + above + 1 : range.Row, range.LastRow) };
-        PivotMaker.Put(sheet, cache, place, Told(from, "name") ?? "", table => Fill(table, from, fields, ByExcel));
+        PivotMaker.Put(sheet, cache, place, Told(from, "name") ?? "", table => Fill(table, from, fields, ByExcel, opens: ByExcel || Ours));
     }
 
     /// <summary>What a table summarizes, how many values that are and how many records; null where it is nowhere in the workbook.</summary>
@@ -186,10 +186,14 @@ sealed partial class OdsReader
     // ----------------------------------------------------------------------------------------------------------
     // Fields
 
-    static void Fill(PivotTable table, XElement from, List<XElement> fields, bool byExcel)
+    /// <param name="opens">Whether the program that wrote the file shows the signs that open and close items without saying so.</param>
+    static void Fill(PivotTable table, XElement from, List<XElement> fields, bool byExcel, bool opens)
     {
         if (Told(from, "drill-down-on-double-click") == "false")
             table.AllowDetails = false;
+        // LibreOffice shows the signs that open and close items only where a file asks for them, Excel always.
+        if ((string?)from.Attribute(OdsNs.XLoext + "show-drill-down-buttons") is var signs && (signs == "false" || signs == null && !opens))
+            table.ShowButtons = false;
         // The one of the two that is there: a row of totals below the table, or a column of them beside it (as Excel writes it; reading it takes them the other way about).
         var totals = Told(from, "grand-total") ?? "both";
         (table.RowGrandTotals, table.ColumnGrandTotals) = (totals is not ("none" or "row"), totals is not ("none" or "column"));

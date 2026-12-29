@@ -32,7 +32,11 @@ sealed partial class BookWriter
             var records = new BiffWriter();
             var count = 0;
             foreach (var rule in Children(section, "dataValidation"))
-                count += Validation(records, rule, Text(rule, "sqref"), Child(rule, "formula1")?.Value, Child(rule, "formula2")?.Value);
+            {
+                // Entries with commas of their own stand beside the text for older versions, where they are taken apart.
+                var both = Child(rule, "AlternateContent");
+                count += Validation(records, rule, Text(rule, "sqref"), (Child(rule, "formula1") ?? Child(Child(both, "Fallback"), "formula1"))?.Value, Child(rule, "formula2")?.Value, Child(Child(both, "Choice"), "list")?.Value);
+            }
             foreach (var rule in Children(Child(SheetExtension(LaterValidations), "dataValidations"), "dataValidation"))
                 count += Validation(records, rule, Child(rule, "sqref")?.Value, Child(Child(rule, "formula1"), "f")?.Value, Child(Child(rule, "formula2"), "f")?.Value);
             if (section == null && count == 0)
@@ -42,7 +46,7 @@ sealed partial class BookWriter
         }
 
         /// <summary>Writes a rule and gives how many records it took: 0 for one the format cannot hold, more than one for very many ranges.</summary>
-        int Validation(BiffWriter records, XElement rule, string? cells, string? first, string? second)
+        int Validation(BiffWriter records, XElement rule, string? cells, string? first, string? second, string? listed = null)
         {
             // So many ranges stand in one record beside the longest texts and formulas.
             const int Most = 500;
@@ -62,7 +66,7 @@ sealed partial class BookWriter
                 if (kind == 3 && formula.Root is TextNode list)
                 {
                     given = true;
-                    var entries = Kept(list.Value, 255, ranges[0]).Replace(',', '\0');
+                    var entries = Kept(listed == null ? list.Value.Replace(',', '\0') : string.Join('\0', new DataValidation { Kind = ValidationKind.List, First = text, Listed = listed }.Entries), 255, ranges[0]);
                     return new FormulaTokens(new BiffWriter().U8(0x17).ShortText(entries).ToArray(), []);
                 }
                 return owner.Encode(formula, kind == 3 ? TokenPlace.List : TokenPlace.Validation, Index, ranges[0].Row, ranges[0].Column) is { Extra.Length: 0 } written ? written : null;

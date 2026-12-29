@@ -46,6 +46,43 @@ static class OdsLanguages
         _ => 0,
     };
 
+    /// <summary>The name of a calendar a tag numbers; null for those OpenDocument has none for.</summary>
+    public static string? CalendarName(int calendar) => calendar switch
+    {
+        0x01 => "gregorian",
+        0x03 => "gengou",
+        0x04 => "ROC",
+        0x05 => "hanja",
+        0x06 or 0x17 => "hijri",
+        0x07 => "buddhist",
+        0x08 => "jewish",
+        _ => null,
+    };
+
+    /// <summary>
+    /// The scripts numbers can be written in, by the byte a tag names each with ([$-D000000]: D is Thai), as the digit one and the language that stand for them in
+    /// a data style (the languages as LibreOffice has them, measured with those of Arabic, Persian, Thai and East Asian digits).
+    /// </summary>
+    static readonly (char One, string Language, string Country)[] scripts =
+    [
+        default, default, ('١', "ar", "SA"), ('۱', "fa", "IR"), ('१', "hi", "IN"), ('১', "bn", "IN"), ('੧', "pa", "IN"), ('૧', "gu", "IN"), ('୧', "or", "IN"), ('௧', "ta", "IN"), ('౧', "te", "IN"),
+        ('೧', "kn", "IN"), ('൧', "ml", "IN"), ('๑', "th", "TH"), ('໑', "lo", "LA"), ('༡', "bo", "CN"), ('၁', "my", "MM"), ('፩', "am", "ET"), ('១', "km", "KH"), ('᠑', "mn", "MN"),
+        default, default, default, default, default, default, default, ('一', "ja", "JP"), ('壱', "ja", "JP"), ('１', "ja", "JP"), ('一', "zh", "CN"), ('壹', "zh", "CN"), ('１', "zh", "CN"),
+        ('一', "zh", "TW"), ('壹', "zh", "TW"), ('１', "zh", "TW"), ('一', "ko", "KR"), ('壹', "ko", "KR"), ('１', "ko", "KR"), ('일', "ko", "KR"),
+    ];
+
+    /// <summary>The digit one and the language of a script by the byte that names it; null for the common digits.</summary>
+    public static (char One, string Language, string Country)? Script(int digits) => digits > 0 && digits < scripts.Length && scripts[digits].One != 0 ? scripts[digits] : null;
+
+    /// <summary>The byte of the script a data style names (number:transliteration-format); 0 for the common digits.</summary>
+    public static int Script(string? one, string? language, string? country)
+    {
+        if (one is not [> '9' and var digit])
+            return 0;
+        var found = Array.FindIndex(scripts, s => s.One == digit && s.Language == language && (s.Country == country || language != "zh"));
+        return Math.Max(0, found < 0 ? Array.FindIndex(scripts, s => s.One == digit) : found);
+    }
+
     /// <summary>A number as a format writes it after "$-": upper-case hexadecimal digits without leading zeros.</summary>
     public static string Hex(int number) => number.ToString("X", CultureInfo.InvariantCulture);
 

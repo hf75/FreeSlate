@@ -30,7 +30,7 @@ sealed partial class OdsWriter
         var fastened = held.Exists(s => s.Descendants().Any(e => e.Name == Ns.A + "stCxn" || e.Name == Ns.A + "endCxn"));
         var page = new OdfShapeWriter.Sheet(renderer, renderer.Page, part, Held: false, Prefix: fastened ? $"sheet{(grounds.Count + 1).ToString(CultureInfo.InvariantCulture)}_" : null)
         {
-            Leads = link => ObjectLinks.Read(book.Package, part, link.Parent) is { } to ? Target(new Hyperlink(default, to.Address, to.Location, to.Tip)) : null,
+            Leads = link => ObjectLinks.Read(book.Package, part, link.Parent) is { } to ? Target(new Hyperlink(default, to.Address, to.Location, to.Tip), sheet) : null,
             Cells = formula => Charted(sheet, formula),
         };
         var writer = new OdfShapeWriter(output, context);

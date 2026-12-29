@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using FreeSlate.Opc;
 using FreeSlate.Xlsx.Calc;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Checking;
@@ -64,6 +65,15 @@ public sealed partial class Worksheet
         string? Child(string name) => element.Elements().FirstOrDefault(e => e.Name.LocalName == name)?.Value.Trim() is { Length: > 0 } text ? text : null;
         string? Text(string name) => (string?)element.Attribute(name) is { Length: > 0 } text ? text : null;
         var first = Child("formula1");
+        // Entries with commas of their own stand beside the text for older versions, where they are taken apart.
+        string? listed = null;
+        if (first == null && element.Elements().FirstOrDefault(e => e.Name.LocalName == "AlternateContent") is { } both)
+        {
+            string? Within(string name) => both.Descendants().FirstOrDefault(e => e.Name.LocalName == name)?.Value is { Length: > 0 } text ? text : null;
+            (first, listed) = (Within("formula1")?.Trim(), Within("list"));
+            if (first == null && listed != null)
+                first = DataValidation.Literal(listed.Replace("\"", "", StringComparison.Ordinal));
+        }
         // A list too long for a formula's text is written in pieces.
         if (first != null && first.StartsWith("_xlfn._LONGTEXT(", StringComparison.Ordinal) && FormulaParser.TryParse(first, 0, 0) != null)
             first = "\"" + string.Concat(first["_xlfn._LONGTEXT(".Length..^1].Split("\",\"").Select(p => p.Trim('"'))) + "\"";
@@ -72,7 +82,7 @@ public sealed partial class Worksheet
             Kind = (ValidationKind)Math.Max(0, Array.IndexOf(ValidationNames, (string?)element.Attribute("type") ?? "none")),
             Operator = (ComparisonOperator)Math.Max(0, Array.IndexOf(OperatorNames, (string?)element.Attribute("operator") ?? "between")),
             Style = (ValidationStyle)Math.Max(0, Array.IndexOf(ErrorStyles, (string?)element.Attribute("errorStyle") ?? "stop")),
-            First = first, Second = Child("formula2"),
+            First = first, Second = Child("formula2"), Listed = listed,
             IgnoreBlank = SheetSections.Flag(element, "allowBlank", false), DropDown = !SheetSections.Flag(element, "showDropDown", false),
             ShowError = SheetSections.Flag(element, "showErrorMessage", false), ShowPrompt = SheetSections.Flag(element, "showInputMessage", false),
             ErrorTitle = Text("errorTitle"), ErrorMessage = Text("error"), PromptTitle = Text("promptTitle"), PromptMessage = Text("prompt"),
@@ -162,6 +172,12 @@ public sealed partial class Worksheet
                 if (formulas[i].Length > 0)
                     element.Add(new XElement(space + ("formula" + (i + 1).ToString(CultureInfo.InvariantCulture)), extended ? new XElement(XName.Get("f", SheetSections.Xm), formulas[i]) : formulas[i]));
             }
+            if (rule is { Kind: ValidationKind.List, Listed: { } listed } && !extended && element.Element(space + "formula1") is { } older)
+            {
+                var (mc, ac) = (MarkupCompatibility.Mc, XNamespace.Get("http://schemas.microsoft.com/office/spreadsheetml/2011/1/ac"));
+                older.ReplaceWith(new XElement(mc + "AlternateContent", new XAttribute(XNamespace.Xmlns + "x12ac", ac.NamespaceName), new XAttribute(XNamespace.Xmlns + "mc", mc.NamespaceName),
+                    new XElement(mc + "Choice", new XAttribute("Requires", "x12ac"), new XElement(ac + "list", listed)), new XElement(mc + "Fallback", older)));
+            }
             return element;
         }
     }
@@ -220,8 +236,7 @@ public sealed partial class Worksheet
                 return null;
             var culture = Workbook.Culture;
             if (rule.First is ['"', .., '"'])
-                return [.. rule.First[1..^1].Replace("\"\"", "\"", StringComparison.Ordinal).Split(',').Select(item => item.Trim())
-                    .Select(item => (item, culture.ReadEntry(item, Workbook.Date1904, (Workbook.Clock?.Invoke() ?? DateTime.Now).Year, true, out _)))];
+                return [.. rule.Entries.Select(item => (item, culture.ReadEntry(item, Workbook.Date1904, (Workbook.Clock?.Invoke() ?? DateTime.Now).Year, true, out _)))];
             var origin = new CellRef(ranges.Min(r => r.Row), ranges.Min(r => r.Column));
             if (Named(rule.First, origin, row, column) is { } cells)
                 return [.. cells.Cells().Select(c => (cells.Sheet.ShowsNoText(c.Row, c.Column) ? cells.Sheet.Called(c.Row, c.Column) : cells.Sheet.Text(c.Row, c.Column, 100), cells.Sheet[c.Row, c.Column]))];
@@ -302,7 +317,7 @@ public sealed partial class Worksheet
             case ValidationKind.List:
                 // The entries of a text are compared letter by letter, those of cells whatever their case.
                 if (rule.First is ['"', .., '"'])
-                    return rule.First[1..^1].Replace("\"\"", "\"", StringComparison.Ordinal).Split(',').Any(item => item.Trim() == Entered(value).Trim());
+                    return rule.Entries.Any(item => item == Entered(value).Trim());
                 return MeetsBlank(rule.First) || Worked(rule.First, origin, row, column, value) is not { } list || list.Any(item => Alike(item, value));
             case ValidationKind.Custom:
                 return MeetsBlank(rule.First) || Worked(rule.First, origin, row, column, value) is not [var said, ..] || said switch

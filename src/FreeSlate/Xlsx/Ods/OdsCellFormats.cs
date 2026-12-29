@@ -360,7 +360,8 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
                 "start" or "left" => "left",
                 "end" or "right" => "right",
                 "center" => "center",
-                "justify" => "justify",
+                // LibreOffice's word for the last line spread as well.
+                "justify" => paragraph.GetValueOrDefault("css3t:text-justify") == "distribute" ? "distributed" : "justify",
                 _ => null,
             };
         if (horizontal != null)
@@ -369,6 +370,8 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
         {
             "top" => "top",
             "middle" => "center",
+            // Lines spread from top to bottom LibreOffice alone has a word for.
+            "justify" => cell.GetValueOrDefault("loext:vertical-justify") == "distribute" ? "distributed" : "justify",
             _ => null,
         };
         if (vertical != null)

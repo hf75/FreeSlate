@@ -16,6 +16,9 @@ sealed class OdsSheet(string name)
 
     public string? StyleName { get; init; }
     public bool Protected { get; init; }
+
+    /// <summary>What the protection still allows: to select cells where the file does not say.</summary>
+    public SheetAllowances Allowed { get; set; } = SheetAllowances.Usual;
     public bool Hidden { get; set; }
     public bool RightToLeft { get; set; }
     public string? TabColor { get; set; }

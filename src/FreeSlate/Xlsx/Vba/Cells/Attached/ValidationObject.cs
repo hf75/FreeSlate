@@ -127,7 +127,7 @@ sealed class ValidationObject(RangeObject cells) : SheetPart(cells.Sheet)
         var (rule, first) = Found!.Value;
         var culture = Book.Culture;
         if (filed is ['"', .., '"'] && rule.Kind == ValidationKind.List)
-            return filed[1..^1].Replace("\"\"", "\"", StringComparison.Ordinal).Replace(",", culture.ListSeparator.ToString(), StringComparison.Ordinal);
+            return rule.Listed != null ? string.Join(culture.ListSeparator, rule.Entries) : filed[1..^1].Replace("\"\"", "\"", StringComparison.Ordinal).Replace(",", culture.ListSeparator.ToString(), StringComparison.Ordinal);
         if (RuleTexts.Number(filed) is not { } number)
             return RuleTexts.Shown(Sheet, filed, first, RuleTexts.First(cells.Areas));
         // As the formula bar shows what a cell of such a format holds.

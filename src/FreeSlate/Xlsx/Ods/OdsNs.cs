@@ -23,6 +23,7 @@ static class OdsNs
     public const string Calcext = "urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0";
     public const string Loext = "urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0";
     public const string TableOoo = "http://openoffice.org/2009/table";
+    public const string Css3Text = "http://www.w3.org/TR/css3-text/";
 
     public static readonly XNamespace XOffice = Office, XStyle = Style, XText = Text, XTable = Table, XDraw = Draw, XFo = Fo, XLinkNs = XLink,
         XDc = Dc, XMeta = Meta, XNumber = Number, XSvg = Svg, XConfig = Config, XCalcext = Calcext, XLoext = Loext, XTableOoo = TableOoo;
@@ -41,6 +42,7 @@ static class OdsNs
         Calcext => "calcext",
         Loext => "loext",
         TableOoo => "tableooo",
+        Css3Text => "css3t",
         XLink => "xlink",
         _ => uri,
     };

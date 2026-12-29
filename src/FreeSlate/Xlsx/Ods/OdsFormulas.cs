@@ -547,8 +547,9 @@ static class OdsReferences
             return null;
         if (parts.Count == 1)
         {
+            // A column or a row alone is none ("Two" is a name, though there is a column TWO).
             var (sheet, cell) = parts[0];
-            if (cell == null)
+            if (cell == null || !CellRef.TryParse(cell.Replace("$", "", StringComparison.Ordinal), out _))
                 return null;
             return Prefix(Named(sheet)) + cell;
         }

@@ -174,7 +174,7 @@ sealed partial class OdfMerge
         Table("data-pilot-tables"), Table("consolidation"), Table("dde-links")];
 
     /// <summary>What stands in a table besides its columns and rows, in its order: these count as one.</summary>
-    static readonly XName[] Leaves = [Office("event-listeners"), Table("title"), Table("desc"), Table("table-protection"), Table("table-source"), Office("dde-source"), Table("scenario"), Office("forms"), Table("shapes"),
+    static readonly XName[] Leaves = [Office("event-listeners"), Table("title"), Table("desc"), OdfNs.Loext + "table-protection", Table("table-source"), Office("dde-source"), Table("scenario"), Office("forms"), Table("shapes"),
         Table("table-column"), Table("table-row"), Table("named-expressions"), Calcext("conditional-formats"), Calcext("sparkline-groups")];
 
     /// <summary>Puts an element where the standard has it among others.</summary>
@@ -257,6 +257,12 @@ sealed partial class OdfMerge
                 own.Attributes().Where(a => a.Name.LocalName.StartsWith("protection-key", StringComparison.Ordinal)).Remove();
                 own.Elements().Where(e => e.Name.LocalName == "table-protection").Remove();
             }
+        }
+        // What a protected sheet still allows is said in an element of its own.
+        if (now.Element(OdfNs.Loext + "table-protection") is { } allowed && (was?.Element(allowed.Name) is not { } old || !XNode.DeepEquals(old, allowed)))
+        {
+            own.Elements(allowed.Name).Remove();
+            Enter(own, new XElement(allowed), Leaves);
         }
         Formed(leaf);
         Drawn(leaf);

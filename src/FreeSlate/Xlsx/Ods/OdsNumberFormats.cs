@@ -69,13 +69,16 @@ static class OdsNumberFormats
             return (OdsLanguages.Number(language, country) is > 0 and var number ? "[$-" + OdsLanguages.Hex(number) + "]" : "") + Fixed(code);
         }
         if (fromLanguage)
-            return weekday.Length > 0 ? "[$-F800]dddd\\,\\ mmmm\\ dd\\,\\ yyyy" : time > 0 ? "m/d/yyyy h:mm" : "m/d/yyyy";
+            return weekday.Length > 0 ? LongDate : time > 0 ? "m/d/yyyy h:mm" : "m/d/yyyy";
         if (time == 1 || time == 0 && weekday + date == "DMY")
             return time > 0 ? "m/d/yyyy h:mm" : "m/d/yyyy";
         var own = Fixed(Plain(styles, style)) + ";@";
         styles.Dates.Add(own);
         return own;
     }
+
+    /// <summary>The system's long date.</summary>
+    const string LongDate = "[$-F800]dddd\\,\\ mmmm\\ dd\\,\\ yyyy";
 
     /// <summary>The forms of dates LibreOffice knows in every language (measured): their parts by their letters, long ones by capitals, b for a month in letters.</summary>
     static readonly HashSet<string> Forms = ["DMY", "DMy", "dBY", "dbY", "dby", "Db", "My", "wdby", "wdBY", "WdBY"];
@@ -206,8 +209,13 @@ static class OdsNumberFormats
             return "General";
         // The short date of the language (DD/MM/YYYY in automatic order) is Excel's short date (measured: m/d/yyyy;
         // other dates of automatic order keep their parts).
-        if (!styles.ByOthers && style.Kind == "date" && (string?)style.Element.Attribute(OdsNs.XNumber + "automatic-order") == "true" && style.Maps.Count == 0 && ShortDate(style.Element))
-            return "m/d/yyyy";
+        if (!styles.ByOthers && style.Kind == "date" && (string?)style.Element.Attribute(OdsNs.XNumber + "automatic-order") == "true" && style.Maps.Count == 0)
+        {
+            if (ShortDate(style.Element))
+                return "m/d/yyyy";
+            if ((string?)style.Element.Attribute(OdsNs.XNumber + "format-source") == "language")
+                return LongDate;
+        }
         // Conditions: value()>=0 and the like apply other styles; the style itself is the last section.
         var sections = new List<string>();
         var conditions = new List<string?>();
@@ -294,8 +302,15 @@ static class OdsNumberFormats
             var language = OdsLanguages.Number(styleLanguage, styleCountry);
             var calendar = style.Kind is "date" or "time"
                 ? element.Elements().Select(e => OdsLanguages.Calendar((string?)e.Attribute(OdsNs.XNumber + "calendar"))).FirstOrDefault(c => c != 0) : 0;
-            if (language > 0 || calendar > 0)
-                prefix = "[$-" + OdsLanguages.Hex(calendar << 16 | language) + "]";
+            // The digits of another script: East Asian ones beside their own language by [DBNum1] and the like, all others by the byte before the calendar.
+            string? Digits(string what) => (string?)element.Attribute(OdsNs.XNumber + "transliteration-" + what);
+            var script = style.Kind == "text" ? 0 : OdsLanguages.Script(Digits("format"), Digits("language"), Digits("country"));
+            if (script > 0 && language == 0 && calendar == 0)
+                language = OdsLanguages.Number(Digits("language"), Digits("country"));
+            if (Formats.Numerals.Spelling(script, language) is > 0 and var spelling)
+                (prefix, script) = (string.Create(CultureInfo.InvariantCulture, $"[DBNum{spelling}]"), 0);
+            if (language > 0 || calendar > 0 || script > 0)
+                prefix += "[$-" + OdsLanguages.Hex(script << 24 | calendar << 16 | language) + "]";
         }
         var elapsed = style.Kind == "time" && (string?)element.Attribute(OdsNs.XNumber + "truncate-on-overflow") == "false";
         var first = true;
@@ -318,7 +333,7 @@ static class OdsNumberFormats
                     Fraction(code, part);
                     break;
                 case "text":
-                    Literal(code, part.Value, style.Kind);
+                    Text(code, part, style.Kind);
                     break;
                 case "text-content":
                     code.Append('@');
@@ -384,48 +399,64 @@ static class OdsNumberFormats
         int.TryParse((string?)part.Attribute(OdsNs.XLoext + name) ?? (string?)part.Attribute(OdsNs.XNumber + name), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : null;
 
     /// <summary>
+    /// The places of a number's whole part: those it shows at the least, and those among them, from the left, that stay blank where the number has no digit for them.
+    /// LibreOffice counts them all for the least, and as many as are to stay blank where that is more (measured).
+    /// </summary>
+    static (int Least, int Blank) Wholes(XElement part, int least)
+    {
+        least = Math.Clamp(Integer(part, "min-integer-digits") ?? least, 0, 30);
+        var blank = Math.Clamp(Loext(part, "max-blank-integer-digits") ?? 0, 0, 30);
+        return (Math.Max(least, blank), blank);
+    }
+
+    /// <summary>
     /// A number's digits: the integer digits shown always (0) and those shown where there are any (#), the separator
-    /// of thousands, texts among the digits, the decimals shown always and those shown where there are any, the
-    /// factor (a comma for each thousand). A text among the digits stands where its position says, counted in digits
-    /// from the decimal point: 0 right after the last integer digit, 3 before the hundreds; one more digit stands
-    /// before it (measured: position 3 with one digit shown always is #" "##0).
+    /// of thousands, texts among the digits, the decimals shown always and those shown where there are any (# or, where
+    /// they leave blanks, ?), the factor (a comma for each thousand). A text among the digits stands where its position
+    /// says, counted in digits from the decimal point: 0 right after the last integer digit, 3 before the hundreds; one
+    /// more digit stands before it (measured: position 3 with one digit shown always is #" "##0). Below zero it stands
+    /// among the decimals: -1 before the first of them.
     /// </summary>
     static void Number(StringBuilder code, XElement part)
     {
-        var integers = Math.Clamp(Integer(part, "min-integer-digits") ?? 1, 0, 30);
+        var (integers, blanks) = Wholes(part, 1);
         var decimals = Math.Clamp(Integer(part, "decimal-places") ?? 0, 0, 30);
-        var shown = Math.Clamp(Loext(part, "min-decimal-places") ?? decimals, 0, decimals);
+        // What stands in the place of decimals a number does not have: blanks, nothing, or for one without any a text Excel has no code for ("5.--"); others have them all then.
+        var replacement = (string?)part.Attribute(OdsNs.XNumber + "decimal-replacement");
+        var shown = replacement is null or "" or " " ? Math.Clamp(Loext(part, "min-decimal-places") ?? (replacement == null ? decimals : 0), 0, decimals) : decimals;
         var grouping = (string?)part.Attribute(OdsNs.XNumber + "grouping") == "true";
-        var texts = part.Elements(OdsNs.XNumber + "embedded-text")
-            .Select(e => (Position: Math.Clamp(Integer(e, "position") ?? 0, 0, 30), Text: e.Value)).ToList();
-        var places = grouping ? Math.Max(integers, 4) : Math.Max(integers, 1);
-        // The places that stay blank where the number has no digit for them, as LibreOffice writes them.
-        var blanks = Math.Clamp(Loext(part, "max-blank-integer-digits") ?? 0, 0, 30);
-        places = Math.Max(places, blanks);
+        var texts = part.Elements(OdsNs.XNumber + "embedded-text").Select(e => (Position: Math.Clamp(Integer(e, "position") ?? 0, -30, 30), Text: e)).ToList();
+        var places = Math.Max(integers, grouping ? 4 : 1);
         foreach (var (position, _) in texts)
         {
             if (position > 0)
                 places = Math.Max(places, position + 1);
         }
+        void At(int position)
+        {
+            foreach (var (at, text) in texts)
+            {
+                if (at == position)
+                    Text(code, text, "number");
+            }
+        }
         // From the left: the place of each digit counted from the decimal point.
         for (var place = places; place >= 1; place--)
         {
-            code.Append(place <= integers ? '0' : place <= blanks ? '?' : '#');
+            code.Append(place > integers ? '#' : place > integers - blanks ? '?' : '0');
             if (grouping && place == 4)
                 code.Append(',');
-            foreach (var (position, text) in texts)
-            {
-                if (position == place - 1 && position > 0)
-                    Literal(code, text, "number");
-            }
-        }
-        foreach (var (position, text) in texts)
-        {
-            if (position == 0)
-                Literal(code, text, "number");
+            At(place - 1);
         }
         if (decimals > 0)
-            code.Append('.').Append('0', shown).Append('#', decimals - shown);
+        {
+            code.Append('.');
+            for (var place = 0; place < decimals; place++)
+            {
+                At(-place - 1);
+                code.Append(place < shown ? '0' : replacement == " " ? '?' : '#');
+            }
+        }
         if (double.TryParse((string?)part.Attribute(OdsNs.XNumber + "display-factor"), NumberStyles.Float, CultureInfo.InvariantCulture, out var factor) && factor > 1)
         {
             for (var f = factor; f >= 1000 && code.Length < 255; f /= 1000)
@@ -435,37 +466,59 @@ static class OdsNumberFormats
 
     static void Scientific(StringBuilder code, XElement part)
     {
-        var integers = Math.Clamp(Integer(part, "min-integer-digits") ?? 1, 0, 30);
+        var (integers, blanks) = Wholes(part, 1);
         var decimals = Math.Clamp(Integer(part, "decimal-places") ?? 0, 0, 30);
         var shown = Math.Clamp(Loext(part, "min-decimal-places") ?? decimals, 0, decimals);
         var exponent = Math.Clamp(Integer(part, "min-exponent-digits") ?? 2, 1, 5);
-        var interval = Math.Clamp(Integer(part, "exponent-interval") ?? 1, 1, 30);
+        var interval = Math.Clamp(Loext(part, "exponent-interval") ?? 1, 1, 30);
         var grouping = (string?)part.Attribute(OdsNs.XNumber + "grouping") == "true";
         var digits = new StringBuilder();
         if (interval > integers)
             digits.Append('#', interval - Math.Max(integers, 1));
-        digits.Append(integers == 0 ? "#" : new string('0', integers));
+        digits.Append(integers == 0 ? "#" : new string('?', blanks) + new string('0', integers - blanks));
         if (grouping && digits.Length > 1)
             digits.Insert(digits.Length - 1, ",");
         code.Append(digits);
         if (decimals > 0)
             code.Append('.').Append('0', shown).Append('#', decimals - shown);
-        code.Append((string?)part.Attribute(OdsNs.XNumber + "forced-exponent-sign") == "false" ? "E-" : "E+").Append('0', exponent);
+        code.Append(((string?)part.Attribute(OdsNs.XLoext + "forced-exponent-sign") ?? (string?)part.Attribute(OdsNs.XNumber + "forced-exponent-sign")) == "false" ? "E-" : "E+").Append('0', exponent);
     }
 
-    /// <summary>A fraction: the integer part only where the style names its digits (none shown always: #), then numerator and denominator.</summary>
+    /// <summary>
+    /// A fraction: the integer part only where the style names its digits (none shown always: #), what stands behind it, then numerator and denominator, each with the
+    /// places it can have at the most (#), those it has always (?), which stay blank or, as LibreOffice says of the last of them, show zeros (0).
+    /// </summary>
     static void Fraction(StringBuilder code, XElement part)
     {
-        var integers = Integer(part, "min-integer-digits");
-        var numerator = Math.Clamp(Integer(part, "min-numerator-digits") ?? 1, 1, 30);
-        var denominator = Math.Clamp(Integer(part, "min-denominator-digits") ?? 1, 1, 30);
-        if (integers is { } count)
-            code.Append(count > 0 ? new string('0', Math.Min(count, 30)) : "#").Append(' ');
-        code.Append('?', numerator).Append('/');
+        void Places(int most, int least, int zeros)
+        {
+            least = Math.Clamp(least, 1, 30);
+            zeros = Math.Clamp(zeros, 0, least);
+            code.Append('#', Math.Clamp(most, least, 30) - least).Append('?', least - zeros).Append('0', zeros);
+        }
+        if (part.Attribute(OdsNs.XNumber + "min-integer-digits") != null)
+        {
+            var (integers, blanks) = Wholes(part, 0);
+            var whole = integers == 0 ? "#" : new string('?', blanks) + new string('0', integers - blanks);
+            if ((string?)part.Attribute(OdsNs.XNumber + "grouping") == "true")
+                whole = whole.PadLeft(4, '#').Insert(Math.Max(1, whole.Length - 3), ",");
+            code.Append(whole);
+            var joint = (string?)part.Attribute(OdsNs.XLoext + "integer-fraction-delimiter") ?? (string?)part.Attribute(OdsNs.XNumber + "integer-fraction-delimiter");
+            if (joint is null or " " or "")
+                code.Append(' ');
+            else
+                Literal(code, joint, "number");
+        }
+        var numerator = Integer(part, "min-numerator-digits") ?? 1;
+        Places(Loext(part, "max-numerator-digits") ?? 0, numerator, Loext(part, "zeros-numerator-digits") ?? 0);
+        code.Append('/');
         if (Integer(part, "denominator-value") is > 0 and var value)
             code.Append(value.ToString(CultureInfo.InvariantCulture));
         else
-            code.Append('?', denominator);
+        {
+            // The largest denominator counts by its digits: 50 is as good as 99 (measured).
+            Places(Loext(part, "max-denominator-value") is > 0 and var largest ? largest.ToString(CultureInfo.InvariantCulture).Length : 0, Integer(part, "min-denominator-digits") ?? 1, Loext(part, "zeros-denominator-digits") ?? 0);
+        }
     }
 
     /// <summary>
@@ -482,6 +535,36 @@ static class OdsNumberFormats
         if (number > 0)
             code.Append('-').Append(OdsLanguages.Hex(number));
         code.Append(']');
+    }
+
+    /// <summary>
+    /// A text with the signs in whose widths LibreOffice leaves room among it, each with the place its blanks begin at: they become Excel's _x, with as many
+    /// blanks as that program takes for the sign, as far as they are there.
+    /// </summary>
+    static void Text(StringBuilder code, XElement part, string kind)
+    {
+        var (text, at) = (part.Value, 0);
+        if ((string?)part.Attribute(OdsNs.XLoext + "blank-width-char") is { Length: > 0 } rooms)
+        {
+            for (var i = 0; i < rooms.Length;)
+            {
+                var sign = rooms[i++];
+                var from = i;
+                while (i < rooms.Length && char.IsAsciiDigit(rooms[i]))
+                    i++;
+                var place = int.TryParse(rooms.AsSpan(from, i - from), NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : 0;
+                // What parts it from the next one.
+                i++;
+                if (place < at || place >= text.Length || text[place] != ' ' || char.IsSurrogate(sign))
+                    continue;
+                Literal(code, text[at..place], kind);
+                code.Append('_').Append(sign);
+                at = place + 1;
+                for (var blanks = Formats.SaidText.Room(sign.ToString()); blanks > 1 && at < text.Length && text[at] == ' '; blanks--)
+                    at++;
+            }
+        }
+        Literal(code, text[at..], kind);
     }
 
     /// <summary>

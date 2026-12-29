@@ -209,33 +209,39 @@ sealed partial class OdfMerge
     /// <summary>Holds what the cells of a file come to against those of the workbook (see the other one).</summary>
     static void Compare(Workbook said, Workbook now, Func<Workbook> anew)
     {
-        if (Alike(said, now))
+        if (Apart(said, now) is not { } apart)
             return;
         using var other = anew();
-        if (!Alike(said, other))
-            throw new InvalidDataException("What was changed cannot be said in the file.");
+        if (Apart(said, other) != null)
+            throw new InvalidDataException("What was changed cannot be said in the file: " + apart);
     }
 
-    static bool Alike(Workbook first, Workbook second)
+    /// <summary>The first cell two workbooks have otherwise; null where they show the same values.</summary>
+    static string? Apart(Workbook first, Workbook second)
     {
         if (first.Sheets.Count != second.Sheets.Count)
-            return false;
+            return $"{first.Sheets.Count} / {second.Sheets.Count} sheets";
         for (var i = 0; i < first.Sheets.Count; i++)
         {
             if (first.Sheets[i].HasCells != second.Sheets[i].HasCells || !first.Sheets[i].HasCells)
                 continue;
+            string Told(CellRef cell, CellValue one, CellValue other) => $"{first.Sheets[i].Name}!{cell} {one} / {other}";
             // What a formula nobody has calculated yet comes to is found when the file is opened.
             var open = second.Sheets[i].FilledCells().Where(c => c.HasFormula && c.Value.Kind == ValueKind.Empty).Select(c => c.Cell).ToHashSet();
             using var others = second.Sheets[i].FilledCells().Where(c => Shows(c.Value)).GetEnumerator();
             foreach (var cell in first.Sheets[i].FilledCells())
             {
-                if (Shows(cell.Value) && !open.Contains(cell.Cell) && !(others.MoveNext() && others.Current is var other && other.Cell == cell.Cell && Alike(cell.Value, other.Value)))
-                    return false;
+                if (!Shows(cell.Value) || open.Contains(cell.Cell))
+                    continue;
+                if (!others.MoveNext())
+                    return Told(cell.Cell, cell.Value, default);
+                if (others.Current is var other && (other.Cell != cell.Cell || !Alike(cell.Value, other.Value)))
+                    return other.Cell == cell.Cell ? Told(cell.Cell, cell.Value, other.Value) : Told(cell.Cell, cell.Value, default) + ", " + Told(other.Cell, default, other.Value);
             }
             if (others.MoveNext())
-                return false;
+                return Told(others.Current.Cell, default, others.Current.Value);
         }
-        return true;
+        return null;
     }
 
     static bool Shows(CellValue value) => value.Kind != ValueKind.Empty && !(value.IsText && value.Text.Length == 0);

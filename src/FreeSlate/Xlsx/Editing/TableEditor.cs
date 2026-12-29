@@ -804,6 +804,44 @@ static partial class TableEditor
             Change(table, root => Say(Columns(root)[index], TotalsFunction.None, label, null));
     }
 
+    /// <summary>
+    /// Takes the last row of a table a file says ends with totals for them: a text is a column's label, a formula its function's, whether it names the column or its cells,
+    /// or one of the user's own. The cells stay as they are.
+    /// </summary>
+    internal static void TakeTotals(Table table)
+    {
+        Change(table, root =>
+        {
+            root.SetAttributeValue("totalsRowCount", 1);
+            root.SetAttributeValue("totalsRowShown", null);
+            var range = RangeRef.Parse((string)root.Attribute("ref")!);
+            root.Element(root.Name.Namespace + "autoFilter")?.SetAttributeValue("ref", (range with { LastRow = range.LastRow - 1 }).ToMarkup());
+        });
+        var (sheet, row) = (table.Sheet, table.Range.LastRow);
+        var (first, last) = table.DataRows;
+        var said = table.Columns.Select((column, i) =>
+        {
+            var at = table.Range.Column + i;
+            if (sheet.Formula(row, at) is not { } text)
+                return (Function: TotalsFunction.None, Label: sheet[row, at] is { IsText: true } value ? value.Text : null, Formula: (string?)null);
+            var formula = text.StartsWith('=') ? text[1..] : text;
+            var (cells, asked) = (new RangeRef(first, at, last, at).ToMarkup(), formula.Replace("$", "", StringComparison.Ordinal));
+            var function = Said(column, formula);
+            for (var f = TotalsFunction.Sum; function == TotalsFunction.Custom && f < TotalsFunction.Custom; f++)
+            {
+                if (string.Equals(asked, string.Create(CultureInfo.InvariantCulture, $"SUBTOTAL({subtotals[(int)f]},{cells})"), StringComparison.OrdinalIgnoreCase))
+                    function = f;
+            }
+            return (Function: function, Label: null, Formula: formula);
+        }).ToList();
+        Change(table, root =>
+        {
+            var columns = Columns(root);
+            for (var i = 0; i < said.Count; i++)
+                Say(columns[i], said[i].Function, said[i].Label, said[i].Formula);
+        });
+    }
+
     // ---------------------------------------------------------------- calculated columns
 
     public static void SetFormula(TableColumn column, string? formula)

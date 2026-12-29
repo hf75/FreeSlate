@@ -35,7 +35,7 @@ sealed partial class OdfMerge
             (Meta, Settings) = (package.Beside("meta.xml"), package.Beside("settings.xml"));
             foreach (var root in new[] { Content, Styles })
             {
-                foreach (var element in root.Descendants().Where(e => e.Name.Namespace == OdfNs.Loext && (e.Name.LocalName.StartsWith("table", StringComparison.Ordinal) || e.Name.LocalName == "covered-table-cell")).ToList())
+                foreach (var element in root.Descendants().Where(e => e.Name.Namespace == OdfNs.Loext && (e.Name.LocalName.StartsWith("table", StringComparison.Ordinal) && e.Name.LocalName != "table-protection" || e.Name.LocalName == "covered-table-cell")).ToList())
                 {
                     element.AddAnnotation(new Former(element.Name));
                     element.Name = Table(element.Name.LocalName);
@@ -319,7 +319,7 @@ sealed partial class OdfMerge
     {
         foreach (var element in root.DescendantsAndSelf())
         {
-            element.Attributes().Where(a => a.Name.Namespace == Docx.Wml.Own && a.Name != OdfMarks.Repeated && element.Name.LocalName != "scenario" && (a.Name.LocalName != "code" || element.Name != Text("bibliography-mark") && element.Attribute(Table("formula")) == null)).Remove();
+            element.Attributes().Where(a => a.Name.Namespace == Docx.Wml.Own && a.Name != OdfMarks.Repeated && element.Name.LocalName is not ("scenario" or "table-protection" or "condition" or "date-is") && (a.Name.LocalName != "code" || element.Name != Text("bibliography-mark") && element.Attribute(Table("formula")) == null)).Remove();
             if (element.Annotation<Former>() is { } former)
                 element.Name = former.Name;
             else if (element.Name.Namespace == OdfNs.Table && element.Parent is { } parent && (parent.Name.Namespace == OdfNs.Loext && parent.Name.LocalName.StartsWith("table", StringComparison.Ordinal)

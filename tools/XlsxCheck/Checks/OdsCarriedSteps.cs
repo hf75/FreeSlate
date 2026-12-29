@@ -25,6 +25,16 @@ public sealed partial class OdsCarriedSteps : SmallSteps
         Records();
         Pages();
         Notes();
+        Formats();
+        Lists();
+        Rules();
+        Signs();
+        Entries();
+        Kept();
+        Days();
+        Links();
+        Locked();
+        Spread();
     }
 
     const string Open = "urn:oasis:names:tc:opendocument:xmlns:";
@@ -73,7 +83,7 @@ public sealed partial class OdsCarriedSteps : SmallSteps
     {
         using var package = new ZipArchive(new MemoryStream(file));
         using var part = package.GetEntry(name)!.Open();
-        return XDocument.Load(part).Root!;
+        return XDocument.Load(part, LoadOptions.PreserveWhitespace).Root!;
     }
 
     static string? Of(XElement? element, string name) => (string?)element?.Attributes().FirstOrDefault(a => a.Name.LocalName == name);
@@ -353,6 +363,139 @@ public sealed partial class OdsCarriedSteps : SmallSteps
         }
     }
 
+    /// <summary>
+    /// Number formats: the room of signs, places that stay blank, currencies, fractions, texts among decimals, other digits and calendars in the words LibreOffice has for
+    /// them, and as the same codes read again.
+    /// </summary>
+    void Formats()
+    {
+        static string Short(XElement style)
+        {
+            static string Say(XElement e) => e.Name.LocalName + string.Concat(e.Attributes().Where(a => !a.IsNamespaceDeclaration && a.Name.LocalName is not ("name" or "volatile")).Select(a => $" {a.Name.LocalName}={a.Value.Replace(' ', '~')}"))
+                + (e.HasElements ? $"<{string.Join(' ', e.Elements().Select(Say))}>" : e.Value.Length > 0 ? $":{e.Value.Replace(' ', '~')}" : "");
+            return string.Join(' ', style.Attributes().Where(a => a.Name.LocalName != "name").Select(a => $"{a.Name.LocalName}={a.Value}").Concat(style.Elements().Select(Say)));
+        }
+        (string Kind, string Style, string Again) Through(string code, double value = 1234.5)
+        {
+            using var book = Workbook.Create("S");
+            book.Sheets[0]["A1"] = value;
+            book.Sheets[0].Format("A1", new FormatChange { NumberFormat = code });
+            var file = Saved(book);
+            using var again = Workbook.Open(file);
+            var type = Part(file, "content.xml").Descendants().First(e => e.Name.LocalName == "table-cell").Attributes().First(a => a.Name.LocalName == "value-type").Value;
+            // The last one is the cell's; the one before it that of a cell without a format.
+            var style = Part(file, "styles.xml").Descendants().Concat(Part(file, "content.xml").Descendants()).Last(e => e.Name.NamespaceName == Open + "datastyle:1.0" && e.Attributes().Any(a => a.Name.LocalName == "name"));
+            return (type + " " + style.Name.LocalName, Short(style), again.Sheets[0].Style(0, 0).NumberFormatCode);
+        }
+        foreach (var (code, kind, style, read) in new (string, string, string, string?)[]
+        {
+            // The room of a sign: as many blanks as LibreOffice takes for it, and where they begin.
+            ("0_)_0_._%", "float number-style", "number decimal-places=0 min-decimal-places=0 min-integer-digits=1 text blank-width-char=)_01_.3_%4:~~~~~~~", null),
+            ("0_-0", "float number-style", "number decimal-places=0 min-decimal-places=0 min-integer-digits=2<embedded-text position=1 blank-width-char=-:~>", null),
+            // Places that stay blank, before the decimal sign and behind it.
+            ("??", "float number-style", "number decimal-places=0 min-decimal-places=0 min-integer-digits=0 max-blank-integer-digits=2", null),
+            ("0.0??", "float number-style", "number decimal-places=3 min-decimal-places=1 decimal-replacement=~ min-integer-digits=1", null),
+            ("0.##", "float number-style", "number decimal-places=2 min-decimal-places=0 decimal-replacement= min-integer-digits=1", null),
+            ("0.0\"a\"0\"b\"", "float number-style", "number decimal-places=2 min-decimal-places=2 min-integer-digits=1<embedded-text position=-2:a> text:b", null),
+            // Currencies: the language goes with the sign; the euro of no country has none.
+            ("[$€-407]\\ 0.00", "currency currency-style", "currency-symbol language=de country=DE:€ text:~ number decimal-places=2 min-decimal-places=2 min-integer-digits=1", "[$€-407]\" \"0.00"),
+            ("0\\ [$€-2]", "currency currency-style", "number decimal-places=0 min-decimal-places=0 min-integer-digits=1 text:~ currency-symbol:€", "0\" \"[$€]"),
+            ("[$-409]0\\ [$USD]", "currency currency-style", "language=en country=US number decimal-places=0 min-decimal-places=0 min-integer-digits=1 text:~ currency-symbol:USD", "0\" \"[$USD-409]"),
+            ("\"€\"0", "float number-style", "text:€ number decimal-places=0 min-decimal-places=0 min-integer-digits=1", null),
+            ("[$€-407]General", "float number-style", "text:€ number min-integer-digits=1", "\"€\"General"),
+            // Fractions: places a part can have at the most, zeros, what joins it to the whole number.
+            ("# ?/?", "float number-style", "fraction min-integer-digits=0 min-numerator-digits=1 max-numerator-digits=1 min-denominator-digits=1 max-denominator-value=9", null),
+            ("0\" and \"#?/0?", "float number-style", "fraction min-integer-digits=1 integer-fraction-delimiter=~and~ min-numerator-digits=1 max-numerator-digits=2 min-denominator-digits=2 max-denominator-value=99 zeros-denominator-digits=2", "0\" and \"#?/00"),
+            ("#,##0 ??/16", "float number-style", "fraction min-integer-digits=1 grouping=true min-numerator-digits=2 max-numerator-digits=2 denominator-value=16", null),
+            // The language's long date, calendars, digits of other scripts.
+            ("[$-F800]dddd\\,\\ mmmm\\ dd\\,\\ yyyy", "date date-style", "automatic-order=true format-source=language day-of-week style=long text:,~ month style=long textual=true text:~ day text:,~ year style=long", null),
+            ("[$-60401]d/m/yyyy", "date date-style", "language=ar country=SA day calendar=hijri text:/ month calendar=hijri text:/ year style=long calendar=hijri", null),
+            ("[DBNum1][$-804]General", "float number-style", "language=zh country=CN transliteration-format=一 transliteration-language=zh transliteration-country=CN transliteration-style=long number min-integer-digits=1", null),
+            ("[$-D00041E]d", "date date-style", "language=th country=TH transliteration-format=๑ transliteration-language=th transliteration-country=TH transliteration-style=short day", "[$-D00041E]d"),
+        })
+        {
+            var (type, said, again) = Through(code);
+            Is(code + " in a file", kind + ": " + style, type + ": " + said);
+            Is(code + " read again", read ?? code, again);
+        }
+        // What LibreOffice says of its own formats, and what its cells show then: blanks by the kind of a sign, as wide as a digit for places without one.
+        static byte[] Of(string style, double value) => Book(Row(Number(value, "c")), $"<number:number-style style:name=\"N1\">{style}</number:number-style><style:style style:name=\"c\" style:family=\"table-cell\" style:parent-style-name=\"Default\" style:data-style-name=\"N1\"/>");
+        foreach (var (style, value, code, text) in new[]
+        {
+            ("<number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"2\" loext:max-blank-integer-digits=\"2\"/><number:text loext:blank-width-char=\"€1\">x€y</number:text>", 5.0, "??\"x€y\"", "\u20075x€y"),
+            ("<number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"2\" loext:max-blank-integer-digits=\"2\"/><number:text loext:blank-width-char=\"€2_-4\">x    y</number:text>", 5.0, "??\"x \"_€_-\"y\"", "\u20075x    y"),
+            ("<number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"3\" loext:max-blank-integer-digits=\"2\"/>", 5.0, "??0", "\u2007\u20075"),
+            ("<number:number number:decimal-places=\"2\" number:min-integer-digits=\"1\" number:decimal-replacement=\" \"/>", 5.0, "0.??", "5.\u2007\u2007"),
+            ("<number:number number:decimal-places=\"2\" number:min-decimal-places=\"0\" number:min-integer-digits=\"1\" number:decimal-replacement=\"--\"/>", 5.5, "0.00", "5.50"),
+            ("<number:scientific-number number:decimal-places=\"1\" number:min-integer-digits=\"1\" number:min-exponent-digits=\"1\" loext:exponent-interval=\"3\" loext:forced-exponent-sign=\"false\"/>", 12345.0, "##0.0E-0", "12.3E3"),
+            ("<number:fraction number:min-integer-digits=\"0\" number:min-numerator-digits=\"1\" loext:max-numerator-digits=\"2\" number:min-denominator-digits=\"1\" number:max-denominator-value=\"99\"/>", 0.375, "# #?/#?", " 3/8"),
+            ("<number:fraction number:min-integer-digits=\"0\" number:min-numerator-digits=\"2\" number:min-denominator-digits=\"2\" number:max-denominator-value=\"99\"/>", 5.0, "# ??/??", "5 \u2007\u2007 \u2007\u2007"),
+        })
+        {
+            using var book = Workbook.Open(Of(style, value));
+            book.Culture = Culture.EnUS;
+            Is($"{code} of LibreOffice", (code, text), (book.Sheets[0].Style(0, 0).NumberFormatCode, book.Sheets[0].Text(0, 0)));
+        }
+    }
+
+    /// <summary>Ranges with filters and tables: how they were sorted, rows of totals, texts that begin or end with something, columns without empty cells.</summary>
+    void Lists()
+    {
+        // How a file says it: what is let through, and how it was sorted.
+        static string Said(byte[] file)
+        {
+            static string Say(XElement e) => e.Name.LocalName + string.Concat(e.Attributes().Where(a => !a.IsNamespaceDeclaration).Select(a => $" {a.Name.LocalName}={a.Value}")) + (e.HasElements ? $"<{string.Join(' ', e.Elements().Select(Say))}>" : "");
+            return string.Join(" | ", Part(file, "content.xml").Descendants().Where(e => e.Name.LocalName == "database-range").Select(Say));
+        }
+        // How Excel keeps the sort of a table or of a sheet's filter.
+        static string Kept(Workbook book, string part) => string.Join(' ', Part(book.ToArray(WorkbookFormat.OpenXml), part).Descendants().Where(e => e.Name.LocalName is "sortState" or "sortCondition")
+            .Select(e => e.Name.LocalName[4..] + string.Concat(e.Attributes().Where(a => !a.IsNamespaceDeclaration).Select(a => $" {a.Name.LocalName}={a.Value}"))));
+        static void Fill(Worksheet sheet)
+        {
+            var rows = new object[] { "Name", "Count", "Jan", 3.0, "Anna", 1.0, "Jo", 2.0 };
+            for (var i = 0; i < rows.Length; i++)
+                sheet.SetValue(i / 2, i % 2, rows[i] is string text ? text : (double)rows[i]);
+        }
+        using (var book = Workbook.Create("S"))
+        {
+            var sheet = book.Sheets[0];
+            Fill(sheet);
+            var table = sheet.AddTable("A1:B4", "Goods");
+            table.Sort(new SortField(1, true));
+            table.ShowTotals = true;
+            table.AutoFilter(1, ColumnFilter.Matching("=J*"));
+            var other = book.AddSheet("Other");
+            Fill(other);
+            other.AutoFilter("A1:B4");
+            other.SortFilter([new SortField(0) { CustomOrder = ["Jo", "Jan"] }, new SortField(1)]);
+            other.AutoFilter("A1:B4", 1, ColumnFilter.Matching("<>"));
+            var file = Saved(book);
+            Is("lists in a file", "database-range name=Goods target-range-address=S.A1:S.B5 display-filter-buttons=true contains-footer=true<filter<filter-condition field-number=0 value=J operator=begins> sort<sort-by field-number=1 order=descending>>"
+                + " | database-range target-range-address=Other.A1:Other.B4 display-filter-buttons=true<filter<filter-condition field-number=0 value= operator=!empty data-type=number> sort<sort-by field-number=0 data-type=Jo,Jan sort-by field-number=1>>", Said(file));
+            using var again = Workbook.Open(file);
+            var read = again.Tables["Goods"]!;
+            Is("a table with totals read again", (1, book.Tables["Goods"]!.Columns[0].TotalsLabel, TotalsFunction.Sum, "=J*"), (read.TotalsRows, read.Columns[0].TotalsLabel, read.Columns[1].TotalsFunction, read.FilterOf(1)?.Criteria1));
+            Is("how lists were sorted", "State ref=A2:B4 Condition descending=1 ref=B2:B4 | State ref=A2:B4 Condition ref=A2:A4 customList=Jo,Jan Condition ref=B2:B4", Kept(again, "xl/tables/table1.xml") + " | " + Kept(again, "xl/worksheets/sheet2.xml"));
+        }
+        // LibreOffice's words, and a sort changed in place: what the program adds to a range stays, what is reckoned for groups stands behind.
+        var ranges = "<table:database-ranges>"
+            + "<table:database-range table:name=\"Goods\" table:target-range-address=\"S.A1:S.B5\" calcext:contains-footer=\"true\" table:display-filter-buttons=\"true\"><table:filter><table:filter-condition table:field-number=\"0\" table:value=\"n\" table:operator=\"does-not-end-with\"/></table:filter>"
+            + "<table:sort table:language=\"en\"><table:sort-by table:field-number=\"0\" table:data-type=\"automatic\"/><table:sort-by table:field-number=\"0\" table:data-type=\"automatic\"/></table:sort><table:subtotal-rules/></table:database-range>"
+            + "<table:database-range table:name=\"__Anonymous_Sheet_DB__0\" table:target-range-address=\"S.D1:S.D3\" table:display-filter-buttons=\"true\"><table:filter><table:filter-and><table:filter-condition table:field-number=\"0\" table:value=\"J\" table:operator=\"begins-with\"/>"
+            + "<table:filter-condition table:field-number=\"0\" table:value=\"k\" table:operator=\"does-not-contain\"/></table:filter-and></table:filter></table:database-range></table:database-ranges>";
+        var rows = Row(Cell("Name"), Cell("Count"), Cell(""), Cell("List")) + Row(Cell("Anna"), Number(1), Cell(""), Cell("Jan")) + Row(Cell("Jan"), Number(3), Cell(""), Cell("Jack")) + Row(Cell("Jo"), Number(2)) + Row(Cell("Sum"), Number(6, null, "=SUBTOTAL(9;[.B2:.B4])"));
+        using (var book = Workbook.Open(Book(rows, after: ranges)))
+        {
+            var (sheet, table) = (book.Sheets[0], book.Tables["Goods"]!);
+            Is("a table of LibreOffice", (1, "Sum", TotalsFunction.Custom, "SUBTOTAL(9,B2:B4)", "<>*n"), (table.TotalsRows, table.Columns[0].TotalsLabel, table.Columns[1].TotalsFunction, table.Columns[1].TotalsFormula, table.FilterOf(1)?.Criteria1));
+            Is("a filter of LibreOffice", ("=J*", "<>*k*"), (sheet.FilterOf(1)?.Criteria1, sheet.FilterOf(1)?.Criteria2));
+            Is("a table of LibreOffice, how it was sorted", "State ref=A2:B4 Condition ref=A2:A4", Kept(book, "xl/tables/table1.xml"));
+            table.Sort(new SortField(1, true));
+            Is("a table sorted in place", "database-range name=Goods target-range-address=S.A1:S.B5 contains-footer=true display-filter-buttons=true<filter<filter-condition field-number=0 value=n operator=does-not-end-with> sort<sort-by field-number=1 order=descending> subtotal-rules>",
+                Said(Saved(book)).Split(" | ")[0]);
+        }
+    }
+
     /// <summary>Pages: a paper nobody chose is not said, and the first page's number is.</summary>
     void Pages()
     {
@@ -366,5 +509,21 @@ public sealed partial class OdsCarriedSteps : SmallSteps
         Is("a page of A4", "210mm 297mm portrait 3 PageStyle_A sheet", Told(Saved(book)));
         using var again = Workbook.Open(Saved(book));
         Is("the page read again", "9 3", $"{again.Sheets[0].PageSetup.PaperSize} {again.Sheets[0].PageSetup.FirstPageNumber}");
+        // Files of LibreOffice, changed in place: a new sheet's page has no paper. LibreOffice prints notes that show, whatever a page says.
+        static string Set(Worksheet sheet) => $"{sheet.PageSetup.PaperSize} {sheet.PageSetup.Scale} {sheet.PageSetup.Notes}";
+        var file = Book(Row(Cell("a")));
+        using (var other = Workbook.Open(file))
+        {
+            other.AddSheet("New");
+            using var read = Workbook.Open(Saved(other));
+            Is("the page of a new sheet in place", "0 100 AsDisplayed", Set(read.Sheets[1]));
+            Is("no word of notes for it", "", string.Join(' ', Part(Saved(other), "styles.xml").Descendants().Select(e => Of(e, "print")).Where(p => p != null && p.Contains("annotations", StringComparison.Ordinal))));
+        }
+        using (var other = Workbook.Open(file))
+        {
+            other.Sheets[0].PageSetup = other.Sheets[0].PageSetup with { Scale = 80 };
+            using var read = Workbook.Open(Saved(other));
+            Is("a page changed in a file without one", "9 80 AsDisplayed", Set(read.Sheets[0]));
+        }
     }
 }

@@ -4,13 +4,18 @@ using System.Text;
 namespace FreeSlate.Xlsx.Formats;
 
 /// <summary>Writes a value as one section of a number format shows it.</summary>
-struct FormatWriter(Culture culture, Numerals? numerals = null)
+/// <param name="culture">Whose separators and names the text has.</param>
+/// <param name="numerals">The digits the format writes numbers in; null for the common ones.</param>
+/// <param name="said">Whether rooms and empty places are blanks as other programs of OpenDocument have them (see <see cref="SaidText"/>).</param>
+struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = false)
 {
     readonly StringBuilder text = new(24);
     readonly Culture culture = culture;
 
-    /// <summary>The digits the format writes numbers in; null for the common ones.</summary>
     readonly Numerals? numerals = numerals;
+
+    /// <summary>What stands for a digit a number does not have (?).</summary>
+    readonly char none = said ? SaidText.NoDigit : ' ';
 
     /// <summary>Where the fill character repeats; -1 without one. Of several the last counts.</summary>
     public int FillAt = -1;
@@ -34,7 +39,7 @@ struct FormatWriter(Culture culture, Numerals? numerals = null)
                 text.Append(culture.CurrencySymbol);
                 return true;
             case TokenKind.Blank:
-                text.Append(' ');
+                text.Append(' ', none == ' ' ? 1 : SaidText.Room(token.Text));
                 return true;
             case TokenKind.Fill:
                 (FillAt, Fill) = (text.Length, token.Text);
@@ -112,7 +117,7 @@ struct FormatWriter(Culture culture, Numerals? numerals = null)
         else if (kind == TokenKind.Question)
         {
             // A blank for the digit, and one for the separator behind it (measured: "??.??" shows 1 as "    1").
-            text.Append(' ');
+            text.Append(none);
             if (grouping && position > 0 && position % 3 == 0)
                 text.Append(' ');
         }
@@ -186,7 +191,7 @@ struct FormatWriter(Culture culture, Numerals? numerals = null)
                                 NonZero |= fraction[token.Count] != '0';
                             }
                             else if (token.Kind == TokenKind.Question)
-                                text.Append(' ');
+                                text.Append(none);
                             break;
                         case TokenRole.ExponentDigit:
                             if (token.Count == 0)
@@ -199,7 +204,7 @@ struct FormatWriter(Culture culture, Numerals? numerals = null)
                             if (token.Kind == TokenKind.Zero)
                                 Put('0');
                             else if (token.Kind == TokenKind.Question)
-                                text.Append(' ');
+                                text.Append(none);
                             break;
                     }
                     break;
@@ -279,9 +284,11 @@ struct FormatWriter(Culture culture, Numerals? numerals = null)
         // A whole number without a fraction: zeros among the numerator's places show 0/1; else what stands from the
         // whole number to the last digit leaves blanks or nothing (see FormatSection.FractionBlanks), and the whole
         // number shows a zero even where its last place is a # (measured: "# ?/?" shows 0 as "0    ", "# #/#" as "0").
+        // Other programs leave the blanks whatever the places are.
         var absent = mixed && numerator == 0;
         var zero = absent && section.NumeratorZero;
-        var fraction = !absent || zero ? Part.Shown : section.FractionBlanks ? Part.Blank : Part.Gone;
+        var said = none != ' ';
+        var fraction = !absent || zero ? Part.Shown : section.FractionBlanks || said ? Part.Blank : Part.Gone;
         var trailing = fraction == Part.Gone && section.TrailingBlanks ? Part.Blank : fraction;
         var joint = fraction;
         var wholeText = whole;
@@ -294,7 +301,7 @@ struct FormatWriter(Culture culture, Numerals? numerals = null)
                 // signs and a numerator of zeros (measured: "#\:?/?" shows 3/4 as " 3/4", "#\:#/#" as "3/4",
                 // "?\:#/#" as "  3/4", "0\:#/#" as "0:3/4", "# 0/0" as "3/4").
                 joint = section.LastIntegerKind == TokenKind.Zero ? Part.Shown
-                    : section.LastIntegerKind == TokenKind.Question || section.FirstNumeratorKind == TokenKind.Question ? Part.Blank : Part.Gone;
+                    : section.LastIntegerKind == TokenKind.Question || section.FirstNumeratorKind == TokenKind.Question || said ? Part.Blank : Part.Gone;
             }
             else if (zero && section.LastIntegerKind == TokenKind.Hash && section.FirstNumeratorKind == TokenKind.Zero)
             {
@@ -390,7 +397,7 @@ struct FormatWriter(Culture culture, Numerals? numerals = null)
         if (part == Part.Blank)
         {
             for (var k = from; k < to; k++)
-                text[k] = ' ';
+                text[k] = char.IsAsciiDigit(text[k]) || text[k] == none ? none : ' ';
             return;
         }
         text.Remove(from, to - from);
@@ -419,7 +426,7 @@ struct FormatWriter(Culture culture, Numerals? numerals = null)
         else if (kind == TokenKind.Zero)
             Put('0');
         else if (kind == TokenKind.Question)
-            text.Append(' ');
+            text.Append(none);
     }
 
     /// <summary>How many of a denominator's parts a number is, rounded half away from zero on its fifteen digits.</summary>

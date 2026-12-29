@@ -71,12 +71,14 @@ sealed class Numerals
     /// The digits of a format, given its first section, whose tag counts for all of them (measured: "0;[$-2000000]0"
     /// writes the common digits); null for those. Digits a tag names go before [DBNum1] ("[DBNum1][$-2000804]0").
     /// </summary>
-    public static Numerals? Of(FormatSection section, Culture culture)
-    {
-        if (section.Digits != 0)
-            return section.Digits < Known.Length ? Known[section.Digits] : null;
-        return section.Spelling is >= 1 and <= 3 && First(Language(section, culture)) is var first and > 0 ? Known[first + section.Spelling - 1] : null;
-    }
+    public static Numerals? Of(FormatSection section, Culture culture) => Script(section, culture) is var script && script < Known.Length ? Known[script] : null;
+
+    /// <summary>The byte that names the digits of a format, given its first section, also where [DBNum1] and its language do; 0 for the common ones.</summary>
+    public static int Script(FormatSection section, Culture culture) =>
+        section.Digits != 0 ? section.Digits : section.Spelling is >= 1 and <= 3 && First(Language(section, culture)) is var first and > 0 ? first + section.Spelling - 1 : 0;
+
+    /// <summary>The number of [DBNum1] to [DBNum3] that names the same digits as a byte does where a tag names the language; 0 where none does.</summary>
+    public static int Spelling(int script, int language) => script is >= 0x1B and < 0x27 && First(language) == script - (script - 0x1B) % 3 ? (script - 0x1B) % 3 + 1 : 0;
 
     /// <summary>
     /// Whether General writes all digits of a number however large, without an exponent: it does beside [DBNum1] to

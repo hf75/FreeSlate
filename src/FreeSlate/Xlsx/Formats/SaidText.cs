@@ -15,12 +15,23 @@ static class SaidText
     /// <summary>How much more room a number has to have than its signs take, in points.</summary>
     const double Reserve = 0.2;
 
+    /// <summary>What stands for a digit a number does not have (?): a blank as wide as one.</summary>
+    internal const char NoDigit = '\u2007';
+
+    /// <summary>How many blanks stand for the room of a sign (_x): by its kind, not by its width in the cell's font.</summary>
+    internal static int Room(string? sign) => sign switch
+    {
+        [' ' or '!' or '"' or '\'' or '(' or ')' or '*' or ',' or '-' or '.' or '/' or ':' or ';' or 'I' or '[' or '\\' or ']' or '`' or 'f' or 'i' or 'j' or 'l' or 'r' or 't' or '{' or '|' or '}'] => 1,
+        ['%' or '@' or 'G' or 'M' or 'N' or 'O' or 'Q' or 'W' or 'm'] => 3,
+        _ => 2,
+    };
+
     /// <param name="room">The cell's width without what it keeps free at its sides, in the unit <paramref name="width"/> measures in.</param>
     public static string Of(NumberFormat format, in CellValue value, Culture culture, bool date1904, double room, Func<string, double> width)
     {
         if (format.IsGeneral && value.Kind == ValueKind.Number)
             return Standard(value.Number, room, width, culture.DecimalSeparator);
-        var shown = format.Format(value, culture, date1904, GeneralNumber.MostCells);
+        var shown = format.Format(value, culture, date1904, GeneralNumber.MostCells, said: true);
         if (value.Kind == ValueKind.Text && shown.FillAt < 0)
             return ShownText.Cut(shown.Text);
         var free = room - width(shown.Text);

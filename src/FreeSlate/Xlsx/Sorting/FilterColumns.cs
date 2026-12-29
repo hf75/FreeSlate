@@ -566,20 +566,83 @@ static partial class FilterColumns
             }
             if (patterns.Count > 0 && asked.Value(row) is { IsText: true } told && patterns.Exists(p => p.Match(told.Text, culture)))
                 return true;
-            if (groups.Count > 0 && asked.Date(row) is { } date && Parts(date, book.Date1904) is { } parts)
-            {
-                foreach (var (group, level) in groups)
-                {
-                    var same = true;
-                    for (var i = 0; i <= level && same; i++)
-                        same = group[i] == parts[i];
-                    if (same)
-                        return true;
-                }
-            }
-            return false;
+            return groups.Count > 0 && asked.Date(row) is { } date && Parts(date, book.Date1904) is { } parts && groups.Exists(g => Within(parts, g));
         };
     }
+
+    /// <summary>Whether a date with its parts belongs to a group.</summary>
+    static bool Within(int[] parts, (int[] Parts, int Level) group) => parts.AsSpan(0, group.Level + 1).SequenceEqual(group.Parts.AsSpan(0, group.Level + 1));
+
+    // ---------------------------------------------------------------- days as values
+
+    /// <summary>
+    /// The dates in the cells of a column that the groups of a filter keep, as a file says them whose filters know values alone: the days ("2024-01-31", with the time
+    /// where there is one), by which LibreOffice finds the cells, and the texts they show, by which Excel does, those aside that dates show which are not kept.
+    /// </summary>
+    internal static List<string> Days(Worksheet sheet, RangeRef area, int colId, XElement filters)
+    {
+        var groups = filters.Elements().Where(e => e.Name.LocalName == "dateGroupItem").Select(Group).OfType<(int[] Parts, int Level)>().ToList();
+        if (groups.Count == 0)
+            return [];
+        var (days, shown, others) = (new List<string>(), new List<string>(), new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+        foreach (var (row, parts) in Dates(sheet, area, colId))
+        {
+            var text = Shown(sheet, row, area.Column + colId);
+            if (!groups.Exists(g => Within(parts, g)))
+                others.Add(text);
+            else
+            {
+                days.Add(Day(parts));
+                shown.Add(text);
+            }
+        }
+        // Where no cell holds one, the days the groups name themselves: the filter keeps nothing then, as it did.
+        if (days.Count == 0)
+            days.AddRange(groups.Where(g => g.Level >= 2).Select(g => Day(g.Parts)));
+        return [.. days.Concat(shown.Where(t => t.Length > 0 && !others.Contains(t))).Distinct()];
+    }
+
+    /// <summary>
+    /// The filter by values of such a file: the values that are days of dates in the column's cells become groups of dates, and the texts these cells show go with them.
+    /// Null where none is one.
+    /// </summary>
+    internal static ColumnFilter? OfDays(Worksheet sheet, RangeRef area, int colId, List<string> values, bool blanks)
+    {
+        var groups = new Dictionary<string, DateGroup>();
+        foreach (var value in values)
+        {
+            if (DateTime.TryParseExact(value, ["yyyy-MM-dd", "yyyy-MM-ddTHH:mm:ss"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
+                groups[value] = new DateGroup(value.Length > 10 ? DateGrouping.Second : DateGrouping.Day, day);
+        }
+        if (groups.Count == 0)
+            return null;
+        var (held, shown) = (new HashSet<string>(), new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+        foreach (var (row, parts) in Dates(sheet, area, colId))
+        {
+            var day = Day(parts);
+            if (groups.ContainsKey(day) || groups.ContainsKey(day = day[..10]))
+            {
+                held.Add(day);
+                shown.Add(Shown(sheet, row, area.Column + colId));
+            }
+        }
+        return held.Count == 0 ? null : ColumnFilter.Equal(values.Where(v => !held.Contains(v) && !shown.Contains(v)), blanks, held.Select(d => groups[d]));
+    }
+
+    /// <summary>The rows of a filter's data whose cell in a column holds a date, with its parts.</summary>
+    static IEnumerable<(int Row, int[] Parts)> Dates(Worksheet sheet, RangeRef area, int colId)
+    {
+        var asked = new Asked(sheet, area.Column + colId, null);
+        var last = Filtering.Last(sheet, area);
+        for (var row = area.Row + 1; row <= last; row++)
+        {
+            if (asked.Date(row) is { } date && Parts(date, sheet.Workbook.Date1904) is { } parts)
+                yield return (row, parts);
+        }
+    }
+
+    static string Day(int[] parts) => string.Create(CultureInfo.InvariantCulture, $"{parts[0]:0000}-{parts[1]:00}-{parts[2]:00}")
+        + (parts[3] + parts[4] + parts[5] == 0 ? "" : string.Create(CultureInfo.InvariantCulture, $"T{parts[3]:00}:{parts[4]:00}:{parts[5]:00}"));
 
     /// <summary>A date group's year, month, day, hour, minute and second, and its level among them.</summary>
     static (int[] Parts, int Level)? Group(XElement item)

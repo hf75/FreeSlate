@@ -56,12 +56,15 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, 
             output.End();
             return "date";
         }
+        script = format.NumberSections.Length > 0 ? OdsLanguages.Script(Numerals.Script(format.NumberSections[0], culture)) : null;
         if (OfReader?.Contains(format.Code) == true)
         {
             Section(name, "date-style", format.NumberSections[0], [], automatic: true);
             return "date";
         }
         var numbers = format.NumberSections.Select(Shown).ToList();
+        // The system's long date is the one of the language to LibreOffice; what other programs show is written out.
+        var system = format.NumberSections.Length == 1 && format.NumberSections[0].SystemDate;
         // A section that shows a text as it is changes nothing.
         var text = format.TextSection is { } own && !(own.Tokens is [{ Kind: TokenKind.At }] && own.Color == 0) ? own : null;
         if (numbers.Count == 0)
@@ -72,7 +75,7 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, 
         var type = Type(numbers[0]);
         if (numbers.Count == 1 && text == null && !numbers[0].HasCondition)
         {
-            Section(name, Kind(numbers[0]), numbers[0], []);
+            Section(name, Kind(numbers[0]), numbers[0], [], automatic: system, language: system);
             return type;
         }
         // The conditions sections have without saying so: numbers above zero, or from zero on, first; those below; the rest.
@@ -122,11 +125,15 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, 
 
     static bool IsDay(FormatToken token) => token.Kind is TokenKind.Year or TokenKind.Month or TokenKind.Day or TokenKind.Era or TokenKind.EraYear or TokenKind.Buddhist;
 
+    /// <summary>Whether a piece is a currency's sign: the user's own, or one a tag names ([$€-407], [$USD]).</summary>
+    static bool IsMoney(FormatToken token) => token.Kind == TokenKind.Currency || token is { Kind: TokenKind.Literal, Text.Length: > 0 } && token.Raw.StartsWith("[$", StringComparison.Ordinal);
+
     static string Kind(FormatSection section) => section.Kind switch
     {
         SectionKind.Date => Has(section, IsDay) ? "date-style" : "time-style",
         SectionKind.Text => "text-style",
-        _ when Has(section, t => t.Kind == TokenKind.Currency) => "currency-style",
+        // A currency has a number of a fixed form beside its sign: no exponent, no fraction, not one in the general format, which LibreOffice shows with two decimals there.
+        _ when section.Kind != SectionKind.General && !section.Scientific && !section.Fraction && Has(section, IsMoney) => "currency-style",
         _ when section.Percents > 0 => "percentage-style",
         SectionKind.General => "number-style",
         _ => section.HasDigits ? "number-style" : "text-style",
@@ -141,16 +148,27 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, 
         _ => "float",
     };
 
-    void Section(string name, string kind, FormatSection section, List<(string Condition, string Style)> maps, bool automatic = false)
+    void Section(string name, string kind, FormatSection section, List<(string Condition, string Style)> maps, bool automatic = false, bool language = false)
     {
-        output.Start("number:" + kind).Attr("style:name", name);
-        if (automatic)
-            output.Attr("number:automatic-order", "true");
-        var language = section.Language & 0xFFFF;
-        if (language != 0 && OdsLanguages.Name(language) is { } spoken)
-            output.Attr("number:language", spoken.Language).Attr("number:country", spoken.Country);
-        else if (kind == "currency-style" && section.Tokens.FirstOrDefault(t => t.Kind == TokenKind.Currency) is var sign && CurrencyLanguage(sign) is { } of)
-            output.Attr("number:language", of.Language).Attr("number:country", of.Country);
+        output.Start("number:" + kind).Attr("style:name", name).Attr("number:automatic-order", automatic ? "true" : null).Attr("number:format-source", language ? "language" : null);
+        money = kind == "currency-style";
+        // The language of a currency goes with its sign: at the style LibreOffice would take that language's separators (measured).
+        var isDate = section.Kind == SectionKind.Date;
+        var spoken = OdsLanguages.Name(!isDate && Has(section, IsMoney) ? Spoken(section) : section.Language);
+        var digits = script;
+        // Digits of another script go with their language, in all sections alike: LibreOffice mixes them up else (measured). A date's own names go before them.
+        if (digits is { } of && !isDate)
+            spoken = (of.Language, of.Country);
+        else if (spoken != null && spoken.Value.Language != digits?.Language)
+            digits = null;
+        if (spoken is { } named)
+            output.Attr("number:language", named.Language).Attr("number:country", named.Country);
+        // Those of a date stand one by one, East Asian ones of a number in the general format in words: what Excel shows.
+        if (digits is { } shown && kind != "text-style")
+        {
+            output.Attr("number:transliteration-format", shown.One.ToString()).Attr("number:transliteration-language", shown.Language).Attr("number:transliteration-country", shown.Country)
+                .Attr("number:transliteration-style", section.Kind == SectionKind.General && shown.Language is "zh" or "ja" or "ko" ? "long" : "short");
+        }
         if (section.HasElapsed)
             output.Attr("number:truncate-on-overflow", "false");
         if (section.Color > 0 && Color(section) is { } color)
@@ -169,61 +187,105 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, 
         ? styles.Resolve(StyleColor.FromPalette(section.Color + 7)) is { } rgb ? OdsWriter.Hex(rgb) : null
         : section.Color switch { 1 => "#000000", 2 => "#FFFFFF", 3 => "#FF0000", 4 => "#00FF00", 5 => "#0000FF", 6 => "#FFFF00", 7 => "#FF00FF", 8 => "#00FFFF", _ => null };
 
-    readonly StringBuilder literal = new();
+    /// <summary>The digits of another script the format being written has its numbers in; null for the common ones.</summary>
+    (char One, string Language, string Country)? script;
+
+    /// <summary>Whether the section being written is a currency's whose sign has not come yet.</summary>
+    bool money;
+
+    /// <summary>A text put together of pieces that show as they are, and the signs in whose widths it leaves room.</summary>
+    sealed class Words
+    {
+        readonly StringBuilder text = new(), rooms = new();
+
+        public void Add(string? piece) => text.Append(piece);
+
+        /// <summary>
+        /// The room of a sign (_x): blanks, as many as LibreOffice takes for it, and the sign with the place they begin at where that is not the text's beginning
+        /// (measured: the rooms of ")", "0" and "%" one after the other are ")_01_%3").
+        /// </summary>
+        public void Room(string? sign)
+        {
+            if (sign is { Length: 1 })
+            {
+                rooms.Append(rooms.Length > 0 ? "_" : "").Append(sign);
+                if (text.Length > 0)
+                    rooms.Append(CultureInfo.InvariantCulture, $"{text.Length}");
+            }
+            text.Append(' ', SaidText.Room(sign));
+        }
+
+        /// <summary>Writes the text, where there is one, and begins a new one.</summary>
+        /// <param name="position">Where it stands among the digits of a number, from the decimal sign on to the left, behind it below zero; null for one beside them.</param>
+        public void Write(Markup output, int? position = null)
+        {
+            if (text.Length == 0)
+                return;
+            output.Start(position == null ? "number:text" : "number:embedded-text").Attr("number:position", position?.ToString(CultureInfo.InvariantCulture))
+                .Attr("loext:blank-width-char", rooms.Length > 0 ? rooms.ToString() : null).Text(text.ToString()).End();
+            text.Clear();
+            rooms.Clear();
+        }
+    }
+
+    readonly Words literal = new();
 
     /// <summary>Writes the text gathered from the pieces that show as they are.</summary>
-    void Flush()
+    void Flush() => literal.Write(output);
+
+    /// <summary>The number a tag names a language by ([$€-407], [$-409]); 0 for none.</summary>
+    static int Tagged(FormatToken token)
     {
-        if (literal.Length == 0)
-            return;
-        output.Start("number:text").Text(literal.ToString()).End();
-        literal.Clear();
+        var dash = token.Raw.LastIndexOf('-');
+        return dash > 0 && uint.TryParse(token.Raw.AsSpan(dash + 1).TrimEnd(']'), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var number) ? (int)(number & 0xFFFF) : 0;
     }
 
-    static (string Language, string? Country)? CurrencyLanguage(FormatToken token)
-    {
-        // [$€-407]: the sign and the language it is written in.
-        var dash = token.Raw.LastIndexOf('-');
-        return dash > 0 && int.TryParse(token.Raw.AsSpan(dash + 1).TrimEnd(']'), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var number) ? OdsLanguages.Name(number & 0xFFFF) : null;
-    }
+    /// <summary>The language of a section with a currency that a tag of its own names ([$-409]); 0 for none.</summary>
+    static int Spoken(FormatSection section) => section.Tokens.Where(t => t.Kind == TokenKind.Literal && t.Raw.StartsWith("[$-", StringComparison.Ordinal)).Select(Tagged).LastOrDefault();
 
     void Plain(in FormatToken token)
     {
+        if (money && IsMoney(token))
+        {
+            literal.Write(output);
+            output.Start("number:currency-symbol");
+            // A tag for the euro in general ([$€-2]) names no language.
+            if (Tagged(token) is >= 0x400 and var tagged && OdsLanguages.Name(tagged) is { } of)
+                output.Attr("number:language", of.Language).Attr("number:country", of.Country);
+            output.Text(token.Kind == TokenKind.Currency ? culture.CurrencySymbol : token.Text!).End();
+            money = false;
+            return;
+        }
         switch (token.Kind)
         {
             case TokenKind.Literal:
-                literal.Append(token.Text);
+                literal.Add(token.Text);
+                break;
+            case TokenKind.Currency:
+                literal.Add(culture.CurrencySymbol);
                 break;
             case TokenKind.Blank:
-                // The room of a character is a blank there.
-                literal.Append(' ');
+                literal.Room(token.Text);
                 break;
             case TokenKind.Fill:
                 Flush();
                 output.Start("number:fill-character").Text(token.Text ?? " ").End();
                 break;
             case TokenKind.Percent:
-                literal.Append('%');
+                literal.Add("%");
                 break;
             case TokenKind.Slash:
-                literal.Append('/');
+                literal.Add("/");
                 break;
             case TokenKind.Point:
-                literal.Append(culture.DecimalSeparator);
+                literal.Add(culture.DecimalSeparator.ToString());
                 break;
             case TokenKind.Comma when token.Role == TokenRole.None:
-                literal.Append(culture.GroupSeparator);
+                literal.Add(culture.GroupSeparator.ToString());
                 break;
             case TokenKind.At:
                 Flush();
                 output.Start("number:text-content").End();
-                break;
-            case TokenKind.Currency:
-                Flush();
-                output.Start("number:currency-symbol");
-                if (CurrencyLanguage(token) is { } of)
-                    output.Attr("number:language", of.Language).Attr("number:country", of.Country);
-                output.Text(token.Text is null or "$" && token.Raw == "$" ? culture.CurrencySymbol : token.Text ?? "").End();
                 break;
         }
     }
@@ -270,27 +332,14 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, 
     {
         if (section.Fraction)
         {
-            var whole = 0;
-            var zeros = 0;
-            foreach (var token in tokens)
-            {
-                if (!token.IsDigit || token.Role != TokenRole.Integer)
-                    continue;
-                whole++;
-                zeros += token.Kind == TokenKind.Zero ? 1 : 0;
-            }
-            output.Start("number:fraction").Attr("number:min-integer-digits", whole > 0 ? zeros.ToString(CultureInfo.InvariantCulture) : null).Attr("number:min-numerator-digits", Math.Max(1, section.NumeratorDigits));
-            if (section.FixedDenominator > 0)
-                output.Attr("number:denominator-value", section.FixedDenominator);
-            else
-                output.Attr("number:min-denominator-digits", Math.Max(1, section.DenominatorDigits)).Attr("number:max-denominator-value", (int)Math.Pow(10, Math.Min(section.DenominatorDigits, 8)) - 1);
-            output.End();
+            Fraction(section, tokens);
             return;
         }
-        int integers = 0, decimals = 0, shown = 0, exponents = 0, placed = 0, blanks = 0;
+        int integers = 0, decimals = 0, shown = 0, exponents = 0, placed = 0, blanks = 0, gaps = 0;
         var forced = true;
-        var after = new StringBuilder();
-        var inside = new List<(int Digits, string Text)>();
+        // The texts among the digits, each with how many stand before it, of the whole part or of the decimals.
+        var inside = new List<(int Digits, bool Decimal, Words Text)>();
+        var after = new List<FormatToken>();
         var point = false;
         foreach (var token in tokens)
         {
@@ -304,7 +353,9 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, 
             {
                 decimals++;
                 if (token.Kind == TokenKind.Zero)
-                    shown = decimals;
+                    (shown, gaps) = (decimals, 0);
+                else if (token.Kind == TokenKind.Question)
+                    gaps++;
             }
             else if (token.IsDigit)
             {
@@ -312,20 +363,32 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, 
                 // From the first zero on every place shows a digit.
                 if (token.Kind == TokenKind.Zero || integers > 0)
                     integers++;
-                if (token.Kind == TokenKind.Question || blanks > 0)
+                if (token.Kind == TokenKind.Question)
                     blanks++;
             }
-            else if (token.Kind is TokenKind.Literal or TokenKind.Blank or TokenKind.Percent)
+            else if (token.Kind is TokenKind.Literal or TokenKind.Blank or TokenKind.Percent or TokenKind.Currency)
             {
-                var piece = token.Kind == TokenKind.Blank ? " " : token.Kind == TokenKind.Percent ? "%" : token.Text ?? "";
-                if (point || section.Scientific)
-                    after.Append(piece);
+                if (section.Scientific)
+                    after.Add(token);
                 else
-                    inside.Add((placed, piece));
+                {
+                    var before = point ? decimals : placed;
+                    if (inside.Count == 0 || inside[^1] is var last && (last.Digits != before || last.Decimal != point))
+                        inside.Add((before, point, new Words()));
+                    if (token.Kind == TokenKind.Blank)
+                        inside[^1].Text.Room(token.Text);
+                    else
+                        inside[^1].Text.Add(token.Kind == TokenKind.Percent ? "%" : token.Kind == TokenKind.Currency ? culture.CurrencySymbol : token.Text);
+                }
             }
         }
-        output.Start(section.Scientific ? "number:scientific-number" : "number:number").Attr("number:decimal-places", decimals).Attr("number:min-decimal-places", shown).Attr("number:min-integer-digits", integers);
-        if (blanks > integers)
+        output.Start(section.Scientific ? "number:scientific-number" : "number:number").Attr("number:decimal-places", decimals).Attr("number:min-decimal-places", shown);
+        // What decimals a number does not have leave: blanks (?) or nothing (#).
+        if (decimals > shown && !section.Scientific)
+            output.Attr("number:decimal-replacement", gaps > 0 ? " " : shown == 0 ? "" : null);
+        output.Attr("number:min-integer-digits", integers);
+        // Places that stay blank. LibreOffice counts them among those of the attribute before, Excel does not know them: beside zeros they are left out, which would be too many or too few for one of both.
+        if (blanks > 0 && integers == 0)
             output.Attr("loext:max-blank-integer-digits", blanks);
         if (section.Grouping)
             output.Attr("number:grouping", "true");
@@ -333,32 +396,81 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, 
             output.Attr("number:min-exponent-digits", Math.Max(1, exponents)).Attr("number:exponent-interval", Math.Max(1, placed)).Attr("number:forced-exponent-sign", forced ? "true" : "false");
         else if (section.Scaling > 0)
             output.Attr("number:display-factor", Math.Pow(1000, section.Scaling).ToString("0", CultureInfo.InvariantCulture));
-        // A text between the digits stands so many of them before the decimal sign.
-        foreach (var (digits, piece) in inside)
-            output.Start("number:embedded-text").Attr("number:position", placed - digits).Text(piece).End();
+        // A text between the digits stands so many of them before the decimal sign, one among the decimals below zero: -1 right behind the sign (measured).
+        foreach (var (digits, isDecimal, text) in inside)
+            text.Write(output, isDecimal ? -digits - 1 : placed - digits);
         output.End();
-        literal.Append(after);
+        foreach (var token in after)
+            Plain(token);
+    }
+
+    /// <summary>
+    /// A fraction. A style says how many places its numerator and denominator have at the least and the most (?/? and #?/#?), LibreOffice also from which on they show zeros,
+    /// and what stands between the whole number and the fraction where that is not a blank (measured).
+    /// </summary>
+    void Fraction(FormatSection section, ReadOnlySpan<FormatToken> tokens)
+    {
+        // The places of each part: all, those from the first that is no number sign on, those from the first zero on.
+        static void Count(ref (int All, int Least, int Zeros) part, TokenKind kind)
+        {
+            part.All++;
+            part.Least += kind != TokenKind.Hash || part.Least > 0 ? 1 : 0;
+            part.Zeros += kind == TokenKind.Zero || part.Zeros > 0 ? 1 : 0;
+        }
+        (int All, int Least, int Zeros) whole = default, above = default, below = default;
+        var blanks = 0;
+        var joint = new StringBuilder();
+        foreach (var token in tokens)
+        {
+            if (token.IsDigit && token.Role == TokenRole.Integer)
+            {
+                Count(ref whole, token.Kind);
+                blanks += token.Kind == TokenKind.Question ? 1 : 0;
+            }
+            else if (token.IsDigit && token.Role == TokenRole.Numerator)
+                Count(ref above, token.Kind);
+            else if (token.IsDigit && token.Role == TokenRole.Denominator)
+                Count(ref below, token.Kind);
+            else if (whole.All > 0 && above.All == 0)
+                joint.Append(token.Kind == TokenKind.Blank ? " " : token.Kind == TokenKind.Literal ? token.Text : "");
+        }
+        output.Start("number:fraction").Attr("number:min-integer-digits", whole.All > 0 ? whole.Zeros.ToString(CultureInfo.InvariantCulture) : null);
+        if (blanks > 0 && whole.Zeros == 0)
+            output.Attr("loext:max-blank-integer-digits", blanks);
+        output.Attr("number:grouping", section.Grouping ? "true" : null).Attr("loext:integer-fraction-delimiter", whole.All > 0 && joint.ToString() is not (" " or "") and var between ? between : null)
+            .Attr("number:min-numerator-digits", Math.Max(1, above.Least)).Attr("loext:max-numerator-digits", Math.Max(1, above.All)).Attr("loext:zeros-numerator-digits", above.Zeros > 0 ? above.Zeros.ToString(CultureInfo.InvariantCulture) : null);
+        if (section.FixedDenominator > 0)
+            output.Attr("number:denominator-value", section.FixedDenominator);
+        else
+        {
+            output.Attr("number:min-denominator-digits", Math.Max(1, below.Least)).Attr("number:max-denominator-value", (int)Math.Pow(10, Math.Clamp(below.All, 1, 8)) - 1)
+                .Attr("loext:zeros-denominator-digits", below.Zeros > 0 ? below.Zeros.ToString(CultureInfo.InvariantCulture) : null);
+        }
+        output.End();
     }
 
     void Dates(FormatSection section)
     {
+        // A calendar a tag names is that of all days, months and years.
+        var calendar = OdsLanguages.CalendarName(section.CalendarInUse);
         for (var i = 0; i < section.Tokens.Length; i++)
         {
             var token = section.Tokens[i];
             switch (token.Kind)
             {
                 case TokenKind.Year or TokenKind.EraYear or TokenKind.Buddhist:
-                    Part("year", token.Kind == TokenKind.EraYear ? token.Count > 1 : token.Count > 2, token.Kind == TokenKind.EraYear && ((section.Language & 0xFFFF) == 0x411 || Has(section, t => t.Kind == TokenKind.Era)) ? "gengou" : token.Kind == TokenKind.Buddhist ? "buddhist" : null);
+                    Part("year", token.Kind == TokenKind.EraYear ? token.Count > 1 : token.Count > 2,
+                        token.Kind == TokenKind.EraYear && (section.Language == 0x411 || Has(section, t => t.Kind == TokenKind.Era)) ? "gengou" : token.Kind == TokenKind.Buddhist ? "buddhist" : calendar);
                     break;
                 case TokenKind.Month or TokenKind.MonthOrMinute:
                     Flush();
-                    output.Start("number:month").Attr("number:style", token.Count is 2 or 4 ? "long" : null).Attr("number:textual", token.Count > 2 ? "true" : null).End();
+                    output.Start("number:month").Attr("number:style", token.Count is 2 or 4 ? "long" : null).Attr("number:textual", token.Count > 2 ? "true" : null).Attr("number:calendar", calendar).End();
                     break;
                 case TokenKind.Day:
-                    Part(token.Count > 2 ? "day-of-week" : "day", token.Count is 2 or > 3);
+                    Part(token.Count > 2 ? "day-of-week" : "day", token.Count is 2 or > 3, calendar);
                     break;
                 case TokenKind.Era:
-                    Part("era", token.Count > 2);
+                    Part("era", token.Count > 2, "gengou");
                     break;
                 case TokenKind.Hour or TokenKind.ElapsedHours:
                     Part("hours", token.Count > 1);
@@ -385,16 +497,16 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, 
                     output.Start("number:am-pm").End();
                     break;
                 case TokenKind.DateSeparator or TokenKind.Slash:
-                    literal.Append(culture.Words.DateSeparator);
+                    literal.Add(culture.Words.DateSeparator.ToString());
                     break;
                 case TokenKind.TimeSeparator:
-                    literal.Append(culture.Words.TimeSeparator);
+                    literal.Add(culture.Words.TimeSeparator.ToString());
                     break;
                 case TokenKind.Point:
-                    literal.Append('.');
+                    literal.Add(".");
                     break;
                 case TokenKind.Comma:
-                    literal.Append(',');
+                    literal.Add(",");
                     break;
                 default:
                     Plain(token);

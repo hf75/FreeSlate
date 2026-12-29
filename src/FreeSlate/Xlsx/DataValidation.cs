@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 
 namespace FreeSlate.Xlsx;
 
@@ -109,16 +110,57 @@ public sealed record DataValidation
     /// <summary>Texts of so many characters.</summary>
     public static DataValidation TextLength(ComparisonOperator comparison, CellValue first, CellValue second = default) => Compared(ValidationKind.TextLength, comparison, first, second);
 
-    /// <summary>One of the texts given, none of which has a comma.</summary>
+    /// <summary>One of the texts given. Entries with a comma Excel knows since its version of 2013; for older ones they are two.</summary>
     public static DataValidation List(params string[] items)
     {
         ArgumentNullException.ThrowIfNull(items);
         if (items.Length == 0 || items.All(string.IsNullOrEmpty))
             throw new ArgumentException("A list has an entry at least.", nameof(items));
-        if (items.Any(i => i.Contains(',')))
-            throw new ArgumentException("An entry with a comma has to come from cells.", nameof(items));
-        return new() { Kind = ValidationKind.List, First = Literal(string.Join(",", items)) };
+        return new()
+        {
+            Kind = ValidationKind.List, First = Literal(string.Join(",", items)),
+            Listed = items.Any(i => i.Contains(',')) ? string.Join(",", items.Select(i => i.AsSpan().ContainsAny(',', '"') ? Literal(i) : i)) : null,
+        };
     }
+
+    /// <summary>
+    /// The entries of a list that is given as a text; none for a list that comes from cells (<see cref="Worksheet.Choices"/>
+    /// tells what those offer) and for rules of other kinds.
+    /// </summary>
+    public IReadOnlyList<string> Entries
+    {
+        get
+        {
+            if (Kind != ValidationKind.List || First is not ['"', .., '"'])
+                return [];
+            if (Listed is not { } listed)
+                return [.. First[1..^1].Replace("\"\"", "\"", StringComparison.Ordinal).Split(',').Select(e => e.Trim())];
+            var entries = new List<string>();
+            for (var at = 0; at <= listed.Length;)
+            {
+                var entry = new StringBuilder();
+                if (at < listed.Length && listed[at] == '"')
+                {
+                    // Between quotes, which stand doubled within.
+                    for (at++; at < listed.Length && (listed[at] != '"' || at + 1 < listed.Length && listed[at + 1] == '"'); at++)
+                    {
+                        if (listed[at] == '"')
+                            at++;
+                        entry.Append(listed[at]);
+                    }
+                    at++;
+                }
+                for (; at < listed.Length && listed[at] != ','; at++)
+                    entry.Append(listed[at]);
+                at++;
+                entries.Add(entry.ToString().Trim());
+            }
+            return entries;
+        }
+    }
+
+    /// <summary>The entries of a list as newer files say them where one has a comma: the comma between them, such an entry in quotes. Null where none has.</summary>
+    internal string? Listed { get; init; }
 
     /// <summary>One of the values of cells: a range ("=$D$1:$D$5", "=Lists!$A$1:$A$9"), a name ("=Colors") or a formula that gives one.</summary>
     public static DataValidation ListFrom(string formula) => new() { Kind = ValidationKind.List, First = Bare(formula) };

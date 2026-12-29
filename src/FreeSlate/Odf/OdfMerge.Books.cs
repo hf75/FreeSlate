@@ -602,7 +602,7 @@ sealed partial class OdfMerge
             mine.SetAttributeValue(usable, mine.Name != Table("named-expression") && uses.Where(u => u != "hidden").ToArray() is { Length: > 0 } others ? string.Join(' ', others) : null);
     });
 
-    /// <summary>Carries over what was changed in the ranges with filters: how the file sorts them and where their data come from stays.</summary>
+    /// <summary>Carries over what was changed in the ranges with filters: where their data come from stays, and what is reckoned for their groups.</summary>
     void Ranges(XElement own, XElement was, XElement now)
     {
         // Those without a name are the filters of the sheets: the file may have a name for them all the same.
@@ -615,22 +615,24 @@ sealed partial class OdfMerge
                 return name;
             return Address(e) is { } at && at.LastIndexOf(':') is var colon && colon < 0 ? "\u0001" + at : "\u0001" + Address(e)![..Address(e)!.LastIndexOf('.', Math.Max(Address(e)!.LastIndexOf(':'), 0))];
         }
-        var filters = new[] { Table("filter"), Table("filter-and"), Table("filter-or"), Table("filter-condition") };
         Kept(own, was, now, Table("database-ranges"), e => Key(e, e.Parent?.Parent == own), (mine, old, fresh) =>
         {
             Reform(mine, old, fresh, master: false, name => name == Table("name"));
-            var (first, second) = (old.Element(filters[0]), fresh.Element(filters[0]));
-            if (first == null && second == null || first != null && second != null && Canon(first, before, master: false) == Canon(second, after, master: false))
-                return;
-            mine.Elements(filters[0]).Remove();
-            if (second == null)
-                return;
-            var made = Import(second, master: false);
-            // Behind where the data come from, before how they are sorted.
-            if (mine.Elements().LastOrDefault(e => e.Name.LocalName.StartsWith("database-source", StringComparison.Ordinal)) is { } source)
-                source.AddAfterSelf(made);
-            else
-                mine.AddFirst(made);
+            // What it lets through, and how it was sorted last: behind where the data come from, before what is reckoned for its groups.
+            foreach (var name in new[] { Table("filter"), Table("sort") })
+            {
+                var (first, second) = (old.Element(name), fresh.Element(name));
+                if (first == null && second == null || first != null && second != null && Canon(first, before, master: false) == Canon(second, after, master: false))
+                    continue;
+                mine.Elements(name).Remove();
+                if (second == null)
+                    continue;
+                var made = Import(second, master: false);
+                if (mine.Elements().LastOrDefault(e => e.Name.LocalName is var there && (there.StartsWith("database-source", StringComparison.Ordinal) || there == "filter")) is { } earlier)
+                    earlier.AddAfterSelf(made);
+                else
+                    mine.AddFirst(made);
+            }
         });
     }
 

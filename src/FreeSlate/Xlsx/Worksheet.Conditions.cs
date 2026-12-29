@@ -520,7 +520,8 @@ public sealed partial class Worksheet
             "iconSet" => ConditionKind.Icons,
             _ => ConditionKind.Formula,
         };
-        var formulas = rule.Elements().Where(e => e.Name.LocalName is "formula" or "f").Select(e => e.Value).ToList();
+        // Programs that leave formulas empty mean the others.
+        var formulas = rule.Elements().Where(e => e.Name.LocalName is "formula" or "f" && !string.IsNullOrWhiteSpace(e.Value)).Select(e => e.Value).ToList();
         var styles = Workbook.Styles;
         var look = SheetSections.Number(rule, "dxfId") is { } id && id >= 0 && id < styles.DifferentialFormats.Count ? Stylesheet.Changes(styles.DifferentialFormats[(int)id], styles)
             : Child(rule, "dxf") is { } own ? Stylesheet.Changes(styles.ReadDifferential(own), styles) : null;

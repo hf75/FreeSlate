@@ -48,7 +48,7 @@ sealed class OdsStyleWriter
         "style:shrink-to-fit", "style:cell-protect", "fo:border-left", "fo:border-right", "fo:border-top", "fo:border-bottom", "style:diagonal-bl-tr", "style:diagonal-tl-br",
     ];
 
-    static readonly string[] ParagraphNames = ["fo:text-align", "fo:margin-left", "fo:margin-right", "style:writing-mode"];
+    static readonly string[] ParagraphNames = ["fo:text-align", "css3t:text-justify", "fo:margin-left", "fo:margin-right", "style:writing-mode"];
 
     static readonly string[] TextNames =
     [
@@ -205,7 +205,8 @@ sealed class OdsStyleWriter
         var indent = Indent(alignment.Indent);
         string?[] paragraph =
         [
-            alignment.Horizontal == HorizontalAlignment.General ? null : Horizontal(alignment.Horizontal), indent, alignment.Horizontal is HorizontalAlignment.Right or HorizontalAlignment.Distributed ? indent : "0pt",
+            alignment.Horizontal == HorizontalAlignment.General ? null : Horizontal(alignment.Horizontal), LastLine(alignment.Horizontal),
+            indent, alignment.Horizontal is HorizontalAlignment.Right or HorizontalAlignment.Distributed ? indent : "0pt",
             alignment.ReadingOrder switch { 1 => "lr-tb", 2 => "rl-tb", _ => "page" },
         ];
         return new Said(cell, paragraph, Text(format.Font));
@@ -244,6 +245,9 @@ sealed class OdsStyleWriter
         HorizontalAlignment.Justify or HorizontalAlignment.Distributed => "justify",
         _ => "start",
     };
+
+    /// <summary>Whether the last line of a justified text is spread as well: LibreOffice's own word, which makes "distributed" of "justify".</summary>
+    static string? LastLine(HorizontalAlignment? horizontal) => horizontal switch { HorizontalAlignment.Distributed => "distribute", HorizontalAlignment.Justify => "auto", _ => null };
 
     /// <summary>A text turned up to 90 degrees to the left, or (91 to 180) down to the right, as an angle against the clock.</summary>
     static string Angle(int turned) => (turned is > 0 and <= 90 ? turned : turned is > 90 and <= 180 ? 450 - turned : 0).ToString(CultureInfo.InvariantCulture);
@@ -325,12 +329,13 @@ sealed class OdsStyleWriter
         string? Edge(BorderEdge? edge) => edge is { Style: not BorderStyle.None } there ? Line(there) : null;
         string?[] cell =
         [
-            look.Vertical is { } vertical ? Vertical(vertical) : null, look.Fill is { } fill ? Fill(fill) : null, look.WrapText is { } wraps ? wraps ? "wrap" : "no-wrap" : null,
+            // A solid fill that names no color leaves the cells theirs.
+            look.Vertical is { } vertical ? Vertical(vertical) : null, look.Fill is { } fill and not { Gradient: null, Pattern: FillPattern.Solid, Background: null } ? Fill(fill) : null, look.WrapText is { } wraps ? wraps ? "wrap" : "no-wrap" : null,
             look.Horizontal is { } fixedly ? fixedly == HorizontalAlignment.General ? "value-type" : "fix" : null, null, look.TextRotation is { } turned ? Angle(turned) : null, null,
             look.ShrinkToFit is { } shrinks ? shrinks ? "true" : "false" : null, look.Locked is { } locked ? Protection(locked, look.FormulaHidden ?? false) : null,
             Edge(border?.Left), Edge(border?.Right), Edge(border?.Top), Edge(border?.Bottom), null, null,
         ];
-        string?[] paragraph = [look.Horizontal is { } horizontal ? Horizontal(horizontal) : null, look.Indent is { } indent ? Indent(indent) : null, null, null];
+        string?[] paragraph = [look.Horizontal is { } horizontal ? Horizontal(horizontal) : null, LastLine(look.Horizontal), look.Indent is { } indent ? Indent(indent) : null, null, null];
         var size = look.FontSize is { } points ? points.ToString("0.##", CultureInfo.InvariantCulture) + "pt" : null;
         var weight = look.Bold is { } bold ? bold ? "bold" : "normal" : null;
         var slant = look.Italic is { } italic ? italic ? "italic" : "normal" : null;

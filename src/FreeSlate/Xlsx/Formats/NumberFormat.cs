@@ -273,17 +273,18 @@ public sealed class NumberFormat
     public FormattedValue Format(in CellValue value, Culture culture, bool date1904 = false) => Format(value, culture, date1904, GeneralNumber.MostCells);
 
     /// <summary>The same with General numbers held to a count of characters, as a narrow column asks for.</summary>
-    internal FormattedValue Format(in CellValue value, Culture culture, bool date1904, int generalCells)
+    /// <param name="said">Whether rooms and empty places are blanks as other programs of OpenDocument have them (see <see cref="SaidText"/>).</param>
+    internal FormattedValue Format(in CellValue value, Culture culture, bool date1904, int generalCells, bool said = false)
     {
         ArgumentNullException.ThrowIfNull(culture);
         switch (value.Kind)
         {
             case ValueKind.Number:
-                return Number(value.Number, culture, date1904, generalCells);
+                return Number(value.Number, culture, date1904, generalCells, said);
             case ValueKind.Text:
-                return Text(value.Text, culture, false);
+                return Text(value.Text, culture, false, said);
             case ValueKind.Logical:
-                return Text(culture.Logical(value.Logical), culture, true);
+                return Text(culture.Logical(value.Logical), culture, true, said);
             case ValueKind.Error:
                 return new FormattedValue(culture.ErrorText(value), bound: true);
             default:
@@ -291,11 +292,11 @@ public sealed class NumberFormat
         }
     }
 
-    FormattedValue Text(string value, Culture culture, bool bound)
+    FormattedValue Text(string value, Culture culture, bool bound, bool said)
     {
         if (text == null)
             return new FormattedValue(value, bound: bound);
-        var writer = new FormatWriter(culture);
+        var writer = new FormatWriter(culture, said: said);
         writer.Text(text, value);
         // A text with a fill character has to fit like a number.
         return new FormattedValue(writer.ToString(), text.Color, fillAt: writer.FillAt, fill: writer.Fill, bound: bound || writer.FillAt >= 0, section: text);
@@ -335,7 +336,7 @@ public sealed class NumberFormat
 
     static readonly FormattedValue Hashes = new("#", overflow: true, bound: true);
 
-    FormattedValue Number(double value, Culture culture, bool date1904, int generalCells)
+    FormattedValue Number(double value, Culture culture, bool date1904, int generalCells, bool said)
     {
         if (!double.IsFinite(value))
             return Hashes;
@@ -352,7 +353,7 @@ public sealed class NumberFormat
             return Hashes;
         var minus = value < 0 && !absolute;
         var numerals = (numeric[0].Digits | numeric[0].Spelling) == 0 ? null : Numerals.Of(numeric[0], culture);
-        var writer = new FormatWriter(culture, numerals);
+        var writer = new FormatWriter(culture, numerals, said);
         if (!writer.Number(section, value, date1904, generalCells))
             return Hashes;
         // A negative number that shows as nothing but zeros is shown as the same number above zero would be.
@@ -362,7 +363,7 @@ public sealed class NumberFormat
                 return Hashes;
             section = again;
             minus = false;
-            writer = new FormatWriter(culture, numerals);
+            writer = new FormatWriter(culture, numerals, said);
             if (!writer.Number(section, -value, date1904, generalCells))
                 return Hashes;
         }

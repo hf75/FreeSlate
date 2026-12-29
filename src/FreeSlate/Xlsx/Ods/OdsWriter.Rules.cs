@@ -81,14 +81,7 @@ sealed partial class OdsWriter
             case ValidationKind.Custom:
                 return $"is-true-formula({first})";
             case ValidationKind.List:
-                {
-                    // A list given as one text holds its entries between commas.
-                    var text = rule.First!.Trim();
-                    if (text is not ['"', _, .., '"'])
-                        return $"cell-content-is-in-list({first})";
-                    var entries = text[1..^1].Replace("\"\"", "\"", StringComparison.Ordinal).Split(',').Select(e => "\"" + e.Trim().Replace("\"", "\"\"", StringComparison.Ordinal) + "\"");
-                    return $"cell-content-is-in-list({string.Join(';', entries)})";
-                }
+                return $"cell-content-is-in-list({(rule.Entries is { Count: > 0 } entries ? string.Join(';', entries.Select(DataValidation.Literal)) : first)})";
         }
         var two = rule.Operator is ComparisonOperator.Between or ComparisonOperator.NotBetween;
         var second = two ? Rule(sheet, rule.Second, at) : null;
@@ -150,8 +143,8 @@ sealed partial class OdsWriter
     static string? Asked(ConditionalRule rule, IReadOnlyList<RangeRef> ranges, CellRef at)
     {
         var cell = at.ToString();
-        var text = DataValidation.Literal(rule.Text ?? "");
-        var length = (rule.Text ?? "").Length.ToString(CultureInfo.InvariantCulture);
+        // A text that begins with an equals sign is the formula that gives one.
+        var (text, length) = rule.Text is ['=', _, ..] ? (rule.Text[1..], $"LEN({rule.Text[1..]})") : (DataValidation.Literal(rule.Text ?? ""), (rule.Text ?? "").Length.ToString(CultureInfo.InvariantCulture));
         string Fixed(RangeRef range)
         {
             string Corner(int r, int c) => "$" + CellRef.ColumnName(c) + "$" + (r + 1).ToString(CultureInfo.InvariantCulture);
@@ -211,15 +204,21 @@ sealed partial class OdsWriter
         foreach (var group in formats.GroupBy(f => string.Join(" ", f.Ranges.Select(r => OdsFormulaWriter.Address(sheet, r)))))
         {
             body.Start("calcext:conditional-format").Attr("calcext:target-range-address", group.Key);
-            foreach (var format in group)
-                Condition(sheet, format);
+            var rules = group.ToList();
+            for (var i = 0; i < rules.Count; i++)
+            {
+                // In LibreOffice the first condition that holds is the one that counts, in Excel all are joined that do not say they end it: a note of our own keeps that.
+                var ends = rules[i].Rule.Look != null && rules.Skip(i + 1).Any(r => r.Rule.Kind is not (ConditionKind.ColorScale or ConditionKind.DataBar or ConditionKind.Icons));
+                Condition(sheet, rules[i], rules[i].Rule.StopIfTrue == ends ? null : ends ? "false" : "true");
+            }
             body.End();
         }
         body.End();
     }
 
-    void Condition(Worksheet sheet, ConditionalFormat format)
+    void Condition(Worksheet sheet, ConditionalFormat format, string? stops)
     {
+        var own = stops != null && told == null ? Docx.Wml.Own.NamespaceName : null;
         var (rule, at) = (format.Rule, Base(format.Ranges));
         switch (rule.Kind)
         {
@@ -242,13 +241,24 @@ sealed partial class OdsWriter
                     return;
                 }
             case ConditionKind.Icons when rule.Icons is { } icons:
-                body.Start("calcext:icon-set").Attr("calcext:icon-set-type", icons.Set).Attr("calcext:show-value", icons.ShowValue ? null : "false");
-                foreach (var limit in icons.All())
-                    Limit("calcext:formatting-entry", sheet, limit, at, true).End();
-                body.End();
-                return;
+                {
+                    // LibreOffice has no word for a set turned round: its icons are picked the other way round then.
+                    var picks = icons.Picks.Count > 0 ? icons.Picks : icons.Reverse ? Enumerable.Range(0, icons.Count).Select(i => new IconPick(icons.Set, icons.Count - i)).ToList() : [];
+                    body.Start("calcext:icon-set").Attr("calcext:icon-set-type", icons.Set).Attr("calcext:custom", picks.Count > 0 ? "true" : null);
+                    foreach (var pick in picks)
+                        body.Start("calcext:custom-iconset").Attr("calcext:custom-iconset-name", pick.Set ?? icons.Set).Attr("calcext:custom-iconset-index", Number(pick.Set == null ? -1 : pick.Icon - 1)).End();
+                    // Whether the cells show their values it says at the first icon.
+                    var shown = icons.ShowValue;
+                    foreach (var limit in icons.All())
+                    {
+                        Limit("calcext:formatting-entry", sheet, limit, at, true).Attr("calcext:greater_equal", limit.Above ? "false" : null).Attr("calcext:show-value", shown ? null : "false").End();
+                        shown = true;
+                    }
+                    body.End();
+                    return;
+                }
             case ConditionKind.Period:
-                body.Start("calcext:date-is").Attr("calcext:style", styles.Look(rule.Look)).Attr("calcext:date", rule.Period switch
+                body.Start("calcext:date-is").Attr("xmlns:fs", own).Attr("fs:stop", stops).Attr("calcext:style", styles.Look(rule.Look)).Attr("calcext:date", rule.Period switch
                 {
                     DatePeriod.Today => "today",
                     DatePeriod.Yesterday => "yesterday",
@@ -263,13 +273,14 @@ sealed partial class OdsWriter
                 }).End();
                 return;
         }
-        var text = DataValidation.Literal(rule.Text ?? "");
+        var text = rule.Text is ['=', _, ..] ? Rule(sheet, rule.Text[1..], at) : DataValidation.Literal(rule.Text ?? "");
         var rank = rule.Rank.ToString(CultureInfo.InvariantCulture);
         var value = rule.Kind switch
         {
             ConditionKind.Cell when rule.Operator is ComparisonOperator.Between or ComparisonOperator.NotBetween => Rule(sheet, rule.First, at) is { } low && Rule(sheet, rule.Second, at) is { } high
                 ? $"{(rule.Operator == ComparisonOperator.Between ? "" : "not-")}between({low},{high})" : null,
             ConditionKind.Cell => Rule(sheet, rule.First, at) is { } than ? Sign(rule.Operator) + than : null,
+            ConditionKind.Contains or ConditionKind.NotContains or ConditionKind.BeginsWith or ConditionKind.EndsWith when text == null => null,
             ConditionKind.Contains => $"contains-text({text})",
             ConditionKind.NotContains => $"not-contains-text({text})",
             ConditionKind.BeginsWith => $"begins-with({text})",
@@ -284,25 +295,28 @@ sealed partial class OdsWriter
         };
         if (value != null)
         {
-            body.Start("calcext:condition").Attr("calcext:apply-style-name", styles.Look(rule.Look)).Attr("calcext:value", value)
+            body.Start("calcext:condition").Attr("xmlns:fs", own).Attr("fs:stop", stops).Attr("calcext:apply-style-name", styles.Look(rule.Look)).Attr("calcext:value", value)
                 .Attr("calcext:base-cell-address", OdsFormulaWriter.Address(sheet, new RangeRef(at))).End();
         }
     }
 
     /// <summary>Begins an entry with the value a scale, a bar or an icon begins at.</summary>
-    Markup Limit(string element, Worksheet sheet, Threshold limit, CellRef at, bool lowest) => body.Start(element)
-        .Attr("calcext:value", limit.Kind == ThresholdKind.Formula ? "=" + (Rule(sheet, limit.Value, at) ?? "0") : limit.Value ?? "0")
-        .Attr("calcext:type", limit.Kind switch
-        {
-            ThresholdKind.Lowest => "minimum",
-            ThresholdKind.Highest => "maximum",
-            ThresholdKind.AutoLowest => "auto-minimum",
-            ThresholdKind.AutoHighest => "auto-maximum",
-            ThresholdKind.Percent => "percent",
-            ThresholdKind.Percentile => "percentile",
-            ThresholdKind.Formula => "formula",
-            _ => "number",
-        });
+    Markup Limit(string element, Worksheet sheet, Threshold limit, CellRef at, bool lowest)
+    {
+        // A number may be given by a formula as well ($A$1).
+        var reckoned = limit.Kind == ThresholdKind.Formula || limit.Kind == ThresholdKind.Number && limit.Value is { Length: > 0 } given && !double.TryParse(given, NumberStyles.Float, CultureInfo.InvariantCulture, out _);
+        return body.Start(element).Attr("calcext:value", reckoned ? "=" + (Rule(sheet, limit.Value, at) ?? "0") : limit.Value ?? "0")
+            .Attr("calcext:type", limit.Kind switch
+            {
+                ThresholdKind.Lowest => "minimum",
+                ThresholdKind.Highest => "maximum",
+                ThresholdKind.AutoLowest => "auto-minimum",
+                ThresholdKind.AutoHighest => "auto-maximum",
+                ThresholdKind.Percent => "percent",
+                ThresholdKind.Percentile => "percentile",
+                _ => reckoned ? "formula" : "number",
+            });
+    }
 
     // ---------------------------------------------------------------- filters
 
@@ -316,29 +330,56 @@ sealed partial class OdsWriter
             if (!sheet.HasCells)
                 continue;
             foreach (var table in sheet.Tables)
-                Range(sheet, table.Range, table.Name, table.HeaderRows > 0, Sorting.Filtering.Markup(table));
+                Range(sheet, table.Range, table.Name, table.HeaderRows > 0, table.TotalsRows > 0, Sorting.Filtering.Markup(table), Sorting.KeptSort.Markup(table));
             if (sheet.AutoFilterRange is { } own)
-                Range(sheet, own, null, true, Sorting.Filtering.Markup(sheet));
+            {
+                var filter = Sorting.Filtering.Markup(sheet);
+                Range(sheet, own, null, true, false, filter, filter?.Elements().FirstOrDefault(e => e.Name.LocalName == "sortState"));
+            }
         }
         if (begun)
             body.End();
 
-        void Range(Worksheet sheet, RangeRef range, string? name, bool headed, System.Xml.Linq.XElement? filter)
+        void Range(Worksheet sheet, RangeRef range, string? name, bool headed, bool footed, System.Xml.Linq.XElement? filter, System.Xml.Linq.XElement? sort)
         {
             if (!begun)
                 body.Start("table:database-ranges");
             begun = true;
             body.Start("table:database-range").Attr("table:name", name).Attr("table:target-range-address", OdsFormulaWriter.Address(sheet, range))
-                .Attr("table:display-filter-buttons", filter != null ? "true" : null).Attr("table:contains-header", headed ? null : "false");
+                .Attr("table:display-filter-buttons", filter != null ? "true" : null).Attr("table:contains-header", headed ? null : "false")
+                // LibreOffice's word for a row of totals.
+                .Attr("calcext:contains-footer", footed ? "true" : null);
             if (filter != null)
-                Filter(filter);
+                Filter(filter, sheet, range);
+            if (sort != null)
+                Sorted(Sorting.KeptSort.Read(book, sort), range);
             body.End();
         }
     }
 
-    void Filter(System.Xml.Linq.XElement filter)
+    /// <summary>
+    /// How a range was sorted last: its columns by the values they hold, as Excel says it (measured; it leaves out what was sorted by colors or icons, and gives the
+    /// items of a list of one's own as the kind of the data).
+    /// </summary>
+    void Sorted(Sorting.KeptSort? sort, RangeRef range)
     {
-        var columns = filter.Elements().Where(e => e.Name.LocalName == "filterColumn").Select(c => (Field: (string?)c.Attribute("colId"), Of: c.Elements().FirstOrDefault())).Where(c => c.Of != null).ToList();
+        if (sort is not { Columns: false, Keys.Count: > 0 } || sort.Keys.Any(k => k.Field.On != SortOn.Values || k.Cells.Column < range.Column || k.Cells.Column > range.LastColumn))
+            return;
+        body.Start("table:sort").Attr("table:case-sensitive", sort.MatchCase ? "true" : null);
+        foreach (var (cells, field) in sort.Keys)
+        {
+            body.Start("table:sort-by").Attr("table:field-number", Number(cells.Column - range.Column)).Attr("table:data-type", field.CustomOrder is { } order ? Clean(string.Join(',', order)) : null)
+                .Attr("table:order", field.Descending ? "descending" : null).End();
+        }
+        body.End();
+    }
+
+    void Filter(System.Xml.Linq.XElement filter, Worksheet sheet, RangeRef range)
+    {
+        // Groups of dates Excel keeps in an extension.
+        static System.Xml.Linq.XElement? Of(System.Xml.Linq.XElement column) => column.Elements().FirstOrDefault() is not { Name.LocalName: "extLst" } first ? column.Elements().FirstOrDefault()
+            : first.Descendants().FirstOrDefault(e => e.Name.LocalName == "filters" && !e.Elements().Any(i => i.Attribute("key") != null));
+        var columns = filter.Elements().Where(e => e.Name.LocalName == "filterColumn").Select(c => (Field: (string?)c.Attribute("colId"), Of: Of(c))).Where(c => c.Of != null).ToList();
         var conditions = new List<(string Field, List<(string Operator, string Value, List<string>? Items)> Alternatives, bool And)>();
         foreach (var (field, of) in columns)
         {
@@ -349,6 +390,8 @@ sealed partial class OdsWriter
                 case "filters":
                     {
                         var values = of.Elements().Where(e => e.Name.LocalName == "filter").Select(e => (string?)e.Attribute("val") ?? "").ToList();
+                        if (int.TryParse(field, NumberStyles.None, CultureInfo.InvariantCulture, out var index) && index < range.Columns)
+                            values.AddRange(Sorting.FilterColumns.Days(sheet, range, index, of).Except(values));
                         if (values.Count > 0)
                             list.Add(("=", values[0], values));
                         if ((string?)of.Attribute("blank") is "1" or "true")
@@ -384,7 +427,8 @@ sealed partial class OdsWriter
                 body.Start("table:filter-or");
             foreach (var (sign, value, items) in alternatives)
             {
-                var number = double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _) && items is not { Count: > 1 };
+                // LibreOffice reads the words for empty cells only where they compare numbers (measured).
+                var number = sign is "empty" or "!empty" || double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _) && items is not { Count: > 1 };
                 body.Start("table:filter-condition").Attr("table:field-number", field).Attr("table:value", Clean(value)).Attr("table:operator", sign).Attr("table:data-type", number ? "number" : null);
                 if (items is { Count: > 1 })
                 {

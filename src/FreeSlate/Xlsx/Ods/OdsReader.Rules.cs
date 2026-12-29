@@ -88,7 +88,7 @@ sealed partial class OdsReader
         for (var i = 0; i < sheets.Count && i < book.Sheets.Count; i++)
         {
             if (sheets[i].Protected)
-                Try(() => book.Sheets[i].Protect());
+                Try(() => book.Sheets[i].Protect(allow: sheets[i].Allowed));
         }
         Try(() => History(book));
         for (var i = 0; i < sheets.Count && i < book.Sheets.Count; i++)
@@ -318,11 +318,11 @@ sealed partial class OdsReader
         if (Inside(text, "cell-content-is-in-list") is { } list)
         {
             var entries = Parts(list, ';').Select(e => e.Trim()).ToList();
-            return rule with
-            {
-                Kind = ValidationKind.List,
-                First = entries.All(e => e is ['"', .., '"'] && e.Length > 1) ? "\"" + string.Join(",", entries.Select(e => e[1..^1])) + "\"" : Read(list),
-            };
+            if (!entries.All(e => e is ['"', .., '"'] && e.Length > 1))
+                return rule with { Kind = ValidationKind.List, First = Read(list) };
+            var given = entries.Select(e => e[1..^1].Replace("\"\"", "\"", StringComparison.Ordinal)).ToArray();
+            var made = given.All(string.IsNullOrEmpty) ? new DataValidation { First = DataValidation.Literal(string.Join(",", given)) } : DataValidation.List(given);
+            return rule with { Kind = ValidationKind.List, First = made.First, Listed = made.Listed };
         }
         if (Compared(text, "cell-content-text-length") is var (length, least, most))
             return rule with { Kind = ValidationKind.TextLength, Operator = length, First = Read(least), Second = most == null ? null : Read(most) };
@@ -406,7 +406,7 @@ sealed partial class OdsReader
                 Try(() =>
                 {
                     if (Entry(entries[i], from, to) is { } rule)
-                        sheet.AddConditionalFormat(ranges, rule with { StopIfTrue = more && rule.Look != null }, false);
+                        sheet.AddConditionalFormat(ranges, rule with { StopIfTrue = (string?)entries[i].Attribute(Docx.Wml.Own + "stop") is { } said ? said == "true" : more && rule.Look != null }, false);
                 });
             }
         }
@@ -450,10 +450,20 @@ sealed partial class OdsReader
                     });
                 }
             case "icon-set":
-                return Said("icon-set-type") is { } set ? ConditionalRule.IconSet(new IconSetLook
                 {
-                    Set = set, ShowValue = Said("show-value") != "false", Thresholds = [.. entry.Elements().Skip(1).Select(e => Limit(e, sheet, to))],
-                }) : null;
+                    if (Said("icon-set-type") is not { } set)
+                        return null;
+                    static string? Of(XElement e, string name) => (string?)e.Attribute(OdsNs.XCalcext + name);
+                    var limits = entry.Elements(OdsNs.XCalcext + "formatting-entry").ToList();
+                    // Icons of other sets, or none, in place of the set's own; its own the other way round are a set turned round.
+                    var picks = entry.Elements(OdsNs.XCalcext + "custom-iconset").Select(e => Whole(Of(e, "custom-iconset-index")) is { } index && Of(e, "custom-iconset-name") is { } name ? new IconPick(name, index + 1) : IconPick.None).ToList();
+                    var turned = picks.Count > 0 && picks.Select((p, i) => p == new IconPick(set, picks.Count - i)).All(t => t);
+                    return ConditionalRule.IconSet(new IconSetLook
+                    {
+                        Set = set, ShowValue = Said("show-value") != "false" && (limits.Count == 0 || Of(limits[0], "show-value") != "false"), Reverse = turned, Picks = turned ? [] : picks,
+                        Thresholds = [.. limits.Skip(1).Select(e => Limit(e, sheet, to) with { Above = Of(e, "greater_equal") == "false" })],
+                    });
+                }
             default:
                 return null;
         }
@@ -544,20 +554,50 @@ sealed partial class OdsReader
         if (from.Name.Length == 0 || from.Name.StartsWith("__Anonymous", StringComparison.Ordinal))
         {
             if (from.Buttons && sheet.AutoFilterRange == null)
-                Filtering.Put(sheet, range, Filter(from.Filter, sheet.MainNamespace));
+                Filtering.Put(sheet, range, [.. Filter(from.Filter, sheet, range), .. Sorted(from.Sort, range, true, false, sheet.MainNamespace)]);
             return;
         }
         if (range.LastRow == range.Row && from.Headed || sheet.MergedRanges.Any(range.Intersects))
             return;
         var table = Editing.TableMaker.Make(sheet, range, from.Name, true, bare: !from.Headed);
         table.StyleName = null;
+        var footed = from.Footed && range.Rows > (from.Headed ? 2 : 1);
+        if (footed)
+            Editing.TableEditor.TakeTotals(table);
         if (from.Headed)
-            Filtering.Put(table, from.Buttons, Filter(from.Filter, sheet.MainNamespace));
+            Filtering.Put(table, from.Buttons, Filter(from.Filter, sheet, range));
+        foreach (var sort in Sorted(from.Sort, range, from.Headed, footed, sheet.MainNamespace))
+        {
+            Editing.TableEditor.Change(table, root =>
+            {
+                if (root.Elements().FirstOrDefault(e => e.Name.LocalName == "autoFilter") is { } filter)
+                    filter.AddAfterSelf(sort);
+                else
+                    root.AddFirst(sort);
+            });
+        }
+    }
+
+    /// <summary>How a range was sorted last (table:sort), as Excel keeps it: the rows of data, and a condition for each column that counted; none where it says nothing Excel knows.</summary>
+    static IEnumerable<XElement> Sorted(XElement? sort, RangeRef range, bool headed, bool footed, XNamespace main)
+    {
+        var data = range with { Row = range.Row + (headed ? 1 : 0), LastRow = range.LastRow - (footed ? 1 : 0) };
+        if (sort == null || data.LastRow < data.Row)
+            yield break;
+        var keys = sort.Elements(OdsNs.XTable + "sort-by").Select(k => (Field: Whole((string?)k.Attribute(OdsNs.XTable + "field-number")), Of: k))
+            .Where(k => k.Field < range.Columns).DistinctBy(k => k.Field).ToList();
+        if (keys.Count == 0)
+            yield break;
+        yield return new XElement(main + "sortState", (string?)sort.Attribute(OdsNs.XTable + "case-sensitive") == "true" ? new XAttribute("caseSensitive", "1") : null, new XAttribute("ref", data.ToMarkup()),
+            keys.Select(k => new XElement(main + "sortCondition", (string?)k.Of.Attribute(OdsNs.XTable + "order") == "descending" ? new XAttribute("descending", "1") : null,
+                new XAttribute("ref", (data with { Column = range.Column + k.Field!.Value, LastColumn = range.Column + k.Field.Value }).ToMarkup()),
+                (string?)k.Of.Attribute(OdsNs.XTable + "data-type") is { } list && list.Contains(',', StringComparison.Ordinal) ? new XAttribute("customList", list) : null)));
     }
 
     /// <summary>The columns of a filter with what they let through (table:filter); none where the filter says what Excel's cannot.</summary>
-    static List<XElement> Filter(XElement? filter, XNamespace main)
+    static List<XElement> Filter(XElement? filter, Worksheet sheet, RangeRef range)
     {
+        XNamespace main = sheet.MainNamespace;
         var columns = new SortedDictionary<int, (List<XElement> Conditions, bool And)>();
         if (filter == null || !Take(filter.Elements().FirstOrDefault(), false))
             return [];
@@ -601,8 +641,10 @@ sealed partial class OdsReader
             else if (!and && parts.All(p => p.Operator is "=" or "empty"))
             {
                 var values = parts.Where(p => p.Operator == "=").SelectMany(p => p.Items.Count > 0 ? p.Items : [p.Value]).Distinct().ToList();
-                of = new XElement(main + "filters", parts.Exists(p => p.Operator == "empty") || values.Contains("") ? new XAttribute("blank", "1") : null,
-                    values.Where(v => v.Length > 0).Select(v => new XElement(main + "filter", new XAttribute("val", v))));
+                var blanks = values.Remove("") | parts.Exists(p => p.Operator == "empty");
+                if (field < range.Columns && FilterColumns.OfDays(sheet, range, field, values, blanks) is { } days)
+                    return FilterColumns.Make(sheet, range, field, days);
+                of = new XElement(main + "filters", blanks ? new XAttribute("blank", "1") : null, values.Select(v => new XElement(main + "filter", new XAttribute("val", v))));
             }
             else
             {
@@ -614,12 +656,13 @@ sealed partial class OdsReader
                     ">=" => ("greaterThanOrEqual", p.Value),
                     "<" => ("lessThan", p.Value),
                     "<=" => ("lessThanOrEqual", p.Value),
-                    "begins" => (null, p.Value + "*"),
-                    "ends" => (null, "*" + p.Value),
+                    // The standard's words and LibreOffice's own (measured), which reads the standard's as a comparison with the text as it is.
+                    "begins" or "begins-with" => (null, p.Value + "*"),
+                    "ends" or "ends-with" => (null, "*" + p.Value),
                     "contains" => (null, "*" + p.Value + "*"),
-                    "!begins" => ("notEqual", p.Value + "*"),
-                    "!ends" => ("notEqual", "*" + p.Value),
-                    "!contains" => ("notEqual", "*" + p.Value + "*"),
+                    "!begins" or "does-not-begin-with" => ("notEqual", p.Value + "*"),
+                    "!ends" or "does-not-end-with" => ("notEqual", "*" + p.Value),
+                    "!contains" or "does-not-contain" => ("notEqual", "*" + p.Value + "*"),
                     "!empty" => ("notEqual", " "),
                     "empty" => (null, " "),
                     _ => ("", ""),
@@ -656,5 +699,5 @@ sealed partial class OdsReader
     }
 }
 
-/// <summary>A range of the document that is a database: by its name, with its filter.</summary>
-sealed record OdsRange(string Name, string Sheet, string Range, bool Buttons, bool Headed, XElement? Filter);
+/// <summary>A range of the document that is a database: by its name, with its filter, whether it has headers and totals, and how it was sorted.</summary>
+sealed record OdsRange(string Name, string Sheet, string Range, bool Buttons, bool Headed, bool Footed, XElement? Filter, XElement? Sort);

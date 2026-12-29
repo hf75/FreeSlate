@@ -89,7 +89,8 @@ sealed partial class OdsWriter
         var tab = of.TabColor is { } color ? book.Styles.Resolve(color) : null;
         var page = Page(of);
         body.Start("table:table").Attr("table:name", of.Name).Attr("table:style-name", styles.Table(page, visible, tab, of.HasCells && of.View.RightToLeft));
-        if (Refusals.ProtectionOf(of) != null)
+        var locked = Refusals.ProtectionOf(of) != null;
+        if (locked)
             body.Attr("table:protected", "true");
         if (!of.HasCells)
         {
@@ -106,6 +107,8 @@ sealed partial class OdsWriter
             body.Attr("table:print-ranges", string.Join(" ", print.Areas.Select(a => OdsFormulaWriter.Address(of, a))));
         if (!of.IsPrinted)
             body.Attr("table:print", "false");
+        if (locked)
+            Allow(of.Allowances);
         var sheet = new Sheet { Of = of };
         Gather(sheet);
         Forms(of);
@@ -129,6 +132,26 @@ sealed partial class OdsWriter
             Scenarios(of, hidden);
             body.End();
         }
+        body.End();
+    }
+
+    /// <summary>What users of a protected sheet may be allowed to do: LibreOffice's words for it, and our own for what it does not know. Excel reads none of them and allows to select cells.</summary>
+    internal static readonly (SheetAllowances Allowance, string Word, bool Own)[] Allowed =
+    [
+        (SheetAllowances.SelectLockedCells, "select-protected-cells", false), (SheetAllowances.SelectUnlockedCells, "select-unprotected-cells", false),
+        (SheetAllowances.InsertColumns, "insert-columns", false), (SheetAllowances.InsertRows, "insert-rows", false), (SheetAllowances.DeleteColumns, "delete-columns", false),
+        (SheetAllowances.DeleteRows, "delete-rows", false), (SheetAllowances.AutoFilter, "use-autofilter", false), (SheetAllowances.PivotTables, "use-pivot", false),
+        (SheetAllowances.FormatCells, "format-cells", true), (SheetAllowances.FormatColumns, "format-columns", true), (SheetAllowances.FormatRows, "format-rows", true),
+        (SheetAllowances.InsertHyperlinks, "insert-hyperlinks", true), (SheetAllowances.Sort, "sort", true), (SheetAllowances.EditObjects, "edit-objects", true),
+        (SheetAllowances.EditScenarios, "edit-scenarios", true),
+    ];
+
+    void Allow(SheetAllowances allowances)
+    {
+        var said = Allowed.Where(a => (allowances & a.Allowance) != 0).ToList();
+        body.Start("loext:table-protection").Attr("xmlns:fs", told == null && said.Exists(a => a.Own) ? Docx.Wml.Own.NamespaceName : null);
+        foreach (var (_, word, own) in said)
+            body.Attr((own ? "fs:" : "loext:") + word, "true");
         body.End();
     }
 
@@ -653,7 +676,7 @@ sealed partial class OdsWriter
                 if (text.Length == 0)
                     return;
                 line.Start("text:p");
-                Linked(link, () => Characters(line, text));
+                Linked(sheet, link, () => Characters(line, text));
                 line.End();
             });
         }
@@ -663,11 +686,12 @@ sealed partial class OdsWriter
     /// <summary>A number by the kind of its format: a date, a time, a percentage, a currency, or a number.</summary>
     void Number(double value, string type)
     {
-        // The first day of the calendar and the day after the last, 31 December 9999.
-        var (days, end) = book.Date1904 ? (0, 2957004) : (1, 2958466);
+        // The first day whose number all programs agree on and the day after the last, 31 December 9999: before March 1900
+        // LibreOffice counts one day more than Excel, so that those days are written as numbers in a date's format.
+        var (days, end) = book.Date1904 ? (0, 2957004) : (61, 2958466);
         if (type == "date" && value >= days && value < end)
             line.Attr("office:value-type", "date").Attr("office:date-value", Date(value));
-        else if (type is "date" or "time" && value > 0 && value < end)
+        else if ((type == "time" || type == "date" && value < 1) && value > 0 && value < end)
             line.Attr("office:value-type", "time").Attr("office:time-value", Time(value));
         else
             line.Attr("office:value-type", type is "date" or "time" ? "float" : type).Attr("office:value", value.ToString("R", CultureInfo.InvariantCulture));
@@ -717,7 +741,7 @@ sealed partial class OdsWriter
             foreach (var each in text.ReplaceLineEndings("\n").Split('\n'))
             {
                 line.Start("text:p");
-                Linked(link, () => Characters(line, each));
+                Linked(sheet, link, () => Characters(line, each));
                 line.End();
             }
             return;
@@ -737,7 +761,7 @@ sealed partial class OdsWriter
         foreach (var paragraph in paragraphs)
         {
             line.Start("text:p");
-            Linked(link, () =>
+            Linked(sheet, link, () =>
             {
                 for (var i = 0; i < paragraph.Count; i++)
                 {
@@ -755,9 +779,9 @@ sealed partial class OdsWriter
     }
 
     /// <summary>Writes a text within a link where the cell has one.</summary>
-    void Linked(Hyperlink? link, Action text)
+    void Linked(Sheet sheet, Hyperlink? link, Action text)
     {
-        if (link == null || Target(link) is not { } target)
+        if (link == null || Target(link, sheet.Of) is not { } target)
         {
             text();
             return;
@@ -768,23 +792,39 @@ sealed partial class OdsWriter
     }
 
     /// <summary>Where a link leads: an address, a file beside the workbook (which is one step up from within the file), or a place in the workbook.</summary>
-    string? Target(Hyperlink link)
+    static string? Target(Hyperlink link, Worksheet on)
     {
-        var place = link.Location is { Length: > 0 } location ? "#" + (Place(location) ?? location) : "";
+        var location = link.Location is { Length: > 0 } said ? said : null;
         if (string.IsNullOrEmpty(link.Address))
-            return place.Length > 0 ? place : null;
+            return location == null ? null : "#" + (Place(location, on) ?? location);
+        // A path on a server is an address of its own, file://server/share/x: LibreOffice takes file://///server for one beside the workbook.
         var address = link.Address.Replace('\\', '/');
+        if (address.StartsWith("file://///", StringComparison.OrdinalIgnoreCase))
+            address = "file://" + address["file://///".Length..];
+        else if (address.StartsWith("//", StringComparison.Ordinal))
+            address = "file:" + address;
         var absolute = address.Contains(':') || address.StartsWith('/') || address.StartsWith('#');
-        return (absolute ? address : "../" + address) + place;
+        // A place in another workbook stays in Excel's words: LibreOffice follows them, too, and Excel changes them only within a workbook.
+        return (absolute ? address : "../" + address) + (location == null ? "" : "#" + location);
     }
 
-    /// <summary>A place as a link names it, 'Sheet 2'!B2, in OpenDocument's way: 'Sheet 2'.B2; null for a name or what is no place.</summary>
-    string? Place(string location)
+    /// <summary>
+    /// A place as a link names it, 'Sheet 2'!B2:C5, in the words both programs follow, 'Sheet 2'.B2:C5: neither knows the points of a formula's
+    /// range (.B2:.C5), and LibreOffice finds no cell without its sheet (measured). Null for a name, or what is no place.
+    /// </summary>
+    static string? Place(string location, Worksheet on)
     {
-        if (FormulaParser.TryParse(location, 0, 0) is not { Root: RefNode { Kind: RefKind.Cell or RefKind.Area } reference } || reference.Sheet is { Book: not (null or "0") })
+        if (FormulaParser.TryParse(location, 0, 0) is not { Root: RefNode reference } || reference.Sheet is { } of && (of.Book is not (null or "0") || of.Last != null))
             return null;
-        var text = OdsFormulaWriter.Write(book, null, location, 0, 0);
-        return text?.Trim('[', ']').Replace("$", "", StringComparison.Ordinal);
+        var cells = reference.Resolve(0, 0);
+        var (left, right) = (CellRef.ColumnName(cells.Column), CellRef.ColumnName(cells.LastColumn));
+        var (top, bottom) = ((cells.Row + 1).ToString(CultureInfo.InvariantCulture), (cells.LastRow + 1).ToString(CultureInfo.InvariantCulture));
+        return OdsFormulaWriter.Quoted(reference.Sheet?.First ?? on.Name) + "." + reference.Kind switch
+        {
+            RefKind.Columns => $"{left}:{right}",
+            RefKind.Rows => $"{top}:{bottom}",
+            _ => cells.IsSingleCell ? left + top : $"{left}{top}:{right}{bottom}",
+        };
     }
 
     /// <summary>What stands in a cell besides its value: the note first, then the paragraphs, then the drawings.</summary>

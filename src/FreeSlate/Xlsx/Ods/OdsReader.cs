@@ -332,7 +332,10 @@ sealed partial class OdsReader
             if (OdsReferences.Address((string?)range.Attribute(OdsNs.XTable + "target-range-address")) is not var (sheet, area))
                 continue;
             var buttons = (string?)range.Attribute(OdsNs.XTable + "display-filter-buttons") == "true";
-            databaseRanges.Add(new OdsRange(name, sheet, area, buttons, (string?)range.Attribute(OdsNs.XTable + "contains-header") != "false", range.Element(OdsNs.XTable + "filter")));
+            // One sorted from left to right Excel takes for one that was not sorted (measured).
+            var sort = (string?)range.Attribute(OdsNs.XTable + "orientation") == "column" ? null : range.Element(OdsNs.XTable + "sort");
+            databaseRanges.Add(new OdsRange(name, sheet, area, buttons, (string?)range.Attribute(OdsNs.XTable + "contains-header") != "false",
+                (string?)range.Attribute(OdsNs.XCalcext + "contains-footer") == "true", range.Element(OdsNs.XTable + "filter"), sort));
         }
     }
 
@@ -418,6 +421,13 @@ sealed partial class OdsReader
             if (reader.NamespaceURI == OdsNs.Calcext && reader.LocalName == "sparkline-groups")
             {
                 state.Sheet.Sparklines = (XElement)XNode.ReadFrom(reader);
+                return;
+            }
+            if (reader.NamespaceURI == OdsNs.Loext && reader.LocalName == "table-protection")
+            {
+                var allowed = OdsWriter.Allowed.Where(a => reader.GetAttribute(a.Word, a.Own ? Docx.Wml.Own.NamespaceName : OdsNs.Loext) == "true");
+                state.Sheet.Allowed = allowed.Aggregate(SheetAllowances.None, (all, a) => all | a.Allowance);
+                reader.Skip();
                 return;
             }
             if (reader.NamespaceURI == OdsNs.Office && reader.LocalName == "forms")
