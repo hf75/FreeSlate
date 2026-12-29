@@ -93,4 +93,46 @@ public sealed partial class OdsCarriedSteps
         Is("white space changed in place", "a_ | _a | a__b | _x__y_ | a/b | _to__the_page_ | a__ | a__b | _", Read(saved));
         Is("a new link in place, in LibreOffice", "_to__the_page", Spelled(Shown(Part(saved, "content.xml").Descendants().Where(e => e.Name.LocalName == "table-row").ElementAt(1).Elements().ElementAt(1))));
     }
+
+    /// <summary>Number formats with sections that show nothing, and those of numbers before a section for texts.</summary>
+    void Unseen()
+    {
+        static string Numbers(string name, string text = "", string kind = "number-style") =>
+            $"<number:{kind} style:name=\"{name}\">{text}<number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"1\"/></number:{kind}>";
+        static string Empty(string name, string kind = "number-style") => $"<number:{kind} style:name=\"{name}\"><number:text/></number:{kind}>";
+        static string Texts(string parts, params (string When, string Name)[] maps) => $"<number:text-style style:name=\"N\">{parts}{Maps(maps)}</number:text-style>";
+        static string Maps((string When, string Name)[] maps) => string.Concat(maps.Select(m => $"<style:map style:condition=\"value(){m.When}\" style:apply-style-name=\"{m.Name}\"/>"));
+        const string Content = "<number:text-content/>", Below = "&lt;0", Above = "&gt;0", Any = "&lt;=1.79769313486232E+308", Excel = "MicrosoftOffice/16.0 MicrosoftExcel", Libre = "LibreOffice/26.8";
+        // How LibreOffice writes 0;-0;;@ and ;;; and "" and [<0]"";0 and 0;"t"@, and what it shows then of -2, 0, 2 and a text (measured); to Excel a number style of nothing is the general format.
+        foreach (var (what, generator, styles, code, shown) in new[]
+        {
+            ("zeros hidden", Libre, Numbers("A") + Numbers("B", "<number:text>-</number:text>") + Empty("E") + Texts(Content, (Above, "A"), (Below, "B"), ("=0", "E")), "0;\"-\"0;;@", "-2, , 2, word"),
+            ("zeros of nothing in Excel", Excel, Numbers("A") + Numbers("B", "<number:text>-</number:text>") + Empty("E") + Texts(Content, (Above, "A"), (Below, "B"), ("=0", "E")), "0;\"-\"0;General;@", "-2, 0, 2, word"),
+            ("everything hidden", Libre, Empty("A") + Empty("B") + Empty("E") + Texts("<number:text/>", (Above, "A"), (Below, "B"), ("=0", "E")), ";;;", ", , , "),
+            ("numbers hidden", Libre, Empty("N"), ";;", ", , , word"),
+            ("numbers below zero hidden", Libre, Empty("E") + Numbers("N").Replace("</number:number-style>", Maps([(Below, "E")]) + "</number:number-style>", StringComparison.Ordinal), "[<0]\"\";0", ", 0, 2, word"),
+            ("numbers and texts", Libre, Numbers("A") + Texts("<number:text>t</number:text>" + Content, (Any, "A")), "0;\"t\"@", "-2, 0, 2, tword"),
+            ("two conditions for one style", Libre, Numbers("A") + Texts(Content, ("&gt;=0", "A"), (Below, "A")), "0;0;@", "2, 0, 2, word"),
+        })
+        {
+            var look = styles + "<style:style style:name=\"c\" style:family=\"table-cell\" style:parent-style-name=\"Default\" style:data-style-name=\"N\"/>";
+            using var book = Workbook.Open(Book(Row(Number(-2, "c"), Number(0, "c"), Number(2, "c"), Cell("word", "c")), look, generator: generator));
+            Is("a format of LibreOffice: " + what, (code, shown), (book.Sheets[0].Style(0, 0).NumberFormatCode, string.Join(", ", Enumerable.Range(0, 4).Select(c => book.Sheets[0].Text(0, c)))));
+        }
+        // What the engine writes comes back; numbers before a section for texts have one condition, as Excel writes it: with a second LibreOffice shows no minus sign.
+        foreach (var (code, conditions) in new[]
+        {
+            ("[<0]\"\";0%", "value()<0"), ("[Red]\"\";0.0", "value()>=0"), ("0.0;[Red]\"\"", "value()>=0"), ("0.0;[Red]\"\";[Blue]0", "value()>0 value()<0"), ("\"\"", ""), (";;;", "value()>0 value()<0 value()=0"),
+            ("0.0\"!\";\"t\"@", "value()>=0"), ("0.0;[Red]\"-\"0.0;\"t\"@", "value()>=0 value()<0"),
+        })
+        {
+            using var book = Workbook.Create("S");
+            book.Sheets[0]["A1"] = -1.5;
+            book.Sheets[0].Format("A1", new FormatChange { NumberFormat = code });
+            var file = Saved(book);
+            using var again = Workbook.Open(file);
+            Is(code + " read again", (code, conditions), (again.Sheets[0].Style(0, 0).NumberFormatCode,
+                string.Join(' ', Part(file, "styles.xml").Descendants().Concat(Part(file, "content.xml").Descendants()).Where(e => e.Name.LocalName == "map").Select(e => Of(e, "condition")))));
+        }
+    }
 }

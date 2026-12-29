@@ -78,7 +78,8 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, 
             Section(name, Kind(numbers[0]), numbers[0], [], automatic: system, language: system);
             return type;
         }
-        // The conditions sections have without saying so: numbers above zero, or from zero on, first; those below; the rest.
+        // The conditions sections have without saying so: numbers above zero, or from zero on, first; those below; the rest. A single one before a text's
+        // is that of all numbers, as Excel writes it: with a second condition for those below zero they would lose their minus sign in LibreOffice (measured).
         var conditions = new List<string>();
         for (var i = 0; i < numbers.Count; i++)
         {
@@ -101,8 +102,6 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, 
             Section(part, Kind(numbers[i]), numbers[i], []);
             maps.Add((conditions[i], part));
         }
-        if (text != null && numbers.Count == 1 && !numbers[0].HasCondition)
-            maps.Add(("value()<0", maps[0].Style));
         Section(name, text != null ? "text-style" : Kind(last), last, maps);
         return type;
     }

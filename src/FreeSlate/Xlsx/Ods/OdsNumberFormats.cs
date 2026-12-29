@@ -224,42 +224,55 @@ static class OdsNumberFormats
         var languages = new List<string>();
         foreach (var map in style.Maps.Take(3))
         {
-            if (styles.DataStyle(map.ApplyStyle) is not { } applied || !seen.Add(applied.Name))
+            // Two conditions for one style are one section to Excel, two to LibreOffice (both measured).
+            if (styles.DataStyle(map.ApplyStyle) is not { } applied || !seen.Add(applied.Name) && (!styles.ByOthers || applied == style))
                 continue;
             var (color, language, body) = Section(applied);
-            // A number style of nothing before the last is the general format (measured: [>0][h]:mm;[<1]General;), a text style of
-            // nothing shows nothing (measured: General;General;;@).
-            sections.Add(body.Length == 0 && applied.Kind != "text" ? "General" : body);
+            // A number style of nothing before the last is the general format to Excel (measured: [>0][h]:mm;[<1]General;), a text style of
+            // nothing shows nothing (measured: General;General;;@). In LibreOffice both show nothing: so it writes 0;-0;;@.
+            sections.Add(body.Length == 0 && applied.Kind != "text" && (!styles.ByOthers || applied.Kind == "boolean") ? "General" : body);
             colors.Add(color);
             languages.Add(language);
             conditions.Add(Condition(map.Condition));
         }
         var (mainColor, mainLanguage, main) = Section(style);
+        // Alone, one of nothing shows no number in LibreOffice, whatever its kind, but texts as they are (measured).
         if (sections.Count == 0)
-            return main.Length == 0 ? "General" : mainColor + mainLanguage + main;
+            return main.Length > 0 ? mainColor + mainLanguage + main : styles.ByOthers ? ";;" : style.Kind == "text" ? Nothing : "General";
         // The usual conditions are the places of sections: positive (and zero) first, negative, zero; others are written out.
         // A text section after one condition writes it (measured: [>0]mm/dd/yy;@, but  * #,##0 ;-* #,##0 ; * -# ; @ ).
+        var first = conditions[0] is ">0" or ">=0";
         var plain = conditions.Count switch
         {
-            1 => conditions[0] is ">=0" || conditions[0] is ">0" && style.Kind != "text",
-            2 => conditions[0] is ">0" && conditions[1] is "<0",
+            1 => first && (conditions[0] is ">=0" || style.Kind != "text"),
+            2 => conditions[1] is "<0" && (conditions[0] is ">0" || first && style.Element.Element(OdsNs.XNumber + "text-content") != null),
             3 => conditions[0] is ">0" && conditions[1] is "<0" && conditions[2] is "=0",
             _ => false,
         };
+        // Before a text's section the last one of LibreOffice is that of all other numbers, whatever its condition says: 0.0;@ has "<=1.79769313486232E+308" (measured).
+        if (!plain && styles.ByOthers && style.Kind == "text")
+        {
+            conditions[^1] = null;
+            plain = conditions.Count == 1 || conditions.Count == 2 && first;
+        }
         // Each section: its color, its condition, its language, its parts (measured: [Green][>35][$-407]0).
         var code = new StringBuilder();
         for (var i = 0; i < sections.Count; i++)
         {
             if (i > 0)
                 code.Append(';');
-            code.Append(colors[i]);
-            if (!plain && conditions[i] is { } condition)
-                code.Append('[').Append(condition).Append(']');
-            code.Append(languages[i]).Append(sections[i]);
+            var before = colors[i] + (!plain && conditions[i] is { } condition ? "[" + condition + "]" : "") + languages[i];
+            code.Append(before).Append(Shown(before, sections[i]));
         }
-        code.Append(';').Append(mainColor).Append(mainLanguage).Append(main);
+        code.Append(';').Append(mainColor).Append(mainLanguage).Append(styles.ByOthers || style.Kind == "text" ? Shown(mainColor + mainLanguage, main) : main);
         return code.ToString();
     }
+
+    /// <summary>What a section that shows nothing says where it would show something else without it.</summary>
+    const string Nothing = "\"\"";
+
+    /// <summary>A section's parts: one that is nothing but a color or a condition shows numbers as General does, so what shows nothing says so.</summary>
+    static string Shown(string before, string body) => body.Length == 0 && before.Length > 0 ? Nothing : body;
 
     /// <summary>Whether a date style is DD/MM/YYYY: a long day, a slash, a long month in digits, a slash, a long year.</summary>
     static bool ShortDate(XElement element)

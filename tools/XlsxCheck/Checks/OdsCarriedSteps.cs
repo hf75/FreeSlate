@@ -49,6 +49,7 @@ public sealed partial class OdsCarriedSteps : SmallSteps
         Links();
         Leading();
         Blanks();
+        Unseen();
         Locked();
         Spread();
     }
