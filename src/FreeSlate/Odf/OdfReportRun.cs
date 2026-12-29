@@ -8,7 +8,7 @@ sealed class OdfReportPrint(OdfReportSection section, object?[] values, string?[
 {
     public OdfReportSection Section => section;
 
-    /// <summary>What its cells show, by the places of their items: a text, a number, a day, a picture's bytes; null for nothing.</summary>
+    /// <summary>What its cells show, by the places of their items: a text, a number, a day, a picture's bytes, of a chart what its rows have to be like; null for nothing.</summary>
     public object?[] Values => values;
 
     /// <summary>The styles conditions give its cells instead of their own; null for none.</summary>
@@ -143,6 +143,8 @@ sealed class OdfReportRun
         }
         return Column(name, row);
     }
+
+    bool Has(string name) => columns.ContainsKey(name) || scopes.Any(s => s.IsOpen && s.Names.Contains(name));
 
     object? Column(string name, int at) => at >= 0 && columns.TryGetValue(name, out var column) ? rows.Rows[at][column] : null;
 
@@ -318,7 +320,8 @@ sealed class OdfReportRun
         {
             if (item.Condition != null && item.When?.Holds(state) != true)
                 continue;
-            var value = item.Text ?? item.Formula?.Value(state);
+            // A field there is not ties nothing (measured).
+            var value = item.Text ?? (item.Chart is { } chart ? chart.Links.Where(l => Has(l.Field)).Select(l => (l.Name, Field(l.Field))).ToArray() : item.Formula?.Value(state));
             if (item.IsOnce)
             {
                 var same = shown.TryGetValue(item, out var last) && Same(last, value);

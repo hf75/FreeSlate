@@ -10,7 +10,7 @@ namespace FreeSlate.Odf;
 sealed partial class OdfReportWriter
 {
     /// <summary>The spreadsheet of a report (.ods).</summary>
-    public static byte[] ToSheet(OdfReport report, OdfReportRun run, Xlsx.Culture culture, string title) => new OdfReportWriter(report, run, culture).ToSheet(title);
+    public static byte[] ToSheet(OdfReport report, OdfReportRun run, Xlsx.Culture culture, string title, OdfReportAsk ask) => new OdfReportWriter(report, run, culture, ask).ToSheet(title);
 
     /// <summary>A cell of a section among the columns of the sheet.</summary>
     /// <param name="Column">Its column in the section.</param>
@@ -29,7 +29,7 @@ sealed partial class OdfReportWriter
             Made("table", "Report_sheet", new XAttribute(Style("master-page-name"), "Default"), new XElement(Style("table-properties"), new XAttribute(Table("display"), "true"), new XAttribute(Style("writing-mode"), "lr-tb"))))));
         for (var c = 0; c + 1 < edges.Length; c++)
         {
-            var width = OdfUnits.Centimeters(edges[c + 1] - edges[c]);
+            var width = OdfUnits.Centimeters(Pixels(edges[c + 1]) - Pixels(edges[c]));
             var name = "Column_" + width.Replace('.', '_');
             table.Add(new XElement(Table("table-column"), Named(sheet.Add("table-column", name, () => Made("table-column", name, new XElement(Style("table-column-properties"), new XAttribute(Style("column-width"), width)))))));
         }
@@ -74,13 +74,22 @@ sealed partial class OdfReportWriter
         var edges = new List<double> { 0 };
         foreach (var x in all)
         {
-            if (x - edges[^1] > 0.5)
+            if (x - edges[^1] > Pixel)
                 edges.Add(x);
         }
         if (edges.Count == 1)
             edges.Add(Centimeter * 2);
         return [.. edges];
     }
+
+    /// <summary>What columns of sheets are whole numbers of, in points.</summary>
+    const double Pixel = 0.75;
+
+    /// <summary>
+    /// Where an edge stands among whole pixels, never beyond the place it was designed for: columns that each took the pixel next to their width would together
+    /// be wider than the page many a report fills from side to side, and the last one of them would be printed on a page of its own.
+    /// </summary>
+    static double Pixels(double edge) => Math.Floor(edge / Pixel + 0.01) * Pixel;
 
     /// <summary>The cells of a section among the columns of the sheet.</summary>
     Placed[][] Grid(OdfReportSection section, double[] edges)
@@ -146,10 +155,10 @@ sealed partial class OdfReportWriter
         var usual = format != null || item?.IsPicture == true ? null : value switch { DateTime { TimeOfDay.Ticks: 0 } => "Report_day", DateTime => "Report_moment", TimeSpan => "Report_time", _ => null };
         var made = new XElement(Table("table-cell"), Named(SheetStyle(sheet, cell.Style, look, back, usual)), place.Across > 1 || place.Down > 1
             ? new[] { new XAttribute(Table("number-columns-spanned"), place.Across), new XAttribute(Table("number-rows-spanned"), place.Down) } : null);
-        foreach (var shape in cell.Shapes)
+        foreach (var (shape, chart) in cell.Shapes)
         {
-            var copy = new XElement(shape);
-            copy.SetAttributeValue(Text("anchor-type"), null);
+            var copy = Shape(sheet, print, shape, chart);
+            copy?.SetAttributeValue(Text("anchor-type"), null);
             made.Add(copy);
         }
         if (item?.IsPicture == true)

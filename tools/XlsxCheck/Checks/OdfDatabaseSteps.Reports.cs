@@ -131,6 +131,7 @@ public sealed partial class OdfDatabaseSteps
         Stacked();
         ReportRows();
         ReportSheets();
+        ReportCharts();
         DamagedReports();
     }
 
@@ -194,19 +195,19 @@ public sealed partial class OdfDatabaseSteps
             yield return document.Text(at.Value);
     }
 
-    /// <summary>The pieces of text on each page of a document.</summary>
-    List<List<TextItem>> Pieces(WordDocument document)
+    /// <summary>What is drawn on each page of a document: its pieces of text, or the labels of its charts.</summary>
+    List<List<T>> Pieces<T>(WordDocument document) where T : SceneItem
     {
         var path = Path.Combine(at, "report.fodt");
         document.Save(path);
         static IEnumerable<SceneItem> All(IEnumerable<SceneItem> items) => items.SelectMany(i => i is IHoldsItems holder ? All(holder.Items).Prepend(i) : [i]);
-        return [.. DocxConverter.ToScenes(path).Select(s => All(s.Items).OfType<TextItem>().ToList())];
+        return [.. DocxConverter.ToScenes(path).Select(s => All(s.Items).OfType<T>().ToList())];
     }
 
     /// <summary>The words of a text's pages in their places, pages parted by strokes.</summary>
     string Pages(WordDocument document)
     {
-        return string.Join(" || ", Pieces(document).Select(p => string.Join(" | ", p.GroupBy(t => Math.Round(t.Y / 4)).OrderBy(g => g.Key).SelectMany(Line))));
+        return string.Join(" || ", Pieces<TextItem>(document).Select(p => string.Join(" | ", p.GroupBy(t => Math.Round(t.Y / 4)).OrderBy(g => g.Key).SelectMany(Line))));
         // Pieces that touch each other are one.
         static IEnumerable<string> Line(IEnumerable<TextItem> items)
         {
@@ -391,14 +392,14 @@ public sealed partial class OdfDatabaseSteps
             + $"</office:master-styles><office:body><office:text>{body}</office:text></office:body></office:document>"));
         using (var text = Page(Row("One") + Row("Two") + Row("Three") + "<text:p>End</text:p>", $"<style:header>{Row("Head")}</style:header><style:footer>{Row("Foot")}</style:footer>"))
         {
-            var places = Pieces(text)[0].ToDictionary(t => t.Text, t => t.Y);
+            var places = Pieces<TextItem>(text)[0].ToDictionary(t => t.Text, t => t.Y);
             Is("tables one behind the other, below a header and above a footer that end with one", "28 57 85 113 198", string.Join(" ", new[] { "One", "Two", "Three", "End", "Foot" }.Select(w => (places[w] - places["Head"]).ToString("0", CultureInfo.InvariantCulture))));
         }
         using (var room = Page(Row("One", "high"), high: "7cm"))
-            Is("a text that ends with a table", 1, Pieces(room).Count);
+            Is("a text that ends with a table", 1, Pieces<TextItem>(room).Count);
         using (var full = Page(Row("One", "high"), high: "7.9cm"))
         {
-            Is("has an empty paragraph behind it", 2, Pieces(full).Count);
+            Is("has an empty paragraph behind it", 2, Pieces<TextItem>(full).Count);
             Put(full, "One", "Uno");
             Is("which the file does not get", "table(Uno)", Body(full));
             Put(full, "", "Behind");

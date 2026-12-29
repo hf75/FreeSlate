@@ -21,9 +21,6 @@ sealed partial class OdfForm
     /// <summary>How deep forms may lie within each other.</summary>
     const int MaxDepth = 64;
 
-    /// <summary>What the parameters are called by which a form within another one finds its rows.</summary>
-    const string Link = "fsLinked";
-
     readonly Database database;
     readonly Culture culture;
 
@@ -148,24 +145,13 @@ sealed partial class OdfForm
                     links.Add((detail, around.Value(column)));
             }
         }
-        var isMissing = false;
-        var asking = database.Asking(name =>
-        {
-            var place = name.StartsWith(Link, StringComparison.Ordinal) && int.TryParse(name.AsSpan(Link.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : links.FindIndex(l => l.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-            if (place >= 0 && place < links.Count)
-                return links[place].Value;
-            isMissing |= !database.Parameters.TryGetValue(name, out var value);
-            return value;
-        });
         try
         {
+            var ties = new DatabaseLinks(database, links);
             // A filter holds unless the form says it does not; an order always does (measured).
             var filter = (string?)form.Attribute(F + "apply-filter") != "false" ? (string?)form.Attribute(F + "filter") : null;
-            var rows = database.Rows(command, (string?)form.Attribute(F + "command-type") is not ("table" or "query"), filter, _ => (string?)form.Attribute(F + "order"), asking);
-            if (rows == null || isMissing)
-                return null;
-            var conditions = links.Select((l, i) => (Column: rows.Find(l.Name), Place: i)).Where(l => l.Column >= 0).Select(l => $"{OdfStatement.NameText(rows.Columns[l.Column].Name)} = :{Link}{l.Place.ToString(CultureInfo.InvariantCulture)}");
-            return OdfStatement.Arranged(rows, string.Join(" AND ", conditions), null, asking);
+            var rows = ties.Rows(command, (string?)form.Attribute(F + "command-type") is not ("table" or "query"), filter, (string?)form.Attribute(F + "order"));
+            return rows == null || ties.IsMissing ? null : ties.Like(rows);
         }
         catch (FormatException)
         {

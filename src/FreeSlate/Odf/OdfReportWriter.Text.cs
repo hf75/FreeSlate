@@ -8,7 +8,7 @@ namespace FreeSlate.Odf;
 sealed partial class OdfReportWriter
 {
     /// <summary>The text document of a report (.odt).</summary>
-    public static byte[] ToText(OdfReport report, OdfReportRun run, Xlsx.Culture culture, string title) => new OdfReportWriter(report, run, culture).ToText(title);
+    public static byte[] ToText(OdfReport report, OdfReportRun run, Xlsx.Culture culture, string title, OdfReportAsk ask) => new OdfReportWriter(report, run, culture, ask).ToText(title);
 
     readonly Dictionary<string, string> masters = new(StringComparer.Ordinal);
     readonly Dictionary<string, string> layouts = new(StringComparer.Ordinal);
@@ -25,7 +25,7 @@ sealed partial class OdfReportWriter
         for (var i = 0; i < prints.Count;)
         {
             var to = i + 1;
-            while (to < prints.Count && prints[to].Page == null && prints[to].Stretch == prints[i].Stretch && prints[to].Section == prints[i].Section && prints[i].Section == report.Detail)
+            while (to < prints.Count && prints[to].Page == null && prints[to].Stretch == prints[i].Stretch && prints[to].Section == prints[i].Section && prints[i].Section == report.Detail && !report.Detail.HasChart)
                 to++;
             body.Add(Table(sheet, prints.GetRange(i, to - i), prints[i].Page is { } page ? Master(pages, page) : null));
             i = to;
@@ -54,7 +54,8 @@ sealed partial class OdfReportWriter
         var number = tables.GetValueOrDefault(section.Name);
         tables[section.Name] = number + 1;
         var said = Look("table", section.Style)?.Element(Style("table-properties"));
-        var (whole, follows) = (prints[^1].KeepsWhole, prints[^1].KeepsNext);
+        // A chart stands on the rows below the one it is in. It gets onto the next page with all of them, where LibreOffice puts it over what stands above.
+        var (whole, follows) = (prints[^1].KeepsWhole || section.HasChart, prints[^1].KeepsNext);
         var look = $"{section.Style ?? "ta"}{(master != null ? "_" + master : "")}{(whole ? "_whole" : "")}{(follows ? "_next" : "")}_{section.Name}";
         sheet.Add("table", look, () =>
         {
@@ -116,8 +117,8 @@ sealed partial class OdfReportWriter
             Put(color == null ? paragraph : Colored(sheet, paragraph, color), text);
             made.Add(paragraph);
         }
-        foreach (var shape in Enumerable.Reverse(cell.Shapes))
-            made.Element(Text("p"))!.AddFirst(new XElement(shape));
+        foreach (var (shape, chart) in Enumerable.Reverse(cell.Shapes))
+            made.Element(Text("p"))!.AddFirst(Shape(sheet, print, shape, chart));
         return made;
     }
 
@@ -193,13 +194,19 @@ sealed partial class OdfReportWriter
     /// <summary>The master page of pages with a header and a footer: one for all that show the same there.</summary>
     string Master(Sheet sheet, OdfReportPage page)
     {
+        static string Said(object? value) => value switch
+        {
+            null => "", byte[] bytes => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)),
+            // A chart is another one where its rows have to be like something else.
+            (string Name, object? Value)[] links => string.Concat(links.Select(l => $"{l.Name}\u0004{Said(l.Value)}\u0005")), _ => OdfReportValues.Raw(value),
+        };
         var key = new StringBuilder();
         foreach (var print in page.Repeated.Prepend(page.Header).Append(page.Footer))
         {
             if (print == null)
                 key.Append('-');
             for (var i = 0; i < print?.Values.Length; i++)
-                key.Append(print.Looks?[i]).Append('\u0002').Append(print.Values[i] is byte[] bytes ? Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)) : print.Values[i] is { } value ? OdfReportValues.Raw(value) : "").Append('\u0001');
+                key.Append(print.Looks?[i]).Append('\u0002').Append(Said(print.Values[i])).Append('\u0001');
             key.Append('\u0003');
         }
         if (masters.TryGetValue(key.ToString(), out var name))

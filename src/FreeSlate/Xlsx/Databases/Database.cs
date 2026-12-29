@@ -160,8 +160,17 @@ public sealed class Database
 
     /// <summary>What statements are asked of.</summary>
     /// <param name="parameter">The values of the parameters they name; null for those <see cref="Parameters"/> has.</param>
-    internal OdfAsking Asking(Func<string, object?>? parameter) => Asking(Sources, said.IsFirebird ? OdfDialect.Firebird : said.IsCollated ? OdfDialect.Hsql : OdfDialect.HsqlPlain,
-        parameter ?? (name => Parameters.TryGetValue(name, out var value) ? value : null), book.Culture);
+    /// <param name="sources">What there is to ask; null for <see cref="Sources"/>.</param>
+    /// <param name="work">What the work is counted with as well; null for nothing.</param>
+    internal OdfAsking Asking(Func<string, object?>? parameter, Func<List<Source>>? sources = null, OdfAsking? work = null) => Asking(sources ?? Sources,
+        said.IsFirebird ? OdfDialect.Firebird : said.IsCollated ? OdfDialect.Hsql : OdfDialect.HsqlPlain, parameter ?? (name => Parameters.TryGetValue(name, out var value) ? value : null), book.Culture, work);
+
+    /// <summary>The tables, views and queries for several statements asked one after the other: each table is read when one asks for it, and no second time.</summary>
+    internal Func<List<Source>> Kept()
+    {
+        List<Source>? kept = null;
+        return () => kept ??= Sources().ConvertAll(s => s.Rows == null || new Lazy<DatabaseRows>(s.Rows) is not { } rows ? s : s with { Rows = () => rows.Value });
+    }
 
     /// <summary>The tables, views and queries there are, those that go before others of the same name first.</summary>
     List<Source> Sources()
@@ -177,7 +186,8 @@ public sealed class Database
 
     /// <summary>What statements are asked of.</summary>
     /// <param name="all">What there is, fetched when something is asked first; of several with one name the first counts.</param>
-    internal static OdfAsking Asking(Func<List<Source>> all, OdfDialect dialect, Func<string, object?> parameter, Culture culture)
+    /// <param name="work">What the work is counted with as well; null for nothing.</param>
+    internal static OdfAsking Asking(Func<List<Source>> all, OdfDialect dialect, Func<string, object?> parameter, Culture culture, OdfAsking? work = null)
     {
         var known = new Dictionary<string, DatabaseRows>(StringComparer.Ordinal);
         List<Source>? sources = null;
@@ -198,6 +208,6 @@ public sealed class Database
             }
             return null;
         }
-        return asking = new OdfAsking(Named, dialect, parameter, culture);
+        return asking = new OdfAsking(Named, dialect, parameter, culture) { Within = work };
     }
 }

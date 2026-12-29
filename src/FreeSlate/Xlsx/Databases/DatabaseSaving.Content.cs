@@ -577,17 +577,20 @@ sealed partial class DatabaseSaving
                 isContentChanged |= Followed(component.Element);
                 continue;
             }
-            var name = component.Folder + "content.xml";
-            if (files.ContainsKey(name) || package.TryRead(name) is not { Length: > 0 } bytes)
-                continue;
-            try
+            // The charts of a report lie in folders of its own, and each asks for its rows itself.
+            foreach (var name in package.Names.Where(n => n.StartsWith(component.Folder, StringComparison.Ordinal) && n.EndsWith("/content.xml", StringComparison.Ordinal)).ToList())
             {
-                if (OdfPackage.Xml(bytes).Root is { } root && Followed(root))
-                    files[name] = OdfPackageWriter.Bytes(root);
-            }
-            catch (System.Xml.XmlException)
-            {
-                // One that can not be read stays as it is.
+                if (files.ContainsKey(name) || package.TryRead(name) is not { Length: > 0 } bytes)
+                    continue;
+                try
+                {
+                    if (OdfPackage.Xml(bytes).Root is { } root && Followed(root))
+                        files[name] = OdfPackageWriter.Bytes(root);
+                }
+                catch (System.Xml.XmlException)
+                {
+                    // One that can not be read stays as it is.
+                }
             }
         }
     }

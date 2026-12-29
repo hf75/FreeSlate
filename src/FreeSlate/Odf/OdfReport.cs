@@ -28,6 +28,9 @@ sealed class OdfReportItem
     /// <summary>How a picture is put into its cell: "isotropic" fits into it, "anisotropic" fills it, others keep their size.</summary>
     public string? Scale { get; init; }
 
+    /// <summary>The chart it is; null for others.</summary>
+    public OdfReportChart? Chart { get; init; }
+
     /// <summary>What has to hold for it to be printed; null where nothing has to.</summary>
     public XElement? Condition { get; init; }
 
@@ -54,8 +57,8 @@ sealed class OdfReportCell
 
     public List<OdfReportItem> Items { get; } = [];
 
-    /// <summary>The shapes that hang on it: lines, boxes, charts.</summary>
-    public List<XElement> Shapes { get; } = [];
+    /// <summary>The shapes that hang on it, lines and boxes, and charts, each of which is an item of its section as well.</summary>
+    public List<(XElement Shape, OdfReportItem? Chart)> Shapes { get; } = [];
 }
 
 sealed record OdfReportRow(string? Style, List<OdfReportCell> Cells);
@@ -93,6 +96,8 @@ sealed class OdfReportSection
 
     /// <summary>What its cells show, by <see cref="OdfReportItem.Index"/>.</summary>
     public List<OdfReportItem> Items { get; } = [];
+
+    public bool HasChart => Items.Exists(i => i.Chart != null);
 }
 
 /// <summary>What keeps together on a page.</summary>
@@ -182,10 +187,15 @@ sealed class OdfReport
         string? Text(string name) => (string?)said.Attribute(Rpt + name) is { Length: > 0 } text ? text : null;
         var report = new OdfReport
         {
-            Content = content, Styles = styles, Command = Text("command") ?? "", IsStatement = Text("command-type") == "command", Filter = Text("filter"), IsSheet = Sheet(said),
+            Content = content, Styles = styles, Command = Text("command") ?? "", IsStatement = Text("command-type") is not ("table" or "query"), Filter = Text("filter"), IsSheet = Sheet(said),
             Title = (string?)said.Attribute(OdfNs.Office + "caption") is { Length: > 0 } title ? title : null,
         };
         report.Within(said, null, 0);
+        foreach (var section in report.Groups.SelectMany(g => new[] { g.Header, g.Footer }).Concat([report.Header, report.Footer, report.PageHeader, report.PageFooter, report.Detail]))
+        {
+            foreach (var item in section?.Items ?? [])
+                item.Chart?.Read(package, folder!);
+        }
         return report;
     }
 
@@ -296,14 +306,15 @@ sealed class OdfReport
         {
             if (e.Name.Namespace == OdfNs.Draw)
             {
-                made.Shapes.Add(e);
+                Hang(e, null);
                 continue;
             }
             if (e.Name.Namespace != Rpt || e.Name.LocalName is not ("fixed-content" or "formatted-text" or "image" or "sub-document"))
                 continue;
             if (e.Name.LocalName == "sub-document")
             {
-                made.Shapes.AddRange(e.Elements().Where(s => s.Name.Namespace == OdfNs.Draw));
+                foreach (var shape in e.Elements().Where(s => s.Name.Namespace == OdfNs.Draw))
+                    Hang(shape, e);
                 continue;
             }
             var said = e.Element(Rpt + "report-element");
@@ -331,15 +342,31 @@ sealed class OdfReport
             made.Items.Add(item);
         }
         return made;
+
+        void Hang(XElement shape, XElement? holder)
+        {
+            // A chart is printed whatever a condition says (measured).
+            var item = OdfReportChart.Of(shape, holder) is { } chart ? new OdfReportItem { Index = section.Items.Count, Chart = chart } : null;
+            if (item != null)
+                section.Items.Add(item);
+            made.Shapes.Add((shape, item));
+        }
     }
 
-    /// <summary>The text of a label, whose lines may be parted by line ends as they stand in the file. Blanks in a row are one, and none at the beginning.</summary>
+    /// <summary>
+    /// The text of a label, whose lines may be parted by line ends as they stand in the file. Blanks in a row are one, and none at the beginning. The numbers of
+    /// pages stand in labels as fields: the report designer makes that of a formula which does nothing but put them beside words.
+    /// </summary>
     static string Words(XElement paragraph)
     {
+        static bool IsPage(XElement? e) => e?.Name == OdfNs.Text + "page-number" || e?.Name == OdfNs.Text + "page-count";
         var made = new System.Text.StringBuilder();
         var isBlank = true;
         foreach (var node in paragraph.DescendantNodes())
         {
+            // What a number was when the report was stored is not the page's.
+            if (IsPage(node.Parent))
+                continue;
             if (node is XText text)
             {
                 foreach (var c in text.Value)
@@ -355,7 +382,7 @@ sealed class OdfReport
             {
                 made.Append(e.Name.LocalName switch
                 {
-                    "line-break" => "\n", "tab" => "\t", "s" => new string(' ', Math.Clamp((int?)OdfUnits.Whole((string?)e.Attribute(OdfNs.Text + "c")) ?? 1, 1, 1000)), _ => "",
+                    "line-break" => "\n", "tab" => "\t", "page-number" => OdfReportFormula.PageNumber.ToString(), "page-count" => OdfReportFormula.PageCount.ToString(), "s" => new string(' ', Math.Clamp((int?)OdfUnits.Whole((string?)e.Attribute(OdfNs.Text + "c")) ?? 1, 1, 1000)), _ => "",
                 });
                 isBlank = false;
             }

@@ -102,6 +102,9 @@ static class OdfReportValues
     }
 }
 
+/// <summary>The rows of a chart, given what they have to be like; null where there are none to ask for.</summary>
+delegate Xlsx.Databases.DatabaseRows? OdfReportAsk(OdfReportChart chart, IReadOnlyList<(string Name, object? Value)> links);
+
 /// <summary>
 /// Makes the document of a printed report, as LibreOffice's report builder does: a text whose sections are tables one below the other, with the headers
 /// and footers of the pages in those of its master pages; or a spreadsheet of one sheet.
@@ -120,6 +123,7 @@ sealed partial class OdfReportWriter
     readonly OdfReport report;
     readonly OdfReportRun run;
     readonly Culture culture;
+    readonly OdfReportAsk ask;
     readonly OdsStyles formats = new() { ByOthers = true };
 
     /// <summary>The automatic styles of the report by family and name, and its data styles.</summary>
@@ -128,9 +132,9 @@ sealed partial class OdfReportWriter
 
     readonly Dictionary<string, (NumberFormat? Format, string Kind)> known = new(StringComparer.Ordinal);
 
-    OdfReportWriter(OdfReport report, OdfReportRun run, Culture culture)
+    OdfReportWriter(OdfReport report, OdfReportRun run, Culture culture, OdfReportAsk ask)
     {
-        (this.report, this.run, this.culture) = (report, run, culture);
+        (this.report, this.run, this.culture, this.ask) = (report, run, culture, ask);
         formats.Read(report.Content, content: true);
         if (report.Styles != null)
             formats.Read(report.Styles, content: false);
@@ -314,6 +318,37 @@ sealed partial class OdfReportWriter
 
     int shapes;
 
+    // ---------------------------------------------------------------- charts
+
+    /// <summary>The most values the charts of a document have.</summary>
+    const long MaxPoints = 1_000_000;
+
+    readonly List<(string Folder, OdfReportChart Chart, XElement Content)> charts = [];
+    long points;
+
+    /// <summary>A shape as it is printed at one place: as the report has it, a chart with the rows it has there; null for a chart that has none to show or whose document is missing.</summary>
+    /// <exception cref="InvalidDataException">The charts have more values than a document holds.</exception>
+    XElement? Shape(Sheet sheet, OdfReportPrint print, XElement shape, OdfReportItem? item)
+    {
+        if (item?.Chart is not { } chart)
+            return new XElement(shape);
+        if (print.Values[item.Index] is not (string, object?)[] links)
+            return null;
+        // A chart that brings its numbers has nothing to ask for.
+        var rows = chart.IsAsking ? ask(chart, links) : null;
+        if ((points += 1 + (rows?.Rows.Count ?? 0) * (long)(rows?.Columns.Count ?? 0)) > MaxPoints)
+            throw new InvalidDataException("The charts of the report have more values than a document holds.");
+        if (chart.IsAsking && rows == null || chart.Filled(rows, culture) is not { } content)
+            return null;
+        var folder = $"Object {charts.Count + 1}";
+        charts.Add((folder, chart, content));
+        // It stands where it was put, on the section however high its rows are; of the looks of its frame nothing is printed (measured).
+        return chart.Framed("./" + folder, sheet.Add("graphic", "Report_chart", () => Made("graphic", "Report_chart", new XElement(Style("graphic-properties"), new XAttribute(Style("horizontal-pos"), "from-left"),
+            new XAttribute(Style("horizontal-rel"), "paragraph"), new XAttribute(Style("vertical-pos"), "from-top"), new XAttribute(Style("vertical-rel"), "paragraph"), new XAttribute(Style("wrap"), "run-through"),
+            new XAttribute(Style("run-through"), "foreground"), new XAttribute(Style("flow-with-text"), "false"), new XAttribute(Fo("padding"), "0cm"), new XAttribute(Fo("border"), "none"), new XAttribute(Draw("stroke"), "none"),
+            new XAttribute(Draw("fill"), "none")))));
+    }
+
     /// <summary>Puts the package of the document together.</summary>
     byte[] Package(string kind, XElement content, XElement styles, string? title)
     {
@@ -326,6 +361,15 @@ sealed partial class OdfReportWriter
             package.Add("meta.xml", Root("document-meta", new XElement(Office("meta"), new XElement(OdfNs.Dc + "title", title))));
         foreach (var (bytes, name, type) in pictures)
             package.Add(name, type, bytes);
+        foreach (var (folder, chart, inner) in charts)
+        {
+            package.Folder(folder + "/", OdfChartWriter.MediaType);
+            package.Add(folder + "/content.xml", inner);
+            if (chart.Styles != null)
+                package.Add(folder + "/styles.xml", chart.Styles);
+            foreach (var (name, type, bytes) in chart.Parts)
+                package.Add(folder + "/" + name, type, bytes);
+        }
         return package.ToArray();
     }
 

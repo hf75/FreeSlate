@@ -36,6 +36,9 @@ sealed class OdfAsking(Func<string, bool, DatabaseRows?> named, OdfDialect diale
     /// <summary>How deep statements ask others.</summary>
     public int Depth { get; set; }
 
+    /// <summary>What its work is counted with where it is one of many that are asked for the same thing; null for one that stands for itself.</summary>
+    public OdfAsking? Within { get; init; }
+
     long steps, held;
 
     /// <summary>Counts what is worked out, so that a statement that puts everything with everything ends.</summary>
@@ -44,6 +47,7 @@ sealed class OdfAsking(Func<string, bool, DatabaseRows?> named, OdfDialect diale
     {
         if ((steps += count) > 200_000_000)
             throw new FormatException("The statement puts too many rows together.");
+        Within?.Step(count);
     }
 
     /// <summary>Counts the values of rows that are made of others and kept, so that a statement does not take all the memory there is.</summary>
@@ -150,6 +154,7 @@ sealed partial class OdfStatement
         var kept = rows.Rows.Cast<object?[]>().ToList();
         if (!string.IsNullOrWhiteSpace(filter))
         {
+            asking.Step(kept.Count);
             var condition = Condition(filter);
             kept = kept.FindAll(r =>
             {

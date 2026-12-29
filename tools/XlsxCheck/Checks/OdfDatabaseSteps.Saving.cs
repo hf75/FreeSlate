@@ -52,8 +52,11 @@ public sealed partial class OdfDatabaseSteps
 
     static readonly string TradeReport = $"<?xml version=\"1.0\" encoding=\"UTF-8\"?><office:document-content {Names} office:version=\"1.3\"><office:body><office:report rpt:command-type=\"command\" rpt:command=\"SELECT * FROM &quot;People&quot; &quot;People&quot; ORDER BY &quot;People&quot;.&quot;ID&quot;\" office:caption=\"R\"/></office:body></office:document-content>";
 
-    /// <summary>The database with a form, a report, a program and settings.</summary>
-    static byte[] Trading(string script = Trade, string content = TradeContent) => Hsql(script, content, TradeStyles, ("forms/Obj11/content.xml", Encoding.UTF8.GetBytes(TradeForm)), ("reports/Obj11/content.xml", Encoding.UTF8.GetBytes(TradeReport)),
+    /// <summary>A chart of the report, which asks for its rows itself.</summary>
+    static readonly byte[] TradeChart = Drawn("rpt:command-type=\"table\" rpt:command=\"People\" rpt:filter=\"&quot;People&quot;.&quot;ID&quot; &lt; 9\"", "Name", "ID");
+
+    /// <summary>The database with a form, a report, a chart in it, a program and settings.</summary>
+    static byte[] Trading(string script = Trade, string content = TradeContent) => Hsql(script, content, TradeStyles, ("forms/Obj11/content.xml", Encoding.UTF8.GetBytes(TradeForm)), ("reports/Obj11/content.xml", Encoding.UTF8.GetBytes(TradeReport)), ("reports/Obj11/Object 1/content.xml", TradeChart),
         ("Basic/script-lc.xml", "<a>a program</a>"u8.ToArray()), ("settings.xml", "<b/>"u8.ToArray()), ("anything/else.bin", [1, 2, 3]));
 
     static Dictionary<string, byte[]> Files(byte[] package)
@@ -181,7 +184,7 @@ public sealed partial class OdfDatabaseSteps
     {
         var file = Trading();
         var named = Saved(file, b => On(b, "People").Name = "Staff");
-        Is("a sheet with another name is a table with another name", ("content.xml,database/script,forms/Obj11/content.xml,reports/Obj11/content.xml", "3|Bär|Ulm|~ / 4|O'Hara|~|0102FF"), (named.Files, named.Rows("Staff")));
+        Is("a sheet with another name is a table with another name", ("content.xml,database/script,forms/Obj11/content.xml,reports/Obj11/content.xml,reports/Obj11/Object 1/content.xml", "3|Bär|Ulm|~ / 4|O'Hara|~|0102FF"), (named.Files, named.Rows("Staff")));
         Is("which its index, its counter and its relation name", true, named.Script.Contains("+CREATE UNIQUE INDEX \"byName\" ON \"Staff\"(\"Name\")", StringComparison.Ordinal) && named.Script.Contains("+ALTER TABLE \"Staff\" ALTER COLUMN \"ID\" RESTART WITH 12", StringComparison.Ordinal)
             && named.Script.Contains("FOREIGN KEY(\"Who\") REFERENCES \"Staff\"(\"ID\") ON DELETE CASCADE)", StringComparison.Ordinal));
         Is("and queries", "SELECT \"Name\", \"P\".\"Town\" FROM \"Staff\" \"P\"", named.Again.Database!.Queries[0].Statement);
@@ -189,6 +192,7 @@ public sealed partial class OdfDatabaseSteps
         Is("and forms", ("Staff", "\"Staff\".\"ID\" > 1", "SELECT \"Name\" FROM \"Staff\", \"Orders\"", "Staff"), ((string?)form.Attribute(OdfNs.Form + "command"), (string?)form.Attribute(OdfNs.Form + "filter"),
             (string?)form.Elements().First().Attribute(OdfNs.Form + "list-source"), (string?)form.Elements().Last().Attribute(OdfNs.Form + "list-source")));
         Is("and reports", "SELECT * FROM \"Staff\" \"People\" ORDER BY \"People\".\"ID\"", (string?)named.Content("reports/Obj11/content.xml").Descendants(OdfNs.Office + "report").Single().Attribute(OdfNs.Report + "command"));
+        Is("and the charts in them", "Staff, \"Staff\".\"ID\" < 9", string.Join(", ", new[] { "command", "filter" }.Select(n => (string?)named.Content("reports/Obj11/Object 1/content.xml").Descendants(OdfNs.Office + "report").Single().Attribute(OdfNs.Report + n))));
         Is("and how it is shown", "Staff", (string?)named.Content().Descendants(OdfNs.Database + "table-representation").Single().Attribute(OdfNs.Database + "name"));
         var open = Workbook.Open(file);
         On(open, "People").Name = "Staff";
