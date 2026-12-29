@@ -169,7 +169,7 @@ static partial class PackageSignatures
             package.Relationships(part).Where(r => r.Type == Certificates && !r.External && package.Exists(r.Target)).Take(10).Select(r => package.ReadBytes(r.Target));
 
         /// <summary>Of the parts only what a signed object lists is signed.</summary>
-        protected override void Rest()
+        protected override void Rest(SignerCertificate? certificate)
         {
             foreach (var manifest in objects.SelectMany(o => o.All()).Where(e => e.Name == "Manifest" && e.Space == Dsig).Distinct().ToList())
             {

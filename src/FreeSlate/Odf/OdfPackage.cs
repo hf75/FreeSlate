@@ -53,6 +53,7 @@ sealed class OdfPackage : IDisposable
         try
         {
             var manifest = Xml(Read(ManifestName)).Root;
+            Named = OdfPackageWriter.For((string?)manifest?.Attribute(OdfNs.Manifest + "version"));
             foreach (var file in manifest?.Elements(OdfNs.Manifest + "file-entry") ?? [])
             {
                 if ((string?)file.Attribute(OdfNs.Manifest + "full-path") is not { } path)
@@ -211,6 +212,12 @@ sealed class OdfPackage : IDisposable
 
     public IEnumerable<string> Names => entries.Keys;
 
+    /// <summary>The version the manifest names; 1.2, which was the first to have one, where it names none.</summary>
+    public string Named { get; private set; } = OdfPackageWriter.For(null);
+
+    /// <summary>Whether an entry is enciphered.</summary>
+    public bool IsLocked(string name) => seals.ContainsKey(name);
+
     /// <summary>Whether the archive has two entries of one name: another program may read the other one.</summary>
     public bool Ambiguous => zip != null && zip.Entries.Count != entries.Count;
 
@@ -249,14 +256,29 @@ sealed class OdfPackage : IDisposable
     }
 
     /// <summary>An entry's bytes, unpacked within the bounds and opened with the password.</summary>
+    /// <exception cref="PasswordException">The password is a wrong one.</exception>
+    /// <exception cref="InvalidDataException">The entry is damaged, or too large.</exception>
     public byte[] Read(string name)
     {
         name = name.TrimStart('/');
+        var bytes = Stored(name);
+        if (keys == null || !seals.TryGetValue(name, out var seal))
+            return bytes;
+        if ((name == WholeName ? OdfCrypto.OpenWhole(seal, keys, bytes, MaxTotal) : OdfCrypto.Open(seal, keys, bytes, MaxEntry)) is { } opened)
+            return opened;
+        // A password that opens the content is the right one: then the entry is not as it was.
+        const string content = "content.xml";
+        throw name != content && seals.TryGetValue(content, out var main) && OdfCrypto.Open(main, keys, Stored(content), MaxEntry) != null
+            ? new InvalidDataException($"The encrypted entry {name} is damaged.") : new PasswordException("The password does not open the OpenDocument file.", wrongPassword: true);
+    }
+
+    /// <summary>An entry's bytes as the archive has them, unpacked within the bounds.</summary>
+    byte[] Stored(string name)
+    {
         if (!entries.TryGetValue(name, out var entry))
             throw new KeyNotFoundException($"The package has no entry {name}.");
         if (entry.Length > MaxEntry)
             throw new InvalidDataException($"The entry {name} is larger than a document's part may be.");
-        byte[] bytes;
         try
         {
             using var stream = entry.Open();
@@ -270,19 +292,12 @@ sealed class OdfPackage : IDisposable
                 if (buffer.Length > MaxEntry || unpacked > MaxTotal)
                     throw new InvalidDataException($"The entry {name} unpacks to more than a document's part may be.");
             }
-            bytes = buffer.ToArray();
+            return buffer.ToArray();
         }
         catch (Exception e) when (e is IOException or NotSupportedException)
         {
             throw new InvalidDataException($"The entry {name} cannot be unpacked.", e);
         }
-        if (keys == null || !seals.TryGetValue(name, out var seal))
-            return bytes;
-        if (name == WholeName)
-            return OdfCrypto.OpenWhole(seal, keys, bytes, MaxTotal) ?? throw Wrong();
-        return OdfCrypto.Open(seal, keys, bytes, MaxEntry) ?? throw Wrong();
-
-        static PasswordException Wrong() => new("The password does not open the OpenDocument file.", wrongPassword: true);
     }
 
     /// <summary>An entry's bytes, null where the package does not have it.</summary>
@@ -412,6 +427,35 @@ sealed class OdfPackage : IDisposable
                     Put(name, bytes, type.StartsWith("image/", StringComparison.Ordinal) && !type.Contains("svg", StringComparison.Ordinal) && !type.Contains("bmp", StringComparison.Ordinal), usual);
             }
             Put(ManifestName, OdfPackageWriter.Bytes(manifest), stored: false, late);
+        }
+        return buffer.ToArray();
+    }
+
+    /// <summary>
+    /// The archive once more with some entries put into it, or taken out: what the others hold stays to the letter, what is enciphered too,
+    /// and the manifest hears nothing of it.
+    /// </summary>
+    public byte[] With(IReadOnlyDictionary<string, byte[]?> changed)
+    {
+        using var buffer = new MemoryStream();
+        // An archive that .NET adds to where it lies loses the end of its last entry, where that has its sizes there: LibreOffice does not open it.
+        using (var again = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach (var (name, entry) in entries.Where(e => !changed.ContainsKey(e.Key)))
+                Put(name, Read(name), entry.CompressedLength == entry.Length, entry.LastWriteTime);
+            foreach (var (name, bytes) in changed)
+            {
+                if (bytes != null)
+                    Put(name, bytes, stored: false, new DateTimeOffset(1980, 1, 1, 0, 0, 0, TimeSpan.Zero));
+            }
+
+            void Put(string name, byte[] bytes, bool stored, DateTimeOffset time)
+            {
+                var entry = again.CreateEntry(name, stored ? CompressionLevel.NoCompression : CompressionLevel.Optimal);
+                entry.LastWriteTime = time;
+                using var stream = entry.Open();
+                stream.Write(bytes);
+            }
         }
         return buffer.ToArray();
     }

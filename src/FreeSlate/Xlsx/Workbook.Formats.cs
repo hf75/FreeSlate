@@ -92,6 +92,20 @@ namespace FreeSlate
             Saved = true;
         }
 
+        /// <summary>
+        /// Saves the workbook as a file of the kind its name says, encrypted and signed: only files of OpenDocument are signed
+        /// (.ods, .ots, .odb), not those that are one XML document (.fods).
+        /// </summary>
+        /// <exception cref="NotSupportedException">The name says a kind of file that is not signed, or one a workbook cannot be saved as (see <see cref="Save(string, string?)"/>).</exception>
+        /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none.</exception>
+        public void Save(string path, OpenDocumentSecurity security)
+        {
+            ArgumentNullException.ThrowIfNull(path);
+            var ending = Path.GetExtension(path).ToLowerInvariant();
+            File.WriteAllBytes(path, Odf.OdfWriter.Of(ending) is { } kind ? Odf.OdfSigner.Secured(security, kind.Flat, password => FileOf(ending, password)) : FileOf(ending, Odf.OdfSigner.Alone(security)));
+            Saved = true;
+        }
+
         /// <summary>The bytes of a file of the kind an ending says (".xlsx").</summary>
         internal byte[] FileOf(string ending, string? password) => ending switch
             {
@@ -129,6 +143,12 @@ namespace FreeSlate
             WorkbookFormat.OlderExcel => throw new NotSupportedException("The formats from before Excel 97 are read, not written; WorkbookFormat.Excel97 is the one Excel 97 to 2003 write."),
             _ => throw new ArgumentOutOfRangeException(nameof(format)),
         };
+
+        /// <summary>The workbook as the bytes of a file of a kind, encrypted and signed; only OpenDocument is signed.</summary>
+        /// <exception cref="NotSupportedException">A file of Excel's is to be signed, or a password for a database.</exception>
+        /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none.</exception>
+        public byte[] ToArray(WorkbookFormat format, OpenDocumentSecurity security) =>
+            format is WorkbookFormat.OpenDocument or WorkbookFormat.Database ? Odf.OdfSigner.Secured(security, false, password => ToArray(format, password)) : ToArray(format, Odf.OdfSigner.Alone(security));
 
         static byte[] Encrypted(byte[] file, string? password) => string.IsNullOrEmpty(password) ? file : OfficeCrypto.Encrypt(file, password);
 

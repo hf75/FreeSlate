@@ -118,8 +118,11 @@ static class OdfSignatures
                 changed.Add($"{name} was changed.");
         }
 
-        protected override void Rest()
+        protected override void Rest(SignerCertificate? certificate)
         {
+            // Else somebody could put another certificate with the same key beside the signature (XAdES; measured).
+            if (certificate != null && Digested(objects.SelectMany(o => o.All())) is { } said && !Is(certificate, said))
+                changed.Add("The signature says that it was made with another certificate.");
             var all = signed.ToHashSet(StringComparer.Ordinal);
             // The first ones say it: an archive may have a hundred thousand.
             foreach (var name in names.Where(n => Counts(n, Scope) && !all.Contains(n)).Take(100))

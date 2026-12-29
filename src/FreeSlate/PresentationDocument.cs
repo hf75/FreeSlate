@@ -592,13 +592,22 @@ public sealed partial class PresentationDocument : IEditableDocument
 
     /// <summary>Saves the presentation as a file of the kind its name says, encrypted with a password, which is asked for on opening; null or empty for none.</summary>
     /// <exception cref="NotSupportedException">The name says a text or a spreadsheet of OpenDocument, one object of a presentation that holds more, or one XML file with a password.</exception>
-    public void Save(string target, string? password)
+    public void Save(string target, string? password) => Save(target, new OpenDocumentSecurity { Password = password });
+
+    /// <summary>
+    /// Saves the presentation as a file of the kind its name says, encrypted and signed: only files of OpenDocument are signed, not those
+    /// that are one XML document (.fodp, .fodg).
+    /// </summary>
+    /// <exception cref="NotSupportedException">The name says a kind of file that is not signed, or one the presentation cannot be saved as (see <see cref="Save(string, string?)"/>).</exception>
+    /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none.</exception>
+    public void Save(string target, OpenDocumentSecurity security)
     {
         target = Path.GetFullPath(target);
         var directory = Path.GetDirectoryName(target)!;
         Directory.CreateDirectory(directory);
         var temporary = Path.Combine(directory, $"~{Path.GetFileName(target)}.{Guid.NewGuid():N}.tmp");
-        var other = Odf.OdfWriter.Of(Path.GetExtension(target)) is { } kind ? Written(kind.Kind, kind.Template, kind.Flat, password) : string.IsNullOrEmpty(password) ? null : ToArray(PresentationFormat.OpenXml, password);
+        var other = Odf.OdfWriter.Of(Path.GetExtension(target)) is { } kind ? Odf.OdfSigner.Secured(security, kind.Flat, password => Written(kind.Kind, kind.Template, kind.Flat, password))
+            : string.IsNullOrEmpty(Odf.OdfSigner.Alone(security)) ? null : ToArray(PresentationFormat.OpenXml, security.Password);
         using (var stream = File.Create(temporary))
         {
             if (other != null)
@@ -629,6 +638,12 @@ public sealed partial class PresentationDocument : IEditableDocument
                 throw new ArgumentOutOfRangeException(nameof(format));
         }
     }
+
+    /// <summary>The presentation as the bytes of a file of a kind, encrypted and signed; only OpenDocument is signed.</summary>
+    /// <exception cref="NotSupportedException">A file of Office Open XML is to be signed.</exception>
+    /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none.</exception>
+    public byte[] ToArray(PresentationFormat format, OpenDocumentSecurity security) =>
+        format is PresentationFormat.OpenDocument or PresentationFormat.OpenDocumentDrawing ? Odf.OdfSigner.Secured(security, false, password => ToArray(format, password)) : ToArray(format, Odf.OdfSigner.Alone(security));
 
     /// <summary>The presentation as it reads now in OpenDocument.</summary>
     byte[] Written(Odf.OdfKind kind, bool template, bool flat, string? password)

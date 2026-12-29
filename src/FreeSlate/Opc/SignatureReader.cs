@@ -68,11 +68,7 @@ abstract class SignatureReader(SignatureTrust trust)
             Take(value.Text);
         others = all;
         // The signer's is the one the signature names by its digest where there are several.
-        if (own == 0)
-            return null;
-        if (Digested(root) is var (hash, digest) && all.Take(own).FirstOrDefault(c => SignerCertificate.Hash(hash, c.Bytes.ToArray()).AsSpan().SequenceEqual(digest)) is { } meant)
-            return meant;
-        return Usual(root, all[..own]);
+        return own == 0 ? null : Digested(root.All()) is { } said && all.Take(own).FirstOrDefault(c => Is(c, said)) is { } meant ? meant : Usual(root, all[..own]);
 
         void Take(string text)
         {
@@ -90,12 +86,14 @@ abstract class SignatureReader(SignatureTrust trust)
     /// <summary>The signer's certificate among several where the signature does not name it by its digest: the first.</summary>
     protected virtual SignerCertificate Usual(SignedElement root, List<SignerCertificate> own) => own[0];
 
-    /// <summary>The digest by which the signature names its certificate (XAdES, SigningCertificate); null where it names none, or in a way that is not known.</summary>
-    protected static (string Hash, byte[] Digest)? Digested(SignedElement root)
+    /// <summary>The digest by which some of a signature's elements name its certificate (XAdES, SigningCertificate); null where they name none, or in a way that is not known.</summary>
+    protected static (string Hash, byte[] Digest)? Digested(IEnumerable<SignedElement> elements)
     {
-        var named = root.All().FirstOrDefault(e => e.Name is "SigningCertificate" or "SigningCertificateV2")?.Elements.FirstOrDefault()?.Elements.FirstOrDefault(e => e.Name == "CertDigest");
+        var named = elements.FirstOrDefault(e => e.Name is "SigningCertificate" or "SigningCertificateV2")?.Elements.FirstOrDefault()?.Elements.FirstOrDefault(e => e.Name == "CertDigest");
         return named?.Child("DigestMethod", Dsig)?["Algorithm"] is { } method && Hash(method) is { } hash && Bytes(named.Child("DigestValue", Dsig)?.Text) is { } digest ? (hash, digest) : null;
     }
+
+    protected static bool Is(SignerCertificate certificate, (string Hash, byte[] Digest) said) => SignerCertificate.Hash(said.Hash, certificate.Bytes.ToArray()).AsSpan().SequenceEqual(said.Digest);
 
     /// <summary>The signed information: that the signer's key signed it, and that all it names is as it says.</summary>
     void Info(SignedElement root, SignerCertificate? certificate)
@@ -118,11 +116,11 @@ abstract class SignatureReader(SignatureTrust trust)
             if (Check(reference) is { } element)
                 objects.Add(element);
         }
-        Rest();
+        Rest(certificate);
     }
 
     /// <summary>What is to be checked beyond what the signed information names: what its objects name, and that all is signed that has to be.</summary>
-    protected abstract void Rest();
+    protected abstract void Rest(SignerCertificate? certificate);
 
     /// <summary>Holds what a reference names against its digest; the element, where it names one of the signature.</summary>
     protected SignedElement? Check(SignedElement reference)

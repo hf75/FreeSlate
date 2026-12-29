@@ -228,6 +228,17 @@ public sealed class SignerCertificate
     /// <summary>Whether the key is one on a curve.</summary>
     internal bool IsCurve => key.Id == Curve;
 
+    /// <summary>The digest that fits the size of the key, which signatures are made with: SHA256, SHA384 or SHA512.</summary>
+    internal string Strength
+    {
+        get
+        {
+            if (!IsCurve || key.Parameters == null || new AsnReader(key.Parameters, AsnEncodingRules.DER) is var named && !named.PeekTag().HasSameClassAndValue(Asn1Tag.ObjectIdentifier))
+                return "SHA256";
+            return Org.BouncyCastle.Asn1.X9.ECNamedCurveTable.GetByOid(new DerObjectIdentifier(named.ReadObjectIdentifier()))?.Curve.FieldSize switch { > 384 => "SHA512", > 256 => "SHA384", _ => "SHA256" };
+        }
+    }
+
     static IDigest Digest(string hash) => hash switch
     {
         "SHA1" => new Sha1Digest(), "SHA384" => new Sha384Digest(), "SHA512" => new Sha512Digest(), _ => new Sha256Digest(),
