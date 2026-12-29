@@ -221,16 +221,17 @@ sealed partial class OdfWords
         result.Add(new XElement(W + "lvlText", Val(text)));
         if (picture != null)
             result.Add(Said("lvlPicBulletId", picture));
-        // The older way sets the text so far from the label's start at least, and from its end: as Word 6 did.
-        var old = !byOffice && !document.Ours && level.Margin == null && side == "left" && (level.Width > 0 || after == "space") && (text.Length > 0 || picture != null);
-        if (old)
+        // The older way sets the text so far from the label's start at least, and from its end: as Word 6 did. A label that is not at
+        // the box's left stays within it all the same, which Word has no words for.
+        var boxed = !byOffice && !document.Ours && level.Margin == null && (text.Length > 0 || picture != null);
+        var gap = Twips(OdfUnits.Points((string?)element.Element(Style("list-level-properties"))?.Attribute(Text("min-label-distance"))) ?? 0);
+        if (boxed && side == "left" && (level.Width > 0 || after == "space"))
         {
             result.Element(W + "suff")!.SetAttributeValue(W + "val", "tab");
-            result.Add(new XElement(W + "legacy", new XAttribute(W + "legacy", 1), new XAttribute(W + "legacySpace", Twips(OdfUnits.Points((string?)element.Element(Style("list-level-properties"))?.Attribute(Text("min-label-distance"))) ?? 0)),
-                new XAttribute(W + "legacyIndent", Twips(level.Width))));
+            result.Add(new XElement(W + "legacy", new XAttribute(W + "legacy", 1), new XAttribute(W + "legacySpace", gap), new XAttribute(W + "legacyIndent", Twips(level.Width))));
         }
-        result.Add(Said("lvlJc", side));
-        numbering.Indents[index] = Indent((left, 0, -hanging));
+        result.Add(new XElement(W + "lvlJc", Val(side), boxed ? [new XAttribute(Docx.Wml.Own + "width", Twips(level.Width)), new XAttribute(Docx.Wml.Own + "distance", gap)] : Array.Empty<XAttribute>()));
+        numbering.Indents[index] = Indent(new Edges(left, 0, -hanging) { Stops = level.Margin == null && tabsFromIndent && !document.Ours ? 0 : null });
         var lines = new XElement(W + "pPr");
         if (level.Margin != null && after == "tab" && OdfUnits.Points((string?)element.Descendants(Style("list-level-label-alignment")).FirstOrDefault()?.Attribute(Text("list-tab-stop-position"))) is { } stop
             && !((byOffice || document.Ours) && hanging > 0 && Math.Abs(stop - left) < 0.06))
@@ -253,6 +254,7 @@ sealed partial class OdfWords
                 if (letters.Element(W + name) is { } said && (double?)said.Attribute(W + "val") is { } half)
                 {
                     said.SetAttributeValue(W + "val", Whole(Math.Max(2, half * scale)));
+                    said.Attribute(Docx.Wml.Own + "points")?.Remove();
                     // The sign makes its line no higher than the font it was meant in.
                     if (name == "sz" && !byOffice && !document.Ours)
                     {
@@ -278,10 +280,11 @@ sealed partial class OdfWords
     }
 
     /// <summary>Where a level's text and label stand: the text's indent, how far before it the label does, to which side it is set there, and what follows it.</summary>
-    static (double Left, double Hanging, string Side, string After) Stand(ListLevel level)
+    (double Left, double Hanging, string Side, string After) Stand(ListLevel level)
     {
         var properties = level.Element.Element(Style("list-level-properties"));
-        var side = (string?)properties?.Attribute(Fo("text-align")) switch { "end" or "right" => "right", "center" => "center", _ => "left" };
+        // Only the end is read, not the right (measured with LibreOffice).
+        var side = (string?)properties?.Attribute(Fo("text-align")) switch { "end" => "right", "right" when byOffice => "right", "center" => "center", _ => "left" };
         if (level.Margin is { } margin)
         {
             var alignment = properties!.Element(Style("list-level-label-alignment"))!;
@@ -396,7 +399,7 @@ sealed partial class OdfWords
 
     /// <summary>The indents of a paragraph in a list: the level's, or its own where it says some.</summary>
     /// <param name="labelled">Whether it has the item's label: the later paragraphs of an item have none.</param>
-    (double Left, double Right, double First) Indents(OdfStyle? style, OdfLook p, ListLevel level, bool labelled)
+    Edges Indents(OdfStyle? style, OdfLook p, ListLevel level, bool labelled)
     {
         var (listLeft, hanging, _, _) = Stand(level);
         var (left, right, first) = ((OdfUnits.Points(p[Fo("margin-left")]) ?? 0) + Beside(p, "left"), (OdfUnits.Points(p[Fo("margin-right")]) ?? 0) + Beside(p, "right"), OdfUnits.Points(p[Fo("text-indent")]) ?? 0);
@@ -412,8 +415,11 @@ sealed partial class OdfWords
         }
         else
         {
-            first = labelled ? (document.Setting("IgnoreFirstLineIndentInNumbering") == "true" ? 0 : first) - hanging : 0;
-            return Within(p, (OdfUnits.Points(p[Fo("margin-left")]) ?? 0) + listLeft, OdfUnits.Points(p[Fo("margin-right")]) ?? 0, first);
+            // Files that say how they are laid out but not this are as old as that, and go without the indent of the first line.
+            first = labelled ? (document.Setting("IgnoreFirstLineIndentInNumbering") is { } ignored ? ignored == "true" : document.Configured) ? -hanging : first - hanging : 0;
+            var own = OdfUnits.Points(p[Fo("margin-left")]) ?? 0;
+            // The tab stops count from the paragraph's own indent, without the list's (measured with LibreOffice).
+            return Within(p, own + listLeft, OdfUnits.Points(p[Fo("margin-right")]) ?? 0, first) with { Stops = tabsFromIndent && !document.Ours ? own : null };
         }
         return (left, right, first);
     }
@@ -427,7 +433,11 @@ sealed partial class OdfWords
     }
 
     /// <summary>The numbers of one story, as OpenDocument means them and as Word comes to them.</summary>
-    sealed class Counter(OdfWords words)
+    /// <param name="apart">
+    /// Whether the numbers stand apart from those of the text around: in the frames of other programs' files. Their numberings are then
+    /// ones of their own, so that they are right whether the frames are counted with the text around them or after it.
+    /// </param>
+    sealed class Counter(OdfWords words, bool apart = false)
     {
         readonly Dictionary<Numbering, Counted> counted = [];
         readonly Dictionary<Numbering, Numbering> copies = [];
@@ -439,7 +449,15 @@ sealed partial class OdfWords
             while (copies.TryGetValue(numbering, out var copy))
                 numbering = copy;
             if (!counted.TryGetValue(numbering, out var state))
+            {
+                if (apart && numbering.Counts.Contains(true))
+                {
+                    var own = words.Copy(numbering, -1, []);
+                    copies[numbering] = own;
+                    numbering = own;
+                }
                 counted[numbering] = state = new Counted(numbering.Num);
+            }
             for (var k = 0; k < level; k++)
             {
                 if ((numbering.Shows[level] & 1 << k) == 0 || (state.Used[k] ? state.Values[k] : numbering.Starts[k]) == wanted[k])

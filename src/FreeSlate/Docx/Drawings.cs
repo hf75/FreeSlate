@@ -41,6 +41,19 @@ public sealed record DrawingInline(XElement Drawing, string Part, RunFormat Form
     /// a field of its own (EMBED): before Word 2013 the paragraph mark after one wider than its line goes to the next.
     /// </summary>
     public bool InField { get; init; }
+
+    /// <summary>
+    /// How far an OpenDocument text raises the drawing's foot above the baseline, in points, where it says so more exactly than the run's
+    /// w:position can (see <see cref="Wml.Own"/>): so many, less a share of its height, which a box as high as its text has only once it
+    /// is laid out.
+    /// </summary>
+    public double? Raised => Xml.OwnNumber("raise") is { } raise ? raise - (Xml.OwnNumber("sinks") ?? 0) * Box.Height : null;
+
+    /// <summary>
+    /// What of the letters in its line an OpenDocument text lets the drawing stand at: "top", "middle" or "bottom"; null for one that
+    /// stands on the baseline or by its distance from it.
+    /// </summary>
+    public string? At => (string?)Xml?.Attribute(Wml.Own + "at");
 }
 
 /// <summary>A floating drawing anchored at its run (w:drawing/wp:anchor, catalog: drawing.anchor); it takes no room in the line.</summary>

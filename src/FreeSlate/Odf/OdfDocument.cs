@@ -108,7 +108,20 @@ sealed class OdfDocument
             "database" => OdfKind.Database,
             _ => OdfKind.Unknown,
         };
+        Styles.Shares = SharesOf(Generator, Body);
+        // A package whose element for master pages is empty has none, a file of one piece has them with the element alone (measured with LibreOffice).
+        if (Kind is OdfKind.Text or OdfKind.Master && !ByOffice && !Ours && package != null && folder.Length == 0)
+            Styles.Linked = LinkedBy(Roots, package.Flat);
     }
+
+    /// <summary>Whether the common styles of a text of another program stand on each other: they do in one that has page styles.</summary>
+    /// <param name="flat">Whether the file is of one piece.</param>
+    public static bool LinkedBy(IEnumerable<XElement> roots, bool flat) => roots.Any(r => r.Element(OdfNs.Office + "master-styles") is { } masters && (flat || masters.HasElements));
+
+    /// <summary>Which sizes and margins in percent count in a file, by the program that wrote it and by what it holds.</summary>
+    public static OdfShares SharesOf(string generator, XElement body) =>
+        generator.StartsWith("MicrosoftOffice", StringComparison.Ordinal) || generator.StartsWith(OdfOutput.Generator, StringComparison.Ordinal) ? OdfShares.All
+        : body.Name.LocalName switch { "text" => OdfShares.OfNamed, "presentation" or "drawing" => OdfShares.None, _ => OdfShares.All };
 
     /// <summary>LibreOffice has names of its own for what the standard has at other places only: a table within a shape, the header of a first page.</summary>
     static void Settle(XElement root)

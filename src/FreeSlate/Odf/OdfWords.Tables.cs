@@ -69,6 +69,8 @@ sealed partial class OdfWords
             var look = style != null ? styles.Look(style, "table") : styles.DefaultLook("table", "table");
             var broken = floats != null ? begins : Break(style, look, place);
             if (floats == null)
+                place = Now(place);
+            if (floats == null)
                 breaks = null;
             var nested = (string?)table.Attribute(OdfNs.Table + "is-sub-table") == "true";
 
@@ -136,8 +138,8 @@ sealed partial class OdfWords
                 result.Add(made);
                 first = false;
             }
-            if (!words.byOffice && !nested && properties.Element(W + "tblCellSpacing")?.Attribute(W + "w") is not { Value: not "0" })
-                Settle(result, apart);
+            if (!words.byOffice && !(nested && words.document.Ours) && properties.Element(W + "tblCellSpacing")?.Attribute(W + "w") is not { Value: not "0" })
+                Settle(result, apart, nested);
             if (words.older && !place.Celled && side == null)
                 Older(result);
             page += table.Descendants(Text("soft-page-break")).Count();
@@ -190,7 +192,8 @@ sealed partial class OdfWords
         /// margin of the one below, heights count without the margins, and a table's first line begins at its edge.
         /// </summary>
         /// <param name="apart">Whether every cell has a frame of its own, whose lines take their whole room.</param>
-        static void Settle(XElement table, bool apart)
+        /// <param name="nested">Whether the table fills a cell, which takes the lines round it (see <see cref="Outward"/>).</param>
+        static void Settle(XElement table, bool apart, bool nested)
         {
             static double Said(XElement? e, string name) => OdfUnits.Number((string?)e?.Attribute(W + name)) ?? 0;
             static XElement Margin(XElement cell, string side) => cell.Element(W + "tcPr")!.Element(W + "tcMar")!.Element(W + side)!;
@@ -246,7 +249,7 @@ sealed partial class OdfWords
                 (above, first) = (below, false);
             }
             // The middle of the first line stands on the table's edge.
-            if (!apart && table.Element(W + "tblPr")!.Element(W + "tblInd")?.Attribute(W + "w") is { } indent
+            if (!apart && !nested && table.Element(W + "tblPr")!.Element(W + "tblInd")?.Attribute(W + "w") is { } indent
                 && FreeSlate.Docx.BorderLine.Read(table.Elements(W + "tr").FirstOrDefault()?.Element(W + "tc")?.Element(W + "tcPr")!.Element(W + "tcBorders")?.Element(W + "left")) is { Visible: true } left0)
                 indent.Value = Twips(Said(indent.Parent, "w") / 20 - left0.Total / 2);
         }
@@ -382,7 +385,8 @@ sealed partial class OdfWords
             var direction = (look[OdfNs.Loext + "writing-mode"] ?? look[Style("writing-mode")]) switch { "tb-rl" or "tb" => "tbRl", "bt-lr" => "btLr", "tb-lr" => "tbLrV", _ => null };
             var properties = new XElement(W + "tcPr", new XElement(W + "tcW", new XAttribute(W + "w", width), new XAttribute(W + "type", "dxa")),
                 span > 1 ? Said("gridSpan", span.ToString(CultureInfo.InvariantCulture)) : null, down > 1 ? Said("vMerge", "restart") : null, borders.HasElements ? borders : null,
-                (words.Ground(look) ?? ground) is { } color ? Shading(color) : null,
+                // What a section has behind its text is behind its tables too.
+                (words.Ground(look) ?? ground ?? (words.byOffice || words.document.Ours ? null : place.Ground)) is { } color ? Shading(color) : null,
                 new XElement(W + "tcMar", new[] { "top", "left", "bottom", "right" }.Select(s => new XElement(W + s, new XAttribute(W + "w", Twips(Room(s))), new XAttribute(W + "type", "dxa")))),
                 direction != null ? Said("textDirection", direction) : null,
                 look[Style("vertical-align")] switch { "middle" => Said("vAlign", "center"), "bottom" => Said("vAlign", "bottom"), _ => null });
@@ -390,7 +394,7 @@ sealed partial class OdfWords
             var inner = Within(place with
             {
                 Holders = place.Holders.Push(row.Parent?.Name == OdfNs.Table + "table-header-rows" ? "table-header()" : "table()"),
-                Width = Math.Max(5, width / 20.0 - Room("left") - Room("right") - (words.byOffice ? (Line("left") + Line("right")) / 2 : 0)), Left = 0, Right = 0, Area = null, Columned = false, Flows = false, Celled = true, Ground = null, Hidden = place.Hidden || hidden, Backwards = Runs(look) ?? place.Backwards,
+                Width = Math.Max(5, width / 20.0 - Room("left") - Room("right") - (words.byOffice ? (Line("left") + Line("right")) / 2 : 0)), Left = 0, Right = 0, Area = null, Columned = false, Flows = false, Celled = true, Rim = (Room("left"), Room("right")), Ground = null, Hidden = place.Hidden || hidden, Backwards = Runs(look) ?? place.Backwards,
             });
             inner.gone = gone;
             var content = cell.Elements().Any(e => e.Name.Namespace == OdfNs.Text && e.Name.LocalName is not "soft-page-break" || e.Name == OdfNs.Table + "table") ? cell : new XElement(cell.Name, cell.Elements(), new XElement(Text("p")));
@@ -409,8 +413,51 @@ sealed partial class OdfWords
             }
             // What lies below the text of a cell at its foot counts here, as it does there.
             var result = OdfMarks.Hand(cell, new XElement(W + "tc", properties, inner.Result));
-            result.AddAnnotation(new Around(Line("top"), Line("left"), Line("bottom"), Line("right")));
+            var around = new Around(Line("top"), Line("left"), Line("bottom"), Line("right"));
+            result.AddAnnotation(nested && !words.byOffice && !words.document.Ours && inner.Result.Find(e => e.Name == W + "tbl") is { } filling ? Outward(filling, properties, around) : around);
             return result;
         }
+
+        /// <summary>
+        /// A table that fills a cell as if its rows and columns were the outer table's (table:is-sub-table): the cell has no margins of its
+        /// own, whatever the others of its row have, and takes the lines round the table where it has none (measured with LibreOffice).
+        /// </summary>
+        /// <returns>How wide the cell's lines are now.</returns>
+        static Around Outward(XElement table, XElement properties, Around around)
+        {
+            properties.SetAttributeValue(Wml.Own + "alone", 1);
+            var rows = table.Elements(W + "tr").ToList();
+            double Take(string side, IEnumerable<XElement?> cells, double wide)
+            {
+                XElement? widest = null;
+                foreach (var cell in cells.OfType<XElement>())
+                {
+                    if (cell.Element(W + "tcPr")?.Element(W + "tcBorders") is not { } borders || borders.Element(W + side) is not { } line)
+                        continue;
+                    if (wide > 0 || widest == null || (FreeSlate.Docx.BorderLine.Read(line)?.Total ?? 0) > (FreeSlate.Docx.BorderLine.Read(widest)?.Total ?? 0))
+                        widest = line;
+                    line.Remove();
+                    if (!borders.HasElements)
+                        borders.Remove();
+                }
+                if (wide > 0 || widest == null)
+                    return wide;
+                var own = properties.Element(W + "tcBorders");
+                if (own == null)
+                {
+                    properties.Add(own = new XElement(W + "tcBorders"));
+                    Order(properties, CellOrder);
+                }
+                own.Elements(W + side).Remove();
+                own.Add(widest);
+                Order(own, SideOrder);
+                return FreeSlate.Docx.BorderLine.Read(widest)?.Total ?? 0;
+            }
+            return new(Take("top", rows.FirstOrDefault()?.Elements(W + "tc") ?? [], around.Top), Take("left", rows.Select(r => r.Elements(W + "tc").FirstOrDefault()), around.Left),
+                Take("bottom", rows.LastOrDefault()?.Elements(W + "tc") ?? [], around.Bottom), Take("right", rows.Select(r => r.Elements(W + "tc").LastOrDefault()), around.Right));
+        }
+
+        static readonly string[] CellOrder = ["cnfStyle", "tcW", "gridSpan", "hMerge", "vMerge", "tcBorders", "shd", "noWrap", "tcMar", "textDirection", "tcFitText", "vAlign", "hideMark"];
+        static readonly string[] SideOrder = ["top", "start", "left", "bottom", "end", "right", "insideH", "insideV", "tl2br", "tr2bl"];
     }
 }

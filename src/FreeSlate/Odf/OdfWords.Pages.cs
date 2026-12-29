@@ -28,6 +28,12 @@ sealed partial class OdfWords
 
     readonly Dictionary<XElement, Page> pages = [];
 
+    /// <summary>The largest page Word has, 22 inches; other programs have larger ones (measured with LibreOffice up to 7 m), which have their size beside it.</summary>
+    const double WordsLargestPage = 1584;
+
+    /// <summary>The largest page read, 10 m, so that a file cannot ask for any size at all.</summary>
+    const double LargestPage = 28800;
+
     static XElement? Area(XElement master, string kind) => master.Element(Style(kind)) is { } area && (string?)area.Attribute(Style("display")) != "false" ? area
         : master.Element(OdfNs.Loext + kind) is { } other && (string?)other.Attribute(Style("display")) != "false" ? other : null;
 
@@ -56,7 +62,7 @@ sealed partial class OdfWords
             else
                 (bottom, fixedBottom) = (bottom + room, fix);
         }
-        return pages[master] = new Page(Math.Clamp(width, 8, 1584), Math.Clamp(height, 8, 1584), Edge("left"), Edge("right"), top, bottom, above, below, fixedTop, fixedBottom);
+        return pages[master] = new Page(Math.Clamp(width, 8, LargestPage), Math.Clamp(height, 8, LargestPage), Edge("left"), Edge("right"), top, bottom, above, below, fixedTop, fixedBottom);
     }
 
     /// <summary>A section of the text: which page style it begins with, how, and in which columns its text runs.</summary>
@@ -99,19 +105,41 @@ sealed partial class OdfWords
         return next != master && PageOf(master) is var a && PageOf(next) is var b && !Alike(a, b) && !(Next(next) == master && Mirrors(a, b));
     }
 
+    /// <summary>
+    /// The master page a text begins with that names none: the one called "Standard". Where there is none it has plain pages in
+    /// LibreOffice, without a header (measured with own files); the texts of Word begin with their first.
+    /// </summary>
+    XElement? FirstPage => styles.MasterPage("Standard") ?? (byOffice || document.Ours ? styles.MasterPages.FirstOrDefault() : null);
+
     /// <summary>The body with its sections, each one's properties in its last paragraph and the last one's at the end.</summary>
     List<XElement> Flow(XElement body)
     {
-        var usual = styles.MasterPage("Standard") ?? styles.MasterPages.FirstOrDefault();
+        var usual = FirstPage;
         sections.Add(new Section { Master = usual });
         var page = PageOf(usual);
         var story = new Story(this, new Place { Part = Main, Width = page.Width - page.Left - page.Right, Flows = true });
         story.Walk(body);
         story.Finish();
         story.Result.Add(sections[^1].Properties);
-        FinishSections();
+        if (endnotes.Count == 0 || !EndnotesApart)
+            FinishSections();
+        else
+        {
+            // The section their pages are of is none of the text: the last one of the text names it.
+            var (last, apart) = (sections[^1], new Section { Master = EndnotePage });
+            sections.Add(apart);
+            FinishSections();
+            sections.Remove(apart);
+            last.Properties.Add(new XElement(Wml.Own + "endnotes", apart.Properties));
+        }
         return story.Result;
     }
+
+    /// <summary>Whether endnotes stand on pages of their own behind the text, as LibreOffice sets them where the settings do not say that they follow it (measured).</summary>
+    bool EndnotesApart => !byOffice && !document.Ours && document.Setting("ContinuousEndnotes") != "true";
+
+    /// <summary>The page style of the endnotes' own pages: the one their configuration names, else the one called "Endnote"; null for plain pages (measured with LibreOffice).</summary>
+    XElement? EndnotePage => styles.MasterPage((string?)Notes("endnote")?.Attribute(Text("master-page-name"))) ?? styles.MasterPage("Endnote");
 
     /// <summary>Ends the section the text stands in and begins another one.</summary>
     /// <param name="any">Whether anything stands in the section yet: else it is itself another one.</param>
@@ -204,7 +232,9 @@ sealed partial class OdfWords
             if (section.Type != "nextPage" || i > 0)
                 properties.Add(Said("type", section.Type == "nextPage" ? PageUsage(first) switch { "left" => "evenPage", "right" => "oddPage", _ => "nextPage" } : section.Type));
             var look = PageLook(first);
-            properties.Add(new XElement(W + "pgSz", new XAttribute(W + "w", Twips(page.Width)), new XAttribute(W + "h", Twips(page.Height)), page.Width > page.Height ? new XAttribute(W + "orient", "landscape") : null));
+            properties.Add(new XElement(W + "pgSz", new XAttribute(W + "w", Twips(Math.Min(page.Width, WordsLargestPage))), new XAttribute(W + "h", Twips(Math.Min(page.Height, WordsLargestPage))),
+                page.Width > page.Height ? new XAttribute(W + "orient", "landscape") : null,
+                page.Width > WordsLargestPage ? new XAttribute(Wml.Own + "w", OdfUnits.Text(page.Width)) : null, page.Height > WordsLargestPage ? new XAttribute(Wml.Own + "h", OdfUnits.Text(page.Height)) : null));
             // With mirrored margins left is the inner one, which a page style made for left pages has at its right.
             var (left, right) = mirrored && (PageUsage(first) == "left" || even != odd && first == even && Mirrors(evenPage, oddPage)) ? (page.Right, page.Left) : (page.Left, page.Right);
             properties.Add(new XElement(W + "pgMar", new XAttribute(W + "top", Twips(page.FixedTop ? -top : top)), new XAttribute(W + "right", Twips(right + section.Room.Right)), new XAttribute(W + "bottom", Twips(page.FixedBottom ? -bottom : bottom)),
@@ -360,6 +390,9 @@ sealed partial class OdfWords
             story.Walk(source);
             story.Finish();
             content = story.Result;
+            // What the last paragraph has below it does not count, unless the settings say so (measured with LibreOffice).
+            if (!byOffice && !document.Ours && document.Setting("HeaderSpacingBelowLastPara") != "true" && content.LastOrDefault()?.Annotation<Room>() is { After: > 0 } last)
+                Distance(content, after: true, -last.After);
             Frame(content, look);
             // The distance to the text belongs to the header.
             var gap = look[Style("dynamic-spacing")] == "true" || byOffice ? 0 : OdfUnits.Points(look[Fo(kind == "header" ? "margin-bottom" : "margin-top")]) ?? 0;
@@ -410,6 +443,13 @@ sealed partial class OdfWords
         holder.RemoveAnnotations<Room>();
         holder.AddAnnotation(room);
         spacing.SetAttributeValue(name, Twips(after ? room.After : room.Before));
+        // What stands so far below the paragraph's top keeps its place.
+        static IEnumerable<XElement> Own(XElement e) => e.Name == W + "txbxContent" ? [] : e.Elements().SelectMany(Own).Prepend(e);
+        if (!after)
+        {
+            foreach (var offset in Own(holder).Where(e => e.Name == Wp + "positionV" && (string?)e.Attribute("relativeFrom") == "paragraph").Elements(Wp + "posOffset"))
+                offset.Value = (((long?)offset ?? 0) + OdfUnits.Emu(gap)).ToString(CultureInfo.InvariantCulture);
+        }
     }
 
     /// <summary>What a paragraph has above and below it in points, whether its style says it or it does itself.</summary>
@@ -495,6 +535,25 @@ sealed partial class OdfWords
             return new XElement(W + "r", Anchored("Background", width, height, Plain(new XElement(Drawings.Wps + "spPr", Box(width, height), fill, new XElement(A + "ln", new XElement(A + "noFill")))),
                 new Standing("page", left, null, "page", top, null) { Behind = true }));
         };
+    }
+
+    /// <summary>
+    /// A frame's look without the filling of its common styles where a style above them says in the older words what stands behind the text: the last
+    /// style that speaks of it says all of it (measured with LibreOffice).
+    /// </summary>
+    OdfLook Backed(OdfLook look, XElement frame, bool master)
+    {
+        if (byOffice || document.Ours || look[OdfNs.Draw + "fill"] == null)
+            return look;
+        foreach (var style in styles.Chain(shapes.StyleOf(frame, master)))
+        {
+            var said = style.Element.Element(Style("graphic-properties"));
+            if (said?.Attribute(OdfNs.Draw + "fill") != null)
+                return look;
+            if (said?.Attribute(Fo("background-color")) != null || said?.Element(Style("background-image")) is { HasAttributes: true })
+                return look.Without(OdfNs.Draw + "fill");
+        }
+        return look;
     }
 
     /// <summary>What a page or frame is filled with: as its drawing properties say it, or in the older words, a picture or color behind its text.</summary>

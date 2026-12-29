@@ -765,7 +765,8 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             });
             // An unturned box's turned lines stand on Word's device too (see TurnedOnDots).
             var device = level && vert is "vert" or "vert270" && DevicePlaced;
-            Lines(device ? turnedLines.Select(p => TurnedOnDots(p, x, w, y, h, t, b, context.Profile.TurnedLinesAsWord2010)) : turnedLines, drawn, selection, [],
+            var (above, below) = vert == "vert270" ? (laid.Free.Behind, laid.Free.Before) : laid.Free;
+            Lines(device ? turnedLines.Select(p => TurnedOnDots(p, x, w, y, h, t + above, b + below, context.Profile.TurnedLinesAsWord2010)) : turnedLines, drawn, selection, [],
                 onPage: device);
         }
         boxLight = outerLight;
@@ -2273,6 +2274,8 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         return new TextItem(new string(c, positions.Length), 0, positions, baseline, style.Font.Data, style.Size, style.Color)
         {
             Bold = style.Bold || tab.Leader == "heavy", StrokedBold = style.Font.SyntheticBold, Italic = style.Italic,
+            // Three dots are no ellipsis here, which some fonts have a ligature for (LibreOffice's extras-layout/abi11870-2).
+            Features = ["-liga", "-clig", "-calt", "-kern"],
         };
     }
 

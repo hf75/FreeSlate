@@ -2440,9 +2440,15 @@ static partial class TextEdits
         {
             var size = Set("pgSz");
             if (format.PageWidth is { } width)
+            {
                 size.SetAttributeValue(w + "w", Twips(width));
+                size.SetAttributeValue(Wml.Own + "w", null);
+            }
             if (format.PageHeight is { } height)
+            {
                 size.SetAttributeValue(w + "h", Twips(height));
+                size.SetAttributeValue(Wml.Own + "h", null);
+            }
             if (format.Orientation is { } orientation)
                 size.SetAttributeValue(w + "orient", orientation == "landscape" ? "landscape" : null);
         }
@@ -2808,6 +2814,8 @@ static partial class TextEdits
         {
             var e = Property(properties, name, RunOrder);
             e.SetAttributeValue(w + "val", value);
+            // What an OpenDocument text said beyond Word's words goes with the value it was said of.
+            e.Attributes().Where(a => a.Name.Namespace == Wml.Own).Remove();
             foreach (var attribute in taken)
                 e.Attribute(w + attribute)?.Remove();
         }

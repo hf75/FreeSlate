@@ -289,7 +289,7 @@ sealed partial class OdtWriter
                 format.Left = (format.Left ?? 0) + divisions.Sum(d => d.Left);
                 format.Right = (format.Right ?? 0) + divisions.Sum(d => d.Right);
             }
-            var said = writer.Lines(format, first, listed != null);
+            var said = writer.Lines(format, first);
             if (!writer.context.Profile.AddsSpacing && (format.BeforeAuto == true || format.AfterAuto == true))
             {
                 // Distances of Word's own are none between the items of one list, nor at the end of a cell but below an item.

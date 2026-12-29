@@ -657,7 +657,7 @@ sealed partial class OdfMerge
     OdfLook LettersIn(Side side, string? paragraph, XElement[] around, bool master, string? other = null)
     {
         if (other != null)
-            return LettersIn(side, Named(Look, "paragraph", other, master), around, master);
+            return LettersIn(side, Tried("paragraph", other, master), around, master);
         var look = side.Looks.DefaultLook("paragraph", "text");
         void Lay(string family, string? name)
         {
@@ -666,7 +666,7 @@ sealed partial class OdfMerge
             for (var style = Find(name); style != null && chain.Count < 50; style = Find(style.Parent))
                 chain.Add(style);
             for (var i = chain.Count - 1; i >= 0; i--)
-                look = OdfStyles.Over(look, chain[i], "text");
+                look = side.Looks.Over(look, chain[i], "text");
         }
         Lay("paragraph", paragraph);
         foreach (var span in around.Where(e => e.Name == Text("span")))

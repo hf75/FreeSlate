@@ -10,6 +10,23 @@ namespace FreeSlate.Odf;
 /// </summary>
 static class OdfPixels
 {
+    /// <summary>The color a picture has on the whole, on white paper; null for one whose pixels cannot be read.</summary>
+    public static string? Mean(byte[] picture) =>
+        PicturePixels.Decode(picture) is var (width, height, pixels) && width > 0 && height > 0 ? Mean(pixels, width, 0, 0, width, height) : null;
+
+    /// <summary>The color a part of a picture has on the whole, on white paper.</summary>
+    public static string Mean(byte[] pixels, int width, int left, int top, int right, int bottom)
+    {
+        var (red, green, blue, all) = (0L, 0L, 0L, 0L);
+        for (var y = top; y < bottom; y++)
+            for (var i = (y * width + left) * 4; i < (y * width + right) * 4; i += 4)
+            {
+                var opaque = pixels[i + 3];
+                (red, green, blue, all) = (red + pixels[i] * opaque + 255 * (255 - opaque), green + pixels[i + 1] * opaque + 255 * (255 - opaque), blue + pixels[i + 2] * opaque + 255 * (255 - opaque), all + 255);
+            }
+        return string.Concat(new[] { red, green, blue }.Select(c => (c / Math.Max(1, all)).ToString("X2", CultureInfo.InvariantCulture)));
+    }
+
     /// <summary>The part of a picture between shares of its sides, those below zero adding empty room, as a PNG.</summary>
     /// <param name="mirrored">Whether left and right change places.</param>
     /// <param name="effects">The color effects as the primitives of an SVG filter (see <see cref="Html.BlipEffects"/>).</param>

@@ -242,7 +242,7 @@ sealed partial class OdtWriter
                 OwnUnits(format, style.Id);
                 baseLines = baseLines.With(IndentsOf(num, at));
             }
-            var (allLines, letters) = (Lines(format, listed: listed != null), Letters(styles.Run(style.Id, null, null)));
+            var (allLines, letters) = (Lines(format), Letters(styles.Run(style.Id, null, null)));
             letters.Say("hyphens", Hyphens(format));
             var less = allLines.Less(baseLines);
             var outline = format.OutlineLevel is >= 0 and <= 8 and var deep ? deep + 1 : (int?)null;

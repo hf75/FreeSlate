@@ -122,6 +122,7 @@ public sealed class Line
     sealed class Rare
     {
         public double Hanging, RaisedAbove, LoweredBelow, RubyAbove, BarExtension;
+        public double? Spreading;
         public double? Start, Limit;
         public List<(double Start, double End)>? Cut;
         public (bool Center, double Left, double Right, double Width)? Alignment;
@@ -208,6 +209,12 @@ public sealed class Line
 
     /// <summary>The largest single line height of the line's fonts, which multiple line spacing multiplies.</summary>
     public double LargestNatural { get; set; }
+
+    /// <summary>
+    /// The height of the letters a share of which stands above the line in an OpenDocument text, or is taken from it, where that is not
+    /// <see cref="LargestNatural"/>: with objects in the line.
+    /// </summary>
+    public double? Spreading { get => rare?.Spreading; set { if (rare != null || value != null) Rarely.Spreading = value; } }
 
     /// <summary>How far ruby reaches above Above, which multiple line spacing multiplies too.</summary>
     public double RubyAbove { get => rare?.RubyAbove ?? 0; set { if (rare != null || !IsZero(value)) Rarely.RubyAbove = value; } }
@@ -520,6 +527,20 @@ public sealed record TextSettings
     /// </summary>
     public (double Laid, double Area)? AlignIn { get; init; }
 
+    /// <summary>
+    /// Whether the text stands in a drawn shape of an OpenDocument text: its lines have all their spacing adds above their letters, the
+    /// spaces that end them count where they are right aligned, not in the middle, and a hanging first line has no tab stop at the indent
+    /// (measured with LibreOffice).
+    /// </summary>
+    public bool Drawn { get; init; }
+
+    /// <summary>
+    /// Whether the text runs on behind the objects it holds, as that of headers and footers of OpenDocument texts does (measured with LibreOffice: frames,
+    /// pictures and shapes anchored to a paragraph, a character and the page, in table cells too, but for those a cell keeps in it); the text of the
+    /// page still goes around them.
+    /// </summary>
+    public bool PastObjects { get; init; }
+
     /// <summary>The color of automatic text with no shading behind it: a text box's from its shape's style (fontRef).</summary>
     public FreeSlate.Drawing.RgbColor? TextColor { get; init; }
 
@@ -771,7 +792,12 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     {
         if (context.Settings.Child("autoHyphenation").OnOff() != true || format.SuppressAutoHyphens == true)
             return null;
-        var caps = context.Settings.Child("doNotHyphenateCaps").OnOff() != true;
+        var own = context.Profile.OpenDocument;
+        var rules = own ? format.Hyphens ?? HyphenRules.Usual : HyphenRules.Usual;
+        var caps = own ? rules.Capitals : context.Settings.Child("doNotHyphenateCaps").OnOff() != true;
+        var lastLetter = text.Length;
+        while (!rules.Last && lastLetter > 0 && (lastLetter == text.Length || !char.IsLetterOrDigit(text[lastLetter])))
+            lastLetter--;
         bool[]? result = null;
         for (var i = 0; i < text.Length; i++)
         {
@@ -783,13 +809,12 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             var language = charStyles[i].Language ?? context.Culture.Name;
             var word = text[i..end];
             var numeric = end < text.Length && char.IsDigit(text[end]) || i > 0 && char.IsDigit(text[i - 1]);
-            var own = context.Profile.OpenDocument;
-            var unbroken = own && (word.Length < context.Profile.HyphenatedLetters || Address(text, i));
+            var unbroken = own && (word.Length < rules.Letters || end > lastLetter || Address(text, i));
             if (!numeric && !unbroken && (caps || word.Any(char.IsLower)) && FreeSlate.Text.Hyphenator.For(language, own) is { } hyphenator)
             {
                 foreach (var point in hyphenator.Points(word))
                 {
-                    if (!own || point >= context.Profile.LettersBeforeHyphen && word.Length - point >= context.Profile.LettersAfterHyphen)
+                    if (!own || point >= rules.Before && word.Length - point >= rules.After)
                         (result ??= new bool[text.Length + 1])[i + point] = true;
                 }
             }
@@ -813,7 +838,8 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     /// <summary>
     /// Where lines of OpenDocument texts end within words besides (measured with LibreOffice: thirty kinds of joined words in columns
     /// of three widths): after | ! ? and an ellipsis before a letter or digit, before an ellipsis, an en dash or a hyphen of
-    /// typographers, and before the first backslash of a path; not between a hyphen and a slash.
+    /// typographers, and before the first backslash of a path; not between a hyphen and a slash. No-break spaces keep no line together
+    /// at the other spaces beside them: they are letters that begin the next.
     /// </summary>
     static void BreakAsOpenDocument(string text, bool[] breaks)
     {
@@ -822,8 +848,10 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             var (before, after) = (text[i], text[i + 1]);
             if (before is '|' or '!' or '?' or '\u2026' && char.IsLetterOrDigit(after) || char.IsLetterOrDigit(before) && after is '\u2026' or '\u2013' or '\u2010' || before == ':' && after == '\\')
                 breaks[i] = true;
-            else if (before == '-' && after == '/' || before == '\u2010')
+            else if (before == '-' && after == '/' || before == '\u2010' || before == ' ' && after == '\u2060')
                 breaks[i] = false;
+            else if (before == ' ' && (after == '\u00A0' || char.IsLetterOrDigit(after) || char.GetUnicodeCategory(after) is UnicodeCategory.OpenPunctuation or UnicodeCategory.InitialQuotePunctuation))
+                breaks[i] = true;
         }
     }
 
@@ -936,8 +964,10 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     {
         var (above, below) = styles.Mark(context.Styles.Run(style, null, null)).Metrics;
         var line = new Line { Above = above, Below = below, LargestNatural = above + below };
-        Space([line], context.Styles.Paragraph(style, null), null, context.Profile.ExactFromTop, context.Profile.OpenDocument ? context.Profile : null, first: false);
-        return (line.Baseline, line.Height);
+        var format = context.Styles.Paragraph(style, null);
+        Space([line], format, null, context.Profile.ExactFromTop, context.Profile.OpenDocument ? context.Profile : null, first: false);
+        // A share of a line's height makes the others as much closer or wider, in whole twentieths of a point, and not the first (measured with LibreOffice).
+        return format.LineRule is null or "auto" ? (above, Math.Floor(line.Height * 20 + 1e-6) / 20) : (line.Baseline, line.Height);
     }
 
     /// <summary>The widths of a ruby's base and phonetic text in their styles.</summary>
@@ -1046,6 +1076,9 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     /// <summary>The Word 6 numbering of the paragraph's list number (NumberingLevel.Legacy), or null.</summary>
     (double Indent, double Space)? legacyLabel;
 
+    /// <summary>How far behind its list number the paragraph's text begins where the number stands in a box (NumberingLevel.Box), or null.</summary>
+    double? boxedText;
+
     /// <summary>Where absolute position tabs count from in the paragraph being laid out: its margins' and its indents' edges.</summary>
     (double MarginLeft, double MarginRight, double IndentLeft, double IndentRight) positionalArea;
 
@@ -1053,6 +1086,11 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     readonly List<(int Index, bool Start)> permissions = [];
     readonly List<(int Index, string Id, bool Start)> commentMarks = [];
     readonly List<(int Index, FormatChange Change)> changeMarks = [];
+    /// <summary>What is hidden but gives its line height: the letters it stands before, and how it would look.</summary>
+    readonly List<(int Index, RunStyle Style)> ghosts = [];
+
+    /// <summary>Where what fields show and the signs of notes stand in the text being laid out, in OpenDocument texts.</summary>
+    readonly List<(int From, int To)> wholes = [];
 
     /// <summary>The bidirectional levels of the paragraph being laid out per UTF-16 unit, or null for left-to-right text.</summary>
     byte[]? levels;
@@ -1307,8 +1345,25 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         var labelWhole = paragraph.Label?.Suffix is "tab" or "space" ? labelLength + 1 : labelLength;
         if (paragraph.Label is { Justification: "right" or "end" or "center" } label && labelLength > 0)
         {
-            var labelWidth = advances.Take(labelLength).Sum();
+            // The space after a label belongs to it in OpenDocument texts (measured with LibreOffice).
+            var labelWidth = advances.Take(context.Profile.OpenDocument ? labelEnd : labelLength).Sum();
             labelShift = label.Justification == "center" ? labelWidth / 2 : labelWidth;
+        }
+        boxedText = null;
+        if (labelLength > 0 && paragraph.Label is { Level.Box: var (boxWidth, distance) } boxed)
+        {
+            // The label stands at one side of its box or in the middle, but never outside of it (measured with LibreOffice): the first line's
+            // indent is where Word sets it, at the box's left, its middle or its right without the distance to the text.
+            var wide = advances.Take(labelLength).Sum();
+            var (before, within) = boxed.Justification switch
+            {
+                "right" or "end" => (boxWidth - distance, boxWidth - distance - wide),
+                "center" => (boxWidth / 2, Math.Min((boxWidth - wide) / 2, boxWidth - distance - wide)),
+                _ => (0, 0),
+            };
+            within = Math.Max(0, within);
+            labelShift = before - within;
+            boxedText = Math.Max(boxWidth, wide + distance) - within - wide;
         }
         var rules = context.Kinsoku(EastAsianLanguage(text, charStyles));
         var breaks = LineBreaker.Opportunities(text, format.Kinsoku ?? true, rules);
@@ -1341,8 +1396,9 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         // (see CompressesPunctuation).
         var (halfHangAt, punctuationSqueezed) = (-1, false);
         var hyphens = Hyphenation(text, charStyles, format);
-        var zone = context.Settings.Child("hyphenationZone").Twips("val") ?? 18;
-        var hyphenLimit = (int)(context.Settings.Child("consecutiveHyphenLimit").Number("val") ?? 0);
+        var broken = context.Profile.OpenDocument ? format.Hyphens ?? HyphenRules.Usual : null;
+        var zone = broken?.Zone ?? context.Settings.Child("hyphenationZone").Twips("val") ?? 18;
+        var hyphenLimit = broken?.Ladder ?? (int)(context.Settings.Child("consecutiveHyphenLimit").Number("val") ?? 0);
         var hyphenatedLines = 0;
         // The last hyphenation place of the word [from, to) where its part before it and a hyphen fit the line; before
         // Word 2013 the part and the wider of the hyphen and the letter after the place (measured with docx/local/hys-14l,
@@ -1375,7 +1431,10 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         // docx/local/cjk-justify12: a line of Japanese words between spaces leaves the word that only fits squeezed);
         // not lines of left-to-right text with kashida justification (see KashidaShare).
         var squeezing = Justified(format) && context.Profile.SqueezesJustifiedLines && KashidaShare(format) == null;
-        var elastic = Justified(format) && context.Profile.OpenDocument ? format.Elasticity : null;
+        var elastic = Justified(format) && context.Profile.OpenDocument && format.Elasticity is { } given && given != Elasticity.None ? given : null;
+        // A paragraph that says itself how far its spaces give way does not go by what the document says of all.
+        squeezing &= elastic == null;
+        var leans = context.Profile.OpenDocument && !settings.Drawn && charStyles.Exists(s => s.Italic);
         var ownSpace = elastic != null ? Measure(" ", mark)[0] : 0;
         // So may justified lines with punctuation compression (w:characterSpacingControl compressPunctuation) by
         // squeezing their East Asian punctuation, in every mode (see CompressesPunctuation).
@@ -1440,7 +1499,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                     // docx/external/libreoffice/extras-odfexport/tdf163575).
                     if (format.Bidi == true)
                         r = r with { Segments = r.Segments.Select(s => (width - s.End, width - s.Start)).Reverse().ToList() };
-                    var minimum = r.Tight && context.Profile.WrapRoomBeforeIndent ? MinimumTightSegment : MinimumSegment;
+                    var minimum = context.Profile.OpenDocument ? 0.01 : r.Tight && context.Profile.WrapRoomBeforeIndent ? MinimumTightSegment : MinimumSegment;
                     // Beside a drop cap the first line starts at the cap's room or its own start, whichever is further,
                     // a first-line indent past the room; before Word 2013 a first line indented or hanging moves by the
                     // room's whole width (measured with docx/local/dcn-*: a three-line cap 49.3 pt wide with hSpace before
@@ -1564,7 +1623,22 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                     // break next to tabs past the indent, a word that does not fit after them breaking inside where it
                     // has no other place ("Left\taf", "ter"); justification fills the line to its new end.
                     var ownLimit = width - right;
-                    if (!extended && stop != null && !positional.ContainsKey(i) && stop.Position >= limit - 0.005
+                    var open = context.Profile.OpenDocument;
+                    // OpenDocument texts say what a stop past the indent does (measured with LibreOffice: 45 paragraphs of left, right,
+                    // centered and decimal stops from 15 to 20 cm in lines of 15 and 17 cm, and 51 of one to four tabs, with and without the
+                    // three settings). As a rule nothing goes past the indent.
+                    if (open && !extended && stop != null && !positional.ContainsKey(i) && segments.Count <= 1 && Math.Abs(limit - ownLimit) < 0.01
+                        && (context.Profile.TabStopsPastEdge || context.Profile.TabStopsReachEdge && stop.Align != "decimal"))
+                    {
+                        var (edge, reached) = (Math.Max(width, ownLimit), AlignedEnd(stop, text, i, advances));
+                        if (reached > limit + 0.005 && (context.Profile.TabStopsPastEdge || stop.Align is "center" or "right" or "end" || stop.Position <= edge + 0.005))
+                        {
+                            limit = context.Profile.TabStopsPastEdge ? Math.Max(MaximumLine, width) : stop.Align is "center" or "right" or "end" ? reached : edge;
+                            extended = true;
+                            to = TabStop(format, x, text, i, charStyles, advances, tabLeft, first ? firstLine : 0, limit, out stop);
+                        }
+                    }
+                    if (!open && !extended && stop != null && !positional.ContainsKey(i) && stop.Position >= limit - 0.005
                         && segments.Count <= 1 && Math.Abs(limit - ownLimit) < 0.01
                         && (context.Profile.TabStopsPastEdge || stop.Position <= Math.Max(width, ownLimit) + 0.005))
                     {
@@ -1572,7 +1646,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                         extended = true;
                         to = TabStop(format, x, text, i, charStyles, advances, tabLeft, first ? firstLine : 0, limit, out stop);
                     }
-                    if (extended && !context.Profile.TabStopsPastEdge && (stop?.Position ?? to) > ownLimit + 0.005)
+                    if (extended && !open && !context.Profile.TabStopsPastEdge && (stop?.Position ?? to) > ownLimit + 0.005)
                         (overTabs ??= []).Add(i);
                     if (to > limit + 0.005)
                     {
@@ -1581,13 +1655,16 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                         // it at the paragraph's start keeps the first line for itself (docx/local/lke-sp: " ", a tab and a
                         // picture in a box 15.2 pt wide, the tab and the picture on one line of the next linked box), one
                         // after a tab that filled a line not (dts-31680: " " between tabs to stops past the margin).
-                        if (HasContent(text, lineStart, i) || first && i > lineStart)
+                        var fills = context.Profile.TabsFillLines && stop != null && stop.Position >= Math.Max(width, ownLimit) - 0.005;
+                        if (!fills && (HasContent(text, lineStart, i) || (first || open) && i > lineStart))
                         {
                             end = i;
                             lastFit = i;
                             break;
                         }
                         i++;
+                        while (fills && i < text.Length && text[i] == '\t')
+                            i++;
                         end = i;
                         lastFit = i;
                         break;
@@ -1635,12 +1712,19 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                 // spaces, 0.05 pt apart).
                 var (without, withoutSpaces) = (Fit() - shortEnd, shortSpaces);
                 var mayHyphenate = hyphens != null && (hyphenLimit <= 0 || hyphenatedLines < hyphenLimit) && !(unhyphenated && lineStart == from);
-                if (context.Profile.OpenDocument && (squeezing || elastic != null) && mayHyphenate && contentX > Fit() && Hyphenate(i, contentEnd, x, Fit()) is { } part)
+                // An OpenDocument text breaks no word where its line leaves no more than the zone for it, nor where the spaces of a justified
+                // line, the one at its end among them, reach the end within their most width (measured with LibreOffice: lines of three to
+                // twelve spaces 0.6 pt apart, zones of 20, 28.35 and 35 pt in lines of every alignment, spaces of up to 100 to 300 %).
+                if (broken != null)
+                    mayHyphenate &= Fit() - x > zone - 1e-6 && (elastic is not { MostWord: > 1 } || Fit() - shortEnd > elastic.MostWord * (shortSpaces + x - shortEnd) - shortSpaces);
+                if (context.Profile.OpenDocument && (squeezing || elastic != null) && mayHyphenate && contentX > Fit() && Hyphenate(i, contentEnd, x, Fit() - (leans ? Slant(charStyles[i]) : 0)) is { } part)
                 {
                     (without, withoutSpaces) = (Fit() - x, spaces);
                     for (var k = i; k < part; k++)
                         without -= advances[k];
                 }
+                // Italic letters need more room at the end of a line of an OpenDocument text.
+                double Slanted(int at) => leans && at >= lineStart ? Slant(charStyles[at]) : 0;
                 // A word fits while its advances end inside the line, however little, and not where they reach past it,
                 // however little (measured with docx/local/lbf-cases: Calibri 11 lines whose words leave 0.0046 pt keep
                 // the last, those 0.0008 pt over move it on; the bench's science5k, page 178).
@@ -1655,7 +1739,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                 // of it, it hangs half and they squeeze for the rest (measured with docx/local/cpv-b-c: Latin words and
                 // "可从页看起，" in lines 0.5 pt apart, the comma 5.8 pt over hangs half, 6.3 to 7.8 pt over it stands
                 // inside, the nine spaces squeezed by up to 24 %, 8.3 to 12.8 pt over it hangs half again).
-                var endX = contentX - EndSpace(contentEnd - 1);
+                var endX = contentX - EndSpace(contentEnd - 1) + (contentEnd > i ? Slanted(contentEnd - 1) : 0);
                 var halfMark = compressing && segments.Count <= 1 && contentEnd > i ? HalfMark(text, advances, charStyles, contentEnd - 1) : 0;
                 var fits = !(halfMark > 0 && endX > Fit() + 0.005 && endX - halfMark <= Fit() + 0.005) && Takes(endX);
                 if (!fits && halfMark > 0 && Takes(endX - halfMark))
@@ -1687,7 +1771,8 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                 // docx/local/lw-6 to lw-10, ly-1, ly-2, ly-4: in modes 14 and 15); one that begins the line keeps the word,
                 // which breaks inside then (lx-1, ly-6, lz-5), as after nothing but the list number and its tab or space
                 // (lw-2, lx-2, lx-4; docx/external/libreoffice/extras-ooxmlexport/tdf123054).
-                var breakAt = end == i && end > lineStart && text[end - 1] == '\t' ? end - 1 : end;
+                // In OpenDocument texts the word goes to the next line without a tab that begins its own (measured with LibreOffice).
+                var breakAt = end == i && end > lineStart && text[end - 1] == '\t' && !(context.Profile.OpenDocument && end - 1 == lineStart) ? end - 1 : end;
                 if (!fits && overTabs != null && (overTabs.Contains(breakAt) || overTabs.Contains(breakAt - 1)))
                     breakAt = wordEnds.LastOrDefault(e => e <= breakAt && !overTabs.Contains(e) && !overTabs.Contains(e - 1), -1);
                 // Lines of OpenDocument texts do not end after a slash, nor at any place before it in the word where they would else: an
@@ -1695,7 +1780,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                 if (!fits && context.Profile.OpenDocument && text.AsSpan(i, contentEnd - i).Contains('/'))
                 {
                     var (full, reached) = (i, x);
-                    while (full < contentEnd && reached + advances[full] <= Fit() + 0.005)
+                    while (full < contentEnd && reached + advances[full] + Slanted(full) <= Fit() + 0.005)
                         reached += advances[full++];
                     var slash = full > i ? text.LastIndexOf('/', full - 1, full - i) : -1;
                     if (slash >= 0 && slash + 1 < full && char.IsLetter(text[slash + 1]))
@@ -1727,7 +1812,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                             lineEnd -= advances[k - 1];
                         var justified = Justified(format) && context.Profile.SqueezesJustifiedLines;
                         var threshold = context.Profile.FixedHyphenationZone ? 18 : zone;
-                        if ((justified || Fit() - lineEnd > threshold + 0.005) && Hyphenate(i, contentEnd, x, Fit() + (justified && !context.Profile.OpenDocument ? 0.23 * spaces : 0)) is { } at)
+                        if ((justified || broken != null || Fit() - lineEnd > threshold + 0.005) && Hyphenate(i, contentEnd, x, Fit() - Slanted(i) + (justified && broken == null ? 0.23 * spaces : elastic is { Word: > 1 } ? spaces * (1 - elastic.Word) : 0)) is { } at)
                         {
                             end = at;
                             lastFit = at;
@@ -1738,7 +1823,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                     end = breakAt;
                     break;   // the word goes to the next line
                 }
-                if (!fits && hyphens != null && Hyphenate(i, contentEnd, x, Fit()) is { } inWord)
+                if (!fits && hyphens != null && Hyphenate(i, contentEnd, x, Fit() - Slanted(i)) is { } inWord)
                 {
                     // A word longer than the line breaks at its last hyphenation place that fits.
                     end = inWord;
@@ -1754,7 +1839,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                     // after the list number's tab (lt-3: a shape wider than the room beside a bullet stays beside it).
                     var k = i;
                     var kx = x;
-                    while (k < contentEnd && (k == i && (breakAt == end || breakAt == labelTab) || kx + advances[k] <= Fit() + 0.005))
+                    while (k < contentEnd && (k == i && (breakAt == end || breakAt == labelTab) || kx + advances[k] + Slanted(k) <= Fit() + 0.005))
                     {
                         kx += advances[k];
                         k++;
@@ -1783,6 +1868,10 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             // (docx/external/libreoffice/extras-ooxmlexport/tdf124604) would else stand still.
             if (end <= lineStart && lineStart < text.Length)
                 end = lineStart + (char.IsHighSurrogate(text[lineStart]) && lineStart + 1 < text.Length ? 2 : 1);
+            // In OpenDocument texts a line break stays on the line of an object wider than that, behind a letter that is wider it stands
+            // on one of its own (measured with LibreOffice).
+            if (context.Profile.OpenDocument && endBreak == null && end > lineStart && text[end - 1] == '\uFFFC' && end < text.Length && text[end] == '\n')
+                (end, lastFit, endBreak) = (end + 1, end + 1, "line");
             if (lastFit < 0)
                 lastFit = end;
 
@@ -1811,7 +1900,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             if (room != null)
             {
                 // The line's height decides where the next one stands beside the objects.
-                Space([line], format, Pitch(format), context.Profile.ExactFromTop, context.Profile.OpenDocument ? context.Profile : null, first);
+                Space([line], format, Pitch(format), context.Profile.ExactFromTop, context.Profile.OpenDocument ? context.Profile : null, first, settings.Drawn);
                 // A line moved below objects for the height its paragraph mark gives stands where it fits with its own
                 // (docx/external/libreoffice/uitest/tdf124675: a line just above a floating table, its mark taller).
                 if (skip > 0.01 && !remeasured && line.Height < estimate - 0.01
@@ -1912,6 +2001,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                     var part = new Line { First = line.First && g == 0, Last = line.Last && g == lastGroup, Natural = line.Natural,
                         EndBreak = g == lastGroup ? line.EndBreak : null, Hanging = g == lastGroup ? line.Hanging : 0 };
                     part.Pieces.AddRange(groups[g]);
+                    segmentEnd -= Behind(part);
                     Align(part, format, segmentEnd, segmentStart, expandBreaks, Doubled, characters, segmentEnd, context.Profile.IdeographicTrails,
                         context.Profile.DistributedSpaceShare, phased: context.Profile.PhasedDistribution,
                         lowKashidaStretches: context.Profile.LowKashidaStretchesShaped);
@@ -1927,11 +2017,12 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                 continue;
             }
             var alignEnd = (settings.AlignIn is { } box && Math.Abs(width - box.Laid) < 1e-6 ? box.Area : width) - right;
-            if (elastic != null && GiveWay(line, elastic, line.Limit ?? alignEnd, expandBreaks, ownSpace))
+            var behind = Behind(line);
+            if (elastic != null && GiveWay(line, elastic, (line.Limit ?? alignEnd) - behind, expandBreaks, ownSpace))
                 continue;
-            Align(line, format, line.Limit ?? alignEnd, line.Start ?? left + (line.First ? firstLine - labelShift : 0), expandBreaks, Doubled, characters, alignEnd,
+            Align(line, format, (line.Limit ?? alignEnd) - behind, line.Start ?? left + (line.First ? firstLine - labelShift : 0), expandBreaks, Doubled, characters, alignEnd - behind,
                 context.Profile.IdeographicTrails, context.Profile.DistributedSpaceShare, snapCell, context.Profile.PhasedDistribution,
-                context.Profile.LowKashidaStretchesShaped);
+                context.Profile.LowKashidaStretchesShaped, settings.Drawn ? format.Justification != "center" : context.Profile.CountsTrailingSpaces);
             // Horizontal rules take their share of the column's width, aligned in the paragraph's text area.
             foreach (var piece in line.Pieces.Where(p => p.Drawing?.Drawing.Attribute(Vml.Rule) != null))
             {
@@ -1999,7 +2090,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                 (line.AnchorX ??= new(ReferenceEqualityComparer.Instance))[anchor] = CharacterX(line, index - 1);
             }
         }
-        Space(lines, format, Pitch(format), context.Profile.ExactFromTop, context.Profile.OpenDocument ? context.Profile : null, from == 0);
+        Space(lines, format, Pitch(format), context.Profile.ExactFromTop, context.Profile.OpenDocument ? context.Profile : null, from == 0, settings.Drawn);
         if (format.Tabs?.Where(t => t.Align == "bar").Select(t => t.Position).ToList() is { Count: > 0 } bars)
         {
             foreach (var line in lines)
@@ -2080,7 +2171,6 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         var firstLine = format.FirstLine ?? 0;
         double min = 0, max = 0, word = 0, trailing = 0;
         var line = left + firstLine;
-        var interval = context.DefaultTabStop;
         for (var i = 0; i < text.Length; i++)
         {
             var c = text[i];
@@ -2095,7 +2185,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             {
                 // The next custom stop, else the next default stop.
                 var stop = format.Tabs?.FirstOrDefault(t => t.Position > line + 0.005 && t.Align is not ("bar" or "clear"));
-                line = stop?.Position ?? (interval > 0 ? (Math.Floor(line / interval + 1e-6) + 1) * interval : line);
+                line = stop?.Position ?? NextStop(format, line);
                 min = Math.Max(min, word);
                 (word, trailing) = (0, 0);
                 continue;
@@ -2169,7 +2259,8 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     /// </summary>
     void SuffixSpace(ParagraphBlock paragraph, int labelLength, double[] advances)
     {
-        if (paragraph.Label is not { Suffix: "space" } label || labelLength >= advances.Length)
+        // In OpenDocument texts it is as wide as in the label's own letters.
+        if (paragraph.Label is not { Suffix: "space" } label || labelLength >= advances.Length || context.Profile.OpenDocument)
             return;
         var arial = label.Format.Clone();
         (arial.Ascii, arial.HAnsi, arial.EastAsia, arial.ComplexScript) = ("Arial", "Arial", "Arial", "Arial");
@@ -2204,6 +2295,8 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         permissions.Clear();
         commentMarks.Clear();
         changeMarks.Clear();
+        ghosts.Clear();
+        wholes.Clear();
         var breakAfterDisplay = false;
         links.Clear();
         notes.Clear();
@@ -2220,8 +2313,12 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                 // Hidden text is not printed (Word's PDF export leaves it out); its formatting change keeps its balloon.
                 if (format.Change is { } hiddenChange)
                     changeMarks.Add((text.Length, hiddenChange));
+                if (context.Profile.CountsHidden)
+                    ghosts.Add((text.Length, styles.Style(format, WordSlot.Ascii)));
                 return;
             }
+            if (whole && context.Profile.OpenDocument)
+                wholes.Add((text.Length, text.Length + value.Length));
             // A list number's spaces keep their width (docx/external/libreoffice/extras-ooxmlexport/chtoutline: "第 1 章"
             // in Cambria's spaces).
             if (context.Profile.BalanceSpaces && !number && value.Contains(' ') && styles.Style(format, WordSlot.EastAsia).Font.Data.EastAsian)
@@ -2250,7 +2347,8 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             }
             // All caps shows capitals; small caps shows lowercase letters as smaller capitals, the spaces between them
             // at that size too, a long s as itself (measured with docx/local/smallcaps-chars: digits, punctuation,
-            // symbols, no-break spaces and tabs keep the text's size).
+            // symbols, no-break spaces and tabs keep the text's size). In OpenDocument texts the spaces keep it too, and a sharp s
+            // has a capital of its own (measured with LibreOffice).
             var small = format.SmallCaps == true && format.Caps != true;
             RunStyle? previous = null;
             var runes = value.EnumerateRunes().ToList();
@@ -2258,8 +2356,9 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             for (var r = 0; r < runes.Count; r++)
             {
                 var rune = runes[r];
-                var lower = small && (Rune.IsLower(rune) || rune.Value == ' ');
-                var shown = format.Caps == true || lower && rune.Value != 0x17F ? rune.Value == 0x131 ? new Rune('I') : Rune.ToUpperInvariant(rune) : rune;
+                var lower = small && (Rune.IsLower(rune) || rune.Value == ' ' && !context.Profile.OpenDocument);
+                var shown = lower && rune.Value == 0xDF && context.Profile.OpenDocument ? new Rune(0x1E9E)
+                    : format.Caps == true || lower && rune.Value != 0x17F ? rune.Value == 0x131 ? new Rune('I') : Rune.ToUpperInvariant(rune) : rune;
                 var style = styles.Character(format, shown.Value, lower, number ? paragraph.Format.Bidi == true : null);
                 // A note's mark in Hebrew or Arabic letters takes the complex script font at the run's own size (Word's
                 // PDF of docx/external/libreoffice/extras-ooxmlexport/tdf141231_arabicHebrewNumbering: abjad and Hebrew
@@ -2535,13 +2634,13 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     }
 
     /// <summary>
-    /// Whether letters of automatic color are white on a ground in OpenDocument texts (measured with LibreOffice: 380 colors behind
-    /// paragraphs): where its luminance is below 0.344, but on the blue its shapes are filled with where nothing is said.
+    /// Whether letters of automatic color are white on a ground in OpenDocument files (measured with LibreOffice: 800 colors behind
+    /// letters and paragraphs): where its luminance is below 0.3452, but on the very blue its shapes are filled with where nothing is said.
     /// </summary>
-    static bool DarkAsOpenDocument(FreeSlate.Drawing.RgbColor ground)
+    internal static bool DarkAsOpenDocument(FreeSlate.Drawing.RgbColor ground)
     {
         static double Linear(double v) => v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
-        return 0.2126 * Linear(ground.R) + 0.7152 * Linear(ground.G) + 0.0722 * Linear(ground.B) < 0.344 && ground.ToHex() is not "729FCF";
+        return 0.2126 * Linear(ground.R) + 0.7152 * Linear(ground.G) + 0.0722 * Linear(ground.B) < 0.3452 && ground.ToHex() != "#729fcf";
     }
 
     readonly System.Collections.Concurrent.ConcurrentDictionary<RunStyle, RunStyle> whitened = new();
@@ -2883,6 +2982,15 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         return align switch { "center" => position - length / 2, "right" => position - length, _ => position };
     }
 
+    /// <summary>Where the text after a tab ends when its stop aligns it, or a left stop itself.</summary>
+    static double AlignedEnd(TabStop stop, string text, int tab, double[] advances)
+    {
+        var width = 0.0;
+        for (var k = tab + 1; k < text.Length && text[k] is not ('\t' or '\n' or '\f' or '\v'); k++)
+            width += advances[k];
+        return stop.Align == "center" ? stop.Position + width / 2 : stop.Position;
+    }
+
     /// <param name="limit">
     /// Where the line ends: the right indent, or the edge a stop past it took the line to; centered, right and decimal
     /// stops past it align at it (measured with docx/local/tab-break).
@@ -2904,12 +3012,17 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         // docx/external/libreoffice/extras-ooxmlexport/tdf153042_largeTab: a number tab where the first line begins,
         // past the indent, does not count).
         var label = tab == labelTab;
+        // The older lists of OpenDocument put the text at the end of the label's box, or behind the label where that takes more.
+        if (label && boxedText is { } behind)
+            return x + behind;
         // Word 6 numbering puts the text its legacy indent after the number's start, its legacy space after the number's
         // end and at the left indent, whichever is furthest (measured with docx/local/lgy-a, lgy-b: indents of 0, 336 and
         // 720 twips, spaces of 0, 120 and 288, hanging indents of 0 and 360, all 18 in modes 15 and 12 within 0.01 pt).
         if (label && legacyLabel is { } legacy)
             return Math.Max(Math.Max(left + firstLine + legacy.Indent, x + legacy.Space), left);
-        if ((firstLine < 0 || label) && x < left + (label ? 0.005 : -0.005))
+        if (context.Profile.StopsFromIndent && format.StopsFrom is { } own)
+            left = own;
+        if ((firstLine < 0 && !settings.Drawn || label) && x < left + (label && !context.Profile.OpenDocument ? 0.005 : -0.005))
         {
             // The left indent is a stop for the hanging first line, unless a custom stop comes before it; with
             // w:doNotUseIndentAsNumberingTabStop before Word 2013 the number's tab takes any custom stop after it
@@ -2930,6 +3043,8 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             var width = 0.0;
             for (var k = tab + 1; k < end; k++)
                 width += advances[k];
+            if (context.Profile.OpenDocument && !settings.Drawn && end > tab + 1 && (end >= text.Length || text[end] != '\t'))
+                width += Slant(charStyles[end - 1]);
             // Centered and decimal text that would reach past the line's end ends there (measured with docx/local/tv-c,
             // tv-d: a word of 200 pt centered 20.8 pt short of the indent, "12," and 40 zeros at a decimal stop at the
             // indent, in modes 14 and 15). After a list number every stop is a left one (measured with
@@ -2940,24 +3055,71 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                 "center" or "right" or "end" or "decimal" when t.Position > limit + 0.005 => limit - width,
                 "center" => Math.Min(t.Position - width / 2, limit - width),
                 "right" or "end" => t.Position - width,
-                "decimal" => Math.Min(DecimalStart(text, tab + 1, end, advances, t.Position, width, context.DecimalSymbol), limit - width),
+                "decimal" => Math.Min(DecimalStart(text, tab + 1, end, advances, t.Position, width, t.Symbol, context.DecimalSymbol), limit - width),
                 _ => t.Position,
             };
             return Math.Max(x, start);
         }
-        // Without default stops a tab goes nowhere (docx/local/dts-0, dts-65536).
-        var interval = context.DefaultTabStop;
-        return interval > 0 ? (Math.Floor(x / interval + 1e-6) + 1) * interval : x;
+        return NextStop(format, x);
+    }
+
+    /// <summary>
+    /// The room OpenDocument texts keep behind italic letters that end a line: a twelfth of their height, in whole twentieths of a point (measured
+    /// with LibreOffice: letters of six families in 6 to 48 pt before spaces, breaks and the end of the paragraph, whatever stands before them).
+    /// </summary>
+    static double Slant(RunStyle style) => style.Italic ? Math.Floor((style.Metrics.Above + style.Metrics.Below) * 20 / 12 + 1e-6) / 20 : 0;
+
+    /// <summary>
+    /// The same behind a line, whose spaces at its end do not count where it goes on; those at the end of the paragraph and before a break are
+    /// letters like others. Drawn shapes keep none.
+    /// </summary>
+    double Behind(Line line)
+    {
+        if (!context.Profile.OpenDocument || settings.Drawn)
+            return 0;
+        var whole = line.Last || line.EndBreak != null;
+        for (var k = line.Pieces.Count - 1; k >= 0; k--)
+        {
+            var piece = line.Pieces[k];
+            if (piece.IsTab || piece.Drawing != null)
+                return 0;
+            if (piece.Text.Length > 0 && (whole || !piece.Text.All(c => c == ' ')))
+                return piece.Text.All(c => c == ' ') ? 0 : Slant(piece.Style);
+        }
+        return 0;
+    }
+
+    /// <summary>
+    /// The next of the stops at equal distances, which count from the text's edge, in OpenDocument texts from the paragraph's indent
+    /// unless they say otherwise. Without such stops a tab goes nowhere (docx/local/dts-0, dts-65536).
+    /// </summary>
+    double NextStop(ParagraphFormat format, double x)
+    {
+        // Shapes drawn in OpenDocument texts have stops of their own, half an inch apart whatever the text says, the first as far behind the
+        // paragraph's margin (measured with LibreOffice).
+        var drawn = settings.Drawn && context.Profile.OpenDocument;
+        var interval = drawn ? 36 : context.DefaultTabStop;
+        var origin = format.StopsFrom ?? (context.Profile.StopsFromIndent ? format.Left ?? 0 : 0);
+        return interval > 0 ? origin + (Math.Max(Math.Floor((x - origin) / interval + 1e-6), drawn ? 0 : double.MinValue) + 1) * interval : x;
     }
 
     /// <summary>
     /// Where text after a decimal tab starts: its decimal symbol at the stop, or its end where it has none (measured
-    /// with docx/generated/tabs: with the German decimal comma, 12.5 ends at the stop).
+    /// with docx/generated/tabs: with the German decimal comma, 12.5 ends at the stop). A stop of an OpenDocument text says its symbol
+    /// itself; there a number also ends at what is no part of it (measured with LibreOffice: "12:55" and "12x5" before the third
+    /// character whatever the symbol, "12.5" too unless it is a comma, whose thousands the point divides, as the comma does for all others
+    /// and a no-break space for each).
     /// </summary>
-    static double DecimalStart(string text, int start, int end, double[] advances, double position, double width, char symbol)
+    /// <param name="own">The symbol the stop says itself.</param>
+    static double DecimalStart(string text, int start, int end, double[] advances, double position, double width, char? own, char symbol)
     {
-        var point = text.IndexOf(symbol, start, end - start);
-        if (point < 0)
+        var point = own == null ? text.IndexOf(symbol, start, end - start) : start;
+        if (own is { } said)
+        {
+            for (var counted = false; point < end && text[point] != said && !(counted && !char.IsAsciiDigit(text[point]) && text[point] != (said == ',' ? '.' : ',') && text[point] != '\u00A0'); point++)
+                counted |= char.IsAsciiDigit(text[point]);
+        }
+        if (point < 0 || point >= end)
             return position - width;
         var before = 0.0;
         for (var k = start; k < point; k++)
@@ -3078,7 +3240,14 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         // Spaces between drawings do not make the line taller (measured with docx/local/vml-inline2: two 40 pt shapes
         // or pictures with spaces between them make the line as high as one alone); beside text they count.
         static bool Blank(Piece p) => p.Drawing == null && p.Equation == null && p.CheckBox == null && p.Ruby == null && p.Combined == null && p.Across == null && string.IsNullOrWhiteSpace(p.Text);
-        var onlyDrawings = line.Pieces.Any(p => p.Drawing != null) && line.Pieces.All(p => p.IsTab || p.Drawing != null || Blank(p));
+        // In OpenDocument texts everything in the line makes it as high as its letters are, spaces, tabs and labels too, and an object of
+        // the line nothing but its own height (measured with LibreOffice: 24 pt spaces and tabs at the beginning, in the middle and at
+        // the end of lines of 12 pt, wrapped ones too, labels of ten fonts, pictures of 5.7 and 28.35 pt in forty places, with seven kinds
+        // of spacing); what does not show, soft hyphens within the line and spaces without width, makes none.
+        var open = context.Profile.OpenDocument;
+        static bool Unseen(Piece p) => p.Text.Length > 0 && p.Text.All(c => c is '\u00AD' or '\u200B' or '\u200C' or '\u200D' or '\u2060' or '\uFEFF') && p.Drawing == null;
+        double lettersAbove = 0, lettersBelow = 0;
+        var onlyDrawings = !open && line.Pieces.Any(p => p.Drawing != null) && line.Pieces.All(p => p.IsTab || p.Drawing != null || Blank(p));
         // Spaces never make a line taller or lower, whatever their size, where they stand or how they are formatted;
         // a line of nothing but spaces is the paragraph mark's (measured with docx/local/ts-*, tu-*, tv-*: a 45 pt space
         // before, between or after 9 pt words leaves the line 9 pt, in modes 12, 14 and 15; a 45 pt "x" or no-break
@@ -3092,7 +3261,15 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         // alone a 24 pt mark's 24 pt; docx/external/powertools/RA001-Tracked-Revisions-01), a line before it of a tab
         // alone the tab's (tovc-10: a 10 pt tab wrapped past the right indent, the mark 12 pt).
         var spacesOnly = line.Pieces.Count > 0 && line.Pieces.All(p => p.IsTab || Spaces(p)) && (line.Pieces.Any(Spaces) || end >= text.Length);
-        foreach (var piece in line.Pieces.Where(p => !p.IsTab && !(onlyDrawings && Blank(p)) && !Spaces(p)))
+        // Where an OpenDocument text says so, tabs and spaces count only in lines of nothing else (measured with LibreOffice in the same places);
+        // what the line spacing adds goes by them all the same, but not by the spaces that hang at the end of a line that goes on.
+        var passed = open && context.Profile.PassesBlanks && line.Pieces.Any(p => !p.IsTab && !Spaces(p) && !Unseen(p));
+        var hanging = open && end < text.Length && end > start && text[end - 1] is not ('\n' or '\v' or '\f') ? line.Pieces.FindLastIndex(p => !Spaces(p)) + 1 : line.Pieces.Count;
+        // What is hidden stands on the line of the letters after it, but on that of an object before it (measured with LibreOffice: hidden letters
+        // of 24 pt at sixteen places near the end of a line, and behind pictures that fill it).
+        bool Haunts(int at) => at > start && at < end || at == start && (start == 0 || text[start - 1] != '\uFFFC') || at == end && (end >= text.Length || end > start && text[end - 1] == '\uFFFC');
+        var hidden = ghosts.Count == 0 || end == start ? [] : ghosts.Where(g => Haunts(g.Index)).Select(g => new Piece { Text = "", Style = g.Style, Advances = [] });
+        foreach (var piece in line.Pieces.Where(p => open ? !Unseen(p) : !p.IsTab && !(onlyDrawings && Blank(p)) && !Spaces(p)).Concat(hidden))
         {
             // Ruby stands above its base, w:hpsRaise up from the base's baseline: the line makes room for it.
             if (piece.Ruby is { } rubyText && rubyText.Ruby.Count > 0)
@@ -3165,6 +3342,15 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             // An inline drawing stands on the baseline: its box is all ascent; the line spacing's extra comes from
             // the fonts (measured with docx/generated/drawings: a 90 pt picture beside 12 pt Aptos at 1.16 lines makes
             // the line 90 + 3.38 + 2.32 pt high, a picture alone 160.5 + 2.32 pt).
+            if (piece.Drawing is { } standing && open)
+            {
+                // At the letters of the line it stands when all of them are known.
+                piece.Lift = standing.Raised ?? piece.Style.Raise;
+                if (standing.At == null)
+                    (above, below) = (Math.Max(above, standing.Box.Height + piece.Lift), Math.Max(below, -piece.Lift));
+                drawings = pictures = true;
+                continue;
+            }
             if (piece.Drawing is { } drawing)
             {
                 // Lowered or raised (w:position) it moves as text does (Word's PDFs of docx/external/libreoffice/
@@ -3200,6 +3386,22 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             // Super- and subscripts stand within the line of the size they belong to; w:position moves them on.
             var (a, b) = piece.Style.ScriptBase is { } scriptBase ? WordFonts.LineMetrics(piece.Style.Font.Data, scriptBase, piece.Style.LineHeights) : Metrics(piece.Style, settings.Vertical);
             var lift = TopLift(piece, format);
+            // In OpenDocument texts raised letters take the room of the letters around them and their own where they stand, and the line's
+            // spacing takes in both (measured with LibreOffice: twelve positions at 12 and 18 pt, among other letters and alone in their line,
+            // with five kinds of spacing).
+            if (context.Profile.OpenDocument && piece.Style.ScriptBase != null)
+            {
+                var (own, under) = Metrics(piece.Style, settings.Vertical);
+                (a, b, lift) = (Math.Max(a, own + lift), Math.Max(b, under - lift), 0);
+            }
+            if (open)
+            {
+                var hangs = hanging < line.Pieces.Count && line.Pieces.IndexOf(piece) >= hanging;
+                if (!hangs)
+                    (lettersAbove, lettersBelow, texts) = (Math.Max(lettersAbove, a), Math.Max(lettersBelow, b), true);
+                if (passed && (piece.IsTab || Spaces(piece)))
+                    continue;
+            }
             // Lowered text takes as much less of the ascent, raised text of the descent (measured with
             // docx/local/lowr-*: "Base" in 12 pt Arial with 48 pt lowered 12 pt has its baseline 33 pt below the line's
             // top, 45 pt less 12, lowered 60 pt the 12 pt text's own; 48 pt raised 12 pt leaves the 12 pt text's
@@ -3229,9 +3431,9 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             any = true;
             // A list number's ascent counts, its descent not (measured with docx/local/num-rules: a 16 pt number
             // before 12 pt Arial makes the line 17.52 pt high, its ascent and the text's descent).
-            if (piece.IsLabel)
+            if (piece.IsLabel && !open)
                 continue;
-            texts = true;
+            texts |= !open;
             below = Math.Max(below, b + boxed - (shifts ? Math.Max(0, lift) : 0));
             largest = Math.Max(largest, a + b);
             lowered = Math.Max(lowered, b + boxed - lift + reachBelow);
@@ -3241,7 +3443,36 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         // by 2 pt rectangle too wide for the line between 36 pt words makes a line 2 pt high, at 1.15 lines too; dl-c14,
         // dl-d14: a 40 by 20 pt one between line breaks a line of the 36 pt font; in mode 15 both the mark's; LibreOffice's
         // extras-ooxmlexport/128197_compat14).
-        if (drawings && !texts && context.Profile.DrawingLinesWithoutMark && end < text.Length)
+        if (open && (any || drawings))
+        {
+            // A paragraph of nothing but its label is as high as its own letters too. What the line spacing adds or takes away is a share
+            // of the letters' height; without any it is the height of those that follow the line, or of the last ones of the paragraph.
+            var next = end < charStyles.Count ? charStyles[end] : charStyles.Count > 0 ? charStyles[^1] : mark;
+            var (a, b) = next.ScriptBase is { } nextBase ? WordFonts.LineMetrics(next.Font.Data, nextBase, next.LineHeights) : Metrics(next, settings.Vertical);
+            if (!drawings && end >= text.Length && line.Pieces.Any(p => p.IsLabel) && line.Pieces.All(p => p.IsLabel || p.IsTab && p.Start <= labelEnd))
+            {
+                (lettersAbove, lettersBelow) = (Math.Max(lettersAbove, a), Math.Max(lettersBelow, b));
+                (above, below) = (Math.Max(above, a), Math.Max(below, b));
+                (raised, lowered) = (Math.Max(raised, above), Math.Max(lowered, below));
+            }
+            if (!texts)
+                (lettersAbove, lettersBelow) = (a, b);
+            foreach (var piece in line.Pieces.Where(p => p.Drawing?.At != null))
+            {
+                var height = piece.Drawing!.Box.Height;
+                piece.Lift = piece.Drawing.At switch
+                {
+                    "top" => lettersAbove - height,
+                    "middle" => (lettersAbove - lettersBelow - height) / 2,
+                    _ => -lettersBelow,
+                };
+                (above, below) = (Math.Max(above, height + piece.Lift), Math.Max(below, -piece.Lift));
+            }
+            (largest, any) = (lettersAbove + lettersBelow, true);
+            if (format.LineRule is null or "auto" && format.Line is not (null or 240))
+                line.Spreading = Spreading(line, hanging, settings.Vertical);
+        }
+        else if (drawings && !texts && context.Profile.DrawingLinesWithoutMark && end < text.Length)
         {
             if (end > start && text[end - 1] is '\n' or '\v' && end - 1 < charStyles.Count)
             {
@@ -3297,10 +3528,16 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             // empty-superscript: an empty paragraph with a superscript 10 pt mark 12.2 pt high).
             (above, below) = style.ScriptBase is { } markBase ? WordFonts.LineMetrics(style.Font.Data, markBase, style.LineHeights) : Metrics(style, settings.Vertical);
             largest = above + below;
+            // The spacing of a line break alone in its line goes by what follows it in OpenDocument texts.
+            if (open && end < charStyles.Count)
+            {
+                var (a, b) = Metrics(charStyles[end], settings.Vertical);
+                largest = a + b;
+            }
             // A mark raised or lowered (w:position) moves its line as such text does, a superscript or subscript one not
             // (docx/external/powertools/HC061-Hyperlink-in-Field: empty cells of a table style raising its text 3 pt as
             // high as those with text).
-            var markLift = context.Profile.NoSpaceRaiseLower ? 0 : style.Raise;
+            var markLift = context.Profile.NoSpaceRaiseLower || context.Profile.OpenDocument && style.ScriptBase != null ? 0 : style.Raise;
             (raised, lowered) = (above + markLift, below - markLift);
             if (format.TextAlignment is not ("top" or "center" or "bottom"))
                 (above, below) = (above + Math.Min(0, markLift), Math.Max(0, below - Math.Max(0, markLift)));
@@ -3418,7 +3655,8 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     /// </param>
     /// <param name="open">How the lines of an OpenDocument text are laid out, null for the documents of Word.</param>
     /// <param name="first">Whether the first of the lines begins its paragraph.</param>
-    static void Space(List<Line> lines, ParagraphFormat format, double? pitch = null, bool fromTop = false, LayoutProfile? open = null, bool first = true)
+    /// <param name="drawn">Whether they stand in a drawn shape of an OpenDocument text (see TextSettings.Drawn).</param>
+    static void Space(List<Line> lines, ParagraphFormat format, double? pitch = null, bool fromTop = false, LayoutProfile? open = null, bool first = true, bool drawn = false)
     {
         var rule = format.LineRule ?? "auto";
         var value = format.Line ?? 240;
@@ -3427,23 +3665,33 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             var natural = line.Above + line.Below;
             switch (rule)
             {
-                // Measured with LibreOffice (three fonts of 12 and 20 pt at ten shares, with and without the setting): heights in whole
+                // Measured with LibreOffice (three fonts of 12 and 20 pt at ten shares, with and without the setting; the share is one of
+                // the letters' height, objects of the line keep theirs but in a first line that gives way): heights in whole
                 // twips, what is taken away and what is added cut to them, of a first line that gives way what is left; no line gives way by more than half; one that does stands
                 // with 80 % of its height above the baseline, or keeps the part below it where first lines stay whole; leading stands
                 // between the lines and above the first (see LeadAbove).
                 case "auto" when open != null && pitch is not > 0:
                 {
-                    var share = Math.Max(0.5, value / 240);
                     var begins = first && ReferenceEquals(line, lines[0]);
                     var lead = format.Leading ?? 0;
+                    // Lines of a drawn shape have what is added above their letters, closer ones a fifth of their height below the baseline.
+                    if (drawn && lead <= 0)
+                    {
+                        line.Height = natural * value / 240;
+                        line.Baseline = value < 240 ? 0.8 * line.Height : line.Height - line.Below;
+                        line.Overhang = line.LeadAbove = 0;
+                        break;
+                    }
+                    var share = Math.Max(0.5, value / 240);
+                    var spreading = line.Spreading ?? line.LargestNatural;
                     line.Baseline = line.Above;
                     if (share >= 1)
-                        line.Height = lead > 0 ? natural + lead : natural + Math.Floor(natural * (share - 1) * 20 + 0.001) / 20;
+                        line.Height = lead > 0 ? natural + lead : natural + Math.Floor(line.LargestNatural * (share - 1) * 20 + 0.001) / 20;
                     else if (begins && open.FirstLinesStayWhole)
                         line.Height = natural;
                     else
                     {
-                        line.Height = begins ? Math.Floor(natural * share * 20 + 0.001) / 20 : natural - Math.Floor(natural * (1 - share) * 20 + 0.001) / 20;
+                        line.Height = begins ? Math.Floor(natural * share * 20 + 0.001) / 20 : natural - Math.Floor(spreading * (1 - share) * 20 + 0.001) / 20;
                         line.Baseline = open.FirstLinesStayWhole ? line.Height - line.Below : 0.8 * line.Height;
                     }
                     line.Overhang = Math.Max(0, line.Height - natural);
@@ -3452,7 +3700,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                 }
                 case "exact":
                     line.Height = value / 20;
-                    line.Baseline = fromTop ? Math.Min(line.Above, line.Height) : 0.8 * line.Height;
+                    line.Baseline = drawn ? line.Height - line.Below : fromTop ? Math.Min(line.Above, line.Height) : 0.8 * line.Height;
                     continue;
                 case "atLeast":
                     line.Height = Math.Max(value / 20, natural);
@@ -3488,6 +3736,41 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             line.Height += line.RaisedAbove + line.LoweredBelow;
             line.Baseline += line.RaisedAbove;
         }
+        // What the spacing of an OpenDocument text adds between two lines goes by the lower one, what it adds below the last line by that
+        // (measured with LibreOffice: lines of 12, 20 and 30 pt letters and objects of 0.3 to 2 cm below each other, at 150 and 200 %).
+        if (open == null || drawn || rule != "auto" || pitch is > 0 || value <= 240 || format.Leading > 0)
+            return;
+        for (var n = 0; n + 1 < lines.Count; n++)
+        {
+            var added = Math.Floor((lines[n + 1].Spreading ?? lines[n + 1].LargestNatural) * (value / 240 - 1) * 20 + 0.001) / 20;
+            lines[n].Height += added - lines[n].Overhang;
+            lines[n].Overhang = added;
+        }
+    }
+
+    /// <summary>
+    /// The height of the letters that stand for a line with objects where the line spacing asks for it (measured with LibreOffice: objects of 0.3
+    /// to 2 cm before, between and behind letters of 12, 20 and 30 pt, tabs, fields and signs of notes among them): of the highest letters, but only
+    /// of those at least as high as all that stands before them in the line; an object at its beginning counts by the letters it stands among. Null for a
+    /// line of nothing but letters, whose largest count.
+    /// </summary>
+    /// <param name="line">The line.</param>
+    /// <param name="end">The piece behind the last one that counts.</param>
+    /// <param name="vertical">Whether the text runs from top to bottom.</param>
+    double? Spreading(Line line, int end, bool vertical)
+    {
+        bool Stands(Piece p) => p.IsTab || p.Drawing != null || p.Equation != null || wholes.Exists(w => w.From <= p.Start && p.Start + p.Text.Length <= w.To);
+        if (!line.Pieces.Any(Stands))
+            return null;
+        double above = 0, below = 0, highest = 0;
+        foreach (var piece in line.Pieces.Take(end))
+        {
+            var (a, b) = piece.Style.ScriptBase is { } size ? WordFonts.LineMetrics(piece.Style.Font.Data, size, piece.Style.LineHeights) : Metrics(piece.Style, vertical);
+            if (above + below == 0 || a + b >= highest && !Stands(piece))
+                (above, below) = (Math.Max(above, a), Math.Max(below, b));
+            highest = Math.Max(highest, piece.Drawing?.Box.Height ?? piece.Equation?.Ascent + piece.Equation?.Descent ?? a + b);
+        }
+        return above + below;
     }
 
     /// <summary>
@@ -4044,7 +4327,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     /// <param name="snapCell">The cell of a character grid of snapToChars the paragraph snaps to (see <see cref="SnapCell"/>).</param>
     static void Align(Line line, ParagraphFormat format, double limit, double startX, bool expandBreaks, Func<Piece, int, double>? doubled = null,
         Spread spread = Spread.None, double? edge = null, bool ideographicTrails = false, double spaceShare = 0.45, double? snapCell = null, bool phased = false,
-        bool lowKashidaStretches = true)
+        bool lowKashidaStretches = true, bool countSpaces = false)
     {
         var content = line.Pieces.Where(p => !p.IsTab).ToList();
         if (content.Count == 0)
@@ -4075,6 +4358,9 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             if (count < piece.Text.Length || piece.Text.Length == 0)
                 break;
         }
+        // In OpenDocument texts those at the end of a paragraph or before a line break belong to what is aligned.
+        if (countSpaces && (line.Last || line.EndBreak == "line") && format.Justification is "center" or "right" or "end")
+            trailing = 0;
         var end = last.X + last.Width - trailing - line.Hanging;
         var free = limit - end;
         // Right-to-left paragraphs are laid out from their start edge and mirrored afterwards (Visual): left and

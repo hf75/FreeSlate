@@ -18,6 +18,12 @@ sealed class OdfStyle(string name, string family, XElement element, bool automat
 
     public string? Parent => (string?)Element.Attribute(OdfNs.Style + "parent-style-name") is { Length: > 0 } parent ? parent : null;
 
+    /// <summary>The common style it stands on where the file has none of the name it says.</summary>
+    public string? Instead { get; set; }
+
+    /// <summary>Whether it is one of the program's own that the file only names (see <see cref="OdfBuiltInStyles"/>).</summary>
+    public bool BuiltIn { get; init; }
+
     /// <summary>The name people see: the display name, or the name with its "_20_" read as the characters they stand for.</summary>
     public string Display => (string?)Element.Attribute(OdfNs.Style + "display-name") ?? OdfStyles.Decode(Name);
 
@@ -45,11 +51,22 @@ sealed class OdfLook
     static readonly XName[] Heights = [OdfNs.Fo + "line-height", OdfNs.Style + "line-height-at-least", OdfNs.Style + "line-spacing"];
     static readonly string[] Scripts = ["", "-asian", "-complex"];
 
-    static readonly HashSet<XName> Relative =
+    /// <summary>What may be said as a share of what the style below has.</summary>
+    internal static readonly HashSet<XName> Relative =
     [
         OdfNs.Fo + "font-size", OdfNs.Style + "font-size-asian", OdfNs.Style + "font-size-complex",
         OdfNs.Fo + "margin-left", OdfNs.Fo + "margin-right", OdfNs.Fo + "margin-top", OdfNs.Fo + "margin-bottom", OdfNs.Fo + "text-indent",
     ];
+
+    /// <summary>The look without one of its properties.</summary>
+    public OdfLook Without(XName name)
+    {
+        if (!values.ContainsKey(name))
+            return this;
+        var result = Copy();
+        result.values.Remove(name);
+        return result;
+    }
 
     /// <summary>The look with the properties of an element laid over it.</summary>
     public OdfLook With(params ReadOnlySpan<XElement?> properties)
@@ -60,10 +77,13 @@ sealed class OdfLook
             if (element == null)
                 continue;
             result ??= Copy();
-            // A color said later puts an end to the automatic one, whose opacity of nothing is no more than its sign, and a family to a declared
-            // font, as the other way round.
-            if (element.Attribute(OdfNs.Fo + "color") != null && result.values.Remove(OdfNs.Style + "use-window-font-color", out var automatic) && automatic == "true")
+            // A color said later puts an end to the automatic one, and a family to a declared font, as the other way round.
+            if (element.Attribute(OdfNs.Fo + "color") != null)
+            {
+                result.values.Remove(OdfNs.Style + "use-window-font-color");
+                // How far letters are seen through belongs to their color: the automatic one of LibreOffice says that it is not seen at all.
                 result.values.Remove(OdfNs.Loext + "opacity");
+            }
             // The three ways to say how high lines are put an end to one another.
             if (Array.Exists(Heights, h => element.Attribute(h) != null))
             {
@@ -123,14 +143,32 @@ sealed class OdfLook
 
     void Set(XName name, string value) => values[name] = Resolved(name, value);
 
-    /// <summary>A size or margin in percent is one of the style's below.</summary>
+    /// <summary>A size or margin in percent is one of the style's below; one of letters is cut to whole twips (measured with LibreOffice).</summary>
     string Resolved(XName name, string value)
     {
         if (!Relative.Contains(name) || OdfUnits.Percent(value) is not { } share)
             return value;
-        return OdfUnits.Points(values.GetValueOrDefault(name)) is { } points ? OdfUnits.PointText(points * share)
-            : name.LocalName.StartsWith("font-size", StringComparison.Ordinal) ? OdfUnits.PointText(12 * share) : "0pt";
+        var below = OdfUnits.Points(values.GetValueOrDefault(name));
+        return name.LocalName.StartsWith("font-size", StringComparison.Ordinal) ? OdfUnits.PointText(Math.Floor((below ?? 12) * share * 20 + 1e-6) / 20)
+            : below is { } points ? OdfUnits.PointText(points * share) : "0pt";
     }
+}
+
+/// <summary>Of which styles sizes and margins in percent are shares of what the styles below them have.</summary>
+enum OdfShares
+{
+    /// <summary>Of all: in the files of Office and of this engine.</summary>
+    All,
+
+    /// <summary>
+    /// Of named ones, in the texts of other programs. Letters of a style of their own have a share of the document's usual size, whatever
+    /// stands around them; a hundred percent is no share and leaves the usual size and no margin, but for all four margins at once, which
+    /// stay as they are below (measured with LibreOffice).
+    /// </summary>
+    OfNamed,
+
+    /// <summary>Of none, in their drawings and presentations; there styles of paragraphs and letters have no names either (measured with LibreOffice).</summary>
+    None,
 }
 
 /// <summary>A font a document declares: the family it stands for, its kind and pitch, and where the file has it embedded.</summary>
@@ -337,6 +375,18 @@ sealed class OdfStyles
 
     public OdfStyle? Default(string family) => defaults.GetValueOrDefault(family);
 
+    /// <summary>Adds a named style the document does not define.</summary>
+    public void Include(OdfStyle style) => common.TryAdd((style.Family, style.Name), style);
+
+    /// <summary>
+    /// Whether the common styles stand on those they name. In a text of another program without master pages each stands alone on the
+    /// default one (measured with LibreOffice, whose own files always have some: paragraphs and letters, in packages and in files of one piece).
+    /// </summary>
+    public bool Linked { get; set; } = true;
+
+    /// <summary>Which sizes and margins in percent count.</summary>
+    public OdfShares Shares { get; set; }
+
     /// <summary>What a family of styles is by default in a document that does not say it.</summary>
     public void Presume(string family, XElement element)
     {
@@ -353,9 +403,13 @@ sealed class OdfStyles
         var seen = new HashSet<OdfStyle>();
         while (style != null && seen.Add(style) && seen.Count < 100)
         {
+            if (Shares == OdfShares.None && style is { Automatic: false, Family: "paragraph" or "text" })
+                yield break;
             yield return style;
+            if (!Linked && !style.Automatic && !style.BuiltIn)
+                yield break;
             // An automatic style's parent is a named one.
-            style = style.Parent is { } parent && common.TryGetValue((style.Family, parent), out var next) ? next : style is { Automatic: true, Parent: null, Family: "graphic" or "presentation" } ? Below : null;
+            style = style.Parent is { } parent && (common.TryGetValue((style.Family, parent), out var next) || common.TryGetValue((style.Family, style.Instead ?? ""), out next)) ? next : style is { Automatic: true, Parent: null, Family: "graphic" or "presentation" } ? Below : null;
         }
     }
 
@@ -395,10 +449,29 @@ sealed class OdfStyles
     public static readonly OdfLook OtherScripts = OdfLook.Empty.With(new XElement(OdfNs.Style + "text-properties", new XAttribute(OdfNs.Style + "font-size-asian", "10.5pt"),
         new XAttribute(OdfNs.Style + "font-size-complex", "12pt"), new[] { "font-weight-asian", "font-weight-complex", "font-style-asian", "font-style-complex" }.Select(n => new XAttribute(OdfNs.Style + n, "normal"))));
 
-    /// <summary>A look with what one style itself says of a kind laid over it.</summary>
-    public static OdfLook Over(OdfLook look, OdfStyle style, string kind)
+    /// <summary>What a style itself says of a kind, its sizes and margins in percent as the program means them that wrote the file.</summary>
+    XElement? Said(OdfStyle style, string kind)
     {
+        static bool Share(XAttribute a) => (a.Name == OdfNs.Fo + "margin" || OdfLook.Relative.Contains(a.Name)) && OdfUnits.IsPercent(a.Value);
         var said = style.Element.Element(OdfNs.Style + (kind + "-properties"));
+        if (Shares == OdfShares.All || said == null || kind is not ("text" or "paragraph") || !said.Attributes().Any(Share))
+            return said;
+        said = new XElement(said);
+        foreach (var share in said.Attributes().Where(Share).ToList())
+        {
+            var part = OdfUnits.Percent(share.Value) ?? 1;
+            if (style.Automatic || Shares == OdfShares.None || share.Name == OdfNs.Fo + "margin" && Math.Abs(part - 1) < 0.0005)
+                share.Remove();
+            else if (style.Family == "text" || Math.Abs(part - 1) < 0.0005)
+                share.Value = kind == "text" ? OdfUnits.PointText(Math.Floor((OdfUnits.Points(DefaultLook("paragraph", "text")[share.Name]) ?? 12) * part * 20 + 1e-6) / 20) : "0pt";
+        }
+        return said;
+    }
+
+    /// <summary>A look with what one style itself says of a kind laid over it.</summary>
+    public OdfLook Over(OdfLook look, OdfStyle style, string kind)
+    {
+        var said = Said(style, kind);
         // A shape whose text runs in lines says so with the same word a paragraph has that runs from left to right: of the paragraphs it says nothing.
         if (kind == "paragraph" && style.Family is "graphic" or "presentation" && (string?)said?.Attribute(OdfNs.Style + "writing-mode") == "lr-tb")
         {
@@ -418,6 +491,27 @@ sealed class OdfStyles
         foreach (var step in Chain(style).Reverse())
             look = Over(look, step, kind);
         return look;
+    }
+
+    /// <summary>
+    /// Whether the paragraph around a link or the spans around it say a color in styles of their own. In shapes a link keeps it then and is blue
+    /// else, whatever its own style or the common ones say (measured with LibreOffice).
+    /// </summary>
+    public bool Colored(XElement link, bool ofMaster)
+    {
+        foreach (var holder in link.Ancestors())
+        {
+            var paragraph = holder.Name == OdfNs.Text + "p" || holder.Name == OdfNs.Text + "h";
+            foreach (var style in Chain(Find(paragraph ? "paragraph" : "text", (string?)holder.Attribute(OdfNs.Text + "style-name"), ofMaster)).TakeWhile(s => s.Automatic))
+            {
+                var said = style.Element.Element(OdfNs.Style + "text-properties");
+                if (said?.Attribute(OdfNs.Fo + "color") != null || (string?)said?.Attribute(OdfNs.Style + "use-window-font-color") == "true")
+                    return true;
+            }
+            if (paragraph)
+                return false;
+        }
+        return false;
     }
 
     public XElement? List(string? name, bool ofMaster = false) =>

@@ -68,6 +68,13 @@ public sealed class RunFormat
     /// <summary>Raised or lowered text (w:position, half-points) and character spacing (w:spacing, twips), in points.</summary>
     public double? Position, Spacing;
 
+    /// <summary>
+    /// What OpenDocument texts say of raised letters beyond what Word knows (see <see cref="Wml.Own"/>): how large they are as a share of
+    /// the letters around them (with <see cref="VerticalAlign"/>) or the size of these in points (with <see cref="Position"/>), and how far
+    /// they are raised as a share of the height of a line of these; null for as far as their line reaches.
+    /// </summary>
+    public (double Size, double? Rise)? Script, Lift;
+
     /// <summary>Kerning from this font size on (w:kern, half-points), in points; 0 turns kerning off.</summary>
     public double? Kern;
 
@@ -165,8 +172,8 @@ public sealed class RunFormat
                     Hint = e.Attr("hint") ?? Hint;
                     break;
                 }
-                case "sz": Size = e.HalfPoints("val") ?? Size; break;
-                case "szCs": SizeComplex = e.HalfPoints("val") ?? SizeComplex; break;
+                case "sz": Size = Points(e) ?? Size; break;
+                case "szCs": SizeComplex = Points(e) ?? SizeComplex; break;
                 case "b": Bold = e.OnOff(); break;
                 case "bCs": BoldComplex = e.OnOff(); break;
                 case "i": Italic = e.OnOff(); break;
@@ -202,14 +209,17 @@ public sealed class RunFormat
                     ShadingColor = Wml.HexColor(e.Attr("color"));
                     ShadingFill = Wml.HexColor(e.Attr("fill"));
                     break;
-                case "vertAlign": VerticalAlign = e.Val(); break;
+                case "vertAlign": (VerticalAlign, Script) = (e.Val(), e.OwnNumber("size") is { } share ? (share / 100, e.OwnNumber("rise") / 100) : null); break;
                 case "em": Emphasis = e.Val(); break;
                 case "eastAsianLayout":
                     CombineLines = e.Attr("combine") is { } combine ? combine is "1" or "true" or "on" : CombineLines;
                     CombineBrackets = e.Attr("combineBrackets") ?? CombineBrackets;
                     AcrossLine = e.Attr("vert") is { } across ? across is "1" or "true" or "on" : AcrossLine;
                     break;
-                case "position": Position = e.HalfPoints("val") ?? Position; break;
+                case "position":
+                    if (e.HalfPoints("val") is { } position)
+                        (Position, Lift) = (position, e.OwnNumber("of") is { } around ? (around, e.OwnNumber("rise") / 100) : null);
+                    break;
                 case "spacing": Spacing = e.Twips("val") ?? Spacing; break;
                 case "kern": Kern = e.HalfPoints("val") ?? Kern; break;
                 // A scale of none or less Word ignores (docx/external/libreoffice/extras-ooxmlexport/tdf106001:
@@ -227,6 +237,10 @@ public sealed class RunFormat
             }
         }
     }
+
+    /// <summary>A size in points: in whole half-points, as Word has them, or the exact one an OpenDocument text says beside it.</summary>
+    static double? Points(XElement size) =>
+        size.HalfPoints("val") is not { } half ? null : size.OwnNumber("points") is { } exact && Math.Abs(exact - half) < 0.26 ? exact : half;
 
     /// <summary>The toggle properties of this level.</summary>
     public static readonly string[] Toggles = ["Bold", "BoldComplex", "Italic", "ItalicComplex", "Caps", "SmallCaps", "Strike", "Emboss", "Imprint", "Outline", "Shadow", "Vanish"];
@@ -363,8 +377,8 @@ public sealed class RunFormat
         ShadingPattern = top.ShadingPattern ?? ShadingPattern;
         ShadingColor = top.ShadingColor ?? ShadingColor;
         ShadingFill = top.ShadingFill ?? ShadingFill;
-        VerticalAlign = top.VerticalAlign ?? VerticalAlign;
-        Position = top.Position ?? Position;
+        (VerticalAlign, Script) = top.VerticalAlign != null ? (top.VerticalAlign, top.Script) : (VerticalAlign, Script);
+        (Position, Lift) = top.Position != null ? (top.Position, top.Lift) : (Position, Lift);
         Spacing = top.Spacing ?? Spacing;
         Kern = top.Kern ?? Kern;
         Scale = top.Scale ?? Scale;
@@ -442,7 +456,9 @@ public sealed class RunFormat
         && FormatValues.Same(ShadingColor, other.ShadingColor)
         && FormatValues.Same(ShadingFill, other.ShadingFill)
         && FormatValues.Same(VerticalAlign, other.VerticalAlign)
+        && FormatValues.Same(Script, other.Script)
         && FormatValues.Same(Position, other.Position)
+        && FormatValues.Same(Lift, other.Lift)
         && FormatValues.Same(Spacing, other.Spacing)
         && FormatValues.Same(Kern, other.Kern)
         && FormatValues.Same(Scale, other.Scale)
@@ -521,7 +537,9 @@ public sealed class RunFormat
         hash.Add(ShadingColor);
         hash.Add(ShadingFill);
         hash.Add(VerticalAlign);
+        hash.Add(Script);
         hash.Add(Position);
+        hash.Add(Lift);
         hash.Add(Spacing);
         hash.Add(Kern);
         hash.Add(Scale);
@@ -549,19 +567,19 @@ public sealed class RunFormat
 }
 
 /// <summary>
-/// How far justified lines of OpenDocument texts give way (measured with LibreOffice): the least and the most width of the spaces
-/// between words and the width lines are broken by, as shares of their own; what the letters may move together and apart, as shares
-/// of a space; and the least and the most width of the letters themselves, as shares of their own.
+/// How far justified lines of OpenDocument texts give way (measured with LibreOffice): the least width of the spaces between words
+/// and the width lines are broken by, as shares of their own; what the letters may move together and apart, as shares of a space; the
+/// least and the most width of the letters themselves, as shares of their own; and how wide spaces become before a word is broken rather.
 /// </summary>
-public sealed record Elasticity(double LeastWord, double Word, double LeastLetter, double MostLetter, double LeastWidth, double MostWidth)
+public sealed record Elasticity(double LeastWord, double Word, double LeastLetter, double MostLetter, double LeastWidth, double MostWidth, double MostWord)
 {
     /// <summary>Lines that give way between their words alone, as far as it takes.</summary>
-    public static readonly Elasticity None = new(1, 1, 0, 0, 1, 1);
+    public static readonly Elasticity None = new(1, 1, 0, 0, 1, 1, 1);
 
-    /// <summary>Reads what the attribute says: six numbers in percent.</summary>
+    /// <summary>Reads what the attribute says: seven numbers in percent.</summary>
     public static Elasticity Read(string text)
     {
-        var numbers = new double[6];
+        var numbers = new double[7];
         var parts = text.Split(' ');
         if (parts.Length != numbers.Length)
             return None;
@@ -570,14 +588,46 @@ public sealed record Elasticity(double LeastWord, double Word, double LeastLette
             if (!double.TryParse(parts[k], NumberStyles.Float, CultureInfo.InvariantCulture, out numbers[k]))
                 return None;
         }
-        return new(numbers[0] / 100, numbers[1] / 100, numbers[2] / 100, numbers[3] / 100, numbers[4] / 100, numbers[5] / 100);
+        return new(numbers[0] / 100, numbers[1] / 100, numbers[2] / 100, numbers[3] / 100, numbers[4] / 100, numbers[5] / 100, numbers[6] / 100);
     }
 
-    public override string ToString() => string.Join(' ', new[] { LeastWord, Word, LeastLetter, MostLetter, LeastWidth, MostWidth }.Select(v => Math.Round(v * 100, 2).ToString(CultureInfo.InvariantCulture)));
+    public override string ToString() =>
+        string.Join(' ', new[] { LeastWord, Word, LeastLetter, MostLetter, LeastWidth, MostWidth, MostWord }.Select(v => Math.Round(v * 100, 2).ToString(CultureInfo.InvariantCulture)));
+}
+
+/// <summary>
+/// How a paragraph of an OpenDocument text breaks words: the fewest letters of a word that is broken, of its part before the hyphen and
+/// of that behind it; how many points a line has to leave for it; how many lines may end so one after another (0 where any number may);
+/// and whether words in capitals and the last word of the paragraph are broken too.
+/// </summary>
+public sealed record HyphenRules(int Letters, int Before, int After, double Zone, int Ladder, bool Capitals, bool Last)
+{
+    /// <summary>What goes for paragraphs that say nothing but that their words are broken.</summary>
+    public static readonly HyphenRules Usual = new(5, 2, 2, 0, 0, true, true);
+
+    /// <summary>Reads what the attribute says: five numbers, the zone in twentieths of a point, and what is not broken.</summary>
+    public static HyphenRules Read(string text)
+    {
+        var parts = text.Split(' ');
+        var numbers = new int[5];
+        for (var k = 0; k < numbers.Length; k++)
+        {
+            if (k >= parts.Length || !int.TryParse(parts[k], NumberStyles.None, CultureInfo.InvariantCulture, out numbers[k]))
+                return Usual;
+        }
+        return new(numbers[0], numbers[1], numbers[2], numbers[3] / 20.0, numbers[4], !parts.Contains("noCapitals"), !parts.Contains("noLast"));
+    }
+
+    public override string ToString() =>
+        string.Create(CultureInfo.InvariantCulture, $"{Letters} {Before} {After} {Math.Round(Zone * 20)} {Ladder}{(Capitals ? "" : " noCapitals")}{(Last ? "" : " noLast")}");
 }
 
 /// <summary>A tab stop: position from the paragraph's left edge (points), alignment and leader.</summary>
-public sealed record TabStop(double Position, string Align, string Leader);
+public sealed record TabStop(double Position, string Align, string Leader)
+{
+    /// <summary>The character a decimal stop aligns, where an OpenDocument text says it itself.</summary>
+    public char? Symbol { get; init; }
+}
 
 /// <summary>Paragraph formatting as one level of the style hierarchy states it; null until a w:pPr sets it.</summary>
 public sealed class ParagraphFormat
@@ -592,6 +642,12 @@ public sealed class ParagraphFormat
 
     /// <summary>Indents in points (w:ind): left/start, right/end, first line (positive) or hanging (negative).</summary>
     public double? Left, Right, FirstLine;
+
+    /// <summary>
+    /// What the tab stops at equal distances count from in OpenDocument texts, in points, where it is not what the whole text says
+    /// (fs:stops, see <see cref="Wml.Own"/>): the indent of a paragraph in a list without the list's.
+    /// </summary>
+    public double? StopsFrom;
 
     /// <summary>Indents in hundredths of a character (w:leftChars, w:rightChars, w:firstLineChars; a hanging one negative).</summary>
     public double? LeftChars, RightChars, FirstLineChars;
@@ -647,12 +703,13 @@ public sealed class ParagraphFormat
 
     /// <summary>
     /// What OpenDocument texts say of lines beyond what Word knows (<see cref="Wml.Own"/>): the space between the lines, in points,
-    /// which stands above the first one too; how far the words, the letters and their widths of justified lines may give way; and
-    /// whether, where and how a line that ends with a hyphen may end a column ("column", "page", "spread", with " word" where the
-    /// word alone moves on).
+    /// which stands above the first one too; how far the words, the letters and their widths of justified lines may give way; which
+    /// words are broken; and whether, where and how a line that ends with a hyphen may end a column ("column", "page", "spread", with
+    /// " word" where the word alone moves on).
     /// </summary>
     public double? Leading;
     public Elasticity? Elasticity;
+    public HyphenRules? Hyphens;
     public string? HyphenKeep;
 
     /// <summary>Whether the lines stand on the lines the page keeps for them (style:register-true; see <see cref="Wml.Own"/>).</summary>
@@ -705,6 +762,7 @@ public sealed class ParagraphFormat
             Register = (string?)pPr.Attribute(Wml.Own + "register") is { } register ? register == "1" : Register;
             HyphenKeep = (string?)pPr.Attribute(Wml.Own + "hyphenKeep") ?? HyphenKeep;
             Elasticity = (string?)pPr.Attribute(Wml.Own + "elasticity") is { } elastic ? FreeSlate.Docx.Elasticity.Read(elastic) : Elasticity;
+            Hyphens = (string?)pPr.Attribute(Wml.Own + "hyphens") is { } broken ? HyphenRules.Read(broken) : Hyphens;
         }
         foreach (var e in pPr.Elements())
         {
@@ -716,7 +774,8 @@ public sealed class ParagraphFormat
                 case "jc": Justification = e.Val(); break;
                 case "textDirection": TextDirection = e.Val() ?? TextDirection; break;
                 case "ind":
-                    Left = e.Twips("start") ?? e.Twips("left") ?? Left;
+                    if ((e.Twips("start") ?? e.Twips("left")) is { } indent)
+                        (Left, StopsFrom) = (indent, e.OwnNumber("stops") / 20);
                     Right = e.Twips("end") ?? e.Twips("right") ?? Right;
                     if (e.Twips("hanging") is { } hanging)
                         FirstLine = -hanging;
@@ -780,7 +839,7 @@ public sealed class ParagraphFormat
                         {
                             Tabs ??= [];
                             Tabs.RemoveAll(t => Math.Abs(t.Position - position) < 0.01);
-                            Tabs.Add(new TabStop(position, align, tab.Attr("leader") ?? "none"));
+                            Tabs.Add(new TabStop(position, align, tab.Attr("leader") ?? "none") { Symbol = (string?)tab.Attribute(Wml.Own + "char") is [var symbol, ..] ? symbol : null });
                         }
                     }
                     break;
@@ -853,7 +912,8 @@ public sealed class ParagraphFormat
         Style = top.Style ?? Style;
         Justification = top.Justification ?? Justification;
         TextDirection = top.TextDirection ?? TextDirection;
-        Left = top.Left ?? Left;
+        // What the stops count from goes with the left indent.
+        (Left, StopsFrom) = top.Left != null ? (top.Left, top.StopsFrom) : (Left, StopsFrom);
         Right = top.Right ?? Right;
         FirstLine = top.FirstLine ?? FirstLine;
         LeftChars = top.LeftChars ?? LeftChars;
@@ -869,6 +929,7 @@ public sealed class ParagraphFormat
         LineRule = top.LineRule ?? LineRule;
         Leading = top.Leading ?? Leading;
         Elasticity = top.Elasticity ?? Elasticity;
+        Hyphens = top.Hyphens ?? Hyphens;
         HyphenKeep = top.HyphenKeep ?? HyphenKeep;
         Register = top.Register ?? Register;
         LineNumber = top.LineNumber ?? LineNumber;
@@ -905,6 +966,7 @@ public sealed class ParagraphFormat
         && FormatValues.Same(Justification, other.Justification)
         && FormatValues.Same(TextDirection, other.TextDirection)
         && FormatValues.Same(Left, other.Left)
+        && FormatValues.Same(StopsFrom, other.StopsFrom)
         && FormatValues.Same(Right, other.Right)
         && FormatValues.Same(FirstLine, other.FirstLine)
         && FormatValues.Same(LeftChars, other.LeftChars)
@@ -920,6 +982,7 @@ public sealed class ParagraphFormat
         && FormatValues.Same(LineRule, other.LineRule)
         && FormatValues.Same(Leading, other.Leading)
         && FormatValues.Same(Elasticity, other.Elasticity)
+        && FormatValues.Same(Hyphens, other.Hyphens)
         && FormatValues.Same(HyphenKeep, other.HyphenKeep)
         && FormatValues.Same(Register, other.Register)
         && FormatValues.Same(LineNumber, other.LineNumber)
@@ -959,6 +1022,7 @@ public sealed class ParagraphFormat
         hash.Add(Justification);
         hash.Add(TextDirection);
         hash.Add(Left);
+        hash.Add(StopsFrom);
         hash.Add(Right);
         hash.Add(FirstLine);
         hash.Add(LeftChars);
@@ -974,6 +1038,7 @@ public sealed class ParagraphFormat
         hash.Add(LineRule);
         hash.Add(Leading);
         hash.Add(Elasticity);
+        hash.Add(Hyphens);
         hash.Add(HyphenKeep);
         hash.Add(Register);
         hash.Add(LineNumber);

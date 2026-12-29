@@ -96,7 +96,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     public bool Refit { get; set; }
     public TextFit? Fitted { get; set; }
 
-    /// <summary>Whether text shrinks as LibreOffice's does: by hundredths of its size, and lines that stand further apart than usual a fifth closer.</summary>
+    /// <summary>Whether text shrinks in LibreOffice's steps instead of PowerPoint's (see FineSteps).</summary>
     public bool Finely { get; set; }
 
     int nextClip;
@@ -160,11 +160,31 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <summary>Whether the runs being rendered advance as their fonts give them: a Word document's WordArt and the texts of charts (see TextStyle.Unrounded).</summary>
     bool unrounded;
 
+    /// <summary>
+    /// How the block of a text stands across the shape of an OpenDocument file: the share of the free width that is left of it, null where
+    /// it is as wide as the shape. Office has a word for its middle alone (see TextLayout.PlaceBlock).
+    /// </summary>
+    internal static double? Across(XElement? body) => (string?)body?.Attribute(Docx.Wml.Own + "block") switch
+    {
+        "l" => 0,
+        "r" => 1,
+        _ => (string?)body?.Attribute("anchorCtr") is "1" or "true" ? 0.5 : null,
+    };
+
     /// <summary>Whether the texts are those of an OpenDocument file (see TextStyle.OpenDocument).</summary>
     bool OpenDocument => slide.Presentation.OpenDocument;
 
     /// <summary>Whether the lines of the text being laid out are as high whatever their fonts are (see TextStyle.Even).</summary>
     bool even;
+
+    /// <summary>Whether the text shrinks to fit the shape of an OpenDocument file, whether it had to or not (see TextStyle.Breadth).</summary>
+    bool fitting;
+
+    /// <summary>How large raised and lowered letters of an OpenDocument file are, in thousandths of a percent of the size around them.</summary>
+    internal static readonly string RaisedSize = (Docx.Wml.Own + "raised").ToString();
+
+    /// <summary>"1": how far they are raised or lowered comes from their font, which makes them reach as high or deep as the letters around them.</summary>
+    internal static readonly string RaisedEvenly = (Docx.Wml.Own + "evenly").ToString();
 
     /// <summary>The extension of a text's properties (a:bodyPr) that says so: its element "even" of the engine's own namespace.</summary>
     internal const string EvenLines = "{0E5C1A7F-3B6D-4E0A-8C55-7A1D3F2B9C40}";
@@ -243,7 +263,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 && Layout(txBody, sources, Math.Max(0, height), wraps, fontScale, spacingReduction) is var turned)
                 Fitted = new TextFit(1, 0, (turned.Bound + Inset("lIns", 91440) + Inset("rIns", 91440)) * (OpenDocument ? 1 : 517.0 / 512), Body("anchor") ?? "t", Body("vert"));
             return Unflipped(() => RenderTurned(txBody, sources, Body("vert")!, left, top, width, height, wraps, fontScale, spacingReduction, Body("anchor") ?? "t",
-                Body("anchorCtr") is "1" or "true"));
+                Body("anchorCtr") is "1" or "true", OpenDocument ? Across(bodies.Find(b => b?.Attribute("anchorCtr") != null)) : null));
         }
         if (Body("vert") is "wordArtVert" or "wordArtVertRtl")
             return Unflipped(() => RenderStacked(Layout(txBody, sources, 1e6, false, fontScale, spacingReduction), Body("vert") == "wordArtVertRtl", left, top, width, height, Body("anchor") ?? "t"));
@@ -258,6 +278,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var warp = bodies.Select(b => b?.Element(Ns.A + "prstTxWarp")).FirstOrDefault(e => e != null);
         var warpDefinition = warp != null ? TextWarp.Definition(warp) : null;
         var wrap = wraps && !(warpDefinition != null && TextWarp.FollowsPaths(warpDefinition));
+        fitting = OpenDocument && warp == null && autofit?.Name.LocalName == "normAutofit";
         // So does Word with the text of its WordArt.
         unrounded = natural || OpenDocument || slide.Presentation.Word && warpDefinition != null;
         // Space before the first paragraph and after the last counts only when the body asks for it (measured).
@@ -298,6 +319,9 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 layout.Bound = layout.Height;
             fitted = grows || layout.Height >= whole - 0.01;
         }
+        else if (OpenDocument && Across(bodies.Find(b => b?.Attribute("anchorCtr") != null)) is { } share)
+            layout = TextLayout.PlaceBlock(layout, width, share, block => Layout(txBody, sources, block, wrap, fontScale, spacingReduction, spaceFirstLast,
+                trailingSpaces: !wrap && warp == null && !slide.Presentation.Word));
         else if (Body("anchorCtr") is "1" or "true")
             TextLayout.CenterBlock(layout, width);
         // The least height one has that was read from a file of OpenDocument.
@@ -356,14 +380,16 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <summary>
     /// Text turned by 90° (vert, and East Asian vertical text) or 270° (vert270): laid out along the shape's height
     /// and anchored across it, the text's top facing right (left for vert270); anchorCtr centers it along the height
-    /// (measured: LibreOffice's oox/tdf151008_eaVertAnchor). East Asian vertical text keeps its ideographs upright;
+    /// (measured: LibreOffice's oox/tdf151008_eaVertAnchor), in OpenDocument files as <see cref="Across"/> says. East Asian vertical text keeps its ideographs upright;
     /// mongolianVert stacks its lines from left to right.
     /// </summary>
     List<SceneItem> RenderTurned(XElement txBody, List<Source> sources, string mode, double left, double top, double width, double height,
-        bool wrap, double fontScale, double spacingReduction, string anchor, bool anchorCenter)
+        bool wrap, double fontScale, double spacingReduction, string anchor, bool anchorCenter, double? across)
     {
         var layout = Layout(txBody, sources, Math.Max(0, height), wrap, fontScale, spacingReduction);
-        if (anchorCenter)
+        if (across is { } share)
+            layout = TextLayout.PlaceBlock(layout, Math.Max(0, height), share, block => Layout(txBody, sources, block, wrap, fontScale, spacingReduction));
+        else if (anchorCenter)
             TextLayout.CenterBlock(layout, height);
         return EmitTurned(layout, mode, left, top, width, height, anchor);
     }
@@ -1275,6 +1301,17 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     ];
 
     /// <summary>
+    /// The steps LibreOffice takes, one of them another than PowerPoint's. Its lines are closer by that share of their own spacing, not of
+    /// single spacing, exact heights too, and so are the paragraphs (measured with 26.8: 1 to 8 lines of 18 to 40 pt at 90, 100 and
+    /// 120 % in boxes of 250 heights, outlines of three levels in nine).
+    /// </summary>
+    static readonly (double Scale, double Reduction)[] FineSteps =
+    [
+        (1, 0), (1, 0.1), (0.925, 0.1), (0.85, 0.1), (0.85, 0.2), (0.775, 0.2), (0.7, 0.2), (0.625, 0.2), (0.55, 0.2), (0.475, 0.2), (0.4, 0.2),
+        (0.325, 0.2), (0.25, 0.2),
+    ];
+
+    /// <summary>
     /// The first of FitSteps at which the text's height as PowerPoint measures it (LaidOutText.Bound; of text in
     /// <paramref name="columns"/> its tallest column's height, see Columns) is within a height (points), else the last.
     /// </summary>
@@ -1284,22 +1321,9 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         bool Fits((double Scale, double Reduction) step)
         {
             var layout = Layout(txBody, sources, width, wrap, step.Scale, step.Reduction, spaceFirstLast);
-            return (columns is var (count, gap, rightToLeft) ? Columns(layout, count, width, gap, rightToLeft, height).Height : layout.Bound) <= height + 0.01;
+            return (columns is var (count, gap, rightToLeft) ? Columns(layout, count, width, gap, rightToLeft, height).Height : layout.Bound) <= height + (Finely ? 0.05 : 0.01);
         }
-        if (Finely)
-        {
-            if (Fits((1, 0)))
-                return (1, 0);
-            var closer = txBody.Descendants(Ns.A + "lnSpc").Any(l => (l.Element(Ns.A + "spcPct")?.Long("val") ?? 0) > 105000) ? 0.2 : 0;
-            var (small, large) = (25, 100);
-            while (large - small > 1)
-            {
-                var middle = (small + large) / 2;
-                (small, large) = Fits((middle / 100.0, closer)) ? (middle, large) : (small, middle);
-            }
-            return (small / 100.0, closer);
-        }
-        foreach (var step in FitSteps)
+        foreach (var step in Finely ? FineSteps : FitSteps)
         {
             if (Fits(step))
                 return step;
@@ -1954,9 +1978,10 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var hasText = runs.Any(r => r.Text.Length > 0 && r.Text != "\n");
 
         var lineSpacing = ParagraphElement(pPr, sources, level, "lnSpc");
+        var closer = OpenDocument ? 1 - spacingReduction : 1;
         var spacing = lineSpacing?.Element(Ns.A + "spcPts") is { } pts
-            ? new LineSpacing(true, (pts.Long("val") ?? 0) / 100.0)
-            : new LineSpacing(false, Math.Max(0.01, (lineSpacing?.Element(Ns.A + "spcPct").Long("val") ?? 100000) / 100000.0 - spacingReduction));
+            ? new LineSpacing(true, (pts.Long("val") ?? 0) / 100.0 * closer)
+            : new LineSpacing(false, (lineSpacing?.Element(Ns.A + "spcPct").Long("val") ?? 100000) / 100000.0 is var share && OpenDocument ? share * closer : Math.Max(0.01, share - spacingReduction));
 
         return new ParagraphInput
         {
@@ -1977,9 +2002,10 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             MarginRight = Points(P("marR")),
             Indent = Points(P("indent")),
             Spacing = spacing,
-            SpaceBefore = Space(ParagraphElement(pPr, sources, level, "spcBef")),
-            SpaceAfter = Space(ParagraphElement(pPr, sources, level, "spcAft")),
+            SpaceBefore = Space(ParagraphElement(pPr, sources, level, "spcBef")).Times(closer),
+            SpaceAfter = Space(ParagraphElement(pPr, sources, level, "spcAft")).Times(closer),
             DefaultTabSize = long.TryParse(P("defTabSz"), out var tab) ? tab / Units.EmuPerPoint : 72,
+            StopsFrom = long.TryParse(P((Docx.Wml.Own + "stops").ToString()), out var edge) ? edge / Units.EmuPerPoint : null,
             TabStops = (ParagraphElement(pPr, sources, level, "tabLst")?.Elements(Ns.A + "tab") ?? [])
                 .Select(t => (Position: (t.Long("pos") ?? 0) / Units.EmuPerPoint, Align: t.Str("algn") ?? "l"))
                 .OrderBy(t => t.Position).ToList(),
@@ -2277,7 +2303,10 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         // Superscripts and subscripts are drawn at two thirds of the size, raised or lowered by the percentage of
         // the full size (measured).
         var baseline = int.TryParse(R("baseline"), out var b) ? b / 100000.0 : 0;
-        var drawn = baseline != 0 ? size * 2 / 3 : size;
+        var drawn = OpenDocument && int.TryParse(R(RaisedSize), out var own) ? size * own / 100000 : baseline != 0 ? size * 2 / 3 : size;
+        // Those that reach as high as the letters around them, or as deep, do so in whole hundredths of the size (measured with LibreOffice).
+        if (baseline != 0 && OpenDocument && R(RaisedEvenly) == "1" && resolved.Data is { Ascent: var above, Descent: var below } && above + below > 0)
+            baseline = Math.Truncate(100 * (baseline > 0 ? above : -below) / (above + below) * (1 - drawn / size)) / 100;
         return new TextStyle(
             resolved,
             drawn,
@@ -2311,6 +2340,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             Natural = natural,
             OpenDocument = OpenDocument,
             Even = even,
+            Breadth = fitting ? TextStyle.FittedBreadth(resolved, size) : 1,
         };
     }
 

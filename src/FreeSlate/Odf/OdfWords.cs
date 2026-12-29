@@ -33,13 +33,13 @@ sealed partial class OdfWords
     {
         (this.document, styles, byOffice) = (document, document.Styles, document.ByOffice);
         tabsFromIndent = !byOffice && document.Setting("TabsRelativeToIndent") != "false";
+        hiddenCounts = !byOffice && !document.Ours && document.Configured && document.Setting("IgnoreHiddenCharsForLineCalculation") != "true";
         linesOutside = !byOffice && !document.Ours && document.Setting("InvertBorderSpacing") == "true";
         kerned = !byOffice && document.Package is { Flat: true };
         compatibility = document.Ours ? document.Setting(Compatibility)?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => char.IsAsciiLetter(w[0]) && w.All(c => char.IsAsciiLetterOrDigit(c) || c is '=' or '-' or '.')).ToArray() ?? [] : [];
         older = compatibility.FirstOrDefault(w => w.StartsWith("compatibilityMode=", StringComparison.Ordinal)) is { } mode && OdfUnits.Whole(mode[18..]) is < 15;
         shapes = OdfPresentation.Within(document, parts);
-        var first = styles.MasterPages.FirstOrDefault(m => (string?)m.Attribute(Style("name")) == "Standard") ?? styles.MasterPages.FirstOrDefault();
-        backwards = PageLook(first)[Style("writing-mode")] is "rl-tb" or "rl";
+        backwards = PageLook(FirstPage)[Style("writing-mode")] is "rl-tb" or "rl";
     }
 
     /// <summary>The document as the bytes of a .docx file.</summary>
@@ -89,6 +89,9 @@ sealed partial class OdfWords
 
         /// <summary>Whether it stands in a table's cell.</summary>
         public bool Celled { get; init; }
+
+        /// <summary>How far the cell it stands in reaches beyond its text at the left and right.</summary>
+        public (double Left, double Right) Rim { get; init; }
 
         /// <summary>What holds it, from the outermost in, as styles that depend on it say that: "section()", "table()", "footnote()" and the like.</summary>
         public ImmutableStack<string> Holders { get; init; } = [];
@@ -222,7 +225,10 @@ sealed partial class OdfWords
     void ReadStyles()
     {
         if (!byOffice && !document.Ours)
+        {
             styles.Usual = OdfStyles.OtherScripts;
+            OdfBuiltInStyles.Complete(document);
+        }
         usualLines = Paragraph(styles.DefaultLook("paragraph", "paragraph"), styles.DefaultLook("paragraph", "text"));
         usualLetters = Letters(styles.DefaultLook("paragraph", "text"));
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -237,7 +243,7 @@ sealed partial class OdfWords
         {
             var (p, t) = style != null ? (styles.Look(style, "paragraph"), styles.Look(style, "text")) : (styles.DefaultLook("paragraph", "paragraph"), styles.DefaultLook("paragraph", "text"));
             var name = Sole(style != null ? Called(style, Outlined(style) is <= 9 and var level ? level : null, Usual) : "Normal");
-            return new Named { Id = Id(name), Name = name, Source = style, Paragraph = p, Text = t, Lines = Paragraph(p, t), Letters = Letters(t), Outline = Outlined(style) };
+            return new Named { Id = Id(name), Name = name, Source = style, Paragraph = p, Text = t, Lines = Paragraph(p, t), Letters = Letters(t), Outline = Outlined(style) ?? OdfBuiltInStyles.LevelOf(style) };
         }
         // The style of paragraphs that name none goes first: no other may take its name.
         var usual = styles.Find("paragraph", "Standard") is { Automatic: false } known ? known : null;
@@ -267,7 +273,7 @@ sealed partial class OdfWords
         }
     }
 
-    Named? ParentOf(OdfStyle? style, Dictionary<string, Named> among) => style?.Parent is { } parent && among.TryGetValue(parent, out var named) && named.Source != style ? named : null;
+    Named? ParentOf(OdfStyle? style, Dictionary<string, Named> among) => (styles.Linked || style is { BuiltIn: true }) && style?.Parent is { } parent && among.TryGetValue(parent, out var named) && named.Source != style ? named : null;
 
     void AddStyles()
     {
@@ -431,7 +437,8 @@ sealed partial class OdfWords
         On("mirrorMargins", mirrored);
         On("trackRevisions", (string?)document.Body.Element(Text("tracked-changes"))?.Attribute(Text("track-changes")) is not (null or "false") || document.Body.Element(Text("tracked-changes")) is { } said && said.Attribute(Text("track-changes")) == null && said.HasElements);
         var usual = styles.DefaultLook("paragraph", "paragraph");
-        root.Add(Said("defaultTabStop", Twips(OdfUnits.Points(usual[Style("tab-stop-distance")]) is > 1 and var stop ? stop : 35.45)));
+        // Where nothing is said the default tab stops of packages stand two centimeters apart, those of files of one piece 1.25 (measured with LibreOffice).
+        root.Add(Said("defaultTabStop", Twips(OdfUnits.Points(usual[Style("tab-stop-distance")]) is > 1 and var stop ? stop : byOffice || document.Package is not { Flat: false } ? 35.45 : 56.7)));
         On("autoHyphenation", !byOffice && styles.Common.Any(s => s.Family == "paragraph" && styles.Look(s, "text")[Fo("hyphenate")] == "true") || hyphenates);
         var hyphenation = styles.Common.FirstOrDefault(s => s.Family == "paragraph" && s.Name == "Standard") is { } common ? styles.Look(common, "text") : styles.DefaultLook("paragraph", "text");
         if (!byOffice && !document.Ours)
@@ -468,15 +475,25 @@ sealed partial class OdfWords
             if (!byOffice && !document.Ours)
             {
                 var rules = new List<string> { "1" };
+                if (tabsFromIndent)
+                    rules.Add("stopsFromIndent");
                 // Settings that say much but not this are those of old files, which the programs read as they were meant then.
                 if (document.Configured)
                 {
                     if (document.Setting("AddExternalLeading") != "true")
                         rules.Add("noLeading");
-                    if (document.Setting("PrinterIndependentLayout") != "high-resolution")
+                    if (document.Setting("PrinterIndependentLayout") is "low-resolution" or "enabled")
                         rules.Add("coarse");
+                    if (document.Setting("SmallCapsPercentage66") != "false")
+                        rules.Add("smallCaps66");
                     if (document.Setting("UseFormerLineSpacing") != "false")
                         rules.Add("former");
+                    if (document.Setting("UseFormerTextWrapping") != "false" && document.Setting("ConsiderTextWrapOnObjPos") != "true")
+                        rules.Add("formerWrap");
+                    if (document.Setting("IgnoreTabsAndBlanksForLineCalculation") == "true")
+                        rules.Add("passBlanks");
+                    if (hiddenCounts)
+                        rules.Add("hiddenCounts");
                     if (document.Setting("PropLineSpacingShrinksFirstLine") != "true")
                         rules.Add("wholeFirst");
                     if (document.Setting("AddParaSpacingToTableCells") != "true")
@@ -486,17 +503,18 @@ sealed partial class OdfWords
                 }
                 if (document.Setting("JustifyLinesWithShrinking") == "true")
                     rules.Add("shrink");
+                if (document.Setting("TabOverMargin") == "true")
+                    rules.Add("tabsPast");
+                else if (document.Setting("TabOverSpacing") == "true")
+                    rules.Add("tabsReach");
+                else if (document.Setting("TabOverflow") == "true" || !document.Configured)
+                    rules.Add("tabsFill");
+                if (document.Setting("MsWordCompTrailingBlanks") == "true")
+                    rules.Add("blanksHang");
                 if (document.Setting("TabAtLeftIndentForParagraphsInList") != "true")
                     rules.Add("skipIndent");
                 if (Notice(forward: false) != null)
                     rules.Add("backward");
-                // How words are hyphenated is said for every paragraph there: for the whole document it goes by what its common style says.
-                int? Letters(XName name) => OdfUnits.Whole(hyphenation[name]);
-                foreach (var (word, number, usually) in new[] { ("word", Letters(OdfNs.Loext + "hyphenation-word-char-count"), 5), ("before", Letters(Fo("hyphenation-remain-char-count")), 2), ("after", Letters(Fo("hyphenation-push-char-count")), 2) })
-                {
-                    if (number is >= 2 and < 100 && number != usually)
-                        rules.Add(word + number.Value.ToString(CultureInfo.InvariantCulture));
-                }
                 compat.Add(Set("openDocument", string.Join('.', rules)));
             }
         }

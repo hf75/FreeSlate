@@ -34,6 +34,13 @@ public readonly record struct DrawingBox(XElement Drawing)
     /// <summary>Whether the text goes along the drawing's wrap polygon (wp:wrapTight, wp:wrapThrough).</summary>
     public bool Tight => Wrap?.Name.LocalName is "wrapTight" or "wrapThrough";
 
+    /// <summary>
+    /// Whether the drawing leaves the table cell it is anchored in, as in OpenDocument texts whose drawings do not flow with the text (measured with
+    /// LibreOffice): it is placed as one of the page where it is measured from that, is neither kept in the cell nor makes its row higher, and only
+    /// the text of its cell goes around it.
+    /// </summary>
+    public bool LeavesCell => (string?)Drawing.Attribute("layoutInCell") is "0" or "false" && Drawing.Attribute(Wml.Own + "stays") != null;
+
     /// <summary>The sides the text goes around the drawing on (wrapText: bothSides, left, right or largest).</summary>
     public string Side => (string?)Wrap?.Attribute("wrapText") ?? "bothSides";
 

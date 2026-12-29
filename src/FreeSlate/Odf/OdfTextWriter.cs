@@ -210,7 +210,9 @@ sealed class OdfTextWriter(OdfOutput output)
         if (paragraph.Element("tabLst")?.Elements(Ns.A + "tab").ToList() is { Count: > 0 } stops)
         {
             // The stops are counted from the indent here, from the text's edge in DrawingML.
-            said.Add(new XElement(Style("tab-stops"), stops.Select(s => new XElement(Style("tab-stop"), new XAttribute(Style("position"), OdfUnits.PointText((s.Long("pos") ?? 0) / OdfUnits.EmuPerPoint - paragraph.Length("marL"))),
+            var stopsFrom = (Docx.Wml.Own + "stops").ToString();
+            var from = paragraph.Length(paragraph.Attribute(stopsFrom) != null ? stopsFrom : "marL");
+            said.Add(new XElement(Style("tab-stops"), stops.Select(s => new XElement(Style("tab-stop"), new XAttribute(Style("position"), OdfUnits.PointText((s.Long("pos") ?? 0) / OdfUnits.EmuPerPoint - from)),
                 s.Str("algn") switch { "ctr" => new XAttribute(Style("type"), "center"), "r" => new XAttribute(Style("type"), "right"), "dec" => new object[] { new XAttribute(Style("type"), "char"), new XAttribute(Style("char"), ".") }, _ => (object?)null }))));
         }
         return said;
@@ -276,8 +278,10 @@ sealed class OdfTextWriter(OdfOutput output)
         Say(Fo("text-transform"), run.Attribute("cap") == "all" ? "uppercase" : "none");
         Say(Fo("letter-spacing"), OdfUnits.Number(run.Attribute("spc")) is { } spacing && spacing != 0 ? OdfUnits.PointText(spacing / 100) : "normal");
         Say(Style("letter-kerning"), OdfUnits.Number(run.Attribute("kern")) is > 0 and var from && from / 100 <= run.Size ? "true" : "false");
-        // Raised and lowered letters are drawn at two thirds of their size.
-        Say(Style("text-position"), OdfUnits.Number(run.Attribute("baseline")) is { } raised && raised != 0 ? OdfUnits.PercentText(raised / 100000) + " 66.6%" : "0% 100%");
+        // Raised and lowered letters are drawn at two thirds of their size, unless the file they came from says otherwise.
+        var share = OdfUnits.Number(run.Attribute(TextRenderer.RaisedSize)) is { } large ? OdfUnits.PercentText(large / 100000) : null;
+        Say(Style("text-position"), OdfUnits.Number(run.Attribute("baseline")) is { } raised && raised != 0
+            ? (run.Attribute(TextRenderer.RaisedEvenly) != null ? raised > 0 ? "super" : "sub" : OdfUnits.PercentText(raised / 100000)) + " " + (share ?? "66.6%") : "0% " + (share ?? "100%"));
         Say(Fo("background-color"), run.Highlight?.ToHex() ?? "transparent");
         if (run.Effects?.Element(Ns.A + "outerShdw") is { } shadow && run.Text.ColorOf(shadow) is { } dark)
         {

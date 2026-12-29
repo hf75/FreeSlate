@@ -19,16 +19,29 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     /// <summary>Whether the text comes from an OpenDocument file of a program but Word (see <see cref="Odf.OdfWords"/>).</summary>
     public bool OpenDocument => openDocument != null;
 
-    /// <summary>The fewest letters of a word that OpenDocument texts hyphenate, and those before and after the hyphen.</summary>
-    public int HyphenatedLetters => Told("word") ?? 5;
-    public int LettersBeforeHyphen => Told("before") ?? 2;
-    public int LettersAfterHyphen => Told("after") ?? 2;
-
     /// <summary>
     /// Whether the extra of a paragraph's first line stands above it, the wider of it and the extra of the line before counting, as
     /// the programs did it first; else a line's extra stands below it alone.
     /// </summary>
     public bool FormerLineSpacing => Says("former");
+
+    /// <summary>
+    /// Whether text goes around the drawings of its own paragraph and of those before it only, as the programs did it first; else the
+    /// lines of earlier paragraphs too go around a drawing that reaches up to them.
+    /// </summary>
+    public bool FormerWrapping => Says("formerWrap");
+
+    /// <summary>
+    /// Whether tabs and spaces leave the height of their line to what else stands in it, as OpenDocument texts say that go by Word's rules
+    /// there (IgnoreTabsAndBlanksForLineCalculation); else a large one makes the line as high as a letter of its size.
+    /// </summary>
+    public bool PassesBlanks => Says("passBlanks");
+
+    /// <summary>
+    /// Whether hidden letters, breaks and tabs make their line as high as they were if they showed, as OpenDocument texts have it that do
+    /// not say otherwise (IgnoreHiddenCharsForLineCalculation).
+    /// </summary>
+    public bool CountsHidden => Says("hiddenCounts");
 
     /// <summary>
     /// Whether the first line of a paragraph keeps its height where the spacing is less than single, the lines after it giving way
@@ -41,6 +54,15 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     /// </summary>
     public bool Coarse => Says("coarse");
 
+    /// <summary>How large the small capitals of OpenDocument texts are, as a share of the text's size.</summary>
+    public double SmallCapsShare => Says("smallCaps66") ? 0.66 : 0.8;
+
+    /// <summary>
+    /// Whether the tab stops at equal distances count from the paragraph's left indent rather than from the edge of the text (see
+    /// <see cref="ParagraphFormat.StopsFrom"/>).
+    /// </summary>
+    public bool StopsFromIndent => Says("stopsFromIndent");
+
     /// <summary>
     /// Whether a table cell leaves out the space after its last paragraph, and the extra of its last line (measured with LibreOffice:
     /// OpenDocument texts say so for either, the older ones by saying nothing).
@@ -49,9 +71,6 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     public bool CellsDropLineExtra => Says("cellsDropExtra") || CellsDropSpaceAfter;
 
     bool Says(string word) => openDocument?.Contains(word) == true;
-
-    /// <summary>The number one of the words says, such as "word5".</summary>
-    int? Told(string name) => openDocument?.FirstOrDefault(w => w.StartsWith(name, StringComparison.Ordinal)) is { } word && int.TryParse(word.AsSpan(name.Length), out var number) ? number : null;
 
     // Paragraph spacing and line heights.
 
@@ -220,9 +239,28 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
 
     /// <summary>
     /// Whether a custom tab stop past the right indent holds past the column's edge too, the line then reaching 22 in:
-    /// before Word 2013; from then on up to the edge, the line not breaking next to tabs past the indent.
+    /// before Word 2013; from then on up to the edge, the line not breaking next to tabs past the indent. OpenDocument texts say it
+    /// (TabOverMargin).
     /// </summary>
-    public bool TabStopsPastEdge { get; } = mode < 15;
+    public bool TabStopsPastEdge => OpenDocument ? Says("tabsPast") : mode < 15;
+
+    /// <summary>
+    /// Whether an OpenDocument text says that a left tab stop past the right indent holds up to the text's edge and any other one where it
+    /// is, as from Word 2013 on (TabOverSpacing); else what a stop past the indent aligns ends at the indent.
+    /// </summary>
+    public bool TabStopsReachEdge => Says("tabsReach");
+
+    /// <summary>
+    /// Whether a tab to a left stop at or past the text's edge fills its line in an OpenDocument text, what follows it going on in the next
+    /// line (TabOverflow); else the tab goes to the next line with it.
+    /// </summary>
+    public bool TabsFillLines => Says("tabsFill");
+
+    /// <summary>
+    /// Whether spaces at the end of a paragraph or before a line break count where lines are centered or right aligned: in OpenDocument
+    /// texts that do not say MsWordCompTrailingBlanks.
+    /// </summary>
+    public bool CountsTrailingSpaces => OpenDocument && !Says("blanksHang");
 
     /// <summary>
     /// Whether a first line indented or hanging beside a drop cap moves by the cap's whole room, its tab stop with it:
@@ -334,8 +372,11 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     public bool HyphenBreaksAnew { get; } = mode >= 15 && context.CompatSetting("openDocument") == null && context.CompatSetting("allowHyphenationAtTrackBottom") is not ("1" or "true")
         && context.CompatSetting("useWord2013TrackBottomHyphenation") is "0" or "false";
 
-    /// <summary>Whether a page's last line above the notes needs room for its paragraph's space after too: from Word 2013 on.</summary>
-    public bool NotesNeedSpaceAfter { get; } = mode >= 15;
+    /// <summary>
+    /// Whether a page's last line above the notes needs room for its paragraph's space after and its own extra spacing too: from Word 2013 on. OpenDocument
+    /// texts of other programs leave both out there as at a page's end (measured with LibreOffice: lines of 200 % above the note they refer to).
+    /// </summary>
+    public bool NotesNeedSpaceAfter { get; } = mode >= 15 && context.CompatSetting("openDocument") == null;
 
     /// <summary>
     /// Whether footnotes beneath the text (w:pos beneathText) stand above the endnotes on a page they share: before Word

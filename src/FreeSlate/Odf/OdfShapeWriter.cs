@@ -477,7 +477,8 @@ sealed partial class OdfShapeWriter
         else
         {
             yield return new XAttribute(Draw("textarea-vertical-align"), anchor switch { "ctr" => "middle", "b" => "bottom", "just" or "dist" => "justify", _ => "top" });
-            yield return new XAttribute(Draw("textarea-horizontal-align"), central ? "center" : !single ? "justify" : along switch { "ctr" => "center", "r" => "right", _ => "left" });
+            yield return new XAttribute(Draw("textarea-horizontal-align"), central ? "center" : words.Attribute(Docx.Wml.Own + "block") is { } block ? block == "l" ? "left" : "right"
+                : !single ? "justify" : along switch { "ctr" => "center", "r" => "right", _ => "left" });
         }
         yield return new XAttribute(OdfNs.Fo + "wrap-option", single ? "no-wrap" : "wrap");
         var fit = words.Element("noAutofit", "normAutofit", "spAutoFit")?.Name.LocalName;

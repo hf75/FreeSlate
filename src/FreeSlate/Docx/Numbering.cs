@@ -30,6 +30,12 @@ public sealed class NumberingLevel
     /// <summary>Word 6 numbering (w:legacy): how far the text stands from the number's start at least and from its end, in points.</summary>
     public (double Indent, double Space)? Legacy;
 
+    /// <summary>
+    /// The box the older lists of OpenDocument set the label in (see <see cref="Wml.Own"/>): how wide it is at least and how far the text
+    /// stands from the label, in points; the label keeps within it at the side w:lvlJc says, the text begins where it ends.
+    /// </summary>
+    public (double Width, double Distance)? Box;
+
     public static NumberingLevel Read(XElement lvl)
     {
         var level = new NumberingLevel
@@ -49,6 +55,7 @@ public sealed class NumberingLevel
             PictureBullet = lvl.Child("lvlPicBulletId").Val(),
             Legacy = lvl.Child("legacy") is { } legacy && legacy.Attr("legacy") is "1" or "true" or "on"
                 ? (legacy.Twips("legacyIndent") ?? 0, legacy.Twips("legacySpace") ?? 0) : null,
+            Box = lvl.Child("lvlJc").OwnNumber("width") is { } wide ? (wide / 20, (lvl.Child("lvlJc").OwnNumber("distance") ?? 0) / 20) : null,
         };
         // A level text without w:val shows nothing; an empty one too.
         if (lvl.Child("lvlText") is { } text && text.Attr("val") == null)

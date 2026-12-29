@@ -1,0 +1,143 @@
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+using FreeSlate;
+using FreeSlate.Html;
+using FreeSlate.Rendering;
+
+namespace XlsxCheck.Checks;
+
+/// <summary>
+/// Where the words of texts, slides and drawings stand that LibreOffice wrote: small files made by hand, each for a rule of its own, and
+/// the left edge and the baseline of some of their words in points as LibreOffice 26.8 prints them (<see cref="Measured"/>). Where the
+/// environment variable FREESLATE_PLACES names a folder, the files are written into it instead, for LibreOffice to print and a script to
+/// read.
+/// </summary>
+public sealed partial class OdfPlaceSteps : SmallSteps
+{
+    public override string Name => "odfplaces";
+
+    /// <summary>How far a word may stand from its place, in points: prints round their places to tenths, and letters to pixels.</summary>
+    const double Near = 0.75;
+
+    readonly Dictionary<string, string> places = Measured.Split('\n').Select(l => l.TrimEnd('\r').Split(" | ")).ToDictionary(l => l[0], l => l[^1]);
+
+    readonly List<string> changed = [];
+
+    string at = "";
+    int number;
+
+    public override void Run(string folder)
+    {
+        at = Environment.GetEnvironmentVariable("FREESLATE_PLACES") is { Length: > 0 } other ? other : folder;
+        Letters();
+        Lines();
+        Stops();
+        Hyphens();
+        Named();
+        ByPlace();
+        Lists();
+        Pages();
+        Notes();
+        Frames();
+        Tables();
+        ShapesOfTexts();
+        Slides();
+        Colors();
+        Offices();
+        // Whatever the engine makes of a file, it stays as it is where nothing was changed.
+        Is("files saved without a change that are others then", "", string.Join(", ", changed));
+    }
+
+    /// <summary>
+    /// Compares the places of words in the engine's drawing of a file with those measured: words of the first page, or of the one that
+    /// stands before them ("2:word"), and those with a star with their color too.
+    /// </summary>
+    void Stand(string what, string words, string file)
+    {
+        var ending = file.Contains("opendocument.text\"") ? ".fodt" : file.Contains("opendocument.presentation\"") ? ".fodp" : ".fodg";
+        var path = Path.Combine(at, $"place{++number:000}{ending}");
+        System.IO.File.WriteAllText(path, file, new UTF8Encoding(false));
+        if (Environment.GetEnvironmentVariable("FREESLATE_PLACES") is { Length: > 0 })
+        {
+            System.IO.File.AppendAllText(Path.Combine(at, "places.txt"), $"{path}|{what}|{words}\n");
+            return;
+        }
+        var again = Path.Combine(at, "again" + ending);
+        if (ending == ".fodt")
+        {
+            using var text = WordDocument.Open(path);
+            text.Save(again);
+        }
+        else
+        {
+            using var slides = PresentationDocument.Open(path);
+            slides.Save(again);
+        }
+        if (System.IO.File.ReadAllText(again) != file)
+            changed.Add(what);
+        var measured = places.GetValueOrDefault(what) ?? words;
+        var pieces = (ending == ".fodt" ? Pieces(DocxConverter.ToScenes(path), 1) : Pieces(PptxConverter.ToScenes(path), 72.0 / 96)).ToList();
+        var got = new List<string>();
+        foreach (var said in measured.Split(", "))
+        {
+            var parts = said.Split(' ');
+            var (page, word) = parts[0].Split(':') is [var number, var later] ? (int.Parse(number, CultureInfo.InvariantCulture), later) : (1, parts[0]);
+            word = word.TrimEnd('*');
+            string? best = null;
+            var least = double.MaxValue;
+            foreach (var piece in pieces.Where(p => p.Page == page))
+            {
+                foreach (Match match in Regex.Matches(piece.Text, @"(?<!\w)" + Regex.Escape(word) + @"(?!\w)"))
+                {
+                    var (x, y) = piece.At(match.Index);
+                    var off = parts.Length < 3 ? 0 : Math.Max(Math.Abs(x - Number(parts[1])), Math.Abs(y - Number(parts[2])));
+                    if (off >= least)
+                        continue;
+                    least = off;
+                    best = off < Near && (parts.Length < 4 || piece.Color == parts[3]) ? said
+                        : string.Create(CultureInfo.InvariantCulture, $"{parts[0]} {x:0.0} {y:0.0}{(parts.Length < 4 ? "" : " " + piece.Color)}");
+                }
+            }
+            got.Add(best ?? parts[0] + " nowhere");
+        }
+        Is(what, measured, string.Join(", ", got));
+    }
+
+    static double Number(string text) => double.Parse(text, CultureInfo.InvariantCulture);
+
+    /// <summary>The pieces of text on the pages: the page, the letters, their color and where each stands.</summary>
+    static IEnumerable<(int Page, string Text, string Color, Func<int, (double X, double Y)> At)> Pieces(List<PageScene> pages, double unit)
+    {
+        for (var k = 0; k < pages.Count; k++)
+        {
+            foreach (var piece in Within(pages[k].Items, Matrix.Scale(unit, unit)))
+                yield return (k + 1, piece.Text, piece.Color, piece.At);
+        }
+
+        static IEnumerable<(string Text, string Color, Func<int, (double X, double Y)> At)> Within(IEnumerable<SceneItem> items, Matrix turned)
+        {
+            foreach (var item in items)
+            {
+                if (item is TextItem text)
+                    yield return (text.Text, text.Color.ToHex().TrimStart('#').ToUpperInvariant(), k => turned.Map((text.X + (k < text.Positions.Length ? text.Positions[k] : 0), text.Y)));
+                else if (item is SvgTextItem shown)
+                    yield return (shown.Text, shown.Color.ToHex().TrimStart('#').ToUpperInvariant(), k => turned.Map((shown.Positions[Math.Min(k, shown.Positions.Length - 1)], shown.Y)));
+                else if (item is LabelItem label)
+                    yield return (label.Text, "", _ => turned.Map((label.X, label.Y)));
+                if (item is not IHoldsItems holder)
+                    continue;
+                var own = item switch
+                {
+                    BoxItem { Transform: { } given } => given,
+                    TransformItem changed => changed.Transform,
+                    SvgGroupItem { Transform: { } flipped } => flipped,
+                    RotatedItem t => Matrix.Translate(t.PivotX, t.PivotY).Then(Matrix.Rotate(t.Angle)).Then(Matrix.Translate(-t.PivotX, -t.PivotY)),
+                    _ => Matrix.Identity,
+                };
+                foreach (var piece in Within(holder.Items, turned.Then(own)))
+                    yield return piece;
+            }
+        }
+    }
+}

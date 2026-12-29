@@ -406,7 +406,9 @@ sealed partial class OdfMerge
         var (first, second) = (before.Looks.Find(family, was, master), after.Looks.Find(family, now, master));
         var (on, onto) = (first is { Automatic: false } ? was : first?.Parent, second is { Automatic: false } ? now : second?.Parent);
         var there = OwnStyle(family, own, master);
-        var made = there is { Automatic: true } ? new XElement(there.Element) : new XElement(Style("style"), new XAttribute(Style("name"), ""), new XAttribute(Style("family"), family), own != null ? new XAttribute(Style("parent-style-name"), own) : null);
+        // A paragraph that names no style has that of its place, a heading that of its level (see OdfBuiltInStyles); one made for it says so.
+        var based = own ?? (family == "paragraph" && onto is { Length: > 0 } and not "Standard" ? Tried(family, onto, master) : null);
+        var made = there is { Automatic: true } ? new XElement(there.Element) : new XElement(Style("style"), new XAttribute(Style("name"), ""), new XAttribute(Style("family"), family), based != null ? new XAttribute(Style("parent-style-name"), based) : null);
         var nothing = new XElement(Style("style"), new XAttribute(Style("family"), family));
         var (a, b) = (first is { Automatic: true } ? first.Element : nothing, second is { Automatic: true } ? second.Element : nothing);
         if (context)
@@ -635,7 +637,10 @@ sealed partial class OdfMerge
             made.SetAttributeValue(Style("display-name"), OdfStyles.Decode(free));
         else if (free != name && (string?)made.Attribute(Style("display-name")) is { } shown)
             made.SetAttributeValue(Style("display-name"), shown + free[name.Length..].Replace('_', ' '));
+        if (family != null && !original.Looks.Linked)
+            Alone(made, style);
         holder.Add(made);
+        commons.Add(made);
         if (family != null)
             madeStyles[(family, free, true)] = madeStyles[(family, free, false)] = new OdfStyle(free, family, made, automatic: false, master: true);
         return free;
@@ -643,6 +648,39 @@ sealed partial class OdfMerge
 
     /// <summary>Whether what is made is for the common styles.</summary>
     bool common;
+
+    /// <summary>The common styles made for the file, in this order, and those of them that were only asked for to compare with: they go again where nothing has them.</summary>
+    readonly List<XElement> commons = [], tried = [];
+
+    /// <summary>As <see cref="Named"/>, for a style nothing has to have for that.</summary>
+    string Tried(string family, string name, bool master)
+    {
+        var count = commons.Count;
+        var result = Named(Look, family, name, master);
+        tried.AddRange(commons.Skip(count));
+        return result;
+    }
+
+    /// <summary>Lets a common style say all that those it stands on say, for a file whose common styles stand by themselves (see <see cref="OdfStyles.Linked"/>).</summary>
+    void Alone(XElement made, XElement style)
+    {
+        var family = (string?)style.Attribute(Style("family")) ?? "";
+        for (var (below, count) = (after.Looks.Find(family, (string?)style.Attribute(Style("parent-style-name")), ofMaster: true), 0); below != null && count < 50; count++)
+        {
+            foreach (var group in below.Element.Elements().Where(e => e.Name.LocalName.EndsWith("-properties", StringComparison.Ordinal)))
+            {
+                if (made.Element(group.Name) is not { } said)
+                {
+                    Join(made, Import(group, master: true));
+                    continue;
+                }
+                foreach (var attribute in group.Attributes().Where(a => said.Attribute(a.Name) == null))
+                    said.SetAttributeValue(attribute.Name, Translated(group, attribute, master: true));
+                said.Add(group.Elements().Where(e => said.Element(e.Name) == null).Select(e => Import(e, master: true)));
+            }
+            below = after.Looks.Find(family, below.Parent, ofMaster: true);
+        }
+    }
 
     /// <summary>What the file calls the looks conditions give cells, by the names these were written by.</summary>
     readonly Dictionary<string, string> applied = new(StringComparer.Ordinal);

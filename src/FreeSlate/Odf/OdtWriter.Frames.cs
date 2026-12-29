@@ -120,13 +120,17 @@ sealed partial class OdtWriter
             return result;
         }
 
+        /// <summary>How far a run's drawing stands above the baseline where it says so in points (see DrawingInline.Raised).</summary>
+        static double? Lift(XElement run, XElement drawing) =>
+            run.OwnNumber("raise") is { } raise ? raise - (run.OwnNumber("sinks") ?? 0) * Drawings.Extent(drawing).Height : null;
+
         /// <summary>Puts the drawings of a run into its line, or beside the text at this place.</summary>
         void Drawn(XElement e, Line line, string? style, RunFormat format)
         {
             foreach (var drawing in Taken(e))
             {
                 var inline = drawing.Name == Drawings.Wp + "inline";
-                if (!inline && (drawing.Name != Drawings.Wp + "anchor" || Hidden(drawing)) || Frame(drawing, line, format, inline) is not { } made)
+                if (!inline && (drawing.Name != Drawings.Wp + "anchor" || Hidden(drawing)) || Frame(drawing, line, format, inline, inline ? (Lift(e, drawing) ?? format.Position ?? 0, (string?)e.Attribute(Wml.Own + "at")) : default) is not { } made)
                     continue;
                 if (e.Name == W + "object")
                 {
@@ -153,7 +157,8 @@ sealed partial class OdtWriter
         }
 
         /// <summary>A drawing as a frame, a shape or a group of them that stands in the line or beside the text; null for one that shows nothing.</summary>
-        XElement? Frame(XElement drawing, Line line, RunFormat format, bool inline)
+        /// <param name="raised">How far one in the line stands above the baseline, or what of the letters around it it stands at.</param>
+        XElement? Frame(XElement drawing, Line line, RunFormat format, bool inline, (double Points, string? At) raised)
         {
             var (shapes, sheet) = (writer.Shapes, writer.SheetOf(Part));
             var pile = writer.Pile;
@@ -213,7 +218,7 @@ sealed partial class OdtWriter
                 var (wide, high) = Drawings.InlineSwapped(drawing) ? (height, width) : (width, height);
                 return
                 [
-                    new XAttribute(Style("vertical-pos"), format.Position is { } lifted && lifted != 0 ? "from-top" : "top"), new XAttribute(Style("vertical-rel"), "baseline"),
+                    new XAttribute(Style("vertical-pos"), raised.At ?? (raised.Points != 0 ? "from-top" : "top")), new XAttribute(Style("vertical-rel"), raised.At != null ? "line" : "baseline"),
                     .. Room(dx + past.Left - inside, dy + past.Top - inside, whole - wide - dx + past.Right - inside, tall - high - dy + past.Bottom - inside),
                 ];
             }
@@ -249,7 +254,7 @@ sealed partial class OdtWriter
             {
                 frame.SetAttributeValue(Text("anchor-type"), "as-char");
                 frame.SetAttributeValue(Svg("x"), null);
-                frame.SetAttributeValue(Svg("y"), format.Position is { } lifted && lifted != 0 ? Points(-lifted - (OdfUnits.Points((string?)frame.Attribute(Svg("height"))) ?? height)) : null);
+                frame.SetAttributeValue(Svg("y"), raised.At == null && raised.Points != 0 ? Points(-raised.Points - (OdfUnits.Points((string?)frame.Attribute(Svg("height"))) ?? height)) : null);
                 return made;
             }
             frame.SetAttributeValue(Text("anchor-type"), "char");
@@ -342,7 +347,7 @@ sealed partial class OdtWriter
             return
             [
                 new(Style("horizontal-pos"), across), new(Style("horizontal-rel"), at.Across), new(Style("vertical-pos"), down), new(Style("vertical-rel"), at.Down), .. Room(room.Left, room.Top, room.Right, room.Bottom),
-                new(Style("wrap"), box.TopAndBottom ? "none" : !box.Wraps ? "run-through" : box.Side switch { "left" => "left", "right" => "right", "largest" => "biggest", _ => "parallel" }),
+                new(Style("wrap"), box.TopAndBottom ? "none" : !box.Wraps ? "run-through" : box.Side switch { "left" => "left", "right" => "right", "largest" => "dynamic", _ => "parallel" }),
                 new(Style("number-wrapped-paragraphs"), "no-limit"), new(Style("wrap-contour"), tight ? "true" : "false"), .. tight ? new XAttribute[] { new(Style("wrap-contour-mode"), box.Wrap!.Name.LocalName == "wrapThrough" ? "full" : "outside") } : [],
                 new(Style("run-through"), (string?)drawing.Attribute("behindDoc") is "1" or "true" ? "background" : "foreground"), new(Style("flow-with-text"), celled ? "true" : "false"),
                 new(Loext("allow-overlap"), (string?)drawing.Attribute("allowOverlap") is "0" or "false" ? "false" : "true"),

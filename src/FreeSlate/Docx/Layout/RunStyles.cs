@@ -233,7 +233,15 @@ public sealed class RunStyles(DocumentContext context)
         var data = font.Data;
         var scriptSize = size;
         var scriptShift = 0.0;
-        if (vertical is "superscript" or "subscript")
+        var raise = format.Lift is var (around, lift) ? OpenRise(data, around, size, format.Position >= 0, lift) : format.Position ?? 0;
+        if (format.Script is var (share, rise) && vertical is "superscript" or "subscript")
+        {
+            // OpenDocument's own (measured with LibreOffice): a share of the size, raised by a share of the line's height or as far as the
+            // line of the letters around it reaches, above or below.
+            scriptSize = Twips(size * share);
+            raise += OpenRise(data, size, scriptSize, vertical == "superscript", rise);
+        }
+        else if (vertical is "superscript" or "subscript")
         {
             var superscript = vertical == "superscript";
             scriptSize = Math.Round(size * 2 * (superscript ? data.SuperscriptSize : data.SubscriptSize), MidpointRounding.AwayFromZero) / 2;
@@ -243,9 +251,9 @@ public sealed class RunStyles(DocumentContext context)
                 : Math.Min(data.SubscriptOffset * size, below - WordFonts.LineMetrics(data, scriptSize, context.Profile.LineHeights).Below);
             scriptShift = (superscript ? 1 : -1) * Math.Round(Math.Max(0, shift) * 2, MidpointRounding.AwayFromZero) / 2;
         }
-        var raise = (format.Position ?? 0) + scriptShift;
+        raise += scriptShift;
         if (smallCapital)
-            scriptSize = context.Profile.MacSmallCaps ? MacSmallCapsSize(scriptSize) : SmallCapsSize(scriptSize);
+            scriptSize = context.Profile.OpenDocument ? Twips(scriptSize * context.Profile.SmallCapsShare) : context.Profile.MacSmallCaps ? MacSmallCapsSize(scriptSize) : SmallCapsSize(scriptSize);
         // Tracked changes in the markup view (catalog: review.revisions, measured with docx/local/markup-a): insertions
         // underlined and deletions struck through in their author's color, moved text dark green, underlined twice
         // where it is and struck through twice where it was.
@@ -289,7 +297,8 @@ public sealed class RunStyles(DocumentContext context)
             Raise = raise,
             // Small capitals stand in the line of the text's size (measured with docx/local/c3-smallcaps12: Mac small caps
             // larger than their 5 pt text leave its line as it is).
-            ScriptBase = vertical is "superscript" or "subscript" || smallCapital ? size : null,
+            // So do the raised letters of OpenDocument texts, which reach beyond it where they stand higher or lower.
+            ScriptBase = format.Lift?.Size ?? (vertical is "superscript" or "subscript" || smallCapital ? size : null),
             ScriptShift = scriptShift,
             Spacing = format.Spacing ?? 0,
             Scale = (format.Scale ?? 100) / 100,
@@ -315,6 +324,19 @@ public sealed class RunStyles(DocumentContext context)
                 _ => format.Language,
             },
         };
+    }
+
+    /// <summary>OpenDocument texts hold their letters' sizes in whole twips; shares of a size are cut to them.</summary>
+    static double Twips(double points) => Math.Floor(points * 20 + 1e-6) / 20;
+
+    /// <summary>How far OpenDocument texts raise letters of a size among larger ones: by a share of their line's height, or as far as this reaches.</summary>
+    double OpenRise(FontData font, double around, double size, bool up, double? share)
+    {
+        var (above, below) = WordFonts.LineMetrics(font, around, context.Profile.LineHeights);
+        if (share is { } part)
+            return Math.Sign(part) * Twips(Math.Abs(part) * (above + below));
+        var (own, under) = WordFonts.LineMetrics(font, size, context.Profile.LineHeights);
+        return up ? above - own : under - below;
     }
 
     /// <summary>

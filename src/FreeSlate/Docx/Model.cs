@@ -273,6 +273,9 @@ public sealed class SectionProperties
     /// <summary>The direction of the section's text (w:textDirection): lrTb, tbRl, btLr, tbRlV, tbLrV or lrTbV.</summary>
     public string TextDirection = "lrTb";
 
+    /// <summary>The pages the endnotes of an OpenDocument text have behind it; null where they follow the text, as they always do in Word (see OdfWords.Flow).</summary>
+    public SectionProperties? NotePages;
+
     /// <summary>The section as printed, where this is it turned for laying out vertical text (<see cref="Turned"/>), else null.</summary>
     public SectionProperties? Upright;
 
@@ -385,8 +388,8 @@ public sealed class SectionProperties
             "period" => ".", "colon" => ":", "emDash" => "\u2014", "enDash" => "\u2013", _ => "-",
         };
         var size = sectPr.Child("pgSz");
-        s.PageWidth = size.Twips("w") ?? s.PageWidth;
-        s.PageHeight = size.Twips("h") ?? s.PageHeight;
+        s.PageWidth = size.OwnNumber("w") ?? size.Twips("w") ?? s.PageWidth;
+        s.PageHeight = size.OwnNumber("h") ?? size.Twips("h") ?? s.PageHeight;
         var margins = sectPr.Child("pgMar");
         // A negative top or bottom margin is kept whatever the header or footer needs (ISO/IEC 29500 17.6.11).
         var top = margins.Twips("top") ?? s.Top;
@@ -407,6 +410,8 @@ public sealed class SectionProperties
             s.ColumnWidths = cols.Elements(Wml.W + "col").Select(c => (c.Twips("w") ?? 0, c.Twips("space") ?? 0)).ToList();
         s.VerticalAlign = sectPr.Child("vAlign").Val() ?? "top";
         s.TextDirection = sectPr.Child("textDirection").Val() ?? "lrTb";
+        if (sectPr.Element(Wml.Own + "endnotes")?.Element(Wml.W + "sectPr") is { } apart)
+            s.NotePages = Read(apart, resolve, culture);
         return s;
     }
 
@@ -1944,7 +1949,14 @@ public sealed partial class ModelReader(DocumentContext context)
             // its style or in a pattern, leaves the number and its tab or space white, a mark highlighted yellow
             // highlights them, a level's shading or highlight is theirs; docx/external/libreoffice/
             // extras-tiledrendering/tdf114799_shd, tdf114799_highlight).
+            // In OpenDocument texts it may have letters of its own.
             var numberFormat = mark.Clone();
+            if (pPr?.Element(Wml.Own + "label")?.Child("rPr") is { } letters)
+            {
+                var ownLetters = new RunFormat();
+                ownLetters.Apply(letters);
+                numberFormat = context.Styles.Run(styleId, ownLetters.Style, ownLetters, tableRun);
+            }
             (numberFormat.ShadingPattern, numberFormat.ShadingColor, numberFormat.ShadingFill) = (null, null, null);
             numberFormat.Overlay(levelRun);
             label = new ListLabel(next.Text, numberFormat, next.Level.Suffix, next.Level.Justification, next.Level)
@@ -2719,6 +2731,11 @@ public sealed partial class ModelReader(DocumentContext context)
                     break;
                 // Hidden runs print none of their tabs, breaks and drawings either (docx/external/libreoffice/core-undo/
                 // anchor-type-change-position: a hidden flowchart and line break before a caption in a frame).
+                case "tab" or "br" when format.Vanish == true && e.Attribute(Wml.Own + "counts") != null:
+                    // One of an OpenDocument text whose hidden letters give their line height.
+                    if (!field.Hidden)
+                        field.Target(content).Add(new TextInline("", format));
+                    break;
                 case "tab":
                     if (!field.Hidden && format.Vanish != true)
                         field.Target(content).Add(new TabInline(format) { Xml = e });

@@ -160,21 +160,7 @@ sealed partial class OdfWords
         var key = (string?)picture.Attribute(OdfNs.XLink + "href") ?? "";
         if (key.Length > 0 && tones.TryGetValue(key, out var known))
             return known;
-        var result = document.Bytes(picture) is { } bytes && Metafiles.PicturePixels.Decode(bytes) is var (width, height, pixels) && width * height > 0 ? Average(pixels, width, 0, 0, width, height) : null;
-        return tones[key] = result;
-    }
-
-    /// <summary>The color a part of a picture has on the whole, on white paper.</summary>
-    static string Average(byte[] pixels, int width, int left, int top, int right, int bottom)
-    {
-        var (red, green, blue, all) = (0L, 0L, 0L, 0L);
-        for (var y = top; y < bottom; y++)
-            for (var i = (y * width + left) * 4; i < (y * width + right) * 4; i += 4)
-            {
-                var opaque = pixels[i + 3];
-                (red, green, blue, all) = (red + pixels[i] * opaque + 255 * (255 - opaque), green + pixels[i + 1] * opaque + 255 * (255 - opaque), blue + pixels[i + 2] * opaque + 255 * (255 - opaque), all + 255);
-            }
-        return string.Concat(new[] { red, green, blue }.Select(c => (c / Math.Max(1, all)).ToString("X2", CultureInfo.InvariantCulture)));
+        return tones[key] = document.Bytes(picture) is { } bytes ? OdfPixels.Mean(bytes) : null;
     }
 
     /// <summary>A gradient whose colors run as those of a picture do, across or down, whichever tells more of it; a:gradFill, a:solidFill for one of a single color.</summary>
@@ -187,7 +173,7 @@ sealed partial class OdfWords
         List<string> Run(bool down) => Enumerable.Range(0, Steps).Select(n =>
         {
             var (from, to) = ((down ? height : width) * n / Steps, Math.Max((down ? height : width) * (n + 1) / Steps, (down ? height : width) * n / Steps + 1));
-            return down ? Average(pixels, width, 0, Math.Min(from, height - 1), width, Math.Min(to, height)) : Average(pixels, width, Math.Min(from, width - 1), 0, Math.Min(to, width), height);
+            return down ? OdfPixels.Mean(pixels, width, 0, Math.Min(from, height - 1), width, Math.Min(to, height)) : OdfPixels.Mean(pixels, width, Math.Min(from, width - 1), 0, Math.Min(to, width), height);
         }).ToList();
         static double Changes(List<string> run) => run.Zip(run.Skip(1), Far).Sum();
         var (across, down) = (Run(false), Run(true));
@@ -209,8 +195,11 @@ sealed partial class OdfWords
 
     static bool On(XElement? flag) => flag != null && (string?)flag.Attribute(W + "val") is not ("0" or "false");
 
-    /// <summary>How far a text is raised, as a share of its size, and how large it then is; null for one on the line.</summary>
-    static (double Rise, double Size, bool Usual)? Raised(string? position)
+    /// <summary>
+    /// How far a text is raised, as a share of its size, and how large it then is; whether Word has it as super- or subscript, and whether
+    /// it goes as far as its line reaches, whatever that is. Null for text on the line.
+    /// </summary>
+    static (double Rise, double Size, bool Usual, bool Reaches)? Raised(string? position)
     {
         var said = position?.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (said is not { Length: > 0 })
@@ -218,9 +207,9 @@ sealed partial class OdfWords
         var size = said.Length > 1 ? OdfUnits.Percent(said[1]) ?? 0.58 : 0.58;
         // Raised by itself a text ends where the letters around it do, above or below.
         if (said[0] is "super" or "sub")
-            return size is >= 0.5 and <= 0.7 ? (said[0] == "super" ? 0.33 : -0.33, size, true) : (said[0] == "super" ? 0.89 * (1 - size) : -0.22 * (1 - size), size, false);
+            return size is >= 0.5 and <= 0.7 ? (said[0] == "super" ? 0.33 : -0.33, size, true, true) : (said[0] == "super" ? 0.89 * (1 - size) : -0.22 * (1 - size), size, false, true);
         var rise = OdfUnits.Percent(said[0]) ?? 0;
-        return Math.Abs(rise) < 0.005 && size > 0.995 ? null : (rise, size, Math.Abs(rise) is >= 0.2 and <= 0.4 && size is >= 0.5 and <= 0.7);
+        return Math.Abs(rise) < 0.005 && size > 0.995 ? null : (rise, size, Math.Abs(rise) is >= 0.2 and <= 0.4 && size is >= 0.5 and <= 0.7, false);
     }
 
     static string Underline(OdfLook look)
@@ -319,13 +308,27 @@ sealed partial class OdfWords
         var raised = Raised(t[Style("text-position")]);
         // Other heights than Word's own two need the size they are a share of.
         var free = raised is { Usual: false };
+        // How exactly the letters stand and how large they are Word has no words for (see Wml.Own).
+        var exact = !byOffice && !document.Ours;
         if (!partial || free && size != null)
-            result.Add(Said("position", Whole(free ? raised!.Value.Rise * (size ?? 12) * 2 : 0)));
-        static string Half(double points) => Whole(Math.Clamp(points * 2, 1, 3276));
+        {
+            var position = Said("position", Whole(free ? raised!.Value.Rise * (size ?? 12) * 2 : 0));
+            if (exact && free)
+                position.Add(new XAttribute(Docx.Wml.Own + "of", Exact(size ?? 12)), raised!.Value.Reaches ? null : new XAttribute(Docx.Wml.Own + "rise", Exact(raised.Value.Rise * 100)));
+            result.Add(position);
+        }
+        XElement Sized(string name, double points)
+        {
+            var twips = free ? Math.Floor(points * raised!.Value.Size * 20 + 1e-6) : Math.Round(points * 20, MidpointRounding.AwayFromZero);
+            var said = Said(name, Whole(Math.Clamp(free ? points * raised!.Value.Size * 2 : points * 2, 1, 3276)));
+            if (exact && twips % 10 != 0)
+                said.Add(new XAttribute(Docx.Wml.Own + "points", Exact(twips / 20)));
+            return said;
+        }
         if (Says(Scripted("font-size", side)) && (size != null || !partial))
-            result.Add(Said("sz", Half((size ?? 12) * (free ? raised!.Value.Size : 1))));
+            result.Add(Sized("sz", size ?? 12));
         if (Says(Style("font-size-complex")))
-            result.Add(Said("szCs", Half((OdfUnits.Points(t[Style("font-size-complex")]) ?? size ?? 12) * (free ? raised!.Value.Size : 1))));
+            result.Add(Sized("szCs", OdfUnits.Points(t[Style("font-size-complex")]) ?? size ?? 12));
         if (Says(Style("text-underline-style"), Style("text-underline-type")))
             result.Add(new XElement(W + "u", Val(Underline(t)), OdfUnits.Color(t[Style("text-underline-color")]) is { } line ? new XAttribute(W + "color", line) : null));
         if (Says(Style("text-blinking")))
@@ -339,7 +342,12 @@ sealed partial class OdfWords
         if (Says(Fo("background-color")))
             result.Add(Shading(OdfUnits.Color(t[Fo("background-color")]) ?? "auto"));
         if (Says(Style("text-position")))
-            result.Add(Said("vertAlign", raised is { Usual: true } high ? high.Rise > 0 ? "superscript" : "subscript" : "baseline"));
+        {
+            var align = Said("vertAlign", raised is { Usual: true } high ? high.Rise > 0 ? "superscript" : "subscript" : "baseline");
+            if (exact && raised is { Usual: true } stands)
+                align.Add(new XAttribute(Docx.Wml.Own + "size", Exact(stands.Size * 100)), stands.Reaches ? null : new XAttribute(Docx.Wml.Own + "rise", Exact(stands.Rise * 100)));
+            result.Add(align);
+        }
         if (Says(Style("text-emphasize")))
         {
             result.Add(Said("em", t[Style("text-emphasize")] is { } mark && mark != "none"
@@ -408,6 +416,10 @@ sealed partial class OdfWords
     {
         if (known == null)
             return all;
+        // Letters below that are seen through stay so where nothing says that these are not.
+        var fill = Docx.Wml.W14 + "textFill";
+        if (known.Element(fill) != null && all.Element(fill) == null && (string?)all.Element(W + "color")?.Attribute(W + "val") is { } solid)
+            all.Add(new XElement(fill, new XElement(Docx.Wml.W14 + "solidFill", new XElement(Docx.Wml.W14 + "srgbClr", new XAttribute(Docx.Wml.W14 + "val", solid == "auto" ? "000000" : solid)))));
         foreach (var child in all.Elements().ToList())
         {
             if (known.Element(child.Name) is not { } same)
@@ -440,6 +452,9 @@ sealed partial class OdfWords
     /// <summary>Whether tab stops count from the paragraph's indent, as OpenOffice has them, rather than from the edge of the text.</summary>
     readonly bool tabsFromIndent;
 
+    /// <summary>Whether what is hidden gives its line height all the same.</summary>
+    readonly bool hiddenCounts;
+
     /// <summary>Whether the lines beside a paragraph stand outside of its indents, as Word has them, instead of taking of its width.</summary>
     readonly bool linesOutside;
 
@@ -452,26 +467,35 @@ sealed partial class OdfWords
         return (EdgeOf(p, side)?.Width ?? 0) + (EdgeOf(p, side) != null || p[Fo("padding-" + side)] != null && (!byOffice || Lined(p)) ? Padding(p, side) : 0) + Math.Max(0, side == "left" ? -cast : cast);
     }
 
+    /// <summary>
+    /// Where the lines of a paragraph begin and end, in points from the edges of the text, and how far its first line begins from there.
+    /// </summary>
+    readonly record struct Edges(double Left, double Right, double First)
+    {
+        /// <summary>What its tab stops count from, its own ones and those that follow at equal distances; null where the file's settings say it.</summary>
+        public double? Stops { get; init; }
+
+        public static implicit operator Edges((double Left, double Right, double First) said) => new(said.Left, said.Right, said.First);
+    }
+
     /// <summary>A paragraph's indents in points: of its text, with what a line beside it takes.</summary>
-    (double Left, double Right, double First) Indents(OdfLook p) =>
+    Edges Indents(OdfLook p) =>
         Within(p, OdfUnits.Points(p[Fo("margin-left")]) ?? 0, OdfUnits.Points(p[Fo("margin-right")]) ?? 0, OdfUnits.Points(p[Fo("text-indent")]) ?? 0);
 
     /// <summary>Where the text of a paragraph begins and ends that has its margins there.</summary>
-    (double Left, double Right, double First) Within(OdfLook p, double left, double right, double first)
+    Edges Within(OdfLook p, double left, double right, double first)
     {
         var (before, after) = (Beside(p, "left"), Beside(p, "right"));
-        if (byOffice || before <= 0)
-            return (left + before, right + after, first);
-        // The box begins with the line that begins first. No line may begin in its border, but the border takes nothing of an indent.
-        var edge = left + Math.Min(0, first) + before;
-        var start = Math.Max(left, edge);
-        return (start, right + after, Math.Max(left + first, edge) - start);
+        // The border and its distance stand between the indent and the text, whatever the first line's indent is; tab stops count from the
+        // indent without them, a hanging first line's among them (measured with LibreOffice: 48 paragraphs with borders and 36 with stops).
+        return new(left + before, right + after, first) { Stops = before > 0 && tabsFromIndent && !document.Ours ? left : null };
     }
 
     static bool Lined(OdfLook p) => EdgeOf(p, "left") != null || EdgeOf(p, "right") != null || EdgeOf(p, "top") != null || EdgeOf(p, "bottom") != null;
 
-    static XElement Indent((double Left, double Right, double First) indents) => new(W + "ind", new XAttribute(W + "left", Twips(indents.Left)), new XAttribute(W + "right", Twips(indents.Right)),
-        indents.First < 0 ? new XAttribute(W + "hanging", Twips(-indents.First)) : new XAttribute(W + "firstLine", Twips(indents.First)));
+    static XElement Indent(Edges indents) => new(W + "ind", new XAttribute(W + "left", Twips(indents.Left)), new XAttribute(W + "right", Twips(indents.Right)),
+        indents.First < 0 ? new XAttribute(W + "hanging", Twips(-indents.First)) : new XAttribute(W + "firstLine", Twips(indents.First)),
+        indents.Stops is { } stops ? new XAttribute(Docx.Wml.Own + "stops", Twips(stops)) : null);
 
     /// <summary>What stands above a paragraph, in points; in our own files what it has beyond that where a page begins with it.</summary>
     double Above(OdfLook p) => document.Ours && OdfUnits.Whole(p[W + "before"]) is { } own ? own / 20.0 : OdfUnits.Points(p[Fo("margin-top")]) ?? 0;
@@ -481,7 +505,11 @@ sealed partial class OdfWords
 
     /// <summary>A look's properties of paragraphs as Word's, every one said.</summary>
     /// <param name="indents">The indents to take in place of the look's own: those of a paragraph in a list.</param>
-    XElement Paragraph(OdfLook p, OdfLook t, (double Left, double Right, double First)? indents = null)
+    /// <param name="drawn">
+    /// Whether it stands in a shape drawn in a text, whose tab stops LibreOffice reads and writes in another unit: a stop is as many
+    /// twentieths of a point away as the file says hundredths of a millimeter (measured).
+    /// </param>
+    XElement Paragraph(OdfLook p, OdfLook t, Edges? indents = null, bool drawn = false)
     {
         var result = new XElement(W + "pPr");
         result.Add(Flag("keepNext", p[Fo("keep-with-next")] == "always"));
@@ -503,7 +531,8 @@ sealed partial class OdfWords
         result.Add(borders);
         result.Add(Shading(Ground(p) ?? "auto"));
 
-        var (left, right, first) = indents ?? Indents(p);
+        var edges = indents ?? Indents(p);
+        var stops = edges.Stops ?? (tabsFromIndent ? edges.Left : 0);
         var tabs = new XElement(W + "tabs");
         foreach (var stop in p.Child(Style("tab-stops"))?.Elements(Style("tab-stop")) ?? [])
         {
@@ -513,7 +542,8 @@ sealed partial class OdfWords
             var sign = (string?)stop.Attribute(Style("leader-text")) ?? (string?)stop.Attribute(Style("leader-char"));
             tabs.Add(new XElement(W + "tab", Val((string?)stop.Attribute(Style("type")) switch { "center" => "center", "right" => "right", "char" => "decimal", _ => "left" }),
                 leader != "none" || sign is { Length: > 0 } and not " " ? new XAttribute(W + "leader", sign switch { "-" => "hyphen", "_" => "underscore", "·" or "•" => "middleDot", "." or "…" => "dot", _ => leader is "solid" ? "underscore" : leader is "dash" ? "hyphen" : "dot" }) : null,
-                new XAttribute(W + "pos", Twips(position + (tabsFromIndent ? left : 0)))));
+                new XAttribute(W + "pos", Twips((drawn ? position * 2540 / 1440 : position) + stops)),
+                !byOffice && (string?)stop.Attribute(Style("type")) == "char" && (string?)stop.Attribute(Style("char")) is [var symbol, ..] ? new XAttribute(Docx.Wml.Own + "char", symbol.ToString()) : null));
         }
         result.Add(tabs);
         if (byOffice || Hyphenating)
@@ -548,6 +578,8 @@ sealed partial class OdfWords
                 result.SetAttributeValue(Docx.Wml.Own + "register", 1);
             if (p[Fo("text-align")] == "justify" && Giving(p) is { } elastic)
                 result.SetAttributeValue(Docx.Wml.Own + "elasticity", elastic);
+            if (t[Fo("hyphenate")] == "true" && Hyphens(p, t) is var hyphens && hyphens != Docx.HyphenRules.Usual)
+                result.SetAttributeValue(Docx.Wml.Own + "hyphens", hyphens.ToString());
             if (t[Fo("hyphenate")] == "true" && p[Fo("hyphenation-keep")] == "page")
             {
                 var kept = p[OdfNs.Loext + "hyphenation-keep-type"] is ("page" or "spread") and var type ? type : "column";
@@ -556,9 +588,7 @@ sealed partial class OdfWords
         }
         spacing.Add(new XAttribute(W + "line", Whole(Math.Clamp(line, 1, 31680))), new XAttribute(W + "lineRule", rule));
         result.Add(spacing);
-        if (p[Style("auto-text-indent")] == "true" && indents == null)
-            first = OdfUnits.Points(t[Fo("font-size")]) ?? 12;
-        result.Add(Indent((left, right, first)));
+        result.Add(Indent(p[Style("auto-text-indent")] == "true" && indents == null ? edges with { First = OdfUnits.Points(t[Fo("font-size")]) ?? 12 } : edges));
         result.Add(Flag("contextualSpacing", (p[Style("contextual-spacing")] ?? p[OdfNs.Loext + "contextual-spacing"]) == "true"));
         // Word's left and right are the beginning and the end of the lines, wherever those are; so are start and end, while left and right are the page's (measured with LibreOffice).
         result.Add(Said("jc", p[Fo("text-align")] switch
@@ -578,19 +608,36 @@ sealed partial class OdfWords
 
     /// <summary>
     /// How far the lines of a justified paragraph give way (loext:word-spacing, -letter-spacing and -text-scale with their limits),
-    /// as <see cref="Docx.Elasticity"/> reads it; null where nothing is said of it but how far spaces grow, which bounds nothing.
+    /// as <see cref="Docx.Elasticity"/> reads it; null where nothing is said of it.
     /// </summary>
     static string? Giving(OdfLook p)
     {
         double? Share(string name) => OdfUnits.Percent(p[OdfNs.Loext + name]);
         var word = Share("word-spacing") ?? 1;
         var limits = new Docx.Elasticity(Math.Clamp(Math.Min(word, Share("word-spacing-minimum") ?? 1), 0.1, 1), Math.Clamp(word, 1, 10), Math.Clamp(Share("letter-spacing-minimum") ?? 0, -1, 0),
-            Math.Clamp(Share("letter-spacing-maximum") ?? 0, 0, 5), Math.Clamp(Share("text-scale-minimum") ?? 1, 0.1, 1), Math.Clamp(Share("text-scale-maximum") ?? 1, 1, 10));
+            Math.Clamp(Share("letter-spacing-maximum") ?? 0, 0, 5), Math.Clamp(Share("text-scale-minimum") ?? 1, 0.1, 1), Math.Clamp(Share("text-scale-maximum") ?? 1, 1, 10),
+            Math.Clamp(Share("word-spacing-maximum") ?? 1, 1, 100));
         return limits == Docx.Elasticity.None ? null : limits.ToString();
     }
 
+    /// <summary>Which words a paragraph breaks, and where (measured with LibreOffice: fifteen words, each limit by itself).</summary>
+    static Docx.HyphenRules Hyphens(OdfLook p, OdfLook t)
+    {
+        int Count(string? said, int usually) => OdfUnits.Whole(said) is >= 1 and < 100 and var number ? number : usually;
+        var usual = Docx.HyphenRules.Usual;
+        return new(Count(t[OdfNs.Loext + "hyphenation-word-char-count"], usual.Letters), Count(t[Fo("hyphenation-remain-char-count")], usual.Before), Count(t[Fo("hyphenation-push-char-count")], usual.After),
+            (OdfUnits.Whole(t[OdfNs.Loext + "hyphenation-zone"]) is > 0 and < 100_000 and var zone ? zone : 0) / 20.0, Count(p[Fo("hyphenation-ladder-count")], usual.Ladder),
+            t[OdfNs.Loext + "hyphenation-no-caps"] != "true", t[OdfNs.Loext + "hyphenation-no-last-word"] != "true");
+    }
+
     /// <summary>What the attributes of our own on a paragraph's properties say where they say nothing.</summary>
-    static string Unsaid(string name) => name switch { "elasticity" => Docx.Elasticity.None.ToString(), "hyphenKeep" => "", _ => "0" };
+    static string Unsaid(string name) => name switch
+    {
+        "elasticity" => Docx.Elasticity.None.ToString(),
+        "hyphens" => Docx.HyphenRules.Usual.ToString(),
+        "hyphenKeep" => "",
+        _ => "0",
+    };
 
     /// <summary>What a paragraph's properties say beyond what is known without them; tab stops that are known and not wanted are taken away.</summary>
     static XElement LessParagraph(XElement all, XElement? known)

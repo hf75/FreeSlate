@@ -146,7 +146,7 @@ sealed partial class OdfWords
             if ((string?)said.Attribute(Text("start-numbering-at")) is ("page" or "chapter") and var at)
                 result.Add(Said("numRestart", at == "page" && kind != "endnote" ? "eachPage" : "eachSect"));
         }
-        if ((kind == "footnote" ? footnotes : endnotes).Count > 0 || NoteLine() != null)
+        if ((kind == "footnote" ? footnotes : endnotes).Count > 0 || NoteLine(kind) != null)
             result.Add(new XElement(W + kind, new XAttribute(W + "id", -1)), new XElement(W + kind, new XAttribute(W + "id", 0)), kind == "footnote" && Notice(forward: true) != null ? new XElement(W + kind, new XAttribute(W + "id", -2)) : null);
         return result.HasElements ? result : null;
     }
@@ -167,42 +167,59 @@ sealed partial class OdfWords
             (Unfolded(content, coded: false, out _) ?? [Spelled(words)]).Select(e => new XElement(W + "r", e)));
     }
 
-    /// <summary>What the page style of the first pages says of the line over the notes; null where that is Word's own.</summary>
-    XElement? NoteLine()
+    /// <summary>
+    /// What the page style of the first pages, or that of the endnotes' own ones, says of the line over the notes; null where that is Word's
+    /// own. Where it says nothing there is a thin one over a quarter of the text (measured with LibreOffice), none on pages of endnotes alone.
+    /// </summary>
+    XElement? NoteLine(string kind)
     {
-        var line = (string?)sections[0].Master?.Attribute(Style("page-layout-name")) is { } name && styles.PageLayouts.TryGetValue(name, out var layout) ? layout.Descendants(Style("footnote-sep")).FirstOrDefault() : null;
-        return byOffice || document.Ours && line?.Attribute(W + "line") == null ? null : line;
+        var some = (kind == "footnote" ? footnotes : endnotes).Count > 0;
+        var apart = kind == "endnote" && some && EndnotesApart;
+        var master = apart ? EndnotePage : sections[0].Master;
+        var line = (string?)master?.Attribute(Style("page-layout-name")) is { } name && styles.PageLayouts.TryGetValue(name, out var layout) ? layout.Descendants(Style("footnote-sep")).FirstOrDefault() : null;
+        if (byOffice || document.Ours)
+            return byOffice || line?.Attribute(W + "line") == null ? null : line;
+        static XElement Made(string width, string before, string after) => new(Style("footnote-sep"), new XAttribute(Style("width"), width), new XAttribute(Style("rel-width"), "25%"),
+            new XAttribute(Style("distance-before-sep"), before), new XAttribute(Style("distance-after-sep"), after));
+        // With endnotes right behind the text the lines over all notes are Word's, two inches long and as far from them as the text's lines
+        // are high, whatever the page style says; the room stays where it says that there is none (measured).
+        if (document.Setting("ContinuousEndnotes") == "true")
+            return line == null || Drawn(line) ? null : Made("0pt", "14pt", "0pt");
+        return line ?? (apart ? Made("0pt", "0pt", "0pt") : some ? Made("0.018cm", "0.1cm", "0.1cm") : null);
     }
+
+    static bool Drawn(XElement line) => OdfUnits.Points((string?)line.Attribute(Style("width"))) > 0 && (string?)line.Attribute(Style("line-style")) != "none";
 
     void AddNotes()
     {
-        // Also where the text has no notes yet: those to come stand below the line the file has for them.
-        var line = NoteLine();
         foreach (var (kind, part, notes) in new[] { ("footnote", Footnotes, footnotes), ("endnote", Endnotes, endnotes) })
         {
+            // Also where the text has no notes yet: those to come stand below the line the file has for them.
+            var line = NoteLine(kind);
             if (notes.Count == 0 && line == null)
                 continue;
             // The line over the notes: as wide, thick and far from them as the page style says, drawn as the border of a paragraph without letters.
-            var page = sections[0].Master;
-            var separator = new XElement(W + "p", new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "after", 0), new XAttribute(W + "line", 240), new XAttribute(W + "lineRule", "auto"))), new XElement(W + "r", new XElement(W + "separator")));
+            var page = kind == "endnote" && EndnotesApart ? EndnotePage : sections[0].Master;
+            var separator = new XElement(W + "p", new XElement(W + "pPr", new XElement(W + "spacing", byOffice || document.Ours ? null : new XAttribute(W + "before", 0), new XAttribute(W + "after", 0), new XAttribute(W + "line", 240), new XAttribute(W + "lineRule", "auto"))), new XElement(W + "r", new XElement(W + "separator")));
             if (line != null && document.Ours)
                 separator.Element(W + "pPr")!.Element(W + "spacing")!.ReplaceAttributes(line.Attributes().Where(a => a.Name.Namespace == W));
             else if (line != null)
             {
                 double Length(string said) => OdfUnits.Points((string?)line.Attribute(Style(said))) ?? 0;
                 var width = PageOf(page) is var p ? p.Width - p.Left - p.Right : 0;
-                if (sections[0].Columns == null && Columns(PageLook(page).Child(Style("columns")), width) is var columns && (int?)columns.Attribute(W + "num") is > 1 and var count)
+                if ((kind == "endnote" && EndnotesApart || sections[0].Columns == null) && Columns(PageLook(page).Child(Style("columns")), width) is var columns && (int?)columns.Attribute(W + "num") is > 1 and var count)
                     width = columns.Element(W + "col") is { } column ? (double)column.Attribute(W + "w")! / 20 : (width - (double)columns.Attribute(W + "space")! / 20 * (count - 1)) / count;
                 var free = width * (1 - Math.Clamp(OdfUnits.Percent((string?)line.Attribute(Style("rel-width"))) ?? 0.25, 0, 1));
                 var (left, right) = (string?)line.Attribute(Style("adjustment")) switch { "center" => (free / 2, free / 2), "right" => (free, 0.0), _ => (0.0, free) };
                 var thick = Length("width");
-                var drawn = thick > 0 && (string?)line.Attribute(Style("line-style")) != "none";
-                // The paragraph that draws it takes a point for its own line.
+                var drawn = Drawn(line);
+                // The paragraph that draws it takes a point for its own line, one of no height at all next to nothing.
                 var (before, after) = (Length("distance-before-sep"), Length("distance-after-sep"));
+                var own = drawn || before + after > 1 ? 20 : 2;
                 (before, after) = (Math.Max(0, before - 1), Math.Max(0, after - Math.Max(0, 1 - before)));
                 separator = new XElement(W + "p", new XElement(W + "pPr",
                     drawn ? new XElement(W + "pBdr", new Edge(thick, (string?)line.Attribute(Style("line-style")) switch { "dotted" => "dotted", "dash" => "dashed", _ => "solid" }, OdfUnits.Color((string?)line.Attribute(Style("color"))) ?? "000000").Word("bottom", 0)) : null,
-                    new XElement(W + "spacing", new XAttribute(W + "before", Twips(before)), new XAttribute(W + "after", Twips(after)), new XAttribute(W + "line", 20), new XAttribute(W + "lineRule", "exact")),
+                    new XElement(W + "spacing", new XAttribute(W + "before", Twips(before)), new XAttribute(W + "after", Twips(after)), new XAttribute(W + "line", own), new XAttribute(W + "lineRule", "exact")),
                     Indent((left, right, 0)), new XElement(W + "rPr", Said("sz", "2"))));
             }
             XElement Rule(int id, string type, params XElement?[] content) => new(W + kind, new XAttribute(W + "type", type), new XAttribute(W + "id", id), content);
@@ -228,8 +245,12 @@ sealed partial class OdfWords
     }
 
     /// <summary>The style a note's sign has in the text or before the note.</summary>
-    Tone Noted(string kind, string attribute, Tone tone) => (string?)Notes(kind)?.Attribute(Text(attribute)) is { } name && styles.Find("text", name) is { } style
-        ? new Tone(styles.Over(tone.Look, style, "text", withParents: true), styles.Chain(style).Select(s => letters.GetValueOrDefault(s.Name)).FirstOrDefault(s => s != null) ?? tone.Style, tone.Key + "|" + name) : tone;
+    Tone Noted(string kind, string attribute, Tone tone)
+    {
+        var style = styles.Find("text", (string?)Notes(kind)?.Attribute(Text(attribute))) ?? (attribute == "citation-body-style-name" && !byOffice && !document.Ours ? OdfBuiltInStyles.Sign(document, kind) : null);
+        return style == null ? tone : new Tone(styles.Over(tone.Look, style, "text", withParents: true),
+            styles.Chain(style).Select(s => letters.GetValueOrDefault(s.Name)).FirstOrDefault(s => s != null) ?? tone.Style, tone.Key + "|" + style.Name);
+    }
 
     sealed partial class Story
     {
@@ -372,28 +393,101 @@ sealed partial class OdfWords
                 return result.ToString();
             }
 
+            /// <summary>Whether it stands in a shape another program drew, whose words know no common styles.</summary>
+            bool Drawn => place.Below != null && !words.byOffice && !words.document.Ours;
+
             Tone Spanned(Tone tone, string? name)
             {
                 if (words.styles.Find("text", name, place.Master) is not { } style)
                     return tone;
+                // In drawn shapes a common style of letters counts for nothing, what one of the span's own says itself does (measured with LibreOffice).
+                if (Drawn)
+                    return style.Automatic ? tone with { Look = words.styles.Over(tone.Look, style, "text"), Key = tone.Key + "|" + name } : tone;
                 var common = words.styles.Chain(style).FirstOrDefault(s => !s.Automatic);
-                return new Tone(words.styles.Over(tone.Look, style, "text", withParents: true), common != null && words.letters.TryGetValue(common.Name, out var letters) ? letters : tone.Style, tone.Key + "|" + name);
+                var look = words.styles.Over(tone.Look, common != null && tone.Link != null ? common : style, "text", withParents: true);
+                if (common != null && tone.Link != null)
+                {
+                    // Within a link its own style stands over what common ones say, and under what the span says itself (measured with LibreOffice).
+                    look = words.styles.Over(look, tone.Link, "text", withParents: true);
+                    foreach (var own in words.styles.Chain(style).TakeWhile(s => s.Automatic).Reverse())
+                        look = words.styles.Over(look, own, "text");
+                }
+                return new Tone(look, common != null && words.letters.TryGetValue(common.Name, out var letters) ? letters : tone.Style, tone.Key + "|" + name, tone.Link);
             }
 
             /// <summary>
-            /// How a paragraph's end looks: as the file says it for the end alone, or in a paragraph without a letter as the last span in it,
-            /// whose size the empty line has then (measured with LibreOffice); else as the paragraph's own letters.
+            /// How a link looks (measured with LibreOffice): as the style it names, or as the one of all links where the file has none of that name; one
+            /// that leads nowhere as the text around it. In a drawn shape it has the color of all links alone, and that only where nothing around it says one.
             /// </summary>
-            public Tone EndOf(XElement paragraph, Tone tone)
+            Tone Linked(XElement link, string? name, Tone tone)
             {
-                if ((string?)paragraph.Attribute(OdfNs.Loext + "marker-style-name") is { } marked)
-                    return Spanned(tone, marked);
-                if (paragraph.Descendants(Text("span")).LastOrDefault() is not { } last || paragraph.Value.Length > 0
-                    || paragraph.Descendants().Any(e => e.Name != Text("span") && e.Name != Text("a") && e.Name.LocalName is not ("bookmark" or "bookmark-start" or "bookmark-end" or "soft-page-break")))
+                if ((string?)link.Attribute(OdfNs.XLink + "href") is not { Length: > 0 })
                     return tone;
-                foreach (var span in last.AncestorsAndSelf(Text("span")).Where(s => s.Ancestors().Contains(paragraph)).Reverse())
-                    tone = Spanned(tone, (string?)span.Attribute(Text("style-name")));
-                return tone;
+                var usual = OdfBuiltInStyles.Linked(words.document);
+                if (Drawn)
+                {
+                    var color = usual == null ? null : words.styles.Over(OdfLook.Empty, usual, "text", withParents: true)[Fo("color")];
+                    return color == null || words.styles.Colored(link, place.Master) ? tone
+                        : tone with { Look = tone.Look.With(new XElement(Style("text-properties"), new XAttribute(Fo("color"), color))), Key = tone.Key + "|link" };
+                }
+                var style = words.styles.Find("text", name, place.Master) ?? usual;
+                return style == null ? tone : Spanned(tone, style.Name) with { Link = style };
+            }
+
+            /// <summary>
+            /// How a paragraph's end looks: in a paragraph without a letter as the last span in it, whose size the empty line has then
+            /// (measured with LibreOffice); else as the paragraph's own letters, which are those of a span that covers all of its text.
+            /// </summary>
+            /// <returns>The looks of the end, and of the label before the paragraph, which an empty span does not change and which goes by
+            /// what the file says of the end alone where its settings ask for that.</returns>
+            public (Tone End, Tone Label) EndOf(XElement paragraph, Tone tone)
+            {
+                var (own, marker) = (words.document.Ours, (string?)paragraph.Attribute(OdfNs.Loext + "marker-style-name"));
+                var end = own ? marker != null ? Spanned(tone, marker) : tone : Covered(paragraph, tone);
+                var said = !own && marker != null ? Spanned(tone, marker) : end;
+                // A hidden end joins the paragraph with the next one.
+                if (said.Look[Text("display")] == "none")
+                    end = said;
+                var label = !own && marker != null && words.document.Setting("ApplyParagraphMarkFormatToNumbering") == "true" ? said : end;
+                if (own && marker != null || paragraph.Descendants(Text("span")).LastOrDefault() is not { } last || !string.IsNullOrWhiteSpace(paragraph.Value)
+                    || paragraph.Descendants().Any(e => e.Name != Text("span") && e.Name != Text("a") && !Marks(e) && e.Name != Text("soft-page-break")))
+                    return (end, label);
+                // The empty line goes by the innermost of them alone.
+                foreach (var span in own ? last.AncestorsAndSelf(Text("span")).Where(s => s.Ancestors().Contains(paragraph)).Reverse() : [last])
+                    end = Spanned(own ? end : tone, (string?)span.Attribute(Text("style-name")));
+                return (end, own ? end : label);
+            }
+
+            /// <summary>What stands in a paragraph without being a part of its text.</summary>
+            static bool Marks(XElement element) => element.Name.Namespace == OdfNs.Text
+                && (element.Name.LocalName is "bookmark" or "change-start" or "change-end" || element.Name.LocalName.EndsWith("mark-start", StringComparison.Ordinal) || element.Name.LocalName.EndsWith("mark-end", StringComparison.Ordinal));
+
+            /// <summary>
+            /// The letters a paragraph has of its own by a span that covers all of its text: LibreOffice takes a style without a name over to
+            /// the paragraph then, and with it to its label (measured: 45 paragraphs of a list in three styles, and 39 more). Anything beside
+            /// the span or a drawing within it keeps the letters to the span; marks and a space in front of it, which goes, do not.
+            /// </summary>
+            Tone Covered(XElement paragraph, Tone tone)
+            {
+                if (paragraph.Descendants().Any(e => e.Name == Text("soft-page-break") || e.Name.Namespace == OdfNs.Draw && e.Ancestors(Text("note-body")).FirstOrDefault() == null))
+                    return tone;
+                for (var holder = paragraph; ;)
+                {
+                    XElement? only = null;
+                    foreach (var node in holder.Nodes())
+                    {
+                        if (node is XElement element ? Marks(element) : node is not XText text || only == null && holder == paragraph && string.IsNullOrWhiteSpace(text.Value))
+                            continue;
+                        if (only != null || node is not XElement span || span.Name != Text("span"))
+                            return tone;
+                        only = span;
+                    }
+                    if (only == null || string.IsNullOrWhiteSpace(only.Value) && !only.Descendants().Any(e => e.Name != Text("span") && !Marks(e))
+                        || words.styles.Find("text", (string?)only.Attribute(Text("style-name")), place.Master) is not { Automatic: true })
+                        return tone;
+                    tone = Spanned(tone, (string?)only.Attribute(Text("style-name")));
+                    holder = only;
+                }
             }
 
             void Element(XElement element, Tone tone)
@@ -525,7 +619,12 @@ sealed partial class OdfWords
             }
 
             /// <summary>Puts something that is no letter in the line.</summary>
-            public void Put(XElement content, Tone tone) => Add(content, tone, "", false);
+            public void Put(XElement content, Tone tone)
+            {
+                if (words.hiddenCounts && content.Name.LocalName is "br" or "tab" && tone.Look[Text("display")] == "none")
+                    content.SetAttributeValue(Docx.Wml.Own + "counts", 1);
+                Add(content, tone, "", false);
+            }
 
             XElement Run(Tone tone, string script, bool rtl)
             {
@@ -634,7 +733,8 @@ sealed partial class OdfWords
 
             void Link(XElement element, Tone tone)
             {
-                var styled = Spanned(tone, (string?)element.Attribute(Text("style-name")) ?? (words.byOffice ? null : "Internet_20_link"));
+                var name = (string?)element.Attribute(Text("style-name"));
+                var styled = words.byOffice || words.document.Ours ? Spanned(tone, name ?? (words.byOffice ? null : "Internet_20_link")) : Linked(element, name, tone);
                 // Word leaves out how its links look in a table of contents: there the letters say it themselves.
                 if (!words.byOffice && !words.document.Ours && styled != tone && element.Ancestors(Text("index-body")).Any())
                     styled = styled with { Style = tone.Style, Key = styled.Key + "#" };
@@ -712,7 +812,7 @@ sealed partial class OdfWords
                 space = false;
 
                 var part = kind == "footnote" ? Footnotes : Endnotes;
-                var page = words.PageOf(words.sections[^1].Master);
+                var page = words.PageOf(kind == "endnote" && words.EndnotesApart ? words.EndnotePage : words.sections[^1].Master);
                 var inner = new Story(words, new Place { Part = part, Width = page.Width - page.Left - page.Right, Hidden = place.Hidden, Holders = [kind + "()"] });
                 if (note.Element(Text("note-body")) is { } body)
                     inner.Walk(body);
@@ -726,6 +826,8 @@ sealed partial class OdfWords
                 made.Add(inner.Result);
                 var before = note.Element(Text("note-body"))?.Elements().FirstOrDefault();
                 var style = words.styles.Find("paragraph", (string?)before?.Attribute(Text("style-name")), place.Master);
+                if (before?.Name == Text("p") || before?.Name == Text("h"))
+                    style = words.Placed(style, before, inner.start);
                 var (lines, letters) = words.LooksOf(style);
                 var look = words.RunLook(words.NamedOf(style), words.Noted(kind, "citation-style-name", new Tone(letters, null, "note:" + (style?.Name ?? ""))), "", false);
                 XElement Signed(params object?[] content) => new(W + "r", look.HasElements ? new XElement(look) : null, content);

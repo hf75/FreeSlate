@@ -20,6 +20,9 @@ public sealed record BoxText(List<PlacedLine> Lines, List<FillRect> Fills, List<
     /// <summary>The light in the scene of the box's body (a:scene3d of wps:bodyPr), which falls on the 3D text in it.</summary>
     internal XElement? Light { get; init; }
 
+    /// <summary>What is left free along the lines before the block they make and behind it (see TextRenderer.Across), which their places hold already.</summary>
+    internal (double Before, double Behind) Free { get; init; }
+
     /// <summary>
     /// Whether the text's lines or fills reach above or below where Word cuts it in a shape <paramref name="height"/>
     /// high (see Clip), or their room beyond its sides: only such text is cut, a box whose text fits is drawn as it is.
@@ -182,7 +185,7 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         if (drawing.FittedToText || Drawings.OnItsSide(shape, body))
             return drawing;
         // As the box lays its text out (see TextBox): its whole width, not whole cells of the character grid.
-        return FitToTextIn(drawing, text, body, shape, fields, blocks, settings with { GridCell = null }, theme) with { FittedToText = true };
+        return FitToTextIn(drawing, text, body, shape, fields, blocks, settings with { GridCell = null, Drawn = Whole(body) }, theme) with { FittedToText = true };
     }
 
     static PlacedDrawing FitToTextIn(PlacedDrawing drawing, List<Block> text, XElement body, XElement? shape, PageFields fields, TableLayout blocks,
@@ -192,25 +195,28 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         var unwrapped = (string?)body.Attribute("wrap") == "none";
         // Vertical text that fits its shape makes it as wide as its lines are thick, its insets and outline beside them,
         // its height and left edge kept (docx/external/libreoffice/extras-ooxmlimport/tdf124754: two lines down a box
-        // 40 % of the margin wide, 38.8 pt wide in Word).
-        if (Vertical(body) && autofit)
+        // 40 % of the margin wide, 38.8 pt wide in Word). Lines that do not wrap make it as high as the longest of them, its
+        // top kept (measured in Word's PDF: boxes of 60 by 60 pt with a line of 114 pt down and up, letters turned or not).
+        if (Vertical(body) && (autofit || unwrapped))
         {
             var (vl, vt, vr, vb) = Insets(body, shape, drawing.Width, drawing.Height, theme);
             // Laid out with vertical lines, as the box draws them (docx/external/libreoffice/core-layout/
             // textbox-autogrow-vertical: twelve lines of the vertical pitch).
             var vert = (string?)body.Attribute("vert");
-            var (_, _, _, thickness) = blocks.Blocks(text, Math.Max(1, drawing.Height - vt - vb), settings, fields,
-                direction: (true, vert is "eaVert" or "mongolianVert" or "wordArtVert" or "wordArtVertRtl"));
-            return drawing with { Width = thickness + vl + vr };
+            var (turned, _, _, thickness) = blocks.Blocks(text, unwrapped ? 1e5 : Math.Max(1, drawing.Height - vt - vb), settings, fields, unaligned: unwrapped,
+                direction: (true, vert is "eaVert" or "mongolianVert" or "wordArtVert" or "wordArtVertRtl"), boxed: true);
+            if (unwrapped && !Whole(body) && body.Attribute(Wml.Own + "least") == null && Longest(turned) is > 0 and var along)
+                drawing = drawing with { Height = along + vt + vb };
+            return autofit ? drawing with { Width = thickness + vl + vr } : drawing;
         }
-        if (!autofit && !unwrapped || Vertical(body))
+        if (!autofit && !unwrapped)
             return drawing;
         var (l, t, r, b) = Insets(body, shape, drawing.Width, drawing.Height, theme);
         // Lines measured where they begin: a right aligned line's length is its text's, not its place in the unwrapped
         // width (docx/external/libreoffice/extras-ooxmlexport/testWordArtWithinDraingtool: WordArt right aligned in a
         // box that does not wrap stood 100,000 pt to the right).
         var (count, gap) = unwrapped ? (1, 0) : Columns(body);
-        var (lines, _, _, height) = blocks.Blocks(text, unwrapped ? 1e5 : Math.Max(1, (drawing.Width - l - r - (count - 1) * gap) / count), settings, fields, unaligned: unwrapped);
+        var (lines, _, _, height) = blocks.Blocks(text, unwrapped ? 1e5 : Math.Max(1, (drawing.Width - l - r - (count - 1) * gap) / count), settings, fields, unaligned: unwrapped, boxed: true);
         if (count > 1)
             height = Columned(lines, [], [], height, count, 0, Math.Max(0, Least(body) - t - b), grows: true).Height;
         // The shape is as wide as its longest line and the insets it had, narrower or wider than it was, its left kept,
@@ -220,10 +226,10 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         // extras-layout/shape-anchored-in-follow).
         if (unwrapped)
         {
-            var longest = lines.Select(p => p.Line.Pieces.Count > 0 ? p.Left + p.Line.Pieces[^1].X + p.Line.Pieces[^1].Width : 0).DefaultIfEmpty(0).Max();
+            var longest = Longest(lines);
             var wide = longest > 0 ? longest + l + r : Math.Max(drawing.Width, l + r);
-            // A shape of an OpenDocument text grows to both sides, and gets narrower where it goes by its words (measured with LibreOffice).
-            drawing = Whole(body) ? wide > drawing.Width || autofit && longest > 0 ? drawing with { X = drawing.X - (wide - drawing.Width) / 2, Width = wide } : drawing : drawing with { Width = Math.Max((body.OwnNumber("leastWidth") ?? 0) / 12700, wide) };
+            // A shape of an OpenDocument text grows to both sides, or away from the one its words stand at, and gets narrower where it goes by its words (measured with LibreOffice).
+            drawing = Whole(body) ? wide > drawing.Width || autofit && longest > 0 ? drawing with { X = drawing.X - (Pptx.TextRenderer.Across(body) ?? 0.5) * (wide - drawing.Width), Width = wide } : drawing : drawing with { Width = Math.Max((body.OwnNumber("leastWidth") ?? 0) / 12700, wide) };
         }
         if (autofit)
         {
@@ -240,6 +246,9 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         }
         return drawing;
     }
+
+    /// <summary>How far the longest of some lines reaches.</summary>
+    static double Longest(List<PlacedLine> lines) => lines.Select(p => p.Line.Pieces.Count > 0 ? p.Left + p.Line.Pieces[^1].X + p.Line.Pieces[^1].Width : 0).DefaultIfEmpty(0).Max();
 
     /// <summary>Whether a box is as high as its text: a:spAutoFit, or the box of an OpenDocument text that says how high it is at least.</summary>
     public static bool Grows(XElement body) => body.Element(Ns.A + "spAutoFit") != null || body.Attribute(Wml.Own + "least") != null;
@@ -304,6 +313,38 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         return Of(properties?.Element(Ns.A + "solidFill") ?? properties?.Element(Ns.A + "pattFill")?.Element(Ns.A + "fgClr"));
     }
 
+    /// <summary>
+    /// How wide the block of a drawn shape's text is, its lines standing where they begin: the widest line with the spaces that end it, where
+    /// its paragraph ends or breaks there or it is spread, and what the paragraph keeps free on both sides, at the left of a first line
+    /// without a label less its indent (measured with LibreOffice, as on slides: see TextLayout.PlaceBlock). Null for text that runs from
+    /// right to left.
+    /// </summary>
+    static double? Extent(List<PlacedLine> lines, double width)
+    {
+        var widest = 0.0;
+        foreach (var (line, left) in lines.Select(p => (p.Line, p.Left)))
+        {
+            if (line.Paragraph?.Format is not { } format || format.Bidi == true)
+                return null;
+            var ends = line.Last || line.EndBreak == "line" || format.Justification is "both" or "distribute";
+            var end = line.Pieces.Count > 0 ? left + line.Pieces[^1].X + line.Pieces[^1].Width : left + (format.Left ?? 0);
+            for (var p = line.Pieces.Count - 1; !ends && p >= 0 && line.Pieces[p] is { IsTab: false, Drawing: null } piece; p--)
+            {
+                var k = piece.Text.Length - 1;
+                for (; k >= 0 && piece.Text[k] == ' '; k--)
+                    end -= piece.Advances[k];
+                if (k >= 0)
+                    break;
+            }
+            // Where the first line begins: left of the others by its indent, at the edge at the least.
+            if (line.First && line.Pieces.Count > 0 && !line.Pieces[0].IsLabel)
+                end += Math.Max(0, (format.Left ?? 0) - (format.FirstLine ?? 0)) - left - line.Pieces[0].X;
+            end += format.Right ?? 0;
+            widest = Math.Max(widest, format.Justification is "both" or "distribute" ? Math.Min(end, width) : end);
+        }
+        return widest;
+    }
+
     /// <summary>Whether it is one of the drawn shapes of an OpenDocument text, which show all of their words.</summary>
     static bool Whole(XElement? body) => (string?)body?.Attribute(Wml.Own + "whole") == "1";
 
@@ -332,6 +373,7 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         // The settings and width the text is laid out under, for a cut through a table (see below).
         TextSettings settings;
         double width;
+        (double Before, double Behind) free = default;
         var linked = shape?.Element(Drawings.Wps + "linkedTxbx");
         var story = (string?)shape?.Element(Drawings.Wps + "txbx")?.Attribute("id") ?? (string?)linked?.Attribute("id");
         var seq = linked != null && int.TryParse((string?)linked.Attribute("seq"), out var place) ? place : 0;
@@ -355,12 +397,34 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
                 settings = settings with { Background = ground };
             // Text that does not wrap aligns in the box all the same (docx/external/libreoffice/extras-ooxmlexport/
             // testWordArtWithinDraingtool: WordArt right aligned in its box, not 100,000 pt to the right).
-            var unwrapped = (string?)body?.Attribute("wrap") == "none" && vert == null;
+            var unwrapped = (string?)body?.Attribute("wrap") == "none" || (string?)body?.Attribute(Wml.Own + "single") == "1";
             if (unwrapped)
                 settings = settings with { AlignIn = (1e5, Math.Max(1, areaWidth)) };
+            settings = settings with { Drawn = Whole(body) };
             var (count, gap) = unwrapped ? (1, 0) : Columns(body);
             width = unwrapped ? 1e5 : Math.Max(1, (areaWidth - (count - 1) * gap) / count);
-            (lines, fills, strokes, height) = blocks.Blocks(text, width, settings, fields);
+            var aside = 0.0;
+            if (settings.Drawn && vert is null or "vert" or "vert270" or "eaVert" && count == 1 && Pptx.TextRenderer.Across(body) is { } share
+                && Extent(blocks.Blocks(text, width, settings with { AlignIn = null }, fields, unaligned: true, boxed: true).Lines, width) is { } wide)
+            {
+                settings = settings with { AlignIn = (width, wide) };
+                aside = share * (areaWidth - wide);
+                free = (aside, areaWidth - wide - aside);
+            }
+            else if (vert == "vert270" && unwrapped && !settings.Drawn && context.Profile.OpenDocument
+                && Extent(blocks.Blocks(text, width, settings with { AlignIn = null }, fields, unaligned: true, boxed: true).Lines, width) is { } tall && tall > areaWidth)
+            {
+                // Lines that run up in a frame of an OpenDocument text begin at its lower end, and it gets as high as they are long, down from its top (measured with LibreOffice).
+                settings = settings with { AlignIn = (width, tall) };
+                free = (areaWidth - tall, 0);
+            }
+            (lines, fills, strokes, height) = blocks.Blocks(text, width, settings, fields, boxed: true);
+            if (Math.Abs(aside) > 0.005)
+            {
+                lines = [.. lines.Select(p => p with { Left = p.Left + aside })];
+                fills = [.. fills.Select(f => f with { X = f.X + aside })];
+                strokes = [.. strokes.Select(s => s with { X1 = s.X1 + aside, X2 = s.X2 + aside })];
+            }
             lastBox = count > 1 ? null : blocks.Last;
             if (count > 1)
                 (lines, fills, strokes, height) = Columned(lines, fills, strokes, height, count, width + gap, areaHeight, grows: false);
@@ -419,15 +483,15 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         }
         // Text taller than its box begins at its top, whatever its anchor (docx/external/libreoffice/extras-ooxmlexport/
         // tdf131922_LanguageInGroupShape: five lines centered in a box for four, from the top inset; fdo83057).
-        var free = Math.Max(0, areaHeight - height);
-        var offset = (string?)body?.Attribute("anchor") switch { "ctr" => free / 2, "b" => free, _ => 0 };
+        var left = Math.Max(0, areaHeight - height);
+        var offset = (string?)body?.Attribute("anchor") switch { "ctr" => left / 2, "b" => left, _ => 0 };
         // The last paragraph's shading reaches down to the box's bottom inset where the text with its space after
         // leaves room below it (measured with docx/local/grr-h, grr-k, grr-l, grr-n: a shaded last paragraph, also with
         // 6 pt after, also alone in a box 27.5 pt high, shaded down to 3.6 pt above the box's bottom; grr-i, grr-o: one
         // before another paragraph not; grr-g, grr-m in a group; docx/external/libreoffice/extras-ooxmlexport/
         // testWPGZOrder: a line of 15.5 pt with 10 pt after in a box of 19.5 pt shaded 15.5 pt). So do its side lines, shaded or
         // not, and its bottom line goes down there (measured with VML boxes of 70 pt of room and one line).
-        if (lastBox is { } box && free > 0.01 && areaHeight - offset - box.Bottom is > 0.01 and var down)
+        if (lastBox is { } box && left > 0.01 && areaHeight - offset - box.Bottom is > 0.01 and var down)
         {
             foreach (var rect in box.Rects)
             {
@@ -439,6 +503,7 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         {
             Clip = Clip(body, shape, w, h),
             Light = body?.Element(Ns.A + "scene3d")?.Element(Ns.A + "lightRig"),
+            Free = free,
         };
     }
 

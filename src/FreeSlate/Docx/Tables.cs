@@ -466,6 +466,12 @@ public sealed class CellFormat
     /// <summary>Whether the cell's own w:tcPr shades it, which then replaces its row's and its table's shading.</summary>
     public bool OwnShading;
 
+    /// <summary>
+    /// Whether the cell keeps to its own margins above and below, not to the largest of its row: the cells of OpenDocument texts that a
+    /// table stands in as if its rows and columns were theirs (see <see cref="Wml.Own"/>).
+    /// </summary>
+    public bool Alone;
+
     public void Apply(XElement? tcPr)
     {
         if (tcPr == null)
@@ -484,6 +490,7 @@ public sealed class CellFormat
         NoWrap = tcPr.Child("noWrap").OnOff() ?? NoWrap;
         FitText = tcPr.Child("tcFitText").OnOff() ?? FitText;
         HideMark = tcPr.Child("hideMark").OnOff() ?? HideMark;
+        Alone |= tcPr.OwnNumber("alone") == 1;
     }
 }
 

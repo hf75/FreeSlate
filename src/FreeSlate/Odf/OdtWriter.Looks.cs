@@ -27,6 +27,9 @@ sealed partial class OdtWriter
         // Word sets text it reads from right to left, and what it is told to take for complex, in the complex font, size and weight throughout.
         var complex = format.RightToLeft == true || format.UseComplexScript == true;
         var (size, sizeComplex) = (Math.Clamp(format.Size ?? 10, 0.5, 1638), Math.Clamp(format.SizeComplex ?? (format.RightToLeft == true ? 10 : format.Size) ?? 10, 0.5, 1638));
+        // Letters raised otherwise than Word's are said as a share of those around them.
+        var around = format.Lift is { Size: > 0 } of ? Math.Round(size / of.Size, 2) : 1;
+        (size, sizeComplex) = (format.Lift?.Size ?? size, sizeComplex / Math.Max(0.01, around));
         foreach (var (side, slot) in new[] { ("", WordSlot.Ascii), ("-asian", WordSlot.EastAsia), ("-complex", WordSlot.ComplexScript) })
         {
             var other = slot == WordSlot.ComplexScript || complex && side.Length == 0;
@@ -54,10 +57,13 @@ sealed partial class OdtWriter
         said.Say("spacing", new XAttribute(Fo("letter-spacing"), format.Spacing is { } spacing && Math.Abs(spacing) > 0.01 ? Points(spacing) : "normal"));
         said.Say("scale", new XAttribute(Style("text-scale"), OdfUnits.PercentText((format.Scale ?? 100) / 100)));
         said.Say("kerning", new XAttribute(Style("letter-kerning"), format.Kern is > 0 and var from && size >= from ? "true" : "false"));
+        // What an OpenDocument text said of raised letters is said as it was.
+        static string Raised(bool up, double? rise, double share) => (rise is { } part ? OdfUnits.PercentText(part) : up ? "super" : "sub") + " " + OdfUnits.PercentText(share);
         said.Say("position", new XAttribute(Style("text-position"), format.VerticalAlign switch
         {
-            "superscript" => "super 58%",
-            "subscript" => "sub 58%",
+            "superscript" => format.Script is { } script ? Raised(true, script.Rise, script.Size) : "super 58%",
+            "subscript" => format.Script is { } script ? Raised(false, script.Rise, script.Size) : "sub 58%",
+            _ when format.Lift is { } lift => Raised(format.Position >= 0, lift.Rise, around),
             _ => format.Position is { } raised && Math.Abs(raised) > 0.01 ? OdfUnits.PercentText(raised / (complex ? sizeComplex : size)) + " 100%" : "0% 100%",
         }));
         var line = Underline(format.Underline);
@@ -277,8 +283,7 @@ sealed partial class OdtWriter
 
     /// <summary>All that is to be said of a paragraph of a format.</summary>
     /// <param name="first">Whether it is the first of its text: a distance above it that Word sets by itself is none there.</param>
-    /// <param name="listed">Whether it is one of a list, whose indents it has.</param>
-    OdfSaid Lines(ParagraphFormat format, bool first = false, bool listed = false)
+    OdfSaid Lines(ParagraphFormat format, bool first = false)
     {
         var said = new OdfSaid();
         var borders = format.Borders;
@@ -288,12 +293,7 @@ sealed partial class OdtWriter
         var cast = ((string?)borders?.Attribute(Wml.Own + "shadow"))?.Split(' ') is [var across, var down, var tint] ? (Across: OdfUnits.Number(across) ?? 0, Down: OdfUnits.Number(down) ?? 0, Color: tint) : ((double Across, double Down, string Color)?)null;
         // OpenDocument's margins reach to the outside of the lines round a paragraph, Word's indents to its text.
         double Beside(string side) => (Line(side) is { } line ? Edge.Of(line, side).Width + line.Space : Whole(side)?.Kept ?? 0) + (cast is { } shadow ? Math.Max(0, side == "left" ? -shadow.Across : shadow.Across) : 0);
-        // The border takes nothing of an indent of the first line, but no line may begin in it.
-        var (before, indent) = (Beside("left"), format.FirstLine ?? 0);
-        if (listed || before <= 0 || Math.Abs(indent) < 0.05)
-            SayIndents(said, (format.Left ?? 0) - before, indent);
-        else
-            SayIndents(said, (format.Left ?? 0) - (indent > 0 ? before : 0), indent > 0 ? indent + before : indent - before);
+        SayIndents(said, (format.Left ?? 0) - Beside("left"), format.FirstLine ?? 0);
         said.Say("right", new XAttribute(Fo("margin-right"), Points((format.Right ?? 0) - Beside("right"))));
         var automatic = !context.Profile.AddsSpacing;
         said.Say("above", new XAttribute(Fo("margin-top"), Points(format.BeforeAuto == true && automatic ? first ? 0 : 14 : Math.Max(0, format.Before ?? 0))));

@@ -264,7 +264,13 @@ public sealed class RowBox
 
     /// <summary>The row's at-least height without its top line (w:trHeight and the row's top and bottom margins), 0
     /// without one.</summary>
-    public double Least { get; init; }
+    public double Least { get; set; }
+
+    /// <summary>
+    /// Whether the row's at-least height goes over a cut (OpenDocument, measured with LibreOffice): such a row is cut where its lines do not fit, not
+    /// where its height does not, and its rest is only as much higher than its lines as the part before the cut leaves of the height.
+    /// </summary>
+    public bool LeastGoesOn { get; init; }
 
     /// <summary>
     /// Whether a paragraph whose drawing that text goes around would reach past a cut goes on with it, as from Word 2013
@@ -297,7 +303,7 @@ public sealed class RowBox
         var delta = PageTopWidth - TopWidth;
         var copy = new RowBox
         {
-            Height = Height + delta, Header = Header, CantSplit = CantSplit, Exact = Exact, Least = Least, AnchorsReach = AnchorsReach, TopWidth = PageTopWidth, BottomBorderWidth = BottomBorderWidth,
+            Height = Height + delta, Header = Header, CantSplit = CantSplit, Exact = Exact, Least = Least, LeastGoesOn = LeastGoesOn, AnchorsReach = AnchorsReach, TopWidth = PageTopWidth, BottomBorderWidth = BottomBorderWidth,
             PageTopBorders = PageTopBorders, PageTopStrokes = PageTopStrokes, PageTopWidth = PageTopWidth, Place = Place,
             PageBottomBorders = PageBottomBorders, PageBottomStrokes = PageBottomStrokes, PageBottomWidth = PageBottomWidth,
         };
@@ -371,7 +377,7 @@ public sealed class RowBox
     /// <param name="dropRest">Whether a row whose lines all stand above the cut may end there, the rest of its height gone.</param>
     public (RowBox Head, RowBox Tail)? Split(double available, bool force = false, bool dropRest = false)
     {
-        if (!force && (CantSplit || Header || Exact || TopWidth + Least > available + 0.01)
+        if (!force && (CantSplit || Header || Exact || !LeastGoesOn && TopWidth + Least > available + 0.01)
             || Frames.Count > 0 || Cells.Any(c => c.Lines.Any(l => l.Angle != 0)))
             return null;
         var head = Copy(available);
@@ -502,6 +508,11 @@ public sealed class RowBox
             var bottom = head.Cells.Max(c => Math.Max(c.Lines.Count == 0 ? 0 : c.Lines.Max(l => l.Top + l.Line.Height + l.After + l.CarryBelow) - c.Lowered,
                 c.Fills.Count == 0 ? 0 : c.Fills.Max(f => f.Y + f.Height)) + c.BottomMargin);
             head.Height = Math.Min(available, Math.Max(bottom, TopWidth + Least));
+        }
+        if (continues && LeastGoesOn)
+        {
+            tail.Least = Math.Max(0, Least - head.Height);
+            tail.Height = Math.Max(tailHeight, TopWidth + tail.Least);
         }
         Realign(head.Cells, null);
         Realign(tail.Cells, tail.Height);
@@ -659,7 +670,7 @@ public sealed class RowBox
     {
         var copy = new RowBox
         {
-            Height = height, Header = Header, CantSplit = CantSplit, Exact = Exact, Least = Least, AnchorsReach = AnchorsReach, TopWidth = TopWidth, BottomBorderWidth = BottomBorderWidth,
+            Height = height, Header = Header, CantSplit = CantSplit, Exact = Exact, Least = Least, LeastGoesOn = LeastGoesOn, AnchorsReach = AnchorsReach, TopWidth = TopWidth, BottomBorderWidth = BottomBorderWidth,
             PageTopBorders = PageTopBorders, PageTopStrokes = PageTopStrokes, PageTopWidth = PageTopWidth, Place = Place,
             PageBottomBorders = PageBottomBorders, PageBottomStrokes = PageBottomStrokes, PageBottomWidth = PageBottomWidth,
         };
@@ -746,7 +757,8 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     /// <param name="OfCell">Whether the blocks are a table cell's (not a text box's in it).</param>
     /// <param name="CellInside">The inside of the cell being laid out, between the inner edges of its side lines,
     /// relative to its text's left: drawings that text goes around stay within it across (see <see cref="CellExclusion"/>).</param>
-    readonly record struct Scope(TextSettings Settings, bool Nested = false, bool OfCell = false, (double Left, double Right)? CellInside = null);
+    /// <param name="Boxed">Whether the blocks are a text box's.</param>
+    readonly record struct Scope(TextSettings Settings, bool Nested = false, bool OfCell = false, (double Left, double Right)? CellInside = null, bool Boxed = false);
 
     /// <summary>
     /// Whether the table being laid out has its first cell's text at its indent and its percentage width with its
@@ -942,7 +954,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         (double Top, double Left, double Bottom, double Right) CellMargins(int r, CellModel cell, int last = -1)
         {
             var own = Margins(rows[r], cell, format);
-            return (rowEdges[r].Top, own.Left, rowEdges[last < 0 ? r : last].Bottom, own.Right);
+            return cell.Format.Alone ? own : (rowEdges[r].Top, own.Left, rowEdges[last < 0 ? r : last].Bottom, own.Right);
         }
         var topWidths = new double[rows.Count + 1];
         for (var r = 0; r <= rows.Count; r++)
@@ -1036,7 +1048,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 Header = row.Format.Header, CantSplit = row.Format.CantSplit, TopWidth = topWidths[r], Height = topWidths[r] + heights[r],
                 Exact = specified > 0 && row.Format.HeightRule == "exact",
                 Least = row.Format.HeightRule == "exact" || specified <= 0 ? 0 : rowEdges[r].Top + specified + rowEdges[r].Bottom,
-                AnchorsReach = context.Profile.AnchorsReachPastCut,
+                LeastGoesOn = context.Profile.OpenDocument, AnchorsReach = context.Profile.AnchorsReachPastCut,
                 Place = new RowPlace(modelRows[r], gridLines, topWidths[r] + rowEdges[r].Top + rowEdges[r].Bottom, uprights, over, under),
             };
             // Shading of every cell the row passes through, also cells merged from above.
@@ -2547,13 +2559,14 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     /// </summary>
     /// <param name="settings">The settings the blocks' paragraphs are laid out under (see TextSettings).</param>
     /// <param name="direction">Vertical lines and upright East Asian characters, as a text box of such text has them.</param>
+    /// <param name="boxed">Whether they are the text of a box: in OpenDocument texts the space after its last paragraph does not count.</param>
     public (List<PlacedLine> Lines, List<FillRect> Fills, List<Stroke> Strokes, double Height) Blocks(List<Block> blocks, double width, TextSettings settings,
-        PageFields? fields, bool unaligned = false, (bool Vertical, bool Turn)? direction = null)
+        PageFields? fields, bool unaligned = false, (bool Vertical, bool Turn)? direction = null, bool boxed = false)
     {
         settings = settings with { Unaligned = settings.Unaligned | unaligned };
         if (direction is { } turned)
             settings = settings with { Vertical = turned.Vertical, TurnEastAsian = turned.Turn };
-        var content = Content(new Scope(settings), blocks, width, fields);
+        var content = Content(new Scope(settings, Boxed: boxed), blocks, width, fields);
         Last = content.LastBox;
         return (content.Lines, content.Fills, content.Strokes, content.Height);
     }
@@ -2615,10 +2628,10 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     (double Bottom, bool Wraps)? Reach(Scope scope, AnchorInline anchor, double paragraphTop, double lineTop, PageFields? fields)
     {
         var element = anchor.Anchor;
-        if (CellTop(element, paragraphTop, lineTop) is not { } top)
+        var box = new DrawingBox(element);
+        if (box.LeavesCell || CellTop(element, paragraphTop, lineTop) is not { } top)
             return null;
         var (_, height) = CellDrawingSize(scope, anchor, fields);
-        var box = new DrawingBox(element);
         var wraps = box.Wraps;
         return (top + height + DrawingBox.Outward(box.Effect).Bottom + (wraps ? DrawingBox.Outward(box.Distance).Bottom : 0), wraps);
     }
@@ -2692,7 +2705,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             && (string?)body.Attribute("vert") is null or "horz")
         {
             var (l, t, r, b) = TextBoxLayout.Insets(body, shape, w, h, context.Theme);
-            var (_, _, _, height) = Blocks(text, Math.Max(1, w - l - r), scope.Settings, fields);
+            var (_, _, _, height) = Blocks(text, Math.Max(1, w - l - r), scope.Settings, fields, boxed: true);
             h = Math.Max(TextBoxLayout.Least(body), height + t + b);
         }
         return (w, h);
@@ -2737,7 +2750,13 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             x = align switch { "right" => width - w - after, "center" => before + (width - before - w - after) / 2, _ => before };
         else
             return null;
-        if (scope.CellInside is { } inside)
+        if (box.LeavesCell)
+        {
+            // Where the cell stands on the page is not known here.
+            if (from is not (null or "column" or "character") || (string?)vertical?.Attribute("relativeFrom") != "paragraph")
+                return null;
+        }
+        else if (scope.CellInside is { } inside)
             x = Math.Max(inside.Left, Math.Min(x, inside.Right - w));
         return new Paginator.Exclusion(x - before - distance.Left, top - effect.Top - distance.Top,
             x + w + after + distance.Right, top + h + effect.Bottom + distance.Bottom, box.TopAndBottom, box.Side) { ReachesText = context.Profile.DrawingsReachText };
@@ -2966,7 +2985,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     {
                         foreach (var own in paragraph.Content.OfType<AnchorInline>())
                         {
-                            if (InCell(own.Anchor) && CellExclusion(scope, own, paragraphTop, width, edge, fields) is { } area)
+                            if (InCell(own.Anchor) && !(scope.Settings.PastObjects && new DrawingBox(own.Anchor).LeavesCell) && CellExclusion(scope, own, paragraphTop, width, edge, fields) is { } area)
                                 around.Add(area);
                         }
                     }
@@ -3157,6 +3176,12 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             if (context.Profile.CellsDropSpaceAfter)
                 after = 0;
             if (context.Profile.CellsDropLineExtra && lines.Count > 0)
+                y -= lines[^1].Line.Overhang;
+        }
+        if (scope is { Boxed: true, OfCell: false } && context.Profile.OpenDocument && blocks.Count > 0 && blocks[^1] is ParagraphBlock)
+        {
+            after = 0;
+            if (lines.Count > 0)
                 y -= lines[^1].Line.Overhang;
         }
         return new CellContent(lines, fills, strokes, Math.Max(y + after, floatBottom))

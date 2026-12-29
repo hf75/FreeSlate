@@ -50,6 +50,9 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
     readonly Func<string, string, XElement?> link = link;
     readonly bool byOffice = document.ByOffice;
 
+    /// <summary>Whether neither Office nor this engine wrote the file.</summary>
+    readonly bool foreign = !document.ByOffice && !document.Ours;
+
     /// <summary>Whether the distances below a paragraph and above the next add up: in Office's files, and where the settings say so. Else the wider one counts.</summary>
     readonly bool sums = document.ByOffice || document.Ours || (document.Setting("ParagraphSummation") ?? document.Setting("IsSummationOfParagraphs")) == "true";
 
@@ -112,11 +115,15 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
     /// <summary>A paragraph's properties with every one of them said (a:pPr, or a level of a list style).</summary>
     /// <param name="level">The level of its list; null where it is in none.</param>
     /// <param name="labelled">Whether the paragraph has the list's label itself: the later ones of an item have none.</param>
-    XElement Properties(XName name, OdfLook paragraph, OdfLook text, ListLevel? level, bool labelled, int number, string part, double above = 0)
+    /// <param name="ground">The color behind the text, null where nothing says it.</param>
+    XElement Properties(XName name, OdfLook paragraph, OdfLook text, ListLevel? level, bool labelled, int number, string part, double above = 0, string? ground = null)
     {
         var rtl = paragraph[Style("writing-mode")] is "rl-tb" or "rl";
         var (left, first) = (OdfUnits.Points(paragraph[Fo("margin-left")]) ?? 0, OdfUnits.Points(paragraph[Fo("text-indent")]) ?? 0);
         var own = first;
+        var strict = !byOffice && !document.Ours;
+        // Tab stops are counted from the indent, in a list from the paragraph's own without the list's (measured with LibreOffice).
+        var edge = Math.Max(0, left);
         if (level != null)
         {
             if (level.Margin is { } margin)
@@ -129,11 +136,14 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             // Office writes the places both ways, and old files say them in the paragraph's style once more: they count once.
             else if (!byOffice && !(Math.Abs(left - level.Space - level.Width) < 0.3 && Math.Abs(first + level.Width) < 0.3 && left > 0.3))
                 (left, first) = (left + level.Space + level.Width, first - level.Width);
-            if (!labelled && !byOffice)
+            // The words begin behind the room of the label where there is none, also where a number is of no kind (measured with LibreOffice).
+            if (!labelled && !byOffice || strict && level.Element.Name.LocalName == "list-level-style-number" && Scheme(level.Element) == null)
                 first = own;
             else if (!labelled || Faint(level))
                 first = 0;
         }
+        if (!strict)
+            edge = Math.Max(0, left);
         // The first line cannot begin before the text's box; the numbers PowerPoint writes are its own.
         if (left + first < 0 && !byOffice && !document.Ours)
             first = -left;
@@ -150,6 +160,8 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             }),
             new XAttribute("defTabSz", OdfUnits.Emu(OdfUnits.Points(paragraph[OdfNs.Loext + "tab-stop-distance"]) is > 0 and var stop ? stop : OdfUnits.Points(paragraph[Style("tab-stop-distance")]) is > 0 and var tab ? tab : 72)),
             new XAttribute("rtl", rtl ? 1 : 0));
+        if (Math.Abs(edge - Math.Max(0, left)) > 0.01)
+            result.Add(new XAttribute(Docx.Wml.Own + "stops", OdfUnits.Emu(edge)));
         if (paragraph[Style("vertical-align")] is { } vertical && vertical switch { "top" => "t", "middle" => "ctr", "bottom" => "b", "baseline" => "base", _ => null } is { } align)
             result.Add(new XAttribute("fontAlgn", align));
         if (paragraph[Style("punctuation-wrap")] is { } hanging)
@@ -168,12 +180,11 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
         result.Add(Spacing("lnSpc", height is null or "normal" ? "100%" : height));
         result.Add(Spacing("spcBef", OdfUnits.PointText(Math.Max(0, (OdfUnits.Points(paragraph[Fo("margin-top")]) ?? 0) - above))));
         result.Add(Spacing("spcAft", OdfUnits.PointText(OdfUnits.Points(paragraph[Fo("margin-bottom")]) ?? 0)));
-        result.Add(Label(level, labelled && paragraph[Text("enable-numbering")] != "false", number, text, part));
+        result.Add(Label(level, labelled && paragraph[Text("enable-numbering")] != "false", number, text, part, ground));
         var stops = paragraph.Child(Style("tab-stops"))?.Elements(Style("tab-stop")).ToList();
         if (stops is { Count: > 0 })
         {
-            // They are counted from the indent.
-            result.Add(new XElement(A + "tabLst", stops.Take(32).Select(s => new XElement(A + "tab", new XAttribute("pos", OdfUnits.Emu(Math.Max(0, (OdfUnits.Points((string?)s.Attribute(Style("position"))) ?? 0) + Math.Max(0, left)))),
+            result.Add(new XElement(A + "tabLst", stops.Take(32).Select(s => new XElement(A + "tab", new XAttribute("pos", OdfUnits.Emu(Math.Max(0, (OdfUnits.Points((string?)s.Attribute(Style("position"))) ?? 0) + edge))),
                 new XAttribute("algn", (string?)s.Attribute(Style("type")) switch { "center" => "ctr", "right" => "r", "char" => "dec", _ => "l" })))));
         }
         return result;
@@ -183,7 +194,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
     static bool Faint(ListLevel level) => OdfUnits.Percent((string?)level.Element.Element(Style("text-properties"))?.Attribute(Fo("font-size"))) is < 0.1;
 
     /// <summary>The label of a paragraph in a list: its color, size and font, and the bullet, number or picture itself.</summary>
-    IEnumerable<XElement> Label(ListLevel? level, bool labelled, int number, OdfLook text, string part)
+    IEnumerable<XElement> Label(ListLevel? level, bool labelled, int number, OdfLook text, string part, string? ground)
     {
         if (level == null || !labelled || Faint(level))
         {
@@ -221,8 +232,14 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             yield return new XElement(A + "buNone");
             yield break;
         }
-        yield return OdfUnits.Color(look[Fo("color")]) is { } color && look[Style("use-window-font-color")] != "true" ? new XElement(A + "buClr", OdfPaint.Color(color)) : new XElement(A + "buClrTx");
+        // A label without a color of its own is black or white by its ground, whatever color the letters have, but in the files of Office, where it is
+        // colored as they are (measured with LibreOffice: bullets and numbers beside letters colored by paragraphs, spans and both, on light and dark shapes).
+        var color = look[Style("use-window-font-color")] == "true" ? null : OdfUnits.Color(look[Fo("color")]);
+        yield return color == null && (byOffice || document.Ours || sign.Name.LocalName == "buBlip") ? new XElement(A + "buClrTx") : new XElement(A + "buClr", OdfPaint.Color(color ?? Automatic(ground)));
         var size = element.Element(Style("text-properties"))?.Attribute(Fo("font-size"))?.Value;
+        // Only a share counts for other programs' shapes, and none said means 45 % (measured with LibreOffice).
+        if (!byOffice && !document.Ours && OdfUnits.Percent(size) == null)
+            size = "45%";
         if (sign.Name.LocalName == "buBlip" && level.Height is { } height)
             size = OdfUnits.PercentText(Pictured(height, OdfUnits.Points(text[Fo("font-size")]) ?? 18));
         yield return OdfUnits.Percent(size) is { } share ? new XElement(A + "buSzPct", new XAttribute("val", Whole(Math.Clamp(share * scale, 0.25, 4) * 100000)))
@@ -280,13 +297,25 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
         result.Add(new XAttribute("u", Underline(look)));
         result.Add(new XAttribute("strike", look[Style("text-line-through-style")] is { } through && through != "none" || look[Style("text-line-through-type")] is "single" or "double"
             ? look[Style("text-line-through-type")] == "double" ? "dblStrike" : "sngStrike" : "noStrike"));
-        result.Add(new XAttribute("kern", look[Style("letter-kerning")] == "false" ? 0 : 1200));
+        // Nothing said of it means no kerning in the shapes of other programs (measured with LibreOffice).
+        result.Add(new XAttribute("kern", look[Style("letter-kerning")] is "true" or null && (byOffice || document.Ours || look[Style("letter-kerning")] != null) ? 1200 : 0));
         result.Add(new XAttribute("cap", look[Fo("font-variant")] == "small-caps" ? "small" : look[Fo("text-transform")] == "uppercase" ? "all" : "none"));
         result.Add(new XAttribute("spc", Whole(Math.Clamp(OdfUnits.Points(look[Fo("letter-spacing")]) ?? 0, -4000, 4000) * 100)));
-        result.Add(new XAttribute("baseline", Whole(Raised(look[Style("text-position")]) * 100000)));
+        var raised = look[Style("text-position")];
+        if (byOffice || document.Ours || Script(raised) is not var (rise, share, even))
+            result.Add(new XAttribute("baseline", Whole(Raised(raised) * 100000)));
+        else
+        {
+            // PowerPoint has one size for raised letters; how large these are and whether they reach as high or deep as the others stands beside it.
+            result.Add(new XAttribute("baseline", Whole(rise * 100000)));
+            if (Math.Abs(share - (rise == 0 ? 1 : 2 / 3.0)) > 0.001)
+                result.Add(new XAttribute(Pptx.TextRenderer.RaisedSize, Whole(share * 100000)));
+            if (even)
+                result.Add(new XAttribute(Pptx.TextRenderer.RaisedEvenly, 1));
+        }
 
         var automatic = look[Style("use-window-font-color")] == "true" || OdfUnits.Color(look[Fo("color")]) == null;
-        var color = automatic ? Contrast(ground) : OdfUnits.Color(look[Fo("color")])!;
+        var color = !automatic ? OdfUnits.Color(look[Fo("color")])! : Automatic(ground);
         var opacity = automatic ? 1 : OdfUnits.Percent(look[OdfNs.Loext + "opacity"]) ?? 1;
         if (look[Style("text-outline")] == "true")
         {
@@ -365,6 +394,22 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
         };
     }
 
+    /// <summary>
+    /// How far letters are raised or lowered and how large they are, as shares of the size around them, in the shapes of other programs;
+    /// whether they reach as high as those, or as deep, which their font decides. Without a size of their own they have 58 % (measured
+    /// with LibreOffice).
+    /// </summary>
+    static (double Rise, double Size, bool Evenly)? Script(string? position)
+    {
+        if (position?.Split(' ', StringSplitOptions.RemoveEmptyEntries) is not { Length: > 0 } said)
+            return null;
+        var size = said.Length > 1 && OdfUnits.Percent(said[1]) is > 0 and var own ? own : 0.58;
+        var rise = said[0] switch { "super" => 1, "sub" => -1, _ => OdfUnits.Percent(said[0]) ?? 0 };
+        if (said[0] is "super" or "sub" || Math.Abs(rise) > 1)
+            return ((rise > 0 ? 0.8 : -0.2) * (1 - size), size, true);
+        return rise == 0 && said.Length < 2 ? null : (rise, size, false);
+    }
+
     /// <summary>How far a text is raised or lowered, as a share of its size.</summary>
     static double Raised(string? position)
     {
@@ -386,7 +431,11 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
                 new XAttribute("dir", (long)Math.Round((Math.Atan2(y, x) * 180 / Math.PI + 360) % 360 * 60000)), new XAttribute("algn", "tl"), OdfPaint.Color(color));
     }
 
-    /// <summary>The automatic color of letters: black, or white on a dark ground.</summary>
+    /// <summary>The automatic color of letters and labels: black, or white on a dark ground, which is another one in the files of Office.</summary>
+    string Automatic(string? ground) => byOffice || document.Ours ? Contrast(ground)
+        : ground is { Length: 6 } && Docx.Layout.ParagraphLayout.DarkAsOpenDocument(FreeSlate.Drawing.RgbColor.FromHex(ground)) ? "FFFFFF" : "000000";
+
+    /// <summary>The automatic color of letters in the files of Office: black, or white on a dark ground.</summary>
     static string Contrast(string? ground)
     {
         if (ground is not { Length: 6 })
@@ -543,7 +592,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
                 for (var i = depth + 1; i < counters.Length; i++)
                     counters[i] = 0;
             }
-            var pPr = text.Properties(A + "pPr", paragraph, look, level, item != null || depth == 0, number, place.Part, below);
+            var pPr = text.Properties(A + "pPr", paragraph, look, level, item != null || depth == 0, number, place.Part, below, place.Ground);
             below = text.sums || place.Apart ? 0 : OdfUnits.Points(paragraph[Fo("margin-bottom")]) ?? 0;
             Count(pPr, Math.Max(0, depth - 1), number);
             var ground = place.Ground;
@@ -689,8 +738,10 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
                     space = false;
                     break;
                 case "a":
-                    var styled = text.styles.Over(look, text.styles.Find("text", (string?)element.Attribute(Text("style-name")), place.Master), "text", withParents: true);
-                    Inline(element, styled, (string?)element.Attribute(OdfNs.XLink + "href") is { Length: > 0 } href ? text.link(place.Part, href) ?? click : click);
+                    var href = (string?)element.Attribute(OdfNs.XLink + "href") is { Length: > 0 } leads ? leads : null;
+                    var styled = !text.foreign ? text.styles.Over(look, text.styles.Find("text", (string?)element.Attribute(Text("style-name")), place.Master), "text", withParents: true)
+                        : href == null || text.styles.Colored(element, place.Master) ? look : look.With(new XElement(Style("text-properties"), new XAttribute(Fo("color"), "#000080")));
+                    Inline(element, styled, href != null ? text.link(place.Part, href) ?? click : click);
                     break;
                 case "ruby":
                     if (element.Element(Text("ruby-base")) is { } ruby)
@@ -828,7 +879,13 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             foreach (var run in result)
             {
                 if (run.Element(A + "rPr") is { } properties)
+                {
+                    var line = (string?)properties.Attribute("u");
                     Less(properties, known);
+                    // PowerPoint draws a line below each link that does not say that it has none; other programs have none there (measured with LibreOffice).
+                    if (text.foreign && properties.Element(A + "hlinkClick") != null)
+                        properties.SetAttributeValue("u", line ?? "none");
+                }
                 yield return run;
             }
             _ = own;

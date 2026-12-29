@@ -474,16 +474,23 @@ sealed partial class OdfPresentation
         return [.. result.Select(r => r!.Value)];
     }
 
-    /// <summary>The style of a shape: one of the presentation's, or one of a drawing's shapes.</summary>
-    OdfStyle? StyleOf(XElement shape, bool master) =>
-        styles.Find("presentation", (string?)shape.Attribute(OdfNs.Presentation + "style-name"), master) ?? styles.Find("graphic", (string?)shape.Attribute(OdfNs.Draw + "style-name"), master);
+    /// <summary>
+    /// The style of a shape: one of the presentation's, or one of a drawing's shapes. A frame of a text that names none, or none the file
+    /// has, stands in the common one of its kind (measured with LibreOffice: frames, pictures and formulas at every anchor).
+    /// </summary>
+    public OdfStyle? StyleOf(XElement shape, bool master) =>
+        styles.Find("presentation", (string?)shape.Attribute(OdfNs.Presentation + "style-name"), master) ?? styles.Find("graphic", (string?)shape.Attribute(OdfNs.Draw + "style-name"), master)
+        ?? (silent && !document.ByOffice && !document.Ours ? styles.Find("graphic", OdfBuiltInStyles.Usual(document, shape), master) : null);
+
+    /// <summary>Whether a shape's style is a common one or built on one: only those say of themselves where in its line an object stands.</summary>
+    internal bool Founded(XElement shape, bool master) => StyleOf(shape, master) is { } style && styles.Chain(style).Any(s => !s.Automatic);
 
     OdfLook LookOf(XElement shape, bool master)
     {
         var style = StyleOf(shape, master);
         // The drawn shapes of a text know nothing of the styles its frames stand on, even where theirs name one.
         if (silent && !document.ByOffice && style is { Automatic: true } && (shape.Name.LocalName != "frame" || LoneFrame(shape, master)))
-            return OdfStyles.Over(styles.DefaultLook("graphic", "graphic"), style, "graphic");
+            return styles.Over(styles.DefaultLook("graphic", "graphic"), style, "graphic");
         var look = (style ?? styles.Below) is { } known ? LookOf(known, "graphic") : styles.DefaultLook("graphic", "graphic");
         if (!silent || shape.Name.LocalName != "frame")
             return look;
@@ -501,6 +508,13 @@ sealed partial class OdfPresentation
     internal bool LoneFrame(XElement shape, bool master) => silent && !document.ByOffice && !document.Ours && shape.Name.LocalName == "frame" && shape.Element(OdfNs.Draw + "text-box") != null
         && StyleOf(shape, master) is { Automatic: true, Parent: null };
 
+    /// <summary>
+    /// Whether a shape in a text has a frame of the text within it, whose words are laid out as the text's own and cut where the frame
+    /// ends: its style stands on that of the frames itself (so LibreOffice tells them apart; those of its drawing tools, lines, boxes and
+    /// ellipses among them, never have one).
+    /// </summary>
+    internal bool HoldsFrame(XElement shape, bool master) => silent && !document.ByOffice && !document.Ours && shape.Name.LocalName == "custom-shape" && StyleOf(shape, master)?.Parent == "Frame";
+
     /// <summary>A style's look; what stands below the presentation's own styles is what all shapes stand on.</summary>
     OdfLook LookOf(OdfStyle style, string kind)
     {
@@ -510,7 +524,7 @@ sealed partial class OdfPresentation
             return look;
         look = styles.DefaultLook("graphic", kind);
         foreach (var step in styles.Chain(style).Reverse())
-            look = OdfStyles.Over(look, step, kind);
+            look = styles.Over(look, step, kind);
         return merged[(style, kind)] = look;
     }
 
@@ -521,6 +535,9 @@ sealed partial class OdfPresentation
 
     XElement? ListOf(OdfStyle style) => styles.Chain(style).Select(s => s.Element.Element(OdfNs.Style + "graphic-properties")?.Element(OdfNs.Text + "list-style")).FirstOrDefault(l => l != null);
 
+    /// <summary>What the words of the shapes of a text stand on where another program wrote it.</summary>
+    (OdfLook Paragraph, OdfLook Text)? drawnWords;
+
     /// <summary>
     /// What stands below the paragraphs of a shape: its style, and for the levels of an outline the master page's style of
     /// each, over which the shape's own changes lie. In LibreOffice those reach the shape alone: its paragraphs know the named
@@ -529,6 +546,21 @@ sealed partial class OdfPresentation
     /// </summary>
     Func<int, (OdfLook Paragraph, OdfLook Text)> Below(XElement shape, bool master, string family)
     {
+        if (silent && !document.ByOffice && !document.Ours)
+        {
+            // The words of a text's shapes stand on the defaults alone: the letters and the alignment paragraphs have where nothing is said, and
+            // over them what is said of all shapes; no style of a shape or of its text reaches them (measured with LibreOffice).
+            if (drawnWords is not { } plain)
+            {
+                var (lines, letters) = (OdfLook.Empty, styles.DefaultLook("paragraph", "text"));
+                if (styles.DefaultLook("paragraph", "paragraph")[OdfNs.Fo + "text-align"] is { } align)
+                    lines = lines.With(new XElement(OdfNs.Style + "paragraph-properties", new XAttribute(OdfNs.Fo + "text-align", align)));
+                if (styles.Default("graphic") is { } usual)
+                    (lines, letters) = (styles.Over(lines, usual, "paragraph"), styles.Over(letters, usual, "text"));
+                drawnWords = plain = (lines, letters);
+            }
+            return _ => plain;
+        }
         var strict = apart || !silent && styles.Below != null;
         var style = StyleOf(shape, master) ?? (strict ? styles.Below : null);
         var whole = strict ? null : styles.Find("paragraph", (string?)shape.Attribute(OdfNs.Draw + "text-style-name"), master);
@@ -550,7 +582,7 @@ sealed partial class OdfPresentation
                 {
                     below = LookOf(deeper, kind);
                     foreach (var step in steps.TakeWhile(s => s.Automatic).Reverse())
-                        below = OdfStyles.Over(below, step, kind);
+                        below = styles.Over(below, step, kind);
                 }
                 else
                     below = style != null ? LookOf(style, kind) : styles.DefaultLook("graphic", kind);
@@ -590,6 +622,16 @@ sealed partial class OdfPresentation
     /// <summary>The color a page's background is on the whole, for the automatic color of its letters; null for a light one or none.</summary>
     string? Ground(XElement page, bool master, string family, string? otherwise)
     {
+        if (!document.ByOffice && !document.Ours)
+        {
+            // As behind the letters of a shape (measured with LibreOffice).
+            var look = styles.Look("drawing-page", (string?)page.Attribute(OdfNs.Draw + "style-name"), "drawing-page", master);
+            if (look[OdfNs.Draw + "fill"] is { } kind && kind != "none")
+                return OwnGround(look) ?? otherwise;
+            if (master && styles.Find("presentation", family + "-background", true) is { } style && LookOf(style, "graphic") is var background && background[OdfNs.Draw + "fill"] != "none")
+                return OwnGround(background) ?? otherwise;
+            return !master && look[OdfNs.Presentation + "background-visible"] == "false" ? "FFFFFF" : otherwise;
+        }
         var fill = Background(page, master, family, new OdfPaint(document, _ => "rId1"));
         if (fill == null || fill.Name.LocalName == "noFill")
             return otherwise;

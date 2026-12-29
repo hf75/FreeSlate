@@ -102,7 +102,8 @@ sealed partial class OdfMerge
 
     /// <param name="told">What the tables of a workbook came to, as it was opened, and what they come to now: these are held beside the packages.</param>
     /// <param name="within">What the document is a part of, as a chart is.</param>
-    OdfMerge(OdfPackage file, OdfPackage was, OdfPackage now, (OdsTold Was, OdsTold Now)? told = null, OdfMerge? within = null)
+    /// <param name="flat">Whether the file was of one piece.</param>
+    OdfMerge(OdfPackage file, OdfPackage was, OdfPackage now, (OdsTold Was, OdsTold Now)? told = null, OdfMerge? within = null, bool flat = false)
     {
         (original, before, after) = (new Side(file), new Side(was), new Side(now));
         (this.told, tells) = (told?.Was, told?.Now);
@@ -115,6 +116,9 @@ sealed partial class OdfMerge
         // What letters of other scripts look like where no style says it, as the reader has it.
         if (!generator.StartsWith("MicrosoftOffice", StringComparison.Ordinal))
             original.Looks.Usual = OdfStyles.OtherScripts;
+        original.Looks.Shares = OdfDocument.SharesOf(generator, original.Body);
+        if (original.Body.Name.LocalName == "text" && !ours && !generator.StartsWith("MicrosoftOffice", StringComparison.Ordinal))
+            original.Looks.Linked = OdfDocument.LinkedBy([original.Styles, original.Content], flat);
         foreach (var side in new[] { original, before, after })
         {
             foreach (var root in new[] { side.Content, side.Styles })
@@ -198,7 +202,7 @@ sealed partial class OdfMerge
             var anew = write(now);
             using var first = OdfPackage.Open(write(was));
             using var second = OdfPackage.Open(anew);
-            var merge = new OdfMerge(package, first, second);
+            var merge = new OdfMerge(package, first, second, flat: own.Flat);
             var counted = kind is OdfKind.Presentation or OdfKind.Drawing && new[] { merge.original.Content, merge.original.Styles }.Any(p => p.Descendants(Text("page-count")).Any());
             whole = merge.Merged();
             Compare(whole, now, anew, counted);
@@ -458,6 +462,14 @@ sealed partial class OdfMerge
         if (!contentChanged && !stylesChanged)
             return;
         var now = Named();
+        // Common styles the file did not have, which nothing has after all, the last ones first: those they stand on were made before them.
+        foreach (var style in Enumerable.Reverse(tried))
+        {
+            if (((string?)style.Attribute(Style("name")), Look + (string?)style.Attribute(Style("family"))) is not ({ } name, var kind) || now.Contains((kind, name, true)) || now.Contains((kind, name, false)))
+                continue;
+            style.Remove();
+            now = Named();
+        }
         foreach (var (root, master) in new[] { (original.Content, false), (original.Styles, true) })
         {
             foreach (var style in root.Element(Office("automatic-styles"))?.Elements().ToList() ?? [])

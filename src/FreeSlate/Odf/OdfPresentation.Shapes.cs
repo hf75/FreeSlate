@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using FreeSlate.Drawing;
 using FreeSlate.Drawing.Geometry;
 
 namespace FreeSlate.Odf;
@@ -173,6 +174,10 @@ sealed partial class OdfPresentation
     /// <summary>Marks the properties of a shape that shows the slide's background (p:sp/@useBgFill).</summary>
     sealed record Through;
 
+    /// <summary>How the lines of a shape's words run as the paragraphs of its style say it; null where they do not.</summary>
+    internal string? Runs(XElement shape, bool master) => (StyleOf(shape, master) is { } own ? LookOf(own, "paragraph")[OdfNs.Style + "writing-mode"] : null)
+        ?? styles.Look("paragraph", Said(shape, "text-style-name"), "paragraph", master)[OdfNs.Style + "writing-mode"];
+
     /// <summary>The text of a shape with the way it stands in it (p:txBody).</summary>
     /// <param name="levels">What the text's placeholder says of its levels; null for a shape that is none.</param>
     /// <param name="usual">Whether a shape whose look says nothing of it grows with its text: "grow", or "none".</param>
@@ -192,7 +197,14 @@ sealed partial class OdfPresentation
         // Words of a shape that are a frame of the text stand without regard to the line around it (measured with LibreOffice), where Word keeps them away by half its width.
         var apart = silent && !document.ByOffice && shape.Name.LocalName == "custom-shape" && StyleOf(shape, sheet.Master)?.Parent == "Frame";
         var edge = apart && look[OdfNs.Draw + "stroke"] != "none" ? Math.Max(0, OdfUnits.Points(look[OdfNs.Svg + "stroke-width"]) ?? 0) / 2 : 0;
-        var mode = look[OdfNs.Loext + "writing-mode"] ?? look[OdfNs.Style + "writing-mode"] ?? (StyleOf(shape, sheet.Master) is { } own ? LookOf(own, "paragraph")[OdfNs.Style + "writing-mode"] : null) ?? styles.Look("paragraph", Said(shape, "text-style-name"), "paragraph", sheet.Master)[OdfNs.Style + "writing-mode"];
+        // The lines run as the shape says, else as the paragraphs of its style do.
+        var ran = look[OdfNs.Loext + "writing-mode"] ?? look[OdfNs.Style + "writing-mode"];
+        var runs = Runs(shape, sheet.Master);
+        // LibreOffice (measured) turns lines with their letters in custom shapes alone, by a word of its own at the shape; that they run down while the letters stand is for the
+        // paragraphs to say, and from the right to the left only. The words that are a frame of a text take either word from both.
+        if (strict && !apart && !document.Ours)
+            (ran, runs) = (custom != null && ran is "tb-rl90" or "bt-lr" ? ran : null, runs == "tb-lr" ? null : runs);
+        var mode = ran ?? runs;
         var direction = mode switch { "tb-rl" or "tb" => "eaVert", "tb-lr" => "mongolianVert", "sideways-rl" or "tb-rl90" => "vert", "sideways-lr" or "bt-lr" => "vert270", _ => "horz" };
         var paddings = OdfShapeWriter.Sides(document.ByOffice ? null : direction, apart);
         XAttribute Inset(string name, double otherwise, double more)
@@ -202,10 +214,15 @@ sealed partial class OdfPresentation
         }
         // Frames of text break their lines whatever is said of it, but those that grow with their text; other shapes as they say. Office asks its own property alone.
         var frame = shape.Element(OdfNs.Draw + "text-box") != null;
-        // In texts only frames and custom shapes break lines at all: the words of a rectangle or an ellipse run on (measured with LibreOffice).
-        var single = drawn && !frame && custom == null || (document.ByOffice || !frame ? look[OdfNs.Fo + "wrap-option"] == "no-wrap" : look[OdfNs.Draw + "auto-grow-width"] == "true");
+        // Only frames and custom shapes break lines at all: the words of a rectangle or an ellipse run on (measured with LibreOffice).
+        // Custom shapes break lines in texts only where they say so, on slides unless they say not (measured with LibreOffice, whose own files say it of all shapes).
+        var loose = strict && !frame && custom != null && (silent ? look[OdfNs.Fo + "wrap-option"] != "wrap" : look[OdfNs.Fo + "wrap-option"] == "no-wrap");
+        var single = strict && !frame && custom == null || loose || (document.ByOffice || !frame ? look[OdfNs.Fo + "wrap-option"] == "no-wrap" : look[OdfNs.Draw + "auto-grow-width"] == "true");
         // How the lines stand in the block is the paragraphs' affair; where the block stands is said by Office's files as the first paragraph's.
         var (level, standing) = (look[OdfNs.Draw + "textarea-horizontal-align"], look[OdfNs.Draw + "textarea-vertical-align"]);
+        // Lines that are not broken are a block as wide as the widest in the middle of a shape that grows with them, else each stands in the shape by itself.
+        if (loose && !apart && direction == "horz" && level is null or "justify" && look[OdfNs.Draw + "auto-grow-height"] != "false")
+            level = "center";
         var centered = !document.ByOffice && level == "center";
         var anchor = standing switch { "middle" => "ctr", "bottom" => "b", "justify" => "just", _ => "t" };
         // Of turned lines the first stands at the right, and that is where a text is said to stand that begins there: always in Office's files, elsewhere where the
@@ -244,12 +261,17 @@ sealed partial class OdfPresentation
             new XAttribute("wrap", single && !warped ? "none" : "square"),
             Inset("lIns", 7.0866, moved.Left), Inset("tIns", 3.5433, moved.Top), Inset("rIns", 7.0866, moved.Right), Inset("bIns", 3.5433, moved.Bottom - rest),
             new XAttribute("anchor", anchor), new XAttribute("anchorCtr", centered ? 1 : 0));
+        // Along lines that run down while their letters stand, the block stands as it is said to stand above or below.
+        var along = direction == "eaVert" ? standing switch { "bottom" => "right", "middle" or "justify" => null, _ => "left" } : level;
+        if (!document.ByOffice && !document.Ours && !warped && !apart && along is "left" or "right")
+            body.Add(new XAttribute(Docx.Wml.Own + "block", along == "left" ? "l" : "r"));
         if (look.Child(OdfNs.Style + "columns") is { } columns && OdfUnits.Whole((string?)columns.Attribute(OdfNs.Fo + "column-count")) is > 1 and var count)
             body.Add(new XAttribute("numCol", Math.Min(count, 16)), new XAttribute("spcCol", OdfUnits.Emu(OdfUnits.Points((string?)columns.Attribute(OdfNs.Fo + "column-gap")) ?? 0)));
         if (warped)
             body.Add(custom!.Bent is { } bent ? new XElement(bent) : new XElement(A + "prstTxWarp", new XAttribute("prst", custom.Warp), new XElement(A + "avLst", custom.WarpValues().Select(v => new XElement(A + "gd", new XAttribute("name", v.Name), new XAttribute("fmla", "val " + v.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)))))));
         var shrinks = look[OdfNs.Style + "shrink-to-fit"] == "true" || look[OdfNs.Draw + "fit-to-size"] == "shrink-to-fit";
-        var tall = drawn && !frame && custom == null ? false : look[OdfNs.Draw + "auto-grow-height"] is { } said ? said == "true" : usual == "grow" || drawn;
+        // Turned words do not make their shape wider (LibreOffice makes it as high as they are wide then, which nobody means).
+        var tall = drawn && !frame && (custom == null || !apart && direction is "vert" or "vert270") ? false : look[OdfNs.Draw + "auto-grow-height"] is { } said ? said == "true" : usual == "grow" || drawn;
         if (look[OdfNs.Draw + "fit-to-size"] is "true" or "all" && !warped)
         {
             // Letters pulled to the size of their box: a warp that bends nothing does the same.
@@ -275,7 +297,8 @@ sealed partial class OdfPresentation
         {
             if (drawn && !warped)
             {
-                body.Add(new XAttribute(Docx.Wml.Own + "whole", 1));
+                if (!HoldsFrame(shape, sheet.Master))
+                    body.Add(new XAttribute(Docx.Wml.Own + "whole", 1));
                 // One of any form is as high as its words, higher or lower than it says it is, unless it has none (measured with LibreOffice).
                 if (tall)
                     body.Add(new XAttribute(Docx.Wml.Own + "least", custom != null && !frame && holder.Elements().Any(e => e.Name.Namespace == OdfNs.Text && e.Value.Length > 0) ? 0 : OdfUnits.Emu(Math.Max(0, OdfPlace.Of(shape).Height))));
@@ -318,9 +341,24 @@ sealed partial class OdfPresentation
     bool? Evenly(OdfStyle? style) => styles.Chain(style).Select(s => (string?)s.Element.Element(OdfNs.Style + "paragraph-properties")?.Attribute(OdfNs.Style + "font-independent-line-spacing"))
         .FirstOrDefault(s => s != null) is { } said ? said == "true" : null;
 
-    /// <summary>The color a shape's own filling puts behind its text; null for none, or one that is seen through.</summary>
+    /// <summary>
+    /// The color a shape's own filling puts behind its text; null for none, or one that is seen through. In the files of other programs each filling counts
+    /// as it looks on white paper: the mean of a gradient or a picture, the lines of a hatch (measured with LibreOffice).
+    /// </summary>
     string? OwnGround(OdfLook look)
     {
+        if (!document.ByOffice && !document.Ours)
+        {
+            var color = (look[OdfNs.Draw + "fill"] ?? "solid") switch
+            {
+                "solid" => OdfUnits.Color(look[OdfNs.Draw + "fill-color"]) ?? "729FCF",
+                "gradient" => Mean(new OdfPaint(document, _ => null).Fill(look, 100, 100)),
+                "hatch" => OdfUnits.Color((string?)styles.Paint("hatch", look[OdfNs.Draw + "fill-hatch-name"])?.Attribute(OdfNs.Draw + "color")) ?? "000000",
+                "bitmap" when styles.Paint("fill-image", look[OdfNs.Draw + "fill-image-name"]) is { } image && document.Bytes(image) is { } picture => OdfPixels.Mean(picture),
+                _ => null,
+            };
+            return color != null && OdfUnits.Percent(look[OdfNs.Draw + "opacity"]) is < 1 and var opacity ? RgbColor.Mix(RgbColor.White, RgbColor.FromHex(color), Math.Max(0, opacity)).ToHex()[1..] : color;
+        }
         switch (look[OdfNs.Draw + "fill"])
         {
             case "solid":
