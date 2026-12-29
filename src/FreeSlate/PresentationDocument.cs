@@ -573,7 +573,10 @@ public sealed partial class PresentationDocument : IEditableDocument
         package.Save(output, settled);
     }
 
-    /// <summary>Whether the file has digital signatures, which a presentation saved changed loses, as in PowerPoint: a host asks before the first change.</summary>
+    /// <summary>
+    /// Whether the file has digital signatures, which a presentation saved changed loses, as in PowerPoint: a host asks before the first
+    /// change. One of the macros of an OpenDocument file alone does not count: it stays while they are unchanged.
+    /// </summary>
     public bool IsSigned => PackageSignatures.Any(package);
 
     /// <summary>The digital signatures the presentation was opened with, held against the file as it was opened (see Workbook.VerifySignatures).</summary>

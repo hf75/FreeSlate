@@ -51,6 +51,7 @@ public sealed partial class Workbook
         }
         var book = Create(names.Count > 0 ? [.. names] : ["Sheet1"]);
         book.Format = WorkbookFormat.Database;
+        book.Package.Signed = OdfSigned.Of(package);
         if (fonts != null)
             book.Faces = BookFonts.Of(fonts);
         var known = new List<(string Name, string Formula)>();

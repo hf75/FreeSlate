@@ -12,7 +12,8 @@ namespace FreeSlate.Odf;
 /// The encryption of OpenDocument packages (ODF 1.3 part 2, 3.4): each entry packed and then enciphered by itself, its
 /// key derived from the password, a salt and a number of rounds the manifest names. Read are the ways of ODF 1.0 and 1.1
 /// (SHA-1, PBKDF2, Blowfish), of 1.2 and later (SHA-256, PBKDF2, AES in CBC mode) and the one LibreOffice has written since
-/// 2024 (Argon2id and AES in GCM mode over the whole package in one entry); written is that of 1.2, which all read.
+/// 2024 (Argon2id and AES in GCM mode over the whole package in one entry); written is that of 1.2, which all read, and that of
+/// LibreOffice for files whose macros are signed.
 /// </summary>
 static class OdfCrypto
 {
@@ -138,6 +139,53 @@ static class OdfCrypto
         return unpacked.ToArray();
     }
 
+    /// <summary>
+    /// A package enciphered as a whole, as LibreOffice has done it since 2024: packed once more, it is the one entry of another. What is
+    /// signed in it stays as it was signed.
+    /// </summary>
+    /// <param name="type">What kind of document it is.</param>
+    /// <param name="version">The version its manifest names.</param>
+    public static byte[] Whole(byte[] package, string type, string version, string password)
+    {
+        const int Passes = 3, Memory = 1 << 16, Lanes = 4;
+        var (iv, salt) = (RandomNumberGenerator.GetBytes(12), RandomNumberGenerator.GetBytes(16));
+        var key = Argon2.Id(SHA256.HashData(Encoding.UTF8.GetBytes(password)), salt, Passes, Memory, Lanes, 32);
+        byte[] data = [.. iv, .. AesGcmMode.Encrypt(key, iv, Packed(package))];
+        var (m, own) = (OdfNs.Manifest, OdfNs.Loext);
+        var manifest = new XElement(m + "manifest", new XAttribute(XNamespace.Xmlns + "manifest", m.NamespaceName), new XAttribute(XNamespace.Xmlns + "loext", own.NamespaceName), new XAttribute(m + "version", version),
+            new XElement(m + "file-entry", new XAttribute(m + "full-path", OdfPackage.WholeName), new XAttribute(m + "media-type", type), new XAttribute(m + "size", package.Length),
+                new XElement(m + "encryption-data",
+                    new XElement(m + "algorithm", new XAttribute(m + "algorithm-name", "http://www.w3.org/2009/xmlenc11#aes256-gcm"), new XAttribute(m + "initialisation-vector", Convert.ToBase64String(iv))),
+                    new XElement(m + "start-key-generation", new XAttribute(m + "start-key-generation-name", "http://www.w3.org/2001/04/xmlenc#sha256"), new XAttribute(m + "key-size", 32)),
+                    new XElement(m + "key-derivation", new XAttribute(m + "key-derivation-name", "urn:org:documentfoundation:names:experimental:office:manifest:argon2id"),
+                        new XAttribute(own + "argon2-iterations", Passes), new XAttribute(own + "argon2-memory", Memory), new XAttribute(own + "argon2-lanes", Lanes),
+                        new XAttribute(m + "salt", Convert.ToBase64String(salt)), new XAttribute(m + "key-size", 32)))));
+        using var buffer = new MemoryStream();
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            Put("mimetype", Encoding.ASCII.GetBytes(type), CompressionLevel.NoCompression);
+            Put(OdfPackage.WholeName, data, CompressionLevel.NoCompression);
+            Put(OdfPackage.ManifestName, OdfPackageWriter.Bytes(manifest), CompressionLevel.Optimal);
+
+            void Put(string name, byte[] bytes, CompressionLevel level)
+            {
+                var entry = zip.CreateEntry(name, level);
+                entry.LastWriteTime = new DateTimeOffset(1980, 1, 1, 0, 0, 0, TimeSpan.Zero);
+                using var stream = entry.Open();
+                stream.Write(bytes);
+            }
+        }
+        return buffer.ToArray();
+    }
+
+    static byte[] Packed(byte[] plain)
+    {
+        using var buffer = new MemoryStream();
+        using (var stream = new DeflateStream(buffer, CompressionLevel.Optimal, leaveOpen: true))
+            stream.Write(plain);
+        return buffer.ToArray();
+    }
+
     public const int Rounds = 100_000;
 
     /// <summary>
@@ -146,10 +194,7 @@ static class OdfCrypto
     /// </summary>
     public static (byte[] Data, XElement Manifest) Close(byte[] key, byte[] salt, byte[] plain)
     {
-        using var buffer = new MemoryStream();
-        using (var stream = new DeflateStream(buffer, CompressionLevel.Optimal, leaveOpen: true))
-            stream.Write(plain);
-        var packed = buffer.ToArray();
+        var packed = Packed(plain);
         var iv = RandomNumberGenerator.GetBytes(16);
         var fill = 16 - packed.Length % 16;
         var padded = new byte[packed.Length + fill];
@@ -273,26 +318,48 @@ static class AesGcmMode
         if (data.Length < 16 || iv.Length != 12)
             throw new InvalidDataException("An encrypted entry is cut short.");
         var cipher = data[..^16];
-        var tag = data[^16..];
-        // The blocks counted up from the vector, enciphered: the first for the tag, the others for the data. In CBC mode
-        // each block would take in the one before, so that they go through one by one.
-        var blocks = (cipher.Length + 15) / 16;
+        var stream = Stream(key, iv, cipher.Length);
+        return CryptographicOperations.FixedTimeEquals(Tag(stream, cipher), data[^16..]) ? Through(stream, cipher) : null;
+    }
+
+    /// <summary>The data enciphered, with its tag of 16 bytes behind it.</summary>
+    public static byte[] Encrypt(byte[] key, byte[] iv, ReadOnlySpan<byte> plain)
+    {
+        var stream = Stream(key, iv, plain.Length);
+        var cipher = Through(stream, plain);
+        return [.. cipher, .. Tag(stream, cipher)];
+    }
+
+    /// <summary>
+    /// The blocks counted up from the vector, enciphered: the zeros its tag is made with, one for the tag, the others for the
+    /// data. In CBC mode each block would take in the one before, so that they go through one by one.
+    /// </summary>
+    static byte[] Stream(byte[] key, byte[] iv, int length)
+    {
+        var blocks = (length + 15) / 16;
         var counters = new byte[(blocks + 2) * 16];
         for (var i = 1; i < blocks + 2; i++)
         {
             iv.CopyTo(counters, i * 16);
             BinaryPrimitives.WriteUInt32BigEndian(counters.AsSpan(i * 16 + 12), (uint)i);
         }
-        var stream = OfficeCrypto.EncryptEcb(key, counters);
+        return OfficeCrypto.EncryptEcb(key, counters);
+    }
+
+    static byte[] Tag(byte[] stream, ReadOnlySpan<byte> cipher)
+    {
         var sum = Hash(stream.AsSpan(0, 16), cipher);
         for (var i = 0; i < 16; i++)
             sum[i] ^= stream[16 + i];
-        if (!CryptographicOperations.FixedTimeEquals(sum, tag))
-            return null;
-        var plain = cipher.ToArray();
-        for (var i = 0; i < plain.Length; i++)
-            plain[i] ^= stream[32 + i];
-        return plain;
+        return sum;
+    }
+
+    static byte[] Through(byte[] stream, ReadOnlySpan<byte> data)
+    {
+        var result = data.ToArray();
+        for (var i = 0; i < result.Length; i++)
+            result[i] ^= stream[32 + i];
+        return result;
     }
 
     /// <summary>GHASH of the data, nothing before it: products in GF(2^128).</summary>

@@ -27,7 +27,7 @@ sealed class OdfPackage : IDisposable
     /// <summary>The most entries an archive may have.</summary>
     const int MaxEntries = 100_000;
 
-    const string ManifestName = "META-INF/manifest.xml", MimeName = "mimetype", WholeName = "encrypted-package";
+    public const string ManifestName = "META-INF/manifest.xml", MimeName = "mimetype", WholeName = "encrypted-package";
 
     readonly ZipArchive? zip;
     readonly Dictionary<string, ZipArchiveEntry> entries = new(StringComparer.Ordinal);
@@ -40,7 +40,8 @@ sealed class OdfPackage : IDisposable
 
     OdfPackage(byte[] flat) => this.flat = flat;
 
-    OdfPackage(ZipArchive zip, string? password)
+    /// <param name="closed">Whether what is enciphered is read as it is.</param>
+    OdfPackage(ZipArchive zip, string? password, bool closed)
     {
         this.zip = zip;
         if (zip.Entries.Count > MaxEntries)
@@ -65,7 +66,7 @@ sealed class OdfPackage : IDisposable
         {
             // A manifest that is no XML tells nothing; the document reads without it.
         }
-        if (seals.Count == 0)
+        if (seals.Count == 0 || closed)
             return;
         if (string.IsNullOrEmpty(password))
             throw new PasswordException("The OpenDocument file is encrypted with a password.");
@@ -154,8 +155,14 @@ sealed class OdfPackage : IDisposable
     public static OdfPackage Open(byte[] bytes, string? password = null)
     {
         ArgumentNullException.ThrowIfNull(bytes);
-        if (IsFlat(bytes))
-            return new OdfPackage(bytes) { raw = bytes };
+        return IsFlat(bytes) ? new OdfPackage(bytes) { raw = bytes } : Open(bytes, password, closed: false);
+    }
+
+    /// <summary>A package as its archive has it: what is enciphered in it reads as it is. Signatures are made of that (ODF 1.3 part 2, 5.2).</summary>
+    public static OdfPackage Closed(byte[] bytes) => Open(bytes, null, closed: true);
+
+    static OdfPackage Open(byte[] bytes, string? password, bool closed)
+    {
         if (bytes is not [(byte)'P', (byte)'K', ..])
             throw new InvalidDataException("The file is no OpenDocument file: it is not a ZIP archive.");
         ZipArchive zip;
@@ -170,14 +177,17 @@ sealed class OdfPackage : IDisposable
         OdfPackage? package = null;
         try
         {
-            package = new OdfPackage(zip, password) { raw = bytes };
-            if (package.seals.ContainsKey(WholeName))
+            package = new OdfPackage(zip, password, closed) { raw = bytes };
+            package.Locked = package.keys != null ? bytes : null;
+            if (package.seals.ContainsKey(WholeName) && !closed)
             {
                 var inner = package.Read(WholeName);
                 package.Dispose();
-                return Open(inner);
+                package = Open(inner);
+                package.Locked = bytes;
+                return package;
             }
-            if (!package.Exists("content.xml"))
+            if (!package.Exists("content.xml") && !closed)
                 throw new InvalidDataException("The file is no OpenDocument file: it has no content.xml.");
             return package;
         }
@@ -200,6 +210,9 @@ sealed class OdfPackage : IDisposable
     public bool Exists(string name) => entries.ContainsKey(name.TrimStart('/'));
 
     public IEnumerable<string> Names => entries.Keys;
+
+    /// <summary>Whether the archive has two entries of one name: another program may read the other one.</summary>
+    public bool Ambiguous => zip != null && zip.Entries.Count != entries.Count;
 
     /// <summary>The folders the manifest names, those of the documents within.</summary>
     public IEnumerable<string> Folders => types.Keys.Where(k => k.Length > 1 && k.EndsWith('/'));
@@ -288,12 +301,26 @@ sealed class OdfPackage : IDisposable
         }
     }
 
+    /// <summary>The file as it was opened, where it is enciphered.</summary>
+    public byte[]? Locked { get; private set; }
+
     /// <summary>The file as it is without a password.</summary>
     public byte[] Plain() => keys == null ? raw : Again(new Dictionary<string, byte[]?>(), []);
 
     /// <summary>
+    /// The file its signatures were made of, or null where it has none: what is enciphered was signed as it is, but where the
+    /// signatures are enciphered with it, it was signed before (ODF 1.3 part 2, 5.2).
+    /// </summary>
+    public byte[]? Signed()
+    {
+        string[] all = [.. new[] { OdfSignatures.OfDocument, OdfSignatures.OfMacros }.Where(Exists)];
+        return all.Length == 0 ? null : keys != null && Array.Exists(all, seals.ContainsKey) ? Again(all.ToDictionary(n => n, n => (byte[]?)Read(n), StringComparer.Ordinal), []) : raw;
+    }
+
+    /// <summary>
     /// The package once more, with some of its entries changed: all others stay as they are and where they are, with what the manifest
-    /// says of them. A signature of the document is no longer one then and goes.
+    /// says of them. A signature of the document is no longer one then and goes, where it is not given anew; one of the macros
+    /// stays while these are what was signed.
     /// </summary>
     /// <param name="changed">New bytes by entry; null for an entry that goes.</param>
     /// <param name="added">What comes to it: entries, and folders that are documents of their own (without bytes).</param>
@@ -312,8 +339,13 @@ sealed class OdfPackage : IDisposable
         }
         manifest ??= new XElement(m + "manifest", new XAttribute(XNamespace.Xmlns + "manifest", m.NamespaceName), new XAttribute(m + "version", OdfPackageWriter.Version),
             Names.Where(n => n != MimeName && n != ManifestName).Prepend("/").Select(n => new XElement(m + "file-entry", new XAttribute(m + "full-path", n), new XAttribute(m + "media-type", n == "/" ? MediaType ?? "" : ""))));
-        const string Signature = "META-INF/documentsignatures.xml";
-        bool Goes(string name) => name == Signature || changed.TryGetValue(name, out var bytes) && bytes == null;
+        var hold = Exists(OdfSignatures.OfMacros) && !changed.ContainsKey(OdfSignatures.OfMacros)
+            && OdfSignatures.Hold([.. Names.Where(n => !(changed.TryGetValue(n, out var bytes) && bytes == null)), .. added.Where(a => a.Bytes != null).Select(a => a.Name)],
+                name => changed.GetValueOrDefault(name) ?? added.FirstOrDefault(a => a.Name == name && a.Bytes != null).Bytes ?? Read(name));
+        // Macros that are signed are so as they are: enciphered each by itself they would not be what was signed.
+        if (hold && !string.IsNullOrEmpty(password))
+            return OdfCrypto.Whole(Again(changed, added, mediaType), mediaType ?? MediaType ?? "", OdfPackageWriter.For((string?)manifest.Attribute(m + "version")), password);
+        bool Goes(string name) => changed.TryGetValue(name, out var bytes) ? bytes == null : name == OdfSignatures.OfDocument || name == OdfSignatures.OfMacros && !hold;
         var said = new Dictionary<string, XElement>(StringComparer.Ordinal);
         foreach (var file in manifest.Elements(m + "file-entry").ToList())
         {

@@ -1,6 +1,6 @@
 namespace FreeSlate.Opc;
 
-/// <summary>What is to be said of a signature on an Office file, in the order it is found out: what it signs, then who signed.</summary>
+/// <summary>What is to be said of a signature on a file, in the order it is found out: what it signs, then who signed.</summary>
 public enum SignatureState
 {
     /// <summary>The file says what it said when it was signed, and an authority the host trusts knows the signer.</summary>
@@ -17,6 +17,19 @@ public enum SignatureState
 
     /// <summary>The signature cannot be read or judged: no certificate, damaged XML, a method that is not known.</summary>
     Unreadable,
+}
+
+/// <summary>What of a file a signature is about.</summary>
+public enum SignatureScope
+{
+    /// <summary>The whole document: changed, it is no longer what was signed.</summary>
+    Document,
+
+    /// <summary>
+    /// The macros of an OpenDocument file alone, which LibreOffice signs by themselves (Tools &gt; Macros &gt; Digital
+    /// Signature): what else the document says may change, and the signature stays right.
+    /// </summary>
+    Macros,
 }
 
 /// <summary>What the signer declares by signing, as Excel offers it.</summary>
@@ -77,7 +90,7 @@ public sealed record SignatureLine
     public required string Part { get; init; }
 }
 
-/// <summary>A digital signature on an Office file: who signed what and when, and whether it holds.</summary>
+/// <summary>A digital signature on a file of Office or of OpenDocument: who signed what and when, and whether it holds.</summary>
 public sealed class PackageSignature
 {
     /// <summary>What is to be said of it; <see cref="Findings"/> tells why.</summary>
@@ -85,6 +98,9 @@ public sealed class PackageSignature
 
     /// <summary>Whether what was signed is in the file as it was signed, whoever the signer is.</summary>
     public bool Holds => State is SignatureState.Valid or SignatureState.Untrusted or SignatureState.Expired;
+
+    /// <summary>What it is about: the document, or in an OpenDocument file its macros alone.</summary>
+    public SignatureScope Scope { get; init; }
 
     /// <summary>What speaks against the signature, each in a sentence; empty for a valid one.</summary>
     public IReadOnlyList<string> Findings { get; init; } = [];
@@ -115,11 +131,14 @@ public sealed class PackageSignature
     /// <summary>The signature line this signs, named by <see cref="SignatureLine.Id"/>; null for a signature that shows nowhere.</summary>
     public Guid? Line { get; init; }
 
-    /// <summary>The name the signer typed on the line, and the picture chosen in its place (its bytes as a file).</summary>
+    /// <summary>
+    /// The name the signer typed on the line, and the picture chosen in its place (its bytes as a file); of an OpenDocument
+    /// file the picture of the whole line as signed, which is one in SVG.
+    /// </summary>
     public string? Text { get; init; }
     public ReadOnlyMemory<byte> Picture { get; init; }
 
-    /// <summary>The parts of the file the signature covers.</summary>
+    /// <summary>The parts of the file the signature covers, by the names they have in it ("/xl/workbook.xml", "content.xml").</summary>
     public IReadOnlyList<string> SignedParts { get; init; } = [];
 
     /// <summary>The part of the file that is the signature.</summary>

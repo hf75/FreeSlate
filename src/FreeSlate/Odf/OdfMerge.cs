@@ -189,8 +189,8 @@ sealed partial class OdfMerge
         var same = Same(was, now);
         if (!same && kind is not (OdfKind.Text or OdfKind.Master or OdfKind.Presentation or OdfKind.Drawing))
             return null;
-        if (same && own.Flat == flat && Wanted(type, template) == type && string.IsNullOrEmpty(password))
-            return file;
+        if (same && own.Flat == flat && Wanted(type, template) == type && Still(file, opened.Signed, password) is { } still)
+            return still;
         var whole = own.Flat ? OdfFlat.Package(file) : file;
         if (!same)
         {
@@ -205,6 +205,12 @@ sealed partial class OdfMerge
         }
         return Given(whole, type, template, flat, password);
     }
+
+    /// <summary>
+    /// The file of a document nobody changed, to the letter; null where it is to be enciphered. One that is signed is so as it is enciphered,
+    /// and stays as it was opened while it keeps its password.
+    /// </summary>
+    static byte[]? Still(byte[] file, OdfSigned? signed, string? password) => string.IsNullOrEmpty(password) ? file : signed?.With(password);
 
     /// <summary>What kind of document a file says it is.</summary>
     static string? TypeOf(OdfPackage package, byte[] file) => package.Flat ? (string?)OdfPackage.Xml(file).Root?.Attribute(Office("mimetype")) : package.MediaType;

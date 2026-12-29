@@ -61,8 +61,8 @@ sealed partial class OdfMerge
                     Compare(said, book, () => again(OdsWriter.Write(book, null, false), null));
             }
         }
-        else if (own.Flat == flat && Wanted(type, template) == type && string.IsNullOrEmpty(password))
-            return file;
+        else if (own.Flat == flat && Wanted(type, template) == type && Still(file, book.Package.Signed, password) is { } still)
+            return still;
         return Given(whole, type, template, flat, password);
     }
 

@@ -1687,7 +1687,10 @@ public sealed partial class WordDocument : IEditableDocument
         }
     }
 
-    /// <summary>Whether the file has digital signatures, which a document saved changed loses, as in Word: a host asks before the first change.</summary>
+    /// <summary>
+    /// Whether the file has digital signatures, which a document saved changed loses, as in Word: a host asks before the first change. One
+    /// of the macros of an OpenDocument file alone does not count: it stays while they are unchanged.
+    /// </summary>
     public bool IsSigned => PackageSignatures.Any(package);
 
     /// <summary>The digital signatures the document was opened with, held against the file as it was opened (see Workbook.VerifySignatures).</summary>

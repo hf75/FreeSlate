@@ -33,6 +33,8 @@ sealed partial class OdsReader
             marks?.Know(reader.formats.Known);
             if (marks == null && kind == OdfKind.Spreadsheet)
                 book.Foreign = OdfPackage.IsFlat(bytes) ? bytes : package.Plain();
+            if (marks == null)
+                book.Package.Signed = OdfSigned.Of(package);
             return book;
         }
         catch (System.Xml.XmlException e)

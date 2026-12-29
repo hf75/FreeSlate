@@ -44,7 +44,7 @@ sealed class SignatureSetObject(Workbook book) : BookPart(book)
     {
         get
         {
-            var made = Book.IsSigned ? Book.VerifySignatures() : [];
+            var made = Book.IsSigned ? Book.VerifySignatures().Where(s => s.Scope == SignatureScope.Document).ToList() : [];
             var lines = Lines.Select(l => new SignatureObject(this, l, made.FirstOrDefault(s => s.Line == l.Signature!.Id))).ToList();
             var others = made.Where(s => !lines.Exists(l => l.Made == s)).Select(s => new SignatureObject(this, null, s));
             return Subset switch

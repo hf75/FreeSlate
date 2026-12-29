@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
 
@@ -58,6 +59,20 @@ sealed class SignedElement(string prefix, string name, string space, SignedEleme
 
     /// <summary>The text of the element itself, without that of elements in it.</summary>
     public string Text => Content.Count == 1 && Content[0] is string text ? text : string.Concat(Content.OfType<string>());
+
+    /// <summary>The element a reader stands on, with its attributes and declarations.</summary>
+    public static SignedElement Of(XmlReader reader, SignedElement? parent)
+    {
+        var element = new SignedElement(reader.Prefix, reader.LocalName, reader.NamespaceURI, parent);
+        while (reader.MoveToNextAttribute())
+        {
+            if (reader.NamespaceURI == "http://www.w3.org/2000/xmlns/")
+                element.Declarations.Add((reader.Prefix.Length == 0 ? "" : reader.LocalName, reader.Value));
+            else
+                element.Attributes.Add((reader.Prefix, reader.LocalName, reader.NamespaceURI, reader.Value));
+        }
+        return element;
+    }
 }
 
 /// <summary>A comment, or an instruction with its target.</summary>
@@ -94,15 +109,8 @@ sealed class SignedMarkup
                             if (reader.Depth >= Deepest)
                                 throw new InvalidDataException("The document's elements lie too deep in each other.");
                             var empty = reader.IsEmptyElement;
-                            var element = new SignedElement(reader.Prefix, reader.LocalName, reader.NamespaceURI, at);
-                            while (reader.MoveToNextAttribute())
-                            {
-                                count++;
-                                if (reader.NamespaceURI == "http://www.w3.org/2000/xmlns/")
-                                    element.Declarations.Add((reader.Prefix.Length == 0 ? "" : reader.LocalName, reader.Value));
-                                else
-                                    element.Attributes.Add((reader.Prefix, reader.LocalName, reader.NamespaceURI, reader.Value));
-                            }
+                            var element = SignedElement.Of(reader, at);
+                            count += element.Attributes.Count + element.Declarations.Count;
                             if (at == null)
                                 made.Root = element;
                             else
@@ -187,20 +195,25 @@ sealed class CanonicalXml
     public static byte[] Of(SignedMarkup document, string method = Inclusive, IReadOnlyList<string>? listed = null)
     {
         var form = new CanonicalXml(method, listed);
-        foreach (var note in document.Before)
-        {
-            if (form.Note(note))
-                form.text.Append('\n');
-        }
+        document.Before.ForEach(form.Before);
         form.Element(document.Root, true);
-        foreach (var note in document.After)
-        {
-            var length = form.text.Length;
-            form.text.Append('\n');
-            if (!form.Note(note))
-                form.text.Length = length;
-        }
+        document.After.ForEach(form.Behind);
         return Encoding.UTF8.GetBytes(form.text.ToString());
+    }
+
+    /// <summary>What stands before the document's element has a line of its own each, and so has what stands behind it.</summary>
+    void Before(SignedNote note)
+    {
+        if (Note(note))
+            text.Append('\n');
+    }
+
+    void Behind(SignedNote note)
+    {
+        var length = text.Length;
+        text.Append('\n');
+        if (!Note(note))
+            text.Length = length;
     }
 
     /// <summary>The canonical form of an element with all in it, taken out of its document.</summary>
@@ -211,11 +224,119 @@ sealed class CanonicalXml
         return Encoding.UTF8.GetBytes(form.text.ToString());
     }
 
+    /// <summary>How a document is read that may name its type: that is not looked for, and swells nothing.</summary>
+    static readonly XmlReaderSettings Typed = new() { DtdProcessing = DtdProcessing.Parse, XmlResolver = null, MaxCharactersFromEntities = 1024 };
+
+    /// <summary>
+    /// The digest of the canonical form of a whole document, made while it is read: the content of a document may hold more
+    /// than a tree of it finds room for, and lie deeper than one is walked through.
+    /// </summary>
+    /// <remarks>
+    /// The document may name its type, as the modules of LibreOffice's macros do: the canonical form has no word of it. Where it
+    /// declares something itself, one program would read what is declared and another not, so that nobody could say what was signed.
+    /// </remarks>
+    /// <param name="hash">SHA1, SHA256, SHA384 or SHA512.</param>
+    /// <exception cref="InvalidDataException">The bytes are no well-formed XML, or it declares entities or attributes of its own.</exception>
+    public static byte[] Digest(byte[] document, string hash, string method = Inclusive, IReadOnlyList<string>? listed = null)
+    {
+        var form = new CanonicalXml(method, listed);
+        using var sum = IncrementalHash.CreateHash(new HashAlgorithmName(hash));
+        var encoder = Encoding.UTF8.GetEncoder();
+        var bytes = new byte[Encoding.UTF8.GetMaxByteCount(8192)];
+        var open = new Stack<Opened>();
+        var begun = false;
+        try
+        {
+            using var reader = XmlReader.Create(new MemoryStream(document, false), Typed);
+            while (reader.Read())
+            {
+                switch (reader.NodeType)
+                {
+                    case XmlNodeType.DocumentType when !string.IsNullOrWhiteSpace(reader.Value):
+                        throw new InvalidDataException("The document declares something of its own.");
+                    case XmlNodeType.Element:
+                        {
+                            var empty = reader.IsEmptyElement;
+                            var opened = form.Open(SignedElement.Of(reader, null), !begun);
+                            begun = true;
+                            if (empty)
+                                form.Close(opened);
+                            else
+                                open.Push(opened);
+                            break;
+                        }
+                    case XmlNodeType.EndElement:
+                        form.Close(open.Pop());
+                        break;
+                    case XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace when open.Count > 0:
+                        form.Characters(reader.Value);
+                        break;
+                    case XmlNodeType.Comment or XmlNodeType.ProcessingInstruction:
+                        {
+                            var note = new SignedNote(reader.NodeType == XmlNodeType.Comment ? null : reader.Name, reader.Value);
+                            if (open.Count > 0)
+                                form.Note(note);
+                            else if (begun)
+                                form.Behind(note);
+                            else
+                                form.Before(note);
+                            break;
+                        }
+                }
+                if (form.text.Length > 16384)
+                    Take(false);
+            }
+        }
+        catch (XmlException e)
+        {
+            throw new InvalidDataException("The document is no well-formed XML.", e);
+        }
+        Take(true);
+        return sum.GetHashAndReset();
+
+        void Take(bool last)
+        {
+            foreach (var chunk in form.text.GetChunks())
+            {
+                for (var rest = chunk.Span; rest.Length > 0; rest = rest[Math.Min(rest.Length, 8192)..])
+                    sum.AppendData(bytes, 0, encoder.GetBytes(rest[..Math.Min(rest.Length, 8192)], bytes, false));
+            }
+            if (last)
+                sum.AppendData(bytes, 0, encoder.GetBytes([], bytes, true));
+            form.text.Clear();
+        }
+    }
+
     void Element(SignedElement element, bool apex)
     {
+        var opened = Open(element, apex);
+        foreach (var content in element.Content)
+        {
+            switch (content)
+            {
+                case SignedElement child:
+                    Element(child, false);
+                    break;
+                case string characters:
+                    Characters(characters);
+                    break;
+                case SignedNote note:
+                    Note(note);
+                    break;
+            }
+        }
+        Close(opened);
+    }
+
+    /// <summary>An element that is open: its tag, and what it changed of what prefixes mean and of what was written of them.</summary>
+    readonly record struct Opened(string Tag, List<(string Prefix, string? Had)>? Scoped, List<(string Prefix, string? Had)>? Wrote);
+
+    /// <summary>Writes the tag an element begins with.</summary>
+    Opened Open(SignedElement element, bool apex)
+    {
         // What the element declares, and for the first one what the elements around it did, the nearest first.
-        List<(string Prefix, string? Had)> scoped = [], wrote = [];
-        List<(string Prefix, string Space)> shown = [];
+        List<(string Prefix, string? Had)>? scoped = null, wrote = null;
+        List<(string Prefix, string Space)>? shown = null;
         if (apex)
         {
             var known = new HashSet<string>(StringComparer.Ordinal);
@@ -237,7 +358,7 @@ sealed class CanonicalXml
         {
             foreach (var (prefix, space) in element.Declarations)
             {
-                scoped.Add((prefix, scope.GetValueOrDefault(prefix)));
+                (scoped ??= []).Add((prefix, scope.GetValueOrDefault(prefix)));
                 scope[prefix] = space;
                 if (!exclusive)
                     Show(prefix, space);
@@ -260,8 +381,8 @@ sealed class CanonicalXml
 
         var tag = element.Prefix.Length == 0 ? element.Name : element.Prefix + ":" + element.Name;
         text.Append('<').Append(tag);
-        shown.Sort((a, b) => Compare(a.Prefix, b.Prefix));
-        foreach (var (prefix, space) in shown)
+        shown?.Sort((a, b) => Compare(a.Prefix, b.Prefix));
+        foreach (var (prefix, space) in shown ?? [])
         {
             text.Append(prefix.Length == 0 ? " xmlns" : " xmlns:").Append(prefix).Append("=\"");
             Attribute(space);
@@ -298,25 +419,7 @@ sealed class CanonicalXml
             text.Append('"');
         }
         text.Append('>');
-        foreach (var content in element.Content)
-        {
-            switch (content)
-            {
-                case SignedElement child:
-                    Element(child, false);
-                    break;
-                case string characters:
-                    Characters(characters);
-                    break;
-                case SignedNote note:
-                    Note(note);
-                    break;
-            }
-        }
-        text.Append("</").Append(tag).Append('>');
-
-        Back(scope, scoped);
-        Back(written, wrote);
+        return new Opened(tag, scoped, wrote);
 
         // A declaration is written where what is written around it says something else; no declaration at all says the
         // same as an empty default namespace. The prefix xml needs none.
@@ -324,16 +427,24 @@ sealed class CanonicalXml
         {
             if (prefix == "xml" || (written.GetValueOrDefault(prefix) ?? "") == space)
                 return;
-            wrote.Add((prefix, written.GetValueOrDefault(prefix)));
+            (wrote ??= []).Add((prefix, written.GetValueOrDefault(prefix)));
             written[prefix] = space;
-            shown.Add((prefix, space));
+            (shown ??= []).Add((prefix, space));
         }
+    }
 
-        static void Back(Dictionary<string, string> spaces, List<(string Prefix, string? Had)> changes)
+    /// <summary>Writes the tag an element ends with; what it declared is over.</summary>
+    void Close(Opened opened)
+    {
+        text.Append("</").Append(opened.Tag).Append('>');
+        Back(scope, opened.Scoped);
+        Back(written, opened.Wrote);
+
+        static void Back(Dictionary<string, string> spaces, List<(string Prefix, string? Had)>? changes)
         {
-            for (var i = changes.Count - 1; i >= 0; i--)
+            for (var i = (changes?.Count ?? 0) - 1; i >= 0; i--)
             {
-                if (changes[i].Had is { } had)
+                if (changes![i].Had is { } had)
                     spaces[changes[i].Prefix] = had;
                 else
                     spaces.Remove(changes[i].Prefix);

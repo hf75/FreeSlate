@@ -1,0 +1,297 @@
+using System.Globalization;
+
+namespace FreeSlate.Opc;
+
+/// <summary>
+/// Reads one signature made of XML (W3C XML Signature; ETSI XAdES), whatever kind of file it stands in: whose it is,
+/// whether it signs what it names, who vouches for the signer, and what the signer said. What it names beside its own
+/// objects, and what has to be signed, the kind of file knows.
+/// </summary>
+abstract class SignatureReader(SignatureTrust trust)
+{
+    public const string Dsig = "http://www.w3.org/2000/09/xmldsig#";
+
+    /// <summary>The largest signature read, how many of them and how many references: more no program writes, and reading them would take a file's reader hostage.</summary>
+    public const int Largest = 32 << 20, Most = 100, References = 100_000;
+
+    /// <summary>What speaks against the signature: what is not as it was signed, and what of the signature is not known.</summary>
+    protected readonly List<string> changed = [], unknown = [];
+
+    /// <summary>The parts of the file that are signed.</summary>
+    protected readonly List<string> signed = [];
+
+    /// <summary>The objects of the signature it signs itself: only what they say was said by the signer.</summary>
+    protected readonly List<SignedElement> objects = [];
+
+    readonly Dictionary<string, SignedElement?> named = new(StringComparer.Ordinal);
+    int references;
+
+    /// <summary>The part of the file that is the signature.</summary>
+    protected abstract string Part { get; }
+
+    /// <summary>What is to be said of a signature that cannot be read.</summary>
+    protected virtual PackageSignature Unread(string finding) => new() { State = SignatureState.Unreadable, Part = Part, Findings = [finding] };
+
+    /// <summary>Judges the signature.</summary>
+    protected PackageSignature Judge(SignedElement root)
+    {
+        foreach (var element in root.All())
+        {
+            // An object two elements claim to be could be one for the judge and the other for the reader.
+            if (element["Id"] is { } id && !named.TryAdd(id, element))
+                named[id] = null;
+        }
+        var certificate = Signer(root, out var others);
+        Info(root, certificate);
+        var state = unknown.Count > 0 ? SignatureState.Unreadable : changed.Count > 0 ? SignatureState.Changed : SignatureState.Valid;
+        var findings = new List<string>([.. unknown, .. changed]);
+        if (state == SignatureState.Valid)
+            state = Vouched(certificate!, others, findings);
+        return Told(certificate, state, findings);
+    }
+
+    /// <summary>The certificates the file keeps for the signature elsewhere than in it.</summary>
+    protected virtual IEnumerable<byte[]> Kept() => [];
+
+    /// <summary>The certificate whose key made the signature, and the others that came with it.</summary>
+    SignerCertificate? Signer(SignedElement root, out List<SignerCertificate> others)
+    {
+        var all = new List<SignerCertificate>();
+        foreach (var data in root.Children("KeyInfo").SelectMany(k => k.Children("X509Data")).SelectMany(d => d.Children("X509Certificate")))
+            Take(data.Text);
+        var own = all.Count;
+        // A package may keep the certificate in a part of its own.
+        foreach (var bytes in Kept())
+            Add(bytes);
+        own = own == 0 ? all.Count : own;
+        foreach (var value in root.All().Where(e => e.Name == "EncapsulatedX509Certificate").Take(50))
+            Take(value.Text);
+        others = all;
+        // The signer's is the one the signature names by its digest where there are several.
+        if (own == 0)
+            return null;
+        if (Digested(root) is var (hash, digest) && all.Take(own).FirstOrDefault(c => SignerCertificate.Hash(hash, c.Bytes.ToArray()).AsSpan().SequenceEqual(digest)) is { } meant)
+            return meant;
+        return Usual(root, all[..own]);
+
+        void Take(string text)
+        {
+            if (Bytes(text) is { } bytes)
+                Add(bytes);
+        }
+
+        void Add(byte[] bytes)
+        {
+            try { all.Add(new SignerCertificate(bytes)); }
+            catch (InvalidDataException) { }
+        }
+    }
+
+    /// <summary>The signer's certificate among several where the signature does not name it by its digest: the first.</summary>
+    protected virtual SignerCertificate Usual(SignedElement root, List<SignerCertificate> own) => own[0];
+
+    /// <summary>The digest by which the signature names its certificate (XAdES, SigningCertificate); null where it names none, or in a way that is not known.</summary>
+    protected static (string Hash, byte[] Digest)? Digested(SignedElement root)
+    {
+        var named = root.All().FirstOrDefault(e => e.Name is "SigningCertificate" or "SigningCertificateV2")?.Elements.FirstOrDefault()?.Elements.FirstOrDefault(e => e.Name == "CertDigest");
+        return named?.Child("DigestMethod", Dsig)?["Algorithm"] is { } method && Hash(method) is { } hash && Bytes(named.Child("DigestValue", Dsig)?.Text) is { } digest ? (hash, digest) : null;
+    }
+
+    /// <summary>The signed information: that the signer's key signed it, and that all it names is as it says.</summary>
+    void Info(SignedElement root, SignerCertificate? certificate)
+    {
+        if (root.Child("SignedInfo") is not { } info || Bytes(root.Child("SignatureValue")?.Text) is not { } value)
+        {
+            unknown.Add("The signature signs nothing.");
+            return;
+        }
+        var form = info.Child("CanonicalizationMethod");
+        var method = info.Child("SignatureMethod")?["Algorithm"];
+        if (certificate == null)
+            unknown.Add("The signature has no certificate.");
+        else if (!CanonicalXml.Knows(form?["Algorithm"]) || Method(method) is not var (family, hash))
+            unknown.Add("The signature is made in a way that is not known.");
+        else if ((family == "rsa" ? !certificate.IsRsa : !certificate.IsCurve) || !certificate.Verifies(hash, CanonicalXml.Of(info, form!["Algorithm"]!, Listed(form)), value))
+            changed.Add("The signature was not made with the certificate it has, or it was changed.");
+        foreach (var reference in info.Children("Reference"))
+        {
+            if (Check(reference) is { } element)
+                objects.Add(element);
+        }
+        Rest();
+    }
+
+    /// <summary>What is to be checked beyond what the signed information names: what its objects name, and that all is signed that has to be.</summary>
+    protected abstract void Rest();
+
+    /// <summary>Holds what a reference names against its digest; the element, where it names one of the signature.</summary>
+    protected SignedElement? Check(SignedElement reference)
+    {
+        if (++references > References)
+        {
+            if (references == References + 1)
+                unknown.Add("The signature names more parts than files have.");
+            return null;
+        }
+        var uri = reference["URI"];
+        if (uri == null || Hash(reference.Child("DigestMethod")?["Algorithm"]) is not { } hash || Bytes(reference.Child("DigestValue")?.Text) is not { } digest)
+        {
+            unknown.Add($"What the signature says of {uri ?? "a part"} is not known.");
+            return null;
+        }
+        var transforms = reference.Child("Transforms")?.Children("Transform").ToList() ?? [];
+        if (!uri.StartsWith('#'))
+        {
+            Check(uri, hash, digest, transforms);
+            return null;
+        }
+        if (named.GetValueOrDefault(uri[1..]) is not { } element)
+        {
+            changed.Add($"The signature has no object {uri[1..]}, or more than one.");
+            return null;
+        }
+        if (transforms.Count > 1 || transforms.Exists(t => !CanonicalXml.Knows(t["Algorithm"])))
+        {
+            unknown.Add($"The object {uri[1..]} is signed in a way that is not known.");
+            return null;
+        }
+        var bytes = transforms.Count == 0 ? CanonicalXml.Of(element) : CanonicalXml.Of(element, transforms[0]["Algorithm"]!, Listed(transforms[0]));
+        if (!SignerCertificate.Hash(hash, bytes).AsSpan().SequenceEqual(digest))
+            changed.Add($"The object {uri[1..]} of the signature was changed.");
+        return element;
+    }
+
+    /// <summary>Holds a part of the file against its digest.</summary>
+    protected abstract void Check(string uri, string hash, byte[] digest, List<SignedElement> transforms);
+
+    /// <summary>
+    /// What is to be said of the signer: the certificate has to be good at the time, and one the host trusts has to have given
+    /// it, itself or through others that it gave theirs.
+    /// </summary>
+    SignatureState Vouched(SignerCertificate signer, List<SignerCertificate> others, List<string> findings)
+    {
+        var time = trust.Time ?? DateTimeOffset.UtcNow;
+        if (!signer.Covers(time))
+        {
+            var end = time < signer.NotBefore ? signer.NotBefore : signer.NotAfter;
+            findings.Add($"The certificate {(time < signer.NotBefore ? "is not good before" : "was good until")} {end.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.");
+            return SignatureState.Expired;
+        }
+        // A key for something else says nothing about who agreed (RFC 5280, 4.2.1.3: digitalSignature or nonRepudiation). What
+        // Excel makes of one that a trusted authority gave could not be measured.
+        if (signer.Usage is { } usage && (usage & 0xC0) == 0)
+        {
+            findings.Add("The certificate is not meant for signing.");
+            return SignatureState.Untrusted;
+        }
+        var issuers = trust.Roots.Concat(trust.Others).Concat(others).ToList();
+        var waiting = new Stack<(SignerCertificate Certificate, int Between)>();
+        var seen = new HashSet<SignerCertificate>();
+        var tried = 0;
+        waiting.Push((signer, 0));
+        while (!signer.Unknown && waiting.TryPop(out var at))
+        {
+            if (trust.Roots.Any(r => r.Same(at.Certificate)))
+                return SignatureState.Valid;
+            foreach (var issuer in issuers)
+            {
+                // A file could bring certificates enough to keep a machine busy.
+                if (at.Between > 8 || tried > 200 || seen.Contains(issuer) || !issuer.Names(at.Certificate) || issuer.Unknown || !issuer.Covers(time))
+                    continue;
+                tried++;
+                if (!issuer.Gave(at.Certificate, at.Between))
+                    continue;
+                seen.Add(issuer);
+                waiting.Push((issuer, at.Between + 1));
+            }
+        }
+        findings.Add("Nobody who is trusted gave the certificate.");
+        return SignatureState.Untrusted;
+    }
+
+    /// <summary>What the signer said in the words of the kind of file, beside those of XAdES.</summary>
+    protected readonly record struct Words(string? Time = null, string? Comment = null, string? Text = null, byte[]? Picture = null, string? Line = null);
+
+    /// <param name="said">The elements of the signed objects.</param>
+    protected abstract Words Own(List<SignedElement> said);
+
+    /// <summary>Whether the signature is one of the file's macros alone.</summary>
+    protected virtual SignatureScope Scope => SignatureScope.Document;
+
+    /// <summary>What the signed objects tell of the signing.</summary>
+    PackageSignature Told(SignerCertificate? certificate, SignatureState state, List<string> findings)
+    {
+        var said = objects.SelectMany(o => o.All()).ToList();
+        var own = Own(said);
+        var commitment = Said("CommitmentTypeId") is null ? null : said.First(e => e.Name == "CommitmentTypeId");
+        var identifier = commitment?.Child("Identifier")?.Text.Trim();
+        var place = said.FirstOrDefault(e => e.Name is "SignatureProductionPlace" or "SignatureProductionPlaceV2");
+        return new PackageSignature
+        {
+            State = state, Part = Part, Findings = findings, Certificate = certificate, SignedParts = signed, Scope = Scope,
+            Time = When(Said("SigningTime") ?? own.Time), Comment = Filled(own.Comment), Text = Filled(own.Text), Picture = own.Picture ?? [],
+            Line = Guid.TryParse(own.Line, out var line) ? line : null,
+            Commitment = identifier == null ? SignatureCommitment.None : identifier[(identifier.LastIndexOf('#') + 1)..] switch
+            {
+                "ProofOfOrigin" => SignatureCommitment.CreatedAndApproved, "ProofOfApproval" => SignatureCommitment.Approved, "ProofOfCreation" => SignatureCommitment.Created,
+                _ => SignatureCommitment.Other,
+            },
+            CommitmentText = Filled(commitment?.Child("Description")?.Text) ?? identifier,
+            Role = Filled(Said("ClaimedRole")),
+            Place = Filled(string.Join(", ", place?.Elements.Select(e => e.Text.Trim()).Where(t => t.Length > 0) ?? [])),
+        };
+
+        // The elements of XAdES have the namespace of its version, those of the kind of file its own.
+        string? Said(string name) => said.FirstOrDefault(e => e.Name == name && e.Space.StartsWith("http://uri.etsi.org/", StringComparison.Ordinal))?.Text;
+
+        static string? Filled(string? text) => string.IsNullOrWhiteSpace(text) ? null : text;
+    }
+
+    /// <summary>A time as signatures write it: OpenDocument's have parts of seconds to the ninth digit, the older ones behind a comma.</summary>
+    static DateTimeOffset? When(string? text)
+    {
+        if (text?.Trim() is { Length: > 19 } precise && precise[19] is '.' or ',')
+        {
+            var end = 20;
+            while (end < precise.Length && char.IsAsciiDigit(precise[end]))
+                end++;
+            text = precise[..19] + "." + precise[20..Math.Min(end, 27)] + precise[end..];
+        }
+        return DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var when) ? when : null;
+    }
+
+    protected static IReadOnlyList<string>? Listed(SignedElement? form) =>
+        form?.Elements.FirstOrDefault(e => e.Name == "InclusiveNamespaces")?["PrefixList"] is { } list ? [.. list.Split(' ', 65, StringSplitOptions.RemoveEmptyEntries).Take(64).Select(p => p == "#default" ? "" : p)] : null;
+
+    /// <summary>The name of a digest its address stands for; null for one that is not known.</summary>
+    protected static string? Hash(string? method) => method switch
+    {
+        Dsig + "sha1" => "SHA1",
+        "http://www.w3.org/2001/04/xmlenc#sha256" => "SHA256",
+        "http://www.w3.org/2001/04/xmldsig-more#sha384" => "SHA384",
+        "http://www.w3.org/2001/04/xmlenc#sha512" => "SHA512",
+        _ => null,
+    };
+
+    /// <summary>The kind of key and the digest a signature's method stands for.</summary>
+    static (string Family, string Hash)? Method(string? method) => method switch
+    {
+        Dsig + "rsa-sha1" => ("rsa", "SHA1"),
+        "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256" => ("rsa", "SHA256"),
+        "http://www.w3.org/2001/04/xmldsig-more#rsa-sha384" => ("rsa", "SHA384"),
+        "http://www.w3.org/2001/04/xmldsig-more#rsa-sha512" => ("rsa", "SHA512"),
+        "http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha1" => ("ecdsa", "SHA1"),
+        "http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha256" => ("ecdsa", "SHA256"),
+        "http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha384" => ("ecdsa", "SHA384"),
+        "http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha512" => ("ecdsa", "SHA512"),
+        _ => null,
+    };
+
+    protected static byte[]? Bytes(string? text)
+    {
+        if (text == null)
+            return null;
+        try { return Convert.FromBase64String(text); }
+        catch (FormatException) { return null; }
+    }
+}
