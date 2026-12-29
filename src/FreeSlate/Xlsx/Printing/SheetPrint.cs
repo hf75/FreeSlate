@@ -23,7 +23,7 @@ namespace FreeSlate.Xlsx.Printing;
 /// before a page that shows something are (p-blankpages).</item>
 /// </list>
 /// </summary>
-sealed class SheetPrint : SheetDevice
+sealed partial class SheetPrint : SheetDevice
 {
     public PrintSettings Settings { get; }
     public PrintMetrics Metrics { get; }
@@ -33,8 +33,14 @@ sealed class SheetPrint : SheetDevice
     public int PageHeight { get; }
     public int Left { get; }
     public int Right { get; }
-    public int Top { get; }
-    public int Bottom { get; }
+    public int Top => TopAt(Scale);
+    public int Bottom => BottomAt(Scale);
+
+    readonly int top, bottom;
+
+    int TopAt(int scale) => AsSaid ? Edge(footer: false, scale) : top;
+
+    int BottomAt(int scale) => AsSaid ? Edge(footer: true, scale) : bottom;
 
     /// <summary>Whether the sheet's columns run from the right margin to the left.</summary>
     public bool FromRight { get; }
@@ -57,10 +63,14 @@ sealed class SheetPrint : SheetDevice
     readonly Dictionary<int, int> rows = [], columns = [];
     int lastRow;
 
+    /// <summary>How far inside the margins the cells begin, and what the frame around them takes of a page.</summary>
+    public int Inside => AsSaid ? 0 : 4;
+
     /// <param name="view">How the sheet is shown, where the pages are those of a window's page layout; null for the way the first window shows it, as it prints.</param>
     public SheetPrint(Worksheet sheet, bool ignorePrintAreas = false, SheetView? view = null)
         : base(sheet, view: view)
     {
+        (said, saidRows, saidColumns) = Said(sheet.Workbook.Said);
         Settings = PrintSettings.Read(sheet);
         if (ignorePrintAreas)
             Settings.Areas = [];
@@ -75,7 +85,7 @@ sealed class SheetPrint : SheetDevice
         if (Settings.Landscape)
             (w, h) = (h, w);
         (PageWidth, PageHeight) = (w, h);
-        (Left, Right, Top, Bottom) = (Paper.InchPixels(Settings.Left), Paper.InchPixels(Settings.Right), Paper.InchPixels(Settings.Top), Paper.InchPixels(Settings.Bottom));
+        (Left, Right, top, bottom) = (Paper.InchPixels(Settings.Left), Paper.InchPixels(Settings.Right), Paper.InchPixels(Settings.Top), Paper.InchPixels(Settings.Bottom));
         if (sheet.Kind == SheetKind.Chart)
         {
             // A chart sheet prints its chart on one page (see PagePainter.ChartSheet).
@@ -91,11 +101,13 @@ sealed class SheetPrint : SheetDevice
         }
         lastRow = ranges.Max(r => r.LastRow);
         if (Settings.FitToPage && (Settings.FitWidth > 0 || Settings.FitHeight > 0))
-            Scale = Fit(ranges);
+            Scale = AsSaid ? Fitted(ranges) : Fit(ranges);
         else
             Scale = Settings.Scale;
         Paginate(ranges, Scale, breaks: true, Pages);
-        if (Settings.Areas.Count == 0 && Settings.TitleRows == null && Settings.TitleColumns == null)
+        if (AsSaid)
+            Pages.RemoveAll(page => !Holds(page));
+        else if (Settings.Areas.Count == 0 && Settings.TitleRows == null && Settings.TitleColumns == null)
         {
             while (Pages.Count > 1 && !Shows(Pages[^1]))
                 Pages.RemoveAt(Pages.Count - 1);
@@ -106,6 +118,7 @@ sealed class SheetPrint : SheetDevice
     SheetPrint(Worksheet sheet, LiveNesting nesting)
         : base(sheet)
     {
+        (said, saidRows, saidColumns) = Said(sheet.Workbook.Said);
         Settings = PrintSettings.Read(sheet);
         // The page the picture is on says how its cells print.
         (Settings.BlackAndWhite, Settings.Draft, Settings.Errors) = (nesting.BlackAndWhite, false, "displayed");
@@ -124,9 +137,17 @@ sealed class SheetPrint : SheetDevice
     public IEnumerable<SheetNotes.Box> PrintedBoxes =>
         Settings.Notes == PrintedNotes.AsDisplayed && Sheet.Workbook.ObjectDisplay != ObjectDisplay.None && Boxes is { } boxes ? boxes.Boxes.Where(b => b is { Shown: true, Prints: true }) : [];
 
+    /// <summary>A column's width in printer pixels at a percentage.</summary>
+    int ColumnAt(int column, int scale) => saidColumns?.Size(column, scale) ?? PrintMetrics.Scaled(Column100(column), scale);
+
+    /// <summary>A row's height in printer pixels at a percentage.</summary>
+    int RowAt(int row, int scale) => saidRows?.Size(row, scale) ?? PrintMetrics.Scaled(Row100(row), scale);
+
     /// <summary>A column's width in printer pixels at 100 percent; none for a hidden column.</summary>
     public int Column100(int column)
     {
+        if (saidColumns != null)
+            return saidColumns.Size(column, 100);
         if (columns.TryGetValue(column, out var width))
             return width;
         return columns[column] = Metrics.Column(Pixels(column));
@@ -135,6 +156,8 @@ sealed class SheetPrint : SheetDevice
     /// <summary>A row's height in printer pixels at 100 percent; none for a hidden row.</summary>
     public int Row100(int row)
     {
+        if (saidRows != null)
+            return saidRows.Size(row, 100);
         if (rows.TryGetValue(row, out var height))
             return height;
         var line = Sheet.Cells.Row(row);
@@ -156,7 +179,7 @@ sealed class SheetPrint : SheetDevice
     /// </summary>
     public override string Text(int row, int column)
     {
-        var text = base.Text(row, column);
+        var text = AsSaid ? Sheet.Text(row, column, 100, said!.Pages.GetValueOrDefault(Sheet)?.Zeros != false) : base.Text(row, column);
         if (Settings.Errors is not ("blank" or "dash" or "NA") || text.Length == 0 || Sheet[row, column].Kind != ValueKind.Error)
             return text;
         return Settings.Errors switch
@@ -169,7 +192,38 @@ sealed class SheetPrint : SheetDevice
 
     public override double Percent => Scale;
 
-    public override int LineHeight(CellFont font) => PrintMetrics.Scaled(Line100(font), Scale);
+    public override int LineHeight(CellFont font) => AsSaid ? Line(font) is var (above, below) ? above + below : 0 : PrintMetrics.Scaled(Line100(font), Scale);
+
+    /// <summary>What a line of a font takes above and below its baseline where the sheet prints as its file says: no more than the font does.</summary>
+    (int Above, int Below) Line(CellFont font)
+    {
+        var (ascent, descent, _) = Vertical(Sheet.Workbook.Styles.Face(font).Data, FontPixels(font.Size));
+        return (ascent, descent);
+    }
+
+    public override (int Ascent, int Descent, int Leading) Vertical(FontData data, int pixels)
+    {
+        if (!AsSaid)
+            return base.Vertical(data, pixels);
+        var (ascent, descent) = SaidSizes.Letters(data);
+        var size = exact.GetValueOrDefault(pixels, pixels);
+        return ((int)Math.Round(ascent * size, MidpointRounding.AwayFromZero), (int)Math.Round(descent * size, MidpointRounding.AwayFromZero), 0);
+    }
+
+    /// <summary>The sizes of fonts whole pixels stand for, with what is beyond these.</summary>
+    readonly Dictionary<int, double> exact = [];
+
+    public override FontWidths Widths(string family, int kind, int pixels, bool bold, bool italic, int full = 0)
+    {
+        if (!AsSaid)
+            return base.Widths(family, kind, pixels, bold, italic, full);
+        var size = exact.GetValueOrDefault(pixels, pixels);
+        if (!saidWidths.TryGetValue((family, kind, size, bold, italic), out var widths))
+            saidWidths[(family, kind, size, bold, italic)] = widths = new(Sheet.Workbook.Faces.Font(family, kind, bold, italic).Data, size);
+        return widths;
+    }
+
+    readonly Dictionary<(string Family, int Kind, double Size, bool Bold, bool Italic), SaidWidths> saidWidths = [];
 
     int Line100(CellFont font)
     {
@@ -185,6 +239,15 @@ sealed class SheetPrint : SheetDevice
     public override (int Height, int Below, int Last) LineOf(IEnumerable<CellFont> fonts)
     {
         var (above, below, last) = (0, 0, 0);
+        if (AsSaid)
+        {
+            foreach (var font in fonts)
+            {
+                var (ascent, descent) = Line(font);
+                (above, below) = (Math.Max(above, ascent), Math.Max(below, descent));
+            }
+            return (above + below, below, below + RoomBelow);
+        }
         foreach (var font in fonts)
         {
             var data = Sheet.Workbook.Styles.Face(font).Data;
@@ -209,6 +272,8 @@ sealed class SheetPrint : SheetDevice
     /// </summary>
     public override (int Height, int Below, int Last) StackedLine(CellFont font)
     {
+        if (AsSaid)
+            return LineOf([font]);
         var data = Sheet.Workbook.Styles.Face(font).Data;
         var pixels = FontPixels(font.Size);
         var line = Scale == 100 ? Line100(font) : PrintMetrics.PrinterLine(data, pixels);
@@ -227,6 +292,8 @@ sealed class SheetPrint : SheetDevice
 
     public override int RowGap(int row)
     {
+        if (AsSaid)
+            return LineOf([Sheet.Workbook.Styles.DefaultFont]).Last;
         lowered.Clear();
         var gap = Metrics.Baseline(Below(row, lowered));
         foreach (var font in lowered)
@@ -237,9 +304,9 @@ sealed class SheetPrint : SheetDevice
         return PrintMetrics.ScaledBaseline(gap, Scale);
     }
 
-    public override int ColumnWidth(int column) => PrintMetrics.Scaled(Column100(column), Scale);
+    public override int ColumnWidth(int column) => ColumnAt(column, Scale);
 
-    public override int RowHeight(int row) => PrintMetrics.Scaled(Row100(row), Scale);
+    public override int RowHeight(int row) => RowAt(row, Scale);
 
     HeaderPictures? pictures;
 
@@ -247,7 +314,15 @@ sealed class SheetPrint : SheetDevice
     public HeaderPictures Pictures => pictures ??= HeaderPictures.Read(Sheet, Settings.HeaderFooterPictures, Settings.BlackAndWhite);
 
     /// <summary>The size in printer pixels of the default font at the sheet's scale.</summary>
-    public override int FontPixels(double points) => PrintMetrics.Scaled(PrintMetrics.PrinterSize(points), Scale);
+    public override int FontPixels(double points)
+    {
+        if (!AsSaid)
+            return PrintMetrics.Scaled(PrintMetrics.PrinterSize(points), Scale);
+        var size = points * Paper.Dpi / 72 * Scale / 100;
+        var pixels = Math.Max(1, (int)Math.Round(size, MidpointRounding.AwayFromZero));
+        exact.TryAdd(pixels, size);
+        return pixels;
+    }
 
     /// <summary>The widest digit of the default font at the scale, in printer pixels.</summary>
     public int Digit => DigitAt(Scale);
@@ -257,6 +332,8 @@ sealed class SheetPrint : SheetDevice
     {
         get
         {
+            if (AsSaid)
+                return IndentStep;
             var font = Sheet.Workbook.Styles.DefaultFont;
             return 3 * Widths(FontName, font.Family, PrintMetrics.PrinterSize(font.Size), false, false).Width(' ');
         }
@@ -268,14 +345,23 @@ sealed class SheetPrint : SheetDevice
         return Math.Max(1, Widths(FontName, font.Family, PrintMetrics.Scaled(PrintMetrics.PrinterSize(font.Size), scale), font.Bold, font.Italic).DigitWidth);
     }
 
+    /// <summary>A step of an indent is 10 points in a file of OpenDocument, whose own indents are part of the room around the text.</summary>
+    public override int IndentStep => AsSaid ? around.Known ? 0 : OfPoints(10) : base.IndentStep;
+
     /// <summary>The room at both sides of a cell's text: 4 pixels and a quarter of the default font's widest digit, rounded up.</summary>
-    public int Padding => 4 + (Digit + 3) / 4;
+    public int Padding => AsSaid ? OfPoints((around.Room.Left + around.Room.Right) / 2) : 4 + (Digit + 3) / 4;
+
+    /// <summary>The same at 100 percent for a cell of a font.</summary>
+    int PaddingOf(FontWidths widths) => AsSaid ? (int)Math.Round(SaidSizes.Margin * Paper.Dpi / 72) : 4 + (widths.DigitWidth + 3) / 4;
 
     /// <summary>The headings' column of row numbers at a scale: three digits or as many as the last row has, and the room at both sides.</summary>
     int HeadingWidthAt(int scale)
     {
         if (!Settings.Headings)
             return 0;
+        // A centimeter wide, and as high as a row usually is.
+        if (AsSaid)
+            return (int)Math.Round(SaidLines.Hundredths(28.35, scale) * Paper.Dpi / 2540);
         var digit = DigitAt(scale);
         var digits = Math.Max(3, (lastRow + 1).ToString(System.Globalization.CultureInfo.InvariantCulture).Length);
         return digits * digit + 2 * (4 + (digit + 3) / 4);
@@ -286,6 +372,8 @@ sealed class SheetPrint : SheetDevice
     {
         if (!Settings.Headings)
             return 0;
+        if (AsSaid)
+            return (int)Math.Round(SaidLines.Hundredths(12.8, scale) * Paper.Dpi / 2540);
         var font = Sheet.Workbook.Styles.DefaultFont;
         return PrintMetrics.PrinterLine(Sheet.Workbook.Faces.Font(FontName, font.Family, font.Bold, font.Italic).Data, PrintMetrics.Scaled(PrintMetrics.PrinterSize(font.Size), scale));
     }
@@ -302,7 +390,7 @@ sealed class SheetPrint : SheetDevice
     {
         if (Settings.Areas.Count > 0)
             return Settings.Areas;
-        return WithDrawings(Printed(Sheet) is { } cells ? Overflowed(cells) : null) is { } range ? [range] : [];
+        return WithDrawings((AsSaid ? Held() : Printed(Sheet)) is { } cells ? Overflowed(cells) : null) is { } range ? [range] : [];
     }
 
     /// <summary>
@@ -338,23 +426,25 @@ sealed class SheetPrint : SheetDevice
         return new RangeRef(range.Row, range.Column, range.LastRow, last);
     }
 
-    /// <summary>The last column the last text of a row flows into; -1 where the row's last value is none that flows.</summary>
-    int Reach(int r)
+    /// <summary>The last column the last text of a row flows into, or the last one before a column; -1 where the row's last value is none that flows.</summary>
+    int Reach(int r, int before = Grid.Columns)
     {
         if (Sheet.Cells.Row(r) is not { Count: > 0 } row)
             return -1;
         var k = row.Count - 1;
-        while (k >= 0 && row.Cells[k].Kind == ValueKind.Empty)
+        while (k >= 0 && (row.Cells[k].Kind == ValueKind.Empty || row.Cells[k].Column >= before))
             k--;
-        if (k < 0 || row.Cells[k].Kind != ValueKind.Text)
+        if (k < 0)
             return -1;
         var styles = Sheet.Workbook.Styles;
         var column = row.Cells[k].Column;
         var format = Style(r, column);
         var alignment = format.Alignment;
+        if (row.Cells[k].Kind != ValueKind.Text)
+            return -1;
         if (alignment.TextRotation is > 0 and < 180 and not 90)
             return Slanted(r, column, format);
-        if (alignment.WrapText || alignment.ShrinkToFit || alignment.TextRotation != 0
+        if (alignment.WrapText || alignment.ShrinkToFit && !AsSaid || alignment.TextRotation != 0 || BreaksLines(Sheet.Workbook, alignment, Sheet[r, column].Text)
             || alignment.Horizontal is not (HorizontalAlignment.General or HorizontalAlignment.Left or HorizontalAlignment.Center)
             || alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed
             || Sheet.MergedRanges.Any(m => m.Contains(r, column)))
@@ -362,8 +452,10 @@ sealed class SheetPrint : SheetDevice
         var font = format.Font;
         var widths = Widths(PrintMetrics.FamilyOf(font, styles), font.Family, PrintMetrics.PrinterSize(font.Size), font.Bold, font.Italic);
         var width = WidthOf(Sheet.Text(r, column, 100), font, widths) + widths.Lean;
-        var padding = 4 + (widths.DigitWidth + 3) / 4;
         var edge = Column100(column);
+        if (AsSaid)
+            return Flows(width, font.Size, edge, column);
+        var padding = PaddingOf(widths);
         var end = alignment.Horizontal == HorizontalAlignment.Center ? (edge - width) / 2 + 4 + width : padding + width;
         var c = column;
         while (end > edge - padding && c + 1 < Grid.Columns)
@@ -411,7 +503,21 @@ sealed class SheetPrint : SheetDevice
         var wraps = alignment.WrapText || alignment.Horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed
             || alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed;
         var edge = Column100(column);
-        var end = SheetPainter.SlantedEnd(new TextSpan(Sheet.Text(row, column, 100), widths, widths.Lean), alignment, wraps, Line100(font), edge, Row100(row), 4 + (widths.DigitWidth + 3) / 4, TurnedIndentStep);
+        if (AsSaid)
+        {
+            // A text that goes with the edge of its cell it leans away from to the right has the next column printed, however short it is,
+            // unless it wraps or is aligned to the right (measured with LibreOffice).
+            var room = said!.Rooms.GetValueOrDefault(Sheet.FormatIndex(row, column), SaidRoom.Usual);
+            if (wraps || alignment.Horizontal == HorizontalAlignment.Right || room.Edge != (alignment.Degrees > 0 ? SaidEdge.Bottom : SaidEdge.Top))
+                return column;
+            var (_, x, _, wide, _) = SheetPainter.TurnedBox([new TextSpan(Sheet.Text(row, column, 100), widths, widths.Lean)], Line100(font), alignment, room,
+                Paper.Dpi / 72.0, false, false, edge, Row100(row));
+            do
+                edge += Column100(++column);
+            while (x + wide > edge && column + 1 < Grid.Columns);
+            return column;
+        }
+        var end = SheetPainter.SlantedEnd(new TextSpan(Sheet.Text(row, column, 100), widths, widths.Lean), alignment, wraps, Line100(font), edge, Row100(row), PaddingOf(widths), TurnedIndentStep);
         while (end > edge && column + 1 < Grid.Columns)
             edge += Column100(++column);
         return column;
@@ -506,11 +612,17 @@ sealed class SheetPrint : SheetDevice
     /// <summary>The rows or columns that begin a page whatever room the one before has.</summary>
     List<int> Breaks(bool rows) => rows && Pivots is { Breaks.Count: > 0 } pivots ? [.. ByHand(rows).Union(pivots.Breaks).Order()] : ByHand(rows);
 
+    /// <summary>What rows, or columns, count for where pages end at a scale, and how much of it a page has room for.</summary>
+    (Func<int, int> Size, int Room) Measures(bool rows, int scale) =>
+        AsSaid ? ((rows ? saidRows : saidColumns)!.Twips, SaidRoomFor(rows, scale))
+        : rows ? (r => RowAt(r, scale), PageHeight - TopAt(scale) - BottomAt(scale) - 2 * Inside - HeadingHeightAt(scale))
+        : (c => ColumnAt(c, scale), PageWidth - Left - Right - 2 * Inside - HeadingWidthAt(scale));
+
     void Paginate(List<RangeRef> ranges, int scale, bool breaks, List<PrintPage> pages)
     {
         List<int> rowBreaks = breaks ? Breaks(rows: true) : [], columnBreaks = breaks ? Breaks(rows: false) : [];
-        var width = PageWidth - Left - Right - 8 - HeadingWidthAt(scale);
-        var height = PageHeight - Top - Bottom - 8 - HeadingHeightAt(scale);
+        var (height, tall) = Measures(rows: true, scale);
+        var (width, wide) = Measures(rows: false, scale);
         for (var area = 0; area < ranges.Count; area++)
         {
             var range = ranges[area];
@@ -519,8 +631,8 @@ sealed class SheetPrint : SheetDevice
             var columnSpan = (range.Column, range.IsWholeRows ? Math.Min(range.LastColumn, Last(rows: false)) : range.LastColumn);
             if (rowSpan.Item2 < rowSpan.Item1 || columnSpan.Item2 < columnSpan.Item1)
                 continue;
-            var down = Split(rowSpan, r => PrintMetrics.Scaled(Row100(r), scale), height, rowBreaks, Settings.TitleRows);
-            var across = Split(columnSpan, c => PrintMetrics.Scaled(Column100(c), scale), width, columnBreaks, Settings.TitleColumns);
+            var down = Split(rowSpan, height, tall, rowBreaks, Settings.TitleRows);
+            var across = Split(columnSpan, width, wide, columnBreaks, Settings.TitleColumns);
             if (Settings.OverThenDown)
             {
                 foreach (var rowsOfPage in down)
@@ -539,7 +651,7 @@ sealed class SheetPrint : SheetDevice
     /// <summary>The last row or column of the sheet that prints something, for a print area of whole columns or rows.</summary>
     int Last(bool rows)
     {
-        var printed = WithDrawings(Printed(Sheet));
+        var printed = WithDrawings(AsSaid ? Held() : Printed(Sheet));
         return printed == null ? -1 : rows ? printed.Value.LastRow : printed.Value.LastColumn;
     }
 
@@ -585,17 +697,16 @@ sealed class SheetPrint : SheetDevice
     /// <summary>The largest whole percentage up to the sheet's own at which rows (or columns) fit on one page, with the titles it repeats; 10 at the least.</summary>
     public int ScaleFor(bool rows, int first, int last)
     {
-        Func<int, int> size = rows ? Row100 : Column100;
         for (var scale = Scale; scale > 10; scale--)
         {
-            var room = rows ? PageHeight - Top - Bottom - 8 - HeadingHeightAt(scale) : PageWidth - Left - Right - 8 - HeadingWidthAt(scale);
+            var (size, room) = Measures(rows, scale);
             if ((rows ? Settings.TitleRows : Settings.TitleColumns) is { } titles && first > titles.Last)
             {
                 for (var line = titles.First; line <= titles.Last; line++)
-                    room -= PrintMetrics.Scaled(size(line), scale);
+                    room -= size(line);
             }
             for (var line = first; line <= last && room >= 0; line++)
-                room -= PrintMetrics.Scaled(size(line), scale);
+                room -= size(line);
             if (room >= 0)
                 return scale;
         }
@@ -603,12 +714,12 @@ sealed class SheetPrint : SheetDevice
     }
 
     /// <summary>The rows (or columns) of page after page from the sheet's first to its last one, as the page layout shows them: whatever it prints.</summary>
-    public IEnumerable<Span> Strips(bool rows) => rows
-        ? Cut((0, Grid.Rows - 1), r => PrintMetrics.Scaled(Row100(r), Scale), PageHeight - Top - Bottom - 8 - HeadingHeight, Breaks(rows), Settings.TitleRows)
-        : Cut((0, Grid.Columns - 1), c => PrintMetrics.Scaled(Column100(c), Scale), PageWidth - Left - Right - 8 - HeadingWidth, Breaks(rows), Settings.TitleColumns);
+    public IEnumerable<Span> Strips(bool rows) => Measures(rows, Scale) is var (size, room) && rows
+        ? Cut((0, Grid.Rows - 1), size, room, Breaks(rows), Settings.TitleRows)
+        : Cut((0, Grid.Columns - 1), size, room, Breaks(rows), Settings.TitleColumns);
 
     /// <summary>The last row and column that would print without a print area; -1 for a sheet without any.</summary>
-    public (int Row, int Column) LastUsed => WithDrawings(Printed(Sheet) is { } cells ? Overflowed(cells) : null) is { } used ? (used.LastRow, used.LastColumn) : (-1, -1);
+    public (int Row, int Column) LastUsed => WithDrawings((AsSaid ? Held() : Printed(Sheet)) is { } cells ? Overflowed(cells) : null) is { } used ? (used.LastRow, used.LastColumn) : (-1, -1);
 }
 
 /// <summary>A run of rows or of columns on a page, from First to Last; with the print titles before it where it has them.</summary>

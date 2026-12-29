@@ -43,12 +43,21 @@ sealed partial class OdsReader
 
     void Complete(Workbook book)
     {
+        if (!ByExcel && !Ours)
+        {
+            onPaper.StandIns = styles.StandIns;
+            onPaper.Dates = styles.Dates;
+            onPaper.Width(OtherStandard, 64);
+            book.Said = onPaper;
+        }
         for (var i = 0; i < sheets.Count && i < book.Sheets.Count; i++)
         {
             var (from, sheet) = (sheets[i], book.Sheets[i]);
             sheet.Origin = OdsOrigin.Of(table = from.Table);
             if (from.Follows)
                 Fitting.Follow(sheet);
+            if (book.Said != null)
+                onPaper.Rows[sheet] = (Counted(from), Followers(from));
             Validations(from, sheet);
             if (from.ConditionalFormats is { } formats)
                 Conditions(from, sheet, formats);
@@ -82,7 +91,19 @@ sealed partial class OdsReader
         Try(() => History(book));
         for (var i = 0; i < sheets.Count && i < book.Sheets.Count; i++)
             Trace(sheets[i], book.Sheets[i]);
+        // A program that does not calculate leaves the values out, or says 0 of all.
+        var uncounted = book.Said != null && counted > 1 && zeros == counted;
+        if (uncounted || valueless && book.Said != null)
+            book.Calculator.Fill(uncounted);
+        book.Calculator.Trust();
+        onPaper.Revision = book.Revision;
     }
+
+    /// <summary>Whether the file has a formula it gives no value of.</summary>
+    bool valueless;
+
+    /// <summary>How many formulas the file has, and of how many it says that they give 0.</summary>
+    int counted, zeros;
 
     /// <summary>Takes a step the file asks for where the workbook takes it: what it refuses is left out, as Excel leaves it out.</summary>
     static void Try(Action step)

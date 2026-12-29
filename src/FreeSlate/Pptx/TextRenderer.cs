@@ -231,7 +231,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         // placeholders 0 wide; text boxes and shapes 0 wide, and placeholders 1 pt wide, wrap every character).
         var wraps = Body("wrap") != "none" && !(boxWidth == 0 && Placeholders.Ph(chain.Shapes[0].Element) != null);
         // Excel lays all text of its shapes out on the font's own advances (TextStyle.Unrounded), in lines as high as the fonts say.
-        natural = slide.Presentation.Excel;
+        natural = slide.Presentation.Excel && !OpenDocument;
         unrounded = natural || OpenDocument;
         // Vertical text (catalog: text.vertical); the insets stay with the shape's sides. A shape that grows to it grows
         // across its lines, as wide as the text's height turned and its left and right insets (measured with PowerPoint

@@ -224,10 +224,12 @@ sealed partial class OdfMerge
         {
             if (first.Sheets[i].HasCells != second.Sheets[i].HasCells || !first.Sheets[i].HasCells)
                 continue;
+            // What a formula nobody has calculated yet comes to is found when the file is opened.
+            var open = second.Sheets[i].FilledCells().Where(c => c.HasFormula && c.Value.Kind == ValueKind.Empty).Select(c => c.Cell).ToHashSet();
             using var others = second.Sheets[i].FilledCells().Where(c => Shows(c.Value)).GetEnumerator();
             foreach (var cell in first.Sheets[i].FilledCells())
             {
-                if (Shows(cell.Value) && !(others.MoveNext() && others.Current is var other && other.Cell == cell.Cell && Alike(cell.Value, other.Value)))
+                if (Shows(cell.Value) && !open.Contains(cell.Cell) && !(others.MoveNext() && others.Current is var other && other.Cell == cell.Cell && Alike(cell.Value, other.Value)))
                     return false;
             }
             if (others.MoveNext())

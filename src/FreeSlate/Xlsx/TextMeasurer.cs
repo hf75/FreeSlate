@@ -19,11 +19,24 @@ public abstract class FontWidths
     /// <summary>The width of a text: the sum of its characters' widths.</summary>
     public int Width(ReadOnlySpan<char> text)
     {
+        if (IsExact)
+        {
+            var exact = 0.0;
+            foreach (var rune in text.EnumerateRunes())
+                exact += Exact(rune.Value);
+            return (int)Math.Round(exact, MidpointRounding.AwayFromZero);
+        }
         var width = 0;
         foreach (var rune in text.EnumerateRunes())
             width += Width(rune.Value);
         return width;
     }
+
+    /// <summary>Whether the characters stand where their own widths put them, not each a whole number of pixels behind the other.</summary>
+    internal virtual bool IsExact => false;
+
+    /// <summary>The width of a character with what is beyond whole pixels.</summary>
+    internal virtual double Exact(int character) => Width(character);
 
     /// <summary>
     /// The pixels a text takes beyond the sum of its characters, as the system says it of the font: one where it makes

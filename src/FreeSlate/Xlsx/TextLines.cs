@@ -8,10 +8,13 @@ readonly record struct TextSpan(string Text, FontWidths Widths, int Lean, int[]?
 {
     public int Width => Advances?.Sum() ?? Widths.Width(Text);
 
+    /// <summary>The widths of its characters one by one, where they are not simply those of the font's characters.</summary>
+    public int[]? Own => Advances ?? (Widths as Printing.SaidWidths)?.Each(Text);
+
     /// <summary>How wide each of some of its characters is.</summary>
     public int[] WidthsOf(int start, int length)
     {
-        if (Advances is { } own)
+        if (Own is { } own)
             return own[start..(start + length)];
         var widths = new int[length];
         for (var k = 0; k < length; k++)
@@ -63,12 +66,13 @@ static class TextLines
         for (var r = 0; r < laid.Count; r++)
         {
             var text = laid[r].Text;
+            var own = laid[r].Own;
             for (var k = 0; k < text.Length; k++)
             {
                 var c = text[k];
                 if (c == '\r')
                     continue;
-                var width = c == '\n' ? 0 : laid[r].Advances is { } own ? own[k]
+                var width = c == '\n' ? 0 : own != null ? own[k]
                     : char.IsHighSurrogate(c) && k + 1 < text.Length ? laid[r].Widths.Width(char.ConvertToUtf32(c, text[k + 1]))
                     : char.IsLowSurrogate(c) ? 0 : laid[r].Widths.Width(c);
                 chars.Add((c, r, k, width));

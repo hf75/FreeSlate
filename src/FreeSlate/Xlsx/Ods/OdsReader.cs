@@ -19,7 +19,7 @@ sealed partial class OdsReader
 
     readonly OdfPackage package;
     readonly BookFonts fonts;
-    readonly OdsStyles styles = new();
+    readonly OdsStyles styles;
     readonly XlsxStyles xlsx = new();
     readonly OdsCellFormats formats;
     readonly XlsxStrings strings = new();
@@ -41,8 +41,9 @@ sealed partial class OdsReader
     OdsReader(OdfPackage package, BookFonts fonts)
     {
         (this.package, this.fonts) = (package, fonts);
+        styles = new() { ByFamily = !ByExcel, ByOthers = !ByExcel && !Ours };
         labels = new OdsLabels(sheets);
-        formats = new OdsCellFormats(styles, xlsx);
+        formats = new OdsCellFormats(styles, xlsx) { Sizes = ByExcel || Ours ? null : onPaper };
     }
 
     /// <summary>The bytes of the workbook package the spreadsheet becomes: its cells, columns and rows; what more there is <see cref="Complete"/> adds.</summary>
@@ -348,6 +349,7 @@ sealed partial class OdsReader
             StyleName = reader.GetAttribute("style-name", OdsNs.Table),
             Protected = reader.GetAttribute("protected", OdsNs.Table) == "true",
             PrintRanges = reader.GetAttribute("print-ranges", OdsNs.Table),
+            Prints = reader.GetAttribute("print", OdsNs.Table) != "false",
             Table = place,
         };
         var tableStyle = styles.Find(sheet.StyleName, "table");

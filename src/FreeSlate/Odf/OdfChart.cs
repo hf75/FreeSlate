@@ -77,7 +77,10 @@ sealed class OdfChart
         whole = Said(chart, "chart").With(plot.Attribute(H + "style-name") is { } named && styles.Find("chart", named.Value) is { } style ? style.Element.Elements(OdfNs.Style + "chart-properties").FirstOrDefault() : null);
         axes = [.. plot.Elements(H + "axis")];
         foreach (var root in document.Roots)
+        {
+            formats.ByOthers = Quiet;
             formats.Read(root, content: true);
+        }
     }
 
     /// <summary>

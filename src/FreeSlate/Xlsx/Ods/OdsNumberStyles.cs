@@ -16,6 +16,9 @@ namespace FreeSlate.Xlsx.Ods;
 sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, bool told = false)
 {
     readonly Dictionary<string, (string Name, string Type)> known = new(StringComparer.Ordinal);
+
+    /// <summary>The codes of dates in the order of the reader's language, where the workbook was read from a file that has such ones.</summary>
+    public HashSet<string>? OfReader { get; init; }
     int count;
 
     /// <summary>The name of the data style of a format, and the type values shown by it have (float, percentage, currency, date, time).</summary>
@@ -27,7 +30,7 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, 
         {
             // Codes that differ only in what a data style cannot say are one.
             var piece = Markup.Piece();
-            var type = new OdsNumberStyles(piece, culture, styles).Write("N@", format);
+            var type = new OdsNumberStyles(piece, culture, styles) { OfReader = OfReader }.Write("N@", format);
             var said = Encoding.UTF8.GetString(piece.Written);
             var called = OdsTold.Called("N", said);
             if (known.Values.All(k => k.Name != called))
@@ -51,6 +54,11 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, 
                 output.Start("number:" + part).Attr("number:style", "long").End();
             }
             output.End();
+            return "date";
+        }
+        if (OfReader?.Contains(format.Code) == true)
+        {
+            Section(name, "date-style", format.NumberSections[0], [], automatic: true);
             return "date";
         }
         var numbers = format.NumberSections.Select(Shown).ToList();
@@ -133,9 +141,11 @@ sealed class OdsNumberStyles(Markup output, Culture culture, Stylesheet styles, 
         _ => "float",
     };
 
-    void Section(string name, string kind, FormatSection section, List<(string Condition, string Style)> maps)
+    void Section(string name, string kind, FormatSection section, List<(string Condition, string Style)> maps, bool automatic = false)
     {
         output.Start("number:" + kind).Attr("style:name", name);
+        if (automatic)
+            output.Attr("number:automatic-order", "true");
         var language = section.Language & 0xFFFF;
         if (language != 0 && OdsLanguages.Name(language) is { } spoken)
             output.Attr("number:language", spoken.Language).Attr("number:country", spoken.Country);

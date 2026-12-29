@@ -132,7 +132,7 @@ public sealed class ChartGroup
         : IsScatter && AxisIds.Count > 0 && AxisIds[0] == axis.Id ? Series[0].CategoryFormats.GetValueOrDefault(0) ?? Series[0].CategoryFormatCode : Series[0].FormatAt(0);
 
     /// <summary>Which of the kinds lies beneath which.</summary>
-    internal int Layer => IsPie ? 0 : IsArea ? 1 : IsBar ? 2 : IsRadar ? 4 : IsScatter ? 5 : 3;
+    internal int Layer => IsPie ? 0 : IsArea || IsFilledRadar ? 1 : IsBar ? 2 : IsRadar ? 4 : IsScatter ? 5 : 3;
 
     /// <summary>A radar chart of filled polygons (c:radarStyle val="filled").</summary>
     public bool IsFilledRadar => IsRadar && ChartModel.Val(Element, "radarStyle") == "filled";

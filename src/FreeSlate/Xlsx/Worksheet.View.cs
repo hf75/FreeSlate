@@ -80,8 +80,7 @@ public sealed partial class Worksheet
     /// </summary>
     internal (int Characters, bool Default) ToldWidth(int column)
     {
-        var font = Workbook.Styles.DefaultFont;
-        var digit = Workbook.TextMeasurer.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;
+        var digit = Workbook.DefaultDigit;
         var pixels = ColumnPixels(column);
         // Excel shows a width in hundredths of characters: the margin and the digits, a narrow column in parts of a digit
         // and its margin.
@@ -94,8 +93,7 @@ public sealed partial class Worksheet
     /// <summary>The pixels of a column the sheet says nothing of.</summary>
     internal int DefaultPixels()
     {
-        var font = Workbook.Styles.DefaultFont;
-        var digit = Workbook.TextMeasurer.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;
+        var digit = Workbook.DefaultDigit;
         LoadColumns();
         return double.IsNaN(defaultWidth)
             ? BasePixels(baseWidth ?? Workbook.Culture.Words.ColumnDigits, digit)

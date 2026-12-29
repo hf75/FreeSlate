@@ -25,7 +25,8 @@ sealed class XlsxStyles
     public string NormalName { get; set; } = "Normal";
 
     /// <summary>The cell format of a cell format's parts, written once: its index.</summary>
-    public int Format(string numberFormat, string font, string fill, string border, string? alignment, string? protection, bool quotePrefix = false)
+    /// <param name="twin">Which of several formats that say the same it is: they stand in the file one by one.</param>
+    public int Format(string numberFormat, string font, string fill, string border, string? alignment, string? protection, bool quotePrefix = false, int twin = 0)
     {
         var numberId = NumberFormatId(numberFormat);
         var fontId = Id(fonts, fontIds, font);
@@ -49,6 +50,7 @@ sealed class XlsxStyles
             xf.Append(" applyAlignment=\"1\"");
         if (protection != null)
             xf.Append(" applyProtection=\"1\"");
+        xf.Append(' ', twin);
         if (alignment == null && protection == null)
             xf.Append("/>");
         else

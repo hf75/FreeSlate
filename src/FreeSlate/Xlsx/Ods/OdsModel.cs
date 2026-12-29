@@ -31,6 +31,9 @@ sealed class OdsSheet(string name)
     /// <summary>The ranges that print (table:print-ranges), as the file lists them.</summary>
     public string? PrintRanges { get; init; }
 
+    /// <summary>Whether the table prints where it names no ranges (table:print).</summary>
+    public bool Prints { get; init; } = true;
+
     /// <summary>The cells that arrows lead to or a circle is around, with what the file says of them.</summary>
     public List<(int Row, int Column, XElement Marks)> Traced { get; } = [];
 

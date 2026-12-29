@@ -309,21 +309,21 @@ abstract partial class SheetPainter
     internal static TextItem Text(string text, double x, double baseline, FontWidths widths, ResolvedFont font, int pixels, double point, RgbColor color, bool bold, bool italic)
     {
         var positions = new double[text.Length + 1];
-        var advance = 0;
+        var advance = 0.0;
         for (var i = 0; i < text.Length; i++)
         {
             positions[i] = advance * point;
             if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
             {
                 positions[i + 1] = advance * point;
-                advance += widths.Width(char.ConvertToUtf32(text[i], text[i + 1]));
+                advance += widths.Exact(char.ConvertToUtf32(text[i], text[i + 1]));
                 i++;
                 continue;
             }
-            advance += widths.Width(text[i]);
+            advance += widths.Exact(text[i]);
         }
         positions[text.Length] = advance * point;
-        return new TextItem(text, x * point, positions, baseline * point, font.Data, pixels * point, color)
+        return new TextItem(text, x * point, positions, baseline * point, font.Data, (widths as Printing.SaidWidths)?.Size * point ?? pixels * point, color)
         {
             Bold = bold,
             Italic = italic,

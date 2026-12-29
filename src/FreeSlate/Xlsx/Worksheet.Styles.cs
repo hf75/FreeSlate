@@ -257,7 +257,7 @@ public sealed partial class Worksheet
     /// <summary>The pixels of a column's width, for a hidden column of the width it has when it is shown.</summary>
     internal int OwnPixels(int column)
     {
-        var digit = Workbook.TextMeasurer.Font(Workbook.Styles.DefaultFont.Name, Workbook.Styles.DefaultFont.Size, Workbook.Styles.DefaultFont.Bold, Workbook.Styles.DefaultFont.Italic).DigitWidth;
+        var digit = Workbook.DefaultDigit;
         var run = Column(column);
         var width = run is { HasWidth: true } ? run.Value.Width : defaultWidth;
         if (double.IsNaN(width))
@@ -337,6 +337,8 @@ public sealed partial class Worksheet
             return ShownText.Cut(value.Text);
         // The heads and totals of a table are bold by its style.
         var look = StyledTables.IsEmpty ? style.Font : StyledTables.ApplyFont(row, column, style).Font;
+        if (Workbook.Said is { } said)
+            return said.Text(this, format, value, row, column, style, look);
         var font = Workbook.TextMeasurer.Shown(look.Name, look.Size, look.Bold, look.Italic, zoom, look.Family);
         var alignment = style.Alignment;
         var indent = Indent(alignment, zoom);

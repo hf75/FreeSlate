@@ -119,6 +119,13 @@ abstract class SheetDevice
     /// <summary>How far a step of an indent moves a turned text.</summary>
     public virtual int TurnedIndentStep => IndentStep;
 
+    /// <summary>
+    /// Whether the line feeds of a cell's text end lines though the cell does not wrap: in files of OpenDocument that neither Excel
+    /// nor this engine wrote, where each paragraph of a cell has a line of its own, cut off at the cell's edges (measured with LibreOffice).
+    /// </summary>
+    public static bool BreaksLines(Workbook book, CellAlignment alignment, string text) =>
+        book.Said != null && alignment.Horizontal != HorizontalAlignment.Fill && alignment.TextRotation != 255 && text.AsSpan().ContainsAny('\n', '\r');
+
     /// <summary>The text a cell shows, fitted to its column as it is drawn.</summary>
     public virtual string Text(int row, int column) => Sheet.Text(row, column, 100);
 
@@ -133,6 +140,9 @@ abstract class SheetDevice
 
     /// <summary>The height in pixels of the screen at 100 percent of a row that has none of its own: what its cells need.</summary>
     protected int Fitted(int row) => fitting.Row(row);
+
+    /// <summary>What says how high rows are that follow what they hold.</summary>
+    protected Fitting Fits => fitting;
 
     /// <summary>How far a row's cells reach below their baseline in pixels of the screen at 100 percent; and the fonts of lowered letters in texts of several.</summary>
     protected int Below(int row, List<CellFont>? lowered = null) => fitting.Below(row, lowered);

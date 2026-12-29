@@ -94,8 +94,7 @@ sealed partial class BookWriter
         /// <summary>The width a new sheet's columns have in the program's language, in 256ths of a digit.</summary>
         int UsualWidth()
         {
-            var font = sheet.Workbook.Styles.DefaultFont;
-            var digit = sheet.Workbook.TextMeasurer.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;
+            var digit = sheet.Workbook.DefaultDigit;
             return (int)(Xlsx.Worksheet.BasePixels(sheet.Workbook.Culture.Words.ColumnDigits, digit) * 256L / digit);
         }
 

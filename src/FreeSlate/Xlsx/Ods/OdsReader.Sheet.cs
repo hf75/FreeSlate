@@ -22,9 +22,6 @@ sealed partial class OdsReader
         public readonly byte[] Level = new byte[Grid.Columns];
         public readonly string?[] Style = new string?[Grid.Columns];
 
-        /// <summary>The width of the columns the file does not give, in pixels: 10 characters of the default font and the padding.</summary>
-        public int StandardPixels;
-
         /// <summary>The width of columns without one of their own (defaultColWidth) where the file's last columns give one; 0 for the standard.</summary>
         public int DefaultPixels;
 
@@ -207,7 +204,11 @@ sealed partial class OdsReader
                             continue;
                         // A date, time or percentage in the general format takes Excel's format of its kind (measured: m/d/yyyy, h:mm AM/PM, 0.00%).
                         if (content != null && cell.ValueType is "date" or "time" or "percentage" && xlsx.General(format))
+                        {
+                            var room = onPaper.Rooms.GetValueOrDefault(format, Printing.SaidRoom.Usual);
                             format = xlsx.WithNumberFormat(format, cell.ValueType switch { "date" => "m/d/yyyy", "time" => "h:mm AM/PM", _ => "0.00%" });
+                            onPaper.Rooms.TryAdd(format, room);
+                        }
                         if (++cellsWritten > MaxCells)
                             throw new InvalidDataException("The file has more cells than the engine reads.");
                         var reference = CellRef.ColumnName(c) + (r + 1).ToString(CultureInfo.InvariantCulture);
@@ -371,13 +372,18 @@ sealed partial class OdsReader
     /// on to the grid's last column it writes the first so and the others as the default width (defaultColWidth) where
     /// they have no format of their own, else as one col without customWidth (measured with files Excel saved: B to
     /// XFD of the default style are B and the default width, S to XFD of another style S and T:XFD). Columns the file
-    /// does not give are 10 characters of the default font wide (baseColWidth 10).
+    /// does not give are 10 characters of the default font wide (baseColWidth 10), in files of other programs as wide as
+    /// LibreOffice's.
     /// </summary>
     ColumnInfo Columns(OdsSheet sheet, SheetLayout layout)
     {
         var info = new ColumnInfo();
-        var standard = (int)Math.Truncate(((256 * 10 + Math.Truncate(128.0 / layout.Digit)) / 256) * layout.Digit) + 5;
-        info.StandardPixels = standard;
+        var usual = !ByExcel && !Ours;
+        var standard = usual ? OtherStandard : (int)Math.Truncate(((256 * 10 + Math.Truncate(128.0 / layout.Digit)) / 256) * layout.Digit) + 5;
+        if (usual)
+        {
+            info.DefaultPixels = standard;
+        }
         Array.Fill(info.Pixels, standard);
         foreach (var column in sheet.Columns)
         {
@@ -385,6 +391,8 @@ sealed partial class OdsReader
             var properties = style == null ? null : styles.Resolved(style, "column");
             var pixels = properties?.GetValueOrDefault("style:column-width") is { } width && OdsUnits.Points(width) is { } points
                 ? (int)Math.Round(points * 96 / 72, MidpointRounding.AwayFromZero) : standard;
+            if (pixels != standard)
+                onPaper.Width(pixels, OdsUnits.Points(properties!["style:column-width"])!.Value);
             var format = column.DefaultCellStyle != null ? formats.Of(column.DefaultCellStyle) : 0;
             var cellStyle = column.DefaultCellStyle;
             var hidden = column.Visibility is "collapse" or "filter";
@@ -407,7 +415,7 @@ sealed partial class OdsReader
                 if (format != 0 || hidden || level > 0)
                     Add(column.First + 1, last, Shape(pixels, format, hidden, level, custom: false, layout));
                 else
-                    info.DefaultPixels = pixels == standard ? 0 : pixels;
+                    info.DefaultPixels = pixels == standard && !usual ? 0 : pixels;
             }
             else
                 Add(column.First, last, shape);
@@ -430,6 +438,9 @@ sealed partial class OdsReader
                 written.Add((first, last, shape));
         }
     }
+
+    /// <summary>The pixels of LibreOffice's columns of 64 points.</summary>
+    const int OtherStandard = 85;
 
     /// <summary>A col's attributes after min and max: width, format, hidden, customWidth, outline level.</summary>
     static string Shape(int pixels, int format, bool hidden, byte level, bool custom, SheetLayout layout)
@@ -458,6 +469,9 @@ sealed partial class OdsReader
         xml.Append("</cols>");
     }
 
+    /// <summary>What the file says of widths and heights, of which the workbook keeps whole pixels and quarters of them.</summary>
+    readonly Printing.SaidSizes onPaper = new();
+
     /// <summary>Whether a row is said to have no height at all.</summary>
     bool Flat(OdsRow row) => styles.Find(row.Style, "table-row") is { } style
         && OdsUnits.Points(styles.Resolved(style, "row").GetValueOrDefault("style:row-height")) is >= 0 and < 0.01;
@@ -468,8 +482,68 @@ sealed partial class OdsReader
         if (styles.Find(row.Style, "table-row") is not { } style)
             return (usual, true);
         var properties = styles.Resolved(style, "row");
-        return OdsUnits.Points(properties.GetValueOrDefault("style:row-height")) is not { } points ? (usual, true)
-            : (Ours ? Math.Min(points, 409.6) : Kept(points), properties.GetValueOrDefault("style:use-optimal-row-height") == "true");
+        if (OdsUnits.Points(properties.GetValueOrDefault("style:row-height")) is not { } points)
+            return (usual, true);
+        var kept = Ours ? Math.Min(points, 409.6) : Kept(points);
+        onPaper.Height(kept, points);
+        return (kept, properties.GetValueOrDefault("style:use-optimal-row-height") == "true");
+    }
+
+    /// <summary>
+    /// How many of a sheet's columns count for what its rows need that follow what they hold: up to the last one that any row
+    /// names, but for empty cells alike up to the sheet's end (measured with LibreOffice 26.8).
+    /// </summary>
+    static int Counted(OdsSheet sheet)
+    {
+        const string Usual = "Default";
+        // Beyond the columns the file gives the last of them goes on.
+        var columns = sheet.Columns.ConvertAll(c => (c.First, Look: c.DefaultCellStyle ?? Usual));
+        var counted = 1;
+        foreach (var row in sheet.Rows)
+        {
+            if (row.Cells.Count == 0)
+                continue;
+            var end = Math.Min(row.Cells[^1].First + row.Cells[^1].Count, Grid.Columns);
+            string? look = null;
+            for (var i = row.Cells.Count - 1; end == Grid.Columns || look != null; i--)
+            {
+                if (i < 0 || row.Cells[i] is not { HasContent: false, Covered: false } cell)
+                    break;
+                var from = end;
+                if ((cell.Style ?? row.DefaultCellStyle) is { } own)
+                    from = (look ??= own) == own ? cell.First : end;
+                else
+                {
+                    for (var k = columns.Count - 1; k >= 0 && from > cell.First && (columns[k].First >= from || (look ??= columns[k].Look) == columns[k].Look); k--)
+                        from = Math.Min(from, Math.Max(columns[k].First, cell.First));
+                    if (columns.Count == 0)
+                        from = (look ??= Usual) == Usual ? cell.First : end;
+                }
+                end = from;
+                if (from > cell.First)
+                    break;
+            }
+            counted = Math.Max(counted, end);
+        }
+        return counted;
+    }
+
+    /// <summary>The rows that follow what they hold, with what the file says of them nevertheless: each run it says once, and behind the first rows those as high together.</summary>
+    List<Printing.SaidRun> Followers(OdsSheet sheet)
+    {
+        var runs = new List<Printing.SaidRun>();
+        foreach (var row in sheet.Rows)
+        {
+            if (styles.Find(row.Style, "table-row") is not { } style || styles.Resolved(style, "row") is not { } properties
+                || properties.GetValueOrDefault("style:use-optimal-row-height") != "true" || OdsUnits.Points(properties.GetValueOrDefault("style:row-height")) is not { } points)
+                continue;
+            var last = row.First + row.Count - 1;
+            if (runs.Count > 0 && runs[^1] is var before && before.Last == row.First - 1 && before.Points == points && row.First > Printing.SheetPrint.FoundAnew)
+                runs[^1] = before with { Last = last };
+            else
+                runs.Add(new(row.First, last, points, row.Cells.Count > 0 ? row.Cells[^1].First + row.Cells[^1].Count : 0));
+        }
+        return runs;
     }
 
     /// <summary>
@@ -599,9 +673,10 @@ sealed partial class OdsReader
                     {
                         // The text office:string-value gives before that of the paragraphs (measured: string-value "-" over a paragraph of dashes).
                         var text = cell.StringValue ?? Text(cell);
-                        // A text of nothing is no value (measured: an empty paragraph is an empty cell).
-                        if (text == null || text.Length == 0 && formula == null)
+                        // A text of nothing is no value (measured: an empty paragraph is an empty cell), but that of a formula.
+                        if (string.IsNullOrEmpty(text) && formula == null)
                             break;
+                        text ??= "";
                         if (text.Length > MaxText)
                             text = text[..MaxText];
                         if (result)
@@ -628,6 +703,12 @@ sealed partial class OdsReader
         }
         if (formula == null && value == null)
             return null;
+        valueless |= value == null;
+        if (formula != null)
+        {
+            counted++;
+            zeros += kind == null && value == "0" ? 1 : 0;
+        }
         var markup = new StringBuilder();
         if (kind != null)
             markup.Append(" t=\"").Append(kind).Append('"');
@@ -686,7 +767,8 @@ sealed partial class OdsReader
                 runs[^1].Text.Append(part);
             }
         }
-        if (runs.TrueForAll(r => r.Font == own))
+        // Of LibreOffice's texts also one with a style of its own that says what the cell says: its row is as high as such a text needs.
+        if (runs.TrueForAll(r => r.Font == own) && (ByExcel || Ours || !paragraphs.Exists(p => p.Runs.Exists(r => r.Style != null && styles.Said(styles.Find(r.Style, "text"), "text").Any()))))
             return null;
         return string.Concat(runs.Select(r => "<r>" + r.Font + XlsxStrings.Text(r.Text.ToString()) + "</r>"));
     }
@@ -703,6 +785,8 @@ sealed partial class OdsReader
             xml.Append(" tabSelected=\"1\"");
         if (settings.Flag(sheet.Source, "ShowGrid") == false)
             xml.Append(" showGridLines=\"0\"");
+        if (!ByExcel && settings.Flag(sheet.Source, "ShowZeroValues") == false)
+            xml.Append(" showZeros=\"0\"");
         if (sheet.RightToLeft)
             xml.Append(" rightToLeft=\"1\"");
         if (settings.Integer(sheet.Source, "ZoomValue") is { } zoom && zoom != 100 && zoom is >= 10 and <= 400)

@@ -42,6 +42,9 @@ public sealed partial class Workbook
     /// <summary>The file of OpenDocument the workbook was read from, without its password; null where it was read from none.</summary>
     internal byte[]? Foreign { get; set; }
 
+    /// <summary>What the file says of the sizes of columns and rows, in which the workbook prints; null where it prints as Excel prints it.</summary>
+    internal Xlsx.Printing.SaidSizes? Said { get; set; }
+
     /// <summary>Where the last consolidation put its result: a workbook's file does not keep it, one of OpenDocument does.</summary>
     internal (Worksheet Sheet, CellRef At)? Consolidated { get; set; }
 

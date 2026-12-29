@@ -66,8 +66,8 @@ sealed partial class OdsReader
         }
         if (((string?)element.Element(OdsNs.XSvg + "desc") ?? Formed(said, "title")) is { Length: > 0 } words)
             put.Description = words;
-        if (Formed(said, "printable") is { } prints)
-            put.Prints = prints != "false";
+        // A control prints unless the file says it does not, also a button, which does not in Excel.
+        put.Prints = Formed(said, "printable") != "false";
         put.Placement = Placement(element, fastened);
         Made(put, element);
         return true;

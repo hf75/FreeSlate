@@ -246,12 +246,17 @@ sealed class OdfStyles
     {
         foreach (var face in declarations.Elements(OdfNs.Style + "font-face"))
         {
-            if ((string?)face.Attribute(OdfNs.Style + "name") is not { } name)
-                continue;
-            var family = (string?)face.Attribute(OdfNs.Svg + "font-family") ?? name;
-            Fonts[name] = new OdfFont(Unquote(family), (string?)face.Attribute(OdfNs.Style + "font-family-generic"), (string?)face.Attribute(OdfNs.Style + "font-pitch"),
-                (string?)face.Attribute(OdfNs.Style + "font-adornments"), (string?)face.Attribute(OdfNs.Style + "font-charset"), face) { Others = [.. Families(family).Skip(1)] };
+            if ((string?)face.Attribute(OdfNs.Style + "name") is { } name)
+                Fonts[name] = Font(face, name);
         }
+    }
+
+    /// <summary>What a declaration says of a font.</summary>
+    public static OdfFont Font(XElement face, string name)
+    {
+        var family = (string?)face.Attribute(OdfNs.Svg + "font-family") ?? name;
+        return new OdfFont(Unquote(family), (string?)face.Attribute(OdfNs.Style + "font-family-generic"), (string?)face.Attribute(OdfNs.Style + "font-pitch"),
+            (string?)face.Attribute(OdfNs.Style + "font-adornments"), (string?)face.Attribute(OdfNs.Style + "font-charset"), face) { Others = [.. Families(family).Skip(1)] };
     }
 
     void ReadStyles(XElement section, Dictionary<(string, string), OdfStyle> styles, Dictionary<string, XElement> lists, Dictionary<string, XElement> data, bool automatic, bool ofMaster)

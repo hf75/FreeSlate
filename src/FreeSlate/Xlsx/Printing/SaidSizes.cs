@@ -1,0 +1,240 @@
+using System.Collections.Concurrent;
+using FreeSlate.Fonts;
+using FreeSlate.Text;
+using FreeSlate.Xlsx.Formats;
+using FreeSlate.Xlsx.Painting;
+using FreeSlate.Xlsx.Styles;
+
+namespace FreeSlate.Xlsx.Printing;
+
+/// <summary>
+/// What a file of OpenDocument says of the widths of its columns and the heights of its rows, in points. A workbook keeps
+/// whole pixels of the screen of the ones and quarters of them of the others, as Excel does. Where neither Excel nor this
+/// engine wrote the file, it prints as the programs print it that write such files: in the sizes it says, while Excel's
+/// pages are larger than what it shows (see <see cref="PrintMetrics"/>).
+/// </summary>
+sealed class SaidSizes
+{
+    /// <summary>The room at each side of a cell's text, where its style says nothing else: 0.35 millimeters.</summary>
+    public const double Margin = 0.35 / 25.4 * 72;
+
+    readonly Dictionary<int, double> widths = [], heights = [];
+
+    static int Quarters(double points) => (int)Math.Round(points * 16 / 3);
+
+    public void Width(int pixels, double points) => widths.TryAdd(pixels, points);
+
+    public void Height(double kept, double points) => heights.TryAdd(Quarters(kept), points);
+
+    /// <summary>The points of a column so many pixels wide.</summary>
+    public double WidthOf(int pixels) => widths.TryGetValue(pixels, out var points) ? points : pixels * 0.75;
+
+    /// <summary>The points of a row that is kept so high.</summary>
+    public double HeightOf(double kept) => heights.TryGetValue(Quarters(kept), out var points) ? points : kept;
+
+    /// <summary>
+    /// What the file says of rows that follow what they hold, run by run of rows it says once, with how many of a sheet's columns
+    /// count for what these need; and the state of the workbook this is from.
+    /// </summary>
+    public Dictionary<Worksheet, (int Columns, List<SaidRun> Runs)> Rows { get; } = [];
+
+    public int Revision { get; set; }
+
+    /// <summary>What the file says of such a row; <see cref="SaidRun.None"/> where it says nothing, or once anything has changed.</summary>
+    public SaidRun RowOf(Worksheet sheet, int row)
+    {
+        if (sheet.Workbook.Revision != Revision || !Rows.TryGetValue(sheet, out var said))
+            return SaidRun.None;
+        var runs = said.Runs;
+        var (low, high) = (0, runs.Count - 1);
+        while (low <= high)
+        {
+            var middle = (low + high) / 2;
+            if (runs[middle].First > row)
+                high = middle - 1;
+            else if (runs[middle].Last < row)
+                low = middle + 1;
+            else
+                return runs[middle];
+        }
+        return SaidRun.None;
+    }
+
+    /// <summary>The families to take one after the other for one a computer lacks.</summary>
+    public Dictionary<string, List<string>> StandIns { get; set; } = [];
+
+    readonly ConcurrentDictionary<(BookFonts Fonts, string Name), string> families = [];
+
+    /// <summary>The family cells are shown in: the one their format names, else the first there is of those that stand in for it.</summary>
+    public string Family(string name, BookFonts fonts) => families.GetOrAdd((fonts, name), key =>
+    {
+        bool Has(string? family) => family != null && key.Fonts.Resolver.TryResolveFamily(family, false, false) != null;
+        return Has(key.Name) ? key.Name : (StandIns.GetValueOrDefault(key.Name) ?? []).Prepend(MetricTwins.OriginalOf(key.Name)).FirstOrDefault(Has) ?? key.Name;
+    });
+
+    /// <summary>The room around the texts of cells by the index of their format. A format set since has the usual one.</summary>
+    public Dictionary<int, SaidRoom> Rooms { get; } = [];
+
+    /// <summary>The formats of dates that stand in the order of the reader's language.</summary>
+    public HashSet<string> Dates { get; set; } = [];
+
+    /// <summary>What a cell shows of a value, by the widths the file says of columns, paddings and letters, whatever the sheet is drawn on.</summary>
+    public string Text(Worksheet sheet, NumberFormat format, in CellValue value, int row, int column, CellFormat style, CellFont font)
+    {
+        var (book, alignment) = (sheet.Workbook, style.Alignment);
+        if (Dates.Contains(format.Code))
+            format = NumberFormat.Parse(Ods.OdsNumberFormats.InOrder(format.Code, book.Culture));
+        var widths = new SaidWidths(book.Styles.Face(font).Data, font.Size);
+        var room = double.PositiveInfinity;
+        if (alignment.TextRotation == 0 && !alignment.ShrinkToFit)
+        {
+            var around = Rooms.TryGetValue(sheet.FormatIndex(row, column), out var said) ? said : SaidRoom.Usual with { Left = Margin + alignment.Indent * 10 };
+            room = -around.Left - around.Right;
+            for (var (c, last) = (column, sheet.MergedAt(row, column)?.LastColumn ?? column); c <= last; c++)
+                room += WidthOf(sheet.ColumnPixels(c));
+        }
+        return SaidText.Of(format, value, book.Culture, book.Date1904, room, widths.Exact);
+    }
+
+    /// <summary>What the file says of the sheets' headers and footers.</summary>
+    public Dictionary<Worksheet, SaidPage> Pages { get; } = [];
+
+    /// <summary>
+    /// How far a font's letters reach above the baseline and below it, in shares of its size: as its horizontal header says, or
+    /// its typographic metrics where the font asks for them, without any leading (measured with LibreOffice 26.8 and twelve fonts).
+    /// </summary>
+    public static (double Ascent, double Descent) Letters(FontData font) =>
+        font.Typo is { Use: true } typo ? (typo.Ascender, typo.Descender)
+        : font.Hhea is var hhea && hhea.Ascender + hhea.Descender > 0 ? (hhea.Ascender, hhea.Descender) : (font.WinAscent, font.WinDescent);
+}
+
+/// <summary>What a cell keeps free around its text, in points; an indent is part of it.</summary>
+readonly record struct SaidRoom(double Left, double Top, double Right, double Bottom)
+{
+    public static SaidRoom Usual { get; } = new(SaidSizes.Margin, SaidSizes.Margin, SaidSizes.Margin, SaidSizes.Margin);
+
+    /// <summary>
+    /// Whether the file puts the text at the cell's bottom itself: paragraphs a cell has no room for are left out at the end where it
+    /// says nothing of that, and cut off at the top where it does (measured with LibreOffice).
+    /// </summary>
+    public bool AtBottom { get; init; }
+
+    /// <summary>The edge of its cell a slanted text goes with.</summary>
+    public SaidEdge Edge { get; init; }
+}
+
+/// <summary>What a slanted text goes with (style:rotation-align): it stands within its cell, or moves along its own direction the further it is from an edge or the middle.</summary>
+enum SaidEdge { Inside, Bottom, Top, Center }
+
+/// <summary>A run of rows the file says once that follow what they hold.</summary>
+/// <param name="First">The first of them.</param>
+/// <param name="Last">The last one.</param>
+/// <param name="Points">How high the file says each is.</param>
+/// <param name="Named">How many cells the file names in each, from the first column on.</param>
+readonly record struct SaidRun(int First, int Last, double Points, int Named)
+{
+    public static readonly SaidRun None = new(-1, -1, 0, 0);
+}
+
+/// <summary>What the file says of the room for a sheet's headers and footers, and the margins, in inches, the workbook keeps for them.</summary>
+/// <param name="Most">How many pages the sheet takes at the most, across and down together; 0 where the file does not say.</param>
+sealed record SaidPage(double Top, double Header, SaidBand Above, double Bottom, double Footer, SaidBand Below, int Most)
+{
+    /// <summary>Whether cells whose value is zero print; how the window shows them is said elsewhere.</summary>
+    public bool Zeros { get; init; } = true;
+}
+
+/// <summary>
+/// The room for headers or footers in points: how high they are, more where they need it unless that is <paramref name="Fixed"/>;
+/// how much of it stays free towards the cells; how far they begin and end inside the page's margins.
+/// </summary>
+sealed record SaidBand(double Height, double Gap, double Left, double Right, bool Fixed)
+{
+    public static SaidBand None { get; } = new(0, 0, 0, 0, true);
+}
+
+/// <summary>
+/// Rows or columns on paper in the sizes a file says: each is as many whole hundredths of a millimeter as its twentieths
+/// of a point make, times the scale, and so they are added up before that is rounded to the printer's pixels (measured with
+/// LibreOffice 26.8: 0.889 inches are 2257 of them, 1.23 centimeters 1229, 0.6 centimeters at 130 percent 599 times 1.3).
+/// </summary>
+/// <param name="points">How large a row or a column is; 0 for a hidden one.</param>
+sealed class SaidLines(Func<int, double> points)
+{
+    readonly List<double> sizes = [];
+    readonly Dictionary<int, List<double>> ends = [];
+
+    /// <summary>The printer pixels a row or column takes at a percentage.</summary>
+    public int Size(int line, int scale)
+    {
+        if (!ends.TryGetValue(scale, out var known))
+            ends[scale] = known = [];
+        while (known.Count <= line)
+            known.Add((known.Count > 0 ? known[^1] : 0) + Hundredths(Points(known.Count), scale));
+        return (int)(Pixels(known[line]) - (line > 0 ? Pixels(known[line - 1]) : 0));
+    }
+
+    double Points(int line)
+    {
+        while (sizes.Count <= line)
+            sizes.Add(points(sizes.Count));
+        return sizes[line];
+    }
+
+    /// <summary>The twentieths of a point a row or column has at 100 percent.</summary>
+    public int Twips(int line) => (int)Math.Round(Points(line) * 20);
+
+    /// <summary>The printer pixels a row or column counts for where a page's cells are centred: what is said, nothing cut off (measured).</summary>
+    public double Exact(int line, int scale) => Size(line, scale) == 0 ? 0 : Math.Round(sizes[line] * 20) / 20 * Paper.Dpi / 72 * scale / 100;
+
+    /// <summary>The hundredths of a millimeter so many points take at a percentage: at 100 percent whole ones.</summary>
+    public static double Hundredths(double points, int scale) => Math.Floor(Math.Round(points * 20) * 2540 / 1440 + 1e-6) * scale / 100;
+
+    static double Pixels(double hundredths) => Math.Round(hundredths * Paper.Dpi / 2540, MidpointRounding.AwayFromZero);
+}
+
+/// <summary>The widths of a font's characters in the size a file says, not in that of whole pixels, nor rounded to these one by one.</summary>
+/// <param name="font">The font.</param>
+/// <param name="size">Its size in pixels, with what is beyond the whole ones.</param>
+sealed class SaidWidths(FontData font, double size) : FontWidths
+{
+    readonly Dictionary<int, double> known = [];
+
+    public double Size { get; } = size;
+
+    internal override bool IsExact => true;
+
+    internal override double Exact(int character)
+    {
+        if (!known.TryGetValue(character, out var width))
+            known[character] = width = (double)font.GlyphAdvance(font.GlyphFor(character)) / font.UnitsPerEm * Size;
+        return width;
+    }
+
+    public override int Width(int character) => (int)Math.Round(Exact(character), MidpointRounding.AwayFromZero);
+
+    public double Exact(string text)
+    {
+        var width = 0.0;
+        for (var k = 0; k < text.Length; k++)
+            width += Exact(char.IsHighSurrogate(text[k]) && k + 1 < text.Length ? char.ConvertToUtf32(text[k], text[++k]) : text[k]);
+        return width;
+    }
+
+    /// <summary>The widths of a text's characters in whole pixels that add up to where each stands; that of a pair of surrogates on the first of them.</summary>
+    public int[] Each(string text)
+    {
+        var widths = new int[text.Length];
+        var (at, before) = (0.0, 0);
+        for (var k = 0; k < text.Length; k++)
+        {
+            var paired = char.IsHighSurrogate(text[k]) && k + 1 < text.Length && char.IsLowSurrogate(text[k + 1]);
+            at += text[k] is '\n' or '\r' ? 0 : Exact(paired ? char.ConvertToUtf32(text[k], text[k + 1]) : text[k]);
+            var here = (int)Math.Round(at, MidpointRounding.AwayFromZero);
+            (widths[k], before) = (here - before, here);
+            if (paired)
+                k++;
+        }
+        return widths;
+    }
+}

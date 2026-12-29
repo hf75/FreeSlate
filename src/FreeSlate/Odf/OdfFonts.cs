@@ -11,11 +11,12 @@ static class OdfFonts
 {
     const string Serif = "Times New Roman", Sans = "Arial", Fixed = "Courier New", Plain = "DejaVu Sans";
 
-    /// <summary>Families known by their names, whatever class a file gives them.</summary>
+    /// <summary>Families known by their names, whatever class a file gives them. For those LibreOffice brings with it: what Windows and Office have whose letters are about as wide.</summary>
     static readonly Dictionary<string, string> Known = Table(
         (Serif, "Thorndale|Thorndale AMT|Times|Times-Roman|Timmons|CG Times|Nimbus Roman|Nimbus Roman No9 L|FreeSerif|New York|Liberation Serif"),
         (Sans, "Albany|Albany AMT|Andale Sans|Andale Sans UI|Helvetica|Nimbus Sans|Nimbus Sans L|NimbusSans|FreeSans|Arimo|Geneva|Chicago|Univers|Frutiger|Segoe|Lucida Grande|Sans|SansSerif|sans-serif|Small Fonts|Liberation Sans"),
         (Fixed, "Cumberland|Cumberland AMT|Nimbus Mono L|Nimbus Mono PS|FreeMono|Monaco|Letter Gothic|Andale Mono|American Typewriter|Fixed|Monospaced|monospace|Liberation Mono"),
+        ("Verdana", "DejaVu Sans"), ("Tahoma", "DejaVu Sans Condensed"), ("Bookman Old Style", "DejaVu Serif"), ("Century Schoolbook", "DejaVu Serif Condensed"), ("Lucida Console", "DejaVu Sans Mono"),
         (Plain, "Bitstream Vera Sans"), ("DejaVu Serif", "Bitstream Vera Serif"), ("DejaVu Sans Mono", "Bitstream Vera Sans Mono"), ("Georgia", "Charter|Bitstream Charter"), ("Century Gothic", "ITC Avant Garde Gothic|Conga"),
         ("Bookman Old Style", "Bookman|ITC Bookman"), ("Book Antiqua", "Palatino"), ("Century Schoolbook", "New Century Schoolbook|Century Schoolbook L"), ("Monotype Corsiva", "Zapf Chancery"),
         ("Arial Narrow", "Helvetica Narrow|Helvetica-Narrow|Univers Condensed"), ("Segoe UI", "Open Sans"), ("Tahoma", "Angsana New|BrowalliaUPC|Garuda"), ("Comic Sans MS", "cursive"),

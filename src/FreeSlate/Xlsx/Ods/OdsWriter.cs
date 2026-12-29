@@ -244,6 +244,8 @@ sealed partial class OdsWriter
         void Whole(string name, int value, string type = "int") => Item(name, type, value.ToString(CultureInfo.InvariantCulture));
         void Flag(string name, bool value) => Item(name, "boolean", value ? "true" : "false");
         Item("ViewId", "string", "view1");
+        var front = book.Sheets.Count > 0 ? book.ActiveSheet : null;
+        var shown = front?.View ?? new SheetView();
         output.Start("config:config-item-map-named").Attr("config:name", "Tables");
         foreach (var sheet in book.Sheets.Where(s => s.Kind is SheetKind.Worksheet or SheetKind.Macro))
         {
@@ -270,14 +272,15 @@ sealed partial class OdsWriter
             Whole("ZoomValue", view.Zoom);
             Whole("PageViewZoomValue", 60);
             Flag("ShowGrid", view.GridLines);
+            // LibreOffice hides zeros in all tables or in none; this engine reads it of each.
+            if (view.Zeros != shown.Zeros)
+                Flag("ShowZeroValues", view.Zeros);
             output.End();
         }
         output.End();
         // A damaged workbook may have no sheet at all.
-        var front = book.Sheets.Count > 0 ? book.ActiveSheet : null;
         if (front != null)
             Item("ActiveTable", "string", front.Name);
-        var shown = front?.View ?? new SheetView();
         Whole("ZoomType", 0, "short");
         Whole("ZoomValue", shown.Zoom);
         Flag("ShowGrid", shown.GridLines);

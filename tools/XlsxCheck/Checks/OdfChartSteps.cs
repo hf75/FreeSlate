@@ -612,6 +612,9 @@ public sealed partial class OdfChartSteps : SmallSteps
         Is("legend of lines before columns", "Size Across Up", Listed(One("B", "chart:line") + One("C", "chart:line") + One("D", "chart:bar"), Piles));
         Is("legend of columns on both axes", "Size Across Up", Listed(One("B", "chart:bar") + One("C", "chart:bar") + One("D", "chart:bar", Second), Piles, Both));
         Is("legend with trend lines", "Up Linear (Up) Across Size Linear (Size)", Listed(One("B", "chart:bar", inner: Trend) + One("C", "chart:bar") + One("D", "chart:bar", inner: Trend), ""));
+        // Filled nets lie with the areas beneath columns, nets of lines above them, whatever order the file has (measured with Excel).
+        Is("legend of columns and a filled net", "Across Up", Listed(One("B", "chart:bar") + One("C", "chart:filled-radar"), ""));
+        Is("legend of a net and columns", "Across Up", Listed(One("B", "chart:radar") + One("C", "chart:bar"), ""));
         // Columns on the second axes begin at their zero, not at the axis above; those whose axis lies at the start begin there.
         string Crossing(string axes, string series, int which) => Of(Open(false, "chart:bar", series, styles + Style("s", "chart:display-label=\"true\" chart:axis-position=\"start\""), axes: axes),
             c => c.Root.Descendants().Where(e => e.Name.LocalName == "catAx").Select(e => $"{e.Elements().First(x => x.Name.LocalName == "crosses").Attribute("val")!.Value} {e.Elements().First(x => x.Name.LocalName == "tickLblPos").Attribute("val")!.Value}").ElementAt(which));

@@ -84,8 +84,46 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
         var text = styles.Resolved(style, "text");
         var cell = styles.Resolved(style, "cell");
         var paragraph = styles.Resolved(style, "paragraph");
-        return xlsx.Format(NumberFormat(style), Font(text), Fill(cell), Border(cell), Alignment(cell, paragraph), Protection(cell));
+        Printing.SaidRoom? room = null;
+        for (var twin = 0; ; twin++)
+        {
+            var index = xlsx.Format(NumberFormat(style), Font(text), Fill(cell), Border(cell), Alignment(cell, paragraph, Sizes != null), Protection(cell), twin: twin);
+            if (Sizes == null || Sizes.Rooms.TryAdd(index, room ??= Room(cell, paragraph)) || Sizes.Rooms[index] == room)
+                return index;
+        }
     }
+
+    /// <summary>What the file says of sizes, where the workbook prints in those: formats that differ in the room around the text alone are formats of their own.</summary>
+    public Printing.SaidSizes? Sizes { get; init; }
+
+    /// <summary>
+    /// The room a style keeps around a cell's text (measured with LibreOffice 26.8): 0.35 millimeters at the sides it does not speak
+    /// of, and the indent, which goes for cells aligned to the left or right and is a margin on the left for both.
+    /// </summary>
+    static Printing.SaidRoom Room(Dictionary<string, string> cell, Dictionary<string, string> paragraph)
+    {
+        double Side(string side) => Math.Max(0, OdsUnits.Points(cell.GetValueOrDefault("fo:padding-" + side)) ?? OdsUnits.Points(cell.GetValueOrDefault("fo:padding")) ?? Printing.SaidSizes.Margin);
+        var side = cell.GetValueOrDefault("style:text-align-source") == "value-type" ? null : paragraph.GetValueOrDefault("fo:text-align");
+        var indent = Math.Max(0, Indent(paragraph, side is "end" or "right", true) ?? 0);
+        return new(Side("left") + (side is "start" or "left" ? indent : 0), Side("top"), Side("right") + (side is "end" or "right" ? indent : 0), Side("bottom"))
+        {
+            AtBottom = cell.GetValueOrDefault("style:vertical-align") == "bottom",
+            Edge = Angle(cell) is 0 or 90 or 270 ? Printing.SaidEdge.Inside : cell.GetValueOrDefault("style:rotation-align") switch
+            {
+                "none" => Printing.SaidEdge.Inside,
+                "top" => Printing.SaidEdge.Top,
+                "center" => Printing.SaidEdge.Center,
+                _ => Printing.SaidEdge.Bottom,
+            },
+        };
+    }
+
+    /// <summary>The whole degrees the text of a cell is turned by, against the clock.</summary>
+    static int Angle(Dictionary<string, string> cell) =>
+        Odf.OdfUnits.Degrees(cell.GetValueOrDefault("style:rotation-angle"), 1) is { } angle ? ((int)Math.Round(angle) % 360 + 360) % 360 : 0;
+
+    static double? Indent(Dictionary<string, string> paragraph, bool right, bool either) =>
+        OdsUnits.Points(paragraph.GetValueOrDefault(right ? "fo:margin-right" : "fo:margin-left")) is var own && (own > 0 || !either || !right) ? own : OdsUnits.Points(paragraph.GetValueOrDefault("fo:margin-left"));
 
     /// <summary>A font's markup from text properties.</summary>
     public string Font(Dictionary<string, string> text)
@@ -112,8 +150,9 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
             else if (first == "sub" || first.EndsWith('%') && double.TryParse(first[..^1], NumberStyles.Float, CultureInfo.InvariantCulture, out var down) && down < 0)
                 font.Append("<vertAlign val=\"subscript\"/>");
         }
-        // What no style says is what Excel begins a workbook with: 11 points, the theme's text color, its body font.
-        var size = OdsUnits.Points(text.GetValueOrDefault("fo:font-size")) ?? 11;
+        // What no style says is what Excel begins a workbook with: 11 points, the theme's text color, its body font. In a file
+        // of another program it is what LibreOffice takes: Liberation Sans of 10 points (measured).
+        var size = OdsUnits.Points(text.GetValueOrDefault("fo:font-size")) ?? UsualSize;
         font.Append("<sz val=\"").Append(Number(Math.Round(size * 20, MidpointRounding.AwayFromZero) / 20)).Append("\"/>");
         // The color a style or one it is built on gives stands, also over style:use-window-font-color (measured).
         if (Color(text.GetValueOrDefault("fo:color")) is { } color)
@@ -121,16 +160,21 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
         else
             font.Append("<color theme=\"1\"/>");
         var family = FontName(text);
-        font.Append("<name val=\"").Append(XmlOut.Escape(family ?? DefaultFont, attribute: true)).Append("\"/>");
-        if (family == null)
+        font.Append("<name val=\"").Append(XmlOut.Escape(family ?? UsualFont, attribute: true)).Append("\"/>");
+        if (family == null && Sizes != null)
+            font.Append("<family val=\"2\"/>");
+        else if (family == null)
             font.Append("<family val=\"2\"/><scheme val=\"minor\"/>");
         else if (text.GetValueOrDefault("style:font-family-generic") is { } generic && Generic(generic) is { } kind)
             font.Append("<family val=\"").Append(kind).Append("\"/>");
         return font.Append("</font>").ToString();
     }
 
-    /// <summary>The font Excel begins a workbook with, the body font of its theme.</summary>
-    public const string DefaultFont = "Aptos Narrow";
+    /// <summary>The font of what no style says: that Excel begins a workbook with, the body font of its theme, or that of LibreOffice.</summary>
+    public string UsualFont => Sizes == null ? "Aptos Narrow" : "Liberation Sans";
+
+    /// <summary>Its size.</summary>
+    public double UsualSize => Sizes == null ? 11 : 10;
 
     /// <summary>
     /// The name of the font text properties give: the declared font's name as it stands (measured: a font declared as
@@ -264,7 +308,8 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
     }
 
     /// <summary>The alignment's markup from table cell and paragraph properties; null where it is the default.</summary>
-    public static string? Alignment(Dictionary<string, string> cell, Dictionary<string, string> paragraph)
+    /// <param name="either">Whether a margin on the left is the indent of a cell aligned to the right, too: Excel takes only one on the right for it (measured).</param>
+    public static string? Alignment(Dictionary<string, string> cell, Dictionary<string, string> paragraph, bool either = false)
     {
         var alignment = new StringBuilder("<alignment");
         var horizontal = cell.GetValueOrDefault("style:repeat-content") == "true" ? "fill"
@@ -289,16 +334,11 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
             alignment.Append(" vertical=\"").Append(vertical).Append('"');
         if (cell.GetValueOrDefault("style:direction") == "ttb")
             alignment.Append(" textRotation=\"255\"");
-        else if (double.TryParse(cell.GetValueOrDefault("style:rotation-angle"), NumberStyles.Float, CultureInfo.InvariantCulture, out var angle))
-        {
-            var degrees = ((int)Math.Round(angle) % 360 + 360) % 360;
-            var rotation = degrees <= 90 ? degrees : degrees >= 270 ? 90 + 360 - degrees : 0;
-            if (rotation != 0)
-                alignment.Append(" textRotation=\"").Append(rotation.ToString(CultureInfo.InvariantCulture)).Append('"');
-        }
+        else if (Angle(cell) is var degrees && (degrees <= 90 ? degrees : degrees >= 270 ? 90 + 360 - degrees : 0) is > 0 and var rotation)
+            alignment.Append(" textRotation=\"").Append(rotation.ToString(CultureInfo.InvariantCulture)).Append('"');
         if (cell.GetValueOrDefault("fo:wrap-option") == "wrap")
             alignment.Append(" wrapText=\"1\"");
-        if (OdsUnits.Points(paragraph.GetValueOrDefault(horizontal == "right" ? "fo:margin-right" : "fo:margin-left")) is > 0 and var margin && horizontal is "left" or "right" or null)
+        if (Indent(paragraph, horizontal == "right", either) is > 0 and var margin && horizontal is "left" or "right" or null)
         {
             var indent = (int)Math.Round(margin / 10, MidpointRounding.AwayFromZero);
             if (indent > 0)

@@ -91,6 +91,8 @@ sealed partial class OdsWriter
         if (!of.HasCells)
         {
             // OpenDocument has no sheets without cells: the chart stands on an empty one.
+            if (!of.IsPrinted)
+                body.Attr("table:print", "false");
             Forms(of);
             Overlay(of, [.. of.Drawings.Select((d, i) => (d, i))]);
             body.Start("table:table-column").End().Start("table:table-row").Start("table:table-cell").End().End().End();
@@ -99,6 +101,8 @@ sealed partial class OdsWriter
         var print = PrintSettings.Read(of);
         if (print.Areas.Count > 0)
             body.Attr("table:print-ranges", string.Join(" ", print.Areas.Select(a => OdsFormulaWriter.Address(of, a))));
+        if (!of.IsPrinted)
+            body.Attr("table:print", "false");
         var sheet = new Sheet { Of = of };
         Gather(sheet);
         Forms(of);

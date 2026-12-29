@@ -239,6 +239,8 @@ sealed partial class Calculator
             return;
         Macros?.Look();
         Arrived();
+        if (Trusts)
+            return;
         if (!Stale && marked)
         {
             if (!Cubed && !Told && (!Follows || Book.Journal!.Pending!.Count == 0 && !Hid) || Follows && settled && Reach(everyTime: false))

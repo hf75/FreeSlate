@@ -62,7 +62,9 @@ sealed partial class OdsWriter
             printed.Add("grid");
         if (setup.Notes != PrintedNotes.None)
             printed.Add("annotations");
-        printed.AddRange(["objects", "charts", "drawings", "zero-values"]);
+        printed.AddRange(["objects", "charts", "drawings"]);
+        if (sheet.Workbook.Said?.Pages.GetValueOrDefault(sheet) is not { Zeros: false })
+            printed.Add("zero-values");
         layout.Attr("style:print", string.Join(' ', printed)).End();
         foreach (var (element, room, side) in new[] { ("style:header-style", margins.Top - margins.Header, "fo:margin-bottom"), ("style:footer-style", margins.Bottom - margins.Footer, "fo:margin-top") })
         {

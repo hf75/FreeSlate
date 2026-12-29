@@ -61,7 +61,7 @@ sealed class OdsStyleWriter
     {
         (this.book, this.told) = (book, told);
         (styles, culture) = (book.Styles, book.Culture);
-        numbers = new OdsNumberStyles(data, culture, styles, told);
+        numbers = new OdsNumberStyles(data, culture, styles, told) { OfReader = book.Said?.Dates };
         // Normal first: the others are built on it.
         var taken = new HashSet<string>(StringComparer.Ordinal) { "Default" };
         var normal = styles.NamedStyles.FirstOrDefault(s => s.BuiltinId == 0) ?? styles.NamedStyles.FirstOrDefault(s => s.FormatIndex == 0);

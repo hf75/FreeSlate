@@ -169,6 +169,35 @@ public sealed partial class Worksheet
     const string AreaName = "_xlnm.Print_Area";
     const string TitlesName = "_xlnm.Print_Titles";
 
+    const string PrintingUri = "{3B1E7C64-0D5A-4C1B-8E0F-6D2A9C7B5F18}";
+    static readonly XNamespace Own = "urn:freeslate:sheet";
+
+    /// <summary>
+    /// Whether the sheet prints with the workbook; asked for by its name it always does. Files of OpenDocument say so of their
+    /// sheets, and .xlsx files of this engine keep it. Excel knows nothing of it: it prints every sheet that is visible, and leaves the
+    /// word out of the files it saves; .xlsb and .xls have no place for it.
+    /// </summary>
+    public bool IsPrinted
+    {
+        get => (string?)SheetSections.Find(this, "extLst")?.Elements().Elements(Own + "printing").FirstOrDefault()?.Attribute("on") != "0";
+        set
+        {
+            if (value == IsPrinted)
+                return;
+            if (Kind == SheetKind.Chart)
+                Drawable();
+            SheetSections.Change(this, "extLst", list =>
+            {
+                list.Elements().Where(e => e.Element(Own + "printing") != null).Remove();
+                if (!value)
+                {
+                    list.Add(new XElement(list.Name.Namespace + "ext", new XAttribute("uri", PrintingUri), new XAttribute(XNamespace.Xmlns + "fs", Own.NamespaceName),
+                        new XElement(Own + "printing", new XAttribute("on", "0"))));
+                }
+            });
+        }
+    }
+
     /// <summary>
     /// How the sheet prints: <c>sheet.PageSetup = sheet.PageSetup with { Orientation = PageOrientation.Landscape, Fit = new(1, 0) }</c>.
     /// A chart sheet keeps what is said of its paper, margins, headers and footers, and whether it prints black and white or as a draft; the rest is about cells.

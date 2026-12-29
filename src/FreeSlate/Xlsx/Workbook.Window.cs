@@ -226,7 +226,7 @@ public sealed partial class Workbook
     }
 
     /// <summary>The pixels of a digit of Normal's font, in which columns count.</summary>
-    int DefaultDigit => TextMeasurer.Font(Styles.DefaultFont.Name, Styles.DefaultFont.Size, Styles.DefaultFont.Bold, Styles.DefaultFont.Italic).DigitWidth;
+    internal int DefaultDigit => TextMeasurer.Font(Styles.DefaultFont.Name, Styles.DefaultFont.Family, Styles.DefaultFont.Size, Styles.DefaultFont.Bold, Styles.DefaultFont.Italic).DigitWidth;
 
     void Refont(int had)
     {

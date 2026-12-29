@@ -73,7 +73,12 @@ static partial class HeaderFooter
     static void Section(PrintPage page, PrintJob job, string code, bool footer, string pictures, SvgPaint paint, List<SceneItem> items)
     {
         var print = page.Sheet;
-        var parts = Parse(code, page, job, pictures);
+        var parts = Parse(code, print, page.Number, job, pictures);
+        if (print.AsSaid)
+        {
+            Said(print, parts, footer, paint, items);
+            return;
+        }
         var settings = print.Settings;
         var scale = settings.HeaderFooter!.ScaleWithDocument ? print.Scale : 100;
         var (from, to) = settings.HeaderFooter.AlignWithMargins
@@ -188,7 +193,7 @@ static partial class HeaderFooter
         var run = piece.Run;
         var data = piece.Font.Data;
         var pixels = piece.Pixels;
-        items.Add(piece.Advances != null ? Item(piece, x, baseline) : Text(run.Text, x, baseline, piece.Widths, piece.Font, pixels, run.Color, run.Bold, run.Italic, piece.Advance));
+        items.Add(piece.Advances != null ? Item(piece, x, baseline) : SheetPainter.Text(run.Text, x, baseline, piece.Widths, piece.Font, pixels, Pt, run.Color, run.Bold, run.Italic));
         var thickness = Math.Max(1, Math.Round(data.UnderlineThickness * pixels, MidpointRounding.AwayFromZero));
         var under = baseline + Math.Round(data.UnderlinePosition * pixels, MidpointRounding.AwayFromZero);
         switch (run.Underline)
@@ -209,30 +214,13 @@ static partial class HeaderFooter
         }
     }
 
-    static TextItem Text(string text, double x, double baseline, FontWidths widths, ResolvedFont font, int pixels, RgbColor color, bool bold, bool italic, int width)
-    {
-        var positions = new double[text.Length + 1];
-        var advance = 0;
-        for (var i = 0; i < text.Length; i++)
-        {
-            positions[i] = advance * Pt;
-            advance += widths.Width(text[i]);
-        }
-        positions[text.Length] = advance * Pt;
-        return new TextItem(text, x * Pt, positions, baseline * Pt, font.Data, pixels * Pt, color)
-        {
-            Bold = bold, Italic = italic, Width = width * Pt, Features = SheetPainter.Plain,
-        };
-    }
-
     /// <summary>
     /// The sections of a header's or footer's code, each a list of lines of runs: the text before any section code is
     /// the centre's, as Excel shows it. Every section starts in the default font (h-lines' F10); an empty line keeps
     /// an empty run in the font it stands in, for its height.
     /// </summary>
-    static List<(char Where, List<List<Run>> Lines)> Parse(string code, PrintPage page, PrintJob job, string pictures)
+    static List<(char Where, List<List<Run>> Lines)> Parse(string code, SheetPrint print, int number, PrintJob? job, string pictures)
     {
-        var print = page.Sheet;
         var styles = print.Sheet.Workbook.Styles;
         var normal = styles.DefaultFont;
         var defaultFamily = print.Metrics.FontName;
@@ -310,22 +298,22 @@ static partial class HeaderFooter
                     Lines();
                     break;
                 case 'P':
-                    text.Append(Added(page.Number).ToString(CultureInfo.InvariantCulture));
+                    text.Append(Added(number).ToString(CultureInfo.InvariantCulture));
                     break;
                 case 'N':
-                    text.Append(Added(job.Pages).ToString(CultureInfo.InvariantCulture));
+                    text.Append(Added(job?.Pages ?? 1).ToString(CultureInfo.InvariantCulture));
                     break;
                 case 'D':
-                    text.Append(job.Date());
+                    text.Append(job?.Date());
                     break;
                 case 'T':
-                    text.Append(job.Time());
+                    text.Append(job?.Time());
                     break;
                 case 'F':
-                    text.Append(job.FileName);
+                    text.Append(job?.FileName);
                     break;
                 case 'Z':
-                    text.Append(job.Folder);
+                    text.Append(job?.Folder);
                     break;
                 case 'A':
                     text.Append(print.Sheet.Name);
@@ -393,7 +381,7 @@ static partial class HeaderFooter
                     // "-" keeps the font's family and changes its style alone.
                     if (name is not ("-" or ""))
                         family = name;
-                    (bold, italic) = job.Culture.Language.FontStyle(style);
+                    (bold, italic) = (job?.Culture ?? print.Sheet.Workbook.Culture).Language.FontStyle(style);
                     break;
                 default:
                     if (char.IsAsciiDigit(next))

@@ -47,13 +47,13 @@ sealed partial class PagePainter : SheetPainter
     {
         var (print, settings) = (page.Sheet, page.Sheet.Settings);
         int[] rows = [.. page.RowList()], columns = [.. page.ColumnList()];
-        var width = print.HeadingWidth + columns.Sum(print.ColumnWidth);
-        var height = print.HeadingHeight + rows.Sum(print.RowHeight);
+        var width = print.HeadingWidth + print.Extent(columns, rows: false);
+        var height = print.HeadingHeight + print.Extent(rows, rows: true);
         // Centred, the cells move by half the room left, in whole pixels (tests/corpus/xlsx/print/p-center).
         // A sheet from right to left is laid out from the right margin, and turned as it is drawn (see SheetFlow).
         var before = print.FromRight ? print.Right : print.Left;
-        var left = settings.CenterHorizontally ? before + Math.Floor((print.PageWidth - print.Left - print.Right - width) / 2.0) - 4 : before + 4;
-        var top = settings.CenterVertically ? print.Top + Math.Floor((print.PageHeight - print.Top - print.Bottom - height) / 2.0) - 4 : print.Top + 4;
+        var left = settings.CenterHorizontally ? before + Math.Floor((print.PageWidth - print.Left - print.Right - width) / 2.0) - print.Inside : before + print.Inside;
+        var top = settings.CenterVertically ? print.Top + Math.Floor((print.PageHeight - print.Top - print.Bottom - height) / 2.0) - print.Inside : print.Top + print.Inside;
         return new PagePainter(page, job, print.PageWidth, rows, columns, left, top);
     }
 
@@ -70,6 +70,31 @@ sealed partial class PagePainter : SheetPainter
         keeps = painter.keeps;
         return (painter.items, painter.xs[^1], painter.ys[^1]);
     }
+
+    // A sheet that prints in the sizes its file says keeps the same room at all sides of a cell's text, and each text stands on a
+    // baseline of its own (see SaidSizes).
+    protected override int Inset => print.Inside;
+
+    protected override int Slack => print.AsSaid ? 0 : base.Slack;
+
+    protected override int Padding(FontWidths own) => print.AsSaid ? print.Padding : base.Padding(own);
+
+    protected override double Enter(int style) => print.AsSaid ? print.Enter(style) : 0;
+
+    protected override int Above(CellFont font) => print.AsSaid ? print.RoomAbove + Vertical(font).Ascent : base.Above(font);
+
+    protected override double Middle(CellFont font, double rowTop, double rowBottom, bool merged) =>
+        print.AsSaid ? Math.Round((rowTop + print.RoomAbove + rowBottom - print.RoomBelow - print.LineHeight(font)) / 2) + Vertical(font).Ascent : base.Middle(font, rowTop, rowBottom, merged);
+
+    protected override int Spare(bool merged) => print.AsSaid ? -print.RoomAbove - print.RoomBelow : base.Spare(merged);
+
+    protected override int MergedGap => print.AsSaid ? 0 : base.MergedGap;
+
+    protected override int TopRise => print.AsSaid ? print.RoomAbove : base.TopRise;
+
+    protected override int LastLine(int own, int shared) => print.AsSaid ? own : base.LastLine(own, shared);
+
+    protected override int BottomGap(int i, CellFont font, bool merged) => print.AsSaid ? print.LineOf([font]).Last : base.BottomGap(i, font, merged);
 
     /// <summary>Print titles stand beside the page's own columns, of which they are no neighbours.</summary>
     protected override bool Apart => page.Columns.Titles;
@@ -203,7 +228,9 @@ sealed partial class PagePainter : SheetPainter
         // The row numbers stand where the texts of their rows do, the column letters where the font of the size they print
         // in stands with its top 4 pixels under that of their row (scales, c-linescale).
         var (ascent, _, leading) = Vertical(font);
-        var letterGap = print.HeadingHeight - ascent - leading - 4;
+        // In a file of another program both stand in the middle of their boxes (measured with LibreOffice).
+        int Middle(double height) => (int)Math.Round((height - print.LineHeight(font)) / 2) + print.LineHeight(font) - ascent;
+        var letterGap = print.AsSaid ? Middle(print.HeadingHeight) : print.HeadingHeight - ascent - leading - 4;
         var (headingRight, headingBottom) = (cellsLeft, cellsTop);
         // A draft has the letters of the columns alone, no lines and no numbers of rows (w-draft, p-headings).
         var draft = print.Settings.Draft;
@@ -220,7 +247,7 @@ sealed partial class PagePainter : SheetPainter
             if (i > 0)
                 Bar(left, ys[i] - 4, headingRight - left, 8);
             var label = (rows[i] + 1).ToString(CultureInfo.InvariantCulture);
-            Label(label, left, headingRight, ys[i], ys[i + 1], widths, resolved, pixels, RowGap(i));
+            Label(label, left, headingRight, ys[i], ys[i + 1], widths, resolved, pixels, print.AsSaid ? Middle(ys[i + 1] - ys[i]) : RowGap(i));
         }
         for (var j = 0; j < columns.Length; j++)
         {
@@ -238,7 +265,7 @@ sealed partial class PagePainter : SheetPainter
         (from, to) = flow.FromRight ? (flow.X(to), flow.X(from)) : (from, to);
         // 4 pixels right of the middle, on a sheet from right to left 3 left of it.
         var room = Math.Floor((to - from - width) / 2);
-        var x = flow.FromRight ? to - room - 3 - width : from + room + 4;
+        var x = print.AsSaid ? from + (to - from - width) / 2 : flow.FromRight ? to - room - 3 - width : from + room + 4;
         var label = Text(text, x, rowBottom - gap, widths, font, pixels, RgbColor.Black, bold: false, italic: false);
         items.Add(new ClipItem(from * Pt, rowTop * Pt, (to - from) * Pt, (rowBottom - rowTop) * Pt, [label]));
     }

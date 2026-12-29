@@ -21,8 +21,8 @@ sealed partial class OdsReader
     {
         // The default font: what columns are measured in and what rows are high without a height of their own.
         var defaultText = styles.Resolved(formats.DefaultStyle, "text");
-        var family = OdsCellFormats.FontName(defaultText) ?? OdsCellFormats.DefaultFont;
-        var size = OdsUnits.Points(defaultText.GetValueOrDefault("fo:font-size")) ?? 11;
+        var family = OdsCellFormats.FontName(defaultText) ?? formats.UsualFont;
+        var size = OdsUnits.Points(defaultText.GetValueOrDefault("fo:font-size")) ?? formats.UsualSize;
         var kind = defaultText.GetValueOrDefault("style:font-family-generic") switch { "roman" => 1, "swiss" => 2, "modern" => 3, "script" => 4, "decorative" => 5, _ => 0 };
         var digit = fonts.Measurer.Font(family, kind, size, false, false).DigitWidth;
         var layout = new SheetLayout(digit, DefaultRowHeight(family, size));

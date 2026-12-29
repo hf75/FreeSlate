@@ -87,7 +87,7 @@ sealed class PrintMetrics
     {
         FontScheme.Minor => styles.MinorFont ?? "Aptos Narrow",
         FontScheme.Major => styles.MajorFont ?? "Aptos Display",
-        _ => font.Name,
+        _ => styles.Owner?.Said is { } said ? said.Family(font.Name, styles.Faces) : font.Name,
     };
 
     /// <summary>The height of a default row of a font on the printer at a size in printer pixels.</summary>

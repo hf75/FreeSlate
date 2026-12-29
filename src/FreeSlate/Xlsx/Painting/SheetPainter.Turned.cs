@@ -181,6 +181,105 @@ abstract partial class SheetPainter
         }
     }
 
+    /// <summary>
+    /// The box around the lines of a turned text in a file of another program (measured with LibreOffice 26.8), from the upper left corner
+    /// of its cell: it stands in the cell's room as the cell is aligned, a slanted one that is not aligned in the middle, one that wraps at
+    /// the left, however it is aligned. A slanted text that goes with an edge of its cell moves along its own direction the further it
+    /// stands from there.
+    /// </summary>
+    /// <param name="height">How high a line is.</param>
+    /// <param name="points">How many pixels a point has.</param>
+    internal static (List<TextLine> Lines, double X, double Y, double Wide, double Longest) TurnedBox(List<TextSpan> text, double height, CellAlignment alignment,
+        in Printing.SaidRoom room, double points, bool wraps, bool number, double width, double rowHeight)
+    {
+        var (left, top, right, bottom) = (room.Left * points, room.Top * points, width - room.Right * points, rowHeight - room.Bottom * points);
+        var (quarter, rises) = (Math.Abs(alignment.Degrees) == 90, alignment.Degrees > 0);
+        var (sin, cos) = (Math.Abs(Math.Sin(alignment.Degrees * Math.PI / 180)), quarter ? 0 : Math.Cos(alignment.Degrees * Math.PI / 180));
+
+        List<TextLine> Lines(double most) => TextLines.Break(text, (int)Math.Clamp(most, 1, int.MaxValue));
+        var lines = Lines(wraps ? (bottom - top) / sin : int.MaxValue);
+        // Three tenths of what slanted lines are high together is not there for how long they are.
+        for (var again = 0; wraps && !quarter && again < 4; again++)
+        {
+            var before = lines.Count;
+            lines = Lines((bottom - top - 0.3 * before * height * cos) / sin);
+            if (lines.Count == before)
+                break;
+        }
+        if (lines.Count == 0)
+            return (lines, 0, 0, 0, 0);
+
+        var (longest, high) = (lines.Max(l => l.Width), lines.Count * height);
+        var (wide, tall) = (longest * cos + high * sin, longest * sin + high * cos);
+        var side = wraps && !quarter ? HorizontalAlignment.Left : alignment.Horizontal switch
+        {
+            HorizontalAlignment.General => !quarter ? HorizontalAlignment.Center : number ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+            HorizontalAlignment.Right => HorizontalAlignment.Right,
+            HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous => HorizontalAlignment.Center,
+            _ => HorizontalAlignment.Left,
+        };
+        // Several paragraphs that do not wrap are taken to be wider by the room at both sides.
+        var more = quarter && !wraps && lines.Count > 1 ? (room.Left + room.Right) * points : 0;
+        var (x, y) = (side switch
+        {
+            HorizontalAlignment.Right => right - wide - more,
+            HorizontalAlignment.Center => (left + right - wide - more) / 2,
+            _ => left,
+        }, alignment.Vertical switch
+        {
+            VerticalAlignment.Top => top,
+            VerticalAlignment.Center => (top + bottom - tall) / 2,
+            _ => bottom - tall,
+        });
+        if (room.Edge != Printing.SaidEdge.Inside && !quarter)
+        {
+            // What the lines take of the row, and of the way along, before and behind the one that stands at the edge.
+            double With(double away, double margin, bool ahead)
+            {
+                var (first, last) = (high * (ahead ? cos * cos / sin : sin), high * (ahead ? sin : cos * cos / sin));
+                var from = side switch { HorizontalAlignment.Right => right - last, HorizontalAlignment.Center => (left + first + right - last) / 2, _ => left + first };
+                return ahead ? from + (away - margin) * cos / sin : from - wide - (away + margin) * cos / sin;
+            }
+            var (foot, head) = (With(rowHeight - y - tall, room.Bottom * points, rises), With(y, room.Top * points, !rises));
+            x = room.Edge switch { Printing.SaidEdge.Bottom => foot, Printing.SaidEdge.Top => head, _ => (foot + head) / 2 };
+        }
+        return (lines, x, y, wide, longest);
+    }
+
+    /// <summary>
+    /// A turned text in a file of another program: its lines in their box (<see cref="TurnedBox"/>). Those of a quarter turn are aligned
+    /// along each on its own; slanted ones begin where the first does.
+    /// </summary>
+    void Turned(List<Laid> laid, Reading reading, bool wraps, bool number, CellAlignment alignment, in Printing.SaidRoom room,
+        double cellLeft, double cellRight, double rowTop, double rowBottom, Func<double, double, (double Left, double Right)> reach)
+    {
+        var (quarter, rises) = (Math.Abs(alignment.Degrees) == 90, alignment.Degrees > 0);
+        var (sin, cos) = (Math.Abs(Math.Sin(alignment.Degrees * Math.PI / 180)), quarter ? 0 : Math.Cos(alignment.Degrees * Math.PI / 180));
+        var ascent = laid.Max(l => Vertical(l.Run.Font).Ascent);
+        var height = ascent + laid.Max(l => Vertical(l.Run.Font).Descent);
+        var (lines, x, y, wide, longest) = TurnedBox(laid.ConvertAll(l => new TextSpan(l.Run.Text, l.Widths, l.Lean, l.Advances)), height, alignment, room,
+            device.FontPixels(720) / 720.0, wraps, number, cellRight - cellLeft, rowBottom - rowTop);
+        (x, y) = (cellLeft + x, rowTop + y);
+        var high = lines.Count * height;
+        var turned = new List<SceneItem>();
+        for (var k = 0; k < lines.Count; k++)
+        {
+            // Where the line begins on its baseline, which it is turned about.
+            var down = k * height + ascent;
+            var own = longest - lines[k].Width;
+            var along = !quarter ? 0 : alignment.Vertical switch { VerticalAlignment.Top => rises ? own : 0, VerticalAlignment.Center => own / 2.0, _ => rises ? 0 : own };
+            var (atX, atY) = rises ? (x + down * sin, y + longest * sin + down * cos - along) : (x + (high - down) * sin, y + down * cos + along);
+            var drawn = new List<SceneItem>();
+            turn = alignment.Degrees;
+            Draw(lines[k], laid, reading, atX, lines[k].Width, 0, false, false, atY, drawn);
+            turn = 0;
+            turned.Add(TransformItem.Rotation(-alignment.Degrees, atX * Css, atY * Css, drawn));
+        }
+        var (clipLeft, clipRight) = quarter ? reach(cellLeft, cellRight) : reach(x, x + wide);
+        if (clipRight > clipLeft)
+            items.Add(new ClipItem(clipLeft * Pt, rowTop * Pt, (clipRight - clipLeft) * Pt, (rowBottom - rowTop) * Pt, turned));
+    }
+
     /// <summary>The degrees of the text that is being drawn, 0 for one that lies.</summary>
     int turn;
 
@@ -192,7 +291,7 @@ abstract partial class SheetPainter
     TextItem Unhinted(TextItem item, int pixels)
     {
         var quarter = Math.Abs(turn) == 90;
-        if (turn == 0 || quarter && device.OnPaper)
+        if (turn == 0 || device.OnPaper && (quarter || sheet.Workbook.Said != null))
             return item;
         var (font, text) = (item.Font, item.Text);
         var positions = new double[text.Length + 1];

@@ -26,14 +26,7 @@ public sealed partial class Worksheet
     internal double FileWidth(int pixels) => Math.Truncate((double)pixels / Digit * 256) / 256;
 
     /// <summary>The pixels of a digit of the default font, in which widths are counted.</summary>
-    int Digit
-    {
-        get
-        {
-            var font = Workbook.Styles.DefaultFont;
-            return Workbook.TextMeasurer.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;
-        }
-    }
+    int Digit => Workbook.DefaultDigit;
 
     /// <summary>The pixels of a width in characters: the digits and the margin of the font (five pixels in Calibri 11), below one character a part of both (measured).</summary>
     int WidthPixels(double characters)

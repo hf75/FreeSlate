@@ -10,18 +10,24 @@ namespace FreeSlate.Xlsx.Printing;
 /// </summary>
 static class WorkbookPrint
 {
+    /// <summary>
+    /// The sheets that print: the one asked for, hidden or not, else the visible ones but those that say they do not. LibreOffice
+    /// prints them all where every one says so, and hidden sheets whose ranges to print are set (measured); so do the files of such programs.
+    /// </summary>
+    static List<Worksheet> Printed(Workbook book, string? name)
+    {
+        if (name != null)
+            return [.. book.Sheets.Where(sheet => sheet.Name.Equals(name, StringComparison.OrdinalIgnoreCase))];
+        var shown = book.Sheets.Where(sheet => sheet.Visibility == SheetVisibility.Visible || book.Said != null && PrintSettings.Read(sheet).Areas.Count > 0).ToList();
+        return shown.FindAll(sheet => sheet.IsPrinted) is { Count: > 0 } printed ? printed : shown;
+    }
+
     /// <param name="sheetName">The one sheet to print, hidden or not; all visible sheets when null.</param>
     /// <param name="ignorePrintAreas">Whether sheets print what they hold whatever print areas they set.</param>
     public static List<PageScene> Scenes(Workbook book, string fileName, string folder, DateTime printed, string? sheetName, bool ignorePrintAreas)
     {
         var job = new PrintJob(fileName, folder, printed, book.Culture);
-        var sheets = new List<SheetPrint>();
-        foreach (var sheet in book.Sheets)
-        {
-            if (sheetName != null ? !sheet.Name.Equals(sheetName, StringComparison.OrdinalIgnoreCase) : sheet.Visibility != SheetVisibility.Visible)
-                continue;
-            sheets.Add(new SheetPrint(sheet, ignorePrintAreas));
-        }
+        var sheets = Printed(book, sheetName).Select(sheet => new SheetPrint(sheet, ignorePrintAreas)).ToList();
         var number = 1;
         foreach (var sheet in sheets)
         {

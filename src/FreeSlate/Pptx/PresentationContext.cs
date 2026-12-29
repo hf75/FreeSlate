@@ -19,7 +19,8 @@ public sealed class PresentationContext : IDisposable
     /// <param name="fonts">Where fonts are found; <see cref="FontLocator.Default"/> when null.</param>
     /// <param name="embeddedFontsFirst">Use the presentation's embedded fonts even where the family is installed.</param>
     /// <param name="lines">Read the parts with line info, for finding their elements in their text (see Opc.PartText).</param>
-    public PresentationContext(OpcPackage package, FontLocator? fonts = null, bool embeddedFontsFirst = false, bool lines = false)
+    /// <param name="standIns">The fonts to take in place of missing ones, by name, where the package itself does not name them.</param>
+    public PresentationContext(OpcPackage package, FontLocator? fonts = null, bool embeddedFontsFirst = false, bool lines = false, IReadOnlyDictionary<string, string[]>? standIns = null)
     {
         Package = package;
         this.lines = lines;
@@ -28,7 +29,7 @@ public sealed class PresentationContext : IDisposable
         var root = Presentation.Root!;
         Carried = EmbeddedFonts(root);
         FontLocator = (fonts ?? FontLocator.Default).With(Carried, embeddedFontsFirst);
-        var instead = StandIns(root);
+        var instead = standIns ?? StandIns(root);
         Fonts = instead == null && ReferenceEquals(FontLocator, FontLocator.Default) ? FontResolver.Default : new FontResolver(FontLocator, instead: instead);
 
         var size = root.Element(Ns.P + "sldSz");
@@ -44,8 +45,8 @@ public sealed class PresentationContext : IDisposable
 
     static XElement? Own(XElement root) => root.Element(Ns.P + "extLst")?.Elements(Ns.P + "ext").FirstOrDefault(e => e.Str("uri") == StandInFonts)?.Element(Docx.Wml.Own + "fonts");
 
-    /// <summary>Whether the presentation is one of OpenDocument, whose lines are as high as LibreOffice makes them (see Text.TextStyle.OpenDocument).</summary>
-    public bool OpenDocument { get; }
+    /// <summary>Whether the presentation, or the workbook whose drawings these are, is one of OpenDocument, whose lines are as high as LibreOffice makes them (see Text.TextStyle.OpenDocument).</summary>
+    public bool OpenDocument { get; init; }
 
     static Dictionary<string, string[]>? StandIns(XElement root)
     {

@@ -15,12 +15,198 @@ static class OdsNumberFormats
     /// <summary>The code of a data style; "General" for one that says nothing.</summary>
     public static string Code(OdsStyles styles, OdsDataStyle style)
     {
+        if (!styles.ByOthers)
+            return Plain(styles, style);
+        // A date beside a text, as Excel has them (mm/dd/yy;@), is a text style whose condition applies the date's.
+        var applied = style.Maps.ConvertAll(map => styles.DataStyle(map.ApplyStyle));
+        if ((style.Kind == "text" && applied.Count == 1 ? applied[0] : style) is { Kind: "date", Maps.Count: 0 } date && OfLanguage(styles, date) is { } own)
+            return own;
+        return style.Kind == "date" || applied.Exists(a => a?.Kind == "date") ? Fixed(Plain(styles, style)) : Plain(styles, style);
+    }
+
+    /// <summary>
+    /// The dates in files of LibreOffice that stand in the order and with the signs of a language, their reader's or the one they name:
+    /// those of automatic order whose parts are as long as in one of its own forms, and ones whose format comes from the language, which
+    /// are its short or its long date whatever their parts (measured). Null for others, which keep their parts. Excel has a format only
+    /// for one with the whole year: the others are told apart by a section for texts (";@"), and shown in the reader's order by
+    /// <see cref="InOrder"/>.
+    /// </summary>
+    static string? OfLanguage(OdsStyles styles, OdsDataStyle style)
+    {
+        var element = style.Element;
+        if ((string?)element.Attribute(OdsNs.XNumber + "automatic-order") != "true")
+            return null;
+        var parts = element.Elements().Where(e => e.Name.Namespace == OdsNs.XNumber && e.Name.LocalName != "text").ToList();
+        XElement? Part(string name) => parts.Find(p => p.Name.LocalName == name);
+        var textual = (string?)Part("month")?.Attribute(OdsNs.XNumber + "textual") == "true";
+        // The parts by their letters, long ones by capitals; b is a month in letters.
+        string Letter(string name, char letter) => Part(name) is { } part ? (Long(part) ? char.ToUpperInvariant(letter) : letter).ToString() : "";
+        var (weekday, date) = (Letter("day-of-week", 'w'), Letter("day", 'd') + Letter("month", textual ? 'b' : 'm') + Letter("year", 'y'));
+        var time = Part("hours") != null && Part("minutes") != null ? Part("seconds") != null ? 2 : 1 : 0;
+        if (parts.Count != weekday.Length + date.Length + parts.Count(p => p.Name.LocalName is "hours" or "minutes" or "seconds" or "am-pm"))
+            return null;
+        var fromLanguage = date.Length == 3 && (string?)element.Attribute(OdsNs.XNumber + "format-source") == "language";
+        var formed = time > 0 ? weekday.Length == 0 && date.Length == 3 && (time == 2 || date[2] == 'Y') : Forms.Contains(weekday + date);
+        if (!fromLanguage && !formed)
+            return null;
+        // One that names its language has its parts as that one has them, unless they stand in the order of another.
+        if ((string?)element.Attribute(OdsNs.XNumber + "language") is { Length: > 0 } language and not "none")
+        {
+            var country = (string?)element.Attribute(OdsNs.XNumber + "country");
+            var region = country is { Length: > 0 } and not "none" ? language + "-" + country : language;
+            var culture = Culture.Get(region);
+            var code = !fromLanguage || weekday.Length > 0 || textual || time > 0
+                ? null : ShortDates.Split('\n').FirstOrDefault(line => line.TrimEnd().Split(' ').AsSpan(1).Contains(region))?.Split(' ')[0].Replace('_', ' ');
+            if (code == null)
+            {
+                if (textual || weekday.Length > 0 ? !formed : fromLanguage && time > 0)
+                    return null;
+                var order = parts.Where(p => p.Name.LocalName is "day" or "month" or "year").Select(p => p.Name.LocalName[0]).ToList();
+                if (order.SequenceEqual(Order(culture, textual && time == 0).Where(order.Contains)))
+                    return null;
+                code = Fixed(InOrder(Plain(styles, style), culture), culture.Words.DateSeparator);
+            }
+            return (OdsLanguages.Number(language, country) is > 0 and var number ? "[$-" + OdsLanguages.Hex(number) + "]" : "") + Fixed(code);
+        }
+        if (fromLanguage)
+            return weekday.Length > 0 ? "[$-F800]dddd\\,\\ mmmm\\ dd\\,\\ yyyy" : time > 0 ? "m/d/yyyy h:mm" : "m/d/yyyy";
+        if (time == 1 || time == 0 && weekday + date == "DMY")
+            return time > 0 ? "m/d/yyyy h:mm" : "m/d/yyyy";
+        var own = Fixed(Plain(styles, style)) + ";@";
+        styles.Dates.Add(own);
+        return own;
+    }
+
+    /// <summary>The forms of dates LibreOffice knows in every language (measured): their parts by their letters, long ones by capitals, b for a month in letters.</summary>
+    static readonly HashSet<string> Forms = ["DMY", "DMy", "dBY", "dbY", "dby", "Db", "My", "wdby", "wdBY", "WdBY"];
+
+    /// <summary>The short dates LibreOffice shows in languages (measured with version 26.8); a blank is written as _.</summary>
+    const string ShortDates = """
+        dd.mm.yy de-DE et-EE lb-LU nb-NO sr-RS tr-TR
+        dd.mm.yyyy de-AT ro-RO
+        d.mm.yy de-CH fr-CH hr-HR it-CH
+        d.mm.yyyy is-IS
+        d.m.yy bg-BG lv-LV mk-MK ru-RU sl-SI uk-UA
+        d.m.yyyy fi-FI
+        d._m._yyyy cs-CZ sk-SK
+        dd/mm/yy en-GB en-IE en-IN ga-IE id-ID it-IT pt-BR
+        dd/mm/yyyy fr-FR
+        d/mm/yy ca-ES en-AU en-NZ es-AR es-ES es-MX fr-BE gl-ES nl-BE
+        d/m/yy he-IL th-TH vi-VN
+        d/m/yyyy el-GR
+        m/d/yy en-US
+        dd-mm-yy da-DK
+        dd-mm-yyyy pt-PT
+        d-mm-yy nl-NL
+        yyyy-mm-dd lt-LT sv-SE
+        yy-mm-dd en-ZA
+        yy-m-d en-CA fr-CA pl-PL
+        yyyy/mm/dd eu-ES
+        yyyy/m/d zh-TW
+        yy/m/d ja-JP
+        yyyy._mm._dd. hu-HU
+        yy"年"m"月"d"日" zh-CN
+        yy"년"_m"월"_d"일" ko-KR
+        """;
+
+    /// <summary>The order day, month and year have in a language's short date, or in its long one, by their first letters.</summary>
+    static IEnumerable<char> Order(Culture culture, bool longDate = false) =>
+        (longDate ? string.Concat(Pieces(culture.Words.LongDate).Where(p => p[0] is 'm' or 'y' || p is "d" or "dd")) : culture.Words.BuiltIn[14]).Where(c => c is 'd' or 'm' or 'y').Distinct();
+
+    /// <summary>The parts of a date's code: its days, months and years, and what stands between them.</summary>
+    static List<string> Pieces(string date)
+    {
+        var pieces = new List<string>();
+        for (var i = 0; i < date.Length;)
+        {
+            var from = i;
+            if (date[i] is 'd' or 'm' or 'y')
+            {
+                while (i < date.Length && date[i] == date[from])
+                    i++;
+            }
+            else
+            {
+                for (var quoted = false; i < date.Length && (quoted || date[i] is not ('d' or 'm' or 'y')); i++)
+                {
+                    quoted ^= date[i] == '"';
+                    if (!quoted && date[i] == '\\')
+                        i++;
+                }
+                i = Math.Min(i, date.Length);
+            }
+            pieces.Add(date[from..i]);
+        }
+        return pieces;
+    }
+
+    /// <summary>
+    /// A date of a file (<see cref="OdsStyles.Dates"/>) as a language has it: in the order and with the signs of the short date, or, with the
+    /// month in letters, of the long one, each part as long as the code has it. With a time of the day it is the short date with the whole
+    /// year, whatever its parts.
+    /// </summary>
+    public static string InOrder(string code, Culture culture)
+    {
+        var own = Pieces(code);
+        string? Part(char letter, bool weekday = false) => own.Find(p => p[0] == letter && p.Length > 2 == weekday);
+        var clock = own.FindIndex(p => p[0] is not ('d' or 'm' or 'y') && p.Contains('h', StringComparison.Ordinal));
+        if (clock >= 0)
+            own.RemoveRange(clock, own.Count - clock);
+        var (day, year, words) = (Part('d') != null, Part('y') ?? Part('y', true), own.Exists(p => p.StartsWith("mmm", StringComparison.Ordinal)));
+        if (clock >= 0 || !words)
+            return string.Join('/', Order(culture).Where(c => clock >= 0 || c == 'm' || (c == 'd' ? day : year != null)).Select(c => c == 'y' && (clock >= 0 || year!.Length > 2) ? "yyyy" : new string(c, 2)))
+                + (clock < 0 ? "" : code.Contains('s', StringComparison.Ordinal) ? " hh:mm:ss" : " hh:mm");
+        if (year == null)
+            return Order(culture).First(c => c != 'y') == 'd' ? "dd/mmm" : "mmm dd";
+        var pieces = Pieces(culture.Words.LongDate);
+        var weekday = Part('d', true);
+        // A weekday the date does not have goes with what stands between it and the date.
+        if (pieces.FindIndex(p => p.StartsWith("ddd", StringComparison.Ordinal)) is >= 0 and var at && weekday == null)
+            pieces.RemoveRange(at == 0 ? 0 : at - 1, Math.Min(2, pieces.Count));
+        return string.Concat(pieces.Select(p => p[0] switch
+        {
+            'm' => own.Contains("mmmm") ? "mmmm" : "mmm",
+            'y' => year,
+            'd' when p.Length > 2 => weekday,
+            _ => p,
+        }));
+    }
+
+    const string Halves = "AM/PM";
+
+    /// <summary>A code whose slashes are slashes, or another sign, and not what the reader's language has between the parts of its dates.</summary>
+    static string Fixed(string code, char sign = '/')
+    {
+        if (!code.Contains('/', StringComparison.Ordinal))
+            return code;
+        var fixedCode = new StringBuilder();
+        var quoted = false;
+        for (var i = 0; i < code.Length; i++)
+        {
+            quoted ^= code[i] == '"';
+            if (!quoted && string.CompareOrdinal(code, i, Halves, 0, Halves.Length) == 0)
+            {
+                fixedCode.Append(Halves);
+                i += Halves.Length - 1;
+            }
+            else if (!quoted && code[i] is '\\' or '_' or '*' && i + 1 < code.Length)
+                fixedCode.Append(code[i]).Append(code[++i]);
+            else if (!quoted && code[i] == '/' && i > 0 && code[i - 1] is not ('?' or '#' or '0' or ' '))
+                fixedCode.Append('\\').Append(sign);
+            else
+                fixedCode.Append(code[i]);
+        }
+        return fixedCode.ToString();
+    }
+
+    static string Plain(OdsStyles styles, OdsDataStyle style)
+    {
         // A boolean style is no format of Excel's: the cell shows TRUE and FALSE by itself (measured: General).
         if (style.Kind == "boolean")
             return "General";
         // The short date of the language (DD/MM/YYYY in automatic order) is Excel's short date (measured: m/d/yyyy;
         // other dates of automatic order keep their parts).
-        if (style.Kind == "date" && (string?)style.Element.Attribute(OdsNs.XNumber + "automatic-order") == "true" && style.Maps.Count == 0 && ShortDate(style.Element))
+        if (!styles.ByOthers && style.Kind == "date" && (string?)style.Element.Attribute(OdsNs.XNumber + "automatic-order") == "true" && style.Maps.Count == 0 && ShortDate(style.Element))
             return "m/d/yyyy";
         // Conditions: value()>=0 and the like apply other styles; the style itself is the last section.
         var sections = new List<string>();

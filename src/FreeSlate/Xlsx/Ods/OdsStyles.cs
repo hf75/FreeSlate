@@ -49,6 +49,12 @@ sealed class OdsDataStyle(string name, string kind, XElement element)
 /// </summary>
 sealed class OdsStyles
 {
+    /// <summary>Whether the file is neither Excel's nor this engine's: then its formats are what LibreOffice takes them for.</summary>
+    public bool ByOthers { get; set; }
+
+    /// <summary>The codes made of dates that stand in the order of the reader's language (see <see cref="OdsNumberFormats"/>).</summary>
+    public HashSet<string> Dates { get; } = new(StringComparer.Ordinal);
+
     readonly Dictionary<string, OdsStyle> common = new(StringComparer.Ordinal);
     readonly Dictionary<string, OdsStyle> automatic = new(StringComparer.Ordinal);
 
@@ -119,6 +125,15 @@ sealed class OdsStyles
         }
     }
 
+    /// <summary>The families to take one after the other for a declared one a computer lacks.</summary>
+    public Dictionary<string, List<string>> StandIns { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Whether a font is the family its declaration names, or the family a style names itself, as the standard has it: LibreOffice
+    /// declares Arial a second time as "Arial1". Excel takes the declaration's own name and no family (measured), and so its own files say it.
+    /// </summary>
+    public bool ByFamily { get; init; }
+
     void ReadFonts(XElement decls)
     {
         foreach (var face in decls.Elements(OdsNs.XStyle + "font-face"))
@@ -127,6 +142,8 @@ sealed class OdsStyles
                 continue;
             var family = (string?)face.Attribute(OdsNs.XSvg + "font-family") ?? name;
             Fonts[name] = (Unquote(family), (string?)face.Attribute(OdsNs.XStyle + "font-family-generic"), (string?)face.Attribute(OdsNs.XStyle + "font-pitch"));
+            if (ByFamily)
+                StandIns[Unquote(family)] = Odf.OdfFonts.StandIns(Odf.OdfStyles.Font(face, name));
         }
     }
 
@@ -220,7 +237,7 @@ sealed class OdsStyles
     }
 
     /// <summary>The properties of a style by kind: table-cell-properties are "cell", text-properties "text" and so on.</summary>
-    static void ReadProperties(XElement element, Dictionary<string, Dictionary<string, string>> properties)
+    void ReadProperties(XElement element, Dictionary<string, Dictionary<string, string>> properties)
     {
         foreach (var child in element.Elements())
         {
@@ -241,6 +258,19 @@ sealed class OdsStyles
                 if (attribute.IsNamespaceDeclaration)
                     continue;
                 set[OdsNs.Prefix(attribute.Name.NamespaceName) + ":" + attribute.Name.LocalName] = attribute.Value;
+            }
+            if (ByFamily && kind == "text")
+            {
+                if (!set.TryGetValue("style:font-name", out var declared))
+                    declared = null;
+                if (declared == null && set.TryGetValue("fo:font-family", out var family))
+                    set["style:font-name"] = Unquote(family);
+                else if (declared != null && Fonts.TryGetValue(declared, out var face))
+                {
+                    set["style:font-name"] = face.Family;
+                    // What kind a font is mostly stands with its declaration alone.
+                    set.TryAdd("style:font-family-generic", face.Generic ?? "system");
+                }
             }
             // Lines of a border given apart (style:background-image and the like are not read).
             foreach (var inner in child.Elements())
