@@ -82,7 +82,19 @@ sealed class OdsChanges
         /// <summary>The same by their places, as found out where it was taken back later.</summary>
         public readonly HashSet<Place> Within = [], Edged = [];
 
-        public IEnumerable<Place> Places => (From == null ? [At] : new[] { At, From }).Concat(Lost.Select(l => l.Place));
+        /// <summary>The changes that went with it themselves, and all places that are its: gathered once the file is read.</summary>
+        public Change[] Taking = [];
+        public Place[] Places = [];
+
+        /// <summary>The change that is taken back just now, where this one went with it, and the one that names it there.</summary>
+        public Change? With, By;
+
+        public void Gather(List<Change> changes, Dictionary<string, int> places)
+        {
+            Taking = [.. Took.Where(places.ContainsKey).Select(id => changes[places[id]])];
+            Places = [At, .. From == null ? Array.Empty<Place>() : [From], .. Lost.Select(l => l.Place)];
+        }
+
         public bool Moves => Kind is "insert" or "delete" or "move";
     }
 
@@ -300,27 +312,31 @@ sealed class OdsChanges
     /// <summary>
     /// The changes whose places went with lines that were taken out. Of the changes of a cell the file names the last alone: the others went with it. Of
     /// lines taken out one after the other at one place each names the one before it: what that had taken went as well. What came later than the
-    /// change only stands before it now. Each with the change that names it.
+    /// change only stands before it now. Each is marked with it and with the change that names it: a list for each of thousands of changes that went
+    /// one with the other would be the work of minutes.
     /// </summary>
-    Dictionary<Change, Change> Taken(Change change, Dictionary<string, int> places)
+    List<Change> Taken(Change change)
     {
-        var taken = new Dictionary<Change, Change>();
+        var taken = new List<Change>();
         var open = new Stack<Change>();
         void Take(Change? one, Change by)
         {
             steps++;
-            if (one != null && one.Number < change.Number && taken.TryAdd(one, by))
-                open.Push(one);
+            if (one == null || one.Number >= change.Number || one.With == change)
+                return;
+            (one.With, one.By) = (change, by);
+            taken.Add(one);
+            open.Push(one);
         }
         void Names(Change one)
         {
-            foreach (var id in one.Took)
-                Take(places.TryGetValue(id, out var at) ? changes[at] : null, one);
+            foreach (var named in one.Taking)
+                Take(named, one);
         }
         Names(change);
         while (open.TryPop(out var last) && steps < MostSteps)
         {
-            Take(last.Before, taken[last]);
+            Take(last.Before, last.By!);
             Names(last);
         }
         return taken;
@@ -332,6 +348,8 @@ sealed class OdsChanges
         var places = new Dictionary<string, int>(StringComparer.Ordinal);
         for (var i = 0; i < changes.Count; i++)
             places.TryAdd(changes[i].Id, i);
+        foreach (var change in changes)
+            change.Gather(changes, places);
         for (var i = changes.Count - 1; i > 0; i--)
         {
             var later = changes[i];
@@ -353,7 +371,7 @@ sealed class OdsChanges
                         undone.Edged.Add(place);
                 }
             }
-            var taken = Taken(later, places);
+            var taken = Taken(later);
             var rewriter = Edit(later) is { } edit ? new ReferenceRewriter(book, edit) : null;
             for (var k = 0; k < i; k++)
             {
@@ -361,7 +379,7 @@ sealed class OdsChanges
                 if (++steps > MostSteps)
                     return false;
                 var (old, now) = (earlier.At, earlier.At.Area);
-                var by = taken.GetValueOrDefault(earlier);
+                var by = earlier.With == later ? earlier.By : null;
                 // One that takes a change back leaves that where it was, and what else takes it back.
                 if (later.Undoes.Length == 0 || earlier.Id != later.Undoes && earlier.Undoes != later.Undoes)
                 {
@@ -374,9 +392,9 @@ sealed class OdsChanges
                         var cut = later.Edged.Contains(place) || ReferenceEquals(place, old) && later.Cut.Contains(earlier.Id) || ReferenceEquals(place, earlier.From) && later.CutFrom.Contains(earlier.Id);
                         // Where cells came from can have gone altogether with lines that stood before these.
                         var none = later.Kind == "delete" && (later.Rows ? place.Area.Rows : place.Area.Columns) < 1;
-                        var away = later.Within.Contains(place) || place.Also?.Exists(a => a == later || taken.ContainsKey(a) && At(place, a, a.At.Area)) == true
+                        var away = later.Within.Contains(place) || place.Also?.Exists(a => a == later || a.With == later && At(place, a, a.At.Area)) == true
                             || by != null && !ReferenceEquals(place, earlier.From) && (ReferenceEquals(place, old) ? by == later || At(place, by, by.At.Area) : earlier.Kind == "delete" ? At(place, earlier, now) : At(place, by, by.At.Area))
-                            || none && ReferenceEquals(place, earlier.From) && taken.Keys.Any(a => a.CutFrom.Contains(earlier.Id));
+                            || none && ReferenceEquals(place, earlier.From) && taken.Exists(a => a.CutFrom.Contains(earlier.Id));
                         place.Area = Back(place, later, away, cut);
                     }
                 }
