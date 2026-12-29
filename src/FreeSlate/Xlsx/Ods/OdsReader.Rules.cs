@@ -530,7 +530,8 @@ sealed partial class OdsReader
 
     /// <summary>
     /// A database range: one with a name becomes a table, as Excel makes one of it; the range without a name that a sheet
-    /// has for its own filter becomes the sheet's filter.
+    /// has for its own filter becomes the sheet's filter. A table has no merged cells: a range with such ones stays what it
+    /// is, as in Excel (measured).
     /// </summary>
     static void Database(OdsRange from, Worksheet sheet)
     {
@@ -541,7 +542,7 @@ sealed partial class OdsReader
                 Filtering.Put(sheet, range, Filter(from.Filter, sheet.MainNamespace));
             return;
         }
-        if (range.LastRow == range.Row && from.Headed)
+        if (range.LastRow == range.Row && from.Headed || sheet.MergedRanges.Any(range.Intersects))
             return;
         var table = Editing.TableMaker.Make(sheet, range, from.Name, true, bare: !from.Headed);
         table.StyleName = null;

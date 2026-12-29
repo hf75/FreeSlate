@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Xml.Linq;
 using FreeSlate.Fonts;
 using FreeSlate.Text;
 using FreeSlate.Xlsx.Formats;
@@ -75,6 +76,19 @@ sealed class SaidSizes
     /// <summary>The room around the texts of cells by the index of their format. A format set since has the usual one.</summary>
     public Dictionary<int, SaidRoom> Rooms { get; } = [];
 
+    /// <summary>The lines around cells by the index of their format, where it has any. Those of a format set since are as wide as Excel's.</summary>
+    public Dictionary<int, SaidBorder> Borders { get; } = [];
+
+    /// <summary>Keeps what a style says that a workbook's format has no word for; false where the format is that of another style already, which says something else.</summary>
+    public bool Keep(int format, SaidRoom room, SaidBorder border)
+    {
+        if (!Rooms.TryAdd(format, room))
+            return Rooms[format] == room && Borders.GetValueOrDefault(format) == border;
+        if (border != default)
+            Borders[format] = border;
+        return true;
+    }
+
     /// <summary>The formats of dates that stand in the order of the reader's language.</summary>
     public HashSet<string> Dates { get; set; } = [];
 
@@ -95,6 +109,13 @@ sealed class SaidSizes
         }
         return SaidText.Of(format, value, book.Culture, book.Date1904, room, widths.Exact);
     }
+
+    /// <summary>
+    /// How the controls of forms look in the program that wrote the file, as shapes, by the sheet and their number on it, and what
+    /// each was when the file was read: one that has changed since looks as it does in Excel. Controls stand on whole pixels; Off is
+    /// by how much their edges lie beside those in the file, in EMU.
+    /// </summary>
+    public Dictionary<(Worksheet Sheet, int Id), (XElement Shape, string State, (long Left, long Top, long Right, long Bottom) Off)> Controls { get; } = [];
 
     /// <summary>What the file says of the sheets' headers and footers.</summary>
     public Dictionary<Worksheet, SaidPage> Pages { get; } = [];
@@ -122,6 +143,32 @@ readonly record struct SaidRoom(double Left, double Top, double Right, double Bo
     /// <summary>The edge of its cell a slanted text goes with.</summary>
     public SaidEdge Edge { get; init; }
 }
+
+/// <summary>What a line around a cell is drawn with.</summary>
+enum SaidPen { None, Solid, Dotted, Dashed, FineDashed, DashDot, DashDotDot, Double }
+
+/// <summary>
+/// A line around a cell as wide as the file says, in points. A double one is a line away from the cell, a room and a line at the
+/// cell; the others have their first width alone.
+/// </summary>
+readonly record struct SaidLine(SaidPen Pen, double Outer, double Gap = 0, double Inner = 0)
+{
+    public double Width => Outer + Gap + Inner;
+
+    /// <summary>How long the strokes of a broken line are and the rooms between them, in points, whatever its width (measured with LibreOffice 26.8); null for one that is not broken.</summary>
+    public double[]? Strokes => Pen switch
+    {
+        SaidPen.Dotted => [0.5, 1],
+        SaidPen.Dashed => [8, 2.5],
+        SaidPen.FineDashed => [3, 1],
+        SaidPen.DashDot => [8, 2.5, 2.5, 2.5],
+        SaidPen.DashDotDot => [8, 2.5, 2.5, 2.5, 2.5, 2.5],
+        _ => null,
+    };
+}
+
+/// <summary>The lines around a cell, and across it, as the file says them.</summary>
+readonly record struct SaidBorder(SaidLine Left, SaidLine Right, SaidLine Top, SaidLine Bottom, SaidLine Diagonal);
 
 /// <summary>What a slanted text goes with (style:rotation-align): it stands within its cell, or moves along its own direction the further it is from an edge or the middle.</summary>
 enum SaidEdge { Inside, Bottom, Top, Center }

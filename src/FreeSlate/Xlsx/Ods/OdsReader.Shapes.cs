@@ -38,6 +38,8 @@ sealed partial class OdsReader
             return shapes;
         var all = sheets.SelectMany(s => s.Rows.SelectMany(r => r.Cells).SelectMany(c => c.Shapes ?? []).Concat(s.Shapes?.Elements() ?? []));
         var document = OdfDocument.Around(package, looks, commonLooks, package.Beside("meta.xml"), all.Concat(forms));
+        if (!document.ByOffice && !document.Ours)
+            document.Styles.Presume("graphic", OdfPresentation.Unsaid());
         return shapes = OdfPresentation.Beside(document, made, "/xl", place => OdsReferences.ToExcel(Uri.UnescapeDataString(place.TrimStart('#')), renamed) is { } to ? "#" + to : null, marks != null, new ChartSheets(book, renamed));
     }
 
@@ -97,12 +99,63 @@ sealed partial class OdsReader
             // Its box is anchored before it is turned.
             transform.SetAttributeValue("rot", null);
             var (x, y) = (left + frame.X / OdfUnits.EmuPerPoint, top + frame.Y / OdfUnits.EmuPerPoint);
+            var (width, height) = (frame.Width / OdfUnits.EmuPerPoint, frame.Height / OdfUnits.EmuPerPoint);
+            var placed = Placement(stands, fastened);
+            var sized = placed == DrawingPlacement.MoveAndSize && frame.Turn == 0 && !ByExcel;
+            if (sized && !Boxed(stands))
+            {
+                var (wide, high) = InHidden(sheet, x, y, width, height);
+                (width, height) = (width - wide, height - high);
+            }
             var put = sheet.AddMade(object_.Name.LocalName switch { "grpSp" => "Group", "cxnSp" => "Line", "pic" => "Picture", "graphicFrame" => ObjectNames.Chart(sheet.Workbook.Culture), _ => "Shape" }, Math.Max(0, x), Math.Max(0, y),
-                frame.Width / OdfUnits.EmuPerPoint, frame.Height / OdfUnits.EmuPerPoint, (part, id, name) => Settled(sheet, keeps, (string?)stands.Attribute(OdsNs.XDraw + "name"), part, id, name), Numbers(sheet));
+                width, height, (part, id, name) => Settled(sheet, keeps, (string?)stands.Attribute(OdsNs.XDraw + "name"), part, id, name), Numbers(sheet));
             put.Turn(x, y, frame.Turn);
-            put.Placement = Placement(stands, fastened);
+            put.Placement = placed;
+            if (sized && Boxed(stands))
+                End(put, stands);
         }
     }
+
+    /// <summary>Whether LibreOffice makes an object as large as its cells are; lines, outlines and groups keep the size they have (measured with 26.8).</summary>
+    internal static bool Boxed(XElement element) => element.Name.LocalName is "rect" or "ellipse" or "circle" or "custom-shape" or "frame" or "caption" or "control";
+
+    /// <summary>How much of an object that begins at a place on the sheet lies in hidden columns and rows, and is not shown.</summary>
+    static (double Wide, double High) InHidden(Worksheet sheet, double x, double y, double width, double height)
+    {
+        var (column, across, row, down) = DrawingEdits.Geometry.Of(sheet).Marker((long)Math.Max(0, x * OdfUnits.EmuPerPoint), (long)Math.Max(0, y * OdfUnits.EmuPerPoint));
+        static double Within(int at, int most, double size, Func<int, (double Size, bool Hidden)> of)
+        {
+            var hidden = 0.0;
+            for (var rest = size - of(at).Size; rest > 0 && ++at < most;)
+            {
+                var (next, unseen) = of(at);
+                hidden += unseen ? Math.Min(rest, next) : 0;
+                rest -= next;
+            }
+            return hidden;
+        }
+        return (Within(column, Grid.Columns, width + across / OdfUnits.EmuPerPoint, c => (sheet.OwnPixels(c) * 0.75, sheet.IsColumnHidden(c))),
+            Within(row, Grid.Rows, height + down / OdfUnits.EmuPerPoint, r => (OwnHeight(sheet, r), sheet.IsRowHidden(r))));
+    }
+
+    /// <summary>The height of a row in points, of a hidden one that it has when it is shown.</summary>
+    internal static double OwnHeight(Worksheet sheet, int row) => sheet.Cells.Row(row) is { } line && !double.IsNaN(line.Height) ? line.Height : sheet.StandardHeight;
+
+    /// <summary>
+    /// An object that goes with its cells ends where the file says its last cell to be: over hidden rows and columns it is smaller
+    /// than its size says, as LibreOffice shows it (measured with 26.8; Excel takes the size).
+    /// </summary>
+    void End(SheetDrawing put, XElement element)
+    {
+        if (EndOf(element) is { } end)
+            put.EndAt(end);
+    }
+
+    /// <summary>The place in its last cell; null where the file says none, or none that counts.</summary>
+    (int Column, long ColumnOffset, int Row, long RowOffset)? EndOf(XElement element) =>
+        !ByExcel && !Ours && element.Attribute(OdsNs.XDraw + "transform") == null && Addresses((string?)element.Attribute(OdsNs.XTable + "end-cell-address")) is [var (_, last)]
+            && OdsUnits.Points((string?)element.Attribute(OdsNs.XTable + "end-x")) is { } x && OdsUnits.Points((string?)element.Attribute(OdsNs.XTable + "end-y")) is { } y
+            ? (last.Column, (long)Math.Round(Math.Max(0, x) * OdfUnits.EmuPerPoint), last.Row, (long)Math.Round(Math.Max(0, y) * OdfUnits.EmuPerPoint)) : null;
 
     /// <summary>A file of another program that lies in the workbook, with the picture that shows it; null for any other shape, and where it cannot be kept so.</summary>
     SheetDrawing? Embedded(Worksheet sheet, XElement shape, double left, double top)

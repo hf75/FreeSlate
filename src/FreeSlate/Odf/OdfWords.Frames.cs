@@ -243,15 +243,16 @@ sealed partial class OdfWords
         var insets = body.Element(A + "bodyPr");
         double Inset(string name) => ((double?)insets?.Attribute(name) ?? (name[0] is 'l' or 'r' ? 91440 : 45720)) / 12700;
         List<XElement> content;
-        if (body.Annotation<OdfPresentation.Speech>() is var (source, holder))
+        if (body.Annotation<OdfPresentation.Speech>() is { } speech)
         {
+            var (source, holder) = speech;
             if (!holder.Elements().Any(e => e.Name == Text("list") || (e.Name == Text("p") || e.Name == Text("h")) && (e.Value.Length > 0 || e.HasElements)))
                 return null;
             double Extent(string name) => ((double?)shape.Element(P + "spPr")?.Element(A + "xfrm")?.Element(A + "ext")?.Attribute(name) ?? 0) / 12700;
             var across = Extent("cx");
             var area = shape.Element(P + "spPr") is { } geometry ? Drawings.ShapeTextRect(new XElement("shape", Renamed(geometry, Wps + "spPr")), across, Extent("cy")) : default;
             across -= area.Left + area.Right;
-            var below = shapes.Letters(source, place.Master);
+            var below = speech.Looks ?? shapes.Letters(source, place.Master);
             var story = new Story(this, new Place { Part = place.Part, Master = place.Master, Width = Math.Max(5, across - Inset("lIns") - Inset("rIns")), Hidden = place.Hidden, Framed = place.Framed + 1, Below = below, Holders = holder.Name == OdfNs.Draw + "text-box" ? place.Holders.Push("text-box()") : place.Holders });
             story.Walk(new XElement("words", holder.Elements().Where(e => e.Name.Namespace == OdfNs.Text && e.Name.LocalName is "p" or "h" or "list" or "section" || e.Name.Namespace == OdfNs.Table)));
             story.Finish();

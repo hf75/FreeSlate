@@ -131,7 +131,7 @@ sealed class OdfChart
         var root = new XElement(C + "userShapes", new XAttribute(XNamespace.Xmlns + "c", C), new XAttribute(XNamespace.Xmlns + "a", A), new XAttribute(XNamespace.Xmlns + "r", R), new XAttribute(XNamespace.Xmlns + "cdr", cdr));
         parts.Add(drawing, "application/vnd.openxmlformats-officedocument.drawingml.chartshapes+xml", root);
         if (Quiet)
-            styles.Presume("graphic", new XElement(OdfNs.Style + "default-style", new XElement(OdfNs.Style + "text-properties", new XAttribute(OdfNs.Fo + "font-family", "'Liberation Serif'"), new XAttribute(OdfNs.Fo + "font-size", "12pt"))));
+            styles.Presume("graphic", OdfPresentation.Unsaid());
         foreach (var (shape, place) in OdfPresentation.Beside(document, parts, folder).Loose(drawing, shapes))
         {
             foreach (var element in shape.DescendantsAndSelf().Where(e => e.Name.Namespace == Ns.P).ToList())
@@ -836,6 +836,9 @@ sealed class OdfChart
 
     bool Deep => Yes(whole, "three-dimensional");
 
+    /// <summary>Whether its axes are labelled as LibreOffice does (see <see cref="ChartRemarks"/>).</summary>
+    bool near;
+
     /// <summary>Whether a pie has a second one ("pie") or a bar ("bar") of its last points beside it; null for none.</summary>
     string? Split => (string?)chart.Attribute(OdfNs.Loext + "sub-bar") == "true" ? "bar" : (string?)chart.Attribute(OdfNs.Loext + "sub-pie") == "true" ? "pie" : null;
 
@@ -887,6 +890,7 @@ sealed class OdfChart
             groups.Add(new Group { Class = kind, Second = false, Look = whole });
         var round = groups.TrueForAll(Pie);
 
+        near = !Deep && (Quiet || document.Ours && (string?)plot.Attribute(C + "labels") == "near");
         var area = new XElement(C + "plotArea", Layout());
         foreach (var group in groups)
             area.Add(Completed(MakeGroup(group), group));
@@ -906,6 +910,9 @@ sealed class OdfChart
         var wall = plot.Element(H + "wall");
         XElement Wall() => Quiet && kind is not ("chart:radar" or "chart:filled-radar") ? Look(Said(wall, "graphic"), "solid", "none", "D9D9D9") : Look(Said(wall, "graphic"), "none", "none");
         area.Add((Deep || round) && document.Ours ? Look(Said(plot, "graphic"), "none", "none") : Deep || round ? Look(OdfLook.Empty, "none", "none") : Wall());
+        // The labels of LibreOffice's axes stand nearer to them than Office's.
+        if (near && !round)
+            area.Add(ChartRemarks.Write("labels", "near"));
 
         var title = Title(chart.Element(H + "title"), chart.Element(H + "subtitle"));
         var drawn = new XElement(C + "chart", title, Value("autoTitleDeleted", title == null));
@@ -942,6 +949,10 @@ sealed class OdfChart
             (x, w) = (x + w / 2 - 17 * side / 24 / width, side * (split == "bar" ? 4.0 / 3 : 1.25) / width);
         }
         result.Add(new XElement(C + "manualLayout", inner != null || Deep ? Value("layoutTarget", Deep && !(document.Ours && (string?)plot.Attribute(C + "layoutTarget") == "inner") ? "outer" : "inner") : null, Value("xMode", "edge"), Value("yMode", "edge"), Value("x", Math.Round(x, 6)), Value("y", Math.Round(y, 6)), Value("w", Math.Round(w, 6)), Value("h", Math.Round(h, 6))));
+        // Where LibreOffice places the plot area itself, the file tells what came of it.
+        var laid = Said(plot, "chart");
+        if (near && inner != null && Yes(laid, "auto-position") && Yes(laid, "auto-size"))
+            result.Add(ChartRemarks.Write("placed", "itself"));
         return result;
     }
 
@@ -1203,10 +1214,6 @@ sealed class OdfChart
         var logarithmic = Yes(said, "logarithmic");
         // The names of a net stand against the clock, unless they are reversed; those of Office's files with it.
         var around = !numbers && !byOffice && groups[0].Class is "chart:radar" or "chart:filled-radar";
-        // An axis across of numbers begins and ends beside them in LibreOffice, not at zero.
-        double? auto = null;
-        if (numbers && !byOffice && !document.Ours && !logarithmic && most == null && least == null && side is "b" or "t" && groups[0].Class is "chart:scatter" or "chart:bubble" && Range(groups) is var (from, to, every))
-            (least, most, auto) = (from, to, every);
         var result = new XElement(C + type, Value("axId", id),
             new XElement(C + "scaling", numbers && logarithmic ? Value("logBase", Number((string?)axis?.Attribute(C + "logBase")) ?? 10) : null, Value("orientation", Yes(said, "reverse-direction") != around ? "maxMin" : "minMax"), numbers && most is { } top ? Value("max", top) : null, numbers && least is { } low ? Value("min", low) : null),
             Value("delete", hidden), Value("axPos", side));
@@ -1244,6 +1251,9 @@ sealed class OdfChart
         // Office says "start" for its own zero; the standard means the beginning of the axis, which only lies elsewhere on one of numbers.
         if (place == "start" && !byOffice && (id is 101 or 103 || groups[0].Class is "chart:scatter" or "chart:bubble"))
             result.Add(Value("crosses", "min"));
+        // Powers have no zero: LibreOffice's axis stands at their beginning.
+        else if (Quiet && (place == null ? !second : Number(place) is <= 0) && Yes(Said(other, "chart"), "logarithmic"))
+            result.Add(Value("crosses", "min"));
         // What stands on the second axes begins at their zero for LibreOffice, wherever the axis of the names lies.
         else if (based)
             result.Add(Value("crosses", "autoZero"));
@@ -1258,7 +1268,7 @@ sealed class OdfChart
                 // Bars stand between the ticks; lines and areas begin at the axis, unless something with bars is there too.
                 var between = document.Ours ? axis?.Attribute(C + "crossBetween")?.Value != "midCat" : barred || byOffice && groups.Exists(g => g.Class == "chart:line") || Said(other, "chart")[OdfNs.Loext + "major-origin"] == "0.5" || Of(Said(other, "chart"), "tick-mark-position") == "at-labels-between";
                 result.Add(Value("crossBetween", groups[0].Class is "chart:scatter" or "chart:bubble" ? "midCat" : between ? "between" : "midCat"));
-                if ((Number(Of(said, "interval-major")) ?? auto) is > 0 and var step)
+                if (Number(Of(said, "interval-major")) is > 0 and var step)
                 {
                     result.Add(Value("majorUnit", step));
                     if (Number(Of(said, "interval-minor-divisor")) is > 0 and var parts)
@@ -1288,33 +1298,28 @@ sealed class OdfChart
                 }
                 break;
         }
+        if (near && !numbers && Names(said) is { Length: > 0 } rules)
+            result.Add(ChartRemarks.Write("names", rules));
+        // Office divides only steps that are said themselves.
+        else if (near && type == "valAx" && Of(said, "interval-major") == null && OdfUnits.Whole(Of(said, "interval-minor-divisor")) is > 0 and < 100 and var divisor)
+            result.Add(ChartRemarks.Write("parts", Whole(divisor)));
         return result;
     }
 
     /// <summary>
-    /// Where an axis across begins and ends that nothing is said of, and its step: around the numbers, at a step beyond them where
-    /// they come near its end, in ten steps at most (read off the pictures LibreOffice keeps of its charts). Null where it is zero's.
+    /// What an axis says of its names for LibreOffice's rules: "break" into lines, "rows" or "rows-odd" for two rows of them (the first name in the
+    /// lower one or in the upper), "try-rows" for two rows only where one has no room, "overlap".
     /// </summary>
-    (double From, double To, double Step)? Range(List<Group> groups)
+    static string Names(OdfLook said)
     {
-        var values = groups.SelectMany(g => g.Series).SelectMany(s => s.Places?.Places.Select(NumberAt) ?? Enumerable.Range(1, s.Values.Places.Count).Select(i => (double?)i)).Where(v => v != null).Select(v => v!.Value).ToList();
-        if (values.Count == 0 || values.Max() - values.Min() is not (> 0 and var range))
-            return null;
-        for (var power = Math.Floor(Math.Log10(range)) - 1; power < 300; power++)
+        var rows = Of(said, "label-arrangement") switch
         {
-            foreach (var part in new[] { 1, 2, 5 })
-            {
-                var step = part * Math.Pow(10, power);
-                var (from, to) = (Math.Floor(values.Min() / step + 1e-9), Math.Ceiling(values.Max() / step - 1e-9));
-                if (values.Min() / step - from < 0.05)
-                    from--;
-                if (to - values.Max() / step < 0.05)
-                    to++;
-                if (to - from <= 10)
-                    return (from * step, to * step, step);
-            }
-        }
-        return null;
+            "stagger-even" => "rows",
+            "stagger-odd" => "rows-odd",
+            null when said[OdfNs.Loext + "try-staggering-first"] == "true" => "try-rows",
+            _ => null,
+        };
+        return string.Join(' ', new[] { said[OdfNs.Text + "line-break"] == "true" ? "break" : null, rows, Yes(said, "text-overlap") ? "overlap" : null }.OfType<string>());
     }
 
     // ---------------------------------------------------------------- texts

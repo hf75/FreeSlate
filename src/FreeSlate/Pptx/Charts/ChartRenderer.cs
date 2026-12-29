@@ -230,6 +230,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         /// <summary>How far beyond the plot area's edge the labels begin, where those of another axis stand before them.</summary>
         public double Beyond { get; set; }
 
+        /// <summary>How much shorter the axis was when it was settled which of its labels show (see <see cref="ScaleNear"/>).</summary>
+        public double Shorter { get; set; }
+
         /// <summary>The axis has a title; its labels keep 1.5 pt from it instead of reaching into the margin.</summary>
         public bool Titled { get; set; }
 
@@ -303,8 +306,12 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         groupOf = model.Groups.SelectMany(g => g.Series.Select(s => (Series: s, Group: g))).ToDictionary(p => p.Series, p => p.Group);
         if (Classic)
             PlaceTexts();
+        near = ChartRemarks.Read(model.PlotArea, "labels") == "near";
+        itself = near && ChartRemarks.Read(model.PlotArea?.Element(Ns.C + "layout"), "placed") == "itself";
+        broken.Clear();
         width = widthPt;
         height = heightPt;
+        reach = new Box(0, 0, width, height);
         originX = originXPx;
         originY = originYPx;
         culture = slide.Presentation.Culture;
@@ -424,7 +431,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         if (title != null)
             svg.Append(DrawTitle(title));
         svg.Append(DrawButtons(legend));
-        CutFrom(svg, inside, new Box(0, 0, width, height));
+        CutFrom(svg, inside, reach);
+        Shrink(svg);
         return (defs.Length > 0 ? $"<defs>{defs}</defs>" : "") + svg;
     }
 
@@ -2123,7 +2131,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         {
             (var whole, labelled) = Labelled(given, room, axes, table);
             told = whole;
-            if (IntoChart(whole) is var held && held != whole)
+            if (!near && IntoChart(whole) is var held && held != whole)
             {
                 (placed, labelled, inner, high) = (held, held, null, room.H);
                 if (table != null)
@@ -2161,7 +2169,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         }
         if (ex == null)
         {
-            foreach (var layout in axes.Where(a => a.Axis.IsValue && a.ScaledWith == null))
+            foreach (var layout in axes.Where(a => !near && a.Axis.IsValue && a.ScaledWith == null))
                 TakeEverySecond(layout, plot.W);
             foreach (var layout in axes.Where(a => a.ScaledWith != null))
                 (layout.Scale, layout.Labels) = (layout.ScaledWith!.Scale, layout.ScaledWith.Labels);
@@ -2256,7 +2264,10 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         foreach (var layout in axes.Where(a => a.Visible && lined?.Contains(a) != true))
             svg.Append(AxisLine(layout, axes, plot));
         foreach (var layout in axes.Where(a => a.HasLabels))
+        {
+            Broke(layout);
             svg.Append(Mark(ChartPartKind.Axis, ex != null ? ExAxisLabels(layout, plot) : AxisLabels(layout, axes, plot), layout.Axis.Id));
+        }
         foreach (var layout in axes.Where(a => a.Unit != null))
         {
             var (left, right, top, bottom) = LabelEdges(layout, axes, plot);
@@ -2663,8 +2674,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         layout.Beyond = !layout.Inside && depths.TryGetValue(layout.Side, out var before) ? before + LabelColumnGap : 0;
         if (layout.Inside || !layout.HasLabels)
             return layout.Beyond;
-        // The labels of a category axis keep their distance by c:lblOffset (see AxisLabelOffset).
-        return depths[layout.Side] = layout.Beyond + LabelExtent(layout) + (layout.Axis.Horizontal ? NameGap(layout.Style) * AxisLabelOffset(layout) : NumberGap(layout.Style));
+        return depths[layout.Side] = layout.Beyond + LabelExtent(layout) + LabelGap(layout);
     }
 
     /// <summary>The plot area inside the axis labels (PowerPoint's inner plot area) for an automatic layout.</summary>
@@ -2717,12 +2727,15 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                     Keep(layout.Side, Ascent(layout.Style) / 3 - (placed != null ? EdgeGap : 0));
                 continue;
             }
+            var set = near && layout.Dates == null && layout.Levels.Count == 0;
             var names = NamesAt(layout) || layout.Dates != null;
             var along = layout.Axis.Horizontal ? previous.W : previous.H;
             // Beside bars over a table by itself half of the room without the names of its series is theirs (measured: xlsx/print/c-datatables).
             var most = NamesRoom(layout, axes, table is { Apart: true } && !layout.Axis.Horizontal ? Without(outer, "l", table.NameWidth) : outer);
             if (layout.Dates != null)
                 FitDates(layout, layout.FlatLength ?? along, most);
+            else if (set)
+                SetNear(layout, along, most);
             else if (names)
                 FitNames(layout, layout.FlatLength ?? along, most);
             else
@@ -3076,8 +3089,14 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// <param name="divided">The width and the height the axes divide into steps where those are not the plot area's own.</param>
     void ScaleValueAxes(List<AxisLayout> axes, Box plot, (double W, double H)? divided)
     {
-        foreach (var layout in axes.Where(a => a.Axis.IsValue && a.ScaledWith == null))
-            ScaleValueAxis(layout, layout.Axis.Horizontal ? plot.W : plot.H, layout.Axis.Horizontal ? divided?.W : divided?.H);
+        // The numbers beside a plot area tell how much room there is below it.
+        foreach (var layout in axes.Where(a => a.Axis.IsValue && a.ScaledWith == null).OrderBy(a => near && a.Axis.Horizontal))
+        {
+            if (near)
+                ScaleNear(layout, plot, axes);
+            else
+                ScaleValueAxis(layout, layout.Axis.Horizontal ? plot.W : plot.H, layout.Axis.Horizontal ? divided?.W : divided?.H);
+        }
         foreach (var layout in axes.Where(a => a.ScaledWith != null))
             (layout.Scale, layout.Labels, layout.MaxLabelWidth) = (layout.ScaledWith!.Scale, layout.ScaledWith.Labels, layout.ScaledWith.MaxLabelWidth);
     }
@@ -3212,11 +3231,12 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     }
 
     /// <summary>The value ranges a group contributes to an axis (stacked groups contribute their sums).</summary>
-    static IEnumerable<(double Min, double Max)> Ranges(ChartGroup group, ChartAxis axis)
+    /// <param name="errors">Whether error bars count.</param>
+    static IEnumerable<(double Min, double Max)> Ranges(ChartGroup group, ChartAxis axis, bool errors = true)
     {
         // Error bars count towards the range, those of stacked series too (measured: xlsx/print/c-errorbars).
         IEnumerable<(double, double)> Errors(ChartSeries s, bool alongX) =>
-            ErrorBars(group, s, alongX) is { } bars ? ErrorRanges(group, s, bars, alongX).OfType<(double Low, double Middle, double High)>().Select(r => (r.Low, r.High)) : [];
+            errors && ErrorBars(group, s, alongX) is { } bars ? ErrorRanges(group, s, bars, alongX).OfType<(double Low, double Middle, double High)>().Select(r => (r.Low, r.High)) : [];
         if (group.IsScatter)
         {
             foreach (var s in group.Series)
@@ -3372,7 +3392,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// How long the tick marks of an axis are, by the size of its letters, whatever their font; those that cross it are so on both
     /// sides (measured in Excel and PowerPoint with letters of 8 to 24 pt: xlsx/print/c-tickmarks).
     /// </summary>
-    double Tick(TextStyle style, bool minor = false) => ex != null ? TickLength * (minor ? 0.5 : 1) : (minor ? 0.2385 : 0.3175) * style.Size;
+    double Tick(TextStyle style, bool minor = false) => ex != null ? TickLength * (minor ? 0.5 : 1) : near ? minor ? NearMinorTick : NearTick : (minor ? 0.2385 : 0.3175) * style.Size;
 
     /// <summary>Where the tick marks of an axis stand.</summary>
     static IEnumerable<double> Marks(AxisLayout layout, bool minor) => layout.Axis.IsValue
@@ -3405,17 +3425,16 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     {
         var svg = new StringBuilder();
         var style = layout.Style;
-        var step = LineStep(style);
+        var step = Step(style);
         var positions = layout.Axis.IsValue
             ? layout.Scale.Ticks().Select(layout.Map).ToList()
             : Enumerable.Range(0, layout.Categories).Select(layout.Center).ToList();
 
         var (left, right, top, bottom) = LabelEdges(layout, axes, plot);
         var angle = Math.Abs(layout.Rotation) * Math.PI / 180;
-        // A category axis may label only every n-th category (c:tickLblSkip), and its labels keep their distance by
-        // c:lblOffset.
+        // A category axis may label only every n-th category (c:tickLblSkip).
         var skip = layout.Axis.IsValue || layout.Dates != null ? 1 : layout.NameStep ?? Math.Max(1, (int)(ChartModel.Number(layout.Axis.Element, "tickLblSkip") ?? 1));
-        var gapScale = AxisLabelOffset(layout);
+        var gap = LabelGap(layout);
         for (var i = 0; i < layout.Labels.Count && i < positions.Count; i++)
         {
             // Of dates those that are not shown have no label.
@@ -3427,14 +3446,15 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             var p = positions[i];
             if (layout.Rotation != 0 && layout.Side is not "b")
             {
-                svg.Append(TurnedName(layout, i, labelStyle, p, layout.Side switch { "l" => left, "r" => right, _ => top }, gapScale));
+                svg.Append(TurnedName(layout, i, labelStyle, p, layout.Side switch { "l" => left, "r" => right, _ => top }, gap));
                 continue;
             }
             if (layout.Rotation != 0 && layout.Side is "b")
             {
                 // Rotated labels: the end (rising) or start (falling) of the text's middle line at the category,
                 // with the rotated box keeping the usual gap below the axis.
-                var anchorY = bottom + NameGap(style) + LineHeight(style) / 2 * Math.Cos(angle);
+                var anchorY = bottom + (near ? gap : NameGap(style)) + (Up(style) + Down(style)) / 2 * Math.Cos(angle);
+                Reach(p, anchorY, layout.Rotation < 0 ? -w : 0, layout.Rotation < 0 ? 0 : w, label.Split('\n').Length * step, layout.Rotation);
                 svg.Append($"<g transform=\"translate({Px(p)} {Px(anchorY)}) rotate({Units.Css(layout.Rotation)})\">");
                 if (label.Contains('\n'))
                 {
@@ -3447,14 +3467,18 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                     {
                         var lineWidth = Width(Classic && k == lines.Length - 1 && layout.Cut.Contains(i) ? lines[k][..^1] : lines[k], style);
                         var x = layout.Rotation < 0 ? -block + (block - lineWidth) / 2 : (block - lineWidth) / 2;
-                        svg.Append(Written(lines[k], labelStyle, x, MiddleBaseline(style, 0) + (k - (lines.Length - 1) / 2.0) * step));
+                        svg.Append(Written(lines[k], labelStyle, x, Middle(style, 0) + (k - (lines.Length - 1) / 2.0) * step));
                     }
                 }
                 else
-                    svg.Append(Written(label, labelStyle, layout.Rotation < 0 ? -w : 0, MiddleBaseline(style, 0)));
+                    svg.Append(Written(label, labelStyle, layout.Rotation < 0 ? -w : 0, Middle(style, 0)));
                 svg.Append("</g>");
                 continue;
             }
+            if (layout.Side is "l" or "r")
+                Reach(layout.Side == "l" ? left - gap - w : right + gap, p, 0, w, label.Split('\n').Length * step);
+            else
+                Reach(p, layout.Side == "b" ? bottom + gap + label.Split('\n').Length * step / 2 : top - gap - label.Split('\n').Length * step / 2, -w / 2, w / 2, label.Split('\n').Length * step);
             switch (layout.Side)
             {
                 case "l" or "r" when label.Contains('\n'):
@@ -3464,8 +3488,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                     // ellipsis (measured).
                     var lines = label.Split('\n');
                     var block = w;
-                    var blockLeft = layout.Side == "l" ? left - NumberGap(style) - block : right + NumberGap(style);
-                    var baseline = CenteredBaseline(style, p) - (lines.Length - 1) * step / 2;
+                    var blockLeft = layout.Side == "l" ? left - gap - block : right + gap;
+                    var baseline = Beside(style, p) - (lines.Length - 1) * step / 2;
                     for (var k = 0; k < lines.Length; k++)
                     {
                         var centered = k == lines.Length - 1 && layout.Cut.Contains(i) ? lines[k][..^1] : lines[k];
@@ -3475,10 +3499,10 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                     break;
                 }
                 case "l":
-                    svg.Append(Written(label, labelStyle, left - NumberGap(style) - w, CenteredBaseline(style, p)));
+                    svg.Append(Written(label, labelStyle, left - gap - w, Beside(style, p)));
                     break;
                 case "r":
-                    svg.Append(Written(label, labelStyle, right + NumberGap(style), CenteredBaseline(style, p)));
+                    svg.Append(Written(label, labelStyle, right + gap, Beside(style, p)));
                     break;
                 case "b":
                 case "t":
@@ -3487,8 +3511,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                     var lines = label.Split('\n');
                     var (slot0, slot1) = Slot(layout, i);
                     var baseline = layout.Side == "b"
-                        ? bottom + NameGap(style) * gapScale + Ascent(style)
-                        : top - NameGap(style) * gapScale - 2 * LabelRise(style) - Descent(style) - (lines.Length - 1) * step;
+                        ? bottom + gap + Up(style)
+                        : top - gap - (near ? 0 : 2 * LabelRise(style)) - Down(style) - (lines.Length - 1) * step;
                     foreach (var line in lines)
                     {
                         var lw = Width(line, style);
@@ -3506,7 +3530,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             }
         }
         if (layout.Levels.Count > 0 && layout.Side is "b" or "t" && (layout.Rotation == 0 || layout.NameStep != null))
-            svg.Append(CategoryLevels(layout, layout.Side == "b" ? bottom : top, gapScale));
+            svg.Append(CategoryLevels(layout, layout.Side == "b" ? bottom : top, gap));
         if (VerticalLevels(layout) > 0 && !layout.Inside)
             svg.Append(VerticalCategoryLevels(layout, left));
         return svg.ToString();
@@ -3524,7 +3548,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var style = layout.Style;
         var lineHeight = LineHeight(style);
         var outline = AxisOutline(layout.Axis);
-        var edge = axis - NumberGap(style) - layout.MaxLabelWidth - LevelPad;
+        var edge = axis - LabelGap(layout) - layout.MaxLabelWidth - LevelPad;
         foreach (var level in layout.Levels)
         {
             var baseline = edge - LevelGap * lineHeight - Descent(style);
@@ -3567,7 +3591,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// apart, each name centered over its group, and lines along the group edges from the axis through the level's
     /// row (measured: 2023 and 2024 under Q1 to Q4 with lines at both ends and between them).
     /// </summary>
-    string CategoryLevels(AxisLayout layout, double axis, double gapScale)
+    string CategoryLevels(AxisLayout layout, double axis, double first)
     {
         var svg = new StringBuilder();
         var style = layout.Style;
@@ -3576,7 +3600,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var down = layout.Side == "b" ? 1 : -1;
         var outline = AxisOutline(layout.Axis);
         // From the axis to the end of the categories' row.
-        var edge = gap * gapScale + (layout.Rotation == 0 ? LabelHeight(style, layout.LabelLines) : layout.MaxLabelWidth);
+        var edge = first + (layout.Rotation == 0 ? LabelHeight(style, layout.LabelLines) : layout.MaxLabelWidth);
         foreach (var level in layout.Levels)
         {
             edge += gap;

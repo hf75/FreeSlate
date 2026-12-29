@@ -696,6 +696,7 @@ public sealed partial class ChartRenderer
             svg.Append(Mark(ChartPartKind.Axis, SolidMarks(solid, layout), layout.Axis.Id));
         foreach (var layout in solid.Axes.Where(a => a.HasLabels && !Hidden(a) && !(a == solid.Series && solid.FromBelow && !solid.SeriesHigh)))
         {
+            Broke(layout);
             var (side, edge) = (solid.SeenSide(layout), solid.LabelEdge(layout));
             svg.Append(Mark(ChartPartKind.Axis, Lent(layout, side, () => layout == solid.Series ? SeriesLabels(solid, layout, side, edge) : SolidLabels(solid, layout, side, edge)), layout.Axis.Id));
         }
@@ -944,9 +945,9 @@ public sealed partial class ChartRenderer
             var offset = AxisLabelOffset(layout);
             svg.Append(side switch
             {
-                "l" or "r" when layout.Rotation != 0 && layout == solid.Upright => TurnedName(layout, i, style, at.Y, at.X, offset),
+                "l" or "r" when layout.Rotation != 0 && layout == solid.Upright => TurnedName(layout, i, style, at.Y, at.X, LabelGap(layout)),
                 "l" or "r" => SideName(layout, i, style, at, side == "r", layout == solid.Upright ? NumberGap(style) : SteepGap(solid, edge, style, at)),
-                "t" when layout.Rotation != 0 => TurnedName(layout, i, style, at.X, at.Y, offset),
+                "t" when layout.Rotation != 0 => TurnedName(layout, i, style, at.X, at.Y, LabelGap(layout)),
                 "t" => NameAbove(layout, i, style, at, offset, slope),
                 _ => FloorLabel(layout, i, style, at, offset, slope),
             });
@@ -1016,7 +1017,7 @@ public sealed partial class ChartRenderer
             if (under)
             {
                 svg.Append(side == "b" ? FloorLabel(layout, k, style, at, 1, Slope(solid, edge))
-                    : layout.Rotation != 0 ? TurnedName(layout, k, style, at.X, at.Y, 1) : NameAbove(layout, k, style, at, 1, Slope(solid, edge)));
+                    : layout.Rotation != 0 ? TurnedName(layout, k, style, at.X, at.Y, LabelGap(layout)) : NameAbove(layout, k, style, at, 1, Slope(solid, edge)));
                 continue;
             }
             // A name beside the axis is moved away until the axis passes it half a line off everywhere up to half a line above and below the

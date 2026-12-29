@@ -63,7 +63,14 @@ sealed partial class OdfPresentation
     /// <param name="goes">Where a link to a place in the document ("#Sheet2.A1") leads, as Office writes it; null for nowhere.</param>
     /// <param name="cells">The sheets whose cells charts show.</param>
     public static OdfPresentation Beside(OdfDocument document, OfficeParts parts, string folder, Func<string, string?>? goes = null, bool marking = false, IChartSheets? cells = null) =>
-        new(document, parts) { marking = marking, folder = folder, goes = goes, cells = cells };
+        new(document, parts) { marking = marking, folder = folder, goes = goes, cells = cells, apart = !document.ByOffice && !document.Ours };
+
+    /// <summary>What LibreOffice writes with on shapes beside cells and on charts where the file does not say (measured).</summary>
+    public static XElement Unsaid() => new(OdfNs.Style + "default-style",
+        new XElement(OdfNs.Style + "text-properties", new XAttribute(OdfNs.Fo + "font-family", "'Liberation Serif'"), new XAttribute(OdfNs.Fo + "font-size", "12pt")));
+
+    /// <summary>Whether the paragraphs of shapes know no more than their named style and their own (see <see cref="Below"/>), as those of slides.</summary>
+    bool apart;
 
     IChartSheets? cells;
 
@@ -522,7 +529,7 @@ sealed partial class OdfPresentation
     /// </summary>
     Func<int, (OdfLook Paragraph, OdfLook Text)> Below(XElement shape, bool master, string family)
     {
-        var strict = !silent && styles.Below != null;
+        var strict = apart || !silent && styles.Below != null;
         var style = StyleOf(shape, master) ?? (strict ? styles.Below : null);
         var whole = strict ? null : styles.Find("paragraph", (string?)shape.Attribute(OdfNs.Draw + "text-style-name"), master);
         var steps = style == null ? [] : styles.Chain(style).Where(s => !strict || !s.Automatic).ToList();

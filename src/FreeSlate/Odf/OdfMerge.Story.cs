@@ -677,7 +677,7 @@ sealed partial class OdfMerge
     {
         foreach (var (number, was) in before.Numbered)
         {
-            if (!Shaped(was) || !original.Numbered.TryGetValue(number, out var own) || own.Name != was.Name || own.Parent == null)
+            if (!Shaped(was) || !original.Numbered.TryGetValue(number, out var own) || own.Name != was.Name && own.Name != Draw("control") || own.Parent == null)
                 continue;
             if (!owners.TryGetValue(number, out var now))
             {
@@ -685,8 +685,28 @@ sealed partial class OdfMerge
                 whole.Remove();
             }
             else if ((string?)was.Attribute(OdfMarks.Print) != (string?)now.Attribute(OdfMarks.Print) && now.Name == was.Name)
-                Object(own, was, now, !Of(own, master: false));
+            {
+                if (own.Name == was.Name)
+                    Object(own, was, now, !Of(own, master: false));
+                else if (!Field(own, was, now, !Of(own, master: false)))
+                    own.ReplaceWith(Import(now, !Of(own, master: false)));
+            }
         }
+    }
+
+    /// <summary>Carries over what was changed in the shapes a control of a form is shown as; false where its form has no words for it.</summary>
+    bool Field(XElement own, XElement was, XElement now, bool master)
+    {
+        if (!Control(own, was, now))
+            return false;
+        Reform(own, was, now, master, name => name == Office("name"));
+        // The first shape of one drawn in parts is as large as the control.
+        if (now.Name == Draw("g") && was.Elements().FirstOrDefault(IsShape) is { } first && now.Elements().FirstOrDefault(IsShape) is { } second)
+        {
+            foreach (var spot in Spots.Where(s => (string?)first.Attribute(s) != (string?)second.Attribute(s)))
+                own.SetAttributeValue(spot, (string?)second.Attribute(spot));
+        }
+        return true;
     }
 
     /// <summary>Takes away what was to stand elsewhere, and does not, and what nothing is left in.</summary>

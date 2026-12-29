@@ -61,10 +61,14 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
         var style = name == null ? defaultStyle : styles.Find(name, "table-cell") ?? defaultStyle;
         var own = styles.Resolved(style, "cell");
         var normal = styles.Resolved(defaultStyle, "cell");
-        index = xlsx.Format(NumberFormat(defaultStyle), Font(styles.Resolved(defaultStyle, "text")), Fill(own), Border(own),
-            Alignment(normal, styles.Resolved(defaultStyle, "paragraph")), Protection(normal));
-        emptyMerged[name ?? ""] = index;
-        return index;
+        var lines = Sizes == null ? default : Lines(own);
+        for (var twin = 0; ; twin++)
+        {
+            index = xlsx.Format(NumberFormat(defaultStyle), Font(styles.Resolved(defaultStyle, "text")), Fill(own), Border(own),
+                Alignment(normal, styles.Resolved(defaultStyle, "paragraph")), Protection(normal), twin: twin);
+            if (Sizes == null || Sizes.Keep(index, Printing.SaidRoom.Usual, lines))
+                return emptyMerged[name ?? ""] = index;
+        }
     }
 
     /// <summary>The number format code a cell style gives.</summary>
@@ -84,16 +88,16 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
         var text = styles.Resolved(style, "text");
         var cell = styles.Resolved(style, "cell");
         var paragraph = styles.Resolved(style, "paragraph");
-        Printing.SaidRoom? room = null;
+        var (room, lines) = Sizes == null ? default : (Room(cell, paragraph), Lines(cell));
         for (var twin = 0; ; twin++)
         {
             var index = xlsx.Format(NumberFormat(style), Font(text), Fill(cell), Border(cell), Alignment(cell, paragraph, Sizes != null), Protection(cell), twin: twin);
-            if (Sizes == null || Sizes.Rooms.TryAdd(index, room ??= Room(cell, paragraph)) || Sizes.Rooms[index] == room)
+            if (Sizes == null || Sizes.Keep(index, room, lines))
                 return index;
         }
     }
 
-    /// <summary>What the file says of sizes, where the workbook prints in those: formats that differ in the room around the text alone are formats of their own.</summary>
+    /// <summary>What the file says of sizes, where the workbook prints in those: formats that differ in the room around the text alone, or in how wide their lines are, are formats of their own.</summary>
     public Printing.SaidSizes? Sizes { get; init; }
 
     /// <summary>
@@ -116,6 +120,43 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
                 _ => Printing.SaidEdge.Bottom,
             },
         };
+    }
+
+    /// <summary>The lines around a cell as wide as its style says.</summary>
+    static Printing.SaidBorder Lines(Dictionary<string, string> cell)
+    {
+        Printing.SaidLine Side(string side) => Said(cell.GetValueOrDefault("fo:border-" + side) ?? cell.GetValueOrDefault("fo:border"),
+            cell.GetValueOrDefault("style:border-line-width-" + side) ?? cell.GetValueOrDefault("style:border-line-width"));
+        var across = cell.GetValueOrDefault("style:diagonal-bl-tr") is { } up && Line(up) != null ? "bl-tr" : "tl-br";
+        return new(Side("left"), Side("right"), Side("top"), Side("bottom"), Said(cell.GetValueOrDefault("style:diagonal-" + across), cell.GetValueOrDefault("style:diagonal-" + across + "-widths")));
+    }
+
+    /// <summary>
+    /// A line as LibreOffice 26.8 draws it (measured): in whole twentieths of a point; the lines of a double one and the room
+    /// between them are alike, those of a thin double one half a point wide, unless the file says of each how wide it is.
+    /// </summary>
+    static Printing.SaidLine Said(string? value, string? widths)
+    {
+        if (value == null || Line(value) == null)
+            return default;
+        static double Whole(double points) => Math.Max(1, Math.Round(points * 20)) / 20;
+        var parts = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var width = parts.Select(p => OdsUnits.Points(p) ?? p switch { "thin" => 0.75, "medium" => 1.75, "thick" => 2.5, _ => null }).FirstOrDefault(p => p != null) ?? 0.75;
+        var pen = parts.Select(p => p switch
+        {
+            "double" or "double-thin" => Printing.SaidPen.Double,
+            "dotted" => Printing.SaidPen.Dotted,
+            "dashed" => Printing.SaidPen.Dashed,
+            "fine-dashed" => Printing.SaidPen.FineDashed,
+            "dash-dot" => Printing.SaidPen.DashDot,
+            "dash-dot-dot" => Printing.SaidPen.DashDotDot,
+            _ => Printing.SaidPen.None,
+        }).FirstOrDefault(p => p != Printing.SaidPen.None);
+        if (pen != Printing.SaidPen.Double)
+            return new(pen == Printing.SaidPen.None ? Printing.SaidPen.Solid : pen, Whole(width));
+        if (widths?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(OdsUnits.Points).ToList() is [> 0 and var inner, > 0 and var gap, > 0 and var outer])
+            return new(pen, Whole(outer), Whole(gap), Whole(inner));
+        return parts.Contains("double-thin") ? new(pen, 0.5, Whole(width - 1), 0.5) : new(pen, width / 3, width / 3, width / 3);
     }
 
     /// <summary>The whole degrees the text of a cell is turned by, against the clock.</summary>

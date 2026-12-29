@@ -16,7 +16,11 @@ sealed partial class OdfPresentation
     string folder = "/ppt";
 
     /// <summary>Whose words a shape shows: the element that holds the paragraphs, on the shape's p:txBody.</summary>
-    public sealed record Speech(XElement Shape, XElement Holder);
+    public sealed record Speech(XElement Shape, XElement Holder)
+    {
+        /// <summary>What its paragraphs look like before they say anything themselves, where that is not said by the shape's style.</summary>
+        public (OdfLook Paragraph, OdfLook Text)? Looks { get; init; }
+    }
 
     public static OdfPresentation Within(OdfDocument document, OfficeParts parts) => new(document, parts) { silent = true, folder = "/word" };
 

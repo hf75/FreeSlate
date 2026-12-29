@@ -320,8 +320,10 @@ sealed partial class OdfMerge
         var middle = second.Middle;
         if (turned == null)
         {
-            own.SetAttributeValue(Svg("x"), Length(middle.X - width / 2));
-            own.SetAttributeValue(Svg("y"), Length(middle.Y - height / 2));
+            // One that reaches from one cell to another begins where it does now, however large these cells are in the program that wrote the file.
+            var (wide, high) = second.Turn == 0 && now.Attribute(Table("end-cell-address")) != null ? (second.Width, second.Height) : (width, height);
+            own.SetAttributeValue(Svg("x"), Length(middle.X - wide / 2));
+            own.SetAttributeValue(Svg("y"), Length(middle.Y - high / 2));
             return;
         }
         var (x, y) = OdfMatrix.Parse(turned).Apply(left + width / 2, top + height / 2);
@@ -367,7 +369,12 @@ sealed partial class OdfMerge
                 Move(own, was, now);
         }
         if (own.Name == Draw("control") && now.Name != own.Name)
+        {
+            // The first shape of a control drawn in parts is as large as the control.
+            if (now.Name == Draw("g") && was.Elements().FirstOrDefault(IsShape) is { } first && now.Elements().FirstOrDefault(IsShape) is { } second && Spots.Any(s => (string?)first.Attribute(s) != (string?)second.Attribute(s)))
+                Move(own, first, second);
             return Control(own, was, now);
+        }
         if (own.Name == Draw("g") != (now.Name == Draw("g")))
             return now.Name == Draw("g") && Parted(own, was, now);
         Object(own, was, now, master: false, placed: now.Name != Draw("g"));
@@ -381,22 +388,16 @@ sealed partial class OdfMerge
         return true;
     }
 
-    /// <summary>A control is shown as a shape with its words, which are the form's: carries over what was changed in them.</summary>
+    /// <summary>A control is shown as shapes with its words, which are the form's: carries over what was changed in them.</summary>
     bool Control(XElement own, XElement was, XElement now)
     {
-        static string Words(XElement shape) => string.Join("\n", shape.Descendants(Text("p")).Select(p => string.Concat(p.DescendantNodes().Select(n => n is XText t ? t.Value : n is XElement e && e.Name == Text("s") ? " " : ""))));
+        static string Words(XElement shape) => string.Join("\n", shape.Descendants(Text("p")).Select(p => string.Concat(p.DescendantNodes().Select(n => n is XText t ? t.Value : n is XElement e && e.Name == Text("s") ? " " : "")).Replace('\u00A0', ' ')));
         var (old, fresh) = (Words(was), Words(now));
         if (old == fresh)
             return true;
         var id = (string?)own.Attribute(Draw("control"));
         if (original.Body.Descendants().FirstOrDefault(e => e.Name.Namespace == OdfNs.Form && ((string?)e.Attribute(OdfNs.Xml + "id") ?? (string?)e.Attribute(Form("id"))) == id) is not { } form)
             return false;
-        // The sign of a box or a button to choose with is no word of its label.
-        if (form.Name.LocalName is "checkbox" or "radio" && fresh.Length > 1 && fresh[0] is '☑' or '☐' or '◉' or '○')
-            (old, fresh) = (old.Length > 1 ? old[1..].TrimStart() : old, fresh[1..].TrimStart());
-        if (new[] { "label", "current-value", "value" }.FirstOrDefault(n => form.Attribute(Form(n)) != null) is not { } name || (string?)form.Attribute(Form(name)) != old)
-            return false;
-        form.SetAttributeValue(Form(name), fresh);
-        return true;
+        return OdfPresentation.Tell(form, old, fresh);
     }
 }

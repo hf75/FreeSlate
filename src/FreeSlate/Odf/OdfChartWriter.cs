@@ -400,6 +400,8 @@ sealed class OdfChartWriter
         }
         if (looks.Layout is { Inner: true } inner && !Deep)
             plot.Add(new XElement(OdfNs.ChartOoo + "coordinate-region", Box(inner.X, inner.Y, inner.W, inner.H)));
+        if (ChartRemarks.Read(model.PlotArea, "labels") is { } labels)
+            plot.Add(new XAttribute(Ns.C + "labels", labels));
         if (round)
         {
             var names = Names(null);
@@ -493,8 +495,9 @@ sealed class OdfChartWriter
             yield return Say("japanese-candle-stick", lead.Element.Element(Ns.C + "upDownBars") != null);
         yield return Say("include-hidden-cells", !model.Says(model.Chart, "plotVisOnly"));
         yield return Say("treat-empty-cells", ChartModel.Val(model.Chart, "dispBlanksAs") switch { "zero" => "use-zero", "span" => "ignore", _ => "leave-gap" });
-        yield return Say("auto-position", looks.Layout == null);
-        yield return Say("auto-size", looks.Layout == null);
+        var itself = looks.Layout == null || ChartRemarks.Read(model.PlotArea?.Element(Ns.C + "layout"), "placed") == "itself";
+        yield return Say("auto-position", itself);
+        yield return Say("auto-size", itself);
     }
 
     /// <summary>A pie with a second one or a bar beside it: how many of the last points stand there; what is said of it otherwise only this engine knows.</summary>
@@ -681,6 +684,8 @@ sealed class OdfChartWriter
                     if (axis.MinorUnit is > 0 and var part)
                         said.Add(Say("interval-minor-divisor", Whole(Math.Max(1, step / part))));
                 }
+                else if (ChartRemarks.Read(axis.Element, "parts") is { } parts)
+                    said.Add(Say("interval-minor-divisor", parts));
                 unit = ChartRenderer.Looks.Divisor(axis);
                 plain = unit is not (1 or 1e3 or 1e6 or 1e9 or 1e12);
                 units = looks.Unit(axis);
@@ -692,6 +697,19 @@ sealed class OdfChartWriter
             foreach (var (which, marks) in new[] { ("major", axis.MajorTickMark), ("minor", axis.MinorTickMark) })
                 said.AddRange([Say($"tick-marks-{which}-inner", marks is "in" or "cross"), Say($"tick-marks-{which}-outer", marks is "out" or "cross")]);
             said.Add(Say("display-label", axis.TickLabelPosition != "none"));
+            if (dimension == "x" && !axis.IsValue)
+            {
+                // LibreOffice may break the names Office breaks. Of others it would rather leave some out than turn them (measured with days).
+                // Its own charts say how theirs stand.
+                var rules = ChartRemarks.Read(model.PlotArea, "labels") == null ? null : (ChartRemarks.Read(axis.Element, "names") ?? "").Split(' ');
+                said.Add(new XAttribute(OdfNs.Text + "line-break", (rules?.Contains("break") ?? looks.Breaks(axis)) ? "true" : "false"));
+                if (rules?.Contains("overlap") == true)
+                    said.Add(Say("text-overlap", true));
+                if (rules?.Contains("try-rows") == true)
+                    said.Add(new XAttribute(OdfNs.Loext + "try-staggering-first", "true"));
+                if (rules?.FirstOrDefault(rule => rule.StartsWith("rows", StringComparison.Ordinal)) is { } rows)
+                    said.Add(Say("label-arrangement", rows == "rows" ? "stagger-even" : "stagger-odd"));
+            }
             said.Add(Say("axis-label-position", axis.TickLabelPosition switch { "low" => "outside-start", "high" => "outside-end", _ => "near-axis" }));
             // Where it crosses the other one: at its zero, at one of its ends or at a number.
             said.Add(Say("axis-position", axis.CrossesAt is { } at ? Real(at) : axis.Crosses switch { "min" => "start", "max" => "end", _ => other is { IsValue: true } ? "0" : "start" }));

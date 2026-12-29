@@ -418,7 +418,7 @@ public sealed partial class ChartRenderer
         if (layout.Unit is not { } unit)
             return "";
         var (w, h) = unit.Bounds;
-        var away = !layout.HasLabels ? 0 : (layout.Axis.Horizontal ? NameGap(layout.Style) : NumberGap(layout.Style)) + LabelExtent(layout) + LabelColumnGap;
+        var away = !layout.HasLabels ? 0 : (near ? LabelGap(layout) : layout.Axis.Horizontal ? NameGap(layout.Style) : NumberGap(layout.Style)) + LabelExtent(layout) + LabelColumnGap;
         var box = layout.Side switch
         {
             "l" => new Box(edge - away - w, plot.Y, w, h),

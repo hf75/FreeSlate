@@ -60,9 +60,10 @@ sealed class OdfLook
             if (element == null)
                 continue;
             result ??= Copy();
-            // A color said later puts an end to the automatic one, and a family to a declared font, as the other way round.
-            if (element.Attribute(OdfNs.Fo + "color") != null)
-                result.values.Remove(OdfNs.Style + "use-window-font-color");
+            // A color said later puts an end to the automatic one, whose opacity of nothing is no more than its sign, and a family to a declared
+            // font, as the other way round.
+            if (element.Attribute(OdfNs.Fo + "color") != null && result.values.Remove(OdfNs.Style + "use-window-font-color", out var automatic) && automatic == "true")
+                result.values.Remove(OdfNs.Loext + "opacity");
             // The three ways to say how high lines are put an end to one another.
             if (Array.Exists(Heights, h => element.Attribute(h) != null))
             {

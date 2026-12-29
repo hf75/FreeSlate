@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Odf;
 using FreeSlate.Vba;
+using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Objects;
 
 namespace FreeSlate.Xlsx.Ods;
@@ -70,7 +71,59 @@ sealed partial class OdsReader
         put.Prints = Formed(said, "printable") != "false";
         put.Placement = Placement(element, fastened);
         Made(put, element);
+        if (sheet.Workbook.Said != null)
+            Try(() => Look(sheet, put, element, said, (x, y, place.Width, place.Height)));
         return true;
+    }
+
+    /// <summary>Keeps how a control looks in the program that wrote the file: its pages show it so.</summary>
+    /// <param name="box">Its place on the sheet and its size in points.</param>
+    void Look(Worksheet sheet, SheetDrawing put, XElement element, XElement said, (double X, double Y, double Width, double Height) box)
+    {
+        if (sheet.Objects.All.FirstOrDefault(o => o.Id.ToString(CultureInfo.InvariantCulture) == put.ShapeId) is not { } kept || kept.Corners() is not var (from, to, _))
+            return;
+        var drawn = Shapes(sheet.Workbook);
+        if (Cells(sheet, said, "linked-cell") is { } link && ControlCells.Find(sheet, link) is var (home, range) && drawn.FormOf(element) is { } form)
+            Now(form, home[range.Row, range.Column], home.Text(range.Row, range.Column));
+        if (drawn.Loose(Drawn, [element]).FirstOrDefault().Shape is not { } shape)
+            return;
+        foreach (var part in shape.DescendantsAndSelf().Where(e => e.Name.Namespace == P).ToList())
+            part.Name = Xdr + part.Name.LocalName;
+        // Controls stand on whole pixels; on paper they begin and end where the file says.
+        var geometry = DrawingEdits.Geometry.Of(sheet);
+        var ((left, top), (right, bottom)) = (geometry.Place(from.Marker), geometry.Place(to.Marker));
+        var (goesTo, endsAt) = EndOf(element) is { } end ? geometry.Place(end) : (Emu(box.X + box.Width), Emu(box.Y + box.Height));
+        sheet.Workbook.Said!.Controls[(sheet, kept.Id)] = (shape, kept.State, (Emu(box.X) - left, Emu(box.Y) - top, goesTo - right, endsAt - bottom));
+
+        static long Emu(double points) => (long)Math.Round(points * OdfUnits.EmuPerPoint);
+    }
+
+    /// <summary>Has the form say of a control what its cell does: that goes before what the file says of it (measured with LibreOffice 26.8).</summary>
+    static void Now(XElement form, CellValue held, string shown)
+    {
+        void Say(XElement of, string name, string? value) => of.SetAttributeValue(OdfNs.Form + name, value);
+        var on = held.Kind == ValueKind.Logical ? held.Logical : held.IsNumber && held.Number != 0;
+        switch (form.Name.LocalName)
+        {
+            case "checkbox":
+                Say(form, "current-state", on ? "checked" : "unchecked");
+                break;
+            case "radio":
+                Say(form, "current-selected", (Formed(form, "value") is { Length: > 0 } own ? shown == own : on) ? "true" : "false");
+                break;
+            case "listbox":
+                var options = form.Elements(OdfNs.Form + "option").ToList();
+                var chosen = Counts(form) ? held.IsNumber ? (int)Math.Clamp(held.Number, 0, int.MaxValue) - 1 : -1 : held.IsEmpty ? -1 : options.FindIndex(o => (Formed(o, "label") ?? Formed(o, "value")) == shown);
+                for (var i = 0; i < options.Count; i++)
+                    Say(options[i], "current-selected", i == chosen ? "true" : null);
+                break;
+            case "value-range":
+                Say(form, "current-value", held.IsNumber ? held.Number.ToString(CultureInfo.InvariantCulture) : null);
+                break;
+            case "text" or "textarea" or "combobox" or "password":
+                Say(form, "current-value", held.IsEmpty ? "" : shown);
+                break;
+        }
     }
 
     /// <summary>Which control of Excel's does the same: a form control or, where none of those does, an ActiveX control.</summary>
@@ -116,7 +169,7 @@ sealed partial class OdsReader
         double.TryParse(Formed(said, name), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && !double.IsNaN(number) ? (int)Math.Clamp(number, int.MinValue, int.MaxValue) : otherwise;
 
     /// <summary>What stands on a control: a tilde in it marks the letter that calls it.</summary>
-    static string Label(XElement said) => (Formed(said, "label") ?? "").Replace("~~", "\uE000", StringComparison.Ordinal).Replace("~", "", StringComparison.Ordinal).Replace('\uE000', '~');
+    static string Label(XElement said) => OdfPresentation.Unmarked(Formed(said, "label"));
 
     /// <summary>The cells a control names, without their sheet where it is its own.</summary>
     string? Cells(Worksheet home, XElement said, string name)

@@ -596,7 +596,7 @@ sealed partial class OdsReader
                     continue;
                 }
                 if (reader.NamespaceURI == OdsNs.Text && reader.LocalName is "p" or "h")
-                    paragraphs.Add(OdsText.Paragraph(reader));
+                    paragraphs.Add(OdsText.Paragraph(reader, asWritten: !ByExcel && !Ours));
                 else if (reader.NamespaceURI == OdsNs.Office && reader.LocalName == "annotation")
                     cell.Annotation = (XElement)XNode.ReadFrom(reader);
                 else if (reader.NamespaceURI == OdsNs.Draw)

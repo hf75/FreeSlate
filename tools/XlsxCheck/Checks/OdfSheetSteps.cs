@@ -262,7 +262,7 @@ public sealed class OdfSheetSteps : SmallSteps
             + "<form:grid form:id=\"i\" form:name=\"Grid\"/>";
         using var book = Workbook.Open(Flat(form, rows, string.Concat("abcdefghi".Select((c, i) => At(c.ToString(), 30 * i)))));
         var sheet = book.Sheets[0];
-        Is("given: what they become", "ActiveX Texts, Control Numbers, Control Check, Control R, ActiveX, ActiveX Field, ActiveX Spin, Shape Shape 1",
+        Is("given: what they become", "ActiveX Texts, Control Numbers, Control Check, Control R, ActiveX, ActiveX Field, ActiveX Spin, Group Group 1",
             string.Join(", ", sheet.Drawings.Select(d => d.Kind + " " + d.Name)).Replace("ActiveX OptionButton1", "ActiveX", StringComparison.Ordinal));
         var controls = sheet.Drawings.Select(d => d.ActiveX).OfType<ActiveXControl>().ToList();
         if (controls.Count == 4)

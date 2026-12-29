@@ -399,6 +399,9 @@ public sealed partial class OdfTextSteps : SmallSteps
             var changed = again.ToArray(WordFormat.OpenDocument);
             static string Marks(byte[] file) => string.Concat(Regex.Matches(Content(file), "<text:bibliography-mark .*?</text:bibliography-mark>").Select(m => Regex.Replace(m.Value, "p[0-9]+:|xmlns:p[0-9]+=", "own:")));
             Is(style + ": and in a file saved again", Marks(saved), Marks(changed));
+            again.SetSources(new([.. sources[..3], new("New", "Book", new Dictionary<string, FreeSlate.Docx.Citations.Contributors>(), [new("Title", "One that came later")])], word.Sources.SelectedStyle, style));
+            using var later = WordDocument.Open(again.ToArray(WordFormat.OpenDocument));
+            Is(style + ": other sources in a file saved again", Said(again.Sources), Said(later.Sources));
         }
     }
 

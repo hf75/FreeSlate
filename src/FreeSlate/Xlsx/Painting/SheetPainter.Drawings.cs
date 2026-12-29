@@ -26,6 +26,12 @@ abstract partial class SheetPainter
     /// <summary>How far right of and below a line between cells what is drawn over the cells begins.</summary>
     protected virtual int Shift => -4;
 
+    /// <summary>The same for drawings: on paper those of another program's file begin where the lines do (measured with LibreOffice 26.8).</summary>
+    int DrawingShift => Exact(device) ? 0 : Shift;
+
+    /// <summary>Whether what lies over the cells keeps to the lengths the file says: on paper in a file of another program.</summary>
+    static bool Exact(SheetDevice device) => device.OnPaper && device.Sheet.Workbook.Said != null;
+
     /// <summary>How far right of its turned place a drawing stands on a sheet from right to left.</summary>
     protected virtual double DrawingsAside => 0;
 
@@ -38,15 +44,20 @@ abstract partial class SheetPainter
         double At(double left, double right) => flow.X(left, right - left) + DrawingsAside;
         foreach (var anchor in drawings.Anchors)
         {
-            var (left, top, right, bottom) = Place(device, anchor, rows, ys, columns, xs, Shift);
+            var (left, top, right, bottom) = Place(device, anchor, rows, ys, columns, xs, DrawingShift);
             if (double.IsNaN(left + top + right + bottom) || anchor.Covers(left, top, right, bottom) is var covers && (covers.Right < pageLeft || covers.Left > pageRight || covers.Bottom < pageTop || covers.Top > pageBottom))
                 continue;
+            var (said, off) = Said(anchor);
+            if (said != null)
+                (left, top, right, bottom) = (left + SheetDrawings.Size(off.Left, device), top + SheetDrawings.Size(off.Top, device), right + SheetDrawings.Size(off.Right, device), bottom + SheetDrawings.Size(off.Bottom, device));
             right = Math.Max(left, right);
             // A line to sign on, which stands in the VML alone, is not moved aside (o-turned).
             var aside = flow.FromRight && anchor.Kept is { Kind: KeptKind.Picture } ? 1 : DrawingsAside;
-            var (x, width) = (Turned(device, flow, anchor, rows, ys, columns, xs, Shift, left, right) + aside, right - left);
+            var (x, width) = (Turned(device, flow, anchor, rows, ys, columns, xs, DrawingShift, left, right) + aside, right - left);
             List<SceneItem> drawn = [];
-            if (anchor.Kept is { Kind: KeptKind.Control } control)
+            if (said != null)
+                drawn = Scaled(drawings, said, x * Pt, top * Pt, width * Pt, Math.Max(0, bottom - top) * Pt);
+            else if (anchor.Kept is { Kind: KeptKind.Control } control)
             {
                 drawn = ControlPainter.OnPaper(device, new SheetControl(device.Sheet, control.Id), x, top, x + width, bottom);
                 // In black and white controls are gray, their fills too (o-controls given that option).
@@ -64,6 +75,15 @@ abstract partial class SheetPainter
         if (any)
             Keep(drawings.Pictures);
     }
+
+    /// <summary>
+    /// A control that prints as the program shows it that wrote the file, as long as it is what the file says, and by how much its
+    /// edges lie beside those of its place; null for any other object.
+    /// </summary>
+    (SheetDrawings.Anchor? Shown, (long Left, long Top, long Right, long Bottom) Off) Said(SheetDrawings.Anchor anchor) =>
+        device.OnPaper && anchor.Kept is { Kind: KeptKind.Control or KeptKind.ActiveX } control && device.Sheet.Workbook.Said is { } said
+        && said.Controls.TryGetValue((device.Sheet, control.Id), out var look) && look.State == control.State
+            ? (anchor with { Shape = look.Shape, Kept = null, Look = null, Source = null }, look.Off) : (null, default);
 
     /// <summary>An object at a rectangle in points: on a page printed smaller or larger as at its own size, all of it scaled, its letters and lines too (c-scaledobjects).</summary>
     List<SceneItem> Scaled(SheetDrawings drawings, SheetDrawings.Anchor anchor, double x, double y, double width, double height)
@@ -123,15 +143,16 @@ abstract partial class SheetPainter
             var (x, y) = (LineAt(0, false, columns, xs, device.ColumnWidth) + shift + SheetDrawings.Size(across, device), LineAt(0, false, rows, ys, device.RowHeight) + shift + SheetDrawings.Size(down, device));
             return (x, y, x + SheetDrawings.Size(anchor.Width, device), y + SheetDrawings.Size(anchor.Height, device));
         }
-        var left = LineAt(anchor.Column, false, columns, xs, device.ColumnWidth) + shift + SheetDrawings.Offset(anchor.ColumnOffset, device.ColumnWidth(anchor.Column), device.ScreenWidth(anchor.Column));
-        var top = LineAt(anchor.Row, false, rows, ys, device.RowHeight) + shift + SheetDrawings.Offset(anchor.RowOffset, device.RowHeight(anchor.Row), device.ScreenHeight(anchor.Row));
+        double Into(long offset, int printed, double screen) => Exact(device) ? Math.Min(printed, SheetDrawings.Size(offset, device)) : SheetDrawings.Offset(offset, printed, screen);
+        var left = LineAt(anchor.Column, false, columns, xs, device.ColumnWidth) + shift + Into(anchor.ColumnOffset, device.ColumnWidth(anchor.Column), device.ScreenWidth(anchor.Column));
+        var top = LineAt(anchor.Row, false, rows, ys, device.RowHeight) + shift + Into(anchor.RowOffset, device.RowHeight(anchor.Row), device.ScreenHeight(anchor.Row));
         if (anchor.Sized)
             return (left, top, left + SheetDrawings.Size(anchor.Width, device), top + SheetDrawings.Size(anchor.Height, device));
         return (left, top,
             LineAt(anchor.ToColumn, anchor.ToColumnOffset == 0, columns, xs, device.ColumnWidth)
-            + shift + SheetDrawings.Offset(anchor.ToColumnOffset, device.ColumnWidth(anchor.ToColumn), device.ScreenWidth(anchor.ToColumn)),
+            + shift + Into(anchor.ToColumnOffset, device.ColumnWidth(anchor.ToColumn), device.ScreenWidth(anchor.ToColumn)),
             LineAt(anchor.ToRow, anchor.ToRowOffset == 0, rows, ys, device.RowHeight)
-            + shift + SheetDrawings.Offset(anchor.ToRowOffset, device.RowHeight(anchor.ToRow), device.ScreenHeight(anchor.ToRow)));
+            + shift + Into(anchor.ToRowOffset, device.RowHeight(anchor.ToRow), device.ScreenHeight(anchor.ToRow)));
     }
 
     /// <summary>

@@ -37,7 +37,7 @@ sealed partial class OdsReader
                 if ((string?)master.Element(OdsNs.XStyle + element)?.Attribute(OdsNs.XStyle + "display") is var shown && (master.Element(OdsNs.XStyle + element) == null || shown == "false"))
                     return SaidBand.None;
                 var properties = said.Parent!.Element(OdsNs.XStyle + (element + "-style"))?.Element(OdsNs.XStyle + "header-footer-properties");
-                double? Points(XNamespace space, string name) => OdsUnits.Points((string?)properties?.Attribute(space + name));
+                double? Points(XNamespace space, string name) => OdsUnits.Points(space == OdsNs.XFo ? Side(properties, name) : (string?)properties?.Attribute(space + name));
                 return new(Points(OdsNs.XSvg, "height") ?? Points(OdsNs.XFo, "min-height") ?? 0, Points(OdsNs.XFo, side) ?? 0, Points(OdsNs.XFo, "margin-left") ?? 0, Points(OdsNs.XFo, "margin-right") ?? 0,
                     Points(OdsNs.XSvg, "height") != null);
             }

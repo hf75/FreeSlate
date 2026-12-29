@@ -312,6 +312,28 @@ sealed class KeptObject(Worksheet sheet, int id, KeptKind kind, XElement? entry,
     /// <summary>What says where the object lies and whether it prints: controlPr or objectPr of its entry; null where the entry says nothing.</summary>
     public XElement? Properties => Entry?.Elements().FirstOrDefault(e => e.Name.LocalName is "controlPr" or "objectPr");
 
+    /// <summary>All a control says of itself but its place, to tell whether it has been changed.</summary>
+    public string State
+    {
+        get
+        {
+            var said = new System.Text.StringBuilder(Settings?.ToString(SaveOptions.DisableFormatting));
+            if (Shape is { } shape)
+            {
+                var looks = new XElement(shape.Element);
+                looks.Attribute("style")?.Remove();
+                looks.Descendants().Where(e => e.Name.LocalName == "Anchor").Remove();
+                said.Append(looks.ToString(SaveOptions.DisableFormatting));
+            }
+            if (Kind == KeptKind.ActiveX && Link is { External: false } link && Sheet.Workbook.Package is var package && package.Exists(link.Target))
+            {
+                foreach (var part in package.Relationships(link.Target).Where(r => !r.External && package.Exists(r.Target)).Select(r => r.Target).Prepend(link.Target))
+                    said.Append(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(package.ReadBytes(part, false))));
+            }
+            return said.ToString();
+        }
+    }
+
     /// <summary>The settings of a form control in the part of their own; null where the VML alone has them, or can be read.</summary>
     public XElement? Settings => Kind == KeptKind.Control && Link is { External: false } link ? Sheet.Workbook.Parts.Find(link.Target)?.Root : null;
 

@@ -121,7 +121,7 @@ sealed partial class OdtWriter
             // Without this word a program may lay the text out by the resolution of the printer it finds, and ask that printer for every font.
             new XElement(OdfNs.Config + "config-item", new XAttribute(OdfNs.Config + "name", "PrinterIndependentLayout"), new XAttribute(OdfNs.Config + "type", "string"), "high-resolution"),
             Compatibility() is { } words ? new XElement(OdfNs.Config + "config-item", new XAttribute(OdfNs.Config + "name", OdfWords.Compatibility), new XAttribute(OdfNs.Config + "type", "string"), words) : null,
-            !marking && SourcesText() is { } sources ? new XElement(OdfNs.Config + "config-item", new XAttribute(OdfNs.Config + "name", OdfSources.Setting), new XAttribute(OdfNs.Config + "type", "string"), sources) : null));
+            SourcesText() is { } sources ? new XElement(OdfNs.Config + "config-item", new XAttribute(OdfNs.Config + "name", OdfSources.Setting), new XAttribute(OdfNs.Config + "type", "string"), sources) : null));
     }
 
     /// <summary>

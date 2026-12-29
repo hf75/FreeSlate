@@ -34,8 +34,10 @@ sealed partial class OdsReader
             }
         }
         all.AddRange((from.Shapes?.Elements() ?? []).Select(s => (s, 0.0, 0.0, false)));
-        // They stand by their cells in the file, and say themselves which lies over which.
-        static int Height(XElement shape) => (shape.Name == OdsNs.XDraw + "a" ? shape.Elements().FirstOrDefault() : shape)?.Attribute(OdsNs.XDraw + "z-index") is { } said
+        // They stand by their cells in the file, and say themselves which lies over which; those behind the cells lie beneath all others.
+        static XElement? Bare(XElement shape) => shape.Name == OdsNs.XDraw + "a" ? shape.Elements().FirstOrDefault() : shape;
+        static bool Before(XElement shape) => (string?)Bare(shape)?.Attribute(OdsNs.XTable + "table-background") != "true";
+        static int Height(XElement shape) => Bare(shape)?.Attribute(OdsNs.XDraw + "z-index") is { } said
             && int.TryParse(said.Value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var height) ? height : int.MaxValue;
         if (all.Count == 0)
             return;
@@ -43,7 +45,7 @@ sealed partial class OdsReader
         sheet.Measured = geometry ?? new DrawingEdits.Geometry(sheet);
         using (all.Count > 1 ? sheet.Workbook.Parts.Hold(sheet.MadeDrawing()) : null)
         {
-            foreach (var (shape, left, top, fastened) in all.OrderBy(s => Height(s.Shape)))
+            foreach (var (shape, left, top, fastened) in all.OrderBy(s => Before(s.Shape)).ThenBy(s => Height(s.Shape)))
                 Draw(sheet, shape, left, top, fastened);
             if (numbers.Count > 0)
                 Fasten(sheet);

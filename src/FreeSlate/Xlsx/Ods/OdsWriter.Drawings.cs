@@ -156,16 +156,37 @@ sealed partial class OdsWriter
     IEnumerable<XElement> Shaped(Worksheet sheet, SheetDrawing drawing, double left, double top, double width, double height)
     {
         var (writer, page, drawings) = PageOf(sheet, drawing.Part);
-        var shape = SheetDrawings.AsSlide(LinkedTexts.Shown(drawing.Markup, sheet), left, top, width, height);
-        drawings.Live(shape, all: true);
-        if (marks != null)
-        {
-            foreach (var named in shape.Descendants().Where(e => e.Name.LocalName == "cNvPr").ToList())
-                named.Parent?.Parent?.SetAttributeValue(OdfMarks.Number, marks.Of(sheet, (string?)named.Attribute("id") ?? ""));
-        }
-        var made = writer.Shapes([shape], page);
+        var made = Made(width, height);
+        // Of a line or a group LibreOffice takes off what lies over hidden cells, whatever the file says of where it ends.
+        if (made.Count > 0 && !made.All(OdsReader.Boxed) && Hidden(sheet, drawing) is (( > 0, _) or (_, > 0)) and var (wide, high))
+            made = Made(width + wide, height + high);
         // What only another program can draw is shown by the picture that is kept of it.
         return made.Count > 0 ? made : Shown(drawing, left, top);
+
+        List<XElement> Made(double width, double height)
+        {
+            var shape = SheetDrawings.AsSlide(LinkedTexts.Shown(drawing.Markup, sheet), left, top, width, height);
+            drawings.Live(shape, all: true);
+            if (marks != null)
+            {
+                foreach (var named in shape.Descendants().Where(e => e.Name.LocalName == "cNvPr").ToList())
+                    named.Parent?.Parent?.SetAttributeValue(OdfMarks.Number, marks.Of(sheet, (string?)named.Attribute("id") ?? ""));
+            }
+            return writer.Shapes([shape], page);
+        }
+    }
+
+    /// <summary>The widths and heights of the hidden columns and rows that a drawing lies over, which goes with its cells.</summary>
+    static (double Wide, double High) Hidden(Worksheet sheet, SheetDrawing drawing)
+    {
+        if (drawing.Placement != DrawingPlacement.MoveAndSize || drawing.Rotation != 0 || drawing.From is not { } from || drawing.To is not { } to)
+            return default;
+        var (wide, high) = (0.0, 0.0);
+        for (var c = from.Column + 1; c < to.Column; c++)
+            wide += sheet.IsColumnHidden(c) ? sheet.OwnPixels(c) * 0.75 : 0;
+        for (var r = from.Row + 1; r < to.Row; r++)
+            high += sheet.IsRowHidden(r) ? OdsReader.OwnHeight(sheet, r) : 0;
+        return (wide, high);
     }
 
     /// <summary>An object of another program: the picture that is kept of it, and before it the object itself.</summary>

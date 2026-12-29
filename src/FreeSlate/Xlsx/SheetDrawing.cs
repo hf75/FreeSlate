@@ -335,6 +335,13 @@ public sealed partial class SheetDrawing
         return made;
     }
 
+    /// <summary>Has an object that goes with its cells end at a place in one of them, whatever size it has there.</summary>
+    internal void EndAt((int Column, long ColumnOffset, int Row, long RowOffset) marker)
+    {
+        if (parent == null && Kept == null && Anchor.Element(Xdr + "to") is { } to)
+            Change(() => to.ReplaceWith(Corner("to", marker)));
+    }
+
     internal static XElement Corner(string name, (int Column, long ColumnOffset, int Row, long RowOffset) marker)
     {
         static string Text(long value) => value.ToString(CultureInfo.InvariantCulture);

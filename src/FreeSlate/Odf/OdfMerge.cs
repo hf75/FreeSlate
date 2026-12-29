@@ -393,6 +393,9 @@ sealed partial class OdfMerge
         static Dictionary<string, XElement> Items(Side side) => side.Settings?.Descendants(OdfNs.Config + "config-item").GroupBy(i => (string?)i.Attribute(OdfNs.Config + "name") ?? "", StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal) ?? [];
         var (was, now) = (Items(before), Items(after));
+        // Files of other programs tell of their sources in the marks alone.
+        if (!ours)
+            now.Remove(OdfSources.Setting);
         foreach (var (name, item) in now)
         {
             if (was.TryGetValue(name, out var old) && old.Value == item.Value || original.Settings == null)

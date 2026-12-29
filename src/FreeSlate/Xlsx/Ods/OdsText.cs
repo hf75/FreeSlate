@@ -15,7 +15,11 @@ static class OdsText
     const int MaxLength = 1 << 20;
 
     /// <summary>Reads the paragraph the reader stands on and moves behind it.</summary>
-    public static OdsParagraph Paragraph(XmlReader reader)
+    /// <param name="asWritten">
+    /// Whether the white space stays as the markup has it, line breaks as line breaks. LibreOffice does so in cells (measured with
+    /// 26.8), against the standard, and itself writes blanks as they are where a cell has several paragraphs or a link.
+    /// </param>
+    public static OdsParagraph Paragraph(XmlReader reader, bool asWritten = false)
     {
         var paragraph = new OdsParagraph();
         var characters = new List<(char C, bool Kept, string? Style)>();
@@ -38,8 +42,8 @@ static class OdsText
                     outside |= depthOfLink == 0 && !string.IsNullOrWhiteSpace(reader.Value);
                     foreach (var c in reader.Value)
                     {
-                        if (characters.Count < MaxLength)
-                            characters.Add((c, false, styles.Peek()));
+                        if (characters.Count < MaxLength && (!asWritten || c != '\r'))
+                            characters.Add((c, asWritten, styles.Peek()));
                     }
                     reader.Read();
                     break;

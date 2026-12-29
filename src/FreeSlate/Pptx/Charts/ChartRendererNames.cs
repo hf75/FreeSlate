@@ -178,23 +178,26 @@ public sealed partial class ChartRenderer
     /// A turned name beside or above the plot area: its end that is nearer to the axis stands there, in the middle of its category; an
     /// upright one beside it stands in the middle of its category itself (measured on names turned by hand beside bars).
     /// </summary>
-    string TurnedName(AxisLayout layout, int i, TextStyle style, double place, double edge, double gapScale)
+    /// <param name="gap">How far the names stand from the axis.</param>
+    string TurnedName(AxisLayout layout, int i, TextStyle style, double place, double edge, double gap)
     {
         var lines = layout.Labels[i].Split('\n');
-        var line = LineStep(style);
+        var line = Step(style);
         var angle = layout.Rotation * Math.PI / 180;
-        var block = LabelHeight(style, lines.Length) / 2;
+        var block = (near ? lines.Length * line : LabelHeight(style, lines.Length)) / 2;
         var above = layout.Axis.Horizontal;
-        var away = above ? NameGap(style) * gapScale + block * Math.Abs(Math.Cos(angle)) : NumberGap(style) + block * Math.Abs(Math.Sin(angle));
+        var away = gap + block * Math.Abs(above ? Math.Cos(angle) : Math.Sin(angle));
         // Names on the left end at the axis, those on the right begin there; above the plot area rising ones begin there.
         var ends = layout.Side == "l" || above && layout.Rotation > 0;
         var (x, y) = above ? (place, edge - away) : (edge + (ends ? -away : away), place);
         var widest = LabelWidth(layout, i);
-        var start = !above && Math.Abs(Math.Cos(angle)) < 1e-6 ? -widest / 2 : ends ? -widest : 0;
+        // LibreOffice hangs upright ones from the middle of their category.
+        var start = !above && Math.Abs(Math.Cos(angle)) < 1e-6 ? near ? angle < 0 ? -widest : 0 : -widest / 2 : ends ? -widest : 0;
+        Reach(x, y, start, start + widest, lines.Length * line, layout.Rotation);
         return $"<g transform=\"translate({Px(x)} {Px(y)}) rotate({Units.Css(layout.Rotation)})\">" + string.Concat(lines.Select((words, k) =>
         {
             var width = Width(k == lines.Length - 1 && layout.Cut.Contains(i) ? words[..^1] : words, style);
-            return Written(words, style, start + (widest - width) / 2, MiddleBaseline(style, 0) + (k - (lines.Length - 1) / 2.0) * line);
+            return Written(words, style, start + (widest - width) / 2, Middle(style, 0) + (k - (lines.Length - 1) / 2.0) * line);
         })) + "</g>";
     }
 

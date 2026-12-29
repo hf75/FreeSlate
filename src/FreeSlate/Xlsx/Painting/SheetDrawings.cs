@@ -171,6 +171,8 @@ sealed class SheetDrawings
                 case "twoCellAnchor" when from != null && to != null:
                     drawings.Anchors.Add(new Anchor(Number(from, "col", Grid.Columns), Offset(from, "colOff"), Number(from, "row", Grid.Rows), Offset(from, "rowOff"),
                         Number(to, "col", Grid.Columns), Offset(to, "colOff"), Number(to, "row", Grid.Rows), Offset(to, "rowOff"), false, 0, 0, shape));
+                    if ((string?)anchor.Attribute("editAs") is { } goes && goes is "absolute" or "oneCell")
+                        drawings.Anchors[^1] = drawings.Apart(drawings.Anchors[^1], withCell: goes == "oneCell");
                     break;
                 case "oneCellAnchor" when from != null && ext != null:
                     drawings.Anchors.Add(Sized(device, Number(from, "col", Grid.Columns), Offset(from, "colOff"), Number(from, "row", Grid.Rows), Offset(from, "rowOff"),
@@ -195,6 +197,23 @@ sealed class SheetDrawings
         if (kept.Count > 0)
             drawings.Anchors.Sort((a, b) => (a.Index, a.Layer).CompareTo((b.Index, b.Layer)));
         return drawings.Anchors.Count > 0 ? drawings : null;
+    }
+
+    DrawingEdits.Geometry? geometry;
+
+    /// <summary>
+    /// An object that goes with no cell: in a file of another program it stands on paper as far from the sheet's corner as the file
+    /// says, however high the rows print. One that goes with its first cell alone is as large as the file says (measured with
+    /// LibreOffice 26.8).
+    /// </summary>
+    Anchor Apart(Anchor anchor, bool withCell = false)
+    {
+        if (!paper || book.Said == null)
+            return anchor;
+        geometry ??= DrawingEdits.Geometry.Of(sheet);
+        var (x, y) = geometry.Place((anchor.Column, anchor.ColumnOffset, anchor.Row, anchor.RowOffset));
+        var (right, bottom) = geometry.Place((anchor.ToColumn, anchor.ToColumnOffset, anchor.ToRow, anchor.ToRowOffset));
+        return anchor with { At = withCell ? null : (x, y), Sized = withCell, Width = right - x, Height = bottom - y };
     }
 
     /// <summary>
@@ -237,7 +256,7 @@ sealed class SheetDrawings
         var undrawn = sheet.Objects.Undrawn.Select(k => k.Id).ToList();
         foreach (var one in kept)
         {
-            if (one.Hidden || device.OnPaper && !one.Prints || one.Corners() is not var (from, to, _) || one.Picture(out var source) is var picture && picture == null && one.Kind != KeptKind.Control)
+            if (one.Hidden || device.OnPaper && !one.Prints || one.Corners() is not var (from, to, goes) || one.Picture(out var source) is var picture && picture == null && one.Kind != KeptKind.Control)
                 continue;
             var placed = new Anchor(from.Column, from.ColumnOffset, from.Row, from.RowOffset, to.Column, to.ColumnOffset, to.Row, to.RowOffset, false, 0, 0, picture ?? one.Anchor,
                 (one.Drawn ?? one.Group) is { } at ? drawn.IndexOf(at) : drawn.Count + undrawn.IndexOf(one.Id));
@@ -245,6 +264,8 @@ sealed class SheetDrawings
             // cells (measured: 191.6 points of 192 beside columns that print by 7 percent wider).
             if (device.OnPaper && one.Kind == KeptKind.Picture)
                 placed = placed with { Sized = true, Width = Along(from.Column, from.ColumnOffset, to.Column, to.ColumnOffset, device.ScreenWidth), Height = Along(from.Row, from.RowOffset, to.Row, to.RowOffset, device.ScreenHeight) };
+            if (goes != DrawingPlacement.MoveAndSize)
+                placed = Apart(placed, withCell: goes == DrawingPlacement.Move);
             Anchors.Add(placed with
             {
                 Kept = one,

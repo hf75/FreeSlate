@@ -205,9 +205,9 @@ sealed partial class OdsReader
                         // A date, time or percentage in the general format takes Excel's format of its kind (measured: m/d/yyyy, h:mm AM/PM, 0.00%).
                         if (content != null && cell.ValueType is "date" or "time" or "percentage" && xlsx.General(format))
                         {
-                            var room = onPaper.Rooms.GetValueOrDefault(format, Printing.SaidRoom.Usual);
+                            var (room, border) = (onPaper.Rooms.GetValueOrDefault(format, Printing.SaidRoom.Usual), onPaper.Borders.GetValueOrDefault(format));
                             format = xlsx.WithNumberFormat(format, cell.ValueType switch { "date" => "m/d/yyyy", "time" => "h:mm AM/PM", _ => "0.00%" });
-                            onPaper.Rooms.TryAdd(format, room);
+                            onPaper.Keep(format, room, border);
                         }
                         if (++cellsWritten > MaxCells)
                             throw new InvalidDataException("The file has more cells than the engine reads.");
@@ -820,6 +820,10 @@ sealed partial class OdsReader
         xml.Append("</sheetView></sheetViews>");
     }
 
+    /// <summary>What a layout says of the margin at one of its sides, or of that at all of them.</summary>
+    static string? Side(System.Xml.Linq.XElement? element, string name) =>
+        (string?)element?.Attribute(OdsNs.XFo + name) ?? (name.StartsWith("margin-", StringComparison.Ordinal) ? (string?)element?.Attribute(OdsNs.XFo + "margin") : null);
+
     /// <summary>The margins of the page the table is printed on: those of its master page's layout, the header's and footer's height added to the top and bottom.</summary>
     void PageMargins(StringBuilder xml, OdsSheet sheet)
     {
@@ -831,7 +835,7 @@ sealed partial class OdsReader
         {
             var properties = layout.Element(OdsNs.XStyle + "page-layout-properties");
             double Inches(System.Xml.Linq.XElement? element, string name, double fallback) =>
-                OdsUnits.Points((string?)element?.Attribute(OdsNs.XFo + name)) is { } points ? points / 72 : fallback;
+                OdsUnits.Points(Side(element, name)) is { } points ? points / 72 : fallback;
             left = Inches(properties, "margin-left", left);
             right = Inches(properties, "margin-right", right);
             header = Inches(properties, "margin-top", header);

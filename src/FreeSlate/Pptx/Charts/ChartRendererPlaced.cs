@@ -24,6 +24,9 @@ public sealed partial class ChartRenderer
     /// <returns>The area with everything, and without the names in the table at its left, where the titles of axes stand.</returns>
     (Box Whole, Box Titled) Labelled(Box inner, Box room, List<AxisLayout> axes, DataTableLayout? table)
     {
+        // Whether names are turned is known before the numbers beside them are divided.
+        foreach (var names in axes.Where(a => itself && a.HasLabels && !a.Axis.IsValue && a.Dates == null && a.Levels.Count == 0))
+            SetNear(names, names.Axis.Horizontal ? inner.W : inner.H, Free(inner, names.Side));
         ScaleValueAxes(axes, inner, (inner.W, room.H));
         double left = 0, top = 0, right = 0, bottom = 0;
         var column = 0.0;
@@ -54,9 +57,10 @@ public sealed partial class ChartRenderer
         foreach (var layout in Outwards(axes))
         {
             var level = layout.Axis.Horizontal;
-            var most = LabelRoom(inner, layout.Side, (depths.TryGetValue(layout.Side, out var before) ? before + LabelColumnGap : 0)
-                + (level ? NameGap(layout.Style) * AxisLabelOffset(layout) : NumberGap(layout.Style)));
-            if (layout.HasLabels && !layout.Axis.IsValue)
+            var most = LabelRoom(inner, layout.Side, (depths.TryGetValue(layout.Side, out var before) ? before + LabelColumnGap : 0) + LabelGap(layout));
+            if (near && layout.HasLabels && layout.Dates == null && layout.Levels.Count == 0)
+                SetNear(layout, level ? inner.W : inner.H, Free(inner, layout.Side));
+            else if (layout.HasLabels && !layout.Axis.IsValue)
             {
                 if (layout.Dates != null)
                     FitDates(layout, level ? inner.W : inner.H, most);
@@ -111,8 +115,8 @@ public sealed partial class ChartRenderer
     /// <summary>The room between a side of a plot area placed by hand and the edge of the chart.</summary>
     double Free(Box inner, string side) => side switch { "l" => inner.X, "r" => width - inner.Right, "t" => inner.Y, _ => height - inner.Bottom };
 
-    /// <summary>How long names may be there if they begin so far from the plot area: as long as they are where they have no room at all.</summary>
-    double LabelRoom(Box inner, string side, double gap) => Free(inner, side) - LabelColumnGap - gap is > 0 and var most ? most : double.PositiveInfinity;
+    /// <summary>How long names may be there if they begin so far from the plot area: as long as they are where they have no room at all, and in charts of LibreOffice always.</summary>
+    double LabelRoom(Box inner, string side, double gap) => !near && Free(inner, side) - LabelColumnGap - gap is > 0 and var most ? most : double.PositiveInfinity;
 
     /// <summary>
     /// A box moved into the chart, and as large as that if it is larger. Where a plot area placed by hand has no room for its labels, it is laid out in the box

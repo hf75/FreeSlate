@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using FreeSlate.Drawing;
 using FreeSlate.Rendering;
+using FreeSlate.Xlsx.Printing;
 using FreeSlate.Xlsx.Styles;
 using DrawingGradient = FreeSlate.Drawing.GradientFill;
 using DrawingStop = FreeSlate.Drawing.GradientStop;
@@ -143,6 +144,15 @@ abstract partial class SheetPainter
 
         public bool IsDouble => Style == BorderStyle.Double;
 
+        /// <summary>The line as a file of another program says it, a double one from the left or the top on; nothing for one of a workbook's own width.</summary>
+        public SaidLine Said { get; init; }
+
+        /// <summary>Of a double line the pixels its first line begins at from the edge, those the second begins at, and those that ends at; and how wide the first is.</summary>
+        public (int Start, int Inner, int Outer, int First) Lines { get; init; }
+
+        /// <summary>The strokes and rooms of a line a file says, in pixels, and where the first begins.</summary>
+        public (double[] Strokes, double From)? Broken { get; init; }
+
         /// <summary>How heavy the line is where two cells give an edge one (c-borders-meet: thick over thin, double over thin, medium over dashed, dotted over hair).</summary>
         public int Weight => Style switch
         {
@@ -163,14 +173,53 @@ abstract partial class SheetPainter
         };
     }
 
-    Edge EdgeOf(BorderEdge line) => new(line.Style, Color(line.Color, Ink), line.Style switch
+    Edge EdgeOf(BorderEdge line)
     {
-        BorderStyle.None => 0,
-        BorderStyle.Hair => 1,
-        BorderStyle.Thin or BorderStyle.Dashed or BorderStyle.Dotted or BorderStyle.DashDot or BorderStyle.DashDotDot => Thin,
-        BorderStyle.Thick or BorderStyle.Double => LineWidth(3),
-        _ => LineWidth(2),
-    });
+        var width = line.Style switch
+        {
+            BorderStyle.None => 0,
+            BorderStyle.Hair => 1,
+            BorderStyle.Thin or BorderStyle.Dashed or BorderStyle.Dotted or BorderStyle.DashDot or BorderStyle.DashDotDot => Thin,
+            BorderStyle.Thick or BorderStyle.Double => LineWidth(3),
+            _ => LineWidth(2),
+        };
+        return new(line.Style, Color(line.Color, Ink), width) { Lines = line.Style == BorderStyle.Double ? (-(width / 2), width - Thin - width / 2, width - width / 2, Thin) : default };
+    }
+
+    /// <summary>A line as wide as a file of another program says it.</summary>
+    Edge EdgeOf(BorderEdge line, SaidLine said)
+    {
+        var edge = EdgeOf(line);
+        if (said.Pen == SaidPen.None || edge.IsNone)
+            return edge;
+        int Pixels(double points) => Math.Max(1, (int)Math.Round(points / Pt * device.Percent / 100));
+        if (!edge.IsDouble)
+            return edge with { Said = said, Width = Pixels(said.Width) };
+        var (first, gap, second) = (Pixels(said.Outer), Pixels(said.Gap), Pixels(said.Inner));
+        var whole = first + gap + second;
+        return edge with { Said = said, Width = whole, Lines = (-(whole / 2), first + gap - whole / 2, whole - whole / 2, first) };
+    }
+
+    /// <summary>The line a cell of the page or beside it has at one of its edges.</summary>
+    Edge EdgeAt(int i, int j, byte side)
+    {
+        if (Format(i, j)?.Border is not { } border)
+            return default;
+        var line = side switch { LeftEdge => border.Left, RightEdge => border.Right, TopEdge => border.Top, _ => border.Bottom };
+        if (line.Style == BorderStyle.None)
+            return default;
+        if (!device.OnPaper || device.Sheet.Workbook.Said is not { Borders.Count: > 0 } file || Rank(i, j, side) != ByCell || !file.Borders.TryGetValue(device.Sheet.FormatIndex(SheetRow(i), SheetColumn(j)), out var said))
+            return EdgeOf(line);
+        // The outer line of a double one is the first on the left and above, the second on the right and below.
+        static SaidLine Reversed(SaidLine line) => line with { Outer = line.Inner, Inner = line.Outer };
+        return EdgeOf(line, side switch
+        {
+            LeftEdge => said.Left,
+            TopEdge => said.Top,
+            RightEdge => said.Right.Pen == SaidPen.Double ? Reversed(said.Right) : said.Right,
+            _ => said.Bottom.Pen == SaidPen.Double ? Reversed(said.Bottom) : said.Bottom,
+        });
+    }
 
     /// <summary>
     /// The lines on the page's edges: the vertical ones before column j (the count for the last edge) in row i at
@@ -197,8 +246,7 @@ abstract partial class SheetPainter
                     continue;
                 // At the page's edges only its own cells' borders print (f-dxf's D3, its column I's border beside H);
                 // a conditional format's border wins over its neighbour's (f-dxf's I3 above I4).
-                vertical[i, j] = Heavier(j > 0 ? Format(i, j - 1)?.Border.Right : null, j < columns.Length ? Format(i, j)?.Border.Left : null,
-                    Rank(i, j - 1, RightEdge), Rank(i, j, LeftEdge));
+                vertical[i, j] = Heavier(j > 0 ? EdgeAt(i, j - 1, RightEdge) : default, j < columns.Length ? EdgeAt(i, j, LeftEdge) : default, Rank(i, j - 1, RightEdge), Rank(i, j, LeftEdge));
                 any |= !vertical[i, j].IsNone;
             }
         }
@@ -208,8 +256,7 @@ abstract partial class SheetPainter
             {
                 if (Merge(i - 1, j) is { } range && Merge(i, j) == range)
                     continue;
-                horizontal[i, j] = Heavier(i > 0 ? Format(i - 1, j)?.Border.Bottom : null, i < rows.Length ? Format(i, j)?.Border.Top : null,
-                    Rank(i - 1, j, BottomEdge), Rank(i, j, TopEdge));
+                horizontal[i, j] = Heavier(i > 0 ? EdgeAt(i - 1, j, BottomEdge) : default, i < rows.Length ? EdgeAt(i, j, TopEdge) : default, Rank(i - 1, j, BottomEdge), Rank(i, j, TopEdge));
                 any |= !horizontal[i, j].IsNone;
             }
         }
@@ -242,19 +289,27 @@ abstract partial class SheetPainter
     /// <summary>
     /// The line of two cells' borders on the edge between them that prints: one a conditional format gives before the
     /// others, else the heavier; where they weigh the same a cell's own before that of a table's style, of two of a
-    /// table's style that of the stronger part (c-drill), else the second.
+    /// table's style that of the stronger part (c-drill), else the second. Of two lines a file of another program says the
+    /// wider prints, then the double one, else the second (measured with LibreOffice 26.8).
     /// </summary>
-    Edge Heavier(BorderEdge? first, BorderEdge? second, byte firstBy = ByCell, byte secondBy = ByCell)
+    static Edge Heavier(Edge a, Edge b, byte firstBy, byte secondBy)
     {
-        var a = first is { Style: not BorderStyle.None } x ? EdgeOf(x) : default;
-        var b = second is { Style: not BorderStyle.None } y ? EdgeOf(y) : default;
         if (!a.IsNone && !b.IsNone && (firstBy == ByCondition) != (secondBy == ByCondition))
             return firstBy == ByCondition ? a : b;
+        if (a.Said.Pen != SaidPen.None && b.Said.Pen != SaidPen.None)
+            return a.Said.Width != b.Said.Width ? a.Said.Width > b.Said.Width ? a : b : a.IsDouble && !b.IsDouble ? a : b;
         return a.Weight != b.Weight ? a.Weight > b.Weight ? a : b : firstBy > secondBy ? a : b;
     }
 
-    /// <summary>Where the first of a double line's two begins from its edge, where the second, and where that ends.</summary>
-    (int Start, int Inner, int Outer) Double => LineWidth(3) is var width ? (-(width / 2), width - Thin - width / 2, width - width / 2) : default;
+    /// <summary>A broken line a file says, with its strokes laid from where it begins, which may be some cells before this one.</summary>
+    Edge Broken(Edge edge, bool across, int i, int j)
+    {
+        if (edge.Said.Strokes is not { } strokes)
+            return edge;
+        while (across ? j > 0 && horizontal[i, j - 1] == edge : i > 0 && vertical[i - 1, j] == edge)
+            (i, j) = across ? (i, j - 1) : (i - 1, j);
+        return edge with { Broken = ([.. strokes.Select(s => s / Pt * device.Percent / 100)], (across ? xs[j] : ys[i]) - edge.Width / 2.0) };
+    }
 
     /// <summary>The line on the edge before column j in row i.</summary>
     void VerticalLine(int i, int j, List<SceneItem> drawn)
@@ -272,19 +327,19 @@ abstract partial class SheetPainter
         {
             // Each of the two lines meets the double lines across its ends: the one on the side a line runs off to
             // stops at that line's inner one, the other reaches its outer one.
-            var (start, inner, outer) = Double;
-            var leftFrom = topLeft.IsDouble ? y0 + inner : topRight.IsDouble ? y0 + start : from;
-            var rightFrom = topRight.IsDouble ? y0 + inner : topLeft.IsDouble ? y0 + start : from;
-            var leftTo = bottomLeft.IsDouble ? y1 + start + Thin : bottomRight.IsDouble ? y1 + outer : to;
-            var rightTo = bottomRight.IsDouble ? y1 + start + Thin : bottomLeft.IsDouble ? y1 + outer : to;
-            Line(x + start, leftFrom, Thin, leftTo - leftFrom, edge.Color, drawn);
-            Line(x + inner, rightFrom, Thin, rightTo - rightFrom, edge.Color, drawn);
+            var (start, inner, outer, first) = edge.Lines;
+            var leftFrom = topLeft.IsDouble ? y0 + topLeft.Lines.Inner : topRight.IsDouble ? y0 + topRight.Lines.Start : from;
+            var rightFrom = topRight.IsDouble ? y0 + topRight.Lines.Inner : topLeft.IsDouble ? y0 + topLeft.Lines.Start : from;
+            var leftTo = bottomLeft.IsDouble ? y1 + bottomLeft.Lines.Start + bottomLeft.Lines.First : bottomRight.IsDouble ? y1 + bottomRight.Lines.Outer : to;
+            var rightTo = bottomRight.IsDouble ? y1 + bottomRight.Lines.Start + bottomRight.Lines.First : bottomLeft.IsDouble ? y1 + bottomLeft.Lines.Outer : to;
+            Line(x + start, leftFrom, first, leftTo - leftFrom, edge.Color, drawn);
+            Line(x + inner, rightFrom, outer - inner, rightTo - rightFrom, edge.Color, drawn);
             // No gridline shows between the two (c-borders-grid's E17).
             covered.Add((x + start, Math.Min(leftFrom, rightFrom), outer - start, Math.Max(leftTo, rightTo) - Math.Min(leftFrom, rightFrom)));
             return;
         }
         var width = edge.Width;
-        Stroke(edge, horizontal: false, x - width / 2, from, to, drawn);
+        Stroke(Broken(edge, false, i, j), horizontal: false, x - width / 2, from, to, drawn);
     }
 
     /// <summary>The line on the edge above row i in column j.</summary>
@@ -299,17 +354,17 @@ abstract partial class SheetPainter
         var to = x1 + Math.Max(1, (Math.Max(rightAbove.Width, rightBelow.Width) + 1) / 2);
         if (edge.IsDouble)
         {
-            var (start, inner, outer) = Double;
-            var upperFrom = leftAbove.IsDouble ? x0 + inner : leftBelow.IsDouble ? x0 + start : from;
-            var lowerFrom = leftBelow.IsDouble ? x0 + inner : leftAbove.IsDouble ? x0 + start : from;
-            var upperTo = rightAbove.IsDouble ? x1 + start + Thin : rightBelow.IsDouble ? x1 + outer : to;
-            var lowerTo = rightBelow.IsDouble ? x1 + start + Thin : rightAbove.IsDouble ? x1 + outer : to;
-            Line(upperFrom, y + start, upperTo - upperFrom, Thin, edge.Color, drawn);
-            Line(lowerFrom, y + inner, lowerTo - lowerFrom, Thin, edge.Color, drawn);
+            var (start, inner, outer, first) = edge.Lines;
+            var upperFrom = leftAbove.IsDouble ? x0 + leftAbove.Lines.Inner : leftBelow.IsDouble ? x0 + leftBelow.Lines.Start : from;
+            var lowerFrom = leftBelow.IsDouble ? x0 + leftBelow.Lines.Inner : leftAbove.IsDouble ? x0 + leftAbove.Lines.Start : from;
+            var upperTo = rightAbove.IsDouble ? x1 + rightAbove.Lines.Start + rightAbove.Lines.First : rightBelow.IsDouble ? x1 + rightBelow.Lines.Outer : to;
+            var lowerTo = rightBelow.IsDouble ? x1 + rightBelow.Lines.Start + rightBelow.Lines.First : rightAbove.IsDouble ? x1 + rightAbove.Lines.Outer : to;
+            Line(upperFrom, y + start, upperTo - upperFrom, first, edge.Color, drawn);
+            Line(lowerFrom, y + inner, lowerTo - lowerFrom, outer - inner, edge.Color, drawn);
             covered.Add((Math.Min(upperFrom, lowerFrom), y + start, Math.Max(upperTo, lowerTo) - Math.Min(upperFrom, lowerFrom), outer - start));
             return;
         }
-        Stroke(edge, horizontal: true, y - edge.Width / 2, from, to, drawn);
+        Stroke(Broken(edge, true, i, j), horizontal: true, y - edge.Width / 2, from, to, drawn);
     }
 
     /// <summary>
@@ -322,6 +377,28 @@ abstract partial class SheetPainter
         var width = edge.Width;
         var (dash, dot) = (Scaled(72), Scaled(24));
         var aside = horizontal ? 0 : Aside;
+        if (edge.Broken is var (strokes, first))
+        {
+            covered.Add(horizontal ? (from, across, to - from, width) : (across, from, width, to - from));
+            var period = strokes.Sum();
+            for (var start = first + Math.Floor(Math.Max(0, from - first) / period) * period; start < to; start += period)
+            {
+                for (var (k, at) = (0, start); k < strokes.Length; at += strokes[k] + strokes[k + 1], k += 2)
+                {
+                    if (Math.Max(from, at) is var a && Math.Min(to, at + strokes[k]) is var b && b > a)
+                        drawn.Add(horizontal ? new RectItem(flow.X(a, b - a) * Pt, across * Pt, (b - a) * Pt, width * Pt, edge.Color) : new RectItem(flow.X(across, width) * Pt, a * Pt, width * Pt, (b - a) * Pt, edge.Color));
+                }
+            }
+            return;
+        }
+        if (edge.Said.Pen != SaidPen.None)
+        {
+            if (horizontal)
+                Line(from, across, to - from, width, edge.Color, drawn);
+            else
+                Line(across, from, width, to - from, edge.Color, drawn);
+            return;
+        }
         switch (edge.Style)
         {
             case BorderStyle.Dashed when device.Percent == 100:

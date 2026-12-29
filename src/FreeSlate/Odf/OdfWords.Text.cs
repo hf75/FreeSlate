@@ -37,6 +37,18 @@ sealed partial class OdfWords
         return new XElement(result);
     }
 
+    /// <summary>The looks shapes give their words, each with its number: what is known of a run's letters by its paragraph's style goes for the words on the same one alone.</summary>
+    readonly Dictionary<OdfLook, int> grounds = new(ReferenceEqualityComparer.Instance);
+
+    string Grounded(Place place)
+    {
+        if (place.Below is not var (_, letters))
+            return "";
+        if (!grounds.TryGetValue(letters, out var number))
+            grounds[letters] = number = grounds.Count;
+        return number.ToString(CultureInfo.InvariantCulture) + "/";
+    }
+
     /// <param name="below">What stands below a paragraph of a drawn shape that has no named style.</param>
     (OdfLook Paragraph, OdfLook Text) LooksOf(OdfStyle? style, (OdfLook Paragraph, OdfLook Text)? below = null)
     {
@@ -438,7 +450,7 @@ sealed partial class OdfWords
                 properties.Add(Said("outlineLvl", outlined is <= 9 and { } deep ? (deep - 1).ToString(CultureInfo.InvariantCulture) : "9"));
 
             var paint = words.Ground(look) ?? place.Ground;
-            var tone = new Tone(text, null, (place.Master ? "m:" : "c:") + (style?.Name ?? ""));
+            var tone = new Tone(text, null, words.Grounded(place) + (place.Master ? "m:" : "c:") + (style?.Name ?? ""));
             var line = new Line(this, place, named, paint);
             if (how != null || column)
             {

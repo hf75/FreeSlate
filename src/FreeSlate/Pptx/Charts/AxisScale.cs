@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace FreeSlate.Pptx.Charts;
 
 /// <summary>The scale of a value axis: range, major and minor unit.</summary>
@@ -145,6 +147,73 @@ public static class AxisScaling
         if (max <= min) max = min + major;
         var minor = axis.MinorUnit is { } fixedMinor and > 0 ? fixedMinor : major / 5;
         return new AxisScale(AxisScale.Clean(min, major), AxisScale.Clean(max, major), major, minor);
+    }
+
+    /// <summary>
+    /// The scale of an axis in LibreOffice. It begins at zero where Excel's does, and leaves a twentieth beyond the values, at the top of all that lies
+    /// below them down to where the axis begins, but no more than a step that is said; the smallest step of 1, 2 or 5 counts with which it has no more steps than have
+    /// room. An axis across of points never begins at zero for its own sake; it keeps that twentieth on both sides, and goes from a single value to its double
+    /// (measured with LibreOffice 26.8 on 220 axes).
+    /// </summary>
+    /// <param name="intervals">How many steps have room.</param>
+    /// <param name="percent">Whether the axis shows shares of a whole, above which nothing stands.</param>
+    /// <param name="across">Whether it is the axis across of points.</param>
+    internal static AxisScale Near(double least, double most, ChartAxis axis, int intervals, bool percent, bool across)
+    {
+        if (!double.IsFinite(least) || !double.IsFinite(most))
+            (least, most) = (0, 1);
+        if (axis.LogBase is { } power and > 1)
+            return NearPowers(least, most, axis, power, across);
+        var (lo, hi, below, above) = (least, most, !percent, !percent);
+        if (least == most)
+        {
+            if (most == 0) (lo, hi, below, above) = (0, 1, false, false);
+            else if (across) (lo, hi, below, above) = most > 0 ? (0.95 * most, 2 * most, false, false) : (2 * most, 0.95 * most, false, false);
+            else if (most > 0) (lo, below) = (0, false);
+            else (hi, above) = (0, false);
+        }
+        else if (!across)
+        {
+            if (least >= 0) (lo, below) = ((axis.Max ?? most) - least > (axis.Max ?? most) / 6 ? 0 : least - (most - least) / 2, false);
+            else if (most <= 0) (hi, above) = (most - (axis.Min ?? least) > -(axis.Min ?? least) / 6 ? 0 : most + (most - least) / 2, false);
+        }
+        // Ends that are said and have no value between them are left to the common rule.
+        if (axis.Min >= hi || axis.Max <= lo || axis.Min >= axis.Max)
+            return Compute(least, most, axis, intervals, percent);
+
+        var beyond = axis.MajorUnit is > 0 and var unit ? unit : double.PositiveInfinity;
+        var bottom = axis.Min ?? lo - (below ? Math.Min(beyond, 0.05 * (hi - lo)) : 0);
+        if (across && least >= 0 && axis.Min == null)
+            bottom = Math.Max(0, bottom);
+        (double Down, double Up) Ends(double step)
+        {
+            // Steps count from an end that is said.
+            var down = axis.Min ?? (axis.Max is { } last ? last - Math.Ceiling(AxisScale.Clean((last - bottom) / step)) * step : Math.Floor(AxisScale.Clean(bottom / step)) * step);
+            var top = hi + (above ? Math.Min(beyond, 0.05 * (hi - down)) : 0);
+            if (across && most <= 0)
+                top = Math.Min(0, top);
+            return (down, axis.Max ?? (axis.Min is { } first ? first + Math.Ceiling(AxisScale.Clean((top - first) / step)) * step : Math.Ceiling(AxisScale.Clean(top / step)) * step));
+        }
+        var major = axis.MajorUnit is { } said and > 0 ? said : NiceUnit((axis.Max ?? hi) - bottom, Math.Max(1, intervals));
+        for (var tries = 0; axis.MajorUnit is not > 0 && tries < 9 && Ends(major) is var (from, to) && Math.Ceiling(AxisScale.Clean((to - from) / major)) > intervals; tries++)
+            major = NiceUnit(major * 1.5, 1);
+        var (min, max) = Ends(major);
+        if (max <= min) max = min + major;
+        // Steps have a half, unless the file says into how many parts they are divided.
+        var parts = int.TryParse(ChartRemarks.Read(axis.Element, "parts"), NumberStyles.None, CultureInfo.InvariantCulture, out var several) && several is > 0 and < 100 ? several : 2;
+        return new AxisScale(AxisScale.Clean(min, major), AxisScale.Clean(max, major), major, axis.MinorUnit is { } minor and > 0 ? minor : major / parts);
+    }
+
+    /// <summary>The powers around the values in LibreOffice; one whose least value is a power itself begins at the power before it, but an axis across of points.</summary>
+    static AxisScale NearPowers(double least, double most, ChartAxis axis, double power, bool across)
+    {
+        least = least > 0 ? least : 1;
+        most = Math.Max(most, least);
+        var (from, to) = (Math.Log(least, power), Math.Log(most, power));
+        var min = axis.Min is > 0 and var first ? first : Math.Pow(power, across ? Math.Floor(from + 1e-9) : Math.Ceiling(from - 1e-9) - 1);
+        var max = axis.Max is { } last && last > min ? last : Math.Pow(power, Math.Ceiling(to - 1e-9));
+        if (max <= min) max = min * power;
+        return new AxisScale(min, max, axis.MajorUnit ?? power, axis.MinorUnit ?? power, power);
     }
 
     /// <summary>The smallest 1, 2 or 5 × 10ⁿ step that divides <paramref name="range"/> into at most <paramref name="maxIntervals"/> parts.</summary>

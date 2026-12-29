@@ -30,6 +30,15 @@ public sealed partial class ChartRenderer
     /// <summary>A mark at points: its sign as Office calls it, its size in points and its paint.</summary>
     internal sealed record MarkerLook(string Symbol, double Size, Fill Fill, Outline? Line, XElement Element);
 
+    /// <summary>The axes whose names were broken into lines to find room.</summary>
+    readonly HashSet<int> broken = [];
+
+    void Broke(AxisLayout layout)
+    {
+        if (!layout.Axis.IsValue && layout.Labels.Zip(layout.Names).Any(pair => pair.First.Contains('\n') && !pair.Second.Contains('\n')))
+            broken.Add(layout.Axis.Id);
+    }
+
     // What the constructor was given, for those within.
     TextRenderer Writer => text;
     string Source => chartPart;
@@ -80,6 +89,9 @@ public sealed partial class ChartRenderer
 
         /// <summary>The letters all of the chart begins with.</summary>
         public TextRenderer.RunLook Usual => Letters(null, "chart");
+
+        /// <summary>Whether the names at an axis are broken into lines.</summary>
+        public bool Breaks(ChartAxis axis) => chart.broken.Contains(axis.Id);
 
         /// <summary>How a text is turned, in degrees clockwise, and whether its letters stand one upon the other.</summary>
         public static (double Turn, bool Stacked) Turn(XElement? holder, double otherwise = 0) => Turned(holder?.Element(Ns.A + "bodyPr"), otherwise);

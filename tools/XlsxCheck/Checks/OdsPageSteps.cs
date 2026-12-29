@@ -26,15 +26,20 @@ public sealed partial class OdsPageSteps : SmallSteps
         Shown();
         Kept();
         Saved();
+        Lines();
+        Blanks();
+        Drawings();
+        Axes();
     }
 
     const string Open = "urn:oasis:names:tc:opendocument:xmlns:";
     const string Names = $"xmlns:office=\"{Open}office:1.0\" xmlns:style=\"{Open}style:1.0\" xmlns:text=\"{Open}text:1.0\" xmlns:table=\"{Open}table:1.0\" xmlns:fo=\"{Open}xsl-fo-compatible:1.0\" xmlns:svg=\"{Open}svg-compatible:1.0\" "
-        + $"xmlns:number=\"{Open}datastyle:1.0\" xmlns:meta=\"{Open}meta:1.0\" xmlns:of=\"{Open}of:1.2\" xmlns:draw=\"{Open}drawing:1.0\" xmlns:form=\"{Open}form:1.0\" xmlns:calcext=\"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0\" xmlns:ooo=\"http://openoffice.org/2004/office\"";
+        + $"xmlns:number=\"{Open}datastyle:1.0\" xmlns:meta=\"{Open}meta:1.0\" xmlns:of=\"{Open}of:1.2\" xmlns:draw=\"{Open}drawing:1.0\" xmlns:form=\"{Open}form:1.0\" xmlns:calcext=\"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0\" xmlns:ooo=\"http://openoffice.org/2004/office\" "
+        + $"xmlns:chart=\"{Open}chart:1.0\" xmlns:chartooo=\"http://openoffice.org/2010/chart\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:loext=\"urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0\"";
 
-    static readonly Dictionary<string, string> Prefixes = new() { ["o"] = "office", ["s"] = "style", ["x"] = "text", ["t"] = "table", ["f"] = "fo", ["v"] = "svg", ["n"] = "number", ["m"] = "meta", ["d"] = "draw" };
+    static readonly Dictionary<string, string> Prefixes = new() { ["o"] = "office", ["s"] = "style", ["x"] = "text", ["t"] = "table", ["f"] = "fo", ["v"] = "svg", ["n"] = "number", ["m"] = "meta", ["d"] = "draw", ["c"] = "chart" };
 
-    [GeneratedRegex("(?<=[<\\s/])[osxtfvnmd](?=:)")]
+    [GeneratedRegex("(?<=[<\\s/])[osxtfvnmdc](?=:)")]
     private static partial Regex Short();
 
     /// <summary>A workbook of another program: its own styles, what its page says beside its size and margins, its tables.</summary>
@@ -69,8 +74,13 @@ public sealed partial class OdsPageSteps : SmallSteps
     /// <summary>The texts of a page with the places their first letters have on it, but for those of which what they are cut to shows nothing.</summary>
     static IEnumerable<(string Text, double X, double Y)> Texts(List<SceneItem> items, Matrix? turned = null, ClipItem? cut = null) => items.SelectMany(item =>
     {
+        if (item is SvgTextItem written)
+            return written.Text.Trim() is { Length: > 0 } words && (turned ?? Matrix.Identity).Map((written.Positions[written.Text.Length - written.Text.TrimStart().Length], written.Y)) is var at ? [(words, at.X * 0.75, at.Y * 0.75)] : [];
         if (item is not TextItem text)
-            return item is IHoldsItems held ? Texts(held.Items, (item as TransformItem)?.Transform ?? turned, item as ClipItem ?? cut) : [];
+        {
+            var moved = (item switch { TransformItem t => t.Transform, BoxItem b => b.Transform, SvgGroupItem g => g.Transform, _ => null }) is { } move ? move.Then(turned ?? Matrix.Identity) : turned;
+            return item is IHoldsItems held ? Texts(held.Items, moved, item as ClipItem ?? cut) : [];
+        }
         var shown = text.Text.Trim();
         if (shown.Length == 0 || turned == null && cut != null && (text.Y + 0.21 * text.Size <= cut.Y || text.Y - 0.9 * text.Size >= cut.Y + cut.Height))
             return [];
@@ -99,6 +109,11 @@ public sealed partial class OdsPageSteps : SmallSteps
         var got = Pages(book);
         if (ends)
             got = got.ConvertAll(p => p.Count > 2 ? [p[0], p[^1]] : p);
+        Placed(what, got, wanted);
+    }
+
+    void Placed(string what, List<List<(string Text, double X, double Y)>> got, string wanted)
+    {
         var pages = wanted.Split('|').Select(p => p.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(t => t.Split('@') is [var text, var place] && place.Split(' ') is [var x, var y]
             ? (Text: text.Trim(), X: double.Parse(x, CultureInfo.InvariantCulture), Y: double.Parse(y, CultureInfo.InvariantCulture)) : default).ToList()).ToList();
         var same = got.Count == pages.Count && got.Zip(pages).All(p => p.First.Count == p.Second.Count && p.First.All(t => p.Second.Exists(w => w.Text == t.Text && Math.Abs(t.X - w.X) < 0.45 && Math.Abs(t.Y - w.Y) < 0.45)));
@@ -194,7 +209,7 @@ public sealed partial class OdsPageSteps : SmallSteps
         string Button(string name, string label, string more = "") => $"<form:button form:name=\"{name}\" xml:id=\"{name}\" form:id=\"{name}\" form:label=\"{label}\" {more} form:control-implementation=\"ooo:com.sun.star.form.component.CommandButton\"/>";
         // Buttons print, too, unless they say they do not (LibreOffice sets the label of one without a style in the system's font).
         Prints("controls that print", Flat(Table(Row("r", Text("above")), "<o:forms><form:form form:name=\"F\">" + Button("c1", "Press") + Button("c2", "Not on paper", "form:printable=\"false\"") + "</form:form></o:forms><t:shapes>"
-            + string.Format(CultureInfo.InvariantCulture, control, "c1", 1) + string.Format(CultureInfo.InvariantCulture, control, "c2", 6) + "</t:shapes>" + Default(3, "c")), sizes), "above@57.7 70.6;Press@113.9 131.3");
+            + string.Format(CultureInfo.InvariantCulture, control, "c1", 1) + string.Format(CultureInfo.InvariantCulture, control, "c2", 6) + "</t:shapes>" + Default(3, "c")), sizes), "above@57.7 70.6;Press@118.4 130.8");
         // LibreOffice leaves the second page empty; here the text goes on there.
         Prints("a text over the edge of its page", Flat(Table(Row("r", "<t:table-cell t:number-columns-repeated=\"6\"/>", Text("a text that is much longer than the column it stands in")), Default(8, "c")), sizes), "a text that is much longer than the column it stands in@441.6 70.6|a text that is much longer than the column it stands in@-6.2 70.6");
         Prints("text in a hidden row", Flat(Table(Row("r", Text("shown")) + Gap(60) + "<t:table-row t:style-name=\"r\" t:visibility=\"collapse\">" + Text("hidden") + "</t:table-row>", Default(1, "c")), sizes), "shown@57.7 70.6|");

@@ -609,7 +609,8 @@ sealed partial class OdfPresentation
         var length = Math.Sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
         var (ux, uy) = length > 0 ? ((x2 - x1) / length, (y2 - y1) / length) : (1, 0);
         double Told(string name, double otherwise) => OdfUnits.Points(look[OdfNs.Draw + name]) ?? otherwise;
-        var (off, over, gap) = (Told("line-distance", 14.17), Told("guide-overhang", 7.09), Told("guide-distance", 2.83));
+        // What a file does not say is 8, 2 and 1 millimeters in LibreOffice.
+        var (off, over, gap) = (Told("line-distance", 22.677), Told("guide-overhang", 5.669), Told("guide-distance", 2.835));
         if (look[OdfNs.Draw + "placing"] == "below")
             (off, over, gap) = (-off, -over, -gap);
         // Beside the line on its left hand, seen from its start.
@@ -820,48 +821,5 @@ sealed partial class OdfPresentation
             var far = Math.Sqrt((x + 0.1) * (x + 0.1) + y * y);
             return x > 0.1 && Math.Abs(y) < (x + 0.1) * 0.9 && (far is > 0.62 and < 0.78 || far is > 1.05 and < 1.21);
         }
-    }
-
-    Dictionary<string, XElement>? forms;
-
-    /// <summary>A control of a form as it looks: its box and its label.</summary>
-    XElement? Control(XElement control, Sheet sheet, XElement? click)
-    {
-        var id = Said(control, "control");
-        if (forms == null)
-        {
-            forms = new(StringComparer.Ordinal);
-            foreach (var e in document.Body.Descendants().Where(e => e.Name.Namespace == OdfNs.Form))
-            {
-                if (((string?)e.Attribute(OdfNs.Xml + "id") ?? (string?)e.Attribute(OdfNs.Form + "id")) is { } named)
-                    forms.TryAdd(named, e);
-            }
-        }
-        if (id == null || !forms.TryGetValue(id, out var form))
-            return null;
-        var kind = form.Name.LocalName;
-        // A picture is one here, whatever a click on it did.
-        if (kind is "image" or "image-frame" && (string?)form.Attribute(OdfNs.Form + "image-data") is { Length: > 0 } picture)
-            return Frame(new XElement(OdfNs.Draw + "frame", control.Attributes(), new XElement(OdfNs.Draw + "image", new XAttribute(OdfNs.XLink + "href", picture))), sheet, click).FirstOrDefault();
-        string[] labels = [(string?)form.Attribute(OdfNs.Form + "label") ?? (string?)form.Attribute(OdfNs.Form + "current-value") ?? (string?)form.Attribute(OdfNs.Form + "value") ?? ""];
-        if (kind == "listbox")
-        {
-            // A list that drops down shows the entry that is chosen, another one all it has room for.
-            var options = form.Elements(OdfNs.Form + "option").ToList();
-            var down = (string?)form.Attribute(OdfNs.Form + "dropdown") == "true";
-            var chosen = options.Find(o => (string?)o.Attribute(OdfNs.Form + "current-selected") == "true") ?? options.Find(o => (string?)o.Attribute(OdfNs.Form + "selected") == "true");
-            labels = down ? [(string?)chosen?.Attribute(OdfNs.Form + "label") ?? ""] : [.. options.Take(Math.Max(1, (int)(OdfPlace.Of(control).Height / 12))).Select(o => (string?)o.Attribute(OdfNs.Form + "label") ?? "")];
-        }
-        if (kind is "hidden")
-            return null;
-        var place = OdfPlace.Of(control);
-        var (fill, line) = kind is "button" ? ("E1E1E1", "ADADAD") : kind is "checkbox" or "radio" or "fixed-text" ? (null, (string?)null) : ("FFFFFF", "7A7A7A");
-        var on = (string?)form.Attribute(OdfNs.Form + "current-state") == "checked" || (string?)form.Attribute(OdfNs.Form + "current-selected") == "true";
-        var sign = kind switch { "checkbox" => on ? "☑ " : "☐ ", "radio" => on ? "◉ " : "○ ", _ => "" };
-        return new XElement(P + "sp", new XElement(P + "nvSpPr", Named(control, sheet, "Control", click), new XElement(P + "cNvSpPr"), new XElement(P + "nvPr")),
-            new XElement(P + "spPr", place.Transform(), Preset("rect"), fill != null ? new XElement(A + "solidFill", OdfPaint.Color(fill)) : null, line != null ? new XElement(A + "ln", new XAttribute("w", 9525), new XElement(A + "solidFill", OdfPaint.Color(line))) : null),
-            new XElement(P + "txBody", new XElement(A + "bodyPr", new XAttribute("lIns", 25400), new XAttribute("tIns", 0), new XAttribute("rIns", 25400), new XAttribute("bIns", 0), new XAttribute("anchor", kind is "textarea" || labels.Length > 1 ? "t" : "ctr")), new XElement(A + "lstStyle"),
-                labels.Select(label => new XElement(A + "p", new XElement(A + "pPr", new XAttribute("algn", kind == "button" ? "ctr" : "l")),
-                    new XElement(A + "r", new XElement(A + "rPr", new XAttribute("sz", 1000), new XElement(A + "solidFill", OdfPaint.Color("000000"))), new XElement(A + "t", sign + label))))));
     }
 }
