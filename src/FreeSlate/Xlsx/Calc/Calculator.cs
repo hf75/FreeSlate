@@ -630,11 +630,8 @@ sealed partial class Calculator
             }
             done = true;
         }
-        catch (TooDeepException)
-        {
-            throw;
-        }
-        catch (Exception fault) when (fault is not (OutOfMemoryException or OperationCanceledException))
+        // What goes on to whoever began is not caught here: thrown again at every level it would take the stack it is there to spare.
+        catch (Exception fault) when (fault is not (OutOfMemoryException or OperationCanceledException or TooDeepException))
         {
             // A fault of the engine's own: the cell keeps its value, the calculation goes on.
             Faults++;
@@ -1062,6 +1059,8 @@ sealed partial class Calculator
         {
             while (true)
             {
+                // Calculated once the fault is over: while it is being caught the stack is as deep as where it was thrown.
+                (Worksheet Sheet, int Row, int Column) first;
                 try
                 {
                     evaluator.Begin(sheet, row, column, kind, range);
@@ -1092,9 +1091,10 @@ sealed partial class Calculator
                 }
                 catch (TooDeepException deep)
                 {
-                    (level, depth) = (mine + 1, 0);
-                    Settle(deep.Sheet, deep.Row, deep.Column);
+                    first = (deep.Sheet, deep.Row, deep.Column);
                 }
+                (level, depth) = (mine + 1, 0);
+                Settle(first.Sheet, first.Row, first.Column);
             }
         }
         finally

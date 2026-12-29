@@ -21,7 +21,34 @@ public sealed class CalcSteps : SmallSteps
         Money();
         Alone();
         TooFew();
+        Deep();
         Modes(folder);
+    }
+
+    /// <summary>
+    /// Formulas each of which waits for the one above, asked for by one that stands in no cell on a thread with little room: what
+    /// waits too deep is calculated piece by piece, and giving up takes no more room than waiting did.
+    /// </summary>
+    void Deep()
+    {
+        const int Rows = 3000;
+        foreach (var formula in new[] { "A{0}+1", "MAX(A{0})+1", "IF(TRUE,SUM(A{0},1),0)" })
+        {
+            var last = 0.0;
+            var thread = new Thread(() =>
+            {
+                using var book = Workbook.Create("One");
+                var sheet = book.Sheets[0];
+                book.CalculationMode = CalculationMode.Manual;
+                sheet["A1"] = 1;
+                for (var row = 2; row <= Rows; row++)
+                    sheet.SetFormula($"A{row}", string.Format(System.Globalization.CultureInfo.InvariantCulture, formula, row - 1));
+                last = book.Evaluate($"A{Rows}*1", sheet).Number;
+            }, 512 * 1024);
+            thread.Start();
+            thread.Join();
+            Is($"{Rows} formulas {formula}", (double)Rows, last);
+        }
     }
 
     /// <summary>

@@ -16,6 +16,7 @@ sealed partial class Calculator
         {
             while (true)
             {
+                (Worksheet Sheet, int Row, int Column) first;
                 try
                 {
                     evaluator.Begin(sheet, cell.Row, cell.Column, FormulaKind.Dynamic, null);
@@ -24,9 +25,10 @@ sealed partial class Calculator
                 }
                 catch (TooDeepException deep)
                 {
-                    (level, depth) = (mine + 1, 0);
-                    Settle(deep.Sheet, deep.Row, deep.Column);
+                    first = (deep.Sheet, deep.Row, deep.Column);
                 }
+                (level, depth) = (mine + 1, 0);
+                Settle(first.Sheet, first.Row, first.Column);
             }
         }
         finally
