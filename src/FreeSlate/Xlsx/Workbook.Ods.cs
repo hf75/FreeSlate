@@ -16,15 +16,19 @@ public sealed partial class Workbook
     }
 
     /// <summary>
-    /// Opens an OpenDocument spreadsheet (.ods, ODF 1.3) as Excel opens one: the workbook is what Excel would save as
-    /// .xlsx after opening the file. The tables become sheets with their cells (numbers, percentages, currencies, dates,
-    /// times, logical values, texts and the results of formulas, the formulas turned from OpenFormula into Excel's
-    /// notation), the cells' styles formats (number formats from the data styles, fonts, fills, borders, alignment),
-    /// columns and rows their widths, heights and formats; merged cells, array formulas, links, notes and defined names
-    /// are kept, pivot tables on the cells the file has of them, shapes, pictures, charts, controls and sparklines, and the
-    /// table in front, frozen panes, the zoom and the grid as the file's settings say. A file with a password is opened with
-    /// <see cref="Open(byte[], string?, FontLocator?)"/>.
+    /// Opens an OpenDocument spreadsheet (.ods, ODF 1.3) as a workbook of Excel. The tables become sheets with their cells
+    /// (numbers, percentages, currencies, dates, times, logical values, texts and the results of formulas, the formulas
+    /// turned from OpenFormula into Excel's notation), the cells' styles formats (number formats from the data styles,
+    /// fonts, fills, borders, alignment), columns and rows their widths, heights and formats; merged cells, array formulas,
+    /// links, notes and defined names are kept, pivot tables on the cells the file has of them, shapes, pictures, charts,
+    /// controls and sparklines, scenarios, the last consolidation, the arrows between cells and the history of changes, and
+    /// the table in front, frozen panes, the zoom and the grid as the file's settings say. A file with a password is opened
+    /// with <see cref="Open(byte[], string?, FontLocator?)"/>.
     /// </summary>
+    /// <remarks>
+    /// The values the file has of its formulas stand until something is changed or <see cref="Calculate"/> is called. A file
+    /// that neither Excel nor this engine wrote is printed as LibreOffice prints it.
+    /// </remarks>
     /// <param name="fonts">Where its fonts are, which its columns are measured in; the computer's when null (see <see cref="Fonts"/>).</param>
     /// <exception cref="PasswordException">The file needs a password.</exception>
     /// <exception cref="InvalidDataException">The file is damaged, or no spreadsheet.</exception>
@@ -74,7 +78,8 @@ public sealed partial class Workbook
     /// The workbook as the bytes of an OpenDocument spreadsheet (.ods, ODF 1.3) that Excel and LibreOffice open: its
     /// cells with values, formulas (in OpenFormula) and formats, columns, rows and their outline, merged cells, links,
     /// notes, defined names, conditional formats, validations, filters, pictures, shapes, charts, controls and embedded
-    /// files, sparklines, how the sheets print, how the window shows them, and pivot tables. What the format has no words
+    /// files, sparklines, scenarios, the last consolidation, the arrows between cells, the history of changes, how the sheets
+    /// print, how the window shows them, and pivot tables. What the format has no words
     /// for is left out: the formulas of LAMBDA functions and data tables (their values stay), pivot tables with calculated
     /// fields or records from outside the workbook (their cells stay), slicers, macros, queries and the data model; charts
     /// of the newer kinds become pictures, tables named ranges whose cells keep the look their table's style gave them.

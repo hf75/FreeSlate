@@ -38,17 +38,30 @@ An OpenDocument file is no second kind of document for the engine: it becomes th
 else sees it, and is made out of one when it is saved. Everything behind works on one form.
 
 - `OdfPackage` reads and writes the package, `OdfFlat` turns files of one XML document into packages and back, `OdfCrypto`
-  opens and encrypts them. `OpcPackage.Open` asks `OdfReader` first, so that every way to open a document takes both.
+  opens and encrypts them, `OdfLock` those whose key is encrypted for the holders of OpenPGP keys (`Opc/OpenPgp*`). `OdfSignatures`
+  checks the signatures of a file, `OdfSigner` makes them. `OpcPackage.Open` asks `OdfReader` first, so that every way to open a
+  document takes both.
 - **Reading**: `OdfStyles` resolves styles through their parents, `OdfPaint`, `OdfCustomShape`, `OdfText` and `OdfPlace` turn
   what they say into DrawingML. `OdfPresentation` makes a presentation of presentations and drawings, `OdfWords` a text
   document of texts, `OdfChart` a chart part of a chart, `OdfMath` Office's equations of MathML, `OdfScene` a picture and a
-  3D model of a scene; `OfficeParts` collects the parts of the package they make.
+  3D model of a scene, `OdfControls` shapes of form fields as LibreOffice shows them, with the data of XForms that `OdfFormData`
+  works out; `OfficeParts` collects the parts of the package they make.
 - **Writing**: `OdpWriter` and `OdtWriter` do not translate markup into markup. They ask the renderers what a shape, a text or a
   table looks like once all inheritance is resolved (`SlideRenderer.Looks`, `TextRenderer.Looks`, `TableRenderer.Looks`,
   `StyleSheet`) and write that, through `OdfShapeWriter`, `OdfTextWriter`, `OdfPaintWriter` and `OdfGeometryWriter`; `OdfOutput`
   holds the package with its styles, of which equal ones are written once.
-- **Spreadsheets** (`Xlsx/Ods`) have a reader and a writer of their own for cells, formulas, formats, charts and pivot
-  tables; what lies on a sheet goes through the two of presentations. `OdfDatabase` reads the rows of databases.
+- **Saving what was opened** (`OdfMerge`): a file that was opened from OpenDocument is saved as that file again, in which only what
+  was changed is changed. The writer makes two copies, one of the document as it was opened and one as it is now, both with marks that
+  tell which element of the file each piece comes from (`OdfMarks`). Where the two are alike the file stays as it is, to the byte where
+  nothing was changed; where they differ the piece of the second copy takes the place of the element. The result is read once more and
+  held against the document (`OdfMerge.Checks`): should it say anything else, the file is written anew.
+- **Spreadsheets** (`Xlsx/Ods`) have a reader and a writer of their own for cells, formulas, formats and pivot tables; charts and what
+  else lies on a sheet go through those of presentations. `Workbook.Said` holds what a file of another program than Excel says of its
+  sizes (`SaidSizes`): `SheetPrint` prints such a workbook as LibreOffice prints it, `SaidText` shows its numbers and dates so. The
+  values of a file stand until something is changed or a calculation asked for (`Calculator.Given`).
+- **Databases** (`Xlsx/Databases`): `OdfDatabase` reads the rows out of the script and the data file of HSQLDB or the backup of Firebird
+  in the file and writes them back into it, `OdfStatement` answers SELECT statements as the two do, `OdfForm` fills a form with a record,
+  `OdfReport` prints a report into a text or a spreadsheet. The rows are those the sheets have now.
 - What only our own files carry, such as the name of a preset shape beside its path, stands in namespaces of Office's formats, which
   other programs pass over.
 
@@ -176,7 +189,8 @@ what is Word's own lives in `Docx/`. `DocxConverter` runs the steps:
   extended properties (`Properties`, `SetProperties`: parts made where there are none, never an author not given) and the saved
   results of the fields that show them and the document's facts as Word's update shows them (`RefreshPropertyFields`: TITLE …,
   NUMWORDS and NUMCHARS as Word's statistics count, CREATEDATE, MERGEFIELD's «Name», and those the layout computes as the pages show
-  them); a form letter (`FormLetter`, w:mailMerge without a data source), an envelope before the letter (`SetEnvelope`,
+  them) and of formulas in fields (`RefreshFormulas`: { = SUM(ABOVE) } with the numbers their cells and bookmarks have now, in the
+  regional settings' notation; one Word answers with an error keeps its result); a form letter (`FormLetter`, w:mailMerge without a data source), an envelope before the letter (`SetEnvelope`,
   `EnvelopeOf`, `AfterEnvelope`: a section of its own in DL, C4, C5 or C6, the addresses framed where Envelope.Insert puts them) and a
   sheet of labels (`SetLabels`, `LabelsOf`, `LabelSheets`: twelve of Word's products as MailingLabel.CreateNewDocument lays them
   out, a document of its own).

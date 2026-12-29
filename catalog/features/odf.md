@@ -15,17 +15,17 @@ Difficulty: **1** direct mapping to HTML/CSS/SVG … **5** research project.
 
 | Area | Features | P0 | P1 | P2 | P3 | Ø difficulty | Partial | Done |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [Package and kinds of files](#package) | 10 | 1 | 6 | 0 | 3 | 2.5 | 2 | 6 |
-| [Styles](#styles) | 7 | 6 | 0 | 1 | 0 | 3.4 | 1 | 6 |
-| [Drawing](#drawing) | 18 | 8 | 3 | 6 | 1 | 2.7 | 0 | 17 |
+| [Package and kinds of files](#package) | 10 | 1 | 6 | 0 | 3 | 2.5 | 2 | 8 |
+| [Styles](#styles) | 7 | 6 | 0 | 1 | 0 | 3.4 | 0 | 7 |
+| [Drawing](#drawing) | 18 | 8 | 3 | 6 | 1 | 2.7 | 0 | 18 |
 | [Presentations](#presentation) | 6 | 2 | 4 | 0 | 0 | 3.0 | 0 | 6 |
-| [Charts](#chart) | 6 | 3 | 1 | 1 | 1 | 2.3 | 0 | 5 |
-| [Texts](#text) | 19 | 6 | 6 | 3 | 4 | 2.8 | 2 | 16 |
-| [Spreadsheets](#sheet) | 14 | 3 | 7 | 2 | 2 | 3.0 | 1 | 11 |
+| [Charts](#chart) | 6 | 3 | 1 | 1 | 1 | 2.3 | 0 | 6 |
+| [Texts](#text) | 19 | 6 | 6 | 3 | 4 | 2.8 | 0 | 19 |
+| [Spreadsheets](#sheet) | 14 | 3 | 7 | 2 | 2 | 3.0 | 0 | 14 |
 | [Formulas](#formula) | 1 | 0 | 1 | 0 | 0 | 4.0 | 0 | 1 |
 | [Databases](#database) | 4 | 0 | 0 | 2 | 2 | 3.8 | 1 | 2 |
-| [Forms](#forms) | 3 | 0 | 0 | 1 | 2 | 3.7 | 0 | 1 |
-| **Total** | **88** | **29** | **28** | **16** | **15** | **2.9** | **7** | **71** |
+| [Forms](#forms) | 3 | 0 | 0 | 1 | 2 | 3.7 | 0 | 3 |
+| **Total** | **88** | **29** | **28** | **16** | **15** | **2.9** | **3** | **84** |
 
 <a id="package"></a>
 
@@ -38,12 +38,12 @@ The ZIP container, flat files, templates, passwords, metadata, settings and what
 | [Package and manifest](#package.zip) | P0 | ●●○○○ | done | 3 | 0 |
 | [Flat XML files](#package.flat) | P1 | ●●○○○ | done | 2 | 0 |
 | [Templates and master documents](#package.kinds) | P1 | ●○○○○ | done | 4 | 0 |
-| [Files with a password](#package.encryption) | P1 | ●●●○○ | partial | 0 | 0 |
+| [Files with a password or for the holders of keys](#package.encryption) | P1 | ●●●○○ | done | 0 | 0 |
 | [Metadata](#package.metadata) | P1 | ●○○○○ | done | 23 | 0 |
 | [Settings](#package.settings) | P1 | ●●●○○ | done | 7 | 0 |
 | [Font declarations and embedded fonts](#package.fonts) | P1 | ●●○○○ | done | 7 | 0 |
-| [Macros and scripts](#package.scripts) | P3 | ●●●●● | todo | 6 | 0 |
-| [Digital signatures](#package.signatures) | P3 | ●●●●○ | todo | 0 | 0 |
+| [Macros and scripts](#package.scripts) | P3 | ●●●●● | partial | 6 | 0 |
+| [Digital signatures](#package.signatures) | P3 | ●●●●○ | done | 0 | 0 |
 | [RDF statements](#package.rdf) | P3 | ●●○○○ | partial | 2 | 0 |
 
 <a id="package.zip"></a>
@@ -94,11 +94,11 @@ Texts, spreadsheets, presentations and drawings as templates (.ott .ots .otp .ot
 
 <a id="package.encryption"></a>
 
-### Files with a password
+### Files with a password or for the holders of keys
 
-`package.encryption` · P1 · difficulty 3 · partial
+`package.encryption` · P1 · difficulty 3 · done
 
-**Rendering:** `Odf/OdfCrypto` reads the three ways that are in use: Blowfish in cipher feedback mode with keys from SHA-1 (older files), AES-256 in block chaining mode with keys from SHA-256, and whole packages in AES-256-GCM with keys from Argon2id (LibreOffice's newest). Files are written in the second way. Missing: files encrypted for the holders of OpenPGP keys. Databases and flat files have no password.
+**Rendering:** `Odf/OdfCrypto` reads the three ways that are in use: Blowfish in cipher feedback mode with keys from SHA-1 (older files), AES-256 in block chaining mode with keys from SHA-256, and whole packages in AES-256-GCM with keys from Argon2id (LibreOffice's newest). Files are written in the second way, those whose macros are signed in the third. `Odf/OdfLock` and `Opc/OpenPgp*` open and write files whose key is encrypted for OpenPGP keys, in the words of ODF 1.3 and in LibreOffice's own. Databases and flat files are not encrypted.
 
 **Office behaviour:** Excel opens no encrypted OpenDocument spreadsheet, not even with the right password.
 
@@ -146,9 +146,9 @@ What a program remembers of the view, and how it lays a document out.
 
 ### Macros and scripts
 
-`package.scripts` · P3 · difficulty 5 · todo
+`package.scripts` · P3 · difficulty 5 · partial
 
-**Rendering:** Macros of OpenDocument files (Basic, Python, JavaScript) are never run. They fall away when a file is saved, as do the names of macros that buttons and fields call; the text such a field shows stays.
+**Rendering:** Macros of OpenDocument files (Basic, Python, JavaScript) are never run. A file that is opened and saved again keeps them, with the names of the macros its buttons and fields call; in a file made of another kind they fall away, and the text such a field shows stays.
 
 **Elements (6):** [`office:event-listeners`](../format/opendocument/office.md#officeevent-listeners), [`office:script`](../format/opendocument/office.md#officescript), [`office:scripts`](../format/opendocument/office.md#officescripts), [`script:event-listener`](../format/opendocument/script.md#scriptevent-listener), [`text:execute-macro`](../format/opendocument/text.md#textexecute-macro), [`text:script`](../format/opendocument/text.md#textscript)
 
@@ -158,9 +158,9 @@ What a program remembers of the view, and how it lays a document out.
 
 ### Digital signatures
 
-`package.signatures` · P3 · difficulty 4 · todo
+`package.signatures` · P3 · difficulty 4 · done
 
-**Rendering:** Signatures (`META-INF/documentsignatures.xml`) are not checked. A saved file is a new one without them.
+**Rendering:** `Odf/OdfSignatures` checks the signatures of the document and of its macros (X.509 with XAdES, or OpenPGP) and that every entry is covered, as LibreOffice wants it; `Odf/OdfSigner` makes them. An unchanged file keeps its signatures; of a changed one only those of unchanged macros stay.
 
 <a id="package.rdf"></a>
 
@@ -168,7 +168,7 @@ What a program remembers of the view, and how it lays a document out.
 
 `package.rdf` · P3 · difficulty 2 · partial
 
-**Rendering:** The text the statements are about is shown; the statements themselves (`manifest.rdf`) are not kept.
+**Rendering:** The text the statements are about is shown. The statements themselves (`manifest.rdf`) stay in a file that is opened and saved again; nothing asks for them, and in a file made of another kind they fall away.
 
 **Elements (2):** [`text:meta`](../format/opendocument/text.md#textmeta), [`text:meta-field`](../format/opendocument/text.md#textmeta-field)
 
@@ -183,7 +183,7 @@ How styles inherit from each other and what they say of texts, paragraphs, lists
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
 | [Styles and their inheritance](#styles.inheritance) | P0 | ●●●○○ | done | 5 | 0 |
-| [Styles that depend on conditions](#styles.conditions) | P2 | ●●●○○ | partial | 1 | 0 |
+| [Styles that depend on conditions](#styles.conditions) | P2 | ●●●○○ | done | 1 | 0 |
 | [Text properties](#styles.text) | P0 | ●●●○○ | done | 2 | 0 |
 | [Paragraph properties](#styles.paragraphs) | P0 | ●●●○○ | done | 5 | 0 |
 | [List and outline styles](#styles.lists) | P0 | ●●●●○ | done | 8 | 0 |
@@ -206,9 +206,9 @@ How styles inherit from each other and what they say of texts, paragraphs, lists
 
 ### Styles that depend on conditions
 
-`styles.conditions` · P2 · difficulty 3 · partial
+`styles.conditions` · P2 · difficulty 3 · done
 
-**Rendering:** The conditions of cell styles become conditional formats, those of number styles the sections of a number format. The conditions of paragraph styles (first paragraph of a page, in a table header) are not looked at.
+**Rendering:** The conditions of cell styles become conditional formats, those of number styles the sections of a number format. A paragraph whose style hangs on where it stands (a table, its header rows, a section, a text box, a note, a header, a level of headings or of lists) has the style that is meant for that place.
 
 **Elements (1):** [`style:map`](../format/opendocument/style.md#stylemap)
 
@@ -298,7 +298,7 @@ Shapes, their geometry, fills and lines, frames, pictures and objects, in every 
 | [Links around shapes](#drawing.links) | P1 | ●○○○○ | done | 3 | 0 |
 | [Text boxes](#drawing.textBoxes) | P0 | ●●●○○ | done | 3 | 0 |
 | [Pictures](#drawing.pictures) | P0 | ●●●○○ | done | 7 | 0 |
-| [Image maps](#drawing.imageMaps) | P3 | ●●○○○ | todo | 4 | 0 |
+| [Image maps](#drawing.imageMaps) | P3 | ●●○○○ | done | 4 | 0 |
 | [Embedded objects](#drawing.objects) | P0 | ●●●○○ | done | 5 | 0 |
 | [Films and sounds](#drawing.media) | P2 | ●●○○○ | done | 1 | 0 |
 | [Fills, gradients, hatches and transparency](#drawing.fills) | P0 | ●●●●○ | done | 8 | 0 |
@@ -433,9 +433,9 @@ Shapes, their geometry, fills and lines, frames, pictures and objects, in every 
 
 ### Image maps
 
-`drawing.imageMaps` · P3 · difficulty 2 · todo
+`drawing.imageMaps` · P3 · difficulty 2 · done
 
-**Rendering:** The areas of a picture that lead somewhere are passed over; the picture is shown.
+**Rendering:** `Odf/OdfAreas`: rectangles, circles and polygons lead where they say, on the picture as large as it is shown, and are written again. Office's pictures have no such areas; its files carry them in an extension that other programs pass over.
 
 **Elements (4):** [`draw:area-circle`](../format/opendocument/draw.md#drawarea-circle), [`draw:area-polygon`](../format/opendocument/draw.md#drawarea-polygon), [`draw:area-rectangle`](../format/opendocument/draw.md#drawarea-rectangle), [`draw:image-map`](../format/opendocument/draw.md#drawimage-map)
 
@@ -629,7 +629,7 @@ Charts within documents and as files by themselves (.odc), drawn by the shared r
 | [Axes and grids](#chart.axes) | P0 | ●●●○○ | done | 7 | 0 |
 | [Data points, symbols and stock charts](#chart.points) | P1 | ●●○○○ | done | 5 | 0 |
 | [Trend lines and error bars](#chart.statistics) | P2 | ●●○○○ | done | 3 | 0 |
-| [Mean value lines](#chart.meanValues) | P3 | ●●○○○ | todo | 1 | 0 |
+| [Mean value lines](#chart.meanValues) | P3 | ●●○○○ | done | 1 | 0 |
 
 <a id="chart.documents"></a>
 
@@ -637,9 +637,9 @@ Charts within documents and as files by themselves (.odc), drawn by the shared r
 
 `chart.documents` · P0 · difficulty 3 · done
 
-**Rendering:** `Odf/OdfChart` and `Odf/OdfChartWriter`, for spreadsheets `Xlsx/Ods/OdsChartReader` and `OdsChartWriter`: the chart with the table it carries, or with the cells of the sheet. Lines, columns, bars, areas, pies, rings, points, bubbles, nets and stocks, stacked and in percent, mixed kinds, in two and three dimensions. The kinds of Office 2016 (treemap, waterfall …) have no words in the standard and are written as pictures.
+**Rendering:** `Odf/OdfChart` and `Odf/OdfChartWriter`: the chart with the table it carries, or with the cells of the sheet. Lines, columns, bars, areas, pies, rings, points, bubbles, nets and stocks, stacked and in percent, mixed kinds, in two and three dimensions. The kinds of Office 2016 (treemap, waterfall …) have no words in the standard and are written as pictures.
 
-**Office behaviour:** Word and PowerPoint exchange the two domains of bubble charts, in what they read and in what they write. Files follow the standard.
+**Office behaviour:** Word, PowerPoint and Excel exchange the two domains of bubble charts, in what they read and in what they write, and Excel draws nets the other way round. Files follow the standard.
 
 **Elements (6):** [`chart:categories`](../format/opendocument/chart.md#chartcategories), [`chart:chart`](../format/opendocument/chart.md#chartchart), [`chart:domain`](../format/opendocument/chart.md#chartdomain), [`chart:series`](../format/opendocument/chart.md#chartseries), [`office:chart`](../format/opendocument/office.md#officechart), [`table:table`](../format/opendocument/table.md#tabletable)
 
@@ -663,7 +663,7 @@ Charts within documents and as files by themselves (.odc), drawn by the shared r
 
 `chart.axes` · P0 · difficulty 3 · done
 
-**Rendering:** Scales, logarithms, steps, directions, crossings, tick marks, second axes, dates; walls and floors of charts in space with their turn and light.
+**Rendering:** Scales, logarithms, steps, directions, crossings, tick marks, second axes, dates; walls and floors of charts in space with their turn and light. In files of other programs than Office axes are divided, and their names wrapped, turned, cut and left out, as LibreOffice does it. A second axis no series goes by is not shown.
 
 **Elements (7):** [`chart:axis`](../format/opendocument/chart.md#chartaxis), [`chart:coordinate-region`](../format/opendocument/chart.md#chartcoordinate-region), [`chart:floor`](../format/opendocument/chart.md#chartfloor), [`chart:grid`](../format/opendocument/chart.md#chartgrid), [`chart:plot-area`](../format/opendocument/chart.md#chartplot-area), [`chart:wall`](../format/opendocument/chart.md#chartwall), [`style:chart-properties`](../format/opendocument/style.md#stylechart-properties)
 
@@ -697,9 +697,9 @@ Charts within documents and as files by themselves (.odc), drawn by the shared r
 
 ### Mean value lines
 
-`chart.meanValues` · P3 · difficulty 2 · todo
+`chart.meanValues` · P3 · difficulty 2 · done
 
-**Rendering:** LibreOffice's line at the mean of a series is not drawn; Office's charts have none.
+**Rendering:** LibreOffice's line at the mean of a series, over the whole width of the plot area and with its own entry in the legend (`ChartSeries.ShowsMean`). Office's charts have none; its files carry it as a remark that other programs pass over.
 
 **Elements (1):** [`chart:mean-value`](../format/opendocument/chart.md#chartmean-value)
 
@@ -718,7 +718,7 @@ The content of text documents, translated into Word's model by Odf/OdfWords and 
 | [Links](#text.links) | P0 | ●○○○○ | done | 1 | 0 |
 | [Bookmarks and references](#text.marks) | P1 | ●●○○○ | done | 10 | 0 |
 | [Sections and columns](#text.sections) | P1 | ●●●○○ | done | 5 | 0 |
-| [Content of other files](#text.sources) | P3 | ●●○○○ | partial | 5 | 0 |
+| [Content of other files](#text.sources) | P3 | ●●○○○ | done | 5 | 0 |
 | [Tables](#text.tables) | P0 | ●●●○○ | done | 15 | 0 |
 | [Frames in texts](#text.frames) | P0 | ●●●●● | done | 2 | 0 |
 | [Footnotes and endnotes](#text.notes) | P1 | ●●●○○ | done | 6 | 0 |
@@ -726,12 +726,12 @@ The content of text documents, translated into Word's model by Odf/OdfWords and 
 | [Variables, inputs and conditions](#text.variables) | P2 | ●●●○○ | done | 21 | 0 |
 | [Fields of databases](#text.database) | P3 | ●●○○○ | done | 6 | 0 |
 | [Tables of contents and indexes](#text.indexes) | P1 | ●●●●○ | done | 42 | 0 |
-| [Bibliographies](#text.bibliography) | P3 | ●●●○○ | partial | 5 | 0 |
+| [Bibliographies](#text.bibliography) | P3 | ●●●○○ | done | 5 | 0 |
 | [Tracked changes](#text.changes) | P1 | ●●●●○ | done | 9 | 0 |
 | [Comments](#text.comments) | P1 | ●●○○○ | done | 5 | 0 |
 | [Ruby](#text.ruby) | P2 | ●●○○○ | done | 4 | 0 |
 | [Line numbers](#text.lineNumbers) | P2 | ●●○○○ | done | 2 | 0 |
-| [Texts of pages only](#text.pageSequences) | P3 | ●●●○○ | todo | 2 | 0 |
+| [Texts of pages only](#text.pageSequences) | P3 | ●●●○○ | done | 2 | 0 |
 
 <a id="text.paragraphs"></a>
 
@@ -799,9 +799,9 @@ The content of text documents, translated into Word's model by Odf/OdfWords and 
 
 ### Content of other files
 
-`text.sources` · P3 · difficulty 2 · partial
+`text.sources` · P3 · difficulty 2 · done
 
-**Rendering:** Shown as the file holds it. Nothing is fetched anew, and the link falls away when saved.
+**Rendering:** Shown as the file holds it; nothing is fetched. A section that shows another file is a field of Word's that includes one, and is written as a section again. Connections to running programs (DDE) stay in a file that is opened and saved again; elsewhere only their text does, since virus scanners take Word's fields for them for an attack.
 
 **Elements (5):** [`office:dde-source`](../format/opendocument/office.md#officedde-source), [`text:dde-connection`](../format/opendocument/text.md#textdde-connection), [`text:dde-connection-decl`](../format/opendocument/text.md#textdde-connection-decl), [`text:dde-connection-decls`](../format/opendocument/text.md#textdde-connection-decls), [`text:section-source`](../format/opendocument/text.md#textsection-source)
 
@@ -837,7 +837,7 @@ The content of text documents, translated into Word's model by Odf/OdfWords and 
 
 `text.notes` · P1 · difficulty 3 · done
 
-**Rendering:** With their numbers, own marks and places at the page's foot, below the text or at the end. The words "continued on" a file may give for notes that run over a page are not shown.
+**Rendering:** With their numbers, own marks and places at the page's foot, below the text or at the end, and with the words a file has for notes that go on on the next page and come from the one before.
 
 **Elements (6):** [`text:note`](../format/opendocument/text.md#textnote), [`text:note-body`](../format/opendocument/text.md#textnote-body), [`text:note-citation`](../format/opendocument/text.md#textnote-citation), [`text:note-continuation-notice-backward`](../format/opendocument/text.md#textnote-continuation-notice-backward), [`text:note-continuation-notice-forward`](../format/opendocument/text.md#textnote-continuation-notice-forward), [`text:notes-configuration`](../format/opendocument/text.md#textnotes-configuration)
 
@@ -895,9 +895,9 @@ The content of text documents, translated into Word's model by Odf/OdfWords and 
 
 ### Bibliographies
 
-`text.bibliography` · P3 · difficulty 3 · partial
+`text.bibliography` · P3 · difficulty 3 · done
 
-**Rendering:** Citations and the list are shown as the file holds them; they do not become sources of Word's.
+**Rendering:** Citations are Word's, with sources of their own, and are written as marks again; they and the list show what the file holds until they are refreshed. The sources of a Word document stay whole in the settings of the file.
 
 **Elements (5):** [`text:bibliography`](../format/opendocument/text.md#textbibliography), [`text:bibliography-configuration`](../format/opendocument/text.md#textbibliography-configuration), [`text:bibliography-entry-template`](../format/opendocument/text.md#textbibliography-entry-template), [`text:bibliography-mark`](../format/opendocument/text.md#textbibliography-mark), [`text:bibliography-source`](../format/opendocument/text.md#textbibliography-source)
 
@@ -945,7 +945,7 @@ The content of text documents, translated into Word's model by Odf/OdfWords and 
 
 `text.lineNumbers` · P2 · difficulty 2 · done
 
-**Rendering:** Their steps, distances and restarts, and the paragraphs left out. A text between the numbers (the separator) is not shown.
+**Rendering:** Their steps, distances and restarts, the paragraphs left out, and the text between the numbers (the separator).
 
 **Elements (2):** [`text:linenumbering-configuration`](../format/opendocument/text.md#textlinenumbering-configuration), [`text:linenumbering-separator`](../format/opendocument/text.md#textlinenumbering-separator)
 
@@ -955,9 +955,9 @@ The content of text documents, translated into Word's model by Odf/OdfWords and 
 
 ### Texts of pages only
 
-`text.pageSequences` · P3 · difficulty 3 · todo
+`text.pageSequences` · P3 · difficulty 3 · done
 
-**Rendering:** Texts that consist of frames on named pages only. None of the 2,700 texts tried is one.
+**Rendering:** Texts that consist of frames on named pages only: as many pages as the file names, each of its own kind and with its frames. None of the 2,700 texts tried is one.
 
 **Elements (2):** [`text:page`](../format/opendocument/text.md#textpage), [`text:page-sequence`](../format/opendocument/text.md#textpage-sequence)
 
@@ -973,7 +973,7 @@ Spreadsheets as workbooks of Excel's model, read by Xlsx/Ods/OdsReader and writt
 |---|---|---|---|---:|---:|
 | [Sheets, rows, columns and cells](#sheet.cells) | P0 | ●●●○○ | done | 18 | 0 |
 | [Formulas and how they are worked out](#sheet.formulas) | P0 | ●●●●○ | done | 3 | 0 |
-| [Names and label ranges](#sheet.names) | P1 | ●●○○○ | partial | 5 | 0 |
+| [Names and label ranges](#sheet.names) | P1 | ●●○○○ | done | 5 | 0 |
 | [Validations](#sheet.validations) | P1 | ●●○○○ | done | 5 | 0 |
 | [Conditional formats](#sheet.conditions) | P1 | ●●●○○ | done | 1 | 0 |
 | [Sparklines](#sheet.sparklines) | P2 | ●●○○○ | done | 0 | 0 |
@@ -983,8 +983,8 @@ Spreadsheets as workbooks of Excel's model, read by Xlsx/Ods/OdsReader and writt
 | [Notes](#sheet.notes) | P1 | ●●○○○ | done | 1 | 0 |
 | [Charts, shapes and files on sheets](#sheet.shapes) | P0 | ●●●●○ | done | 2 | 0 |
 | [Printing](#sheet.pages) | P1 | ●●●○○ | done | 7 | 0 |
-| [Tracked changes of cells](#sheet.changes) | P3 | ●●●●○ | todo | 19 | 0 |
-| [Scenarios, consolidation and tracing](#sheet.scenarios) | P3 | ●●●○○ | todo | 5 | 0 |
+| [Tracked changes of cells](#sheet.changes) | P3 | ●●●●○ | done | 19 | 0 |
+| [Scenarios, consolidation and tracing](#sheet.scenarios) | P3 | ●●●○○ | done | 5 | 0 |
 
 <a id="sheet.cells"></a>
 
@@ -1016,9 +1016,9 @@ Spreadsheets as workbooks of Excel's model, read by Xlsx/Ods/OdsReader and writt
 
 ### Names and label ranges
 
-`sheet.names` · P1 · difficulty 2 · partial
+`sheet.names` · P1 · difficulty 2 · done
 
-**Rendering:** Names of the workbook and of sheets, print ranges. Formulas that name cells by their labels are not understood; no version of Excel since 2007 knows them.
+**Rendering:** Names of the workbook and of sheets, print ranges. Formulas that name cells by their labels name the cells themselves, as no version of Excel since 2007 knows labels.
 
 **Elements (5):** [`table:label-range`](../format/opendocument/table.md#tablelabel-range), [`table:label-ranges`](../format/opendocument/table.md#tablelabel-ranges), [`table:named-expression`](../format/opendocument/table.md#tablenamed-expression), [`table:named-expressions`](../format/opendocument/table.md#tablenamed-expressions), [`table:named-range`](../format/opendocument/table.md#tablenamed-range)
 
@@ -1130,7 +1130,7 @@ Small charts in cells. The standard has no words for them; LibreOffice writes th
 
 `sheet.pages` · P1 · difficulty 3 · done
 
-**Rendering:** Page sizes, scaling, order, repeated rows and columns, breaks, headers and footers with their parts.
+**Rendering:** Page sizes, scaling, order, repeated rows and columns, breaks, headers and footers with their parts, sheets that are not to be printed. Files of other programs than Excel print as LibreOffice prints them: sizes, fonts, which cells and pages, numbers, lines, turned text, objects.
 
 **Elements (7):** [`style:footer`](../format/opendocument/style.md#stylefooter), [`style:header`](../format/opendocument/style.md#styleheader), [`style:page-layout`](../format/opendocument/style.md#stylepage-layout), [`style:page-layout-properties`](../format/opendocument/style.md#stylepage-layout-properties), [`style:region-center`](../format/opendocument/style.md#styleregion-center), [`style:region-left`](../format/opendocument/style.md#styleregion-left), [`style:region-right`](../format/opendocument/style.md#styleregion-right)
 
@@ -1140,11 +1140,11 @@ Small charts in cells. The standard has no words for them; LibreOffice writes th
 
 ### Tracked changes of cells
 
-`sheet.changes` · P3 · difficulty 4 · todo
+`sheet.changes` · P3 · difficulty 4 · done
 
-**Rendering:** The sheet is shown with all changes made; their history falls away.
+**Rendering:** The history of a shared workbook (`Workbook.TrackedChanges`): insertions, deletions, moves and contents of cells, with their authors, times and remarks, to be accepted or rejected, and written again.
 
-**Office behaviour:** Excel passes the history over, too.
+**Office behaviour:** Excel passes the history over.
 
 **Elements (19):** [`office:change-info`](../format/opendocument/office.md#officechange-info), [`table:cell-address`](../format/opendocument/table.md#tablecell-address), [`table:cell-content-change`](../format/opendocument/table.md#tablecell-content-change), [`table:cell-content-deletion`](../format/opendocument/table.md#tablecell-content-deletion), [`table:change-deletion`](../format/opendocument/table.md#tablechange-deletion), [`table:change-track-table-cell`](../format/opendocument/table.md#tablechange-track-table-cell), [`table:cut-offs`](../format/opendocument/table.md#tablecut-offs), [`table:deletion`](../format/opendocument/table.md#tabledeletion), [`table:deletions`](../format/opendocument/table.md#tabledeletions), [`table:dependencies`](../format/opendocument/table.md#tabledependencies), [`table:dependency`](../format/opendocument/table.md#tabledependency), [`table:insertion`](../format/opendocument/table.md#tableinsertion), [`table:insertion-cut-off`](../format/opendocument/table.md#tableinsertion-cut-off), [`table:movement`](../format/opendocument/table.md#tablemovement), [`table:movement-cut-off`](../format/opendocument/table.md#tablemovement-cut-off), [`table:previous`](../format/opendocument/table.md#tableprevious), [`table:source-range-address`](../format/opendocument/table.md#tablesource-range-address), [`table:target-range-address`](../format/opendocument/table.md#tabletarget-range-address), [`table:tracked-changes`](../format/opendocument/table.md#tabletracked-changes)
 
@@ -1154,11 +1154,11 @@ Small charts in cells. The standard has no words for them; LibreOffice writes th
 
 ### Scenarios, consolidation and tracing
 
-`sheet.scenarios` · P3 · difficulty 3 · todo
+`sheet.scenarios` · P3 · difficulty 3 · done
 
-**Rendering:** The cells are shown as they are; what LibreOffice remembers of its scenarios, of a consolidation and of the arrows of its detective falls away.
+**Rendering:** Scenarios are the workbook's, but for those of more than the 32 cells one may have there, which stay in the file. The last consolidation is the sheet's, the arrows and circles of the detective are drawn; all are written again.
 
-**Office behaviour:** Excel passes them over, too.
+**Office behaviour:** Excel passes them over.
 
 **Elements (5):** [`table:consolidation`](../format/opendocument/table.md#tableconsolidation), [`table:detective`](../format/opendocument/table.md#tabledetective), [`table:highlighted-range`](../format/opendocument/table.md#tablehighlighted-range), [`table:operation`](../format/opendocument/table.md#tableoperation), [`table:scenario`](../format/opendocument/table.md#tablescenario)
 
@@ -1256,8 +1256,8 @@ LibreOffice Base's files (.odb), read as workbooks with a sheet for every table.
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
 | [Controls](#forms.controls) | P2 | ●●●●○ | done | 28 | 0 |
-| [Grids of data and other controls](#forms.grids) | P3 | ●●●○○ | todo | 3 | 0 |
-| [XForms](#forms.xforms) | P3 | ●●●●○ | todo | 1 | 0 |
+| [Grids of data and other controls](#forms.grids) | P3 | ●●●○○ | done | 3 | 0 |
+| [XForms](#forms.xforms) | P3 | ●●●●○ | done | 1 | 0 |
 
 <a id="forms.controls"></a>
 
@@ -1265,7 +1265,7 @@ LibreOffice Base's files (.odb), read as workbooks with a sheet for every table.
 
 `forms.controls` · P2 · difficulty 4 · done
 
-**Rendering:** In spreadsheets they become form controls and ActiveX controls that work: with linked cells, entries, limits and states, and are written again. In texts check boxes, lists and dates become content controls where they stand in a line; everywhere else controls are drawn as they look. The macros of buttons are not kept.
+**Rendering:** In spreadsheets they become form controls and ActiveX controls that work: with linked cells, entries, limits and states, and are written again. In texts check boxes, lists and dates become content controls where they stand in a line; everywhere else controls are drawn as LibreOffice draws them (`Odf/OdfControls`), with the values they have, and words that replace those of a field are its value from then on.
 
 **Office behaviour:** Excel passes over the controls of an .ods.
 
@@ -1277,9 +1277,9 @@ LibreOffice Base's files (.odb), read as workbooks with a sheet for every table.
 
 ### Grids of data and other controls
 
-`forms.grids` · P3 · difficulty 3 · todo
+`forms.grids` · P3 · difficulty 3 · done
 
-**Rendering:** Tables that show a database in a form are not drawn.
+**Rendering:** Tables that show a database are drawn with the headings of their columns, and with its rows where the form is one of a database that was opened.
 
 **Elements (3):** [`form:column`](../format/opendocument/form.md#formcolumn), [`form:generic-control`](../format/opendocument/form.md#formgeneric-control), [`form:grid`](../format/opendocument/form.md#formgrid)
 
@@ -1289,9 +1289,9 @@ LibreOffice Base's files (.odb), read as workbooks with a sheet for every table.
 
 ### XForms
 
-`forms.xforms` · P3 · difficulty 4 · todo
+`forms.xforms` · P3 · difficulty 4 · done
 
-**Rendering:** The controls of such a text are shown; its model, bindings and submissions are not kept.
+**Rendering:** `Odf/OdfFormData`: controls show what the data of the form say at the place they are bound to, worked out where the model says how (XPath 1.0); lists take their entries from there, and words that are changed go back into the data. Data that lie in other files are not fetched, and nothing is submitted.
 
 **Elements (1):** [`xforms:model`](../format/opendocument/xforms.md#xformsmodel)
 

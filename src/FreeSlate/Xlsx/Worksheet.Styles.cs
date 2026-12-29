@@ -300,7 +300,8 @@ public sealed partial class Worksheet
     /// <see cref="FreeSlate.Workbook.Culture"/> and fitted to the column as Excel fits it at the sheet's
     /// <see cref="Zoom"/>. A number in General is rounded to the digits the column has room for; a number or date too
     /// wide for its column shows # signs; a text is shown in full, it flows over the cell's edge. How much fits is
-    /// measured by the workbook's <see cref="FreeSlate.Workbook.TextMeasurer"/>.
+    /// measured by the workbook's <see cref="FreeSlate.Workbook.TextMeasurer"/>. In an OpenDocument file that neither
+    /// Excel nor this engine wrote it is what LibreOffice shows.
     /// </summary>
     public string Text(int row, int column) => Text(row, column, Zoom);
 

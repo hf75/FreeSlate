@@ -492,6 +492,9 @@ book.Recalculate();
 Console.WriteLine($"{ahead.Charts.Count()} chart, month 15: {ahead["C16"].Number:0}");   // 1 chart, month 15: 250
 ```
 
+LibreOffice draws a line at the mean of a series (`ShowsMean`, with its look in `MeanLook`). Excel has none: it shows the chart without
+that line, and drops it when it saves the workbook.
+
 `Chart.Layout` tells where the title, the plot, each column and each label lie, and which of them is at a point.
 
 ## Working together
@@ -524,7 +527,8 @@ Console.WriteLine($"{common.CountUnseen(UnseenContent.HiddenLines)} hidden");   
 ```
 
 `VerifySignatures` says who signed a file and whether it is still what was signed; the program names the roots it trusts.
-The same works for documents and presentations. The engine does not sign. `ReserveWriting` and `CheckWriting` keep and test
+The same works for documents and presentations. The engine signs [OpenDocument files](opendocument.md#passwords-keys-and-signatures)
+alone, not Office's. `ReserveWriting` and `CheckWriting` keep and test
 the password for writing, `IsFinal` marks a workbook as final.
 
 ## Pages
@@ -539,7 +543,8 @@ using (var pdf = File.Create("sales.pdf"))
 ```
 
 `SetHeaderPicture` puts a picture into a header or a footer, with its size, crop and colors. Notes are printed as they are shown or on pages at the end, as `PageSetup.Notes` says. A chart on a sheet of its own has
-the page setup of that sheet. `XlsxConverter.ToFile` writes the same pages into one HTML file.
+the page setup of that sheet. `XlsxConverter.ToFile` writes the same pages into one HTML file. A sheet with `IsPrinted` off is left
+out of both. That is a word of OpenDocument's: Excel prints every sheet that is visible.
 
 A workbook is measured, shown and printed in the computer's fonts. A program that brings its own names them when it opens
 the workbook, `Workbook.Open("book.xlsx", fonts: fonts)`, or sets `Workbook.Fonts` before it shows the workbook; the
@@ -606,15 +611,15 @@ the differences were looked into, it was 102,281.
 
 What a file has of all this is kept in it, unless something else is said.
 
-- Files: signing, writing the formats of Excel 5.0/95 and before. Of `.xls` files the
+- Files: signing others than `.ods` files, writing the formats of Excel 5.0/95 and before. Of `.xls` files the
   drawings of Excel 2 to 4, the programs of Excel 5.0/95 and the history of a shared workbook are not read. Changes of formats
   are not entered into the history of a shared workbook. What `.ods` files lose stands in [their guide](opendocument.md#what-is-lost).
 - Calculation: with some data `FORECAST.ETS` finds another season than Excel.
 - Cells: data types have one icon for all kinds, and the card of their fields is the program's to show; pictures in the
   format `.ico`; dates typed in East Asian calendars, and the moon calendars before 1960 and after 2050.
 - Charts: maps whose borders are not in the file; pictures of cells inside a chart. Labels of the
-  newer kinds have no texts, places and sizes of their own, as in Excel. `.ods` files show the newer kinds as pictures, and
-  shapes inside a chart are not written into them; Excel may show those of an `.xls` file up to 5 points off.
+  newer kinds have no texts, places and sizes of their own, as in Excel. `.ods` files show the newer kinds as pictures.
+  Excel may show shapes inside a chart of an `.xls` file up to 5 points off.
 - Objects: making the documents of other programs. ActiveX controls that are not Microsoft's own are shown
   by their pictures. In the window the wheel and the right button do nothing in a control.
 - Pivot tables: what-if analysis on OLAP servers, member properties, the table formats of Excel 2003.

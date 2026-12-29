@@ -75,16 +75,17 @@ areas:
           text whose sections name other files: it is shown with the content its own file holds of them.
 
       - id: package.encryption
-        title: Files with a password
+        title: Files with a password or for the holders of keys
         elements: []
         priority: P1
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
           `Odf/OdfCrypto` reads the three ways that are in use: Blowfish in cipher feedback mode with keys from SHA-1 (older
           files), AES-256 in block chaining mode with keys from SHA-256, and whole packages in AES-256-GCM with keys from
-          Argon2id (LibreOffice's newest). Files are written in the second way. Missing: files encrypted for the holders of
-          OpenPGP keys. Databases and flat files have no password.
+          Argon2id (LibreOffice's newest). Files are written in the second way, those whose macros are signed in the third.
+          `Odf/OdfLock` and `Opc/OpenPgp*` open and write files whose key is encrypted for OpenPGP keys, in the words of ODF
+          1.3 and in LibreOffice's own. Databases and flat files are not encrypted.
         office: Excel opens no encrypted OpenDocument spreadsheet, not even with the right password.
 
       - id: package.metadata
@@ -129,18 +130,22 @@ areas:
                    text:execute-macro]
         priority: P3
         difficulty: 5
-        status: todo
+        status: partial
         strategy: >-
-          Macros of OpenDocument files (Basic, Python, JavaScript) are never run. They fall away when a file is saved, as do
-          the names of macros that buttons and fields call; the text such a field shows stays.
+          Macros of OpenDocument files (Basic, Python, JavaScript) are never run. A file that is opened and saved again keeps
+          them, with the names of the macros its buttons and fields call; in a file made of another kind they fall away, and
+          the text such a field shows stays.
 
       - id: package.signatures
         title: Digital signatures
         elements: []
         priority: P3
         difficulty: 4
-        status: todo
-        strategy: Signatures (`META-INF/documentsignatures.xml`) are not checked. A saved file is a new one without them.
+        status: done
+        strategy: >-
+          `Odf/OdfSignatures` checks the signatures of the document and of its macros (X.509 with XAdES, or OpenPGP) and that
+          every entry is covered, as LibreOffice wants it; `Odf/OdfSigner` makes them. An unchanged file keeps its signatures;
+          of a changed one only those of unchanged macros stay.
 
       - id: package.rdf
         title: RDF statements
@@ -148,7 +153,9 @@ areas:
         priority: P3
         difficulty: 2
         status: partial
-        strategy: The text the statements are about is shown; the statements themselves (`manifest.rdf`) are not kept.
+        strategy: >-
+          The text the statements are about is shown. The statements themselves (`manifest.rdf`) stay in a file that is opened
+          and saved again; nothing asks for them, and in a file made of another kind they fall away.
 
   - id: styles
     title: Styles
@@ -170,10 +177,11 @@ areas:
         elements: [style:map]
         priority: P2
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
-          The conditions of cell styles become conditional formats, those of number styles the sections of a number format.
-          The conditions of paragraph styles (first paragraph of a page, in a table header) are not looked at.
+          The conditions of cell styles become conditional formats, those of number styles the sections of a number format. A
+          paragraph whose style hangs on where it stands (a table, its header rows, a section, a text box, a note, a header, a
+          level of headings or of lists) has the style that is meant for that place.
 
       - id: styles.text
         title: Text properties
@@ -347,8 +355,10 @@ areas:
         elements: [draw:image-map, draw:area-rectangle, draw:area-circle, draw:area-polygon]
         priority: P3
         difficulty: 2
-        status: todo
-        strategy: The areas of a picture that lead somewhere are passed over; the picture is shown.
+        status: done
+        strategy: >-
+          `Odf/OdfAreas`: rectangles, circles and polygons lead where they say, on the picture as large as it is shown, and are
+          written again. Office's pictures have no such areas; its files carry them in an extension that other programs pass over.
 
       - id: drawing.objects
         title: Embedded objects
@@ -508,13 +518,13 @@ areas:
         difficulty: 3
         status: done
         strategy: >-
-          `Odf/OdfChart` and `Odf/OdfChartWriter`, for spreadsheets `Xlsx/Ods/OdsChartReader` and `OdsChartWriter`: the chart with
-          the table it carries, or with the cells of the sheet. Lines, columns, bars, areas, pies, rings, points, bubbles,
-          nets and stocks, stacked and in percent, mixed kinds, in two and three dimensions. The kinds of Office 2016 (treemap,
-          waterfall …) have no words in the standard and are written as pictures.
+          `Odf/OdfChart` and `Odf/OdfChartWriter`: the chart with the table it carries, or with the cells of the sheet. Lines,
+          columns, bars, areas, pies, rings, points, bubbles, nets and stocks, stacked and in percent, mixed kinds, in two and
+          three dimensions. The kinds of Office 2016 (treemap, waterfall …) have no words in the standard and are written as
+          pictures.
         office: >-
-          Word and PowerPoint exchange the two domains of bubble charts, in what they read and in what they write. Files
-          follow the standard.
+          Word, PowerPoint and Excel exchange the two domains of bubble charts, in what they read and in what they write, and
+          Excel draws nets the other way round. Files follow the standard.
 
       - id: chart.texts
         title: Titles, legends and labels
@@ -533,7 +543,8 @@ areas:
         status: done
         strategy: >-
           Scales, logarithms, steps, directions, crossings, tick marks, second axes, dates; walls and floors of
-          charts in space with their turn and light.
+          charts in space with their turn and light. In files of other programs than Office axes are divided, and their names
+          wrapped, turned, cut and left out, as LibreOffice does it. A second axis no series goes by is not shown.
 
       - id: chart.points
         title: Data points, symbols and stock charts
@@ -557,8 +568,10 @@ areas:
         elements: [chart:mean-value]
         priority: P3
         difficulty: 2
-        status: todo
-        strategy: LibreOffice's line at the mean of a series is not drawn; Office's charts have none.
+        status: done
+        strategy: >-
+          LibreOffice's line at the mean of a series, over the whole width of the plot area and with its own entry in the legend
+          (`ChartSeries.ShowsMean`). Office's charts have none; its files carry it as a remark that other programs pass over.
 
   - id: text
     title: Texts
@@ -616,8 +629,11 @@ areas:
                    text:dde-connection-decls]
         priority: P3
         difficulty: 2
-        status: partial
-        strategy: Shown as the file holds it. Nothing is fetched anew, and the link falls away when saved.
+        status: done
+        strategy: >-
+          Shown as the file holds it; nothing is fetched. A section that shows another file is a field of Word's that includes
+          one, and is written as a section again. Connections to running programs (DDE) stay in a file that is opened and saved
+          again; elsewhere only their text does, since virus scanners take Word's fields for them for an attack.
 
       - id: text.tables
         title: Tables
@@ -651,8 +667,8 @@ areas:
         difficulty: 3
         status: done
         strategy: >-
-          With their numbers, own marks and places at the page's foot, below the text or at the end. The words "continued on"
-          a file may give for notes that run over a page are not shown.
+          With their numbers, own marks and places at the page's foot, below the text or at the end, and with the words a file
+          has for notes that go on on the next page and come from the one before.
 
       - id: text.fields
         title: Fields of pages and documents
@@ -716,8 +732,10 @@ areas:
                    text:bibliography-configuration, text:bibliography-mark]
         priority: P3
         difficulty: 3
-        status: partial
-        strategy: Citations and the list are shown as the file holds them; they do not become sources of Word's.
+        status: done
+        strategy: >-
+          Citations are Word's, with sources of their own, and are written as marks again; they and the list show what the file
+          holds until they are refreshed. The sources of a Word document stay whole in the settings of the file.
 
       - id: text.changes
         title: Tracked changes
@@ -753,16 +771,17 @@ areas:
         difficulty: 2
         status: done
         strategy: >-
-          Their steps, distances and restarts, and the paragraphs left out. A text between the numbers (the separator) is not
-          shown.
+          Their steps, distances and restarts, the paragraphs left out, and the text between the numbers (the separator).
 
       - id: text.pageSequences
         title: Texts of pages only
         elements: [text:page-sequence, text:page]
         priority: P3
         difficulty: 3
-        status: todo
-        strategy: Texts that consist of frames on named pages only. None of the 2,700 texts tried is one.
+        status: done
+        strategy: >-
+          Texts that consist of frames on named pages only: as many pages as the file names, each of its own kind and with its
+          frames. None of the 2,700 texts tried is one.
 
   - id: sheet
     title: Spreadsheets
@@ -801,10 +820,10 @@ areas:
         elements: [table:named-expressions, table:named-range, table:named-expression, table:label-ranges, table:label-range]
         priority: P1
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Names of the workbook and of sheets, print ranges. Formulas that name cells by their labels are not understood; no
-          version of Excel since 2007 knows them.
+          Names of the workbook and of sheets, print ranges. Formulas that name cells by their labels name the cells themselves,
+          as no version of Excel since 2007 knows labels.
 
       - id: sheet.validations
         title: Validations
@@ -903,7 +922,10 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Page sizes, scaling, order, repeated rows and columns, breaks, headers and footers with their parts.
+        strategy: >-
+          Page sizes, scaling, order, repeated rows and columns, breaks, headers and footers with their parts, sheets that are not
+          to be printed. Files of other programs than Excel print as LibreOffice prints them: sizes, fonts, which cells and
+          pages, numbers, lines, turned text, objects.
 
       - id: sheet.changes
         title: Tracked changes of cells
@@ -914,20 +936,22 @@ areas:
                    office:change-info]
         priority: P3
         difficulty: 4
-        status: todo
-        strategy: The sheet is shown with all changes made; their history falls away.
-        office: Excel passes the history over, too.
+        status: done
+        strategy: >-
+          The history of a shared workbook (`Workbook.TrackedChanges`): insertions, deletions, moves and contents of cells, with
+          their authors, times and remarks, to be accepted or rejected, and written again.
+        office: Excel passes the history over.
 
       - id: sheet.scenarios
         title: Scenarios, consolidation and tracing
         elements: [table:scenario, table:consolidation, table:detective, table:operation, table:highlighted-range]
         priority: P3
         difficulty: 3
-        status: todo
+        status: done
         strategy: >-
-          The cells are shown as they are; what LibreOffice remembers of its scenarios, of a consolidation and of the arrows of its
-          detective falls away.
-        office: Excel passes them over, too.
+          Scenarios are the workbook's, but for those of more than the 32 cells one may have there, which stay in the file. The
+          last consolidation is the sheet's, the arrows and circles of the detective are drawn; all are written again.
+        office: Excel passes them over.
 
   - id: formula
     title: Formulas
@@ -1009,8 +1033,9 @@ areas:
         status: done
         strategy: >-
           In spreadsheets they become form controls and ActiveX controls that work: with linked cells, entries, limits and
-          states, and are written again. In texts check boxes, lists and dates become content controls where they stand in a line; everywhere
-          else controls are drawn as they look. The macros of buttons are not kept.
+          states, and are written again. In texts check boxes, lists and dates become content controls where they stand in a
+          line; everywhere else controls are drawn as LibreOffice draws them (`Odf/OdfControls`), with the values they have, and
+          words that replace those of a field are its value from then on.
         office: Excel passes over the controls of an .ods.
 
       - id: forms.grids
@@ -1018,13 +1043,18 @@ areas:
         elements: [form:grid, form:column, form:generic-control]
         priority: P3
         difficulty: 3
-        status: todo
-        strategy: Tables that show a database in a form are not drawn.
+        status: done
+        strategy: >-
+          Tables that show a database are drawn with the headings of their columns, and with its rows where the form is one of a
+          database that was opened.
 
       - id: forms.xforms
         title: XForms
         elements: [xforms:model]
         priority: P3
         difficulty: 4
-        status: todo
-        strategy: The controls of such a text are shown; its model, bindings and submissions are not kept.
+        status: done
+        strategy: >-
+          `Odf/OdfFormData`: controls show what the data of the form say at the place they are bound to, worked out where the
+          model says how (XPath 1.0); lists take their entries from there, and words that are changed go back into the data.
+          Data that lie in other files are not fetched, and nothing is submitted.
