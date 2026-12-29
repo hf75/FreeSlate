@@ -15,7 +15,14 @@ public sealed partial class PdfDocument
         /// <summary>Take boxes out of the form, with the fields that have no others.</summary>
         internal void TakeFields(IReadOnlySet<Reference> boxes) => lost = form.RemoveWidgets(boxes);
 
-        internal void ForgetFields()
+        /// <summary>12.6.4.11. Take annotations and fields that are gone out of the actions that speak of them.</summary>
+        internal void Forget(IReadOnlySet<Reference> annotations)
+        {
+            lost = lost.Union(annotations).ToHashSet();
+            SettleActions();
+        }
+
+        void SettleActions()
         {
             SettlePages();
             SettleBookmarks();
@@ -26,7 +33,7 @@ public sealed partial class PdfDocument
         internal void RenameFields(string name,string other)
         {
             renamed = known => known == name ? other : known.StartsWith(name+".",StringComparison.Ordinal) ? other+known[name.Length..] : null;
-            ForgetFields();
+            SettleActions();
             foreach (var node in form.Load(out _))
             {
                 Charge();

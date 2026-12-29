@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -219,7 +220,8 @@ internal static class EditCheck
         bool Bookmarks = true,string? Heading = null,bool Comments = true,bool Attachments = true,bool Scripts = true,Part[]? Files = null,string? Split = null,long Most = 0,
         string? Text = null,int Index = -1,int[]? Indices = null,CommentCheck.Note? Comment = null,CommentCheck.Note[]? Several = null,
         LinkCheck.Lead? Link = null,LinkCheck.Lead[]? Links = null,LinkCheck.Mark? Bookmark = null,LinkCheck.Mark[]? Order = null,
-        ControlCheck.Box? Field = null,ControlCheck.Box[]? Fields = null,string[]? Names = null,string[]? Values = null,Dictionary<string,string>? Data = null)
+        ControlCheck.Box? Field = null,ControlCheck.Box[]? Fields = null,string[]? Names = null,string[]? Values = null,Dictionary<string,string>? Data = null,
+        PdfFlattenOptions? Flat = null)
     {
         internal PdfImportOptions Options() => new()
         {
@@ -273,6 +275,10 @@ internal static class EditCheck
             case "group":
                 using (session.Group(step.Name!))
                     foreach (var inner in step.Steps!) Apply(session,inner);
+                break;
+            case "flatten":
+                int flattened = session.Flatten(step.Flat);
+                if (step.Most != 0 && flattened != step.Most) throw new InvalidDataException("Flattened "+flattened.ToString(CultureInfo.InvariantCulture)+" fields and comments.");
                 break;
             case "split": break;
             case "same": Same(session,step.Text,step.Most == 0 ? int.MaxValue : (int)step.Most); break;

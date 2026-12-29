@@ -332,9 +332,7 @@ public sealed partial class PdfDocument
         /// <summary>Take the boxes out of the form as well that have been taken out of the pages.</summary>
         internal void FinishControls(IReadOnlySet<Reference> gone)
         {
-            var removal = new PageRemoval(document,objects,[],token);
-            Finish(() => removal.TakeFields(gone));
-            removal.ForgetFields();
+            Finish(gone);
             var form = objects.Dictionary(objects.Dictionary(Catalog)!.Get("AcroForm"));
             // Table 225. The form says whether it has fields for signatures.
             if (((int)(objects.Number(form?.Get("SigFlags")) ?? 0) & 1) != 0 &&

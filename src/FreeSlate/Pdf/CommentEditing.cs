@@ -194,12 +194,14 @@ public sealed partial class PdfDocument
             return gone;
         }
 
-        /// <param name="untagged">What is still to be done while the annotations that go are there but have no tags any more.</param>
-        internal void Finish(Action? untagged = null)
+        /// <param name="boxes">Those of the annotations that go which are boxes of fields.</param>
+        internal void Finish(IReadOnlySet<Reference>? boxes = null)
         {
             setter.Finish();
             document.TagAnnotations(plan,created,removed);
-            untagged?.Invoke();
+            // They have no tags any more, and they are still there.
+            var removal = document.ProtectedHistory || removed.Count == 0 && boxes == null ? null : new PageRemoval(document,objects,[],token);
+            if (boxes != null) removal?.TakeFields(boxes);
             if (document.ProtectedHistory) document.file.SaveNoteLists(plan,lists,removed,token);
             else
             {
@@ -216,6 +218,7 @@ public sealed partial class PdfDocument
                 if (document.ProtectedHistory) throw new NotSupportedException("A page timestamp would change the signed page.");
                 plan.Patch(page)["LastModified"] = Stamp;
             }
+            removal?.Forget(removed);
         }
     }
 
