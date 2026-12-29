@@ -323,11 +323,28 @@ sealed partial class OdfReportWriter
         var package = new OdfPackageWriter("application/vnd.oasis.opendocument." + kind);
         package.Add("content.xml", content);
         package.Add("styles.xml", styles);
+        if (kind == "text")
+            package.Add("settings.xml", Settings());
         if (title != null)
             package.Add("meta.xml", Root("document-meta", new XElement(Office("meta"), new XElement(OdfNs.Dc + "title", title))));
         foreach (var (bytes, name, type) in pictures)
             package.Add(name, type, bytes);
         return package.ToArray();
+    }
+
+    /// <summary>How LibreOffice has the texts of its report builder laid out: as those of old files, whatever new texts are like (measured).</summary>
+    static XElement Settings()
+    {
+        string[] yes = ["AddParaTableSpacing", "AddParaTableSpacingAtStart", "AdjustTableLineHeightsToGridHeight", "AlignTabStopPosition", "ClipAsCharacterAnchoredWriterFlyFrames", "DoNotJustifyLinesWithManualBreak",
+            "DoNotResetParaAttrsForNumFont", "IgnoreFirstLineIndentInNumbering", "SmallCapsPercentage66", "SubtractFlysAnchoredAtFlys", "TableRowKeep", "TabsRelativeToIndent", "UnxForceZeroExtLeading", "UseFormerLineSpacing",
+            "UseFormerObjectPositioning", "UseFormerTextWrapping", "UseOldNumbering"];
+        string[] no = ["AddExternalLeading", "AddFrameOffsets", "AddParaLineSpacingToTableCells", "AddParaSpacingToTableCells", "AddVerticalFrameOffsets", "CollapseEmptyCellPara", "FootnoteInColumnToPageEnd",
+            "IgnoreTabsAndBlanksForLineCalculation", "MinRowHeightInclBorder", "PropLineSpacingShrinksFirstLine", "TabAtLeftIndentForParagraphsInList", "TabOverMargin", "TabOverSpacing", "TabOverflow",
+            "TreatSingleColumnBreakAsPageBreak", "UnbreakableNumberings", "UseOldPrinterMetrics"];
+        static XElement Item(string name, string type, string value) => new(OdfNs.Config + "config-item", new XAttribute(OdfNs.Config + "name", name), new XAttribute(OdfNs.Config + "type", type), value);
+        return Root("document-settings", new XAttribute(XNamespace.Xmlns + "ooo", "http://openoffice.org/2004/office"), new XElement(Office("settings"), new XElement(OdfNs.Config + "config-item-set", new XAttribute(OdfNs.Config + "name", "ooo:configuration-settings"),
+            yes.Select(n => (Name: n, Value: "true")).Concat(no.Select(n => (Name: n, Value: "false"))).OrderBy(i => i.Name, StringComparer.Ordinal).Select(i => Item(i.Name, "boolean", i.Value)),
+            Item("PrinterIndependentLayout", "string", "disabled"))));
     }
 
     static XElement Root(string name, params object?[] content) => new(Office(name),

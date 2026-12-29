@@ -182,7 +182,7 @@ sealed partial class OdfReportWriter
                     OdfReportFormula.PageCount => new XElement(Text("page-count"), "1"), _ => new XElement(Text("line-break")),
                 });
             }
-            else if (c >= ' ')
+            else if (c is >= ' ' and not ('\uFFFE' or '\uFFFF'))
                 plain.Append(c);
         }
         Flush();

@@ -236,6 +236,9 @@ public sealed partial class OdfDatabaseSteps
         Is("a statement that is none", "T=", Shown(data, 3));
         Is("a condition that is none", "T=", Shown(data, 4));
         Is("a list whose statement is none", "L=", Shown(data, 5));
+        // A database takes signs markup has no place for.
+        var signs = Filling("", Page(Form("SELECT 'a' || CHAR(1) || 'b' || CHAR(65535) || CHAR(55357) AS \"T\" FROM \"Regions\"", Control("text", "T", "form:data-field=\"T\"") + Control("combobox", "C", "form:data-field=\"T\" form:list-source-type=\"sql\" form:list-source=\"SELECT 'x' || CHAR(2) FROM &quot;Regions&quot;\""), "command")));
+        Is("signs that markup does not know", ("T=ab, C=ab(x/x/x)", "A form"), (Shown(signs), Lines(signs.Forms[0].OpenText()).First()));
         var whole = Page(Form("Sales", Control("text", "T", "form:data-field=\"Title\"") + Control("grid", "G", inner: "<form:column><form:text form:data-field=\"Title\"/></form:column><form:column/>")));
         for (var length = 0; length < whole.Length; length += 211)
         {

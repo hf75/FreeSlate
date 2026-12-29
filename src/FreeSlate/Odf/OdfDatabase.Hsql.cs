@@ -32,8 +32,17 @@ sealed partial class OdfDatabase
         var kept = new Dictionary<string, Kept>(StringComparer.Ordinal);
         if (Property("hsqldb.script_format") is not (null or "0"))
             throw new InvalidDataException("The database's script is not kept as text.");
-        foreach (var (_, line) in Lines(package.Read("database/script")))
-            Statement(line, kept);
+        var schemas = new Schemas();
+        void Said(byte[] statements)
+        {
+            schemas.IsOther = false;
+            foreach (var (_, line) in Lines(statements))
+            {
+                if (!schemas.Passes(line))
+                    Statement(line, kept);
+            }
+        }
+        Said(package.Read("database/script"));
         var rows = package.TryRead("database/data");
         if (rows is not { Length: > 0 } && package.TryRead("database/backup") is { Length: > 2 } packed)
             rows = Unpacked(packed);
@@ -45,9 +54,26 @@ sealed partial class OdfDatabase
         }
         // What was done since the rows were last written out.
         if (package.TryRead("database/log") is { } log)
+            Said(log);
+    }
+
+    /// <summary>
+    /// Which schema the statements of a script are about. LibreOffice opens the tables of the first one only, PUBLIC (measured): what is said of others is passed over, and
+    /// stays in the file as it is.
+    /// </summary>
+    sealed class Schemas
+    {
+        string? first;
+
+        /// <summary>Whether the statements are about another schema than the first.</summary>
+        public bool IsOther { get; set; }
+
+        /// <summary>Takes the next statement, and tells whether it is one of another schema.</summary>
+        public bool Passes(string statement)
         {
-            foreach (var (_, line) in Lines(log))
-                Statement(line, kept);
+            if ((statement.StartsWith("SET SCHEMA ", StringComparison.OrdinalIgnoreCase) || statement.StartsWith("CREATE SCHEMA ", StringComparison.OrdinalIgnoreCase)) && Tokens(statement, 3) is [_, _, var name])
+                IsOther = name.Text != (first ??= name.Text);
+            return IsOther;
         }
     }
 

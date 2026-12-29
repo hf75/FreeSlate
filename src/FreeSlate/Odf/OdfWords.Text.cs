@@ -181,8 +181,14 @@ sealed partial class OdfWords
         /// <summary>Ends the story: what still waits for a paragraph gets the last one, and a paragraph stands at the end.</summary>
         public void Finish()
         {
-            if (Result.LastOrDefault() is not { } last || last.Name == W + "tbl" || last.Element(W + "pPr")?.Element(W + "sectPr") != null)
-                Result.Add(Tiny());
+            // Behind a table that ends the text LibreOffice has an empty paragraph, behind one that ends a header, a frame or a cell nothing (measured):
+            // what Word needs there takes no height.
+            var last = Result.LastOrDefault();
+            var isTable = last?.Name == W + "tbl";
+            if (isTable && start.Flows && !words.byOffice && !words.document.Ours)
+                Walk([new XElement(Text("p"), new XAttribute(OdfMarks.Number, 0), new XAttribute(Text("style-name"), "Standard"))], start);
+            else if (last == null || isTable || last.Element(W + "pPr")?.Element(W + "sectPr") != null)
+                Result.Add(Tiny(isTable ? 0 : 1));
             if (waiting.Count > 0)
             {
                 foreach (var (_, frame) in waiting)

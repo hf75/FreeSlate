@@ -20,8 +20,8 @@ sealed class DatabaseChange
         var rows = read.Rows.Cast<object?[]>().ToList();
         // A sheet with nothing on it any more is a table without rows.
         var isBare = known != null && read.Columns.Count == 0;
-        Columns = isBare ? [.. known!.Fields] : [.. read.Columns.Select((c, i) => c.Formula == null ? Widened(c, rows.Select(r => r[i])) : c)];
-        From = isBare ? [.. Enumerable.Range(0, Columns.Count)] : now.From;
+        From = isBare ? [.. Enumerable.Range(0, known!.Fields.Count)] : now.From;
+        Columns = isBare ? [.. known!.Fields] : [.. read.Columns.Select((c, i) => Roomy(c, i, rows))];
         IsShaped = known == null || Columns.Count != known.Fields.Count || Columns.Where((c, i) => From[i] != i || Differs(c, known.Fields[i])).Any();
         Rows = known == null ? rows.ConvertAll(r => (-1, r)) : Compared(known, rows);
     }
@@ -66,6 +66,18 @@ sealed class DatabaseChange
     public string? Called(string column) => Place(column) is >= 0 and var place ? Columns[place].Name : null;
 
     static bool Differs(DatabaseColumn one, DatabaseColumn other) => one.Name != other.Name || one.Type != other.Type || one.Kind != other.Kind || one.Length != other.Length || one.Digits != other.Digits;
+
+    /// <summary>A column with room for the values that have come to it. That the file itself has greater ones than its type takes is no reason to change it.</summary>
+    DatabaseColumn Roomy(DatabaseColumn column, int place, List<object?[]> rows)
+    {
+        if (column.Formula != null)
+            return column;
+        var wide = Widened(column, rows.Select(r => r[place]));
+        if (Known == null || From[place] is not (>= 0 and var from) || !Differs(wide, column))
+            return wide;
+        var there = new HashSet<object>(Known.Rows.Select(r => r[from]).OfType<object>());
+        return Widened(column, rows.Select(r => r[place]).Where(v => v != null && !there.Contains(v)));
+    }
 
     /// <summary>A column with room for its values: longer texts and greater numbers than its type takes give it a wider one.</summary>
     static DatabaseColumn Widened(DatabaseColumn column, IEnumerable<object?> values)

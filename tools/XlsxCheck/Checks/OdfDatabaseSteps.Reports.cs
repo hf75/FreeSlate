@@ -128,6 +128,7 @@ public sealed partial class OdfDatabaseSteps
         Formulas();
         Conditions();
         Breaks();
+        Stacked();
         ReportRows();
         ReportSheets();
         DamagedReports();
@@ -188,13 +189,19 @@ public sealed partial class OdfDatabaseSteps
             yield return document.Text(at.Value);
     }
 
-    /// <summary>The words of a text's pages in their places, pages parted by strokes.</summary>
-    string Pages(WordDocument document)
+    /// <summary>The pieces of text on each page of a document.</summary>
+    List<List<TextItem>> Pieces(WordDocument document)
     {
         var path = Path.Combine(at, "report.fodt");
         document.Save(path);
         static IEnumerable<SceneItem> All(IEnumerable<SceneItem> items) => items.SelectMany(i => i is IHoldsItems holder ? All(holder.Items).Prepend(i) : [i]);
-        return string.Join(" || ", DocxConverter.ToScenes(path).Select(s => string.Join(" | ", All(s.Items).OfType<TextItem>().GroupBy(t => Math.Round(t.Y / 4)).OrderBy(g => g.Key).SelectMany(Line))));
+        return [.. DocxConverter.ToScenes(path).Select(s => All(s.Items).OfType<TextItem>().ToList())];
+    }
+
+    /// <summary>The words of a text's pages in their places, pages parted by strokes.</summary>
+    string Pages(WordDocument document)
+    {
+        return string.Join(" || ", Pieces(document).Select(p => string.Join(" | ", p.GroupBy(t => Math.Round(t.Y / 4)).OrderBy(g => g.Key).SelectMany(Line))));
         // Pieces that touch each other are one.
         static IEnumerable<string> Line(IEnumerable<TextItem> items)
         {
@@ -364,6 +371,49 @@ public sealed partial class OdfDatabaseSteps
         Is("pages as they are laid out", "Page 1 | 1 || Page 2 | 2 || Page 3 | 3 || Page 4 | 4", Pages(text));
     }
 
+    /// <summary>Texts that are made of tables, as reports are: nothing stands between two of them, and behind the last one only at the end of the text.</summary>
+    void Stacked()
+    {
+        static string Row(string text, string style = "ro") => $"<table:table table:name=\"{text}\" table:style-name=\"ta\"><table:table-column table:style-name=\"co\"/><table:table-row table:style-name=\"{style}\"><table:table-cell><text:p>{text}</text:p></table:table-cell></table:table-row></table:table>";
+        static WordDocument Page(string body, string areas = "", string high = "1cm") => WordDocument.Open(Encoding.UTF8.GetBytes($"<?xml version=\"1.0\" encoding=\"UTF-8\"?><office:document {Names} office:version=\"1.3\" office:mimetype=\"application/vnd.oasis.opendocument.text\"><office:automatic-styles>"
+            + "<style:page-layout style:name=\"pm\"><style:page-layout-properties fo:page-width=\"10cm\" fo:page-height=\"10cm\" fo:margin=\"1cm\"/><style:header-style><style:header-footer-properties fo:min-height=\"0.5cm\" fo:margin-bottom=\"0cm\"/></style:header-style>"
+            + "<style:footer-style><style:header-footer-properties fo:min-height=\"0.5cm\" fo:margin-top=\"0cm\"/></style:footer-style></style:page-layout>"
+            + $"{ReportStyles}<style:style style:name=\"high\" style:family=\"table-row\"><style:table-row-properties style:row-height=\"{high}\"/></style:style></office:automatic-styles><office:master-styles><style:master-page style:name=\"Standard\" style:page-layout-name=\"pm\">{areas}</style:master-page>"
+            + $"</office:master-styles><office:body><office:text>{body}</office:text></office:body></office:document>"));
+        using (var text = Page(Row("One") + Row("Two") + Row("Three") + "<text:p>End</text:p>", $"<style:header>{Row("Head")}</style:header><style:footer>{Row("Foot")}</style:footer>"))
+        {
+            var places = Pieces(text)[0].ToDictionary(t => t.Text, t => t.Y);
+            Is("tables one behind the other, below a header and above a footer that end with one", "28 57 85 113 198", string.Join(" ", new[] { "One", "Two", "Three", "End", "Foot" }.Select(w => (places[w] - places["Head"]).ToString("0", CultureInfo.InvariantCulture))));
+        }
+        using (var room = Page(Row("One", "high"), high: "7cm"))
+            Is("a text that ends with a table", 1, Pieces(room).Count);
+        using (var full = Page(Row("One", "high"), high: "7.9cm"))
+        {
+            Is("has an empty paragraph behind it", 2, Pieces(full).Count);
+            Put(full, "One", "Uno");
+            Is("which the file does not get", "table(Uno)", Body(full));
+            Put(full, "", "Behind");
+            Is("before something is written there", "table(Uno) p(Behind)", Body(full));
+        }
+        string Body(WordDocument document)
+        {
+            var path = Path.Combine(at, "report.fodt");
+            document.Save(path);
+            return string.Join(' ', OdfPackage.Xml(System.IO.File.ReadAllBytes(path)).Descendants(OdfNs.Office + "text").Single().Elements().Select(e => $"{e.Name.LocalName}({e.Value})"));
+        }
+        static void Put(WordDocument document, string said, string now)
+        {
+            for (var place = document.Beginning; place is { } paragraph; place = document.Next(paragraph))
+            {
+                if (document.Text(paragraph) != said)
+                    continue;
+                document.Replace(paragraph, 0, said.Length, now);
+                return;
+            }
+            throw new InvalidOperationException("no paragraph says " + said);
+        }
+    }
+
     /// <summary>Where the rows of a report come from.</summary>
     void ReportRows()
     {
@@ -421,5 +471,8 @@ public sealed partial class OdfDatabaseSteps
             }
         }
         Is("a report cut anywhere", true, true);
+        // A database takes signs markup has no place for.
+        var signs = Reporting(Design(Part("detail", "=field:[T]"), "SELECT 'a' || CHAR(1) || 'b' || CHAR(65535) || CHAR(55357) AS \"T\" FROM \"Sales\" WHERE \"ID\" = 1", "command"));
+        Is("signs that markup does not know", ("<//>[ab]", "ab"), (Printed(signs), Pages(signs.Reports[0].OpenText())));
     }
 }

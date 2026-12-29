@@ -59,8 +59,8 @@ sealed partial class OdfForm
         {
             control.Elements().Where(e => e.Name == F + "option" || e.Name == F + "item").Remove();
             control.Add(entries.Where((_, i) => i < MaxEntries || i == chosen).Select(e => isList
-                ? new XElement(F + "option", new XAttribute(F + "label", e.Label), e.Value is null or byte[] ? null : new XAttribute(F + "value", OdfReportValues.Raw(e.Value)))
-                : new XElement(F + "item", new XAttribute(F + "label", e.Label))));
+                ? new XElement(F + "option", new XAttribute(F + "label", OdfMeta.Clean(e.Label)), e.Value is null or byte[] ? null : new XAttribute(F + "value", OdfMeta.Clean(OdfReportValues.Raw(e.Value))))
+                : new XElement(F + "item", new XAttribute(F + "label", OdfMeta.Clean(e.Label)))));
         }
         if (!isList || column < 0)
             return;
@@ -151,6 +151,6 @@ sealed partial class OdfForm
                 }
             }
         }
-        return new XElement(Wml.Own + "cell", (align ?? side) is not ("start" or "left") and var to ? new XAttribute(OdfNs.Fo + "text-align", to) : null, text);
+        return new XElement(Wml.Own + "cell", (align ?? side) is not ("start" or "left") and var to ? new XAttribute(OdfNs.Fo + "text-align", to) : null, OdfMeta.Clean(text));
     }
 }

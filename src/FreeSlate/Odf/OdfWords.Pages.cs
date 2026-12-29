@@ -137,9 +137,9 @@ sealed partial class OdfWords
         sections.Add(section);
     }
 
-    /// <summary>A paragraph nobody sees: where Word needs one and the text has none.</summary>
+    /// <summary>A paragraph nobody sees: where Word needs one and the text has none. One that is to have no height at all has the least there is in Word.</summary>
     static XElement Tiny(double height = 1) => new(W + "p", new XAttribute(OdfMarks.Number, 0), new XElement(W + "pPr", new XElement(W + "widowControl", Val("0")), new XElement(W + "spacing", new XAttribute(W + "before", 0), new XAttribute(W + "after", 0),
-        new XAttribute(W + "line", Twips(Math.Max(0.1, height))), new XAttribute(W + "lineRule", "exact")), new XElement(W + "rPr", Said("sz", "2"), Said("szCs", "2"))));
+        new XAttribute(W + "line", Twips(Math.Max(0.05, height))), new XAttribute(W + "lineRule", "exact"), height < 0.05 ? new XAttribute(Wml.Own + "line", 0) : null), new XElement(W + "rPr", Said("sz", "2"), Said("szCs", "2"))));
 
     void FinishSections()
     {

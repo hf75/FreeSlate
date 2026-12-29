@@ -54,8 +54,8 @@ sealed partial class OdfDatabase
     /// <summary>Goes through the script twice: whom each line is about, and what becomes of it.</summary>
     sealed class Scripting
     {
-        /// <summary>A line as it stands in the file, and as a statement with its letters beyond ASCII read.</summary>
-        sealed record Line(string Raw, string Text);
+        /// <summary>A line as it stands in the file, and as a statement with its letters beyond ASCII read; whether it is about a schema whose tables are none of these.</summary>
+        sealed record Line(string Raw, string Text, bool IsOther);
 
         enum Says { Other, Table, Index, Trigger, Right, Altered, Bonded, Counted, Dropped, Rows, Place, Setting, View }
 
@@ -90,14 +90,18 @@ sealed partial class OdfDatabase
         {
             (this.changes, this.views) = (changes, views);
             var bytes = package.TryRead("database/script") ?? [];
-            var lines = Split(bytes);
-            var log = package.TryRead("database/log") is { } since ? Split(since).FindAll(l => Tokens(l.Text, 2) is [{ Kind: Token.Word, Text: "CREATE" or "DROP" or "ALTER" or "INSERT" or "DELETE" or "UPDATE" or "GRANT" or "REVOKE" }, ..] or [{ Text: "SET" }, { Text: "TABLE" or "DATABASE" }]) : [];
+            var schemas = new Schemas();
+            var lines = Split(bytes, schemas);
+            schemas.IsOther = false;
+            var log = package.TryRead("database/log") is { } since ? Split(since, schemas).FindAll(l => Tokens(l.Text, 2) is [{ Kind: Token.Word, Text: "CREATE" or "DROP" or "ALTER" or "INSERT" or "DELETE" or "UPDATE" or "GRANT" or "REVOKE" }, ..] or [{ Text: "SET" }, { Text: "TABLE" or "DATABASE" }]) : [];
+            if (log.Exists(l => l.IsOther))
+                throw new InvalidOperationException("The log of the database in the file tells of a schema whose tables are not known: it can not be written anew.");
             isWhole = log.Count > 0;
             lines.AddRange(log);
             Rewrite(lines);
             Files["database/script"] = Written(bytes.AsSpan().IndexOf("\r\n"u8) >= 0 ? "\r\n" : "\n");
             // Without a table whose rows it has the file of rows is of no more use.
-            var isUsed = !isWhole && made.Exists(p => (p.Raw ?? p.Text) is { } line && line.StartsWith("SET TABLE ", StringComparison.OrdinalIgnoreCase) && line.Contains(" INDEX'", StringComparison.OrdinalIgnoreCase));
+            var isUsed = made.Exists(p => (p.Raw ?? p.Text) is { } line && line.StartsWith("SET TABLE ", StringComparison.OrdinalIgnoreCase) && line.Contains(" INDEX'", StringComparison.OrdinalIgnoreCase));
             foreach (var name in new[] { "database/data", "database/backup" })
             {
                 if (!isUsed && package.Exists(name))
@@ -111,7 +115,7 @@ sealed partial class OdfDatabase
             }
         }
 
-        static List<Line> Split(byte[] script) => [.. Lines(script).Select(l => new Line(l.Raw, l.Text))];
+        static List<Line> Split(byte[] script, Schemas schemas) => [.. Lines(script).Select(l => new Line(l.Raw, l.Text, schemas.Passes(l.Text)))];
 
         /// <summary>The tables that lose a relation, and with it an index: their rows in the file of rows do not fit them any more.</summary>
         readonly HashSet<DatabaseChange> loose = [];
@@ -260,6 +264,8 @@ sealed partial class OdfDatabase
         /// <summary>What a line is about, and which of its words is the name of the table or the view it tells of; -1 for none.</summary>
         static (Says Says, int At, List<Token> Tokens) Told(Line line)
         {
+            if (line.IsOther)
+                return (Says.Other, -1, []);
             // The rows are most of the lines, and long: only their beginning is taken apart.
             var tokens = Tokens(line.Text, line.Text.StartsWith("INSERT ", StringComparison.OrdinalIgnoreCase) || line.Text.StartsWith("DELETE ", StringComparison.OrdinalIgnoreCase) ? 6 : int.MaxValue);
             var reading = new Reading(tokens);

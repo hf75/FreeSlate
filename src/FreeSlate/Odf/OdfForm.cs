@@ -285,7 +285,7 @@ sealed partial class OdfForm
     /// <summary>Has a field show something. It is always said, even that it is nothing: what a field begins with would count else.</summary>
     static void Say(XElement control, string text)
     {
-        control.SetAttributeValue(F + "current-value", text);
+        control.SetAttributeValue(F + "current-value", OdfMeta.Clean(text));
         control.Elements(OdfNs.Text + "p").Remove();
     }
 

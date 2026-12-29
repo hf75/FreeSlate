@@ -48,13 +48,15 @@ sealed class GatheredTable(string name, Worksheet sheet, DatabaseTable? known)
         for (var r = 0; r < count; r++)
             made.Add(new object?[Headers.Count]);
         var columns = new List<DatabaseColumn>();
+        // A column that has not got another name keeps the one it has, even in a file that has it twice.
+        var kept = From.Select((f, c) => f >= 0 && known!.Headers[f] == Headers[c]).ToArray();
         for (var c = 0; c < Headers.Count; c++)
         {
             var column = From[c] >= 0 ? known!.Fields[From[c]] : null;
             if (column != null)
             {
                 // One with another header than it was given has got another name.
-                if (known!.Headers[From[c]] != Headers[c])
+                if (!kept[c])
                     column = column with { Name = Headers[c] };
                 if (!Fits(c, column, made))
                 {
@@ -68,7 +70,7 @@ sealed class GatheredTable(string name, Worksheet sheet, DatabaseTable? known)
             if (Shown(c, column) is { } format)
                 column = column with { Format = format };
             var free = column.Name;
-            for (var n = 2; columns.Exists(k => k.Name.Equals(free, StringComparison.Ordinal) || column != null && From[c] < 0 && k.Name.Equals(free, StringComparison.OrdinalIgnoreCase)); n++)
+            for (var n = 2; columns.Where((k, i) => !(kept[c] && kept[i]) && (k.Name.Equals(free, StringComparison.Ordinal) || From[c] < 0 && k.Name.Equals(free, StringComparison.OrdinalIgnoreCase))).Any(); n++)
                 free = column.Name + n.ToString(CultureInfo.InvariantCulture);
             columns.Add(free == column.Name ? column : column with { Name = free });
         }
@@ -364,12 +366,12 @@ static partial class DatabaseSheets
                 Data = named ? used.Row < used.LastRow ? used with { Row = used.Row + 1 } : null : used, First = used.Column,
             });
         }
-        // Two tables of one name are told apart by a number, the later one's.
+        // Two tables of one name are told apart by a number, the later one's; one that has the name it had keeps it, even in a file that has it twice.
         var taken = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var table in tables.OrderBy(t => t.Known == null))
+        foreach (var table in tables.OrderBy(t => t.Known?.Name != t.Name))
         {
             var free = table.Name;
-            for (var n = 2; !taken.Add(free); n++)
+            for (var n = 2; !taken.Add(free) && table.Known?.Name != free; n++)
                 free = table.Name + n.ToString(CultureInfo.InvariantCulture);
             table.Name = free;
         }

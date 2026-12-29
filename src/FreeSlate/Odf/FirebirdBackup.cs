@@ -132,7 +132,7 @@ sealed partial class FirebirdBackup
     /// <summary>The records in the order of the file, but for those of the rows.</summary>
     readonly List<Part> parts = [];
 
-    /// <summary>Whether the file was read to its end.</summary>
+    /// <summary>Whether the file was read to its end, and all of it is known: else it can not be written anew.</summary>
     bool isWhole;
 
     /// <summary>The counters by their names: the number they stand at, and where that stands in the file.</summary>
@@ -162,7 +162,8 @@ sealed partial class FirebirdBackup
             var kind = file[at++];
             if (kind == Finish)
             {
-                result.isWhole = true;
+                // Behind the end stand zeros up to a whole block.
+                result.isWhole = file.AsSpan(at).IndexOfAnyExcept((byte)0) < 0;
                 break;
             }
             if (kind is End or FunctionEnd or ProcedureEnd)
@@ -214,6 +215,7 @@ sealed partial class FirebirdBackup
             if (name.Length > 255 || file.AsSpan().IndexOf(before) is not (> 0 and var place))
                 continue;
             at = place + name.Length + 4;
+            result.isWhole = false;
             result.Fill(relation, ref at, packed, ref most);
         }
         return result;

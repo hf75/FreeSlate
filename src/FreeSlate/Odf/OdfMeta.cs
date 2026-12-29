@@ -71,6 +71,7 @@ static class OdfMeta
         return meta;
     }
 
-    /// <summary>A text without the signs XML cannot hold.</summary>
-    static string Clean(string text) => string.Concat(text.Where(c => c is '\t' or '\n' or '\r' or >= ' ' and not ('\uFFFE' or '\uFFFF')));
+    /// <summary>A text without the signs XML cannot hold: most of those of control, and halves of pairs.</summary>
+    public static string Clean(string text) => string.Concat(text.Where((c, i) => c is '\t' or '\n' or '\r' or >= ' ' and not ('\uFFFE' or '\uFFFF')
+        && (!char.IsSurrogate(c) || (char.IsHighSurrogate(c) ? i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]) : i > 0 && char.IsHighSurrogate(text[i - 1])))));
 }

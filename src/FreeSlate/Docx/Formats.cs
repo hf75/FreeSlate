@@ -736,7 +736,7 @@ public sealed class ParagraphFormat
                     AfterLines = e.Number("afterLines") ?? AfterLines;
                     BeforeAuto = e.Attr("beforeAutospacing") is { } ba ? ba is "1" or "true" or "on" : BeforeAuto;
                     AfterAuto = e.Attr("afterAutospacing") is { } aa ? aa is "1" or "true" or "on" : AfterAuto;
-                    Line = e.Number("line") ?? Line;
+                    Line = e.OwnNumber("line") ?? e.Number("line") ?? Line;
                     LineRule = e.Attr("lineRule") ?? (e.Attr("line") != null ? "auto" : LineRule);
                     // A negative line is its size: exactly under auto, at least or no rule, at least under exact
                     // (measured with docx/local/nls-auto, -none, -least, -exact: -360 lines 18 pt apart, exact ones with
