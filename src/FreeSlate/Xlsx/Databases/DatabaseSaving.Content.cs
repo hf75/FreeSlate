@@ -30,12 +30,12 @@ sealed partial class DatabaseSaving
     /// <summary>A view or a query of the file, and what it is called and asks now.</summary>
     sealed class Asked(string name, string statement, string? description, XElement? element)
     {
-        public string Known => name;
-        public string Before => statement;
-        public string? Remarked => description;
+        public string Known { get; } = name;
+        public string Before { get; } = statement;
+        public string? Remarked { get; } = description;
 
         /// <summary>What the content says of a query; null for a view.</summary>
-        public XElement? Element => element;
+        public XElement? Element { get; } = element;
 
         public string Name { get; set; } = name;
         public string Statement { get; set; } = statement;

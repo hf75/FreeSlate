@@ -350,7 +350,7 @@ sealed partial class OdfReportFormula
                     {
                         made.Append(values[place + 1] switch
                         {
-                            decimal or double => OdfReportValues.Shown(values[place + 1]!, Real(values[place + 1]!) % 1 == 0 ? "#,##0" : "#,##0.###", state.Culture), DateTime moment => OdfReportValues.ShortDate(moment, state.Culture) + ", " + moment.ToString("HH:mm", CultureInfo.InvariantCulture),
+                            decimal or double => OdfReportValues.Shown(values[place + 1]!, Real(values[place + 1]!) % 1 == 0 ? "#,##0" : "#,##0.###", state.Culture), DateTime moment => Short(moment),
                             var other => Text(other, true),
                         });
                     }
@@ -363,6 +363,10 @@ sealed partial class OdfReportFormula
             }
             return made.ToString();
         }
+
+        /// <summary>A day with its time as short as the language writes them, "07.02.20, 00:00" and "2/7/20, 12:00 AM": what a place of such a text shows of it (measured).</summary>
+        string Short(DateTime moment) => OdfReportValues.Shown(moment, state.Culture.Words.BuiltIn[14].Replace("yyyy", "yy", StringComparison.Ordinal), state.Culture)
+            + ", " + OdfReportValues.Shown(moment.TimeOfDay, state.Culture.Words.ShortTime, state.Culture);
 
         static object Made(int year, int month, int day)
         {

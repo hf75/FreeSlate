@@ -329,6 +329,10 @@ public sealed partial class OdfDatabaseSteps
         // Beyond LibreOffice, which leaves these empty: numbers of pages wherever they are joined, and functions it does not work out.
         var more = Reporting(Design(Part("detail", "=rpt:\"p\" & PAGENUMBER()|=rpt:PAGENUMBER() + 1|=rpt:ROUND(2.567;2)|=rpt:CONCATENATE(\"a\";\"b\";3)|=rpt:TITLE()"), "SELECT COUNT(*) FROM \"Sales\"", "command", " office:caption=\"T\""));
         Is("pages, and what LibreOffice does not reckon", "<//>[p#||2,57|ab3|T]", Printed(more));
+        var spoken = Reporting(Design(Part("detail", "=rpt:\"a\" & [Day]|=rpt:\"a\" & [Clock]|=rpt:\"a\" & [Moment]|=rpt:\"a\" & [Rate]|=rpt:MESSAGE(\"{0}\";[Moment])"), "SELECT * FROM \"Sales\" WHERE \"ID\" = 1", "command"));
+        Is("days and times that are joined", "<//>[aFreitag, 7. Februar 2020|a13:45:10|aDonnerstag, 4. März 2021, 05:06:07|a0,125|04.03.21, 05:06]", Printed(spoken));
+        spoken.Book.Culture = Culture.Get("en-US");
+        Is("in English", "<//>[aFriday, February 7, 2020|a1:45:10 PM|aThursday, March 4, 2021, 5:06:07 AM|a0.125|3/4/21, 5:06 AM]", Printed(spoken));
     }
 
     /// <summary>What is printed only sometimes, or looks otherwise then.</summary>

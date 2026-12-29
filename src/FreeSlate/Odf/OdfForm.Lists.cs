@@ -127,12 +127,14 @@ sealed partial class OdfForm
                         if (what == "currency")
                         {
                             var sign = Property(control, "CurrencySymbol") is { Length: > 0 } own ? own : culture.CurrencySymbol;
-                            text = Property(control, "PrependCurrencySymbol") == "true" ? sign + " " + text : text + " " + sign;
+                            // Where the column does not say it, the sign stands where the language has it, "EUR20.25" and "20,25 EUR" (measured).
+                            text = Property(control, "PrependCurrencySymbol") == "true" ? sign + " " + text : culture.Words.CurrencyAfter ? text + " " + sign
+                                : (text.StartsWith('-') ? "-" : "") + sign + (culture.Region?.Positive == 2 ? " " : "") + text.TrimStart('-');
                         }
                         side = "end";
                         break;
                     case "date":
-                        text = Day(value) is not { } day ? "" : format != null ? OdfReportValues.Shown(day, format, culture).Text : OdfReportValues.ShortDate(day, culture);
+                        text = Day(value) is not { } day ? "" : format != null ? OdfReportValues.Shown(day, format, culture).Text : OdfDays.Day(day, culture);
                         side = "end";
                         break;
                     case "time":

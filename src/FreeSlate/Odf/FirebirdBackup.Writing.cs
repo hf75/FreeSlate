@@ -485,6 +485,7 @@ sealed partial class FirebirdBackup
         void Filled(IEnumerable<object?[]> values, List<Slot> columns, MemoryStream to)
         {
             var native = columns.Sum(c => c.Column.Native + 2);
+            ReadOnlySpan<byte> there = [0, 0, 0, 0], none = [255, 255, 255, 255];
             foreach (var row in values)
             {
                 using var bytes = new MemoryStream();
@@ -492,7 +493,7 @@ sealed partial class FirebirdBackup
                 foreach (var (column, place) in columns)
                     Encoded(place >= 0 ? row[place] : null, column, bytes, behind);
                 foreach (var (_, place) in columns)
-                    bytes.Write(place >= 0 && row[place] != null ? stackalloc byte[4] : [255, 255, 255, 255]);
+                    bytes.Write(place >= 0 && row[place] != null ? there : none);
                 to.WriteByte(Row);
                 to.Write(Whole(1, native));
                 to.Write(Whole(17, (int)bytes.Length));

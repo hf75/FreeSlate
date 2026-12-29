@@ -335,13 +335,16 @@ sealed partial class OdfReportFormula
         {
             string text => text, bool logical => own ? logical ? "true" : "false" : logical ? "TRUE" : "FALSE",
             decimal number => Said(number), double real => Said(real),
-            DateTime moment => LongDate(moment) + (moment.TimeOfDay == TimeSpan.Zero ? "" : ", " + moment.ToString("HH:mm:ss", CultureInfo.InvariantCulture)), TimeSpan time => time.ToString("hh\\:mm\\:ss", CultureInfo.InvariantCulture),
+            DateTime moment => LongDate(moment) + (moment.TimeOfDay == TimeSpan.Zero ? "" : ", " + LongTime(moment.TimeOfDay)), TimeSpan time => LongTime(time),
             _ => null,
         };
 
         string Said(IFormattable number) => number.ToString("0.#########", CultureInfo.InvariantCulture).Replace('.', state.Culture.DecimalSeparator);
 
         string LongDate(DateTime day) => OdfReportValues.Shown(day, "[$-F800]dddd\\,\\ mmmm\\ dd\\,\\ yyyy", state.Culture);
+
+        /// <summary>A time as the language writes it with its seconds, "13:45:10" and "1:45:10 PM"; parts of a second are left out.</summary>
+        string LongTime(TimeSpan time) => OdfReportValues.Shown(TimeSpan.FromSeconds(Math.Floor(time.TotalSeconds)), "[$-F400]h:mm:ss AM/PM", state.Culture);
 
         /// <summary>A day of a value: one, the number of one, or a text that writes one, as files do or as the language does.</summary>
         DateTime? Day(object? value)

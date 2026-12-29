@@ -374,8 +374,8 @@ sealed partial class OdfForm
         _ when column.Format is { } format => OdfReportValues.Shown(value, format, culture).Text,
         decimal when column.Type == DatabaseType.Decimal && column.Digits is > 0 and <= 30 => OdfReportValues.Shown(value, "0." + new string('0', column.Digits), culture),
         decimal exact when column.Type == DatabaseType.Whole => exact.ToString(CultureInfo.InvariantCulture),
-        DateTime moment => OdfReportValues.ShortDate(moment, culture) + (column.Type == DatabaseType.Date ? "" : moment.ToString(" HH':'mm", CultureInfo.InvariantCulture)),
-        TimeSpan time => time.ToString("hh\\:mm\\:ss", CultureInfo.InvariantCulture), _ => OdfReportValues.Plain(value, culture),
+        DateTime day when column.Type == DatabaseType.Date => OdfDays.Day(day, culture), DateTime moment => OdfDays.Moment(moment, culture),
+        TimeSpan time => OdfDays.Time(time, culture), _ => OdfReportValues.Plain(value, culture),
     };
 
     /// <summary>Has a field with a number format show a value.</summary>

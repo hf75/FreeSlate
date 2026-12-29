@@ -390,7 +390,7 @@ public sealed partial class OdfDatabaseSteps
         Is("a long text of it", new string('é', 30_000), added.Again.Database!.Read("SELECT \"NOTE\" FROM \"THINGS\" WHERE \"ID\" = 8").Rows[0][0]);
         Is("which the next one goes on from", "9", Said(Saved(added.Bytes, b => On(b, "THINGS").SetValue(In(b, "THINGS").AddRow(), 1, CellValue.From(1.0))).Again.Database!.Read("SELECT MAX(\"ID\") FROM \"THINGS\"")));
         var renamed = Saved(file, b => On(b, "THINGS").Name = "ITEMS");
-        Is("a table with another name", ("OF -> ITEMS(ID)", "~", "ITEMS,PARTS"), (string.Join("; ", Known(renamed, "PARTS").Relations.Select(r => $"{r.Columns[0]} -> {r.Table}({r.TableColumns[0]})")), renamed.Rows("CHEAP"), string.Join(",", renamed.Again.Database.Tables.Select(t => t.Name))));
+        Is("a table with another name", ("OF -> ITEMS(ID)", "~", "ITEMS,PARTS"), (string.Join("; ", Known(renamed, "PARTS").Relations.Select(r => $"{r.Columns[0]} -> {r.Table}({r.TableColumns[0]})")), renamed.Rows("CHEAP"), string.Join(",", renamed.Again.Database!.Tables.Select(t => t.Name))));
         var shaped = Saved(file, b => In(b, "PARTS").Column("COUNT").Name = "HOW MANY", b => In(b, "PARTS").AddColumn(null, "NOTE"), b => On(b, "PARTS").SetValue(1, 2, CellValue.From("four")));
         Is("columns with other names, and a new one", ("OF:Whole,HOW MANY:Whole,NOTE:Text", "5|4|four"), (string.Join(",", Known(shaped, "PARTS").Columns.Select(c => $"{c.Name}:{c.Type}")), shaped.Rows("PARTS")));
         var fresh = Saved(file, b =>
@@ -400,6 +400,19 @@ public sealed partial class OdfDatabaseSteps
                 sheet.Enter(cell, text);
         });
         Is("a new table", ("7|Säge|0.5 / 8|saw|-2.25", "NO key"), (fresh.Rows("TOOLS"), string.Join(",", Known(fresh, "TOOLS").Columns.Where(c => c.IsKey).Select(c => c.Name + " key"))));
+        var large = Saved(file, b =>
+        {
+            var sheet = b.AddSheet("MANY");
+            foreach (var (column, name) in new[] { (0, "NO"), (1, "HALF"), (2, "WORD") })
+                sheet.SetValue(0, column, CellValue.From(name));
+            for (var row = 1; row <= 60_000; row++)
+            {
+                sheet.SetValue(row, 0, CellValue.From((double)row));
+                sheet.SetValue(row, 1, CellValue.From(row / 2.0));
+                sheet.SetValue(row, 2, CellValue.From("w"));
+            }
+        });
+        Is("a new table with very many rows", "60000|900015000", Said(large.Again.Database!.Read("SELECT COUNT(*), CAST(SUM(\"HALF\") AS INTEGER) FROM \"MANY\" WHERE \"WORD\" = 'w'")));
         var gone = Saved(file, b => b.DeleteSheet(On(b, "THINGS")));
         Is("a table that goes", ("PARTS", 0, "5|4"), (string.Join(",", gone.Again.Database!.Tables.Select(t => t.Name)), gone.Again.Database.Tables[0].Relations.Count, gone.Rows("PARTS")));
         Refused<InvalidOperationException>("a name the database has no room for", () => Saved(file, b => In(b, "PARTS").Column("COUNT").Name = "12345678901234567890123456789012"));

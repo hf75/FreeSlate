@@ -82,6 +82,7 @@ public sealed partial class OdfDatabaseSteps
     void Forms()
     {
         Fields();
+        Days();
         Records();
         Links();
         Grids();
@@ -104,6 +105,9 @@ public sealed partial class OdfDatabaseSteps
         // Texts of numbers have the places of their column, days are as short as the language writes them; a box that knows no third state is not checked by nothing.
         Is("the fields of the first record", "No=1, Title=First sale, Amount=1234.50, Money=1234.50, Day=2020-01-05, Clock=PT13H45M10S, Paid=checked, Big=true, Small=false, Memo=A memo\nof two lines, Photo=Pictures/Database1.png, Moment=04.03.21 05:06, Rate=0,13, Yes=true, Yes2=WAHR, Free=now, Wrong=mine, Pattern=BIG__, Day2=05.01.20, Day3=05/01/__", Shown(data));
         Is("those of the second", "No=2, Title=Second sale, Amount=-20.25, Money=-20.25, Day=2020-02-06, Clock=PT8H5M0S, Paid=unchecked, Big=false, Small=true, Memo=Another memo, Photo=, Moment=31.12.21 23:59, Rate=2,5, Yes=false, Yes2=FALSCH, Free=now, Wrong=mine, Pattern=SMALL, Day2=06.02.20, Day3=06/02/__", Shown(data, 0, 1));
+        data.Book.Culture = Culture.Get("en-US");
+        Is("the first in English", "No=1, Title=First sale, Amount=1234.50, Money=1234.50, Day=2020-01-05, Clock=PT13H45M10S, Paid=checked, Big=true, Small=false, Memo=A memo\nof two lines, Photo=Pictures/Database1.png, Moment=03/04/21 05:06 AM, Rate=0.13, Yes=true, Yes2=TRUE, Free=now, Wrong=mine, Pattern=BIG__, Day2=01/05/20, Day3=01/05/__", Shown(data));
+        data.Book.Culture = Culture.Get("de-DE");
         Is("and those of nothing", "No=3, Title=Third sale, Amount=, Money=, Day=, Clock=, Paid=unchecked, Big=false, Small=false, Memo=, Photo=, Moment=, Rate=, Yes=, Yes2=, Free=now, Wrong=mine, Pattern=_____, Day2=, Day3=__/__/__", Shown(data, 0, 2));
         // The number of a value stays one where the field has a number format; days before March 1900, which cells count otherwise, stand as text.
         Is("fields with a number format, and values of another kind", "a=1234.50, b=43835, c=WAHR, d=0, e=First sale, f=31.12.1899, g=2021-03-04, h=PT5H6M7S, i=0, j=43835", Shown(data, 1));
@@ -130,6 +134,21 @@ public sealed partial class OdfDatabaseSteps
         var fields = Control("text", "A", "form:data-field=\"Amount\"") + Control("formatted-text", "D", "form:data-field=\"Day\"", "FormattedField");
         var looks = Filling(Looks, Page(Form("Sales", fields)), Page(Form("All", fields.Replace("\"Amount\"", "\"A\"", StringComparison.Ordinal), "query")), Page(Form("SELECT * FROM \"Sales\" WHERE \"ID\" = 2", fields, "command")));
         Is("number formats of the table's view", "A=1.234,500 €, D=2020-01-05; A=1.234,500 €, D=2020-01-05; A=-20,250 €, D=2020-02-06", string.Join("; ", Shown(looks), Shown(looks, 1), Shown(looks, 2)));
+    }
+
+    /// <summary>Days and times nobody gave a format, as LibreOffice writes them in some of its languages.</summary>
+    void Days()
+    {
+        static string Said(string language)
+        {
+            var culture = Culture.Get(language);
+            return $"{language}: {OdfDays.Day(new DateTime(2020, 1, 5), culture)}, {OdfDays.Time(new TimeSpan(13, 45, 10), culture)}, {OdfDays.Moment(new DateTime(2021, 3, 4, 5, 6, 7), culture)}";
+        }
+        foreach (var said in new[] { "de-DE: 05.01.20, 13:45:10, 04.03.21 05:06", "en-US: 01/05/20, 01:45:10 PM, 03/04/21 05:06 AM", "en-GB: 05/01/20, 13:45:10, 04/03/21 05:06", "fr-FR: 05/01/20, 13:45:10, 04/03/21 05:06",
+            "it-IT: 05/01/2020, 13:45:10, 04/03/2021 05:06", "sl-SI: 05.01.20, 13:45:10, 04.03.21 05:06", "sv-SE: 2020-01-05, 13:45:10, 21-03-04 05:06", "nb-NO: 05.01.2020, 13:45:10, 04.03.21 05:06",
+            "pl-PL: 5.01.2020, 13:45:10, 2021-03-04 05:06", "es-MX: 05/01/20, 13:45:10, 04/03/21 05:06", "ja-JP: 1月5日, 13:45:10, 2021/3/4 5:06", "zh-CN: 20年1月5日, 13:45:10, 2021/03/04 05:06:07" })
+            Is("days and times in " + said[..5], said, Said(said[..5]));
+        Is("midnight, noon and a day long ago", "12:00:00 AM 12:00:00 PM 12/31/99", OdfDays.Time(TimeSpan.Zero, Culture.Get("en-US")) + " " + OdfDays.Time(new TimeSpan(12, 0, 0), Culture.Get("en-US")) + " " + OdfDays.Day(new DateTime(1899, 12, 31), Culture.Get("en-US")));
     }
 
     /// <summary>Which records a form goes through, and what it shows without any.</summary>
@@ -200,6 +219,9 @@ public sealed partial class OdfDatabaseSteps
         const string Second = "2>|Second sale|-20,25>|-20,25>|-20,25 EUR>|06.02.20>|08:05|☐^|South|";
         Is("a table with its rows, and an empty one for a new record", "G=1>|First sale|1234,50>|1.234,50>|1234,50 EUR>|05.01.20>|13:45|☒^|North|/" + Second + "/3>|Third sale||||||☐^|North|/|||||||||", Shown(data));
         Is("without the empty one", "G=" + Second, Shown(data, 1));
+        data.Book.Culture = Culture.Get("en-US");
+        Is("in English", "G=2>|Second sale|-20.25>|-20.25>|-EUR20.25>|02/06/20>|08:05|☐^|South|", Shown(data, 1));
+        data.Book.Culture = Culture.Get("de-DE");
         Is("without any row", "G=|☐^", Shown(data, 2));
         Is("the rows that belong to a record", "R=North, G=First sale/Third sale/; R=South, G=Second sale/", Shown(data, 3) + "; " + Shown(data, 3, 1));
         var many = Workbook.Open(Hsql(Shop + rows, "<db:forms><db:component db:name=\"F\" xlink:href=\"forms/Obj1\"/></db:forms>", "", ("forms/Obj1/content.xml", Page(Table("None", "", few), false, ("G", "g"))))).Database!;

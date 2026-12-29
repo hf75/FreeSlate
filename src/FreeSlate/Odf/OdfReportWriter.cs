@@ -47,9 +47,6 @@ static class OdfReportValues
         return made.ToString();
     }
 
-    /// <summary>A day as short as the language writes it, its year with two digits.</summary>
-    public static string ShortDate(DateTime day, Culture culture) => Shown(day, culture.Words.BuiltIn[14].Replace("yyyy", "yy", StringComparison.Ordinal), culture);
-
     /// <summary>The data styles of a number format, and the name of the one that says it all.</summary>
     /// <param name="prefix">What their names begin with.</param>
     public static (List<XElement> Styles, string Name) DataStyles(NumberFormat format, string prefix, Culture culture)
