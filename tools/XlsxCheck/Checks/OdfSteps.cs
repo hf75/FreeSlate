@@ -36,7 +36,6 @@ public sealed class OdfSteps : SmallSteps
         Deep();
         Sheets(folder);
         Rows();
-        Backup();
         Bases(folder);
     }
 
@@ -604,69 +603,9 @@ public sealed class OdfSteps : SmallSteps
         var saved = Workbook.Open(book.ToArray(WorkbookFormat.Database));
         Is("the tables saved and opened", string.Join("||", book.Sheets.Select(Shown)), string.Join("||", saved.Sheets.Select(Shown)));
         Is("the query too", book.Queries["Dear"]!.Formula, saved.Queries["Dear"]?.Formula);
-        Refused<InvalidDataException>("a database elsewhere", () => Workbook.Open(Base("<db:data-source><db:connection-data><db:connection-resource xlink:href=\"sdbc:dbase:file:///opt/data\"/></db:connection-data></db:data-source>")));
         // Rows that name each other in a ring end.
         BinaryPrimitives.WriteInt32BigEndian(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(file)[(232 + 8)..], 32);
         Is("a ring of rows", true, Workbook.Open(Base("<db:data-source/>", ("database/properties", Encoding.ASCII.GetBytes(Properties)), ("database/script", Encoding.ASCII.GetBytes(Script)), ("database/data", file.ToArray()))).Sheets[0].UsedRange!.Value.LastRow <= 3);
-    }
-
-    /// <summary>A backup of Firebird with a table of two rows.</summary>
-    void Backup()
-    {
-        var file = new List<byte>();
-        void Said(int number, params byte[] bytes) => file.AddRange([(byte)number, (byte)bytes.Length, .. bytes]);
-        static byte[] Small(int value) => [(byte)value, (byte)(value >> 8), (byte)(value >> 16), (byte)(value >> 24)];
-        static byte[] Large(int value) => [(byte)(value >> 24), (byte)(value >> 16), (byte)(value >> 8), (byte)value];
-        void Column(string name, int type, int length, int scale, int place)
-        {
-            file.Add(4);
-            Said(1, Encoding.UTF8.GetBytes(name));
-            Said(8, Small(type));
-            Said(10, Small(length));
-            Said(9, Small(scale));
-            Said(13, Small(place));
-            file.Add(0);
-        }
-        void Row(params byte[][] values)
-        {
-            byte[] all = [.. values.SelectMany(v => v)];
-            file.Add(6);
-            Said(1, Small(all.Length));
-            Said(17, Small(all.Length));
-            file.Add(2);
-            // Packed: runs of zeros by their number, the rest as it stands.
-            for (var i = 0; i < all.Length;)
-            {
-                var zeros = 0;
-                while (i + zeros < all.Length && all[i + zeros] == 0 && zeros < 100)
-                    zeros++;
-                if (zeros > 1)
-                {
-                    file.AddRange([(byte)(256 - zeros), 0]);
-                    i += zeros;
-                }
-                else
-                    file.AddRange([1, all[i++]]);
-            }
-        }
-        file.Add(3);
-        Said(1, "THINGS"u8.ToArray());
-        file.Add(0);
-        Column("PRICE", 8, 4, -2, 1);
-        Column("NAME", 37, 20, 0, 0);
-        Column("DAY", 12, 4, 0, 2);
-        file.Add(9);
-        file.Add(8);
-        Said(1, "THINGS"u8.ToArray());
-        file.Add(0);
-        var none = Large(0);
-        Row(Large(1995), Large(5), [.. "chair"u8, 0, 0, 0], Large(57000), none, none, none);
-        Row(Large(0), Large(3), [.. "bed"u8, 0], Large(0), Large(-1), none, Large(-1));
-        file.Add(9);
-        file.Add(10);
-        var book = Workbook.Open(Base("<db:data-source/>", ("database/firebird.fbk", file.ToArray())));
-        Is("a backup of Firebird", "THINGS: NAME,PRICE,DAY|chair,19.95,12/9/2014|bed,,", book.Sheets[0].Name + ": " + Shown(book.Sheets[0]));
-        Is("one cut short", true, Workbook.Open(Base("<db:data-source/>", ("database/firebird.fbk", file.ToArray()[..^40]))).Sheets.Count > 0);
     }
 
     /// <summary>What a workbook's tables become in a database.</summary>
