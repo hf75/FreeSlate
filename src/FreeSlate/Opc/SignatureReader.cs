@@ -7,7 +7,8 @@ namespace FreeSlate.Opc;
 /// whether it signs what it names, who vouches for the signer, and what the signer said. What it names beside its own
 /// objects, and what has to be signed, the kind of file knows.
 /// </summary>
-abstract class SignatureReader(SignatureTrust trust)
+/// <param name="tries">How often keys may still be tried for the signatures of the file.</param>
+abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
 {
     public const string Dsig = "http://www.w3.org/2000/09/xmldsig#";
 
@@ -41,14 +42,19 @@ abstract class SignatureReader(SignatureTrust trust)
             if (element["Id"] is { } id && !named.TryAdd(id, element))
                 named[id] = null;
         }
-        var certificate = Signer(root, out var others);
-        Info(root, certificate);
+        var key = Key(root);
+        var others = new List<SignerCertificate>();
+        var certificate = key == null ? Signer(root, out others) : null;
+        Info(root, certificate, key);
         var state = unknown.Count > 0 ? SignatureState.Unreadable : changed.Count > 0 ? SignatureState.Changed : SignatureState.Valid;
         var findings = new List<string>([.. unknown, .. changed]);
         if (state == SignatureState.Valid)
-            state = Vouched(certificate!, others, findings);
-        return Told(certificate, state, findings);
+            state = key != null ? key.Vouched(findings) : Vouched(certificate!, others, findings);
+        return Told(certificate, key, state, findings);
     }
+
+    /// <summary>What a signature says of the OpenPGP key it was made with; null for one made with a certificate, as those in files of Office are.</summary>
+    protected virtual KeySignature? Key(SignedElement root) => null;
 
     /// <summary>The certificates the file keeps for the signature elsewhere than in it.</summary>
     protected virtual IEnumerable<byte[]> Kept() => [];
@@ -57,7 +63,7 @@ abstract class SignatureReader(SignatureTrust trust)
     SignerCertificate? Signer(SignedElement root, out List<SignerCertificate> others)
     {
         var all = new List<SignerCertificate>();
-        foreach (var data in root.Children("KeyInfo").SelectMany(k => k.Children("X509Data")).SelectMany(d => d.Children("X509Certificate")))
+        foreach (var data in root.Children("KeyInfo").SelectMany(k => k.Children("X509Data")).SelectMany(d => d.Children("X509Certificate")).Take(50))
             Take(data.Text);
         var own = all.Count;
         // A package may keep the certificate in a part of its own.
@@ -96,7 +102,7 @@ abstract class SignatureReader(SignatureTrust trust)
     protected static bool Is(SignerCertificate certificate, (string Hash, byte[] Digest) said) => SignerCertificate.Hash(said.Hash, certificate.Bytes.ToArray()).AsSpan().SequenceEqual(said.Digest);
 
     /// <summary>The signed information: that the signer's key signed it, and that all it names is as it says.</summary>
-    void Info(SignedElement root, SignerCertificate? certificate)
+    void Info(SignedElement root, SignerCertificate? certificate, KeySignature? key)
     {
         if (root.Child("SignedInfo") is not { } info || Bytes(root.Child("SignatureValue")?.Text) is not { } value)
         {
@@ -105,7 +111,15 @@ abstract class SignatureReader(SignatureTrust trust)
         }
         var form = info.Child("CanonicalizationMethod");
         var method = info.Child("SignatureMethod")?["Algorithm"];
-        if (certificate == null)
+        if (key != null)
+        {
+            // What the method says does not count here: LibreOffice writes the one of RSA whatever the key is, and the signature says it itself.
+            if (!CanonicalXml.Knows(form?["Algorithm"]))
+                unknown.Add("The signature is made in a way that is not known.");
+            else
+                key.Check(CanonicalXml.Of(info, form!["Algorithm"]!, Listed(form)), value, unknown, changed);
+        }
+        else if (certificate == null)
             unknown.Add("The signature has no certificate.");
         else if (!CanonicalXml.Knows(form?["Algorithm"]) || Method(method) is not var (family, hash))
             unknown.Add("The signature is made in a way that is not known.");
@@ -116,11 +130,11 @@ abstract class SignatureReader(SignatureTrust trust)
             if (Check(reference) is { } element)
                 objects.Add(element);
         }
-        Rest(certificate);
+        Rest(certificate, key);
     }
 
     /// <summary>What is to be checked beyond what the signed information names: what its objects name, and that all is signed that has to be.</summary>
-    protected abstract void Rest(SignerCertificate? certificate);
+    protected abstract void Rest(SignerCertificate? certificate, KeySignature? key);
 
     /// <summary>Holds what a reference names against its digest; the element, where it names one of the signature.</summary>
     protected SignedElement? Check(SignedElement reference)
@@ -185,7 +199,6 @@ abstract class SignatureReader(SignatureTrust trust)
         var issuers = trust.Roots.Concat(trust.Others).Concat(others).ToList();
         var waiting = new Stack<(SignerCertificate Certificate, int Between)>();
         var seen = new HashSet<SignerCertificate>();
-        var tried = 0;
         waiting.Push((signer, 0));
         while (!signer.Unknown && waiting.TryPop(out var at))
         {
@@ -194,10 +207,7 @@ abstract class SignatureReader(SignatureTrust trust)
             foreach (var issuer in issuers)
             {
                 // A file could bring certificates enough to keep a machine busy.
-                if (at.Between > 8 || tried > 200 || seen.Contains(issuer) || !issuer.Names(at.Certificate) || issuer.Unknown || !issuer.Covers(time))
-                    continue;
-                tried++;
-                if (!issuer.Gave(at.Certificate, at.Between))
+                if (at.Between > 8 || seen.Contains(issuer) || !issuer.Names(at.Certificate) || issuer.Unknown || !issuer.Covers(time) || !tries.Take() || !issuer.Gave(at.Certificate, at.Between))
                     continue;
                 seen.Add(issuer);
                 waiting.Push((issuer, at.Between + 1));
@@ -217,7 +227,7 @@ abstract class SignatureReader(SignatureTrust trust)
     protected virtual SignatureScope Scope => SignatureScope.Document;
 
     /// <summary>What the signed objects tell of the signing.</summary>
-    PackageSignature Told(SignerCertificate? certificate, SignatureState state, List<string> findings)
+    PackageSignature Told(SignerCertificate? certificate, KeySignature? key, SignatureState state, List<string> findings)
     {
         var said = objects.SelectMany(o => o.All()).ToList();
         var own = Own(said);
@@ -226,8 +236,8 @@ abstract class SignatureReader(SignatureTrust trust)
         var place = said.FirstOrDefault(e => e.Name is "SignatureProductionPlace" or "SignatureProductionPlaceV2");
         return new PackageSignature
         {
-            State = state, Part = Part, Findings = findings, Certificate = certificate, SignedParts = signed, Scope = Scope,
-            Time = When(Said("SigningTime") ?? own.Time), Comment = Filled(own.Comment), Text = Filled(own.Text), Picture = own.Picture ?? [],
+            State = state, Part = Part, Findings = findings, Certificate = certificate, Key = key?.Key, SignedParts = signed, Scope = Scope,
+            Time = key?.Time ?? When(Said("SigningTime") ?? own.Time), Comment = Filled(own.Comment), Text = Filled(own.Text), Picture = own.Picture ?? [],
             Line = Guid.TryParse(own.Line, out var line) ? line : null,
             Commitment = identifier == null ? SignatureCommitment.None : identifier[(identifier.LastIndexOf('#') + 1)..] switch
             {
@@ -285,11 +295,23 @@ abstract class SignatureReader(SignatureTrust trust)
         _ => null,
     };
 
-    protected static byte[]? Bytes(string? text)
+    protected internal static byte[]? Bytes(string? text)
     {
         if (text == null)
             return null;
         try { return Convert.FromBase64String(text); }
         catch (FormatException) { return null; }
     }
+}
+
+/// <summary>
+/// How often keys may still be tried to find out who vouches for the signers of a file: its signatures together could otherwise ask for it
+/// a million times. Three or four times are enough for one.
+/// </summary>
+sealed class SignatureTries
+{
+    int left = 300;
+
+    /// <summary>Counts one more; false where there were enough.</summary>
+    public bool Take() => left > 0 && left-- > 0;
 }

@@ -126,6 +126,18 @@ public sealed class OpcPackage : IDisposable
         return new OpcPackage(new MemoryStream(bytes, writable: false)) { origin = bytes, Foreign = foreign, Signed = signed };
     }
 
+    /// <summary>Opens a package from the bytes of its file, where that is encrypted for the holders of OpenPGP keys with one of these, else as Open does.</summary>
+    /// <exception cref="PasswordException">The file is not encrypted for the key, or takes a password.</exception>
+    internal static OpcPackage Open(byte[] bytes, OpenPgpKey key)
+    {
+        var plain = Odf.OdfPackage.Unlocked(bytes, key, out var signed);
+        var package = Open(plain);
+        // Its signatures were made of the file as it was enciphered.
+        if (!ReferenceEquals(plain, bytes))
+            package.Signed = signed;
+        return package;
+    }
+
     /// <summary>The file of OpenDocument the package was made of (see Odf/OdfReader), without its password; null for one that was none.</summary>
     internal byte[]? Foreign { get; private init; }
 

@@ -47,6 +47,33 @@ namespace FreeSlate
         /// <exception cref="InvalidDataException">The file is no workbook of these kinds, or it is damaged.</exception>
         public static Workbook Open(byte[] bytes, string? password = null, Fonts.FontLocator? fonts = null) => Open(bytes, password, "Sheet1", fonts);
 
+        /// <summary>
+        /// Opens a spreadsheet of OpenDocument that is encrypted for the holders of OpenPGP keys, as LibreOffice saves one, with one of these
+        /// keys; any other workbook opens as Open opens it.
+        /// </summary>
+        /// <param name="key">The key with its secret part, opened with its passphrase (see <see cref="OpenPgpKey.Open(string, string?)"/>).</param>
+        /// <param name="fonts">Where its fonts are; the computer's when null (see <see cref="Fonts"/>).</param>
+        /// <exception cref="PasswordException">The file is not encrypted for this key, whose secret part may be missing or locked; or it needs a password.</exception>
+        /// <exception cref="InvalidDataException">The file is no workbook, or it is damaged.</exception>
+        public static Workbook OpenWithKey(string path, OpenPgpKey key, Fonts.FontLocator? fonts = null)
+        {
+            ArgumentNullException.ThrowIfNull(path);
+            return OpenWithKey(File.ReadAllBytes(path), key, fonts);
+        }
+
+        /// <summary>Opens a spreadsheet of OpenDocument that is encrypted for the holders of OpenPGP keys from its bytes; see <see cref="OpenWithKey(string, OpenPgpKey, Fonts.FontLocator?)"/>.</summary>
+        /// <exception cref="PasswordException">The file is not encrypted for this key, whose secret part may be missing or locked; or it needs a password.</exception>
+        /// <exception cref="InvalidDataException">The file is no workbook, or it is damaged.</exception>
+        public static Workbook OpenWithKey(byte[] bytes, OpenPgpKey key, Fonts.FontLocator? fonts = null)
+        {
+            var plain = Odf.OdfPackage.Unlocked(bytes, key, out var signed);
+            var book = Open(plain, null, fonts);
+            // Its signatures were made of the file as it was enciphered.
+            if (!ReferenceEquals(plain, bytes))
+                book.Package.Signed = signed;
+            return book;
+        }
+
         /// <summary>Opens a workbook; <paramref name="sheetName"/> is what the sheet of a file is called that is a single sheet and does not name it (Excel 2, 3 and 4).</summary>
         static Workbook Open(byte[] bytes, string? password, string sheetName, Fonts.FontLocator? fonts)
         {
@@ -94,15 +121,15 @@ namespace FreeSlate
 
         /// <summary>
         /// Saves the workbook as a file of the kind its name says, encrypted and signed: only files of OpenDocument are signed
-        /// (.ods, .ots, .odb), not those that are one XML document (.fods).
+        /// (.ods, .ots, .odb) or encrypted for the holders of OpenPGP keys (.ods, .ots), not those that are one XML document (.fods).
         /// </summary>
         /// <exception cref="NotSupportedException">The name says a kind of file that is not signed, or one a workbook cannot be saved as (see <see cref="Save(string, string?)"/>).</exception>
-        /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none.</exception>
+        /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none; or a recipient's key encrypts nothing, or is no longer good.</exception>
         public void Save(string path, OpenDocumentSecurity security)
         {
             ArgumentNullException.ThrowIfNull(path);
             var ending = Path.GetExtension(path).ToLowerInvariant();
-            File.WriteAllBytes(path, Odf.OdfWriter.Of(ending) is { } kind ? Odf.OdfSigner.Secured(security, kind.Flat, password => FileOf(ending, password)) : FileOf(ending, Odf.OdfSigner.Alone(security)));
+            File.WriteAllBytes(path, Odf.OdfWriter.Of(ending) is { } kind ? Odf.OdfSigner.Secured(security, kind.Flat, (Foreign, Package.Signed), password => FileOf(ending, password)) : FileOf(ending, Odf.OdfSigner.Alone(security)));
             Saved = true;
         }
 
@@ -144,11 +171,11 @@ namespace FreeSlate
             _ => throw new ArgumentOutOfRangeException(nameof(format)),
         };
 
-        /// <summary>The workbook as the bytes of a file of a kind, encrypted and signed; only OpenDocument is signed.</summary>
-        /// <exception cref="NotSupportedException">A file of Excel's is to be signed, or a password for a database.</exception>
-        /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none.</exception>
+        /// <summary>The workbook as the bytes of a file of a kind, encrypted and signed; only OpenDocument is signed or encrypted for the holders of OpenPGP keys.</summary>
+        /// <exception cref="NotSupportedException">A file of Excel's is to be signed, or encrypted for such ones, or a database encrypted.</exception>
+        /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none; or a recipient's key encrypts nothing, or is no longer good.</exception>
         public byte[] ToArray(WorkbookFormat format, OpenDocumentSecurity security) =>
-            format is WorkbookFormat.OpenDocument or WorkbookFormat.Database ? Odf.OdfSigner.Secured(security, false, password => ToArray(format, password)) : ToArray(format, Odf.OdfSigner.Alone(security));
+            format is WorkbookFormat.OpenDocument or WorkbookFormat.Database ? Odf.OdfSigner.Secured(security, false, (Foreign, Package.Signed), password => ToArray(format, password)) : ToArray(format, Odf.OdfSigner.Alone(security));
 
         static byte[] Encrypted(byte[] file, string? password) => string.IsNullOrEmpty(password) ? file : OfficeCrypto.Encrypt(file, password);
 

@@ -12,7 +12,16 @@ namespace XlsxCheck.Signed;
 /// <summary>How a file of OpenDocument is signed for a check: as LibreOffice does it, unless said otherwise.</summary>
 sealed record OdfSigning
 {
-    public required X509Certificate2 Signer { get; init; }
+    /// <summary>The certificate it is signed with, or the OpenPGP key.</summary>
+    public X509Certificate2? Signer { get; init; }
+    public OpenPgpMade? Key { get; init; }
+
+    /// <summary>What stands in the file of that key: its public part as LibreOffice 6.4 writes it; and how a signature is made with it.</summary>
+    public Func<OpenPgpMade, byte[]> Packet { get; init; } = static key => key.Open;
+    public Func<OpenPgpMade, byte[], byte[]> Value { get; init; } = static (key, data) => OpenPgpKit.Sign(key, data);
+
+    /// <summary>What the signature names the key by: LibreOffice puts a zero behind it.</summary>
+    public Func<OpenPgpMade, string> Known { get; init; } = static key => key.Name + "\0";
 
     /// <summary>Certificates that stand beside the signer's in the signature.</summary>
     public X509Certificate2[] Others { get; init; } = [];
@@ -80,6 +89,7 @@ static class OdfSigningKit
 
         string Signature()
         {
+            static string Known(string text) => Convert.ToBase64String(Encoding.ASCII.GetBytes(text));
             string Data(X509Certificate2 certificate, bool named) => "<X509Data>"
                 + (named ? $"<X509IssuerSerial><X509IssuerName>{SecurityElement.Escape(certificate.IssuerName.Name)}</X509IssuerName><X509SerialNumber>{Number(certificate)}</X509SerialNumber></X509IssuerSerial>" : "")
                 + $"<X509Certificate>{Convert.ToBase64String(certificate.RawData)}</X509Certificate></X509Data>";
@@ -96,7 +106,8 @@ static class OdfSigningKit
             if (how.Properties)
             {
                 objects.Append($"<Object xmlns:xd=\"http://uri.etsi.org/01903/v1.3.2#\"><xd:QualifyingProperties Target=\"#{id}\"><xd:SignedProperties Id=\"idSignedProperties_{id}\"><xd:SignedSignatureProperties><xd:SigningTime>{how.Time}</xd:SigningTime>"
-                    + $"<xd:SigningCertificate><xd:Cert><xd:CertDigest>{Digested(how.Signer.RawData)}</xd:CertDigest><xd:IssuerSerial><X509IssuerName>{SecurityElement.Escape(how.Signer.IssuerName.Name)}</X509IssuerName><X509SerialNumber>{Number(how.Signer)}</X509SerialNumber></xd:IssuerSerial></xd:Cert></xd:SigningCertificate>"
+                    + $"<xd:SigningCertificate><xd:Cert><xd:CertDigest>{(how.Key is { } known ? $"<DigestMethod Algorithm=\"{Enc}sha256\"/><DigestValue>{Known(how.Known(known))}</DigestValue>" : Digested(how.Signer!.RawData))}</xd:CertDigest>"
+                    + $"<xd:IssuerSerial><X509IssuerName>{SecurityElement.Escape(how.Signer?.IssuerName.Name)}</X509IssuerName><X509SerialNumber>{(how.Signer != null ? Number(how.Signer) : "")}</X509SerialNumber></xd:IssuerSerial></xd:Cert></xd:SigningCertificate>"
                     + "<xd:SignaturePolicyIdentifier><xd:SignaturePolicyImplied/></xd:SignaturePolicyIdentifier></xd:SignedSignatureProperties></xd:SignedProperties></xd:QualifyingProperties></Object>");
             }
             var content = how.Before?.Invoke(objects.ToString()) ?? objects.ToString();
@@ -116,14 +127,17 @@ static class OdfSigningKit
             info.Append("</SignedInfo>");
             var bytesToSign = CanonicalXml.Of(In($"<Signature xmlns=\"{Dsig}\" Id=\"{id}\">{info}</Signature>").Child("SignedInfo")!, how.Form);
             var hash = new HashAlgorithmName(how.Hash.ToUpperInvariant());
-            using var rsa = how.Signer.GetRSAPrivateKey();
-            using var curve = how.Signer.GetECDsaPrivateKey();
-            var value = rsa != null ? rsa.SignData(bytesToSign, hash, RSASignaturePadding.Pkcs1) : curve!.SignData(bytesToSign, hash);
-            var whole = $"<Signature xmlns=\"{Dsig}\" Id=\"{id}\">{info}<SignatureValue>{Convert.ToBase64String(value)}</SignatureValue><KeyInfo>{Data(how.Signer, true)}{string.Concat(how.Others.Select(o => Data(o, false)))}</KeyInfo>{content}</Signature>";
+            using var rsa = how.Signer?.GetRSAPrivateKey();
+            using var curve = how.Signer?.GetECDsaPrivateKey();
+            var value = how.Key != null ? how.Value(how.Key, bytesToSign) : rsa != null ? rsa.SignData(bytesToSign, hash, RSASignaturePadding.Pkcs1) : curve!.SignData(bytesToSign, hash);
+            var own = how.Key is { } key ? $"<PGPData xmlns:loext=\"urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0\"><PGPKeyID>{Known(how.Known(key))}</PGPKeyID><PGPKeyPacket>{Convert.ToBase64String(how.Packet(key))}</PGPKeyPacket><loext:PGPOwner>{SecurityElement.Escape(key.How.Name)}</loext:PGPOwner></PGPData>"
+                : Data(how.Signer!, true);
+            var whole = $"<Signature xmlns=\"{Dsig}\" Id=\"{id}\">{info}<SignatureValue>{Convert.ToBase64String(value)}</SignatureValue><KeyInfo>{own}{string.Concat(how.Others.Select(o => Data(o, false)))}</KeyInfo>{content}</Signature>";
             return how.After?.Invoke(whole) ?? whole;
         }
 
-        string Method() => how.Signer.GetRSAPublicKey() != null ? "rsa" : "ecdsa";
+        // LibreOffice names RSA with every OpenPGP key.
+        string Method() => how.Key != null || how.Signer!.GetRSAPublicKey() != null ? "rsa" : "ecdsa";
     }
 
     /// <summary>The archive with entries changed: given its bytes (null where there is none), an entry gets others, null for none. What is new comes last.</summary>

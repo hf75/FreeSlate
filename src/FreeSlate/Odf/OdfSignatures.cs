@@ -8,7 +8,8 @@ namespace FreeSlate.Odf;
 /// The digital signatures of OpenDocument packages (ODF 1.3 part 2, chapter 5; W3C XML Signature; ETSI XAdES): those of the
 /// document, which sign every entry of the archive, and those of its macros, which sign these alone. The standard leaves it
 /// to the reader what has to be signed; it is what LibreOffice 26.8 wants (measured with copies of signed files in which one
-/// thing was added, taken away or changed).
+/// thing was added, taken away or changed). In place of a certificate a signature may have an OpenPGP key, which LibreOffice
+/// alone writes.
 /// </summary>
 static class OdfSignatures
 {
@@ -43,8 +44,8 @@ static class OdfSignatures
         {
             return [new PackageSignature { State = SignatureState.Unreadable, Part = entry, Scope = ScopeOf(entry), Findings = [e.Message] }];
         }
-        var (known, digests) = (names.ToHashSet(StringComparer.Ordinal), new Dictionary<(string, string, string), byte[]>());
-        return all.ConvertAll(signature => new Reader(entry, known, read, ambiguous, trust ?? new SignatureTrust(), digests).Judge(signature));
+        var (known, digests, tries) = (names.ToHashSet(StringComparer.Ordinal), new Dictionary<(string, string, string), byte[]>(), new SignatureTries());
+        return all.ConvertAll(signature => new Reader(entry, known, read, ambiguous, trust ?? new SignatureTrust(), tries, digests).Judge(signature));
     }
 
     /// <summary>Whether the signatures of the macros are right for a package with these entries, one of them at least.</summary>
@@ -62,7 +63,7 @@ static class OdfSignatures
         : name != OfDocument);
 
     /// <summary>Reads one signature. Several in a file may call their objects the same, so that each is looked through by itself.</summary>
-    sealed class Reader(string entry, HashSet<string> names, Func<string, byte[]> read, bool ambiguous, SignatureTrust trust, Dictionary<(string Name, string How, string Hash), byte[]> digests) : SignatureReader(trust)
+    sealed class Reader(string entry, HashSet<string> names, Func<string, byte[]> read, bool ambiguous, SignatureTrust trust, SignatureTries tries, Dictionary<(string Name, string How, string Hash), byte[]> digests) : SignatureReader(trust, tries)
     {
         protected override string Part => entry;
 
@@ -118,11 +119,15 @@ static class OdfSignatures
                 changed.Add($"{name} was changed.");
         }
 
-        protected override void Rest(SignerCertificate? certificate)
+        /// <summary>What stands where a certificate would, where the signature has none.</summary>
+        protected override KeySignature? Key(SignedElement root) =>
+            root.Children("KeyInfo").SelectMany(k => k.Children("PGPData")).FirstOrDefault() is { } data && !root.Children("KeyInfo").Any(k => k.Child("X509Data") != null) ? new KeySignature(data, trust, tries) : null;
+
+        protected override void Rest(SignerCertificate? certificate, KeySignature? key)
         {
             // Else somebody could put another certificate with the same key beside the signature (XAdES; measured).
-            if (certificate != null && Digested(objects.SelectMany(o => o.All())) is { } said && !Is(certificate, said))
-                changed.Add("The signature says that it was made with another certificate.");
+            if (Digested(objects.SelectMany(o => o.All())) is { } said && (key?.Key != null ? !key.Is(said.Digest) : certificate != null && !Is(certificate, said)))
+                changed.Add(key == null ? "The signature says that it was made with another certificate." : "The signature says that it was made with another key.");
             var all = signed.ToHashSet(StringComparer.Ordinal);
             // The first ones say it: an archive may have a hundred thousand.
             foreach (var name in names.Where(n => Counts(n, Scope) && !all.Contains(n)).Take(100))
@@ -167,6 +172,15 @@ sealed class OdfSigned(byte[] file, byte[]? locked)
         {
             return null;
         }
+    }
+
+    /// <summary>The same for a file that is encrypted for the holders of keys, where it is for these and no others.</summary>
+    public byte[]? For(IReadOnlyCollection<OpenPgpKey> recipients)
+    {
+        if (locked == null)
+            return null;
+        using var package = OdfPackage.Closed(locked);
+        return package.Sent?.AreFor(recipients) == true ? locked : null;
     }
 
     /// <summary>Whether the document is signed, not only its macros.</summary>

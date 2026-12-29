@@ -5,8 +5,6 @@ using System.Security.Cryptography;
 using System.Text;
 using Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Crypto;
-using Org.BouncyCastle.Crypto.Digests;
-using Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Crypto.Signers;
 using Big = Org.BouncyCastle.Math.BigInteger;
@@ -239,11 +237,6 @@ public sealed class SignerCertificate
         }
     }
 
-    static IDigest Digest(string hash) => hash switch
-    {
-        "SHA1" => new Sha1Digest(), "SHA384" => new Sha384Digest(), "SHA512" => new Sha512Digest(), _ => new Sha256Digest(),
-    };
-
     /// <summary>The digest of bytes: SHA1, SHA256, SHA384 or SHA512.</summary>
     internal static byte[] Hash(string hash, byte[] bytes) => hash switch
     {
@@ -260,12 +253,8 @@ public sealed class SignerCertificate
         {
             if (IsRsa)
             {
-                if (RsaKey() is not { } rsa)
-                    return false;
-                var signer = new RsaDigestSigner(Digest(hash));
-                signer.Init(false, rsa);
-                signer.BlockUpdate(bytes, 0, bytes.Length);
-                return signer.VerifySignature(value);
+                var name = hash switch { "SHA1" => "1.3.14.3.2.26", "SHA384" => "2.16.840.1.101.3.4.2.2", "SHA512" => "2.16.840.1.101.3.4.2.3", _ => "2.16.840.1.101.3.4.2.1" };
+                return RsaKey()?.Holds(name, Hash(hash, bytes), value) == true;
             }
             if (!IsCurve || key.Parameters == null || value.Length is < 8 or > 160)
                 return false;
@@ -287,18 +276,25 @@ public sealed class SignerCertificate
             check.Init(false, new ECPublicKeyParameters(curve.Curve.DecodePoint(point), new ECDomainParameters(curve)));
             return check.VerifySignature(Hash(hash, bytes), new Big(1, r), new Big(1, s));
         }
-        catch (Exception e) when (e is AsnContentException or CryptoException or ArithmeticException or ArgumentException or InvalidOperationException or IOException)
+        catch (Exception e) when (e is AsnContentException or CryptoException or ArithmeticException or ArgumentException or FormatException or InvalidOperationException or IOException)
         {
             return false;
         }
     }
 
-    RsaKeyParameters? RsaKey()
+    /// <summary>The numbers of a key of RSA; null where they are none of one.</summary>
+    RsaPublic? RsaKey()
     {
         var pair = new AsnReader(point, AsnEncodingRules.DER).ReadSequence();
         var (modulus, exponent) = (pair.ReadIntegerBytes(), pair.ReadIntegerBytes());
-        return modulus.Length is < 64 or > 2049 || exponent.Length is 0 or > 8 || modulus.Span[0] >= 128 ? null
-            : new RsaKeyParameters(false, new Big(1, modulus.ToArray()), new Big(1, exponent.ToArray()));
+        try
+        {
+            return modulus.Span[0] >= 128 ? null : new RsaPublic(modulus.Span, exponent.Span);
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
     }
 
     /// <summary>RSA with the padding PSS, whose digests and salt the certificate names (RFC 4055); SHA-1 and 20 bytes where it does not.</summary>
@@ -330,12 +326,7 @@ public sealed class SignerCertificate
                     }
                 }
             }
-            if (!IsRsa || RsaKey() is not { } rsa)
-                return false;
-            var signer = new PssSigner(new RsaEngine(), Digest(hash), Digest(mask), salt);
-            signer.Init(false, rsa);
-            signer.BlockUpdate(bytes, 0, bytes.Length);
-            return signer.VerifySignature(value);
+            return IsRsa && RsaKey()?.HoldsSalted(b => Hash(hash, b), b => Hash(mask, b), salt, Hash(hash, bytes), value) == true;
         }
         catch (Exception e) when (e is AsnContentException or CryptoException or ArithmeticException or ArgumentException or InvalidOperationException or NotSupportedException)
         {

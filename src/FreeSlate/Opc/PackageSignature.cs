@@ -15,7 +15,7 @@ public enum SignatureState
     /// <summary>Something that was signed is another one now, is gone, or was not signed at all: Excel's "invalid signature".</summary>
     Changed,
 
-    /// <summary>The signature cannot be read or judged: no certificate, damaged XML, a method that is not known.</summary>
+    /// <summary>The signature cannot be read or judged: no certificate, an OpenPGP key that is not known, damaged XML, a method that is not known.</summary>
     Unreadable,
 }
 
@@ -53,8 +53,8 @@ public enum SignatureCommitment
 
 /// <summary>
 /// Whom to trust when signatures are judged. The engine asks no service and no store of the machine: the host names the
-/// authorities, for instance those of its platform (X509Store on the desktop). What is on lists of revoked certificates
-/// is not looked up.
+/// authorities, for instance those of its platform (X509Store on the desktop), and the OpenPGP keys it knows. What is on lists of
+/// revoked certificates is not looked up.
 /// </summary>
 public sealed record SignatureTrust
 {
@@ -64,7 +64,13 @@ public sealed record SignatureTrust
     /// <summary>Certificates between a signer's and a root's that may not travel with the signature.</summary>
     public IReadOnlyCollection<SignerCertificate> Others { get; init; } = [];
 
-    /// <summary>The time the certificates have to be good at; now where it is not given.</summary>
+    /// <summary>
+    /// The OpenPGP keys of those the host knows, with which files of OpenDocument may be signed as well: whoever signed with one of
+    /// them is trusted. A key that comes with the file is one anybody could have made.
+    /// </summary>
+    public IReadOnlyCollection<OpenPgpKey> Keys { get; init; } = [];
+
+    /// <summary>The time the certificates and keys have to be good at; now where it is not given.</summary>
     public DateTimeOffset? Time { get; init; }
 }
 
@@ -108,8 +114,11 @@ public sealed class PackageSignature
     /// <summary>The signer's certificate; null where the signature has none.</summary>
     public SignerCertificate? Certificate { get; init; }
 
-    /// <summary>The signer's name as the certificate gives it.</summary>
-    public string? Signer => Certificate?.Name;
+    /// <summary>The signer's OpenPGP key, with which files of OpenDocument may be signed in place of a certificate's; null for others.</summary>
+    public OpenPgpKey? Key { get; init; }
+
+    /// <summary>The signer's name as the certificate gives it, or the first one of the OpenPGP key.</summary>
+    public string? Signer => Certificate?.Name ?? Key?.Name;
 
     /// <summary>When the signer's machine said it was. No service vouches for it.</summary>
     public DateTimeOffset? Time { get; init; }

@@ -133,12 +133,12 @@ static partial class PackageSignatures
         if (package.Signed is { } file)
             return file.Read(trust);
         var opened = package.Opened();
-        var digests = new Dictionary<(string, string, string), byte[]>();
-        return Parts(opened).ConvertAll(part => new Reader(opened, part, trust ?? new SignatureTrust(), digests).Judge());
+        var (digests, tries) = (new Dictionary<(string, string, string), byte[]>(), new SignatureTries());
+        return Parts(opened).ConvertAll(part => new Reader(opened, part, trust ?? new SignatureTrust(), tries, digests).Judge());
     }
 
     /// <summary>Reads one signature.</summary>
-    sealed class Reader(OpcPackage package, string part, SignatureTrust trust, Dictionary<(string Part, string How, string Hash), byte[]> digests) : SignatureReader(trust)
+    sealed class Reader(OpcPackage package, string part, SignatureTrust trust, SignatureTries tries, Dictionary<(string Part, string How, string Hash), byte[]> digests) : SignatureReader(trust, tries)
     {
         /// <summary>The relationships that are signed, by the part that holds them.</summary>
         readonly Dictionary<string, Func<Relationship, bool>> links = new(StringComparer.OrdinalIgnoreCase);
@@ -169,7 +169,7 @@ static partial class PackageSignatures
             package.Relationships(part).Where(r => r.Type == Certificates && !r.External && package.Exists(r.Target)).Take(10).Select(r => package.ReadBytes(r.Target));
 
         /// <summary>Of the parts only what a signed object lists is signed.</summary>
-        protected override void Rest(SignerCertificate? certificate)
+        protected override void Rest(SignerCertificate? certificate, KeySignature? key)
         {
             foreach (var manifest in objects.SelectMany(o => o.All()).Where(e => e.Name == "Manifest" && e.Space == Dsig).Distinct().ToList())
             {

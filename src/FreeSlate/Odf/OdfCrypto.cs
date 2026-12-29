@@ -13,10 +13,14 @@ namespace FreeSlate.Odf;
 /// key derived from the password, a salt and a number of rounds the manifest names. Read are the ways of ODF 1.0 and 1.1
 /// (SHA-1, PBKDF2, Blowfish), of 1.2 and later (SHA-256, PBKDF2, AES in CBC mode) and the one LibreOffice has written since
 /// 2024 (Argon2id and AES in GCM mode over the whole package in one entry); written is that of 1.2, which all read, and that of
-/// LibreOffice for files whose macros are signed.
+/// LibreOffice for files whose macros are signed. In place of a password a key may stand in the manifest, encrypted for the holders of
+/// OpenPGP keys (see <see cref="OdfLock"/>).
 /// </summary>
 static class OdfCrypto
 {
+    /// <summary>What the manifest calls the derivation of a key that is not derived, but stands in it, encrypted for the holders of OpenPGP keys.</summary>
+    public const string Sent = "PGP";
+
     /// <summary>How an entry is enciphered, as the manifest says it (manifest:encryption-data).</summary>
     public sealed record Seal(string Algorithm, byte[] Iv, string Derivation, int KeySize, int Rounds, byte[] Salt, string? StartKey, int Memory, int Lanes, string? ChecksumType, byte[]? Checksum)
     {
@@ -44,21 +48,25 @@ static class OdfCrypto
     }
 
     /// <summary>The keys derived so far: entries of older files share salt and rounds seldom, those of one file its password.</summary>
-    public sealed class Keys(string password)
+    /// <param name="sent">The key of a file whose keys are not derived from a password.</param>
+    public sealed class Keys(string password, byte[]? sent = null)
     {
         readonly Dictionary<string, byte[]> known = [];
 
         public byte[] For(Seal seal)
         {
+            if (seal.Derivation == Sent)
+                return sent ?? throw new InvalidDataException("The manifest has no key for an entry that is encrypted with one.");
             var name = $"{seal.Derivation}|{seal.StartKey}|{seal.KeySize}|{seal.Rounds}|{seal.Memory}|{seal.Lanes}|{Convert.ToBase64String(seal.Salt)}";
             if (known.TryGetValue(name, out var key))
                 return key;
             var text = Encoding.UTF8.GetBytes(password);
             var start = seal.StartKey?.EndsWith("sha256", StringComparison.OrdinalIgnoreCase) == true ? SHA256.HashData(text) : Sha1(text);
+            var argon = seal.Derivation.EndsWith("argon2id", StringComparison.OrdinalIgnoreCase);
             // Hostile numbers would keep the reader busy for hours or fill the memory.
-            if (seal.KeySize is < 1 or > 64 || seal.Rounds is < 1 or > 10_000_000 || seal.Memory is < 8 or > 1 << 21 || seal.Lanes is < 1 or > 64)
+            if (seal.KeySize is < 1 or > 64 || seal.Rounds is < 1 or > 10_000_000 || argon && !Argon2.Takes(seal.Rounds, seal.Memory, seal.Lanes))
                 throw new InvalidDataException("The manifest asks for a key in a way no program does.");
-            return known[name] = seal.Derivation.EndsWith("argon2id", StringComparison.OrdinalIgnoreCase)
+            return known[name] = argon
                 ? Argon2.Id(start, seal.Salt, seal.Rounds, seal.Memory, seal.Lanes, seal.KeySize)
                 : Rfc2898DeriveBytes.Pbkdf2(start, seal.Salt, seal.Rounds, HashAlgorithmName.SHA1, seal.KeySize);
         }
@@ -145,21 +153,16 @@ static class OdfCrypto
     /// </summary>
     /// <param name="type">What kind of document it is.</param>
     /// <param name="version">The version its manifest names.</param>
-    public static byte[] Whole(byte[] package, string type, string version, string password)
+    /// <param name="closed">What it is enciphered with.</param>
+    public static byte[] Whole(byte[] package, string type, string version, OdfLock closed)
     {
-        const int Passes = 3, Memory = 1 << 16, Lanes = 4;
-        var (iv, salt) = (RandomNumberGenerator.GetBytes(12), RandomNumberGenerator.GetBytes(16));
-        var key = Argon2.Id(SHA256.HashData(Encoding.UTF8.GetBytes(password)), salt, Passes, Memory, Lanes, 32);
-        byte[] data = [.. iv, .. AesGcmMode.Encrypt(key, iv, Packed(package))];
+        var (iv, key) = (RandomNumberGenerator.GetBytes(12), closed.New(whole: true, version));
+        byte[] data = [.. iv, .. AesGcmMode.Encrypt(key.Bytes, iv, Packed(package))];
         var (m, own) = (OdfNs.Manifest, OdfNs.Loext);
         var manifest = new XElement(m + "manifest", new XAttribute(XNamespace.Xmlns + "manifest", m.NamespaceName), new XAttribute(XNamespace.Xmlns + "loext", own.NamespaceName), new XAttribute(m + "version", version),
-            new XElement(m + "file-entry", new XAttribute(m + "full-path", OdfPackage.WholeName), new XAttribute(m + "media-type", type), new XAttribute(m + "size", package.Length),
+            key.Sent, new XElement(m + "file-entry", new XAttribute(m + "full-path", OdfPackage.WholeName), new XAttribute(m + "media-type", type), new XAttribute(m + "size", package.Length),
                 new XElement(m + "encryption-data",
-                    new XElement(m + "algorithm", new XAttribute(m + "algorithm-name", "http://www.w3.org/2009/xmlenc11#aes256-gcm"), new XAttribute(m + "initialisation-vector", Convert.ToBase64String(iv))),
-                    new XElement(m + "start-key-generation", new XAttribute(m + "start-key-generation-name", "http://www.w3.org/2001/04/xmlenc#sha256"), new XAttribute(m + "key-size", 32)),
-                    new XElement(m + "key-derivation", new XAttribute(m + "key-derivation-name", "urn:org:documentfoundation:names:experimental:office:manifest:argon2id"),
-                        new XAttribute(own + "argon2-iterations", Passes), new XAttribute(own + "argon2-memory", Memory), new XAttribute(own + "argon2-lanes", Lanes),
-                        new XAttribute(m + "salt", Convert.ToBase64String(salt)), new XAttribute(m + "key-size", 32)))));
+                    new XElement(m + "algorithm", new XAttribute(m + "algorithm-name", "http://www.w3.org/2009/xmlenc11#aes256-gcm"), new XAttribute(m + "initialisation-vector", Convert.ToBase64String(iv))), key.Derived)));
         using var buffer = new MemoryStream();
         using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
         {
@@ -186,13 +189,11 @@ static class OdfCrypto
         return buffer.ToArray();
     }
 
-    public const int Rounds = 100_000;
-
     /// <summary>
     /// Packs and enciphers an entry as ODF 1.2 has it and writes what the manifest says of it. All entries of a file have one
-    /// salt, so that one key opens them; each has a vector of its own.
+    /// key; each has a vector of its own.
     /// </summary>
-    public static (byte[] Data, XElement Manifest) Close(byte[] key, byte[] salt, byte[] plain)
+    public static (byte[] Data, XElement Manifest) Close(OdfKey key, byte[] plain)
     {
         var packed = Packed(plain);
         var iv = RandomNumberGenerator.GetBytes(16);
@@ -201,22 +202,13 @@ static class OdfCrypto
         packed.CopyTo(padded, 0);
         RandomNumberGenerator.Fill(padded.AsSpan(packed.Length));
         padded[^1] = (byte)fill;
-        var data = OfficeCrypto.EncryptCbc(key, iv, padded);
+        var data = OfficeCrypto.EncryptCbc(key.Bytes, iv, padded);
         var m = OdfNs.Manifest;
         return (data, new XElement(m + "encryption-data",
             new XAttribute(m + "checksum-type", "urn:oasis:names:tc:opendocument:xmlns:manifest:1.0#sha256-1k"),
             new XAttribute(m + "checksum", Convert.ToBase64String(SHA256.HashData(packed.AsSpan(0, Math.Min(1024, packed.Length))))),
             new XElement(m + "algorithm", new XAttribute(m + "algorithm-name", "http://www.w3.org/2001/04/xmlenc#aes256-cbc"), new XAttribute(m + "initialisation-vector", Convert.ToBase64String(iv))),
-            new XElement(m + "key-derivation", new XAttribute(m + "key-derivation-name", "PBKDF2"), new XAttribute(m + "key-size", 32), new XAttribute(m + "iteration-count", Rounds),
-                new XAttribute(m + "salt", Convert.ToBase64String(salt))),
-            new XElement(m + "start-key-generation", new XAttribute(m + "start-key-generation-name", "http://www.w3.org/2000/09/xmldsig#sha256"), new XAttribute(m + "key-size", 32))));
-    }
-
-    /// <summary>A new salt and the key it makes of a password.</summary>
-    public static (byte[] Key, byte[] Salt) NewKey(string password)
-    {
-        var salt = RandomNumberGenerator.GetBytes(16);
-        return (Rfc2898DeriveBytes.Pbkdf2(SHA256.HashData(Encoding.UTF8.GetBytes(password)), salt, Rounds, HashAlgorithmName.SHA1, 32), salt);
+            key.Derived));
     }
 }
 
@@ -410,6 +402,13 @@ static class AesGcmMode
 static class Argon2
 {
     const int Slices = 4;
+
+    /// <summary>
+    /// Whether these are numbers a key may be asked for with: others could keep a reader busy for days. The most that is recommended is to
+    /// go once through two gigabytes (section 4), which takes two seconds; twice that is taken.
+    /// </summary>
+    /// <param name="memory">In blocks of 1024 bytes, eight for each lane at least.</param>
+    public static bool Takes(int rounds, int memory, int lanes) => rounds >= 1 && lanes is >= 1 and <= 64 && memory >= 2 * Slices * lanes && memory <= 1 << 21 && (long)rounds * memory <= 1 << 22;
 
     /// <param name="memory">In blocks of 1024 bytes.</param>
     public static byte[] Id(byte[] password, byte[] salt, int rounds, int memory, int lanes, int length)

@@ -230,7 +230,7 @@ sealed partial class OdfMerge
         if (wanted != type || !string.IsNullOrEmpty(password))
         {
             using var result = OdfPackage.Open(whole);
-            whole = result.Again(new Dictionary<string, byte[]?>(), [], wanted != type ? wanted : null, flat ? null : password);
+            whole = result.Again(new Dictionary<string, byte[]?>(), [], wanted != type ? wanted : null, flat ? null : OdfLock.Of(password));
         }
         return flat ? OdfFlat.Write(whole) : whole;
     }

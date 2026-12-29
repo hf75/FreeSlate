@@ -173,6 +173,20 @@ public sealed partial class PresentationDocument : IEditableDocument
         bool embeddedFontsFirst = false) =>
         new(OpcPackage.Open(bytes, password).Holding("presentation"), fonts, culture ?? CultureInfo.CurrentCulture, embeddedFontsFirst);
 
+    /// <summary>
+    /// Opens a presentation or a drawing of OpenDocument that is encrypted for the holders of OpenPGP keys, as LibreOffice saves one, with
+    /// one of these keys; any other presentation opens as Open opens it.
+    /// </summary>
+    /// <param name="key">The key with its secret part, opened with its passphrase (see <see cref="OpenPgpKey.Open(string, string?)"/>).</param>
+    /// <exception cref="PasswordException">The file is not encrypted for this key, whose secret part may be missing or locked; or it needs a password.</exception>
+    public static PresentationDocument OpenWithKey(string path, OpenPgpKey key, FontLocator? fonts = null, CultureInfo? culture = null, bool embeddedFontsFirst = false) =>
+        OpenWithKey(File.ReadAllBytes(path), key, fonts, culture, embeddedFontsFirst);
+
+    /// <summary>Opens a file of OpenDocument that is encrypted for the holders of OpenPGP keys from its bytes; see <see cref="OpenWithKey(string, OpenPgpKey, FontLocator?, CultureInfo?, bool)"/>.</summary>
+    /// <exception cref="PasswordException">The file is not encrypted for this key, whose secret part may be missing or locked; or it needs a password.</exception>
+    public static PresentationDocument OpenWithKey(byte[] bytes, OpenPgpKey key, FontLocator? fonts = null, CultureInfo? culture = null, bool embeddedFontsFirst = false) =>
+        new(OpcPackage.Open(bytes, key).Holding("presentation"), fonts, culture ?? CultureInfo.CurrentCulture, embeddedFontsFirst);
+
     /// <summary>The slides in their order, with their text bodies as the presentation reads now.</summary>
     public IReadOnlyList<DeckSlide> Slides =>
         [.. slides.Select((s, i) => new DeckSlide(s.Id, s.Part, hidden[i], [.. s.Bodies.Select(b => new DeckText(b.Shape, b.Cell, [.. b.Paragraphs]))]))];
@@ -595,18 +609,18 @@ public sealed partial class PresentationDocument : IEditableDocument
     public void Save(string target, string? password) => Save(target, new OpenDocumentSecurity { Password = password });
 
     /// <summary>
-    /// Saves the presentation as a file of the kind its name says, encrypted and signed: only files of OpenDocument are signed, not those
-    /// that are one XML document (.fodp, .fodg).
+    /// Saves the presentation as a file of the kind its name says, encrypted and signed: only files of OpenDocument are signed or encrypted
+    /// for the holders of OpenPGP keys, not those that are one XML document (.fodp, .fodg).
     /// </summary>
     /// <exception cref="NotSupportedException">The name says a kind of file that is not signed, or one the presentation cannot be saved as (see <see cref="Save(string, string?)"/>).</exception>
-    /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none.</exception>
+    /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none; or a recipient's key encrypts nothing, or is no longer good.</exception>
     public void Save(string target, OpenDocumentSecurity security)
     {
         target = Path.GetFullPath(target);
         var directory = Path.GetDirectoryName(target)!;
         Directory.CreateDirectory(directory);
         var temporary = Path.Combine(directory, $"~{Path.GetFileName(target)}.{Guid.NewGuid():N}.tmp");
-        var other = Odf.OdfWriter.Of(Path.GetExtension(target)) is { } kind ? Odf.OdfSigner.Secured(security, kind.Flat, password => Written(kind.Kind, kind.Template, kind.Flat, password))
+        var other = Odf.OdfWriter.Of(Path.GetExtension(target)) is { } kind ? Odf.OdfSigner.Secured(security, kind.Flat, (package.Foreign, package.Signed), password => Written(kind.Kind, kind.Template, kind.Flat, password))
             : string.IsNullOrEmpty(Odf.OdfSigner.Alone(security)) ? null : ToArray(PresentationFormat.OpenXml, security.Password);
         using (var stream = File.Create(temporary))
         {
@@ -639,11 +653,11 @@ public sealed partial class PresentationDocument : IEditableDocument
         }
     }
 
-    /// <summary>The presentation as the bytes of a file of a kind, encrypted and signed; only OpenDocument is signed.</summary>
-    /// <exception cref="NotSupportedException">A file of Office Open XML is to be signed.</exception>
-    /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none.</exception>
+    /// <summary>The presentation as the bytes of a file of a kind, encrypted and signed; only OpenDocument is signed or encrypted for the holders of OpenPGP keys.</summary>
+    /// <exception cref="NotSupportedException">A file of Office Open XML is to be signed, or encrypted for such ones.</exception>
+    /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none; or a recipient's key encrypts nothing, or is no longer good.</exception>
     public byte[] ToArray(PresentationFormat format, OpenDocumentSecurity security) =>
-        format is PresentationFormat.OpenDocument or PresentationFormat.OpenDocumentDrawing ? Odf.OdfSigner.Secured(security, false, password => ToArray(format, password)) : ToArray(format, Odf.OdfSigner.Alone(security));
+        format is PresentationFormat.OpenDocument or PresentationFormat.OpenDocumentDrawing ? Odf.OdfSigner.Secured(security, false, (package.Foreign, package.Signed), password => ToArray(format, password)) : ToArray(format, Odf.OdfSigner.Alone(security));
 
     /// <summary>The presentation as it reads now in OpenDocument.</summary>
     byte[] Written(Odf.OdfKind kind, bool template, bool flat, string? password)

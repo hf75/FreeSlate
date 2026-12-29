@@ -13,9 +13,10 @@ namespace XlsxCheck.Checks;
 /// <summary>
 /// The digital signatures of OpenDocument files: those LibreOffice makes and those the engine makes, what of a file they have to
 /// sign, what saving does to them, passwords, macros, and damaged and hostile ones. What is wanted here was measured with
-/// LibreOffice 26.8, which was asked about such files whether their signatures hold.
+/// LibreOffice 26.8, which was asked about such files whether their signatures hold. The other file has the OpenPGP keys, with which
+/// such files are signed and encrypted, too.
 /// </summary>
-public sealed class OdfSignatureSteps : SmallSteps
+public sealed partial class OdfSignatureSteps : SmallSteps
 {
     public override string Name => "odfsignatures";
 
@@ -39,6 +40,11 @@ public sealed class OdfSignatureSteps : SmallSteps
         Refusals();
         Names();
         Hostile();
+        Keys();
+        Uses();
+        Recipients(folder);
+        SignedWithKeys();
+        HostileKeys();
     }
 
     static byte[] Bytes(string text) => Encoding.UTF8.GetBytes(text);
@@ -260,7 +266,7 @@ public sealed class OdfSignatureSteps : SmallSteps
         }
 
         // Enciphered as a whole the file within is what was signed.
-        whole = OdfCrypto.Whole(OdfSigningKit.Sign(OdfSigningKit.Sign(Plain(macros: true), new OdfSigning { Signer = Ben, Macros = true }), new OdfSigning { Signer = Ann }), "application/vnd.oasis.opendocument.text", "1.3", "secret");
+        whole = OdfCrypto.Whole(OdfSigningKit.Sign(OdfSigningKit.Sign(Plain(macros: true), new OdfSigning { Signer = Ben, Macros = true }), new OdfSigning { Signer = Ann }), "application/vnd.oasis.opendocument.text", "1.3", OdfLock.Of("secret")!);
         Is("the whole enciphered", "Ann: Untrusted, Ben of the macros: Untrusted", Said(whole, "secret"));
         Refused<PasswordException>("the whole without the password", () => Read(whole));
         using (var document = WordDocument.Open(whole, "secret"))

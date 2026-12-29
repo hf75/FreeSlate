@@ -9,8 +9,15 @@ namespace FreeSlate.Opc;
 /// <summary>A password-protected document that cannot be opened: no password, a wrong one or an unsupported scheme.</summary>
 public sealed class PasswordException(string message, bool wrongPassword = false) : Exception(message)
 {
-    /// <summary>True when a password was given but does not open the document.</summary>
+    /// <summary>True when a password was given but does not open the document, or a key of OpenPGP it is not encrypted for.</summary>
     public bool WrongPassword { get; } = wrongPassword;
+
+    /// <summary>
+    /// The OpenPGP keys an OpenDocument file is encrypted for, where it takes one of them and no password (see
+    /// <see cref="WordDocument.OpenWithKey(byte[], OpenPgpKey, Fonts.FontLocator?, CultureInfo?, DateTime?, bool)"/>): their fingerprints or
+    /// shorter numbers, in hexadecimal digits; none where the file does not tell.
+    /// </summary>
+    public IReadOnlyList<string> Keys { get; init; } = [];
 }
 
 /// <summary>
