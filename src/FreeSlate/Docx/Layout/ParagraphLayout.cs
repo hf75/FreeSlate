@@ -2021,7 +2021,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     /// on its first line beside "x" leaves both columns as without the indents).</param>
     /// <param name="settings">The settings the paragraph is laid out under (see TextSettings).</param>
     public (double Min, double Max) Widths(ParagraphBlock paragraph, TextSettings settings, PageFields? fields = null, bool pictures = false, bool empty = true,
-        bool deleted = false)
+        bool cell = false)
     {
         if (pictures)
             Grow(paragraph.Content, settings, fields);
@@ -2029,7 +2029,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         this.settings = settings;
         try
         {
-            return Measured(paragraph, fields, pictures, empty, deleted);
+            return Measured(paragraph, fields, pictures, empty, cell);
         }
         finally
         {
@@ -2037,13 +2037,13 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         }
     }
 
-    (double Min, double Max) Measured(ParagraphBlock paragraph, PageFields? fields, bool pictures, bool empty, bool deleted)
+    (double Min, double Max) Measured(ParagraphBlock paragraph, PageFields? fields, bool pictures, bool empty, bool cell)
     {
         var format = paragraph.Format;
         displayWidth = double.MaxValue;
-        measuringDeleted = deleted;
+        measuringCell = cell;
         var (text, charStyles, labelLength, _) = Flatten(paragraph, fields);
-        measuringDeleted = false;
+        measuringCell = false;
         if (!empty && text.Length == 0)
             return (0, 0);
         var advances = Advances(text, charStyles, settings.CharacterExtra, settings.CharacterExtraEastAsian);
@@ -2154,8 +2154,11 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
 
     /// <summary>The paragraph's text with a style per character: tabs \t, line breaks \n, page breaks \f, column breaks \v.</summary>
     /// <returns>The text, a style per character and how many characters the list number and its suffix take.</returns>
-    /// <summary>Whether Flatten takes tracked deleted text too (see RunFormat.Deleted).</summary>
-    bool measuringDeleted;
+    /// <summary>
+    /// Whether Flatten makes the text the columns of a table that fits itself to its contents are measured with: with tracked deleted text
+    /// (see RunFormat.Deleted), fields of headers as they stand then (see FieldEvaluator.Fitted).
+    /// </summary>
+    bool measuringCell;
 
     /// <summary>
     /// The space after a list number (w:suff space) Word sets as wide as Arial's at the number's size, bold and italic
@@ -2212,7 +2215,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             int Source(int index) => source < 0 ? -1 : whole ? source : source + index;
             if (link != null)
                 links[text.Length] = (link, value.Length);
-            if (format.Vanish == true && !(measuringDeleted && format.Deleted))
+            if (format.Vanish == true && !(measuringCell && format.Deleted))
             {
                 // Hidden text is not printed (Word's PDF export leaves it out); its formatting change keeps its balloon.
                 if (format.Change is { } hiddenChange)
@@ -2366,7 +2369,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                 case TextInline t:
                     AddText(t.Text, format, t.Link);
                     break;
-                case FieldInline field when (fields?.Value(field) ?? Evaluator?.Value(field, fields?.On)) is { } value:
+                case FieldInline field when (fields?.Value(field) ?? (measuringCell && fields?.On is { } on ? Evaluator?.Fitted(field, on) : Evaluator?.Value(field, fields?.On))) is { } value:
                 {
                     // Word sets its error texts in bold where the field's text would not be bold, and regular where it
                     // would (measured with docx/local/fielderrors, -14, -12 in modes 15, 14 and 12; nref-miss-15; eb-15,
@@ -2510,7 +2513,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         // color of the run, its styles or the document defaults wins, paragraph or run shading gives auto's black).
         // Tracked deleted text counts where autofit tables measure their cells, as words of their own (see
         // RunFormat.Deleted).
-        if (measuringDeleted)
+        if (measuringCell)
         {
             foreach (var deleted in paragraph.Deleted ?? [])
                 AddText(text.Length > 0 ? " " + deleted.Text : deleted.Text, deleted.Format);

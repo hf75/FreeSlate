@@ -263,15 +263,28 @@ public sealed class FieldEvaluator
     /// The body paragraphs of a page whose header is laid out: while the layout in progress lays the page out, those
     /// of the same page of the last layout (a header's height decides where the page's text begins).
     /// </summary>
-    List<ParagraphBlock> ParagraphsOf(PageBox on)
+    List<ParagraphBlock> ParagraphsOf(PageBox on) => PageOf(on).Paragraphs;
+
+    PageBox PageOf(PageBox on)
     {
-        if (Current is { } current && !current.Contains(on) && on.Paragraphs.Count == 0)
+        if (Current is { } current && !current.Contains(on) && on.Paragraphs.Count == 0 && on.Beside.Count == 0)
         {
             if (pages.FirstOrDefault(p => p.Number == on.Number) is { } before)
-                return before.Paragraphs;
+                return before;
             guessed = true;
         }
-        return on.Paragraphs;
+        return on;
+    }
+
+    /// <summary>
+    /// The first or last of the paragraphs that begin on a page and match, by the order of the text: its own or one of tables and frames
+    /// (see Paginator.Begin).
+    /// </summary>
+    ParagraphBlock? Begun(PageBox page, Func<ParagraphBlock, bool> matches, bool last)
+    {
+        ParagraphBlock? In(List<ParagraphBlock> list) => last ? list.LastOrDefault(matches) : list.FirstOrDefault(matches);
+        var (own, beside) = (In(page.Paragraphs), In(page.Beside));
+        return own == null || beside == null ? own ?? beside : Order.GetValueOrDefault(own.Id) < Order.GetValueOrDefault(beside.Id) == last ? beside : own;
     }
 
     /// <summary>The pages before a page, the nearest first: of the layout in progress where it holds the page or is
@@ -460,6 +473,30 @@ public sealed class FieldEvaluator
         return boxes;
     }
 
+    /// <summary>
+    /// The names of the bookmarks that begin in a paragraph and in the text boxes that stand on its page with it: a PAGEREF of a caption
+    /// in a box names that page (measured with Word: boxes in the text and in a cell).
+    /// </summary>
+    internal static IEnumerable<string> BookmarksOf(ParagraphBlock paragraph)
+    {
+        foreach (var inline in paragraph.Content)
+        {
+            if (inline is BookmarkInline bookmark)
+                yield return bookmark.Name;
+            else if (inline is DrawingInline or AnchorInline)
+            {
+                foreach (var name in BoxesOf(inline).SelectMany(box => box).SelectMany(Of))
+                    yield return name;
+            }
+        }
+        static IEnumerable<string> Of(Block block) => block switch
+        {
+            ParagraphBlock paragraph => BookmarksOf(paragraph),
+            TableBlock table => table.Table.Rows.SelectMany(r => r.Cells).SelectMany(c => c.Blocks).SelectMany(Of),
+            _ => [],
+        };
+    }
+
     /// <summary>The fields of the body whose results came out otherwise in the last Update, and the paragraph each stands in.</summary>
     internal IReadOnlyList<FieldInline> Changed => changed;
     List<FieldInline> changed = [];
@@ -495,10 +532,13 @@ public sealed class FieldEvaluator
                 bookmarkPages.TryAdd(name, kept);
             if (pagedParagraphs.Count == 0)
                 continue;
-            foreach (var paragraph in page.Paragraphs)
+            foreach (var list in (ReadOnlySpan<List<ParagraphBlock>>)[page.Paragraphs, page.Beside])
             {
-                if (pagedParagraphs.Contains(paragraph.Id))
-                    paragraphPages.TryAdd(paragraph.Id, kept);
+                foreach (var paragraph in list)
+                {
+                    if (pagedParagraphs.Contains(paragraph.Id))
+                        paragraphPages.TryAdd(paragraph.Id, kept);
+                }
             }
         }
         changed = [.. before.Where(f => Value(f.Key, null) != f.Value).Select(f => f.Key)];
@@ -527,7 +567,31 @@ public sealed class FieldEvaluator
 
     /// <summary>A field's result, or null where it keeps the one Word saved; <paramref name="on"/> is the page of a header or footer.</summary>
     public string? Value(FieldInline field, PageBox? on) =>
-        Evaluated(field, on) is { } value && !(OfFirstBlocks && IsError(value)) ? Cased(value, field) : null;
+        fitting && Late(field) ? null : Evaluated(field, on) is { } value && !(OfFirstBlocks && IsError(value)) ? Cased(value, field) : null;
+
+    /// <summary>
+    /// A field's result as the columns of a table that fits itself to its contents are measured with it in a header or footer: Word fits
+    /// them before it works out what fields say of the document, its bookmarks and its records, which until then hold their saved results,
+    /// also as parts of an IF; page numbers, dates, formulas and headings count as they print (measured with Word on every kind saved
+    /// longer and shorter than it prints, in modes 12 and 15; docx/external/libreoffice/writerfilter-dmapper/field-char-height-header-toc).
+    /// </summary>
+    public string? Fitted(FieldInline field, PageBox on)
+    {
+        fitting = true;
+        try
+        {
+            return Value(field, on);
+        }
+        finally
+        {
+            fitting = false;
+        }
+    }
+
+    bool fitting;
+
+    bool Late(FieldInline field) => KindOf(field).Type is "REF" or "DOCPROPERTY" or "PRINTDATE" || FieldInline.IsTold(field.Instruction)
+        || KindOf(field).Type == "QUOTE" && !field.OfPages;
 
     /// <summary>A result as the \* switch of the field has its letters: Upper, Lower, FirstCap or Caps (the first of each word); Word's error texts stay.</summary>
     string Cased(string value, FieldInline field)
@@ -577,6 +641,11 @@ public sealed class FieldEvaluator
                 return NumberText.Format(pages.Count(p => p.SectionIndex == page.SectionIndex && !p.Blank), format);
             case "SECTION" when sections.TryGetValue(field, out var section):
                 return NumberText.Format(section + 1, format);
+            case "SECTION" when on != null:
+                return NumberText.Format(on.SectionIndex + 1, format);
+            // Sequences count in the body alone (measured with Word).
+            case "SEQ" when on != null && !sequences.ContainsKey(field):
+                return T("Error! Main Document Only.", "Fehler! Nur Hauptdokument");
             case "SEQ":
                 return sequences.GetValueOrDefault(field);
             case "PAGEREF" when words.Count > 1 && bookmarkPages.TryGetValue(words[1], out var target):
@@ -587,7 +656,7 @@ public sealed class FieldEvaluator
                     return number;
                 if (page != target)
                     return T($"on page {number}", $"Seite {number}");
-                return paragraph != null && Above(words[1], paragraph) ? T("above", "oben") : T("below", "unten");
+                return paragraph != null && Above(words[1], paragraph, field) ? T("above", "oben") : T("below", "unten");
             }
             // A header's or footer's is laid out before anything knows where the bookmark stands.
             case "PAGEREF" when on != null && pages.Count == 0 && words.Count > 1 && bookmarks.ContainsKey(words[1]):
@@ -725,11 +794,12 @@ public sealed class FieldEvaluator
             ? note.Format.VerticalAlign : null;
     }
 
-    /// <summary>Whether a bookmark stands in a paragraph before another.</summary>
-    bool Above(string bookmark, ParagraphBlock paragraph)
+    /// <summary>Whether a bookmark stands in a paragraph before a field's, or before the field in its own (measured with Word).</summary>
+    bool Above(string bookmark, ParagraphBlock paragraph, FieldInline field)
     {
         var at = Paragraphs.FindIndex(p => p.Content.OfType<BookmarkInline>().Any(b => b.Name == bookmark));
-        return at >= 0 && at < Order.GetValueOrDefault(paragraph.Id);
+        var own = Order.GetValueOrDefault(paragraph.Id);
+        return at >= 0 && (at < own || at == own && paragraph.Content.TakeWhile(i => !ReferenceEquals(i, field)).OfType<BookmarkInline>().Any(b => b.Name == bookmark));
     }
 
     /// <summary>
@@ -801,13 +871,12 @@ public sealed class FieldEvaluator
             // page break; the headers print "Einleitung" and all others plain; docx/local/tdh-g).
             if (field.Unmerged != null && on.Passed.Any(Matches))
                 Empty(field);
-            var here = ParagraphsOf(on).Where(Matches).ToList();
-            found = here.Count > 0 ? last ? here[^1] : here[0] : null;
+            found = Begun(PageOf(on), Matches, last);
             if (found == null)
             {
                 foreach (var page in Before(on))
                 {
-                    found = page.Paragraphs.LastOrDefault(Matches);
+                    found = Begun(page, Matches, last: true);
                     if (found != null)
                         break;
                 }
@@ -1005,30 +1074,63 @@ public sealed class FieldEvaluator
     }
 
     /// <summary>
-    /// Where Word's own date data differ from .NET's for a language: its AM and PM (none in most European languages,
-    /// upper case in all English ones), its short time and its short date (measured with docx/local/datelang); the
-    /// calendar is the Gregorian in all of them (ar-SA too).
+    /// Where Word's own date data, those of Windows, differ from .NET's, by culture ("de-CH") or language ("de"): AM and PM (none in most
+    /// European languages, upper case in English but in a few countries), the short time where it is not that of twelve hours, "h:mm" with
+    /// AM or PM after it (measured with docx/local/datelang and, in the afternoon, with TIME fields without a picture in 80 languages:
+    /// "4:56 PM", in German, French or Italian "4:56 "), the short date and the long time; null where they agree. The calendar is the
+    /// Gregorian in all of them (ar-SA too).
     /// </summary>
-    static readonly Dictionary<string, (string Am, string Pm, string? Time, string? Date)> WordDates = new(StringComparer.OrdinalIgnoreCase)
+    static readonly Dictionary<string, (string? Am, string? Pm, string? Time, string? Date, string? LongTime)> WordDates = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["en"] = ("AM", "PM", "h:mm tt", null),
-        ["de"] = ("", "", null, null),
-        ["fr"] = ("", "", null, null),
-        ["es"] = ("", "", null, null),
-        ["it"] = ("", "", null, null),
-        ["nl"] = ("", "", null, null),
-        ["ru"] = ("", "", null, null),
-        ["pt"] = ("", "", null, null),
-        ["sv"] = ("", "", "HH.mm", null),
-        ["pl"] = ("AM", "PM", "h:mm tt", null),
-        ["tr"] = ("ÖÖ", "ÖS", "h:mm tt", null),
-        ["el"] = ("πμ", "μμ", "h:mm tt", null),
-        ["ja"] = ("午前", "午後", "tth時mm分", null),
-        ["zh"] = ("上午", "下午", "H时mm分", null),
-        ["ko"] = ("오전", "오후", "tt h시 mm분", "yyyy-MM-dd"),
-        ["ar"] = ("ص", "م", "h:mm  tt", "dd/MM/yyyy"),
+        ["en"] = ("AM", "PM", null, null, null),
+        ["en-AU"] = ("AM", "PM", null, "d/MM/yyyy", null),
+        ["en-IE"] = ("am", "pm", null, null, null),
+        ["en-IN"] = ("AM", "PM", null, "dd-MM-yyyy", "HH:mm:ss"),
+        ["en-NZ"] = ("am", "pm", null, null, null),
+        ["en-ZA"] = ("am", "pm", null, null, null),
+        ["de"] = ("", "", null, null, null),
+        ["de-AT"] = ("AM", "PM", null, null, null),
+        ["de-CH"] = ("AM", "PM", null, null, null),
+        ["fr"] = ("", "", null, null, null),
+        ["fr-BE"] = ("", "", null, "dd-MM-yy", null),
+        ["fr-CA"] = ("", "", null, null, "HH:mm:ss"),
+        ["fr-CH"] = ("AM", "PM", null, null, null),
+        ["es"] = ("", "", null, null, null),
+        ["es-AR"] = (null, null, null, null, null),
+        ["es-CL"] = (null, null, null, null, null),
+        ["es-CO"] = (null, null, null, null, null),
+        ["es-ES"] = ("", "", null, "dd/MM/yyyy", null),
+        ["es-MX"] = ("a. m.", "p. m.", null, null, "hh:mm:ss tt"),
+        ["it"] = ("", "", null, null, null),
+        ["it-CH"] = ("AM", "PM", null, null, null),
+        ["nl"] = ("", "", null, null, null),
+        ["nl-NL"] = ("", "", null, "d-M-yyyy", null),
+        ["lb"] = ("", "", null, "dd.MM.yy", null),
+        ["da"] = ("", "", null, "dd-MM-yyyy", "HH:mm:ss"),
+        ["nn"] = ("f.m.", "e.m.", null, null, null),
+        ["sv"] = ("", "", "h.mm tt", null, null),
+        ["fi"] = (null, null, "h.mm tt", null, null),
+        ["lv"] = ("priekšp.", "pēcp.", null, null, null),
+        ["ru"] = ("", "", null, null, "H:mm:ss"),
+        ["uk"] = ("", "", null, null, "H:mm:ss"),
+        ["be"] = ("", "", null, "dd.MM.yy", null),
+        ["bg"] = ("", "", null, "d.M.yyyy 'г.'", "H:mm:ss"),
+        ["hr"] = ("", "", null, "d.M.yyyy.", "H:mm:ss"),
+        ["hy"] = ("", "", null, null, null),
+        ["sq"] = ("p.d.", "m.d.", null, null, null),
+        ["hu"] = (null, null, "tt h:mm", null, null),
+        ["pl"] = ("AM", "PM", null, null, null),
+        ["pt"] = ("", "", null, null, null),
+        ["tr"] = ("ÖÖ", "ÖS", null, null, null),
+        ["el"] = ("πμ", "μμ", null, null, "h:mm:ss tt"),
+        ["id"] = ("AM", "PM", "h.mm tt", null, null),
+        ["vi"] = (null, null, null, null, "h:mm:ss tt"),
+        ["ja"] = ("午前", "午後", "tth時m分", null, null),
+        ["zh"] = ("上午", "下午", "H时m分", null, null),
+        ["ko"] = ("오전", "오후", "tt h시 m분", "yyyy-MM-dd", null),
+        ["ar"] = ("ص", "م", "h:mm  tt", "dd/MM/yyyy", "hh:mm:ss  tt"),
         // With a plain quotation mark, not the gershayim; its AM by its PM.
-        ["he"] = ("לפנה\"צ", "אחה\"צ", "h:mm tt", "dd/MM/yyyy"),
+        ["he"] = ("לפנה\"צ", "אחה\"צ", null, "dd/MM/yyyy", null),
     };
 
     static readonly System.Collections.Concurrent.ConcurrentDictionary<string, CultureInfo?> languageCultures = new(StringComparer.OrdinalIgnoreCase);
@@ -1042,14 +1144,11 @@ public sealed class FieldEvaluator
             var format = culture.DateTimeFormat;
             if (format.Calendar is not GregorianCalendar)
                 format.Calendar = new GregorianCalendar();
-            if (WordDates.TryGetValue(culture.TwoLetterISOLanguageName, out var word))
-            {
-                (format.AMDesignator, format.PMDesignator) = (word.Am, word.Pm);
-                if (word.Time != null)
-                    format.ShortTimePattern = word.Time;
-                if (word.Date != null)
-                    format.ShortDatePattern = word.Date;
-            }
+            if (!WordDates.TryGetValue(culture.Name, out var word))
+                WordDates.TryGetValue(culture.TwoLetterISOLanguageName, out word);
+            (format.AMDesignator, format.PMDesignator) = (word.Am ?? format.AMDesignator, word.Pm ?? format.PMDesignator);
+            (format.ShortTimePattern, format.LongTimePattern) = (word.Time ?? "h:mm tt", word.LongTime ?? format.LongTimePattern);
+            format.ShortDatePattern = word.Date ?? format.ShortDatePattern;
             return CultureInfo.ReadOnly(culture);
         }
         catch (CultureNotFoundException)
@@ -1067,7 +1166,7 @@ public sealed class FieldEvaluator
     /// </summary>
     string Date(FieldInline field, List<string> words)
     {
-        var culture = LanguageCulture(field.Format.Language) ?? context.Culture;
+        var culture = LanguageCulture(field.Format.Language) ?? LanguageCulture(context.Culture.Name) ?? context.Culture;
         // SAVEDATE too shows the time Word prints the document, whatever its properties say (measured with
         // docx/local/svd-core, svd-none: saved 2020-01-02 or without core properties, both print the export time, a
         // CREATEDATE its result, locked fields theirs; docx/external/libreoffice/extras-ooxmlexport/
@@ -1084,17 +1183,46 @@ public sealed class FieldEvaluator
             : field.Type == "TIME" ? culture.DateTimeFormat.ShortTimePattern
             : dated ? culture.DateTimeFormat.ShortDatePattern + " " + culture.DateTimeFormat.LongTimePattern
             : culture.DateTimeFormat.ShortDatePattern;
-        return Dated(time, picture, culture);
+        // The cultures say "tt" for what a picture calls AM/PM.
+        return Dated(time, at >= 0 && at + 1 < words.Count ? picture : picture.Replace("tt", "am/pm", StringComparison.Ordinal), culture);
     }
 
-    /// <summary>A time in a picture as Word's fields have them ("dd.MM.yyyy HH:mm").</summary>
+    /// <summary>
+    /// A time in a picture as Word's fields have them ("dd.MM.yyyy HH:mm"): D, Y and S say what d, y and s do; a letter alone is a number
+    /// without a zero before it, a year of two digits; one repeated more often than it has forms begins anew ("ddddd" prints "Tuesday29");
+    /// letters without a meaning print as they are (measured with Word on 50 pictures).
+    /// </summary>
     internal static string Dated(DateTime time, string picture, CultureInfo culture)
     {
         var sb = new StringBuilder();
         var quoted = false;
+        // The part that ends before the place in the picture: a further one of its letter stands apart from it by an empty text.
+        var before = '\0';
         for (var i = 0; i < picture.Length; i++)
         {
             var c = picture[i];
+            var (letter, most) = quoted ? default : c switch
+            {
+                'd' or 'D' => ('d', 4),
+                'M' => ('M', 4),
+                'y' or 'Y' => ('y', 4),
+                'h' or 'H' => (c, 2),
+                'm' => ('m', 2),
+                's' or 'S' => ('s', 2),
+                _ => default((char Letter, int Most)),
+            };
+            if (letter != 0)
+            {
+                var count = 1;
+                while (count < most && i + 1 < picture.Length && (picture[i + 1] == c || letter is 'd' or 'y' or 's' && char.ToLowerInvariant(picture[i + 1]) == letter))
+                    (count, i) = (count + 1, i + 1);
+                if (before == letter)
+                    sb.Append("''");
+                sb.Append(letter, letter == 'y' && count == 1 ? 2 : count);
+                before = letter;
+                continue;
+            }
+            before = '\0';
             if (c == '\'')
             {
                 quoted = !quoted;
@@ -1116,14 +1244,19 @@ public sealed class FieldEvaluator
                     sb.Append('\\').Append(picture[++i]);
                 continue;
             }
-            // Separators stay as written, not the culture's.
-            if (!quoted && c is '/' or ':' or '%')
+            // Separators stay as written, not the culture's, and so do letters .NET alone gives a meaning.
+            if (!quoted && (c is '/' or ':' or '%' || char.IsAsciiLetter(c)))
             {
                 sb.Append('\\').Append(c);
                 continue;
             }
             sb.Append(c);
         }
+        if (sb.Length == 0)
+            return "";
+        // A picture of one letter names a whole format of .NET's.
+        if (sb.Length == 1)
+            sb.Insert(0, '%');
         try
         {
             return time.ToString(sb.ToString(), culture);

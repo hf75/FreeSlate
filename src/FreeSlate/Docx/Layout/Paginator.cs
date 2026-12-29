@@ -112,6 +112,9 @@ public sealed class PageBox
     /// <summary>The body's paragraphs that begin on the page, in their order (for STYLEREF and PAGEREF).</summary>
     public List<ParagraphBlock> Paragraphs { get; } = [];
 
+    /// <summary>The paragraphs of the body's tables and frames that begin on the page (see Paginator.Begin).</summary>
+    internal List<ParagraphBlock> Beside { get; } = [];
+
     /// <summary>
     /// Empty paragraphs ending a section that the page began with before the next section took it (see Place), which
     /// a header's STYLEREF met on the way (FieldEvaluator).
@@ -247,6 +250,7 @@ public sealed class PageBox
             Header = Header, Footer = Footer, Blank = Blank, Chapter = Chapter, BodyTop = BodyTop, BodyBottom = BodyBottom,
         };
         facts.Paragraphs.AddRange(Paragraphs);
+        facts.Beside.AddRange(Beside);
         return facts;
     }
 
@@ -261,6 +265,7 @@ public sealed class PageBox
         };
         copy.Footnotes.AddRange(Footnotes);
         copy.Paragraphs.AddRange(Paragraphs);
+        copy.Beside.AddRange(Beside);
         copy.Passed.AddRange(Passed);
         copy.Lines.AddRange(Lines);
         copy.ColumnLines.AddRange(ColumnLines);
@@ -922,8 +927,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // Where the part on the page began among the page's lines, fills, strokes and drawings, which move with it where
         // it moves off a drawing of the footer (see Close).
         var partFrom = PartFrom();
-        (int Lines, int Shading, int Borders, int Strokes, int Drawings, int Rows) PartFrom() =>
-            (page!.Lines.Count, page.Shading.Count, page.Borders.Count, page.Strokes.Count, page.Drawings.Count, page.TableRows.Count);
+        (int Lines, int Shading, int Borders, int Strokes, int Drawings, int Rows, int Bookmarks) PartFrom() =>
+            (page!.Lines.Count, page.Shading.Count, page.Borders.Count, page.Strokes.Count, page.Drawings.Count, page.TableRows.Count, page.Bookmarks.Count);
         var onPage = 0;
         RowBox? last = null;
         var headers = box.Rows.TakeWhile(r => r.Header).ToList();
@@ -938,6 +943,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             if (row.Place is { } place)
                 page.TableRows.Add(new PlacedRow(blocks[index].Id, place.Row, [.. place.Lines.Select(l => x - box.Left + l)], rowTop, row.Height, place.Extra, repeated,
                     place.Uprights, place.Over, place.Under));
+            if (!repeated)
+                Begin(page, count);
             // The table's lines stay where it stands when a table after it moves the text below itself (see Lower).
             for (var k = count; k < page.Lines.Count; k++)
                 frameLines.Add(page.Lines[k]);
@@ -988,6 +995,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     page.Drawings[k] = page.Drawings[k] with { Y = page.Drawings[k].Y - lift };
                 for (var k = partFrom.Rows; k < page.TableRows.Count; k++)
                     page.TableRows[k] = page.TableRows[k] with { Top = page.TableRows[k].Top - lift };
+                for (var k = partFrom.Bookmarks; k < page.Bookmarks.Count; k++)
+                    page.Bookmarks[k] = page.Bookmarks[k] with { Y = page.Bookmarks[k].Y - lift };
                 rowTop -= lift;
                 partTop -= lift;
             }
@@ -1355,6 +1364,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 };
                 page.Lines.Add(placed);
                 frameLines.Add(placed);
+                Begin(page, page.Lines.Count - 1);
                 lineTop += line.Height;
             }
         }
@@ -4139,7 +4149,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
 
     readonly Dictionary<(string, double), NoteBox> noteBoxes = [];
 
-    /// <summary>Which notes hold fields that show the page they stand on: those are laid out for every page they come to.</summary>
+    /// <summary>Which notes hold fields that show the page they stand on, or their section, or none of the text's sequences: those are laid out for every page they come to.</summary>
     readonly Dictionary<string, bool> pagedNotes = new(StringComparer.Ordinal);
 
     bool Paged(string id) => pagedNotes.TryGetValue(id, out var paged) ? paged : pagedNotes[id] = footnotes?.GetValueOrDefault(id)?.Any(b => Counts(b, pages: false)) == true;
@@ -4152,7 +4162,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         _ => false,
     };
 
-    static bool Of(FieldInline field, bool pages) => field.Type is "NUMPAGES" or "SECTIONPAGES" || !pages && field.Type == "PAGE" || field.Nested?.Any(n => Of(n.Field, pages)) == true;
+    static bool Of(FieldInline field, bool pages) => field.Type is "NUMPAGES" or "SECTIONPAGES" || !pages && field.Type is "PAGE" or "SECTION" or "SEQ" || field.Nested?.Any(n => Of(n.Field, pages)) == true;
 
     static readonly XNamespace W15 = "http://schemas.microsoft.com/office/word/2012/wordml";
 
@@ -4894,7 +4904,11 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         }
         // Lines merged down past the last row stand below it.
         if (mergedDown.Count > 0)
-            TableLayout.Draw(new RowBox().With(mergedDown), 0, left, y, page!.Lines, page.Shading, page.Borders, page.Strokes);
+        {
+            var from = page!.Lines.Count;
+            TableLayout.Draw(new RowBox().With(mergedDown), 0, left, y, page.Lines, page.Shading, page.Borders, page.Strokes);
+            Begin(page, from);
+        }
         mergedDown.Clear();
         // A table that another table follows directly continues in it: Word joins them, one line between (measured
         // with docx/local/tbl-geom); a floating table after it or before it joins nothing (docx/external/libreoffice/
@@ -5593,7 +5607,10 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             }
         }
         var anchors = new List<CellAnchor>();
-        TableLayout.Draw(row, row.Height, left, y, page!.Lines, page.Shading, page.Borders, page.Strokes, anchors);
+        var from = page!.Lines.Count;
+        TableLayout.Draw(row, row.Height, left, y, page.Lines, page.Shading, page.Borders, page.Strokes, anchors);
+        if (!repeated)
+            Begin(page, from);
         if (row.Place is { } place)
             page.TableRows.Add(new PlacedRow(table, place.Row, [.. place.Lines.Select(x => left + x)], y, row.Height, place.Extra, repeated, place.Uprights, place.Over, place.Under));
         foreach (var anchor in anchors)
@@ -5602,6 +5619,25 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         columnEmpty = false;
         sectionShown = true;
         breakPage = false;
+    }
+
+    /// <summary>
+    /// A page takes in the paragraphs of tables and frames that begin in its lines from one on: fields read which page they stand on
+    /// and headers' STYLEREF their text as of the body's other paragraphs, and their bookmarks are the page's (measured with Word on
+    /// fields saved with wrong results: PAGE and SECTIONPAGES in cells, PAGEREF of bookmarks in cells and nested tables, a header
+    /// naming the headings in cells; a head row repeated on later pages keeps the number of its first).
+    /// </summary>
+    static void Begin(PageBox page, int from)
+    {
+        for (var k = from; k < page.Lines.Count; k++)
+        {
+            var placed = page.Lines[k];
+            if (placed.Line is not { First: true, Paragraph: { } paragraph })
+                continue;
+            page.Beside.Add(paragraph);
+            foreach (var name in FieldEvaluator.BookmarksOf(paragraph))
+                page.Bookmarks.Add((name, placed.Left, placed.Top));
+        }
     }
 
     /// <summary>Lines of cells merged down below the table row placed last, for the next (RowBox.Overflow).</summary>
@@ -6550,10 +6586,10 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             var divisionTop = boxPage != page ? page!.BodyTop : divisionTops[d];
             divisionFrame.Draw(page!, left, width, format, divisionTop, y, top: opens || boxPage != page, bottom: closes, between: null);
         }
-        foreach (var bookmark in paragraph.Content.OfType<BookmarkInline>())
+        foreach (var name in FieldEvaluator.BookmarksOf(paragraph))
         {
             var (bookmarkPage, bookmarkTop, bookmarkLeft, _) = paragraphStart?.Part ?? new ParagraphPart(page!, y, left, width);
-            bookmarkPage.Bookmarks.Add((bookmark.Name, bookmarkLeft, bookmarkTop));
+            bookmarkPage.Bookmarks.Add((name, bookmarkLeft, bookmarkTop));
         }
         // Floating drawings anchored in the paragraph, placed relative to its page, column, paragraph or line.
         foreach (var anchor in paragraph.Content.OfType<AnchorInline>())

@@ -47,10 +47,14 @@ public sealed class WordFieldSteps : SmallSteps
             const string types = "application/vnd.openxmlformats-officedocument.wordprocessingml.", relations = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
             Part("[Content_Types].xml", "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>"
                 + "<Default Extension=\"xml\" ContentType=\"application/xml\"/>" + $"<Override PartName=\"/word/document.xml\" ContentType=\"{types}document.main+xml\"/><Override PartName=\"/word/header1.xml\" ContentType=\"{types}header+xml\"/>"
+                + $"<Override PartName=\"/word/styles.xml\" ContentType=\"{types}styles+xml\"/>"
                 + "<Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/></Types>");
             Part("_rels/.rels", "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" + $"<Relationship Id=\"rId1\" Type=\"{relations}officeDocument\" Target=\"word/document.xml\"/>"
                 + "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\"/></Relationships>");
-            Part("word/_rels/document.xml.rels", "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" + $"<Relationship Id=\"rId1\" Type=\"{relations}header\" Target=\"header1.xml\"/></Relationships>");
+            Part("word/_rels/document.xml.rels", "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" + $"<Relationship Id=\"rId1\" Type=\"{relations}header\" Target=\"header1.xml\"/>"
+                + $"<Relationship Id=\"rId2\" Type=\"{relations}styles\" Target=\"styles.xml\"/></Relationships>");
+            Part("word/styles.xml", $"<w:styles {W}><w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/></w:style><w:style w:type=\"paragraph\" w:styleId=\"Heading1\"><w:name w:val=\"heading 1\"/>"
+                + "<w:basedOn w:val=\"Normal\"/><w:pPr><w:outlineLvl w:val=\"0\"/></w:pPr></w:style></w:styles>");
             Part("docProps/core.xml", $"<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">{says}</cp:coreProperties>");
             Part("word/header1.xml", $"<w:hdr {W}>{header}</w:hdr>");
             Part("word/document.xml", $"<w:document {W}><w:body>{Paragraph("<w:bookmarkStart w:id=\"1\" w:name=\"bm\"/>", Text("marked text"), "<w:bookmarkEnd w:id=\"1\"/>")}{body}<w:sectPr><w:headerReference w:type=\"default\" r:id=\"rId1\"/>"
@@ -59,15 +63,35 @@ public sealed class WordFieldSteps : SmallSteps
         return file.ToArray();
     }
 
-    /// <summary>The lines of a document's only page that begin with a word and a colon, without these.</summary>
-    static string Lines(string folder, string word, string body, string header, string says)
+    static IEnumerable<T> All<T>(IEnumerable<SceneItem> items) where T : SceneItem => items.SelectMany(i => i is IHoldsItems holder ? All<T>(holder.Items) : i is T one ? [one] : []);
+
+    static List<PageScene> Pages(string folder, string body, string header, string says, DateTime? when = null)
     {
         var path = Path.Combine(folder, "fields.docx");
         File.WriteAllBytes(path, Document(body, header, says));
-        static IEnumerable<TextItem> All(IEnumerable<SceneItem> items) => items.SelectMany(i => i is IHoldsItems holder ? All(holder.Items) : i is TextItem text ? [text] : []);
-        return string.Join('|', DocxConverter.ToScenes(path, culture: CultureInfo.GetCultureInfo("de-DE"), printed: When).SelectMany(s => All(s.Items)).GroupBy(t => Math.Round(t.Y)).OrderBy(g => g.Key)
-            .Select(g => string.Concat(g.OrderBy(t => t.X).Select(t => t.Text)).Trim()).Where(l => l.StartsWith(word + ":", StringComparison.Ordinal)).Select(l => l[(word.Length + 1)..].Trim()));
+        return [.. DocxConverter.ToScenes(path, culture: CultureInfo.GetCultureInfo("de-DE"), printed: when ?? When)];
     }
+
+    /// <summary>The lines of a document's pages that begin with a word and a colon, without these.</summary>
+    static string Lines(string folder, string word, string body, string header, string says, DateTime? when = null) =>
+        string.Join('|', Pages(folder, body, header, says, when).SelectMany(page => All<TextItem>(page.Items).GroupBy(t => Math.Round(t.Y)).OrderBy(g => g.Key))
+            .Select(g => string.Concat(g.OrderBy(t => t.X).Select(t => t.Text)).Trim()).Where(l => l.StartsWith(word + ":", StringComparison.Ordinal)).Select(l => l[(word.Length + 1)..].Trim()));
+
+    /// <summary>A table of one row that fits itself to its cells.</summary>
+    static string Fitting(params string[] cells) => "<w:tbl><w:tblPr><w:tblW w:w=\"0\" w:type=\"auto\"/></w:tblPr><w:tblGrid>" + string.Concat(cells.Select(_ => "<w:gridCol w:w=\"900\"/>")) + "</w:tblGrid><w:tr>"
+        + string.Concat(cells.Select(c => $"<w:tc><w:tcPr><w:tcW w:w=\"0\" w:type=\"auto\"/></w:tcPr>{Paragraph(c)}</w:tc>")) + "</w:tr></w:tbl>" + Paragraph();
+
+    /// <summary>A table of one column with a row for each content of cells.</summary>
+    static string Table(params string[] cells) => "<w:tbl><w:tblPr><w:tblW w:w=\"9000\" w:type=\"dxa\"/><w:tblLayout w:type=\"fixed\"/></w:tblPr><w:tblGrid><w:gridCol w:w=\"9000\"/></w:tblGrid>"
+        + string.Concat(cells.Select(c => $"<w:tr><w:tc><w:tcPr><w:tcW w:w=\"9000\" w:type=\"dxa\"/></w:tcPr>{c}</w:tc></w:tr>")) + "</w:tbl>";
+
+    static string Marked(string name, string text) => $"<w:bookmarkStart w:id=\"{name.Length + 10}\" w:name=\"{name}\"/>{Text(text)}<w:bookmarkEnd w:id=\"{name.Length + 10}\"/>";
+
+    /// <summary>A text box in the line.</summary>
+    static string Box(string content) => "<w:r><w:drawing><wp:inline xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\"><wp:extent cx=\"4000000\" cy=\"600000\"/>"
+        + "<wp:docPr id=\"9\" name=\"box\"/><a:graphic xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><a:graphicData uri=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\">"
+        + "<wps:wsp xmlns:wps=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\"><wps:cNvSpPr txBox=\"1\"/><wps:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"4000000\" cy=\"600000\"/></a:xfrm>"
+        + $"<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></wps:spPr><wps:txbx><w:txbxContent>{content}</w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>";
 
     public override void Run(string folder)
     {
@@ -87,5 +111,34 @@ public sealed class WordFieldSteps : SmallSteps
         static string Form(string type, string format) => $"<w:ffData><w:name w:val=\"Text1\"/><w:enabled/><w:calcOnExit w:val=\"0\"/><w:textInput><w:type w:val=\"{type}\"/><w:format w:val=\"{format}\"/></w:textInput></w:ffData>";
         Is("Form fields of the current date and time show them", "29-12-26|10:20:30", Lines(folder, "h", Paragraph(Text("h: "), Field(" FORMTEXT {DATE \\@ \"d-MM-yy\"|1-10-18}", "1-10-18", Form("currentDate", "d-MM-yy")))
             + Paragraph(Text("h: "), Field(" FORMTEXT {TIME \\@ \"HH:mm:ss\"|05:19:27}", "05:19:27", Form("currentTime", "HH:mm:ss"))), "", says));
+        // Pages: the first refers to what stands in cells and boxes of the others.
+        const string next = "<w:r><w:br w:type=\"page\"/></w:r>", heading = "<w:pPr><w:pStyle w:val=\"Heading1\"/></w:pPr>";
+        string Row(string code) => Paragraph(Text("h: "), Field($" {code} "), Text(" ."));
+        var pages = Row("PAGEREF cell") + Row("PAGEREF deeper") + Row("PAGEREF boxed") + Row("PAGEREF cell \\p") + Table(Row("PAGE") + Row("SECTIONPAGES") + Row("PAGEREF cell \\p")) + Paragraph(next)
+            + Table(Paragraph(Marked("cell", "a mark")) + Row("PAGE") + Row("PAGEREF cell \\p"), Table(Paragraph(Marked("deeper", "a mark")) + Row("PAGE")) + Paragraph()) + Paragraph(next)
+            + Paragraph(Box(Paragraph(Marked("boxed", "Figure 1")))) + Paragraph(Text("end"));
+        Is("Page numbers in cells and those of marks in cells and boxes are those of the pages they stand on", "2 .|2 .|3 .|Seite 2 .|1 .|3 .|Seite 2 .|2 .|oben .|2 .", Lines(folder, "h", pages, "", ""));
+        var rows = Table([Paragraph(Text("h: head "), Field(" PAGE ")), .. Enumerable.Range(0, 100).Select(_ => Paragraph(Text("h: "), Field(" PAGE ")))]);
+        Is("A table over several pages names each of them, a head row repeated the first", "head 1|1|2|3|4", string.Join('|', Lines(folder, "h", rows[..rows.IndexOf("<w:tc>", StringComparison.Ordinal)] + "<w:trPr><w:tblHeader/></w:trPr>"
+            + rows[rows.IndexOf("<w:tc>", StringComparison.Ordinal)..], "", "").Split('|').Distinct()));
+        Is("Links find what stands in cells and boxes", "2 3 3", string.Join(' ', new[] { "cell", "deeper", "boxed" }.Select(name => Pages(folder, Table(Paragraph(Text("x"))) + Paragraph(next) + Table(Paragraph(Marked("cell", "a"))) + Paragraph(next)
+            + Table(Table(Paragraph(Marked("deeper", "b"))) + Paragraph(Box(Paragraph(Marked("boxed", "c"))))) + Paragraph(), "", "").FindIndex(p => All<BookmarkItem>(p.Items).Any(b => b.Name == name)) + 1)));
+        Is("Headers name the headings in cells and their section", "One|Two|Two|Three|1|1|1|1", string.Join('|', new[] { "STYLEREF 1", "SECTION" }.Select(code => Lines(folder, "h", Table(Paragraph(heading, Text("One"))) + Paragraph(next) + Paragraph(heading, Text("Two")) + Paragraph(next) + Paragraph(next)
+            + Table(Paragraph(Text("x")), Paragraph(heading, Text("Three"))), Paragraph(Text("h: "), Field($" {code} ")), ""))));
+        // The columns of a table that fits itself: where the second begins, from the first's text.
+        static string Second(List<PageScene> scenes) => string.Join(' ', All<TextItem>(scenes[0].Items).Where(t => t.Text.StartsWith("second", StringComparison.Ordinal)).OrderBy(t => t.Y).Select(t => Math.Round(t.X)));
+        const string longer = "a very long saved result";
+        string[] late = ["TITLE", "MERGEFIELD s", "REF bm", "DOCPROPERTY Title", "QUOTE \"w\"", "PRINTDATE \\@ \"dd\""], soon = ["PAGE", "NUMPAGES", "SECTION", "DATE \\@ \"d\"", "= 1 + 1", "IF 1 = 1 \"y\" \"n\"", "QUOTE {PAGE|7}"];
+        string Columns(string header) => Second(Pages(folder, "", header, says));
+        string Cells(IEnumerable<string> codes, string saved) => string.Concat(codes.Select(c => Fitting(Field($" {c} ", saved), Text("second"))));
+        Is("The columns of a header's table hold what fields told as saved, and page numbers, dates and formulas as they print", "True True",
+            $"{Columns(Cells(late, longer)) == Columns(string.Concat(late.Select(_ => Fitting(Text(longer), Text("second")))))} {Columns(Cells(soon, longer)) == Columns(Cells(soon, "1"))}");
+        // A day alone, a year of two digits, capitals, further letters; in German no AM or PM.
+        string[] pictures = ["d", "M", "h", "H", "m", "s", "y", "D", "YYYY", "DD.MM.YYYY", "ddddd", "hhh", "MMMMM", "d. t", "d/M", "HH:mm 'Uhr'", "h:mm am/pm"];
+        Is("Dates and times in every picture", "29|12|10|10|20|30|26|29|2026|29.12.2026|Dienstag29|1010|Dezember12|29. t|29/12|10:20 Uhr|10:20", Lines(folder, "h", string.Concat(pictures.Select(p => Paragraph(Text("h: "), Field($" DATE \\@ \"{p}\" ")))), "", ""));
+        var afternoon = new DateTime(2026, 12, 29, 16, 6, 5);
+        string Times(string code) => Lines(folder, "h", string.Concat(new[] { "de-DE", "en-US", "en-IE", "de-CH", "sv-SE", "fi-FI", "hu-HU", "da-DK", "ja-JP" }.Select(language => Paragraph(Text("h: "), Field(code)
+            .Replace("<w:r>", $"<w:r><w:rPr><w:lang w:val=\"{language}\"/></w:rPr>", StringComparison.Ordinal)))), "", "", afternoon);
+        Is("Times without a picture are of twelve hours in every language", "4:06|4:06 PM|4:06 pm|4:06 PM|4.06|4.06 ip.|du. 4:06|4:06|午後4時6分", Times(" TIME "));
     }
 }
