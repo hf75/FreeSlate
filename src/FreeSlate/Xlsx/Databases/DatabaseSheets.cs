@@ -263,12 +263,12 @@ static partial class DatabaseSheets
         }
     }
 
-    /// <summary>The number format the values of a column have by their type; null for the usual one.</summary>
+    /// <summary>The number format the values of a column have by their type, in the words the styles of a workbook keep it in; null for the usual one.</summary>
     public static string? Format(DatabaseColumn column, Culture culture) => column.Type switch
     {
         DatabaseType.Date => SourceCells.Format(SourceType.Date, culture),
         DatabaseType.Moment => SourceCells.Format(SourceType.DateTime, culture),
-        DatabaseType.Time => SourceCells.Format(SourceType.Time, culture),
+        DatabaseType.Time => NumberFormat.Filed(SourceCells.Format(SourceType.Time, culture)!),
         DatabaseType.Decimal when column.Digits is > 0 and <= 30 => "0." + new string('0', column.Digits),
         _ => null,
     };
