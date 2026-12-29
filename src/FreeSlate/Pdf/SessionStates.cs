@@ -47,7 +47,9 @@ namespace FreeSlate.Pdf
             for (int i = 0; i < added.Length; i++)
                 if (later.index.TryGetValue(plan.First+i,out var place) && place.Offset >= 0) added[i] = later.Resolve(new Reference(plan.First+i,place.Generation));
             var numbers = new int[added.Length];
-            var todo = new Stack<object?>(plan.Redefined.Values.Concat(plan.Reused.Values));
+            // 7.5.5. The document can have got properties for the first time. Only the end of the file knows where they are.
+            Reference? info = later.InfoEntry is Reference named && named.Id >= plan.First ? named : null;
+            var todo = new Stack<object?>(plan.Redefined.Values.Concat(plan.Reused.Values).Append(info));
             while (todo.TryPop(out var value))
                 switch (value)
                 {
@@ -59,12 +61,17 @@ namespace FreeSlate.Pdf
                 }
             int number = plan.First;
             for (int i = 0; i < added.Length; i++) numbers[i] = numbers[i] == 0 ? 0 : number++;
-            if (number == plan.First+added.Length) foreach (var value in added) plan.Add(value);
+            if (number == plan.First+added.Length)
+            {
+                foreach (var value in added) plan.Add(value);
+                plan.NewInfo = info;
+            }
             else
             {
                 for (int i = 0; i < added.Length; i++) if (numbers[i] != 0) plan.Add(Moved(added[i]));
                 foreach (var (r,value) in plan.Redefined.ToArray()) plan.Redefined[r] = Moved(value);
                 foreach (var (r,value) in plan.Reused.ToArray()) plan.Reused[r] = (Dict)Moved(value)!;
+                plan.NewInfo = Moved(info) as Reference?;
             }
             return plan;
 
@@ -147,11 +154,12 @@ namespace FreeSlate
             using var start = Next(before.ToArray());
             var plan = start.file.Difference(file);
             if (plan.Empty) return before.ToArray();
-            // Signed permissions cover the form and the annotations, never the dates of the document.
-            bool dated = !start.ProtectedHistory;
             var utc = DateTime.UtcNow;
-            var packet = dated ? start.Dates(plan,utc) : null;
-            byte[] update = start.file.RevisionUpdate(utc,packet,plan,touchInfo:dated,token:token);
+            // Signed permissions cover the form and the annotations, never the dates of the document. They belong to the properties
+            // as the steps have left them.
+            using var dated = !start.ProtectedHistory && Dated(utc) is { Empty:false } dates ? Next(Appended(dates,token)) : null;
+            if (dated != null) plan = start.file.Difference(dated.file);
+            byte[] update = start.file.RevisionUpdate(utc,null,plan,touchInfo:!start.ProtectedHistory,token:token);
             var bytes = new byte[checked(before.Length+update.Length)];
             before.Span.CopyTo(bytes);
             update.CopyTo(bytes,before.Length);
@@ -168,21 +176,16 @@ namespace FreeSlate
         /// <summary>The document as a complete new file. If it has been changed, its date of change is now.</summary>
         internal byte[] Rewritten(PdfSaveOptions options,bool changed,CancellationToken token)
         {
-            if (!changed) return FullCopy(options,null,token);
+            return FullCopy(options,changed ? Dated(DateTime.UtcNow) : null,token);
+        }
+
+        // What says when the document has been changed.
+        ObjectPlan Dated(DateTime utc)
+        {
             var plan = file.CreateWholePlan();
-            var objects = new PdfFile.PlannedObjects(file,plan);
-            var utc = DateTime.UtcNow;
             if (file.Info is { Number:not null } info) plan.Patch(info)["ModDate"] = InfoStamp(utc);
-            if (Dates(plan,utc) is { } packet && file.Dictionary(file.Catalog.Get("Metadata")) is { Number:not null,Stream:not null } metadata)
-            {
-                var patch = plan.Patch(metadata);
-                patch.Stream = packet;
-                string? filter = metadata.ExplicitCryptFilter ?? (metadata.ClearMetadata && file.NewMetadataClear ? "Identity" : null);
-                patch["Filter"] = filter == null ? null : "Crypt";
-                patch["DecodeParms"] = filter == null ? null : new Dict { ["Name"] = filter };
-                patch["DL"] = null;
-            }
-            return FullCopy(options,plan,token);
+            if (Dates(plan,utc) is { } packet) StorePacket(plan,packet);
+            return plan;
         }
 
         // The same content in new bytes, with a correct directory and without a history.

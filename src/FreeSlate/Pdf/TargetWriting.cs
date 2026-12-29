@@ -136,6 +136,7 @@ public sealed partial class PdfDocument
     {
         if (view == null || view.Page < 1 || view.Page > PageCount) throw new ArgumentException("Expected a target on a page of the document.",nameof(view));
         var page = Page(view.Page);
+        if (page.Xfa != null) throw new NotSupportedException("Nothing can lead to the pages of a dynamic form.");
         var m = page.Transform;
         bool swap = page.Rotation is 90 or 270;
         static double Fine(double value) => Math.Round(value,4) is var n && n == 0 ? 0 : n;

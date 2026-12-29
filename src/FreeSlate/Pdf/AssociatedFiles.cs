@@ -41,8 +41,9 @@ public sealed record PdfAssociatedFile(string Name, string Description, string R
 
 public sealed partial class PdfDocument
 {
-    sealed class FileEntry(string name, string description, string relationship, string fileSystem)
+    sealed class FileEntry(Dict spec, string name, string description, string relationship, string fileSystem)
     {
+        public readonly Dict Spec = spec;
         public readonly string Name = name, Description = description, Relationship = relationship, FileSystem = fileSystem;
         public readonly List<int> Indices = [];
         public readonly List<string> TreeNames = [];
@@ -58,6 +59,7 @@ public sealed partial class PdfDocument
         public readonly List<PdfAssociatedFile> Associated = [];
         public readonly Dictionary<Dict,FileEntry> FromAnnotation = [];
         public readonly List<(byte[] Key, Dict Spec, FileEntry Entry)> Members = [];
+        public readonly List<FileEntry> Entries = [];
     }
 
     EmbeddedInventory? embeddedInventory;
@@ -71,6 +73,8 @@ public sealed partial class PdfDocument
     }
 
     public IReadOnlyList<PdfAttachment> Attachments => Inventory.Attachments;
+    internal PdfAttachment AttachmentOf(Reference spec) =>
+        Attachments[Inventory.Entries.First(e => e.Spec == file.Dictionary(spec)).Indices[0]];
     public IReadOnlyList<PdfAssociatedFile> AssociatedFiles => Inventory.Associated;
 
     Dict ActiveAttachment(int index)
@@ -143,8 +147,9 @@ public sealed partial class PdfDocument
             foreach (var key in platforms)
                 if (file.Resolve(spec.Get(key)) is byte[] bytes)
                     names[key] = key == "UF" ? file.Text(bytes) : System.Text.Encoding.Latin1.GetString(bytes);
-            var entry = files[spec] = new(names.Values.FirstOrDefault() ?? fallback, file.Text(spec.Get("Desc")),
+            var entry = files[spec] = new(spec, names.Values.FirstOrDefault() ?? fallback, file.Text(spec.Get("Desc")),
                 file.Name(spec.Get("AFRelationship"), "Unspecified"), file.Name(spec.Get("FS")));
+            result.Entries.Add(entry);
             if ((spec.Get("EF") ?? spec.Get("RF") ?? spec.Get("EP")) != null && file.Name(spec.Get("Type")) != "Filespec")
                 file.Violation("7.11.3", "filespec-type", "File specification with EF, RF or EP requires Type Filespec.");
             if (file.Validating && file.Resolve(spec.Get("F")) is not byte[] &&

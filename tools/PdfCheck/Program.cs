@@ -1290,6 +1290,7 @@ if (args[0] == "office-pdf-each" && args.Length == 3) return OfficeCheck.Each(ar
 if (args[0] == "full-copy-contract" && args.Length == 2) return EditCheck.CopyContract(args[1]);
 if (args[0] == "comments" && args.Length == 2) return CommentCheck.List(OpenPdf(args[1]));
 if (args[0] == "links" && args.Length == 2) return LinkCheck.List(OpenPdf(args[1]));
+if (args[0] == "settings" && args.Length == 2) return SettingCheck.List(OpenPdf(args[1]));
 if (args[0] == "bookmarks" && args.Length == 2) return LinkCheck.Bookmarks(OpenPdf(args[1]));
 if (args[0] == "controls" && args.Length == 2) return ControlCheck.List(OpenPdf(args[1]));
 if (args[0] == "edit-contract" && args.Length == 2) return EditCheck.EditContract(args[1]);

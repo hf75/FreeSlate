@@ -229,7 +229,8 @@ internal static class EditCheck
         ControlCheck.Box? Field = null,ControlCheck.Box[]? Fields = null,string[]? Names = null,string[]? Values = null,Dictionary<string,string>? Data = null,
         PdfFlattenOptions? Flat = null,PdfWatermark? Watermark = null,PdfPageBackground? Background = null,PdfHeaderFooter? Edges = null,PdfBatesNumbers? Bates = null,
         PdfPageElements Elements = PdfPageElements.All,PdfHiddenData Which = PdfHiddenData.All,
-        PdfShrinkOptions? Shrink = null)
+        PdfShrinkOptions? Shrink = null,PdfMetadataEdit? Properties = null,System.Text.Json.Nodes.JsonObject? View = null,PdfAttachedFile[]? Attached = null,
+        SettingCheck.Revision? Edit = null)
     {
         internal PdfImportOptions Options() => new()
         {
@@ -311,7 +312,7 @@ internal static class EditCheck
             case "split": break;
             case "same": Same(session,step.Text,step.Most == 0 ? int.MaxValue : (int)step.Most); break;
             default:
-                if (!CommentCheck.Apply(session,step) && !LinkCheck.Apply(session,step) && !ControlCheck.Apply(session,step)) throw new InvalidDataException("Unknown step "+step.Do);
+                if (!CommentCheck.Apply(session,step) && !LinkCheck.Apply(session,step) && !ControlCheck.Apply(session,step) && !SettingCheck.Apply(session,step)) throw new InvalidDataException("Unknown step "+step.Do);
                 break;
         }
         return session;

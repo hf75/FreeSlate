@@ -202,7 +202,7 @@ namespace FreeSlate.Pdf
                 promoted["ModDate"] = Encoding.ASCII.GetBytes(date);
                 plan.NewInfo = plan.Add(promoted);
             }
-            bool infoUpdated = plan.NewInfo != null;
+            bool infoUpdated = plan.NewInfo != null || Info?.Number is int own && plan.Redefined.Keys.Any(r => r.Id == own);
             if (touchInfo && Info?.Number is int infoObject && plan.Changed.TryGetValue(infoObject, out var updated))
             {
                 updated["ModDate"] = Encoding.ASCII.GetBytes(date);
