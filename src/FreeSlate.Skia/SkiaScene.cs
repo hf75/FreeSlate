@@ -78,6 +78,8 @@ public static partial class SkiaScene
         {
             drawer.Dispose();
         }
+        // Nobody else may hold the scene, whose pictures would then go with it before they are read.
+        GC.KeepAlive(scene);
     }
 
     /// <summary>

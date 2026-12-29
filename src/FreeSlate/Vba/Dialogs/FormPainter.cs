@@ -17,6 +17,9 @@ sealed partial class FormPainter
     readonly double unit;
     List<SceneItem> items = [];
 
+    /// <summary>What keeps the pictures shown: the control may have another one before the scene is drawn.</summary>
+    object? keeps;
+
     /// <summary>Where the control that is drawn begins, in pixels of the window, how large it is there, and how much larger it is drawn than it is.</summary>
     int left, top, width, height;
     double zoom = 1;
@@ -52,7 +55,7 @@ sealed partial class FormPainter
 
     PageScene Scene(int wide, int high)
     {
-        var scene = new PageScene { Number = 1, Paper = "dialog", Width = wide * unit, Height = high * unit, Fonts = fonts.Locator };
+        var scene = new PageScene { Number = 1, Paper = "dialog", Width = wide * unit, Height = high * unit, Fonts = fonts.Locator, Keeps = keeps };
         scene.Items.AddRange(items);
         return scene;
     }

@@ -4,6 +4,7 @@ using FreeSlate.Metafiles;
 using FreeSlate.Rendering;
 using FreeSlate.Vba.Forms;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Painting;
 
 namespace FreeSlate.Vba.Dialogs;
 
@@ -17,6 +18,9 @@ sealed class FormPicture
 
     /// <summary>The name of the picture for a scene.</summary>
     internal string Source { get; private init; } = "";
+
+    /// <summary>What keeps the picture for a scene that names it (see Pictures.Taken).</summary>
+    internal object? Kept { get; private init; }
 
     /// <summary>The pixels, red, green, blue and alpha, of a bitmap or a GIF; null for others.</summary>
     internal (int Width, int Height, byte[] Rgba)? Pixels { get; private init; }
@@ -50,7 +54,7 @@ sealed class FormPicture
             // What cannot be read is not drawn.
             return new FormPicture { Width = width, Height = height };
         }
-        return new FormPicture { Width = width, Height = height, Source = Pictures.Keep(picture, type, data), Pixels = pixels };
+        return new FormPicture { Width = width, Height = height, Source = Pictures.Keep(picture, type, data), Kept = Pictures.Taken(picture), Pixels = pixels };
     }
 }
 
@@ -105,6 +109,7 @@ sealed partial class FormPainter
     {
         var css = unit * 96 / 72;
         items.Add(new ImageItem(picture.Source, x * css, y * css, wide * css, high * css));
+        keeps = SheetPainter.Kept(keeps, picture.Kept);
     }
 
     /// <summary>

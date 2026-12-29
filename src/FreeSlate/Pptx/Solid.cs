@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using FreeSlate.Drawing;
 using FreeSlate.Drawing.Geometry;
@@ -1004,6 +1005,20 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
     }
 
     /// <summary>
+    /// The number of the gradient a paint names, 0 for a color. The gradients are numbered through all that is drawn: by their names as
+    /// texts pieces as far away as each other would lie in another order wherever the numbers get a digit more.
+    /// </summary>
+    static int Gradient(string style)
+    {
+        const string name = "url(#sg";
+        var at = style.IndexOf(name, StringComparison.Ordinal);
+        if (at < 0)
+            return 0;
+        var number = style.AsSpan(at + name.Length);
+        return int.TryParse(number[..Math.Max(0, number.IndexOf(')'))], NumberStyles.None, CultureInfo.InvariantCulture, out var found) ? found : 0;
+    }
+
+    /// <summary>
     /// Pieces from the farthest to the nearest, those behind each other in one paint as a single path. The translucent ones of one
     /// picture (see <see cref="Painted"/>) lie where the farthest of them does, those seen from within behind everything.
     /// </summary>
@@ -1011,7 +1026,7 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
     {
         if (list.Count == 0)
             return "";
-        var ordered = list.OrderBy(f => f.Within ? 0 : 1).ThenBy(f => Math.Round(f.Depth, 3)).ThenBy(f => f.Style, StringComparer.Ordinal).ToList();
+        var ordered = list.OrderBy(f => f.Within ? 0 : 1).ThenBy(f => Math.Round(f.Depth, 3)).ThenBy(f => Gradient(f.Style)).ThenBy(f => f.Style, StringComparer.Ordinal).ToList();
         var sb = new StringBuilder(ordered.Count * 48);
         void Merge(List<Painted> pieces)
         {

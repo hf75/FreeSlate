@@ -70,6 +70,7 @@ public sealed class ShownDialogSteps : SmallSteps
         Mouse();
         Refusing();
         Beside();
+        Pictured();
     }
 
     /// <summary>A macro waits for its dialog, which is filled in by the keys.</summary>
@@ -154,6 +155,39 @@ public sealed class ShownDialogSteps : SmallSteps
         Is("it works on", "Ida|Small|FALSE|0 Ida!", Cells(workbook) + " " + workbook.Book.ActiveSheet["F1"]);
         workbook.Book.History.Undo();
         Is("and what it wrote is undone alone", "by hand|||", Cells(workbook));
+    }
+
+    /// <summary>What was drawn of a dialog shows its picture also when the dialog has another by then, or none.</summary>
+    void Pictured()
+    {
+        const string look = """
+            '== form
+            '= Caption="Look" Width=120 Height=140
+            '+ Image Shown 6 6 60 60
+            '+ CommandButton Other 6 72 60 24 Caption="Other"
+            Option Explicit
+            Private Sub UserForm_Initialize()
+                Set Shown.Picture = LoadPicture(ActiveSheet.Range("A1").Value)
+            End Sub
+            Private Sub Other_Click()
+                Set Shown.Picture = Nothing
+            End Sub
+            """;
+        const string module = """
+            Public Sub Offer()
+                Look.Show vbModeless
+            End Sub
+            """;
+        const string file = MacroWorkbook.Folder + @"\red.png";
+        var workbook = new MacroWorkbook([("Module1", module.ReplaceLineEndings("\n")), ("Look", look.ReplaceLineEndings("\n"))], new DateTime(2026, 12, 23, 12, 0, 0));
+        workbook.Surroundings.Disk.Add(file, FreeSlate.Metafiles.Png.Encode(2, 2, [.. Enumerable.Repeat<byte[]>([255, 0, 0, 255], 4).SelectMany(p => p)]));
+        workbook.Book.ActiveSheet["A1"] = file;
+        var (run, window) = Show(workbook, "Module1.Offer");
+        End(run);
+        var scene = window.Render();
+        Click(window, 30, 84);
+        GC.Collect();
+        Is("a dialog's picture", (true, false), (HtmlScene.Page(scene).Contains("data:image/png"), HtmlScene.Page(window.Render()).Contains("<image")));
     }
 
     // ---------------------------------------------------------------- hands

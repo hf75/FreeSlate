@@ -52,6 +52,9 @@ static class ControlPictures
             }
         }
         var scene = FormPainter.RenderAlone(control, 1);
-        return MetafileWriter.Write(scene.Items, scene.Width, scene.Height);
+        var image = MetafileWriter.Write(scene.Items, scene.Width, scene.Height);
+        // The scene keeps the control's picture until it is written.
+        GC.KeepAlive(scene);
+        return image;
     }
 }

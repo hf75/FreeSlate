@@ -49,7 +49,10 @@ public static class HtmlScene
         if (scene.Sheet != null)
             html.Append("</div>");
         html.Append("</section>\n");
-        return Pictures.Resolved(html.ToString());
+        var page = Pictures.Resolved(html.ToString());
+        // Nobody else may hold the scene, whose pictures would then go with it before they are read.
+        GC.KeepAlive(scene);
+        return page;
     }
 
     /// <summary>An item as HTML or SVG, its pictures named by their tokens (see Pictures.Resolved).</summary>
