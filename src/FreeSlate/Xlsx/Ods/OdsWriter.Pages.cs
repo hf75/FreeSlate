@@ -60,7 +60,8 @@ sealed partial class OdsWriter
             printed.Add("headers");
         if (setup.GridLines)
             printed.Add("grid");
-        if (setup.Notes != PrintedNotes.None)
+        // Excel says this of notes printed where they stand, too. LibreOffice prints notes that show without a word, and with it all of them behind the cells (measured).
+        if (setup.Notes == PrintedNotes.AtEnd || setup.Notes == PrintedNotes.AsDisplayed && sheet.Workbook.Said == null)
             printed.Add("annotations");
         printed.AddRange(["objects", "charts", "drawings"]);
         if (sheet.Workbook.Said?.Pages.GetValueOrDefault(sheet) is not { Zeros: false })

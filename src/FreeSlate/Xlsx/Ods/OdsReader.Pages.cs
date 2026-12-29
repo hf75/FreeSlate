@@ -14,9 +14,12 @@ sealed partial class OdsReader
     {
         if (!styles.MasterPages.TryGetValue(styles.Find(from.StyleName, "table")?.MasterPage ?? "Default", out var master))
         {
-            // The page LibreOffice takes has room for a header and a footer.
+            // The page LibreOffice takes has room for a header and a footer, and prints the notes that show.
             if (sheet.Workbook.Said is { } usual && sheet.PageSetup.Margins is var own)
+            {
                 usual.Pages[sheet] = new(own.Top, own.Header, OtherBand, own.Bottom, own.Footer, OtherBand, 0);
+                sheet.PageSetup = sheet.PageSetup with { Notes = PrintedNotes.AsDisplayed };
+            }
             return;
         }
         var said = (string?)master.Attribute(OdsNs.XStyle + "page-layout-name") is { } name && styles.PageLayouts.TryGetValue(name, out var layout)

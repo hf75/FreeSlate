@@ -345,6 +345,14 @@ public sealed partial class OdsPageSteps : SmallSteps
             using var again = Opened(book.ToArray(WorkbookFormat.OpenDocument));
             Is("zeros in the first sheet and in the second", "- 0", Shows(again.Sheets[0], 0, 1) + " " + Shows(again.Sheets[1], 0, 1));
         }
+        // Notes that show are printed where they stand, also where the file says nothing of the page.
+        using (var book = Opened(Flat(Table(Row("r", Text("a")), Default(1, "c"), more: ""), sizes)))
+        {
+            Is("notes of a table without a page", PrintedNotes.AsDisplayed, book.Sheets[0].PageSetup.Notes);
+            book.Sheets[0].PageSetup = book.Sheets[0].PageSetup with { Header = new PageText(Center: "Head") };
+            using var again = Opened(book.ToArray(WorkbookFormat.OpenDocument));
+            Is("notes of a table without a page, saved with a header", "AsDisplayed Head", $"{again.Sheets[0].PageSetup.Notes} {again.Sheets[0].PageSetup.Header.Center}");
+        }
         // Files of Excel and of this engine print as the same workbook does that comes from Excel's own format.
         foreach (var generator in new[] { "MicrosoftOffice/16.0 MicrosoftExcel", "FreeSlate" })
         {
