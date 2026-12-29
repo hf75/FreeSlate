@@ -24,12 +24,26 @@ sealed class ContentTrace(CancellationToken token)
         internal readonly List<Mark> Marks = [];
         /// <summary>The layers around it, those that the program itself has parts on, and how many parts of the callers are open.</summary>
         internal Scope? Around;
+        internal Part? Within;
         internal readonly List<Dict> Layers = [];
         internal int Depth;
     }
 
     /// <summary>8.11. The layers on which something is drawn, the innermost one first. It is seen where all of them are.</summary>
     internal sealed record Scope(Dict Layer,Scope? Outer);
+
+    /// <summary>14.6. A part of a program that says something about what it draws, and the one around it, which can be one of the caller.</summary>
+    /// <param name="Content">The number by which the tags of the document refer to it.</param>
+    internal sealed record Part(Run Run,int At,string Tag,Dict? Properties,int? Content,Part? Outer);
+
+    /// <summary>The operators that have chosen a color, which can stand in the program of a caller: first the one for its space, if the
+    /// other one relies on it.</summary>
+    /// <param name="Base">The space in which a pattern lies.</param>
+    internal sealed record Paint(uint Color,Dict? Pattern,Matrix Base,(Run Run,int At)? Space,(Run Run,int At)? Value);
+
+    /// <summary>8.5.4. A clip path, and the one that was there before. That of a form has no operator.</summary>
+    /// <param name="Exact">Whether it is precisely the box.</param>
+    internal sealed record Cut(Run Run,int At,(double X,double Y,double R,double T) Box,bool Exact,Cut? Outer);
 
     /// <summary>How a mark looks on the page, as far as it matters for whether anybody can see it.</summary>
     /// <param name="order">When it is drawn. What comes later lies above it.</param>
@@ -57,6 +71,11 @@ sealed class ContentTrace(CancellationToken token)
         internal readonly Matrix Ctm = ctm;
         /// <summary>Only there if the trace takes note of it.</summary>
         internal Look? Look;
+        /// <summary>Whether it is on a layer that is off.</summary>
+        internal bool Hidden;
+        internal Part? Within;
+        internal Cut? Cut;
+        internal Paint? Fills, Strokes;
     }
 
     internal sealed class PathMark(int at,Matrix ctm,bool fill,bool stroke,bool evenOdd,bool? clip,(double X,double Y,double R,double T) box) : Mark(at,ctm)
@@ -103,8 +122,14 @@ sealed class ContentTrace(CancellationToken token)
         internal PdfFont? Font;
         internal double Size, CharSpace, WordSpace, Scale = 1, Rise;
         internal int Mode;
-        /// <summary>The text matrix before the first letter.</summary>
-        internal Matrix Text;
+        /// <summary>The text matrix before the first letter, and the one that the next line begins from.</summary>
+        internal Matrix Text, Line;
+        /// <summary>The operator that has chosen the font, unless it came with other parameters.</summary>
+        internal (Run Run,int At)? Setter;
+        /// <summary>The width of lines, with which some programs make letters bold.</summary>
+        internal double Pen;
+        /// <summary>9.3.6. The clip path that its letters are a part of.</summary>
+        internal Cut? Shape;
         internal readonly List<Letter> Letters = [];
     }
 
@@ -124,25 +149,96 @@ sealed class ContentTrace(CancellationToken token)
     internal readonly HashSet<Dict> Repeated = new(ReferenceEqualityComparer.Instance);
     /// <summary>Marks of pictures and shadings whose operator does not draw them any more.</summary>
     internal readonly HashSet<Mark> Gone = new(ReferenceEqualityComparer.Instance);
+    /// <summary>Forms whose operator does not draw them any more.</summary>
+    internal readonly HashSet<Run> Left = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Whether the page does not get to a program any more.</summary>
+    internal bool IsLeft(Run? run)
+    {
+        for (; run != null && Left.Count != 0; run = run.Caller)
+            if (Left.Contains(run)) return true;
+        return false;
+    }
     internal Run? Current;
-    internal int At, Part;
+    internal int At, Item;
     int remaining = 4_000_000, order;
 
     /// <summary>Whether to take note of how everything looks.</summary>
     internal bool Looks { get; init; }
-    internal Scope? Layer;
-    readonly Stack<Scope?> parts = new();
 
-    /// <summary>14.6.2. A part of a program begins, which can belong to a layer.</summary>
-    internal void Open(Dict? layer)
+    /// <summary>The thin lines that paths draw, and the sides of boxes, as far as they go across or down.</summary>
+    internal List<PageReading.Rule>? Rules { get; init; }
+
+    internal void Rule(PathMark mark,StringBuilder path)
     {
-        parts.Push(Layer);
-        if (layer == null) return;
-        Layer = new(layer,Layer);
-        Current!.Layers.Add(layer);
+        if (path.Length > 200_000) return;
+        var points = new List<(double X,double Y)>();
+        bool curved = false, closed = false;
+        foreach (var piece in PathData.Read(path.ToString(),mark.Ctm))
+        {
+            if (piece.Kind == 'M') Finish();
+            if (piece.Kind == 'Z') closed = true;
+            else points.Add(piece.Kind == 'C' ? piece.End : piece.First);
+            curved |= piece.Kind == 'C';
+        }
+        Finish();
+
+        void Finish()
+        {
+            if (points.Count > 1 && !curved && points.Count < 1000 && Rules!.Count < 200_000)
+            {
+                var box = Nothing;
+                foreach (var (x,y) in points) box = Around(box,x,y);
+                bool upright = true;
+                int count = closed || mark.Fill ? points.Count : points.Count-1;
+                for (int i = 0; i < count && upright; i++)
+                {
+                    var (a,b) = (points[i],points[(i+1)%points.Count]);
+                    upright = Math.Abs(a.X-b.X) < .05 || Math.Abs(a.Y-b.Y) < .05;
+                }
+                if (upright && (box.R-box.X < 3 || box.T-box.Y < 3)) Rules.Add(new(mark,box,false));
+                else if (upright)
+                    for (int i = 0; i < count; i++)
+                    {
+                        var (a,b) = (points[i],points[(i+1)%points.Count]);
+                        Rules.Add(new(mark,Around(Around(Nothing,a.X,a.Y),b.X,b.Y),mark.Fill && !mark.Stroke || points.Count > 2));
+                    }
+            }
+            points.Clear();
+            (curved,closed) = (false,false);
+        }
+    }
+    Scope? layer;
+    internal Scope? Layer
+    {
+        get => layer;
+        set
+        {
+            if (layer == value) return;
+            layer = value;
+            Hidden = false;
+            for (var scope = value; scope != null && Shown != null && !Hidden; scope = scope.Outer) Hidden = !Shown(scope.Layer);
+        }
     }
 
-    internal void Close() => Layer = parts.Pop();
+    /// <summary>Whether a layer is on. The trace goes through all of them.</summary>
+    internal Func<Dict,bool>? Shown { get; init; }
+    /// <summary>Whether what is drawn now is on a layer that is off.</summary>
+    internal bool Hidden { get; private set; }
+    internal Part? Within;
+    readonly Stack<(Scope? Layer,Part? Within)> parts = new();
+
+    /// <summary>14.6.2. A part of a program begins, which can belong to a layer.</summary>
+    internal void Open(string tag,Dict? properties,int? content,bool layer)
+    {
+        parts.Push((Layer,Within));
+        Within = new(Current!,At,tag,properties,content,Within);
+        if (!layer || properties == null) return;
+        Layer = new(properties,Layer);
+        Current!.Layers.Add(properties);
+    }
+
+    internal void Close() => (Layer,Within) = parts.Pop();
 
     internal int Next() => order++;
 
@@ -155,6 +251,7 @@ sealed class ContentTrace(CancellationToken token)
     internal void Add(Mark mark)
     {
         Charge();
+        (mark.Hidden,mark.Within) = (Hidden,Within);
         Current!.Marks.Add(mark);
     }
 
@@ -162,13 +259,13 @@ sealed class ContentTrace(CancellationToken token)
     {
         Charge();
         var before = (Current,At);
-        Runs.Add(Current = new(data,resources,owner,kind,before.Current,before.At) { Around = Layer, Depth = parts.Count });
+        Runs.Add(Current = new(data,resources,owner,kind,before.Current,before.At) { Around = Layer, Within = Within, Depth = parts.Count });
         return before;
     }
 
     internal void Leave((Run? Run,int At) before)
     {
-        Layer = Current!.Around;
+        (Layer,Within) = (Current!.Around,Current.Within);
         while (parts.Count > Current.Depth) parts.Pop();
         (Current,At) = before;
     }
@@ -267,9 +364,10 @@ sealed partial class Interpreter
         }
         var mark = new ContentTrace.PathMark(Trace.At,s.Ctm,fill,stroke,evenOdd,clip,box)
         {
-            Width = s.Width, Miter = s.Miter, Cap = s.Cap, Join = s.Join, Dash = s.Dash, Phase = s.Offset
+            Width = s.Width, Miter = s.Miter, Cap = s.Cap, Join = s.Join, Dash = s.Dash, Phase = s.Offset, Cut = s.Cuts, Fills = s.FillPaint, Strokes = s.StrokePaint
         };
         Trace.Add(mark);
+        bool exact = false;
         var shape = ContentTrace.Mapped(s.Ctm,box);
         if (Trace.Looks)
         {
@@ -288,21 +386,53 @@ sealed partial class Interpreter
             if (fill && surfaces != null && s.ClipExact && Opaque(s) && Trace.Layer == null) look.Covers = Within(surfaces,s.ClipBox);
             // One that is only a clip path draws nothing.
             if (fill || stroke) mark.Look = look;
-            if (clip != null) s.ClipExact &= surfaces is [{ Upright:true } only] && only.Box is var own && Math.Abs(own.X-shape.X)+Math.Abs(own.Y-shape.Y)+Math.Abs(own.R-shape.R)+Math.Abs(own.T-shape.T) < .01;
+            if ((filled || drawn) && Trace.Rules != null && patternDepth == 0 && maskDepth == 0) Trace.Rule(mark,path);
+            if (clip != null)
+            {
+                exact = surfaces is [{ Upright:true } only] && only.Box is var own && Math.Abs(own.X-shape.X)+Math.Abs(own.Y-shape.Y)+Math.Abs(own.R-shape.R)+Math.Abs(own.T-shape.T) < .01;
+                s.ClipExact &= exact;
+            }
         }
         if (fill) TracePattern(s,s.Pattern,s.FillSetter,ContentTrace.Common(shape,s.ClipBox),resources);
         if (stroke) TracePattern(s,s.StrokePattern,s.StrokeSetter,ContentTrace.Common(shape,s.ClipBox),resources);
-        if (clip != null) s.ClipBox = ContentTrace.Common(s.ClipBox,shape);
+        if (clip == null) return;
+        s.ClipBox = ContentTrace.Common(s.ClipBox,shape);
+        s.Cuts = new(Trace.Current!,Trace.At,shape,exact,s.Cuts);
+    }
+
+    // 9.3.6. The letters of a text that are a clip path once it ends.
+    void TraceLetters(State s,int begin)
+    {
+        var shape = ContentTrace.Nothing;
+        var marks = new List<ContentTrace.TextMark>();
+        var all = Trace!.Current!.Marks;
+        for (int i = all.Count-1; i >= 0; i--)
+        {
+            // The marks of patterns are placed where these were chosen.
+            if (all[i] is ContentTrace.ShadingMark { Pattern:not null }) continue;
+            if (all[i].At < begin) break;
+            if (all[i] is not ContentTrace.TextMark { Mode:>=4,Font.Type3:null } mark) continue;
+            marks.Add(mark);
+            foreach (var letter in mark.Letters)
+                if (letter.Ink is { } ink) shape = ContentTrace.Union(shape,ContentTrace.Mapped(letter.Place,ink));
+        }
+        if (shape.R <= shape.X) return;
+        s.Cuts = new(Trace.Current,Trace.At,shape,false,s.Cuts);
+        foreach (var mark in marks) mark.Shape = s.Cuts;
     }
 
     void TraceImage(State s,Dict image,Dict resources)
     {
-        var mark = new ContentTrace.ImageMark(Trace!.At,s.Ctm,image) { Width = (int)file.Num(image.Get("Width")),Height = (int)file.Num(image.Get("Height")) };
+        var mark = new ContentTrace.ImageMark(Trace!.At,s.Ctm,image)
+        {
+            Width = (int)file.Num(image.Get("Width")), Height = (int)file.Num(image.Get("Height")), Cut = s.Cuts, Fills = s.FillPaint
+        };
         Trace.Add(mark);
         if (Trace.Looks)
         {
             var outer = Trace.Layer;
             if (file.Dictionary(image.Get("OC")) is { } layer) Trace.Layer = new(layer,outer);
+            mark.Hidden = Trace.Hidden;
             mark.Look = Look(s);
             mark.Look.Blank = s.FillAlpha == 0 || s.Fade == 0;
             // 11.6.5.2. It lets something through if anything says so.
@@ -366,13 +496,14 @@ sealed partial class Interpreter
     }
 
     // A string whose font is not there still says something. It is known where it begins.
-    void TraceLost(State s,byte[] bytes) => Trace!.Add(new ContentTrace.TextMark(Trace.At,s.Ctm,Trace.Part,bytes) { Size = s.Size, Text = s.Text });
+    void TraceLost(State s,byte[] bytes) => Trace!.Add(new ContentTrace.TextMark(Trace.At,s.Ctm,Trace.Item,bytes) { Size = s.Size, Text = s.Text, Line = s.Line });
 
     ContentTrace.TextMark TraceText(State s,byte[] bytes)
     {
-        var mark = new ContentTrace.TextMark(Trace!.At,s.Ctm,Trace.Part,bytes)
+        var mark = new ContentTrace.TextMark(Trace!.At,s.Ctm,Trace.Item,bytes)
         {
-            Font = s.Font, Size = s.Size, CharSpace = s.CharSpace, WordSpace = s.WordSpace, Scale = s.Scale, Rise = s.Rise, Mode = s.Mode, Text = s.Text
+            Font = s.Font, Size = s.Size, CharSpace = s.CharSpace, WordSpace = s.WordSpace, Scale = s.Scale, Rise = s.Rise, Mode = s.Mode, Text = s.Text,
+            Line = s.Line, Setter = s.FontSetter, Pen = s.Width, Cut = s.Cuts, Fills = s.FillPaint, Strokes = s.StrokePaint
         };
         Trace.Add(mark);
         if (!Trace.Looks) return mark;

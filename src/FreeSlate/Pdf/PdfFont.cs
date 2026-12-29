@@ -979,8 +979,8 @@ sealed partial class PdfFont : IDisposable
 
     internal double PairAdjustment(uint left,uint right) => face?.LegacyKerning(left,right) ?? 0;
 
-    /// <summary>A glyph for a Unicode form value, which is not an encoded PDF string.</summary>
-    public Letter FromUnicode(Rune rune,bool editing=false)
+    // The codes for characters, at least the ones that the font has for this one.
+    Dictionary<string, byte[]> Codes(Rune rune)
     {
         if (reverseCodes == null)
         {
@@ -1009,7 +1009,14 @@ sealed partial class PdfFont : IDisposable
             else if (encoding.Contains("-UTF32-", StringComparison.Ordinal))
                 reverseCodes.TryAdd(value, new UTF32Encoding(true,false).GetBytes(value));
         }
-        if (reverseCodes.TryGetValue(value, out var encoded))
+        return reverseCodes;
+    }
+
+    /// <summary>A glyph for a Unicode form value, which is not an encoded PDF string.</summary>
+    public Letter FromUnicode(Rune rune,bool editing=false)
+    {
+        string value = rune.ToString();
+        if (Codes(rune).TryGetValue(value, out var encoded))
         {
             int position = 0;
             return Next(encoded, ref position,editing ? value : null);

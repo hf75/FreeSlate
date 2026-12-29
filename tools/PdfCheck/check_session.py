@@ -125,6 +125,8 @@ def probe(check, verb, source, *extra, timeout):
     cmd = [*check, verb, source, *extra]
     simple = ((verb in ("validate", "requirements") and not extra) or
               (verb == "history" and extra in ((), ("--validate",))) or
+              (verb in ("items", "comments", "links", "bookmarks", "controls", "settings") and len(extra) <= 126 and
+               all(str(x).isdecimal() for x in extra)) or
               (verb == "replay" and 2 <= len(extra) <= 126 and
                all(not str(x).startswith("--") for x in extra)) or
               (verb == "inspect" and len(extra) <= 126 and

@@ -9,7 +9,7 @@ namespace FreeSlate.Pdf;
 /// <param name="Width">Its width as it is to be seen, in points.</param>
 /// <param name="Upright">Puts the unit square of the picture in the unit square in which it is seen upright, both of
 /// them with their origin at the lower left corner.</param>
-sealed record WrittenPicture(Reference Image,double Width,double Height,Matrix Upright)
+sealed partial record WrittenPicture(Reference Image,double Width,double Height,Matrix Upright)
 {
     /// <summary>The size of a picture as it is to be seen, in points, and how it gets upright.</summary>
     /// <param name="page">The number of the page, if it is a PDF file.</param>

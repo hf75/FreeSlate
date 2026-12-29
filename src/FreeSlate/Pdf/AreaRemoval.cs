@@ -15,7 +15,6 @@ sealed class AreaRemoval
     readonly PdfFile.PlannedObjects objects;
     readonly IReadOnlyList<ConvexArea> areas;
     readonly CancellationToken token;
-    readonly Dictionary<ContentTrace.Run,SortedSet<int>> touched = [];
 
     /// <param name="areas">The areas on the page as it is shown.</param>
     internal AreaRemoval(ContentEditor editor,IReadOnlyList<ConvexArea> areas,CancellationToken token)
@@ -23,10 +22,6 @@ sealed class AreaRemoval
         (this.editor,this.areas,this.token) = (editor,areas,token);
         (trace,objects) = (editor.Trace,editor.Objects);
     }
-
-    /// <summary>The content that structure elements are made of and that has lost something: the number of its parent tree entry
-    /// and the one of the marked content, which is missing for a whole object.</summary>
-    internal List<(int Key,int? Content)> Elements { get; } = [];
 
     internal void Run()
     {
@@ -45,8 +40,7 @@ sealed class AreaRemoval
                 }
             Letters(run);
         }
-        for (int i = trace.Runs.Count-1; i >= 0; i--)
-            if (touched.TryGetValue(trace.Runs[i],out var places)) Forget(trace.Runs[i],places);
+        editor.Forget();
     }
 
     static bool Repeats(ContentTrace.Run run)
@@ -59,8 +53,7 @@ sealed class AreaRemoval
     void Replace(ContentTrace.Run run,int index,string text)
     {
         editor.Of(run).Replace(index,text);
-        if (!touched.TryGetValue(run,out var places)) touched[run] = places = [];
-        places.Add(index);
+        editor.Touch(run,index);
     }
 
     /// <summary>The areas that something on the page reaches into.</summary>
@@ -356,12 +349,12 @@ sealed class AreaRemoval
             if (shown.Any(t => t.Mode >= 4)) (clips ??= []).Add((index,left,shown.First().Ctm));
             if (any) Replace(run,index,Shown(edit,index,parts));
         }
-        if (clips == null || !touched.TryGetValue(run,out var places)) return;
+        if (clips == null) return;
         // 9.3.6. The letters of a text object make a clip path at its end. Without any letter there would be none, and everything
         // would show up that was drawn through them.
         var operations = editor.Of(run).Operations;
         foreach (var body in clips.GroupBy(c => operations.FindIndex(c.Index,o => o.Name == "ET")))
-            if (body.Key >= 0 && body.All(c => !c.Left) && body.Any(c => places.Contains(c.Index)))
+            if (body.Key >= 0 && body.All(c => !c.Left) && body.Any(c => editor.Touched(run,c.Index)))
                 Replace(run,body.Key,"ET\n"+Nowhere(body.First().Ctm)+"W n");
     }
 
@@ -465,51 +458,4 @@ sealed class AreaRemoval
         }
         return null;
     }
-
-    // 14.6. What a program says about the content around a change, and whose content it is.
-    void Forget(ContentTrace.Run run,SortedSet<int> places)
-    {
-        var edit = editor.Of(run);
-        var open = new Stack<int>();
-        var around = new SortedSet<int>();
-        using var next = places.GetEnumerator();
-        bool more = next.MoveNext();
-        for (int i = 0; i < edit.Operations.Count && more; i++)
-        {
-            if (edit.Operations[i].Name is "BDC" or "BMC") open.Push(i);
-            else if (edit.Operations[i].Name == "EMC" && open.Count != 0) open.Pop();
-            if (i != next.Current) continue;
-            foreach (int begin in open) around.Add(begin);
-            more = next.MoveNext();
-        }
-        var owner = run.Caller == null ? editor.View.Page : run.Owner!;
-        int? key = objects.Natural(owner.Get("StructParents"));
-        foreach (int index in around)
-        {
-            var operation = edit.Operations[index];
-            if (operation.Name != "BDC" || operation.Operands is not [string tag,{ } raw]) continue;
-            var list = objects.Dictionary(raw is string name ? edit.Names.Get("Properties",name) : raw);
-            if (list == null) continue;
-            if (key is int number && objects.Natural(list.Get("MCID")) is int content) Elements.Add((number,content));
-            if (!Said.Any(list.ContainsKey)) continue;
-            var other = ObjectPlan.Copy(list,Said);
-            string text = raw is string || other.Count > 8 || !Direct(other) ? edit.Names.Use("Properties",objects.Add(other),"MC") : ProgramEdit.Written(other);
-            edit.Replace(index,PdfFile.PdfName(tag)+" "+text+" BDC");
-        }
-        if (run.Caller == null) return;
-        // 14.7.4.3. A form can be the content of an element as a whole.
-        if (objects.Natural(owner.Get("StructParent")) is int whole) Elements.Add((whole,null));
-        var caller = editor.Of(run.Caller);
-        if (!touched.TryGetValue(run.Caller,out var above)) touched[run.Caller] = above = [];
-        above.Add(caller.IndexOf(run.At));
-    }
-
-    /// <summary>What a property list or a structure element says in place of its content.</summary>
-    internal static readonly string[] Said = ["ActualText","Alt","E"];
-
-    // 14.6.2. References have to stand in the resources.
-    internal static bool Direct(object? value) => value switch
-    {
-        Reference => false, Dict d => d.Stream == null && d.Values.All(Direct), object?[] items => items.All(Direct), _ => true
-    };
 }

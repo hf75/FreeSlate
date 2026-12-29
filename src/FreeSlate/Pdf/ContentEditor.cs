@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text;
 
 namespace FreeSlate.Pdf;
@@ -5,12 +6,12 @@ namespace FreeSlate.Pdf;
 /// <summary>A program of which some operators are replaced. Everything between them stays as it is written.</summary>
 sealed class ProgramEdit(ContentTrace.Run run,List<ContentOperation> operations,ResourceNames names)
 {
-    readonly Dictionary<int,string> replaced = [];
+    readonly Dictionary<int,string> replaced = [], before = [], behind = [];
 
     internal ContentTrace.Run Run => run;
     internal List<ContentOperation> Operations => operations;
     internal ResourceNames Names => names;
-    internal bool Changed => replaced.Count != 0;
+    internal bool Changed => replaced.Count+before.Count+behind.Count != 0;
 
     /// <summary>7.2.4. Whether anything is written between the operators that no program reads.</summary>
     internal bool Commented
@@ -50,38 +51,52 @@ sealed class ProgramEdit(ContentTrace.Run run,List<ContentOperation> operations,
 
     internal void Remove(int index) => replaced[index] = "";
 
+    /// <summary>Whether some of the operators are not there any more.</summary>
+    internal bool Shorter => replaced.Values.Any(t => t.Length == 0);
+
+    /// <summary>Write something around some operators, whatever becomes of them. What comes later stands around what was there before.</summary>
+    internal void Wrap(int first,int last,string opening,string closing)
+    {
+        before[first] = opening.TrimEnd()+"\n"+before.GetValueOrDefault(first);
+        behind[last] = behind.GetValueOrDefault(last)+closing.TrimEnd()+"\n";
+    }
+
     internal byte[] Build()
     {
         var result = new MemoryStream(run.Data.Length);
         int at = 0;
+        bool nothing = false;
         for (int i = 0; i < operations.Count; i++)
         {
             var operation = operations[i];
             Between(at,operation.Start);
             at = operation.End;
+            if (before.TryGetValue(i,out var opening)) Line(opening);
             if (replaced.TryGetValue(i,out var text))
             {
-                if (text.Length == 0) continue;
-                if (result.Length != 0) result.WriteByte(10);
-                result.Write(Encoding.Latin1.GetBytes(text));
-                if (text[^1] != '\n') result.WriteByte(10);
-                continue;
+                if (text.Length != 0) Line(text);
             }
-            var own = run.Data.AsSpan(operation.Start..operation.End);
-            if (operation.Image != null || !own.Contains((byte)'%'))
-            {
-                result.Write(own);
-                continue;
-            }
-            result.Write(Encoding.Latin1.GetBytes(string.Concat(operation.Operands.Select(o => Written(o)+" "))+operation.Name));
+            else if (operation.Image != null || !run.Data.AsSpan(operation.Start..operation.End).Contains((byte)'%')) result.Write(run.Data.AsSpan(operation.Start..operation.End));
+            else result.Write(Encoding.Latin1.GetBytes(string.Concat(operation.Operands.Select(o => Written(o)+" "))+operation.Name));
+            if (behind.TryGetValue(i,out var closing)) Line(closing);
+            nothing = replaced.TryGetValue(i,out text) && text.Length == 0;
         }
         Between(at,run.Data.Length);
         return result.ToArray();
+
+        void Line(string text)
+        {
+            if (result.Length != 0) result.WriteByte(10);
+            result.Write(Encoding.Latin1.GetBytes(text));
+            if (text[^1] != '\n') result.WriteByte(10);
+        }
 
         // 7.2.4. Comments could say what is no longer there.
         void Between(int from,int to)
         {
             var gap = run.Data.AsSpan(from..to);
+            // One space is enough around something that is not there any more.
+            if (nothing && (result.Length == 0 || White(result.GetBuffer()[(int)result.Length-1]))) return;
             if (gap.IndexOfAnyExcept("\0\t\n\f\r "u8) < 0) result.Write(gap);
             else result.WriteByte(10);
         }
@@ -109,6 +124,184 @@ sealed class ProgramEdit(ContentTrace.Run run,List<ContentOperation> operations,
         }
         result.Write(program.AsSpan(at));
         return result.ToArray();
+    }
+
+    // What a program can set for the operators that follow: colors with their spaces, text and lines.
+    static readonly string[][] Settings = [["cs"],["sc","scn"],["CS"],["SC","SCN"],["Tf"],["Tc"],["Tw"],["Tz"],["TL"],["Ts"],["Tr"],["w"],["J"],["j"],["M"],["d"],["ri"],["i"]];
+
+    static readonly Dictionary<string,int> SettingOf = Settings.SelectMany((names,i) => names.Select(n => (n,i))).ToDictionary(p => p.n,p => p.i);
+
+    static bool White(byte value) => value is 0 or 9 or 10 or 12 or 13 or 32;
+
+    /// <summary>8.4. A program without what nothing depends on any more: settings, spaces and clip paths for things that are not drawn
+    /// any more, and parts that have nothing in them. So it does not tell what nobody sees.</summary>
+    /// <param name="named">The property lists that marked content names.</param>
+    internal static byte[] Settled(byte[] program,List<ContentOperation> operations,Func<string,Dict?> named)
+    {
+        int count = operations.Count, painted = 0, kept = 0;
+        bool[] setting = new bool[count], needed = new bool[count], gone = new bool[count];
+        var spaces = new int[count];
+        Array.Fill(spaces,-1);
+        var now = new int[Settings.Length];
+        Array.Fill(now,-1);
+        // What concerns everything that is drawn later: other states, spaces and clip paths. A clip path has several operators.
+        var states = ImmutableStack<int>.Empty;
+        var clips = new Dictionary<int,int[]>();
+        var path = new List<int>();
+        bool clip = false;
+        var open = new Stack<(int At,int[] Now,ImmutableStack<int> States,int Painted)>();
+        var sections = new Stack<(int At,int Painted,int Kept)>();
+        var empty = new Dictionary<int,int>();
+        var text = new List<int>();
+        int before = -1;
+        for (int i = 0; i < count; i++)
+        {
+            string name = operations[i].Name;
+            switch (name)
+            {
+                case "q": open.Push((i,(int[])now.Clone(),states,painted)); break;
+                case "Q" when open.TryPop(out var begin):
+                    (now,states) = (begin.Now,begin.States);
+                    if (painted == begin.Painted) gone[i] = gone[begin.At] = true;
+                    break;
+                case "g" or "rg" or "k": Set(0,1); break;
+                case "G" or "RG" or "K": Set(2,3); break;
+                case "cs": Set(0,1); break;
+                case "CS": Set(2,3); break;
+                case "sc" or "scn":
+                    spaces[i] = now[0];
+                    Set(1);
+                    break;
+                case "SC" or "SCN":
+                    spaces[i] = now[2];
+                    Set(3);
+                    break;
+                case "gs" or "cm": State(); break;
+                case "m" or "l" or "c" or "v" or "y" or "h" or "re": path.Add(i); break;
+                case "W" or "W*":
+                    path.Add(i);
+                    clip = true;
+                    break;
+                case "n":
+                    if (clip)
+                    {
+                        Need(17);
+                        State();
+                        clips[i] = [.. path];
+                    }
+                    else
+                    {
+                        gone[i] = true;
+                        foreach (int part in path) gone[part] = true;
+                    }
+                    End();
+                    break;
+                case "f" or "F" or "f*": Paint(1,16,17); break;
+                case "S" or "s": Paint(3,11,12,13,14,15,16,17); break;
+                case "sh": Paint(16,17); break;
+                case "B" or "B*" or "b" or "b*" or "Do" or "BI" or "Tj" or "TJ" or "'" or "\"":
+                    for (int k = 0; k < now.Length; k++) Need(k);
+                    Paint();
+                    break;
+                case "BT":
+                    text = [i];
+                    before = painted;
+                    break;
+                case "Td" or "Tm": text.Add(i); break;
+                case "T*":
+                    text.Add(i);
+                    Need(8);
+                    break;
+                // 9.4.2. It is a setting as well.
+                case "TD":
+                    now[8] = -1;
+                    before = -1;
+                    break;
+                case "ET":
+                    text.Add(i);
+                    if (painted == before) foreach (int part in text) gone[part] = true;
+                    before = -1;
+                    break;
+                case "BMC" or "BDC": sections.Push((i,painted,kept)); break;
+                case "EMC" when sections.TryPop(out var begin):
+                    if (painted == begin.Painted && kept == begin.Kept)
+                    {
+                        if (!Says(operations[begin.At]))
+                        {
+                            gone[i] = gone[begin.At] = true;
+                            break;
+                        }
+                        empty.Add(begin.At,i);
+                    }
+                    kept++;
+                    break;
+                default:
+                    if (SettingOf.TryGetValue(name,out int one)) Set(one);
+                    else painted++;
+                    break;
+            }
+
+            void Set(params ReadOnlySpan<int> places)
+            {
+                foreach (int place in places) now[place] = i;
+                setting[i] = true;
+            }
+
+            void State()
+            {
+                states = states.Push(i);
+                setting[i] = true;
+            }
+        }
+        foreach (var (end,parts) in clips)
+            if (!needed[end]) foreach (int part in parts) gone[part] = true;
+        for (int i = 0; i < count; i++) gone[i] |= setting[i] && !needed[i];
+        var removed = new List<(int From,int To,string Text)>();
+        for (int i = 0; i < count; i++)
+        {
+            // 14.6.3. Clip paths for what follows are no content of a part that has nothing else.
+            if (empty.TryGetValue(i,out int last) && Array.FindIndex(gone,i+1,last-i-1,g => !g) >= 0)
+            {
+                removed.Add((operations[i].End,operations[i].End," EMC"));
+                gone[last] = true;
+            }
+            if (!gone[i]) continue;
+            int from = operations[i].Start, to = operations[i].End;
+            // The space behind it goes too if there is some before it.
+            if (from == 0 || White(program[from-1])) while (to < program.Length && White(program[to])) to++;
+            removed.Add((from,to,""));
+        }
+        return Spliced(program,removed);
+
+        void Need(params ReadOnlySpan<int> settings)
+        {
+            foreach (int setting in settings)
+            {
+                int by = now[setting];
+                if (by < 0) continue;
+                needed[by] = true;
+                if (spaces[by] >= 0) needed[spaces[by]] = true;
+            }
+        }
+
+        void Paint(params ReadOnlySpan<int> settings)
+        {
+            Need(settings);
+            // What has been needed before has made everything needed that was set earlier.
+            for (var at = states; !at.IsEmpty && !needed[at.Peek()]; at = at.Pop()) needed[at.Peek()] = true;
+            painted++;
+            End();
+        }
+
+        void End()
+        {
+            path.Clear();
+            clip = false;
+        }
+
+        // 14.6.2. Content that belongs to a structure element or has a text of its own.
+        bool Says(ContentOperation section) => section.Name == "BDC" &&
+            ((section.Operands.Length == 2 ? section.Operands[1] is string name ? named(name) : section.Operands[1] as Dict : null) is not { } list || list.ContainsKey("MCID") || ContentEditor.Said.Any(list.ContainsKey));
     }
 
     /// <summary>7.8.3. Whether a program draws something that has no resources of its own and uses the ones of the program instead.</summary>
@@ -188,16 +381,89 @@ sealed class ContentEditor
     internal bool Alone(Dict item) => item is { Number:not null,ExplicitCryptFilter:null } && uses.GetValueOrDefault(item) == 1 &&
         !Trace.Repeated.Contains(item) && !drawn.Elsewhere(item,number);
 
+    readonly Dictionary<ContentTrace.Run,SortedSet<int>> touched = [];
+
+    /// <summary>The content that structure elements are made of and that is not any more what it was: the number of its parent tree
+    /// entry and the one of the marked content, which is missing for a whole object.</summary>
+    internal List<(int Key,int? Content)> Elements { get; } = [];
+
+    /// <summary>Take note of an operator that does not show any more what it did.</summary>
+    internal void Touch(ContentTrace.Run run,int index)
+    {
+        if (!touched.TryGetValue(run,out var places)) touched[run] = places = [];
+        places.Add(index);
+    }
+
+    internal bool Touched(ContentTrace.Run run,int index) => touched.TryGetValue(run,out var places) && places.Contains(index);
+
+    /// <summary>14.6. What programs say in place of the content around these operators goes.</summary>
+    internal void Forget()
+    {
+        for (int i = Trace.Runs.Count-1; i >= 0; i--)
+            if (!Trace.IsLeft(Trace.Runs[i]) && touched.TryGetValue(Trace.Runs[i],out var places)) Forget(Trace.Runs[i],places);
+    }
+
+    void Forget(ContentTrace.Run run,SortedSet<int> places)
+    {
+        var edit = Of(run);
+        var open = new Stack<int>();
+        var around = new SortedSet<int>();
+        using var next = places.GetEnumerator();
+        bool more = next.MoveNext();
+        for (int i = 0; i < edit.Operations.Count && more; i++)
+        {
+            if (edit.Operations[i].Name is "BDC" or "BMC") open.Push(i);
+            else if (edit.Operations[i].Name == "EMC" && open.Count != 0) open.Pop();
+            if (i != next.Current) continue;
+            foreach (int begin in open) around.Add(begin);
+            more = next.MoveNext();
+        }
+        var owner = run.Caller == null ? view.Page : run.Owner!;
+        int? key = objects.Natural(owner.Get("StructParents"));
+        foreach (int index in around)
+        {
+            var operation = edit.Operations[index];
+            if (operation.Name != "BDC" || operation.Operands is not [string tag,{ } raw]) continue;
+            var list = objects.Dictionary(raw is string name ? edit.Names.Get("Properties",name) : raw);
+            if (list == null) continue;
+            if (key is int number && objects.Natural(list.Get("MCID")) is int content) Elements.Add((number,content));
+            if (!Said.Any(list.ContainsKey)) continue;
+            var other = ObjectPlan.Copy(list,Said);
+            string text = raw is string || other.Count > 8 || !Direct(other) ? edit.Names.Use("Properties",objects.Add(other),"MC") : ProgramEdit.Written(other);
+            edit.Replace(index,PdfFile.PdfName(tag)+" "+text+" BDC");
+        }
+        if (run.Caller == null) return;
+        // 14.7.4.3. A form can be the content of an element as a whole.
+        if (objects.Natural(owner.Get("StructParent")) is int whole) Elements.Add((whole,null));
+        Touch(run.Caller,Of(run.Caller).IndexOf(run.At));
+    }
+
+    /// <summary>What a property list or a structure element says in place of its content.</summary>
+    internal static readonly string[] Said = ["ActualText","Alt","E"];
+
+    // 14.6.2. References have to stand in the resources.
+    internal static bool Direct(object? value) => value switch
+    {
+        Reference => false, Dict d => d.Stream == null && d.Values.All(Direct), object?[] items => items.All(Direct), _ => true
+    };
+
     internal void Write()
     {
         var changed = new Dictionary<ContentTrace.Run,Reference>();
+        var written = new Dictionary<ContentTrace.Run,List<ContentOperation>>();
         // From the inside to the outside: a program that calls a copy is changed by that itself.
         for (int i = Trace.Runs.Count-1; i >= 0; i--)
         {
             token.ThrowIfCancellationRequested();
             var run = Trace.Runs[i];
-            if (!edits.TryGetValue(run,out var edit) || !edit.Changed) continue;
+            if (!edits.TryGetValue(run,out var edit) || !edit.Changed || Trace.IsLeft(run)) continue;
             var program = edit.Build();
+            written[run] = reader.Operations(program,run.Resources,out bool whole,token);
+            if (whole && edit.Shorter && ProgramEdit.Settled(program,written[run],name => objects.Dictionary(edit.Names.Get("Properties",name))) is var settled && settled != program)
+            {
+                program = settled;
+                written[run] = reader.Operations(program,run.Resources,out _,token);
+            }
             if (run.Caller == null) objects.Set(changed[run] = page,"Contents",objects.Add(PageOverlay.Stream(program)));
             else if (Alone(run.Owner!)) objects.Rewrite(changed[run] = objects.File.ReferenceTo(run.Owner!),program);
             else
@@ -207,9 +473,10 @@ sealed class ContentEditor
                 Call(run,changed[run] = objects.Add(PageOverlay.Stream(program,copy)));
             }
         }
+        var named = new HashSet<Dict>(ReferenceEqualityComparer.Instance);
         foreach (var (shared,own) in names)
         {
-            var sharing = Trace.Runs.Where(r => r.Resources == shared).ToArray();
+            var sharing = Trace.Runs.Where(r => r.Resources == shared && !Trace.IsLeft(r)).ToArray();
             if (!sharing.Any(changed.ContainsKey) && !own.Changed) continue;
             // What was named before and is not any more is not kept for the page either.
             HashSet<(string Category,string Name)> before = [], after = [];
@@ -217,8 +484,15 @@ sealed class ContentEditor
             {
                 var operations = edits.TryGetValue(run,out var edit) ? edit.Operations : reader.Operations(run.Data,run.Resources,out _,token);
                 ProgramEdit.Used(operations,before);
-                ProgramEdit.Used(edit?.Changed == true ? reader.Operations(edit.Build(),run.Resources,out _,token) : operations,after);
+                ProgramEdit.Used(written.GetValueOrDefault(run) ?? operations,after);
             }
+            // A pattern that is chosen and not used has to lead to something as well.
+            foreach (var (category,name) in after)
+                if (category == "Pattern" && objects.File.Dictionary(own.Get(category,name)) is { } pattern)
+                {
+                    named.Add(pattern);
+                    if (objects.File.Dictionary(pattern.Get("Shading")) is { } shading) named.Add(shading);
+                }
             foreach (var (category,name) in before.Except(after)) own.Drop(category,name);
             if (!own.Changed) continue;
             var entries = objects.Add(own.Entries);
@@ -226,7 +500,7 @@ sealed class ContentEditor
             foreach (var run in sharing)
                 if (run.Caller != null && changed.TryGetValue(run,out var owner) && objects.File.Dictionary(run.Owner!.Get("Resources")) == shared) objects.Set(owner,"Resources",entries);
         }
-        drawn.Update(number,Trace,changed);
+        drawn.Update(number,Trace,changed,named);
     }
 
     // The operator that draws a form, sets a mask or chooses a pattern names the copy.
@@ -421,21 +695,37 @@ sealed class DrawnObjects(PdfFile file,IReadOnlyList<PdfPage> pages,Func<PdfPage
     }
 
     /// <summary>What a page draws once it has been changed. Copies for it are not among them.</summary>
-    internal void Update(int number,ContentTrace trace,IReadOnlyDictionary<ContentTrace.Run,Reference> changed)
+    /// <param name="named">What its programs still lead to without drawing anything with it.</param>
+    internal void Update(int number,ContentTrace trace,IReadOnlyDictionary<ContentTrace.Run,Reference> changed,IEnumerable<Dict> named)
     {
-        var now = new HashSet<Dict>(ReferenceEqualityComparer.Instance);
+        var now = new HashSet<Dict>(named,ReferenceEqualityComparer.Instance);
         var before = new HashSet<Dict>(ReferenceEqualityComparer.Instance);
         foreach (var run in trace.Runs)
         {
-            if (run.Owner is { } owner) (changed.TryGetValue(run,out var other) && other.Id != owner.Number ? before : now).Add(owner);
+            bool gone = trace.IsLeft(run);
+            if (run.Owner is { } owner) (gone || changed.TryGetValue(run,out var other) && other.Id != owner.Number ? before : now).Add(owner);
             foreach (var mark in run.Marks)
-                foreach (var item in new[] { (mark as ContentTrace.ImageMark)?.Image,(mark as ContentTrace.ShadingMark)?.Shading,(mark as ContentTrace.ShadingMark)?.Pattern })
-                    if (item?.Number != null) (trace.Gone.Contains(mark) ? before : now).Add(item);
+            {
+                var place = gone || trace.Gone.Contains(mark) ? before : now;
+                Put(place,(mark as ContentTrace.ImageMark)?.Image);
+                Put(place,(mark as ContentTrace.ShadingMark)?.Shading);
+                Put(place,(mark as ContentTrace.ShadingMark)?.Pattern);
+                foreach (var pattern in new[] { mark.Fills?.Pattern,mark.Strokes?.Pattern })
+                {
+                    Put(place,pattern);
+                    Put(place,file.Dictionary(pattern?.Get("Shading")));
+                }
+            }
         }
         left.UnionWith(before.Except(now));
         // The cell of a pattern, or the letter of a font, that is drawn many times is not looked into.
         if (trace.Repeated.Count != 0 || trace.Procedures.Count != 0) now.UnionWith(Drawn(number-1).Except(before));
         drawn[number-1] = now;
+
+        static void Put(HashSet<Dict> place,Dict? item)
+        {
+            if (item?.Number != null) place.Add(item);
+        }
     }
 
     /// <summary>Take everything out of the document that nothing draws any more.</summary>

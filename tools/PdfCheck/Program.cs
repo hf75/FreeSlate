@@ -1291,6 +1291,11 @@ if (args[0] == "full-copy-contract" && args.Length == 2) return EditCheck.CopyCo
 if (args[0] == "comments" && args.Length == 2) return CommentCheck.List(OpenPdf(args[1]));
 if (args[0] == "links" && args.Length == 2) return LinkCheck.List(OpenPdf(args[1]));
 if (args[0] == "settings" && args.Length == 2) return SettingCheck.List(OpenPdf(args[1]));
+if (args[0] == "items" && args.Length >= 2) return ItemCheck.List(OpenPdf(args[1]),args[2..]);
+if (args[0] == "pictures" && args.Length == 4) return ItemCheck.Pictures(OpenPdf(args[1]),int.Parse(args[2]),args[3]);
+if (args[0] == "content-contract" && args.Length == 2) return ItemCheck.Contract(args[1]);
+if (args[0] == "paragraphs" && args.Length is >= 2 and <= 4) return ItemCheck.Paragraphs(args);
+if (args[0] == "paragraph-check" && args.Length is 2 or 3) return ItemCheck.Compare(args);
 if (args[0] == "bookmarks" && args.Length == 2) return LinkCheck.Bookmarks(OpenPdf(args[1]));
 if (args[0] == "controls" && args.Length == 2) return ControlCheck.List(OpenPdf(args[1]));
 if (args[0] == "edit-contract" && args.Length == 2) return EditCheck.EditContract(args[1]);

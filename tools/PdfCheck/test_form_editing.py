@@ -1,9 +1,7 @@
 """Forms in an editing session: fields that are made, changed, renamed, deleted and filled in."""
 from io import BytesIO
 import json
-import os
 import re
-import subprocess
 import unittest
 
 import pymupdf
@@ -50,11 +48,7 @@ KINDS = [
 
 class Forming(Editing):
     def controls(self, data, password=None):
-        self.source.write_bytes(data)
-        env = dict(os.environ, **({"FREESLATE_PDF_PASSWORD": password} if password else {}))
-        p = subprocess.run([*core.CHECK, "controls", self.source], capture_output=True, timeout=60, env=env)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        return json.loads(p.stdout)
+        return json.loads(self.listed("controls", data, password=password))
 
     def box(self, data, name, at=0):
         return [c for page in self.controls(data) for c in page if c["Name"] == name][at]

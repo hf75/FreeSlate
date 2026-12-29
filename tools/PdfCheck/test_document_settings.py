@@ -2,9 +2,7 @@
 import base64
 from io import BytesIO
 import json
-import os
 import re
-import subprocess
 import unittest
 
 import pymupdf
@@ -27,11 +25,7 @@ def carried(name, data=b"data", **more):
 
 class Setting(Editing):
     def settings(self, data, password=None):
-        self.source.write_bytes(data)
-        env = dict(os.environ, **({"FREESLATE_PDF_PASSWORD": password} if password else {}))
-        p = subprocess.run([*core.CHECK, "settings", self.source], capture_output=True, timeout=60, env=env)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        return json.loads(p.stdout)
+        return json.loads(self.listed("settings", data, password=password))
 
     def catalog(self, data, password=None):
         return pypdf.PdfReader(BytesIO(data), password=password).root_object

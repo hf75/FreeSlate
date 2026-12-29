@@ -102,7 +102,7 @@ public sealed partial class PdfDocument
         {
             if (version == "2.0" && value != null && Version != "2.0") throw new NotSupportedException($"This value of {key} requires PDF 2.0.");
             if (key is "PageMode" or "PageLayout") objects.Set(catalog,key,value);
-            else objects.Set((own ??= objects.Own(catalog,"ViewerPreferences",create:true)).Value,key,value);
+            else objects.Set((own ??= objects.Own(catalog,"ViewerPreferences",create:true))!.Value,key,value);
             if (value != null) RequireVersion(objects,version);
         }
 

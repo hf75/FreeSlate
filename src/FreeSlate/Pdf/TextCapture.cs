@@ -9,6 +9,8 @@ sealed partial class Interpreter
     readonly Dictionary<(Dict? Stream,int Id),(MarkedText Normal,MarkedText Expanded)> alternateSpans = [];
     readonly List<(Dict? Stream,int Id)> spanKeys = [];
     int patternDepth;
+    /// <summary>The text so far, in the order in which it is drawn.</summary>
+    internal string TextSoFar => text.ToString();
     string? spanLanguage;
     bool structuralRun;
     bool? markedDocument;

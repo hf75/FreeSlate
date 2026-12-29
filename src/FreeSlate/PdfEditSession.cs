@@ -201,7 +201,7 @@ public sealed partial class PdfEditSession : IDisposable
 
     // One step. A plan without a change makes none.
     /// <param name="forget">Whether nothing of what the step changes may stay in the file, so that it begins new bytes.</param>
-    void Step(string name,Action<PdfDocument,ObjectPlan> change,bool forget = false)
+    internal void Step(string name,Action<PdfDocument,ObjectPlan> change,bool forget = false)
     {
         ObjectDisposedException.ThrowIf(disposed,this);
         CancellationToken.ThrowIfCancellationRequested();

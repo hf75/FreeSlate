@@ -42,6 +42,16 @@ class Editing(unittest.TestCase):
         self.assertLessEqual(self.findings(saved) - set(expected), self.findings(data))
         return saved
 
+    def listed(self, what, data, *pages, password=None):
+        """What the library finds in a file, as the check tool prints it."""
+        self.source.write_bytes(data)
+        if password is None:
+            p = core.probe(what, self.source, *map(str, pages), timeout=60)
+        else:
+            p = subprocess.run([*core.CHECK, what, self.source, *map(str, pages)], capture_output=True, timeout=60, env=dict(os.environ, FREESLATE_PDF_PASSWORD=password))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return p.stdout
+
     def findings(self, data):
         self.source.write_bytes(data)
         report = json.loads(core.probe("validate", self.source, timeout=30).stdout)

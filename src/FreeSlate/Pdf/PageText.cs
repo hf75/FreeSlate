@@ -11,9 +11,56 @@ public readonly record struct PdfPoint(double X,double Y);
 /// like the text: its upper side runs above the letters from the first to the last one.</summary>
 public readonly record struct PdfQuad(PdfPoint TopLeft,PdfPoint TopRight,PdfPoint BottomLeft,PdfPoint BottomRight)
 {
+    public static implicit operator PdfQuad(PdfViewBox box) => Of(box);
+
     /// <summary>The area of an upright box.</summary>
     public static PdfQuad Of(PdfViewBox box) => new(new(box.Left,box.Top),new(box.Left+box.Width,box.Top),
         new(box.Left,box.Top+box.Height),new(box.Left+box.Width,box.Top+box.Height));
+
+    /// <summary>The area at another place.</summary>
+    /// <param name="right">How far to the right, in points.</param>
+    /// <param name="down">How far down.</param>
+    public PdfQuad Moved(double right,double down) => Mapped(p => new(p.X+right,p.Y+down));
+
+    /// <summary>The area turned clockwise around its middle.</summary>
+    public PdfQuad Turned(double degrees)
+    {
+        var (sin,cos) = Math.SinCos(degrees*Math.PI/180);
+        var (x,y) = Middle;
+        return Mapped(p => new(x+(p.X-x)*cos-(p.Y-y)*sin,y+(p.X-x)*sin+(p.Y-y)*cos));
+    }
+
+    /// <summary>The area larger or smaller, around its middle.</summary>
+    public PdfQuad Scaled(double factor)
+    {
+        var (x,y) = Middle;
+        return Mapped(p => new(x+(p.X-x)*factor,y+(p.Y-y)*factor));
+    }
+
+    /// <summary>The same area for something that is to be seen in a mirror: its right side is on the left.</summary>
+    public PdfQuad Mirrored() => new(TopRight,TopLeft,BottomRight,BottomLeft);
+
+    /// <summary>The same area for something that is to be seen upside down in a mirror.</summary>
+    public PdfQuad Flipped() => new(BottomLeft,BottomRight,TopLeft,TopRight);
+
+    (double X,double Y) Middle => ((TopLeft.X+TopRight.X+BottomLeft.X+BottomRight.X)/4,(TopLeft.Y+TopRight.Y+BottomLeft.Y+BottomRight.Y)/4);
+
+    PdfQuad Mapped(Func<PdfPoint,PdfPoint> place) => new(place(TopLeft),place(TopRight),place(BottomLeft),place(BottomRight));
+
+    /// <summary>Whether a place lies in the area.</summary>
+    public bool Contains(PdfPoint place)
+    {
+        PdfPoint[] corners = [TopLeft,TopRight,BottomRight,BottomLeft];
+        bool left = false, right = false;
+        for (int i = 0; i < 4; i++)
+        {
+            var (a,b) = (corners[i],corners[(i+1)%4]);
+            double side = (b.X-a.X)*(place.Y-a.Y)-(b.Y-a.Y)*(place.X-a.X);
+            left |= side < 0;
+            right |= side > 0;
+        }
+        return !(left && right);
+    }
 
     /// <summary>The upright box around the area.</summary>
     public PdfViewBox Bounds
@@ -61,9 +108,11 @@ public sealed class PdfPageText
     // The first run of each block of lines below each other.
     readonly List<int> blocks = [];
 
-    internal PdfPageText(int page,string text,bool readable,TextRangeMap map)
+    internal PdfPageText(int page,string text,bool readable,TextRangeMap map) : this(page,text,map.Letters(),readable) { }
+
+    internal PdfPageText(int page,string text,IEnumerable<TextRangeMap.Cell> letters,bool readable = true)
     {
-        (Page,this.text,this.readable,cells) = (page,text,readable,map.Letters().ToArray());
+        (Page,this.text,this.readable,cells) = (page,text,readable,letters.ToArray());
         for (int i = 0; i < cells.Length; i++)
         {
             var next = Of(i);

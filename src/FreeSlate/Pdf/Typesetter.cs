@@ -165,7 +165,8 @@ namespace FreeSlate.Pdf
         /// <summary>Set a text into lines.</summary>
         /// <param name="width">How wide the lines can be. The alignment refers to it as well.</param>
         /// <param name="wrap">Whether a line that is longer is broken.</param>
-        internal LaidOutText Layout(string text,PdfTextFormat format,double width,bool wrap)
+        /// <param name="backwards">Whether it is read from right to left. Otherwise its first letters decide.</param>
+        internal LaidOutText Layout(string text,PdfTextFormat format,double width,bool wrap,bool? backwards = null)
         {
             if (text.Length > 1_000_000) throw new InvalidDataException("PDF text length limit.");
             var color = new RgbColor((format.Color>>16 & 255)/255d,(format.Color>>8 & 255)/255d,(format.Color & 255)/255d);
@@ -178,7 +179,7 @@ namespace FreeSlate.Pdf
             {
                 Runs = Runs(line,format,Style), EndStyle = ending, MarkStyle = ending, Spacing = new(false,format.LineSpacing),
                 Align = format.Alignment switch { PdfTextAlignment.Center => "ctr", PdfTextAlignment.Right => "r", PdfTextAlignment.Justify => "just", _ => "l" },
-                RightToLeft = RightToLeft(line), DefaultTabSize = 36
+                RightToLeft = backwards ?? RightToLeft(line), DefaultTabSize = 36
             }).ToArray();
             return TextLayout.Layout(paragraphs,width,wrap);
         }
@@ -195,6 +196,33 @@ namespace FreeSlate.Pdf
             return false;
         }
 
+        /// <summary>The size of the largest letters with which a text fits into a box.</summary>
+        internal double Fitting(string text,PdfTextFormat format,double width,double height)
+        {
+            // A word is only divided where it would be too small to read otherwise.
+            double widest = Words(text).Distinct().OrderByDescending(w => w.Length).Take(100).Select(w => Width(Layout(w,format with { Size = 100 },1e6,wrap:false))).DefaultIfEmpty().Max();
+            double low = 1, high = Math.Min(Math.Min(height,144),widest > 0 ? Math.Max(5,(width+.01)/widest*100) : 144);
+            for (int i = 0; i < 12; i++)
+            {
+                double middle = (low+high)/2;
+                var layout = Layout(text,format with { Size = middle },width,wrap:true);
+                if (layout.Height <= height && Width(layout) <= width+.01) low = middle;
+                else high = middle;
+            }
+            return low;
+        }
+
+        // What stands between the places where a line can be broken.
+        static IEnumerable<string> Words(string text)
+        {
+            var breaks = LineBreaker.Opportunities(text);
+            for (int from = 0,to; from < text.Length; from = to)
+            {
+                for (to = from+1; to < text.Length && !breaks[to-1] && text[to-1] is not ('\n' or '\r');) to++;
+                if (text[from..to].Trim() is { Length:>0 } word) yield return word;
+            }
+        }
+
         /// <summary>The width of the longest line.</summary>
         internal static double Width(LaidOutText text) => text.Lines.Count == 0 ? 0 : text.Lines.Max(l => l.Runs.Count == 0 ? 0 : l.Runs.Max(r => r.X+r.Width)-l.Runs.Min(r => r.X));
 
@@ -204,12 +232,23 @@ namespace FreeSlate.Pdf
         /// <param name="invisible">Whether the text is only there to be found and selected.</param>
         internal void Show(StringBuilder program,LaidOutText text,PdfTextFormat format,Matrix place,Func<Reference,string> name,bool invisible = false)
         {
-            string color = PageOverlay.Numbers((format.Color>>16 & 255)/255d,(format.Color>>8 & 255)/255d,(format.Color & 255)/255d);
-            string font = "";
-            int mode = 0;
             var lines = new StringBuilder();
-            program.Append("q\nBT\n").Append(color).Append(" rg\n");
+            program.Append("q\nBT\n").Append(Color(format)).Append(" rg\n");
             if (invisible) program.Append("3 Tr\n");
+            Write(program,text,format,place,name,invisible,lines);
+            program.Append("ET\n").Append(lines).Append("Q\n");
+        }
+
+        static string Color(PdfTextFormat format) => PageOverlay.Numbers((format.Color>>16 & 255)/255d,(format.Color>>8 & 255)/255d,(format.Color & 255)/255d);
+
+        /// <summary>Write the letters of a text into a text object. Its color and everything else that they do not need is what the
+        /// program has chosen before.</summary>
+        /// <param name="lines">Takes the lines below letters and through them, if they are wanted.</param>
+        /// <returns>The mode the text object has now. If it is not zero, the width of lines and their color are other ones as well.</returns>
+        internal int Write(StringBuilder program,LaidOutText text,PdfTextFormat format,Matrix place,Func<Reference,string> name,bool invisible,StringBuilder? lines)
+        {
+            string color = Color(format), font = "";
+            int mode = 0;
             foreach (var line in text.Lines)
             {
                 // In the order in which the text is read.
@@ -235,7 +274,7 @@ namespace FreeSlate.Pdf
                     foreach (var part in runs.AsSpan(first,next-first))
                     {
                         pen.Show(part.Text,resolved.Data.Glyphs(part.Text,part.Style.Kerning,part.RightToLeft),part.X-run.X,format.LetterSpacing);
-                        if (invisible || !format.Underline && !format.StrikeOut) continue;
+                        if (invisible || lines == null || !format.Underline && !format.StrikeOut) continue;
                         lines.Append("q ").Append(PageOverlay.Numbers(place)).Append(" cm ").Append(color).Append(" rg\n");
                         if (format.Underline) Line(resolved.Data.UnderlinePosition,resolved.Data.UnderlineThickness);
                         if (format.StrikeOut) Line(-resolved.Data.StrikeoutPosition,resolved.Data.StrikeoutThickness);
@@ -250,7 +289,7 @@ namespace FreeSlate.Pdf
                     pen.End();
                 }
             }
-            program.Append("ET\n").Append(lines).Append("Q\n");
+            return mode;
         }
 
         // 9.4.3. The glyphs of one line, each moved to the place it has there.

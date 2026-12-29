@@ -671,7 +671,7 @@ public sealed partial class PdfDocument
                 var other = ObjectPlan.Copy(list,"ActualText","E");
                 bool named = edit.Operations[index].Operands[1] is string;
                 edit.Replace(index,PdfFile.PdfName((string)edit.Operations[index].Operands[0]!)+" "+
-                    (named || other.Count > 8 || !AreaRemoval.Direct(other) ? edit.Names.Use("Properties",objects.Add(other),"MC") : ProgramEdit.Written(other))+" BDC");
+                    (named || other.Count > 8 || !ContentEditor.Direct(other) ? edit.Names.Use("Properties",objects.Add(other),"MC") : ProgramEdit.Written(other))+" BDC");
             }
         }
 

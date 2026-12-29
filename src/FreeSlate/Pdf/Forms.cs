@@ -70,6 +70,7 @@ sealed partial class Interpreter
         if (file.Array(gs.Get("Font")) is [var font, var size] && file.Dictionary(font) is { } d)
         {
             s.Font = Font(d);
+            s.FontSetter = null;
             s.Size = file.Num(size);
         }
         s.FillAlpha = Math.Clamp(file.Num(gs.Get("ca"), s.FillAlpha), 0, 1);
@@ -169,8 +170,10 @@ sealed partial class Interpreter
                 child = Clip(child, [clip]);
                 if (Trace != null)
                 {
-                    child.ClipBox = ContentTrace.Common(child.ClipBox, ContentTrace.Mapped(child.Ctm, (x, y, r, t)));
+                    var bounds = ContentTrace.Mapped(child.Ctm, (x, y, r, t));
+                    child.ClipBox = ContentTrace.Common(child.ClipBox, bounds);
                     child.ClipExact &= ContentTrace.Upright(child.Ctm);
+                    child.Cuts = new(Trace.Current!, -1, bounds, ContentTrace.Upright(child.Ctm), child.Cuts);
                 }
             }
             Execute(file.Decode(d), child, local, d, kind: maskSource ? "SoftMask" : kind, brush: brush);

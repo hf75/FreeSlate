@@ -121,7 +121,7 @@ public sealed partial class PdfDocument
             var removal = new AreaRemoval(editor,group.SelectMany(p => p.Areas).ToArray(),token);
             removal.Run();
             editor.Write();
-            elements.AddRange(removal.Elements);
+            elements.AddRange(editor.Elements);
             // 14.5 and 12.3.4. A small picture of the page, and what the program that made it has kept for itself, show what was there.
             foreach (string key in new[] { "Thumb","PieceInfo" })
                 if (page.Page.ContainsKey(key)) objects.Set(id,key,null);
@@ -189,7 +189,7 @@ public sealed partial class PdfDocument
             if (width < 1 || height < 1) return;
             var format = place.Mark.Format;
             string text = place.Mark.Overlay;
-            if (format.Size == 0) format = format with { Size = Math.Max(1,Fitting(text,format,width,height)) };
+            if (format.Size == 0) format = format with { Size = Math.Max(1,setter.Fitting(text,format,width,height)) };
             var layout = setter.Layout(text,format,width,wrap:true);
             if (place.Mark.Repeat && layout.Height > 0 && Typesetter.Width(layout) > 0)
             {
@@ -205,20 +205,6 @@ public sealed partial class PdfDocument
             program.Append("q\n").Append(Outline(quad)).Append("W n\n");
             setter.Show(program,layout,format,back.Then(turned).Then(Matrix.Translate(0,top)),font => overlay.Use("Font",font,"F"));
             program.Append("Q\n");
-        }
-
-        // The largest letters with which a text fits into a box.
-        double Fitting(string text,PdfTextFormat format,double width,double height)
-        {
-            double low = 1, high = Math.Min(height,144);
-            for (int i = 0; i < 12; i++)
-            {
-                double middle = (low+high)/2;
-                var layout = setter.Layout(text,format with { Size = middle },width,wrap:true);
-                if (layout.Height <= height && Typesetter.Width(layout) <= width+.01) low = middle;
-                else high = middle;
-            }
-            return low;
         }
     }
 

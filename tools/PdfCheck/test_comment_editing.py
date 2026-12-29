@@ -2,7 +2,6 @@
 import hashlib
 from io import BytesIO
 import json
-import os
 import subprocess
 import unittest
 
@@ -10,6 +9,7 @@ from PIL import Image, ImageChops
 import pymupdf
 import pypdf
 
+import check_session
 import test_pdf as core
 from atlas import Facts, atlas, build
 from test_access_rights import encrypted
@@ -93,11 +93,7 @@ def flat(value):
 
 class Commenting(Editing):
     def comments(self, data, password=None):
-        self.source.write_bytes(data)
-        env = dict(os.environ, **({"FREESLATE_PDF_PASSWORD": password} if password else {}))
-        p = subprocess.run([*core.CHECK, "comments", self.source], capture_output=True, timeout=60, env=env)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        return json.loads(p.stdout)
+        return json.loads(self.listed("comments", data, password=password))
 
     def threads(self, data, page=1):
         """What has been said about each comment: its author, text and state, with the depth."""
@@ -133,6 +129,9 @@ class Commenting(Editing):
     def drawn(self, data, page=1, dpi=144):
         """The page as this library draws it."""
         self.source.write_bytes(data)
+        result = check_session.display(core.CHECK, self.source, page, timeout=60) if dpi == 72 else None
+        if result is not None and result.page[0]:
+            return Image.open(BytesIO(result.page[0])).convert("RGB")
         p = subprocess.run([*core.CHECK, "render", self.source, self.out, str(dpi), str(page)], capture_output=True, timeout=60)
         self.assertEqual(p.returncode, 0, p.stderr)
         with Image.open(self.out / f"page-{page}.png") as image:

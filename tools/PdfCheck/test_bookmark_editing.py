@@ -1,8 +1,6 @@
 """Bookmarks in an editing session: added, changed, moved, deleted and made from the headings."""
 from io import BytesIO
 import json
-import os
-import subprocess
 import unittest
 
 import pymupdf
@@ -20,11 +18,7 @@ from test_timestamp_policy import OfflineTrust
 
 class TestBookmarkEditing(Editing):
     def bookmarks(self, data, password=None):
-        self.source.write_bytes(data)
-        env = dict(os.environ, **({"FREESLATE_PDF_PASSWORD": password} if password else {}))
-        p = subprocess.run([*core.CHECK, "bookmarks", self.source], capture_output=True, timeout=60, env=env)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        return json.loads(p.stdout)
+        return json.loads(self.listed("bookmarks", data, password=password))
 
     def shape(self, data):
         return [(b["Level"], b["Title"], b["Page"]) for b in self.bookmarks(data)]

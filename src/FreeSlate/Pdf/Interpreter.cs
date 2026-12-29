@@ -36,8 +36,10 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
         public object? FillSpace = "DeviceGray", StrokeSpace = "DeviceGray";
         public Dict? Pattern, StrokePattern;
         public PaintSelection.Frame? Brush, StrokeBrush;
-        // The operators that chose the patterns.
-        public (ContentTrace.Run Run, int At)? FillSetter, StrokeSetter;
+        // The operators that chose the patterns, the colors and the font, and the clip paths.
+        public (ContentTrace.Run Run, int At)? FillSetter, StrokeSetter, FontSetter;
+        public ContentTrace.Paint? FillPaint, StrokePaint;
+        public ContentTrace.Cut? Cuts;
         public (double X, double Y, double R, double T) ClipBox;
         // Whether the clip path is this box, and what the groups around do to everything in them.
         public bool ClipExact = true, Veiled;
@@ -370,6 +372,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
         var path = new StringBuilder();
         bool? clip = null;
         var textClip = new List<VectorGeometry>();
+        int textBegin = 0;
         List<VectorMark>? textOutput = null;
         int textStart = 0;
         var args = new List<object?>();
@@ -555,6 +558,11 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                     var key = Key(0);
                     var space = BuiltInSpace(key) ? key : Resource(resources, "ColorSpace", key) ?? key;
                     SetColor(s, op == "CS", space, InitialSamples(space), SpaceName(space) == "Pattern" ? new Dict() : null);
+                    if (Trace?.Current is { } chooser)
+                    {
+                        if (op == "CS") (s.StrokePaint, s.StrokeSetter) = (new(s.Stroke, null, s.PatternBase, (chooser, offset), null), null);
+                        else (s.FillPaint, s.FillSetter) = (new(s.Fill, null, s.PatternBase, (chooser, offset), null), null);
+                    }
                     break;
                 case "G" or "g" or "RG" or "rg" or "K" or "k" or "SC" or "SCN" or "sc" or "scn":
                     bool stroke = char.IsUpper(op[0]);
@@ -572,6 +580,12 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                     }
                     SetColor(s, stroke, cs, args.OfType<double>().ToArray(),
                         op is "SCN" or "scn" && args.LastOrDefault() is string ? Find("Pattern", args.Count - 1) : null);
+                    if (Trace?.Current is { } owning)
+                    {
+                        var known = op is "SC" or "SCN" or "sc" or "scn" ? (stroke ? s.StrokePaint : s.FillPaint)?.Space : null;
+                        if (stroke) s.StrokePaint = new(s.Stroke, s.StrokePattern, s.PatternBase, known, (owning, offset));
+                        else s.FillPaint = new(s.Fill, s.Pattern, s.PatternBase, known, (owning, offset));
+                    }
                     break;
                 case "sh": if (show && Find("Shading") is { } shading) Shade(s, shading); break;
                 case "Do":
@@ -589,7 +603,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                         // checks the program, including the PDF 2.0 exclusion.
                         if (file.PostScriptObject(x))
                         {
-                            Trace?.Add(new ContentTrace.UnreadMark(offset, s.Ctm));
+                            Trace?.Add(new ContentTrace.UnreadMark(offset, s.Ctm) { Cut = s.Cuts });
                             break;
                         }
                         if (show && Trace == null && x.Get("Alternates") != null && file.Name(x.Get("Subtype")) == "Image")
@@ -612,7 +626,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                         }
                         else
                         {
-                            Trace?.Add(new ContentTrace.UnreadMark(offset, s.Ctm));
+                            Trace?.Add(new ContentTrace.UnreadMark(offset, s.Ctm) { Cut = s.Cuts });
                             if (file.UnknownFeature!=null && file.Name(x.Get("Subtype"))!="")
                                 file.UnknownFeature?.Invoke("XObject");
                             file.Warnings.Add("Unsupported XObject");
@@ -629,6 +643,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                 case "BT":
                     s.Text = s.Line = Matrix.Identity;
                     textClip.Clear();
+                    textBegin = offset;
                     textOutput = s.Output;
                     textStart = s.Output.Count;
                     break;
@@ -644,9 +659,11 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                     }
                     textOutput = null;
                     if (textClip.Count > 0) { s = Clip(s, textClip); textClip = []; }
+                    if (Trace?.Current != null) TraceLetters(s, textBegin);
                     break;
                 case "Tf":
                     s.Font = Find("Font") is { } font ? Font(font) : null;
+                    s.FontSetter = Trace?.Current is { } naming ? (naming, offset) : null;
                     s.Size = D(1);
                     if (s.Font == null) file.Warnings.Add("Missing font resource");
                     break;
@@ -668,7 +685,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                     foreach (var token in operandText as object?[] ?? [operandText])
                     {
                         if (Selection != null) Selection.TextPart = textPart;
-                        if (Trace != null) Trace.Part = textPart;
+                        if (Trace != null) Trace.Item = textPart;
                         textPart++;
                         if (token is double advance)
                         {
@@ -684,7 +701,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                     if (scopes.Count >= 256) throw lex.Error("Marked content depth");
                     var properties = op == "BMC" ? null : A(1) as Dict ?? Find("Properties", 1);
                     scopes.Push(BeginSpan(show,reverse,Key(0),properties));
-                    Trace?.Open(Key(0) == "OC" && A(1) is string ? properties : null);
+                    Trace?.Open(Key(0), properties, file.Resolve(properties?.Get("MCID")) is double mcid ? (int)mcid : null, Key(0) == "OC" && A(1) is string);
                     // A nested structural run inherits from the structure
                     // tree even if a surrounding unstructured span has Lang.
                     if (file.Resolve(properties?.Get("MCID")) != null) { spanLanguage = null; structuralRun=true; }
@@ -762,7 +779,15 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                     else word = true;
                 }
             // Text clipping, like path clipping, persists beyond a hidden marked-content span.
-            if (traced != null) TraceLetter(s, traced, g, start, i - start);
+            if (traced != null)
+            {
+                TraceLetter(s, traced, g, start, i - start);
+                if (TextAreas != null && !Trace!.Hidden && glyphDepth == 0 && maskDepth == 0 && patternDepth == 0)
+                {
+                    TextAreas.Source = (traced, traced.Letters.Count - 1);
+                    RecordLetter(s, g, traced.Letters[^1].Place, null);
+                }
+            }
             else if (show || s.Mode >= 4 && font.Type3 == null) DrawLetter(s, g, resources, clip, visible: show);
             if (file.Validating)
             {

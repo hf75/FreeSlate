@@ -31,7 +31,8 @@ sealed partial class Interpreter
         double moved = length == 0 ? 0 : ((baseline.E - previousEnd.X) * x + (baseline.F - previousEnd.Y) * y) / length *
             (vertical ? -Math.Sign(s.Size) : Math.Sign(s.Size * s.Scale));
         bool gap = lineStart == null && (moved > size * .15 || moved < size * -3);
-        double spacing = s.CharSpace + (g.Space ? s.WordSpace : 0);
+        // Nobody spaces letters that far. It leads from a number to its text.
+        double spacing = (Math.Abs(s.CharSpace) < .8 * Math.Abs(s.Size) ? s.CharSpace : 0) + (g.Space ? s.WordSpace : 0);
         double right = vertical ? 0 : (g.Width * s.Size + spacing) * s.Scale, up = vertical ? g.AdvanceY * s.Size + spacing : 0;
         previousEnd = (baseline.E + right * baseline.A + up * baseline.C, baseline.F + right * baseline.B + up * baseline.D);
 
@@ -51,6 +52,7 @@ sealed partial class Interpreter
             TextAreas?.Add(text.Length,g,position,s.Font);
             lastLetterEnd = text.Length;
         }
+        else TextAreas?.Again();
         glyphs.Add(new(g.Text,g.Id,position.E,position.F)
         {
             UnicodeSource = g.Source, CharacterCode = g.Code, CodeLength = g.CodeLength,

@@ -1,8 +1,6 @@
 """Links in an editing session: added to areas and to text, changed and deleted."""
 from io import BytesIO
 import json
-import os
-import subprocess
 import unittest
 
 import pymupdf
@@ -44,11 +42,7 @@ TARGETS = [
 
 class Linking(Editing):
     def links(self, data, password=None):
-        self.source.write_bytes(data)
-        env = dict(os.environ, **({"FREESLATE_PDF_PASSWORD": password} if password else {}))
-        p = subprocess.run([*core.CHECK, "links", self.source], capture_output=True, timeout=60, env=env)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        return json.loads(p.stdout)
+        return json.loads(self.listed("links", data, password=password))
 
     def notes(self, data, page=0):
         """The annotations of a page as they are stored, in their order."""
