@@ -365,6 +365,7 @@ static class Consolidator
             }
         }
         Keep(sheet, sources, function, top, left, links);
+        book.Consolidated = (sheet, target.First);
         RangeEditor.Done(book, [sheet]);
         return target;
     }
@@ -486,7 +487,7 @@ static class Consolidator
 
     // ---------------------------------------------------------------- what is kept
 
-    static void Keep(Worksheet sheet, List<Source> sources, PivotFunction function, bool top, bool left, bool links) => SheetSections.Change(sheet, "dataConsolidate", element =>
+    internal static void Keep(Worksheet sheet, List<Source> sources, PivotFunction function, bool top, bool left, bool links) => SheetSections.Change(sheet, "dataConsolidate", element =>
     {
         element.RemoveNodes();
         element.SetAttributeValue("function", function == PivotFunction.Sum ? null : PivotDefinition.FunctionName(function));

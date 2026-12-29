@@ -158,7 +158,16 @@ sealed partial class OdsReader
             }
             xml.Append("</definedNames>");
         }
-        xml.Append("<calcPr calcId=\"0\"/></workbook>");
+        xml.Append("<calcPr calcId=\"0\"");
+        if ((string?)iteration?.Attribute(OdsNs.XTable + "status") == "enable")
+        {
+            xml.Append(" iterate=\"1\"");
+            if (Whole((string?)iteration.Attribute(OdsNs.XTable + "steps")) is { } steps and not (0 or 100))
+                xml.Append(" iterateCount=\"").Append(Math.Min(steps, 32767).ToString(CultureInfo.InvariantCulture)).Append('"');
+            if (double.TryParse((string?)iteration.Attribute(OdsNs.XTable + "maximum-difference"), NumberStyles.Float, CultureInfo.InvariantCulture, out var change) && double.IsFinite(change) && change >= 0 && change != 0.001)
+                xml.Append(" iterateDelta=\"").Append(Number(change)).Append('"');
+        }
+        xml.Append("/></workbook>");
         return Encoding.UTF8.GetBytes(xml.ToString());
     }
 

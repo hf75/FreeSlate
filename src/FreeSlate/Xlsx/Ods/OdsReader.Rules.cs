@@ -60,7 +60,11 @@ sealed partial class OdsReader
             Printed(from, sheet);
             Drawings(from, sheet);
             Try(() => Boxes(from, sheet));
+            Scenarios(from, sheet);
         }
+        Try(() => Consolidation(book));
+        if (labelled.Count > 0)
+            book.Labelled = [.. labelled.Select(c => (book.Sheets[sheets.IndexOf(c.Sheet)], c.Row, c.Column))];
         foreach (var range in databaseRanges)
         {
             if (sheets.FindIndex(s => s.Source == range.Sheet) is >= 0 and var at)
@@ -75,6 +79,8 @@ sealed partial class OdsReader
                 Try(() => book.Sheets[i].Protect());
         }
         Try(() => History(book));
+        for (var i = 0; i < sheets.Count && i < book.Sheets.Count; i++)
+            Trace(sheets[i], book.Sheets[i]);
     }
 
     /// <summary>Takes a step the file asks for where the workbook takes it: what it refuses is left out, as Excel leaves it out.</summary>

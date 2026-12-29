@@ -31,6 +31,12 @@ sealed class OdsSheet(string name)
     /// <summary>The ranges that print (table:print-ranges), as the file lists them.</summary>
     public string? PrintRanges { get; init; }
 
+    /// <summary>The cells that arrows lead to or a circle is around, with what the file says of them.</summary>
+    public List<(int Row, int Column, XElement Marks)> Traced { get; } = [];
+
+    /// <summary>The tables behind this one that hold other values for some of its cells.</summary>
+    public List<(XElement Told, OdsSheet Values)> Scenarios { get; } = [];
+
     /// <summary>The rows and columns that print on every page (table:table-header-rows, table:table-header-columns): the first and the last.</summary>
     public (int First, int Last)? HeaderRows { get; set; }
     public (int First, int Last)? HeaderColumns { get; set; }

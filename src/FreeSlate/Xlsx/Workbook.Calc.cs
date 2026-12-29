@@ -31,10 +31,20 @@ public sealed partial class Workbook
         get => culture;
         set
         {
-            culture = value ?? throw new ArgumentNullException(nameof(value));
+            ArgumentNullException.ThrowIfNull(value);
+            var before = culture;
+            culture = value;
+            if (Valued && !ReferenceEquals(before, value))
+            {
+                foreach (var sheet in Sheets.Where(s => s.HasCells))
+                    sheet.Scenarios.Retype(before);
+            }
             Edited();
         }
     }
+
+    /// <summary>Whether scenarios were made of values, not of texts someone typed: they are said in the language of the workbook, whichever it gets.</summary>
+    internal bool Valued { get; set; }
 
     /// <summary>
     /// The clock of the calculation: what NOW and TODAY give, and the year of a date written without one. Null for the

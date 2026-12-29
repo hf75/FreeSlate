@@ -8,7 +8,7 @@ namespace FreeSlate.Xlsx.Auditing;
 
 /// <summary>
 /// What the auditing commands draw on a sheet: arrows between formulas and the cells they read, circles around cells that break their rules.
-/// Neither is saved. How arrows are added level by level, numbered, taken away and what edits end them was asked of Excel with NavigateArrow
+/// Excel saves neither. How arrows are added level by level, numbered, taken away and what edits end them was asked of Excel with NavigateArrow
 /// (tests/corpus/xlsx/questions/vba/vbacommands/01-arrows).
 /// </summary>
 sealed class SheetMarks(Worksheet sheet)
@@ -194,6 +194,24 @@ sealed class SheetMarks(Worksheet sheet)
                 yield return new CellRef(r, c);
             }
         }
+    }
+
+    // ---------------------------------------------------------------- what a file keeps
+
+    /// <summary>Takes in an arrow a file keeps: as it was drawn, if there is a formula it can belong to.</summary>
+    public void Take(RangeRef from, CellRef to, TraceDirection direction, bool error)
+    {
+        var formula = direction == TraceDirection.ToOtherSheets ? null : FormulaOf(to);
+        if (arrows.Count < MostArrows && (direction == TraceDirection.ToOtherSheets || FormulaOf(Anchor(to)) != null) && joined.Add((from, to, direction)))
+            arrows.Add(new Arrow(from, to, direction, error, formula));
+    }
+
+    /// <summary>Takes in a circle a file keeps.</summary>
+    public void Circle(CellRef cell)
+    {
+        var range = sheet.MergedRange(cell.Row, cell.Column) ?? new RangeRef(cell);
+        if (circles.Count < MostCircles && !circles.Contains(range))
+            circles.Add(range);
     }
 
     // ---------------------------------------------------------------- drawing arrows

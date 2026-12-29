@@ -39,11 +39,26 @@ sealed partial class OdfMerge
         {
             using var was = OdfPackage.Open(first.Package);
             using var now = OdfPackage.Open(second.Package);
-            whole = new OdfMerge(package, was, now, (first, second)).Merged();
-            if (content.Length <= Read)
+            byte[] Merged(bool unlabelled)
             {
-                using var said = again(whole, null);
-                Compare(said, book, () => again(OdsWriter.Write(book, null, false), null));
+                var merge = new OdfMerge(package, was, now, (first, second));
+                if (unlabelled)
+                    merge.Unlabel(before);
+                return merge.Merged();
+            }
+            var checks = content.Length <= Read;
+            whole = Merged(before.Labelled != null && !checks);
+            if (checks)
+            {
+                var said = again(whole, null);
+                // A label may stand for other cells now, or for none.
+                if (said.Labelled?.Exists(c => c.Sheet.Index >= book.Sheets.Count || c.Sheet.Formula(c.Row, c.Column) != book.Sheets[c.Sheet.Index].Formula(c.Row, c.Column)) == true)
+                {
+                    said.Dispose();
+                    said = again(whole = Merged(true), null);
+                }
+                using (said)
+                    Compare(said, book, () => again(OdsWriter.Write(book, null, false), null));
             }
         }
         else if (own.Flat == flat && Wanted(type, template) == type && string.IsNullOrEmpty(password))
@@ -75,6 +90,9 @@ sealed partial class OdfMerge
 
         /// <summary>How many columns the file speaks of now.</summary>
         public int Width = Bounds.Columns;
+
+        /// <summary>Whether arrows of the auditing have come or gone.</summary>
+        public bool Traced;
 
         /// <summary>Whether cells that say no style may look otherwise than before, or stand in other columns.</summary>
         public bool Look;
@@ -139,9 +157,13 @@ sealed partial class OdfMerge
         Changes(own, was, now, leaves);
         foreach (var leaf in leaves)
             Sheet(leaf);
+        var heads = leaves.Select(l => l.Own).ToHashSet();
+        foreach (var leaf in leaves)
+            Scened(leaf, heads);
         Named(own, was, now);
         Ranges(own, was, now);
         Pilots(own, was, now);
+        Consolidated(own, was, now);
         Unheld();
         Views(leaves);
     }
@@ -239,6 +261,7 @@ sealed partial class OdfMerge
         Drawn(leaf);
         SheetColumns(leaf);
         SheetRows(leaf);
+        Untraced(leaf);
         Named(own, was, now);
         Conditions(leaf);
         Sparked(leaf);
@@ -854,6 +877,7 @@ sealed partial class OdfMerge
         if (Of(was, holds) != Of(now, holds))
             own.SetAttributeValue(holds, Of(now, holds) is { } held ? HeldBy(leaf, Of(own, holds), Of(was, holds), held) : null);
         Noted(own, was.Element(Office("annotation")), now.Element(Office("annotation")));
+        Traced(leaf, own, was, now);
         if (!lettered && first.Count == second.Count && first.Zip(second).All(p => XNode.DeepEquals(p.First, p.Second)))
             return;
         var there = own.Elements().Where(Paragraph).ToList();

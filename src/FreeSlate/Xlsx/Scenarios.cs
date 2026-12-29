@@ -257,9 +257,10 @@ public sealed partial class Scenarios : IReadOnlyList<Scenario>
     /// A value as it is typed: a number in 15 digits with the culture's separators, the culture's logical and error
     /// values, a text as it is. A formula is no value (Excel refuses it).
     /// </summary>
-    string Typed(CellValue value)
+    string Typed(CellValue value) => Typed(value, sheet.Workbook.Culture);
+
+    static string Typed(CellValue value, Culture culture)
     {
-        var culture = sheet.Workbook.Culture;
         return value.Kind switch
         {
             ValueKind.Empty => "",
@@ -269,6 +270,28 @@ public sealed partial class Scenarios : IReadOnlyList<Scenario>
             _ when value.Text.StartsWith('=') => throw new InvalidOperationException("The value of a scenario cannot be a formula."),
             _ => value.Text,
         };
+    }
+
+    /// <summary>What the cells of a scenario come to hold where it is shown, in their order.</summary>
+    internal IReadOnlyList<CellValue> Held(string name) => Find(name) is { } element ? [.. Inputs(element).Select(i => sheet.Taken(i.Cell.Row, i.Cell.Column, i.Text))] : [];
+
+    /// <summary>
+    /// Says the values that were typed for the language the workbook had in the one it has now: where a file held numbers and the scenarios' texts were made of them,
+    /// a text that says a number, a logical value or an error the way the other language does means just that.
+    /// </summary>
+    internal void Retype(Culture from)
+    {
+        if (Count == 0)
+            return;
+        SheetSections.Change(sheet, Section, all =>
+        {
+            foreach (var input in all.Descendants().Where(e => e.Name.LocalName == "inputCells"))
+            {
+                var text = XString.Decode((string?)input.Attribute("val") ?? "");
+                if (text.Length > 0 && from.ReadEntry(text, sheet.Workbook.Date1904, 2000, false, out _) is { Kind: ValueKind.Number or ValueKind.Logical or ValueKind.Error } value && Typed(value, from) == text)
+                    input.SetAttributeValue("val", RangeTables.Markup(Typed(value)));
+            }
+        });
     }
 
     // ---------------------------------------------------------------- changes

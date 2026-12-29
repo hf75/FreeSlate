@@ -142,6 +142,7 @@ sealed partial class OdsWriter
         Names(null);
         DatabaseRanges();
         Pivots();
+        Consolidation();
         body.End();
     }
 

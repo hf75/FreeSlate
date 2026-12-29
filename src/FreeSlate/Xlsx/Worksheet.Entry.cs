@@ -104,6 +104,14 @@ public sealed partial class Worksheet
             PutNumberFormat(row, column, code);
     }
 
+    /// <summary>What a cell would hold if it took a text for what it says there; a text that is no formula.</summary>
+    internal CellValue Taken(int row, int column, string text)
+    {
+        var (culture, format) = (Workbook.Culture, Style(row, column));
+        var dates = EntryKind(format, culture) is FormatKind.General or FormatKind.Text || format.NumberFormat(culture).IsDateTime;
+        return text.Length == 0 ? CellValue.Empty : culture.ReadEntry(text, Workbook.Date1904, (Workbook.Clock?.Invoke() ?? DateTime.Now).Year, dates, out _);
+    }
+
     /// <summary>Takes a formula typed as Lotus 1-2-3 had them (<see cref="LotusEntry"/>); false for a text that is none.</summary>
     /// <exception cref="FormatException">The text begins with an equals sign and is no formula.</exception>
     bool TakeLotus(int row, int column, string text)

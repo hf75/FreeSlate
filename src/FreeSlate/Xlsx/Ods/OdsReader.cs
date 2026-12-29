@@ -32,12 +32,16 @@ sealed partial class OdsReader
     readonly Dictionary<string, string> renamed = new(StringComparer.Ordinal);
     long cells;
 
+    /// <summary>The texts of cells that formulas name others by.</summary>
+    readonly OdsLabels labels;
+
     /// <summary>The day the file counts dates from (table:null-date): 30 December 1899 unless it says otherwise.</summary>
     DateTime nullDate = new(1899, 12, 30);
 
     OdsReader(OdfPackage package, BookFonts fonts)
     {
         (this.package, this.fonts) = (package, fonts);
+        labels = new OdsLabels(sheets);
         formats = new OdsCellFormats(styles, xlsx);
     }
 
@@ -196,6 +200,12 @@ sealed partial class OdsReader
                 case "data-pilot-tables":
                     pivots.AddRange(((XElement)XNode.ReadFrom(reader)).Elements(Pilot));
                     break;
+                case "label-ranges":
+                    labels.Take((XElement)XNode.ReadFrom(reader));
+                    break;
+                case "consolidation":
+                    consolidation = (XElement)XNode.ReadFrom(reader);
+                    break;
                 default:
                     reader.Skip();
                     break;
@@ -210,7 +220,12 @@ sealed partial class OdsReader
         if ((string?)settings.Element(OdsNs.XTable + "null-date")?.Attribute(OdsNs.XTable + "date-value") is { } date
             && DateTime.TryParse(date, CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
             nullDate = day.Date;
+        labels.Finds = (string?)settings.Attribute(OdsNs.XTable + "automatic-find-labels") != "false";
+        iteration = settings.Element(OdsNs.XTable + "iteration");
     }
+
+    /// <summary>How often formulas that lead back to themselves are calculated, where the file says it.</summary>
+    XElement? iteration;
 
     /// <summary>The workbook's date system: 1904 where the file counts from 1 January 1904.</summary>
     bool Date1904 => nullDate == new DateTime(1904, 1, 1);
@@ -363,11 +378,15 @@ sealed partial class OdsReader
         }
         if (reader.NodeType == XmlNodeType.EndElement)
             reader.Read();
-        if (state.Scenario)
+        sheet.Traced.AddRange(traced);
+        traced.Clear();
+        if (state.Scenario is { } scenario)
         {
             // Another set of values for cells of the table before it, no sheet of its own (measured: Excel leaves it out).
             sheets.Remove(sheet);
             names.RemoveAll(n => n.Sheet == sheet);
+            if (sheets.Count > 0)
+                sheets[^1].Scenarios.Add((scenario, sheet));
         }
     }
 
@@ -376,7 +395,7 @@ sealed partial class OdsReader
     {
         public readonly OdsSheet Sheet = sheet;
         public int Column, Row;
-        public bool Scenario;
+        public XElement? Scenario;
     }
 
     void TableChild(XmlReader reader, TableState state, int level)
@@ -441,8 +460,7 @@ sealed partial class OdsReader
                 state.Sheet.Shapes = Numbered(reader);
                 break;
             case "scenario":
-                state.Scenario = true;
-                reader.Skip();
+                state.Scenario = (XElement)XNode.ReadFrom(reader);
                 break;
             default:
                 reader.Skip();
@@ -581,6 +599,8 @@ sealed partial class OdsReader
                     cell.Annotation = (XElement)XNode.ReadFrom(reader);
                 else if (reader.NamespaceURI == OdsNs.Draw)
                     (cell.Shapes ??= []).Add(Numbered(reader));
+                else if (reader.NamespaceURI == OdsNs.Table && reader.LocalName == "detective")
+                    Trace((XElement)XNode.ReadFrom(reader), row, first, count);
                 else
                     reader.Skip();
             }

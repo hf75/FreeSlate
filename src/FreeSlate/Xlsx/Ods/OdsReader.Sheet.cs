@@ -74,6 +74,7 @@ sealed partial class OdsReader
 
     byte[] Sheet(OdsSheet sheet, int index, bool active, OdsSettings settings, SheetLayout layout)
     {
+        reading = sheet;
         var columns = Columns(sheet, layout);
         var (standard, follow) = UsualHeight(sheet, layout.RowHeight);
         // Where not all rows are as high as the default font needs, those that follow what they hold are not all alike.
@@ -535,11 +536,17 @@ sealed partial class OdsReader
     /// </summary>
     string? Content(OdsCell cell, int row, int column, string? styleName)
     {
+        string? Labelled(string label)
+        {
+            if (labelled.Count == 0 || labelled[^1] != (reading!, row, column))
+                labelled.Add((reading!, row, column));
+            return labels.Find(label, reading!, row, column, renamed);
+        }
         string? formula = null;
         var array = "";
         if (cell.Formula is { } written && !cell.Covered)
         {
-            formula = OdsFormulas.Read(written, renamed);
+            formula = OdsFormulas.Read(written, renamed, written.Contains('\'') ? Labelled : null);
             // An error typed into a cell is written as the formula of it (see the writer).
             if (cell is { ValueType: "error", Matrix: false } && formula is ['#', ..] && CellErrors.TryParse(formula, out _))
                 formula = null;
@@ -637,6 +644,12 @@ sealed partial class OdsReader
         return markup.ToString();
     }
 
+    /// <summary>The table whose cells are being written.</summary>
+    OdsSheet? reading;
+
+    /// <summary>The cells whose formulas name others by labels, or by what stands for none.</summary>
+    readonly List<(OdsSheet Sheet, int Row, int Column)> labelled = [];
+
     /// <summary>The ranges the array formulas read so far on a sheet fill.</summary>
     readonly List<(int Top, int Left, int Bottom, int Right)> matrices = [];
 
@@ -679,7 +692,7 @@ sealed partial class OdsReader
     }
 
     /// <summary>A cell's text: its paragraphs, one line each.</summary>
-    static string? Text(OdsCell cell) =>
+    internal static string? Text(OdsCell cell) =>
         cell.Paragraphs is { Count: > 0 } paragraphs ? string.Join("\n", paragraphs.Select(p => p.Text)) : null;
 
     /// <summary>The sheet's window: selected where it is in front, the grid, the zoom, the panes frozen, the cell the cursor is in.</summary>

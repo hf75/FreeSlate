@@ -69,10 +69,12 @@ sealed partial class OdsWriter
             Links.TryGetValue(Grid.Key(row, column), out var link) ? link : WideLinks.Count == 0 ? null : WideLinks.Find(l => l.Range.Contains(row, column));
     }
 
-    /// <summary>What is fastened to a cell: a note, and the drawings that begin in it.</summary>
+    /// <summary>What is fastened to a cell: a note, the arrows of the auditing and a circle, and the drawings that begin in it.</summary>
     sealed class Special
     {
         public CellNote? Note;
+        public readonly List<Auditing.SheetMarks.Arrow> Arrows = [];
+        public bool Circled;
         public List<(SheetDrawing Drawing, int Height)> Drawings = [];
     }
 
@@ -82,7 +84,8 @@ sealed partial class OdsWriter
         told?.Tables.Add(new OdsTable(of.Origin));
         var visible = of.Visibility == SheetVisibility.Visible;
         var tab = of.TabColor is { } color ? book.Styles.Resolve(color) : null;
-        body.Start("table:table").Attr("table:name", of.Name).Attr("table:style-name", styles.Table(Page(of), visible, tab, of.HasCells && of.View.RightToLeft));
+        var page = Page(of);
+        body.Start("table:table").Attr("table:name", of.Name).Attr("table:style-name", styles.Table(page, visible, tab, of.HasCells && of.View.RightToLeft));
         if (Refusals.ProtectionOf(of) != null)
             body.Attr("table:protected", "true");
         if (!of.HasCells)
@@ -105,6 +108,20 @@ sealed partial class OdsWriter
         Names(of);
         Conditions(of, sheet.Conditions);
         Sparklines(of);
+        var hidden = of.Scenarios.Count > 0 ? styles.Table(page, false, null, false) : "";
+        if (told == null)
+        {
+            body.End();
+            Scenarios(of, hidden);
+            return;
+        }
+        // What is told of a sheet stands in it, that the tables are those of the sheets.
+        if (of.Scenarios.Count > 0)
+        {
+            body.Start("fs:scenarios");
+            Scenarios(of, hidden);
+            body.End();
+        }
         body.End();
     }
 
@@ -138,6 +155,7 @@ sealed partial class OdsWriter
         // A thread of comments, for which the format has no words, comes as a note of all that was written.
         foreach (var thread in of.Comments)
             sheet.At(thread.Cell.Row, thread.Cell.Column).Note = new CellNote(thread.Cell, string.Join('\n', thread.Comments.Select(c => of.Workbook.Person(c.Author) + ": " + c.Text)), thread.Author, false);
+        Marks(sheet);
         foreach (var (drawing, height) in of.Drawings.Select((d, i) => (d, i)))
             (Hangs(drawing) && drawing.From is { } from && told == null ? sheet.At(from.Row, from.Column).Drawings : sheet.Loose).Add((drawing, height));
         foreach (var link in of.Hyperlinks)
@@ -756,6 +774,7 @@ sealed partial class OdsWriter
             Paragraphs(line, note.Text);
             line.End();
         }
+        Marks(sheet, special);
         paragraphs?.Invoke();
         foreach (var (drawing, height) in special?.Drawings ?? [])
             Draw(line, sheet.Of, drawing, height);

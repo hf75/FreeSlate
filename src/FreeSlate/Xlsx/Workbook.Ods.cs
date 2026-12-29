@@ -42,11 +42,17 @@ public sealed partial class Workbook
     /// <summary>The file of OpenDocument the workbook was read from, without its password; null where it was read from none.</summary>
     internal byte[]? Foreign { get; set; }
 
+    /// <summary>Where the last consolidation put its result: a workbook's file does not keep it, one of OpenDocument does.</summary>
+    internal (Worksheet Sheet, CellRef At)? Consolidated { get; set; }
+
+    /// <summary>The cells whose formulas named others by labels in the file of OpenDocument, whether these were found or not; null where none did.</summary>
+    internal List<(Worksheet Sheet, int Row, int Column)>? Labelled { get; set; }
+
     /// <summary>
     /// The workbook as a spreadsheet of OpenDocument: where it was read from one, that file, in which only what was changed since is
     /// changed, so that also what this engine knows nothing of stays; else a new one.
     /// </summary>
-    byte[] InOpenDocument(bool template, bool flat, string? password)
+    internal byte[] InOpenDocument(bool template, bool flat, string? password)
     {
         if (Foreign is { } file)
         {

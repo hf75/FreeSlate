@@ -24,7 +24,7 @@ public enum TraceDirection
 public sealed record TraceArrow(IReadOnlyList<SheetRange> From, IReadOnlyList<SheetRange> To, TraceDirection Direction, bool IsError);
 
 // The arrows between formulas and the cells they read, and the circles around cells that break their rules (Excel's Formula Auditing). They lie on the sheet as long as the
-// workbook is open and are not saved, and no step to be undone.
+// workbook is open and are no step to be undone. Excel's files do not keep them; those of OpenDocument do.
 public sealed partial class Worksheet
 {
     SheetMarks? marks;
@@ -32,7 +32,8 @@ public sealed partial class Worksheet
     /// <summary>What lies on the sheet, null as long as nothing was asked for.</summary>
     internal SheetMarks? Marks => marks;
 
-    SheetMarks Marking()
+    /// <summary>What lies on the sheet, or will: for the reader of a file that keeps it, whether the sheet is protected or not.</summary>
+    internal SheetMarks Marking()
     {
         if (!HasCells)
             throw new InvalidOperationException($"{Name} is no sheet of cells.");

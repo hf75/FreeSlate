@@ -21,7 +21,8 @@ static class OdsFormulas
     /// namespace it does not know, a text it cannot read).
     /// </summary>
     /// <param name="sheets">The sheets the workbook names otherwise than the file, by the file's names.</param>
-    public static string? Read(string formula, IReadOnlyDictionary<string, string>? sheets = null)
+    /// <param name="labels">Gives the cells a label stands for ('Sales'), null for one it does not know; without it no formula with a label is read.</param>
+    public static string? Read(string formula, IReadOnlyDictionary<string, string>? sheets = null, Func<string, string?>? labels = null)
     {
         var text = formula;
         // The namespace prefix: of: (OpenFormula), oooc: (OpenOffice.org's own, nearly the same), msoxl: (Excel's own notation).
@@ -45,7 +46,7 @@ static class OdsFormulas
             return text.Length == 0 ? null : text;
         try
         {
-            var translator = new Translator(text, sheets);
+            var translator = new Translator(text, sheets, labels);
             var translated = translator.Translate();
             if (translated.Contains("_xlfn.LET(", StringComparison.Ordinal))
                 translated = TypedFormula.Prefixed(translated);
@@ -65,7 +66,7 @@ static class OdsFormulas
     const int MaxNesting = 64;
 
     /// <summary>Reads an OpenFormula expression token by token and writes it in Excel's notation.</summary>
-    sealed class Translator(string text, IReadOnlyDictionary<string, string>? sheets)
+    sealed class Translator(string text, IReadOnlyDictionary<string, string>? sheets, Func<string, string?>? labels)
     {
         int at;
 
@@ -322,13 +323,20 @@ static class OdsFormulas
             throw new FormatException("An unknown error value.");
         }
 
-        /// <summary>A name that belongs to a sheet: 'Sheet1'.$$Name, $'Sheet1'.Name.</summary>
+        /// <summary>A name that belongs to a sheet: 'Sheet1'.$$Name, $'Sheet1'.Name; or a label, which stands for cells: 'Sales'.</summary>
         void Local()
         {
             var start = text[at] == '$' ? at + 1 : at;
             var end = start + 1;
             while (end < text.Length && (text[end] != '\'' || end + 1 < text.Length && text[end + 1] == '\''))
                 end += text[end] == '\'' ? 2 : 1;
+            if (labels != null && end < text.Length && text[at] == '\'' && (end + 1 == text.Length || text[end + 1] is not ('.' or '#'))
+                && labels(text[(start + 1)..end].Replace("''", "'", StringComparison.Ordinal)) is { } cells)
+            {
+                Current.Append(cells);
+                at = end + 1;
+                return;
+            }
             // One of another file ('file:///…'#$$Name) is none a workbook keeps.
             if (end + 1 >= text.Length || text[end + 1] != '.')
                 throw new FormatException("A name of another file.");
