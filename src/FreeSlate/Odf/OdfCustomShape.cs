@@ -87,6 +87,9 @@ sealed class OdfCustomShape
     /// <summary>Whether that shape is mirrored from left to right, as the path already is.</summary>
     public bool Mirrored => geometry.Element(Ns.A + "xfrm").Bool("flipH") == true && Original != null;
 
+    /// <summary>Whether half the turn, with a mirror across, is that the shape is turned over: Word has the room of its words elsewhere then.</summary>
+    public bool Over => geometry.Element(Ns.A + "xfrm").Bool("flipV") == true && Original != null;
+
     /// <summary>How the text is bent, as the file says it in DrawingML's words beside its own; null where it does not.</summary>
     public XElement? Bent => geometry.Element(Ns.A + "prstTxWarp") is { } warp && (string?)warp.Attribute("prst") is { } preset && Pptx.TextWarp.Definition(preset) != null ? warp : null;
 
@@ -104,6 +107,9 @@ sealed class OdfCustomShape
 
     /// <summary>Whether the text does not turn with the shape, as the file says it in DrawingML's words: its turn is that of the shape back again then, and its own.</summary>
     public bool Upright => geometry.Element(Ns.A + "bodyPr").Bool("upright") == true;
+
+    /// <summary>Whether the room of the text is the one the geometry gives it, as Office has that, wherever the file has other programs find it.</summary>
+    public bool Roomed => geometry.Element(Ns.A + "bodyPr") != null && Original != null;
 
     /// <summary>A named preset the shape is one of, with its adjustable values as DrawingML counts them; null for one that is known by its path alone.</summary>
     public (string Preset, (string Name, long Value)[] Values)? Preset()

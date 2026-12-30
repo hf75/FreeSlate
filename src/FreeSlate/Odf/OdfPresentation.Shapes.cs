@@ -214,9 +214,29 @@ sealed partial class OdfPresentation
             (anchor, centered) = (level switch { "center" => "ctr", "left" or "justify" => "b", _ => "t" }, standing == "middle");
         var warped = custom is { TextPath: true };
         var upright = custom is { Upright: true };
+        // Words that are a frame of the text stand level whatever their shape does and whatever turn of their own the file says, as far from the upper left corner of the box
+        // round it as they would from the shape's own (measured with LibreOffice). Word's level words have their room where it was before the turn, width and height changed
+        // about its middle in a shape on its side.
+        var flat = apart && !document.Ours;
+        if (flat && Math.Abs(Math.IEEERemainder(stands.Turn, 360)) > 0.01)
+        {
+            var (from, above, to, below) = custom!.TextBox() ?? (0, 0, stands.Width, stands.Height);
+            double Pad(string side) => OdfUnits.Points(Kept(side)) ?? 0;
+            var (sin, cos) = Math.SinCos(stands.Turn * Math.PI / 180);
+            var (dx, dy) = ((from + to - Math.Abs(stands.Width * cos) - Math.Abs(stands.Height * sin)) / 2, (above + below - Math.Abs(stands.Width * sin) - Math.Abs(stands.Height * cos)) / 2);
+            var (wide, high) = (to - from, below - above);
+            if ((stands.Turn % 180 + 180) % 180 is >= 45 and < 135)
+            {
+                var aside = Pad("left") + Pad("right") - Pad("top") - Pad("bottom");
+                (wide, high) = (high + aside, wide - aside);
+            }
+            var (beside, over) = ((stands.Width - wide) / 2, (stands.Height - high) / 2);
+            moved = (beside + dx - from + moved.Left, over + dy - above + moved.Top, beside - dx - stands.Width + to + moved.Right, over - dy - stands.Height + below + moved.Bottom);
+            upright = true;
+        }
         // The text's own turn is not mirrored with the shape (measured with LibreOffice); in DrawingML it goes the other way round in a shape that is mirrored once,
         // unless the text stands whatever its shape does.
-        var turned = custom == null ? 0 : upright ? custom.TextTurn + stands.Turn + (stands.FlipV ? 180 : 0) : stands.FlipH != stands.FlipV ? -custom.TextTurn : custom.TextTurn;
+        var turned = custom == null || flat ? 0 : upright ? custom.TextTurn + stands.Turn + (stands.FlipV ? 180 : 0) : stands.FlipH != stands.FlipV ? -custom.TextTurn : custom.TextTurn;
         var body = new XElement(A + "bodyPr",
             Math.Abs(turned % 360) > 0.01 ? new XAttribute("rot", (long)Math.Round(turned * 60000)) : null, upright ? new XAttribute("upright", 1) : null,
             !silent && look[OdfNs.Style + "overflow-behavior"] == "clip" ? new XAttribute("vertOverflow", "clip") : null,
@@ -435,8 +455,7 @@ sealed partial class OdfPresentation
                     if (!custom.TextPath)
                     {
                         geometry = custom.Drawn();
-                        // Words that stand upright have the room the geometry itself gives them (see OdfShapeWriter.Turned).
-                        if (!custom.Upright && ((string?)geometry.Attribute("prst") != null || custom.TextBox() != null && custom.HasOriginal))
+                        if (!custom.Roomed && ((string?)geometry.Attribute("prst") != null || custom.TextBox() != null && custom.HasOriginal))
                         {
                             var box = custom.TextBox();
                             if (custom.Mirrored && box is var (l, t, r, b))
@@ -447,6 +466,8 @@ sealed partial class OdfPresentation
                         }
                         if (custom.Mirrored)
                             place = place with { FlipH = !place.FlipH };
+                        if (custom.Over)
+                            place = place with { Turn = (place.Turn + 180) % 360, FlipH = !place.FlipH, FlipV = !place.FlipV };
                     }
                 }
                 break;

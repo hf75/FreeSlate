@@ -23,9 +23,10 @@ static class OdfGeometryWriter
     /// <summary>A shape's geometry.</summary>
     /// <param name="box">Where its text stands, in units of the path, where that is not the geometry's own place for it.</param>
     /// <param name="turn">How far its text is turned in it, clockwise in degrees.</param>
-    /// <param name="upright">Whether that is so because its text does not turn with the shape.</param>
+    /// <param name="upright">Whether that is so because its text does not turn with the shape; null where the box is the one the geometry gives it, or a box of its own.</param>
+    /// <param name="over">Whether half its turn and its mirror are that it is turned over.</param>
     /// <param name="bends">Whether the outline is that a text is bent by: nothing holds on to it, and its name is another matter.</param>
-    public static XElement Write(ShapeLook look, (double Left, double Top, double Right, double Bottom)? box = null, double turn = 0, bool upright = false, bool bends = false)
+    public static XElement Write(ShapeLook look, (double Left, double Top, double Right, double Bottom)? box = null, double turn = 0, bool? upright = null, bool over = false, bool bends = false)
     {
         var drawn = look.Drawn;
         var (width, height) = (Math.Max(1, Math.Round(look.Box.W / 12.7)), Math.Max(1, Math.Round(look.Box.H / 12.7)));
@@ -46,9 +47,9 @@ static class OdfGeometryWriter
             result.Add(new XAttribute(Draw("glue-points"), string.Join(' ', sites.Select(s => N(s.X) + " " + N(s.Y)))));
         // The shape by its name, or as its file draws it: with its handles, for those that know them. A picture in a mirrored one is mirrored already.
         if (Said(look) is { } said && !(look.Mirrored && look.Fill is Drawing.PictureFill))
-            result.Add(look.Mirrored ? new XElement(Ns.A + "xfrm", new XAttribute("flipH", 1)) : null, said);
-        if (upright)
-            result.Add(new XElement(Ns.A + "bodyPr", new XAttribute("upright", 1)));
+            result.Add(look.Mirrored || over ? new XElement(Ns.A + "xfrm", look.Mirrored ? new XAttribute("flipH", 1) : null, over ? new XAttribute("flipV", 1) : null) : null, said);
+        if (upright is { } level)
+            result.Add(new XElement(Ns.A + "bodyPr", new XAttribute("upright", level ? 1 : 0)));
         return result;
     }
 

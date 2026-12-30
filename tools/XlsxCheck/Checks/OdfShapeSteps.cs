@@ -33,6 +33,7 @@ public sealed class OdfShapeSteps : SmallSteps
         Rooms();
         Turned();
         Upright();
+        Places();
         Slides();
         Read();
         Kept();
@@ -177,8 +178,6 @@ public sealed class OdfShapeSteps : SmallSteps
         var paragraph = content.Descendants(OdfNs.Draw + "custom-shape").Elements(OdfNs.Text + "p").Single();
         Is("what they say of themselves", "20pt Arial", content.Descendants(OdfNs.Style + "style").Single(s => (string?)s.Attribute(OdfNs.Style + "name") == (string?)paragraph.Attribute(OdfNs.Text + "style-name")).Element(OdfNs.Style + "text-properties") is { } said
             ? (string?)said.Attribute(OdfNs.Fo + "font-size") + " " + ((string?)said.Attribute(OdfNs.Style + "font-name") ?? (string?)said.Attribute(OdfNs.Fo + "font-family")) : "nothing");
-        // Word shows nothing beyond a shape, where LibreOffice would, but where that grows with its words.
-        Is("what finds no room", ("clip", null), (Cut(file), Cut(Odt(Word(P(Shape("ellipse", P("words"), side: "left").Replace("<wps:bodyPr />", "<wps:bodyPr><a:spAutoFit/></wps:bodyPr>", StringComparison.Ordinal)))))));
         using (var back = WordDocument.Open(Text(file)))
             Is("the words, back", "big words", string.Join('|', back.TextBoxParagraphs(back.Beginning!.Value, 0).Select(back.Text)));
         // A line around keeps the words of Word's shapes half its width further in: those of a frame do not know it.
@@ -244,6 +243,8 @@ public sealed class OdfShapeSteps : SmallSteps
                 var told = Told(file);
                 Is($"insets of {what}, {vert}", wanted, what.EndsWith("left", StringComparison.Ordinal) ? string.Join(' ', told.Split(' ').SkipLast(1)) : told);
                 Is($"insets of {what}, {vert}, back", $"{back}10/20/30/40 t{(what == "an ellipse" ? " tbl" : "")}", Back(file));
+                // Of two words for one thing LibreOffice takes either, as it happens, in a style that says some thirty things.
+                Is($"one word for the way of the lines of {what}, {vert}", vert == "horz" ? 0 : 1, Content(file).Descendants(OdfNs.Style + "graphic-properties").Attributes().Count(x => x.Name.LocalName == "writing-mode"));
             }
         }
     }
@@ -251,12 +252,69 @@ public sealed class OdfShapeSteps : SmallSteps
     /// <summary>A text that stands level in a shape that is turned takes the turn back; its room lies the other way round in one on its side.</summary>
     void Upright()
     {
-        foreach (var (turn, mirrored, own, area) in new[] { (30, "", "30", "0 0 200000 100000"), (90, "", "90", "50000 -50000 150000 150000"), (0, "flipV=\"1\"", "180", "0 0 200000 100000"), (90, "flipH=\"1\"", "90", "50000 -50000 150000 150000") })
+        // The room as far from the corner of the box round the turned shape as it is in Word, 223.2 by 186.6 points or 100 by 200; on its side what its insets leave is turned.
+        foreach (var (turn, mirrored, own, area) in new[] { (30, "", "30", "11603 43301 211603 143301"), (90, "", "90", "-3600 3600 103600 196400"), (0, "flipV=\"1\"", "180", "0 0 200000 100000"), (90, "flipH=\"1\"", "90", "-3600 3600 103600 196400") })
         {
             var file = Odt(Word(P(Shape("rect", P("words"), "upright=\"1\"", side: "left", turn: $"rot=\"{turn * 60000}\" {mirrored}"))));
             var geometry = Content(file).Descendants(OdfNs.Draw + "enhanced-geometry").SingleOrDefault();
             Is($"level words in a box turned by {turn} {mirrored}", (own, area), ((string?)geometry?.Attribute(OdfNs.Draw + "text-rotate-angle"), (string?)geometry?.Attribute(OdfNs.Draw + "text-areas")));
             Is($"level words in a box turned by {turn} {mirrored}, back", "7.2/3.6/7.2/3.6 t upright", Back(file));
+        }
+    }
+
+    /// <summary>
+    /// The room of words that are a drawing's, by where Word has them: the room it has before the shape is turned over, or turned while they stand level; high enough for
+    /// every line Word shows at least half of; and as much higher as LibreOffice sets the letters lower. On the way back it is the one the shape itself has.
+    /// </summary>
+    void Places()
+    {
+        // The words of this shape have 175 of its 200 points.
+        const string Tight = "tIns=\"571500\" bIns=\"571500\"";
+        var line = P("words");
+        foreach (var (what, words, body, turn, wanted, cut) in new[]
+        {
+            ("words that fit", line, "", "", "", false), ("in a shape turned over", line, "", "flipV=\"1\"", "0/0/175/100 180", false), ("in a shape turned over and on its side", line, "", "rot=\"5400000\" flipV=\"1\"", "0/0/175/100 270", false),
+            ("in a mirrored shape", line, "", "flipH=\"1\"", "25/0/200/100 0", false), ("in a shape turned both ways", line, "", "flipH=\"1\" flipV=\"1\"", "25/0/200/100 180", false),
+            // 160.6 by 92.8 points within the insets, the other way round, 12.5 to the left of the shape's middle, in a box of 100 by 200.
+            ("level in a shape on its side", line, "upright=\"1\"", "rot=\"5400000\"", "-16.1/16.1/91.1/183.9 90", false), ("level in a turned shape", line, "upright=\"1\"", "rot=\"10800000\"", "0/0/175/100 180", false),
+            ("a line a little too high", line, Tight, "", "0/0/175/101.5 0", false), ("two lines, one with room", line + line, Tight, "", "0/0/175/101.5 0", true), ("growing", line + line, Tight + " grows", "", "", false),
+            ("lines apart", P("words", "<w:spacing w:line=\"480\" w:lineRule=\"auto\"/>"), "", "", "0/-11.5/175/88.5 0", false),
+            ("lines apart in the middle", P("words", "<w:spacing w:line=\"480\" w:lineRule=\"auto\"/>"), "anchor=\"ctr\"", "", "0/-5.8/175/94.3 0", false),
+            ("lines apart at the bottom", P("words", "<w:spacing w:line=\"480\" w:lineRule=\"auto\"/>"), "anchor=\"b\"", "", "", false),
+            ("room above", P("words", "<w:spacing w:before=\"240\"/>"), "", "", "0/12/175/112 0", false),
+            ("lines that run down, apart", P("words", "<w:spacing w:line=\"480\" w:lineRule=\"auto\"/>"), "vert=\"vert\"", "", "11.5/0/186.5/100 0", false),
+        })
+        {
+            var shape = Shape("homePlate", words, body.Replace(" grows", "", StringComparison.Ordinal), side: "right", turn: turn);
+            if (body.Contains("grows", StringComparison.Ordinal))
+                shape = shape.Replace("/></wps:wsp>", "><a:spAutoFit/></wps:bodyPr></wps:wsp>", StringComparison.Ordinal);
+            var file = Odt(Word(P(shape)));
+            Is("the room of words, " + what, (wanted.Length > 0 ? wanted : "0/0/175/100 0", cut ? "clip" : null), (Area(file), Cut(file)));
+            using var before = new ZipArchive(new MemoryStream(Word(P(shape))));
+            using var after = new ZipArchive(new MemoryStream(Text(file)));
+            Is("the room of words, back, " + what, Stands(before), Stands(after));
+        }
+        // The words of a frame keep no distance below zero: their room is as much larger.
+        var beyond = Odt(Word(P(Shape("ellipse", Table("in a cell") + P("after"), "lIns=\"-47625\" tIns=\"0\" rIns=\"-95250\" bIns=\"0\""))));
+        Is("the room of a frame's words beyond the shape", ("25.5/14.6/178.2/85.4 0", "-3.8/0/-7.5/0 t tbl"), (Area(beyond), Back(beyond)));
+
+        static string Area(byte[] file)
+        {
+            var geometry = Content(file).Descendants(OdfNs.Draw + "enhanced-geometry").Single();
+            var turned = (string?)geometry.Parent!.Attribute(OdfNs.Draw + "transform") is { } said && said.StartsWith("rotate(", StringComparison.Ordinal) ? double.Parse(said[7..said.IndexOf(')', StringComparison.Ordinal)], CultureInfo.InvariantCulture) : 0;
+            return string.Join('/', ((string?)geometry.Attribute(OdfNs.Draw + "text-areas") ?? "-").Split(' ').Select(v => Math.Round(double.Parse(v, CultureInfo.InvariantCulture) / 1000, 1, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture)))
+                + " " + (int)Math.Round(-turned * 180 / Math.PI);
+        }
+
+        // How the shape is turned, and what its words say of their room.
+        static string Stands(ZipArchive package)
+        {
+            using var part = package.GetEntry("word/document.xml")!.Open();
+            var shape = XElement.Load(part).Descendants(wps + "wsp").Single();
+            var (turn, body) = (shape.Descendants(a + "xfrm").Single(), shape.Element(wps + "bodyPr")!);
+            return string.Join(' ', new[] { "rot", "flipH", "flipV" }.Select(n => (string?)turn.Attribute(n) ?? "0")) + " " + (string?)shape.Descendants(a + "prstGeom").Single().Attribute("prst") + " "
+                + string.Join('/', new[] { ("lIns", 91440), ("tIns", 45720), ("rIns", 91440), ("bIns", 45720) }.Select(i => Math.Round(((long?)body.Attribute(i.Item1) ?? i.Item2) / 12700.0, 1).ToString(CultureInfo.InvariantCulture)))
+                + ((string?)body.Attribute("upright") == "1" ? " level" : "") + " " + ((string?)body.Attribute("vert") ?? "horz") + (body.Element(a + "spAutoFit") != null ? " grows" : "");
         }
     }
 
@@ -373,6 +431,10 @@ public sealed class OdfShapeSteps : SmallSteps
         Is("turned words on a slide of PowerPoint", "vert 10/20/30/40 b", Back(Other("presentation", Style($"{Four} draw:textarea-vertical-align=\"top\" draw:textarea-horizontal-align=\"left\"", mode: "sideways-rl"), Drawn("svg:x=\"0pt\" svg:y=\"0pt\""), "MicrosoftOffice/16.0 MicrosoftPowerPoint"), slides: true));
         Is("words that take the turn of their shape back", "7.1/3.5/7.1/3.5 t turned 270", Back(Other("presentation", Style("draw:stroke=\"none\" fo:padding=\"0.25cm\" fo:padding-left=\"0.25cm\" fo:padding-top=\"0.125cm\" fo:padding-right=\"0.25cm\" fo:padding-bottom=\"0.125cm\""),
             Drawn("draw:transform=\"rotate(-1.5707963) translate(200pt 0pt)\"", "draw:text-rotate-angle=\"90\"")), slides: true).Replace("turned -90", "turned 270", StringComparison.Ordinal));
+        // Those that are a frame of the text stand level all the same, whatever turn they or their shape have: as far from the corner of the box round it as they say.
+        Is("a frame's words with a turn of their own", "0/0/0/0 t", Back(Other("text", Style("draw:stroke=\"none\"", "Frame"), Drawn("text:anchor-type=\"paragraph\"", "draw:text-rotate-angle=\"-270\""))));
+        // In a shape on its side Word has their room of 200 by 100 points as one of 100 by 200, whose middle is 50 points to the right of the shape's and above it.
+        Is("a frame's words in a shape on its side", "100/-100/0/0 t upright", Back(Other("text", Style("draw:stroke=\"none\"", "Frame"), Drawn("text:anchor-type=\"paragraph\" draw:transform=\"rotate(-1.5707963) translate(100pt 0pt)\""))));
         // A shape that holds a table and nothing else has words all the same.
         const string table = "<loext:table table:name=\"T\"><loext:table-column/><loext:table-row><loext:table-cell office:value-type=\"string\"><text:p>in a cell</text:p></loext:table-cell></loext:table-row></loext:table>";
         Is("a shape with nothing but a table", "0/0/0/0 t tbl", Back(Other("text", Style("draw:stroke=\"none\"", "Frame"), Drawn("text:anchor-type=\"paragraph\"", words: table))));

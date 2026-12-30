@@ -384,33 +384,46 @@ sealed partial class OdtWriter
                     flow.Walk(content.Elements());
                 flow.Finish();
                 writer.ink = outside;
-                if (content != null && flow.Settles && (int)Math.Round(Below(source, content, body, wide, high) * 20) is > 0 and var rest)
+                var measure = new Lazy<(double Below, OdfShapeWriter.Fitting Fit)>(() => content != null ? Measure(source, content, body, wide, high, flow.Settles) : default);
+                if (flow.Settles && (int)Math.Round(measure.Value.Below * 20) is > 0 and var rest)
                 {
                     said.Elements().First().SetAttributeValue("bIns", OdfUnits.Emu(Inset("bIns", 3.6) + rest / 20.0));
                     said.Elements().First().SetAttributeValue(Wml.Own + "after", rest);
                 }
                 said.Add(new XElement(Ns.A + "p"));
                 one.Add(said);
-                one.AddAnnotation(new OdfShapeWriter.Told([.. flow.Root.Elements()]));
+                one.AddAnnotation(new OdfShapeWriter.Told([.. flow.Root.Elements()], (left, top, right, bottom), Inset("lIns", 7.2) + Inset("rIns", 7.2) - Inset("tIns", 3.6) - Inset("bIns", 3.6), Drawings.Standing(source).FlipV,
+                    new(() => writer.marking ? new(0, 0, Cut: true) : measure.Value.Fit)));
             }
         }
 
         /// <summary>
-        /// The room below the last letters of a box whose text stands in the middle or at the bottom, in points: what the last line is higher than they are and
-        /// what its paragraph has below it. Word counts it as far as the box has room for it, and has longer texts begin at the top; LibreOffice does not count
-        /// it (measured with both).
+        /// What Word makes of the words of a box, by our own layout. The room below the last letters, in points: what the last line is higher than they are and what its
+        /// paragraph has below it. Word counts it as far as the box has room for it, and has longer texts begin at the top; LibreOffice does not count it (measured with
+        /// both). And how the lines fit where the words are a drawing's: those that show at least half in Word are to show in LibreOffice, whose letters stand at the bottom
+        /// of their lines and which knows no room above the first (measured with every kind of spacing at every anchor).
         /// </summary>
-        double Below(XElement source, XElement content, XElement? body, double wide, double high)
+        /// <param name="settles">Whether the room below the last letters is said as the box's own.</param>
+        (double Below, OdfShapeWriter.Fitting Fit) Measure(XElement source, XElement content, XElement? body, double wide, double high, bool settles)
         {
-            if (content.Elements().LastOrDefault()?.Name == W + "tbl")
-                return 0;
             var (left, top, right, bottom) = TextBoxLayout.Insets(body, source, wide, high, writer.context.Theme);
+            var (across, down) = TextBoxLayout.Vertical(body) ? (high - top - bottom, wide - left - right) : (wide - left - right, high - top - bottom);
             var pitch = Kind is FlowKind.Body or FlowKind.Cell && writer.SectionAt is { } section ? Paginator.GridPitch(section) : null;
-            var (lines, _, _, height) = writer.Tables.Blocks(writer.Measured.Box(content), Math.Max(1, wide - left - right), new TextSettings { LinePitch = pitch }, new PageFields(1, "decimal", 0, 0));
+            var (lines, _, _, height) = writer.Tables.Blocks(writer.Measured.Box(content), Math.Max(1, across), new TextSettings { LinePitch = pitch }, new PageFields(1, "decimal", 0, 0));
             if (lines.Count == 0)
-                return 0;
+                return default;
             var letters = lines.Max(l => l.Top + l.Line.FitHeight);
-            return body != null && TextBoxLayout.Grows(body) ? height - letters : Math.Clamp(high - top - bottom - letters, 0, height - letters);
+            var grows = body != null && TextBoxLayout.Grows(body);
+            var below = content.Elements().LastOrDefault()?.Name == W + "tbl" ? 0 : grows ? height - letters : Math.Clamp(down - letters, 0, height - letters);
+            if (OdfUnits.Whole((string?)body?.Attribute("numCol")) is > 1)
+                return (below, new(0, 0, Cut: true));
+            var (end, shown) = (lines.Max(l => l.Top + l.Line.Height), lines.Where(l => l.Top + l.Line.Height / 2 < down).ToList());
+            var more = !grows && shown.Count > 0 ? Math.Max(0, shown.Max(l => l.Top + l.Line.Height) - down) : 0;
+            var first = lines.MinBy(l => l.Top)!;
+            double Stands(double free) => (string?)body?.Attribute("anchor") switch { "ctr" => Math.Max(0, free) / 2, "b" => Math.Max(0, free), _ => 0 };
+            var lower = pitch is > 0 || first.Nest > 0 ? 0 : Stands(down + more - (settles ? below : 0) - end + first.Top) + first.Line.Height - first.Line.Below - first.Line.LoweredBelow
+                - Stands(down - height) - first.Top - first.Line.Baseline;
+            return (below, new(more, lower, shown.Count < lines.Count));
         }
 
         /// <summary>Words that bend along a path: they are those of a slide, which alone can.</summary>
@@ -542,8 +555,7 @@ sealed partial class OdtWriter
                 (vertical, below) = stand == "center" ? ("middle", below) : ("bottom", 0);
             var properties = new XElement(Style("graphic-properties"), Bare(), Room(left, above, right, below), new XAttribute(Style("horizontal-pos"), horizontal), new XAttribute(Style("horizontal-rel"), across),
                 new XAttribute(Style("vertical-pos"), vertical), new XAttribute(Style("vertical-rel"), down), new XAttribute(Style("wrap"), place.Attr("wrap") switch { "notBeside" => "none", "none" => "run-through", _ => slim || horizontal != "from-left" ? "parallel" : Sides(across == "page" ? x - writer.TextOf(section).Left : x, width, left, right) }),
-                new XAttribute(Style("run-through"), "foreground"), new XAttribute(Style("flow-with-text"), "false"), !turned ? null : direction == "btLr" ? new[] { new XAttribute(Loext("writing-mode"), "bt-lr") }
-                    : [new(Style("writing-mode"), "tb-rl"), new(Loext("writing-mode"), "tb-rl90")]);
+                new XAttribute(Style("run-through"), "foreground"), new XAttribute(Style("flow-with-text"), "false"), !turned ? null : new XAttribute(Loext("writing-mode"), direction == "btLr" ? "bt-lr" : "tb-rl90"));
             beside.Add(new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", OdfShapeWriter.Real, properties)), new XAttribute(Draw("name"), writer.FrameName(null, "Frame")), new XAttribute(Text("anchor-type"), "paragraph"),
                 new XAttribute(Svg("x"), Points(x)), new XAttribute(Svg("y"), Points(Twips("y"))), slim ? null : new XAttribute(Svg("width"), Points(width)), exact && high > 0 ? new XAttribute(Svg("height"), Points(high)) : null,
                 new XElement(Draw("text-box"), exact && high > 0 ? null : new XAttribute(Fo("min-height"), Points(Math.Max(1, high))), slim ? new XAttribute(Fo("min-width"), "1pt") : null, inner.Root.Nodes())));

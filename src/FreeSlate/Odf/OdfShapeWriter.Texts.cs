@@ -11,7 +11,20 @@ sealed partial class OdfShapeWriter
 {
     /// <summary>The text of a shape that is not the drawing's own but one of a document: marks the shape.</summary>
     /// <param name="Content">Its paragraphs, lists and tables, written.</param>
-    public sealed record Told(List<XElement> Content);
+    /// <param name="Room">
+    /// How far the room of its words stands off the shape's sides before either is turned, in points, as Word has it: that is not where the geometry has it in a shape that
+    /// is turned over, or one that is turned while its words stand level (see Docx.Drawings.ShapeTextRect).
+    /// </param>
+    /// <param name="Aside">How much more its words keep from their left and right than from above and below, in points: a room that lies the other way round has that at its other sides.</param>
+    /// <param name="Over">Whether the shape is turned over, which is written as half a turn and a mirror across.</param>
+    /// <param name="Fit">How its lines find room, by our own layout.</param>
+    public sealed record Told(List<XElement> Content, (double Left, double Top, double Right, double Bottom) Room, double Aside, bool Over, Lazy<Fitting> Fit);
+
+    /// <summary>How the lines of a shape stand in Word and in LibreOffice, whose words are a drawing's there.</summary>
+    /// <param name="More">How much higher the room has to be for the lines Word shows, in points: Word cuts a line where the room ends, LibreOffice shows none that does not fit.</param>
+    /// <param name="Lower">How much lower the first line stands in LibreOffice, in points: with what its spacing adds above its letters, not below, and without the room above its paragraph.</param>
+    /// <param name="Cut">Whether there are lines that find no room at all.</param>
+    public readonly record struct Fitting(double More, double Lower, bool Cut);
 
     /// <summary>What the outermost element of a shape in a text says of where it stands, until that element is written; a group is asked with the box round all that is in it.</summary>
     Func<(double Left, double Top, double Right, double Bottom)?, IEnumerable<XAttribute>>? standing;
@@ -136,9 +149,13 @@ sealed partial class OdfShapeWriter
         return Said("shadow") == "visible" && Said("shadow-offset-x") is { } across && Said("shadow-offset-y") is { } down ? new XAttribute(OdfNs.Style + "shadow", $"{Said("shadow-color") ?? "#808080"} {across} {down}") : null;
     }
 
+    /// <summary>
+    /// The way the lines of a shape run, in its own properties. Only one word says it there: of two for the same thing LibreOffice takes either, as it happens, in a style
+    /// that says some thirty things (measured).
+    /// </summary>
     static XAttribute[] Upright(string? direction) => direction switch
     {
-        "vert" => [new(OdfNs.Style + "writing-mode", "tb-rl"), new(OdfNs.Loext + "writing-mode", "tb-rl90")],
+        "vert" => [new(OdfNs.Loext + "writing-mode", "tb-rl90")],
         "vert270" => [new(OdfNs.Loext + "writing-mode", "bt-lr")],
         "eaVert" or "wordArtVert" or "wordArtVertRtl" => [new(OdfNs.Style + "writing-mode", "tb-rl")],
         "mongolianVert" => [new(OdfNs.Style + "writing-mode", "tb-lr")],

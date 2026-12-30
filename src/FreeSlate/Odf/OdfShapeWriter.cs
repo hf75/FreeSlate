@@ -275,17 +275,21 @@ sealed partial class OdfShapeWriter
         // The words of a shape in a text are a frame of that text to LibreOffice, where the style says so: tables, pictures, fields, the signs of lists and what the
         // common styles say are seen in no other. They stand upright there whatever becomes of the shape.
         var apart = told != null && speaks && (told.Exists(Holds) || Math.Abs(Math.IEEERemainder(look.Turn + turn, 360)) < 0.01 && (!Adrift || told.Exists(e => e.DescendantsAndSelf(OdfNs.Text + "list").Any())));
+        var spoken = shape.Annotation<Told>();
+        var fit = spoken != null && !apart ? spoken.Fit.Value : default;
+        if (apart || fit.More > 0 || Math.Abs(fit.Lower) > 0.05)
+            box = Placed(spoken!, words!, look, framed: apart, fit)?.Box;
         if (!apart)
             told?.ForEach(Alone);
         var properties = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(line ? Fill.None : look.Fill, width, height, look.Turn, look.Mirrored), paint.Line(look.Outline, ends || line),
-            OdfPaintWriter.Effects(look.Effects, colors, look.Turn, look.Mirrored), words != null ? Body(words, frame, Kept(shape, look, apart), Spare(shape), apart, cut: told != null && !apart) : null, words != null ? Upright(words.Attribute("vert")) : null, Decorative(shape));
+            OdfPaintWriter.Effects(look.Effects, colors, look.Turn, look.Mirrored), words != null ? Body(words, frame, Kept(shape, look, apart), Spare(shape), apart, fit.Cut) : null, words != null ? Upright(words.Attribute("vert")) : null, Decorative(shape));
         if (frame && !apart)
         {
             var said = Styled(shape, empty: !speaks && !sheet.Pattern && held, properties, direction);
             return Named(new XElement(Draw("frame"), said, Place(look.Box, look.Turn), Scale(words!), new XElement(Draw("text-box"), told ?? Words(shape, words!))), shape, first: false);
         }
         properties.Add(OdfSolidWriter.Sides(look.Solid, colors));
-        var geometry = OdfGeometryWriter.Write(look, box, turn, words != null && IsUpright(words));
+        var geometry = OdfGeometryWriter.Write(look, box, turn, words != null && IsUpright(words) ? true : spoken != null && box != null ? false : null, spoken?.Over == true);
         OdfSolidWriter.Deepen(geometry, look.Scene, look.Solid, colors);
         if (apart)
             Extended(told!);
@@ -324,6 +328,8 @@ sealed partial class OdfShapeWriter
         // In a shape that is mirrored a text turns the other way round, as the slide renderer has it, unless it stands upright: that takes the turn of the shape back,
         // and where the shape lies on its side its room lies the other way round in it (see SlideRenderer).
         var upright = IsUpright(words);
+        if (shape.Annotation<Told>() is { } told)
+            return Placed(told, words, look, framed: upright);
         var sense = look.Mirrored && !upright ? -1 : 1;
         var turn = (long.TryParse(words.Attribute("rot"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var rot) ? rot / 60000.0 : 0) * sense - (upright ? look.Turn : 0);
         if (upright && OdfGeometryWriter.Standing(look) is { } room)
@@ -339,6 +345,48 @@ sealed partial class OdfShapeWriter
         var (sin, cos) = Math.SinCos(-(place.Long("rot") ?? 0) / 60000.0 * Math.PI / 180);
         var (x, y) = (look.Box.W / 2 + dx * cos - dy * sin, look.Box.H / 2 + dx * sin + dy * cos);
         return (((x - w / 2) / 12.7, (y - h / 2) / 12.7, (x + w / 2) / 12.7, (y + h / 2) / 12.7), turn + (own.Long("rot") ?? 0) / 60000.0 * sense);
+    }
+
+    /// <summary>
+    /// The same for the words of a text's shape, which Word turns with it or leaves level, and whose room it has where they were before that. LibreOffice turns the room
+    /// with the shape and the words back about the middle of their room, keeping the distances from its sides as the words have them; words that are a frame of the text
+    /// stand level always, as far from the upper left corner of the box round the turned shape as they would from that of the shape itself (measured with both).
+    /// </summary>
+    /// <param name="framed">Whether the words are a frame of the text.</param>
+    /// <param name="fit">How their lines find room.</param>
+    static ((double, double, double, double)? Box, double Turn)? Placed(Told told, TextRenderer.Looks words, ShapeLook look, bool framed = false, Fitting fit = default)
+    {
+        var (upright, w, h) = (IsUpright(words), look.Box.W / 12.7, look.Box.H / 12.7);
+        var room = (Left: told.Room.Left * 1000, Top: told.Room.Top * 1000, Right: told.Room.Right * 1000, Bottom: told.Room.Bottom * 1000);
+        // How far its middle stands off that of the shape, and half its size.
+        var (dx, dy, across, down) = ((room.Left - room.Right) / 2, (room.Top - room.Bottom) / 2, (w - room.Left - room.Right) / 2, (h - room.Top - room.Bottom) / 2);
+        if (upright && (look.Turn % 180 + 180) % 180 is >= 45 and < 135)
+            (across, down) = (down + told.Aside * 500, across - told.Aside * 500);
+        // The next line stands below the one before, or beside it where they run down or up.
+        var (next, below) = words.Attribute("vert") switch { "vert" or "eaVert" or "wordArtVert" or "wordArtVertRtl" => (-1, 0), "vert270" or "mongolianVert" => (1, 0), _ => (0, 1) };
+        (dx, dy) = (dx + next * (fit.More * 500 - fit.Lower * 1000), dy + below * (fit.More * 500 - fit.Lower * 1000));
+        (across, down) = (across + Math.Abs(next) * fit.More * 500, down + below * fit.More * 500);
+        if (framed)
+        {
+            // Such words keep no negative distance from the sides of their room: it is made as much larger.
+            double Beyond(string name) => Math.Max(0, -Padding(words, name, 0)) * 500;
+            (dx, dy) = (dx + Beyond("rIns") - Beyond("lIns"), dy + Beyond("bIns") - Beyond("tIns"));
+            (across, down) = (across + Beyond("rIns") + Beyond("lIns"), down + Beyond("bIns") + Beyond("tIns"));
+        }
+        var (sin, cos) = Math.SinCos(look.Turn * Math.PI / 180);
+        if (framed)
+        {
+            if (!upright)
+                (dx, dy) = (dx * cos - dy * sin, dx * sin + dy * cos);
+            dx += (Math.Abs(w * cos) + Math.Abs(h * sin) - w) / 2;
+            dy += (Math.Abs(w * sin) + Math.Abs(h * cos) - h) / 2;
+        }
+        var (left, top, right, bottom) = (w / 2 + dx - across, h / 2 + dy - down, w / 2 + dx + across, h / 2 + dy + down);
+        if (look.Mirrored)
+            (left, right) = (w - right, w - left);
+        var (own, turn) = (look.Drawn, upright && Math.Abs(look.Turn % 360) > 0.001 ? -look.Turn : 0);
+        return Math.Abs(left - own.TextLeft * 750) + Math.Abs(top - own.TextTop * 750) + Math.Abs(right - own.TextRight * 750) + Math.Abs(bottom - own.TextBottom * 750) > 4
+            ? ((left, top, right, bottom), turn) : turn != 0 ? (null, turn) : null;
     }
 
     static XAttribute? Decorative(XElement shape) =>
@@ -399,6 +447,9 @@ sealed partial class OdfShapeWriter
 
     static double Inset(TextRenderer.Looks words, string name) => words.Inset(name, name is "lIns" or "rIns" ? 91440 : 45720);
 
+    /// <summary>The same with what the words keep more, or less, which makes no distance a negative one.</summary>
+    static double Padding(TextRenderer.Looks words, string name, double more) => Inset(words, name) is var inset ? Math.Max(Math.Min(0, inset), inset + more) : 0;
+
     /// <summary>How a text stands in its shape.</summary>
     /// <param name="frame">Whether the shape is a frame, whose lines break unless it grows with them.</param>
     /// <param name="more">How much further from its edges it stands.</param>
@@ -408,11 +459,7 @@ sealed partial class OdfShapeWriter
     public static IEnumerable<XObject> Body(TextRenderer.Looks words, bool frame, double more = 0, double spare = 0, bool apart = false, bool cut = false)
     {
         var (left, top, right, bottom) = Sides(words.Attribute("vert"), apart);
-        XAttribute Room(string side, string name, double less = 0)
-        {
-            var inset = Inset(words, name);
-            return new(OdfNs.Fo + ("padding-" + side), OdfUnits.Text(Math.Max(Math.Min(0, inset), inset + more - less)) + "pt");
-        }
+        XAttribute Room(string side, string name, double less = 0) => new(OdfNs.Fo + ("padding-" + side), OdfUnits.Text(Padding(words, name, more - less)) + "pt");
         yield return Room("left", left, spare);
         yield return Room("right", right, spare);
         yield return Room("top", top);
