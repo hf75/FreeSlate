@@ -160,6 +160,32 @@ sealed partial class SheetConditions
         return high - low;
     }
 
+    /// <summary>The lowest and the highest value of a color scale there: the first and the last limit where these say a number, else of the cells (measured).</summary>
+    (double Low, double High) EndsThere(Rule rule, double[] sorted)
+    {
+        double? Said(Threshold limit) => limit.Type is "num" or "formula" ? Number(rule, limit.Value) : null;
+        return (Said(rule.Thresholds[0]) ?? sorted[0], Said(rule.Thresholds[^1]) ?? sorted[^1]);
+    }
+
+    /// <summary>The limits of a color scale there; none, and with them no color, where the lowest value is above the highest.</summary>
+    double[] ScaleThere(Rule rule, double[] sorted) =>
+        rule.Thresholds.Count > 1 && EndsThere(rule, sorted) is var (low, high) && low <= high ? [.. rule.Thresholds.Select(t => Edge(rule, t, low, high, sorted))] : [];
+
+    /// <summary>
+    /// A color scale's color there, whatever the order of its limits: a number belongs to the first stretch that ends at it or above, and beyond the stretch it has the
+    /// color of the nearer end. The highest number goes on to the last color where a percentile in the middle is as high.
+    /// </summary>
+    uint ScaledThere(Rule rule, double value, uint[] colors)
+    {
+        var (edges, k) = (FiguresOf(rule).Edges, 0);
+        var highest = colors.Length > 2 && rule.Thresholds[1].Type == "percentile" && value == edges[1] && value == EndsThere(rule, FiguresOf(rule).Sorted).High;
+        while (k + 2 < colors.Length && (highest || value > edges[k + 1]))
+            k++;
+        if (value <= edges[k] && !highest)
+            return colors[k] & 0xFFFFFF;
+        return value >= edges[k + 1] ? colors[k + 1] & 0xFFFFFF : Mixed(colors[k], colors[k + 1], (value - edges[k]) / (edges[k + 1] - edges[k]));
+    }
+
     /// <summary>
     /// A data bar there: with an axis each side has the room of its own values, or in the middle that of the largest of either; the
     /// lengths a rule allows count only without an axis, and the longest one with an axis in the middle. Negative values always

@@ -282,7 +282,7 @@ sealed partial class OdfShapeWriter
             box = Placed(spoken!, words!, look, framed: apart, fit)?.Box;
         if (!apart)
             told?.ForEach(Alone);
-        var properties = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(line ? Fill.None : look.Fill, width, height, look.Turn, look.Mirrored), paint.Line(look.Outline, ends || line),
+        var properties = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(line ? Fill.None : look.Fill, look), paint.Line(look.Outline, ends || line),
             OdfPaintWriter.Effects(look.Effects, colors, look.Turn, look.Mirrored), words != null ? Body(words, frame, Kept(shape, look, apart), Spare(shape), apart, fit.Cut) : null, words != null ? Upright(words.Attribute("vert")) : null, Decorative(shape));
         if (frame && !apart)
         {
@@ -577,7 +577,7 @@ sealed partial class OdfShapeWriter
             // Anything but the picture alone in its box is a shape the picture fills.
             if (shown == null)
                 return null;
-            var filled = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(shown, width, height, look.Turn, look.Mirrored), paint.Line(look.Outline, ends: false), effects, Decorative(shape));
+            var filled = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(shown, look), paint.Line(look.Outline, ends: false), effects, Decorative(shape));
             return Named(new XElement(Draw("custom-shape"), Styled(named, empty: false, filled), Place(look.Box, look.Turn), OdfGeometryWriter.Write(look)), named, first: true);
         }
         var (drawing, bytes) = (Bytes(blip), Bytes(blip, plain: true));

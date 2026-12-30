@@ -58,6 +58,7 @@ sealed partial class OdsReader
         {
             var (from, sheet) = (sheets[i], book.Sheets[i]);
             sheet.Origin = OdsOrigin.Of(table = from.Table);
+            sheet.Crossed = from.Crossed;
             if (from.Follows)
                 Fitting.Follow(sheet);
             if (book.Said != null)
@@ -80,7 +81,8 @@ sealed partial class OdsReader
         Try(() => Consolidation(book));
         if (labelled.Count > 0)
             book.Labelled = [.. labelled.Select(c => (book.Sheets[sheets.IndexOf(c.Sheet)], c.Row, c.Column))];
-        foreach (var range in databaseRanges)
+        // The sheets' own filters first: a table does not lie over one.
+        foreach (var range in databaseRanges.OrderBy(r => Nameless(r) ? 0 : 1))
         {
             if (sheets.FindIndex(s => s.Source == range.Sheet) is >= 0 and var at)
                 Try(() => Database(range, book.Sheets[at]));
@@ -402,7 +404,7 @@ sealed partial class OdsReader
                 {
                     var to = Corner(ranges);
                     var at = Base(map.BaseCell, to);
-                    string Read(string formula) => Formula(formula, from, at, to) ?? throw new FormatException("The condition's formula cannot be read.");
+                    string Read(string formula) => Formula(formula, from, at, to) ?? Unread;
                     var text = Bare(map.Condition);
                     ConditionalRule rule;
                     if (Inside(text, "is-true-formula") is { } formula)
@@ -500,9 +502,12 @@ sealed partial class OdsReader
 
     static readonly string[] Periods = ["today", "yesterday", "tomorrow", "last-7-days", "this-week", "last-week", "next-week", "this-month", "last-month", "next-month"];
 
+    /// <summary>What a condition's formula is that nobody can read: LibreOffice compares with an error, which counts as 0 there (measured with 26.8); in other files the rule is left out.</summary>
+    string Unread => !ByExcel && !Ours ? "#REF!" : throw new FormatException("The condition's formula cannot be read.");
+
     ConditionalRule? Condition(string value, OdsSheet sheet, CellRef at, CellRef to)
     {
-        string Read(string formula) => Formula(formula, sheet, at, to) ?? throw new FormatException("The condition's formula cannot be read.");
+        string Read(string formula) => Formula(formula, sheet, at, to) ?? Unread;
         ConditionalRule? Named(string name, Func<string, ConditionalRule> make) => Inside(value, name) is { } inside ? make(inside.Trim()) : null;
         // A text as it stands, or the formula that gives one.
         string Words(string text) => text is ['"', .., '"'] && text.Length > 1 ? text[1..^1].Replace("\"\"", "\"", StringComparison.Ordinal) : "=" + Read(text);
@@ -542,10 +547,14 @@ sealed partial class OdsReader
             "maximum" => Threshold.Highest,
             "auto-minimum" => Threshold.AutoLowest,
             "auto-maximum" => Threshold.AutoHighest,
-            "formula" => Threshold.Formula(Formula(value.TrimStart('='), sheet, at, at) ?? "0"),
+            "formula" => Threshold.Formula(Standing(value.TrimStart('='), sheet, at)),
             var kind => new Threshold(kind switch { "percent" => ThresholdKind.Percent, "percentile" => ThresholdKind.Percentile, _ => ThresholdKind.Number }, value),
         };
     }
+
+    /// <summary>The formula of a limit. All cells of a rule go by one value, that for the first of them: cells it names by their distance from there stand.</summary>
+    string Standing(string text, OdsSheet sheet, CellRef at) => Formula(text, sheet, at, at) is { } formula && FormulaParser.TryParse(formula, at.Row, at.Column) is { } parsed
+        ? FormulaWriter.Write(Notation.Fixed(parsed, true, true, at.Row, at.Column), at.Row, at.Column) : "0";
 
     static StyleColor? Paint(string? color) => OdsCellFormats.Color(color) is { } argb && uint.TryParse(argb.AsSpan(argb.Length - 6), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb) ? StyleColor.FromRgb(rgb) : null;
 
@@ -599,13 +608,13 @@ sealed partial class OdsReader
     void Database(OdsRange from, Worksheet sheet)
     {
         var range = RangeRef.Parse(from.Range.Replace("$", "", StringComparison.Ordinal));
-        if (from.Name.Length == 0 || from.Name.StartsWith("__Anonymous", StringComparison.Ordinal))
+        if (Nameless(from))
         {
             if (from.Buttons && sheet.AutoFilterRange == null)
                 Filtering.Put(sheet, range, [.. Filter(from.Filter, sheet, range), .. Sorted(from.Sort, range, true, false, sheet.MainNamespace)]);
             return;
         }
-        var none = range.LastRow == range.Row && from.Headed || sheet.MergedRanges.Any(range.Intersects);
+        var none = range.LastRow == range.Row && from.Headed || sheet.MergedRanges.Any(range.Intersects) || sheet.AutoFilterRange is { } filtered && filtered.Intersects(range);
         // A table is called for by the texts its columns begin with, and Excel writes some where there are none. LibreOffice leaves the cells as they are: there it is the name of some cells, which may have a filter.
         if (styles.ByOthers && (none || from.Headed && !Topped(sheet, range)))
         {
@@ -619,7 +628,9 @@ sealed partial class OdsReader
             return;
         var table = Editing.TableMaker.Make(sheet, range, from.Name, true, bare: !from.Headed);
         table.StyleName = null;
-        var footed = from.Footed && range.Rows > (from.Headed ? 2 : 1);
+        // Excel's row of totals holds texts and formulas alone (measured: it opens no workbook with a number in one).
+        var footed = from.Footed && range.Rows > (from.Headed ? 2 : 1)
+            && Enumerable.Range(range.Column, range.Columns).All(c => sheet.HasFormula(range.LastRow, c) || sheet[range.LastRow, c] is { IsText: true } or { IsEmpty: true });
         if (footed)
             Editing.TableEditor.TakeTotals(table);
         if (from.Headed)
@@ -635,6 +646,9 @@ sealed partial class OdsReader
             });
         }
     }
+
+    /// <summary>Whether a range is the one a sheet has for its own filter.</summary>
+    static bool Nameless(OdsRange range) => range.Name.Length == 0 || range.Name.StartsWith("__Anonymous", StringComparison.Ordinal);
 
     /// <summary>Whether the first row of a range holds a text of its own in each cell, by which the columns of a table can be called.</summary>
     static bool Topped(Worksheet sheet, RangeRef range)

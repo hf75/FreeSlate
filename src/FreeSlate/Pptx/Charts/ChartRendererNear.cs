@@ -71,10 +71,10 @@ public sealed partial class ChartRenderer
     double Beside(TextStyle style, double center) => near ? Middle(style, center) : CenteredBaseline(style, center);
 
     /// <summary>A length in whole pixels of the screen.</summary>
-    static double Pixels(double points) => Math.Round(points / 0.75) * 0.75;
+    static double Pixels(double points) => Math.Round(points / 0.75, MidpointRounding.AwayFromZero) * 0.75;
 
-    /// <summary>How wide a label counts where room is looked for: with letters of whole pixels.</summary>
-    static double Counted(string label, TextStyle style) => label.Split('\n').Max(line => Width(line, style)) * Math.Max(0.75, Pixels(style.Size)) / Math.Max(0.1, style.Size);
+    /// <summary>How wide a label counts where room is looked for: with letters of whole pixels (see <see cref="TextStyle.PixelBreadth"/>), which its style has.</summary>
+    static double Counted(string label, TextStyle style) => label.Split('\n').Max(line => Width(line, style));
 
     /// <summary>
     /// Divides an axis of numbers into as many steps as its numbers have room, ten at most: beside the plot area the lines of letters, below or above it
@@ -241,7 +241,7 @@ public sealed partial class ChartRenderer
                 Rows(said.Contains("rows-odd"));
             else if (!Fit(1))
             {
-                var limit = 0.95 * each * style.Size / Math.Max(0.75, Pixels(style.Size));
+                var limit = 0.95 * each;
                 if (said.Contains("break") && names.All(name => name.Split(' ', '\n').All(word => word.Length < 2 || Width(word, style) <= limit)))
                     shown = [.. names.Select(name => string.Join("\n", WrapWords(name, style, limit)))];
                 else if (said.Contains("try-rows") && Fit(2))
@@ -261,7 +261,7 @@ public sealed partial class ChartRenderer
             var limit = Math.Max(line, most + longest * (1 - away) - line * aside);
             if (longest > limit)
                 shown = [.. names.Select(name => Counted(name, style) <= limit ? name
-                    : away > 1 - 1e-6 && said.Contains("break") ? string.Join("\n", WrapWords(name, style, limit * style.Size / Math.Max(0.75, Pixels(style.Size)))) : Shortened(name, style, limit))];
+                    : away > 1 - 1e-6 && said.Contains("break") ? string.Join("\n", WrapWords(name, style, limit)) : Shortened(name, style, limit))];
         }
         if (!numbers && (!level || turn != 0))
             step = Every(layout, shown, each, turn, across: HandTurn(layout) is { } hand && hand != 0);

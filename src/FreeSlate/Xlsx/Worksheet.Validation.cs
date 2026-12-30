@@ -121,7 +121,7 @@ public sealed partial class Worksheet
         string[] formulas = [Workbook.Prefixed(Long(rule.First), this, at.Row, at.Column), Workbook.Prefixed(rule.Second ?? "", this, at.Row, at.Column)];
         var trees = formulas.Select(f => f.Length > 0 ? FormulaParser.TryParse(f, at.Row, at.Column) ?? throw new FormatException($"'{f}' is no formula.") : null).ToArray();
         foreach (var formula in formulas)
-            Workbook.CheckNoLink(formula, at.Row, at.Column);
+            Workbook.CheckForRule(formula, at.Row, at.Column);
         // Cells of other sheets are named in the newer part of the sheet's markup.
         var beyond = trees.Any(t => t != null && Mentions.Of(t).Sheets.Any(s => s.Book != null || s.Last != null || !string.Equals(s.First, Name, StringComparison.OrdinalIgnoreCase)));
         if (beyond)
@@ -174,9 +174,9 @@ public sealed partial class Worksheet
             }
             if (rule is { Kind: ValidationKind.List, Listed: { } listed } && !extended && element.Element(space + "formula1") is { } older)
             {
-                var (mc, ac) = (MarkupCompatibility.Mc, XNamespace.Get("http://schemas.microsoft.com/office/spreadsheetml/2011/1/ac"));
-                older.ReplaceWith(new XElement(mc + "AlternateContent", new XAttribute(XNamespace.Xmlns + "x12ac", ac.NamespaceName), new XAttribute(XNamespace.Xmlns + "mc", mc.NamespaceName),
-                    new XElement(mc + "Choice", new XAttribute("Requires", "x12ac"), new XElement(ac + "list", listed)), new XElement(mc + "Fallback", older)));
+                var (mc, (prefix, name)) = (MarkupCompatibility.Mc, DataValidation.ListSpace(listed));
+                older.ReplaceWith(new XElement(mc + "AlternateContent", new XAttribute(XNamespace.Xmlns + prefix, name), new XAttribute(XNamespace.Xmlns + "mc", mc.NamespaceName),
+                    new XElement(mc + "Choice", new XAttribute("Requires", prefix), new XElement(XName.Get("list", name), listed)), new XElement(mc + "Fallback", older)));
             }
             return element;
         }

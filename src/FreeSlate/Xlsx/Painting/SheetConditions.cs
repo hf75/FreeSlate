@@ -625,16 +625,17 @@ sealed partial class SheetConditions
         {
             figures.Mean = numbers.Sum() / numbers.Count;
             figures.Deviation = Math.Sqrt(numbers.Sum(n => (n - figures.Mean) * (n - figures.Mean)) / numbers.Count);
-            if (rule.Kind is Kind.Scale or Kind.Bar or Kind.Icons)
-                figures.Edges = [.. rule.Thresholds.Select(t => Edge(rule, t, figures.Sorted))];
+            if (rule.Kind == Kind.Scale && ByOthers)
+                figures.Edges = ScaleThere(rule, figures.Sorted);
+            else if (rule.Kind is Kind.Scale or Kind.Bar or Kind.Icons)
+                figures.Edges = [.. rule.Thresholds.Select(t => Edge(rule, t, figures.Sorted[0], figures.Sorted[^1], figures.Sorted))];
         }
         return rule.Figures = figures;
     }
 
     /// <summary>Where a threshold stands among the numbers of the rule's cells.</summary>
-    double Edge(Rule rule, Threshold threshold, double[] sorted)
+    double Edge(Rule rule, Threshold threshold, double low, double high, double[] sorted)
     {
-        var (low, high) = (sorted[0], sorted[^1]);
         return threshold.Type switch
         {
             "min" => low,
@@ -674,8 +675,10 @@ sealed partial class SheetConditions
         if (count < 2)
             return null;
         var colors = rule.Colors.Take(count).Select(c => sheet.Workbook.Styles.Resolve(c) ?? 0u).ToArray();
-        // Where all numbers are the same, they have the highest one's color (measured); LibreOffice gives them the lowest one's of two.
-        if (value >= edges[count - 1] && edges[count - 1] <= edges[0] && !(ByOthers && count == 2))
+        if (ByOthers)
+            return ScaledThere(rule, value, colors);
+        // Where all numbers are the same, they have the highest one's color (measured).
+        if (value >= edges[count - 1] && edges[count - 1] <= edges[0])
             return colors[count - 1] & 0xFFFFFF;
         if (value <= edges[0])
             return colors[0] & 0xFFFFFF;
@@ -683,16 +686,20 @@ sealed partial class SheetConditions
         {
             if (value > edges[k + 1])
                 continue;
-            var share = edges[k + 1] > edges[k] ? (value - edges[k]) / (edges[k + 1] - edges[k]) : 1;
-            uint mixed = 0;
-            for (var shift = 0; shift <= 16; shift += 8)
-            {
-                var (from, to) = ((int)(colors[k] >> shift & 0xFF), (int)(colors[k + 1] >> shift & 0xFF));
-                mixed |= (uint)(from + (int)Math.Truncate((to - from) * share)) << shift;
-            }
-            return mixed;
+            return Mixed(colors[k], colors[k + 1], edges[k + 1] > edges[k] ? (value - edges[k]) / (edges[k + 1] - edges[k]) : 1);
         }
         return colors[count - 1] & 0xFFFFFF;
+    }
+
+    static uint Mixed(uint first, uint second, double share)
+    {
+        uint mixed = 0;
+        for (var shift = 0; shift <= 16; shift += 8)
+        {
+            var (from, to) = ((int)(first >> shift & 0xFF), (int)(second >> shift & 0xFF));
+            mixed |= (uint)(from + (int)Math.Truncate((to - from) * share)) << shift;
+        }
+        return mixed;
     }
 
     DataBar? Bar(Rule rule, double value)

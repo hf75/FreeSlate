@@ -301,7 +301,11 @@ abstract partial class SheetPainter
         // A text that fills its cell does not wrap, whatever else its format says; in files of other programs one that is only to be spread up and down does not (measured with LibreOffice).
         var wraps = alignment.Horizontal != HorizontalAlignment.Fill && (alignment.WrapText || alignment.Horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed
             || sheet.Workbook.Said == null && alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed);
-        var alone = !wraps && !device.Formulas && kind == ValueKind.Text && SheetDevice.BreaksLines(sheet.Workbook, alignment, text);
+        var alone = !wraps && !device.Formulas && kind == ValueKind.Text && (SheetDevice.BreaksLines(sheet.Workbook, alignment, text)
+            // The tabs of a text of several looks reach to their stops, those of others that stand on one line show nothing (measured with LibreOffice).
+            || Exact(device) && rich && alignment.TextRotation == 0 && alignment.Horizontal != HorizontalAlignment.Fill && text.Contains('\t'));
+        if (!alone && !wraps && Exact(device) && text.Contains('\t'))
+            runs = runs.ConvertAll(r => r with { Text = r.Text.Replace("\t", "", StringComparison.Ordinal) });
         wraps |= alone;
         // A line feed in a text that does not wrap shows nothing, but the text is taken for as much wider as the sign for
         // characters its font lacks: aligned right "Hello" and "you" with one between them end that much before the edge (r-align).
@@ -398,9 +402,9 @@ abstract partial class SheetPainter
             TypeIcon(i, format, cellLeft, rowTop, cellRight, rowBottom, merged != null);
         var (iconLeft, iconRight) = flow.FromRight ? (0, icon) : (icon, 0);
         var vertical = alignment.Vertical;
-        // Turned and stacked ones that fill their cell stand at its bottom where others are spread up and down (r-turned).
+        // Turned and stacked ones that fill their cell stand at its bottom where others are spread up and down (r-turned), slanted ones that fall at its top.
         if (alignment.TextRotation != 0 && alignment.Horizontal == HorizontalAlignment.Fill && vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed)
-            vertical = VerticalAlignment.Bottom;
+            vertical = alignment.TextRotation is > 90 and < 180 ? VerticalAlignment.Top : VerticalAlignment.Bottom;
         if (alignment.TextRotation == 255)
         {
             // Stacked: a character a line, centred unless aligned otherwise.
@@ -430,7 +434,7 @@ abstract partial class SheetPainter
             // Turned errors and logical values stand in the middle, too (w-errors).
             var middle = aligned is ValueKind.Logical or ValueKind.Error ? HorizontalAlignment.Center : HorizontalAlignment.General;
             if (j >= 0 || Math.Abs(alignment.Degrees) != 90)
-                Rotated(laid, reading, wraps, aligned == ValueKind.Number, alignment with { Vertical = vertical, Horizontal = alignment.Horizontal == HorizontalAlignment.General ? middle : alignment.Horizontal }, cellLeft, cellRight, rowTop, rowBottom, padding, feeds, ahead, merged != null, Reach);
+                Rotated(laid, reading, wraps, aligned == ValueKind.Number, alignment with { Vertical = vertical, Horizontal = alignment.Horizontal == HorizontalAlignment.General ? middle : alignment.Horizontal }, cellLeft, cellRight, rowTop, rowBottom, padding, feeds, ahead, merged != null, SlantOf(i, j) != null, Reach);
             return;
         }
         // At the bottom of its cell a text keeps off a wide line below the row, one of more lines in a cell of its own twice as far (e-marks).
@@ -733,7 +737,9 @@ abstract partial class SheetPainter
         // round), and so they do on any where a text does not simply go from left to right (orderwrap).
         var whole = flow.FromRight || !reading.Plain;
         var spans = laid.ConvertAll(l => new TextSpan(l.Run.Text, l.Widths, l.Lean, l.Advances));
-        var lines = across is { } exact && !alone ? TextLines.Break(spans, exact - indent - behind - shift) : TextLines.Break(spans, alone ? int.MaxValue : whole ? room + Slack : room, whole);
+        var stops = Printing.SaidSizes.Stops / Pt * device.Percent / 100;
+        var lines = across is { } exact && !alone ? TextLines.Break(spans, exact - indent - behind - shift, stops)
+            : alone && Exact(device) && spans.Exists(s => s.Text.Contains('\t')) ? TextLines.Break(spans, double.MaxValue, stops) : TextLines.Break(spans, alone ? int.MaxValue : whole ? room + Slack : room, whole);
         if (lines.Count == 0)
             return;
         if (onDark && lines.Count > 1)

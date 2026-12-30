@@ -9,12 +9,18 @@ namespace FreeSlate.Xlsx.Printing;
 /// </summary>
 static partial class HeaderFooter
 {
-    /// <summary>The points of the highest of a sheet's headers or footers at 100 percent; 0 where there is none.</summary>
-    public static double Needed(SheetPrint print, bool footer)
+    /// <summary>The points of the highest of a sheet's headers or footers at 100 percent.</summary>
+    /// <param name="shown">Whether there is one, be it empty: that is as high as a line in the letters of plain cells (measured).</param>
+    public static double Needed(SheetPrint print, bool footer, bool shown)
     {
-        if (print.Settings.HeaderFooter is not { } texts)
-            return 0;
         var most = 0.0;
+        if (shown && print.Sheet.Workbook is var book && book.Styles.DefaultFont is var plain)
+        {
+            var (up, down) = SaidSizes.Letters(book.Faces.Font(PrintMetrics.FamilyOf(plain, book.Styles), plain.Family, plain.Bold, plain.Italic).Data);
+            most = (up + down) * plain.Size;
+        }
+        if (print.Settings.HeaderFooter is not { } texts)
+            return most;
         foreach (var (index, number) in ((int, int)[])[(0, 1), (1, 2), (2, 3)])
         {
             var (above, below, kind) = texts.Of(index, number);

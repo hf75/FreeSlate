@@ -70,6 +70,7 @@ sealed partial class OdsReader
                 }
             }
         }
+        sheet.Crossed = Editing.CrossedMerges.In([.. merges.Select(m => new RangeRef(m.Top, m.Left, m.Bottom, m.Right))]);
         return merges;
     }
 
@@ -665,7 +666,7 @@ sealed partial class OdsReader
         var array = "";
         if (cell.Formula is { } written)
         {
-            formula = OdsFormulas.Read(written, renamed, written.Contains('\'') ? Labelled : null);
+            formula = OdsFormulas.Read(written, renamed, written.Contains('\'') ? Labelled : null, FileOf);
             // An error typed into a cell is written as the formula of it, its type beside it (see the writer). Excel writes both
             // without that and reads both as formulas.
             if (cell is { ValueType: "error", ExtType: "error", Matrix: false } && formula is ['#', ..] && CellErrors.TryParse(formula, out _))
@@ -907,6 +908,9 @@ sealed partial class OdsReader
             var footerHeight = Inches(layout.Element(OdsNs.XStyle + "footer-style")?.Element(OdsNs.XStyle + "header-footer-properties"), "min-height", 0);
             top = header + headerHeight;
             bottom = footer + footerHeight;
+            // Our writer leaves out an empty header without room and says where it would stand.
+            double Own(string name, double fallback) => OdsUnits.Points((string?)properties?.Attribute(Docx.Wml.Own + name)) is { } points ? points / 72 : fallback;
+            (header, footer) = (Own("header", header), Own("footer", footer));
         }
         xml.Append("<pageMargins left=\"").Append(Number(left)).Append("\" right=\"").Append(Number(right)).Append("\" top=\"").Append(Number(top))
             .Append("\" bottom=\"").Append(Number(bottom)).Append("\" header=\"").Append(Number(header)).Append("\" footer=\"").Append(Number(footer)).Append("\"/>");

@@ -23,6 +23,9 @@ sealed partial class OdsReader
     XElement? commonLooks;
 
     OdfPresentation? shapes;
+
+    /// <summary>The styles it knows.</summary>
+    OdfStyles? shapeStyles;
     readonly OfficeParts made = new("/xl");
 
     /// <summary>The workbook's parts that hold what the made ones do, by their names.</summary>
@@ -40,6 +43,7 @@ sealed partial class OdsReader
         var document = OdfDocument.Around(package, looks, commonLooks, package.Beside("meta.xml"), all.Concat(forms));
         if (!document.ByOffice && !document.Ours)
             document.Styles.Presume("graphic", OdfPresentation.Unsaid());
+        shapeStyles = document.Styles;
         return shapes = OdfPresentation.Beside(document, made, "/xl", place => OdsReferences.ToExcel(Uri.UnescapeDataString(place.TrimStart('#')), renamed) is { } to ? "#" + to : null, marks != null, new ChartSheets(book, renamed));
     }
 
@@ -230,7 +234,8 @@ sealed partial class OdsReader
             first = false;
         }
         shape.Descendants(Xdr + "nvPr").Remove();
-        // What this engine alone knows of a shape is not for the files of others.
+        // What this engine alone knows of a shape is not for the files of others, but for what there is a place for.
+        Drawing.FillReader.Extend(shape);
         shape.DescendantsAndSelf().Attributes().Where(a => a.Name.Namespace == Docx.Wml.Own).Remove();
         foreach (var element in shape.DescendantsAndSelf().Where(e => e.Name.Namespace == Xdr && e.Name.LocalName is "sp" or "cxnSp" or "graphicFrame"))
         {

@@ -13,8 +13,9 @@ public static class LineEnds
 {
     static double Factor(string size) => size switch { "sm" => 2, "lg" => 5, _ => 3 };
 
-    /// <summary>The larger of a line end's length and width, in widths of its line; 0 for none.</summary>
-    public static double Reach(LineEnd? end) => end is { Type: not "none" } ? Math.Max(Factor(end.Width), Factor(end.Length)) : 0;
+    /// <summary>The larger of a line end's length and width on a line so many pixels wide; 0 for none.</summary>
+    public static double Reach(LineEnd? end, double width) =>
+        end?.Marker is { } marker ? Units.ToPx(marker.Width) * Math.Max(1, marker.Length) : end is { Type: not "none" } ? width * Math.Max(Factor(end.Width), Factor(end.Length)) : 0;
 
     /// <summary>
     /// The open arrow (type arrow) in widths: its wing ends lie 2.5, 3.5 or 5 apart and 2, 3 or 4.5 behind its bend
@@ -47,6 +48,8 @@ public static class LineEnds
         var path = paths.FirstOrDefault(p => p.Stroke && p.Segments.Count > 1 && p.Segments.All(s => s.Command != 'Z'));
         if (path == null)
             return [];
+        if (outline.Head?.Marker != null || outline.Tail?.Marker != null)
+            return [.. LineMarkers.Apply(outline, outline.Head?.Marker, outline.Tail?.Marker, path.Segments, fillAttributes)];
 
         var lineWidth = drawnWidth ?? Math.Max(Units.ToPx(outline.WidthEmu), 0.5);
         var items = new List<SceneItem>();
@@ -122,7 +125,7 @@ public static class LineEnds
     /// The ellipse an SVG arc (not turned) from <paramref name="from"/> lies on: its center, its radii as drawn (grown
     /// where the ends lie too far apart) and its way round (+1 with the angle, -1 against); null for an empty one.
     /// </summary>
-    static (double Cx, double Cy, double Rx, double Ry, double Turn)? Ellipse((double X, double Y) from, PathSegment arc)
+    internal static (double Cx, double Cy, double Rx, double Ry, double Turn)? Ellipse((double X, double Y) from, PathSegment arc)
     {
         var v = arc.Values;
         var (rx, ry, large, sweep, x, y) = (Math.Abs(v[0]), Math.Abs(v[1]), v[3] != 0, v[4] != 0, v[5], v[6]);
@@ -137,7 +140,7 @@ public static class LineEnds
         return (k * rx * hy / ry + (from.X + x) / 2, -k * ry * hx / rx + (from.Y + y) / 2, rx, ry, sweep ? 1 : -1);
     }
 
-    static double Angle((double Cx, double Cy, double Rx, double Ry, double Turn) e, (double X, double Y) p) =>
+    internal static double Angle((double Cx, double Cy, double Rx, double Ry, double Turn) e, (double X, double Y) p) =>
         Math.Atan2((p.Y - e.Cy) / e.Ry, (p.X - e.Cx) / e.Rx);
 
     /// <summary>The ellipse's derivative by its angle at <paramref name="p"/>.</summary>

@@ -17,7 +17,10 @@ sealed partial class PagePainter
     /// </summary>
     void Boxes()
     {
-        if (rows.Length == 0 || columns.Length == 0 || print.Settings.Draft || !print.PrintedBoxes.Any())
+        if (rows.Length == 0 || columns.Length == 0 || print.Settings.Draft)
+            return;
+        SaidBoxes();
+        if (!print.PrintedBoxes.Any())
             return;
         double At(double from, double to) => flow.X(from, to - from) + DrawingsAside;
         foreach (var box in print.PrintedBoxes)
@@ -32,6 +35,29 @@ sealed partial class PagePainter
             Note(device.Boxes!, box, At(left, right), top, At(left, right) + right - left, bottom, (flow.X(corner.X), corner.Y), items);
             Keep(SheetNotes.IsDrawn(box.Look) ? device.Boxes!.Pictures : null);
         }
+    }
+
+    /// <summary>Those that look as in the program that wrote the file, which end with the page's cells as other objects do there.</summary>
+    void SaidBoxes()
+    {
+        if (print.SaidNotes is not { Count: > 0 } notes || device.Boxes?.Drawn is not { } drawings)
+            return;
+        var any = false;
+        foreach (var anchor in notes)
+        {
+            var (left, top, right, bottom) = Place(device, anchor, rows, ys, columns, xs, DrawingShift);
+            // Heads and shadows reach a little further.
+            var beyond = 72 / Pt;
+            if (double.IsNaN(left + top + right + bottom) || left - beyond > xs[^1] || right + beyond < xs[0] || top - beyond > ys[^1] || bottom + beyond < ys[0])
+                continue;
+            var drawn = Scaled(drawings, anchor, flow.X(left, right - left) * Pt, top * Pt, (right - left) * Pt, (bottom - top) * Pt);
+            if (drawn.Count == 0)
+                continue;
+            items.Add(new ClipItem(flow.X(xs[0], xs[^1] - xs[0]) * Pt, ys[0] * Pt, (xs[^1] - xs[0]) * Pt, (ys[^1] - ys[0]) * Pt, drawn));
+            any = true;
+        }
+        if (any)
+            Keep(drawings.Pictures);
     }
 
     /// <summary>Half of the line stands on each side of the edges; the text of a box without one keeps 8 pixels from them (measured).</summary>

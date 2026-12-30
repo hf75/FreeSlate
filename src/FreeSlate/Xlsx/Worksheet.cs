@@ -133,7 +133,11 @@ public sealed partial class Worksheet
     }
 
     /// <summary>A section's markup as it is to be written.</summary>
-    internal string Markup(SheetSection section) => section.Markup ?? "";
+    internal string Markup(SheetSection section) =>
+        section.Markup == null ? "" : Crossed && section.Name == "mergeCells" ? Editing.CrossedMerges.Joined(section.Markup) : section.Markup;
+
+    /// <summary>Whether merged ranges of the sheet share cells, as other programs of OpenDocument have them: they become one where it is saved for Excel.</summary>
+    internal bool Crossed { get; set; }
 
     /// <summary>
     /// The rectangle around the cells that hold something or have a format of their own and the rows the sheet has

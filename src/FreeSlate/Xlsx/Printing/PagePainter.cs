@@ -192,6 +192,7 @@ sealed partial class PagePainter : SheetPainter
             Gridlines();
         items.AddRange(borders);
         Drawings();
+        Traces();
     }
 
     /// <summary>

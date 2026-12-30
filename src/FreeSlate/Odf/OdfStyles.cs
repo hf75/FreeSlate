@@ -378,6 +378,9 @@ sealed class OdfStyles
     /// <summary>Adds a named style the document does not define.</summary>
     public void Include(OdfStyle style) => common.TryAdd((style.Family, style.Name), style);
 
+    /// <summary>Adds something shapes are painted with, by its name (draw:marker …).</summary>
+    public void Include(XElement paint) => paints.TryAdd((paint.Name, (string)paint.Attribute(OdfNs.Draw + "name")!), paint);
+
     /// <summary>
     /// Whether the common styles stand on those they name. In a text of another program without master pages each stands alone on the
     /// default one (measured with LibreOffice, whose own files always have some: paragraphs and letters, in packages and in files of one piece).

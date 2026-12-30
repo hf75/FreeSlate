@@ -32,6 +32,16 @@ readonly record struct OdfPlace(double X, double Y, double Width, double Height,
         return new OdfPlace(x - width / 2, y - height / 2, width, height, turn < 0 ? turn + 360 : turn, false, determinant < 0);
     }
 
+    /// <summary>How far a transform moves what lies below the top of a shape to the right, for each unit it lies there, before the shape is mirrored and turned: 0 where it leans nothing.</summary>
+    public static double Lean(XElement shape)
+    {
+        if ((string?)shape.Attribute(OdfNs.Draw + "transform") is not { Length: > 0 } transform)
+            return 0;
+        var m = OdfMatrix.Parse(transform);
+        var lean = (m.A * m.C + m.B * m.D) / Math.Abs(m.A * m.D - m.B * m.C);
+        return double.IsFinite(lean) && Math.Abs(lean) is > 0.002 and < 100 ? lean : 0;
+    }
+
     public (double X, double Y) Middle => (X + Width / 2, Y + Height / 2);
 
     /// <summary>The box around the turned shape.</summary>

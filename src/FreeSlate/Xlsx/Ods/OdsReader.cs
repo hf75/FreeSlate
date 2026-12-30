@@ -331,7 +331,7 @@ sealed partial class OdsReader
             // How LibreOffice says it, which has one word for ranges and one for expressions.
             var hidden = (string?)child.Attribute(OdsNs.XLoext + "hidden") == "true" || ((string?)child.Attribute(OdsNs.XTable + "range-usable-as"))?.Split(' ').Contains("hidden") == true;
             if (formula != null)
-                names.Add(new OdsName(name, sheet, formula, hidden));
+                names.Add(new OdsName(name, sheet, formula, hidden, Base((string?)child.Attribute(OdsNs.XTable + "base-cell-address"), default)));
         }
     }
 
@@ -359,11 +359,7 @@ sealed partial class OdsReader
         var name = reader.GetAttribute("name", OdsNs.Table) ?? $"Sheet{sheets.Count + 1}";
         var place = tables++;
         // What the file keeps of another file's cells is no sheet of this one ('file:///C:/book.xlsx'#Sheet1).
-        if (name.StartsWith('\'') && name.Contains("'#", StringComparison.Ordinal))
-        {
-            reader.Skip();
-            return;
-        }
+        var elsewhere = Kept(name);
         var sheet = new OdsSheet(name)
         {
             StyleName = reader.GetAttribute("style-name", OdsNs.Table),
@@ -381,7 +377,10 @@ sealed partial class OdsReader
             sheet.TabColor = OdsCellFormats.Color(properties.GetValueOrDefault("tableooo:tab-color") ?? properties.GetValueOrDefault("table:tab-color"));
             sheet.RightToLeft = properties.GetValueOrDefault("style:writing-mode") is "rl-tb" or "rl";
         }
-        sheets.Add(sheet);
+        if (elsewhere is var (address, held))
+            kept.Add((address, held, sheet));
+        else
+            sheets.Add(sheet);
         if (reader.IsEmptyElement)
         {
             reader.Read();

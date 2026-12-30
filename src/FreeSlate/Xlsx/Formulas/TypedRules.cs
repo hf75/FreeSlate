@@ -170,6 +170,29 @@ static class TypedRules
             waiting.Push(arguments[i]);
     }
 
+    /// <summary>Whether a formula has an operator between references or an array constant in it.</summary>
+    public static bool Joins(Node root)
+    {
+        var looking = new Joints();
+        looking.Of(root);
+        return looking.Found;
+    }
+
+    sealed class Joints : NodeRewriter
+    {
+        public bool Found;
+
+        public void Of(Node root) => Visit(root);
+
+        protected override Node Reference(RefNode node) => node;
+
+        protected override Node? Instead(Node node)
+        {
+            Found |= node is ArrayNode or BinaryNode { Op: BinaryOp.Union or BinaryOp.Intersect or BinaryOp.Range };
+            return null;
+        }
+    }
+
     /// <summary>Whether the functions that take their arguments in pairs have them whole (measured, classes/counts01, counts02, entry02).</summary>
     static bool Paired(string name, int count) => name switch
     {

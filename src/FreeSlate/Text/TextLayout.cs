@@ -76,6 +76,15 @@ public sealed record TextStyle(
     public bool OpenDocument { get; init; }
 
     /// <summary>
+    /// How many dots an inch has that the letters and lines of an OpenDocument file's shape are measured in: 600 on slides and in drawings, 8640 on sheets (measured with LibreOffice: three
+    /// fonts in seventeen sizes there, all to the hundredth of a millimeter).
+    /// </summary>
+    public int Raster { get; init; } = Slides;
+
+    /// <summary>See <see cref="Raster"/>.</summary>
+    public const int Slides = 600, Sheets = 8640;
+
+    /// <summary>
     /// Whether the lines of an OpenDocument file's shape are as high whatever their fonts are: 1.2 times the size, all of the size above
     /// the baseline (style:font-independent-line-spacing; measured with LibreOffice: six fonts at 18 points).
     /// </summary>
@@ -83,19 +92,25 @@ public sealed record TextStyle(
 
     /// <summary>
     /// How much wider than the font has them its letters stand (1: as they are): in the shapes of an OpenDocument file the size is a whole
-    /// number of dots of 1/600 inch, and where a text may shrink to fit but has room at its own size, the average width is (measured with
+    /// number of dots (see <see cref="Raster"/>), and where a text may shrink to fit but has room at its own size, the average width is (measured with
     /// LibreOffice: four fonts in twenty-five sizes, right-aligned lines; six fonts in twenty sizes).
     /// </summary>
     public double Breadth { get; init; } = 1;
 
     /// <summary>See <see cref="Breadth"/>.</summary>
-    public static double WholeBreadth(double size) => size * 600 / 72 is > 1 and var dots ? Docx.Layout.WordFonts.OpenDots(size, 600, 2540) / dots : 1;
+    public static double WholeBreadth(double size, int raster = Slides) => size * raster / 72 is > 1 and var dots ? Docx.Layout.WordFonts.OpenDots(size, raster, 2540) / dots : 1;
+
+    /// <summary>
+    /// See <see cref="Breadth"/>: that of the letters in the charts of such a file, which are as wide as those of a whole number of the screen's pixels, 96 to the inch, however high they are
+    /// (measured with LibreOffice: thirty sizes in the names and numbers of axes, in titles and legends, on sheets, slides and in texts).
+    /// </summary>
+    public static double PixelBreadth(double size) => size > 0 ? Math.Max(1, Math.Round(size * 96 / 72, MidpointRounding.AwayFromZero)) * 72 / 96 / size : 1;
 
     /// <summary>See <see cref="Breadth"/>.</summary>
-    public static double FittedBreadth(ResolvedFont font, double size)
+    public static double FittedBreadth(ResolvedFont font, double size, int raster = Slides)
     {
-        var (average, dots) = (font.Data.AverageWidth, size * 600 / 72);
-        return average > 0 && dots > 1 ? Math.Max(1, Math.Round(average * Docx.Layout.WordFonts.OpenDots(size, 600, 2540))) / (average * dots) : 1;
+        var (average, dots) = (font.Data.AverageWidth, size * raster / 72);
+        return average > 0 && dots > 1 ? Math.Max(1, Math.Round(average * Docx.Layout.WordFonts.OpenDots(size, raster, 2540))) / (average * dots) : 1;
     }
 
     /// <summary>A length of the run's layout (an advance, kerning, letter spacing): on PowerPoint's master units, or as it is where the run is Unrounded.</summary>
@@ -509,7 +524,7 @@ public static class TextLayout
         if (style.Even)
             return (style.Size, 0.2 * style.Size);
         if (style.OpenDocument)
-            return Docx.Layout.WordFonts.OpenMetrics(style.Font.Data, style.Size, 600, false, 2540);
+            return Docx.Layout.WordFonts.OpenMetrics(style.Font.Data, style.Size, style.Raster, false, 2540);
         if (style.Natural)
         {
             // The gap between lines, the letters above and below their line each in units of 1/14400 inch (measured in TextRange2.BoundHeight: six lines of Arial at 12 points are 82.83 high, of Times New Roman 82.8).

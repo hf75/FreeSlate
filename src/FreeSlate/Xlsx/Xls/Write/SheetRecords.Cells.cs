@@ -372,6 +372,8 @@ sealed partial class BookWriter
             const int Most = 1026;
             var ranges = Children(Section("mergeCells"), "mergeCell").Select(e => RangeRef.TryParse(Text(e, "ref") ?? "", out var range) ? Within(range) : null)
                 .Where(r => r is { IsSingleCell: false }).Select(r => r!.Value).ToList();
+            if (sheet.Crossed)
+                ranges = CrossedMerges.Joined(ranges);
             for (var i = 0; i < ranges.Count; i += Most)
             {
                 var count = Math.Min(Most, ranges.Count - i);

@@ -275,10 +275,18 @@ public sealed partial class DefinedNames : IReadOnlyCollection<DefinedName>
     {
         if (names.Count == 0)
             return null;
-        if (sheet != null && index.TryGetValue((name, sheet), out var local))
+        if (sheet != null && index.TryGetValue((name, sheet), out var local) || index.TryGetValue((name, null), out local))
             return local;
-        return index.TryGetValue((name, null), out var global) ? global : null;
+        return Plain(name) is var plain && plain.Length < name.Length ? Find(plain, sheet) : null;
     }
+
+    /// <summary>
+    /// A name of a file without the prefix that stands before one that would read as something else (<see cref="FormulaParser.Filed"/>). Excel takes it
+    /// from every name but those it keeps for itself (measured: _xlnm.Print_Area_0 is the name Print_Area_0).
+    /// </summary>
+    internal static string Plain(string name) =>
+        name.Length > FormulaParser.CellPrefix.Length && name.StartsWith(FormulaParser.CellPrefix, StringComparison.OrdinalIgnoreCase)
+        && !Array.Exists(BuiltIn, own => name.AsSpan(FormulaParser.CellPrefix.Length).Equals(own, StringComparison.OrdinalIgnoreCase)) ? name[FormulaParser.CellPrefix.Length..] : name;
 
     /// <summary>A name of the workbook; null where there is none.</summary>
     public DefinedName? this[string name] => Find(name, null);
@@ -287,7 +295,9 @@ public sealed partial class DefinedNames : IReadOnlyCollection<DefinedName>
     /// Gives a name a formula, written as the file writes it, with or without the equals sign ("=Data!$A$2:$A$90",
     /// "0.19"); a name there already takes the new formula. With a sheet the name belongs to that sheet. Excel refuses
     /// a name with a space or other signs, one that begins with a digit, and one that reads as a cell, by letters or
-    /// by numbers, in English or the workbook's language (A1, R1C1, R, C; Z1S1, Z, S in German).
+    /// by numbers, in English or the workbook's language (A1, R1C1, R, C; Z1S1, Z, S in German). A reference that names
+    /// no sheet means the one the name belongs to, for a name of the workbook the active one, and gets its name; it means
+    /// the sheet the name is used on with an exclamation mark alone before it ("=!$B$2").
     /// </summary>
     /// <param name="style">How the formula names cells: in A1 relative references are written as they read at the sheet's first cell, by numbers as distances ("=Data!RC[-1]", the cell to the left of the one that uses the name).</param>
     public DefinedName Set(string name, string formula, Worksheet? sheet = null, ReferenceStyle style = ReferenceStyle.A1)
@@ -295,8 +305,13 @@ public sealed partial class DefinedNames : IReadOnlyCollection<DefinedName>
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(formula);
         CheckName(name);
-        return Put(name, book.Completed(Notation.Read(formula.StartsWith('=') ? formula[1..] : formula, 0, 0, style, other => Find(other, sheet) != null), sheet, 0, 0), sheet);
+        return Put(name, OnSheet(book.Completed(Notation.Read(formula.StartsWith('=') ? formula[1..] : formula, 0, 0, style, other => Find(other, sheet) != null), sheet, 0, 0), sheet), sheet);
     }
+
+    /// <summary>A name's formula with the sheets of its references: Excel opens no workbook in which one names none (measured).</summary>
+    string OnSheet(string formula, Worksheet? sheet) =>
+        (sheet ?? (book.Sheets.Count > 0 ? book.ActiveSheet : null)) is { } home && FormulaParser.TryParse(formula, 0, 0) is { } parts && Notation.On(home, parts) is var placed && !ReferenceEquals(placed, parts)
+            ? FormulaWriter.Write(placed, 0, 0) : formula;
 
     /// <summary>
     /// Gives a name a formula as a user types it in Excel's name manager: in the workbook's language ("=SUMME($A$1:$A$9)"),

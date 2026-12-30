@@ -280,6 +280,8 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         if (fill is GradientFill { Path: "shape" } alongOutline && !definition.ShadeShape)
             fill = alongOutline with { Path = "circle" };
         var outline = ResolveOutline(chain);
+        if (outline is { Visible: true, WidthEmu: <= 0 } && slide.Presentation.OpenPaint)
+            outline = outline with { Hair = true };
         var (pw, ph) = (Units.ToPx(bw), Units.ToPx(bh));
 
         var defs = new StringBuilder();
@@ -308,10 +310,10 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         var clear = shape3d?.Str("prstMaterial") is "clear" or "translucentPowder";
         if (clear)
             (fill, share) = (Fill.Opaque(fill), null);
-        // PowerPoint's pattern tiles lie on the slide's pixels whatever the shape's turn (PatternFill.ToShape), and a
+        // The tiles of a pattern lie on the pixels of the slide or the page whatever the shape's turn (PatternFill.ToShape; measured in PowerPoint, Excel and Word), and a
         // gradient that does not turn with the shape keeps the slide's directions through its groups' turns and flips
         // too (GradientFill.Unturn).
-        if (!slide.Presentation.Word || paint.Patterns != null)
+        if (!slide.Presentation.Word || paint.Patterns != null || camera == null && (fill is PatternFill { Bits: null } || outline?.Fill is PatternFill { Bits: null }))
         {
             var slideInShape = ToPx(slideMatrix).Invert();
             var (ta, tb, tc, td, _, _) = slideInShape;
@@ -328,12 +330,13 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         // Not on the slide's pixels where a camera tilts it.
         var axisAligned = camera is null or { Flat: true } && IsAxisAligned(ToPx(matrix));
         // PowerPoint draws outlines in whole pixels (PixelWidth), those of a shape that is not turned on its pixels
-        // (OnPixels), their line ends with them; Word's PDF keeps both. In a window they are whole pixels of the screen wide.
-        double? drawnWidth = outline is not { Visible: true } ? null : !slide.Presentation.Word ? PixelWidth(outline)
+        // (OnPixels), their line ends with them; Word's PDF keeps both, and so does LibreOffice's. In a window they are whole pixels of the screen wide.
+        var pixelated = !slide.Presentation.Word && !slide.Presentation.OpenDocument;
+        double? drawnWidth = outline is not { Visible: true } || outline.Hair ? null : pixelated ? PixelWidth(outline)
             : slide.Presentation.Screen is > 0 and var dots ? Math.Max(1, Math.Round(Units.ToPx(outline.WidthEmu) * dots)) / dots : null;
         var device = slide.Presentation.Pixels;
         EvaluatedPath Outlined(EvaluatedPath path) =>
-            path.Stroke && !outsetBorder && axisAligned && !slide.Presentation.Word && drawnWidth is { } pixels && CompoundLines.Parts(outline!.Compound) == null
+            path.Stroke && !outsetBorder && axisAligned && pixelated && drawnWidth is { } pixels && CompoundLines.Parts(outline!.Compound) == null
                 ? OnPixels(path, ToPx(slideMatrix), pixels, IsRectilinear(path) ? null : (pw, ph), device) : path;
         // Line ends pull the line back under them in the paths they are given: the ones that are drawn.
         var outlinedPaths = geometry.Paths.Select(Outlined).ToList();
@@ -375,6 +378,33 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         var filled = geometry.Paths.Where(p => p.Fill != "none").ToList();
         var outlineData = string.Concat(filled.Select(p => p.Data));
         var paintBounds = PathBounds(new EvaluatedPath(filled.SelectMany(p => p.Segments).ToList(), "norm", false));
+        // A gradient or a picture that does not turn with its shape (rotWithShape="0") lies level over the room its outline takes on the
+        // slide, turned and mirrored as it is; one that does, a picture too, over the bounds of the outline (measured in PowerPoint with
+        // triangles, ellipses and outlines smaller and larger than their box, turned by 30, 60 and 90 degrees and mirrored, on the screen;
+        // its PDF files have every gradient about a point in the middle). LibreOffice lays all its fillings level, the lines of a hatch counted
+        // from the corner of that room.
+        Fill Spread(Fill own)
+        {
+            if (camera != null || shape.Name.LocalName == "pic" || paintBounds is not var (left, top, width, height)
+                || own is not (GradientFill { Path: not "shape" } or Drawing.PictureFill or PatternFill { Hatch: not null }))
+                return own;
+            var toSlide = ToPx(slideMatrix);
+            var level = own switch
+            {
+                GradientFill gradient => !gradient.RotateWithShape,
+                Drawing.PictureFill picture => !picture.RotateWithShape,
+                _ => true,
+            };
+            if (level && (Math.Abs(toSlide.B) > 1e-9 || Math.Abs(toSlide.C) > 1e-9 || toSlide.A < 0 || toSlide.D < 0))
+            {
+                var points = filled.SelectMany(p => CompoundLines.Flatten(p.Segments)).SelectMany(f => f.Points).Select(toSlide.Map).ToList();
+                var (x, y) = (points.Min(p => p.X), points.Min(p => p.Y));
+                var (a, b, c, d, e, f) = toSlide.Invert().Then(Matrix.Translate(x, y));
+                return new SlideFill(own, points.Max(p => p.X) - x, points.Max(p => p.Y) - y, (a, b, c, d, e, f));
+            }
+            return own is PatternFill || own is Drawing.PictureFill && (Math.Abs(left) > 0.01 || Math.Abs(top) > 0.01 || Math.Abs(width - pw) > 0.01 || Math.Abs(height - ph) > 0.01)
+                ? new SlideFill(own, width, height, (1, 0, 0, 1, left, top)) : own;
+        }
         string PathPaint(Fill pathFill, EvaluatedPath path)
         {
             if (pathFill is not GradientFill || paintBounds is not var (x, y, w, h))
@@ -386,7 +416,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         for (var index = 0; index < geometry.Paths.Count; index++)
         {
             var path = geometry.Paths[index];
-            var pathFill = path.Fill == "none" ? Fill.None : Shade(fill, path.Fill);
+            var pathFill = path.Fill == "none" ? Fill.None : Spread(Shade(fill, path.Fill));
             // PowerPoint draws axis-aligned rectangles and lines without antialiasing: every edge goes to the
             // nearest pixel, which is what crispEdges does (measured on fills and outlines at fractional positions); on
             // device pixels of their own the edges so placed are then where its samples see them (OnPixels).
@@ -416,7 +446,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             // on its pixels already (Outlined), crisp edges would put their ends on whole pixels (measured: LibreOffice's
             // sd/tdf126741, a 1 px lgDashDotDot line beginning half a pixel in, its dashes' ends half covered;
             // generated/lines-dash, dashes of 2 to 11 px a pixel off with crisp edges). A fill keeps its crisp edges.
-            var strokeCrisp = dashed && !slide.Presentation.Word ? "" : crisp;
+            var strokeCrisp = dashed && !slide.Presentation.Word || slide.Presentation.OpenDocument ? "" : crisp;
             var strokeTarget = strokesLast ? strokes : paths;
             if (overlay is var (overlayPaint, blend) && pathFill is not NoFill)
             {

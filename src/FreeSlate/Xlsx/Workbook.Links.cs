@@ -443,11 +443,18 @@ namespace FreeSlate
             return ReferenceEquals(named, parts) ? text : FormulaWriter.Write(named, row, column);
         }
 
-        /// <summary>Refuses a formula that names another workbook where Excel takes none: in the rules of formats and of what may be typed into cells (measured).</summary>
-        internal void CheckNoLink(string formula, int row, int column)
+        /// <summary>
+        /// Refuses a formula Excel does not take in the rules of formats and of what may be typed into cells: one that names another workbook, joins or cuts references or holds
+        /// an array constant. It does not even open a workbook with one of the last (measured).
+        /// </summary>
+        internal void CheckForRule(string formula, int row, int column)
         {
-            if ((NamesFile(formula) || formula.Contains('|')) && FormulaParser.TryParse(formula, row, column) is { } parts && Mentions.Of(parts).Sheets.Exists(s => s.Book != null ? !IsNumber(s.Book) : FileOf(s) != null))
+            if (FormulaParser.TryParse(formula, row, column) is not { } parts)
+                return;
+            if ((NamesFile(formula) || formula.Contains('|')) && Mentions.Of(parts).Sheets.Exists(s => s.Book != null ? !IsNumber(s.Book) : FileOf(s) != null))
                 throw new InvalidOperationException("A rule for formats or for what cells take cannot refer to another workbook.");
+            if (TypedRules.Joins(parts.Root))
+                throw new InvalidOperationException("A rule for formats or for what cells take cannot join references (A1:A3 A2:A5, (A1,A2), A1:A2:A3) or hold an array constant.");
         }
 
         /// <summary>Whether a formula may name another workbook: brackets before an exclamation mark, or a file's name or path there.</summary>

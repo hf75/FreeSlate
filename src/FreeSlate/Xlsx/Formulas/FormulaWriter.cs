@@ -193,7 +193,8 @@ static partial class FormulaWriter
                 if (name.Quoted && name.Sheet?.Book != null)
                     text.Append('\'').Append(name.Name.Replace("'", "''")).Append('\'');
                 else if (shown == null)
-                    text.Append(byNumbers && CellName(name.Name) is { } cell ? FormulaParser.IsLogical(cell) ? "'" + cell + "'" : cell : name.Name);
+                    text.Append(byNumbers && DefinedNames.Plain(name.Name) is var bare && bare.Length < name.Name.Length
+                        ? FormulaParser.IsLogical(bare) || Culture.EnUS.IsByNumbers(bare) ? "'" + bare + "'" : bare : name.Name);
                 else if (name.Name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase))
                     text.Append('[').Append(name.Name, 6, name.Name.Length - 6).Append(']');
                 else if (name.Name.StartsWith("_xleta.", StringComparison.OrdinalIgnoreCase))

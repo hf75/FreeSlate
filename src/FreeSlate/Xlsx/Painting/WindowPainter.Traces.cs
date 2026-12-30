@@ -63,10 +63,10 @@ sealed partial class WindowPainter
             var (upper, lower) = PlacesOf(rows, arrow.From.Row, arrow.From.LastRow);
             var (left, top) = (Edge(columns, arrow.From.Column, false), Edge(rows, upper, true));
             var (right, bottom) = (Edge(columns, arrow.From.LastColumn + 1, false), Edge(rows, lower + 1, true));
-            Path($"M{At(left, top)}L{At(right, top)}L{At(right, bottom)}L{At(left, bottom)}Z", null, Rgb(0x0000FF), Thick);
+            Path(MarkOutline.Box(left, top, right, bottom), null, Rgb(0x0000FF), Thick);
         }
         var (from, to) = (Knot(arrow.From.First, rows, columns), Knot(arrow.To, rows, columns));
-        Path($"M{At(from.X, from.Y)}L{At(to.X, to.Y)}", null, color, single ? Thin : Thick);
+        Path(MarkOutline.Line(from, to), null, color, single ? Thin : Thick);
         Dot(from, color);
         Head(from, to, color);
     }
@@ -89,59 +89,28 @@ sealed partial class WindowPainter
         var far = (X: Edge(columns, cell.Column < 2 ? cell.Column + 2 : cell.Column - 1, false), Y: Edge(rows, row < 3 ? row + 2 : row - 1, true));
         var (from, to) = arrow.Direction == TraceDirection.FromOtherSheets ? (far, knot) : (knot, far);
         var black = Rgb(0x000000);
-        var (length, dash, gap) = (Math.Sqrt((to.X - from.X) * (to.X - from.X) + (to.Y - from.Y) * (to.Y - from.Y)), 6 * Zoom, 3 * Zoom);
-        if (length <= 0)
+        if (MarkPath.Distance(from, to) <= 0)
             return;
-        (double X, double Y) Along(double way) => (from.X + (to.X - from.X) * way / length, from.Y + (to.Y - from.Y) * way / length);
-        var dashes = new List<string>();
-        for (var way = 0.0; way < length && dashes.Count < 1_000; way += dash + gap)
-        {
-            var (a, b) = (Along(way), Along(Math.Min(length, way + dash)));
-            dashes.Add($"M{At(a.X, a.Y)}L{At(b.X, b.Y)}");
-        }
-        Path(string.Concat(dashes), null, black, Thin);
+        Path(MarkOutline.Dashes(from, to, 6 * Zoom, 3 * Zoom), null, black, Thin);
         Dot(from, black);
         Head(from, to, black);
-        // The sign: a small sheet with its lines.
-        var (wide, high) = (Math.Round(14 * Zoom), Math.Round(11 * Zoom));
-        var (left, top) = (Math.Round(far.X - wide / 2), Math.Round(far.Y - high / 2));
-        string Box(double x0, double y0, double x1, double y1) => $"M{At(x0, y0)}L{At(x1, y0)}L{At(x1, y1)}L{At(x0, y1)}Z";
-        Path(Box(left, top, left + wide, top + high), Rgb(0xFFFFFF), black, Thin);
-        Path(Box(left, top, left + wide, top + Math.Round(high / 4)), black, null, 0);
-        Path(string.Concat(new[] { 0.5, 0.75 }.Select(share => $"M{At(left, top + high * share)}L{At(left + wide, top + high * share)}")
-            .Concat(new[] { 1 / 3.0, 2 / 3.0 }.Select(share => $"M{At(left + wide * share, top + high / 4)}L{At(left + wide * share, top + high)}"))), null, black, Thin / 2);
+        // The sign: a small sheet with its lines, above the far end and on the side away from the cell (measured by the pictures on paper).
+        var size = Math.Round(16 * Zoom);
+        var (left, top) = (Math.Round(far.X < knot.X ? far.X - size : far.X), Math.Round(far.Y - size));
+        Path(MarkOutline.Box(left, top, left + size, top + size), Rgb(0xFFFFFF), black, Thin);
+        Path(MarkOutline.Box(left, top, left + size, top + Math.Round(size / 4)), black, null, 0);
+        Path(MarkOutline.Rules(left, top, size, size), null, black, Thin / 2);
     }
+
+    MarkPath MarkOutline => new(At);
 
     void Path(string data, RgbColor? fill, RgbColor? stroke, double width) => items.Add(new PathsItem([new PathItem(data, fill, stroke, width * Zoom * 96 * pt / 72)]));
 
     /// <summary>The round point an arrow begins with.</summary>
-    void Dot((double X, double Y) place, RgbColor color)
-    {
-        var radius = 2 * Zoom;
-        Path(Oval(place.X - radius, place.Y - radius, place.X + radius, place.Y + radius), color, null, 0);
-    }
+    void Dot((double X, double Y) place, RgbColor color) => Path(MarkOutline.Dot(place, 2 * Zoom), color, null, 0);
 
     /// <summary>The tip an arrow ends with, twice as long as it is wide.</summary>
-    void Head((double X, double Y) from, (double X, double Y) to, RgbColor color)
-    {
-        var (dx, dy) = (to.X - from.X, to.Y - from.Y);
-        var length = Math.Sqrt(dx * dx + dy * dy);
-        if (length <= 0)
-            return;
-        (dx, dy) = (dx / length, dy / length);
-        var (back, side) = (8 * Zoom, 2.5 * Zoom);
-        var (x, y) = (to.X - dx * back, to.Y - dy * back);
-        Path($"M{At(to.X, to.Y)}L{At(x - dy * side, y + dx * side)}L{At(x + dy * side, y - dx * side)}Z", color, null, 0);
-    }
-
-    string Oval(double left, double top, double right, double bottom)
-    {
-        // Four curves; what is a quarter of an ellipse differs from one of them by less than a thousandth.
-        const double bend = 0.5523;
-        var (x, y, a, b) = ((left + right) / 2, (top + bottom) / 2, (right - left) / 2, (bottom - top) / 2);
-        return $"M{At(x + a, y)}C{At(x + a, y + b * bend)} {At(x + a * bend, y + b)} {At(x, y + b)}C{At(x - a * bend, y + b)} {At(x - a, y + b * bend)} {At(x - a, y)}"
-            + $"C{At(x - a, y - b * bend)} {At(x - a * bend, y - b)} {At(x, y - b)}C{At(x + a * bend, y - b)} {At(x + a, y - b * bend)} {At(x + a, y)}Z";
-    }
+    void Head((double X, double Y) from, (double X, double Y) to, RgbColor color) => Path(MarkOutline.Head(from, to, 8 * Zoom, 2.5 * Zoom), color, null, 0);
 
     /// <summary>
     /// A red ellipse five pixels wider than the cell on both sides and two higher, cut at the sheet's edges; that of merged cells is as wide as they are and as high as their
@@ -155,6 +124,6 @@ sealed partial class WindowPainter
         if (right <= left || bottom <= top || right < columns.Start - 8 || left > columns.End + 8 || bottom < rows.Start - 8 || top > rows.End + 8)
             return;
         var (wide, high) = (5 * Zoom, 2 * Zoom);
-        Path(Oval(cells.Column == 0 ? left : left - wide, row == 0 ? top : top - high, right + wide, bottom + high), null, Rgb(0xFF0000), Thick);
+        Path(MarkOutline.Oval(cells.Column == 0 ? left : left - wide, row == 0 ? top : top - high, right + wide, bottom + high), null, Rgb(0xFF0000), Thick);
     }
 }

@@ -19,7 +19,7 @@ sealed class OdsFormulaWriter
     readonly Worksheet? sheet;
     readonly int row, column;
     readonly StringBuilder text = new();
-    bool unknown, forName;
+    bool unknown, forName, forRule;
 
     OdsFormulaWriter(Workbook book, Worksheet? sheet, int row, int column) => (this.book, this.sheet, this.row, this.column) = (book, sheet, row, column);
 
@@ -33,8 +33,45 @@ sealed class OdsFormulaWriter
     }
 
     /// <summary>The same for a formula as a file has it; null also for a text that is none.</summary>
-    public static string? Write(Workbook book, Worksheet? sheet, string formula, int row, int column) =>
-        FormulaParser.TryParse(formula, row, column) is { } parsed ? Write(book, sheet, parsed, row, column) : null;
+    /// <param name="ruled">Whether it is one of a rule: Excel opens no file with a validation that names a sheet which is not there (measured), so that such a reference is the error it stands for.</param>
+    public static string? Write(Workbook book, Worksheet? sheet, string formula, int row, int column, bool ruled = false)
+    {
+        if (FormulaParser.TryParse(formula, row, column) is not { } parsed)
+            return null;
+        var writer = new OdsFormulaWriter(book, sheet, row, column) { forRule = ruled };
+        writer.Node(parsed.Root);
+        return writer.unknown ? null : writer.text.Append(parsed.Trailing).ToString();
+    }
+
+    /// <summary>
+    /// The cell a name's formula is told from: the first from which none of its references that move with the cell goes over the sheet's edge, as Excel has them (one to the cell
+    /// above is A1048576, told from A1). LibreOffice knows no way around the edge; Excel takes every formula as told from A1, whatever the file says (both measured).
+    /// </summary>
+    public static CellRef Origin(ParsedFormula formula)
+    {
+        var reach = new Reach();
+        reach.Of(formula.Root);
+        return new(-reach.Up, -reach.Left);
+    }
+
+    /// <summary>Looks how far up and to the left the references of a formula go that move with the cell.</summary>
+    sealed class Reach : NodeRewriter
+    {
+        public int Up, Left;
+
+        public void Of(Node root) => Visit(root);
+
+        protected override Node Reference(RefNode node)
+        {
+            static int Way(int value, bool absolute, int size) => absolute || (value & (size - 1)) < size / 2 ? 0 : (value & (size - 1)) - size;
+            var area = node.Kind != RefKind.Cell;
+            if (node.Kind != RefKind.Columns)
+                Up = Math.Min(Up, Math.Min(Way(node.Row1, node.RowAbsolute1, Grid.Rows), area ? Way(node.Row2, node.RowAbsolute2, Grid.Rows) : 0));
+            if (node.Kind != RefKind.Rows)
+                Left = Math.Min(Left, Math.Min(Way(node.Column1, node.ColumnAbsolute1, Grid.Columns), area ? Way(node.Column2, node.ColumnAbsolute2, Grid.Columns) : 0));
+            return node;
+        }
+    }
 
     /// <summary>A sheet's name as references write it: in quotes unless it is letters, digits and underscores alone.</summary>
     public static string Quoted(string name)
@@ -205,14 +242,30 @@ sealed class OdsFormulaWriter
         // and TYPE(_xleta.SUM), written and read so; a LET without the prefixes Excel does not read).
         if (name.Name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase) || name.Sheet?.Book is not (null or "0"))
         {
-            unknown = true;
+            if (Elsewhere(name) is { } cells)
+                Reference(cells);
+            else
+                unknown = true;
             return;
         }
         // A name of one sheet: the sheet always in quotes and without the $$ Excel writes, which LibreOffice does not read (Excel reads both; measured).
         if (name.Sheet is { First: { } first })
-            text.Append('\'').Append(first.Replace("'", "''", StringComparison.Ordinal)).Append("'.").Append(name.Name);
+            text.Append('\'').Append(first.Replace("'", "''", StringComparison.Ordinal)).Append("'.").Append(DefinedNames.Plain(name.Name));
         else
-            text.Append(name.Name);
+            text.Append(DefinedNames.Plain(name.Name));
+    }
+
+    /// <summary>The cells a name of another file stands for there, as far as this workbook knows it: neither program finds the values of such a name in a file (measured).</summary>
+    RefNode? Elsewhere(NameNode name)
+    {
+        if (name.Sheet?.Book is not { } number || book.Links.Book(number) is not { } link)
+            return null;
+        var of = name.Sheet.First is { } first ? link.SheetIndex(first) : -1;
+        if (link.Names.Find(n => n.Sheet == of && string.Equals(n.Name, name.Name, StringComparison.OrdinalIgnoreCase)).Formula is not { } formula || ExternalLinks.Range(formula) is not { } cells)
+            return null;
+        cells.Sheet = new SheetPrefix(cells.Sheet!.Text, number, cells.Sheet.First, cells.Sheet.Last);
+        cells.RowAbsolute1 = cells.RowAbsolute2 = cells.ColumnAbsolute1 = cells.ColumnAbsolute2 = true;
+        return cells;
     }
 
     void Table(TableRefNode node)
@@ -247,12 +300,19 @@ sealed class OdsFormulaWriter
         var (first, last) = ("", "");
         if (reference.Sheet is { } prefix)
         {
-            if (prefix.First == null)
+            // In a name a reference to the sheet the name is used on names none.
+            if (prefix.First == null && (prefix.Book != null || !forName))
             {
                 unknown = true;
                 return;
             }
-            first = "$" + Quoted(prefix.First);
+            if (forRule && prefix.Book is null or "0" && (prefix.First != null && book.Sheet(prefix.First) == null || prefix.Last != null && book.Sheet(prefix.Last) == null))
+            {
+                text.Append("#REF!");
+                return;
+            }
+            if (prefix.First != null)
+                first = "$" + Quoted(prefix.First);
             if (prefix.Last != null)
                 last = "$" + Quoted(prefix.Last);
             if (prefix.Book is not (null or "0"))
@@ -262,7 +322,8 @@ sealed class OdsFormulaWriter
                     unknown = true;
                     return;
                 }
-                first = "'" + address.Replace("'", "''", StringComparison.Ordinal) + "'#" + first;
+                // Excel takes a doubled apostrophe for two.
+                first = "'" + address.Replace("'", "%27", StringComparison.Ordinal) + "'#" + first;
             }
         }
         text.Append('[').Append(first).Append('.');

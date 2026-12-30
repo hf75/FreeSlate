@@ -177,6 +177,9 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <summary>Whether the texts are those of an OpenDocument file (see TextStyle.OpenDocument).</summary>
     bool OpenDocument => slide.Presentation.OpenDocument;
 
+    /// <summary>See <see cref="TextStyle.Raster"/>.</summary>
+    int Raster => slide.Presentation.Excel ? TextStyle.Sheets : TextStyle.Slides;
+
     /// <summary>Whether the lines of the text being laid out are as high whatever their fonts are (see TextStyle.Even).</summary>
     bool even;
 
@@ -1131,7 +1134,17 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// Character formatting of chart text from a:defRPr-like elements, highest priority first (catalog: chart.text);
     /// the last layer should carry the chart's default size.
     /// </summary>
-    public TextStyle ChartStyle(IEnumerable<XElement?> layers) => Style(null, [.. ChartSources(layers), ChartFont], 0, 1, null);
+    public TextStyle ChartStyle(IEnumerable<XElement?> layers)
+    {
+        var style = Style(null, [.. ChartSources(layers), ChartFont], 0, 1, null);
+        return style with { Breadth = ChartPixels ? TextStyle.PixelBreadth(style.Size) : 1 };
+    }
+
+    /// <summary>Whether the letters of the chart being drawn are as wide as in LibreOffice's charts (see <see cref="TextStyle.PixelBreadth"/>).</summary>
+    public bool ChartPixels { get; set; }
+
+    /// <summary>Whether text of a chart is being laid out.</summary>
+    bool charted;
 
     /// <summary>
     /// Lays out chart rich text (c:rich): the paragraph's own a:defRPr unless <paramref name="paragraphs"/> says that it does not
@@ -1146,7 +1159,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var counters = new Numbering();
         // Its letters advance as those of all texts in charts do (see ChartRenderer.Style).
         var before = unrounded;
-        unrounded = true;
+        unrounded = charted = true;
         var laid = rich.Elements(Ns.A + "p").Select(p =>
         {
             var own = p.Element(Ns.A + "pPr")?.Element(Ns.A + "defRPr");
@@ -1160,7 +1173,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             sources.AddRange(shared);
             return Paragraph(p, sources, 1, 0, counters);
         }).ToList();
-        unrounded = before;
+        (unrounded, charted) = (before, false);
         return TextLayout.Layout(laid, Math.Max(0, width), wrap);
     }
 
@@ -1424,7 +1437,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             var firstOfCluster = glyph.Cluster < text.Length && clusterX[glyph.Cluster] == null;
             if (firstOfCluster)
                 clusterX[glyph.Cluster] = glyphX[i];
-            position += style.Rounded(glyph.Advance * style.Size) + style.Rounded(glyph.Kerning * style.Size) + (firstOfCluster ? spacing : 0);
+            position += (style.Rounded(glyph.Advance * style.Size) + style.Rounded(glyph.Kerning * style.Size)) * style.Breadth + (firstOfCluster ? spacing : 0);
         }
         var xs = new StringBuilder();
         var places = new double[text.Length];
@@ -1618,7 +1631,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             var first = glyph.Cluster < text.Length && starts[glyph.Cluster] == null;
             if (first)
                 starts[glyph.Cluster] = position;
-            position += style.Rounded(glyph.Advance * style.Size) + style.Rounded(glyph.Kerning * style.Size) + (first ? spacing : 0);
+            position += (style.Rounded(glyph.Advance * style.Size) + style.Rounded(glyph.Kerning * style.Size)) * style.Breadth + (first ? spacing : 0);
         }
         starts[text.Length] = position;
         var result = new List<(PlacedRun, int, double)>();
@@ -2159,7 +2172,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
 
         var colorElement = ParagraphElement(pPr, sources, level, "buClrTx", "buClr");
         var color = colorElement?.Name.LocalName == "buClr" ? Colors.ResolveChild(colorElement) ?? textStyle.Color : textStyle.Color;
-        var style = new TextStyle(resolved, size, color, Kerning: false) { OpenDocument = OpenDocument, Breadth = OpenDocument ? TextStyle.WholeBreadth(size) : 1 };
+        var style = new TextStyle(resolved, size, color, Kerning: false) { OpenDocument = OpenDocument, Raster = Raster, Breadth = OpenDocument ? TextStyle.WholeBreadth(size, Raster) : 1 };
         var centered = OpenDocument && kind?.Name.LocalName == "buChar";
         if (wingdings != null && fonts.TryResolveFamily("Wingdings", textStyle.Bold, textStyle.Italic) is { } symbols)
             return new Bullet(wingdings, style with { Font = symbols });
@@ -2358,8 +2371,9 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             Unrounded = unrounded,
             Natural = natural,
             OpenDocument = OpenDocument,
+            Raster = Raster,
             Even = even,
-            Breadth = !OpenDocument ? 1 : fitting && fontScale == 1 ? TextStyle.FittedBreadth(resolved, size) : TextStyle.WholeBreadth(drawn),
+            Breadth = charted ? ChartPixels ? TextStyle.PixelBreadth(drawn) : 1 : !OpenDocument ? 1 : fitting && fontScale == 1 ? TextStyle.FittedBreadth(resolved, size, Raster) : TextStyle.WholeBreadth(drawn, Raster),
         };
     }
 

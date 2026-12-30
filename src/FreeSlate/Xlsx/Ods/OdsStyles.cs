@@ -147,6 +147,16 @@ sealed class OdsStyles
         }
     }
 
+    /// <summary>The first of the families a style names itself, whose others stand in for it as those of a declared one do.</summary>
+    string Undeclared(string families, Dictionary<string, string> text)
+    {
+        var name = Unquote(families);
+        if (!StandIns.ContainsKey(name))
+            StandIns[name] = Odf.OdfFonts.StandIns(new Odf.OdfFont(name, text.GetValueOrDefault("style:font-family-generic"), null, null, null, new XElement(OdsNs.XStyle + "font-face"))
+                { Others = [.. Odf.OdfStyles.Families(families).Skip(1)] });
+        return name;
+    }
+
     /// <summary>A font family as CSS writes it, the first of a list, without its quotes: 'Liberation Sans' is Liberation Sans.</summary>
     public static string Unquote(string family)
     {
@@ -264,7 +274,7 @@ sealed class OdsStyles
                 if (!set.TryGetValue("style:font-name", out var declared))
                     declared = null;
                 if (declared == null && set.TryGetValue("fo:font-family", out var family))
-                    set["style:font-name"] = Unquote(family);
+                    set["style:font-name"] = Undeclared(family, set);
                 else if (declared != null && Fonts.TryGetValue(declared, out var face))
                 {
                     set["style:font-name"] = face.Family;
@@ -276,7 +286,7 @@ sealed class OdsStyles
                 {
                     set.Remove("style:font-name");
                     if (set.TryGetValue("fo:font-family", out var described))
-                        set["style:font-name"] = Unquote(described);
+                        set["style:font-name"] = Undeclared(described, set);
                 }
             }
             // Lines of a border given apart (style:background-image and the like are not read).

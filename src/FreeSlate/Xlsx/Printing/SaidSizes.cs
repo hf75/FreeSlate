@@ -19,6 +19,9 @@ sealed class SaidSizes
     /// <summary>The room at each side of a cell's text, where its style says nothing else: 0.35 millimeters.</summary>
     public const double Margin = 0.35 / 25.4 * 72;
 
+    /// <summary>How far the stops of tabs stand apart, whatever the file says of them: 7.2 millimeters (measured with LibreOffice 26.8).</summary>
+    public const double Stops = 7.2 / 25.4 * 72;
+
     readonly Dictionary<int, double> widths = [], heights = [];
 
     static int Quarters(double points) => (int)Math.Round(points * 16 / 3);
@@ -40,6 +43,9 @@ sealed class SaidSizes
     /// <summary>The points of a row of a sheet: what the file says of it while nothing has changed, for rows that differ by less than a quarter of a pixel.</summary>
     public double HeightOf(Worksheet sheet, int row, double kept) =>
         (Revision == null || sheet.Workbook.Revision == Revision) && Heights.TryGetValue(sheet, out var runs) && At(runs, row) is { First: >= 0 } said ? said.Points : HeightOf(kept);
+
+    /// <summary>The points the file says of a row, be it one that follows what it holds.</summary>
+    public double Told(Worksheet sheet, int row, double kept) => Rows.TryGetValue(sheet, out var said) && At(said.Runs, row) is { First: >= 0, Points: > 0 } run ? run.Points : HeightOf(sheet, row, kept);
 
     /// <summary>
     /// What the file says of rows that follow what they hold, run by run of rows it says once, with how many of a sheet's columns
@@ -141,14 +147,14 @@ sealed class SaidSizes
             format = NumberFormat.Parse(Ods.OdsNumberFormats.InOrder(format.Code, book.Culture));
         var widths = new SaidWidths(book.Styles.Face(font).Data, font.Size);
         var room = double.PositiveInfinity;
+        var around = RoomAt(sheet, row, column) is (var said, true) ? said : SaidRoom.Usual with { Left = Margin + alignment.Indent * 10 };
         if (alignment.TextRotation == 0 && !alignment.ShrinkToFit)
         {
-            var around = RoomAt(sheet, row, column) is (var said, true) ? said : SaidRoom.Usual with { Left = Margin + alignment.Indent * 10 };
             room = -around.Left - around.Right;
             for (var (c, last) = (column, sheet.MergedAt(row, column)?.LastColumn ?? column); c <= last; c++)
                 room += WidthOf(sheet, c, sheet.ColumnPixels(c));
         }
-        return SaidText.Of(format, value, book.Culture, book.Date1904, room, widths.Exact, Decimals);
+        return SaidText.Of(format, value, book.Culture, book.Date1904, room, widths.Exact, Decimals, around.Language);
     }
 
     /// <summary>
@@ -157,6 +163,12 @@ sealed class SaidSizes
     /// by how much their edges lie beside those in the file, in EMU.
     /// </summary>
     public Dictionary<(Worksheet Sheet, int Id), (XElement Shape, string State, (long Left, long Top, long Right, long Bottom) Off)> Controls { get; } = [];
+
+    /// <summary>
+    /// How the notes a sheet shows look in the program that wrote the file, by the sheet and by what the workbook keeps of each (<see cref="SheetNotes.State"/>): one that has changed since
+    /// looks as it does in Excel.
+    /// </summary>
+    public Dictionary<(Worksheet Sheet, string State), SaidNote> Notes { get; } = [];
 
     /// <summary>What the file says of the sheets' headers and footers.</summary>
     public Dictionary<Worksheet, SaidPage> Pages { get; } = [];
@@ -189,6 +201,9 @@ readonly record struct SaidRoom(double Left, double Top, double Right, double Bo
 
     /// <summary>Whether what the cell holds does not print (style:print-content); its fill and its lines do anyway (measured).</summary>
     public bool Unprinted { get; init; }
+
+    /// <summary>The language of the separators in the cell's number where its format does not say it; 0 for none.</summary>
+    public int Language { get; init; }
 }
 
 /// <summary>What a line around a cell is drawn with.</summary>
@@ -336,8 +351,11 @@ sealed class SaidWidths(FontData font, double size) : FontWidths
 
     internal override bool IsExact => true;
 
+    /// <summary>A tab shows nothing, unless the lines of its text are laid out one by one (<see cref="TextLines.Break(IReadOnlyList{TextSpan}, double, double)"/>).</summary>
     internal override double Exact(int character)
     {
+        if (character == '\t')
+            return 0;
         if (!known.TryGetValue(character, out var width))
             known[character] = width = (double)font.GlyphAdvance(font.GlyphFor(character)) / font.UnitsPerEm * Size;
         return width;

@@ -40,10 +40,14 @@ sealed partial class OdsWriter
         // A workbook that says nothing of its pages prints on what the reader's printer has, and so does a page that says no size. One that
         // lies on its side has to say it, or it stands upright in LibreOffice (measured).
         var sized = landscape || setup.PaperSize != 0 || !sheet.HasCells || PrintSettings.Read(sheet) is { PaperMillimetres: not null } or { PaperLeftOut: true };
-        // The margin reaches to the header, whose height takes the page to where the cells begin (as Excel writes and reads it).
+        // The margin reaches to the header, whose height takes the page to where the cells begin (as Excel writes and reads it). LibreOffice makes an empty one a line high at least: where there
+        // is less room, one that says nothing is left out, and how far from the edge it would stand said in the engine's own word.
+        var line = Math.Max(11, book.Styles.DefaultFont.Size) * 1.5 / 72;
+        var above = margins.Top - margins.Header >= line || new[] { setup.Header, setup.EvenHeader, setup.FirstHeader }.Any(t => t is not { Left: "", Center: "", Right: "" });
+        var below = margins.Bottom - margins.Footer >= line || new[] { setup.Footer, setup.EvenFooter, setup.FirstFooter }.Any(t => t is not { Left: "", Center: "", Right: "" });
         var layout = Markup.Piece();
         layout.Start("style:page-layout-properties").Attr("fo:page-width", sized ? Millimetres(width) : null).Attr("fo:page-height", sized ? Millimetres(height) : null)
-            .Attr("fo:margin-top", Inches(Math.Min(margins.Header, margins.Top))).Attr("fo:margin-bottom", Inches(Math.Min(margins.Footer, margins.Bottom)))
+            .Attr("fo:margin-top", Inches(above ? Math.Min(margins.Header, margins.Top) : margins.Top)).Attr("fo:margin-bottom", Inches(below ? Math.Min(margins.Footer, margins.Bottom) : margins.Bottom))
             .Attr("fo:margin-left", Inches(margins.Left)).Attr("fo:margin-right", Inches(margins.Right)).Attr("style:print-orientation", landscape ? "landscape" : "portrait")
             .Attr("style:print-page-order", setup.OverThenDown ? "ltr" : "ttb").Attr("style:first-page-number", setup.FirstPageNumber is >= 0 and var first ? first.ToString(CultureInfo.InvariantCulture) : "continue");
         // The one object of a sheet without cells prints on one page.
@@ -69,19 +73,34 @@ sealed partial class OdsWriter
         printed.AddRange(["objects", "charts", "drawings"]);
         if (sheet.Workbook.Said?.Pages.GetValueOrDefault(sheet) is not { Zeros: false })
             printed.Add("zero-values");
-        layout.Attr("style:print", string.Join(' ', printed)).End();
-        foreach (var (element, room, side) in new[] { ("style:header-style", margins.Top - margins.Header, "fo:margin-bottom"), ("style:footer-style", margins.Bottom - margins.Footer, "fo:margin-top") })
+        layout.Attr("style:print", string.Join(' ', printed));
+        if (!above || !below)
+            layout.Attr("xmlns:fs", told != null ? null : Docx.Wml.Own.NamespaceName).Attr("fs:header", above ? null : Inches(margins.Header)).Attr("fs:footer", below ? null : Inches(margins.Footer));
+        layout.End();
+        foreach (var (element, shown, room, side) in new[] { ("style:header-style", above, margins.Top - margins.Header, "fo:margin-bottom"), ("style:footer-style", below, margins.Bottom - margins.Footer, "fo:margin-top") })
         {
+            if (!shown)
+            {
+                layout.Start(element).End();
+                continue;
+            }
             layout.Start(element).Start("style:header-footer-properties").Attr("fo:min-height", Inches(Math.Max(0, room))).Attr("fo:margin-left", "0in").Attr("fo:margin-right", "0in").Attr(side, "0in").End().End();
         }
 
         var master = Markup.Piece();
-        Region(master, "style:header", setup.Header, true);
-        Region(master, "style:header-left", setup.EvenHeader, setup.DifferentEvenPages);
-        Region(master, "style:header-first", setup.FirstHeader, setup.DifferentFirstPage);
-        Region(master, "style:footer", setup.Footer, true);
-        Region(master, "style:footer-left", setup.EvenFooter, setup.DifferentEvenPages);
-        Region(master, "style:footer-first", setup.FirstFooter, setup.DifferentFirstPage);
+        Region(master, "style:header", setup.Header, above);
+        // LibreOffice shows a header its page style says nothing of where one for the first page stands beside it, whether that is shown or not (measured).
+        if (above)
+        {
+            Region(master, "style:header-left", setup.EvenHeader, setup.DifferentEvenPages);
+            Region(master, "style:header-first", setup.FirstHeader, setup.DifferentFirstPage);
+        }
+        Region(master, "style:footer", setup.Footer, below);
+        if (below)
+        {
+            Region(master, "style:footer-left", setup.EvenFooter, setup.DifferentEvenPages);
+            Region(master, "style:footer-first", setup.FirstFooter, setup.DifferentFirstPage);
+        }
 
         var (looks, texts) = (Encoding.UTF8.GetString(layout.Written), Encoding.UTF8.GetString(master.Written));
         var key = looks + "\n" + texts;

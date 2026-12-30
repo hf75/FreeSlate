@@ -27,7 +27,11 @@ sealed class OdfDocument
     public XElement? Scripts { get; }
 
     /// <summary>The program that wrote the file.</summary>
-    public string Generator { get; private set; }
+    public string Generator
+    {
+        get;
+        private set => (field, release) = (value, Release.Of(value));
+    }
 
     /// <summary>The parts of the document that hold styles: styles.xml before content.xml.</summary>
     public IReadOnlyList<XElement> Roots { get; }
@@ -37,33 +41,79 @@ sealed class OdfDocument
 
     /// <summary>
     /// Whether the alignments "start" and "end" are the left and the right also where the lines run from the right: so StarOffice,
-    /// OpenOffice.org and LibreOffice before its version 26.2 wrote them, and so LibreOffice reads the files of these (measured with
-    /// files that name eight programs). Else they are the beginning and the end of the lines, as the standard says.
+    /// OpenOffice before its version 4.1 and LibreOffice before its version 26.2 wrote them, and so LibreOffice reads the files of these.
+    /// Else they are the beginning and the end of the lines, as the standard says.
     /// </summary>
-    public bool StartIsLeft => ByOldOffice || LibreOffice is { } version && version.CompareTo((26, 2)) < 0;
+    public bool StartIsLeft => release is { Open: var open } known && known.Before(open ? 4 : 26, open ? 1 : 2);
 
-    /// <summary>Whether StarOffice or OpenOffice.org wrote the file, from which LibreOffice comes.</summary>
-    bool ByOldOffice => Generator.StartsWith("OpenOffice.org/", StringComparison.Ordinal) || Generator.StartsWith("StarOffice/", StringComparison.Ordinal);
+    /// <summary>
+    /// Whether the ground of a text's pages ends at their margins where the file does not say how far it reaches: so it was before LibreOffice 6.3, and with pictures before its version 7.
+    /// </summary>
+    public bool GroundsEndAtMargins(bool pictured) => release is { Open: var open } known && (open || known.Before(6, 3) || pictured && known.Before(7, 0));
 
-    /// <summary>The version of LibreOffice that wrote the file; null for another program.</summary>
-    (int Major, int Minor)? LibreOffice
+    /// <summary>A version of OpenOffice or of LibreOffice.</summary>
+    readonly record struct Release(bool Open, int Major, int Minor)
     {
-        get
+        public bool Before(int major, int minor) => (Major, Minor).CompareTo((major, minor)) < 0;
+
+        /// <summary>
+        /// The version a program's name tells, as LibreOffice 26.8 takes it for one (measured with files that name 117 programs): of OpenOffice, StarOffice and their like by the number of the build,
+        /// of LibreOffice and those made of it by the number behind the name where a build of it is named too. Any other, among them OpenOffice.org 3.4.1, StarOffice 9 and some versions of
+        /// Collabora Office, is null and counts for the newest.
+        /// </summary>
+        public static Release? Of(string generator)
         {
-            if (!Generator.StartsWith("LibreOffice", StringComparison.Ordinal) || Generator.IndexOf('/') is not (>= 0 and var slash))
+            if (generator.StartsWith("OpenOffice.org 1", StringComparison.Ordinal) || generator.StartsWith("StarOffice 6", StringComparison.Ordinal) || generator.StartsWith("StarOffice 7", StringComparison.Ordinal)
+                || generator.StartsWith("StarSuite 6", StringComparison.Ordinal) || generator.StartsWith("StarSuite 7", StringComparison.Ordinal))
+                return new Release(true, 1, 0);
+            if (generator.StartsWith("NeoOffice/2", StringComparison.Ordinal))
+                return new Release(true, 2, 0);
+            if (generator.IndexOf('/') is not (> 0 and var slash) || generator[..slash].Contains(' '))
                 return null;
-            var version = Generator[(slash + 1)..].Split('.', '$', ' ');
-            return version is [var major, var minor, ..] && int.TryParse(major, NumberStyles.None, CultureInfo.InvariantCulture, out var first) && int.TryParse(minor, NumberStyles.None, CultureInfo.InvariantCulture, out var second)
-                ? (first, second) : null;
+            const string Build = " OpenOffice.org_project/";
+            if (generator.IndexOf(Build, StringComparison.Ordinal) is > 0 and var project)
+            {
+                var number = generator[(project + Build.Length)..];
+                var build = number.IndexOf("$Build-", StringComparison.Ordinal) is > 0 and var at ? Number(number[(at + 7)..]) : null;
+                return Number(number) switch
+                {
+                    >= 640 and <= 645 => new Release(true, 1, 0), 680 => new Release(true, 2, 0), 300 when build is <= 9379 => new Release(true, 3, 0), 310 or 320 or 330 or 340 => new Release(true, 3, 1),
+                    >= 400 and < 410 => new Release(true, 4, 0), >= 410 and < 640 => new Release(true, 4, 1), _ => null,
+                };
+            }
+            if (!generator.Contains(" LibreOffice_project/", StringComparison.Ordinal))
+                return null;
+            var version = generator[(slash + 1)..].Split('.', '$', ' ');
+            return version is [var major, var minor, ..] && Number(major) is { } first && Number(minor) is { } second
+                && (first, second) is (3 or 5 or 6 or 7, _) or (4, < 5) or (24 or 25, 2 or 8) or ( >= 26, _) && !(minor.Length > 1 && minor[0] == '0') ? new Release(false, first, second) : null;
+        }
+
+        static int? Number(string text)
+        {
+            var digits = text.TakeWhile(char.IsAsciiDigit).Take(6).Count();
+            return digits == 0 ? null : int.Parse(text.AsSpan(0, digits), NumberStyles.None, CultureInfo.InvariantCulture);
         }
     }
 
+    Release? release;
+
+    /// <summary>
+    /// How many degrees a number without a unit is worth as the angle of a gradient: tenths of one as Office writes it, else whole ones since version 1.2 of the standard, but tenths in older
+    /// files and in those of version 1.2 that StarOffice, OpenOffice and LibreOffice before its version 7 wrote. A hatch turns by tenths in all of them.
+    /// </summary>
+    public double BareAngle => ByOffice || Ours || Version.CompareTo((1, 2)) < 0 || Version == (1, 2) && release is { Open: var open, Major: var major } && (open || major < 7) ? 0.1 : 1;
+
+    /// <summary>The version of the standard the file says it follows; the first one where it says none.</summary>
+    (int Major, int Minor) Version =>
+        Roots.Select(root => (string?)root.AncestorsAndSelf().Last().Attribute(OdfNs.Office + "version")).FirstOrDefault(v => v != null)?.Split('.') is [var major, var minor, ..]
+        && int.TryParse(major, NumberStyles.None, CultureInfo.InvariantCulture, out var first) && int.TryParse(minor, NumberStyles.None, CultureInfo.InvariantCulture, out var second) ? (first, second) : (1, 0);
+
     /// <summary>
     /// The colors of the fillings and the lines of drawings where a file says none. A program leaves out what is usual in it: that was another blue before LibreOffice 4.2, with black lines, and
-    /// is one more in Apache's OpenOffice 4. LibreOffice takes the colors of the program that wrote the file where that has a default style of drawings (measured with files that name 21 programs).
+    /// is one more in Apache's OpenOffice 4. LibreOffice takes the colors of the program that wrote the file where that has a default style of drawings.
     /// </summary>
-    public (string Fill, string Line) Usual => ByOffice ? ("729FCF", "000000") : Kind == OdfKind.Chart || !Styles.Says("graphic") ? ("729FCF", "3465A4")
-        : ByOldOffice || LibreOffice is { } version && version.CompareTo((4, 2)) < 0 ? ("99CCFF", "000000") : Generator.StartsWith("OpenOffice/4", StringComparison.Ordinal) ? ("CFE7F5", "808080") : ("729FCF", "3465A4");
+    public (string Fill, string Line) Usual => ByOffice ? ("729FCF", "000000") : Kind == OdfKind.Chart || !Styles.Says("graphic") || release is not { } known ? ("729FCF", "3465A4")
+        : known is { Open: true, Major: >= 4 } ? ("CFE7F5", "808080") : known.Open || known.Before(4, 2) ? ("99CCFF", "000000") : ("729FCF", "3465A4");
 
     /// <summary>
     /// Whether this engine wrote it. What such a file says means the same as in any other; only what other programs leave open
@@ -143,7 +193,7 @@ sealed class OdfDocument
         try
         {
             if (package.Flat)
-                return Flat(OdfPackage.Xml(package.Whole).Root!, package);
+                return Flat(OdfFlat.Inward(OdfPackage.Xml(package.Whole).Root!), package);
             XElement? Part(string name)
             {
                 if (package.TryRead(folder + name) is not { Length: > 0 } bytes)
@@ -268,6 +318,18 @@ sealed class OdfDocument
             return name;
         var plain = Uri.UnescapeDataString(name);
         return package.Exists(plain) ? plain : null;
+    }
+
+    /// <summary>Where a picture stands that the file only names: an address, or a path from the file's folder; null for one that should be in the file.</summary>
+    public string? Outside(string? href)
+    {
+        if (href is not { Length: > 0 } || href.StartsWith('#') || href.StartsWith("vnd.sun.star", StringComparison.OrdinalIgnoreCase) || href.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+            return null;
+        if (Uri.TryCreate(href, UriKind.Absolute, out var whole) && whole.Scheme is "http" or "https" or "file" or "ftp")
+            return href;
+        // What leads out of the package begins with a step out of it.
+        var path = Package is null ? href : href.StartsWith("../", StringComparison.Ordinal) ? href[3..] : null;
+        return path is { Length: > 0 } && Uri.TryCreate(path, UriKind.Relative, out _) ? path : null;
     }
 
     /// <summary>The bytes a picture, object or sound element holds: an entry of the package, or written within it in base 64; null where it is elsewhere.</summary>

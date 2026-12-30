@@ -19,6 +19,26 @@ static class LinkPath
     /// <summary>Whether a path is an address of the web (https://…), whose parts are parted by slashes.</summary>
     public static bool IsAddress(string path) => path.IndexOf("://", StringComparison.Ordinal) > 1 && !path.StartsWith("file:", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>An address with its letters beyond ASCII written with percent signs, as browsers and LibreOffice have them.</summary>
+    public static string Encoded(string address) => string.Concat(address.EnumerateRunes().Select(r => r.IsAscii ? r.ToString() : Uri.EscapeDataString(r.ToString())));
+
+    /// <summary>
+    /// The way back of <see cref="Encoded"/>: as Office has them. In the formulas of OpenDocument files Excel writes each letter by its number alone (%F6; measured), of
+    /// which only those of Western Europe are known here.
+    /// </summary>
+    public static string Decoded(string address) => address.Contains('%') ? System.Text.RegularExpressions.Regex.Replace(address, "(?:%[89A-Fa-f][0-9A-Fa-f])+", m =>
+    {
+        var bytes = Convert.FromHexString(m.Value.Replace("%", "", StringComparison.Ordinal));
+        try
+        {
+            return new System.Text.UTF8Encoding(false, true).GetString(bytes);
+        }
+        catch (System.Text.DecoderFallbackException)
+        {
+            return System.Text.Encoding.Latin1.GetString(bytes);
+        }
+    }) : address;
+
     static bool IsDrive(string path) => path.Length > 1 && char.IsAsciiLetter(path[0]) && path[1] == ':';
 
     static bool IsShare(string path) => path.StartsWith("\\\\", StringComparison.Ordinal);

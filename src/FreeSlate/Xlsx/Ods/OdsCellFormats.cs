@@ -15,6 +15,7 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
     readonly Dictionary<string, int> byStyle = new(StringComparer.Ordinal);
     readonly Dictionary<string, int> emptyMerged = new(StringComparer.Ordinal);
     readonly Dictionary<string, string> codes = new(StringComparer.Ordinal);
+    readonly Dictionary<string, int> languages = new(StringComparer.Ordinal);
     OdsStyle? defaultStyle;
     bool started;
 
@@ -84,12 +85,22 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
         return codes[name] = code;
     }
 
+    /// <summary>The language of the separators in the numbers of a cell style where its format's code does not say it.</summary>
+    int Separators(OdsStyle? style)
+    {
+        if (Sizes == null || (styles.DataStyleOf(style) ?? styles.DataStyleOf(defaultStyle)) is not { } name)
+            return 0;
+        if (!languages.TryGetValue(name, out var language))
+            languages[name] = language = styles.DataStyle(name) is { } data ? OdsNumberFormats.Separators(styles, data) : 0;
+        return language;
+    }
+
     int Make(OdsStyle? style)
     {
         var text = styles.Resolved(style, "text");
         var cell = styles.Resolved(style, "cell");
         var paragraph = styles.Resolved(style, "paragraph");
-        var (room, lines) = Sizes == null ? default : (Room(cell, paragraph), Lines(cell));
+        var (room, lines) = Sizes == null ? default : (Room(cell, paragraph) with { Language = Separators(style) }, Lines(cell));
         for (var twin = 0; ; twin++)
         {
             var index = xlsx.Format(NumberFormat(style), Font(text), Fill(cell), Border(cell, styles.ByOthers), Alignment(cell, paragraph, Sizes != null), Protection(cell), twin: twin);

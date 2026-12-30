@@ -157,8 +157,6 @@ sealed partial class OdfPresentation
             filled = null;
             result.AddAnnotation(new Through());
         }
-        else if (filled != null && !document.ByOffice && (place.FlipH || place.FlipV))
-            OdfPaint.Mirror(filled, place.FlipH, place.FlipV);
         if (filled != null && (held || filled.Name.LocalName != "noFill"))
             result.Add(filled);
         var line = solid != null && !lined && filled?.Name.LocalName is not (null or "noFill") ? null : paint.Line(look, stroke, ends);
@@ -359,6 +357,7 @@ sealed partial class OdfPresentation
                 "gradient" => Mean(new OdfPaint(document, _ => null).Fill(look, 100, 100)),
                 "hatch" => OdfUnits.Color((string?)styles.Paint("hatch", look[OdfNs.Draw + "fill-hatch-name"])?.Attribute(OdfNs.Draw + "color")) ?? "000000",
                 "bitmap" when styles.Paint("fill-image", look[OdfNs.Draw + "fill-image-name"]) is { } image && document.Bytes(image) is { } picture => OdfPixels.Mean(picture),
+                "bitmap" when silent || apart => OdfUnits.Color(look[OdfNs.Draw + "fill-color"]) ?? "729FCF",
                 _ => null,
             };
             return color != null && OdfUnits.Percent(look[OdfNs.Draw + "opacity"]) is < 1 and var opacity ? RgbColor.Mix(RgbColor.White, RgbColor.FromHex(color), Math.Max(0, opacity)).ToHex()[1..] : color;
@@ -482,6 +481,7 @@ sealed partial class OdfPresentation
         var (geometry, name, ends) = (Preset("rect"), "Rectangle", false);
         OdfCustomShape? custom = null;
         var moved = default((double Left, double Top, double Right, double Bottom));
+        var lean = OdfPlace.Lean(shape);
         switch (shape.Name.LocalName)
         {
             case "custom-shape":
@@ -507,7 +507,7 @@ sealed partial class OdfPresentation
                                 moved = (moved.Right, moved.Top, moved.Left, moved.Bottom);
                         }
                         if (custom.Mirrored)
-                            place = place with { FlipH = !place.FlipH };
+                            (place, lean) = (place with { FlipH = !place.FlipH }, -lean);
                         if (custom.Over)
                             place = place with { Turn = (place.Turn + 180) % 360, FlipH = !place.FlipH, FlipV = !place.FlipV };
                     }
@@ -529,6 +529,7 @@ sealed partial class OdfPresentation
                     place = new OdfPlace(Length(shape, "cx") - rx, Length(shape, "cy") - ry, 2 * rx, 2 * ry);
                 }
                 geometry = Round(shape, place, ref fill);
+                ends = fill == "none";
                 moved = Moved(geometry, null, place);
                 break;
             case "regular-polygon":
@@ -540,18 +541,22 @@ sealed partial class OdfPresentation
                 var (tipX, tipY) = (OdfUnits.Points(Said(shape, "caption-point-x")) ?? 0, OdfUnits.Points(Said(shape, "caption-point-y")) ?? 0);
                 if (place is { Width: > 0, Height: > 0 })
                 {
-                    // The line begins at the side of the box next to its tip.
-                    var fromX = tipX < 0 ? 0 : tipX > place.Width ? place.Width : place.Width / 2;
-                    var fromY = tipX >= 0 && tipX <= place.Width ? tipY < 0 ? 0 : place.Height : place.Height / 2;
+                    var line = OdfCaption.Of(property => look[OdfNs.Draw + property]).Line(0, 0, place.Width, place.Height, (tipX, tipY));
                     long Share(double value, double whole) => (long)Math.Round(value * 100000 / whole);
-                    geometry = Preset("borderCallout1", ("adj1", Share(fromY, place.Height)), ("adj2", Share(fromX, place.Width)), ("adj3", Share(tipY, place.Height)), ("adj4", Share(tipX, place.Width)));
+                    geometry = Preset(line.Length > 2 ? "borderCallout2" : "borderCallout1",
+                        [.. line.SelectMany((p, i) => new[] { ($"adj{(2 * i + 1).ToString(CultureInfo.InvariantCulture)}", Share(p.Y, place.Height)), ($"adj{(2 * i + 2).ToString(CultureInfo.InvariantCulture)}", Share(p.X, place.Width)) })]);
                 }
+                // DrawingML's line begins at the box, OpenDocument's at the tip.
+                look = TurnedEnds(look);
+                ends = true;
                 break;
             default:
                 name = "Freeform";
                 (geometry, ends) = Outlined(shape, place, ref fill);
                 break;
         }
+        if (lean != 0 && custom is not { TextPath: true })
+            (geometry, place) = Leaned(geometry, place, lean);
         var properties = custom is { TextPath: true } ? Properties(sheet, Bare(look), place, geometry, fill, stroke, held: false, ends) : Properties(sheet, look, place, geometry, fill, stroke, held: false, ends, custom?.Solid(look), custom is { Told: true });
         var (kind, held) = ((string?)shape.Attribute(OdfNs.Presentation + "class"), (Holder?)null);
         if (kind != null)
@@ -564,6 +569,14 @@ sealed partial class OdfPresentation
             properties, body), sheet);
     }
 
+    /// <summary>A look whose line begins where it ended.</summary>
+    static OdfLook TurnedEnds(OdfLook look)
+    {
+        XName[] names = [.. new[] { "", "-width", "-center" }.SelectMany(part => new[] { OdfNs.Draw + ("marker-start" + part), OdfNs.Draw + ("marker-end" + part) })];
+        return look.Without(names).With(new XElement(OdfNs.Style + "graphic-properties", names.Where(n => look[n] != null)
+            .Select(n => new XAttribute(n.Namespace + (n.LocalName.Contains("start", StringComparison.Ordinal) ? n.LocalName.Replace("start", "end", StringComparison.Ordinal) : n.LocalName.Replace("end", "start", StringComparison.Ordinal)), look[n]!))));
+    }
+
     static readonly XElement Nothing = new(OdfNs.Style + "graphic-properties", new XAttribute(OdfNs.Draw + "fill", "none"), new XAttribute(OdfNs.Draw + "stroke", "none"));
 
     static OdfLook Bare(OdfLook look) => look.With(Nothing);
@@ -573,12 +586,52 @@ sealed partial class OdfPresentation
     {
         if (place.Width <= 0 || place.Height <= 0 || (geometry.Name.LocalName == "custGeom" ? GeometryDefinition.Parse(geometry) : PresetGeometries.Get((string?)geometry.Attribute("prst") ?? "")) is not { } preset)
             return default;
-        var values = geometry.Element(A + "avLst")?.Elements(A + "gd").Select(g => new Guide((string)g.Attribute("name")!, (string)g.Attribute("fmla")!));
-        var drawn = GeometryEvaluator.Evaluate(preset, OdfUnits.Emu(place.Width), OdfUnits.Emu(place.Height), values);
+        var drawn = GeometryEvaluator.Evaluate(preset, OdfUnits.Emu(place.Width), OdfUnits.Emu(place.Height), Adjusted(geometry));
         var (left, top, right, bottom) = wanted ?? (0, 0, place.Width, place.Height);
         double Off(double meant, double pixels) => Math.Abs(meant - pixels * 0.75) < 0.75 ? 0 : meant - pixels * 0.75;
         return (Off(left, drawn.TextLeft), Off(top, drawn.TextTop), -Off(right, drawn.TextRight), -Off(bottom, drawn.TextBottom));
     }
+
+    /// <summary>
+    /// A shape that its transform leans, for which DrawingML has no word: its outline in a box as much wider, and the words in the middle of that, which do not lean (measured with LibreOffice).
+    /// </summary>
+    static (XElement Geometry, OdfPlace Place) Leaned(XElement geometry, OdfPlace place, double lean)
+    {
+        if (place.Width <= 0 || place.Height <= 0 || (geometry.Name.LocalName == "custGeom" ? GeometryDefinition.Parse(geometry) : PresetGeometries.Get((string?)geometry.Attribute("prst") ?? "")) is not { } definition)
+            return (geometry, place);
+        const double Pixel = 0.75;
+        var drawn = GeometryEvaluator.Evaluate(definition, OdfUnits.Emu(place.Width), OdfUnits.Emu(place.Height), Adjusted(geometry));
+        var more = Math.Abs(lean) * place.Height;
+        var path = new OdfPath();
+        foreach (var part in drawn.Paths)
+        {
+            path.Next();
+            (path.Current.NoFill, path.Current.NoStroke, path.Current.Shade) = (part.Fill == "none", !part.Stroke, part.Fill is "none" or "norm" ? null : part.Fill);
+            foreach (var (command, points) in OdfGeometryWriter.Steps(part.Segments))
+            {
+                var p = points.Select(point => (X: point.X * Pixel, Y: point.Y * Pixel)).ToArray();
+                switch (command)
+                {
+                    case 'M':
+                        path.Move(p[0].X, p[0].Y);
+                        break;
+                    case 'L':
+                        path.Line(p[0].X, p[0].Y);
+                        break;
+                    case 'C':
+                        path.Curve(p[0].X, p[0].Y, p[1].X, p[1].Y, p[2].X, p[2].Y);
+                        break;
+                    default:
+                        path.Close();
+                        break;
+                }
+            }
+        }
+        return (path.Custom(place.Width + more, place.Height, (x, y) => (x + lean * y + (lean < 0 ? more : 0), y),
+            (drawn.TextLeft * Pixel + more / 2, drawn.TextTop * Pixel, drawn.TextRight * Pixel + more / 2, drawn.TextBottom * Pixel)), place with { X = place.X - more / 2, Width = place.Width + more });
+    }
+
+    static IEnumerable<Guide>? Adjusted(XElement geometry) => geometry.Element(A + "avLst")?.Elements(A + "gd").Select(g => new Guide((string)g.Attribute("name")!, (string)g.Attribute("fmla")!));
 
     /// <summary>An ellipse, or the piece of one between two angles: a sector, a segment or an arc.</summary>
     static XElement Round(XElement shape, OdfPlace place, ref string fill)
@@ -593,7 +646,8 @@ sealed partial class OdfPresentation
             sweep = 360;
         var path = new OdfPath();
         var (rx, ry) = (place.Width / 2, place.Height / 2);
-        path.Arc(rx, ry, rx, ry, -from * Math.PI / 180, -sweep * Math.PI / 180, move: true);
+        // The line runs clockwise, from where the file's arc ends to where it starts: so stand the heads its two ends have (measured).
+        path.Arc(rx, ry, rx, ry, -(from + sweep) * Math.PI / 180, sweep * Math.PI / 180, move: true);
         if (kind == "section")
             path.Line(rx, ry);
         if (kind is "section" or "cut")
@@ -778,7 +832,7 @@ sealed partial class OdfPresentation
         var (id, vector, bytes) = Image(frame, sheet);
         if (id == null && media != null)
             id = parts.Picture(sheet.Part, Poster(media.Elements().Any(e => e.Name.LocalName == "audioFile")));
-        var link = id == null && media == null ? Outside(frame.Element(OdfNs.Draw + "image")) : null;
+        var link = id == null && media == null ? document.Outside((string?)frame.Element(OdfNs.Draw + "image")?.Attribute(OdfNs.XLink + "href")) : null;
         var quiet = !document.ByOffice && !document.Ours;
         if (id == null && media == null && link == null)
         {
@@ -814,18 +868,6 @@ sealed partial class OdfPresentation
         return new XElement(P + "pic", new XElement(P + "nvPicPr", Named(frame, sheet, "Picture", click), new XElement(P + "cNvPicPr", new XElement(A + "picLocks", new XAttribute("noChangeAspect", 1))), new XElement(P + "nvPr", held, media)),
             new XElement(P + "blipFill", blip, bytes != null ? OdfPaint.Clip(look, bytes) : null, new XElement(A + "stretch", new XElement(A + "fillRect"))),
             new XElement(P + "spPr", place.Transform(), Preset("rect"), fill?.Name.LocalName == "noFill" ? null : fill, line?.Element(A + "noFill") != null ? null : line, paint.Effects(look)));
-    }
-
-    /// <summary>Where a picture stands that the file only names: an address, or a path from the file's folder; null for one that should be in the file.</summary>
-    string? Outside(XElement? image)
-    {
-        if ((string?)image?.Attribute(OdfNs.XLink + "href") is not { Length: > 0 } href || href.StartsWith('#') || href.StartsWith("vnd.sun.star", StringComparison.OrdinalIgnoreCase) || href.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
-            return null;
-        if (Uri.TryCreate(href, UriKind.Absolute, out var whole) && whole.Scheme is "http" or "https" or "file" or "ftp")
-            return href;
-        // What leads out of the package begins with a step out of it.
-        var path = document.Package is null or { Flat: true } ? href : href.StartsWith("../", StringComparison.Ordinal) ? href[3..] : null;
-        return path is { Length: > 0 } && Uri.TryCreate(path, UriKind.Relative, out _) ? path : null;
     }
 
     /// <summary>The relationships of a frame's picture: the plain picture's and the drawing's (SVG), and the bytes of the one shown.</summary>

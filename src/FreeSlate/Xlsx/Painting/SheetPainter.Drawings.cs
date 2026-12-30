@@ -27,7 +27,7 @@ abstract partial class SheetPainter
     protected virtual int Shift => -4;
 
     /// <summary>The same for drawings: on paper those of another program's file begin where the lines do (measured with LibreOffice 26.8).</summary>
-    int DrawingShift => Exact(device) ? 0 : Shift;
+    protected int DrawingShift => Exact(device) ? 0 : Shift;
 
     /// <summary>Whether what lies over the cells keeps to the lengths the file says: on paper in a file of another program.</summary>
     static bool Exact(SheetDevice device) => device.OnPaper && device.Sheet.Workbook.Said != null;
@@ -88,7 +88,7 @@ abstract partial class SheetPainter
             ? (anchor with { Shape = look.Shape, Kept = null, Look = null, Source = null }, look.Off) : (null, default);
 
     /// <summary>An object at a rectangle in points: on a page printed smaller or larger as at its own size, all of it scaled, its letters and lines too (c-scaledobjects).</summary>
-    List<SceneItem> Scaled(SheetDrawings drawings, SheetDrawings.Anchor anchor, double x, double y, double width, double height)
+    protected List<SceneItem> Scaled(SheetDrawings drawings, SheetDrawings.Anchor anchor, double x, double y, double width, double height)
     {
         if (!device.OnPaper)
             return drawings.Render(anchor, paint, x, y, width, height);

@@ -29,12 +29,16 @@ abstract partial class SheetPainter
     /// is; <see cref="Side"/> tells where they stand. Slanted texts are cut at their cell there and know no indent
     /// (c-rotate and r-turned turned round).
     /// </para>
+    /// <para>
+    /// In a cell that is a slanted box itself the lines take as much of its width as its edges cut out of them at the height of their lowest corner, and move aside with
+    /// the edges the higher they stand (measured at ten angles); only a text that fills its cell stands as it does in others.
+    /// </para>
     /// </summary>
     /// <param name="reach">Gives the edges the lines are cut at where slanted ones need the room between two places.</param>
     /// <param name="feeds">What line feeds that do not break the text take more of its width.</param>
     /// <param name="ahead">The characters before the first of them: a quarter turn stands as if it ended there (r-turned).</param>
     void Rotated(List<Laid> laid, Reading reading, bool wraps, bool number, CellAlignment alignment, double cellLeft, double cellRight,
-        double rowTop, double rowBottom, int padding, int feeds, int ahead, bool merged, Func<double, double, (double Left, double Right)> reach)
+        double rowTop, double rowBottom, int padding, int feeds, int ahead, bool merged, bool leans, Func<double, double, (double Left, double Right)> reach)
     {
         static int Whole(double value) => (int)Math.Floor(value + 0.5);
         var (degrees, vertical) = (alignment.Degrees, alignment.Vertical);
@@ -96,6 +100,9 @@ abstract partial class SheetPainter
         var most = shown.Max(l => l.Width);
         var pitch = line / sin;
         var (wide, middle) = Extent(shown.ConvertAll(l => l.Width), count, line, cos, sin, rises);
+        leans &= !quarter && alignment.Horizontal != HorizontalAlignment.Fill;
+        if (leans)
+            wide = middle = Whole(count * pitch);
         var left = horizontal switch
         {
             HorizontalAlignment.Left => start,
@@ -104,7 +111,12 @@ abstract partial class SheetPainter
             _ when spread && (count > 1 || horizontal == HorizontalAlignment.Justify) => rises ? start : count == 1 ? end - wide : Math.Min(start, end - wide),
             _ => Math.Floor((start + end - middle) / 2),
         };
+        // Falling lines stand by the end of the first one, unless their ends stand in a row.
+        if (leans)
+            left += rises ? Whole(pitch - line * sin) : -Whole((horizontal is HorizontalAlignment.Left or HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous ? shown[0].Width : most) * cos);
 
+        // How far the boxes of the lines of a slanted cell reach.
+        var (from, until) = (double.MaxValue, double.MinValue);
         var turned = new List<SceneItem>();
         for (var k = 0; k < count; k++)
         {
@@ -134,6 +146,11 @@ abstract partial class SheetPainter
                     VerticalAlignment.Center => Math.Floor((top + bottom) / 2),
                     _ => upward ? bottom : top,
                 });
+            if (leans)
+            {
+                atX += Whole((bottom - (atY - y)) * cos / sin) * (rises ? 1 : -1);
+                (from, until) = (Math.Min(from, atX - x), Math.Max(until, atX - x + Whole(most * cos + line * sin)));
+            }
             if (!quarter && own.Width < most && horizontal is not HorizontalAlignment.Left)
             {
                 var off = horizontal == HorizontalAlignment.Right ? most - own.Width : (most - own.Width + 1) / 2;
@@ -154,7 +171,7 @@ abstract partial class SheetPainter
         }
         var alone = quarter || flow.FromRight || alignment.Horizontal == HorizontalAlignment.Fill || lines == null && wide <= cellRight - cellLeft;
         // The indent does not count for the cells it reaches at the right.
-        var (clipLeft, clipRight) = alone ? reach(cellLeft, cellRight) : reach(left, left + wide - (horizontal == HorizontalAlignment.Left ? indent : 0));
+        var (clipLeft, clipRight) = leans ? reach(from, until) : alone ? reach(cellLeft, cellRight) : reach(left, left + wide - (horizontal == HorizontalAlignment.Left ? indent : 0));
         if (clipRight > clipLeft)
             items.Add(new ClipItem(clipLeft * Pt, rowTop * Pt, (clipRight - clipLeft) * Pt, (rowBottom - rowTop) * Pt, turned));
 
@@ -196,7 +213,7 @@ abstract partial class SheetPainter
         var (quarter, rises) = (Math.Abs(alignment.Degrees) == 90, alignment.Degrees > 0);
         var (sin, cos) = (Math.Abs(Math.Sin(alignment.Degrees * Math.PI / 180)), quarter ? 0 : Math.Cos(alignment.Degrees * Math.PI / 180));
 
-        List<TextLine> Lines(double most) => TextLines.Break(text, Math.Max(1, most));
+        List<TextLine> Lines(double most) => TextLines.Break(text, Math.Max(1, most), Printing.SaidSizes.Stops * points);
         var lines = Lines(wraps ? (bottom - top) / sin : double.MaxValue);
         // Three tenths of what slanted lines are high together is not there for how long they are.
         for (var again = 0; wraps && !quarter && again < 4; again++)
@@ -343,7 +360,8 @@ abstract partial class SheetPainter
     /// Where a slanted text in a cell of a page ends at the right, by the cell's left edge, as <see cref="Rotated"/> draws
     /// it: beyond the cell's right one it lies over the cells beside it.
     /// </summary>
-    internal static double SlantedEnd(TextSpan text, CellAlignment alignment, bool wraps, int line, double width, double height, int padding, int step)
+    /// <param name="leans">Whether the cell is a slanted box itself.</param>
+    internal static double SlantedEnd(TextSpan text, CellAlignment alignment, bool wraps, bool leans, int line, double width, double height, int padding, int step)
     {
         var (degrees, rises) = (alignment.Degrees, alignment.Degrees > 0);
         var (cos, sin) = (Math.Cos(degrees * Math.PI / 180), Math.Abs(Math.Sin(degrees * Math.PI / 180)));
@@ -355,10 +373,23 @@ abstract partial class SheetPainter
         if (lines.Count == 0)
             return 0;
         var (wide, middle) = Extent(lines, lines.Count, line, cos, sin, rises);
-        if (!wraps && wide <= width)
+        if (!wraps && !leans && wide <= width)
             return width;
         // Only as far as the lines go: a last one that is short does not count for its place (r-turned).
         var end = lines.Select((l, k) => (rises ? k : lines.Count - 1 - k) * line / sin + l * cos).Max() + line * sin;
+        if (leans)
+        {
+            var longest = lines.Max();
+            var above = Math.Max(0, room - longest * sin - line * cos) * alignment.Vertical switch
+            {
+                VerticalAlignment.Top => 1,
+                VerticalAlignment.Center => 0.5,
+                VerticalAlignment.Bottom => 0,
+                _ => rises ? 0 : 1,
+            } * cos / sin;
+            end += rises ? line / sin - line * sin + above : -longest * cos - above;
+            wide = middle = (int)Math.Floor(lines.Count * line / sin + 0.5);
+        }
         return end + alignment.Horizontal switch
         {
             HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous => Math.Floor((width + 2 - middle) / 2),

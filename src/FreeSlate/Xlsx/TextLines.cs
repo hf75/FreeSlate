@@ -105,13 +105,15 @@ static class TextLines
     /// <summary>
     /// The same as LibreOffice breaks the texts of its cells (measured with version 26.8): a line ends where its rules for all texts let it, as soon as what
     /// stands on it is wider than the room by any fraction of a pixel. Of the blanks a line ends with one may reach beyond the room; what follows
-    /// that begins the next line, also further blanks.
+    /// that begins the next line, also further blanks. A tab reaches to the next of the stops, which stand as far apart as <paramref name="stops"/>, counted
+    /// from the line's beginning; it takes nothing and shows nothing where the text is of one paragraph and one look and has room on one line.
     /// </summary>
-    public static List<TextLine> Break(IReadOnlyList<TextSpan> laid, double room)
+    public static List<TextLine> Break(IReadOnlyList<TextSpan> laid, double room, double stops)
     {
         var chars = Characters(laid);
         var breaks = new bool[chars.Count];
         var text = string.Concat(chars.Select(c => c.C));
+        var tabs = text.Contains('\t') && (laid.Count > 1 || text.Contains('\n') || Enumerable.Range(0, chars.Count).Sum(k => chars[k].C == '\t' ? 0 : Width(k)) > room + 1e-6);
         for (var from = 0; from < text.Length;)
         {
             var to = text.IndexOf('\n', from) is >= 0 and var feed ? feed : text.Length;
@@ -131,7 +133,9 @@ static class TextLines
             {
                 if (end > start && breaks[end - 1])
                     breakAt = end;
-                used += Width(end);
+                if (chars[end].C == '\t')
+                    chars[end] = chars[end] with { Width = tabs ? (int)Math.Round(Stop(used, stops) - used) : 0 };
+                used = chars[end].C != '\t' ? used + Width(end) : tabs ? Stop(used, stops) : used;
                 if (used <= room + 1e-6 || end == start || char.IsLowSurrogate(chars[end].C))
                     continue;
                 // Behind a letter that has no room itself no blank stays either.
@@ -147,7 +151,21 @@ static class TextLines
                 lines.Add((end, end, true));
             start = end;
         }
-        return Lines(laid, chars, lines);
+        return Lines(laid, chars, lines, tabs: true);
+    }
+
+    /// <summary>The next of stops that stand so far apart.</summary>
+    static double Stop(double at, double stops) => (Math.Floor(at / stops + 1e-9) + 1) * stops;
+
+    /// <summary>How wide a line with tabs is.</summary>
+    /// <param name="width">How wide a text without tabs is.</param>
+    public static double Width(string line, Func<string, double> width, double stops)
+    {
+        var parts = line.Split('\t');
+        var at = width(parts[0]);
+        for (var k = 1; k < parts.Length; k++)
+            at = Stop(at, stops) + width(parts[k]);
+        return at;
     }
 
     /// <summary>The characters with their runs and widths, a surrogate pair's width on its first half.</summary>
@@ -172,7 +190,7 @@ static class TextLines
         return chars;
     }
 
-    static List<TextLine> Lines(IReadOnlyList<TextSpan> laid, List<(char C, int Run, int Index, int Width)> chars, List<(int From, int To, bool Last)> lines)
+    static List<TextLine> Lines(IReadOnlyList<TextSpan> laid, List<(char C, int Run, int Index, int Width)> chars, List<(int From, int To, bool Last)> lines, bool tabs = false)
     {
         var result = new List<TextLine>();
         foreach (var (from, to, last) in lines)
@@ -187,6 +205,13 @@ static class TextLines
                 var c = chars[k];
                 if (c.C == '\n')
                     continue;
+                if (tabs && c.C == '\t')
+                {
+                    x += c.Width;
+                    if (k < body)
+                        width = x;
+                    continue;
+                }
                 if (pieces.Count == 0 || pieces[^1].Run != c.Run || pieces[^1].Start + pieces[^1].Length != c.Index)
                 {
                     // A slanted font's lean parts its run from the next (rich).

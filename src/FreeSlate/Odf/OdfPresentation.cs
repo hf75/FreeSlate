@@ -268,19 +268,30 @@ sealed partial class OdfPresentation
 
     XElement? PageLayout(XElement? master) => (string?)master?.Attribute(OdfNs.Style + "page-layout-name") is { } name && styles.PageLayouts.GetValueOrDefault(name) is { } layout ? layout.Element(OdfNs.Style + "page-layout-properties") : null;
 
-    (double Width, double Height)? PageSize(XElement? master) => PageLayout(master) is { } layout
-        && OdfUnits.Points((string?)layout.Attribute(OdfNs.Fo + "page-width")) is { } w and > 0 && OdfUnits.Points((string?)layout.Attribute(OdfNs.Fo + "page-height")) is { } h and > 0 ? (w, h) : null;
+    static readonly (double Width, double Height) A4 = (21 / 2.54 * 72, 29.7 / 2.54 * 72);
 
-    /// <summary>A presentation has one size of slides: that of its first page, or the one all pages of a drawing have room in.</summary>
+    /// <summary>The size of a master's pages in points: a side its layout does not say is that of A4 (measured with LibreOffice); null for one without a layout.</summary>
+    (double Width, double Height)? PageSize(XElement? master)
+    {
+        if (PageLayout(master) is not { } layout)
+            return null;
+        double Side(string name, double otherwise) => Math.Abs(OdfUnits.Points((string?)layout.Attribute(OdfNs.Fo + name)) ?? 0) is > 0 and var points ? points : otherwise;
+        return (Side("page-width", A4.Width), Side("page-height", A4.Height));
+    }
+
+    /// <summary>
+    /// A presentation has one size of slides: that of its first page, or the one all pages of a drawing have room in. Where no layout says any, slides are 28 by 15.75 centimeters large and the
+    /// pages of drawings A4 (measured with LibreOffice).
+    /// </summary>
     void Measure(List<XElement> pages)
     {
         var sizes = pages.Select(p => PageSize(styles.MasterPage((string?)p.Attribute(OdfNs.Draw + "master-page-name")))).Where(s => s != null).Select(s => s!.Value).ToList();
         if (sizes.Count == 0 && PageSize(styles.MasterPages.FirstOrDefault()) is { } only)
             sizes.Add(only);
-        if (sizes.Count > 0)
-            (width, height) = document.Kind is OdfKind.Drawing ? (sizes.Max(s => s.Width), sizes.Max(s => s.Height)) : sizes[0];
-        // Office takes slides from one to fifty-six inches; a larger drawing is not cut for that.
-        (width, height) = (Math.Clamp(width, 72, 160_000), Math.Clamp(height, 72, 160_000));
+        (width, height) = document.Kind is OdfKind.Drawing
+            ? sizes.Count > 0 ? (sizes.Max(s => s.Width), sizes.Max(s => s.Height)) : A4
+            : sizes.Count > 0 ? sizes[0] : (28 / 2.54 * 72, 15.75 / 2.54 * 72);
+        (width, height) = (Math.Min(width, 160_000), Math.Min(height, 160_000));
     }
 
     int FirstNumber(List<XElement> pages) =>
@@ -601,9 +612,9 @@ sealed partial class OdfPresentation
         var look = styles.Look("drawing-page", (string?)page.Attribute(OdfNs.Draw + "style-name"), "drawing-page", master);
         // A page's own filling lies over the master's, which background-visible speaks of.
         if (look[OdfNs.Draw + "fill"] is { } kind && kind != "none")
-            return paint.Fill(look, width, height);
+            return paint.Fill(look, width, height, ground: true);
         if (master && styles.Find("presentation", family + "-background", true) is { } style && LookOf(style, "graphic") is var background && background[OdfNs.Draw + "fill"] != "none")
-            return paint.Fill(background, width, height, "solid");
+            return paint.Fill(background, width, height, "solid", ground: true);
         return !master && look[OdfNs.Presentation + "background-visible"] == "false" ? new XElement(A + "solidFill", OdfPaint.Color("FFFFFF")) : null;
     }
 
@@ -699,7 +710,7 @@ sealed partial class OdfPresentation
 
     static XElement Painted(XElement fill) => new(P + "bg", new XElement(P + "bgPr", fill, new XElement(A + "effectLst")));
 
-    OdfPaint Paint(Sheet sheet) => new(document, bytes => parts.Picture(sheet.Part, OdfPictures.Shown(bytes)));
+    OdfPaint Paint(Sheet sheet) => new(document, bytes => parts.Picture(sheet.Part, OdfPictures.Shown(bytes))) { OfSlides = !silent && !apart };
 
     void Fill(Slide slide)
     {

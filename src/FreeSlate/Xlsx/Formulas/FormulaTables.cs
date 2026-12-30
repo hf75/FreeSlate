@@ -289,6 +289,7 @@ sealed class FormulaTables : TokenTables
 
     public override int Name(string name, bool called)
     {
+        name = DefinedNames.Plain(name);
         if (current >= 0 && names.TryGetValue((name, current), out var local))
             return local;
         if (names.TryGetValue((name, -1), out var found))
@@ -302,6 +303,7 @@ sealed class FormulaTables : TokenTables
 
     public override (int Sheets, int Name) Name(SheetPrefix prefix, string name, bool called)
     {
+        name = DefinedNames.Plain(name);
         if (Linked(prefix) is not { } link)
             return (LostSheet, Name(name, called));
         if (link.Kind == LinkKind.Own)

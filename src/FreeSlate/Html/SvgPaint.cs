@@ -53,9 +53,12 @@ public sealed partial class SvgPaint
     /// <summary>How many patterns there are so far.</summary>
     internal int PatternCount { get; private set; }
 
+    /// <summary>What the dashes of a line without a width are shares of: a point, in pixels.</summary>
+    public const double HairUnit = 96 / 72.0;
+
     /// <summary>The unit of an outline's dash pattern in pixels (see <see cref="ExactDashes"/>).</summary>
     public double DashUnit(Outline outline) =>
-        ExactDashes && outline.WidthEmu > 0 ? Units.ToPx(outline.WidthEmu) : Dashes.Unit(Math.Max(Units.ToPx(outline.WidthEmu), 0.5));
+        outline.Hair ? HairUnit : ExactDashes && outline.WidthEmu > 0 ? Units.ToPx(outline.WidthEmu) : Dashes.Unit(Math.Max(Units.ToPx(outline.WidthEmu), 0.5));
 
     /// <summary>fill/fill-opacity attributes for a shape box of w × h pixels whose origin lies at <paramref name="origin"/> on the slide.</summary>
     /// <param name="outline">The shape's outline as path data in the box, for gradients that follow it (path="shape").</param>
@@ -66,12 +69,42 @@ public sealed partial class SvgPaint
     {
         SolidFill s => Color("fill", s.Color),
         GradientFill g => $" fill=\"url(#{Gradient(g, w, h, defs, shapeRotation, outline, offset)})\"",
+        PatternFill { Hatch: { } lines } p => $" fill=\"url(#{Hatched(p, lines, w, h, defs, Placed(null, offset))})\"",
         PatternFill p => $" fill=\"url(#{Pattern(p, defs, origin)})\"",
         PictureFill p => $" fill=\"url(#{Picture(p, w, h, defs)})\"",
         SlideFill { Fill: SolidFill s } => Color("fill", s.Color),
+        SlideFill { Fill: PatternFill { Hatch: { } lines } p } s => $" fill=\"url(#{Hatched(p, lines, s.Width, s.Height, defs, Placed(s, default))})\"",
+        SlideFill { Fill: GradientFill { Path: not "shape" } g } s => $" fill=\"url(#{Gradient(g with { RotateWithShape = true }, s.Width, s.Height, defs, 0, placed: Placed(s, default))})\"",
         SlideFill s => $" fill=\"url(#{SlidePattern(s, defs)})\"",
         _ => " fill=\"none\"",
     };
+
+    /// <summary>Where a box lies in the coordinates of what is filled, as SVG says it: that of the slide's fill, or one with an offset; empty where both begin at one place.</summary>
+    static string Placed(SlideFill? slide, (double X, double Y) offset) => slide?.ToShape is var (a, b, c, d, e, f)
+        ? $"matrix({Units.Css4(a)} {Units.Css4(b)} {Units.Css4(c)} {Units.Css4(d)} {Units.Css(e)} {Units.Css(f)})"
+        : offset == default ? "" : $"translate({Units.Css(offset.X)} {Units.Css(offset.Y)})";
+
+    static string Transform(string name, string transform) => transform.Length > 0 ? $" {name}=\"{transform}\"" : "";
+
+    /// <summary>The lines of a hatch over a box of w × h pixels. On a screen they are half a pixel wide: as thin as on paper they could not be seen.</summary>
+    string Hatched(PatternFill p, HatchLines lines, double w, double h, StringBuilder defs, string placed)
+    {
+        const double Wide = 0.5;
+        var id = NewId("t");
+        var apart = lines.Step * 96 / 72;
+        var sides = $"width=\"{Units.Css(w)}\" height=\"{Units.Css(h)}\"";
+        var layers = new StringBuilder(p.Background.A > 0 ? $"<rect {sides}{Color("fill", p.Background)}/>" : "");
+        foreach (var turn in lines.Turns)
+        {
+            var way = NewId("t");
+            defs.Append($"<pattern id=\"{way}\" patternUnits=\"userSpaceOnUse\" width=\"{Units.Css4(apart)}\" height=\"{Units.Css4(apart)}\" " +
+                        $"patternTransform=\"translate({Units.Css4(lines.Start)} {Units.Css4(lines.Start)}) rotate({Units.Css4(-turn)}) translate(0 {Units.Css4(-apart / 2)})\">" +
+                        $"<path d=\"M0 {Units.Css4(apart / 2)}H{Units.Css4(apart)}\"{Color("stroke", p.Foreground)} stroke-width=\"{Units.Css(Wide)}\"/></pattern>");
+            layers.Append($"<rect {sides} fill=\"url(#{way})\"/>");
+        }
+        defs.Append($"<pattern id=\"{id}\" patternUnits=\"userSpaceOnUse\" {sides}{Transform("patternTransform", placed)}>{layers}</pattern>");
+        return id;
+    }
 
     /// <summary>The slide background as one pattern tile covering the slide, mapped into the shape's coordinates.</summary>
     string SlidePattern(SlideFill s, StringBuilder defs)
@@ -142,7 +175,7 @@ public sealed partial class SvgPaint
             PatternFill p => $" stroke=\"url(#{Pattern(p, defs, origin)})\"",
             _ => " stroke=\"#000\"",
         });
-        sb.Append($" stroke-width=\"{Units.Css(width)}\"");
+        sb.Append(outline.Hair ? " stroke-width=\"1\" vector-effect=\"non-scaling-stroke\"" : $" stroke-width=\"{Units.Css(width)}\"");
         var dash = Dashes.Pattern(outline);
         // PowerPoint ends dashes flat under square caps; only an open line's ends get them (Dashes.SquareEnds).
         var squareDashes = outline.Cap == "sq" && dash is { Length: > 0 };
@@ -191,11 +224,12 @@ public sealed partial class SvgPaint
         _ => 0.35,
     };
 
-    string Gradient(GradientFill g, double w, double h, StringBuilder defs, double shapeRotation, string? outline = null, (double X, double Y) offset = default)
+    /// <param name="placed">Where the box lies in the coordinates of what is filled (see <see cref="Placed"/>), beyond its offset.</param>
+    string Gradient(GradientFill g, double w, double h, StringBuilder defs, double shapeRotation, string? outline = null, (double X, double Y) offset = default, string placed = "")
     {
         var id = NewId("g");
         var stops = StopMarkup(PowerPointStops(g));
-        var shift = offset == default ? "" : $"translate({Units.Css(offset.X)} {Units.Css(offset.Y)}) ";
+        var shift = (placed.Length > 0 ? placed + " " : "") + (offset == default ? "" : $"translate({Units.Css(offset.X)} {Units.Css(offset.Y)}) ");
 
         var counterRotation = g.RotateWithShape ? "" : $" rotate({Units.Css(-shapeRotation)} {Units.Css(w / 2)} {Units.Css(h / 2)})";
         // A gradient that keeps the slide's directions in a shape turned by quarter turns or flipped, its groups' turns
@@ -229,6 +263,15 @@ public sealed partial class SvgPaint
             return id;
         }
 
+        if (g.Figure is { Kind: "radial" } round)
+        {
+            var (middle, outer, _) = round.In(w, h);
+            defs.Append($"<radialGradient id=\"{id}\" gradientUnits=\"userSpaceOnUse\" cx=\"{Units.Css(offset.X + middle.X)}\" cy=\"{Units.Css(offset.Y + middle.Y)}\" r=\"{Units.Css(outer.X)}\"{Transform("gradientTransform", placed)}>{stops}</radialGradient>");
+            return id;
+        }
+        if (g.Figure is { Kind: "ellipsoid" } oval)
+            return OvalGradient(g, oval, id, w, h, defs, offset, placed);
+
         var (fl, ft, fr, fb) = g.FocusRect;
         var (tl, tt, tr, tb) = g.TileRect;
         if (FocusPoints && g.Path is "rect" or "shape")
@@ -239,11 +282,30 @@ public sealed partial class SvgPaint
         if (g.Path == "shape" && !string.IsNullOrEmpty(outline))
             return ShapeGradient(g, id, w, h, outline, defs, offset);
         if (g.Path is "rect" or "shape")
-            return RectGradient(g, id, w, h, defs, offset);
+            return RectGradient(g, id, w, h, defs, offset, placed);
 
         var ((cx, cy), r, (fx, fy)) = Circles(g, w, h);
         var focal = (fx - cx) * (fx - cx) + (fy - cy) * (fy - cy) < 1e-12 ? "" : $" fx=\"{Units.Css(offset.X + fx)}\" fy=\"{Units.Css(offset.Y + fy)}\"";
-        defs.Append($"<radialGradient id=\"{id}\" gradientUnits=\"userSpaceOnUse\" cx=\"{Units.Css(offset.X + cx)}\" cy=\"{Units.Css(offset.Y + cy)}\" r=\"{Units.Css(r)}\"{focal}>{stops}</radialGradient>");
+        defs.Append($"<radialGradient id=\"{id}\" gradientUnits=\"userSpaceOnUse\" cx=\"{Units.Css(offset.X + cx)}\" cy=\"{Units.Css(offset.Y + cy)}\" r=\"{Units.Css(r)}\"{focal}{Transform("gradientTransform", placed)}>{stops}</radialGradient>");
+        return id;
+    }
+
+    /// <summary>A gradient along ellipses that come in by as much across as down, in bands: no gradient of SVG runs so.</summary>
+    string OvalGradient(GradientFill g, GradientFigure oval, string id, double w, double h, StringBuilder defs, (double X, double Y) offset, string placed)
+    {
+        const int Bands = 128;
+        var stops = PowerPointStops(g);
+        var (middle, outer, inner) = oval.In(w, h);
+        // One lies over the other: what they let through is said for all of them.
+        var clear = stops.Average(s => s.Color.A);
+        var bands = new StringBuilder($"<rect width=\"{Units.Css(w)}\" height=\"{Units.Css(h)}\"{Color("fill", stops[^1].Color.WithAlpha(1))}/>");
+        for (var k = Bands; k > 0; k--)
+        {
+            var (rx, ry) = (inner.X + (outer.X - inner.X) * k / Bands, inner.Y + (outer.Y - inner.Y) * k / Bands);
+            bands.Append($"<ellipse cx=\"{Units.Css(middle.X)}\" cy=\"{Units.Css(middle.Y)}\" rx=\"{Units.Css(rx)}\" ry=\"{Units.Css(ry)}\"{Color("fill", ColorAt(stops, (k - 0.5) / Bands).WithAlpha(1))}{(oval.Turn == 0 ? "" : $" transform=\"rotate({Units.Css4(-oval.Turn)} {Units.Css(middle.X)} {Units.Css(middle.Y)})\"")}/>");
+        }
+        defs.Append($"<pattern id=\"{id}\" patternUnits=\"userSpaceOnUse\"{PatternOrigin(offset)} width=\"{Units.Css(w)}\" height=\"{Units.Css(h)}\"{Transform("patternTransform", placed)}>" +
+                    (clear < 0.999 ? $"<g opacity=\"{Units.Css4(clear)}\">{bands}</g>" : bands.ToString()) + "</pattern>");
         return id;
     }
 
@@ -296,24 +358,40 @@ public sealed partial class SvgPaint
     /// the focus rectangle (offset 0) to the tile rectangle (offset 1), drawn exactly as four trapezoids with linear
     /// gradients perpendicular to their side, inside a pattern the size of the shape.
     /// </summary>
-    string RectGradient(GradientFill g, string id, double w, double h, StringBuilder defs, (double X, double Y) offset = default)
+    string RectGradient(GradientFill g, string id, double w, double h, StringBuilder defs, (double X, double Y) offset = default, string placed = "")
     {
         var (fl, ft, fr, fb) = g.FocusRect;
         var (tl, tt, tr, tb) = g.TileRect;
         var focus = (L: w * fl, T: h * ft, R: w * (1 - fr), B: h * (1 - fb));
         var tile = (L: w * tl, T: h * tt, R: w * (1 - tr), B: h * (1 - tb));
+        // Where the file says the figure itself, that, and all of it turned.
+        var (turned, about) = ("", Matrix.Identity);
+        if (g.Figure is { } figure)
+        {
+            var (middle, outside, inside) = figure.In(w, h);
+            focus = (middle.X - inside.X, middle.Y - inside.Y, middle.X + inside.X, middle.Y + inside.Y);
+            tile = (middle.X - outside.X, middle.Y - outside.Y, middle.X + outside.X, middle.Y + outside.Y);
+            if (Math.Abs(figure.Turn) > 1e-6)
+            {
+                turned = $" transform=\"rotate({Units.Css4(-figure.Turn)} {Units.Css(middle.X)} {Units.Css(middle.Y)})\"";
+                about = Matrix.Translate(middle.X, middle.Y).Then(Matrix.Rotate(-figure.Turn)).Then(Matrix.Translate(-middle.X, -middle.Y));
+            }
+        }
         var stops = PowerPointStops(g);
         var markup = StopMarkup(stops);
         var outer = stops[^1].Color;
         var inner = stops[0].Color;
         var sb = new StringBuilder();
-        // Beyond the tile rectangle the last color, which closes the seams between the sides; with translucent stops
-        // not under the sides, where it would show through (LibreOffice's oox/tdf139618_ImportWordArtGradient: accent1
-        // from transparent to opaque came out opaque).
-        if (stops.All(s => s.Color.A >= 0.999))
+        // Beyond the tile rectangle the last color; with translucent stops not under the sides, where it would show
+        // through (LibreOffice's oox/tdf139618_ImportWordArtGradient: accent1 from transparent to opaque came out opaque).
+        var opaque = stops.All(s => s.Color.A >= 0.999);
+        if (opaque)
             sb.Append($"<rect x=\"-1\" y=\"-1\" width=\"{Units.Css(w + 2)}\" height=\"{Units.Css(h + 2)}\"{Color("fill", outer)}/>");
-        else if (tile.L > -1 || tile.T > -1 || tile.R < w + 1 || tile.B < h + 1)
-            sb.Append($"<path d=\"M-1 -1H{Units.Css(w + 1)}V{Units.Css(h + 1)}H-1ZM{Units.Css(tile.L)} {Units.Css(tile.T)}H{Units.Css(tile.R)}V{Units.Css(tile.B)}H{Units.Css(tile.L)}Z\" fill-rule=\"evenodd\"{Color("fill", outer)}/>");
+        else if (turned.Length > 0 || tile.L > -1 || tile.T > -1 || tile.R < w + 1 || tile.B < h + 1)
+        {
+            var corners = new[] { (tile.L, tile.T), (tile.R, tile.T), (tile.R, tile.B), (tile.L, tile.B) }.Select(about.Map);
+            sb.Append($"<path d=\"M-1 -1H{Units.Css(w + 1)}V{Units.Css(h + 1)}H-1ZM{string.Join('L', corners.Select(p => $"{Units.Css(p.X)} {Units.Css(p.Y)}"))}Z\" fill-rule=\"evenodd\"{Color("fill", outer)}/>");
+        }
         void Side(string sideId, (double X1, double Y1, double X2, double Y2) vector, params (double X, double Y)[] points)
         {
             if (Math.Abs(vector.X2 - vector.X1) + Math.Abs(vector.Y2 - vector.Y1) < 1e-6)
@@ -321,13 +399,20 @@ public sealed partial class SvgPaint
             defs.Append($"<linearGradient id=\"{sideId}\" gradientUnits=\"userSpaceOnUse\" x1=\"{Units.Css(vector.X1)}\" y1=\"{Units.Css(vector.Y1)}\" x2=\"{Units.Css(vector.X2)}\" y2=\"{Units.Css(vector.Y2)}\">{markup}</linearGradient>");
             sb.Append($"<path d=\"M{string.Join("L", points.Select(p => $"{Units.Css(p.X)} {Units.Css(p.Y)}"))}Z\" fill=\"url(#{sideId})\"/>");
         }
-        Side(NewId("g"), (0, focus.T, 0, tile.T), (tile.L, tile.T), (tile.R, tile.T), (focus.R, focus.T), (focus.L, focus.T));
-        Side(NewId("g"), (focus.R, 0, tile.R, 0), (tile.R, tile.T), (tile.R, tile.B), (focus.R, focus.B), (focus.R, focus.T));
-        Side(NewId("g"), (0, focus.B, 0, tile.B), (tile.R, tile.B), (tile.L, tile.B), (focus.L, focus.B), (focus.R, focus.B));
-        Side(NewId("g"), (focus.L, 0, tile.L, 0), (tile.L, tile.B), (tile.L, tile.T), (focus.L, focus.T), (focus.L, focus.B));
-        if (focus.R - focus.L > 1e-6 && focus.B - focus.T > 1e-6)
+        if (turned.Length > 0)
+            sb.Append($"<g{turned}>");
+        // Opaque sides reach a pixel under those drawn after them, and under the focus: where they only met, fine lines would show what lies behind.
+        var (more, shown) = (opaque ? 1 : 0, focus.R - focus.L > 1e-6 && focus.B - focus.T > 1e-6);
+        Side(NewId("g"), (0, focus.T, 0, tile.T), (tile.L - more, tile.T), (tile.R + more, tile.T), (tile.R + more, tile.T + more), (focus.R + more, focus.T + more), (focus.L - more, focus.T + more), (tile.L - more, tile.T + more));
+        Side(NewId("g"), (0, focus.B, 0, tile.B), (tile.R + more, tile.B), (tile.L - more, tile.B), (tile.L - more, tile.B - more), (focus.L - more, focus.B - more), (focus.R + more, focus.B - more), (tile.R + more, tile.B - more));
+        Side(NewId("g"), (focus.R, 0, tile.R, 0), (tile.R, tile.T), (tile.R, tile.B), (focus.R, focus.B), (focus.R - more, focus.B), (focus.R - more, focus.T), (focus.R, focus.T));
+        var under = shown ? more : 0;
+        Side(NewId("g"), (focus.L, 0, tile.L, 0), (tile.L, tile.B), (tile.L, tile.T), (focus.L, focus.T), (focus.L + under, focus.T), (focus.L + under, focus.B), (focus.L, focus.B));
+        if (shown)
             sb.Append($"<rect x=\"{Units.Css(focus.L)}\" y=\"{Units.Css(focus.T)}\" width=\"{Units.Css(focus.R - focus.L)}\" height=\"{Units.Css(focus.B - focus.T)}\"{Color("fill", inner)}/>");
-        defs.Append($"<pattern id=\"{id}\" patternUnits=\"userSpaceOnUse\"{PatternOrigin(offset)} width=\"{Units.Css(w)}\" height=\"{Units.Css(h)}\">{sb}</pattern>");
+        if (turned.Length > 0)
+            sb.Append("</g>");
+        defs.Append($"<pattern id=\"{id}\" patternUnits=\"userSpaceOnUse\"{PatternOrigin(offset)} width=\"{Units.Css(w)}\" height=\"{Units.Css(h)}\"{Transform("patternTransform", placed)}>{sb}</pattern>");
         return id;
     }
 
@@ -369,7 +454,7 @@ public sealed partial class SvgPaint
     }
 
     /// <summary>The color of sorted stops at a position, interpolated in sRGB between its neighbors.</summary>
-    static RgbColor ColorAt(List<GradientStop> stops, double position)
+    internal static RgbColor ColorAt(List<GradientStop> stops, double position)
     {
         if (position <= stops[0].Position)
             return stops[0].Color;

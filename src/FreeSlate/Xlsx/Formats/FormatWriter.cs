@@ -617,7 +617,7 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
                             Padded(month, token.Count);
                             break;
                         case 3:
-                            text.Append(Name(names.ShortMonths, nameOfMonth));
+                            text.Append(said ? SaidLanguage.ShortMonth(Name(names.ShortMonths, nameOfMonth), Name(names.Months, nameOfMonth), section.Language, nameOfMonth) : Name(names.ShortMonths, nameOfMonth));
                             break;
                         case 5:
                             // The first letter; a blank for a month without a name, the whole name of a Hebrew one (measured).
@@ -633,7 +633,7 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
                     if (token.Count <= 2)
                         Padded(dayOfMonth, token.Count);
                     else
-                        text.Append(token.Count == 3 ? names.ShortDays[weekday] : names.Days[weekday]);
+                        text.Append(token.Count != 3 ? names.Days[weekday] : said ? SaidLanguage.ShortDay(names.ShortDays[weekday], names.Days[weekday], section.Language) : names.ShortDays[weekday]);
                     break;
                 case TokenKind.Hour:
                     Padded(section.TwelveHours ? hour % 12 == 0 ? 12 : hour % 12 : hour, Math.Min(token.Count, 2));

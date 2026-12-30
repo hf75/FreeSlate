@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Odf;
+using FreeSlate.Xlsx.Editing;
 
 namespace FreeSlate.Xlsx.Ods;
 
@@ -17,13 +18,21 @@ sealed partial class OdsReader
     /// <summary>Puts the boxes of a sheet's notes where the file has them: anchored to the cells they lie over, in pixels.</summary>
     void Boxes(OdsSheet from, Worksheet sheet)
     {
-        if (!boxes.TryGetValue(from, out var placed) || placed.Boxes.TrueForAll(b => b == null))
+        if (!boxes.TryGetValue(from, out var placed))
             return;
+        if (placed.Boxes.Exists(b => b != null))
+            Place(sheet, "/" + placed.Part, placed.Boxes);
+        if (sheet.Workbook.Said is { } said && shownNotes.TryGetValue(from, out var shown))
+            Shown(sheet, said, shown, "/" + placed.Part);
+    }
+
+    static void Place(Worksheet sheet, string part, List<(double X, double Y, double Width, double Height)?> boxes)
+    {
         var geometry = new Editing.DrawingEdits.Geometry(sheet);
         var next = 0;
-        var markup = AnchorMarkup().Replace(Encoding.UTF8.GetString(sheet.Workbook.Package.ReadBytes("/" + placed.Part)), anchor =>
+        var markup = AnchorMarkup().Replace(Encoding.UTF8.GetString(sheet.Workbook.Package.ReadBytes(part)), anchor =>
         {
-            if (next >= placed.Boxes.Count || placed.Boxes[next++] is not var (x, y, width, height))
+            if (next >= boxes.Count || boxes[next++] is not var (x, y, width, height))
                 return anchor.Value;
             // A box begins with a pixel and is so many of them wide and high wherever it begins.
             static long Pixels(long emu) => (emu + 4762) / 9525;
@@ -32,7 +41,108 @@ sealed partial class OdsReader
             return "<x:Anchor>" + string.Join(", ", new[] { from.Column, Pixels(from.ColumnOffset), from.Row, Pixels(from.RowOffset), to.Column, Pixels(to.ColumnOffset), to.Row, Pixels(to.RowOffset) }
                 .Select(v => v.ToString(CultureInfo.InvariantCulture))) + "</x:Anchor>";
         });
-        sheet.Workbook.Package.Replace("/" + placed.Part, Encoding.UTF8.GetBytes(markup));
+        sheet.Workbook.Package.Replace(part, Encoding.UTF8.GetBytes(markup));
+    }
+
+    /// <summary>The notes the sheets show in a file of another program, with their cells.</summary>
+    readonly Dictionary<OdsSheet, Dictionary<CellRef, XElement>> shownNotes = [];
+
+    /// <summary>Keeps how the notes a sheet shows look in the program that wrote the file: its pages show them so.</summary>
+    void Shown(Worksheet sheet, Printing.SaidSizes said, Dictionary<CellRef, XElement> shown, string part)
+    {
+        var columns = new Printing.SaidLines(c => sheet.ColumnPixels(c) is > 0 and var pixels ? said.WidthOf(sheet, c, pixels) : 0);
+        var rows = new Printing.SaidLines(r => sheet.IsRowHidden(r) ? 0 : said.Told(sheet, r, OwnHeight(sheet, r)));
+        foreach (var note in Editing.CommentEdits.Notes(sheet, new RangeRef(0, 0, Grid.Rows - 1, Grid.Columns - 1)))
+        {
+            if (!shown.TryGetValue(note.Cell, out var annotation) || NoteShapes(sheet, annotation, part) is not var (box, shade, line, leaves))
+                continue;
+            double? Length(string name) => OdsUnits.Points((string?)annotation.Attribute(OdsNs.XSvg + name));
+            const double Millimetre = 72 / 25.4, Hundredth = 72 / 2540.0;
+            var range = sheet.MergedAt(note.Cell.Row, note.Cell.Column) ?? new RangeRef(note.Cell);
+            // One without a place stands 6 millimeters right of its cell and 15 above it, 29 by 18 large or as high as its text (measured with LibreOffice 26.8).
+            var (left, top, width, height) = (Length("x"), Length("y")) is ({ } x, { } y)
+                ? (x - columns.Edge(range.LastColumn + 1) * Hundredth, y - rows.Edge(range.Row) * Hundredth, Length("width") ?? 29 * Millimetre, Length("height") ?? 18 * Millimetre)
+                : (6 * Millimetre, -15 * Millimetre, 29 * Millimetre, box.Descendants(Ns.A + "spAutoFit").Any() ? 0 : 18 * Millimetre);
+            said.Notes[(sheet, Painting.SheetNotes.State(note))] = new(box, shade, line, left, top, width, height, leaves) { Place = (Length("x"), Length("y")) is ({ } across, { } down) ? (across, down) : null };
+        }
+    }
+
+    /// <summary>A note's box as a shape, its shadow, the line to its cell, which begins at the box, and how that leaves it; null for a note that cannot be drawn so.</summary>
+    (XElement Box, Printing.NoteShade? Shade, XElement? Line, OdfCaption Leaves)? NoteShapes(Worksheet sheet, XElement annotation, string part)
+    {
+        var name = Styled((string?)annotation.Attribute(OdsNs.XDraw + "style-name"), sheet.Workbook);
+        XElement? Made(XElement element) => Shapes(sheet.Workbook).Loose(Drawn, [element]).FirstOrDefault().Shape;
+        var frame = new XElement(OdfNs.Draw + "frame", new XAttribute(OdfNs.Draw + "style-name", name.Box), Lengths(("width", (string?)annotation.Attribute(OdsNs.XSvg + "width") ?? "29mm"), ("height", (string?)annotation.Attribute(OdsNs.XSvg + "height") ?? "18mm")),
+            new XElement(OdfNs.Draw + "text-box", annotation.Attribute(OdfNs.Draw + "corner-radius"), annotation.Elements().Where(e => e.Name.Namespace == OdfNs.Text)));
+        if (Made(frame) is not { } box)
+            return null;
+        // Its ends are those of a line of the same look, turned round.
+        var line = Made(new XElement(OdfNs.Draw + "line", new XAttribute(OdfNs.Draw + "style-name", name.Line), Lengths(("x1", "0mm"), ("y1", "0mm"), ("x2", "50mm"), ("y2", "0mm"))))?.Descendants(Ns.A + "ln").FirstOrDefault();
+        foreach (var element in box.DescendantsAndSelf().Where(e => e.Name.Namespace == P).ToList())
+            element.Name = Xdr + element.Name.LocalName;
+        foreach (var named in box.DescendantsAndSelf().Attributes().Where(a => a.Name.Namespace == Ns.R).ToList())
+        {
+            if (made.Related(Drawn).FirstOrDefault(r => r.Id == named.Value) is { Id: not null, External: false } related)
+                named.Value = SheetParts.Relate(sheet.Workbook.Package, part, Taken(sheet.Workbook.Package, related.Target), related.Type);
+        }
+        var shade = name.Shade != null ? name.Shade with { Radius = OdsUnits.Points((string?)annotation.Attribute(OdfNs.Draw + "corner-radius")) ?? 0 } : null;
+        // Of a hatched box without a ground only the lines cast one (measured).
+        if (shade != null && box.Descendants(Ns.A + "pattFill").FirstOrDefault() is { } hatch && hatch.Element(Ns.A + "bgClr") is { } ground && ground.Descendants(Ns.A + "alpha").Any(a => (string?)a.Attribute("val") == "0"))
+            shade = shade with { Fill = new XElement(hatch.Name, hatch.Attributes(), new XElement(Ns.A + "fgClr", shade.Fill.Elements()), ground) };
+        return (box, shade, line?.Element(Ns.A + "noFill") != null ? null : line, name.Leaves);
+
+        static IEnumerable<XAttribute> Lengths(params (string Name, string Value)[] lengths) => lengths.Select(l => new XAttribute(OdfNs.Svg + l.Name, l.Value));
+    }
+
+    readonly Dictionary<string, (string Box, Printing.NoteShade? Shade, string Line, OdfCaption Leaves)> noteStyles = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The styles of a note's box and of its line as shapes have them, and its shadow, which only the box casts, without its text: everything its own says over what stands behind it, but for whether
+    /// there is a shadow and for the letters, of which LibreOffice takes only what that says (measured with 26.8).
+    /// </summary>
+    (string Box, Printing.NoteShade? Shade, string Line, OdfCaption Leaves) Styled(string? name, Workbook book)
+    {
+        if (noteStyles.TryGetValue(name ?? "", out var known))
+            return known;
+        Shapes(book);
+        var style = styles.Find(name, "graphic");
+        var look = NoteBox(style);
+        // What does not count there: its lines are broken whatever is said, and it is no wider than said and no higher than its text needs.
+        foreach (var idle in (ReadOnlySpan<string>)["fo:wrap-option", "draw:auto-grow-width", "fo:min-height"])
+            look.Remove(idle);
+        shapeStyles!.Include(NoteArrow);
+        var shade = look.GetValueOrDefault("draw:shadow") != "visible" ? null
+            : new Printing.NoteShade(new XElement(Ns.A + "solidFill", new XElement(Ns.A + "srgbClr", new XAttribute("val", OdfUnits.Color(look.GetValueOrDefault("draw:shadow-color")) ?? "000000"),
+                OdfUnits.Percent(look.GetValueOrDefault("draw:shadow-opacity")) is < 1 and var opacity ? new XElement(Ns.A + "alpha", new XAttribute("val", (int)Math.Round(Math.Max(0, opacity) * 100000))) : null)),
+                OdsUnits.Points(look.GetValueOrDefault("draw:shadow-offset-x")) ?? 0, OdsUnits.Points(look.GetValueOrDefault("draw:shadow-offset-y")) ?? 0, 0);
+        look.Remove("draw:shadow");
+        var number = noteStyles.Count.ToString(CultureInfo.InvariantCulture);
+        var (box, line) = (Add("box", look, true), Add("line", look, false));
+        return noteStyles[name ?? ""] = (box, shade, line, OdfCaption.Of(property => look.GetValueOrDefault("draw:" + property)));
+
+        string Add(string kind, Dictionary<string, string> look, bool letters)
+        {
+            static IEnumerable<XAttribute> Said(Dictionary<string, string> said) => said.Select(p => (Name: p.Key.Split(':'), p.Value)).Where(p => p.Name.Length == 2)
+                .Select(p => (Space: OdfNs.Usual.FirstOrDefault(u => u.Prefix == p.Name[0]).Name, p.Name, p.Value)).Where(p => p.Space != null).Select(p => new XAttribute(p.Space + p.Name[1], p.Value));
+            // The line of a caption begins at its tip, but here at the box.
+            if (kind == "line")
+                look = look.ToDictionary(p => p.Key.StartsWith("draw:marker-start", StringComparison.Ordinal) ? p.Key.Replace("start", "end", StringComparison.Ordinal)
+                    : p.Key.StartsWith("draw:marker-end", StringComparison.Ordinal) ? p.Key.Replace("end", "start", StringComparison.Ordinal) : p.Key, p => p.Value, StringComparer.Ordinal);
+            var called = $"note {kind} {number}";
+            var element = new XElement(OdfNs.Style + "style", new XAttribute(OdfNs.Style + "name", called), new XAttribute(OdfNs.Style + "family", "graphic"), new XElement(OdfNs.Style + "graphic-properties", Said(look)),
+                letters ? new XElement(OdfNs.Style + "paragraph-properties", Said(Behind(style, "paragraph", []))) : null, letters ? new XElement(OdfNs.Style + "text-properties", Said(Behind(style, "text", UsualLetters))) : null);
+            shapeStyles!.Include(new OdfStyle(called, "graphic", element, automatic: false, master: false));
+            return called;
+        }
+    }
+
+    /// <summary>What is said of a note's box: by its own style over what stands behind it, which alone says whether it has a shadow in LibreOffice (measured with 26.8).</summary>
+    Dictionary<string, string> NoteBox(OdsStyle? style)
+    {
+        var look = Behind(style, "graphic", UsualBox);
+        if (style?.Properties.TryGetValue("graphic", out var own) == true)
+            OdsStyles.Lay(look, ByExcel || Ours ? own : own.Where(p => p.Key != "draw:shadow").ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal));
+        return look;
     }
 
     [System.Text.RegularExpressions.GeneratedRegex("<x:Anchor>[^<]*</x:Anchor>")]
@@ -62,6 +172,12 @@ sealed partial class OdsReader
                 .Append(Words(annotation)).Append("</text></comment>");
             var (box, fields) = Look(annotation);
             var shown = (string?)annotation.Attribute(OdsNs.XOffice + "display") == "true";
+            if (shown && styles.ByOthers)
+            {
+                if (!shownNotes.TryGetValue(sheet, out var known))
+                    shownNotes[sheet] = known = [];
+                known[new CellRef(row, column)] = annotation;
+            }
             var anchor = Anchor(row, column);
             double? Length(string name) => OdsUnits.Points((string?)annotation.Attribute(OdsNs.XSvg + name));
             placed.Add(Length("x") is { } x && Length("y") is { } y && Length("width") is > 0 and { } width && Length("height") is > 0 and { } height ? (x, y, width, height) : null);
@@ -102,9 +218,13 @@ sealed partial class OdsReader
     /// <summary>What that style says of the box where the file does not have it; the line has the color of the file's lines (all measured).</summary>
     static readonly Dictionary<string, string> UsualBox = new(StringComparer.Ordinal)
     {
-        ["draw:stroke"] = "solid", ["draw:fill"] = "solid", ["draw:fill-color"] = "#ffffc0", ["draw:shadow"] = "visible", ["draw:shadow-offset-x"] = "0.1cm", ["draw:shadow-offset-y"] = "0.1cm",
+        ["draw:stroke"] = "solid", ["draw:fill"] = "solid", ["draw:fill-color"] = "#ffffc0", ["draw:shadow"] = "visible", ["draw:shadow-offset-x"] = "0.1cm", ["draw:shadow-offset-y"] = "0.1cm", ["draw:shadow-color"] = "#000000",
+        ["draw:marker-start"] = "note arrow", ["draw:marker-start-width"] = "0.2cm",
         ["fo:padding-left"] = "0.1cm", ["fo:padding-top"] = "0.1cm", ["fo:padding-right"] = "0.1cm", ["fo:padding-bottom"] = "0.1cm",
     };
+
+    /// <summary>The head its line has: as wide as two thirds of its length.</summary>
+    static readonly XElement NoteArrow = new(OdfNs.Draw + "marker", new XAttribute(OdfNs.Draw + "name", "note arrow"), new XAttribute(OdfNs.Svg + "viewBox", "0 0 2 3"), new XAttribute(OdfNs.Svg + "d", "M1 0L0 3L2 3Z"));
 
     /// <summary>And of its letters.</summary>
     static readonly Dictionary<string, string> UsualLetters = new(StringComparer.Ordinal) { ["style:font-name"] = "Liberation Sans", ["style:font-family-generic"] = "swiss", ["fo:font-size"] = "10pt" };
@@ -131,9 +251,7 @@ sealed partial class OdsReader
         if (ByExcel || Ours && name == null)
             return (Editing.CommentEdits.NewBox, "");
         var style = styles.Find(name, "graphic");
-        var look = Behind(style, "graphic", UsualBox);
-        if (style?.Properties.TryGetValue("graphic", out var own) == true)
-            OdsStyles.Lay(look, own);
+        var look = NoteBox(style);
         string? Said(string property) => look.GetValueOrDefault(property);
         static string Number(double value) => value.ToString("0.####", CultureInfo.InvariantCulture);
         double Points(string property, double otherwise) => OdsUnits.Points(Said(property)) is { } points ? Math.Clamp(points, -1584, 1584) : otherwise;
@@ -167,7 +285,8 @@ sealed partial class OdsReader
             box.Append(" o:insetmode=\"auto\"");
         var fields = new StringBuilder();
         // LibreOffice goes by what the paragraphs say, not by what their box says of them (measured).
-        var align = annotation.Elements(OdsNs.XText + "p").Select(p => styles.Said(styles.Find((string?)p.Attribute(OdsNs.XText + "style-name"), "paragraph"), "paragraph").GetValueOrDefault("fo:text-align")).FirstOrDefault();
+        var align = annotation.Elements(OdsNs.XText + "p").Select(p => styles.Said(styles.Find((string?)p.Attribute(OdsNs.XText + "style-name"), "paragraph"), "paragraph").GetValueOrDefault("fo:text-align")).FirstOrDefault()
+            ?? Behind(style, "paragraph", []).GetValueOrDefault("fo:text-align");
         if (align switch { "center" => "Center", "end" or "right" => "Right", "justify" => "Justify", _ => null } is { } across)
             fields.Append("<x:TextHAlign>").Append(across).Append("</x:TextHAlign>");
         if (Said("draw:textarea-vertical-align") switch { "middle" => "Center", "bottom" => "Bottom", "justify" => "Justify", _ => null } is { } down)

@@ -119,7 +119,7 @@ public sealed partial class SlideRenderer
         var width = outline is { Visible: true } ? Units.ToPx(outline.WidthEmu) : 0;
         var reach = outside ? width : width / 2;
         if (width > 0 && geometry.Paths.Any(p => p.Stroke && !Dashes.Closed(p)))
-            reach = Math.Max(reach, width * Math.Max(LineEnds.Reach(outline!.Head), LineEnds.Reach(outline.Tail)));
+            reach = Math.Max(reach, Math.Max(LineEnds.Reach(outline!.Head, width), LineEnds.Reach(outline.Tail, width)));
         reach += Radius(effects, "glow") + Radius(effects, "blur");
         foreach (var (points, _) in geometry.Paths.SelectMany(p => CompoundLines.Flatten(p.Segments)))
             gathered.Points.AddRange(points.Select(toSlide.Map).Select(p => (p.X, p.Y, reach)));

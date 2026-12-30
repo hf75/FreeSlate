@@ -92,7 +92,7 @@ public sealed class NumberFormat
     NumberFormat(string code, FormatSection[]? sections)
     {
         Code = code;
-        IsValid = sections != null;
+        IsValid = sections != null && !Array.Exists(sections, s => s.Tags > 1);
         sections ??= [FormatSection.GeneralSection];
         NamesColors = Array.Exists(sections, s => s.Color != 0);
         // A fourth section is the one for texts; with fewer, the last is where it holds the text's place.
@@ -125,7 +125,7 @@ public sealed class NumberFormat
     /// <summary>The code in the notation of files.</summary>
     public string Code { get; }
 
-    /// <summary>Whether the code is one Excel takes; a format with another code shows values as General does.</summary>
+    /// <summary>Whether the code is one Excel takes; a format with another code shows values as General does, unless it is one other programs take.</summary>
     public bool IsValid { get; }
 
     /// <summary>Whether the format shows numbers as dates or times: its first section is made of days, months, years, hours, minutes or seconds.</summary>
@@ -284,13 +284,14 @@ public sealed class NumberFormat
     /// <summary>The same with General numbers held to a count of characters, as a narrow column asks for.</summary>
     /// <param name="said">Whether rooms and empty places are blanks as other programs of OpenDocument have them (see <see cref="SaidText"/>).</param>
     /// <param name="decimals">The most decimals such a file has general numbers show; below zero where it says none.</param>
-    internal FormattedValue Format(in CellValue value, Culture culture, bool date1904, int generalCells, bool said = false, int decimals = -1)
+    /// <param name="language">The language of the separators there where the format does not name one; 0 for that of the culture.</param>
+    internal FormattedValue Format(in CellValue value, Culture culture, bool date1904, int generalCells, bool said = false, int decimals = -1, int language = 0)
     {
         ArgumentNullException.ThrowIfNull(culture);
         switch (value.Kind)
         {
             case ValueKind.Number:
-                return Number(value.Number, culture, date1904, generalCells, said, decimals);
+                return Number(value.Number, culture, date1904, generalCells, said, decimals, language);
             case ValueKind.Text:
                 return Text(value.Text, culture, false, said);
             case ValueKind.Logical:
@@ -346,7 +347,7 @@ public sealed class NumberFormat
 
     static readonly FormattedValue Hashes = new("#", overflow: true, bound: true);
 
-    FormattedValue Number(double value, Culture culture, bool date1904, int generalCells, bool said, int decimals = -1)
+    FormattedValue Number(double value, Culture culture, bool date1904, int generalCells, bool said, int decimals = -1, int language = 0)
     {
         if (!double.IsFinite(value))
             return Hashes;
@@ -363,7 +364,7 @@ public sealed class NumberFormat
             return Hashes;
         var minus = value < 0 && !absolute && !(said && section is { Kind: SectionKind.Date, HasElapsed: false });
         var numerals = (numeric[0].Digits | numeric[0].Spelling) == 0 ? null : Numerals.Of(numeric[0], culture);
-        var writer = new FormatWriter(culture, numerals, said, section.OwnLanguage, decimals);
+        var writer = new FormatWriter(culture, numerals, said, section.OwnLanguage != 0 ? section.OwnLanguage : language, decimals);
         if (!writer.Number(section, value, date1904, generalCells))
             return Hashes;
         // A negative number that shows as nothing but zeros is shown as the same number above zero would be.
@@ -373,7 +374,7 @@ public sealed class NumberFormat
                 return Hashes;
             section = again;
             minus = false;
-            writer = new FormatWriter(culture, numerals, said, section.OwnLanguage, decimals);
+            writer = new FormatWriter(culture, numerals, said, section.OwnLanguage != 0 ? section.OwnLanguage : language, decimals);
             if (!writer.Number(section, -value, date1904, generalCells))
                 return Hashes;
         }

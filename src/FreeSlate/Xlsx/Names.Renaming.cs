@@ -54,7 +54,7 @@ public sealed partial class DefinedNames
 
         protected override Node Named(NameNode node)
         {
-            if (!string.Equals(node.Name, name.Name, StringComparison.OrdinalIgnoreCase) || node.Sheet is { Book: not null } or { Last: not null })
+            if (!string.Equals(Plain(node.Name), name.Name, StringComparison.OrdinalIgnoreCase) || node.Sheet is { Book: not null } or { Last: not null })
                 return node;
             var sheet = node.Sheet is { First: { } first } ? book.Sheet(first) : On;
             return names.Find(node.Name, sheet) == name ? new NameNode(node.Sheet, to) { Space = node.Space } : node;

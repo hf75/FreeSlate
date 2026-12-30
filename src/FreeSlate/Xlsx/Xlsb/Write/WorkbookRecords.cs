@@ -177,7 +177,7 @@ sealed class WorkbookRecords
             if (name.Defined is { } defined)
                 Defined(records, defined, name.Scope, context);
             else if (name.Kind == FormulaTables.NameKind.Undefined)
-                records.I32(0).U8(0).I32(name.Scope).Text(name.Name).I32(0).I32(0).NullableText(null);
+                records.I32(0).U8(0).I32(name.Scope).Text(Told(name.Name)).I32(0).I32(0).NullableText(null);
             else
             {
                 // What a formula calls and an older Excel does not know: a name that is #NAME? there.
@@ -190,6 +190,12 @@ sealed class WorkbookRecords
         return records.ToArray();
     }
 
+    /// <summary>
+    /// A name as its record has it: Excel opens no binary workbook that defines one that reads as rows and columns by numbers (R1C1, C) or as a logical
+    /// value of its language, and shows such a name with the prefix it needs there; one that reads as a cell needs none (measured).
+    /// </summary>
+    static string Told(string name) => !CellRef.TryParse(name, out _) && !FormulaParser.IsCells(name) || Culture.DeDE.IsByNumbers(name) ? FormulaParser.Filed(name) : name;
+
     static void Defined(RecordWriter records, Xlsx.DefinedName name, int scope, ExchangeContext context)
     {
         var markup = name.Said();
@@ -199,7 +205,7 @@ sealed class WorkbookRecords
         var own = name.IsBuiltIn;
         var flags = Exchange.Gather(markup, "- function vbProcedure xlm -2 functionGroupId/9 publishToServer workbookParameter") | (name.Hidden ? 1u : 0) | (own ? 0x20u : 0)
             | (parts != null && Computes(parts.Root) ? 0x10u : 0);
-        records.U32((uint)flags).U8((flags & 8) != 0 && fields.Attribute("shortcutKey") is { Length: > 0 } key ? key[0] & 0xFF : 0).I32(scope).Text(own ? name.Name[6..] : name.Name);
+        records.U32((uint)flags).U8((flags & 8) != 0 && fields.Attribute("shortcutKey") is { Length: > 0 } key ? key[0] & 0xFF : 0).I32(scope).Text(own ? name.Name[6..] : Told(name.Name));
         context.Part = "name " + name.Name;
         context.Put(records, name.Text, TokenPlace.Name, 0, 0);
         records.NullableText(name.Comment is { Length: > 0 } comment ? Strings.XString.Decode(comment) : null);

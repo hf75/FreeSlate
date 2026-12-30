@@ -152,7 +152,7 @@ sealed partial class OdfShapeWriter
         var filled = letters.Hollow ? Fill.None : letters.Painted ?? new SolidFill(letters.Color);
         // How the letters throw their shadow is the shape's affair too; a text without one has that of its shape.
         var effects = letters.Element("effectLst", "effectDag") is { HasElements: true } own ? own : look.Effects;
-        var properties = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(filled, width, height, look.Turn, look.Mirrored), paint.Line(letters.Outline, ends: false),
+        var properties = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(filled, look), paint.Line(letters.Outline, ends: false),
             OdfPaintWriter.Effects(effects, sheet.Slide.Colors, look.Turn, look.Mirrored), Body(words, frame: false).Where(b => b is not XAttribute { Name.LocalName: "auto-grow-height" or "auto-grow-width" }),
             new XAttribute(Draw("auto-grow-height"), "false"), new XAttribute(Draw("auto-grow-width"), "false"), OdfSolidWriter.Sides(words.Element("sp3d"), sheet.Slide.Colors));
         var geometry = OdfGeometryWriter.Write(bent, bends: true);
@@ -165,7 +165,7 @@ sealed partial class OdfShapeWriter
             return Named(Lettered(), shape, first: true);
         // The shape itself stands behind its letters.
         return Together(shape, () => [new XElement(Draw("custom-shape"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", new XElement(OdfNs.Style + "graphic-properties",
-            paint.Fill(look.Fill, width, height, look.Turn, look.Mirrored), paint.Line(look.Outline, ends: false)))), Place(look.Box, look.Turn), OdfGeometryWriter.Write(look)), Lettered()])!;
+            paint.Fill(look.Fill, look), paint.Line(look.Outline, ends: false)))), Place(look.Box, look.Turn), OdfGeometryWriter.Write(look)), Lettered()])!;
     }
 
     /// <summary>What stands in a frame: a table, a chart, a diagram, another document; of anything else a picture.</summary>

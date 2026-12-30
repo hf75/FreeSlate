@@ -162,6 +162,13 @@ public sealed record DataValidation
     /// <summary>The entries of a list as newer files say them where one has a comma: the comma between them, such an entry in quotes. Null where none has.</summary>
     internal string? Listed { get; init; }
 
+    /// <summary>
+    /// The namespace such entries stand in, and its prefix: Excel's own, or this engine's for more than 255 characters of them. Excel writes those too, but does not open the
+    /// workbook again (measured); in this engine's namespace it opens, and takes the entries apart at their commas as older versions do.
+    /// </summary>
+    internal static (string Prefix, string Name) ListSpace(string listed) =>
+        listed.Length > 255 ? ("fs", "urn:freeslate:sheet") : ("x12ac", "http://schemas.microsoft.com/office/spreadsheetml/2011/1/ac");
+
     /// <summary>One of the values of cells: a range ("=$D$1:$D$5", "=Lists!$A$1:$A$9"), a name ("=Colors") or a formula that gives one.</summary>
     public static DataValidation ListFrom(string formula) => new() { Kind = ValidationKind.List, First = Bare(formula) };
 

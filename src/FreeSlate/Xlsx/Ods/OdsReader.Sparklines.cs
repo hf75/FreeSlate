@@ -13,6 +13,8 @@ sealed partial class OdsReader
     /// <summary>Puts a sheet's sparklines on it. A group that places its values by dates does not say which: they stand side by side then.</summary>
     void Sparklines(Worksheet sheet, XElement groups)
     {
+        // They go behind the other parts of the sheet, which are read when it is asked for something.
+        sheet.Load();
         var left = MaxSparklines;
         // Each group goes before those the sheet has.
         foreach (var group in groups.Elements(OdsNs.XCalcext + "sparkline-group").Reverse())

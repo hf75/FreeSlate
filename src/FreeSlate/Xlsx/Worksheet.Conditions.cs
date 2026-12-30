@@ -73,13 +73,13 @@ public sealed partial class Worksheet
             throw new ArgumentException(fault, nameof(rule));
         rule.Look?.Check();
         var at = new CellRef(ranges.Min(r => r.Row), ranges.Min(r => r.Column));
-        foreach (var formula in new[] { rule.First, rule.Second, rule.Text is ['=', .. var text] ? text : null })
+        foreach (var formula in Formulas(rule))
         {
-            if (formula == null)
+            if (string.IsNullOrEmpty(formula))
                 continue;
             if (FormulaParser.TryParse(formula, at.Row, at.Column) == null)
                 throw new FormatException($"'{formula}' is no formula.");
-            Workbook.CheckNoLink(formula, at.Row, at.Column);
+            Workbook.CheckForRule(formula, at.Row, at.Column);
         }
         return at;
     }

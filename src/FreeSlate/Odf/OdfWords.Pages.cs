@@ -542,8 +542,13 @@ sealed partial class OdfWords
 
     string? pageColor;
 
-    /// <summary>Whether a page's fill covers its margins too; pages of older files are filled within them.</summary>
-    static bool Fully(OdfLook look) => look[OdfNs.Draw + "background-size"] == "full";
+    /// <summary>
+    /// Whether a page's fill covers its margins too: as the drawing style of the page style says, which covers them where it is there and says nothing of it; without one it goes by the program
+    /// that wrote the file (measured with LibreOffice).
+    /// </summary>
+    bool Fully(XElement master, OdfLook look) => styles.Find("drawing-page", (string?)master.Attribute(OdfNs.Draw + "style-name"), true)?.Element.Element(Style("drawing-page-properties")) is { } own
+        ? (string?)own.Attribute(OdfNs.Draw + "background-size") != "border"
+        : !document.GroundsEndAtMargins(look[OdfNs.Draw + "fill"] == "bitmap" && look[Style("repeat")] is "stretch" or "no-repeat");
 
     static bool Filled(OdfLook look) => look[OdfNs.Draw + "fill"] is { } fill ? fill != "none" && !(fill == "solid" && OdfUnits.Color(look[OdfNs.Draw + "fill-color"]) == "FFFFFF")
         : OdfUnits.Color(look[Fo("background-color")]) is not (null or "FFFFFF") || look.Child(Style("background-image")) is { } picture && (picture.Attribute(OdfNs.XLink + "href") != null || picture.HasElements);
@@ -551,10 +556,10 @@ sealed partial class OdfWords
     /// <summary>The color of all pages, where they have one and the same all over.</summary>
     XElement? PageColor()
     {
-        var used = sections.SelectMany(s => new[] { s.Master, Next(s.Master) }).Where(m => m != null).Distinct().Select(m => PageLook(m)).ToList();
-        if (used.Count == 0 || used.Any(l => l[OdfNs.Draw + "fill"] is not (null or "solid") || l.Child(Style("background-image")) is { HasAttributes: true } image && image.Attribute(OdfNs.XLink + "href") != null || !Fully(l) && !byOffice))
+        var used = sections.SelectMany(s => new[] { s.Master, Next(s.Master) }).Where(m => m != null).Distinct().Select(m => (Look: PageLook(m), Whole: m != null && Fully(m, PageLook(m)))).ToList();
+        if (used.Count == 0 || used.Any(u => u.Look is var l && (l[OdfNs.Draw + "fill"] is not (null or "solid") || l.Child(Style("background-image")) is { HasAttributes: true } image && image.Attribute(OdfNs.XLink + "href") != null || !u.Whole && !byOffice)))
             return null;
-        var colors = used.Select(l => l[OdfNs.Draw + "fill"] == "solid" ? OdfUnits.Color(l[OdfNs.Draw + "fill-color"]) : OdfUnits.Color(l[Fo("background-color")])).Distinct().ToList();
+        var colors = used.Select(u => u.Look).Select(l => l[OdfNs.Draw + "fill"] == "solid" ? OdfUnits.Color(l[OdfNs.Draw + "fill-color"]) : OdfUnits.Color(l[Fo("background-color")])).Distinct().ToList();
         if (colors is not [{ } color] || color == "FFFFFF")
             return null;
         pageColor = color;
@@ -568,7 +573,7 @@ sealed partial class OdfWords
         if (!Filled(look) || pageColor != null || PageColor() != null)
             return null;
         var page = PageOf(master);
-        double Margin(string side) => Fully(look) || byOffice ? 0 : OdfUnits.Points(look[Fo("margin-" + side)]) ?? 56.7;
+        double Margin(string side) => Fully(master, look) || byOffice ? 0 : OdfUnits.Points(look[Fo("margin-" + side)]) ?? 56.7;
         var (left, top) = (Margin("left"), Margin("top"));
         var (width, height) = (page.Width - left - Margin("right"), page.Height - top - Margin("bottom"));
         return part =>
@@ -604,7 +609,7 @@ sealed partial class OdfWords
     {
         // Where both say a picture, the older words are the ones LibreOffice shows.
         if (look[OdfNs.Draw + "fill"] is { } kind && !(kind == "bitmap" && (string?)look.Child(Style("background-image"))?.Attribute(Style("repeat")) == "stretch"))
-            return paint.Fill(look, width, height) ?? new XElement(A + "noFill");
+            return paint.Fill(look, width, height, ground: true) ?? new XElement(A + "noFill");
         if (look.Child(Style("background-image")) is { } image && document.Bytes(image) is { Length: > 0 } bytes && paint.Picture(bytes) is { } id)
         {
             var blip = new XElement(A + "blip", new XAttribute(R + "embed", id));

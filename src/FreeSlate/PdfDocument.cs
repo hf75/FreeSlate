@@ -168,15 +168,22 @@ public sealed partial class PdfDocument : IDisposable
             ? RenderPage(Page(number),number,false,forHtml:true).Scene : scene;
     }
 
+    /// <summary>A page as the picture it is in another document: without the annotations, which are for who reads the file itself.</summary>
+    internal PageScene PagePicture(int number)
+    {
+        CheckExtraction();
+        return RenderPage(Page(number), number, false, forHtml: true, annotated: false).Scene;
+    }
+
     PdfPageResult RenderPage(PdfPage page, int number, bool preview, PrintDevice? device = null, PaintSelection? selection = null,
         TextRangeMap? textAreas = null, bool progressive = false,
         List<PdfGroupBlendingSpace>? groupTrace = null, CancellationToken traceToken = default, ReferenceView? references = null,
-        LayerVisibility? initialLayers = null,string? layerEvent = null, bool forHtml = false)
+        LayerVisibility? initialLayers = null,string? layerEvent = null, bool forHtml = false, bool annotated = true)
     {
         if (!file.Validating) RequirePresentation();
         return new Interpreter(file, references == null ? fonts : [], initialLayers ?? hidden, page, d => preview ? null : ViewTarget(LinkDestination(d,number)))
         {
-            ReferenceView=references, Progressive=progressive, GroupTrace=groupTrace, TraceToken=traceToken,
+            ReferenceView=references, Progressive=progressive, GroupTrace=groupTrace, TraceToken=traceToken, SuppressAnnotations = !annotated,
             TextAreas = textAreas, Selection = selection, Device = device, SelectedOutputIntent = OutputIntentIndex, ProofProfile = device == null ? ProofProfile : null, UseInkMixingHints = UseInkMixingHints, XfaLookup = HasXfa ? XfaValue : null,
             WidgetOverrides = widgetOverrides,
             ShadingDpi = ShadingDpi,

@@ -772,8 +772,8 @@ sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                 throw Damaged($"it names name {index}, which is none");
             var name = names[index - 1];
             if (name.Sheet != 0 && name.Sheet - 1 != sheet && name.Sheet - 1 < owner.book.Sheets.Count)
-                return new NameNode(Prefix(null, owner.book.Sheets[name.Sheet - 1].Name, null), name.Name);
-            return new NameNode(null, name.Name);
+                return new NameNode(Prefix(null, owner.book.Sheets[name.Sheet - 1].Name, null), FormulaParser.Filed(name.Name));
+            return new NameNode(null, FormulaParser.Filed(name.Name));
         }
 
         /// <summary>A name of another workbook, of an add-in or of this workbook by the EXTERNSHEET entry that says whose.</summary>
@@ -792,9 +792,9 @@ sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                     throw Damaged($"it names name {index}, which is none");
                 var name = names[index - 1];
                 if (name.Sheet != 0 && name.Sheet - 1 < owner.book.Sheets.Count)
-                    return new NameNode(Prefix(null, owner.book.Sheets[name.Sheet - 1].Name, null), name.Name);
+                    return new NameNode(Prefix(null, owner.book.Sheets[name.Sheet - 1].Name, null), FormulaParser.Filed(name.Name));
                 // A name of the workbook called through the workbook itself: [0]! as Excel writes it (measured).
-                return new NameNode(new SheetPrefix("[0]", "0", null, null), name.Name);
+                return new NameNode(new SheetPrefix("[0]", "0", null, null), FormulaParser.Filed(name.Name));
             }
             if (index < 1 || index > supBook.Names.Count)
                 throw Damaged($"it names external name {index}, which is none");

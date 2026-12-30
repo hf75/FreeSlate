@@ -87,8 +87,9 @@ sealed partial class XlsxParts
         {
             var book = owner.book;
             var of = name.Sheet?.First is { } first ? SheetOf(first) + 1 : 0;
-            var found = book.Names.Find(n => n.Sheet == of && of > 0 && string.Equals(n.Name, name.Name, StringComparison.OrdinalIgnoreCase))
-                        ?? book.Names.Find(n => n.Sheet == 0 && string.Equals(n.Name, name.Name, StringComparison.OrdinalIgnoreCase));
+            var called = Xlsx.DefinedNames.Plain(name.Name);
+            var found = book.Names.Find(n => n.Sheet == of && of > 0 && string.Equals(n.Name, called, StringComparison.OrdinalIgnoreCase))
+                        ?? book.Names.Find(n => n.Sheet == 0 && string.Equals(n.Name, called, StringComparison.OrdinalIgnoreCase));
             return found == null || name.Sheet?.Book is not (null or "0") ? null : owner.decoder.Parse(found.Formula, FormulaPlace.Name, Math.Max(found.Sheet - 1, 0), 0, 0);
         }
 

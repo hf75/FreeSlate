@@ -202,6 +202,23 @@ static class OdsNumberFormats
         return fixedCode.ToString();
     }
 
+    /// <summary>A language by Excel's number, by Windows' where Excel does not name it; 0 for none.</summary>
+    static int Spoken(string? language, string? country) => OdsLanguages.Number(language, country) is > 0 and var known ? known : Region.Of(language + "-" + country)?.Number ?? 0;
+
+    /// <summary>
+    /// The language a currency style names, whose separators LibreOffice shows whatever the currency's own is; 0 for none and for all other styles. The code cannot say it: Excel
+    /// opens no workbook with two languages in one section (measured).
+    /// </summary>
+    public static int Separators(OdsStyles styles, OdsDataStyle style)
+    {
+        foreach (var one in style.Maps.Take(3).Select(m => styles.DataStyle(m.ApplyStyle)).Prepend(style))
+        {
+            if (one is { Kind: "currency", Element: var element } && Spoken((string?)element.Attribute(OdsNs.XNumber + "language"), (string?)element.Attribute(OdsNs.XNumber + "country")) is > 0 and var number)
+                return number;
+        }
+        return 0;
+    }
+
     static string Plain(OdsStyles styles, OdsDataStyle style)
     {
         // A boolean style is no format of Excel's: the cell shows TRUE and FALSE by itself (measured: General). In LibreOffice it does so in the language of the style.
@@ -300,10 +317,10 @@ static class OdsNumberFormats
     /// One section of a code: its color, its language ([$-407], with the calendar its parts name: [$-10409] for
     /// gregorian; a currency's language goes with its symbol) and the parts of the data style in their order.
     /// </summary>
-    /// <param name="byOthers">Whether neither Excel nor this engine wrote the file: a currency style says its own language, too, and languages count that Excel does not name.</param>
+    /// <param name="byOthers">Whether neither Excel nor this engine wrote the file: languages count then that Excel does not name.</param>
     static (string Color, string Language, string Body) Section(OdsDataStyle style, bool byOthers = false)
     {
-        int Spoken(string? language, string? country) => OdsLanguages.Number(language, country) is > 0 and var known ? known : byOthers ? Region.Of(language + "-" + country)?.Number ?? 0 : 0;
+        int Spoken(string? language, string? country) => byOthers ? OdsNumberFormats.Spoken(language, country) : Math.Max(0, OdsLanguages.Number(language, country));
         var code = new StringBuilder();
         var element = style.Element;
         var colorName = element.Element(OdsNs.XStyle + "text-properties")?.Attribute(OdsNs.XFo + "color")?.Value is { } color && ColorName(color) is { } named
@@ -311,9 +328,6 @@ static class OdsNumberFormats
         var styleLanguage = (string?)element.Attribute(OdsNs.XNumber + "language");
         var styleCountry = (string?)element.Attribute(OdsNs.XNumber + "country");
         var prefix = "";
-        // LibreOffice takes the separators from the style's own language, whatever its currency is.
-        if (style.Kind == "currency" && byOthers && Spoken(styleLanguage, styleCountry) is > 0 and var spoken)
-            prefix = "[$-" + OdsLanguages.Hex(spoken) + "]";
         if (style.Kind != "currency")
         {
             // The calendar a date's parts name goes before the language, also where there is none (measured: [$-10000]).
@@ -401,7 +415,8 @@ static class OdsNumberFormats
                     break;
             }
         }
-        return (colorName, prefix, code.ToString());
+        // A section has one such sign, of a language or of a currency.
+        return (colorName, code.ToString().Contains("[$", StringComparison.Ordinal) ? "" : prefix, code.ToString());
 
         static string Unit(string unit, bool bracket) => bracket ? "[" + unit + "]" : unit;
     }
@@ -549,6 +564,12 @@ static class OdsNumberFormats
         var number = symbolLanguage != null
             ? OdsLanguages.Number(symbolLanguage, (string?)part.Attribute(OdsNs.XNumber + "country"))
             : OdsLanguages.Number(styleLanguage, styleCountry);
+        // Excel opens no workbook with two such signs in one section (measured): a further one is a text.
+        if (code.ToString().Contains("[$", StringComparison.Ordinal))
+        {
+            Literal(code, part.Value, "currency");
+            return;
+        }
         code.Append("[$").Append(part.Value.Replace("]", "", StringComparison.Ordinal));
         if (number > 0)
             code.Append('-').Append(OdsLanguages.Hex(number));

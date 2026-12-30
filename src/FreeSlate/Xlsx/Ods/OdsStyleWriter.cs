@@ -24,7 +24,7 @@ sealed class OdsStyleWriter
     readonly Dictionary<int, (string Name, Said Said, string Data)> namedStyles = [];
     readonly Dictionary<(double, bool), string> columns = [];
     readonly Dictionary<(double, bool, bool), string> rows = [];
-    readonly Dictionary<(string, bool, uint?, bool), string> tables = [];
+    readonly Dictionary<(string?, bool, uint?, bool), string> tables = [];
     readonly Dictionary<string, string> runs = new(StringComparer.Ordinal);
     readonly Dictionary<FormatChange, string> looks = [];
     readonly SortedSet<string> fonts = new(StringComparer.Ordinal);
@@ -401,7 +401,7 @@ sealed class OdsStyleWriter
         return name;
     }
 
-    public string Table(string page, bool shown, uint? tab, bool rightToLeft)
+    public string Table(string? page, bool shown, uint? tab, bool rightToLeft)
     {
         if (!tables.TryGetValue((page, shown, tab, rightToLeft), out var name))
             tables[(page, shown, tab, rightToLeft)] = name = told ? OdsTold.Called("ta", string.Create(CultureInfo.InvariantCulture, $"{page}|{shown}|{tab}|{rightToLeft}")) : "ta" + (tables.Count + 1).ToString(CultureInfo.InvariantCulture);

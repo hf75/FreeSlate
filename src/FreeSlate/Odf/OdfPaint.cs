@@ -17,6 +17,9 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
     /// <summary>The color of fillings that name none.</summary>
     readonly string paper = document.Usual.Fill;
 
+    /// <summary>Whether it paints the shapes of slides and drawings, and not those of texts or sheets.</summary>
+    public bool OfSlides { get; init; }
+
     /// <summary>A color of DrawingML with its opacity, a share of one.</summary>
     public static XElement Color(string rgb, double opacity = 1) =>
         new(A + "srgbClr", new XAttribute("val", rgb), opacity < 0.9995 ? new XElement(A + "alpha", new XAttribute("val", Thousandths(Math.Clamp(opacity, 0, 1)))) : null);
@@ -31,7 +34,8 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
     /// <summary>The filling a look says; null where it says nothing of one.</summary>
     /// <param name="width">The shape's size in points, for pictures that are laid out in it.</param>
     /// <param name="otherwise">What fills a shape whose look names no kind of filling.</param>
-    public XElement? Fill(OdfLook look, double width, double height, string otherwise = "none")
+    /// <param name="ground">Whether it fills a whole page.</param>
+    public XElement? Fill(OdfLook look, double width, double height, string otherwise = "none", bool ground = false)
     {
         var kind = look[Draw("fill")] ?? otherwise;
         var opacity = Share(look[Draw("opacity")], 1);
@@ -40,18 +44,18 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
         {
             case "solid":
                 var color = OdfUnits.Color(look[Draw("fill-color")]) ?? paper;
-                return veil != null ? Gradient(veil, _ => (color, 1), veil: true) : new XElement(A + "solidFill", Color(color, opacity));
+                return veil != null ? Gradient(veil, width, height, _ => (color, 1), veil: true) : new XElement(A + "solidFill", Color(color, opacity));
             case "gradient":
                 var gradient = document.Styles.Paint("gradient", look[Draw("fill-gradient-name")]);
                 if (gradient == null)
                     return look[Draw("fill-color")] is { } plain ? new XElement(A + "solidFill", Color(OdfUnits.Color(plain) ?? paper, opacity)) : new XElement(A + "noFill");
-                return Gradient(gradient, null, veil: false, opacity, veil);
+                return Gradient(gradient, width, height, null, veil: false, opacity, veil);
             case "hatch":
                 var hatch = document.Styles.Paint("hatch", look[Draw("fill-hatch-name")]);
                 return hatch == null ? new XElement(A + "noFill")
-                    : Hatch(hatch, look[Draw("fill-hatch-solid")] == "true" ? OdfUnits.Color(look[Draw("fill-color")]) ?? "FFFFFF" : null, opacity);
+                    : Hatch(hatch, look[Draw("fill-hatch-solid")] == "true" ? OdfUnits.Color(look[Draw("fill-color")]) ?? "FFFFFF" : null, opacity, ground);
             case "bitmap":
-                return Bitmap(look, width, height, opacity) ?? new XElement(A + "noFill");
+                return Bitmap(look, width, height, opacity) ?? (Plain(look, ground) ? new XElement(A + "solidFill", Color(OdfUnits.Color(look[Draw("fill-color")]) ?? paper, opacity)) : new XElement(A + "noFill"));
             case "none":
                 return new XElement(A + "noFill");
             default:
@@ -59,9 +63,20 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
         }
     }
 
+    /// <summary>
+    /// Whether a filling shows its color where its picture is missing: so LibreOffice paints it, but for the shapes of slides, which stay
+    /// empty there unless the file only names where the picture is to be found (measured).
+    /// </summary>
+    bool Plain(OdfLook look, bool ground) => !document.ByOffice && !document.Ours
+        && (!OfSlides || ground || (string?)document.Styles.Paint("fill-image", look[Draw("fill-image-name")])?.Attribute(OdfNs.XLink + "href") is { } address && (address.Length == 0 || document.Outside(address) != null));
+
     /// <summary>The stops a gradient has from its start (0) to its end (1).</summary>
     static List<(double Offset, string Color, double Opacity)> Stops(XElement gradient, bool veil)
     {
+        double Intensity(string which) => Math.Clamp(Share((string?)gradient.Attribute(Draw(which + "-intensity")), 1), 0, 1);
+        static string Dimmed(string color, double share) => share >= 0.9995 ? color : string.Concat(Enumerable.Range(0, 3).Select(i =>
+            ((int)Math.Round(int.Parse(color.AsSpan(2 * i, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) * share)).ToString("X2", CultureInfo.InvariantCulture)));
+        var (first, last) = veil ? (1, 1) : (Intensity("start"), Intensity("end"));
         var stops = new List<(double, string, double)>();
         foreach (var stop in gradient.Elements())
         {
@@ -69,21 +84,15 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
                 continue;
             var offset = Math.Clamp(Share((string?)stop.Attribute(OdfNs.Svg + "offset"), 0), 0, 1);
             var color = OdfUnits.Color((string?)stop.Attribute(OdfNs.Loext + "color-value") ?? (string?)stop.Attribute(OdfNs.Svg + "stop-color")) ?? "000000";
-            stops.Add((offset, color, Share((string?)stop.Attribute(OdfNs.Svg + "stop-opacity"), 1)));
+            // Between its start and its end the intensity changes with the way (measured with LibreOffice).
+            stops.Add((offset, Dimmed(color, first + (last - first) * offset), Share((string?)stop.Attribute(OdfNs.Svg + "stop-opacity"), 1)));
         }
         if (stops.Count >= 2)
             return [.. stops.OrderBy(s => s.Item1)];
         if (veil)
             return [(0, "000000", Share((string?)gradient.Attribute(Draw("start")), 1)), (1, "000000", Share((string?)gradient.Attribute(Draw("end")), 1))];
-        string Dimmed(string which)
-        {
-            var color = OdfUnits.Color((string?)gradient.Attribute(Draw(which + "-color"))) ?? "000000";
-            var share = Math.Clamp(Share((string?)gradient.Attribute(Draw(which + "-intensity")), 1), 0, 1);
-            if (share >= 0.9995)
-                return color;
-            return string.Concat(Enumerable.Range(0, 3).Select(i => ((int)Math.Round(int.Parse(color.AsSpan(2 * i, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) * share)).ToString("X2", CultureInfo.InvariantCulture)));
-        }
-        return [(0, Dimmed("start"), 1), (1, Dimmed("end"), 1)];
+        string Color(string which) => OdfUnits.Color((string?)gradient.Attribute(Draw(which + "-color"))) ?? "000000";
+        return [(0, Dimmed(Color("start"), first), 1), (1, Dimmed(Color("end"), last), 1)];
     }
 
     /// <summary>The color halfway between two stops by their numbers; null where the one halfway by their light looks the same.</summary>
@@ -103,8 +112,9 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
     }
 
     /// <summary>A gradient as DrawingML has it; the transparency of one alike lies over its stops.</summary>
+    /// <param name="width">The size of what it fills, in points.</param>
     /// <param name="colors">Where the stops are transparency alone, the color they veil.</param>
-    XElement Gradient(XElement gradient, Func<double, (string Color, double Opacity)>? colors, bool veil, double opacity = 1, XElement? over = null)
+    XElement Gradient(XElement gradient, double width, double height, Func<double, (string Color, double Opacity)>? colors, bool veil, double opacity = 1, XElement? over = null)
     {
         var style = (string?)gradient.Attribute(Draw("style")) ?? "linear";
         var border = Math.Clamp(Share((string?)gradient.Attribute(Draw("border")), 0), 0, 1);
@@ -151,13 +161,15 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
             if (border > 0)
                 placed.Insert(0, (0, placed[0].Color, placed[0].Opacity));
         }
-        var degrees = OdfUnits.Degrees((string?)gradient.Attribute(Draw("angle"))) ?? 0;
+        var degrees = OdfUnits.Degrees((string?)gradient.Attribute(Draw("angle")), document.BareAngle) ?? 0;
         XElement List(IEnumerable<(double Offset, string Color, double Opacity)> list) =>
             new(A + "gsLst", list.Select(s => new XElement(A + "gs", new XAttribute("pos", Thousandths(Math.Clamp(s.Offset, 0, 1))), Color(s.Color, s.Opacity * opacity))));
+        // It lies level over the room a turned or mirrored shape takes (measured with LibreOffice), but turns with the shapes of Office.
+        var turns = new XAttribute("rotWithShape", document.ByOffice ? 1 : 0);
         if (style is "linear" or "axial")
         {
             var angle = ((90 - degrees) % 360 + 360) % 360;
-            return new XElement(A + "gradFill", new XAttribute("rotWithShape", 1), List(placed),
+            return new XElement(A + "gradFill", turns, List(placed),
                 new XElement(A + "lin", new XAttribute("ang", (long)Math.Round(angle * 60000)), new XAttribute("scaled", 0)));
         }
         // Around a point: DrawingML counts from the point outwards, OpenDocument from the edge inwards.
@@ -166,45 +178,55 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
         var (cx, cy) = (Math.Clamp(Share((string?)gradient.Attribute(Draw("cx")), 0.5), 0, 1), Math.Clamp(Share((string?)gradient.Attribute(Draw("cy")), 0.5), 0, 1));
         if (document.ByOffice)
             cx = 1 - cx;
-        return new XElement(A + "gradFill", new XAttribute("rotWithShape", 1), List(inward),
-            new XElement(A + "path", new XAttribute("path", style is "square" or "rectangular" ? "rect" : "circle"),
-                new XElement(A + "fillToRect", new XAttribute("l", Thousandths(cx)), new XAttribute("t", Thousandths(cy)), new XAttribute("r", Thousandths(1 - cx)), new XAttribute("b", Thousandths(1 - cy)))));
+        var sided = style is "square" or "rectangular";
+        static XElement Within(string name, double left, double top, double right, double bottom) =>
+            new(A + name, new XAttribute("l", Thousandths(left)), new XAttribute("t", Thousandths(top)), new XAttribute("r", Thousandths(1 - right)), new XAttribute("b", Thousandths(1 - bottom)));
+        if (document.ByOffice || document.Ours && !OdfPaintWriter.IsFigure((string?)gradient.Attribute(Draw("name"))))
+            return new XElement(A + "gradFill", turns, List(inward), new XElement(A + "path", new XAttribute("path", sided ? "rect" : "circle"), Within("fillToRect", cx, cy, cx, cy)));
+        // The figure itself is said in the engine's own words; DrawingML's tell it but for turned ones and ellipses. There a gradient is
+        // repeated beyond its tile: the tile is made to reach as far as the shape, and the stops come so much closer to the middle.
+        var (wide, high) = (Math.Max(width, 1), Math.Max(height, 1));
+        var figure = new Drawing.GradientFigure(sided || style == "ellipsoid" ? style : "radial", cx, cy, sided || style == "ellipsoid" ? degrees : 0, border);
+        var (middle, outer, inner) = figure.In(wide, high);
+        var reach = (X: Math.Max(middle.X, wide - middle.X), Y: Math.Max(middle.Y, high - middle.Y));
+        var scale = 1.0;
+        if (sided)
+        {
+            var less = Math.Max(outer.X - inner.X, 1e-6);
+            scale = 1 / Math.Max(1, Math.Max((reach.X - inner.X) / less, (reach.Y - inner.Y) / less));
+            reach = (inner.X + less / scale, inner.Y + less / scale);
+        }
+        else
+        {
+            inner = default;
+            scale = Math.Sqrt(wide * wide + high * high) / 2 / Math.Sqrt(reach.X * reach.X + reach.Y * reach.Y);
+        }
+        if (scale > 0.99999)
+            scale = 1;
+        var squeezed = inward.Select(s => (Offset: s.Offset * scale, s.Color, s.Opacity)).ToList();
+        if (scale < 1)
+            squeezed.Add((1, squeezed[^1].Color, squeezed[^1].Opacity));
+        var tile = Within("tileRect", (middle.X - reach.X) / wide, (middle.Y - reach.Y) / high, (middle.X + reach.X) / wide, (middle.Y + reach.Y) / high);
+        return new XElement(A + "gradFill", turns, new XAttribute(Drawing.FillReader.Figure, (figure with { Scale = scale }).Said), List(squeezed),
+            new XElement(A + "path", new XAttribute("path", sided ? "rect" : "circle"),
+                Within("fillToRect", (middle.X - inner.X) / wide, (middle.Y - inner.Y) / high, (middle.X + inner.X) / wide, (middle.Y + inner.Y) / high)),
+            tile.Attributes().All(a => Math.Abs((long)a) <= 1) ? null : tile);
     }
 
-    /// <summary>
-    /// Turns a filling round for a shape that is mirrored: there a gradient keeps its directions, while DrawingML mirrors it with the shape.
-    /// </summary>
-    public static void Mirror(XElement fill, bool across, bool down)
-    {
-        if (fill.Element(A + "lin") is { } line && (long?)line.Attribute("ang") is { } angle)
-        {
-            angle = across ? 10800000 - angle : angle;
-            line.SetAttributeValue("ang", (((down ? -angle : angle) % 21600000) + 21600000) % 21600000);
-        }
-        if (fill.Element(A + "path")?.Element(A + "fillToRect") is not { } focus)
-            return;
-        void Swap(string one, string other)
-        {
-            var (first, second) = ((string?)focus.Attribute(one), (string?)focus.Attribute(other));
-            focus.SetAttributeValue(one, second);
-            focus.SetAttributeValue(other, first);
-        }
-        if (across)
-            Swap("l", "r");
-        if (down)
-            Swap("t", "b");
-    }
-
-    /// <summary>A hatch as the pattern of DrawingML next to it: by its lines' direction and how close they are.</summary>
-    static XElement Hatch(XElement hatch, string? ground, double opacity)
+    /// <summary>A hatch as the pattern of DrawingML next to it, by its lines' direction and how close they are, and its lines in the engine's own words.</summary>
+    XElement Hatch(XElement hatch, string? ground, double opacity, bool framed)
     {
         var color = OdfUnits.Color((string?)hatch.Attribute(Draw("color"))) ?? "000000";
         var style = (string?)hatch.Attribute(Draw("style")) ?? "single";
         var degrees = OdfUnits.Degrees((string?)hatch.Attribute(Draw("rotation"))) ?? 0;
-        var apart = OdfUnits.Points((string?)hatch.Attribute(Draw("distance"))) ?? 3;
+        var ofText = document.Kind is OdfKind.Text or OdfKind.Master or OdfKind.Web && !document.ByOffice;
+        var lines = new Drawing.HatchLines(style switch { "triple" => 3, "double" => 2, _ => 1 }, degrees, OdfUnits.Points((string?)hatch.Attribute(Draw("distance"))) is > 0 and var said ? said : 3)
+        {
+            OfText = ofText, OfFrame = ofText && framed,
+        };
         // The lines' direction in steps of 45 degrees, counted against the clock.
         var turn = ((int)Math.Round(degrees / 45) % 4 + 4) % 4;
-        var (close, wide) = (apart < 3.5, apart > 5);
+        var (close, wide) = (lines.Step < 3.5, lines.Step > 5);
         var preset = style switch
         {
             "double" or "triple" => turn % 2 == 0 ? wide ? "lgGrid" : "smGrid" : wide ? "openDmnd" : "smCheck",
@@ -218,7 +240,8 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
         };
         if (preset == "smCheck")
             preset = "diagCross";
-        return new XElement(A + "pattFill", new XAttribute("prst", preset), new XElement(A + "fgClr", Color(color, opacity)), new XElement(A + "bgClr", Color(ground ?? "FFFFFF", ground == null ? 0 : opacity)));
+        return new XElement(A + "pattFill", new XAttribute("prst", preset), new XAttribute(Drawing.FillReader.Lines, lines.Said),
+            new XElement(A + "fgClr", Color(color, opacity)), new XElement(A + "bgClr", Color(ground ?? "FFFFFF", ground == null ? 0 : opacity)));
     }
 
     /// <summary>A filling of a picture: stretched, laid side by side, or once in its own size.</summary>
@@ -232,10 +255,10 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
             return new XElement(A + "pattFill", new XAttribute("prst", preset), new XElement(A + "fgClr", Color(set.Color, set.Opacity * opacity)),
                 new XElement(A + "bgClr", Color(clear.Color, clear.Opacity * opacity)));
         }
-        if (picture(bytes) is not { } id)
+        if (!document.ByOffice && !document.Ours && !OdfPictures.Readable(bytes) || picture(bytes) is not { } id)
             return null;
         var blip = new XElement(A + "blip", new XAttribute(R + "embed", id), opacity < 0.9995 ? new XElement(A + "alphaModFix", new XAttribute("amt", Thousandths(opacity))) : null);
-        var fill = new XElement(A + "blipFill", new XAttribute("dpi", 0), new XAttribute("rotWithShape", 1), blip, new XElement(A + "srcRect"));
+        var fill = new XElement(A + "blipFill", new XAttribute("dpi", 0), new XAttribute("rotWithShape", document.ByOffice ? 1 : 0), blip, new XElement(A + "srcRect"));
         var repeat = look[OdfNs.Style + "repeat"] ?? "repeat";
         if (repeat == "stretch" || width <= 0 || height <= 0)
         {
@@ -296,7 +319,10 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
             _ => new XElement(A + "round"),
         });
         if (ends)
-            line.Add(End(look, "start", "headEnd", width), End(look, "end", "tailEnd", width));
+        {
+            var (start, end) = (End(look, "start", "headEnd", width), End(look, "end", "tailEnd", width));
+            line.Add(start, end, Drawing.LineMarker.Kept(("start", start, Marker(look, "start")), ("end", end, Marker(look, "end"))));
+        }
         return line;
     }
 
@@ -327,9 +353,38 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
         return preset != null ? new XElement(A + "prstDash", new XAttribute("val", preset)) : list;
     }
 
+    /// <summary>
+    /// A line's end as the file says it, for the files of other programs than Office and this engine: those two draw DrawingML's, unless this engine took it from such a file.
+    /// One without a width has two millimeters, one of no width does not show (measured with LibreOffice 26.8).
+    /// </summary>
+    Drawing.LineMarker? Marker(OdfLook look, string which)
+    {
+        if (document.ByOffice || look[Draw("marker-" + which)] is not { Length: > 0 } name || document.Ours && !OdfPaintWriter.IsLineEnd(name)
+            || document.Styles.Paint("marker", name) is not { } marker)
+            return null;
+        var path = OdfPath.Svg((string?)marker.Attribute(OdfNs.Svg + "d") ?? "");
+        if (path.Bounds() is not var (left, top, right, bottom) || right - left <= 0)
+            return null;
+        var (middle, wide) = ((left + right) / 2, right - left);
+        string Place(double x, double y) => OdfUnits.Text((x - middle) / wide, 4) + " " + OdfUnits.Text((y - top) / wide, 4);
+        var outline = string.Concat(path.Parts.SelectMany(p => p.Steps).Select(s => s.Step switch
+        {
+            OdfPath.Step.Move => "M" + Place(s.Points[0], s.Points[1]),
+            OdfPath.Step.Line => "L" + Place(s.Points[0], s.Points[1]),
+            OdfPath.Step.Curve => "C" + Place(s.Points[0], s.Points[1]) + " " + Place(s.Points[2], s.Points[3]) + " " + Place(s.Points[4], s.Points[5]),
+            _ => "Z",
+        }));
+        return new Drawing.LineMarker(outline, (bottom - top) / wide, OdfUnits.Emu(OdfUnits.Points(look[Draw($"marker-{which}-width")]) ?? UsualMarker), look[Draw($"marker-{which}-center")] == "true");
+    }
+
+    /// <summary>How wide the ends of lines are that say nothing of it, in points: two millimeters, but ten points in LibreOffice's texts (measured).</summary>
+    double UsualMarker => document.Kind is OdfKind.Text or OdfKind.Master or OdfKind.Web ? 10 : 2 / 25.4 * 72;
+
     /// <summary>A line's end by the shape its marker has: DrawingML knows five and three sizes of each.</summary>
     XElement? End(OdfLook look, string which, string element, double width)
     {
+        if (!document.ByOffice && !document.Ours && OdfUnits.Points(look[Draw($"marker-{which}-width")]) <= 0)
+            return null;
         if (look[Draw("marker-" + which)] is not { Length: > 0 } name || document.Styles.Paint("marker", name) is not { } marker)
             return null;
         var path = OdfPath.Svg((string?)marker.Attribute(OdfNs.Svg + "d") ?? "");
@@ -369,11 +424,13 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
             effects.Add(new XElement(A + "glow", new XAttribute("rad", OdfUnits.Emu(glow)), Color(OdfUnits.Color(look[OdfNs.Loext + "glow-color"]) ?? "000000", 1 - Share(look[OdfNs.Loext + "glow-transparency"], 0))));
         if (look[Draw("shadow")] == "visible")
         {
-            var (x, y) = (OdfUnits.Points(look[Draw("shadow-offset-x")]) ?? 0, OdfUnits.Points(look[Draw("shadow-offset-y")]) ?? 0);
+            // Where a file says no more than that there is one it lies two millimeters aside on slides and in drawings and is gray, on sheets and in texts three and black (measured with LibreOffice).
+            var (usual, color) = document.ByOffice || document.Ours ? (0, "808080") : OfSlides ? (2 / 25.4 * 72, "808080") : (3 / 25.4 * 72, "000000");
+            var (x, y) = (OdfUnits.Points(look[Draw("shadow-offset-x")]) ?? usual, OdfUnits.Points(look[Draw("shadow-offset-y")]) ?? usual);
             var direction = (Math.Atan2(y, x) * 180 / Math.PI + 360) % 360;
             effects.Add(new XElement(A + "outerShdw", new XAttribute("blurRad", OdfUnits.Emu(OdfUnits.Points(look[OdfNs.Loext + "shadow-blur"]) ?? 0)), new XAttribute("dist", OdfUnits.Emu(Math.Sqrt(x * x + y * y))),
                 new XAttribute("dir", (long)Math.Round(direction * 60000) % 21600000), new XAttribute("algn", "tl"), new XAttribute("rotWithShape", document.ByOffice ? 1 : 0),
-                Color(OdfUnits.Color(look[Draw("shadow-color")]) ?? "808080", Share(look[Draw("shadow-opacity")], 1))));
+                Color(OdfUnits.Color(look[Draw("shadow-color")]) ?? color, Share(look[Draw("shadow-opacity")], 1))));
         }
         if (OdfUnits.Points(look[OdfNs.Loext + "softedge-radius"]) is { } soft and > 0)
             effects.Add(new XElement(A + "softEdge", new XAttribute("rad", OdfUnits.Emu(soft))));

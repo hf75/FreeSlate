@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml.Linq;
 
 namespace FreeSlate.Drawing;
@@ -72,6 +73,62 @@ public sealed record GradientFill(
     /// transform); null where only the shape's own turn is undone.
     /// </summary>
     public (double A, double B, double C, double D)? Unturn { get; init; }
+
+    /// <summary>What the colors run round, by the file's own words; null for what DrawingML's say.</summary>
+    public GradientFigure? Figure { get; init; }
+}
+
+/// <summary>
+/// What the colors of a gradient run round, as OpenDocument says it and DrawingML can say only in part: a circle, an ellipse, a square or
+/// a rectangle about a point, which may be turned (measured with LibreOffice).
+/// </summary>
+/// <param name="Kind">The figure: radial, ellipsoid, square or rectangular.</param>
+/// <param name="X">Where its middle lies, a share of the width.</param>
+/// <param name="Y">The same down, a share of the height.</param>
+/// <param name="Turn">How far a square or a rectangle is turned, in degrees against the clock.</param>
+/// <param name="Border">How much of the way in keeps the first color. The gradient's stops count it already.</param>
+/// <param name="Scale">Where on the way from the middle, which the gradient's stops count, the figure is as large as it says.</param>
+public sealed record GradientFigure(string Kind, double X, double Y, double Turn, double Border, double Scale = 1)
+{
+    /// <summary>Whether the figure has sides.</summary>
+    public bool Sided => Kind is "square" or "rectangular";
+
+    /// <summary>The figure in a box: its middle, and half its width and height at the last stop and at the first.</summary>
+    public ((double X, double Y) Middle, (double X, double Y) Outer, (double X, double Y) Inner) In(double width, double height)
+    {
+        var (a, b) = (width / 2, height / 2);
+        switch (Kind)
+        {
+            case "ellipsoid":
+                (a, b) = (a * Math.Sqrt(2), b * Math.Sqrt(2));
+                break;
+            case "square":
+                a = b = Math.Max(a, b);
+                break;
+            case "rectangular":
+                break;
+            default:
+                a = b = Math.Sqrt(a * a + b * b);
+                break;
+        }
+        // Turned, a figure with sides is as large as the box round it was.
+        if (Sided)
+        {
+            var (sin, cos) = Math.SinCos(Turn * Math.PI / 180);
+            (a, b) = (a * Math.Abs(cos) + b * Math.Abs(sin), b * Math.Abs(cos) + a * Math.Abs(sin));
+        }
+        // Both ways it comes in by as much, until the shorter is used up.
+        var less = Math.Min(a, b);
+        var (x, y) = ((a - less) * (1 - Border), (b - less) * (1 - Border));
+        return ((X * width, Y * height), (x + less / Scale, y + less / Scale), (x, y));
+    }
+
+    /// <summary>What a gradient (a:gradFill) says of its figure in the engine's own words.</summary>
+    internal string Said => string.Create(CultureInfo.InvariantCulture, $"{Kind} {X:0.#####} {Y:0.#####} {Turn:0.###} {Border:0.#####} {Scale:0.######}");
+
+    internal static GradientFigure? Read(string? said) =>
+        said?.Split(' ') is [var kind and ("radial" or "ellipsoid" or "square" or "rectangular"), .. var rest] && FillReader.Numbers(rest) is [var x, var y, var turn, var border, > 0 and var scale]
+            ? new GradientFigure(kind, x, y, turn, border, scale) : null;
 }
 
 public sealed record PatternFill(string Preset, RgbColor Foreground, RgbColor Background) : Fill
@@ -94,6 +151,61 @@ public sealed record PatternFill(string Preset, RgbColor Foreground, RgbColor Ba
 
     /// <summary>Whether <see cref="ToShape"/> says where the bits themselves lie, as Excel lays them on the paper or the screen, and not where the slide does.</summary>
     internal bool Placed { get; init; }
+
+    /// <summary>The lines the file itself says, to which the preset only comes near; null for a pattern.</summary>
+    public HatchLines? Hatch { get; init; }
+}
+
+/// <summary>The lines of a hatch, which OpenDocument has and DrawingML has only patterns for.</summary>
+/// <param name="Ways">Whether they run one way (1), also across (2), or also between both (3).</param>
+/// <param name="Turn">Their direction in degrees, against the clock from the level.</param>
+/// <param name="Apart">How far they lie apart, in points, as the file says it.</param>
+public sealed record HatchLines(int Ways, double Turn, double Apart)
+{
+    /// <summary>Whether they fill something of a text, and a page or a frame of it.</summary>
+    public bool OfText { get; init; }
+    public bool OfFrame { get; init; }
+
+    /// <summary>
+    /// How far apart LibreOffice draws them (measured): whole tenths of a point, but in texts nearly twice as far as the file says, since it takes the hundredths of a millimeter there for
+    /// twentieths of a point. So their authors have always seen them.
+    /// </summary>
+    public double Step => Math.Max(0.2, OfText ? Math.Round(Apart * 2540 / 72) / 20 : Math.Round(Apart * 10) / 10);
+
+    /// <summary>How wide they are in print, in points (measured with LibreOffice).</summary>
+    public const double Width = 0.1;
+
+    /// <summary>The directions they run in.</summary>
+    public IReadOnlyList<double> Turns => Ways switch { > 2 => [Turn, Turn + 90, Turn + 45], 2 => [Turn, Turn + 90], _ => [Turn] };
+
+    /// <summary>
+    /// Where the place lies that they are counted from: a tenth of a point beyond the top left corner of a shape, that corner itself of a page or a frame of a text (measured with LibreOffice).
+    /// </summary>
+    internal double Start => OfFrame ? 0 : -0.1 * 96 / 72;
+
+    /// <summary>The lines through a box, in pixels.</summary>
+    public IEnumerable<((double X, double Y) From, (double X, double Y) To)> Through(double width, double height)
+    {
+        var apart = Step * 96 / 72;
+        foreach (var turn in Turns)
+        {
+            var (sin, cos) = Math.SinCos(turn * Math.PI / 180);
+            (double Along, double Across) Of(double x, double y) => ((x - Start) * cos - (y - Start) * sin, (x - Start) * sin + (y - Start) * cos);
+            var corners = new[] { Of(0, 0), Of(width, 0), Of(0, height), Of(width, height) };
+            var (from, to) = (corners.Min(c => c.Along), corners.Max(c => c.Along));
+            for (var n = Math.Ceiling(corners.Min(c => c.Across) / apart); n * apart <= corners.Max(c => c.Across); n++)
+            {
+                var (x, y) = (Start + n * apart * sin, Start + n * apart * cos);
+                yield return ((x + from * cos, y - from * sin), (x + to * cos, y - to * sin));
+            }
+        }
+    }
+
+    /// <summary>What a pattern (a:pattFill) says of its lines in the engine's own words.</summary>
+    internal string Said => string.Create(CultureInfo.InvariantCulture, $"{Ways} {Turn:0.###} {Apart:0.####}{(OfFrame ? " 2" : OfText ? " 1" : "")}");
+
+    internal static HatchLines? Read(string? said) =>
+        FillReader.Numbers(said?.Split(' ') ?? []) is [>= 1 and <= 3 and var ways, var turn, > 0 and var apart, .. var place] ? new HatchLines((int)ways, turn, apart) { OfText = place is [1 or 2], OfFrame = place is [2] } : null;
 }
 
 /// <summary>
@@ -123,6 +235,9 @@ public sealed record PictureFill(string Image, (double L, double T, double R, do
     /// (Metafiles.PixelBox) keeps them crisp so.
     /// </summary>
     public bool Direct { get; init; }
+
+    /// <summary>Whether the picture turns with the shape it fills; else it lies level over the room the shape takes (rotWithShape="0").</summary>
+    public bool RotateWithShape { get; init; } = true;
 }
 
 /// <summary>a:tile: offsets in points, scales as factors, flip x/y/xy/none and alignment (tl, ctr, br …).</summary>
@@ -133,6 +248,45 @@ public sealed record GroupFill : Fill;
 
 public static class FillReader
 {
+    /// <summary>What a fill keeps of the lines of a hatch and the figure of a gradient that DrawingML has no words for (see <see cref="HatchLines"/>, <see cref="GradientFigure"/>).</summary>
+    internal static readonly XName Lines = Docx.Wml.Own + "lines", Figure = Docx.Wml.Own + "figure";
+
+    /// <summary>The extension of a shape's properties that keeps the same where the fill itself has no room for it.</summary>
+    const string Extension = "{8E0C5B0A-37B9-4B0E-A7C4-6B8A3F0E51D2}";
+
+    static string Kind(XElement fill) => fill.Name.LocalName + " " + (fill.Str("prst") ?? fill.Element(Ns.A + "path").Str("path"));
+
+    /// <summary>Moves what fills say in the engine's own words into extensions beside them, which every program keeps.</summary>
+    internal static void Extend(XElement shape)
+    {
+        foreach (var fill in shape.DescendantsAndSelf().Where(e => e.Attribute(Lines) != null || e.Attribute(Figure) != null).ToList())
+        {
+            if (fill.Parent is not { } holder)
+                continue;
+            if (holder.Element(Ns.A + "extLst") is not { } list)
+                holder.Add(list = new XElement(Ns.A + "extLst"));
+            list.Add(new XElement(Ns.A + "ext", new XAttribute("uri", Extension), new XElement(Docx.Wml.Own + "fill", new XAttribute(XNamespace.Xmlns + "fs", Docx.Wml.Own.NamespaceName),
+                new XAttribute("of", Kind(fill)), new[] { fill.Attribute(Lines), fill.Attribute(Figure) }.OfType<XAttribute>().Select(a => new XAttribute(a.Name.LocalName, a.Value)))));
+        }
+    }
+
+    /// <summary>What a fill says in the engine's own words, on itself or in the extension beside it that is still about it.</summary>
+    static string? Own(XElement fill, XName name) => (string?)fill.Attribute(name)
+        ?? (fill.Parent?.Element(Ns.A + "extLst")?.Elements(Ns.A + "ext").FirstOrDefault(e => (string?)e.Attribute("uri") == Extension)?.Element(Docx.Wml.Own + "fill") is { } kept
+            && (string?)kept.Attribute("of") == Kind(fill) ? (string?)kept.Attribute(name.LocalName) : null);
+
+    /// <summary>Texts as numbers; none where one of them is none.</summary>
+    internal static double[] Numbers(IReadOnlyList<string> texts)
+    {
+        var numbers = new double[texts.Count];
+        for (var i = 0; i < numbers.Length; i++)
+        {
+            if (!double.TryParse(texts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out numbers[i]) || !double.IsFinite(numbers[i]))
+                return [];
+        }
+        return numbers;
+    }
+
     /// <summary>
     /// A pattern fill's own picture (a relationship id) and the size of its bits in pixels, as the VML conversion
     /// writes them on a:pattFill (catalog: vml.shapes).
@@ -187,7 +341,7 @@ public static class FillReader
                     path?.Str("path"),
                     Rect(path?.Element(Ns.A + "fillToRect")),
                     Rect(fill.Element(Ns.A + "tileRect")),
-                    fill.Bool("rotWithShape") ?? true) { Bell = bell };
+                    fill.Bool("rotWithShape") ?? true) { Bell = bell, Figure = path == null ? null : GradientFigure.Read(Own(fill, Figure)) };
             case "pattFill":
                 return new PatternFill(
                     fill.Str("prst") ?? "pct5",
@@ -195,7 +349,8 @@ public static class FillReader
                     colors.ResolveChild(fill.Element(Ns.A + "bgClr")) ?? RgbColor.White)
                 {
                     Bits = (string?)fill.Attribute(PatternPicture) is { } picture ? PatternBits(images?.Invoke(picture)) : null,
-                    Cell = double.TryParse((string?)fill.Attribute(PatternCell), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var cell) && cell > 0 ? cell : 1,
+                    Cell = double.TryParse((string?)fill.Attribute(PatternCell), NumberStyles.Float, CultureInfo.InvariantCulture, out var cell) && cell > 0 ? cell : 1,
+                    Hatch = HatchLines.Read(Own(fill, Lines)),
                 };
             case "blipFill":
                 var blip = fill.Element(Ns.A + "blip");
@@ -214,6 +369,7 @@ public static class FillReader
                 {
                     Filter = Html.BlipEffects.Filter(blip, colors),
                     Opacity = (blip?.Element(Ns.A + "alphaModFix").Long("amt") ?? 100000) / 100000.0,
+                    RotateWithShape = fill.Bool("rotWithShape") ?? true,
                     Tiling = tile == null ? null : new TileSpec(
                         (tile.Long("tx") ?? 0) / Units.EmuPerPoint, (tile.Long("ty") ?? 0) / Units.EmuPerPoint,
                         (tile.Long("sx") ?? 100000) / 100000.0, (tile.Long("sy") ?? 100000) / 100000.0,

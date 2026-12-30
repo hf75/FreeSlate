@@ -308,6 +308,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             PlaceTexts();
         near = ChartRemarks.Read(model.PlotArea, "labels") == "near";
         itself = near && ChartRemarks.Read(model.PlotArea?.Element(Ns.C + "layout"), "placed") == "itself";
+        text.ChartPixels = near || slide.Presentation.OpenDocument;
         broken.Clear();
         width = widthPt;
         height = heightPt;

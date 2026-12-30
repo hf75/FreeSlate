@@ -33,8 +33,9 @@ public sealed class PresentationContext : IDisposable
         Fonts = instead == null && ReferenceEquals(FontLocator, FontLocator.Default) ? FontResolver.Default : new FontResolver(FontLocator, instead: instead);
 
         var size = root.Element(Ns.P + "sldSz");
-        SlideWidth = size.Long("cx") ?? 12192000;
-        SlideHeight = size.Long("cy") ?? 6858000;
+        // Pages of OpenDocument smaller than the inch Office takes at least say so in the engine's own words.
+        SlideWidth = (long?)size?.Attribute(Docx.Wml.Own + "cx") ?? size.Long("cx") ?? 12192000;
+        SlideHeight = (long?)size?.Attribute(Docx.Wml.Own + "cy") ?? size.Long("cy") ?? 6858000;
         ownTextStyle = root.Element(Ns.P + "defaultTextStyle");
         OpenDocument = Own(root)?.Str("lines") == "own";
         ReadSlides();
@@ -47,6 +48,14 @@ public sealed class PresentationContext : IDisposable
 
     /// <summary>Whether the presentation, or the workbook whose drawings these are, is one of OpenDocument, whose lines are as high as LibreOffice makes them (see Text.TextStyle.OpenDocument).</summary>
     public bool OpenDocument { get; init; }
+
+    /// <summary>
+    /// Whether lines without a width are as thin as the device draws any (see <see cref="Outline.Hair"/>), as LibreOffice draws them: in presentations
+    /// and workbooks of OpenDocument, and in its texts where these say so.
+    /// </summary>
+    public bool OpenPaint { get => openPaint || OpenDocument; init => openPaint = value; }
+
+    readonly bool openPaint;
 
     static Dictionary<string, string[]>? StandIns(XElement root)
     {

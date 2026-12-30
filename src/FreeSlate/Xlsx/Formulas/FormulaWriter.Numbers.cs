@@ -66,9 +66,8 @@ static partial class FormulaWriter
             text.Append(parameter);
             return;
         }
-        var cell = CellName(name);
-        var bare = cell ?? name;
-        if (!byNumbers && (cell != null && !FormulaParser.IsLogical(cell) || FormulaParser.IsCells(name)) || shown.IsByNumbers(bare) || shown.IsTrue(bare) || shown.IsFalse(bare))
+        var bare = DefinedNames.Plain(name);
+        if (!byNumbers && (bare.Length < name.Length && CellRef.TryParse(bare, out _) || FormulaParser.IsCells(bare)) || shown.IsByNumbers(bare) || shown.IsTrue(bare) || shown.IsFalse(bare))
             text.Append('\'').Append(bare).Append('\'');
         else
             text.Append(bare);

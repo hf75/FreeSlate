@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using FreeSlate.Drawing;
@@ -27,22 +28,82 @@ namespace FreeSlate.Xlsx.Painting;
 /// </summary>
 abstract partial class SheetPainter
 {
-    /// <summary>The fills of the page's cells; those of merged cells are their first cell's, over the whole range.</summary>
+    /// <summary>One ground of cells side by side: the rows and columns it covers, and its color where cells beside and below it could share it.</summary>
+    sealed class CellGround(CellFill fill, RgbColor? color, int row, int column, int lastRow, int lastColumn)
+    {
+        public CellFill Fill => fill;
+        public RgbColor? Color => color;
+        public int Row => row;
+        public int Column => column;
+        public int LastRow { get; set; } = lastRow;
+        public int LastColumn { get; set; } = lastColumn;
+    }
+
+    /// <summary>
+    /// The fills of the page's cells; those of merged cells are their first cell's, over the whole range. Cells of one color side by side and one below the other are filled at once, so that no seam
+    /// shows between them where a page is drawn in few dots, as Excel does in its PDF files too. Each ground covers the lines at its right and bottom end, which the next ones cover again: so one goes
+    /// on below only while the one at its left begins no later.
+    /// </summary>
     protected void Fills()
     {
         // In a picture of cells the lines before the first ones are not covered (measured).
         var line = device.Nesting != null && !device.OnPaper ? 1 : 0;
+        var grounds = new List<CellGround>();
+        var (above, before) = (new CellGround?[columns.Length], -1);
         for (var i = 0; i < rows.Length; i++)
         {
+            if (ys[i + 1] <= ys[i])
+            {
+                // Merged cells may still begin here.
+                Row(i, above);
+                continue;
+            }
+            var now = new CellGround?[columns.Length];
+            Row(i, now);
+            above = now;
+            before = i;
+        }
+        foreach (var ground in grounds)
+        {
+            var (i, j) = (ground.Row, ground.Column);
+            Fill(ground.Fill, j > 0 ? xs[j] : xs[0] + line, i > 0 ? ys[i] : ys[0] + line, xs[ground.LastColumn + 1], ys[ground.LastRow + 1]);
+        }
+        SlantedFills();
+
+        void Row(int i, CellGround?[] now)
+        {
+            CellGround? last = null, open = null;
+            // A run of cells of one color goes on with the ground above where that is as wide.
+            void Close()
+            {
+                if (open is not { } run)
+                    return;
+                if (before >= 0 && above[run.Column] is { } over && over.Color == run.Color && over.Column == run.Column && over.LastColumn == run.LastColumn && over.LastRow == before && (last == null || last.Row <= over.Row))
+                {
+                    over.LastRow = i;
+                    run = over;
+                }
+                else
+                    grounds.Add(run);
+                for (var c = run.Column; c <= run.LastColumn; c++)
+                    now[c] = run;
+                (open, last) = (null, run);
+            }
             for (var j = 0; j < columns.Length; j++)
             {
                 var (lastRow, lastColumn) = (i, j);
                 CellFormat? format;
+                var merged = false;
                 if (Merge(i, j) is { } range)
                 {
+                    merged = true;
                     // Filled once, from the range's first cell on the page.
                     if (i > 0 && Merge(i - 1, j) == range || j > 0 && Merge(i, j - 1) == range)
+                    {
+                        Close();
+                        last = above[j] is { } reaching && reaching.LastRow >= i ? now[j] = reaching : now[j];
                         continue;
+                    }
                     while (lastRow + 1 < rows.Length && Merge(lastRow + 1, j) == range)
                         lastRow++;
                     while (lastColumn + 1 < columns.Length && Merge(i, lastColumn + 1) == range)
@@ -51,10 +112,14 @@ abstract partial class SheetPainter
                 }
                 else
                     format = Format(i, j);
-                if (format?.Fill is not { } fill || fill.Pattern == FillPattern.None && fill.Gradient == null)
-                    continue;
                 if (xs[lastColumn + 1] <= xs[j] || ys[lastRow + 1] <= ys[i])
                     continue;
+                if (!Filled(format, out var fill) || SlantOf(i, j) != null)
+                {
+                    Close();
+                    last = null;
+                    continue;
+                }
                 for (var r = i; r <= lastRow; r++)
                 {
                     openVertical.Add((r, j));
@@ -65,10 +130,28 @@ abstract partial class SheetPainter
                     openHorizontal.Add((c, i));
                     openHorizontal.Add((c, lastRow + 1));
                 }
-                Fill(fill, j > 0 ? xs[j] : xs[0] + line, i > 0 ? ys[i] : ys[0] + line, xs[lastColumn + 1], ys[lastRow + 1]);
+                if (!merged && fill.Gradient == null && fill.Pattern == FillPattern.Solid)
+                {
+                    var color = Color(fill.Foreground, Ink);
+                    if (open != null && open.Color == color)
+                    {
+                        open.LastColumn = j;
+                        continue;
+                    }
+                    Close();
+                    open = new CellGround(fill, color, i, j, i, j);
+                    continue;
+                }
+                Close();
+                grounds.Add(last = new CellGround(fill, null, i, j, lastRow, lastColumn));
+                for (var c = j; c <= lastColumn; c++)
+                    now[c] = last;
             }
+            Close();
         }
     }
+
+    static bool Filled(CellFormat? format, [NotNullWhen(true)] out CellFill? fill) => (fill = format?.Fill) != null && (fill.Pattern != FillPattern.None || fill.Gradient != null);
 
     /// <summary>A fill over the cells from (x0, y0) to (x1, y1), with the pixels of the gridlines at its right and bottom end.</summary>
     void Fill(CellFill fill, double x0, double y0, double x1, double y1)
@@ -203,12 +286,12 @@ abstract partial class SheetPainter
     /// <summary>The line a cell of the page or beside it has at one of its edges.</summary>
     Edge EdgeAt(int i, int j, byte side)
     {
-        if (Format(i, j)?.Border is not { } border)
+        if (Look(i, j)?.Border is not { } border)
             return default;
         var line = side switch { LeftEdge => border.Left, RightEdge => border.Right, TopEdge => border.Top, _ => border.Bottom };
         if (line.Style == BorderStyle.None)
             return default;
-        if (!device.OnPaper || device.Sheet.Workbook.Said is not { } file || Rank(i, j, side) != ByCell || file.BorderAt(device.Sheet, SheetRow(i), SheetColumn(j)) is var said && said == default)
+        if (!device.OnPaper || device.Sheet.Workbook.Said is not { } file || (j >= -1 && j <= columns.Length && Rank(i, j, side) != ByCell) || file.BorderAt(device.Sheet, SheetRow(i), ColumnAt(j)) is var said && said == default)
             return EdgeOf(line);
         // The outer line of a double one is the first on the left and above, the second on the right and below.
         static SaidLine Reversed(SaidLine line) => line with { Outer = line.Inner, Inner = line.Outer };
@@ -231,10 +314,14 @@ abstract partial class SheetPainter
 
     Edge Horizontal(int i, int j) => j >= 0 && j < columns.Length ? horizontal[i, j] : default;
 
-    /// <summary>The borders of the page's cells and their diagonals, as items; what they cover goes into <see cref="covered"/>.</summary>
-    protected List<SceneItem> Borders()
+    /// <summary>Whether any of the edges has a line, once they are found.</summary>
+    bool? lined;
+
+    /// <summary>Finds the lines of the edges, and says whether there are any.</summary>
+    bool Lined()
     {
-        var drawn = new List<SceneItem>();
+        if (lined is { } known)
+            return known;
         vertical = new Edge[rows.Length, columns.Length + 1];
         horizontal = new Edge[rows.Length + 1, columns.Length];
         var any = false;
@@ -260,8 +347,18 @@ abstract partial class SheetPainter
                 any |= !horizontal[i, j].IsNone;
             }
         }
-        if (any)
+        lined = any;
+        return any;
+    }
+
+    /// <summary>The borders of the page's cells and their diagonals, as items; what they cover goes into <see cref="covered"/>.</summary>
+    protected List<SceneItem> Borders()
+    {
+        var drawn = new List<SceneItem>();
+        if (Lined() | FindSlants())
         {
+            // First those of slanted cells, since they take theirs from the level edges.
+            var slanted = SlantedLines();
             for (var i = 0; i < rows.Length; i++)
             {
                 if (device.RowHeight(rows[i]) == 0)
@@ -281,6 +378,7 @@ abstract partial class SheetPainter
                         HorizontalLine(i, j, drawn);
                 }
             }
+            drawn.AddRange(slanted);
         }
         Diagonals(drawn);
         return drawn;
@@ -289,8 +387,8 @@ abstract partial class SheetPainter
     /// <summary>
     /// The line of two cells' borders on the edge between them that prints: one a conditional format gives before the
     /// others, else the heavier; where they weigh the same a cell's own before that of a table's style, of two of a
-    /// table's style that of the stronger part (c-drill), else the second. Of two lines a file of another program says the
-    /// wider prints, then the double one, else the second (measured with LibreOffice 26.8).
+    /// table's style that of the stronger part (c-drill), else the darker one (measured with 10 colors and 16 against grays). Of two
+    /// lines a file of another program says the wider prints, then the double one, else the second (measured with LibreOffice 26.8).
     /// </summary>
     static Edge Heavier(Edge a, Edge b, byte firstBy, byte secondBy)
     {
@@ -298,7 +396,17 @@ abstract partial class SheetPainter
             return firstBy == ByCondition ? a : b;
         if (a.Said.Pen != SaidPen.None && b.Said.Pen != SaidPen.None)
             return a.Said.Width != b.Said.Width ? a.Said.Width > b.Said.Width ? a : b : a.IsDouble && !b.IsDouble ? a : b;
-        return a.Weight != b.Weight ? a.Weight > b.Weight ? a : b : firstBy > secondBy ? a : b;
+        return a.Weight != b.Weight ? a.Weight > b.Weight ? a : b : firstBy != secondBy ? firstBy > secondBy ? a : b : Darker(a.Color, b.Color) ? a : b;
+    }
+
+    /// <summary>
+    /// Whether a color is darker than another as Excel weighs them: two parts of red, five of green, one of blue; of two that come to the same the one with more blue,
+    /// then the one with more red.
+    /// </summary>
+    static bool Darker(RgbColor a, RgbColor b)
+    {
+        static (double, double, double) Light(RgbColor color) => (2 * color.R + 5 * color.G + color.B, -color.B, -color.R);
+        return Light(a).CompareTo(Light(b)) < 0;
     }
 
     /// <summary>A broken line a file says, with its strokes laid from where it begins, which may be some cells before this one.</summary>

@@ -92,12 +92,21 @@ public sealed partial class Workbook
             names = new DefinedNames(this);
             var root = markup.Root!;
             var main = root.Name.Namespace;
-            foreach (var element in root.Element(main + "definedNames")?.Elements(main + "definedName") ?? [])
+            var written = root.Element(main + "definedNames")?.Elements(main + "definedName").ToList() ?? [];
+            HashSet<(string, string?)>? said = null;
+            foreach (var element in written)
             {
                 if ((string?)element.Attribute("name") is not { Length: > 0 } name)
                     continue;
                 var sheet = (string?)element.Attribute("localSheetId") is { } local && int.TryParse(local, out var index) && (uint)index < (uint)sheets.Count
                     ? sheets[index] : null;
+                // A name that would read as a cell has a prefix in the file alone; one that is there without it as well keeps it.
+                if (DefinedNames.Plain(name) is var plain && plain.Length < name.Length)
+                {
+                    said ??= written.Select(e => (((string?)e.Attribute("name") ?? "").ToUpperInvariant(), (string?)e.Attribute("localSheetId"))).ToHashSet();
+                    if (!said.Contains((plain.ToUpperInvariant(), (string?)element.Attribute("localSheetId"))))
+                        name = plain;
+                }
                 names.Load(new DefinedName(name, sheet, XString.Decode(element.Value)) { Hidden = Flag(element.Attribute("hidden")), Markup = element });
             }
             return names;
@@ -294,7 +303,9 @@ public sealed partial class Workbook
             // A name read from the file keeps what else it said (a comment, a function group).
             var written = name.Markup != null ? new XElement(name.Markup) : new XElement(main + "definedName");
             written.RemoveNodes();
-            written.SetAttributeValue("name", name.Name);
+            // A name is written as the file had it, for its formulas have it so, and with a prefix where it would read as a cell.
+            written.SetAttributeValue("name", (string?)name.Markup?.Attribute("name") is { } said && said.Length > name.Name.Length && DefinedNames.Plain(said) == name.Name
+                ? said : name.IsBuiltIn ? name.Name : FormulaParser.Filed(name.Name, german: false));
             written.SetAttributeValue("localSheetId", name.Sheet == null ? null : name.Sheet.Index);
             if (name.Hidden != Flag(written.Attribute("hidden")))
                 written.SetAttributeValue("hidden", name.Hidden ? "1" : null);

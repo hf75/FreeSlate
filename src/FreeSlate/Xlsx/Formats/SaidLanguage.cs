@@ -26,6 +26,23 @@ static class SaidLanguage
     /// <summary>The names of days and months, also of regions Excel shows the user's own for.</summary>
     public static DateNames? Names(int language) => Region(language)?.Names;
 
+    /// <summary>
+    /// The short name of a month, by Excel's short and whole one: LibreOffice shortens March otherwise in German, all months to three letters in Spanish and September
+    /// in most English of the world, and counts them in Czech, Polish and Slovak (measured in the languages whose dates stand in real files).
+    /// </summary>
+    public static string ShortMonth(string name, string whole, int language, int month) => (language & 0x3FF) switch
+    {
+        0x05 or 0x15 or 0x1B => (string[])["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"] is var numbers && month < numbers.Length ? numbers[month] : name,
+        0x0A => month == 8 ? "sep" : Three(whole),
+        0x09 when name == "Sept" && language is not (0x809 or 0xC09) => "Sep",
+        _ => name == "Mrz" ? "Mär" : name,
+    };
+
+    /// <summary>The short name of a day of the week, by Excel's short and whole one: three letters in Spanish and Danish.</summary>
+    public static string ShortDay(string name, string whole, int language) => (language & 0x3FF) is 0x06 or 0x0A ? Three(whole) : name;
+
+    static string Three(string name) => name.Length > 3 ? name[..3].ToLowerInvariant() : name;
+
     /// <summary>The word for true or false; English for a language the engine has no words of.</summary>
     public static string Logical(int language, bool value) => (Region(language) is { } region ? Language.Of(region.Name) : Language.English) is var words && value ? words.True : words.False;
 

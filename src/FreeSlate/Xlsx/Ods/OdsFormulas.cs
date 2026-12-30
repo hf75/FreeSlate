@@ -22,7 +22,8 @@ static class OdsFormulas
     /// </summary>
     /// <param name="sheets">The sheets the workbook names otherwise than the file, by the file's names.</param>
     /// <param name="labels">Gives the cells a label stands for ('Sales'), null for one it does not know; without it no formula with a label is read.</param>
-    public static string? Read(string formula, IReadOnlyDictionary<string, string>? sheets = null, Func<string, string?>? labels = null)
+    /// <param name="files">Gives the number the workbook knows another file by, from its address and the sheets named of it; without it no formula that refers to one is read.</param>
+    public static string? Read(string formula, IReadOnlyDictionary<string, string>? sheets = null, Func<string, string?>? labels = null, Func<string, IEnumerable<string>, int>? files = null)
     {
         var text = formula;
         // The namespace prefix: of: (OpenFormula), oooc: (OpenOffice.org's own, nearly the same), msoxl: (Excel's own notation).
@@ -46,46 +47,136 @@ static class OdsFormulas
             return text.Length == 0 ? null : text;
         try
         {
-            var translator = new Translator(text, sheets, labels);
+            var translator = new Translator(text, sheets, labels, files);
             var translated = translator.Translate();
             if (translated.Contains("_xlfn.LET(", StringComparison.Ordinal))
                 translated = TypedFormula.Prefixed(translated);
             // Longer than a formula may be, Excel leaves it out (measured with one of some 8,500 characters).
-            return translated.Length is 0 or > MaxLength ? null : translated;
+            if (translated.Length is 0 or > MaxLength || FormulaParser.TryParse(translated, 0, 0) is not { } parsed)
+                return null;
+            // Excel opens no workbook in which a function has something else where it wants a reference, ROW({1,2,3}), or a parameter that is none, LAMBDA(A1,1).
+            TypedRules.Check(parsed.Root);
+            return Parameters.Fit(parsed) ? translated : null;
         }
-        catch (FormatException)
+        catch (Exception e) when (e is FormatException or FormulaException)
         {
             return null;
+        }
+    }
+
+    /// <summary>
+    /// The formula of a name as Excel keeps it: a reference that names no sheet is one to the sheet the name is used on (!A1), and one that moves with the cell is told from A1.
+    /// Excel opens no workbook in which such a reference stands without its exclamation mark (measured).
+    /// </summary>
+    /// <param name="from">The cell the file tells the formula from.</param>
+    public static string Anywhere(string formula, CellRef from) =>
+        FormulaParser.TryParse(formula, from.Row, from.Column) is { } parsed ? FormulaWriter.Write(new Homeless().Rewrite(parsed), 0, 0) : formula;
+
+    /// <summary>Gives references without a sheet the prefix of the sheet a name is used on.</summary>
+    sealed class Homeless : NodeRewriter
+    {
+        static readonly SheetPrefix here = new("", null, null, null);
+
+        public ParsedFormula Rewrite(ParsedFormula formula) => new(Visit(formula.Root), formula.Trailing);
+
+        protected override Node Reference(RefNode node) => node.Sheet != null ? node : new RefNode
+        {
+            Sheet = here, Kind = node.Kind, Space = node.Space,
+            Row1 = node.Row1, Column1 = node.Column1, Row2 = node.Row2, Column2 = node.Column2,
+            RowAbsolute1 = node.RowAbsolute1, ColumnAbsolute1 = node.ColumnAbsolute1, RowAbsolute2 = node.RowAbsolute2, ColumnAbsolute2 = node.ColumnAbsolute2,
+        };
+    }
+
+    /// <summary>Looks at the names LET and LAMBDA give: each has the prefix files write before it, and none that must be given stands behind one that may be left out.</summary>
+    sealed class Parameters : NodeRewriter
+    {
+        bool fits = true;
+
+        public static bool Fit(ParsedFormula formula)
+        {
+            var looking = new Parameters();
+            looking.Visit(formula.Root);
+            return looking.fits;
+        }
+
+        protected override Node Reference(RefNode node) => node;
+
+        protected override Node Called(FunctionNode function)
+        {
+            var step = Calc.Functions.Plain(function.Name).ToUpperInvariant() switch { "LET" => 2, Lambda => 1, _ => 0 };
+            var optional = false;
+            for (var i = 0; step > 0 && i < function.Arguments.Length - 1; i += step)
+            {
+                var name = function.Arguments[i] is NameNode { Sheet: null } named ? named.Name : "";
+                var left = step == 1 && name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase);
+                fits &= left || !optional && name.StartsWith("_xlpm.", StringComparison.OrdinalIgnoreCase);
+                optional |= left;
+            }
+            return function;
         }
     }
 
     /// <summary>The most characters of a formula Excel keeps.</summary>
     const int MaxLength = 8192;
 
+    /// <summary>What stands for LAMBDA, and for a call of what it gives, among the functions' names.</summary>
+    const string Lambda = "LAMBDA";
+
+    /// <summary>The arguments that may be left out in OpenFormula but not in Excel's function, with what they are then, from which on (measured with LibreOffice 26.8).</summary>
+    static readonly Dictionary<string, (int Least, string[] Others)> Defaults = new(StringComparer.Ordinal)
+    {
+        ["IF"] = (1, ["TRUE"]),
+        ["ROUND"] = (1, ["0"]),
+        ["ROUNDUP"] = (1, ["0"]),
+        ["ROUNDDOWN"] = (1, ["0"]),
+        ["CHISQDIST"] = (2, ["TRUE"]),
+        ["FDIST"] = (3, ["TRUE"]),
+        ["GAMMADIST"] = (3, ["TRUE"]),
+        ["HYPGEOMDIST"] = (4, ["FALSE"]),
+        ["LOGINV"] = (1, ["0", "1"]),
+        ["LOGNORMDIST"] = (1, ["0", "1", "TRUE"]),
+        ["NORMDIST"] = (3, ["TRUE"]),
+        ["POISSON"] = (2, ["TRUE"]),
+    };
+
     /// <summary>The most functions one inside another Excel keeps.</summary>
     const int MaxNesting = 64;
 
     /// <summary>Reads an OpenFormula expression token by token and writes it in Excel's notation.</summary>
-    sealed class Translator(string text, IReadOnlyDictionary<string, string>? sheets, Func<string, string?>? labels)
+    sealed class Translator(string text, IReadOnlyDictionary<string, string>? sheets, Func<string, string?>? labels, Func<string, IEnumerable<string>, int>? files)
     {
         int at;
 
-        /// <summary>
-        /// The expressions of the open groups (parentheses, a function's arguments), innermost last, with whether a
-        /// union stands in them, whether they are a function's argument and whether that function is the implicit
-        /// intersection.
-        /// </summary>
-        readonly List<(StringBuilder Text, bool Union, bool Call, bool Single)> groups = [];
+        /// <summary>An open pair of parentheses.</summary>
+        /// <param name="call">Whether an argument of a function stands in it.</param>
+        /// <param name="single">Whether that function is the implicit intersection.</param>
+        sealed class Group(bool call = false, bool single = false)
+        {
+            public readonly StringBuilder Text = new();
+            public readonly bool Call = call, Single = single;
 
-        /// <summary>The functions whose arguments are open, innermost last: the function and the arguments begun.</summary>
-        readonly List<(Calc.Function? Function, int Arguments, bool Beta)> calls = [];
+            /// <summary>Whether a union stands in it.</summary>
+            public bool Union;
+
+            /// <summary>Where AND or OR stands between two operands, which LibreOffice takes before a parenthesis: (A1=1)AND(B1=2).</summary>
+            public List<(int At, string Function)>? Joints;
+        }
+
+        /// <summary>The expressions of the open groups (parentheses, a function's arguments), innermost last.</summary>
+        readonly List<Group> groups = [];
+
+        /// <summary>The functions whose arguments are open, innermost last: the function and the arguments begun, its name in OpenFormula.</summary>
+        readonly List<(Calc.Function? Function, int Arguments, bool Beta, string Name)> calls = [];
+
+        /// <summary>Where a function just ended whose result can be called: LAMBDA(…)(1;2).</summary>
+        (int Depth, int At) callable;
 
         /// <summary>The arguments of the open calls of BETADIST, whose last stands elsewhere in Excel's BETA.DIST.</summary>
         readonly Stack<List<string>> betas = [];
 
         public string Translate()
         {
-            groups.Add((new StringBuilder(), false, false, false));
+            groups.Add(new Group());
             while (at < text.Length)
             {
                 var c = text[at];
@@ -119,7 +210,14 @@ static class OdsFormulas
                         // More of them make a formula longer than Excel keeps one.
                         if (groups.Count > MaxLength / 2)
                             throw new FormatException("The formula's parentheses lie too deep within each other.");
-                        groups.Add((new StringBuilder(), false, false, false));
+                        if (callable == (groups.Count, Current.Length))
+                        {
+                            Current.Append('(');
+                            calls.Add((null, 1, false, Lambda));
+                            groups.Add(new Group(call: true));
+                        }
+                        else
+                            groups.Add(new Group());
                         break;
                     case ')':
                         at++;
@@ -131,7 +229,7 @@ static class OdsFormulas
                         break;
                     case '~':
                         at++;
-                        groups[^1] = groups[^1] with { Union = true };
+                        groups[^1].Union = true;
                         Current.Append(',');
                         break;
                     case '!':
@@ -169,8 +267,35 @@ static class OdsFormulas
         StringBuilder Current => groups[^1].Text;
 
         /// <summary>An argument or group's text: a union in parentheses of its own.</summary>
-        static string Finish((StringBuilder Text, bool Union, bool Call, bool Single) group) =>
-            group.Union ? "(" + group.Text + ")" : group.Text.ToString();
+        static string Finish(Group group) => group.Union ? "(" + Joined(group) + ")" : Joined(group);
+
+        /// <summary>A group's text; what AND and OR join are arguments of these functions. Both stand on one level, the first goes first: (a)OR(b)AND(c) is AND(OR(a,b),c) (measured).</summary>
+        static string Joined(Group group)
+        {
+            var text = group.Text.ToString();
+            if (group.Joints is not { } joints)
+                return text;
+            var (made, last) = (text[..joints[0].At].Trim(), "");
+            for (var i = 0; i < joints.Count; i++)
+            {
+                var (from, function) = joints[i];
+                var operand = text[from..(i + 1 < joints.Count ? joints[i + 1].At : text.Length)].Trim();
+                made = (function == last ? made[..^1] : function + "(" + made) + "," + operand + ")";
+                last = function;
+            }
+            return made;
+        }
+
+        /// <summary>Whether an operand ends right before this place: what follows it is an operator.</summary>
+        bool Ended()
+        {
+            var group = groups[^1];
+            var from = group.Joints is { } joints ? joints[^1].At : 0;
+            var last = group.Text.Length - 1;
+            while (last >= from && char.IsWhiteSpace(group.Text[last]))
+                last--;
+            return last >= from && group.Text[last] is not ('+' or '-' or '*' or '/' or '^' or '&' or '=' or '<' or '>' or ',' or ':');
+        }
 
         void Separate()
         {
@@ -184,7 +309,7 @@ static class OdsFormulas
                 betas.Peek().Add(Finish(argument));
             else
                 Current.Append(Finish(argument)).Append(',');
-            groups.Add((new StringBuilder(), false, true, false));
+            groups.Add(new Group(call: true));
         }
 
         void Close()
@@ -193,11 +318,13 @@ static class OdsFormulas
                 throw new FormatException("A parenthesis closes what was not opened.");
             var group = groups[^1];
             groups.RemoveAt(groups.Count - 1);
+            var closed = "";
             if (group.Call)
             {
                 // A function given fewer or more arguments than it takes is left out with its formula (measured: MIN(), ROUNDUP(-45.67)).
-                var (function, arguments, beta) = calls[^1];
+                var (function, arguments, beta, name) = calls[^1];
                 calls.RemoveAt(calls.Count - 1);
+                closed = name;
                 if (beta)
                 {
                     // Whether the distribution is cumulative comes after the bounds here, before them in Excel, which has to be told (measured).
@@ -213,6 +340,12 @@ static class OdsFormulas
                 }
                 if (arguments == 1 && string.IsNullOrWhiteSpace(group.Text.ToString()) && !group.Union)
                     arguments = 0;
+                if (Defaults.TryGetValue(name, out var defaults) && arguments >= defaults.Least && arguments < defaults.Least + defaults.Others.Length)
+                {
+                    foreach (var other in defaults.Others.Skip(arguments - defaults.Least))
+                        group.Text.Append(',').Append(other);
+                    arguments = defaults.Least + defaults.Others.Length;
+                }
                 if (function != null && (arguments < function.Least || arguments > function.Most))
                     throw new FormatException("A function with too few or too many arguments.");
             }
@@ -226,9 +359,11 @@ static class OdsFormulas
             {
                 // The last argument; the function's name and its parenthesis stand in the group below.
                 Current.Append(Finish(group)).Append(')');
+                if (closed == Lambda)
+                    callable = (groups.Count, Current.Length);
             }
             else
-                Current.Append('(').Append(group.Text).Append(')');
+                Current.Append('(').Append(Joined(group)).Append(')');
         }
 
         /// <summary>
@@ -341,6 +476,18 @@ static class OdsFormulas
                 return;
             }
             // One of another file ('file:///…'#$$Name) is none a workbook keeps.
+            if (end + 1 < text.Length && text[end + 1] == '#' && files != null)
+            {
+                var file = files(text[(start + 1)..end].Replace("''", "'", StringComparison.Ordinal), []);
+                at = end + 2;
+                while (at < text.Length && text[at] == '$')
+                    at++;
+                if (at >= text.Length || !(char.IsLetter(text[at]) || text[at] is '_' or '\\' || text[at] > 0x7F))
+                    throw new FormatException("A named expression without a name.");
+                Current.Append('[').Append(file).Append("]!");
+                Name();
+                return;
+            }
             if (end + 1 >= text.Length || text[end + 1] != '.')
                 throw new FormatException("A name of another file.");
             var sheet = text[(start + 1)..end].Replace("''", "'", StringComparison.Ordinal);
@@ -373,6 +520,11 @@ static class OdsFormulas
                 next++;
             if (next < text.Length && text[next] == '(')
             {
+                if (name.ToUpperInvariant() is "AND" or "OR" && Ended())
+                {
+                    (groups[^1].Joints ??= []).Add((Current.Length, name.ToUpperInvariant()));
+                    return;
+                }
                 at = next + 1;
                 var function = FunctionName(name);
                 if (calls.Count >= MaxNesting)
@@ -380,17 +532,18 @@ static class OdsFormulas
                 var beta = name.Equals("BETADIST", StringComparison.OrdinalIgnoreCase);
                 if (beta)
                     betas.Push([]);
-                calls.Add((Calc.Functions.Find(function), 1, beta));
+                calls.Add((Calc.Functions.Find(function), 1, beta, function.EndsWith(".LAMBDA", StringComparison.Ordinal) ? Lambda : name.ToUpperInvariant()));
                 if (function == "_xlfn.SINGLE")
                 {
-                    groups.Add((new StringBuilder(), false, true, true));
+                    groups.Add(new Group(call: true, single: true));
                     return;
                 }
                 Current.Append(function).Append('(');
-                groups.Add((new StringBuilder(), false, true, false));
+                groups.Add(new Group(call: true));
                 return;
             }
-            Current.Append(name);
+            // A name that reads as a cell, a row or a column has a prefix in the file (but for those LET and LAMBDA give, which have one of their own).
+            Current.Append(FormulaParser.IsLogical(name) || calls.Exists(c => c.Name is "LET" or Lambda) ? name : FormulaParser.Filed(name));
         }
 
         /// <summary>
@@ -413,8 +566,18 @@ static class OdsFormulas
             at++;
             if (OdsReferences.ToExcel(inner, sheets) is { } reference)
                 return reference;
-            // Where a cell stood that is gone ([.#REF!], [Sheet1.#REF!]) stands the error; a reference that is nothing but
-            // the error Excel does not read: the formula is left out (measured: [#REF!]).
+            // Cells of another file: ['file:///C:/a.ods'#$Sheet1.A1].
+            if (inner.StartsWith('\'') && inner.IndexOf("'#", StringComparison.Ordinal) is > 0 and var mark && files != null)
+            {
+                if (OdsReferences.ToExcel(inner[(mark + 2)..]) is not { } cells)
+                    return "#REF!";
+                var number = files(inner[1..mark].Replace("''", "'", StringComparison.Ordinal), OdsReferences.SheetsOf(inner[(mark + 2)..]));
+                return cells.StartsWith('\'') ? $"'[{number}]{cells[1..]}" : $"[{number}]{cells}";
+            }
+            // Where a cell stood that is gone ([.#REF!], [Sheet1.#REF!]) stands the error. A reference that is nothing but the error Excel
+            // does not read, and leaves the formula out (measured: [#REF!]); LibreOffice writes every reference that is gone so.
+            if (inner == "#REF!")
+                return inner;
             if (inner.IndexOf(".#REF!", StringComparison.Ordinal) is >= 0 and var dot && !inner.Contains("'#", StringComparison.Ordinal))
                 return dot == 0 ? "#REF!" : OdsReferences.ToExcel(inner[..dot] + ".A1", sheets) is { } cell ? cell[..^2] + "#REF!" : "#REF!";
             throw new FormatException("A lost reference.");
@@ -542,7 +705,7 @@ static class OdsReferences
     public static string? ToExcel(string reference, IReadOnlyDictionary<string, string>? sheets = null)
     {
         var text = reference.Trim();
-        // A reference into another file: 'file:///…/name.ods'#$Sheet1.A1 (not followed: Excel keeps none of them, as here).
+        // A reference into another file: 'file:///…/name.ods'#$Sheet1.A1.
         if (text.StartsWith('\'') && text.IndexOf("'#", StringComparison.Ordinal) is > 0)
             return null;
         var parts = Split(text);
@@ -554,13 +717,17 @@ static class OdsReferences
             var (sheet, cell) = parts[0];
             if (cell == null || !CellRef.TryParse(cell.Replace("$", "", StringComparison.Ordinal), out _))
                 return null;
-            return Prefix(Named(sheet)) + cell;
+            // Of a sheet that is gone Excel's files name no cells: it opens none that does (measured).
+            return Lost(sheet) ? "#REF!" : Prefix(Named(sheet)) + cell;
         }
         string? Named(string? sheet) => sheet == null ? null : sheets?.GetValueOrDefault(Plain(sheet)) ?? sheet;
+        bool Lost(string? sheet) => sheet != null && Plain(sheet) == "#REF!";
         var (sheet1, first) = (Named(parts[0].Sheet), parts[0].Cell);
         var (sheet2, second) = (Named(parts[1].Sheet), parts[1].Cell);
         if (first == null || second == null)
             return null;
+        if (Lost(sheet1) || Lost(sheet2))
+            return "#REF!";
         // A range of whole columns or rows as Excel writes it: A$1:A$1048576 is A:A, $A1:$XFD1 is 1:1 (measured).
         if (Whole(first, second) is { } whole)
         {
@@ -572,6 +739,9 @@ static class OdsReferences
             return Prefix(Plain(sheet1) + ":" + Plain(sheet2), joined: true) + (first == second && CellRef.TryParse(first.Replace("$", "", StringComparison.Ordinal), out _) ? first : first + ":" + second);
         return Prefix(sheet1) + first + ":" + second;
     }
+
+    /// <summary>The names of the sheets a reference says.</summary>
+    public static IEnumerable<string> SheetsOf(string reference) => (Split(reference.Trim()) ?? []).Where(p => p.Sheet != null).Select(p => Plain(p.Sheet!));
 
     /// <summary>The columns or rows a range of cells covers from end to end of the grid; null for another range.</summary>
     static (string First, string Second)? Whole(string first, string second)
@@ -607,8 +777,7 @@ static class OdsReferences
                 return "'" + parts[0].Replace("'", "''") + ":" + parts[1].Replace("'", "''") + "'!";
             return first + ":" + second + "!";
         }
-        var name = Plain(sheet);
-        return name == "#REF!" ? "#REF!" : Culture.EnUS.SheetName(name) + "!";
+        return Culture.EnUS.SheetName(Plain(sheet)) + "!";
     }
 
     /// <summary>The parts of a reference around its colon: each a sheet (with its dollar sign, unquoted) and a cell, column or row.</summary>

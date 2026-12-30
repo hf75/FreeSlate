@@ -60,6 +60,51 @@ static class OdfPixels
         return Png.Encode(width, height, pixels);
     }
 
+    /// <summary>
+    /// A picture turned about its middle, as far as it shows in a level box: for programs that turn no picture with the shape it fills. It has
+    /// as many dots as the picture itself, but no fewer than show its edges well and no more than Office keeps for what a page shows, 220 an inch.
+    /// </summary>
+    /// <param name="width">How large the picture is shown, in points.</param>
+    /// <param name="turn">How far it is turned, clockwise in degrees.</param>
+    /// <param name="box">The box, in points from the middle of the picture. What lies beside the picture there has the color of its edge.</param>
+    /// <param name="tiled">Whether the picture is laid side by side instead.</param>
+    public static byte[]? Turned(byte[] picture, double width, double height, double turn, (double X, double Y, double W, double H) box, bool tiled = false)
+    {
+        if (PicturePixels.Decode(picture) is not var (wide, high, pixels) || wide <= 0 || high <= 0 || width <= 0 || height <= 0)
+            return null;
+        var (sin, cos) = Math.SinCos(turn * Math.PI / 180);
+        const double Least = 144 / 72.0, Most = 220 / 72.0;
+        var (across, down) = (Math.Clamp(Math.Abs(cos) * wide / width + Math.Abs(sin) * high / height, Least, Most), Math.Clamp(Math.Abs(cos) * high / height + Math.Abs(sin) * wide / width, Least, Most));
+        var (w, h) = (Math.Max(1, (int)Math.Round(box.W * across)), Math.Max(1, (int)Math.Round(box.H * down)));
+        if ((long)w * h > 40_000_000)
+            return null;
+        var all = new byte[w * h * 4];
+        for (var y = 0; y < h; y++)
+        {
+            for (var x = 0; x < w; x++)
+            {
+                var (px, py) = (box.X + (x + 0.5) * box.W / w, box.Y + (y + 0.5) * box.H / h);
+                var (u, v) = (((px * cos + py * sin) / width + 0.5) * wide - 0.5, ((py * cos - px * sin) / height + 0.5) * high - 0.5);
+                (u, v) = tiled ? ((u % wide + wide) % wide, (v % high + high) % high) : (Math.Clamp(u, 0, wide - 1), Math.Clamp(v, 0, high - 1));
+                var (left, top) = (Math.Min((int)u, wide - 1), Math.Min((int)v, high - 1));
+                var (right, bottom) = tiled ? ((left + 1) % wide, (top + 1) % high) : (Math.Min(left + 1, wide - 1), Math.Min(top + 1, high - 1));
+                var (fx, fy) = (u - left, v - top);
+                var at = (y * w + x) * 4;
+                double alpha = 0, red = 0, green = 0, blue = 0;
+                foreach (var (column, row, share) in (ReadOnlySpan<(int, int, double)>)[(left, top, (1 - fx) * (1 - fy)), (right, top, fx * (1 - fy)), (left, bottom, (1 - fx) * fy), (right, bottom, fx * fy)])
+                {
+                    var from = (row * wide + column) * 4;
+                    var weight = share * pixels[from + 3];
+                    (alpha, red, green, blue) = (alpha + weight, red + weight * pixels[from], green + weight * pixels[from + 1], blue + weight * pixels[from + 2]);
+                }
+                if (alpha <= 0)
+                    continue;
+                (all[at], all[at + 1], all[at + 2], all[at + 3]) = ((byte)Math.Round(red / alpha), (byte)Math.Round(green / alpha), (byte)Math.Round(blue / alpha), (byte)Math.Round(Math.Min(alpha, 255)));
+            }
+        }
+        return Png.Encode(w, h, all);
+    }
+
     /// <summary>Two or four copies of a picture side by side, each the mirror of its neighbour, as tiles flipped across or down repeat.</summary>
     public static byte[]? Flipped(byte[] picture, bool across, bool down)
     {

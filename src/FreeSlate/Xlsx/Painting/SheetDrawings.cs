@@ -17,7 +17,7 @@ namespace FreeSlate.Xlsx.Painting;
 /// A hidden object is left out, on paper also one that does not print with the sheet (fPrintsWithSheet), as Excel leaves
 /// them out of what prints (tests/corpus/xlsx/print/d-extent).
 /// </summary>
-sealed class SheetDrawings
+sealed partial class SheetDrawings
 {
     static readonly XNamespace Xdr = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
 
@@ -96,6 +96,7 @@ sealed class SheetDrawings
     readonly string part;
     (SvgPaint Paint, SlideRenderer Renderer)? renderer;
     PresentationContext? presentation;
+    SlideContext? context;
 
     /// <summary>The chart parts given the values of their cells for the renderer's context (see ChartValues).</summary>
     readonly HashSet<string> live = new(StringComparer.OrdinalIgnoreCase);
@@ -140,6 +141,28 @@ sealed class SheetDrawings
     public static XElement Rectangle(XElement fill, XElement line, XElement? geometry = null) => new(Xdr + "sp",
         new XElement(Xdr + "nvSpPr", new XElement(Xdr + "cNvPr", new XAttribute("id", 1), new XAttribute("name", "")), new XElement(Xdr + "cNvSpPr")),
         new XElement(Xdr + "spPr", geometry ?? new XElement(Ns.A + "prstGeom", new XAttribute("prst", "rect"), new XElement(Ns.A + "avLst")), fill, line));
+
+    /// <summary>A line from point to point of its box, in EMU, or the area it goes round, for <see cref="Render"/>.</summary>
+    public static XElement Way(IReadOnlyCollection<(long X, long Y)> points, XElement? line, XElement? fill = null)
+    {
+        XElement Point((long X, long Y) at) => new(Ns.A + "pt", new XAttribute("x", at.X), new XAttribute("y", at.Y));
+        return Rectangle(fill != null ? new XElement(fill) : new XElement(Ns.A + "noFill"), line != null ? new XElement(line) : new XElement(Ns.A + "ln", new XElement(Ns.A + "noFill")),
+            new XElement(Ns.A + "custGeom", new XElement(Ns.A + "avLst"), new XElement(Ns.A + "pathLst",
+                new XElement(Ns.A + "path", new XAttribute("w", Math.Max(1, points.Max(p => p.X))), new XAttribute("h", Math.Max(1, points.Max(p => p.Y))), fill == null ? new XAttribute("fill", "none") : null,
+                    points.Select((p, i) => new XElement(Ns.A + (i == 0 ? "moveTo" : "lnTo"), Point(p))), fill != null ? new XElement(Ns.A + "close") : null))));
+    }
+
+    /// <summary>How high a box of that size has to be for the text in it, in points; null for one that does not grow with its text.</summary>
+    public double? Needed(XElement box, double width, double height)
+    {
+        const uint Asked = 1;
+        var shape = AsSlide(box, 0, 0, width, height);
+        shape.Descendants(Ns.P + "cNvPr").First().SetAttributeValue("id", Asked);
+        Renderer(new SvgPaint());
+        var asks = new SlideRenderer(context!, new SvgPaint()) { Refitting = new HashSet<uint> { Asked } };
+        asks.RenderItems(shape, part);
+        return asks.Fitted.GetValueOrDefault(Asked)?.Height;
+    }
 
     /// <summary>A sheet's drawing, or null for a sheet without one or without an object that prints.</summary>
     public static SheetDrawings? Read(SheetDevice device)
@@ -571,7 +594,7 @@ sealed class SheetDrawings
             ["accent5"] = "accent5", ["accent6"] = "accent6", ["hlink"] = "hlink", ["folHlink"] = "folHlink",
         };
         // A sheet without a drawing may still have objects in its VML, whose pictures name their part themselves.
-        var drawn = new SlideRenderer(new SlideContext(presentation, part.Length > 0 || workbookPart == null ? part : workbookPart, theme, colors), paint);
+        var drawn = new SlideRenderer(context = new SlideContext(presentation, part.Length > 0 || workbookPart == null ? part : workbookPart, theme, colors), paint);
         renderer = (paint, drawn);
         return drawn;
     }

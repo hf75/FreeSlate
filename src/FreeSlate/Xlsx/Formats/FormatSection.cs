@@ -174,6 +174,9 @@ sealed class FormatSection
     /// <summary>The language of a tag that names no currency beside it, which is that of the whole section to other programs than Excel.</summary>
     public int OwnLanguage;
 
+    /// <summary>How many tags of a currency or a language ([$€], [$-409]) the section has: Excel takes one, and opens no workbook with a second one (measured); other programs write several.</summary>
+    public int Tags;
+
     /// <summary>
     /// The calendar and the digits the tag names besides ([$-107041E]: 7 counts the years of Buddha; [$-D000000]: D writes
     /// Thai digits); 0 for none. The highest bit of the calendar's byte does nothing (measured).

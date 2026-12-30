@@ -118,7 +118,7 @@ public sealed partial class Workbook : IDisposable
     }
 
     /// <summary>Writes the workbook's file, in Office Open XML and of the kind the workbook is of, to a stream.</summary>
-    public void Save(Stream output) => Package.Save(output, PackageSignatures.Settled(Package, WithHistory(SavedParts())));
+    public void Save(Stream output) => Package.Save(output, PackageSignatures.Settled(Package, LostSheets.Bare(Package.Changes.Replaced, WithHistory(SavedParts()))));
 
     /// <summary>The parts that differ from those of the package the workbook was opened from, those that go as null.</summary>
     /// <param name="macros">Whether the file is to hold the macros, where there are any.</param>
@@ -173,8 +173,11 @@ public sealed partial class Workbook : IDisposable
         metadata?.Begin();
         if (New)
             sheets.ForEach(s => s.Load());
-        foreach (var sheet in sheets.Where(s => s.Changed && s.Part != null || SheetWriter.SaysNothingOfColumns(s)))
+        foreach (var sheet in sheets.Where(s => (s.Changed || s.Crossed) && s.Part != null || SheetWriter.SaysNothingOfColumns(s)))
+        {
+            sheet.Load();
             parts[sheet.Part!] = SheetWriter.Write(sheet, Strings);
+        }
         if (strings is { Changed: true })
         {
             var name = StringsPart;

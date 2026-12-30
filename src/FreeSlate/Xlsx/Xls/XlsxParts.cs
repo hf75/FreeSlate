@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using FreeSlate.Vba;
+using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate.Xlsx.Xls;
@@ -291,7 +292,7 @@ sealed partial class XlsxParts
             var formula = decoder.Text(name.Formula, FormulaPlace.Name, Math.Max(sheet, 0), 0, 0) ?? "#N/A";
             if (decoder.CallsMacro && !book.Sheets.Any(s => s.Type == 1 || s.Substream == 0x40))
                 continue;
-            var item = new StringBuilder("<definedName name=\"").Append(XmlOut.Escape(XString.Encode(name.Name), attribute: true)).Append('"');
+            var item = new StringBuilder("<definedName name=\"").Append(XmlOut.Escape(XString.Encode(FormulaParser.Filed(name.Name)), attribute: true)).Append('"');
             if (name.Comment is { Length: > 0 })
                 item.Append(" comment=\"").Append(XmlOut.Escape(name.Comment, attribute: true)).Append('"');
             if (sheet >= 0)
@@ -1371,8 +1372,9 @@ sealed partial class XlsxParts
                     var text = literal ? owner.ListText(validation.Formula1, out listed) : owner.decoder.Text(validation.Formula1, FormulaPlace.Range, index, originRow, originColumn);
                     if (listed != null)
                     {
-                        markup.Raw("<mc:AlternateContent xmlns:x12ac=\"http://schemas.microsoft.com/office/spreadsheetml/2011/1/ac\" xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"><mc:Choice Requires=\"x12ac\"><x12ac:list>")
-                            .Text(listed).Raw("</x12ac:list></mc:Choice><mc:Fallback><formula1>").Text(text!).Raw("</formula1></mc:Fallback></mc:AlternateContent>");
+                        var (prefix, space) = DataValidation.ListSpace(listed);
+                        markup.Raw($"<mc:AlternateContent xmlns:{prefix}=\"{space}\" xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"><mc:Choice Requires=\"{prefix}\"><{prefix}:list>")
+                            .Text(listed).Raw($"</{prefix}:list></mc:Choice><mc:Fallback><formula1>").Text(text!).Raw("</formula1></mc:Fallback></mc:AlternateContent>");
                     }
                     else if (text != null)
                         markup.Raw("<formula1>").Text(text).Raw("</formula1>");

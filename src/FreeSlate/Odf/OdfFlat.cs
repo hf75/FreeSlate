@@ -90,6 +90,7 @@ static class OdfFlat
         }
         if (root?.Name != OdfNs.Office + "document")
             throw new InvalidDataException("The file is no OpenDocument file: it holds no document.");
+        Inward(root);
         static string Named(XElement document) => OdfPackageWriter.For((string?)document.Attribute(OdfNs.Office + "version"));
         var writer = new OdfPackageWriter((string?)root.Attribute(OdfNs.Office + "mimetype") ?? "") { Named = Named(root) };
         var (pictures, objects) = (0, 0);
@@ -147,6 +148,24 @@ static class OdfFlat
         }
     }
 
+    /// <summary>
+    /// Has the relative addresses in a flat document count from within a package, as all that read them take them: there one step up leads out of the package,
+    /// and another one out of each object. In a flat document they count from the file itself, also in the objects within it.
+    /// </summary>
+    public static XElement Inward(XElement root)
+    {
+        foreach (var element in root.Descendants())
+        {
+            if (element.Attribute(OdfNs.XLink + "href") is { } href && Relative(href.Value))
+                href.Value = string.Concat(Enumerable.Repeat("../", element.Ancestors(OdfNs.Office + "document").Count())) + href.Value;
+        }
+        return root;
+    }
+
+    /// <summary>Whether an address leads to another file from where this one lies: no scheme, no root, no place, nothing of the package.</summary>
+    static bool Relative(string href) => href.Length > 0 && href[0] is not ('#' or '/') && href is not ("." or "..") && !href.StartsWith("./", StringComparison.Ordinal)
+        && !href.AsSpan(0, href.IndexOf('/') is >= 0 and var end ? end : href.Length).Contains(':');
+
     /// <summary>Whether an element may have what it names within it.</summary>
     static bool Holding(XElement e) => e.Name.Namespace == OdfNs.Draw && e.Name.LocalName is "image" or "object-ole" or "fill-image" || e.Name == OdfNs.Style + "background-image" || e.Name == OdfNs.Text + "list-level-style-image";
 
@@ -164,7 +183,12 @@ static class OdfFlat
                 continue;
             var within = element.Name.Namespace == OdfNs.Draw && element.Name.LocalName is "object" or "object-ole" && package.Exists(name.TrimEnd('/') + "/content.xml");
             if (!within && (!package.Exists(name) || !Holding(element)))
+            {
+                var steps = string.Concat(Enumerable.Repeat("../", folder.Count(c => c == '/') + 1));
+                if (href.Value.StartsWith(steps, StringComparison.Ordinal) && Relative(href.Value))
+                    href.Value = href.Value[steps.Length..];
                 continue;
+            }
             element.Attributes().Where(a => a.Name.Namespace == OdfNs.XLink).Remove();
             element.AddFirst(within ? Document(package, name.TrimEnd('/') + "/") : new XElement(OdfNs.Office + "binary-data", Convert.ToBase64String(package.Read(name))));
         }

@@ -471,12 +471,47 @@ public sealed partial class OdsCarriedSteps
         }
         foreach (var (generator, wanted) in new[]
         {
-            ("LibreOffice/26.8.0.1$Windows", "729FCF 3465A4"), ("LibreOffice/4.2.0.4$Windows", "729FCF 3465A4"), ("LibreOffice/4.1.0.1$Windows", "99CCFF 000000"), ("LibreOffice/3.3$Unix", "99CCFF 000000"),
-            ("OpenOffice.org/3.2$Win32", "99CCFF 000000"), ("StarOffice/8$Win32", "99CCFF 000000"), ("OpenOffice/4.1.7$Win32", "CFE7F5 808080"), ("Something/1.0", "729FCF 3465A4"),
+            ("LibreOffice/26.8.0.1$Windows", "729FCF 3465A4"), ("LibreOffice/4.2.0.4$Windows", "729FCF 3465A4"), ("LibreOffice/4.1.0.1$Windows LibreOffice_project/1b3956717a60d6ac35b133d7b0a0f5eb55e9155", "99CCFF 000000"), ("LibreOffice/3.3$Unix LibreOffice_project/330m19$Build-8", "99CCFF 000000"), ("LibreOffice/4.1.0.1$Windows", "729FCF 3465A4"),
+            ("OpenOffice.org/3.2$Win32 OpenOffice.org_project/320m12$Build-9483", "99CCFF 000000"), ("StarOffice/8$Win32 OpenOffice.org_project/680m93$Build-8897", "99CCFF 000000"), ("OpenOffice/4.1.7$Win32 OpenOffice.org_project/417m1$Build-9800", "CFE7F5 808080"), ("Something/1.0", "729FCF 3465A4"),
         })
         {
             Is($"colors that {generator} leaves out", wanted, Colors(Book(Row(Number(1)), Look, Default, generator: generator, columns: Shape + Columns(1, "Default"))));
             Is($"colors where {generator} has no default style", "729FCF 3465A4", Colors(Book(Row(Number(1)), Look, generator: generator, columns: Shape + Columns(1, "Default"))));
+        }
+    }
+
+    /// <summary>
+    /// The room of headers and footers. LibreOffice makes the lowest as high as a line and begins the cells below it, so one without words that has less room is
+    /// not said; where it would stand is said in the engine's own word.
+    /// </summary>
+    void Banded()
+    {
+        static string Said(byte[] file)
+        {
+            var styles = Part(file, "styles.xml").Descendants().ToList();
+            var page = styles.First(e => e.Name.LocalName == "page-layout-properties");
+            string Band(string side, string name) => $"{Of(page, "margin-" + side)} {styles.First(e => e.Name.LocalName == name + "-style").Descendants().Select(e => Of(e, "min-height")).FirstOrDefault() ?? "-"} "
+                + $"{Of(page, name) ?? "-"} {Of(styles.First(e => e.Name.LocalName == name), "display") ?? "shown"} {styles.Count(e => e.Name.LocalName.StartsWith(name + "-", StringComparison.Ordinal) && !e.Name.LocalName.EndsWith("-style", StringComparison.Ordinal) && e.Name.LocalName != "header-footer-properties")}";
+            return $"{Band("top", "header")}, {Band("bottom", "footer")}";
+        }
+        foreach (var (what, words, margins, wanted) in new[]
+        {
+            ("the usual room for a header and a footer", "", new PageMargins(0.7, 0.7, 0.75, 0.75, 0.3, 0.3), "0.3in 0.45in - shown 2, 0.3in 0.45in - shown 2"),
+            ("no room for a header", "", new PageMargins(1, 1, 1, 1, 1, 0.5), "1in - 1in false 0, 0.5in 0.5in - shown 2"),
+            ("less than a line for both", "", new PageMargins(1, 1, 1, 1, 0.9, 0.95), "1in - 0.9in false 0, 1in - 0.95in false 0"),
+            ("less than a line for words", "Head", new PageMargins(1, 1, 1, 1, 0.9, 0.95), "0.9in 0.1in - shown 2, 1in - 0.95in false 0"),
+            ("a header that would stand below the first cell", "", new PageMargins(1, 1, 1, 1, 1.2, 0.3), "1in - 1.2in false 0, 0.3in 0.7in - shown 2"),
+        })
+        {
+            using var book = Workbook.Create("S");
+            var sheet = book.Sheets[0];
+            sheet["A1"] = 1;
+            sheet.PageSetup = sheet.PageSetup with { Margins = margins, Header = new PageText(Center: words) };
+            var file = book.ToOds();
+            Is(what, wanted, Said(file));
+            using var again = Workbook.Open(file);
+            static string Shown(PageMargins m) => string.Create(CultureInfo.InvariantCulture, $"{m.Left:0.##} {m.Right:0.##} {m.Top:0.##} {m.Bottom:0.##} {m.Header:0.##} {m.Footer:0.##}");
+            Is(what + ", read again", Shown(margins) + words, Shown(again.Sheets[0].PageSetup.Margins) + again.Sheets[0].PageSetup.Header?.Center);
         }
     }
 

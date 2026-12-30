@@ -28,7 +28,11 @@ sealed partial class SheetNotes
     /// <param name="Fitted">Whether the box is as large as its text rather than as its anchor says; its lines do not wrap then.</param>
     /// <param name="Plain">Whether some of the text says nothing of its font: the blanks its lines break after take room then (measured).</param>
     /// <param name="Prints">Whether it is printed where the sheet shows it.</param>
-    public sealed record Box(CellRef Cell, SheetDrawings.Anchor Anchor, bool Shown, List<RichTextRun> Runs, HorizontalAlignment Horizontal, VerticalAlignment Vertical, int Turn, bool Fitted, bool Plain, Look Look, bool Prints = true);
+    public sealed record Box(CellRef Cell, SheetDrawings.Anchor Anchor, bool Shown, List<RichTextRun> Runs, HorizontalAlignment Horizontal, VerticalAlignment Vertical, int Turn, bool Fitted, bool Plain, Look Look, bool Prints = true)
+    {
+        /// <summary>How it looks on paper in the program that wrote the file; null for one of Excel's or this engine's, and for one that has changed.</summary>
+        public Printing.SaidNote? Said { get; init; }
+    }
 
     /// <summary>How a box looks.</summary>
     /// <param name="Fill">Its color; null for a box that is not filled.</param>
@@ -73,15 +77,33 @@ sealed partial class SheetNotes
         var types = LegacyDrawing.Of(sheet);
         var read = new SheetNotes(SheetDrawings.Of(sheet, notes[0].Part));
         var font = sheet.Workbook.Styles.DefaultFont;
+        var said = sheet.Workbook.Said is { Notes.Count: > 0 } sizes ? sizes.Notes : null;
         var order = new List<(string? At, Box Box)>();
         foreach (var note in notes)
         {
             if (Parse(note.Shape) is { } shape && BoxOf(note, shape, types?.TypeOf(shape), font) is { } box)
-                order.Add((Style(shape, "z-index"), box));
+                order.Add((Style(shape, "z-index"), box with { Said = said?.GetValueOrDefault((sheet, State(note))) }));
         }
         read.Boxes.AddRange(LegacyDrawing.InOrder(order, b => b.At).Select(b => b.Box));
         return read.Boxes.Count > 0 ? read : null;
     }
+
+    /// <summary>What a workbook keeps of a note: its text and its box, whose place counts from its cell.</summary>
+    internal static string State(CommentEdits.Note note)
+    {
+        var place = AnchorOf().Replace(note.Shape, m => string.Join(',', m.Groups[1].Value.Split(',').Select((text, i) =>
+            int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n - (i % 4 == 0 ? note.Cell.Column : i % 4 == 2 ? note.Cell.Row : 0) : 0)));
+        return CellOf().Replace(place, "") + string.Concat(note.Comment.Nodes().Select(n => n.ToString(SaveOptions.DisableFormatting)));
+    }
+
+    [GeneratedRegex("<x:Anchor>([^<]*)</x:Anchor>", RegexOptions.IgnoreCase)]
+    private static partial Regex AnchorOf();
+
+    [GeneratedRegex("<x:(Row|Column)>[^<]*</x:(Row|Column)>", RegexOptions.IgnoreCase)]
+    private static partial Regex CellOf();
+
+    /// <summary>What draws the boxes that are more than rectangles.</summary>
+    public SheetDrawings? Drawn => special;
 
     static readonly XNamespace V = "urn:schemas-microsoft-com:vml", O = "urn:schemas-microsoft-com:office:office", X = "urn:schemas-microsoft-com:office:excel";
     static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main", R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";

@@ -136,7 +136,9 @@ sealed partial class SheetPrint : SheetDevice
     /// The boxes of the notes that print where the sheet shows them: none in a workbook that shows none. A draft leaves them out as it
     /// does the objects of the sheet, but has the pages for both (n-notes given that option).
     /// </summary>
-    public IEnumerable<SheetNotes.Box> PrintedBoxes =>
+    public IEnumerable<SheetNotes.Box> PrintedBoxes => ShownBoxes.Where(b => !AsSaid || b.Said == null);
+
+    IEnumerable<SheetNotes.Box> ShownBoxes =>
         Settings.Notes == PrintedNotes.AsDisplayed && Sheet.Workbook.ObjectDisplay != ObjectDisplay.None && Boxes is { } boxes ? boxes.Boxes.Where(b => b is { Shown: true, Prints: true }) : [];
 
     /// <summary>A column's width in printer pixels at a percentage.</summary>
@@ -459,7 +461,7 @@ sealed partial class SheetPrint : SheetDevice
         var widths = Widths(PrintMetrics.FamilyOf(font, styles), font.Family, PrintMetrics.PrinterSize(font.Size), font.Bold, font.Italic);
         var text = Sheet.Text(r, column, 100);
         double Of(string line) => widths is SaidWidths exact && MissingGlyphs.None(line) ? exact.Exact(line) * font.Size * Paper.Dpi / 72 / exact.Size : WidthOf(line, font, widths);
-        var width = (BreaksLines(Sheet.Workbook, alignment, text) ? text.Split('\n').Max(Of) : Of(text)) + widths.Lean;
+        var width = (BreaksLines(Sheet.Workbook, alignment, text) ? text.Split('\n').Max(line => TextLines.Width(line, Of, SaidSizes.Stops * Paper.Dpi / 72)) : Of(text)) + widths.Lean;
         var edge = Column100(column);
         if (AsSaid)
             return Flows(width, font.Size, said!.RoomAt(Sheet, r, column).Room, column, alignment.Horizontal == HorizontalAlignment.Center);
@@ -475,13 +477,13 @@ sealed partial class SheetPrint : SheetDevice
     }
 
     /// <summary>The objects that take their place on the pages.</summary>
-    IEnumerable<SheetDrawings.Anchor> Placed => (Drawings?.Anchors ?? []).Concat(Drawings?.Unseen ?? []).Concat(PrintedBoxes.Select(b => b.Anchor));
+    IEnumerable<SheetDrawings.Anchor> Placed => (Drawings?.Anchors ?? []).Concat(Drawings?.Unseen ?? []).Concat(PrintedBoxes.Select(b => b.Anchor)).Concat(SaidNotes).Concat(Marked);
 
     /// <summary>Whether a page shows anything of the sheet: a cell that holds or shows something, a text that flows into it, an object, a sparkline.</summary>
     bool Shows(PrintPage page)
     {
         var range = new RangeRef(page.Rows.First, page.Columns.First, page.Rows.Last, page.Columns.Last);
-        if (Placed.Any(a => range.Intersects(new RangeRef(a.Row, a.Column, a.ToRow, a.ToColumn)))
+        if (Placed.Any(a => range.Intersects(AsSaid ? new RangeRef(a.Row, a.Column, a.ToRow, a.ToColumn) : Under(a)))
             || (Sparklines?.Cells ?? []).Any(c => range.Contains(c.Row, c.Column)) || Sheet.MergedRanges.Any(m => range.Intersects(m)))
             return true;
         var styles = Sheet.Workbook.Styles;
@@ -528,10 +530,20 @@ sealed partial class SheetPrint : SheetDevice
             while (x + wide > edge && column + 1 < Grid.Columns);
             return column;
         }
-        var end = SheetPainter.SlantedEnd(new TextSpan(Sheet.Text(row, column, 100), widths, widths.Lean), alignment, wraps, Line100(font), edge, Row100(row), PaddingOf(widths), TurnedIndentStep);
+        var end = SheetPainter.SlantedEnd(new TextSpan(Sheet.Text(row, column, 100), widths, widths.Lean), alignment, wraps, Edged(row, column, format), Line100(font), edge, Row100(row), PaddingOf(widths), TurnedIndentStep);
         while (end > edge && column + 1 < Grid.Columns)
             edge += Column100(++column);
         return column;
+    }
+
+    /// <summary>Whether a cell has a line at one of its edges, its own or that of the cell beside it.</summary>
+    bool Edged(int row, int column, CellFormat format)
+    {
+        static bool Is(BorderEdge? line) => line is { Style: not BorderStyle.None };
+        var border = format.Border;
+        return Is(border.Left) || Is(border.Right) || Is(border.Top) || Is(border.Bottom)
+            || column > 0 && Is(Style(row, column - 1).Border.Right) || column + 1 < Grid.Columns && Is(Style(row, column + 1).Border.Left)
+            || row > 0 && Is(Style(row - 1, column).Border.Bottom) || row + 1 < Grid.Rows && Is(Style(row + 1, column).Border.Top);
     }
 
     /// <summary>The printer pixels the characters of a text take at 100 percent, those its font lacks in the fonts that have them.</summary>

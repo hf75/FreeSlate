@@ -31,6 +31,12 @@ public sealed partial class OdsPageSteps : SmallSteps
         Drawings();
         LetterColors();
         Beyond();
+        Paper();
+        Wrapped();
+        Conditioned();
+        Substituted();
+        Noted();
+        Traced();
         Axes();
     }
 
@@ -74,7 +80,7 @@ public sealed partial class OdsPageSteps : SmallSteps
         $"<t:table-cell{(look == null ? "" : $" t:style-name=\"{look}\"")} o:value-type=\"float\" o:value=\"{value.ToString("R", CultureInfo.InvariantCulture)}\"/>";
 
     /// <summary>The texts of a page with the places their first letters have on it, but for those of which what they are cut to shows nothing.</summary>
-    static IEnumerable<(string Text, double X, double Y)> Texts(List<SceneItem> items, Matrix? turned = null, ClipItem? cut = null) => items.SelectMany(item =>
+    internal static IEnumerable<(string Text, double X, double Y)> Texts(List<SceneItem> items, Matrix? turned = null, ClipItem? cut = null) => items.SelectMany(item =>
     {
         if (item is SvgTextItem written)
             return written.Text.Trim() is { Length: > 0 } words && (turned ?? Matrix.Identity).Map((written.Positions[written.Text.Length - written.Text.TrimStart().Length], written.Y)) is var at ? [(words, at.X * 0.75, at.Y * 0.75)] : [];
@@ -106,13 +112,8 @@ public sealed partial class OdsPageSteps : SmallSteps
     /// <param name="ends">Whether only the first and the last text of each page are looked at.</param>
     void Prints(string what, byte[] file, string wanted, bool ends = false)
     {
-        if (Environment.GetEnvironmentVariable("FREESLATE_PLACES") is { Length: > 0 } folder)
-        {
-            var path = Path.Combine(folder, $"page{++number:000}.fods");
-            System.IO.File.WriteAllBytes(path, file);
-            System.IO.File.AppendAllText(Path.Combine(folder, "pages.txt"), $"{path}\t{what}\t{(ends ? "ends" : "all")}\t{wanted}\n");
+        if (Asked(what, file, wanted, ends))
             return;
-        }
         using var book = Workbook.Open(file);
         book.Culture = Culture.Get("de-DE");
         var got = Pages(book);
@@ -122,6 +123,17 @@ public sealed partial class OdsPageSteps : SmallSteps
     }
 
     int number;
+
+    /// <summary>Whether the file is only written into the folder FREESLATE_PLACES names, for LibreOffice to print it.</summary>
+    bool Asked(string what, byte[] file, string wanted, bool ends = false)
+    {
+        if (Environment.GetEnvironmentVariable("FREESLATE_PLACES") is not { Length: > 0 } folder)
+            return false;
+        var path = Path.Combine(folder, $"page{++number:000}.fods");
+        System.IO.File.WriteAllBytes(path, file);
+        System.IO.File.AppendAllText(Path.Combine(folder, "pages.txt"), $"{path}\t{what}\t{(ends ? "ends" : "all")}\t{wanted}\n");
+        return true;
+    }
 
     void Placed(string what, List<List<(string Text, double X, double Y)>> got, string wanted)
     {

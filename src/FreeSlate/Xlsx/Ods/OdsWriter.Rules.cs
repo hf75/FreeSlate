@@ -12,7 +12,7 @@ sealed partial class OdsWriter
     readonly Dictionary<Worksheet, List<(IReadOnlyList<RangeRef> Ranges, string Name)>> validations = [];
 
     /// <summary>A formula of a rule in OpenFormula, for the cell the rule is written for.</summary>
-    string? Rule(Worksheet sheet, string? formula, CellRef at) => string.IsNullOrWhiteSpace(formula) ? null : OdsFormulaWriter.Write(book, sheet, formula, at.Row, at.Column);
+    string? Rule(Worksheet sheet, string? formula, CellRef at) => string.IsNullOrWhiteSpace(formula) ? null : OdsFormulaWriter.Write(book, sheet, formula, at.Row, at.Column, ruled: true);
 
     /// <summary>What a rule says, counted from the cell it is written for: the same wherever it stands. For another sheet it is another.</summary>
     static string Counted(Worksheet sheet, CellRef at, params string?[] formulas) => (sheet.Origin is { } origin ? origin.Table.ToString(CultureInfo.InvariantCulture) : sheet.Name) + "|"

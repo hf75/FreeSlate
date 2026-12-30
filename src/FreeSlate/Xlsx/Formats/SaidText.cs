@@ -28,11 +28,12 @@ static class SaidText
 
     /// <param name="room">The cell's width without what it keeps free at its sides, in the unit <paramref name="width"/> measures in.</param>
     /// <param name="decimals">The most decimals the file has numbers without a format of their own show; below zero where it says none.</param>
-    public static string Of(NumberFormat format, in CellValue value, Culture culture, bool date1904, double room, Func<string, double> width, int decimals = -1)
+    /// <param name="language">The language of the separators where the format does not name one; 0 for that of the culture.</param>
+    public static string Of(NumberFormat format, in CellValue value, Culture culture, bool date1904, double room, Func<string, double> width, int decimals = -1, int language = 0)
     {
         if ((format.IsGeneral || format.GeneralLanguage != 0) && value.Kind == ValueKind.Number)
             return Standard(value.Number, room, width, format.IsGeneral ? culture.DecimalSeparator : SaidLanguage.Signs(format.GeneralLanguage).Decimal, decimals);
-        var shown = format.Format(value, culture, date1904, GeneralNumber.MostCells, said: true, decimals);
+        var shown = format.Format(value, culture, date1904, GeneralNumber.MostCells, said: true, decimals, language);
         if (value.Kind == ValueKind.Text && shown.FillAt < 0)
             return ShownText.Cut(shown.Text);
         var free = room - width(shown.Text);

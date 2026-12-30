@@ -52,7 +52,7 @@ sealed partial class SheetRecords
         }
         foreach (var section in sheet.Sections)
         {
-            if (section.Markup is { } markup && SheetMarkup.Parse(markup) is { } element)
+            if (sheet.Markup(section) is { Length: > 0 } markup && SheetMarkup.Parse(markup) is { } element)
                 root.Add(element);
         }
         var part = new SheetRecords(writer, sheet, root);

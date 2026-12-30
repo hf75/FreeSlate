@@ -234,9 +234,6 @@ static class RuleShapes
         x.Count(child);
     }
 
-    /// <summary>The namespace of a validation's list that is written into the validation, in the way of versions from 2013 on.</summary>
-    const string ListNamespace = "http://schemas.microsoft.com/office/spreadsheetml/2011/1/ac";
-
     const string ValidationFlags = "type/4=none|whole|decimal|list|date|time|textLength|custom errorStyle/3=stop|warning|information - allowBlank showDropDown"
         + " imeMode/8=noControl|on|off|disabled|hiragana|fullKatakana|halfKatakana|fullAlpha|halfAlpha|fullHangul|halfHangul showInputMessage showErrorMessage"
         + " operator/4=between|notBetween|equal|notEqual|greaterThan|lessThan|greaterThanOrEqual|lessThanOrEqual";
@@ -272,8 +269,9 @@ static class RuleShapes
                 if (listed != null)
                 {
                     // The values of a list as newer versions write them, beside those for the older ones.
-                    markup.Start("mc:AlternateContent").Attr("xmlns:x12ac", ListNamespace).Attr("xmlns:mc", Exchange.Namespace("mc"))
-                        .Start("mc:Choice").Attr("Requires", "x12ac").Formula("x12ac:list", listed).End()
+                    var (prefix, space) = DataValidation.ListSpace(listed);
+                    markup.Start("mc:AlternateContent").Attr("xmlns:" + prefix, space).Attr("xmlns:mc", Exchange.Namespace("mc"))
+                        .Start("mc:Choice").Attr("Requires", prefix).Formula(prefix + ":list", listed).End()
                         .Start("mc:Fallback").Formula("formula1", one ?? "").End().End();
                 }
                 else if (one != null)
@@ -294,8 +292,8 @@ static class RuleShapes
         Marked = 0x1000,
         Before = x =>
         {
-            // The list as newer versions read it, beside the one for those before them.
-            if (x.Element.Descendants(XName.Get("list", ListNamespace)).FirstOrDefault()?.Value is not { } list)
+            // The list with entries that hold commas, beside the one that takes them apart. Excel writes it so, but reads the other one all the same, of any length (measured).
+            if (x.Element.Descendants().FirstOrDefault(e => e.Name.LocalName == "list")?.Value is not { } list)
                 return;
             Shape.Alternate(x.Records, 0xD);
             x.Records.Begin(Brt.DValList).Text(XString.Decode(list)).End();

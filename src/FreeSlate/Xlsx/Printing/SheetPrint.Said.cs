@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using FreeSlate.Text;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Editing;
@@ -44,8 +45,10 @@ sealed partial class SheetPrint
     /// </summary>
     RangeRef Under(SheetDrawings.Anchor anchor)
     {
-        var beyond = AsSaid ? anchor.Beyond : default;
-        if (!AsSaid || anchor.At == null && anchor.Turn % 180 == 0 && beyond == default)
+        if (!AsSaid)
+            return reached.TryGetValue(anchor, out var cells) ? cells : reached[anchor] = Reached(anchor);
+        var beyond = anchor.Beyond;
+        if (anchor.At == null && anchor.Turn % 180 == 0 && beyond == default)
             return new(anchor.Row, anchor.Column, anchor.ToRow, anchor.ToColumn);
         // EMU in a hundredth of a millimeter.
         const double Unit = 360;
@@ -58,6 +61,135 @@ sealed partial class SheetPrint
         (left, top, right, bottom) = (left - beyond.Left, top - beyond.Top, right + beyond.Right, bottom + beyond.Bottom);
         return new(saidRows!.Holding(top, anchor.Row, Grid.Rows - 1), saidColumns!.Holding(left, anchor.Column, Grid.Columns - 1),
             saidRows.Holding(bottom, anchor.ToRow, Grid.Rows - 1), saidColumns.Holding(right, anchor.ToColumn, Grid.Columns - 1));
+    }
+
+    readonly Dictionary<SheetDrawings.Anchor, RangeRef> reached = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>
+    /// The cells an object counts for on Excel's paper: those it is seen over there, up to a dot beyond it. One that keeps its size lies over other rows and columns than on the screen, whose sizes are not
+    /// the paper's (measured with 200 objects at one cell and at none, what is seen of one see <see cref="SheetDrawings.Seen"/>).
+    /// </summary>
+    RangeRef Reached(SheetDrawings.Anchor anchor)
+    {
+        var said = new RangeRef(anchor.Row, anchor.Column, anchor.ToRow, anchor.ToColumn);
+        if (anchor.Kept != null || Drawings is not { } drawings)
+            return said;
+        const double Emu = 914400.0 / Paper.Dpi;
+        double Into(int cell, long offset, bool down) => down ? SheetDrawings.Offset(offset, Row100(cell), ScreenHeight(cell)) : SheetDrawings.Offset(offset, Column100(cell), ScreenWidth(cell));
+        static double Between(int first, int last, Func<int, int> size)
+        {
+            var sum = 0.0;
+            for (var i = first; i < last; i++)
+                sum += size(i);
+            return sum;
+        }
+        var (row, column) = anchor.At != null ? (0, 0) : (anchor.Row, anchor.Column);
+        var (left, top) = anchor.At is var (x, y) ? (x / Emu, y / Emu) : (Into(column, anchor.ColumnOffset, false), Into(row, anchor.RowOffset, true));
+        var (width, height) = anchor.Sized ? (anchor.Width / Emu, anchor.Height / Emu)
+            : (Between(column, anchor.ToColumn, Column100) + Into(anchor.ToColumn, anchor.ToColumnOffset, false) - left, Between(row, anchor.ToRow, Row100) + Into(anchor.ToRow, anchor.ToRowOffset, true) - top);
+        const double Point = Paper.Dpi / 72.0;
+        var seen = drawings.Seen(anchor, Math.Max(0, width) / Point, Math.Max(0, height) / Point);
+        var (before, after) = FromRight ? (width / Point - seen.Right, width / Point - seen.Left) : (seen.Left, seen.Right);
+        var over = new RangeRef(Holding(row, top + seen.Top * Point, Grid.Rows, Row100), Holding(column, left + before * Point, Grid.Columns, Column100),
+            Holding(row, top + seen.Bottom * Point + 1, Grid.Rows, Row100), Holding(column, left + after * Point + 1, Grid.Columns, Column100));
+        return anchor.Sized || anchor.Turn % 180 != 0 ? over : over.Union(said);
+
+        // The line that holds a place so many dots behind where the first begins, or before it.
+        static int Holding(int first, double at, int count, Func<int, int> size)
+        {
+            var line = first;
+            for (; line < count - 1 && size(line) is var dots && at >= dots; line++)
+                at -= dots;
+            while (at < 0 && line > 0)
+                at += size(--line);
+            return line;
+        }
+    }
+
+    List<SheetDrawings.Anchor>? saidNotes;
+
+    /// <summary>
+    /// The notes that show as LibreOffice draws them, each box with the line to its cell over it. That line's tip lies a tenth of a millimeter within the right corner above of the cell, or of the
+    /// range it begins; a box does not leave the sheet; a note of a hidden row does not show, one of a hidden column does (all measured with its version 26.8).
+    /// </summary>
+    public List<SheetDrawings.Anchor> SaidNotes
+    {
+        get
+        {
+            if (saidNotes != null)
+                return saidNotes;
+            saidNotes = [];
+            if (!AsSaid)
+                return saidNotes;
+            const double Point = 72 / 2540.0, Within = 0.1 / 25.4 * 72;
+            foreach (var box in ShownBoxes)
+            {
+                if (box.Said is not { } note || saidRows!.Twips(box.Cell.Row) == 0)
+                    continue;
+                var range = Sheet.MergedAt(box.Cell.Row, box.Cell.Column) ?? new RangeRef(box.Cell);
+                var (x, y) = (saidColumns!.Edge(range.LastColumn + 1) * Point, saidRows.Edge(range.Row) * Point);
+                var (left, top) = note.Beside(x, y);
+                var height = note.Height;
+                if (Boxes!.Drawn!.Needed(note.Box, note.Width, note.Height) is { } needed)
+                {
+                    height = Math.Max(height, needed);
+                    // A text at the bottom of its box or in its middle grows upwards, or both ways, but for the paddings (measured with 54 boxes).
+                    var body = note.Box.Descendants().First(e => e.Name.LocalName == "bodyPr");
+                    var beyond = note.Height > 0 ? needed - ((body.Long("tIns") ?? 45720) + (body.Long("bIns") ?? 45720)) / 12700.0 - note.Height : 0;
+                    top -= Math.Max(0, beyond) * (body.Str("anchor") switch { "b" => 1, "ctr" => 0.5, _ => 0 });
+                }
+                SheetDrawings.Anchor At(XElement shape, double left, double top, double width, double height) => new(box.Cell.Column, 0, box.Cell.Row, 0, box.Cell.Column, 0, box.Cell.Row, 0, true, Emu(width), Emu(height), shape)
+                    { At = (Emu(left), Emu(top)) };
+                // Something from point to point.
+                void Along(IReadOnlyCollection<(double X, double Y)> points, XElement? line, XElement? fill)
+                {
+                    var (l, t) = (points.Min(p => p.X), points.Min(p => p.Y));
+                    saidNotes.Add(At(SheetDrawings.Way([.. points.Select(p => (Emu(p.X - l), Emu(p.Y - t)))], line, fill), l, t, points.Max(p => p.X) - l, points.Max(p => p.Y) - t));
+                }
+                if (note.Shade is { } shade)
+                    Along([.. shade.Beside(note.Width, height).Select(p => (p.X + left, p.Y + top))], null, shade.Fill);
+                saidNotes.Add(At(note.Box, left, top, note.Width, height));
+                if (note.Line != null)
+                    Along(note.Leaves.Line(left, top, note.Width, height, (x - Within, y + Within)), note.Line, null);
+            }
+            return saidNotes;
+
+            static long Emu(double points) => (long)Math.Round(points * 12700);
+        }
+    }
+
+    /// <summary>How far a circle around a cell reaches beyond it at its sides and above and below, in hundredths of a millimeter (measured with LibreOffice 26.8).</summary>
+    public const double CircleWide = 250, CircleHigh = 70;
+
+    /// <summary>
+    /// The room the arrows and circles of auditing take: they count for the pages as other objects do (measured with LibreOffice, whose circle around a cell in a page's last
+    /// column needs the next page, too).
+    /// </summary>
+    IEnumerable<SheetDrawings.Anchor> Marked
+    {
+        get
+        {
+            if (!AsSaid || Sheet.Marks is not { } marks)
+                yield break;
+            const double Unit = 360;
+            static SheetDrawings.Anchor Box(CellRef cell, double left, double top, double right, double bottom) => new(cell.Column, 0, cell.Row, 0, cell.Column, 0, cell.Row, 0, true,
+                (long)((right - left) * Unit), (long)((bottom - top) * Unit), new XElement("mark")) { At = ((long)(left * Unit), (long)(top * Unit)) };
+            (double X, double Y) Knot(CellRef cell) => ((saidColumns!.Edge(cell.Column) * 3 + saidColumns.Edge(cell.Column + 1)) / 4, (saidRows!.Edge(cell.Row) + saidRows.Edge(cell.Row + 1)) / 2);
+            foreach (var arrow in marks.Arrows)
+            {
+                var to = Knot(arrow.To);
+                var from = arrow.Direction switch
+                {
+                    TraceDirection.Cells => Knot(arrow.From.First),
+                    TraceDirection.FromOtherSheets => (X: to.X < 1000 ? to.X + 1212 : to.X - 1212, Y: to.Y < 1000 ? to.Y + 1212 : to.Y - 1212),
+                    _ => to,
+                };
+                yield return Box(arrow.To, Math.Min(from.X, to.X), Math.Min(from.Y, to.Y), Math.Max(from.X, to.X), Math.Max(from.Y, to.Y));
+            }
+            foreach (var range in marks.Circles)
+                yield return Box(range.First, saidColumns!.Edge(range.Column) - CircleWide, saidRows!.Edge(range.Row) - CircleHigh, saidColumns.Edge(range.LastColumn + 1) + CircleWide,
+                    saidRows.Edge(range.LastRow + 1) + CircleHigh);
+        }
     }
 
     /// <summary>How much of a page these columns, or these rows, are taken to fill where its cells are centred.</summary>
@@ -293,7 +425,8 @@ sealed partial class SheetPrint
             return any || runs is { Count: > 0 } ? one + free : null;
         var pixels = spans.ConvertAll(s => new SaidWidths(s.Data, Whole(s.Font.Size * 4 / 3)));
         var (sin, cos) = Math.SinCos(turned * Math.PI / 180);
-        var (room, plain, most) = (double.MaxValue, !wraps && runs is not { Count: > 0 }, double.MaxValue);
+        // An upright text of one line is taken for one also where it wraps.
+        var (room, plain, most) = (double.MaxValue, (!wraps || turned == 90 && !text.AsSpan().ContainsAny('\n', '\r')) && runs is not { Count: > 0 }, double.MaxValue);
         if (wraps && turned != 90 && !alone)
         {
             var last = Sheet.MergedAt(row, cell.Column)?.LastColumn ?? cell.Column;
@@ -309,7 +442,7 @@ sealed partial class SheetPrint
             if (turned != 0)
                 most = 6 * Whole(format.Font.Size * 4 / 3);
         }
-        var lines = TextLines.Break(spans.Zip(pixels, (s, widths) => new TextSpan(s.Text, widths, 0)).ToList(), Math.Max(1, room));
+        var lines = TextLines.Break(spans.Zip(pixels, (s, widths) => new TextSpan(s.Text, widths, 0)).ToList(), Math.Max(1, room), SaidSizes.Stops * 4 / 3);
         var height = lines.Select((_, k) => TextLines.Runs(lines, k).ToList()).Sum(used => used.Max(r => reach[r].Above) + used.Max(r => reach[r].Below));
         if (turned == 0)
             return height + free;
@@ -338,13 +471,15 @@ sealed partial class SheetPrint
     /// </summary>
     public SaidBand Band(bool footer)
     {
-        var (edge, inner) = footer ? (Settings.Footer, Settings.Bottom) : (Settings.Header, Settings.Top);
-        if (said!.Pages.GetValueOrDefault(Sheet) is { } page && (footer ? (page.Footer, page.Bottom) : (page.Header, page.Top)) is var (before, within)
-            && Math.Abs(before - edge) < 1e-4 && Math.Abs(within - inner) < 1e-4)
-            return footer ? page.Below : page.Above;
-        var room = Math.Max(0, inner - edge) * 72;
+        if (Kept(footer) is { } band)
+            return band;
+        var room = Math.Max(0, footer ? Settings.Bottom - Settings.Footer : Settings.Top - Settings.Header) * 72;
         return new SaidBand(room, Math.Min(room, 0.25 / 2.54 * 72), 0, 0, false);
     }
+
+    /// <summary>The room the file says, while the margins are its own.</summary>
+    SaidBand? Kept(bool footer) => said!.Pages.GetValueOrDefault(Sheet) is { } page && (footer ? (page.Footer, page.Bottom) : (page.Header, page.Top)) is var (edge, inner)
+        && Math.Abs(edge - (footer ? Settings.Footer : Settings.Header)) < 1e-4 && Math.Abs(inner - (footer ? Settings.Bottom : Settings.Top)) < 1e-4 ? footer ? page.Below : page.Above : null;
 
     /// <summary>
     /// The last column a text reaches in LibreOffice, which measures it for this on a screen of 96 dpi, with letters of whole pixels, and
@@ -376,7 +511,7 @@ sealed partial class SheetPrint
             return band.Height;
         ref var texts = ref needed[footer ? 1 : 0];
         if (texts < 0)
-            texts = HeaderFooter.Needed(this, footer);
+            texts = HeaderFooter.Needed(this, footer, Kept(footer) != null);
         return texts > 0 ? Math.Max(band.Height, texts + band.Gap) : band.Height;
     }
 

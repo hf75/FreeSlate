@@ -276,6 +276,7 @@ static class FormatLexer
                 raw = "[$" + text + "-" + number.ToString("X", CultureInfo.InvariantCulture) + "]";
             if (dash == 1)
                 section.OwnLanguage = section.Language;
+            section.Tags++;
             tokens.Add(new FormatToken { Kind = TokenKind.Literal, Text = text, Raw = raw });
             return true;
         }

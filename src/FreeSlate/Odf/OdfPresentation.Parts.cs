@@ -103,7 +103,10 @@ sealed partial class OdfPresentation
         if (slides.Count > 0)
             root.Add(ordered);
         var notes = PageSize(styles.MasterPages[0].Element(OdfNs.Presentation + "notes")) ?? (540, 720);
-        root.Add(new XElement(P + "sldSz", new XAttribute("cx", OdfUnits.Emu(width)), new XAttribute("cy", OdfUnits.Emu(height))), new XElement(P + "notesSz", new XAttribute("cx", OdfUnits.Emu(notes.Width)), new XAttribute("cy", OdfUnits.Emu(notes.Height))));
+        // Office takes slides from one to fifty-six inches: a larger drawing is not cut for that, and a smaller one says its size in the engine's own words.
+        const long Inch = 914400;
+        var (cx, cy) = (OdfUnits.Emu(width), OdfUnits.Emu(height));
+        root.Add(new XElement(P + "sldSz", new XAttribute("cx", Math.Max(cx, Inch)), new XAttribute("cy", Math.Max(cy, Inch)), cx < Inch ? new XAttribute(Docx.Wml.Own + "cx", cx) : null, cy < Inch ? new XAttribute(Docx.Wml.Own + "cy", cy) : null), new XElement(P + "notesSz", new XAttribute("cx", OdfUnits.Emu(notes.Width)), new XAttribute("cy", OdfUnits.Emu(notes.Height))));
         AddFonts(root);
         var settings = document.Body.Element(OdfNs.Presentation + "settings");
         var shows = settings?.Elements(OdfNs.Presentation + "show").ToList() ?? [];

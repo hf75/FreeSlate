@@ -114,6 +114,7 @@ sealed class OdfOutput(string mediaType, int depth = 0, string prefix = "", bool
     public HashSet<string> Known { get; } = new(StringComparer.Ordinal);
 
     readonly Dictionary<string, string> defined = new(StringComparer.Ordinal), pictures = new(StringComparer.Ordinal);
+    readonly HashSet<string> named = new(StringComparer.Ordinal);
     readonly Dictionary<string, int> counts = new(StringComparer.Ordinal);
     int objects;
 
@@ -127,7 +128,10 @@ sealed class OdfOutput(string mediaType, int depth = 0, string prefix = "", bool
         var key = new XElement(name, whole ? new XAttribute("label", label) : null, content).ToString(SaveOptions.DisableFormatting);
         if (defined.TryGetValue(key, out var known))
             return known;
-        var shown = whole ? label : label + " " + Next(kind).ToString(CultureInfo.InvariantCulture);
+        var shown = whole ? label : null;
+        // Two of them that say something else never share a name.
+        while (shown == null || !named.Add(kind + " " + shown))
+            shown = label + " " + Next(kind).ToString(CultureInfo.InvariantCulture);
         var encoded = OdfStyles.Encode(shown);
         Definitions.Add(new XElement(name, new XAttribute(OdfNs.Draw + "name", encoded), encoded != shown ? new XAttribute(OdfNs.Draw + "display-name", shown) : null, content));
         return defined[key] = encoded;

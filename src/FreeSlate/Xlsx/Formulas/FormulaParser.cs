@@ -907,6 +907,17 @@ sealed partial class FormulaParser
     /// <summary>What files write before a name that would read as a cell or a logical value.</summary>
     internal const string CellPrefix = "_xlnm.";
 
+    /// <summary>
+    /// A name as markup has to write it, where it is defined and in formulas alike: with the prefix of Excel's own names where it reads as something
+    /// else, a cell (A1, A1.B2), rows and columns by numbers (R, C1, R1x) or a logical value. Excel, which takes the prefix from every name but its own,
+    /// opens no workbook that defines C or R1C1 without it, and stops to ask for another name where one of the two places has it and the other has not;
+    /// its own files are so and it does not open them again (measured).
+    /// </summary>
+    /// <param name="german">Also where it reads so in German (Z, S, Z1S1, WAHR): a German Excel opens no workbook that defines such a name without the prefix.</param>
+    internal static string Filed(string name, bool german = true) =>
+        CellRef.TryParse(name, out _) || IsCells(name) || IsLogical(name) || Culture.EnUS.IsByNumbers(name)
+        || german && (Culture.DeDE.IsByNumbers(name) || Culture.DeDE.IsTrue(name) || Culture.DeDE.IsFalse(name)) ? CellPrefix + name : name;
+
     /// <summary>Whether a word is a logical value in the file's words.</summary>
     internal static bool IsLogical(ReadOnlySpan<char> word) => word.Equals("TRUE", StringComparison.OrdinalIgnoreCase) || word.Equals("FALSE", StringComparison.OrdinalIgnoreCase);
 

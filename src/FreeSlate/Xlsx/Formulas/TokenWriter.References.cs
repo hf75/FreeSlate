@@ -182,7 +182,7 @@ sealed partial class TokenWriter
     }
 
     /// <summary>What stands before the cells of a sheet that is not there any more.</summary>
-    static readonly SheetPrefix gone = new("#REF!", null, null, null);
+    static readonly SheetPrefix gone = new("#REF!", null, "#REF!", null);
 
     /// <summary>A name: this workbook's by its number, one written with its sheet or another workbook's by the numbers of both.</summary>
     void Name(NameNode node, int cls)

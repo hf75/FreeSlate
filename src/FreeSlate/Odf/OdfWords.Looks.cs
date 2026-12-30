@@ -133,6 +133,8 @@ sealed partial class OdfWords
     /// <summary>The color a fill comes down to where only one can be had: a gradient's middle.</summary>
     string? Ground(OdfLook look)
     {
+        // Without its picture a filling shows its color in LibreOffice.
+        string? Missing() => (byOffice || document.Ours ? null : OdfUnits.Color(look[OdfNs.Draw + "fill-color"])) ?? OdfUnits.Color(look[Fo("background-color")]) ?? (byOffice || document.Ours ? null : document.Usual.Fill);
         switch (look[OdfNs.Draw + "fill"])
         {
             case "solid" when OdfUnits.Percent(look[OdfNs.Draw + "opacity"]) is not < 0.05:
@@ -146,7 +148,9 @@ sealed partial class OdfWords
             case "none":
                 return null;
             case "bitmap" when styles.Paint("fill-image", look[OdfNs.Draw + "fill-image-name"]) is { } image && look[OdfNs.Style + "repeat"] is null or "repeat" or "stretch":
-                return Average(image) ?? OdfUnits.Color(look[Fo("background-color")]);
+                return Average(image) ?? Missing();
+            case "bitmap" when styles.Paint("fill-image", look[OdfNs.Draw + "fill-image-name"]) == null:
+                return Missing();
             default:
                 return OdfUnits.Color(look[Fo("background-color")]) ?? (look.Child(Style("background-image")) is { } tile && (string?)tile.Attribute(Style("repeat")) != "no-repeat" ? Average(tile) : null);
         }

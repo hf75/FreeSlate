@@ -157,6 +157,7 @@ sealed partial class OdsWriter
         Validations();
         foreach (var sheet in book.Sheets)
             Table(sheet);
+        Files();
         Names(null);
         DatabaseRanges();
         Pivots();
@@ -169,13 +170,15 @@ sealed partial class OdsWriter
     {
         if ((sheet ?? book.Sheets.FirstOrDefault()) is not { } home)
             return;
-        var at = OdsFormulaWriter.Address(home, new RangeRef(0, 0, 0, 0), absolute: true);
         var begun = false;
         foreach (var name in book.Names)
         {
             if (name.Sheet != sheet || name.Name.EndsWith("_FilterDatabase", StringComparison.OrdinalIgnoreCase))
                 continue;
-            if (name.Parts is not { } parts || OdsFormulaWriter.Write(book, home, parts, 0, 0, named: true) is not { Length: > 0 } formula || OfData(name) != null)
+            if (name.Parts is not { } parts || OfData(name) != null)
+                continue;
+            var from = OdsFormulaWriter.Origin(parts);
+            if (OdsFormulaWriter.Write(book, home, parts, from.Row, from.Column, named: true) is not { Length: > 0 } formula)
                 continue;
             if (!begun)
                 body.Start("table:named-expressions");
@@ -186,7 +189,7 @@ sealed partial class OdsWriter
                 body.Start("table:named-range").Attr("table:name", shown).Attr("table:cell-range-address", cells);
             else
                 body.Start("table:named-expression").Attr("table:name", shown).Attr("table:expression", "of:=" + formula).Attr("loext:hidden", name.Hidden ? "true" : null);
-            body.Attr("table:base-cell-address", at).End();
+            body.Attr("table:base-cell-address", OdsFormulaWriter.Address(home, new RangeRef(from), absolute: true)).End();
         }
         if (begun)
             body.End();
@@ -200,7 +203,8 @@ sealed partial class OdsWriter
         if (formula.Root is not Formulas.RefNode { Kind: Formulas.RefKind.Cell or Formulas.RefKind.Area, RowAbsolute1: true, ColumnAbsolute1: true } reference
             || reference.Kind == Formulas.RefKind.Area && !(reference.RowAbsolute2 && reference.ColumnAbsolute2) || reference.Sheet is { Book: not (null or "0") } or { Last: not null })
             return null;
-        var sheet = reference.Sheet?.First is { } first ? home.Workbook.Sheets.FirstOrDefault(s => s.Name.Equals(first, StringComparison.OrdinalIgnoreCase)) : home;
+        // One that names no sheet means that on which the name is used, which is no range of its own.
+        var sheet = reference.Sheet?.First is { } first ? home.Workbook.Sheets.FirstOrDefault(s => s.Name.Equals(first, StringComparison.OrdinalIgnoreCase)) : null;
         return sheet == null ? null : (sheet, reference.Resolve(0, 0));
     }
 

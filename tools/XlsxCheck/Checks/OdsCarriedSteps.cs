@@ -38,6 +38,7 @@ public sealed partial class OdsCarriedSteps : SmallSteps
         Ends();
         Concealed();
         Papers();
+        Banded();
         Called();
         Beneath();
         Headless();
@@ -54,11 +55,21 @@ public sealed partial class OdsCarriedSteps : SmallSteps
         Locked();
         Spread();
         Corners();
+        Fewer();
+        Based();
+        Taken();
+        Ruled();
+        Crossing();
+        Afar();
+        Beside(folder);
+        Gone();
+        Opening();
+        Linking();
     }
 
     const string Open = "urn:oasis:names:tc:opendocument:xmlns:";
     const string Known = $"xmlns:office=\"{Open}office:1.0\" xmlns:style=\"{Open}style:1.0\" xmlns:text=\"{Open}text:1.0\" xmlns:table=\"{Open}table:1.0\" xmlns:fo=\"{Open}xsl-fo-compatible:1.0\" xmlns:svg=\"{Open}svg-compatible:1.0\" "
-        + $"xmlns:number=\"{Open}datastyle:1.0\" xmlns:meta=\"{Open}meta:1.0\" xmlns:of=\"{Open}of:1.2\" xmlns:draw=\"{Open}drawing:1.0\" xmlns:config=\"{Open}config:1.0\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" "
+        + $"xmlns:number=\"{Open}datastyle:1.0\" xmlns:meta=\"{Open}meta:1.0\" xmlns:of=\"{Open}of:1.2\" xmlns:draw=\"{Open}drawing:1.0\" xmlns:config=\"{Open}config:1.0\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" "
         + "xmlns:calcext=\"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0\" xmlns:loext=\"urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0\" xmlns:ooo=\"http://openoffice.org/2004/office\"";
 
     /// <summary>The parts of a file as a program writes it: its styles, what stands before and behind its one table S, what it says of itself, its settings, its pages.</summary>
@@ -331,7 +342,8 @@ public sealed partial class OdsCarriedSteps : SmallSteps
         const string styled = "<style:style style:name=\"Note\" style:family=\"graphic\"><style:graphic-properties draw:stroke=\"solid\" svg:stroke-color=\"#ff0000\" svg:stroke-width=\"2pt\" draw:fill=\"solid\" draw:fill-color=\"#00ffff\" draw:shadow=\"hidden\" fo:padding=\"5pt\"/><style:text-properties fo:font-family=\"Arial\" fo:font-size=\"7pt\"/></style:style>";
         using (var book = Workbook.Open(Book(rows, letters)))
         {
-            Is("a note of LibreOffice", "144 15 72 36 #ffff00 #3465a4 0.75 - False Center Top -", Box(book, "A1"));
+            // Whether it has a shadow says only the style all notes have in common, or the program: its own word does not count.
+            Is("a note of LibreOffice", "144 15 72 36 #ffff00 #3465a4 0.75 - True Center Top -", Box(book, "A1"));
             Is("its letters", "bold:Liberation Sans 8 b #0000FF| and plain:Liberation Sans 8 auto|second:Liberation Sans 10 auto", Runs(book, 0, 0));
             Is("a note that says nothing", "#ffffc0 #3465a4 0.75 - True Left Top -", string.Join(' ', Box(book, "B1").Split(' ')[4..]));
         }
@@ -420,7 +432,7 @@ public sealed partial class OdsCarriedSteps : SmallSteps
             // Currencies: the language goes with the sign; the euro of no country has none.
             ("[$€-407]\\ 0.00", "currency currency-style", "currency-symbol language=de country=DE:€ text:~ number decimal-places=2 min-decimal-places=2 min-integer-digits=1", "[$€-407]\" \"0.00"),
             ("0\\ [$€-2]", "currency currency-style", "number decimal-places=0 min-decimal-places=0 min-integer-digits=1 text:~ currency-symbol:€", "0\" \"[$€]"),
-            ("[$-409]0\\ [$USD]", "currency currency-style", "language=en country=US number decimal-places=0 min-decimal-places=0 min-integer-digits=1 text:~ currency-symbol:USD", "0\" \"[$USD-409]"),
+            ("0\\ [$USD-409]", "currency currency-style", "number decimal-places=0 min-decimal-places=0 min-integer-digits=1 text:~ currency-symbol language=en country=US:USD", "0\" \"[$USD-409]"),
             ("\"€\"0", "float number-style", "text:€ number decimal-places=0 min-decimal-places=0 min-integer-digits=1", null),
             ("[$€-407]General", "float number-style", "text:€ number min-integer-digits=1", "\"€\"General"),
             // Fractions: places a part can have at the most, zeros, what joins it to the whole number.

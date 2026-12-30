@@ -63,6 +63,8 @@ sealed partial class OdsWriter
             Say(Drawn("shadow-offset-y"), Points(look.Down));
             Say(Drawn("shadow-color"), shade.ToHex());
         }
+        // LibreOffice draws the line to the cell, and its head, in its own way (measured with 26.8).
+        Say(Drawn("caption-escape-direction"), "auto");
         Say(Drawn("auto-grow-width"), "false");
         Say(Drawn("auto-grow-height"), "false");
         Say(Drawn("textarea-vertical-align"), box.Vertical switch { VerticalAlignment.Center => "middle", VerticalAlignment.Bottom => "bottom", VerticalAlignment.Justify or VerticalAlignment.Distributed => "justify", _ => "top" });
@@ -71,8 +73,33 @@ sealed partial class OdsWriter
             foreach (var (side, points) in new[] { ("left", left), ("top", top), ("right", right), ("bottom", bottom) })
                 Say(OdfNs.Fo + ("padding-" + side), Points(points));
         }
-        return output.Styles.Style("graphic", graphic);
+        return output.Styles.Style("graphic", new XAttribute(OdfNs.Style + "parent-style-name", Behind(look.Shadow != null)), graphic);
     }
+
+    /// <summary>
+    /// The common style a note's box is built on: LibreOffice takes from there alone whether a box has a shadow, whatever its own style says (measured with 26.8). That of the notes is as it is in
+    /// files that LibreOffice writes; the other is this one without a shadow.
+    /// </summary>
+    string Behind(bool shadow)
+    {
+        const string Notes = "Note", Plain = "Note_20_without_20_shadow";
+        if (!noted)
+        {
+            noted = true;
+            XAttribute Has(XName name, string value) => new(name, value);
+            var arrow = output.Define("marker", "Note arrow", whole: true, Has(OdfNs.Svg + "viewBox", "0 0 2 3"), Has(OdfNs.Svg + "d", "M1 0L0 3L2 3Z"));
+            output.Common.Add(new XElement(OdfNs.Style + "style", Has(OdfNs.Style + "name", Notes), Has(OdfNs.Style + "family", "graphic"),
+                new XElement(OdfNs.Style + "graphic-properties", Has(Drawn("stroke"), "solid"), Has(Drawn("marker-start"), arrow), Has(Drawn("marker-start-width"), "2mm"), Has(Drawn("marker-start-center"), "false"),
+                    Has(Drawn("fill"), "solid"), Has(Drawn("fill-color"), "#ffffc0"), Has(Drawn("auto-grow-height"), "true"), Has(Drawn("auto-grow-width"), "false"),
+                    new[] { "left", "top", "right", "bottom" }.Select(side => Has(OdfNs.Fo + ("padding-" + side), "1mm")),
+                    Has(Drawn("shadow"), "visible"), Has(Drawn("shadow-offset-x"), "1mm"), Has(Drawn("shadow-offset-y"), "1mm"), Has(Drawn("shadow-color"), "#000000"))));
+            output.Common.Add(new XElement(OdfNs.Style + "style", Has(OdfNs.Style + "name", Plain), Has(OdfNs.Style + "display-name", "Note without shadow"), Has(OdfNs.Style + "family", "graphic"),
+                Has(OdfNs.Style + "parent-style-name", Notes), new XElement(OdfNs.Style + "graphic-properties", Has(Drawn("shadow"), "hidden"))));
+        }
+        return shadow ? Notes : Plain;
+    }
+
+    bool noted;
 
     /// <summary>The style of the paragraphs of a note whose lines do not begin at the left; its box saying so is not enough for LibreOffice (measured).</summary>
     string? Aligned(HorizontalAlignment across) =>

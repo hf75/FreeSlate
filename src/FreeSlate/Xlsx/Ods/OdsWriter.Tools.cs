@@ -75,29 +75,36 @@ sealed partial class OdsWriter
                     .Attr("fs:hidden", scenario.Hidden ? "true" : null);
             }
             body.End().Start("table:table-column").Attr("table:number-columns-repeated", cells.Max(c => c.First.Column) + 1, 1).End();
-            var row = 0;
-            foreach (var line in cells.GroupBy(c => c.First.Row))
+            Filled(cells);
+            body.End();
+        }
+    }
+
+    /// <summary>The rows of a table of which nothing but values is told, in the order of rows and columns.</summary>
+    /// <param name="said">Whether texts stand in attributes as well.</param>
+    void Filled(List<(CellRef At, CellValue Value)> cells, bool said = false)
+    {
+        var row = 0;
+        foreach (var line in cells.GroupBy(c => c.At.Row))
+        {
+            if (line.Key > row)
+                body.Start("table:table-row").Attr("table:number-rows-repeated", line.Key - row, 1).Start("table:table-cell").End().End();
+            row = line.Key + 1;
+            body.Start("table:table-row");
+            var column = 0;
+            foreach (var (cell, value) in line)
             {
-                if (line.Key > row)
-                    body.Start("table:table-row").Attr("table:number-rows-repeated", line.Key - row, 1).Start("table:table-cell").End().End();
-                row = line.Key + 1;
-                body.Start("table:table-row");
-                var column = 0;
-                foreach (var (cell, value) in line)
-                {
-                    if (cell.Column > column)
-                        body.Start("table:table-cell").Attr("table:number-columns-repeated", cell.Column - column, 1).End();
-                    column = cell.Column + 1;
-                    Changing(value);
-                }
-                body.End();
+                if (cell.Column > column)
+                    body.Start("table:table-cell").Attr("table:number-columns-repeated", cell.Column - column, 1).End();
+                column = cell.Column + 1;
+                Valued(value, said);
             }
             body.End();
         }
     }
 
-    /// <summary>A cell of a scenario, with its value as the cells of sheets have theirs.</summary>
-    void Changing(CellValue value)
+    /// <summary>A cell of a scenario or of another file, with its value as the cells of sheets have theirs.</summary>
+    void Valued(CellValue value, bool said)
     {
         body.Start("table:table-cell");
         switch (value.Kind)
@@ -112,7 +119,7 @@ sealed partial class OdsWriter
                 body.Attr("table:formula", "of:=" + value.Error.Text()).Attr("office:value-type", "error").Attr("office:string-value", value.Error.Text()).Attr("calcext:value-type", "error");
                 break;
             case ValueKind.Text:
-                body.Attr("office:value-type", "string");
+                body.Attr("office:value-type", "string").Attr("office:string-value", said ? Clean(value.Text) : null);
                 break;
         }
         if (value.Kind == ValueKind.Text)

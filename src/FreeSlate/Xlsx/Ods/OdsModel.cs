@@ -14,6 +14,9 @@ sealed class OdsSheet(string name)
     /// <summary>Its place among all tables of the file.</summary>
     public int Table { get; init; }
 
+    /// <summary>Whether merged ranges of it share cells.</summary>
+    public bool Crossed { get; set; }
+
     public string? StyleName { get; init; }
     public bool Protected { get; init; }
 
@@ -113,4 +116,4 @@ sealed class OdsParagraph
 }
 
 /// <summary>A defined name: a named range or expression of the document or of one table, its formula as the file writes it, and whether it is kept from the lists of names.</summary>
-sealed record OdsName(string Name, OdsSheet? Sheet, string Formula, bool Hidden);
+sealed record OdsName(string Name, OdsSheet? Sheet, string Formula, bool Hidden, CellRef Base);

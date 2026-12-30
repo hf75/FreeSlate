@@ -802,6 +802,13 @@ public static partial class SkiaScene
                         Stretched(stretched, slide);
                         break;
                     }
+                    if (background.Fill is PatternFill { Hatch: { } lines } ruled)
+                    {
+                        using var slide = new SKPath();
+                        slide.AddRect(bounds);
+                        Ruled(slide, ruled, lines, background.Width, background.Height, (1, 0, 0, 1, 0, 0));
+                        break;
+                    }
                     // A gradient as the HTML's definitions of it paint it (see Served).
                     if (background.Fill is GradientFill && background.Defs.Length > 0)
                         Define(background.Defs);
@@ -1298,6 +1305,8 @@ public static partial class SkiaScene
                 Stretched(picture, path, smooth);
             else if (fill is SlideFill { Fill: PictureFill behind } slide)
                 Behind(path, slide, behind, smooth);
+            else if (fill is SlideFill { Fill: PatternFill { Hatch: { } lines } ruled } level)
+                Ruled(path, ruled, lines, level.Width, level.Height, level.ToShape, smooth);
             else if (((fill is GradientFill or SlideFill { Fill: GradientFill } ? Served(attributes, "fill", path.Bounds) : null) ?? Paint(fill, path.Bounds)) is { } brush)
             {
                 brush.IsAntialias = smooth;
@@ -1309,7 +1318,7 @@ public static partial class SkiaScene
                 using var pen = Pen(outline, dashesClosed);
                 // The width the attributes draw it with, where SlideRenderer puts it on whole pixels as PowerPoint does
                 // (the dashes keep the outline's own).
-                if (StrokeWidth.Match(attributes) is { Success: true } drawn
+                if (!outline.Hair && StrokeWidth.Match(attributes) is { Success: true } drawn
                     && float.TryParse(drawn.Groups[1].Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var drawnWidth))
                     pen.StrokeWidth = drawnWidth;
                 // Dashes keep their antialiasing: the browser smooths their ends (LibreOffice's sd/tdf126741: a 1 px
@@ -1397,6 +1406,29 @@ public static partial class SkiaScene
                 canvas.DrawRect(area, tiles);
                 tiles.Dispose();
             }
+            canvas.Restore();
+        }
+
+        /// <summary>A hatch as the lines it is, cut at the path: as thin as LibreOffice prints them, in a picture of pixels one of these wide.</summary>
+        void Ruled(SKPath path, PatternFill pattern, HatchLines lines, double width, double height, (double A, double B, double C, double D, double E, double F) placed, bool smooth = true)
+        {
+            canvas.Save();
+            canvas.ClipPath(path, antialias: smooth);
+            if (pattern.Background.A > 0)
+            {
+                using var ground = Brush(pattern.Background);
+                canvas.DrawPath(path, ground);
+            }
+            var (a, b, c, d, e, f) = placed;
+            canvas.Concat(new SKMatrix { ScaleX = (float)a, SkewY = (float)b, SkewX = (float)c, ScaleY = (float)d, TransX = (float)e, TransY = (float)f, Persp2 = 1 });
+            using var all = new SKPath();
+            foreach (var (from, to) in lines.Through(width, height))
+            {
+                all.MoveTo((float)from.X, (float)from.Y);
+                all.LineTo((float)to.X, (float)to.Y);
+            }
+            using var pen = new SKPaint { Color = SkiaScene.Color(pattern.Foreground), Style = SKPaintStyle.Stroke, StrokeWidth = OnPixels != null ? 0 : (float)(HatchLines.Width * PxPerPt), IsAntialias = true };
+            canvas.DrawPath(all, pen);
             canvas.Restore();
         }
 
@@ -1833,7 +1865,8 @@ public static partial class SkiaScene
         /// </summary>
         SKPaint Pen(Outline outline, bool closed = false)
         {
-            var width = Math.Max(Units.ToPx(outline.WidthEmu), 0.5);
+            // A pen of no width draws as thin a line as the device can.
+            var width = outline.Hair ? 0 : Math.Max(Units.ToPx(outline.WidthEmu), 0.5);
             var pen = Pen(Fill.MainColor(outline.Fill) ?? RgbColor.Black, (float)width);
             var dash = Dashes.Pattern(outline);
             pen.StrokeCap = outline.Cap switch { "rnd" => SKStrokeCap.Round, "sq" when dash is not { Length: > 0 } => SKStrokeCap.Square, _ => SKStrokeCap.Butt };
@@ -1842,7 +1875,7 @@ public static partial class SkiaScene
             if (dash is { Length: > 0 })
             {
                 var round = outline.Cap == "rnd";
-                var unit = exactDashes && outline.WidthEmu > 0 ? Units.ToPx(outline.WidthEmu) : Dashes.Unit(width);
+                var unit = outline.Hair ? Html.SvgPaint.HairUnit : exactDashes && outline.WidthEmu > 0 ? Units.ToPx(outline.WidthEmu) : Dashes.Unit(width);
                 var lengths = new float[dash.Length + dash.Length % 2];
                 for (var i = 0; i < dash.Length; i += 2)
                 {

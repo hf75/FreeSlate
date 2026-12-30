@@ -28,10 +28,11 @@ sealed class OdfPaintWriter(OdfOutput output)
     static (string Text, double Off) Said(double degrees)
     {
         degrees = (degrees % 360 + 360) % 360;
-        if (Math.Min(degrees, 360 - degrees) < 1e-6)
+        if (Math.Min(degrees, 360 - degrees) < 1e-3)
             return ("0", 0);
         var best = (Text: OdfUnits.Text(degrees, 4) + "deg", Off: 360.0);
-        foreach (var turns in Enumerable.Range(0, 12).Concat(Enumerable.Range(1, 8).Select(t => -t)))
+        // LibreOffice counts tenths of a degree in sixteen bits: nine turns more would be another angle there.
+        foreach (var turns in Enumerable.Range(0, 9).Concat(Enumerable.Range(1, 8).Select(t => -t)))
         {
             var whole = degrees + 360 * turns;
             foreach (var (number, read, unit) in (ReadOnlySpan<(double, double, string)>)[(whole, whole / 10, "deg"), (whole / 0.9, whole / 8.1, "grad")])
@@ -46,20 +47,72 @@ sealed class OdfPaintWriter(OdfOutput output)
         return best;
     }
 
-    /// <summary>What fills a shape.</summary>
+    /// <summary>A box, by its middle and its size.</summary>
+    readonly record struct Room(double X, double Y, double W, double H)
+    {
+        public static Room Round(IReadOnlyCollection<(double X, double Y)> points)
+        {
+            var (left, top, right, bottom) = (points.Min(p => p.X), points.Min(p => p.Y), points.Max(p => p.X), points.Max(p => p.Y));
+            return new Room((left + right) / 2, (top + bottom) / 2, Math.Max(right - left, 1e-3), Math.Max(bottom - top, 1e-3));
+        }
+
+        /// <summary>How long the way is that a gradient takes through it in a direction.</summary>
+        public double Way(double angle)
+        {
+            var (sin, cos) = Math.SinCos(angle * Math.PI / 180);
+            return Math.Abs(W * cos) + Math.Abs(H * sin);
+        }
+
+        public double Diagonal => Math.Sqrt(W * W + H * H);
+    }
+
+    /// <summary>
+    /// Where the filling of a turned shape lies that turns with it: over the bounds of its outline before it is turned, as Office lays it, and
+    /// level over those of the outline as it stands on the page, as LibreOffice does; in points from the middle of the shape.
+    /// </summary>
+    sealed record Turning(Room Own, Room Page, double Turn)
+    {
+        public (double X, double Y) Map(double x, double y) => Html.Matrix.Rotate(Turn).Map((x, y));
+    }
+
+    /// <summary>What fills a shape, as LibreOffice shows it: there no filling turns with its shape.</summary>
+    public IEnumerable<XAttribute> Fill(Fill fill, Pptx.ShapeLook look)
+    {
+        var (width, height) = (look.Box.W / OdfUnits.EmuPerPoint, look.Box.H / OdfUnits.EmuPerPoint);
+        Turning? turning = null;
+        if (fill is GradientFill or PictureFill && Math.Abs(Math.IEEERemainder(look.Turn, 360)) > 1e-3)
+        {
+            var points = look.Drawn.Paths.Where(p => p.Fill != "none").SelectMany(p => Html.CompoundLines.Flatten(p.Segments)).SelectMany(f => f.Points)
+                .Select(p => (X: (p.X * 0.75 - width / 2) * (look.Mirrored ? -1 : 1), Y: p.Y * 0.75 - height / 2)).ToList();
+            if (points.Count == 0)
+                points = [(-width / 2, -height / 2), (width / 2, height / 2), (width / 2, -height / 2), (-width / 2, height / 2)];
+            turning = new Turning(Room.Round(points), Room.Round([.. points.Select(Html.Matrix.Rotate(look.Turn).Map)]), look.Turn);
+        }
+        return Fill(fill, width, height, look.Mirrored, turning);
+    }
+
+    /// <summary>What fills a shape that is not turned.</summary>
     /// <param name="width">The shape's size in points.</param>
-    /// <param name="turn">How far the shape is turned, clockwise in degrees, for what does not turn with it.</param>
-    /// <param name="mirrored">Whether its outline is written mirrored: its filling is then too.</param>
-    public IEnumerable<XAttribute> Fill(Fill fill, double width, double height, double turn = 0, bool mirrored = false)
+    public IEnumerable<XAttribute> Fill(Fill fill, double width, double height) => Fill(fill, width, height, false, null);
+
+    /// <param name="mirrored">Whether the outline is written mirrored: what turns with the shape is then too.</param>
+    IEnumerable<XAttribute> Fill(Fill fill, double width, double height, bool mirrored, Turning? turning)
     {
         switch (fill)
         {
             case SolidFill { Color: var color }:
                 return [Draw("fill", "solid"), Draw("fill-color", Color(color)), Draw("opacity", OdfUnits.PercentText(color.A))];
             case GradientFill { Stops.Count: > 1 } gradient:
-                return Gradient(gradient, width, height, turn, mirrored);
+                return Gradient(gradient, width, height, mirrored && (gradient.RotateWithShape || gradient.Angle == null), gradient.RotateWithShape || gradient.Angle == null ? turning : null);
             case GradientFill { Stops: [var only] }:
                 return Fill(new SolidFill(only.Color), width, height);
+            case PatternFill { Hatch: { } lines } hatch:
+                return
+                [
+                    Draw("fill", "hatch"), Draw("fill-hatch-name", output.Define("hatch", "Hatch", whole: false, Draw("style", lines.Ways switch { > 2 => "triple", 2 => "double", _ => "single" }), Draw("color", Color(hatch.Foreground)),
+                        Draw("distance", OdfUnits.PointText(lines.Apart)), Draw("rotation", OdfUnits.Text(lines.Turn, 1) + "deg"))),
+                    Draw("fill-hatch-solid", hatch.Background.A > 0 ? "true" : "false"), Draw("fill-color", Color(hatch.Background)), Draw("opacity", OdfUnits.PercentText(hatch.Foreground.A)),
+                ];
             case PatternFill pattern:
                 if ((pattern.Bits ?? PatternPresets.Tiles.GetValueOrDefault(pattern.Preset)) is not { } bits)
                     return Fill(new SolidFill(pattern.Foreground), width, height);
@@ -67,7 +120,7 @@ sealed class OdfPaintWriter(OdfOutput output)
                 return [.. Picture(OdfPixels.Tile(bits, pattern.Foreground, pattern.Background), "Pattern"), new XAttribute(OdfNs.Style + "repeat", "repeat"), Draw("fill-image-width", cell), Draw("fill-image-height", cell),
                     Draw("fill-image-ref-point", "top-left")];
             case PictureFill picture:
-                return Pictured(picture, width, height, mirrored) ?? [Draw("fill", "none")];
+                return Pictured(picture, mirrored && picture.RotateWithShape, picture.RotateWithShape ? turning : null) ?? [Draw("fill", "none")];
             case SlideFill { Fill: var ground }:
                 var shown = new XAttribute(OdfNs.Loext + "fill-use-slide-background", "true");
                 return ground is SolidFill ? [.. Fill(ground, width, height), shown] : [Draw("fill", "none"), shown];
@@ -80,7 +133,7 @@ sealed class OdfPaintWriter(OdfOutput output)
         [Draw("fill", "bitmap"), Draw("fill-image-name", output.Define("fill-image", label, whole: false, OdfOutput.Link(output.Picture(bytes))))];
 
     /// <summary>A gradient: along a line, or around a point, which OpenDocument counts from the edge inwards.</summary>
-    IEnumerable<XAttribute> Gradient(GradientFill gradient, double width, double height, double turn, bool mirrored)
+    IEnumerable<XAttribute> Gradient(GradientFill gradient, double width, double height, bool mirrored, Turning? turning)
     {
         var stops = gradient.Stops.Select(s => (Offset: Math.Clamp(s.Position, 0, 1), s.Color)).OrderBy(s => s.Offset).ToList();
         if (stops[0].Offset > 1e-6)
@@ -88,7 +141,13 @@ sealed class OdfPaintWriter(OdfOutput output)
         if (stops[^1].Offset < 1 - 1e-6)
             stops.Add((1, stops[^1].Color));
         List<XAttribute> kind;
-        var (style, border) = ("linear", 0.0);
+        var (style, border, turn) = ("linear", 0.0, 0.0);
+        // The stops of a gradient that takes another part of its way than all of it: what lies beyond both ends is cut off.
+        List<(double Offset, RgbColor Color)> Along(double share, double from)
+        {
+            var moved = stops.Select(s => new GradientStop(from + s.Offset * share, s.Color)).ToList();
+            return [(0, Html.SvgPaint.ColorAt(moved, 0)), .. moved.Where(s => s.Position is > 1e-6 and < 1 - 1e-6).Select(s => (s.Position, s.Color)), (1, Html.SvgPaint.ColorAt(moved, 1))];
+        }
         if (gradient.Angle is { } along)
         {
             if (gradient.Scaled && width > 0 && height > 0)
@@ -97,7 +156,19 @@ sealed class OdfPaintWriter(OdfOutput output)
                 var (sin, cos) = Math.SinCos(along * Math.PI / 180);
                 along = Math.Atan2(width * sin, height * cos) * 180 / Math.PI;
             }
-            along = !gradient.RotateWithShape ? along - turn : mirrored ? 180 - along : along;
+            if (mirrored)
+                along = 180 - along;
+            if (turning is var (own, page, turned))
+            {
+                var whole = page.Way(along + turned);
+                var share = own.Way(along) / whole;
+                along += turned;
+                var (sin, cos) = Math.SinCos(along * Math.PI / 180);
+                var (x, y) = turning.Map(own.X, own.Y);
+                var from = 0.5 - share / 2 + ((x - page.X) * cos + (y - page.Y) * sin) / whole;
+                if (Math.Abs(share - 1) > 1e-4 || Math.Abs(from) > 1e-4)
+                    stops = Along(share, from);
+            }
             var angle = 90 - along;
             // A gradient that mirrors itself runs from the middle to both edges.
             if (stops.Count > 2 && Enumerable.Range(0, stops.Count).All(i => stops[i].Color == stops[^(i + 1)].Color && Math.Abs(stops[i].Offset + stops[^(i + 1)].Offset - 1) < 0.002))
@@ -135,6 +206,22 @@ sealed class OdfPaintWriter(OdfOutput output)
             }
             kind = [Draw("style", style), Draw("angle", way.Text)];
         }
+        else if (gradient.Figure is { } figure)
+        {
+            // Offsets are written in thousandths of a percent, the scale more exactly.
+            stops = [.. stops.AsEnumerable().Reverse().Where(s => s.Offset <= figure.Scale + 2e-5).Select(s => (Math.Max(0, 1 - s.Offset / figure.Scale), s.Color))];
+            if (stops[0].Offset > 1e-4)
+                stops.Insert(0, (0, stops[0].Color));
+            style = figure.Kind;
+            if (stops.Count > 2 && stops[0].Color == stops[1].Color)
+            {
+                border = stops[1].Offset;
+                stops.RemoveAt(0);
+            }
+            kind = [Draw("style", style), Draw("cx", OdfUnits.PercentText(figure.X)), Draw("cy", OdfUnits.PercentText(figure.Y))];
+            if (style != "radial")
+                kind.Add(Draw("angle", Angle(figure.Turn)));
+        }
         else
         {
             var (l, t, r, b) = gradient.FocusRect;
@@ -147,6 +234,16 @@ sealed class OdfPaintWriter(OdfOutput output)
             if (mirrored)
                 cx = 1 - cx;
             style = gradient.Path is "circle" ? "radial" : "rectangular";
+            if (turning is var (own, page, turned))
+            {
+                turn = turned;
+                var (x, y) = turning.Map(own.X + (cx - 0.5) * own.W, own.Y + (cy - 0.5) * own.H);
+                (cx, cy) = (Math.Clamp(0.5 + (x - page.X) / page.W, 0, 1), Math.Clamp(0.5 + (y - page.Y) / page.H, 0, 1));
+                static double Less(GradientFigure figure, Room room) => figure.In(room.W, room.H) is var (_, outer, middle) ? outer.X - middle.X : 1;
+                var share = Less(new GradientFigure(style, 0, 0, 0, 0), own) / Less(new GradientFigure(style, 0, 0, -turned, 0), page);
+                if (Math.Abs(share - 1) > 1e-4)
+                    stops = Along(share, 1 - share);
+            }
             if (stops.Count > 2 && stops[0].Color == stops[1].Color)
             {
                 border = stops[1].Offset;
@@ -154,16 +251,17 @@ sealed class OdfPaintWriter(OdfOutput output)
             }
             kind = [Draw("style", style), Draw("cx", OdfUnits.PercentText(cx)), Draw("cy", OdfUnits.PercentText(cy))];
             if (style == "rectangular")
-                kind.Add(Draw("angle", Angle(0)));
+                kind.Add(Draw("angle", Angle(-turn)));
         }
+        // The border lies before the start, but behind the end of a gradient that runs from the middle to both edges.
         if (border > 0 && border < 1)
-            stops = [.. stops.Select(s => (Math.Clamp((s.Offset - border) / (1 - border), 0, 1), s.Color))];
+            stops = [.. stops.Select(s => (Math.Clamp((s.Offset - (style == "axial" ? 0 : border)) / (1 - border), 0, 1), s.Color))];
         kind.Add(Draw("border", OdfUnits.PercentText(border)));
 
         XElement? Stop((double Offset, RgbColor Color) stop, bool veil) => stops.Count == 2 ? null
             : new XElement(OdfNs.Loext + (veil ? "opacity-stop" : "gradient-stop"), Svg("offset", OdfUnits.Text(stop.Offset)),
                 veil ? Svg("stop-opacity", OdfUnits.Text(stop.Color.A, 3)) : (object)new[] { new XAttribute(OdfNs.Loext + "color-type", "rgb"), new XAttribute(OdfNs.Loext + "color-value", Color(stop.Color)) });
-        var name = output.Define("gradient", "Gradient", whole: false, [.. kind, Draw("start-color", Color(stops[0].Color)), Draw("end-color", Color(stops[^1].Color)), Draw("start-intensity", "100%"), Draw("end-intensity", "100%"),
+        var name = output.Define("gradient", gradient.Figure is { } named ? Label(named.Kind) : "Gradient", whole: false, [.. kind, Draw("start-color", Color(stops[0].Color)), Draw("end-color", Color(stops[^1].Color)), Draw("start-intensity", "100%"), Draw("end-intensity", "100%"),
             .. stops.Select(s => Stop(s, veil: false))]);
         var said = new List<XAttribute> { Draw("fill", "gradient"), Draw("fill-color", Color(stops[0].Color)), Draw("fill-gradient-name", name), Draw("gradient-step-count", "0") };
         if (stops.All(s => Math.Abs(s.Color.A - stops[0].Color.A) < 0.002))
@@ -175,7 +273,7 @@ sealed class OdfPaintWriter(OdfOutput output)
     }
 
     /// <summary>A picture that fills a shape, stretched to it or side by side; null for one whose bytes are gone.</summary>
-    IEnumerable<XAttribute>? Pictured(PictureFill fill, double width, double height, bool mirrored)
+    IEnumerable<XAttribute>? Pictured(PictureFill fill, bool mirrored, Turning? turning)
     {
         if (Rendering.Pictures.Get(fill.Image) is not var (_, bytes))
             return null;
@@ -194,10 +292,26 @@ sealed class OdfPaintWriter(OdfOutput output)
             }
             if (w <= 0 || h <= 0)
                 return null;
+            var (alongX, alongY) = (tile.Align is "ctr" or "t" or "b" ? 0 : tile.Align.Contains('l') ? -0.5 : 0.5, tile.Align is "ctr" or "l" or "r" ? 0 : tile.Align.Contains('b') ? 0.5 : -0.5);
+            var (tx, ty) = (tile.Tx, tile.Ty);
+            if (mirrored)
+            {
+                // The tiles are counted from the other side then.
+                bytes = OdfPixels.Baked(bytes, default, true, null) ?? bytes;
+                (alongX, tx) = (-alongX, -tx);
+            }
+            if (turning is var (inner, outer, slant))
+            {
+                // The middle of a tile, from that of the shape.
+                var (tileX, tileY) = (inner.X + alongX * (inner.W - w) + tx, inner.Y + alongY * (inner.H - h) + ty);
+                var (atX, atY) = turning.Map(tileX, tileY);
+                if (OdfPixels.Turned(bytes, w, h, slant, (outer.X - outer.W / 2 - atX, outer.Y - outer.H / 2 - atY, outer.W, outer.H), tiled: true) is { } whole)
+                    return [.. Picture(whole, "Picture"), new XAttribute(OdfNs.Style + "repeat", "stretch"), opacity];
+            }
             static double Rest(double offset, double size) => ((offset / size) % 1 + 1) % 1;
-            var point = tile.Align switch { "t" => "top", "tr" => "top-right", "l" => "left", "ctr" => "center", "r" => "right", "bl" => "bottom-left", "b" => "bottom", "br" => "bottom-right", _ => "top-left" };
+            var point = (alongY switch { < 0 => "top", > 0 => "bottom", _ => "" }, alongX switch { < 0 => "left", > 0 => "right", _ => "" }) switch { ("", "") => "center", ("", var side) => side, (var side, "") => side, var (upper, lateral) => upper + "-" + lateral };
             return [.. Picture(bytes, "Picture"), new XAttribute(OdfNs.Style + "repeat", "repeat"), Draw("fill-image-width", OdfUnits.PointText(w)), Draw("fill-image-height", OdfUnits.PointText(h)),
-                Draw("fill-image-ref-point", point), Draw("fill-image-ref-point-x", OdfUnits.PercentText(Rest(tile.Tx, w))), Draw("fill-image-ref-point-y", OdfUnits.PercentText(Rest(tile.Ty, h))), opacity];
+                Draw("fill-image-ref-point", point), Draw("fill-image-ref-point-x", OdfUnits.PercentText(Rest(tx, w))), Draw("fill-image-ref-point-y", OdfUnits.PercentText(Rest(ty, h))), opacity];
         }
         // Where the picture reaches out of the shape or leaves room in it, what is seen is cut out or put into its room.
         var cut = fill.SourceRect;
@@ -210,6 +324,11 @@ sealed class OdfPaintWriter(OdfOutput output)
             cut = default;
         if (cut != default || effects != null || mirrored)
             bytes = OdfPixels.Baked(bytes, cut, mirrored, effects) ?? bytes;
+        if (turning is var (own, page, turn))
+        {
+            var (x, y) = turning.Map(own.X, own.Y);
+            bytes = OdfPixels.Turned(bytes, own.W, own.H, turn, (page.X - page.W / 2 - x, page.Y - page.H / 2 - y, page.W, page.H)) ?? bytes;
+        }
         return [.. Picture(bytes, "Picture"), new XAttribute(OdfNs.Style + "repeat", "stretch"), opacity];
     }
 
@@ -263,6 +382,19 @@ sealed class OdfPaintWriter(OdfOutput output)
 
     static readonly string[] Grades = ["sm", "med", "lg"];
 
+    /// <summary>What the ends of lines are called that a file of another program gave.</summary>
+    const string LineEndLabel = "Line End";
+
+    /// <summary>What a gradient about such a figure is called.</summary>
+    static string Label(string figure) => char.ToUpperInvariant(figure[0]) + figure[1..];
+
+    /// <summary>Whether the name of a definition in a file of this engine says that it is such an end of a line, not one of Office's.</summary>
+    public static bool IsLineEnd(string name) => OdfStyles.Decode(name).StartsWith(LineEndLabel, StringComparison.Ordinal);
+
+    /// <summary>Whether the name of a gradient in a file of this engine says that it runs round a figure as OpenDocument means it, not as Office does.</summary>
+    public static bool IsFigure(string? name) =>
+        name != null && Array.Exists(["radial", "ellipsoid", "square", "rectangular"], figure => OdfStyles.Decode(name).StartsWith(Label(figure) + " ", StringComparison.Ordinal));
+
     /// <summary>
     /// A line's end: a marker of the shape and size the engine draws, two, three or five widths of a line at least two points wide,
     /// under the names LibreOffice gives those of Office's lines.
@@ -271,6 +403,13 @@ sealed class OdfPaintWriter(OdfOutput output)
     {
         if (end is not { Type: "triangle" or "stealth" or "diamond" or "oval" or "arrow" })
             return [];
+        if (end.Marker is { } marker)
+        {
+            // The file's own, in thousandths of its width.
+            static string Thousandth(double value) => OdfUnits.Text(value * 1000, 0);
+            var own = output.Define("marker", LineEndLabel, whole: false, Svg("viewBox", $"0 0 1000 {Thousandth(marker.Length)}"), Svg("d", LineMarker.Mapped(marker.Path, (x, y) => (x + 0.5, y), Thousandth)));
+            return [Draw("marker-" + which, own), Draw($"marker-{which}-width", OdfUnits.PointText(marker.Width / OdfUnits.EmuPerPoint)), Draw($"marker-{which}-center", marker.Centered ? "true" : "false")];
+        }
         var (across, along) = (Math.Max(0, Array.IndexOf(Grades, end.Width)), Math.Max(0, Array.IndexOf(Grades, end.Length)));
         double[] sizes = [2, 3, 5], openAcross = [2.5, 3.5, 5], openAlong = [2, 3, 4.5];
         var open = end.Type == "arrow";

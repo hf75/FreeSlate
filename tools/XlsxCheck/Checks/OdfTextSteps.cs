@@ -335,7 +335,7 @@ public sealed partial class OdfTextSteps : SmallSteps
     /// <summary>Parts of a text that come from other files are the results of fields that name them.</summary>
     void LinkedParts()
     {
-        var file = File("<text:section text:name=\"A\" text:protected=\"true\"><text:section-source xlink:href=\"../part%20one.odt\" text:filter-name=\"writer8\"/>" + P("first") + P("second") + "</text:section>" + P("between")
+        var file = File("<text:section text:name=\"A\" text:protected=\"true\"><text:section-source xlink:href=\"part%20one.odt\" text:filter-name=\"writer8\"/>" + P("first") + P("second") + "</text:section>" + P("between")
             + "<text:section text:name=\"B\"><text:section-source xlink:href=\"file:///C:/texts/two.odt\" text:section-name=\"Some part\"/>" + P("third") + "</text:section>"
             + "<text:section text:name=\"C\"><text:section-source text:section-name=\"A\"/>" + P("own") + "</text:section>" + P("end"));
         using var document = WordDocument.Open(file);

@@ -314,6 +314,9 @@ public sealed class SvgDrawing
         readonly List<(string Selector, int Specificity, int Order, List<(string Name, string Value)> Declarations)> rules = [];
         readonly Func<string, XElement?>? definitions;
 
+        /// <summary>The size of the coordinates everything lies in, which percentages are of.</summary>
+        (double W, double H) port = (100, 100);
+
         /// <summary>
         /// The matrix under which what the canvas in hand records lands on pixels (a pattern's tile in turn under its
         /// element's and its own), or null where it lands in a PDF.
@@ -499,11 +502,25 @@ public sealed class SvgDrawing
             var overflow = Properties(svg).LastOrDefault(p => p.Name == "overflow").Value;
             if (!outermost && overflow is not ("visible" or "auto"))
                 canvas.ClipRect(SKRect.Create((float)width, (float)height));
+            var around = port;
+            port = (width, height);
             if (Numbers(svg.Attribute("viewBox")?.Value) is { Length: 4 } box && box[2] > 0 && box[3] > 0)
+            {
                 canvas.Concat(ViewBox(box, width, height, svg.Attribute("preserveAspectRatio")?.Value));
+                port = (box[2], box[3]);
+            }
             Children(svg, canvas, style);
+            port = around;
             canvas.Restore();
         }
+
+        /// <summary>A length of an element, whose percentages are of the width or the height of what it lies in, or for a radius of a mean of both.</summary>
+        double Measure(string name, string? value) => Length(value, 0, name switch
+        {
+            "y" or "height" or "cy" or "ry" or "y1" or "y2" or "fy" => port.H, "r" => Math.Sqrt((port.W * port.W + port.H * port.H) / 2), _ => port.W,
+        });
+
+        double Measure(XElement element, string name) => Measure(name, element.Attribute(name)?.Value);
 
         /// <summary>The transform that maps a viewBox into a viewport as preserveAspectRatio asks (by default centered, whole).</summary>
         static SKMatrix ViewBox(double[] box, double width, double height, string? aspect)
@@ -607,18 +624,17 @@ public sealed class SvgDrawing
                     break;
                 case "svg":
                 {
-                    var (x, y) = (Length(element.Attribute("x")?.Value, 0), Length(element.Attribute("y")?.Value, 0));
-                    canvas.Translate((float)x, (float)y);
-                    Viewport(element, canvas, Length(element.Attribute("width")?.Value, 0, 100), Length(element.Attribute("height")?.Value, 0, 100), parent, outermost: false);
+                    canvas.Translate((float)Measure(element, "x"), (float)Measure(element, "y"));
+                    Viewport(element, canvas, Measure("width", element.Attribute("width")?.Value ?? "100%"), Measure("height", element.Attribute("height")?.Value ?? "100%"), parent, outermost: false);
                     break;
                 }
                 case "use":
                     if (Reference(element.Attribute(Xlink + "href")?.Value ?? element.Attribute("href")?.Value) is { } target && !target.AncestorsAndSelf().Contains(element))
                     {
-                        canvas.Translate((float)Length(element.Attribute("x")?.Value, 0), (float)Length(element.Attribute("y")?.Value, 0));
+                        canvas.Translate((float)Measure(element, "x"), (float)Measure(element, "y"));
                         if (target.Name.LocalName == "symbol")
-                            Viewport(target, canvas, Length(element.Attribute("width")?.Value ?? target.Attribute("width")?.Value, 0, 100),
-                                Length(element.Attribute("height")?.Value ?? target.Attribute("height")?.Value, 0, 100), style, outermost: false);
+                            Viewport(target, canvas, Measure("width", element.Attribute("width")?.Value ?? target.Attribute("width")?.Value ?? "100%"),
+                                Measure("height", element.Attribute("height")?.Value ?? target.Attribute("height")?.Value ?? "100%"), style, outermost: false);
                         else
                             Element(target, canvas, style, depth + 1);
                     }
@@ -863,9 +879,9 @@ public sealed class SvgDrawing
         }
 
         /// <summary>A basic shape's or a path's outline, or null for other elements.</summary>
-        static SKPath? Shape(XElement element)
+        SKPath? Shape(XElement element)
         {
-            double A(string name, double fallback = 0) => Length(element.Attribute(name)?.Value, fallback);
+            double A(string name) => Measure(element, name);
             switch (element.Name.LocalName)
             {
                 case "path":
@@ -1038,7 +1054,7 @@ public sealed class SvgDrawing
             var transform = Transform(Inherited(server.Name.LocalName == "pattern" ? "patternTransform" : "gradientTransform")) ?? SKMatrix.Identity;
             var box = boxUnits ? SKMatrix.CreateTranslation(bounds.Left, bounds.Top).PreConcat(SKMatrix.CreateScale(bounds.Width, bounds.Height)) : SKMatrix.Identity;
             double Coordinate(string name, double fallback) => Inherited(name) is { } v
-                ? v.EndsWith('%') ? Number(v[..^1], 0) / 100 * (boxUnits ? 1 : 100) : Length(v, fallback)
+                ? v.EndsWith('%') ? boxUnits ? Number(v[..^1], 0) / 100 : Measure(name, v) : Length(v, fallback)
                 : fallback;
             switch (server.Name.LocalName)
             {
@@ -1355,8 +1371,7 @@ public sealed class SvgDrawing
         /// <summary>An image: a picture of a data URI (another SVG among them) placed in its box as preserveAspectRatio asks.</summary>
         void Image(XElement image, SKCanvas canvas, Style style)
         {
-            var (x, y, w, h) = (Length(image.Attribute("x")?.Value, 0), Length(image.Attribute("y")?.Value, 0),
-                Length(image.Attribute("width")?.Value, 0), Length(image.Attribute("height")?.Value, 0));
+            var (x, y, w, h) = (Measure(image, "x"), Measure(image, "y"), Measure(image, "width"), Measure(image, "height"));
             var href = image.Attribute(Xlink + "href")?.Value ?? image.Attribute("href")?.Value;
             if (!style.Visible || href == null)
                 return;

@@ -318,8 +318,9 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
         result.Add(new XAttribute("u", Underline(look)));
         result.Add(new XAttribute("strike", look[Style("text-line-through-style")] is { } through && through != "none" || look[Style("text-line-through-type")] is "single" or "double"
             ? look[Style("text-line-through-type")] == "double" ? "dblStrike" : "sngStrike" : "noStrike"));
-        // Nothing said of it means no kerning in the shapes of other programs (measured with LibreOffice).
-        result.Add(new XAttribute("kern", look[Style("letter-kerning")] is "true" or null && (byOffice || document.Ours || look[Style("letter-kerning")] != null) ? 1200 : 0));
+        // Nothing said of it means no kerning in the shapes of other programs, and kerning is that of letters of every size there (measured with LibreOffice).
+        result.Add(new XAttribute("kern", look[Style("letter-kerning")] is "true" or null && (byOffice || document.Ours || look[Style("letter-kerning")] != null)
+            ? byOffice || look[Style("letter-kerning")] == null || document.Ours && size >= 12 ? 1200 : 100 : 0));
         result.Add(new XAttribute("cap", look[Fo("font-variant")] == "small-caps" ? "small" : look[Fo("text-transform")] == "uppercase" ? "all" : "none"));
         result.Add(new XAttribute("spc", Whole(Math.Clamp(OdfUnits.Points(look[Fo("letter-spacing")]) ?? 0, -4000, 4000) * 100)));
         var raised = look[Style("text-position")];

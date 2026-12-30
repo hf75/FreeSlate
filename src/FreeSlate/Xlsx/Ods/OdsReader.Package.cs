@@ -47,6 +47,7 @@ sealed partial class OdsReader
         relationships.Append($"<Relationship Id=\"rId{next++}\" Type=\"{RelationshipsNs}/styles\" Target=\"styles.xml\"/>");
         if (strings.Count > 0)
             relationships.Append($"<Relationship Id=\"rId{next++}\" Type=\"{RelationshipsNs}/sharedStrings\" Target=\"sharedStrings.xml\"/>");
+        Files(relationships, FirstFile);
         relationships.Append("</Relationships>");
         parts.Add(("xl/_rels/workbook.xml.rels", Encoding.UTF8.GetBytes(relationships.ToString())));
         parts.Add(("xl/styles.xml", xlsx.Part()));
@@ -122,6 +123,9 @@ sealed partial class OdsReader
         return Math.Min(pixels * 0.75, 409.5);
     }
 
+    /// <summary>The number the ids of the relationships to other files begin with, behind those of the sheets, the styles and the texts.</summary>
+    int FirstFile => sheets.Count + 3;
+
     /// <summary>What a sheet's columns and rows are measured with: the default font's widest digit, the default row height.</summary>
     sealed record SheetLayout(int Digit, double RowHeight);
 
@@ -146,6 +150,8 @@ sealed partial class OdsReader
         }
         xml.Append("</sheets>");
         var defined = DefinedNames();
+        if (files.Count > 0)
+            xml.Append("<externalReferences>").AppendJoin("", files.Select((_, i) => $"<externalReference r:id=\"rId{FirstFile + i}\"/>")).Append("</externalReferences>");
         if (defined.Count > 0)
         {
             xml.Append("<definedNames>");
@@ -183,13 +189,14 @@ sealed partial class OdsReader
     List<(string Name, int Sheet, string Formula, bool Hidden)> DefinedNames()
     {
         var list = new List<(string Name, int Sheet, string Formula, bool Hidden)>();
+        var known = new HashSet<(int, string)>();
         foreach (var name in names)
         {
             var sheet = name.Sheet == null ? -1 : sheets.IndexOf(name.Sheet);
             // The names Excel has a use for itself it writes without their prefix here (measured: Print_Area is _xlnm.Print_Area).
-            var called = Array.Exists(BuiltIn, b => b.Equals(name.Name, StringComparison.OrdinalIgnoreCase)) ? "_xlnm." + name.Name : name.Name;
-            if (OdsFormulas.Read(name.Formula, renamed) is { } formula && !list.Any(n => n.Sheet == sheet && string.Equals(n.Name, called, StringComparison.OrdinalIgnoreCase)))
-                list.Add((called, sheet, formula, name.Hidden));
+            var called = Array.Exists(BuiltIn, b => b.Equals(name.Name, StringComparison.OrdinalIgnoreCase)) ? "_xlnm." + name.Name : Formulas.FormulaParser.Filed(name.Name);
+            if (OdsFormulas.Read(name.Formula, renamed, files: FileOf) is { } formula && known.Add((sheet, called.ToUpperInvariant())))
+                list.Add((called, sheet, OdsFormulas.Anywhere(formula, name.Base), name.Hidden));
         }
         list.Sort((a, b) =>
         {

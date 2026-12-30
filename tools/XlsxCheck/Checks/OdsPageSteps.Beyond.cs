@@ -25,7 +25,6 @@ public sealed partial class OdsPageSteps
                 string.Join(", ", Cuts(book.Pages()[0].Items).Where(c => Texts(c.Items).Any(t => t.Text.Contains("aa", StringComparison.Ordinal))).Select(Shown)));
 
         // They take as many pages as one line does; a text in the middle of its cell runs on by half of what is too much.
-        static string Taken(Workbook book) => string.Join(' ', book.Sheets.Select(sheet => book.Pages(sheet.Name).Count));
         string Sheets(params string[] cells) => string.Concat(cells.Select((cell, i) => Table(Row(null, Empty(6), cell), columns, "S" + i)));
         using (var book = Opened(Flat(Sheets(Text("alpha beta gamma delta", "l"), Text("a\nalpha beta gamma delta", "l"), Text("alpha beta gamma delta epsilon", "l"), Text("alpha beta gamma delta epsilon\na", "l"),
             Text("alpha beta gamma delta epsilon zeta", "m"), Text("a\nalpha beta gamma delta epsilon zeta eta theta", "m"), Text("a\nalpha beta gamma delta epsilon zeta eta theta", "r")), sides)))
@@ -56,5 +55,9 @@ public sealed partial class OdsPageSteps
         foreach (var (what, bands, wanted) in new[] { ("nothing", "", "a@57.6 66.4"), ("nothing of their room", "<s:header-style/><s:footer-style><s:header-footer-properties/></s:footer-style>", "a@57.6 66.4"), ("the header's room", $"<s:header-style>{room}</s:header-style>", "head@286.6 70.0;a@57.6 94.7"),
             ("its height alone", $"<s:header-style>{height}</s:header-style>", "head@286.5 65.8;a@57.7 134.2"), ("a height that leaves none", $"<s:header-style>{fixedly}</s:header-style>", "a@57.6 94.7") })
             Prints("Headers where the page's style says " + what, Flat(Table(Row(null, Text("a"))), master: words, bands: bands), wanted);
+
+        // One without words is as high as a line at least.
+        foreach (var (low, wanted) in new[] { ("0cm", "a@57.6 77.5"), ("0.3cm", "a@57.6 77.5"), ("0.5cm", "a@57.6 80.5") })
+            Prints($"An empty header {low} high", Flat(Table(Row(null, Text("a"))), master: "<s:header/><s:footer s:display=\"false\"/>", bands: $"<s:header-style><s:header-footer-properties f:min-height=\"{low}\" f:margin-bottom=\"0cm\"/></s:header-style>"), wanted);
     }
 }

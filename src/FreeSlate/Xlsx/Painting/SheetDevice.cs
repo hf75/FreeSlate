@@ -22,6 +22,11 @@ abstract class SheetDevice
     SheetNotes? boxes;
     bool drawingsRead, sparklinesRead, boxesRead;
 
+    double? slope;
+
+    /// <summary>How far aside the most slanted text the workbook has a format for goes to come one up; 0 where none is turned to something between level and upright.</summary>
+    public double Slope => slope ??= Sheet.Workbook.Styles.CellFormats.Select(f => Math.Abs(f.Alignment.Degrees) is > 0 and < 90 and var degrees ? 1 / Math.Tan(degrees * Math.PI / 180) : 0).DefaultIfEmpty().Max();
+
     /// <param name="like">Another device of the same sheet, not changed since: what it has read of the sheet is taken over.</param>
     /// <param name="view">How the sheet is shown; null for the way the first window shows it.</param>
     protected SheetDevice(Worksheet sheet, SheetDevice? like = null, SheetView? view = null)
