@@ -246,6 +246,9 @@ sealed partial class SheetPrint : SheetDevice
             foreach (var font in fonts)
             {
                 var (ascent, descent) = Line(font);
+                // Letters a third of the size lower, 58 percent as large, take what they reach below the others (measured with LibreOffice).
+                if (font.VerticalAlign == FontVerticalAlign.Subscript)
+                    descent = Math.Max(descent, (int)Math.Round(0.33 * FontPixels(font.Size), MidpointRounding.AwayFromZero) + Line(font with { Size = 0.58 * font.Size }).Below);
                 (above, below) = (Math.Max(above, ascent), Math.Max(below, descent));
             }
             return (above + below, below, below + RoomBelow);
@@ -447,17 +450,18 @@ sealed partial class SheetPrint : SheetDevice
             return -1;
         if (alignment.TextRotation is > 0 and < 180 and not 90)
             return Slanted(r, column, format);
-        if (alignment.WrapText || alignment.ShrinkToFit && !AsSaid || alignment.TextRotation != 0 || BreaksLines(Sheet.Workbook, alignment, Sheet[r, column].Text)
+        if (alignment.WrapText || alignment.ShrinkToFit && !AsSaid || alignment.TextRotation != 0
             || alignment.Horizontal is not (HorizontalAlignment.General or HorizontalAlignment.Left or HorizontalAlignment.Center)
             || alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed
             || Sheet.MergedRanges.Any(m => m.Contains(r, column)))
             return -1;
         var font = format.Font;
         var widths = Widths(PrintMetrics.FamilyOf(font, styles), font.Family, PrintMetrics.PrinterSize(font.Size), font.Bold, font.Italic);
-        var width = WidthOf(Sheet.Text(r, column, 100), font, widths) + widths.Lean;
+        var text = Sheet.Text(r, column, 100);
+        var width = (BreaksLines(Sheet.Workbook, alignment, text) ? text.Split('\n').Max(line => WidthOf(line, font, widths)) : WidthOf(text, font, widths)) + widths.Lean;
         var edge = Column100(column);
         if (AsSaid)
-            return Flows(width, font.Size, edge, column);
+            return Flows(width, font.Size, edge, column, alignment.Horizontal == HorizontalAlignment.Center);
         var padding = PaddingOf(widths);
         var end = alignment.Horizontal == HorizontalAlignment.Center ? (edge - width) / 2 + 4 + width : padding + width;
         var c = column;

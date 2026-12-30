@@ -39,7 +39,9 @@ abstract partial class SheetPainter
     {
         if (rows.Length == 0 || columns.Length == 0 || device.Drawings is not { } drawings)
             return;
-        var (pageLeft, pageTop, pageRight, pageBottom) = (xs[0] - 4, ys[0] - 4, xs[^1] + 4, ys[^1] + 4);
+        // In files of other programs what reaches over the page's cells ends with them (measured with LibreOffice 26.8).
+        var over = Exact(device) ? 0 : 4;
+        var (pageLeft, pageTop, pageRight, pageBottom) = (xs[0] - over, ys[0] - over, xs[^1] + over, ys[^1] + over);
         var any = false;
         double At(double left, double right) => flow.X(left, right - left) + DrawingsAside;
         foreach (var anchor in drawings.Anchors)

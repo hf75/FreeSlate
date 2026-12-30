@@ -121,7 +121,7 @@ abstract class SheetDevice
 
     /// <summary>
     /// Whether the line feeds of a cell's text end lines though the cell does not wrap: in files of OpenDocument that neither Excel
-    /// nor this engine wrote, where each paragraph of a cell has a line of its own, cut off at the cell's edges (measured with LibreOffice).
+    /// nor this engine wrote, where each paragraph of a cell has a line of its own, which runs on over empty cells as a single one does (measured with LibreOffice).
     /// </summary>
     public static bool BreaksLines(Workbook book, CellAlignment alignment, string text) =>
         book.Said != null && alignment.Horizontal != HorizontalAlignment.Fill && alignment.TextRotation != 255 && text.AsSpan().ContainsAny('\n', '\r');

@@ -68,6 +68,23 @@ sealed class SheetDrawings
         public (double Left, double Top, double Right, double Bottom) Covers(double left, double top, double right, double bottom) =>
             Turn == 0 ? (left, top, right, bottom) : ObjectFrame.In((left, top, right - left, bottom - top), Turn, false, false).Covers;
 
+        /// <summary>
+        /// How far beyond its box the line around a shape or picture and its shadow are seen, in hundredths of a millimeter, as LibreOffice counts them for the pages an object
+        /// takes: half as far as the line is wide, one at least (measured with its version 26.8, eleven looks to a hundredth).
+        /// </summary>
+        public (double Left, double Top, double Right, double Bottom) Beyond
+        {
+            get
+            {
+                if (Kept != null || Shape.Name.LocalName is not ("sp" or "pic" or "cxnSp") || Shape.Element(Xdr + "spPr") is not { } look)
+                    return default;
+                var line = look.Element(Ns.A + "ln") is { } ln && ln.Element(Ns.A + "noFill") == null ? Math.Max(1, Math.Ceiling(Math.Round((ln.Long("w") ?? 0) / 360.0) / 2)) : 0;
+                var (x, y) = look.Element(Ns.A + "effectLst")?.Element(Ns.A + "outerShdw") is { } shadow && (shadow.Long("dist") ?? 0) / 360.0 is var far
+                    && Math.SinCos((shadow.Long("dir") ?? 0) / 60000.0 * Math.PI / 180) is var (sin, cos) ? (Math.Round(far * cos), Math.Round(far * sin)) : (0, 0);
+                return (line + Math.Max(0, -x), line + Math.Max(0, -y), line + Math.Max(0, x), line + Math.Max(0, y));
+            }
+        }
+
         /// <summary>Whether the object shows cells, or a member of the group it is.</summary>
         public bool Live => live ??= Cells != null || Shape.Name.LocalName == "grpSp" && Shape.Descendants(LivePictures.A14 + "cameraTool").Any();
 

@@ -42,6 +42,9 @@ static partial class HeaderFooter
         var band = print.Band(footer);
         var pixels = (double)Paper.Dpi / 72 * print.Scale / 100;
         var room = (print.BandHeight(footer) - band.Gap) * pixels;
+        // One of a height of its own that leaves nothing for words shows none.
+        if (band.Fixed && room <= 0)
+            return;
         var edge = footer ? print.PageHeight - Paper.InchPixels(print.Settings.Footer) - room : Paper.InchPixels(print.Settings.Header);
         var (from, to) = (print.Left + band.Left * Paper.Dpi / 72, print.PageWidth - print.Right - band.Right * Paper.Dpi / 72);
         foreach (var (where, lines) in parts)

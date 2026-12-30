@@ -44,16 +44,18 @@ sealed partial class SheetPrint
     /// </summary>
     RangeRef Under(SheetDrawings.Anchor anchor)
     {
-        if (!AsSaid || anchor.At == null && anchor.Turn % 180 == 0)
+        var beyond = AsSaid ? anchor.Beyond : default;
+        if (!AsSaid || anchor.At == null && anchor.Turn % 180 == 0 && beyond == default)
             return new(anchor.Row, anchor.Column, anchor.ToRow, anchor.ToColumn);
         // EMU in a hundredth of a millimeter.
         const double Unit = 360;
-        static double Into(SaidLines lines, int line, long offset, double screen) => lines.Place(line) is var (start, size) ? start + SheetDrawings.Offset(offset, size, screen) : 0;
+        static double Into(SaidLines lines, int line, long offset, double screen) => lines.Edge(line) + SheetDrawings.Offset(offset, lines.Place(line).Size, screen);
         var (left, top) = anchor.At is var (x, y) ? (x / Unit, y / Unit)
             : (Into(saidColumns!, anchor.Column, anchor.ColumnOffset, ScreenWidth(anchor.Column)), Into(saidRows!, anchor.Row, anchor.RowOffset, ScreenHeight(anchor.Row)));
         var (right, bottom) = anchor.At != null || anchor.Sized ? (left + anchor.Width / Unit, top + anchor.Height / Unit)
             : (Into(saidColumns!, anchor.ToColumn, anchor.ToColumnOffset, ScreenWidth(anchor.ToColumn)), Into(saidRows!, anchor.ToRow, anchor.ToRowOffset, ScreenHeight(anchor.ToRow)));
         (left, top, right, bottom) = anchor.Covers(left, top, right, bottom);
+        (left, top, right, bottom) = (left - beyond.Left, top - beyond.Top, right + beyond.Right, bottom + beyond.Bottom);
         return new(saidRows!.Holding(top, anchor.Row, Grid.Rows - 1), saidColumns!.Holding(left, anchor.Column, Grid.Columns - 1),
             saidRows.Holding(bottom, anchor.ToRow, Grid.Rows - 1), saidColumns.Holding(right, anchor.ToColumn, Grid.Columns - 1));
     }
@@ -238,8 +240,10 @@ sealed partial class SheetPrint
             return null;
         var runs = cell.Kind == ValueKind.Text && Sheet.RichText(row, cell.Column) is { } rich && rich.Text == text ? rich.Runs(format.Font, Sheet.Workbook.Styles.DefaultFont) : null;
         var spans = (runs is { Count: > 0 } ? runs.Select(r => (r.Text, r.Font)) : [(text, format.Font)]).Select(r => (r.Text, r.Font, Data: Sheet.Workbook.Styles.Face(r.Font).Data)).ToList();
-        var reach = spans.ConvertAll(s => (SaidSizes.Letters(s.Data), Math.Round(s.Font.Size * 4 / 3, MidpointRounding.AwayFromZero)) is var ((ascent, descent), pixels)
-            ? (Above: Math.Round(ascent * pixels, MidpointRounding.AwayFromZero), Below: Math.Round(descent * pixels, MidpointRounding.AwayFromZero)) : default);
+        static double Whole(double pixels) => Math.Round(pixels, MidpointRounding.AwayFromZero);
+        // Lowered letters, 58 percent as large, stand a third of the size deeper; raised ones never reach above the others (measured in 60 of 64 rows of four fonts).
+        var reach = spans.ConvertAll(s => (SaidSizes.Letters(s.Data), Whole(s.Font.Size * 4 / 3)) is var ((ascent, descent), pixels)
+            ? (Above: Whole(ascent * pixels), Below: Math.Max(Whole(descent * pixels), s.Font.VerticalAlign == Styles.FontVerticalAlign.Subscript ? Whole(0.33 * pixels) + Whole(descent * Whole(0.58 * pixels)) : 0)) : default);
         var one = reach.Max(r => r.Above) + reach.Max(r => r.Below);
         if (alignment.TextRotation == 255)
             return text.EnumerateRunes().Count() * one + free;
@@ -291,10 +295,14 @@ sealed partial class SheetPrint
     /// The last column a text reaches in LibreOffice, which measures it for this on a screen of 96 dpi, with letters of whole pixels,
     /// and lets it have a pixel more than its cell is wide (measured with 45 rows of texts of all lengths, to a pixel).
     /// </summary>
-    int Flows(double width, double size, double edge, int column)
+    /// <param name="centred">Whether it stands in the middle of its cell, half of what is too wide for that at either side.</param>
+    int Flows(double width, double size, double edge, int column, bool centred)
     {
         var pixels = size * 96 / 72;
-        for (width = width * Math.Round(pixels) / pixels + Paper.Dpi / 96.0; width > edge && column + 1 < Grid.Columns; edge += Column100(column))
+        width = width * Math.Round(pixels) / pixels + Paper.Dpi / 96.0;
+        if (centred)
+            width -= (width - edge) / 2;
+        for (; width > edge && column + 1 < Grid.Columns; edge += Column100(column))
             column++;
         return column;
     }

@@ -245,15 +245,28 @@ sealed class SaidLines(Func<int, double> points)
         return (start, known[line] - start);
     }
 
+    readonly List<long> before = [0];
+
+    /// <summary>
+    /// Where a row or column begins at 100 percent for the objects over the cells, in whole hundredths of a millimeter: here the twentieths of a point are added up
+    /// before that is rounded (measured).
+    /// </summary>
+    public double Edge(int line)
+    {
+        while (before.Count <= line)
+            before.Add(before[^1] + Twips(before.Count - 1));
+        return Math.Round(before[line] * 2540 / 1440.0, MidpointRounding.AwayFromZero);
+    }
+
     /// <summary>The row or column a place lies in, given in such hundredths; on the edge of two it is in the second.</summary>
     /// <param name="near">One it is not far from.</param>
     /// <param name="last">The last there is.</param>
     public int Holding(double place, int near, int last)
     {
         place = Math.Round(place);
-        while (near > 0 && Place(near).Start > place)
+        while (near > 0 && Edge(near) > place)
             near--;
-        while (near < last && Place(near) is var (start, size) && start + size <= place)
+        while (near < last && Edge(near + 1) <= place)
             near++;
         return near;
     }

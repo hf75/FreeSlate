@@ -371,7 +371,7 @@ abstract partial class SheetPainter
         var foot = vertical == VerticalAlignment.Bottom ? Foot(row) : 0;
         if (alignment.TextRotation == 0 && wraps)
         {
-            if (j < 0)
+            if (j < 0 && (!alone || alignment.ShrinkToFit || merged != null))
                 return;
             // Before the icon of a data type, at its right, lines at the right end two more paddings from it, and ones centred
             // across cells stand half an icon further off (v-turned at four zooms).
@@ -386,6 +386,7 @@ abstract partial class SheetPainter
             }
             var back = iconRight == 0 ? 0 : side == HorizontalAlignment.Right ? 2 * (padding - Inset) : side == HorizontalAlignment.CenterContinuous ? icon / 2 : 0;
             Wrapped(laid, reading, side, vertical, cellLeft + iconLeft, cellRight - iconRight, rowTop, rowBottom, padding, indent, label: label, shift: shift, shared: RowGap(i), merged: merged != null, guides: guides, foot: merged == null ? 2 * foot : foot, back: back, alone: alone,
+                flowing: alone && merged == null && !alignment.ShrinkToFit ? Flowing : null,
                 paragraphs: !alone && vertical == VerticalAlignment.Bottom && sheet.Workbook.Said is { } file && !file.Rooms.GetValueOrDefault(cell.Style).AtBottom);
             return;
         }
@@ -470,17 +471,23 @@ abstract partial class SheetPainter
                 && (icon == 0 || horizontal == (flow.FromRight ? HorizontalAlignment.Right : HorizontalAlignment.Left))))
         {
             // A text centred across cells flows on from the last of them, at the side of an icon over that (v-straight).
+            (clipLeft, clipRight) = Flowing(x, x + width, clipLeft, clipRight);
+        }
+        // How far a text that begins and ends there shows, over the empty cells beside its own.
+        (double Left, double Right) Flowing(double from, double to, double left, double right)
+        {
             var (leftmost, rightmost) = flow.FromRight ? (last, column) : (column, last);
-            if (x + width > cellRight - padding && horizontal != HorizontalAlignment.Right)
+            if (to > cellRight - padding && horizontal != HorizontalAlignment.Right)
             {
-                for (var (c, step) = (rightmost, flow.Step); Open(c + step, step) && EmptyAt(i, c + step) && x + width > clipRight - padding; c += step)
-                    clipRight = Turned(Entered(c, step)).Right;
+                for (var (c, step) = (rightmost, flow.Step); Open(c + step, step) && EmptyAt(i, c + step) && to > right - padding; c += step)
+                    right = Turned(Entered(c, step)).Right;
             }
-            if (x < cellLeft + padding && horizontal != HorizontalAlignment.Left)
+            if (from < cellLeft + padding && horizontal != HorizontalAlignment.Left)
             {
-                for (var (c, step) = (leftmost, -flow.Step); Open(c + step, step) && EmptyAt(i, c + step) && x < clipLeft + padding; c += step)
-                    clipLeft = Turned(Entered(c, step)).Left;
+                for (var (c, step) = (leftmost, -flow.Step); Open(c + step, step) && EmptyAt(i, c + step) && from < left + padding; c += step)
+                    left = Turned(Entered(c, step)).Left;
             }
+            return (left, right);
         }
         // Slanted lines lie over the cells beside theirs, whatever those hold, as far as the part's columns go (r-turned).
         (double Left, double Right) Reach(double from, double to)
@@ -648,8 +655,9 @@ abstract partial class SheetPainter
     }
 
     /// <summary>A text that wraps in its cell (c-wrap, c-valign): broken into lines and placed line by line.</summary>
+    /// <param name="flowing">Gives how far lines that begin and end there show beyond their cell, whose edges it is given; null for lines cut there.</param>
     void Wrapped(List<Laid> laid, Reading reading, HorizontalAlignment horizontal, VerticalAlignment vertical, double cellLeft, double cellRight,
-        double rowTop, double rowBottom, int padding, int indent, PivotLabel? label = null, int shift = 0, int? shared = null, bool merged = false, Guides? guides = null, int foot = 0, int back = 0, bool alone = false, bool paragraphs = false)
+        double rowTop, double rowBottom, int padding, int indent, PivotLabel? label = null, int shift = 0, int? shared = null, bool merged = false, Guides? guides = null, int foot = 0, int back = 0, bool alone = false, bool paragraphs = false, Func<double, double, double, double, (double Left, double Right)>? flowing = null)
     {
         // Lines that are centred or reach from side to side keep their indent at both of them (r-align).
         var behind = Fitting.BothSides(horizontal) ? indent : 0;
@@ -677,6 +685,7 @@ abstract partial class SheetPainter
         var widest = lines.Max(l => l.Width + (whole ? l.After : 0));
         double Middle(int width, int more = 0) => Math.Floor((inner - shift - widest + more) / 2.0) + Math.Ceiling((widest - width) / 2.0);
         var drawn = new List<SceneItem>();
+        var (from, to) = (double.MaxValue, double.MinValue);
         for (var k = 0; k < lines.Count; k++)
         {
             var line = lines[k];
@@ -695,6 +704,7 @@ abstract partial class SheetPainter
                 // Justified or distributed, a line from right to left begins with its last word, the spaces after that beyond the edge.
                 _ => first + indent - (horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed && reading is { Mixed: true, FromRight: true } ? line.After : 0),
             } - back;
+            (from, to) = (Math.Min(from, x), Math.Max(to, x + width));
             if (k == 0)
             {
                 // In the middle of several rows the button stands a pixel lower beside its text than elsewhere (c-drill's merged labels).
@@ -705,7 +715,15 @@ abstract partial class SheetPainter
             if (guides != null)
                 Over(guides, Characters(line, laid, x, width, inner - indent - behind, stretch), baseline - heights[k].Height + heights[k].Below - guides.Below, drawn);
         }
-        items.Add(new ClipItem(cellLeft * Pt, rowTop * Pt, (cellRight - cellLeft) * Pt, (rowBottom - rowTop) * Pt, drawn));
+        var (left, right) = (cellLeft, cellRight);
+        if (flowing != null)
+        {
+            var part = Turned(xs[0], xs[columns.Length]);
+            (left, right) = flowing(from, to, left, right);
+            (left, right) = (Math.Max(left, part.Left), Math.Min(right, part.Right));
+        }
+        if (right > left)
+            items.Add(new ClipItem(left * Pt, rowTop * Pt, (right - left) * Pt, (rowBottom - rowTop) * Pt, drawn));
     }
 
     /// <summary>
@@ -909,20 +927,24 @@ abstract partial class SheetPainter
     /// <summary>How far a strike line begins above the place its font says.</summary>
     protected virtual double Strike(double thickness) => thickness / 2;
 
-    /// <summary>How much higher superscripts stand than the text beside them, and how much lower subscripts, of a font's full size.</summary>
-    protected virtual int Raised(int pixels) => (int)Math.Round(pixels / 2.0, MidpointRounding.AwayFromZero);
+    /// <summary>
+    /// How much higher superscripts stand than the text beside them, and how much lower subscripts, of a font's full size; in files
+    /// of other programs a third of it on paper (measured with LibreOffice at seven sizes).
+    /// </summary>
+    protected virtual int Raised(int pixels) => (int)Math.Round(pixels * (Exact(device) ? 0.33 : 0.5), MidpointRounding.AwayFromZero);
 
-    protected virtual int Lowered(int pixels) => (int)Math.Round(pixels / 5.0, MidpointRounding.AwayFromZero);
+    protected virtual int Lowered(int pixels) => (int)Math.Round(pixels * (Exact(device) ? 0.33 : 0.2), MidpointRounding.AwayFromZero);
 
     /// <summary>
-    /// A run in its font at the size it prints: two thirds of its size for superscripts and subscripts, or as shrunk to fit;
+    /// A run in its font at the size it prints: two thirds of its size for superscripts and subscripts, 58 percent in files of other
+    /// programs on paper, or as shrunk to fit;
     /// or in another family's (<paramref name="other"/>), as a piece of a run that ends elsewhere without the font's lean.
     /// </summary>
     Laid Lay(RichTextRun run, int? shrunk = null, string? other = null, bool leans = true)
     {
         var font = run.Font;
         var family = other ?? PrintMetrics.FamilyOf(font, styles);
-        var pixels = shrunk ?? device.FontPixels(font.VerticalAlign == FontVerticalAlign.Baseline ? font.Size : font.Size * 2 / 3);
+        var pixels = shrunk ?? device.FontPixels(font.VerticalAlign == FontVerticalAlign.Baseline ? font.Size : font.Size * (Exact(device) ? 0.58 : 2.0 / 3));
         var resolved = styles.Faces.Font(family, font.Family, font.Bold, font.Italic);
         var widths = device.Widths(family, font.Family, pixels, font.Bold, font.Italic, shrunk ?? device.FontPixels(font.Size));
         var advances = ShapedWidths.Of(run.Text, resolved.Data, widths, pixels);
