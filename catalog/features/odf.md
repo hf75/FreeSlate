@@ -260,7 +260,7 @@ How styles inherit from each other and what they say of texts, paragraphs, lists
 
 Formats of numbers, currencies, percentages, dates, times, truth values and texts.
 
-**Rendering:** `Xlsx/Ods/OdsNumberFormats` makes a number format of Excel out of a style and `OdsNumberStyles` a style out of a number format, with sections by conditions, colors, fractions, exponents, embedded texts, eras and languages. Weeks of the year have no counterpart in Excel's formats.
+**Rendering:** `Xlsx/Ods/OdsNumberFormats` makes a number format of Excel out of a style and `OdsNumberStyles` a style out of a number format, with sections by conditions (also those that show nothing), colors, fractions, exponents, places shown as blanks, the room of a sign, embedded texts, eras, currencies with their language, and the digits and calendars of languages. Weeks of the year have no counterpart in Excel's formats.
 
 **Office behaviour:** Measured with Excel on 1,049 spreadsheets of other projects.
 
@@ -994,9 +994,9 @@ Spreadsheets as workbooks of Excel's model, read by Xlsx/Ods/OdsReader and writt
 
 `sheet.cells` · P0 · difficulty 3 · done
 
-**Rendering:** Values of every type, repeated cells and rows, merged ones, outlines, hidden and filtered rows, widths and heights, rich text with links and fields, looks with borders, fills, turned text and protection.
+**Rendering:** Values of every type, repeated cells and rows, merged ones and what stands beneath them, outlines, hidden and filtered rows, widths and heights, rich text with links and fields, white space as the program that wrote the file shows it, looks with borders, fills and turned text, protection with what it allows and its password.
 
-**Office behaviour:** Of 6.6 million cells of 1,049 spreadsheets 4.2 million come out as Excel reads them in every respect. Nearly all others differ in the font, in which files of other programs are read as LibreOffice shows them, or in the alignment; the values of 1,900 cells differ.
+**Office behaviour:** Of 6.6 million cells of 1,049 spreadsheets 4.2 million come out as Excel reads them in every respect. Nearly all others differ in the font, in which files of other programs are read as LibreOffice shows them, or in the alignment; the values of 1,900 cells differ. Excel opens no spreadsheet of which a sheet or the structure has a password, whoever wrote it.
 
 **Elements (18):** [`office:spreadsheet`](../format/opendocument/office.md#officespreadsheet), [`style:table-cell-properties`](../format/opendocument/style.md#styletable-cell-properties), [`style:table-column-properties`](../format/opendocument/style.md#styletable-column-properties), [`style:table-properties`](../format/opendocument/style.md#styletable-properties), [`style:table-row-properties`](../format/opendocument/style.md#styletable-row-properties), [`table:covered-table-cell`](../format/opendocument/table.md#tablecovered-table-cell), [`table:desc`](../format/opendocument/table.md#tabledesc), [`table:table`](../format/opendocument/table.md#tabletable), [`table:table-cell`](../format/opendocument/table.md#tabletable-cell), [`table:table-column`](../format/opendocument/table.md#tabletable-column), [`table:table-column-group`](../format/opendocument/table.md#tabletable-column-group), [`table:table-columns`](../format/opendocument/table.md#tabletable-columns), [`table:table-header-columns`](../format/opendocument/table.md#tabletable-header-columns), [`table:table-header-rows`](../format/opendocument/table.md#tabletable-header-rows), [`table:table-row`](../format/opendocument/table.md#tabletable-row), [`table:table-row-group`](../format/opendocument/table.md#tabletable-row-group), [`table:table-rows`](../format/opendocument/table.md#tabletable-rows), [`table:title`](../format/opendocument/table.md#tabletitle)
 
@@ -1008,7 +1008,7 @@ Spreadsheets as workbooks of Excel's model, read by Xlsx/Ods/OdsReader and writt
 
 `sheet.formulas` · P0 · difficulty 4 · done
 
-**Rendering:** Formulas of OpenFormula and of older files become Excel's and back, matrices and references to other files included. The settings of a file (first date, iteration, whole cells, wildcards) are kept. Results are worked out by the engine of workbooks.
+**Rendering:** Formulas of OpenFormula and of older files become Excel's and back, matrices and references to other files included. The settings of a file (first date, iteration, whole cells, wildcards, precision as shown, calculation by hand) are kept. Results are worked out by the engine of workbooks.
 
 **Elements (3):** [`table:calculation-settings`](../format/opendocument/table.md#tablecalculation-settings), [`table:iteration`](../format/opendocument/table.md#tableiteration), [`table:null-date`](../format/opendocument/table.md#tablenull-date)
 
@@ -1020,7 +1020,7 @@ Spreadsheets as workbooks of Excel's model, read by Xlsx/Ods/OdsReader and writt
 
 `sheet.names` · P1 · difficulty 2 · done
 
-**Rendering:** Names of the workbook and of sheets, print ranges. Formulas that name cells by their labels name the cells themselves, as no version of Excel since 2007 knows labels.
+**Rendering:** Names of the workbook and of sheets, hidden ones included, and print ranges; a range of data without a row of headings is a name. Formulas that name cells by their labels name the cells themselves, as no version of Excel since 2007 knows labels.
 
 **Elements (5):** [`table:label-range`](../format/opendocument/table.md#tablelabel-range), [`table:label-ranges`](../format/opendocument/table.md#tablelabel-ranges), [`table:named-expression`](../format/opendocument/table.md#tablenamed-expression), [`table:named-expressions`](../format/opendocument/table.md#tablenamed-expressions), [`table:named-range`](../format/opendocument/table.md#tablenamed-range)
 
@@ -1032,7 +1032,7 @@ Spreadsheets as workbooks of Excel's model, read by Xlsx/Ods/OdsReader and writt
 
 `sheet.validations` · P1 · difficulty 2 · done
 
-**Rendering:** Their conditions, lists and messages. Macros that would check an entry are not run.
+**Rendering:** Their conditions, lists (also entries that hold commas) and messages. Macros that would check an entry are not run.
 
 **Elements (5):** [`table:content-validation`](../format/opendocument/table.md#tablecontent-validation), [`table:content-validations`](../format/opendocument/table.md#tablecontent-validations), [`table:error-macro`](../format/opendocument/table.md#tableerror-macro), [`table:error-message`](../format/opendocument/table.md#tableerror-message), [`table:help-message`](../format/opendocument/table.md#tablehelp-message)
 
@@ -1044,7 +1044,7 @@ Spreadsheets as workbooks of Excel's model, read by Xlsx/Ods/OdsReader and writt
 
 `sheet.conditions` · P1 · difficulty 3 · done
 
-**Rendering:** The conditions of styles, and LibreOffice's rules (`calcext`) with color scales, data bars and icon sets.
+**Rendering:** The conditions of styles, and LibreOffice's rules (`calcext`) with color scales, data bars and icon sets, also icons that are picked, turned round or stand alone. Several groups for the same cells count as in LibreOffice, and rules the engine does not know stay in a changed file.
 
 **Elements (1):** [`style:map`](../format/opendocument/style.md#stylemap)
 
@@ -1068,7 +1068,7 @@ Small charts in cells. The standard has no words for them; LibreOffice writes th
 
 `sheet.databases` · P1 · difficulty 3 · done
 
-**Rendering:** Ranges with filter buttons become tables or filters with their conditions, and tables are written as such ranges. How a range was sorted last, the rules of subtotals (the subtotals themselves are formulas) and the database a range came from are not kept.
+**Rendering:** Ranges with filter buttons become tables or filters with their conditions, patterns as regular expressions, and tables are written as such ranges, with their last sorting and their row of totals. Filters by color, alternatives over several columns, the sorting of a range without a filter, the rules of subtotals (the subtotals themselves are formulas) and the database a range came from are not kept.
 
 **Elements (16):** [`table:database-range`](../format/opendocument/table.md#tabledatabase-range), [`table:database-ranges`](../format/opendocument/table.md#tabledatabase-ranges), [`table:database-source-query`](../format/opendocument/table.md#tabledatabase-source-query), [`table:database-source-sql`](../format/opendocument/table.md#tabledatabase-source-sql), [`table:database-source-table`](../format/opendocument/table.md#tabledatabase-source-table), [`table:filter`](../format/opendocument/table.md#tablefilter), [`table:filter-and`](../format/opendocument/table.md#tablefilter-and), [`table:filter-condition`](../format/opendocument/table.md#tablefilter-condition), [`table:filter-or`](../format/opendocument/table.md#tablefilter-or), [`table:filter-set-item`](../format/opendocument/table.md#tablefilter-set-item), [`table:sort`](../format/opendocument/table.md#tablesort), [`table:sort-by`](../format/opendocument/table.md#tablesort-by), [`table:sort-groups`](../format/opendocument/table.md#tablesort-groups), [`table:subtotal-field`](../format/opendocument/table.md#tablesubtotal-field), [`table:subtotal-rule`](../format/opendocument/table.md#tablesubtotal-rule), [`table:subtotal-rules`](../format/opendocument/table.md#tablesubtotal-rules)
 
@@ -1080,7 +1080,7 @@ Small charts in cells. The standard has no words for them; LibreOffice writes th
 
 `sheet.pivots` · P1 · difficulty 5 · done
 
-**Rendering:** Data pilots become living pivot tables with their fields, groups, sorting, subtotals, chosen items and ways to show values, in the form LibreOffice or Excel gave them, and are written again. They stay as cells where they come from a database, a service or a filtered range. Written without words in the standard, and so lost: filters by value other than the first or last few, ranks, shares of parents, calculated fields and items.
+**Rendering:** Data pilots become living pivot tables with their fields, groups, sorting, subtotals, chosen items and ways to show values, in the form LibreOffice or Excel gave them, also where a column of their source has no heading, and are written again. They stay as cells where they come from a database, a service or a filtered range. Written without words in the standard, and so lost: filters by value other than the first or last few, ranks, shares of parents, calculated fields and items.
 
 **Office behaviour:** Excel's own .ods lose captions, filters by label and value, and the compact form. Excel cannot refresh a pivot table of an .ods that stands on the whole of a table, not even in its own files.
 
@@ -1118,7 +1118,7 @@ Small charts in cells. The standard has no words for them; LibreOffice writes th
 
 `sheet.shapes` · P0 · difficulty 4 · done
 
-**Rendering:** Everything drawing knows, at its cell and as large as the cells say or fixed to the page; embedded files with their picture. Slicers and timelines have no words in the standard and are left out.
+**Rendering:** Everything drawing knows, at its cell and as large as the cells say or fixed to the page; one that begins in hidden rows or columns is written at the next cell shown, since LibreOffice hides it with them. Embedded files with their picture. Slicers and timelines have no words in the standard and are left out.
 
 **Office behaviour:** Excel shows the shapes, texts, pictures and charts of written files at the same place and size.
 

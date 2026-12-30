@@ -749,7 +749,7 @@
       "priority": "P0",
       "difficulty": 4,
       "status": "done",
-      "strategy": "`Xlsx/Ods/OdsNumberFormats` makes a number format of Excel out of a style and `OdsNumberStyles` a style out of a number format, with sections by conditions, colors, fractions, exponents, embedded texts, eras and languages. Weeks of the year have no counterpart in Excel's formats.",
+      "strategy": "`Xlsx/Ods/OdsNumberFormats` makes a number format of Excel out of a style and `OdsNumberStyles` a style out of a number format, with sections by conditions (also those that show nothing), colors, fractions, exponents, places shown as blanks, the room of a sign, embedded texts, eras, currencies with their language, and the digits and calendars of languages. Weeks of the year have no counterpart in Excel's formats.",
       "office": "Measured with Excel on 1,049 spreadsheets of other projects.",
       "elements": [
         "number:am-pm",
@@ -4268,8 +4268,8 @@
       "priority": "P0",
       "difficulty": 3,
       "status": "done",
-      "strategy": "Values of every type, repeated cells and rows, merged ones, outlines, hidden and filtered rows, widths and heights, rich text with links and fields, looks with borders, fills, turned text and protection.",
-      "office": "Of 6.6 million cells of 1,049 spreadsheets 4.2 million come out as Excel reads them in every respect. Nearly all others differ in the font, in which files of other programs are read as LibreOffice shows them, or in the alignment; the values of 1,900 cells differ.",
+      "strategy": "Values of every type, repeated cells and rows, merged ones and what stands beneath them, outlines, hidden and filtered rows, widths and heights, rich text with links and fields, white space as the program that wrote the file shows it, looks with borders, fills and turned text, protection with what it allows and its password.",
+      "office": "Of 6.6 million cells of 1,049 spreadsheets 4.2 million come out as Excel reads them in every respect. Nearly all others differ in the font, in which files of other programs are read as LibreOffice shows them, or in the alignment; the values of 1,900 cells differ. Excel opens no spreadsheet of which a sheet or the structure has a password, whoever wrote it.",
       "elements": [
         "office:spreadsheet",
         "style:table-cell-properties",
@@ -4409,7 +4409,7 @@
       "priority": "P0",
       "difficulty": 4,
       "status": "done",
-      "strategy": "Formulas of OpenFormula and of older files become Excel's and back, matrices and references to other files included. The settings of a file (first date, iteration, whole cells, wildcards) are kept. Results are worked out by the engine of workbooks.",
+      "strategy": "Formulas of OpenFormula and of older files become Excel's and back, matrices and references to other files included. The settings of a file (first date, iteration, whole cells, wildcards, precision as shown, calculation by hand) are kept. Results are worked out by the engine of workbooks.",
       "elements": [
         "table:calculation-settings",
         "table:iteration",
@@ -4444,7 +4444,7 @@
       "priority": "P1",
       "difficulty": 2,
       "status": "done",
-      "strategy": "Names of the workbook and of sheets, print ranges. Formulas that name cells by their labels name the cells themselves, as no version of Excel since 2007 knows labels.",
+      "strategy": "Names of the workbook and of sheets, hidden ones included, and print ranges; a range of data without a row of headings is a name. Formulas that name cells by their labels name the cells themselves, as no version of Excel since 2007 knows labels.",
       "elements": [
         "table:label-range",
         "table:label-ranges",
@@ -4493,7 +4493,7 @@
       "priority": "P1",
       "difficulty": 2,
       "status": "done",
-      "strategy": "Their conditions, lists and messages. Macros that would check an entry are not run.",
+      "strategy": "Their conditions, lists (also entries that hold commas) and messages. Macros that would check an entry are not run.",
       "elements": [
         "table:content-validation",
         "table:content-validations",
@@ -4542,7 +4542,7 @@
       "priority": "P1",
       "difficulty": 3,
       "status": "done",
-      "strategy": "The conditions of styles, and LibreOffice's rules (`calcext`) with color scales, data bars and icon sets.",
+      "strategy": "The conditions of styles, and LibreOffice's rules (`calcext`) with color scales, data bars and icon sets, also icons that are picked, turned round or stand alone. Several groups for the same cells count as in LibreOffice, and rules the engine does not know stay in a changed file.",
       "elements": [
         "style:map"
       ],
@@ -4577,7 +4577,7 @@
       "priority": "P1",
       "difficulty": 3,
       "status": "done",
-      "strategy": "Ranges with filter buttons become tables or filters with their conditions, and tables are written as such ranges. How a range was sorted last, the rules of subtotals (the subtotals themselves are formulas) and the database a range came from are not kept.",
+      "strategy": "Ranges with filter buttons become tables or filters with their conditions, patterns as regular expressions, and tables are written as such ranges, with their last sorting and their row of totals. Filters by color, alternatives over several columns, the sorting of a range without a filter, the rules of subtotals (the subtotals themselves are formulas) and the database a range came from are not kept.",
       "elements": [
         "table:database-range",
         "table:database-ranges",
@@ -4703,7 +4703,7 @@
       "priority": "P1",
       "difficulty": 5,
       "status": "done",
-      "strategy": "Data pilots become living pivot tables with their fields, groups, sorting, subtotals, chosen items and ways to show values, in the form LibreOffice or Excel gave them, and are written again. They stay as cells where they come from a database, a service or a filtered range. Written without words in the standard, and so lost: filters by value other than the first or last few, ranks, shares of parents, calculated fields and items.",
+      "strategy": "Data pilots become living pivot tables with their fields, groups, sorting, subtotals, chosen items and ways to show values, in the form LibreOffice or Excel gave them, also where a column of their source has no heading, and are written again. They stay as cells where they come from a database, a service or a filtered range. Written without words in the standard, and so lost: filters by value other than the first or last few, ranks, shares of parents, calculated fields and items.",
       "office": "Excel's own .ods lose captions, filters by label and value, and the compact form. Excel cannot refresh a pivot table of an .ods that stands on the whole of a table, not even in its own files.",
       "elements": [
         "table:data-pilot-display-info",
@@ -4907,7 +4907,7 @@
       "priority": "P0",
       "difficulty": 4,
       "status": "done",
-      "strategy": "Everything drawing knows, at its cell and as large as the cells say or fixed to the page; embedded files with their picture. Slicers and timelines have no words in the standard and are left out.",
+      "strategy": "Everything drawing knows, at its cell and as large as the cells say or fixed to the page; one that begins in hidden rows or columns is written at the next cell shown, since LibreOffice hides it with them. Embedded files with their picture. Slicers and timelines have no words in the standard and are left out.",
       "office": "Excel shows the shapes, texts, pictures and charts of written files at the same place and size.",
       "elements": [
         "draw:frame",

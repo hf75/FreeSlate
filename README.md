@@ -69,7 +69,7 @@ The arrows in the workbook differ on purpose: FreeSlate draws icons of its own i
 | Presentations | 146 of 146 features of the [PowerPoint feature catalog](catalog/features/pptx.md) implemented; all 1,653 elements a PPTX file can contain are assigned to a feature |
 | Word documents | 194 of 194 features of the [Word feature catalog](catalog/features/docx.md) implemented; all 2,093 elements a DOCX file can contain are assigned to a feature |
 | Workbooks | 285 of 293 features of the [Excel feature catalog](catalog/features/xlsx.md) implemented, 7 in part, 1 kept in the file without being shown; all 2,030 elements an XLSX file can contain are assigned to a feature |
-| OpenDocument | texts, spreadsheets, presentations, drawings, databases, charts, pictures and formulas, read and written; 71 of 88 features of the [OpenDocument feature catalog](catalog/features/odf.md) implemented, 7 in part; all 605 elements of OpenDocument 1.3 are assigned to a feature |
+| OpenDocument | texts, spreadsheets, presentations, drawings, databases, charts, pictures and formulas, read and written; 86 of 88 features of the [OpenDocument feature catalog](catalog/features/odf.md) implemented, 2 in part; all 605 elements of OpenDocument 1.3 are assigned to a feature |
 | Fidelity, own test corpus | **98.8 %** over 414 slides in 57 decks built by PowerPoint (94 % of the slides score 95 % or better); **98.4 %** over 61 pages in 29 documents built by Word (97 % of the pages score 95 % or better) |
 | Fidelity, other projects' presentations | **97.0 %** over 1,232 slides in 670 decks from LibreOffice, Apache POI, Apache Tika, Open XML SDK and python-pptx (80 % of the slides score 95 % or better) |
 | Fidelity, other projects' Word documents | **98.7 %** over 7,035 pages in 3,179 documents from LibreOffice, Apache POI, Apache Tika, Open XML SDK, Open XML PowerTools, pandoc, python-docx and mammoth (95 % of the pages score 95 % or better) |
@@ -167,11 +167,15 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
 ### OpenDocument files
 
 - **Every kind**: texts and master documents, spreadsheets, presentations, drawings, charts, pictures, formulas and databases, as
-  templates, as flat XML files and with a password.
+  templates, as flat XML files, with a password or encrypted for the holders of OpenPGP keys.
 - **Through the same engine**: a file is turned into the document of Office it means and drawn, changed and saved as one;
-  effects, transitions, equations, pivot tables, form controls, tracked changes and scenes in space included.
+  effects, transitions, equations, pivot tables, form fields, tracked changes and scenes in space included.
+- **Nothing gets lost on the way**: a file that is opened, changed and saved keeps what the engine has no words for, macros
+  included, since only what changed is written; one nobody changed stays byte for byte as it was.
+- **Signatures** of documents and of their macros are checked and made, with certificates and with OpenPGP keys.
+- **Databases** of LibreOffice Base open with their tables, queries, forms and reports, and answer questions in SQL.
 - **Both ways**: any document can be saved in either format. The [guide](docs/opendocument.md) tells what each format has no
-  words for, and what Word, PowerPoint and Excel make of the files.
+  words for, and what LibreOffice, Word, PowerPoint and Excel make of the files.
 
 The feature catalogs ([PowerPoint](catalog/features/pptx.md), [Word](catalog/features/docx.md),
 [Excel](catalog/features/xlsx.md), [OpenDocument](catalog/features/odf.md)) document every feature with the behavior that was
@@ -454,8 +458,8 @@ using (var book = Workbook.Open("sales.ods"))
 PptxConverter.ToFile("deck.odp", "deck-odp.html");          // the converters and the PDF export take them, too
 ```
 
-[OpenDocument files](docs/opendocument.md) goes through the kinds of files, passwords and databases, and tells what is lost
-between the formats.
+[OpenDocument files](docs/opendocument.md) goes through the kinds of files, passwords, signatures and databases, and tells what is
+lost between the formats.
 
 ### Reading PDF files
 
@@ -633,10 +637,10 @@ downloaded on demand and stay out of git.
 - In Word documents, what fields compute is not typed into; page numbers and references are worked out anew, but not which
   headings a table of contents lists. Charts and SmartArt are put in and taken out as a whole, and changes to the rows and
   columns of a table are not tracked.
-- OpenDocument: macros, signatures and image maps are passed over, and what only one of the two formats has words for gets lost
-  between them ([what is lost](docs/opendocument.md#what-is-lost)). LibreOffice itself has not opened the written files yet.
+- OpenDocument: macros are kept, but not run, and what only one of the two formats has words for gets lost between them
+  ([what is lost](docs/opendocument.md#what-is-lost)).
 - Workbooks: Python in Excel and functions that ask Microsoft's services keep their values unless the program around the
-  engine answers them; workbooks are not signed. The guides list what else is missing:
+  engine answers them; only `.ods` files are signed. The guides list what else is missing:
   [workbooks](docs/workbooks.md#what-is-missing),
   [macros, queries, data models](docs/macros-queries-models.md#what-is-missing).
 

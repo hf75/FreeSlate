@@ -51,7 +51,7 @@ var sheet = book.Sheets[0];
 |---|---|---|
 | `.xlsx`, `.xlsm`, `.xltx`, `.xltm`, `.xlam`, also with a password | yes | yes |
 | `.ods`, its template `.ots`, also with a password, and `.fods` ([OpenDocument](opendocument.md), LibreOffice) | yes | yes |
-| `.odb` (a database of LibreOffice), its tables as sheets | yes | yes |
+| `.odb` (a database of LibreOffice), its tables as sheets, its queries, forms and reports in [`book.Database`](opendocument.md#databases) | yes | yes |
 | `.csv` and other texts | yes | sheet by sheet, `SaveCsv` |
 | `.xlsb`, also with a password | yes | yes |
 | `.xls`, also with a password | from Excel 2 of 1987 on | as Excel 97 to 2003 write it |
@@ -163,7 +163,8 @@ Console.WriteLine(draft.CycleAbsolute(9, out var caret).Text);   // =SUM($B$2:$B
 ```
 
 `sheet.CompleteEntry(row, column, "Pe")` completes a text from the entries above, `sheet.Choices("B2")` gives the list
-that drops down at a cell, and `sheet.Accepts(row, column, value)` tells whether its validation allows a value.
+that drops down at a cell, and `sheet.Accepts(row, column, value)` tells whether its validation allows a value. A list typed
+into the validation itself (`DataValidation.List("Red", "Green, light")`) has its texts in `Entries`.
 
 ## Formulas taken apart
 
