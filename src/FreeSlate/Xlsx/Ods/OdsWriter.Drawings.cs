@@ -253,9 +253,9 @@ sealed partial class OdsWriter
     }
 
     /// <summary>The widths and heights of the hidden columns and rows that a drawing lies over, which goes with its cells.</summary>
-    static (double Wide, double High) Hidden(Worksheet sheet, SheetDrawing drawing)
+    (double Wide, double High) Hidden(Worksheet sheet, SheetDrawing drawing)
     {
-        if (drawing.Placement != DrawingPlacement.MoveAndSize || drawing.Rotation != 0 || drawing.From is not { } from || drawing.To is not { } to)
+        if (drawing.Placement != DrawingPlacement.MoveAndSize || drawing.Rotation != 0 || Begins(sheet, drawing) is not { } from || drawing.To is not { } to)
             return default;
         var (wide, high) = (0.0, 0.0);
         for (var c = from.Column + 1; c < to.Column; c++)
