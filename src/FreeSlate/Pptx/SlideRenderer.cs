@@ -1335,10 +1335,13 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
     /// a:blip naming none, or a part the package lacks; in Word also a linked file it does not find), or null:
     /// PowerPoint's see PowerPointSign, worded in Office's language by PowerPoint and in the viewer's by the player;
     /// Word's see MissingPictureItem. <paramref name="grid"/> is where the picture stands on the slide's pixels (Grid).
+    /// LibreOffice prints none for a linked one (fs:unsigned), nor for any in a sheet.
     /// </summary>
     MissingPictureItem? MissingPicture(XElement pic, string part, double width, double height, (double X, double Y)? grid)
     {
         var blip = pic.Element(Ns.P + "blipFill")?.Element(Ns.A + "blip");
+        if (blip?.Attribute(Docx.Wml.Own + "unsigned") != null || slide.Presentation is { Excel: true, OpenDocument: true })
+            return null;
         var id = blip?.Descendants(Ns.Asvg + "svgBlip").FirstOrDefault()?.Attribute(Ns.R + "embed")?.Value
                  ?? blip?.Attribute(Ns.R + "embed")?.Value ?? blip?.Attribute(Ns.R + "link")?.Value;
         var package = slide.Presentation.Package;

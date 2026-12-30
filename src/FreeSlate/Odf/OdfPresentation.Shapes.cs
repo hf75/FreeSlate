@@ -779,17 +779,24 @@ sealed partial class OdfPresentation
         if (id == null && media != null)
             id = parts.Picture(sheet.Part, Poster(media.Elements().Any(e => e.Name.LocalName == "audioFile")));
         var link = id == null && media == null ? Outside(frame.Element(OdfNs.Draw + "image")) : null;
+        var quiet = !document.ByOffice && !document.Ours;
         if (id == null && media == null && link == null)
         {
             if (Speaks(frame) || click != null)
                 return Drawn(new XElement(OdfNs.Draw + "rect", frame.Attributes(), frame.Elements().Where(e => e.Name.Namespace == OdfNs.Text), frame.Elements(OdfNs.Draw + "image").Elements(OdfNs.Text + "p")), sheet, click);
-            if (held != null || frame.Element(OdfNs.Draw + "image") == null || frame.Element(OdfNs.Draw + "object") != null || (string?)frame.Attribute(OdfNs.Presentation + "placeholder") == "true")
+            // An object that has no picture, or that the file lacks, takes its room on the pages of LibreOffice, too.
+            var (image, content) = (frame.Element(OdfNs.Draw + "image"), frame.Element(OdfNs.Draw + "object"));
+            var lost = quiet && content != null && document.Object(content) is not { Kind: OdfKind.Chart or OdfKind.Formula };
+            if (held != null || !lost && (image == null || content != null) || (string?)frame.Attribute(OdfNs.Presentation + "placeholder") == "true")
                 return null;
-            // A picture that is not there keeps its room, thin lines around it.
+            // A picture that is not there keeps its room, thin lines around it. LibreOffice prints these only of a frame of a text whose picture should be in the file (measured with 26.8).
+            var lines = quiet && !(silent && frame.Parent?.Name != OdfNs.Draw + "g" && OwnFrame(frame, sheet.Master) && !lost && (string?)image?.Attribute(OdfNs.XLink + "href") is { Length: > 0 })
+                ? new XElement(A + "noFill") : new XElement(A + "solidFill", new XElement(A + "srgbClr", new XAttribute("val", "808080")));
             return new XElement(P + "sp", new XElement(P + "nvSpPr", Named(frame, sheet, "Picture", click), new XElement(P + "cNvSpPr"), new XElement(P + "nvPr")), new XElement(P + "spPr", place.Transform(), Preset("rect"), new XElement(A + "noFill"),
-                new XElement(A + "ln", new XAttribute("w", 1270), new XElement(A + "solidFill", new XElement(A + "srgbClr", new XAttribute("val", "808080"))))));
+                new XElement(A + "ln", new XAttribute("w", 1270), lines)));
         }
-        var blip = new XElement(A + "blip", id != null ? new XAttribute(R + "embed", id) : link != null ? new XAttribute(R + "link", parts.Relate(sheet.Part, "image", link, external: true)) : null, OdfPaint.Tones(look));
+        var blip = new XElement(A + "blip", id != null ? new XAttribute(R + "embed", id) : link != null ? new XAttribute(R + "link", parts.Relate(sheet.Part, "image", link, external: true)) : null,
+            id == null && link != null && quiet ? new XAttribute(Docx.Wml.Own + "unsigned", 1) : null, OdfPaint.Tones(look));
         if (vector != null)
             blip.Add(OdfPictures.Vector(vector));
         if (media == null && held == null && Speaks(frame))
