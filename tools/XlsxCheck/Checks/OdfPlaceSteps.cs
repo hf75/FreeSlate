@@ -68,10 +68,32 @@ public sealed partial class OdfPlaceSteps : SmallSteps
         FramesAtParagraphs();
         FormerPrograms();
         Nested();
+        Capitals();
+        HeadingNumbers();
+        NoteSigns();
+        IndentsBesideFrames();
+        EmptyFrames();
+        TablesInColumns();
+        NotesInColumns();
+        Unsaid();
         ShapesOfTexts();
         Slides();
         Shrinking();
         Labels();
+        LettersOfSlides();
+        ShapesOfUnknownStyles();
+        TextBeyondShapes();
+        ShrunkTexts();
+        GrowingShapes();
+        PlaceholdersOfUnknownStyles();
+        CellsOfSlides();
+        SizesOfPages();
+        EditedShapes();
+        EditedMargins();
+        TabsOfShapes();
+        LinksOfShapes();
+        BreaksOfShapes();
+        WidthsOfSlides();
         Colors();
         Offices();
         // Whatever the engine makes of a file, it stays as it is where nothing was changed.
@@ -82,10 +104,10 @@ public sealed partial class OdfPlaceSteps : SmallSteps
     /// Compares the places of words in the engine's drawing of a file with those measured: words of the first page, or of the one that
     /// stands before them ("2:word"), and those with a star with their color too.
     /// </summary>
-    /// <param name="packed">Whether a text is written as a package, not as one flat file.</param>
+    /// <param name="packed">Whether it is written as a package, not as one flat file.</param>
     void Stand(string what, string words, string file, bool packed = false)
     {
-        var ending = packed ? ".odt" : file.Contains("opendocument.text\"") ? ".fodt" : file.Contains("opendocument.presentation\"") ? ".fodp" : ".fodg";
+        var ending = (packed ? ".od" : ".fod") + (file.Contains("opendocument.text\"") ? "t" : file.Contains("opendocument.presentation\"") ? "p" : "g");
         var path = Path.Combine(at, $"place{++number:000}{ending}");
         System.IO.File.WriteAllBytes(path, packed ? Packed(file) : new UTF8Encoding(false).GetBytes(file));
         if (Environment.GetEnvironmentVariable("FREESLATE_PLACES") is { Length: > 0 })
@@ -94,7 +116,7 @@ public sealed partial class OdfPlaceSteps : SmallSteps
             return;
         }
         var again = Path.Combine(at, "again" + ending);
-        var written = ending is ".fodt" or ".odt";
+        var written = ending.EndsWith('t');
         if (written)
         {
             using var text = WordDocument.Open(path);
@@ -137,12 +159,12 @@ public sealed partial class OdfPlaceSteps : SmallSteps
 
     static double Number(string text) => double.Parse(text, CultureInfo.InvariantCulture);
 
-    /// <summary>A flat text as a package: each part holds the pieces of it that belong there.</summary>
+    /// <summary>A flat file as a package: each part holds the pieces of it that belong there.</summary>
     static byte[] Packed(string flat)
     {
         var root = XDocument.Parse(flat, LoadOptions.PreserveWhitespace).Root!;
-        const string kind = "application/vnd.oasis.opendocument.text";
         var office = root.Name.Namespace;
+        var kind = root.Attribute(office + "mimetype")!.Value;
         XElement Part(string name, params string[] pieces) => new(office + ("document-" + name), root.Attributes().Where(a => a.Name.LocalName != "mimetype"), pieces.Select(p => root.Element(office + p)));
         var parts = new[]
         {

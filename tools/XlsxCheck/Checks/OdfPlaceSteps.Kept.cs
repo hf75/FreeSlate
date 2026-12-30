@@ -50,6 +50,13 @@ public sealed partial class OdfPlaceSteps
             (6, 10, "x9, a0, a5, 2:a6"), (6, 11, "x10, 2:a0, 2:a15") })
             Stand($"such a row of paragraphs of {each} lines, {above} lines above", words, OnLowPages(Many('x', above) + Column([Many('a', 36, each)]) + P("zz"), row: one));
         Stand("such a row of a table that moved on", "x14, 2:b0, 2:b1, 2:a0, 2:a13, 3:a14", OnLowPages(Many('x', 15) + Column([Many('b', 2), Many('a', 30)]) + P("zz"), row: one));
+        // A table within such a row counts as one piece there, whatever rows it has; its own rows are divided where they are higher than a page.
+        static string Inner(params string[] rows) => Column(rows).Replace(" table:style-name=\"R\"", "").Replace("\"t\"", "\"i\"");
+        string[] lines = [.. Enumerable.Range(0, 30).Select(k => Many('a', 1, from: k))];
+        foreach (var (what, words, row) in new[] { ("a table of 18 rows", "x2, a0, a12, 2:a13, 2:a17", Inner(lines[..18])), ("a table of rows of 5 lines", "x2, a0, a12, 2:a13, 2:a28, 3:a29", Inner([.. Enumerable.Range(0, 6).Select(k => Many('a', 5, from: 5 * k))])),
+            ("a table between lines", "x2, a0, a12, 2:a13, 2:a21", Many('a', 4) + Inner(lines[4..18]) + Many('a', 4, from: 18)), ("a table above lines", "x2, 2:a0, 2:a15, 3:a16", Inner(lines[..14]) + Many('a', 4, from: 14)),
+            ("a table of a row that may not split", "x2, a0, a12, 2:a13, 2:a17", Column([Many('a', 18)]).Replace("\"t\"", "\"i\"")) })
+            Stand("a row that may not split with " + what, words, OnLowPages(Many('x', 3) + Column([row]) + P("zz"), row: one));
         Stand("a paragraph kept with a table of one row that is kept with the next", "x4, xx, a0, a9, 2:a10, 2:zz",
             OnLowPages(Many('x', 5) + P("xx", "Kept") + Column([Many('a', 14)]) + P("zz"), kept));
         foreach (var keep in new[] { "true", "false" })

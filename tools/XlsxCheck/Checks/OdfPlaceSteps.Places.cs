@@ -41,8 +41,6 @@ public sealed partial class OdfPlaceSteps
         stops past the indent on the right, TabOverflow=false | aa 56.8 67.9, bb 56.8 95.5, cc 56.8 109.3, dd 186.6 109.3, ee 56.8 123.1
         stops past the indent on the right, TabOverMargin=true | aa 56.8 67.9, bb 283.5 67.9, cc 56.8 81.7, dd 271.5 81.7, ee 56.8 95.5
         stops past the indent on the right, TabOverSpacing=true | aa 56.8 67.9, bb 283.5 67.9, cc 56.8 81.7, dd 271.5 81.7, ee 56.8 95.5
-        stops past the edge of a section with a margin end there | aa 56.8 67.9, bb 385.0 67.9, cc 56.8 81.7, dd 385.0 81.7, ee 56.8 95.5, ff 474.2 95.5
-        stops past the edge of a section with columns end there | aa 56.8 67.9, bb 271.6 67.9, cc 311.9 67.9, dd 526.7 67.9, ee 56.8 81.7, ff 474.2 81.7
         numbers at a stop with a character of its own | aa 56.8 67.9, 12.5 186.6 67.9, 7,25 177.6 81.7, 12x5 186.6 95.5
         words are broken: as usual | aa 56.8 67.9, bb 164.0 123.1, zz 120.4 192.1
         words are broken: words of fourteen letters | aa 56.8 67.9, bb 188.0 136.9, zz 188.0 219.7
@@ -63,14 +61,6 @@ public sealed partial class OdfPlaceSteps
         paragraphs without a style in headers, footers, notes and cells | head 85.2 65.1, foot 56.8 782.6, aa 56.8 83.9, bb 56.8 97.7, note 119.5 764.1
         and in frames | aa 56.8 67.9, bb 226.9 100.0, cc 198.6 114.7
         labels of lists | 1. 70.9 67.9, aa 99.3 67.9, bb 99.3 81.7, cc 88.0 95.5, dd 88.0 109.3
-        lines with a picture as the sign of a list, nothing said | aa 56.8 67.9, bb 99.3 81.7, cc 99.3 102.6, dd 56.8 123.4
-        lines with a picture as the sign of a list, top of the line | aa 56.8 67.9, bb 99.3 81.7, cc 99.3 102.6, dd 56.8 123.4
-        lines with a picture as the sign of a list, middle of the line | aa 56.8 67.9, bb 99.3 81.7, cc 99.3 102.6, dd 56.8 123.4
-        lines with a picture as the sign of a list, middle of the char | aa 56.8 67.9, bb 99.3 85.2, cc 99.3 106.1, dd 56.8 123.4
-        lines with a picture as the sign of a list, bottom of the char | aa 56.8 67.9, bb 99.3 88.8, cc 99.3 109.6, dd 56.8 123.4
-        lines with a picture as the sign of a list, top of the baseline | aa 56.8 67.9, bb 99.3 81.7, cc 99.3 113.8, dd 56.8 145.8
-        lines with a picture as the sign of a list, middle of the baseline | aa 56.8 67.9, bb 99.3 81.7, cc 99.3 103.4, dd 56.8 125.0
-        lines with a picture as the sign of a list, bottom of the baseline | aa 56.8 67.9, bb 99.3 90.9, cc 99.3 113.8, dd 56.8 127.6
         a list without a style has a sign | aa 92.8 67.9, bb 92.8 81.7, cc 110.8 95.5
         labels as large as a single span's letters | 1. 70.9 79.1, aa 99.3 79.1, 2. 70.9 95.5, bb 99.3 95.5
         a list in a frame has numbers of its own | 1. 70.9 67.9, 2. 70.9 109.3, aa 99.3 67.9, bb 326.0 81.7, cc 326.0 95.5, dd 99.3 95.5, ee 99.3 109.3
@@ -347,6 +337,11 @@ public sealed partial class OdfPlaceSteps
         such a row of paragraphs of 6 lines, 10 lines above | x9 56.8 192.1, a0 56.8 205.9, a5 56.8 274.9, 2:a6 56.8 67.9
         such a row of paragraphs of 6 lines, 11 lines above | x10 56.8 205.9, 2:a0 56.8 67.9, 2:a15 56.8 274.9
         such a row of a table that moved on | x14 56.8 261.1, 2:b0 56.8 67.9, 2:b1 56.8 81.7, 2:a0 56.8 95.5, 2:a13 56.8 274.9, 3:a14 56.8 67.9
+        a row that may not split with a table of 18 rows | x2 56.8 95.5, a0 56.8 109.3, a12 56.8 274.9, 2:a13 56.8 67.9, 2:a17 56.8 123.1
+        a row that may not split with a table of rows of 5 lines | x2 56.8 95.5, a0 56.8 109.3, a12 56.8 274.9, 2:a13 56.8 67.9, 2:a28 56.8 274.9, 3:a29 56.8 67.9
+        a row that may not split with a table between lines | x2 56.8 95.5, a0 56.8 109.3, a12 56.8 274.9, 2:a13 56.8 67.9, 2:a21 56.8 178.3
+        a row that may not split with a table above lines | x2 56.8 95.5, 2:a0 56.8 67.9, 2:a15 56.8 274.9, 3:a16 56.8 67.9
+        a row that may not split with a table of a row that may not split | x2 56.8 95.5, a0 56.8 109.3, a12 56.8 274.9, 2:a13 56.8 67.9, 2:a17 56.8 123.1
         a paragraph kept with a table of one row that is kept with the next | x4 56.8 123.1, xx 56.8 136.9, a0 56.8 150.7, a9 56.8 274.9, 2:a10 56.8 67.9, 2:zz 56.8 123.1
         rows whose paragraphs keep with the next, as in Word: true | x7 56.8 164.5, 2:a0 56.8 67.9, 2:b0 56.8 123.1, 2:c3 56.8 219.7, 2:zz 56.8 233.5
         rows whose paragraphs keep with the next, as in Word: false | x7 56.8 164.5, a0 56.8 178.3, b0 56.8 233.5, b3 56.8 274.9, 2:c0 56.8 67.9, 2:zz 56.8 123.1
@@ -379,6 +374,143 @@ public sealed partial class OdfPlaceSteps
         a table within a cell, thick lines top, separating | aa 58.2 90.9, bb 86.9 90.9, cc 58.2 107.5, dd 86.9 107.5, ee 58.2 69.3, kk 58.2 124.1, zz 56.8 139.3
         a table within a cell, thick lines left top, separating | aa 63.2 90.9, bb 86.9 90.9, cc 63.2 107.5, dd 86.9 107.5, ee 58.2 69.3, kk 58.2 124.1, zz 56.8 139.3
         a table within a cell, thick lines right bottom, separating | aa 58.2 85.9, bb 86.9 85.9, cc 58.2 102.5, dd 86.9 102.5, ee 58.2 69.3, kk 58.2 124.1, zz 56.8 139.3
+        a letter over 2 lines | A 56.8 95.5, bb 83.4 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 83.4 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 56.8 109.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 56.8 123.1, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww5 56.8 136.9, after 56.8 150.7
+        a letter over 3 lines | A 56.8 109.3, bb 98.1 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 98.1 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 98.1 109.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 56.8 123.1, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww5 56.8 136.9, after 56.8 150.7
+        a letter over 5 lines | A 56.8 136.9, bb 127.5 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 127.5 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 127.5 109.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 127.5 123.1, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww5 127.5 136.9, after 56.8 150.7
+        a letter over a single line | Abb 56.8 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 56.8 95.5, after 56.8 150.7
+        a letter over lines at a distance | A 56.8 109.3, bb 115.1 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 115.1 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 115.1 109.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 56.8 123.1, after 56.8 150.7
+        letters over lines | x 56.8 96.7, bb 129.9 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 129.9 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 129.9 109.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 56.8 123.1, after 56.8 150.7
+        a word over lines | p 56.8 97.0, bb 88.5 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 85.5 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 85.5 109.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 56.8 123.1, after 56.8 150.7
+        letters over lines set apart | xy 56.8 96.7, bb 121.2 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 118.2 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 56.8 123.1, after 56.8 150.7
+        a letter over lines, in the look of a common style | A* 56.8 109.3 FF0000, bb 98.1 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 98.1 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 98.1 109.3, after 56.8 150.7
+        a letter over lines with a look of its own | A* 56.8 109.3 0000FF, bb 98.2 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 98.2 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 98.2 109.3, after 56.8 150.7
+        a letter over lines, center | A 93.3 109.3, bb 134.6 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww1 149.6 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 142.1 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 142.1 109.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 121.4 123.1, after 56.8 150.7
+        a letter over lines, center, a word on the first | A 67.3 109.3, bb 108.6 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 142.1 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 142.1 109.3, after 56.8 150.7
+        a letter over lines, end | A 129.9 109.3, bb 171.1 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww1 186.1 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 186.1 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 186.1 109.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 186.1 123.1, after 56.8 150.7
+        a letter over lines, end, a word on the first | A 77.8 109.3, bb 119.2 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 186.1 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 186.1 109.3, after 56.8 150.7
+        a letter over lines of an indented paragraph | A 70.9 109.3, bb 112.2 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 112.2 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 112.2 109.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 99.3 123.1, after 56.8 150.7
+        a letter over lines of 150% | A 56.8 123.1, bb 112.8 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 112.8 102.4, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 112.8 123.1, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 56.8 143.8, after 56.8 185.2
+        a letter over lines of 80% | A 56.8 101.4, bb 89.7 79.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 89.7 90.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 89.7 101.4, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 56.8 112.4, after 56.8 136.9
+        a letter over lines of 20pt | A 56.8 126.5, bb 116.4 86.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 116.4 106.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 116.4 126.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 56.8 146.5, after 56.8 181.7
+        a letter over lines of larger letters | A 56.8 118.5, bb 107.9 89.2, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 107.9 104.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 107.9 118.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 56.8 132.3, after 56.8 159.9
+        a letter with a foot over lines, DropCapPunctuation=true | g 56.8 109.3, bb 97.6 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 97.6 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 97.6 109.3, after 56.8 150.7
+        a letter with a foot over lines, DropCapPunctuation=false | g 56.8 96.9, bb 85.4 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 85.4 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 85.4 109.3, after 56.8 150.7
+        a letter with a foot over lines,  | g 56.8 96.9, bb 85.4 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 85.4 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 85.4 109.3, after 56.8 150.7
+        a letter with a foot over lines, no settings | g 56.8 109.3, bb 97.6 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 97.6 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 97.6 109.3, after 56.8 136.9
+        a word with a foot over lines | g 56.8 96.9, bb 88.4 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 85.4 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 85.4 109.3, after 56.8 150.7
+        a letter over lines of a paragraph of 1 | wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww1 80.4 81.7, after 56.8 95.5
+        a letter over lines of a paragraph of 2 | A 56.8 95.5, bb 83.4 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww1 98.4 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 83.4 95.5, after 56.8 109.3
+        a letter over lines whose first is broken | A 56.8 109.3, bb 98.1 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 98.1 109.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 56.8 123.1, after 56.8 164.5
+        a letter over lines behind a field | 1 56.8 81.7, Abb 65.1 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 56.8 95.5, after 56.8 150.7
+        a letter over lines in a frame | A 56.8 109.3, q 98.1 81.7, tu 98.1 109.3, op 86.1 123.1, beside 56.8 280.2
+        a letter over lines in a frame too narrow for it | rs 74.4 81.7, beside 56.8 280.2
+        a letter over lines of turned text | A 145.1 70.6, q 158.9 97.2, op 145.1 111.5, beside 56.8 166.8
+        a letter over lines in a cell | A 56.8 109.3, bb 98.1 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 98.1 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 98.1 109.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 56.8 123.1, after 56.8 150.7
+        a letter over lines in a list, label-alignment | 1. 70.9 81.7, A 90.8 109.3, bb 132.1 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 132.1 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 132.1 109.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 90.8 123.1, after 56.8 150.7
+        a letter over lines in a list, label-width-and-position | 1. 70.9 81.7, A 90.8 109.3, bb 132.1 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 132.1 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 132.1 109.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 90.8 123.1, after 56.8 150.7
+        a letter over lines in a box | A 71.9 124.5, bb 113.2 96.9, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 113.2 110.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 113.2 124.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 71.9 138.3, after 56.8 181.0
+        a letter over lines beside a frame | ff 56.8 81.7, A 93.7 109.3, bb 134.9 81.7, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 134.9 95.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 134.9 109.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 56.8 123.1, after 56.8 150.7
+        a letter over lines below 12 others | x11 56.8 219.7, A 56.8 261.1, bb 98.1 233.5, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 98.1 247.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 98.1 261.1
+        a letter over lines below 13 others | x12 56.8 233.5, A 56.8 274.9, bb 98.1 247.3, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 98.1 274.9, 2:wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww4 56.8 67.9, 2:zz 56.8 81.7
+        a letter over lines below 14 others | x13 56.8 247.3, 2:A 56.8 95.5, 2:bb 98.1 67.9, 2:wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 98.1 95.5, 2:zz 56.8 123.1
+        a letter over lines below 15 others | x14 56.8 261.1, 2:A 56.8 95.5, 2:bb 98.1 67.9, 2:wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww3 98.1 95.5, 2:zz 56.8 123.1
+        a heading kept with a paragraph that begins with a letter over lines | x12 56.8 233.5, 2:hh 56.8 67.9, 2:A 56.8 109.3, 2:bb 98.1 81.7, 2:wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww2 98.1 95.5, 2:zz 56.8 136.9
+        a list that names the headings' numbering | 1. 56.8 67.9, aa 85.2 67.9, 2. 56.8 95.5, bb 85.2 95.5, 2.1. 85.2 109.3, cc 113.5 109.3, 2:1. 56.8 67.9, 2:dd 85.2 67.9, 2:2.2. 85.2 81.7, 2:ee 113.5 81.7, 2:3. 56.8 95.5, 2:ff 85.2 95.5
+        a list that names the headings' numbering by any name | aa 92.8 67.9, 1. 56.8 95.5, bb 85.2 95.5, 1.1. 85.2 109.3, cc 113.5 109.3, 2:dd 92.8 67.9, 2:1.2. 85.2 81.7, 2:ee 113.5 81.7, 2:2. 56.8 95.5, 2:ff 85.2 95.5
+        a list style that is the headings' numbering | 1) 56.8 67.9, aa 85.2 67.9, 2) 56.8 95.5, bb 85.2 95.5, 2.1) 85.2 109.3, cc 113.5 109.3, 2:1) 56.8 67.9, 2:dd 85.2 67.9, 2:2.2) 85.2 81.7, 2:ee 113.5 81.7, 2:3) 56.8 95.5, 2:ff 85.2 95.5
+        a list style behind the headings' numbering | 1) 56.8 67.9, aa 85.2 67.9, 2) 56.8 95.5, bb 85.2 95.5, 2.1) 85.2 109.3, cc 113.5 109.3, 2:1) 56.8 67.9, 2:dd 85.2 67.9
+        the headings' numbering behind a list style | 1. 56.8 67.9, aa 85.2 67.9, 2. 56.8 95.5, bb 85.2 95.5, 2.1. 85.2 109.3, cc 113.5 109.3, 2:1. 56.8 67.9, 2:dd 85.2 67.9
+        a list style of the headings' name among the automatic ones | aa 56.8 67.9, bb 56.8 95.5, cc 56.8 109.3, 2:dd 56.8 67.9
+        a list of the headings' numbering that goes on behind another | 1. 56.8 67.9, aa 85.2 67.9, 2. 56.8 95.5, bb 85.2 95.5, 2:1. 56.8 67.9, 2:dd 85.2 67.9, 2:2.2. 85.2 81.7, 2:ee 113.5 81.7, 2:3. 56.8 95.5, 2:ff 85.2 95.5
+        headings behind a list of theirs, by NeoOffice/2.2 | 1. 56.8 67.9, aa 85.2 67.9, 2. 56.8 95.5, bb 85.2 95.5, 2:1. 56.8 67.9, 2:dd 85.2 67.9, 2:1.1. 85.2 81.7, 2:ee 113.5 81.7, 2:2. 56.8 95.5, 2:ff 85.2 95.5
+        headings behind a list that goes on, by NeoOffice/2.2 | 1. 56.8 67.9, aa 85.2 67.9, 2. 56.8 95.5, bb 85.2 95.5, 2:3. 56.8 67.9, 2:dd 85.2 67.9, 2:3.1. 85.2 81.7, 2:ee 113.5 81.7, 2:4. 56.8 95.5, 2:ff 85.2 95.5
+        headings behind a list of theirs, by NeoOffice/3.1 | 1. 56.8 67.9, aa 85.2 67.9, 2. 56.8 95.5, bb 85.2 95.5, 2:1. 56.8 67.9, 2:dd 85.2 67.9, 2:2.2. 85.2 81.7, 2:ee 113.5 81.7, 2:3. 56.8 95.5, 2:ff 85.2 95.5
+        headings behind a list that goes on, by NeoOffice/3.1 | 1. 56.8 67.9, aa 85.2 67.9, 2. 56.8 95.5, bb 85.2 95.5, 2:1. 56.8 67.9, 2:dd 85.2 67.9, 2:2.2. 85.2 81.7, 2:ee 113.5 81.7, 2:3. 56.8 95.5, 2:ff 85.2 95.5
+        the level a paragraph has by its style | 1. 56.8 67.9, hh 85.2 67.9, 1.1. 85.2 81.7, ii 113.5 81.7, 2:1.2. 85.2 67.9, 2:aa 113.5 67.9, 3:1.3. 85.2 67.9, 3:bb 113.5 67.9, 4:cc 56.8 67.9, 5:dd 56.8 67.9, 6:ee 56.8 67.9, 6:ff 56.8 81.7
+        whose the second level is: another style of the level before it | 1. 56.8 67.9, hh 85.2 67.9, 1.1. 85.2 81.7, ii 113.5 81.7, 2:1.2. 85.2 67.9, 2:aa 113.5 67.9, 3:1.3. 85.2 67.9, 3:bb 113.5 67.9
+        whose the second level is: another style of the level behind it | 1. 56.8 67.9, hh 85.2 67.9, 1.1. 85.2 81.7, ii 113.5 81.7, 2:aa 56.8 67.9, 3:2. 56.8 67.9, 3:bb 85.2 67.9
+        whose the second level is: another style of the level that names no list | 1. 56.8 67.9, hh 85.2 67.9, 1.1. 85.2 81.7, ii 113.5 81.7, 2:aa 56.8 67.9, 3:bb 56.8 67.9
+        whose the second level is: the level's style names the headings' numbering | 1. 56.8 67.9, hh 85.2 67.9, 1.1. 85.2 81.7, ii 113.5 81.7, 2:1.2. 85.2 67.9, 2:aa 113.5 67.9, 3:bb 113.5 67.9
+        a level without numbers above one with them | aa 56.8 67.9, 1. 85.2 81.7, bb 113.5 81.7, 2. 85.2 95.5, cc 113.5 95.5, dd 56.8 109.3, 2:1. 85.2 67.9, 2:ee 113.5 67.9
+        a heading without a number over two lines, 0.762cm and -0.762cm | aa 56.8 67.9, bb 118.7 81.7, cc 56.8 95.5, dd 56.8 109.3
+        a heading without a number over two lines, 2cm and 0.5cm | aa 127.7 67.9, bb 234.4 81.7, cc 56.8 95.5, dd 56.8 109.3
+        a note's sign 1 in the room of the hanging indent | yy 86.3 771.5, second 56.8 783.0
+        a note's sign 1 without a hanging indent | yy 91.3 771.5, second 73.8 783.0
+        a note's sign 1 with no gap behind it | yy 74.3 771.5, second 56.8 783.0
+        an endnote's sign 1 | 2:yy 86.3 66.1, 2:second 56.8 77.6
+        a note's sign WWWWW in the room of the hanging indent | yy 116.4 771.5, second 56.8 783.0
+        a note's sign WWWWW without a hanging indent | yy 133.4 771.5, second 73.8 783.0
+        a note's sign WWWWW with no gap behind it | yy 116.4 771.5, second 56.8 783.0
+        an endnote's sign WWWWW | 2:yy 116.4 66.1, 2:second 56.8 77.6
+        a note's sign with letters around it | yy 86.3 771.5, second 56.8 783.0
+        a note that begins with a tab | yy 114.7 771.5, second 56.8 783.0
+        a note's sign in a line aligned center | yy 307.5 771.5, second 283.9 783.0
+        a note's sign in a line aligned end | yy 528.8 771.5, second 511.0 783.0
+        a margin beside a frame of 3cm | aa 184.4 81.7, bb 179.9 123.1, cc 260.5 136.9, after 56.8 150.7
+        a hanging indent beside a frame of 3cm | aa 156.0 81.7, bb 139.6 123.1, cc 220.2 136.9, after 56.8 150.7
+        a first line beside a frame of 3cm | aa 170.2 81.7, bb 504.5 109.3, cc 56.8 136.9, after 56.8 150.7
+        a margin beside a frame of 1.5cm | aa 99.3 81.7, bb 341.1 109.3, cc 421.7 123.1, after 56.8 136.9
+        a hanging indent beside a frame of 1.5cm | aa 113.4 81.7, bb 423.9 109.3, cc 502.3 123.1, after 56.8 136.9
+        a first line beside a frame of 1.5cm | aa 127.7 81.7, bb 381.4 109.3, cc 419.5 123.1, after 56.8 136.9
+        a margin beside a frame of 1cm | aa 99.3 81.7, bb 341.1 109.3, cc 421.7 123.1, after 56.8 136.9
+        a hanging indent beside a frame of 1cm | aa 99.3 81.7, bb 369.4 109.3, cc 462.0 123.1, after 56.8 136.9
+        a first line beside a frame of 1cm | aa 113.5 81.7, bb 286.6 109.3, cc 338.9 123.1, after 56.8 136.9
+        a margin in a box beside a frame | aa 191.0 88.4, bb 186.5 129.8, cc 267.1 143.6, after 56.8 164.0
+        a margin beside a frame with text at its right alone | aa 184.4 81.7, bb 179.9 123.1, cc 260.5 136.9, after 56.8 150.7
+        a negative margin beside a frame | aa 28.5 81.7, bb 464.2 109.3, cc 471.7 123.1, after 56.8 136.9
+        a right margin beside a frame at the right | aa 56.8 81.7, bb 379.2 109.3, cc 97.1 136.9, after 56.8 150.7
+        a margin from right to left beside a frame | after 56.8 150.7
+        a list item beside a frame, the newer way | 1. 156.0 81.7, aa 184.4 81.7, bb 179.9 123.1, cc 260.5 136.9, after 56.8 150.7
+        a list item beside a frame, the older way | 1. 156.0 81.7, aa 184.4 81.7, bb 179.9 123.1, cc 260.5 136.9, after 56.8 150.7
+        a line without room beside frames of 2 and 4 cm | aa 56.8 195.1, bb 258.3 236.5, after 56.8 250.3
+        a line without room between frames that touch, 2 and 4 cm | aa 56.8 195.1, bb 258.3 236.5, after 56.8 250.3
+        a line without room beside frames of 4 and 2 cm | aa 283.5 138.4, bb 459.8 207.4, after 56.8 221.2
+        a line without room between frames that touch, 4 and 2 cm | aa 340.2 138.4, bb 379.2 221.2, after 56.8 235.0
+        a line without room beside frames of 3 and 3 cm | aa 56.8 166.8, bb 258.3 208.2, after 56.8 222.0
+        a line without room between frames that touch, 3 and 3 cm | aa 56.8 166.8, bb 258.3 208.2, after 56.8 222.0
+        a line without room beside a frame that begins lower | aa 283.5 81.7, bb 218.0 228.4, after 56.8 242.2
+        a picture without an address, paragraph | anchor 56.8 81.7, after 56.8 95.5
+        a frame that holds nothing, paragraph | anchor 56.8 81.7, after 56.8 95.5
+        a picture that is not there, paragraph | before 56.8 67.9, anchor 56.8 138.4, after 56.8 152.2
+        a picture without an address, as-char | anchor 56.8 81.7, after 56.8 95.5
+        a frame that holds nothing, as-char | anchor 56.8 81.7, after 56.8 95.5
+        a picture that is not there, as-char | before 56.8 67.9, anchor 170.2 127.2, after 56.8 141.0
+        a picture with a line of 0.5pt and 0cm within it, left | before 56.8 67.9, anchor 141.9 81.7, second 141.9 95.5, after 141.9 109.3
+        a picture with a line of 0.5pt and 0cm within it, center | before 56.8 67.9, anchor 56.8 132.7, second 56.8 146.5, after 56.8 160.3
+        a picture with a line of 6pt and 0cm within it, left | before 56.8 67.9, anchor 141.9 81.7, second 141.9 95.5, after 141.9 109.3
+        a picture with a line of 6pt and 0cm within it, center | before 56.8 67.9, anchor 56.8 132.7, second 56.8 146.5, after 56.8 160.3
+        a picture with a line of 3pt and 0.2cm within it, left | before 56.8 67.9, anchor 141.9 81.7, second 141.9 95.5, after 141.9 109.3
+        a picture with a line of 3pt and 0.2cm within it, center | before 56.8 67.9, anchor 56.8 132.7, second 56.8 146.5, after 56.8 160.3
+        a table on a page of two columns with a gap | before 56.8 67.9, aa 56.8 81.7, bb 173.7 81.7, after 56.8 95.5
+        a table in a section of two columns with a gap | before 56.8 67.9, aa 56.8 81.7, bb 173.7 81.7, inside 56.8 95.5
+        a table on a page of two columns with a gap that say their room | before 56.8 67.9, aa 56.8 81.7, bb 173.7 81.7, after 56.8 95.5
+        a table in a section of two columns with a gap that say their room | before 56.8 67.9, aa 56.8 81.7, bb 173.7 81.7, inside 56.8 95.5
+        a table on a page of a narrow column first | before 56.8 67.9, aa 56.8 81.7, bb 133.5 81.7, after 56.8 95.5
+        a table in a section of a narrow column first | before 56.8 67.9, aa 56.8 81.7, bb 133.5 81.7, inside 56.8 95.5
+        a table on a page of three columns | before 56.8 67.9, aa 56.8 81.7, bb 127.7 81.7, after 56.8 95.5
+        a table in a section of three columns | before 56.8 67.9, aa 56.8 81.7, bb 127.7 81.7, inside 56.8 95.5
+        notes of a section's columns, a flat file that says nothing | before 56.8 67.9, l0 56.8 81.7, l4 56.8 136.9, l5 304.9 81.7, l9 304.9 136.9, one 65.8 755.0, two 65.8 768.8, three 65.8 782.6
+        notes of a section's columns, a flat file that wants them across | before 56.8 67.9, l0 56.8 81.7, l4 56.8 136.9, l5 304.9 81.7, l9 304.9 136.9, one 65.8 755.0, two 65.8 768.8, three 65.8 782.6
+        notes of a section's columns, a flat file that does not | before 56.8 67.9, l0 56.8 81.7, l4 56.8 136.9, l5 56.8 150.7, l9 56.8 205.9, one 65.8 755.0, two 65.8 768.8, three 65.8 782.6
+        notes of a section's columns, a package that says nothing | before 56.8 67.9, l0 56.8 81.7, l4 56.8 136.9, l5 56.8 150.7, l9 56.8 205.9, one 65.8 755.0, two 65.8 768.8, three 65.8 782.6
+        notes of a section's columns, a package that wants them across | before 56.8 67.9, l0 56.8 81.7, l4 56.8 136.9, l5 304.9 81.7, l9 304.9 136.9, one 65.8 755.0, two 65.8 768.8, three 65.8 782.6
+        columns with notes at their feet, and what follows them | before 56.8 67.9, l0 56.8 81.7, l4 56.8 136.9, l5 56.8 150.7, l9 56.8 205.9, one 65.8 755.0, two 65.8 768.8, three 65.8 782.6, 2:after 56.8 67.9
+        columns with notes across the page, and what follows them | before 56.8 67.9, l0 56.8 81.7, l4 56.8 136.9, l5 304.9 81.7, l9 304.9 136.9, one 65.8 755.0, two 65.8 768.8, three 65.8 782.6, after 56.8 150.7
+        columns that need not end level have their notes at their feet | before 56.8 67.9, l0 56.8 81.7, l9 56.8 205.9, one 65.8 755.0, two 65.8 768.8, three 65.8 782.6, 2:after 56.8 67.9
+        what follows them begins the next page once, also where it says so | before 56.8 67.9, l9 56.8 205.9, three 65.8 782.6, 2:after 56.8 67.9
+        a section on two pages whose last part has no notes | l0 56.8 67.9, one 65.8 782.6, l56 304.9 136.9, 2:l119 304.9 164.5, 2:after 56.8 192.1
+        a section on two pages, the notes of both columns below both | before 56.8 67.9, l0 56.8 81.7, l40 56.8 633.7, l70 304.9 385.3, one 65.8 755.0, two 65.8 768.8, three 65.8 782.6, 2:four 65.8 782.6, 2:l119 304.9 219.7, 2:after 56.8 233.5
+        notes on pages with columns | l0 56.8 67.9, one 65.8 768.8, l40 56.8 619.9, two 65.8 782.6, l70 304.9 343.9, three 313.9 782.6
+        a long note goes on below the next column | l0 56.8 67.9, one 65.8 699.8, l44 56.8 675.1, zwei 65.8 713.6, l70 304.9 412.9, three 313.9 782.6
+        a note without a body | aa 56.8 67.9, bb 73.9 67.9, two 65.8 782.6
+        a note with an empty body | aa 56.8 67.9, bb 73.9 67.9, two 65.8 782.6
+        a note with an empty paragraph | aa 56.8 67.9, bb 73.9 67.9, two 65.8 782.6
+        a table that names no column | aa 56.8 67.9, cc 56.8 81.7, dd 56.8 95.5, zz 56.8 109.3
+        a table with a row without cells | aa 56.8 67.9, cc 56.8 81.7, dd 56.8 109.3, zz 56.8 123.1
+        a frame that does not say what holds it stands in the line | before 56.8 67.9, aa 56.8 138.6, ff 80.4 91.7, bb 169.9 138.6, after 56.8 152.4
+        whatever its style says of that | before 56.8 67.9, aa 56.8 81.7, ff 70.4 121.3, bb 158.5 81.7, after 56.8 178.0
+        a shape that does not say it belongs to its paragraph | before 56.8 67.9, aa 56.8 81.7, ff 151.9 110.0, bb 73.4 81.7, after 56.8 95.5
+        a frame at a letter that does not say from where counts from its paragraph | before 56.8 67.9, aa 56.8 81.7, ff 113.5 110.1, bb 73.4 81.7, after 56.8 95.5
         of the distances between two paragraphs of a shape the wider counts | aa 85.0 82.0, bb 85.0 115.7, cc 85.0 140.8
         names of styles count for nothing there | aa 85.0 82.0, bb 85.0 99.6, cc 85.0 114.2
         lines of a share of their height there | aa 85.0 88.9, bb 85.0 109.6, cc 85.0 120.0, dd 85.0 129.6
@@ -389,10 +521,6 @@ public sealed partial class OdfPlaceSteps
         a block of text as wide as its widest line, right | aa 204.0 82.0, bb 204.0 95.8
         a shape that does not say so does not break its lines | aa 85.0 82.0, bb 340.4 82.0
         one that does breaks them, but a rectangle of the old kind never | aa 85.0 82.0, bb 205.9 95.8, cc 85.1 238.0, dd 340.5 238.0
-        turned lines of shapes stand as a block along their direction, on the side the shape says | aa 116.3 141.8, aax 102.5 141.8, bb 201.4 156.6, bbx 187.6 156.6, cc 237.9 195.8, ccx 251.8 195.8, dd 323.0 226.8, ddx 336.8 226.8, ee 413.2 141.8, eex 399.4 141.8
-        a shape itself turns lines with their letters only, its paragraphs those that keep them upright, and nothing turns those of a rectangle | aa 56.7 153.0, aax 56.7 166.8, bb 141.7 153.0, bbx 141.7 166.8, cc 286.4 141.8, ccx 272.6 141.8, dd 311.8 153.0, ddx 311.8 166.8, gg 396.9 153.0, ggx 396.9 166.8
-        turned lines run on too where the shape does not say they break | aa 116.3 141.8, aax 102.5 141.8, bb 152.9 226.8, bbx 166.7 226.8, cc 286.4 141.8, ccx 272.6 141.8
-        those of a frame of the text that run up begin as far down as they are long | aa 116.3 141.9, aax 102.6 141.9, bb 152.9 315.0, bbx 166.8 315.0
         a shape whose style stands on Frame holds a text of the document | aa 113.5 94.3, bb 113.5 135.4
         slides: tab stops from the paragraph's margin, and none at a hanging indent | aa 56.7 73.0, bb 130.4 73.0, cc 155.9 73.0, dd 56.7 93.2
         slides: letters are kerned not | end 56.7 93.2
@@ -400,14 +528,79 @@ public sealed partial class OdfPlaceSteps
         slides: raised letters without a size, and as large as said | aa 56.7 73.0, one 81.7 66.9, bb 104.1 73.0, two 129.1 77.5, cc 153.7 73.0
         slides: text shrinks to its shape in LibreOffice's steps | aa 56.7 64.5, bb 56.7 162.6, cc 56.7 179.2
         slides: signs of lists are not as large as their text | aa 85.0 73.0
-        slides: lines of a shape break unless it says they do not, also those that are turned | aa 56.7 73.0, bb 106.6 93.2, cc 253.0 56.7, dd 232.8 106.7, ee 396.9 73.0, ff 521.8 73.0
-        slides: lines that run down by the paragraphs stand at the height the shape says, and a word at a box turns none | aa 80.7 56.7, aax 60.5 56.7, bb 223.5 78.8, bbx 203.4 78.8, cc 366.4 102.9, ccx 346.2 102.9, dd 396.9 73.0, ddx 396.9 93.2
         drawings: a rectangle does not break its lines, a shape only where it says so | aa 56.7 73.0, bb 471.5 73.0, cc 56.7 243.1, dd 469.5 243.1, ee 56.7 413.2, ff 251.6 433.3
-        slides: shrinking texts with empty paragraphs and lines | aa 28.3 37.6, ab 28.3 115.8, ba 170.1 61.9, bb 170.1 118.3, ca 311.8 41.8, cb 311.8 118.5, da 453.5 32.7, db 453.5 109.2, ea 595.3 32.6, eb 595.3 118.2, fa 28.3 179.4, fb 28.3 254.3, ga 170.1 184.8, gb 170.1 255.7, ha 311.8 199.6, hb 311.8 251.6, ia 453.5 197.2, ib 453.5 261.4
-        slides: list paragraphs without places of their own | bax 175.5 41.1, aay 40.0 72.5, bay 175.5 72.5, abx 326.0 41.1, bbx 461.5 41.1, aby 326.0 72.5, bby 461.5 72.5, bcx 681.1 41.1, acy 546.3 72.5, bcy 681.1 72.5, adx 70.9 239.5, bdx 206.4 239.5, ady 70.9 271.0, bdy 206.4 271.0, aex 283.5 239.5, bex 419.0 239.5, aey 283.5 271.0, bey 419.0 271.0, afx 581.1 239.5, bfx 712.7 239.5, afy 581.1 271.0, bfy 712.7 271.0
-        slides: list paragraphs that hang | bax 189.7 41.1, aay 54.2 72.5, bay 189.7 72.5, abx 340.2 41.1, bbx 475.7 41.1, aby 340.2 72.5, bby 475.7 72.5, bcx 695.2 41.1, acy 560.5 72.5, bcy 695.2 72.5, adx 85.0 239.5, bdx 220.5 239.5, ady 85.0 271.0, bdy 220.5 271.0, aex 297.6 239.5, bex 433.1 239.5, aey 297.6 271.0, bey 433.1 271.0, afx 595.3 239.5, bfx 726.9 239.5, afy 595.3 271.0, bfy 726.9 271.0
-        slides: list paragraphs with an indent | bax 198.2 41.1, aay 62.7 72.5, bay 198.2 72.5, abx 348.7 41.1, bbx 484.2 41.1, aby 348.7 72.5, bby 484.2 72.5, bcx 703.7 41.1, acy 569.0 72.5, bcy 703.7 72.5, adx 93.5 239.5, bdx 229.0 239.5, ady 93.5 271.0, bdy 229.0 271.0, aex 306.1 239.5, bex 441.6 239.5, aey 306.1 271.0, bey 441.6 271.0, afx 603.8 239.5, bfx 735.4 239.5, afy 603.8 271.0, bfy 735.4 271.0
-        slides: list paragraphs that hang over the edge | bax 175.5 41.1, aay 40.0 72.5, bay 175.5 72.5, abx 311.8 41.1, bbx 447.3 41.1, aby 311.8 72.5, bby 447.3 72.5, bcx 681.1 41.1, acy 546.3 72.5, bcy 681.1 72.5, adx 56.7 239.5, bdx 192.2 239.5, ady 56.7 271.0, bdy 192.2 271.0, aex 283.5 239.5, bex 419.0 239.5, aey 283.5 271.0, bey 419.0 271.0, afx 566.9 239.5, bfx 698.5 239.5, afy 566.9 271.0, bfy 698.5 271.0
+        presentation: letters of many sizes, at the right edge | x0 330.9 34.7, x1 323.4 45.2, x2 339.8 56.8, x3 319.5 69.9, x4 345.2 86.8, x5 310.2 108.3, x6 384.6 141.5, x7 290.4 184.5
+        presentation: letters are kerned where the file has no common style for shapes | end 217.8 48.2
+        presentation: and not where it has one, whatever the shape names | end 230.3 44.7
+        graphics: letters of many sizes, at the right edge | x0 330.9 34.7, x1 323.4 45.2, x2 339.8 56.8, x3 319.5 69.9, x4 345.2 86.8, x5 310.2 108.3, x6 384.6 141.5, x7 290.4 184.5
+        graphics: letters are kerned where the file has no common style for shapes | end 217.8 48.2
+        graphics: and not where it has one, whatever the shape names | end 230.3 44.7
+        presentation: a style that is not there is the usual one | aa 85.0 87.2, bb 85.0 107.3, cc 425.2 87.2, dd 490.1 127.5
+        presentation: a file without the usual style has LibreOffice's own | aa* 63.8 76.6 FFFFFF, bb* 63.8 96.7 FFFFFF, cc* 403.9 76.6 FFFFFF, dd* 468.9 116.9 FFFFFF
+        presentation: a shape breaks its lines where nothing says otherwise | aa 56.7 73.0, bb 56.7 93.2, cc 396.9 73.0, dd 591.7 93.2
+        presentation: letters that no style gives a size | aa 56.7 78.4, bb 56.7 105.2
+        graphics: a style that is not there is the usual one | aa 85.0 87.2, bb 85.0 107.3, cc 425.2 87.2, dd 490.1 127.5
+        graphics: a file without the usual style has LibreOffice's own | aa* 63.8 76.6 FFFFFF, bb* 63.8 96.7 FFFFFF, cc* 403.9 76.6 FFFFFF, dd* 468.9 116.9 FFFFFF
+        graphics: a shape breaks its lines where nothing says otherwise | aa 56.7 73.0, bb 56.7 93.2, cc 396.9 73.0, dd 591.7 93.2
+        graphics: letters that no style gives a size | aa 56.7 78.4, bb 56.7 105.2
+        text higher than its shape of a flat file, justify | f0a 56.7 129.7, f1a 283.5 112.3, f2a 510.2 94.8, f2c 510.2 135.1, s0a 56.7 299.8, s1a 283.5 282.3, s2a 510.2 264.8, s2c 510.2 305.2, w0a 56.7 469.9, w1a 283.5 452.4, w2a 510.2 434.9, w2c 510.2 475.2
+        text higher than its shape of a flat file, left | f0a 56.7 129.7, f1a 283.5 112.3, f2a 510.2 94.8, f2c 510.2 135.1, s0a 56.7 299.8, s1a 283.5 282.3, s2a 510.2 264.8, s2c 510.2 305.2, w0a 56.7 469.9, w1a 283.5 452.4, w2a 510.2 434.9, w2c 510.2 475.2
+        text higher than its shape of a flat file, center | f0a 129.2 129.7, f1a 356.0 112.3, f2a 582.7 94.8, f2c 582.7 135.1, s0a 127.2 299.8, s1a 354.0 282.3, s2a 580.8 264.8, s2c 580.8 305.2, w0a 125.2 469.9, w1a 352.0 452.4, w2a 578.8 434.9, w2c 578.8 475.2
+        text higher than a shape drawn in a text of a flat file | s0a 56.7 153.0, s1a 170.1 145.0, s2a 283.5 137.1, l0a 56.7 266.4, l1a 170.1 258.4, l2a 283.5 250.5
+        text higher than its shape of a package, justify | f0a 56.7 129.7, f1a 283.5 112.3, f2a 510.2 94.8, f2c 510.2 135.1, s0a 56.7 299.8, s1a 283.5 282.3, s2a 510.2 264.8, s2c 510.2 305.2, w0a 56.7 469.9, w1a 283.5 452.4, w2a 510.2 434.9, w2c 510.2 475.2
+        text higher than its shape of a package, left | f0a 56.7 129.7, f1a 283.5 129.7, f2a 510.2 129.7, f2c 510.2 170.0, s0a 56.7 299.8, s1a 283.5 282.3, s2a 510.2 264.8, s2c 510.2 305.2, w0a 56.7 469.9, w1a 283.5 469.9, w2a 510.2 469.8, w2c 510.2 510.2
+        text higher than its shape of a package, center | f0a 129.2 129.7, f1a 356.0 129.7, f2a 582.7 129.7, f2c 582.7 170.0, s0a 127.2 299.8, s1a 354.0 282.3, s2a 580.8 264.8, s2c 580.8 305.2, w0a 125.2 469.9, w1a 352.0 469.9, w2a 578.8 469.8, w2c 578.8 510.2
+        text higher than a shape drawn in a text of a package | s0a 56.7 153.0, s1a 170.1 145.0, s2a 283.5 137.1, l0a 56.7 266.4, l1a 170.1 258.4, l2a 283.5 250.5
+        words wider than a shape that does not break them | aa 226.8 73.0, bb 641.5 73.0, cc 435.2 93.2, dd 641.7 113.3
+        in the middle of a shape whose own paragraphs are centered | aa 51.8 73.0, bb 466.6 73.0, cc 260.3 93.2, dd 466.8 113.3
+        words wider than a shape drawn in a text | aa 283.5 124.6, bb 538.9 124.6, cc 412.0 138.4, dd 539.2 152.2
+        empty paragraphs at the end do not make text smaller, top | a0 28.3 68.7, a4 28.3 128.7, b0 170.1 68.7, b4 170.1 128.7, c0 311.8 68.7, c4 311.8 128.7, d0 453.5 67.4, d4 453.5 120.6, e0 595.3 84.0, e4 595.3 137.3
+        lines closer than single ones, top | a0 28.3 73.0, a1 28.3 93.2, b0 170.1 73.0, b1 170.1 93.2
+        empty paragraphs at the end do not make text smaller, middle | a0 28.3 73.7, a4 28.3 133.7, b0 170.1 68.7, b4 170.1 128.7, c0 311.8 68.7, c4 311.8 128.7, d0 453.5 69.9, d4 453.5 123.2, e0 595.3 84.9, e4 595.3 138.2
+        lines closer than single ones, middle | a0 28.3 95.4, a1 28.3 115.5, b0 170.1 95.4, b1 170.1 115.5
+        empty paragraphs at the end do not make text smaller, bottom | a0 28.3 78.7, a4 28.3 138.7, b0 170.1 68.7, b4 170.1 128.6, c0 311.8 68.7, c4 311.8 128.6, d0 453.5 72.5, d4 453.5 125.7, e0 595.3 85.8, e4 595.3 139.1
+        lines closer than single ones, bottom | a0 28.3 117.8, a1 28.3 137.9, b0 170.1 117.8, b1 170.1 137.9
+        the sizes that text shrinks to, a little | x0 212.4 69.4, x1 161.7 171.4, x2 136.5 279.2, x3 118.4 388.5, x4 89.8 495.6
+        the sizes that text shrinks to, much | x0 161.7 54.8, x1 129.3 161.7, x2 107.6 270.9, x3 96.7 382.0, x4 75.2 491.2
+        the sizes that text shrinks to, very much | x0 100.7 42.6, x1 78.9 151.8, x2 68.1 263.0, x3 64.3 375.6, x4 53.5 486.9
+        slides: the empty line behind a last break and the letters of tabs | a0 28.3 171.9, b0 141.7 158.6, c0 255.1 161.1, d0 368.5 174.4, e0 481.9 192.1, f0 595.3 171.9
+        shapes drawn in a text: the empty line behind a last break and the letters of tabs | a0 56.7 234.8, b0 136.0 214.1, c0 215.4 218.0, d0 294.8 238.7, e0 374.1 248.6, f0 453.5 234.8
+        shapes with little text, which say so | a0 77.4 81.4, a1 316.0 81.4, a2 684.5 81.4, a3 77.4 265.4, a4 316.0 265.4, a5 684.5 265.4, a6 77.4 449.5, a7 316.0 449.5, a8 684.5 449.5
+        shapes with much text, which say so | a0 77.4 106.4, a1 347.0 98.0, a2 503.5 98.0, a3 77.4 205.0, a4 347.0 225.1, a5 503.5 225.1, a6 77.4 303.6, a7 347.0 352.2, a8 503.5 352.2
+        shapes with little text, which do not say | a0 77.4 81.4, a1 316.0 81.4, a2 684.5 81.4, a3 77.4 265.4, a4 316.0 265.4, a5 684.5 265.4, a6 77.4 449.5, a7 316.0 449.5, a8 684.5 449.5
+        shapes with much text, which do not say | a0 77.4 106.4, a1 347.0 98.0, a2 503.5 98.0, a3 77.4 205.0, a4 347.0 225.1, a5 503.5 225.1, a6 77.4 303.6, a7 347.0 352.2, a8 503.5 352.2
+        shapes with little text, which do not grow | a0 77.4 85.5, a1 332.6 85.5, a2 667.9 85.5, a3 77.4 260.5, a4 332.6 260.5, a5 667.9 260.5, a6 77.4 435.5, a7 332.6 435.5, a8 667.9 435.5
+        shapes with much text, which do not grow | a0 77.4 85.5, a1 332.6 85.5, a2 517.9 85.5, a3 77.4 230.3, a4 332.6 240.4, a5 517.9 240.4, a6 77.4 375.1, a7 332.6 395.2, a8 517.9 395.2
+        frames that grow to both sides of their lines | aa 272.7 73.0, bb 340.2 186.4, cc 207.2 299.8
+        texts of a slide that name no parent | x0* 97.5 123.8 C00000, x1* 283.9 164.6 0000C0, x2* 545.8 74.8 00A000, x3* 650.3 123.8 C00000
+        texts of a slide that name a parent that is not there | x0* 97.5 123.8 C00000, x1* 283.9 164.6 0000C0, x2* 545.8 74.8 00A000, x3* 650.3 123.8 C00000
+        texts of a slide that name no style that is there | x0* 97.5 123.8 C00000, x1* 283.9 164.6 0000C0, x2* 545.8 74.8 00A000, x3* 650.3 123.8 C00000
+        texts of a slide that name the usual parent | x0* 97.5 123.8 C00000, x1* 283.9 164.6 0000C0, x2* 545.8 74.8 00A000, x3* 650.3 123.8 C00000
+        a slide with several titles | x0* 182.6 109.6 C00000, x1* 210.9 251.3 C00000, x2* 239.3 393.1 C00000
+        cells of a table on a slide that names no template | aa* 65.2 84.1 000000, bb* 292.0 78.7 000000, cc* 518.7 78.7 000000
+        cells of a table on a slide that names one the file has | aa* 76.5 89.7 C00000, bb* 303.3 78.9 C00000, cc* 530.1 78.9 C00000
+        cells of a table on a slide that names one it does not have | aa* 65.2 84.1 000000, bb* 292.0 78.7 000000, cc* 518.7 78.7 000000
+        cells of a table on a slide that names the default one the file has | aa* 76.5 89.7 C00000, bb* 303.3 78.9 C00000, cc* 530.1 78.9 C00000
+        cells of a table on a slide that names the default one it does not have | aa* 76.5 89.7 0000C0, bb* 303.3 78.9 0000C0, cc* 530.1 78.9 0000C0
+        slides: tabs of paragraphs with margins | a0 85.0 41.1, b0 198.4 41.1, a1 85.0 56.8, b1 182.8 56.8, a2 311.8 41.1, b2 453.5 41.1, a3 311.8 56.8, b3 453.5 56.8
+        drawings: tabs of paragraphs with margins | a0 85.0 41.1, b0 198.4 41.1, a1 85.0 56.8, b1 182.8 56.8, a2 311.8 41.1, b2 453.5 41.1, a3 311.8 56.8, b3 453.5 56.8
+        shapes in texts: tabs of paragraphs with margins | a0 141.8 98.2, b0 226.8 98.2, a1 141.8 114.3, b1 212.8 114.3, a2 368.5 98.2, b2 481.9 98.2, a3 368.5 114.3, b3 481.9 114.3
+        slides: tabs whose stop lies at the end of the line or beyond it | a0 28.3 41.1, b0 63.8 41.1, a1 28.3 56.8, b1 63.8 56.8, b2 113.4 72.5, b3 283.5 56.8, b4 494.6 72.5, b5 735.6 41.1, c5 538.6 56.8, b6 680.3 72.5, c6 701.6 72.5, a7 124.0 154.5, b7 106.3 170.2, c7 134.3 185.9, a8 474.8 154.5, b8 439.4 170.2, c8 495.4 185.9, a9 538.6 154.5, b9mmm 538.6 170.2
+        drawings: tabs whose stop lies at the end of the line or beyond it | a0 28.3 41.1, b0 63.8 41.1, a1 28.3 56.8, b1 63.8 56.8, b2 113.4 72.5, b3 283.5 56.8, b4 494.6 72.5, b5 735.6 41.1, c5 538.6 56.8, b6 680.3 72.5, c6 701.6 72.5, a7 124.0 154.5, b7 106.3 170.2, c7 134.3 185.9, a8 474.8 154.5, b8 439.4 170.2, c8 495.4 185.9, a9 538.6 154.5, b9mmm 538.6 170.2
+        shapes in texts: tabs whose stop lies at the end of the line or beyond it | a0 85.1 98.2, b0 113.4 98.2, a1 85.1 114.3, b1 113.4 114.3, b2 113.4 130.5, b3 340.1 114.3, b4 524.5 130.5, b5 382.9 98.2, c5 383.6 114.3, b6 255.1 146.6, c6 340.1 146.6, a7 170.1 211.6, b7 166.2 227.7, c7 177.6 243.9, a8 510.2 211.6, b8 502.6 227.7, c8 525.4 243.9, a9 198.4 211.6, b9mmm 342.5 211.6
+        slides: links are one piece | a0 28.3 41.1, b0 28.3 56.8, c0 149.0 56.8, d0 167.9 56.8, e0 28.3 72.5, f0 219.4 72.5, g0 283.5 41.1, h0 287.3 85.3, i0 538.6 41.1, j0 538.6 101.0, a1 83.3 154.5, b1 50.5 170.2, c1 171.2 170.2, d1 190.1 170.2, e1 40.4 185.9, f1 231.4 185.9, g1 389.1 154.5, h1 391.0 198.7, i1 646.5 154.5, j1 646.5 214.4, a2 134.3 267.8, b2 72.6 283.6, c2 193.3 283.6, d2 212.2 283.6, e2 52.4 299.3, f2 243.4 299.3, g2 490.7 267.8, h2 494.6 312.0, i2 750.6 267.8, j2 754.4 327.8
+        drawings: links are one piece | a0 28.3 41.1, b0 28.3 56.8, c0 149.0 56.8, d0 167.9 56.8, e0 28.3 72.5, f0 219.4 72.5, g0 283.5 41.1, h0 287.3 85.3, i0 538.6 41.1, j0 538.6 101.0, a1 83.3 154.5, b1 50.5 170.2, c1 171.2 170.2, d1 190.1 170.2, e1 40.4 185.9, f1 231.4 185.9, g1 389.1 154.5, h1 391.0 198.7, i1 646.5 154.5, j1 646.5 214.4, a2 134.3 267.8, b2 72.6 283.6, c2 193.3 283.6, d2 212.2 283.6, e2 52.4 299.3, f2 243.4 299.3, g2 490.7 267.8, h2 494.6 312.0, i2 750.6 267.8, j2 754.4 327.8
+        a footer is one piece | a0 28.3 41.1, b0 28.3 56.8, a1 287.7 41.1, b1 389.1 56.8, a2 547.0 41.1, b2 749.8 56.8
+        slides: blanks before a break, and lines without words | a0 28.3 41.1, b0 75.1 41.1, c0 28.3 56.8, d0 74.3 56.8, e0 28.3 72.5, a1 108.6 88.3, b1 155.3 88.3, c1 105.1 104.0, d1 151.0 104.0, e1 133.9 119.7, a2 188.8 135.5, b2 235.5 135.5, c2 181.8 151.2, d2 227.8 151.2, e2 235.6 166.9, a3 28.3 182.7, b3 182.1 182.7, c3 28.3 198.4, d3 135.7 198.4, e3 28.3 214.1, f0 283.5 51.6, f1 283.5 70.5, f2 283.5 89.4, g0 538.6 64.7, g1 538.6 111.8, g2 538.6 159.0, h0 28.3 158.7, h1 28.3 177.6, i0 283.5 185.9, i1 283.5 233.1
+        drawings: blanks before a break, and lines without words | a0 28.3 41.1, b0 75.1 41.1, c0 28.3 56.8, d0 74.3 56.8, e0 28.3 72.5, a1 108.6 88.3, b1 155.3 88.3, c1 105.1 104.0, d1 151.0 104.0, e1 133.9 119.7, a2 188.8 135.5, b2 235.5 135.5, c2 181.8 151.2, d2 227.8 151.2, e2 235.6 166.9, a3 28.3 182.7, b3 182.1 182.7, c3 28.3 198.4, d3 135.7 198.4, e3 28.3 214.1, f0 283.5 51.6, f1 283.5 70.5, f2 283.5 89.4, g0 538.6 64.7, g1 538.6 111.8, g2 538.6 159.0, h0 28.3 158.7, h1 28.3 177.6, i0 283.5 185.9, i1 283.5 233.1
+        shapes in texts: blanks before a break, and lines without words | a0 85.1 98.2, b0 127.0 98.2, c0 85.1 114.3, d0 127.0 114.3, e0 85.1 130.5, a1 154.5 146.6, b1 196.4 146.6, c1 151.0 162.8, d1 192.9 162.8, e1 177.6 178.9, a2 224.0 195.1, b2 265.9 195.1, c2 217.0 211.2, d2 258.9 211.2, e2 266.8 227.4, a3 85.1 243.5, b3 219.6 243.5, c3 85.1 259.7, d3 179.8 259.7, e3 85.1 275.8, f0 340.1 109.0, f1 340.1 128.3, f2 340.1 147.7, g0 198.4 122.4, g1 198.4 170.8, g2 198.4 219.2, h0 85.1 215.5, h1 85.1 234.5, i0 340.1 242.9, i1 340.1 290.3
+        slides: empty items of lists show their sign and are as high as it | a0 51.0 56.8, a1 306.1 56.8, a2 306.1 88.3, a3 561.3 72.3
+        drawings: empty items of lists show their sign and are as high as it | a0 51.0 56.8, a1 306.1 56.8, a2 306.1 88.3, a3 561.3 72.3
+        slides: numbers in the letters' own font | 888) 93.7 78.4, a0 148.4 78.4, a1 431.8 78.4
+        slides: margins of paragraphs in lists | a0 128.4 73.0, b0 141.7 93.2, c0 175.1 113.3
+        slides: the widths of letters that shrink to fit, 8 lines | x0 253.9 63.2
+        slides: the widths of letters that shrink to fit, 9 lines | x0 229.4 62.4
+        slides: the widths of letters that shrink to fit, 10 lines | x0 202.8 61.7
         links of a text without a style of their own | aa* 56.8 67.9 000000, bb* 70.4 67.9 000080, cc* 85.4 67.9 800000, dd* 99.1 67.9 008000
         links as the file has them | aa* 56.8 67.9 000000, bb* 70.4 67.9 804000
         links on slides | aa* 56.7 73.0 000000, bb* 81.7 73.0 000080

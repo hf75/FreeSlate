@@ -404,6 +404,7 @@ sealed partial class OdfShapeWriter
             "vert270" => [new XAttribute(OdfNs.Style + "writing-mode", "sideways-lr"), new XAttribute(OdfNs.Loext + "writing-mode", "bt-lr")],
             "eaVert" or "wordArtVert" or "wordArtVertRtl" => [new XAttribute(OdfNs.Style + "writing-mode", "tb-rl")],
             "mongolianVert" => [new XAttribute(OdfNs.Style + "writing-mode", "tb-lr")],
+            _ when words.Attribute(Docx.Wml.Own + "wide") == "ctr" => [new XAttribute(OdfNs.Fo + "text-align", "center")],
             _ => [],
         };
         var even = Even != true && words.Element("extLst")?.Elements().Any(e => e.Str("uri") == TextRenderer.EvenLines) == true ? true : Even;
@@ -479,7 +480,8 @@ sealed partial class OdfShapeWriter
         {
             yield return new XAttribute(Draw("textarea-vertical-align"), anchor switch { "ctr" => "middle", "b" => "bottom", "just" or "dist" => "justify", _ => "top" });
             yield return new XAttribute(Draw("textarea-horizontal-align"), central ? "center" : words.Attribute(Docx.Wml.Own + "block") is { } block ? block == "l" ? "left" : "right"
-                : !single ? "justify" : along switch { "ctr" => "center", "r" => "right", _ => "left" });
+                // Where lines wider than the shape stand is said by the shape's own alignment in files of other programs (see Direction), whatever its paragraphs' is.
+                : !single || words.Attribute(Docx.Wml.Own + "wide") != null ? "justify" : along switch { "ctr" => "center", "r" => "right", _ => "left" });
         }
         yield return new XAttribute(OdfNs.Fo + "wrap-option", single ? "no-wrap" : "wrap");
         var fit = words.Element("noAutofit", "normAutofit", "spAutoFit")?.Name.LocalName;

@@ -46,7 +46,7 @@ public sealed partial class WordDocument
         {
         }
         if (PageOf(paragraph, 0) is not { } page || shown[page].Lines.FirstOrDefault(l => l.Line.Paragraph?.Id == paragraph) is not { } first
-            || first.Line.Pieces.FirstOrDefault(piece => piece.Text.Length > 0) is not { } piece)
+            || first.Line.Pieces.FirstOrDefault(piece => piece.Text.Length > 0 && piece.Start >= 0) is not { } piece)
             throw new NotSupportedException("The paragraph is not laid out.");
         var (pitch, baseline, size, cap) = (first.Line.Height, first.Line.Baseline, piece.Style.Size, piece.Style.Font.Data.CapHeight);
         var height = lines * pitch;

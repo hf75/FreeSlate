@@ -82,6 +82,12 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     /// <summary>Whether a row of a table is kept with the next one where its first paragraph is.</summary>
     public bool RowsKeep => !OpenDocument || Says("rowsKeep");
 
+    /// <summary>
+    /// Whether letters over several lines reach down to the last line's baseline with all of their ink, what of it lies below their own baseline
+    /// too, or stand on it (measured with LibreOffice, a text's DropCapPunctuation).
+    /// </summary>
+    public bool CapitalsReach => Says("capitalsReach");
+
     /// <summary>Whether a first line that goes below a drawing has its paragraph's space before there once more.</summary>
     public bool PushedKeepsSpace => Says("pushedKeeps");
 

@@ -297,16 +297,18 @@ sealed partial class OdfMerge
         double? Said(string name) => OdfUnits.Points((string?)own.Attribute(Svg(name)));
         var unit = UnitOf(own);
         string Length(double points) => Measured(points, unit);
-        // As much larger as it has become.
+        var turned = (string?)own.Attribute(Draw("transform")) is { Length: > 0 } said ? said : null;
+        // As much larger as it has become where the file leans or stretches it, which the document cannot. All others are as large as in the document,
+        // which has fitted those to their text that grow with it.
+        var leant = turned != null && (turned.Contains("skew", StringComparison.Ordinal) || turned.Contains("scale", StringComparison.Ordinal) || turned.Contains("matrix", StringComparison.Ordinal));
         double Grown(string name, double from, double to)
         {
             var had = Said(name);
-            var size = had is { } said && from > 0 ? said * to / from : to;
+            var size = leant && had is { } said && from > 0 ? said * to / from : to;
             if (had == null && Math.Abs(to - from) > 0.005 || had is { } before && Math.Abs(size - before) > 0.005)
                 own.SetAttributeValue(Svg(name), Length(size));
             return size;
         }
-        var turned = (string?)own.Attribute(Draw("transform")) is { Length: > 0 } said ? said : null;
         var (width, height) = (Grown("width", first.Width, second.Width), Grown("height", first.Height, second.Height));
         var (left, top) = (Said("x") ?? 0, Said("y") ?? 0);
         foreach (var round in Rounds)

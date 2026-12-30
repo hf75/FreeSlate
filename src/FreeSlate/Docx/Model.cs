@@ -77,7 +77,8 @@ public sealed record TabInline(RunFormat Format) : Inline(Format)
 {
     /// <summary>
     /// An absolute position tab (w:ptab): its alignment (left, center, right), what it is relative to (margin,
-    /// indent) and its leader; null for an ordinary tab.
+    /// indent) and its leader; null for an ordinary tab. "sign" is that behind a note's sign in an OpenDocument text: to the left indent, or
+    /// nothing where the sign reaches it.
     /// </summary>
     public (string Alignment, string RelativeTo, string Leader)? Positional { get; init; }
 }
@@ -228,6 +229,21 @@ public sealed record ParagraphBlock(XElement Element, ParagraphFormat Format, Li
     public int? ResumeAt { get; init; }
 
     /// <summary>
+    /// The letters over several lines the paragraph begins with in an OpenDocument text: those of the framed paragraph before it (w:framePr w:dropCap),
+    /// which Word sets beside the paragraph and LibreOffice within its lines (see ParagraphLayout.WithCapital). Null where it has none.
+    /// </summary>
+    internal ParagraphBlock? Capital { get; init; }
+
+    /// <summary>Whether the paragraph holds the large letters of the one after it, which lays them out.</summary>
+    internal bool Taken { get; init; }
+
+    /// <summary>Whether the paragraph begins the text of a shape drawn in an OpenDocument text, whose empty line is as high as its letters (see ParagraphLayout.Space).</summary>
+    internal bool Opens { get; init; }
+
+    /// <summary>Whether the paragraph holds large letters a paragraph after it may begin with.</summary>
+    internal bool Drops => EndsSection == null && Format.Frame.Attr("dropCap") == "drop";
+
+    /// <summary>
     /// How many characters of the paragraph's text (ParagraphText) come before its content: 0, 1 for a copy set
     /// without the page or column break that began it.
     /// </summary>
@@ -288,6 +304,9 @@ public sealed class SectionProperties
 
     /// <summary>The side all its pages are for, "left" or "right", in OpenDocument texts: numbers of the other side are passed over. Null for any.</summary>
     public string? Side;
+
+    /// <summary>Whether each of its columns has the footnotes of its own lines at its foot, as LibreOffice has them, and not a share of all of the page's.</summary>
+    public bool ColumnNotes;
 
     /// <summary>The section as printed, where this is it turned for laying out vertical text (<see cref="Turned"/>), else null.</summary>
     public SectionProperties? Upright;
@@ -408,6 +427,7 @@ public sealed class SectionProperties
         s.Mirrors = margins?.Attribute(Wml.Own + "mirrors") == null;
         s.GoesOn = sectPr.Attribute(Wml.Own + "goesOn") != null;
         s.Side = (string?)sectPr.Attribute(Wml.Own + "side");
+        s.ColumnNotes = sectPr.Attribute(Wml.Own + "columnNotes") != null;
         // A negative top or bottom margin is kept whatever the header or footer needs (ISO/IEC 29500 17.6.11).
         var top = margins.Twips("top") ?? s.Top;
         var bottom = margins.Twips("bottom") ?? s.Bottom;
@@ -1605,6 +1625,17 @@ public sealed partial class ModelReader(DocumentContext context)
         }
     }
 
+    /// <summary>A paragraph put behind the blocks read before it: in an OpenDocument text it begins with the large letters right before it.</summary>
+    void Put(List<Block> blocks, ParagraphBlock paragraph)
+    {
+        if (context.Profile.OpenDocument && paragraph.Format.Frame == null && blocks is [.., ParagraphBlock { Drops: true } letters])
+        {
+            blocks[^1] = letters with { Taken = true };
+            paragraph = paragraph with { Capital = letters };
+        }
+        blocks.Add(paragraph);
+    }
+
     /// <summary>An element of a container read into its blocks (see ReadBlocks).</summary>
     void ReadBlock(XElement container, XElement e, List<Block> blocks, ref ParagraphBlock? pending)
     {
@@ -1615,7 +1646,8 @@ public sealed partial class ModelReader(DocumentContext context)
         if (container == bodyElement && e.Parent == bodyElement)
         {
             var fresh = pending == null && openFields.Count == 0 && strayBreaks.Count == 0 && blockBookmarks.Count == 0
-                && blocks is not [.., ParagraphBlock { MarkFormat.Vanish: true, EndsSection: null }];
+                && blocks is not [.., ParagraphBlock { MarkFormat.Vanish: true, EndsSection: null }]
+                && !(context.Profile.OpenDocument && blocks is [.., ParagraphBlock { Drops: true }]);
             if (rereadSteps != null)
                 rereadPoints[e] = (rereadSteps.Count, fresh);
             else
@@ -1652,7 +1684,7 @@ public sealed partial class ModelReader(DocumentContext context)
                     : mark?.Child("ins") is { } inserted ? new RevisionMark("ins", context.Author(inserted.Attr("author"))) : revision;
                 var change = e.Child("pPr")?.Child("pPrChange") is { } pPrChange
                     ? new FormatChange(context.Describe.Paragraph(e.Child("pPr"), pPrChange.Child("pPr")), context.Author(pPrChange.Attr("author"))) : null;
-                blocks.Add(WithBlockBookmarks(Paragraph(e) with { MarkRevision = markRevision, Change = change }));
+                Put(blocks, WithBlockBookmarks(Paragraph(e) with { MarkRevision = markRevision, Change = change }));
                 break;
             }
             case "p":
@@ -1683,7 +1715,7 @@ public sealed partial class ModelReader(DocumentContext context)
                 if (markDeleted)
                     pending = paragraph;
                 else
-                    blocks.Add(paragraph);
+                    Put(blocks, paragraph);
                 break;
             }
             case "tbl" when tableDepth < MaxTableDepth:
@@ -2046,6 +2078,7 @@ public sealed partial class ModelReader(DocumentContext context)
             EndsSection = pPr.Child("sectPr") is { } sectPr ? SectionProperties.Read(sectPr, Resolve, context.Culture) : null,
             Label = label,
             Deleted = deleted.Count > 0 ? deleted : null,
+            Opens = pPr?.Attribute(Wml.Own + "opens") != null,
         };
     }
 
@@ -2764,7 +2797,7 @@ public sealed partial class ModelReader(DocumentContext context)
                     break;
                 case "tab":
                     if (!field.Hidden && format.Vanish != true)
-                        field.Target(content).Add(new TabInline(format) { Xml = e });
+                        field.Target(content).Add(new TabInline(format) { Positional = e.Attribute(Wml.Own + "sign") != null ? ("left", "sign", "none") : null, Xml = e });
                     break;
                 case "pgNum":
                     // The page number as an element of the run (catalog: section.pageNumbers), shown as a PAGE field would.

@@ -38,7 +38,7 @@ sealed partial class OdfWords
     /// How a list looks at a level. A level its style leaves out has plain numbers, each 18 points further in than the one above it (measured
     /// with LibreOffice: styles with some of their levels and with none, numbers and bullets, for four levels).
     /// </summary>
-    ListLevel? ShownAt(XElement? list, int level) => LevelOf(list, level) ?? (byOffice || document.Ours || list == null || list.Name.LocalName == "outline-style" ? null : UsualLevels[Math.Clamp(level, 1, 10) - 1]);
+    ListLevel? ShownAt(XElement? list, int level) => LevelOf(list, level) ?? (byOffice || document.Ours || list == null || list == Outline ? null : UsualLevels[Math.Clamp(level, 1, 10) - 1]);
 
     static readonly ListLevel[] UsualLevels = [.. Enumerable.Range(1, 10).Select(level => new ListLevel(new XElement(Text("list-level-style-number"), new XAttribute(Text("level"), level),
         new XAttribute(Style("num-suffix"), "."), new XAttribute(Style("num-format"), "1"),
@@ -351,8 +351,55 @@ sealed partial class OdfWords
 
     readonly Dictionary<Named, (string Num, int Level)?> listed = [];
 
-    /// <summary>The numbering of the headings.</summary>
-    XElement? Outline => styles.Setting(Text("outline-style"));
+    /// <summary>
+    /// The numbering of the headings. For LibreOffice the common list style with the name "Outline" is that too, whichever of the two the file
+    /// says last, and a file with neither has one without numbers and indents (measured).
+    /// </summary>
+    XElement? Outline
+    {
+        get
+        {
+            var said = styles.Setting(Text("outline-style"));
+            if (byOffice || document.Ours)
+                return said;
+            if (outline != null)
+                return outline;
+            var list = styles.CommonLists.FirstOrDefault(l => (string?)l.Attribute(Style("name")) == "Outline");
+            return outline = list == null || said != null && said.IsAfter(list) ? said ?? new XElement(Text("outline-style"),
+                Enumerable.Range(1, 10).Select(level => new XElement(Text("outline-level-style"), new XAttribute(Text("level"), level), new XAttribute(Style("num-format"), "")))) : list;
+        }
+    }
+
+    XElement? outline;
+
+    /// <summary>A list style by its name. "Outline" is the numbering of the headings, whatever the automatic styles call so (measured with LibreOffice).</summary>
+    XElement? ListStyle(string? name, bool ofMaster = false) => name == "Outline" && !byOffice && !document.Ours ? Outline : styles.List(name, ofMaster);
+
+    /// <summary>
+    /// The level of the headings a common style is the style of: the first one of the file that says a level, and no list but "Outline"
+    /// (measured with LibreOffice). All its paragraphs count at that level, whatever level they say themselves.
+    /// </summary>
+    int? Heads(OdfStyle style)
+    {
+        if (byOffice || document.Ours || style.Automatic)
+            return null;
+        if (heads == null)
+        {
+            heads = [];
+            foreach (var common in styles.Common)
+            {
+                if (common.Family == "paragraph" && !common.BuiltIn && Outlined(common) is { } level && (common.Attribute(Style("list-style-name")) is not { } list || list == "Outline" || list.Length > 0 && styles.List(list) == null)
+                    && !heads.ContainsValue(level))
+                    heads[common.Name] = level;
+            }
+        }
+        return heads.TryGetValue(style.Name, out var own) ? own : null;
+    }
+
+    Dictionary<string, int>? heads;
+
+    /// <summary>Whether a level of the outline is to be seen in its paragraphs: by its numbers, or by indents alone where other programs than Office wrote it.</summary>
+    bool Seen(int level) => Numbers(level) || !byOffice && !document.Ours && LevelOf(Outline, level) is { } said && Stand(said) is var (left, hanging, _, _) && (left != 0 || hanging != 0);
 
     /// <summary>Whether the headings of a level have numbers.</summary>
     bool Numbers(int level) => LevelOf(Outline, level) is { } said && (FormatOf((string?)said.Element.Attribute(Style("num-format"))).Format != "none" || Pattern(said.Element, Math.Min(level, 9) - 1, new bool[9]).Trim().Length > 0);
@@ -373,15 +420,15 @@ sealed partial class OdfWords
         listed[style] = null;
         foreach (var step in styles.Chain(style.Source))
         {
-            if (step.Attribute(Style("list-style-name")) is { Length: > 0 } name && styles.List(name) is { } list)
+            if (step.Attribute(Style("list-style-name")) is { Length: > 0 } name && ListStyle(name) is { } list && (list != Outline || Heads(step) == null))
             {
-                var level = Math.Clamp(OdfUnits.Whole(step.Attribute(Style("list-level")) ?? step.Attribute(OdfNs.Loext + "list-level")) ?? 1, 1, 9) - 1;
+                var level = Math.Clamp(OdfUnits.Whole(step.Attribute(Style("list-level")) ?? step.Attribute(OdfNs.Loext + "list-level")) ?? (list == Outline ? Outlined(step) : null) ?? 1, 1, 9) - 1;
                 listedBy[style] = list;
                 return listed[style] = (NumberingOf(list, SizeOf(style.Text)).Num, level);
             }
-            if (Outlined(step) is { } outline and <= 9 && Outline is { } headings)
+            if ((byOffice || document.Ours ? Outlined(step) : Heads(step)) is { } outline and <= 9 && Outline is { } headings)
             {
-                if (!Numbers(outline))
+                if (!Seen(outline) || !byOffice && !document.Ours && step != style.Source)
                     return null;
                 listedBy[style] = headings;
                 return listed[style] = (NumberingOf(headings, SizeOf(style.Text)).Num, outline - 1);
@@ -406,7 +453,7 @@ sealed partial class OdfWords
     /// <summary>Whether what a paragraph's styles say of an indent stands over what the level of its list says.</summary>
     bool Owns(OdfStyle? style, string property)
     {
-        static bool InList(OdfStyle step) => step.Attribute(Style("list-style-name")) is { Length: > 0 } || Outlined(step) is <= 9;
+        bool InList(OdfStyle step) => step.Attribute(Style("list-style-name")) is { Length: > 0 } || (byOffice || document.Ours ? Outlined(step) : Heads(step)) is <= 9;
         static bool Says(OdfStyle step, string property) => step.Element.Element(Style("paragraph-properties")) is { } said && (said.Attribute(Fo(property)) != null || property.StartsWith("margin", StringComparison.Ordinal) && said.Attribute(Fo("margin")) != null);
         var chain = styles.Chain(style).ToList();
         // A list the text itself puts the paragraph in stands over all but what the paragraph says for itself.

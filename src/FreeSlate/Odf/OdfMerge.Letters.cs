@@ -326,6 +326,8 @@ sealed partial class OdfMerge
 
         var results = new List<List<XElement>>();
         var done = new HashSet<int>();
+        // What the paragraphs of the file say of themselves before anything is changed at them: a new one is made like that.
+        var heads = parts.ConvertAll(p => new XElement(p.Name, p.Attributes()));
         for (var q = 0; q < now.Count; q++)
         {
             if (q < still)
@@ -336,7 +338,7 @@ sealed partial class OdfMerge
             var mine = ((string?)now[q].Attribute(OdfMarks.Number) ?? "").Split(' ').Select(n => original.Numbered.GetValueOrDefault(n) is { } o && places.TryGetValue(o, out var at) && whole[of[at]] && used.Add(o) ? at : -1).Where(at => at >= 0).ToList();
             var (target, part, filled) = (mine.Count > 0 ? parts[mine[0]] : null, 0, new List<XElement>());
             var model = target == null ? Model(q) : -1;
-            var paragraph = (string?)(target ?? (model >= 0 ? parts[model] : null))?.Attribute(Text("style-name"));
+            var paragraph = (string?)(target ?? (model >= 0 ? heads[model] : null))?.Attribute(Text("style-name"));
             var puts = new List<Put>();
             var fresh = new Dictionary<string, XElement[]>(StringComparer.Ordinal);
             if (mine.Count > 0)
@@ -482,7 +484,7 @@ sealed partial class OdfMerge
             var alike = !Paged || second.Skip(ends[q]).Take(ends[q + 1] - 1 - ends[q]).Where(l => l.Letter).Select(l => FormatOf(l.Around, after)).Distinct().Count() < 2;
             if (target == null && model >= 0)
             {
-                target = new XElement(parts[model].Name, parts[model].Attributes().Where(a => a.Name != OdfMarks.Number && a.Name != OdfNs.Xml + "id" && a.Name != Text("id") && a.Name != Text("restart-numbering") && a.Name != Text("start-value")));
+                target = new XElement(heads[model].Name, heads[model].Attributes().Where(a => a.Name != OdfMarks.Number && a.Name != OdfNs.Xml + "id" && a.Name != Text("id") && a.Name != Text("restart-numbering") && a.Name != Text("start-value")));
                 Reform(target, was[of[model]], now[q], master, letters: alike);
                 Plain(target, now[q], master);
             }

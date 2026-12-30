@@ -450,6 +450,9 @@ public sealed partial class PresentationDocument : IEditableDocument
         // Each alternative of markup compatibility the shape stands in, placed alike.
         var changed = SlideShapes.Alternatives(raw.Of(read, "shape")).Select(e => SlideShapes.Place(e, Emu(x), Emu(y), Emu(width), Emu(height), inherited)).ToList();
         Commit(s, raw, changed.Select(raw.Written), Lists(s));
+        // In LibreOffice a shape that grows with its text is as high as that whatever size it is given.
+        if (context.OpenDocument)
+            Refit(s, shape);
     }
 
     /// <summary>
@@ -750,7 +753,8 @@ public sealed partial class PresentationDocument : IEditableDocument
                 && !(fit.Vertical != null && xfrm.Attribute("flipH")?.Value is "1" or "true")
                 && xfrm.Element(Ns.A + "ext") is { } ext && ext.Long(size) is { } extent && Math.Abs(extent / Units.EmuPerPoint - textHeight) > 0.05)
             {
-                var made = (long)Math.Round(textHeight * Units.EmuPerPoint);
+                // In LibreOffice the text's area becomes as high as the text, and the shape with it, whatever share of it that is.
+                var made = (long)Math.Round(context.OpenDocument && fit.Vertical == null && fit.Area.Height > 0 ? extent * textHeight / fit.Area.Height : textHeight * Units.EmuPerPoint);
                 ext.SetAttributeValue(size, made.ToString(CultureInfo.InvariantCulture));
                 // The edge the text is anchored at stays, the middle of centered text; vertical lines begin at the right
                 // (the left in vert270 and mongolianVert), where their top is.

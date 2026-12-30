@@ -136,6 +136,8 @@ sealed class OdfTextWriter(OdfOutput output)
         var at = new XAttribute(Text("level"), level + 1);
         var (ahead, room) = Hangs(paragraph) ? (Math.Max(0, paragraph.Length("marL") + paragraph.Length("indent")), -paragraph.Length("indent")) : (0, 0);
         var place = new XElement(Style("list-level-properties"), new XAttribute(Text("space-before"), OdfUnits.PointText(ahead)), new XAttribute(Text("min-label-width"), OdfUnits.PointText(room)));
+        if (paragraph.Attribute((Docx.Wml.Own + "signAlign").ToString()) is { } side)
+            place.Add(new XAttribute(Fo("text-align"), side == "ctr" ? "center" : "end"));
         var size = letters.Size;
         var share = paragraph.Element("buSzTx", "buSzPct", "buSzPts") switch
         {
@@ -339,14 +341,21 @@ sealed class OdfTextWriter(OdfOutput output)
         var style = output.Styles.Style("paragraph", Properties(paragraph, first.Size, listed), Properties(paragraph.Speaks && !broken ? first : paragraph.End));
         var result = output.Told(new XElement(Text("p"), new XAttribute(Text("style-name"), style)), paragraph.Holder);
         var spaced = true;
-        foreach (var part in paragraph.Holder.Elements())
+        var parts = paragraph.Holder.Elements().ToList();
+        for (var i = 0; i < parts.Count; i++)
         {
+            var part = parts[i];
             var rPr = part.Element(Ns.A + "rPr");
             switch (part.Name.LocalName)
             {
                 case "r":
                     var look = paragraph.Run(rPr);
-                    foreach (var (words, signs) in Pieces(part.Element(Ns.A + "t")?.Value ?? "", look.Symbols != null))
+                    var letters = part.Element(Ns.A + "t")?.Value ?? "";
+                    // Two links to the same place are one with the blanks between them, though lines may end there only.
+                    while (i + 1 < parts.Count && parts[i + 1] is var next && next.Name == part.Name && (parts[i].Attribute(Docx.Wml.Own + "field") ?? next.Attribute(Docx.Wml.Own + "field")) != null
+                        && XNode.DeepEquals(next.Element(Ns.A + "rPr"), rPr))
+                        letters += parts[++i].Element(Ns.A + "t")?.Value;
+                    foreach (var (words, signs) in Pieces(letters, look.Symbols != null))
                         Span(result, look, Written(words, ref spaced), words, signs);
                     break;
                 case "br":

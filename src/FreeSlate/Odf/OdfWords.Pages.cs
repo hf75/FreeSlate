@@ -316,9 +316,16 @@ sealed partial class OdfWords
             if (section.Backwards ?? mode is "rl-tb" or "rl")
                 properties.Add(new XElement(W + "bidi"));
             properties.Add(Grid(look));
-            // The notes of a part of the text with columns stand in each of them, or below them all where the document says so.
-            if (!byOffice && !document.Ours && document.Setting("FootnoteInColumnToPageEnd") == "true" && OdfUnits.Whole((string?)section.Columns?.Attribute(Fo("column-count"))) > 1)
-                properties.Add(new XElement(W15 + "footnoteColumns", Val("1")));
+            // Each column has the notes of its own lines at its foot; those of a part of the text whose columns end level stand below them all where
+            // the document says so, which files of one piece need not (measured with LibreOffice).
+            if (!byOffice && !document.Ours && OdfUnits.Whole((string?)(section.Columns ?? look.Child(Style("columns")))?.Attribute(Fo("column-count"))) > 1)
+            {
+                if (section.Columns != null && columns.Attribute(Docx.Wml.Own + "unbalanced") == null
+                    && (document.Setting("FootnoteInColumnToPageEnd") ?? (document.Package is { Flat: true } ? "true" : null)) == "true")
+                    properties.Add(new XElement(W15 + "footnoteColumns", Val("1")));
+                else
+                    properties.SetAttributeValue(Docx.Wml.Own + "columnNotes", 1);
+            }
             if (!byOffice && !document.Ours && look[Style("register-truth-ref-style-name")] is { } reference && paragraphs.TryGetValue(reference, out var truth))
                 properties.SetAttributeValue(Docx.Wml.Own + "register", truth.Id);
             // What letters of automatic color go by, wherever the page's color itself is drawn from.
@@ -385,6 +392,14 @@ sealed partial class OdfWords
             result.Add(texts.Select((t, i) => new XElement(W + "col", new XAttribute(W + "w", Twips(t.Width)), i + 1 < count ? new XAttribute(W + "space", Twips(t.After)) : null)));
         }
         return result;
+    }
+
+    /// <summary>How wide the first of the columns is that share a width; the width itself where there are none.</summary>
+    double ColumnOf(XElement? said, double width)
+    {
+        var columns = Columns(said, width);
+        return (int?)columns.Attribute(W + "num") is not (> 1 and var count) ? width
+            : columns.Element(W + "col") is { } column ? (double)column.Attribute(W + "w")! / 20 : (width - (double)columns.Attribute(W + "space")! / 20 * (count - 1)) / count;
     }
 
     static XElement? PageBorders(OdfLook look)

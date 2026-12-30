@@ -1610,6 +1610,9 @@ public sealed partial class WordDocument : IEditableDocument
         {
             foreach (var placed in shown[k].Lines)
             {
+                // Large letters stand in the first line of the paragraph after them.
+                if (placed.Line is { First: true, Paragraph.Capital.Id: var letters } && letters == paragraph)
+                    return k;
                 if (placed.Line.Paragraph?.Id != paragraph || placed.Line.Sources is not { Count: > 0 } sources)
                     continue;
                 if (sources[^1] >= offset)

@@ -55,8 +55,8 @@ sealed partial class OdfPresentation
     static XElement BuiltIn() => new(OdfNs.Style + "style",
         new XElement(OdfNs.Style + "graphic-properties", new XAttribute(OdfNs.Draw + "fill", "solid"), new XAttribute(OdfNs.Draw + "fill-color", "#18a303"), new XAttribute(OdfNs.Draw + "stroke", "solid"),
             new XAttribute(OdfNs.Svg + "stroke-width", "3pt"), new XAttribute(OdfNs.Svg + "stroke-color", "#127a02"), new XAttribute(OdfNs.Fo + "padding-left", "0.25cm"), new XAttribute(OdfNs.Fo + "padding-right", "0.25cm"),
-            new XAttribute(OdfNs.Fo + "padding-top", "0.125cm"), new XAttribute(OdfNs.Fo + "padding-bottom", "0.125cm")),
-        new XElement(OdfNs.Style + "text-properties", new XAttribute(OdfNs.Fo + "font-size", "18pt")));
+            new XAttribute(OdfNs.Fo + "padding-top", "0.125cm"), new XAttribute(OdfNs.Fo + "padding-bottom", "0.125cm"), new XAttribute(OdfNs.Fo + "wrap-option", "wrap")),
+        new XElement(OdfNs.Style + "text-properties", new XAttribute(OdfNs.Fo + "font-family", "Liberation Sans"), new XAttribute(OdfNs.Fo + "font-size", "18pt")));
 
     /// <summary>What draws the shapes of a document that is no presentation: those on a chart, or on the sheets of a spreadsheet.</summary>
     /// <param name="folder">The folder the parts they need go to.</param>
@@ -219,14 +219,14 @@ sealed partial class OdfPresentation
             Fill(slide);
         Finish(pages);
         var made = parts.ToArray();
-        return Shrunk(made) ? parts.ToArray() : made;
+        return Fitted(made) ? parts.ToArray() : made;
     }
 
     /// <summary>
-    /// Text that shrinks to its shape without a word of how far, as LibreOffice writes it, gets the scale it fits at:
-    /// PowerPoint fits a text only when somebody changes it.
+    /// Text that shrinks to its shape without a word of how far, as LibreOffice writes it, gets the scale it fits at, and shapes that grow with
+    /// their text get the size it needs: PowerPoint fits a text only when somebody changes it, LibreOffice whenever it opens a file.
     /// </summary>
-    bool Shrunk(byte[] made)
+    bool Fitted(byte[] made)
     {
         static XElement? Fit(XElement shape) => shape.Element(P + "txBody")?.Element(A + "bodyPr")?.Element(A + "normAutofit") is { } fit && fit.Attribute("fontScale") == null ? fit : null;
         var wanting = new List<(Slide Slide, Dictionary<uint, XElement> Fits)>();
@@ -235,7 +235,7 @@ sealed partial class OdfPresentation
             var fits = new Dictionary<uint, XElement>();
             foreach (var shape in slide.Sheet.Markup!.Descendants(P + "sp"))
             {
-                if (Fit(shape) is { } fit && shape.Descendants(A + "t").Any() && (uint?)shape.Element(P + "nvSpPr")?.Element(P + "cNvPr")?.Attribute("id") is { } id)
+                if ((Fit(shape) ?? (Grows(shape) ? shape : null)) is { } fit && shape.Descendants(A + "t").Any(t => t.Value.Length > 0) && (uint?)shape.Element(P + "nvSpPr")?.Element(P + "cNvPr")?.Attribute("id") is { } id)
                     fits.TryAdd(id, fit);
             }
             if (fits.Count > 0)
@@ -252,6 +252,11 @@ sealed partial class OdfPresentation
             renderer.Scene();
             foreach (var (id, fit) in renderer.Fitted)
             {
+                if (fits.TryGetValue(id, out var shape) && shape.Name == P + "sp")
+                {
+                    changed |= Grown(shape, fit);
+                    continue;
+                }
                 if (fit.Height != null || fit.Scale > 0.9999 && fit.Reduction < 0.0001 || !fits.TryGetValue(id, out var element))
                     continue;
                 if (fit.Scale <= 0.9999)
@@ -262,6 +267,49 @@ sealed partial class OdfPresentation
             }
         }
         return changed;
+    }
+
+    /// <summary>
+    /// That a shape grows with its text: a frame, which does not get smaller, or another, which does; and which side of it stays as its width
+    /// changes ("left", "right", else its middle).
+    /// </summary>
+    sealed record Growing(bool Frame, string? Side);
+
+    static Growing? GrowthOf(XElement shape) => shape.Element(P + "txBody")?.Element(A + "bodyPr")?.Annotation<Growing>();
+
+    /// <summary>Whether a shape grows with its text and one sees it: the text of an upright box without line and filling stands where it stands.</summary>
+    static bool Grows(XElement shape) => GrowthOf(shape) != null && shape.Element(P + "spPr") is { } properties
+        && (properties.Element(A + "custGeom") != null || (string?)properties.Element(A + "prstGeom")?.Attribute("prst") is not (null or "rect")
+            || properties.Element(A + "noFill") == null || properties.Element(A + "ln") is { } line && line.Element(A + "noFill") == null);
+
+    /// <summary>
+    /// Makes a shape as large as its text needs. Of a custom shape the area for text becomes as high as the text, the shape higher or lower with it,
+    /// and as wide where lines do not break; a frame only becomes larger. Its top, middle or bottom stays by the place of the text, and
+    /// its left, middle or right (measured with LibreOffice 26.8: 370 shapes in drawings and on slides).
+    /// </summary>
+    static bool Grown(XElement shape, TextFit fit)
+    {
+        var properties = shape.Element(P + "spPr")!;
+        if (fit.Height == null || fit.Vertical != null || fit.Area is not { Width: > 0, Height: > 0 } area || GrowthOf(shape) is not { } growing
+            || (properties.Element(A + "xfrm") ?? fit.Transform) is not { } placed || placed.Element(A + "off") is not { } off || placed.Element(A + "ext") is not { } ext)
+            return false;
+        var (x, y, w, h) = ((double)off.Attribute("x")!, (double)off.Attribute("y")!, (double)ext.Attribute("cx")!, (double)ext.Attribute("cy")!);
+        var high = growing.Frame ? Math.Max(h, fit.Needed * Units.EmuPerPoint) : h * fit.Needed / area.Height;
+        var wide = fit.Width is not { } across ? w : growing.Frame ? Math.Max(w, across * Units.EmuPerPoint) : w * across / area.Width;
+        const double little = 0.05 * Units.EmuPerPoint;
+        if (Math.Abs(high - h) < little && Math.Abs(wide - w) < little)
+            return false;
+        // What stays is said in the shape's own directions, which a turned one's are not the slide's; it turns about its middle.
+        var (dx, dy) = ((w - wide) * (growing.Side switch { "left" => 0, "right" => 1, _ => 0.5 } - 0.5), (h - high) * (fit.Anchor switch { "ctr" => 0.5, "b" => 1, _ => 0.0 } - 0.5));
+        var (sin, cos) = Math.SinCos(((double?)placed.Attribute("rot") ?? 0) / 60000 * Math.PI / 180);
+        var (middleX, middleY) = (x + w / 2 + dx * cos - dy * sin, y + h / 2 + dx * sin + dy * cos);
+        var made = new XElement(A + "xfrm", placed.Attributes(), new XElement(A + "off", new XAttribute("x", (long)Math.Round(middleX - wide / 2)), new XAttribute("y", (long)Math.Round(middleY - high / 2))),
+            new XElement(A + "ext", new XAttribute("cx", (long)Math.Round(wide)), new XAttribute("cy", (long)Math.Round(high))));
+        if (properties.Element(A + "xfrm") is { } own)
+            own.ReplaceWith(made);
+        else
+            properties.AddFirst(made);
+        return true;
     }
 
     readonly Dictionary<(string Kind, string Name), XElement> declarations = [];
@@ -371,6 +419,9 @@ sealed partial class OdfPresentation
             var box = boxes.Where(b => (string?)b.Attribute(OdfNs.Presentation + "object") == kind).Skip(holds.Take(i).Count(h => h == kind)).FirstOrDefault()
                 ?? page.Elements().Where(e => (string?)e.Attribute(OdfNs.Presentation + "class") == kind).Skip(holds.Take(i).Count(h => h == kind)).FirstOrDefault();
             var place = box != null ? OdfPlace.Of(box) : (OdfPlace?)null;
+            // A slide has one title: others are texts of their own, which know their places.
+            if (kind == "title" && holds.IndexOf("title") < i)
+                continue;
             if (kind == "title")
                 layout.Holders.Add(new Holder { Type = type == "title" ? "ctrTitle" : "title", Place = place, Levels = master.Holders.FirstOrDefault(h => h.Type == "title")?.Levels });
             else if (kind == "subtitle")
@@ -489,9 +540,35 @@ sealed partial class OdfPresentation
     /// The style of a shape: one of the presentation's, or one of a drawing's shapes. A frame of a text that names none, or none the file
     /// has, stands in the common one of its kind (measured with LibreOffice: frames, pictures and formulas at every anchor).
     /// </summary>
-    public OdfStyle? StyleOf(XElement shape, bool master) =>
-        styles.Find("presentation", (string?)shape.Attribute(OdfNs.Presentation + "style-name"), master) ?? styles.Find("graphic", (string?)shape.Attribute(OdfNs.Draw + "style-name"), master)
-        ?? (silent && !document.ByOffice && !document.Ours ? styles.Find("graphic", OdfBuiltInStyles.Usual(document, shape), master) : null);
+    public OdfStyle? StyleOf(XElement shape, bool master)
+    {
+        var said = (string?)shape.Attribute(OdfNs.Presentation + "style-name");
+        var style = styles.Find("presentation", said, master);
+        if (said != null && !silent && !document.ByOffice && !document.Ours && style is null or { Automatic: true })
+            style = Placeheld(shape, style, master) ?? style;
+        return style ?? styles.Find("graphic", (string?)shape.Attribute(OdfNs.Draw + "style-name"), master)
+            ?? (silent && !document.ByOffice && !document.Ours ? styles.Find("graphic", OdfBuiltInStyles.Usual(document, shape), master) : null);
+    }
+
+    /// <summary>
+    /// The style of a slide's title, outline or notes that is not there, stands on none, or on one that is not there: it stands on the one the
+    /// master page has for texts of its kind (measured with LibreOffice). Null where the style knows by itself what it stands on.
+    /// </summary>
+    OdfStyle? Placeheld(XElement shape, OdfStyle? style, bool master)
+    {
+        var kind = (string?)shape.Attribute(OdfNs.Presentation + "class") switch { "title" or "text" => "title", "subtitle" => "subtitle", "outline" => "outline1", "notes" => "notes", _ => null };
+        if (kind == null || style?.Parent is { } parent && styles.Find("presentation", parent, true) is { Automatic: false })
+            return null;
+        var page = shape.Ancestors().FirstOrDefault(e => e.Name == OdfNs.Draw + "page" || e.Name == OdfNs.Style + "master-page");
+        var usual = (string?)page?.Attribute(page.Name == OdfNs.Draw + "page" ? OdfNs.Draw + "master-page-name" : OdfNs.Style + "name") + "-" + kind;
+        if (styles.Find("presentation", usual, true) is not { Automatic: false })
+            return null;
+        if (!placeheld.TryGetValue((style, usual), out var made))
+            placeheld[(style, usual)] = made = new OdfStyle(style?.Name ?? "", "presentation", style?.Element ?? new XElement(OdfNs.Style + "style"), true, style?.Master ?? master) { Instead = usual };
+        return made;
+    }
+
+    readonly Dictionary<(OdfStyle?, string), OdfStyle> placeheld = [];
 
     /// <summary>Whether a shape's style is a common one or built on one: only those say of themselves where in its line an object stands.</summary>
     internal bool Founded(XElement shape, bool master) => StyleOf(shape, master) is { } style && styles.Chain(style).Any(s => !s.Automatic);

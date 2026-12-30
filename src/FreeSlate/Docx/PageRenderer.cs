@@ -977,7 +977,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             // Run borders behind the text; underlines and strikethrough end with the line's content.
             RunBorders(placed.Line, placed.Left, baseline, items);
             var contentEnd = placed.Left + ContentEnd(placed.Line, device);
-            var places = placed.Line.Paragraph != null && placed.Line.Sources != null ? new Places(placed.Line.Sources) : null;
+            var places = placed.Line.Paragraph != null && placed.Line.Sources != null ? new Places(placed.Line.Sources, placed.Line.Large) : null;
             foreach (var piece in placed.Line.Pieces)
             {
                 var x = placed.Left + piece.X;
@@ -1201,15 +1201,23 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             Underlines(placed.Line, placed.Left, baseline, context.Profile.UnderlinesTrailingSpaces ? double.MaxValue : contentEnd, device, items);
             if (places != null)
                 items.Add(places.Item(placed.Line, baseline - placed.Line.Baseline, placed.Left));
+            if (places?.Letters(placed.Line, baseline) is { } letters)
+                items.Add(letters);
         }
     }
 
     /// <summary>The places of a line's characters as its pieces are drawn, gathered into its PlacesItem.</summary>
-    sealed class Places(SourceMap sources)
+    /// <param name="sources">Where the characters of the laid out text come from.</param>
+    /// <param name="large">Which of them belong to the letters the paragraph begins with (see Line.Large).</param>
+    sealed class Places(SourceMap sources, (int From, int Count) large)
     {
         readonly List<int> offsets = [];
         readonly List<double> starts = [], ends = [];
         readonly List<byte> formats = [];
+
+        /// <summary>The same of the letters the line begins with, a paragraph of their own (see ParagraphBlock.Capital), and how far below the line's their baseline lies.</summary>
+        readonly List<(int Offset, double Start, double End, byte Format)> letters = [];
+        double lowered;
         readonly Dictionary<int, (double, double, double, double)> boxes = [];
         readonly Dictionary<int, (double X, double Y)[]> outlines = [];
 
@@ -1220,16 +1228,22 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         public void Add(Piece piece, double x, double[] positions)
         {
             last = -1;
-            if (piece.Start < 0)
+            if (piece.Start == -1)
                 return;
             var width = positions[^1];
             var format = (byte)((piece.Style.Bold ? PlacesItem.Bold : 0) | (piece.Style.Italic ? PlacesItem.Italic : 0)
                                 | (piece.Style.Underline is { } underline && underline != "none" ? PlacesItem.Underlined : 0));
             for (var i = 0; i < piece.Text.Length; i++)
             {
+                var (start, end) = piece.RightToLeft ? (width - positions[i], width - positions[i + 1]) : (positions[i], positions[i + 1]);
+                if ((piece.Start < 0 ? -2 - piece.Start : piece.Start - large.From) + i is >= 0 and var letter && (piece.Start < 0 || letter < large.Count))
+                {
+                    letters.Add((letter, x + start, x + end, format));
+                    lowered = -piece.Shift;
+                    continue;
+                }
                 if (piece.Start + i >= sources.Count || piece.AddedHyphen && i == piece.Text.Length - 1 || sources[piece.Start + i] < 0)
                     continue;
-                var (start, end) = piece.RightToLeft ? (width - positions[i], width - positions[i + 1]) : (positions[i], positions[i + 1]);
                 offsets.Add(sources[piece.Start + i]);
                 starts.Add(x + start);
                 ends.Add(x + end);
@@ -1273,6 +1287,16 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 Boxes = boxes,
                 Outlines = outlines,
             };
+        }
+
+        /// <summary>The places of the letters the line begins with, from its top to its bottom or where they stand below it; null where it has none.</summary>
+        public PlacesItem? Letters(Line line, double baseline)
+        {
+            if (letters.Count == 0 || line.Paragraph!.Capital is not { } own)
+                return null;
+            letters.Add((ParagraphText.End(own), letters[^1].End, letters[^1].End, letters[^1].Format));
+            return new PlacesItem(own.Id, baseline - line.Baseline, baseline + lowered + line.Height - line.Baseline, [.. letters.Select(l => l.Offset)], [.. letters.Select(l => l.Start)],
+                [.. letters.Select(l => l.End)]) { Formats = [.. letters.Select(l => l.Format)] };
         }
 
         /// <summary>The characters of the paragraph's anchors whose characters after them the line has, each before that one (see Item).</summary>

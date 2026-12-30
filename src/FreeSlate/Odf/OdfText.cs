@@ -53,8 +53,22 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
     /// <summary>Whether neither Office nor this engine wrote the file.</summary>
     readonly bool foreign = !document.ByOffice && !document.Ours;
 
+    /// <summary>
+    /// Whether letters are kerned where nothing is said of it: in the drawings and slides of other programs only where the file has no common
+    /// style "standard" of its own, so that LibreOffice's counts (measured).
+    /// </summary>
+    readonly bool kerned = document.ByOffice || document.Ours
+        || document.Kind is OdfKind.Presentation or OdfKind.Drawing && document.Styles.Find("graphic", "standard") == null;
+
     /// <summary>Whether the distances below a paragraph and above the next add up: in Office's files, and where the settings say so. Else the wider one counts.</summary>
-    readonly bool sums = document.ByOffice || document.Ours || (document.Setting("ParagraphSummation") ?? document.Setting("IsSummationOfParagraphs")) == "true";
+    readonly bool sums = document.ByOffice || document.Ours
+        || document.Kind == OdfKind.Presentation && (document.Setting("ParagraphSummation") ?? document.Setting("IsSummationOfParagraphs")) == "true";
+
+    /// <summary>
+    /// Whether a line break behind a link or field of several lines counts for nothing: LibreOffice reads that from the first view of a package's
+    /// settings, where it writes it beside the others.
+    /// </summary>
+    readonly bool swallows = document.Setting("IgnoreBreakAfterMultilineField") == "true" && document.Package is not { Flat: true };
 
     /// <summary>What an object that stands in a line becomes there; null for none. It is given a maker of the look the letters around it have.</summary>
     public Func<XElement, Func<XElement>, XElement?>? Held { get; set; }
@@ -136,7 +150,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
                     first = level.Indent;
             }
             // The paragraph's places and the list's add up, and the words of the first line stand behind the label, not at the margin
-            // of the lines that follow (measured with LibreOffice: fifteen kinds of labels, six indents, two sizes, in boxes and cells).
+            // of the lines that follow (measured with LibreOffice: fifteen kinds of labels, six indents, two sizes, in boxes and cells; 756 paragraphs).
             else if (strict)
             {
                 var start = left + first + level.Space;
@@ -168,7 +182,9 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
                 "justify" => paragraph[Fo("text-align-last")] == "justify" ? "dist" : "just",
                 _ => rtl ? "r" : "l",
             }),
-            new XAttribute("defTabSz", OdfUnits.Emu(OdfUnits.Points(paragraph[OdfNs.Loext + "tab-stop-distance"]) is > 0 and var stop ? stop : OdfUnits.Points(paragraph[Style("tab-stop-distance")]) is > 0 and var tab ? tab : 72)),
+            // LibreOffice reads only a word of its own here, and has 1.25 cm else.
+            new XAttribute("defTabSz", OdfUnits.Emu(OdfUnits.Points(paragraph[OdfNs.Loext + "tab-stop-distance"]) is > 0 and var stop ? stop
+                : !byOffice && !document.Ours ? 1.25 * 72 / 2.54 : OdfUnits.Points(paragraph[Style("tab-stop-distance")]) is > 0 and var tab ? tab : 72)),
             new XAttribute("rtl", rtl ? 1 : 0));
         if (Math.Abs(edge - Math.Max(0, left)) > 0.01)
             result.Add(new XAttribute(Docx.Wml.Own + "stops", OdfUnits.Emu(edge)));
@@ -178,6 +194,9 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             unseen.Clear();
         if (name == A + "pPr" && begins is var (label, words) && (unseen.Count > 0 || Math.Abs(own) > 0.01))
             result.Add(new XAttribute(Docx.Wml.Own + "label", OdfUnits.Emu(label)), new XAttribute(Docx.Wml.Own + "words", OdfUnits.Emu(words)));
+        // Where a label stands in the room it has, which DrawingML has no word for (measured with LibreOffice).
+        if (strict && labelled && (string?)level?.Element.Element(Style("list-level-properties"))?.Attribute(Fo("text-align")) switch { "center" => "ctr", "end" or "right" => "r", _ => null } is { } side)
+            result.Add(new XAttribute(Docx.Wml.Own + "signAlign", side));
         if (paragraph[Style("vertical-align")] is { } vertical && vertical switch { "top" => "t", "middle" => "ctr", "bottom" => "b", "baseline" => "base", _ => null } is { } align)
             result.Add(new XAttribute("fontAlgn", align));
         if (paragraph[Style("punctuation-wrap")] is { } hanging)
@@ -214,6 +233,22 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
     /// <summary>Whether a list's label is set so small that nobody sees it: DrawingML has none below a quarter of the text's size.</summary>
     static bool Faint(ListLevel level) => OdfUnits.Percent((string?)level.Element.Element(Style("text-properties"))?.Attribute(Fo("font-size"))) is < 0.1;
 
+    /// <summary>
+    /// What an empty paragraph in a list of another program's file has to know of the list's sign, which its line is as high as, also where it is not
+    /// shown: the share of the letters' size and the font. Numbers have the letters' own font (measured with LibreOffice).
+    /// </summary>
+    IEnumerable<XAttribute> Sign(ListLevel level)
+    {
+        if (level.Element.Name.LocalName == "list-level-style-image" || level.Element.Name.LocalName == "list-level-style-number" && Scheme(level.Element) == null)
+            yield break;
+        yield return new XAttribute(Docx.Wml.Own + "signSize", Whole((OdfUnits.Percent((string?)level.Element.Element(Style("text-properties"))?.Attribute(Fo("font-size"))) ?? 0.45) * 100000));
+        if (level.Element.Name.LocalName == "list-level-style-bullet" && Font(level) is { Length: > 0 } font)
+            yield return new XAttribute(Docx.Wml.Own + "signFont", font);
+    }
+
+    /// <summary>The font a bullet's list level names, by itself or by its letters' style.</summary>
+    string? Font(ListLevel level) => styles.Family(level.Look) ?? ((string?)level.Element.Attribute(Text("style-name")) is { } named ? styles.Family(styles.Look("text", named, "text")) : null);
+
     /// <summary>The label of a paragraph in a list: its color, size and font, and the bullet, number or picture itself.</summary>
     IEnumerable<XElement> Label(ListLevel? level, bool labelled, int number, OdfLook text, string part, string? ground)
     {
@@ -231,7 +266,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
         {
             case "list-level-style-bullet":
                 var bullet = (string?)element.Attribute(Text("bullet-char")) ?? "";
-                font = styles.Family(look) ?? ((string?)element.Attribute(Text("style-name")) is { } named ? styles.Family(styles.Look("text", named, "text")) : null);
+                font = Font(level);
                 if (OdfSymbols.Bullet(bullet, font) is var (common, other, larger) && other != null)
                     (bullet, font, scale) = (common, other.Length == 0 ? null : other, larger);
                 if (bullet.Trim().Length > 0 || bullet.Length > 0 && bullet[0] >= 0xE000)
@@ -241,7 +276,8 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
                 var scheme = Scheme(element);
                 if (scheme != null)
                     sign = new XElement(A + "buAutoNum", new XAttribute("type", scheme), number > 1 ? new XAttribute("startAt", Math.Clamp(number, 1, 32767)) : null);
-                font = look[Fo("font-family")] != null || look[Style("font-name")] != null ? styles.Family(look) : null;
+                // The numbers of other programs' files have the letters' font whatever the level says (measured with LibreOffice).
+                font = !foreign && (look[Fo("font-family")] != null || look[Style("font-name")] != null) ? styles.Family(look) : null;
                 break;
             case "list-level-style-image":
                 if (document.Bytes(element) is { } bytes && OdfPictures.Blip(parts, part, bytes) is { } blip)
@@ -318,9 +354,9 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
         result.Add(new XAttribute("u", Underline(look)));
         result.Add(new XAttribute("strike", look[Style("text-line-through-style")] is { } through && through != "none" || look[Style("text-line-through-type")] is "single" or "double"
             ? look[Style("text-line-through-type")] == "double" ? "dblStrike" : "sngStrike" : "noStrike"));
-        // Nothing said of it means no kerning in the shapes of other programs, and kerning is that of letters of every size there (measured with LibreOffice).
-        result.Add(new XAttribute("kern", look[Style("letter-kerning")] is "true" or null && (byOffice || document.Ours || look[Style("letter-kerning")] != null)
-            ? byOffice || look[Style("letter-kerning")] == null || document.Ours && size >= 12 ? 1200 : 100 : 0));
+        // Kerning is that of letters of every size there (measured with LibreOffice).
+        var kerning = look[Style("letter-kerning")];
+        result.Add(new XAttribute("kern", !(kerning != null ? kerning == "true" : kerned) ? 0 : byOffice || document.Ours && (kerning == null || size >= 12) ? 1200 : 100));
         result.Add(new XAttribute("cap", look[Fo("font-variant")] == "small-caps" ? "small" : look[Fo("text-transform")] == "uppercase" ? "all" : "none"));
         result.Add(new XAttribute("spc", Whole(Math.Clamp(OdfUnits.Points(look[Fo("letter-spacing")]) ?? 0, -4000, 4000) * 100)));
         var raised = look[Style("text-position")];
@@ -628,6 +664,8 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             pPr = Less(pPr, known?.Paragraph);
             if (at > 0)
                 pPr.SetAttributeValue("lvl", at);
+            if (text.foreign && level != null && runs.Empty)
+                pPr.Add(text.Sign(level));
             var result = new XElement(A + "p", pPr.HasAttributes || pPr.HasElements ? pPr : null);
             var made = runs.Finish(known?.Run).ToList();
             // An equation alone in its paragraph takes lines of its own.
@@ -669,6 +707,14 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
     {
         readonly List<XElement> result = [];
         bool space = true;
+
+        /// <summary>The number of the link or field of another program's file the runs belong to, 0 for none: its lines do not end within one (see Text.TextRun.Field).</summary>
+        int field;
+
+        int fields;
+
+        /// <summary>Whether the paragraph holds nothing at all.</summary>
+        public bool Empty => result.Count == 0;
 
         /// <summary>The script of the last letters.</summary>
         public string Last { get; private set; } = "";
@@ -756,14 +802,18 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
                     space = false;
                     break;
                 case "line-break":
-                    result.Add(new XElement(A + "br", text.Run(A + "rPr", look, place, Last)));
+                    result.Add(new XElement(A + "br", text.foreign && text.swallows && result.Count > 0 && (result[^1].Name == A + "fld" || result[^1].Attribute(Docx.Wml.Own + "field") != null)
+                        ? new XAttribute(Docx.Wml.Own + "swallowed", 1) : null, text.Run(A + "rPr", look, place, Last)));
                     space = false;
                     break;
                 case "a":
                     var href = (string?)element.Attribute(OdfNs.XLink + "href") is { Length: > 0 } leads ? leads : null;
                     var styled = !text.foreign ? text.styles.Over(look, text.styles.Find("text", (string?)element.Attribute(Text("style-name")), place.Master), "text", withParents: true)
                         : href == null || text.styles.Colored(element, place.Master) ? look : look.With(new XElement(Style("text-properties"), new XAttribute(Fo("color"), "#000080")));
-                    Inline(element, styled, href != null ? text.link(place.Part, href) ?? click : click);
+                    if (href != null)
+                        Whole(element.Nodes(), styled, text.link(place.Part, href) ?? click);
+                    else
+                        Inline(element, styled, click);
                     break;
                 case "ruby":
                     if (element.Element(Text("ruby-base")) is { } ruby)
@@ -778,22 +828,30 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
                     break;
                 default:
                     if (place.Field?.Invoke(element) is { } said)
-                    {
-                        foreach (var node in said)
-                            Node(node, look, click);
-                    }
+                        Whole(said, look, click);
+                    else if (element.Name.LocalName is "page-count" or "page-name" or "file-name" or "author-name" or "author-initials" or "title" or "sheet-name")
+                        Whole(element.Nodes(), look, click);
                     else
                         Inline(element, look, click);
                     break;
             }
         }
 
+        /// <summary>Writes what a link or field holds, whose runs belong together.</summary>
+        void Whole(IEnumerable<XNode> held, OdfLook look, XElement? click)
+        {
+            var around = field;
+            field = text.foreign ? ++fields : 0;
+            foreach (var node in held)
+                Node(node, look, click);
+            field = around;
+        }
+
         void Field(XElement element, OdfLook look, XElement? click)
         {
             if (place.Field?.Invoke(element) is { } said)
             {
-                foreach (var node in said)
-                    Node(node, look, click);
+                Whole(said, look, click);
                 return;
             }
             var type = element.Name.LocalName switch
@@ -805,7 +863,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             };
             if (type == null)
             {
-                Inline(element, look, click);
+                Whole(element.Nodes(), look, click);
                 return;
             }
             var shown = type == "slidenum" && place.Page > 0 ? place.Page.ToString(CultureInfo.InvariantCulture) : element.Value;
@@ -841,10 +899,10 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
                 var properties = text.Run(A + "rPr", look, place, script);
                 if (click != null)
                     Place(properties, click);
-                if (result.Count > 0 && result[^1] is { } last && last.Name == A + "r" && XNode.DeepEquals(last.Element(A + "rPr"), properties))
+                if (result.Count > 0 && result[^1] is { } last && last.Name == A + "r" && ((int?)last.Attribute(Docx.Wml.Own + "field") ?? 0) == field && XNode.DeepEquals(last.Element(A + "rPr"), properties))
                     last.Element(A + "t")!.Value += part;
                 else
-                    result.Add(new XElement(A + "r", properties, new XElement(A + "t", part)));
+                    result.Add(new XElement(A + "r", field > 0 ? new XAttribute(Docx.Wml.Own + "field", field) : null, properties, new XElement(A + "t", part)));
                 Last = script;
             }
         }

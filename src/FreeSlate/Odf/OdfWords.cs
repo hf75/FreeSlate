@@ -436,6 +436,9 @@ sealed partial class OdfWords
     /// <summary>Whether a first line that a drawing pushes down has its paragraph's distance above once more below that (measured with LibreOffice).</summary>
     bool Pushes => !byOffice && !document.Ours && document.Setting("AddVerticalFrameOffsets") == "true";
 
+    /// <summary>Whether large letters over several lines reach from the first line's top down to the last one's baseline with all of their ink, below their own baseline too.</summary>
+    bool CapitalsReach => !byOffice && document.Configured && document.Setting("DropCapPunctuation") != "true";
+
     /// <summary>The direction a section, cell or frame gives its text; null where it leaves that to what stands around it.</summary>
     static bool? Runs(OdfLook look) => look[Style("writing-mode")] switch { "rl-tb" or "rl" => true, "lr-tb" or "lr" => false, _ => null };
 
@@ -527,6 +530,8 @@ sealed partial class OdfWords
                     rules.Add("rowsKeep");
                 if (document.Setting("UseFormerObjectPositioning") == "true")
                     rules.Add("fromBefore");
+                if (CapitalsReach)
+                    rules.Add("capitalsReach");
                 if (document.Setting("TabOverMargin") == "true")
                     rules.Add("tabsPast");
                 else if (document.Setting("TabOverSpacing") == "true")

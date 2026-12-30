@@ -612,6 +612,9 @@ sealed partial class OdfWords
         var tabs = new XElement(W + "tabs");
         if (edges.Stop is var (listed, moved))
             tabs.Add(new XElement(W + "tab", Val("clear"), new XAttribute(W + "pos", Twips(listed))), new XElement(W + "tab", Val("num"), new XAttribute(W + "pos", Twips(moved))));
+        // A paragraph of a drawn shape that says nothing of stops has one a centimetre behind its margin in LibreOffice.
+        if (drawn && p.Child(Style("tab-stops")) == null)
+            tabs.Add(new XElement(W + "tab", Val("left"), new XAttribute(W + "pos", Twips(72 / 2.54 + stops))));
         foreach (var stop in p.Child(Style("tab-stops"))?.Elements(Style("tab-stop")) ?? [])
         {
             if (OdfUnits.Points((string?)stop.Attribute(Style("position"))) is not { } position)

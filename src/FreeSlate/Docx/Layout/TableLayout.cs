@@ -432,19 +432,25 @@ public sealed class RowBox
     /// <summary>All lines of the row's cells.</summary>
     public IEnumerable<PlacedLine> Lines => Cells.SelectMany(c => c.Lines);
 
-    /// <summary>How high the row is as far as the paragraph after the first one, in each cell, that ends below <paramref name="room"/> points.</summary>
+    /// <summary>
+    /// How high the row is as far as the paragraph after the first one, in each cell, that ends below <paramref name="room"/> points; a table
+    /// within the cell counts as one of them.
+    /// </summary>
     internal double Known(double room)
     {
         double Reach(CellPart cell)
         {
-            double Foot(PlacedLine line) => line.Top - cell.Lowered + Room(line) + cell.BottomMargin;
+            double Foot(PlacedLine line) => line.Top - cell.Lowered + Room(line) + cell.BottomMargin + line.CarryBelow;
             var k = cell.Lines.FindIndex(l => Foot(l) > room + 0.01);
             for (var paragraphs = 0; k >= 0 && k < cell.Lines.Count - 1 && paragraphs < 2; k++)
             {
-                if (cell.Lines[k].Line.Last && ++paragraphs == 2)
+                if ((cell.Lines[k].Nest == 0 ? cell.Lines[k].Line.Last : cell.Lines[k + 1].Nest != cell.Lines[k].Nest) && ++paragraphs == 2)
                     break;
             }
-            return cell.Lines.Count == 0 ? 0 : Foot(k < 0 ? cell.Lines[^1] : cell.Lines[k]);
+            if (cell.Lines.Count == 0)
+                return 0;
+            var last = k < 0 ? cell.Lines[^1] : cell.Lines[k];
+            return last.Nest == 0 ? Foot(last) : cell.Lines.Where(l => l.Nest == last.Nest).Max(Foot);
         }
         return Cells.Count == 0 ? 0 : Cells.Max(Reach);
     }
@@ -459,7 +465,8 @@ public sealed class RowBox
     /// rows with a cell whose first line does not (a picture line with space after it that fits alone moves on too).
     /// </summary>
     /// <param name="dropRest">Whether a row whose lines all stand above the cut may end there, the rest of its height gone.</param>
-    public (RowBox Head, RowBox Tail)? Split(double available, bool force = false, bool dropRest = false)
+    /// <param name="page">How high a row can be on a page: rows of nested tables that may not split are cut in an OpenDocument text where they are higher (measured with LibreOffice).</param>
+    public (RowBox Head, RowBox Tail)? Split(double available, bool force = false, bool dropRest = false, double page = double.MaxValue)
     {
         if (!force && (CantSplit || Header || Exact || !LeastGoesOn && TopWidth + Least > available + 0.01)
             || Frames.Count > 0 || Cells.Any(c => c.Lines.Any(l => l.Angle != 0)))
@@ -486,8 +493,9 @@ public sealed class RowBox
             // beside it or of a table nested in it goes on where the margin would reach past the page's bottom, in modes
             // 11 and 15; rowmar-11, -12, -14; sr-4, sr-5: rows with 5.65 pt margins, mode 15).
             var margin = cell.BottomMargin;
-            var rest = cell.Lines.Where(l => l.Top - cell.Lowered + Math.Max(Room(l), l.UnitHeight) + margin + l.CarryBelow > available + 0.01)
-                .MinBy(l => l.Top);
+            bool Past(PlacedLine l, double height) => l.Top - cell.Lowered + height + margin + l.CarryBelow > available + 0.01;
+            bool Taller(PlacedLine l) => page < double.MaxValue && cell.Lines.Exists(o => o.Nest == l.Nest && o.UnitHeight > page + 0.01 && Math.Abs(o.Top + o.UnitHeight - l.Top - l.UnitHeight) < 0.01);
+            var rest = cell.Lines.Where(l => Past(l, Room(l)) || Past(l, l.UnitHeight) && !Taller(l)).MinBy(l => l.Top);
             // Widow control keeps two lines of a paragraph on each side of the cut, else the paragraph goes on whole,
             // from Word 2013 on (measured with docx/local/rs3-*: three lines with two above the cut, or one, go on, four
             // split two and two; before, rows split at any line). In an OpenDocument text nothing keeps lines or paragraphs
@@ -2662,7 +2670,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     (double Min, double Max) CellWidths(Scope scope, List<Block> blocks, PageFields? fields)
     {
         double min = 0, max = 0;
-        foreach (var block in blocks)
+        foreach (var block in Paginator.Standing(blocks))
         {
             switch (block)
             {
@@ -3075,6 +3083,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     CellContent Content(Scope scope, List<Block> blocks, double width, PageFields? fields, string? previous = NoParagraph, string? next = NoParagraph, double edge = 0,
         bool floats = false, IReadOnlyList<CellCut>? cuts = null, IReadOnlyDictionary<int, PinnedFloat>? pinned = null)
     {
+        blocks = Paginator.Standing(blocks);
         var lines = new List<PlacedLine>();
         var fills = new List<FillRect>();
         var strokes = new List<Stroke>();

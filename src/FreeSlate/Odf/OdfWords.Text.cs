@@ -180,10 +180,15 @@ sealed partial class OdfWords
         /// <summary>The numbers of a list by where its items stand (see <see cref="Area"/>) and their level.</summary>
         /// <param name="before">The id of the list it says to go on with, or "".</param>
         /// <param name="goes">Whether it goes on with the last list.</param>
-        public int[][] Of(string id, string before, bool goes, string? style)
+        /// <param name="outline">For a list of the headings' numbering, how these count: the first such list counts with them (measured with LibreOffice).</param>
+        public int[][] Of(string id, string before, bool goes, string? style, int area, int[]? outline)
         {
             if (!known.TryGetValue(before, out var numbers) && !(goes && elder && id.Length == 0 && styled.TryGetValue(style ?? "", out numbers)))
+            {
                 numbers = goes && last is { } list && list.Style == style ? list.Numbers : [new int[11], new int[11], new int[11]];
+                if (outline != null && !styled.ContainsKey(style ?? ""))
+                    numbers[area] = outline;
+            }
             last = (numbers, style);
             styled[style ?? ""] = numbers;
             if (id.Length > 0)
@@ -364,7 +369,7 @@ sealed partial class OdfWords
         void List(XElement list, int depth, XElement? outer, Place place)
         {
             var name = (string?)list.Attribute(Text("style-name"));
-            var style = styles.List(name, place.Master) ?? outer;
+            var style = words.ListStyle(name, place.Master) ?? outer;
             // One without a style has the usual signs, whatever its paragraphs' styles say; in a drawn shape it has none (measured with LibreOffice).
             if (depth == 1 && place.Below == null && !words.byOffice && !words.document.Ours)
                 style ??= words.usualList;
@@ -382,7 +387,14 @@ sealed partial class OdfWords
                         lists[id] = counters;
                 }
                 else
-                    counters = words.listing.Of(id, before, goes, name)[Listing.Area(place)];
+                {
+                    var area = Listing.Area(place);
+                    var headings = style != null && style == words.Outline && !words.document.Ours;
+                    counters = words.listing.Of(id, before, goes, name, area, headings ? outline : null)[area];
+                    // In files of old programs the headings outside of lists go on with the last such list (measured with LibreOffice).
+                    if (headings && words.document.Elder)
+                        outline = counters;
+                }
             }
             foreach (var item in list.Elements())
             {
@@ -413,13 +425,17 @@ sealed partial class OdfWords
         {
             depth = Math.Min(depth, 10);
             // A list without a style of its own has the one its paragraphs' style names.
-            style ??= styles.Chain(styles.Find("paragraph", (string?)p.Attribute(Text("style-name")), place.Master)).Select(s => styles.List(s.Attribute(Style("list-style-name")), place.Master)).FirstOrDefault(l => l != null);
+            var chain = styles.Chain(styles.Find("paragraph", (string?)p.Attribute(Text("style-name")), place.Master)).ToList();
+            style ??= chain.Select(s => words.ListStyle(s.Attribute(Style("list-style-name")), place.Master)).FirstOrDefault(l => l != null);
+            // In a list of the headings' numbering a heading counts at its own level (measured with LibreOffice).
+            if (style != null && style == words.Outline && !words.byOffice && !words.document.Ours)
+                depth = chain.Select(words.Heads).FirstOrDefault(l => l != null) ?? (p.Name == Text("h") ? Math.Clamp(OdfUnits.Whole((string?)p.Attribute(Text("outline-level"))) ?? 1, 1, 10) : depth);
             if (words.ShownAt(style, depth) is not { } level)
             {
                 Paragraph(p, place, null, depth);
                 return;
             }
-            if (ByOutline(p, place))
+            if (style != words.Outline && ByOutline(p, place))
             {
                 // It counts at its own level then, whatever that of the list around it is.
                 var own = Math.Clamp(OdfUnits.Whole((string?)p.Attribute(Text("outline-level"))) ?? 1, 1, 10);
@@ -432,7 +448,7 @@ sealed partial class OdfWords
             {
                 Count(style, item, depth);
                 // An item may have another list's look: its own.
-                if (styles.List((string?)item.Attribute(Text("style-override")), place.Master) is { } other && words.ShownAt(other, depth) is { } different)
+                if (words.ListStyle((string?)item.Attribute(Text("style-override")), place.Master) is { } other && words.ShownAt(other, depth) is { } different)
                     (style, level) = (other, different);
             }
             Paragraph(p, place, new Item(style!, level, Math.Min(depth, 9) - 1, item != null, Numbers(counters)));
@@ -450,32 +466,34 @@ sealed partial class OdfWords
         }
 
         /// <summary>
-        /// Whether a heading in a list looks as the outline says of its level: none of the styles it stands on is of a level or of a list (measured with LibreOffice).
+        /// Whether a heading in a list looks as the outline says of its level: none of the styles it stands on is that of a level or of a list (measured with LibreOffice).
         /// </summary>
         bool ByOutline(XElement p, Place place) =>
             p.Name == Text("h") && place.Below == null && !words.byOffice && !words.document.Ours && styles.Find("paragraph", (string?)p.Attribute(Text("style-name")), place.Master) is { } style
-            && styles.Chain(style).All(s => s.Attribute(Style("default-outline-level")) is not { Length: > 0 } && s.Attribute(Style("list-style-name")) == null);
+            && styles.Chain(style).All(s => words.Heads(s) == null && s.Attribute(Style("list-style-name")) == null);
 
         /// <summary>
-        /// Whether the outline numbers a heading that stands in no list. In the files of other programs its style has to be of a level itself, or none of those it stands
-        /// on of any; one that says that it has no list has no number either, nor has one whose style the file does not have (measured with LibreOffice).
+        /// The level at which the outline counts a paragraph that stands in no list; null for none. In the files of other programs it is that of the common
+        /// style, where this is the style of a level, for paragraphs as for headings; else a heading's own, but not where the style stands on that of a level, where it
+        /// says that it has no list or another one, nor where the file does not have it (measured with LibreOffice).
         /// </summary>
-        bool Numbered(OdfStyle? style, bool known, Place place)
+        int? Counted(XElement p, OdfStyle? style, bool known, Place place)
         {
+            var own = p.Name == Text("h") ? Math.Clamp(OdfUnits.Whole((string?)p.Attribute(Text("outline-level"))) ?? 1, 1, 10) : (int?)null;
             var chain = styles.Chain(style).ToList();
-            bool Listed(OdfStyle s) => s.Attribute(Style("list-style-name")) is { } list && (list != "Outline" || styles.List(list, place.Master) != null);
             if (words.byOffice || words.document.Ours)
-                return !chain.Exists(s => s.Attribute(Style("list-style-name")) is { Length: > 0 } && Listed(s));
+                return chain.Exists(s => s.Attribute(Style("list-style-name")) is { Length: > 0 } list && (list != "Outline" || styles.List(list, place.Master) != null)) ? null : own;
             if (!known || place.Below != null)
-                return false;
+                return null;
+            var common = chain.Find(s => !s.Automatic);
             foreach (var step in chain)
             {
-                if (Listed(step))
-                    return false;
-                if (!step.Automatic && step.Attribute(Style("default-outline-level")) is { } level)
-                    return level.Length > 0 && step == chain.Find(s => !s.Automatic);
+                if (step.Attribute(Style("list-style-name")) is { } list && (list.Length == 0 || words.ListStyle(list, place.Master) != null))
+                    return list != "Outline" ? null : (common != null ? words.Heads(common) : null) ?? own ?? Outlined(step) ?? 1;
+                if (words.Heads(step) is { } level)
+                    return step == common ? level : null;
             }
-            return true;
+            return own;
         }
 
         static int StartOf(XElement? style, int depth) => OdfUnits.Whole((string?)LevelOf(style, depth)?.Element.Attribute(Text("start-value"))) ?? 1;
@@ -496,7 +514,7 @@ sealed partial class OdfWords
 
         void NumberedParagraph(XElement element, Place place)
         {
-            var style = styles.List((string?)element.Attribute(Text("style-name")), place.Master);
+            var style = words.ListStyle((string?)element.Attribute(Text("style-name")), place.Master);
             var depth = Math.Clamp(OdfUnits.Whole((string?)element.Attribute(Text("level"))) ?? 1, 1, 10);
             var id = (string?)element.Attribute(Text("list-id")) ?? (string?)element.Attribute(Text("style-name")) ?? "";
             if (!lists.TryGetValue(id, out var count) || (string?)element.Attribute(Text("continue-numbering")) == "false")
@@ -519,8 +537,8 @@ sealed partial class OdfWords
             var named = words.NamedOf(style);
             var (look, text) = words.LooksOf(style, place.Below);
             var outlined = heading ? Math.Clamp(OdfUnits.Whole((string?)p.Attribute(Text("outline-level"))) ?? 1, 1, 10) : (int?)null;
-            // Headings are numbered by the outline where no list holds them.
-            if (item == null && outlined is <= 9 and { } level && words.Outline is { } headings && LevelOf(headings, level) is { } said && words.Numbers(level) && Numbered(style, called == null || known != null, place))
+            // Headings are numbered by the outline where no list holds them. LibreOffice counts those too whose level shows no numbers (measured).
+            if (item == null && (depth == null || words.byOffice || words.document.Ours) && Counted(p, style, called == null || known != null, place) is <= 9 and { } level && words.Outline is { } headings && (words.Numbers(level) || !words.byOffice && !words.document.Ours))
             {
                 var counts = (string?)p.Attribute(Text("is-list-header")) != "true";
                 if (counts)
@@ -531,7 +549,8 @@ sealed partial class OdfWords
                         outline[level] = outline[level] == 0 || (string?)p.Attribute(Text("restart-numbering")) == "true" ? StartOf(headings, level) : outline[level] + 1;
                     Follow(headings, outline, level);
                 }
-                item = new Item(headings, said, level - 1, counts, Numbers(outline));
+                if (words.Seen(level) && LevelOf(headings, level) is { } said)
+                    item = new Item(headings, said, level - 1, counts, Numbers(outline));
             }
             var hidden = place.Hidden || p.Descendants(Text("hidden-paragraph")).Any(h => (string?)h.Attribute(Text("is-hidden")) == "true" && h.Ancestors().First(a => a.Name == Text("p") || a.Name == Text("h")) == p);
             hidden |= !words.byOffice && !words.document.Ours && text[Text("display")] == "none";
@@ -596,8 +615,9 @@ sealed partial class OdfWords
             }
             if (words.targets.TryGetValue(p, out var target))
                 line.Mark(target, []);
-            var cap = look.Child(Style("drop-cap")) is { } drop && item is not { Labelled: true } ? DropCap(p, drop, look, text, named, properties, place) : 0;
-            line.Skip = cap;
+            var large = look.Child(Style("drop-cap"));
+            var foreign = !words.byOffice && !words.document.Ours;
+            line.Skip = large != null && !foreign && item is not { Labelled: true } ? DropCap(p, large, look, text, named, properties, place) : 0;
             line.Inset = inset;
             line.Aligned = look[Fo("text-align")];
             line.Inline(p, tone, properties);
@@ -633,6 +653,8 @@ sealed partial class OdfWords
             }
             if (line.Above > 0.05)
                 Distance([holder], after: false, line.Above + (words.Pushes ? before : 0));
+            if (large != null && foreign && Capital(holder, large, look, text, named, tone, place) is { } capital)
+                Result.Add(capital);
             Result.Add(holder);
             // A table before it has its distance below: Word's tables have none, so the paragraph takes it where no break parts them.
             if (under > 0.05 && (!broken && !column || words.byOffice || words.document.Ours) && holder.Annotation<Room>() is { } room && (words.Sums ? under : under - room.Before) is > 0.05 and var more)
@@ -717,14 +739,15 @@ sealed partial class OdfWords
 
         XElement? Next(XElement? master) => words.Next(master);
 
-        /// <summary>The place with the width its text has on the pages it has come to: those of another page style may be wider or have other margins.</summary>
+        /// <summary>The place with the width its text has on the pages it has come to: those of another page style may be wider, have other margins or columns.</summary>
         Place Now(Place place)
         {
             // Columns of their own are as wide as the section around them was where it began.
             if (!place.Flows || place.Columned || words.sections[^1].Columns != null)
                 return place;
-            var page = words.PageOf(words.sections[^1].Master);
-            var wide = page.Width - page.Left - page.Right;
+            var master = words.sections[^1].Master;
+            var page = words.PageOf(master);
+            var wide = words.ColumnOf(words.PageLook(master).Child(Style("columns")), page.Width - page.Left - page.Right);
             return place.Area is var (left, right, _)
                 ? place with { Area = (left, right, wide), Width = Math.Max(10, wide - (place.Left - left) - (place.Right - right)) } : place with { Width = Math.Max(10, wide - place.Left - place.Right) };
         }
@@ -806,6 +829,85 @@ sealed partial class OdfWords
             Order(framed, ParagraphOrder);
             Result.Add(new XElement(W + "p", framed, new XElement(W + "r", run, Spelled(spoken[..length]))));
             return length;
+        }
+
+        /// <summary>
+        /// The large letters a finished paragraph begins with, taken out of it into a framed one as Word has them; null where it begins with none. How large they
+        /// are and beside how many lines they stand the layout finds from these lines (see Docx.ParagraphBlock.Capital), where Word is told what comes near it.
+        /// What stands at the paragraph is passed over; a field before them, or a line break behind them, leaves them letters like the others (measured with LibreOffice).
+        /// </summary>
+        XElement? Capital(XElement holder, XElement drop, OdfLook look, OdfLook text, Named named, Tone tone, Place place)
+        {
+            var lines = Math.Min(OdfUnits.Whole((string?)drop.Attribute(Style("lines"))) ?? 1, 10);
+            if (lines < 2)
+                return null;
+            var word = (string?)drop.Attribute(Style("length")) == "word";
+            var left = word ? int.MaxValue : Math.Max(1, OdfUnits.Whole((string?)drop.Attribute(Style("length"))) ?? 1);
+            // Which letters they are.
+            var taken = new List<(XElement Run, XElement Text, int Count)>();
+            foreach (var part in holder.Descendants(W + "r").Where(r => !r.Ancestors(W + "txbxContent").Any() && !r.Ancestors(W + "del").Any()).SelectMany(r => r.Elements()).Where(e => e.Name != W + "rPr").ToList())
+            {
+                var pages = part.Name == W + "br" && part.Attr("type") is "page" or "column";
+                if (part.Name == W + "br" && !pages && taken.Count > 0)
+                    return null;
+                if (taken.Count == 0 && (pages || Apart(part)))
+                    continue;
+                if (part.Name != W + "t")
+                    break;
+                var count = 0;
+                while (count < part.Value.Length && left > 0 && !(word && char.IsWhiteSpace(part.Value[count])))
+                {
+                    count += char.IsHighSurrogate(part.Value[count]) && count + 1 < part.Value.Length ? 2 : 1;
+                    left--;
+                }
+                if (count > 0)
+                    taken.Add((part.Parent!, part, count));
+                if (count < part.Value.Length)
+                    break;
+            }
+            if (taken.Count == 0)
+                return null;
+            // What the file says of such letters counts where a common style says it, but for their size.
+            var plain = words.RunLook(named, tone, "", false);
+            Order(plain, LetterOrder);
+            var styled = styles.Find("text", (string?)drop.Attribute(Style("style-name")), place.Master) is { Automatic: false } common
+                ? words.RunLook(named, new Tone(styles.Over(text, common, "text", withParents: true), words.letters.GetValueOrDefault(common.Name), "large" + tone.Key + "|" + common.Name), "", false) : null;
+            // For Word their capitals reach from those of the first line to the foot of the last.
+            var size = SizeOf(text);
+            var pitch = OdfUnits.Points(look[Fo("line-height")]) ?? size * 1.15 * (OdfUnits.Percent(look[Fo("line-height")]) ?? 1);
+            var (cap, high) = ((lines - 1) * pitch / 0.67 + size, lines * pitch);
+            var lowered = (lines - 1) * pitch + 0.9 * size + (pitch - 1.15 * size) - 0.8 * high;
+            var usual = new XElement(W + "rPr", taken[0].Run.Element(W + "rPr")?.Elements().Where(e => e.Name.LocalName is "sz" or "szCs").Select(e => new XElement(e)));
+            var runs = new List<XElement>();
+            foreach (var (run, part, count) in taken)
+            {
+                var own = run.Element(W + "rPr") is { } said ? new XElement(said) : new XElement(W + "rPr");
+                if (styled != null && XNode.DeepEquals(own, plain))
+                    own = new XElement(styled);
+                foreach (var name in new[] { "sz", "szCs", "position" })
+                    own.Element(W + name)?.Remove();
+                own.Add(Said("position", Whole(-lowered * 2)), Said("sz", Whole(cap * 2)), Said("szCs", Whole(cap * 2)));
+                Order(own, LetterOrder);
+                runs.Add(new XElement(W + "r", own, Spelled(part.Value[..count])));
+                if (count < part.Value.Length)
+                    part.ReplaceWith(Spelled(part.Value[count..]));
+                else
+                    part.Remove();
+                if (run.Elements().All(e => e.Name == W + "rPr"))
+                    run.Remove();
+            }
+            var gap = OdfUnits.Points((string?)drop.Attribute(Style("distance"))) ?? 0;
+            var framed = new XElement(W + "pPr", holder.Element(W + "pPr")?.Element(W + "pStyle") is { } its ? new XElement(its) : null, new XElement(W + "keepNext"),
+                new XElement(W + "framePr", new XAttribute(W + "dropCap", "drop"), new XAttribute(W + "lines", lines), gap > 0 ? new XAttribute(W + "hSpace", Twips(gap)) : null, new XAttribute(W + "wrap", "around"),
+                    new XAttribute(W + "vAnchor", "text"), new XAttribute(W + "hAnchor", "text"), word && !words.CapitalsReach ? new XAttribute(Wml.Own + "foot", 1) : null),
+                new XElement(W + "spacing", new XAttribute(W + "before", 0), new XAttribute(W + "after", 0), new XAttribute(W + "line", Twips(high)), new XAttribute(W + "lineRule", "exact")), Indent((0, 0, 0)), Said("textAlignment", "baseline"),
+                usual.HasElements ? usual : null);
+            Order(framed, ParagraphOrder);
+            return new XElement(W + "p", framed, runs);
+
+            // Whether a drawing stands at the paragraph, not in its line.
+            static bool Apart(XElement part) => part.Name.LocalName is "drawing" or "pict" or "AlternateContent"
+                && part.Descendants().Any(e => e.Name.LocalName == "anchor" || ((string?)e.Attribute("style"))?.Contains("position:absolute", StringComparison.Ordinal) == true);
         }
 
         static string Spoken(XElement p)
@@ -945,8 +1047,7 @@ sealed partial class OdfWords
                 words.sections[^1] = new Section { Master = before.Master, Number = before.Number, Columns = columns, Room = (inner.Left, inner.Right), Backwards = inner.Backwards, Source = section };
             breaks = null;
             any = shown = false;
-            var room = Math.Max(10, inner.Width / count - (OdfUnits.Points((string?)columns!.Attribute(Fo("column-gap"))) ?? 0));
-            walk(inner with { Width = room, Left = 0, Right = 0, Columned = count > 1 });
+            walk(inner with { Width = Math.Max(10, words.ColumnOf(columns, inner.Width)), Left = 0, Right = 0, Columned = count > 1 });
             // At the end of the text only columns that are to be of one height need something after them.
             if (section.Parent == words.document.Body && !section.ElementsAfterSelf().Any() && (words.byOffice || (string?)look.Values.GetValueOrDefault(Text("dont-balance-text-columns")) == "true"))
                 return;

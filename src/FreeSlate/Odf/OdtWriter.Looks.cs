@@ -70,10 +70,16 @@ sealed partial class OdtWriter
         said.Say("underline", new XAttribute(Style("text-underline-style"), line.Style), new XAttribute(Style("text-underline-type"), line.Type), new XAttribute(Style("text-underline-width"), line.Width),
             new XAttribute(Style("text-underline-mode"), line.Words ? "skip-white-space" : "continuous"),
             new XAttribute(Style("text-underline-color"), Shading.Value(format.UnderlineColor) is { } drawn ? Hex(drawn) : "font-color"));
-        if (format.Border is { Visible: true } border)
+        // A text from an OpenDocument file has a line of its own at each side of the box, and a shadow of its own.
+        if (format.Border is { Box: { } box } boxed && (boxed.Visible || box.Shadow != null || box.Lines is not (null, null, null, null)))
+        {
+            said.Say("border", [.. Edges(side => side switch { "left" => box.Lines.Left, "top" => box.Lines.Top, "right" => box.Lines.Right, _ => box.Lines.Bottom }, "")
+                .Select(a => new XAttribute(Loext(a.Name.LocalName), a.Value)), new XAttribute(Loext("shadow"), box.Shadow is { } cast ? $"{Hex(cast.Color)} {Points(cast.X)} {Points(cast.Y)}" : "none")]);
+        }
+        else if (format.Border is { Visible: true } border)
             said.Say("border", [.. Edges(_ => border, "").Select(a => new XAttribute(Loext(a.Name.LocalName), a.Value)), border.Shadow ? new XAttribute(Loext("shadow"), $"#000000 {Points(border.Total)} {Points(border.Total)}") : null]);
         else
-            said.Say("border", new XAttribute(Loext("border"), "none"));
+            said.Say("border", new XAttribute(Loext("border"), "none"), new XAttribute(Loext("shadow"), "none"));
         var ground = WordFonts.Highlight(format.Highlight) ?? Shading.Color(format.ShadingPattern, format.ShadingColor, format.ShadingFill);
         // A highlighter's color is Word's own word, which goes with the letters where shading does not: before a paragraph to its label.
         said.Say("ground", new XAttribute(Fo("background-color"), format.ShadingPattern == null && format.Highlight == null || ground == null ? "transparent" : Hex(ground.Value)),

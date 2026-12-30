@@ -213,8 +213,7 @@ sealed partial class OdfPresentation
         // Frames of text break their lines whatever is said of it, but those that grow with their text; other shapes as they say. Office asks its own property alone.
         var frame = shape.Element(OdfNs.Draw + "text-box") != null;
         // Only frames and custom shapes break lines at all: the words of a rectangle or an ellipse run on (measured with LibreOffice).
-        // Custom shapes break lines in texts only where they say so, on slides unless they say not (measured with LibreOffice, whose own files say it of all shapes).
-        var loose = strict && !frame && custom != null && (silent ? look[OdfNs.Fo + "wrap-option"] != "wrap" : look[OdfNs.Fo + "wrap-option"] == "no-wrap");
+        var loose = strict && !frame && custom != null && (look[OdfNs.Fo + "wrap-option"] ?? (document.ShapesBreakLines ? "wrap" : null)) != "wrap";
         var single = strict && !frame && custom == null || loose || (document.ByOffice || !frame ? look[OdfNs.Fo + "wrap-option"] == "no-wrap" : look[OdfNs.Draw + "auto-grow-width"] == "true");
         // How the lines stand in the block is the paragraphs' affair; where the block stands is said by Office's files as the first paragraph's.
         var (level, standing) = (look[OdfNs.Draw + "textarea-horizontal-align"], look[OdfNs.Draw + "textarea-vertical-align"]);
@@ -263,13 +262,27 @@ sealed partial class OdfPresentation
         var along = direction == "eaVert" ? standing switch { "bottom" => "right", "middle" or "justify" => null, _ => "left" } : level;
         if (!document.ByOffice && !document.Ours && !warped && !apart && along is "left" or "right")
             body.Add(new XAttribute(Docx.Wml.Own + "block", along == "left" ? "l" : "r"));
+        if (!document.ByOffice && !document.Ours && !warped && direction == "horz")
+        {
+            // Lines that do not break and are wider than their shape are a block as wide as the widest, from the shape's left on, or in its middle
+            // where the shape itself is centered, whatever its paragraphs are (measured with LibreOffice: rectangles and custom shapes, in drawings,
+            // on slides and in texts). A frame grows to both its sides with them.
+            if (single && level is null or "justify")
+                body.Add(new XAttribute(Docx.Wml.Own + "wide", frame || (styles.Look("paragraph", Said(shape, "text-style-name"), "paragraph", sheet.Master)[OdfNs.Fo + "text-align"]
+                    ?? (StyleOf(shape, sheet.Master) is { } itself ? LookOf(itself, "paragraph")[OdfNs.Fo + "text-align"] : null)) == "center" ? "ctr" : "l"));
+            // Lines higher than their shape stand out at both its ends or above it, as they are aligned. In packages, not in flat files, those of frames
+            // and custom shapes that break lines begin at its top instead where their block stands at the left, in the middle or at the right and the
+            // shape does not grow with them, which it does where nothing is said of it (measured with LibreOffice).
+            if (anchor is "ctr" or "b")
+                body.Add(new XAttribute(Docx.Wml.Own + "beyond", (frame || custom != null && !loose) && look[OdfNs.Draw + "auto-grow-height"] == "false" && look[OdfNs.Draw + "textarea-horizontal-align"] is "left" or "center" or "right" && document.Package is not { Flat: true } ? 0 : 1));
+        }
         if (look.Child(OdfNs.Style + "columns") is { } columns && OdfUnits.Whole((string?)columns.Attribute(OdfNs.Fo + "column-count")) is > 1 and var count)
             body.Add(new XAttribute("numCol", Math.Min(count, 16)), new XAttribute("spcCol", OdfUnits.Emu(OdfUnits.Points((string?)columns.Attribute(OdfNs.Fo + "column-gap")) ?? 0)));
         if (warped)
             body.Add(custom!.Bent is { } bent ? new XElement(bent) : new XElement(A + "prstTxWarp", new XAttribute("prst", custom.Warp), new XElement(A + "avLst", custom.WarpValues().Select(v => new XElement(A + "gd", new XAttribute("name", v.Name), new XAttribute("fmla", "val " + v.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)))))));
         var shrinks = look[OdfNs.Style + "shrink-to-fit"] == "true" || look[OdfNs.Draw + "fit-to-size"] == "shrink-to-fit";
         // Turned words do not make their shape wider (LibreOffice makes it as high as they are wide then, which nobody means).
-        var tall = drawn && !frame && (custom == null || !apart && direction is "vert" or "vert270") ? false : look[OdfNs.Draw + "auto-grow-height"] is { } said ? said == "true" : usual == "grow" || drawn;
+        var tall = drawn && !frame && (custom == null || !apart && direction is "vert" or "vert270") ? false : look[OdfNs.Draw + "auto-grow-height"] is { } said ? said == "true" : usual == "grow" || strict && (frame || custom != null);
         if (look[OdfNs.Draw + "fit-to-size"] is "true" or "all" && !warped)
         {
             // Letters pulled to the size of their box: a warp that bends nothing does the same.
@@ -281,8 +294,10 @@ sealed partial class OdfPresentation
         body.Add(shrinks ? new XElement(A + "normAutofit", scale is < 0.9995 and > 0.01 ? new XAttribute("fontScale", (long)Math.Round(scale.Value * 100000)) : null,
             (long?)shape.Attribute(A + "lnSpcReduction") is > 0 and <= 20000 and var closer ? new XAttribute("lnSpcReduction", closer) : null) : new XElement(A + (tall && !warped ? "spAutoFit" : "noAutofit")));
         // One that grows with its words does not become lower than this without them.
-        if (!silent && tall && !warped && OdfUnits.Points(look[OdfNs.Fo + "min-height"]) is > 0 and var lowest)
+        if (!silent && tall && !warped && (frame || !strict) && OdfUnits.Points(look[OdfNs.Fo + "min-height"]) is > 0 and var lowest)
             body.Add(new XAttribute(Docx.Wml.Own + "least", OdfUnits.Emu(lowest)));
+        if (!silent && strict && tall && !warped)
+            body.AddAnnotation(new Growing(frame, level));
         var solid = custom?.Solid(look);
         if (warped && solid is var (scene, depth))
             body.Add(scene, depth);

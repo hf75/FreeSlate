@@ -270,7 +270,7 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
             var longest = Longest(lines);
             var wide = longest > 0 ? longest + l + r : Math.Max(drawing.Width, l + r);
             // A shape of an OpenDocument text grows to both sides, or away from the one its words stand at, and gets narrower where it goes by its words (measured with LibreOffice).
-            drawing = Whole(body) ? wide > drawing.Width || autofit && longest > 0 ? drawing with { X = drawing.X - (Pptx.TextRenderer.Across(body) ?? 0.5) * (wide - drawing.Width), Width = wide } : drawing : drawing with { Width = Math.Max((body.OwnNumber("leastWidth") ?? 0) / 12700, wide) };
+            drawing = Whole(body) ? wide > drawing.Width || autofit && longest > 0 ? drawing with { X = drawing.X - (Pptx.TextRenderer.Across(body) ?? Pptx.TextRenderer.Wide(body) ?? 0.5) * (wide - drawing.Width), Width = wide } : drawing : drawing with { Width = Math.Max((body.OwnNumber("leastWidth") ?? 0) / 12700, wide) };
         }
         if (autofit)
         {
@@ -445,8 +445,11 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
             var (count, gap) = unwrapped ? (1, 0) : Columns(body);
             width = unwrapped ? 1e5 : Math.Max(1, (areaWidth - (count - 1) * gap) / count);
             var aside = 0.0;
-            if (settings.Drawn && vert is null or "vert" or "vert270" or "eaVert" && count == 1 && Pptx.TextRenderer.Across(body) is { } share
-                && Extent(blocks.Blocks(text, width, settings with { AlignIn = null }, fields, unaligned: true, boxed: true).Lines, width) is { } wide)
+            // A block of lines that do not break has a place of its own where it is wider than the shape alone.
+            var (block, beside) = (Pptx.TextRenderer.Across(body), unwrapped && vert == null ? Pptx.TextRenderer.Wide(body) : null);
+            if (settings.Drawn && vert is null or "vert" or "vert270" or "eaVert" && count == 1 && (block ?? beside) is { } share
+                && Extent(blocks.Blocks(text, width, settings with { AlignIn = null }, fields, unaligned: true, boxed: true).Lines, width) is { } wide
+                && (block != null || wide > areaWidth + 0.01))
             {
                 settings = settings with { AlignIn = (width, wide) };
                 aside = share * (areaWidth - wide);
@@ -524,7 +527,8 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         }
         // Text taller than its box begins at its top, whatever its anchor (docx/external/libreoffice/extras-ooxmlexport/
         // tdf131922_LanguageInGroupShape: five lines centered in a box for four, from the top inset; fdo83057).
-        var left = Math.Max(0, areaHeight - height);
+        // That of a drawn shape of OpenDocument stands out above it, where it does not say another (measured with LibreOffice).
+        var left = Whole(body) && Pptx.TextRenderer.Beyond(body) == true ? areaHeight - height : Math.Max(0, areaHeight - height);
         var offset = (string?)body?.Attribute("anchor") switch { "ctr" => left / 2, "b" => left, _ => 0 };
         // The last paragraph's shading reaches down to the box's bottom inset where the text with its space after
         // leaves room below it (measured with docx/local/grr-h, grr-k, grr-l, grr-n: a shaded last paragraph, also with
@@ -591,6 +595,12 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
     /// </summary>
     public static (double L, double T, double R, double B) Insets(XElement? body, XElement? shape, double w, double h, Drawing.Theme? theme)
     {
+        // The box that Word needs around the words of an OpenDocument shape that do not break says where the shape's own room is in it.
+        if (((string?)body?.Attribute(Wml.Own + "insets"))?.Split(' ') is { Length: 4 } sides && Array.TrueForAll(sides, s => long.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out _)))
+        {
+            double Side(int k) => long.Parse(sides[k], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture) / 12700.0;
+            return (Side(0), Side(1), Side(2), Side(3));
+        }
         double Inset(string name, double fallback) => double.TryParse((string?)body?.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v / 12700 : fallback;
         static double? Width(XElement? ln) =>
             double.TryParse((string?)ln?.Attribute("w"), NumberStyles.Float, CultureInfo.InvariantCulture, out var lw) ? lw / 12700 : null;

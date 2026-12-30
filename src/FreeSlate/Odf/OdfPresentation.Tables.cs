@@ -74,6 +74,15 @@ sealed partial class OdfPresentation
                     yield return style;
             }
         }
+        // The cells of other programs stand on the regions of the template their table names. Where the file does not have it, they stand on the shapes'
+        // "standard" with its ground, distances and letters, or on LibreOffice's own; under the name "default" that is LibreOffice's own template: thin
+        // black lines without a ground, the letters and distances those of the file's style of that name (all measured).
+        var foreign = !document.ByOffice && !document.Ours;
+        var bare = foreign && template == null && Told(table, "template-name") == "default";
+        var below = !foreign || template != null ? null : bare ? styles.Find("table-cell", "default") : styles.Find("graphic", "standard") ?? styles.Below;
+        // Common styles that cells name themselves count only beside such a template, what a cell's own style stands on not at all (measured).
+        OdfLook Own(OdfLook look, Cell cell, string kind) => styles.Find("table-cell", cell.Style, sheet.Master) is not { } own ? look
+            : !foreign || template != null && !own.Automatic ? styles.Over(look, own, kind, withParents: true) : own.Automatic ? styles.Over(look, own, kind) : look;
         // What a cell looks like: the template's regions one over the other, then its own style.
         OdfLook Look(Cell cell, string kind)
         {
@@ -83,13 +92,15 @@ sealed partial class OdfPresentation
             // How letters look that no style of the text speaks of is the table style's affair.
             if (kind == "text" && office != null)
                 look = OdfLook.Empty;
-            // Cells whose style names none it is built on stand on LibreOffice's "default" (measured).
-            else if (!document.ByOffice && !document.Ours)
-                look = styles.Over(look, styles.Find("table-cell", "default"), kind, withParents: true);
+            else if (foreign)
+                look = styles.Over(look, below ?? (bare && kind == "text" ? styles.Below : null), kind, withParents: true);
             foreach (var region in Regions(cell).Reverse())
                 look = styles.Over(look, styles.Find("table-cell", region, sheet.Master), kind, withParents: true);
-            return styles.Over(look, styles.Find("table-cell", cell.Style, sheet.Master), kind, withParents: true);
+            return Own(look, cell, kind);
         }
+        // The line at a side of a cell, as its style says it.
+        string? Edge(Cell cell, string side) => (bare ? Own(OdfLook.Empty, cell, "table-cell") : Look(cell, "table-cell"))[OdfNs.Fo + ("border-" + side)]
+            ?? (bare ? Own(OdfLook.Empty, cell, "paragraph") : Look(cell, "paragraph"))[OdfNs.Fo + ("border-" + side)];
         var paint = Paint(sheet);
         XElement Drawn(Cell? cell, int row, int column)
         {
@@ -106,9 +117,12 @@ sealed partial class OdfPresentation
                     new XElement(A + "txBody", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), new XElement(A + "p")), new XElement(A + "tcPr"));
             }
             var (box, graphic, lines, letters) = (Look(cell, "table-cell"), Look(cell, "graphic"), Look(cell, "paragraph"), Look(cell, "text"));
-            string? Said(string name) => box[OdfNs.Fo + name] ?? graphic[OdfNs.Fo + name];
-            var properties = new XElement(A + "tcPr", new XAttribute("marL", OdfUnits.Emu(OdfUnits.Points(Said("padding-left")) ?? 7.0866)), new XAttribute("marR", OdfUnits.Emu(OdfUnits.Points(Said("padding-right")) ?? 7.0866)),
-                new XAttribute("marT", OdfUnits.Emu(OdfUnits.Points(Said("padding-top")) ?? 3.5433)), new XAttribute("marB", OdfUnits.Emu(OdfUnits.Points(Said("padding-bottom")) ?? 3.5433)));
+            // Where nothing says how far the words stand from a cell's edges, they stand at them on "standard" and on a file's own "default", a millimetre away on
+            // LibreOffice's own "default".
+            long Room(string side, double otherwise) => OdfUnits.Emu(OdfUnits.Points(box[OdfNs.Fo + ("padding-" + side)] ?? graphic[OdfNs.Fo + ("padding-" + side)])
+                ?? (!foreign ? otherwise : bare && below == null ? 2.8346 : 0));
+            var properties = new XElement(A + "tcPr", new XAttribute("marL", Room("left", 7.0866)), new XAttribute("marR", Room("right", 7.0866)),
+                new XAttribute("marT", Room("top", 3.5433)), new XAttribute("marB", Room("bottom", 3.5433)));
             var mode = box[OdfNs.Loext + "writing-mode"] ?? graphic[OdfNs.Loext + "writing-mode"] ?? box[OdfNs.Style + "writing-mode"] ?? graphic[OdfNs.Style + "writing-mode"];
             if (mode switch { "tb-rl90" or "sideways-rl" => "vert", "bt-lr" or "sideways-lr" => "vert270", "tb-rl" => "eaVert", _ => null } is { } turned)
                 properties.Add(new XAttribute("vert", turned));
@@ -116,13 +130,15 @@ sealed partial class OdfPresentation
             foreach (var (name, side) in new[] { ("lnL", "left"), ("lnR", "right"), ("lnT", "top"), ("lnB", "bottom") })
             {
                 // The border between two cells is one line, which either of them says.
-                var line = Border(box[OdfNs.Fo + ("border-" + side)] ?? lines[OdfNs.Fo + ("border-" + side)], A + name);
+                var line = Border(Edge(cell, side), A + name);
                 if (line == null)
                 {
                     var (r, c, other) = side switch { "left" => (row, column - 1, "right"), "right" => (row, column + cell.Columns, "left"), "top" => (row - 1, column, "bottom"), _ => (row + cell.Rows, column, "top") };
                     if (r >= 0 && r < rows.Count && c >= 0 && c < rows[r].Cells.Count && rows[r].Cells[c] is { } next)
-                        line = Border(Look(next, "table-cell")[OdfNs.Fo + ("border-" + other)] ?? Look(next, "paragraph")[OdfNs.Fo + ("border-" + other)], A + name);
+                        line = Border(Edge(next, other), A + name);
                 }
+                if (bare)
+                    line ??= Border("0.01cm solid #000000", A + name);
                 // A table of one of Office's own styles draws what the cells do not say.
                 if (line != null || office == null)
                     properties.Add(line ?? new XElement(A + name, new XElement(A + "noFill")));
@@ -132,8 +148,9 @@ sealed partial class OdfPresentation
                 if (Border(box[OdfNs.Style + ("diagonal-" + way)], A + name) is { } across && across.Element(A + "noFill") == null)
                     properties.Add(across);
             }
+            var painted = bare ? Own(OdfLook.Empty, cell, "graphic") : graphic;
             var fill = OdfUnits.Color(box[OdfNs.Fo + "background-color"]) is { } ground ? new XElement(A + "solidFill", OdfPaint.Color(ground))
-                : graphic[OdfNs.Draw + "fill"] != null || graphic[OdfNs.Draw + "fill-color"] != null ? paint.Fill(graphic, columns.Skip(column).Take(cell.Columns).Sum(c => c.Width), rows[row].Height, "solid") : null;
+                : foreign && !bare && office == null || painted[OdfNs.Draw + "fill"] != null || painted[OdfNs.Draw + "fill-color"] != null ? paint.Fill(painted, columns.Skip(column).Take(cell.Columns).Sum(c => c.Width), rows[row].Height, "solid") : null;
             if (fill != null)
                 properties.Add(fill);
             else if (office == null || box[OdfNs.Fo + "background-color"] == "transparent" && !document.ByOffice)
@@ -141,7 +158,9 @@ sealed partial class OdfPresentation
             var place = new TextPlace
             {
                 Part = sheet.Part, Master = sheet.Master, Below = _ => (lines, letters), Ground = Mean(fill) ?? sheet.Ground, Page = sheet.Number, Field = sheet.Field,
-                Known = level => common[Math.Clamp(level, 0, 8)] is var known && office != null ? (known.Paragraph, new XElement(A + "rPr")) : known, Styled = office != null,
+                // The color of letters in a table is never that of other texts by itself.
+                Known = level => common[Math.Clamp(level, 0, 8)] is var known && office != null ? (known.Paragraph, new XElement(A + "rPr"))
+                    : foreign ? (known.Paragraph, new XElement(known.Run.Name, known.Run.Attributes(), known.Run.Elements().Where(e => e.Name != A + "solidFill"))) : known, Styled = office != null,
             };
             var body = new XElement(A + "txBody", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), text.Paragraphs(cell.Element, place));
             var made = new XElement(A + "tc", cell.Columns > 1 ? new XAttribute("gridSpan", Math.Min(cell.Columns, wide - column)) : null, cell.Rows > 1 ? new XAttribute("rowSpan", Math.Min(cell.Rows, rows.Count - row)) : null, body, properties);

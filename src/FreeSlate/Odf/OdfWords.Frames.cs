@@ -256,6 +256,9 @@ sealed partial class OdfWords
         }
 
         var box = new XElement(Wps + "bodyPr", body.Attributes().Where(a => a.Name.LocalName is not ("rot" or "lIns" or "tIns" or "rIns" or "bIns")), new XAttribute("lIns", 0), new XAttribute("tIns", 0), new XAttribute("rIns", 0), new XAttribute("bIns", 0), new XElement(A + "noAutofit"));
+        // Our own layout sets them in the shape itself, however wide the box is.
+        if (body.Attribute(Wml.Own + "single") != null)
+            box.Add(new XAttribute(Wml.Own + "insets", string.Join(' ', new[] { left - x, top - y, x + room - left - wide, y + tall - top - high }.Select(side => OdfUnits.Emu(side)))));
         words.Remove();
         XElement Name(XName name, string said) => new(name, new XAttribute("id", ++drawings + 10_000), new XAttribute("name", said));
         var both = new XElement(A + "xfrm", standing.Attribute("rot"), standing.Elements(), new XElement(A + "chOff", standing.Element(A + "off")?.Attributes()), new XElement(A + "chExt", standing.Element(A + "ext")?.Attributes()));
@@ -311,19 +314,32 @@ sealed partial class OdfWords
 
     /// <summary>
     /// The distances of the paragraphs of a drawn shape, whatever the settings of the text say (measured with LibreOffice): between two
-    /// the wider of theirs counts, and what the first has above it does not.
+    /// the wider of theirs counts, and what the first has above it does not. A first paragraph without words is as high as its letters, whatever
+    /// share of that its lines have, and so is the empty line behind its last break.
     /// </summary>
     void Overlap(List<XElement> content)
     {
-        var last = (double?)null;
+        if (content is [{ } first, ..] && first.Name == W + "p" && first.Element(W + "pPr") is { } looks)
+        {
+            if (first.Elements(W + "r").LastOrDefault() is { } last)
+            {
+                if (last.Elements().LastOrDefault()?.Name == W + "br")
+                    looks.SetAttributeValue(Docx.Wml.Own + "opens", 1);
+            }
+            else if (looks.Element(W + "spacing") is { } spacing && (string?)spacing.Attribute(W + "lineRule") is null or "auto")
+            {
+                spacing.SetAttributeValue(W + "line", 240);
+            }
+        }
+        var below = (double?)null;
         foreach (var block in content)
         {
             if (block.Name != W + "p" || block.Annotation<Room>() is not var (before, after))
             {
-                last = 0;
+                below = 0;
                 continue;
             }
-            if (last is not { } over)
+            if (below is not { } over)
             {
                 if (SpacesStart && before > 0)
                     Distance([block], after: false, -before);
@@ -332,7 +348,7 @@ sealed partial class OdfWords
             {
                 Distance([block], after: false, -shared);
             }
-            last = after;
+            below = after;
         }
     }
 
@@ -382,7 +398,7 @@ sealed partial class OdfWords
         var (moreX, moreY) = (at.X - left, at.Y - top);
         var page = PageOf(sections.Count > 0 ? sections[^1].Master : null);
 
-        var across = look[Style("horizontal-rel")] ?? (anchor == "page" ? "page" : anchor == "char" ? "char" : "paragraph");
+        var across = look[Style("horizontal-rel")] ?? (anchor == "page" ? "page" : anchor == "char" && (byOffice || document.Ours) ? "char" : "paragraph");
         var where = look[Style("horizontal-pos")] ?? "from-left";
         // What it is measured from, how far that lies from Word's column or page, and how wide it is. For a frame that a cell keeps in it the
         // cell is the page (measured with LibreOffice).
@@ -502,6 +518,13 @@ sealed partial class OdfWords
 
     /// <summary>Whether a drawing stands on a page of the text rather than at a paragraph, before all of which it then is in the file.</summary>
     static bool OfPage(XElement drawing) => (string?)drawing.Attribute(Text("anchor-type")) == "page" && drawing.Parent?.Name == OdfNs.Office + "text";
+
+    /// <summary>
+    /// Whether one of the text's own frames says nothing of what holds it: then it stands as a letter in its line, whatever its style says of that, a
+    /// shape at its paragraph (measured with LibreOffice).
+    /// </summary>
+    bool Unsaid(XElement frame, Place place) =>
+        !byOffice && !document.Ours && frame.Attribute(Text("anchor-type")) == null && frame.Parent?.Name != OdfNs.Office + "text" && shapes.OwnFrame(frame, place.Master);
 
     /// <summary>
     /// The table a frame is there for alone, so that it stands beside the text and may still run over pages: so LibreOffice has the
@@ -860,7 +883,7 @@ sealed partial class OdfWords
         }
         var look = Backed(shapes.Look(frame, place.Master), frame, place.Master);
         var at = Sized(frame, look, OdfPlace.Of(frame), place);
-        anchor = (string?)frame.Attribute(Text("anchor-type")) ?? look[Text("anchor-type")] ?? anchor ?? (place.Framed > 0 && frame.Attribute(OdfNs.Svg + "x") == null ? "as-char" : "paragraph");
+        anchor = (string?)frame.Attribute(Text("anchor-type")) ?? (Unsaid(frame, place) ? "as-char" : null) ?? look[Text("anchor-type")] ?? anchor ?? (place.Framed > 0 && frame.Attribute(OdfNs.Svg + "x") == null ? "as-char" : "paragraph");
         // Notes have only what stands in their lines, and so have pictures in the text of frames.
         var stood = anchor == "as-char";
         var framed = place.Framed > 0 && !stood && (Shows(frame) == "image" && look[Style("wrap")] != "run-through" || Shows(frame) is "object" or "object-ole" && !Charted(frame));
@@ -880,8 +903,8 @@ sealed partial class OdfWords
         {
             double Beside(string side) => OdfUnits.Points(look[Fo("margin-" + side)]) ?? 0;
             var beyond = turned ? Beyond(shown) : default;
-            // The lines of a frame that has not the same all round lie within its box.
-            var enclosed = usual == "Frame" && inside == 0 && !byOffice;
+            // The lines of a frame that has not the same all round lie within its box, and so do those that stand for a picture that is not there.
+            var enclosed = inside == 0 && (usual == "Frame" || Shows(frame) == "image") && !byOffice;
             if (!inline && !enclosed && graphic.Element(A + "graphicData")?.Elements().FirstOrDefault()?.Elements().FirstOrDefault(e => e.Name.LocalName == "spPr")?.Element(A + "ln") is { } edge && edge.Element(A + "noFill") == null && (double?)edge.Attribute("w") is > 0 and var thick)
             {
                 // The text keeps from the line round a shape; Word counts all of it at the right and below.
@@ -910,6 +933,9 @@ sealed partial class OdfWords
         }
 
         var content = frame.Name.LocalName == "frame" ? frame.Elements().FirstOrDefault(e => (e.Name.Namespace == OdfNs.Draw || e.Name.Namespace == OdfNs.Table) && e.Name.LocalName is "text-box" or "image" or "object" or "object-ole" or "table" or "plugin" or "floating-frame" or "applet") : null;
+        // A frame that says nothing of what it shows is none to LibreOffice: it keeps no room (measured).
+        if (frame.Name.LocalName == "frame" && !byOffice && !document.Ours && content?.Name.LocalName is null or "image" or "plugin" or "applet" && !frame.Elements().Any(Says))
+            return null;
         switch (content?.Name.LocalName)
         {
             case "text-box" when shapes.LoneFrame(frame, place.Master):
@@ -972,6 +998,9 @@ sealed partial class OdfWords
         }
         return null;
     }
+
+    /// <summary>Whether something in a frame says where what it shows is found, or holds it itself.</summary>
+    static bool Says(XElement held) => held.Name.Namespace == OdfNs.Draw && ((string?)held.Attribute(OdfNs.XLink + "href") is { Length: > 0 } || held.Elements().Any(e => e.Name.LocalName is "binary-data" or "document" or "math"));
 
     /// <summary>Whether a frame shows a chart.</summary>
     bool Charted(XElement frame) => frame.Element(OdfNs.Draw + "object") is { } held && document.Object(held) is { Kind: OdfKind.Chart };

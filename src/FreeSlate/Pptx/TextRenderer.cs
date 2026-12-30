@@ -21,6 +21,15 @@ namespace FreeSlate.Pptx;
 public sealed record TextFit(double Scale, double Reduction, double? Height, string Anchor = "t", string? Vertical = null)
 {
     public XElement? Transform { get; init; }
+
+    /// <summary>How high the text's area must be for the text and its insets, whatever least height the shape has.</summary>
+    public double Needed { get; init; }
+
+    /// <summary>How wide the text's area must be for lines that do not break, with its insets; null where lines break at its sides.</summary>
+    public double? Width { get; init; }
+
+    /// <summary>The size of the shape's area for text as it is, in points: only that part of a shape has to become as large as the text.</summary>
+    public (double Width, double Height) Area { get; init; }
 }
 
 public sealed class TextChain
@@ -143,9 +152,9 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
 
     /// <summary>
     /// Whether letters stand where their advances put them instead of on whole pixels: on the pages Excel prints (measured in
-    /// its PDF files: letters of shapes and charts a font's own advances apart).
+    /// its PDF files: letters of shapes and charts a font's own advances apart), and in the files of LibreOffice, which knows no pixels.
     /// </summary>
-    bool OnPaper => slide.Presentation is { Excel: true, Exact: true };
+    bool OnPaper => slide.Presentation is { Excel: true, Exact: true } || OpenDocument;
 
     /// <summary>The underline the run being drawn shares with the runs beside it (see Shared); null: its own.</summary>
     Underlining? sharedUnderline;
@@ -173,6 +182,18 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         "r" => 1,
         _ => (string?)body?.Attribute("anchorCtr") is "1" or "true" ? 0.5 : null,
     };
+
+    /// <summary>
+    /// The same of lines that do not break where they are wider than the shape of an OpenDocument file: from its left on, or in its middle;
+    /// null where the file says something else.
+    /// </summary>
+    internal static double? Wide(XElement? body) => (string?)body?.Attribute(Docx.Wml.Own + "wide") switch { "l" => 0, "ctr" => 0.5, _ => null };
+
+    /// <summary>
+    /// Whether lines higher than the shape of an OpenDocument file stand out above it where they are aligned to its middle or its bottom (true)
+    /// or begin at its top (false); null where nothing is said of it.
+    /// </summary>
+    internal static bool? Beyond(XElement? body) => (string?)body?.Attribute(Docx.Wml.Own + "beyond") switch { "1" => true, "0" => false, _ => null };
 
     /// <summary>Whether the texts are those of an OpenDocument file (see TextStyle.OpenDocument).</summary>
     bool OpenDocument => slide.Presentation.OpenDocument;
@@ -316,6 +337,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         // 179 of 182 heights to 0.02 pt, the others to 1 pt).
         var bound = layout.Bound;
         var fitted = true;
+        // What only shapes of an OpenDocument file say stands at the body that says how the block stands.
+        var told = OpenDocument ? bodies.Find(b => b?.Attribute("anchorCtr") != null) : null;
         if (columns > 1)
         {
             var (whole, after) = (layout.Height, layout.After);
@@ -328,7 +351,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 layout.Bound = layout.Height;
             fitted = grows || layout.Height >= whole - 0.01;
         }
-        else if (OpenDocument && Across(bodies.Find(b => b?.Attribute("anchorCtr") != null)) is { } share)
+        else if (OpenDocument && (Across(told) ?? (!wrap && TextLayout.Widest(layout) > width + 0.01 ? Wide(told) : null)) is { } share)
             layout = TextLayout.PlaceBlock(layout, width, share, block => Layout(txBody, sources, block, wrap, fontScale, spacingReduction, spaceFirstLast,
                 trailingSpaces: !wrap && warp == null && !slide.Presentation.Word));
         else if (Body("anchorCtr") is "1" or "true")
@@ -337,7 +360,13 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         if (refit && fitted && autofit?.Name.LocalName == "spAutoFit")
         {
             var least = bodies.Select(b => (long?)b?.Attribute(Docx.Wml.Own + "least")).FirstOrDefault(v => v != null) ?? 0;
-            Fitted = new TextFit(1, 0, Math.Max(least / Units.EmuPerPoint, (bound + Inset("tIns", 45720) + Inset("bIns", 45720)) * (OpenDocument ? 1 : 517.0 / 512)), Body("anchor") ?? "t");
+            var needed = (bound + Inset("tIns", 45720) + Inset("bIns", 45720)) * (OpenDocument ? 1 : 517.0 / 512);
+            Fitted = new TextFit(1, 0, Math.Max(least / Units.EmuPerPoint, needed), Body("anchor") ?? "t")
+            {
+                Needed = needed,
+                Width = wrap ? null : TextLayout.Widest(layout) + Inset("lIns", 91440) + Inset("rIns", 91440),
+                Area = ((geometry.TextRight - geometry.TextLeft) / PxPerPt, (geometry.TextBottom - geometry.TextTop) / PxPerPt),
+            };
         }
         // Text that does not fit the height loses its last lines with vertOverflow ellipsis (an ellipsis ends the
         // last line kept) or clip; the remaining lines are anchored as usual (measured).
@@ -358,7 +387,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             var box = (geometry.TextLeft, geometry.TextTop, geometry.TextRight - geometry.TextLeft, geometry.TextBottom - geometry.TextTop);
             return EmitWarped(layout, left, top, height, Body("anchor") ?? "t", warp, definition, box, Body("fromWordArt") is "1" or "true", width);
         }
-        var items = Emit(layout, left, top, height, Body("anchor") ?? "t", unflip ? boxWidth : null);
+        // Text that should fit its shape and does not begins at its top too.
+        var items = Emit(layout, left, top, height, (Beyond(told) == false || fitting) && layout.Bound > height ? "t" : Body("anchor") ?? "t", unflip ? boxWidth : null);
         // horzOverflow clip cuts the text at the sides of the text rectangle (measured: not at the insets).
         if (Body("horzOverflow") == "clip" && items.Count > 0)
         {
@@ -1360,10 +1390,10 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     {
         var counters = new Numbering();
         even = OpenDocument && txBody.Element(Ns.A + "bodyPr")?.Element(Ns.A + "extLst")?.Elements(Ns.A + "ext").Any(e => e.Str("uri") == EvenLines) == true;
-        var paragraphs = txBody.Elements(Ns.A + "p")
+        var content = txBody.Elements(Ns.A + "p")
             .Select((p, i) => Paragraph(p, sources, fontScale, spacingReduction, counters, i == 0))
             .ToList();
-        return TextLayout.Layout(paragraphs, width, wrap, spaceFirstLast, trailingSpaces);
+        return TextLayout.Layout(content, width, wrap, spaceFirstLast, trailingSpaces);
     }
 
     static string Px(double points) => Units.Css(points * PxPerPt);
@@ -1940,8 +1970,18 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         // Where each child begins in the paragraph's text (SlideText), which its runs' characters show.
         var offset = 0;
         XElement? lastRun = null;
+        // The links and fields of OpenDocument files: lines do not end within them (see TextRun.Field). A link of several looks is several of them, since
+        // LibreOffice's links hold letters of one look only.
+        var fields = 0;
+        string? within = null;
         foreach (var element in p.Elements())
         {
+            var named = OpenDocument && (string?)element.Attribute(Docx.Wml.Own + "field") is { } numbered
+                ? numbered + " " + element.Element(Ns.A + "rPr")?.ToString(SaveOptions.DisableFormatting) : null;
+            if (OpenDocument && (element.Name.LocalName == "fld" || named != null && named != within))
+                fields++;
+            within = named;
+            var unit = OpenDocument && (element.Name.LocalName == "fld" || named != null) ? fields : 0;
             var at = offset;
             offset += SlideText.Length(element);
             switch (element.Name.LocalName)
@@ -1959,7 +1999,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                     {
                         if (symbolic)
                         {
-                            runs.Add(new TextRun(part, Style(rPr, sources, level, fontScale, part, symbolFont: symbol)) { Source = field ? at : at + inRun, Atomic = field });
+                            runs.Add(new TextRun(part, Style(rPr, sources, level, fontScale, part, symbolFont: symbol)) { Source = field ? at : at + inRun, Atomic = field, Field = unit });
                             inRun += part.Length;
                             continue;
                         }
@@ -1971,14 +2011,14 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                                 if (line.Length == 0)
                                     continue;
                                 var style = Style(rPr, sources, level, fontScale, line, slot, script);
-                                runs.Add(new TextRun(line, line == "\n" ? style with { BreakInText = true } : style) { Source = field ? at : at + inRun, Atomic = field });
+                                runs.Add(new TextRun(line, line == "\n" ? style with { BreakInText = true } : style) { Source = field ? at : at + inRun, Atomic = field, Field = unit });
                                 inRun += line.Length;
                             }
                         }
                     }
                     break;
                 case "br":
-                    runs.Add(new TextRun("\n", Style(element.Element(Ns.A + "rPr"), sources, level, fontScale, null)) { Source = at });
+                    runs.Add(new TextRun("\n", Style(element.Element(Ns.A + "rPr"), sources, level, fontScale, null)) { Source = at, Swallowed = element.Attribute(Docx.Wml.Own + "swallowed") != null });
                     break;
                 case "m" when element.Name.Namespace == Equations.Equation.A14:
                 {
@@ -2008,6 +2048,14 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         if (OpenDocument)
             said = said.Exact ? said with { Value = LineSpacing.Hundredths(said.Value) } : said with { Truncated = said.Value > 1 };
         var spacing = said with { Value = !OpenDocument ? said.Exact ? said.Value : Math.Max(0.01, said.Value - spacingReduction) : said.Exact ? LineSpacing.Hundredths(said.Value * closer) : said.Value * closer };
+        // An empty paragraph in a list of another program's file is as high as the list's sign would be.
+        var sign = OpenDocument && runs.Count == 0 && (long?)pPr?.Attribute(Docx.Wml.Own + "signSize") is { } signSize
+            ? endStyle with
+            {
+                Size = endStyle.Size * signSize / 100000, Even = false,
+                Font = Colors.Theme.ResolveTypeface((string?)pPr.Attribute(Docx.Wml.Own + "signFont") ?? "") is { Length: > 0 } signFont ? fonts.ResolveTypeface(signFont, endStyle.Bold, endStyle.Italic) : endStyle.Font,
+            }
+            : null;
 
         return new ParagraphInput
         {
@@ -2028,7 +2076,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             MarginRight = Points(P("marR")),
             Indent = Points(P("indent")),
             Spacing = spacing,
-            Bare = !OpenDocument ? null : said.Exact ? said : runs.Count == 0 && !leading ? said with { Truncated = true } : LineSpacing.Single,
+            Bare = !OpenDocument ? null : said.Exact ? said : leading ? LineSpacing.Single : said with { Truncated = true },
+            Sign = sign,
             SpaceBefore = Space(ParagraphElement(pPr, sources, level, "spcBef")).Times(closer),
             SpaceAfter = Space(ParagraphElement(pPr, sources, level, "spcAft")).Times(closer),
             DefaultTabSize = long.TryParse(P("defTabSz"), out var tab) ? tab / Units.EmuPerPoint : 72,
@@ -2039,11 +2088,14 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             FontAlign = P("fontAlgn") ?? "auto",
             Begins = long.TryParse(P((Docx.Wml.Own + "label").ToString()), out var room) && long.TryParse(P((Docx.Wml.Own + "words").ToString()), out var words)
                 ? (room / Units.EmuPerPoint, words / Units.EmuPerPoint) : null,
-            Bullet = !hasText ? ResetBullet(level, counters)
+            // An empty item of a list shows its sign in LibreOffice, in PowerPoint not.
+            Bullet = Placed(!hasText && !OpenDocument ? ResetBullet(level, counters)
                 : Bullet(pPr, sources, level, runs.FirstOrDefault(r => r.Text != "\n")?.Style ?? endStyle, counters)
                     ?? (pPr?.Element(Ns.A + "extLst")?.Elements(Ns.A + "ext").FirstOrDefault(e => e.Str("uri") == UnseenLabel)?.Elements().FirstOrDefault() is { } unseen
-                        && Bullet(unseen, [], 0, runs.FirstOrDefault(r => r.Text != "\n")?.Style ?? endStyle, new Numbering()) is { } label ? label with { Unseen = true } : null),
+                        && Bullet(unseen, [], 0, runs.FirstOrDefault(r => r.Text != "\n")?.Style ?? endStyle, new Numbering()) is { } label ? label with { Unseen = true } : null)),
         };
+
+        Bullet? Placed(Bullet? label) => label != null && P((Docx.Wml.Own + "signAlign").ToString()) is { } side ? label with { Share = side == "ctr" ? 0.5 : 1 } : label;
     }
 
     /// <summary>
@@ -2159,8 +2211,10 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         }
 
         var font = ParagraphElement(pPr, sources, level, "buFontTx", "buFont");
+        // The bullets of OpenDocument files are neither bold nor italic where the letters are, their numbers are (measured with LibreOffice).
+        var plain = OpenDocument && kind.Name.LocalName == "buChar" && font?.Name.LocalName == "buFont";
         var resolved = font?.Name.LocalName == "buFont" && Colors.Theme.ResolveTypeface(font.Str("typeface") ?? "") is { Length: > 0 } family
-            ? fonts.ResolveTypeface(family, textStyle.Bold, textStyle.Italic)
+            ? fonts.ResolveTypeface(family, textStyle.Bold && !plain, textStyle.Italic && !plain)
             : textStyle.Font;
         var sizeElement = ParagraphElement(pPr, sources, level, "buSzTx", "buSzPct", "buSzPts");
         var size = sizeElement?.Name.LocalName switch
@@ -2172,7 +2226,10 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
 
         var colorElement = ParagraphElement(pPr, sources, level, "buClrTx", "buClr");
         var color = colorElement?.Name.LocalName == "buClr" ? Colors.ResolveChild(colorElement) ?? textStyle.Color : textStyle.Color;
-        var style = new TextStyle(resolved, size, color, Kerning: false) { OpenDocument = OpenDocument, Raster = Raster, Breadth = OpenDocument ? TextStyle.WholeBreadth(size, Raster) : 1 };
+        var style = new TextStyle(resolved, size, color, OpenDocument && textStyle.Bold && !plain, OpenDocument && textStyle.Italic && !plain, Kerning: false)
+        {
+            OpenDocument = OpenDocument, Raster = Raster, Breadth = OpenDocument ? TextStyle.WholeBreadth(size, Raster) : 1,
+        };
         var centered = OpenDocument && kind?.Name.LocalName == "buChar";
         if (wingdings != null && fonts.TryResolveFamily("Wingdings", textStyle.Bold, textStyle.Italic) is { } symbols)
             return new Bullet(wingdings, style with { Font = symbols });
@@ -2255,6 +2312,18 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         static bool IsSymbol(char c) => c is >= '\uF000' and <= '\uF0FF';
     }
 
+    /// <summary>
+    /// The size letters of an OpenDocument file shrink to: their own goes to whole points first, then the shrunk one, by way of hundredths of a
+    /// millimeter. Where that ends in one half, the last digits of these numbers decide, 37 for 37.5 of 60 pt but 28 for 27.5 of 44 pt, which
+    /// is why they are multiplied in this order (measured with LibreOffice 26.8: 73 of 73 such sizes from 10 to 118 pt).
+    /// </summary>
+    static double Shrunk(double size, double scale)
+    {
+        const double more = 2540 / 72.0, less = 72 / 2540.0;
+        var whole = Math.Floor(Math.Round(size * more, MidpointRounding.AwayFromZero) * less + 0.5);
+        return Math.Floor(whole * more * scale * less + 0.5);
+    }
+
     TextStyle Style(XElement? rPr, List<Source> sources, int level, double fontScale, string? text,
         FontSlot slot = FontSlot.Latin, string? script = null, string? symbolFont = null)
     {
@@ -2265,7 +2334,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         // and what its arithmetic makes of a half falls to either side (measured with twenty sizes at every step: 10 pt at 85 % is
         // 9 pt, 30 pt there 25 pt).
         if (fontScale != 1)
-            size = Math.Max(1, Math.Floor(OpenDocument ? size * (2540 / 72.0) * fontScale * (72 / 2540.0) + 0.5 : size * fontScale + 0.5 + 1e-9));
+            size = Math.Max(1, OpenDocument ? Shrunk(size, fontScale) : Math.Floor(size * fontScale + 0.5 + 1e-9));
         size *= runOverride?.Size ?? 1;
         var bold = runOverride?.Bold ?? R("b") is "1" or "true";
         var italic = runOverride?.Italic ?? R("i") is "1" or "true";

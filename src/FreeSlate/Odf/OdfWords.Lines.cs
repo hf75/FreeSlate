@@ -207,8 +207,8 @@ sealed partial class OdfWords
             {
                 double Length(string said) => OdfUnits.Points((string?)line.Attribute(Style(said))) ?? 0;
                 var width = PageOf(page) is var p ? p.Width - p.Left - p.Right : 0;
-                if ((kind == "endnote" && EndnotesApart || sections[0].Columns == null) && Columns(PageLook(page).Child(Style("columns")), width) is var columns && (int?)columns.Attribute(W + "num") is > 1 and var count)
-                    width = columns.Element(W + "col") is { } column ? (double)column.Attribute(W + "w")! / 20 : (width - (double)columns.Attribute(W + "space")! / 20 * (count - 1)) / count;
+                if (kind == "endnote" && EndnotesApart || sections[0].Columns == null)
+                    width = ColumnOf(PageLook(page).Child(Style("columns")), width);
                 var free = width * (1 - Math.Clamp(OdfUnits.Percent((string?)line.Attribute(Style("rel-width"))) ?? 0.25, 0, 1));
                 var (left, right) = (string?)line.Attribute(Style("adjustment")) switch { "center" => (free / 2, free / 2), "right" => (free, 0.0), _ => (0.0, free) };
                 var thick = Length("width");
@@ -816,8 +816,13 @@ sealed partial class OdfWords
                 var part = kind == "footnote" ? Footnotes : Endnotes;
                 var page = words.PageOf(kind == "endnote" && words.EndnotesApart ? words.EndnotePage : words.sections[^1].Master);
                 var inner = new Story(words, new Place { Part = part, Width = page.Width - page.Left - page.Right, Hidden = place.Hidden, Holders = [kind + "()"] });
-                if (note.Element(Text("note-body")) is { } body)
+                var body = note.Element(Text("note-body"));
+                if (body != null)
                     inner.Walk(body);
+                // A note without a paragraph has an empty one in the looks of notes (measured with LibreOffice).
+                var others = !words.byOffice && !words.document.Ours;
+                if (others && inner.Result.Count == 0)
+                    inner.Walk(body = new XElement(Text("note-body"), new XElement(Text("p"))));
                 // The note's number stands before its first letters, in our own files those of the table it begins with; OpenOffice sets it where the
                 // paragraph begins, and the letters at its indent.
                 var first = inner.Result.FirstOrDefault();
@@ -826,7 +831,7 @@ sealed partial class OdfWords
                 else if (first?.Name != W + "p")
                     inner.Result.Insert(0, first = Tiny());
                 made.Add(inner.Result);
-                var before = note.Element(Text("note-body"))?.Elements().FirstOrDefault();
+                var before = body?.Elements().FirstOrDefault();
                 var style = words.styles.Find("paragraph", (string?)before?.Attribute(Text("style-name")), place.Master);
                 if (before?.Name == Text("p") || before?.Name == Text("h"))
                     style = words.Placed(style, before, inner.start);
@@ -840,8 +845,9 @@ sealed partial class OdfWords
                 number.Add(label != null ? Signed(Spelled(label)) : Signed(new XElement(W + (kind + "Ref"))));
                 if ((string?)settings?.Attribute(Style("num-suffix")) is { Length: > 0 } suffix && label == null)
                     number.Add(Signed(Spelled(suffix)));
-                if (!words.byOffice && words.Indents(lines).First < -2 && (string?)note.Element(Text("note-body"))?.Attribute(W + "tab") != "0")
-                    number.Add(Signed(new XElement(W + "tab")));
+                // LibreOffice gives the sign the room of the hanging indent, and has the text right behind it where it takes more (measured).
+                if (!words.byOffice && words.Indents(lines).First < (others ? 0 : -2) && (others ? words.document.Setting("NoGapAfterNoteNumber") != "true" : (string?)note.Element(Text("note-body"))?.Attribute(W + "tab") != "0"))
+                    number.Add(Signed(new XElement(W + "tab", others ? new XAttribute(Docx.Wml.Own + "sign", "1") : null)));
                 if (first.Element(W + "pPr") is { } properties)
                     properties.AddAfterSelf(number);
                 else

@@ -2436,6 +2436,12 @@ static partial class TextEdits
         // What a section is without them (a page upright, numbers going on in decimals, one column, its text at the top,
         // beginning on a new page) is not written.
         void Unset(string name) => properties.Element(w + name)?.Remove();
+        double Of(XElement element, string name) => double.TryParse((string?)element.Attribute(w + name), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var said) ? said : 0;
+        // How wide the section's text is, in twentieths of a point.
+        double Room() => properties.Element(w + "pgSz") is { } page && properties.Element(w + "pgMar") is { } margins
+            ? Of(page, "w") - Of(margins, "left") - Of(margins, "right") - Of(margins, "gutter") : 0;
+        var room = Room();
         if (format.PageWidth != null || format.PageHeight != null || format.Orientation != null)
         {
             var size = Set("pgSz");
@@ -2462,6 +2468,16 @@ static partial class TextEdits
                 if (value is { } points)
                     margins.SetAttributeValue(w + name, Twips(points));
             }
+        }
+        // Columns with widths of their own that fill the text's width fill the new one too, their distances as they were.
+        if (format.Columns == null && format.ColumnWidths == null && Room() is > 0 and var wide && Math.Abs(wide - room) > 0.5
+            && properties.Element(w + "cols") is { } uneven && (string?)uneven.Attribute(w + "equalWidth") is "0" or "false" or "off" && uneven.Elements(w + "col").ToList() is { Count: > 1 } parts)
+        {
+            var between = parts.Take(parts.Count - 1).Sum(c => Of(c, "space"));
+            var texts = parts.Sum(c => Of(c, "w"));
+            if (texts > 0 && wide > between && Math.Abs(texts + between - room) < 20)
+                foreach (var part in parts)
+                    part.SetAttributeValue(w + "w", Twips(Of(part, "w") * (wide - between) / texts / 20));
         }
         if (format.Columns != null || format.ColumnSpace != null || format.ColumnLine != null || format.ColumnWidths != null)
         {

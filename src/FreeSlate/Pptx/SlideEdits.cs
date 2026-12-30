@@ -191,7 +191,7 @@ static class SlideEdits
         {
             var value = Text(cut);
             SetText(cut, value[..(offset - split.Start)]);
-            var rest = NewRun(cut.Element(Ns.A + "rPr"), copy: true);
+            var rest = Half(cut);
             SetText(rest, value[(offset - split.Start)..]);
             cut.AddAfterSelf(rest);
             pieces = Pieces(paragraph);
@@ -456,7 +456,7 @@ static class SlideEdits
             {
                 var value = Text(element);
                 SetText(element, value[..(offset - start)]);
-                var rest = NewRun(element.Element(Ns.A + "rPr"), copy: true);
+                var rest = Half(element);
                 SetText(rest, value[(offset - start)..]);
                 element.AddAfterSelf(rest);
                 return element;
@@ -485,6 +485,14 @@ static class SlideEdits
     /// <summary>A run in a format: the properties of a run, field, break or mark as its a:rPr.</summary>
     static XElement NewRun(XElement? properties, bool copy = false) =>
         new(Ns.A + "r", Properties(properties, Ns.A + "rPr", copy), new XElement(Ns.A + "t"));
+
+    /// <summary>The second half of a run that is cut in two: in its format, and in the same link of an OpenDocument file (see TextRun.Field).</summary>
+    static XElement Half(XElement run)
+    {
+        var half = NewRun(run.Element(Ns.A + "rPr"), copy: true);
+        half.Add(run.Attributes(Docx.Wml.Own + "field"));
+        return half;
+    }
 
     /// <summary>
     /// Properties copied under another name (a:rPr, a:endParaRPr), without what says how PowerPoint last checked or

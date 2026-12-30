@@ -416,8 +416,8 @@ sealed class OdfStyles
             yield return style;
             if (!Linked && !style.Automatic && !style.BuiltIn)
                 yield break;
-            // An automatic style's parent is a named one.
-            style = style.Parent is { } parent && (common.TryGetValue((style.Family, parent), out var next) || common.TryGetValue((style.Family, style.Instead ?? ""), out next)) ? next : style is { Automatic: true, Parent: null, Family: "graphic" or "presentation" } ? Below : null;
+            // An automatic style's parent is a named one; where that is not there, shapes stand on what those stand on that name none.
+            style = common.TryGetValue((style.Family, style.Parent ?? ""), out var next) || common.TryGetValue((style.Family, style.Instead ?? ""), out next) ? next : style is { Automatic: true, Family: "graphic" or "presentation" } ? Below : null;
         }
     }
 
@@ -437,15 +437,18 @@ sealed class OdfStyles
 
     public OdfLook DefaultLook(string family, string kind)
     {
-        var below = family == "paragraph" && kind == "text" ? Usual : OdfLook.Empty;
+        var below = kind != "text" ? OdfLook.Empty : family == "paragraph" ? Usual : family is "graphic" or "presentation" && Below != null ? Drawn : OdfLook.Empty;
         return Default(family) is { } style ? Over(below, style, kind) : below;
     }
 
     /// <summary>
-    /// The style below the automatic one of a shape that names none it is built on: "standard" in the drawings and presentations of
-    /// LibreOffice (measured).
+    /// The style below the automatic one of a shape that names none it is built on, or one that is not there: "standard" in the drawings and
+    /// presentations of LibreOffice (measured).
     /// </summary>
     public OdfStyle? Below { get; set; }
+
+    /// <summary>What the letters of shapes look like in drawings and presentations where neither "standard" nor the default style says it (measured with LibreOffice).</summary>
+    static readonly OdfLook Drawn = OdfLook.Empty.With(new XElement(OdfNs.Style + "text-properties", new XAttribute(OdfNs.Fo + "font-family", "Liberation Serif"), new XAttribute(OdfNs.Fo + "font-size", "24pt")));
 
     /// <summary>What letters look like where not even the default style says it.</summary>
     public OdfLook Usual { get; set; } = OdfLook.Empty;

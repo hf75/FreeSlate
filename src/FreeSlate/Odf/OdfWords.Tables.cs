@@ -111,8 +111,10 @@ sealed partial class OdfWords
             var width = nested || align == "margins" && !words.byOffice || said is not > 1 ? free : said.Value;
             var columns = ColumnsOf(table, place);
             var most = rows.Max(r => r.Row.Elements().Where(c => c.Name.Namespace == OdfNs.Table).Sum(c => Math.Max(1, OdfUnits.Whole((string?)c.Attribute(OdfNs.Table + "number-columns-repeated")) ?? 1)));
-            // Cells beyond the columns the file names are left out as LibreOffice leaves them out (measured).
-            var named = columns.Count > 0 && !words.byOffice && !words.document.Ours;
+            // Cells beyond the columns the file names are left out as LibreOffice leaves them out, which has one where none is named (measured).
+            var named = !words.byOffice && !words.document.Ours;
+            if (named && columns.Count == 0)
+                columns.Add((null, null));
             while (!named && columns.Count < Math.Min(most, 200))
                 columns.Add((null, null));
             var shares = !words.byOffice && !words.document.Ours && columns.Any(c => c.Share != null) ? Shared(columns, width, align != "margins" && look[Style("rel-width")] == null && said is > 1)

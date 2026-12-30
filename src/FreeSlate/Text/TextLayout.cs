@@ -160,6 +160,15 @@ public sealed record TextRun(string Text, TextStyle Style)
 
     /// <summary>Whether all its characters stand for the one character at Source: a field's text, an equation.</summary>
     public bool Atomic { get; init; }
+
+    /// <summary>
+    /// In shapes of OpenDocument files the number of the link or field the run belongs to, the same for all its runs; 0 for text. Lines end before
+    /// and behind such a one but not within it, unless it is longer than a whole line.
+    /// </summary>
+    public int Field { get; init; }
+
+    /// <summary>Whether a line break behind a field of several lines counts for nothing.</summary>
+    public bool Swallowed { get; init; }
 }
 
 /// <summary>Line spacing: a multiple of single spacing (1.0 = 100 %) or an exact height in points.</summary>
@@ -202,6 +211,8 @@ public sealed record Bullet(string Text, TextStyle Style, string? Picture = null
 
     /// <summary>Whether it only takes its room: the label of a list for a paragraph that does not show one (OpenDocument files).</summary>
     public bool Unseen { get; init; }
+    /// <summary>How much of the room between it and the text stands before it: 0 none, 1 all, so that it ends where the text begins.</summary>
+    public double Share { get; init; }
 
     /// <summary>
     /// What follows Text in fonts or sizes of its own: a number in another script draws its punctuation in the text's
@@ -235,11 +246,17 @@ public sealed class ParagraphInput
     public LineSpacing Spacing { get; init; } = LineSpacing.Single;
 
     /// <summary>
-    /// The spacing of its last line where that holds nothing, in the shape of an OpenDocument file: that of an empty paragraph is what the
-    /// paragraph says, not brought closer where the text shrinks; that of the text's first one, and of a line behind the break that ends a
-    /// paragraph, is single unless a height is said (measured with LibreOffice: 706 boxes of two to four sizes, sixteen patterns of lines and seven spacings). Null: as other lines'.
+    /// The spacing of its last line where that holds nothing, all of it or what stands behind its last break, in the shape of an OpenDocument file: what the
+    /// paragraph says, not brought closer where the text shrinks; but single in the text's first paragraph unless a height is said (measured with LibreOffice: 706 boxes
+    /// of two to four sizes, sixteen patterns of lines and seven spacings, and shares of 60 to 200 %). Null: as other lines'.
     /// </summary>
     public LineSpacing? Bare { get; init; }
+
+    /// <summary>
+    /// The letters of its list's sign where the paragraph of an OpenDocument file's shape is empty, else null: its line is as high as they are at
+    /// least, whether the sign is shown or not (measured with LibreOffice).
+    /// </summary>
+    public TextStyle? Sign { get; init; }
     public ParagraphSpace SpaceBefore { get; init; } = ParagraphSpace.None;
     public ParagraphSpace SpaceAfter { get; init; } = ParagraphSpace.None;
     public Bullet? Bullet { get; init; }
@@ -593,6 +610,9 @@ public static class TextLayout
     {
         public int Start { get; } = start;
         public int End { get; } = end;
+
+        /// <summary>Whether it is a link or field of an OpenDocument file's shape (see TextRun.Field).</summary>
+        public bool IsField { get; set; }
         public double Width { get; set; }
         public double TrailingWidth { get; set; }
         public bool IsBreak { get; set; }
@@ -615,10 +635,12 @@ public static class TextLayout
         var chars = new System.Text.StringBuilder();
         var styles = new List<TextStyle>();
         var sources = new List<int>();
+        var fields = paragraph.Runs.Exists(r => r.Field > 0) ? new List<int>() : null;
         foreach (var run in paragraph.Runs)
         {
             var text = run.Style.AllCaps ? run.Text.ToUpperInvariant() : run.Text;
             chars.Append(text);
+            fields?.AddRange(Enumerable.Repeat(run.Swallowed ? -1 : run.Field, text.Length));
             styles.AddRange(Enumerable.Repeat(run.Style, text.Length));
             for (var i = 0; i < text.Length; i++)
                 sources.Add(run.Source < 0 ? -1 : run.Atomic ? run.Source : run.Source + i);
@@ -628,6 +650,11 @@ public static class TextLayout
         var breaks = LineBreaker.Opportunities(all, paragraph.Kinsoku);
         if (paragraph.EndStyle.OpenDocument)
             LineBreaker.OpenDocument(all, breaks);
+        for (var i = 0; i < (fields?.Count ?? 0) - 1; i++)
+        {
+            if (fields![i] > 0 || fields[i + 1] > 0)
+                breaks[i] = fields[i] != fields[i + 1];
+        }
         // Bidi levels of the paragraph (catalog: text.rtl); neutrals the rules leave open follow their run's language.
         var levels = Bidi.Levels(all, paragraph.RightToLeft, i => i < styles.Count ? styles[i].RightToLeft : null);
 
@@ -650,6 +677,11 @@ public static class TextLayout
         }
         foreach (var s in segments.Where(s => !s.IsBreak && !s.IsTab))
         {
+            if (fields != null && fields[s.Start] > 0)
+            {
+                (s.IsField, s.Width) = (true, Measure(all, styles, s.Start, s.End));
+                continue;
+            }
             s.Width = Measure(all, styles, s.Start, s.End) + KerningAcross(all, styles, s.End);
             var trailing = s.End;
             while (trailing > s.Start && all[trailing - 1] == ' ') trailing--;
@@ -683,12 +715,15 @@ public static class TextLayout
         // (measured with LibreOffice, spaces that end a paragraph alike).
         double Apart(int start, int end) => paragraph.EndStyle.OpenDocument && end > start && end <= styles.Count ? Math.Max(0, styles[end - 1].LetterSpacing) : 0;
 
-        void Finish(bool lastOfParagraph, int lineBreak = -1)
+        // Whether the line is one of a field that goes on in the next: it is no higher than its letters stand above their baseline then.
+        var goesOn = false;
+
+        void Finish(bool lastOfParagraph, int lineBreak = -1, bool beforeField = false)
         {
             var apart = lineBreak < 0 && current.Count > 0 ? Apart(current[^1].Start, current[^1].End) : 0;
             var blank = apart > 0 && x - lastContentEnd > 0.001;
             var line = BuildLine(paragraph, all, styles, levels, current, lineStart, lastContentEnd - (blank ? 0 : apart), width, first, lastOfParagraph, bulletWidth, lineTabs,
-                paragraph.EndStyle.OpenDocument ? Math.Max(0, x - lastContentEnd - (blank && lastOfParagraph ? apart : 0)) : 0, lastOfParagraph || lineBreak >= 0);
+                paragraph.EndStyle.OpenDocument ? Math.Max(0, x - lastContentEnd - (blank && lastOfParagraph ? apart : 0)) : 0, lastOfParagraph || lineBreak >= 0 || beforeField, paragraph.EndStyle.OpenDocument && lineBreak >= 0, goesOn);
             line.ParagraphText = all;
             line.Sources = offsets;
             line.Last = lastOfParagraph;
@@ -701,12 +736,16 @@ public static class TextLayout
             x = lineStart = lastContentEnd = marginLeft;
         }
 
-        // A tab from the position it stands at to its stop.
+        // A tab from the position it stands at to its stop. In an OpenDocument file's shape it reaches no further than the line, and one that ends
+        // a line counts for where that stands.
         void Tab(Segment tab)
         {
             var from = x;
-            x = TabStop(paragraph, all, styles, tab.End, x);
+            // LibreOffice lets no stop lie further from the shape's edge than the line is long, whatever its indent (measured: 1120 paragraphs).
+            x = TabStop(paragraph, all, styles, tab.End, x, wrap ? limit - lineStart : double.PositiveInfinity);
             lineTabs.Add((tab.Start, from, x));
+            if (paragraph.EndStyle.OpenDocument)
+                lastContentEnd = x;
         }
 
         // A word longer than the room left, broken between characters. Its trailing spaces hang at the end of its last
@@ -739,9 +778,69 @@ public static class TextLayout
 
         // The tabs since the line's last word: a tab binds to the word after it.
         var tabs = new List<Segment>();
+
+        // In an OpenDocument file's shape tabs stay on their line, and what has no room behind them begins the next one (measured with LibreOffice:
+        // 549 paragraphs with stops of all kinds before, at and beyond the end of the line).
+        void EndBehindTabs()
+        {
+            if (current.Count == 0)
+                current.Add((tabs[0].Start, tabs[0].Start, x));
+            Finish(false);
+            tabs.Clear();
+        }
+
+        // A field longer than a line breaks at any letter; its lines stand as far below each other as their letters reach above the baseline, begin
+        // all where the whole of it would begin if it stood in one line, and what follows begins a new line (measured with LibreOffice: 476
+        // paragraphs with fields of one to three lines and text around them).
+        void Divide(Segment field)
+        {
+            var (from, at) = (x, field.Start);
+            while (at < field.End)
+            {
+                var end = at + 1;
+                while (end < field.End && from + Measure(all, styles, at, end + 1) <= limit + 0.01)
+                    end++;
+                current.Add((at, end, from));
+                (lineStart, lastContentEnd, x) = (from, from + field.Width, from + field.Width);
+                goesOn = end < field.End;
+                if (goesOn)
+                    Finish(false);
+                at = end;
+            }
+        }
+
+        // Whether the last line is that of a field of several lines.
+        var divided = false;
         foreach (var segment in segments)
         {
             endsWithBreak = false;
+            if (divided)
+            {
+                divided = false;
+                Finish(false);
+                if (segment.IsBreak && fields![segment.Start] < 0)
+                    continue;
+            }
+            if (segment.IsField)
+            {
+                if (wrap && x + segment.Width > limit + 0.01)
+                {
+                    if (tabs.Count > 0)
+                        EndBehindTabs();
+                    else if (current.Count > 0)
+                        Finish(false, beforeField: true);
+                }
+                tabs.Clear();
+                if (wrap && x + segment.Width > limit + 0.01 && segment.End - segment.Start > 1)
+                {
+                    Divide(segment);
+                    divided = true;
+                    continue;
+                }
+                current.Add((segment.Start, segment.End, x));
+                x = lastContentEnd = x + segment.Width;
+                continue;
+            }
             if (segment.IsBreak)
             {
                 current.Add((segment.Start, segment.Start, x));   // keeps the break's style for empty lines
@@ -752,6 +851,13 @@ public static class TextLayout
             }
             if (segment.IsTab)
             {
+                if (wrap && paragraph.EndStyle.OpenDocument && x >= limit - 0.01)
+                {
+                    if (tabs.Count > 0)
+                        EndBehindTabs();
+                    else if (current.Count > 0)
+                        Finish(false);
+                }
                 tabs.Add(segment);
                 Tab(segment);
                 continue;
@@ -776,6 +882,8 @@ public static class TextLayout
             // what fits of the word after its stop, possibly nothing (measured with stops near the end of a 385 pt
             // line: "Text⇥after" puts the tab on a line of its own and "after" on the next, a stop 35 pt earlier
             // keeps "afte" after it; a stop past the line's end leaves the tab alone).
+            if (wrap && tabs.Count > 0 && paragraph.EndStyle.OpenDocument && x + needed + ahead - hanging > limit + 0.01)
+                EndBehindTabs();
             if (wrap && tabs.Count > 0 && x + needed - hanging > limit + 0.01)
             {
                 if (current.Count > 0)
@@ -823,10 +931,15 @@ public static class TextLayout
     /// How wide the spaces at its end are in a shape of an OpenDocument file: where they end a paragraph or stand before a break they count
     /// in right aligned lines and for the width of the block, but not in the middle (measured with LibreOffice).
     /// </param>
-    /// <param name="ended">Whether the paragraph ends or breaks behind it.</param>
+    /// <param name="ended">Whether the paragraph ends or breaks behind it, or a field without room there begins the next line.</param>
+    /// <param name="broken">
+    /// Whether a line break ends it in a shape of an OpenDocument file: the spaces before the break belong to what is centered then, as those at a
+    /// paragraph's end do not, and take their share of what a justified line is spread by (measured with LibreOffice).
+    /// </param>
+    /// <param name="goesOn">Whether a field goes on in the next line, which stands as far below as this one's letters reach above its baseline.</param>
     static LaidOutLine BuildLine(ParagraphInput paragraph, string all, List<TextStyle> styles, byte[] levels,
         List<(int Start, int End, double X)> pieces, double lineStart, double contentEnd, double width,
-        bool first, bool last, double bulletWidth, List<(int Index, double From, double To)> tabs, double trailing, bool ended)
+        bool first, bool last, double bulletWidth, List<(int Index, double From, double To)> tabs, double trailing, bool ended, bool broken, bool goesOn)
     {
         // Vertical metrics (see LineMetrics). The line break ending it sizes the line only when it is otherwise empty
         // (measured: a 60 pt break after 20 pt text leaves the line 24 pt high, a 60 pt break alone makes it 72 pt),
@@ -834,15 +947,22 @@ public static class TextLayout
         // n828390_2, "Linux" at 20 pt ended by a 24 pt run of a newline); an empty last line takes the paragraph mark's.
         var characters = pieces.Where(p => p.End > p.Start).SelectMany(p => Enumerable.Range(p.Start, p.End - p.Start))
             .Where(i => i < styles.Count).ToList();
+        // On the slides and in the drawings of OpenDocument the letters of a tab count as others do (measured with LibreOffice).
+        if (paragraph.EndStyle.OpenDocument && tabs.Count > 0)
+            characters = [.. characters.Concat(tabs.Select(t => t.Index)).Where(i => i < styles.Count).Distinct().Order()];
         var lineStyles = characters.Select(i => styles[i]).Distinct().ToList();
         double ascent, descent, singleAscent, singleDescent;
         TextStyle? blank = null;
         if (lineStyles.Count == 0)
         {
-            lineStyles = pieces.Count > 0 && pieces[0].Start < styles.Count ? [styles[pieces[0].Start]] : [paragraph.EndStyle];
+            // The empty line behind a last break has the letters of the break there, not those of the paragraph's end.
+            lineStyles = pieces.Count > 0 && pieces[0].Start < styles.Count ? [styles[pieces[0].Start]]
+                : paragraph.EndStyle.OpenDocument && last && !first && styles.Count > 0 && styles.Count == all.Length && all[^1] == '\n' ? [styles[^1]] : [paragraph.EndStyle];
             blank = lineStyles[0];
             (ascent, descent) = Metrics(blank, last && paragraph.Bare is { } bare ? bare : paragraph.Spacing);
             (singleAscent, singleDescent) = Metrics(blank, LineSpacing.Single);
+            if (all.Length == 0 && paragraph.Sign is { } sign && Single(sign) is var (up, down))
+                ascent = Math.Max(ascent, up + down - descent);
         }
         else
         {
@@ -855,6 +975,8 @@ public static class TextLayout
             (ascent, descent) = LineMetrics(lineStyles, ending, paragraph.Spacing);
             (singleAscent, singleDescent) = LineMetrics(lineStyles, ending, LineSpacing.Single);
         }
+        if (goesOn)
+            (descent, singleDescent) = (0, 0);
         // An equation in the line makes room for itself.
         foreach (var style in lineStyles)
         {
@@ -876,7 +998,7 @@ public static class TextLayout
         var available = width - paragraph.MarginRight - lineStart;
         var offset = paragraph.Align switch
         {
-            "ctr" => (available - lineWidth) / 2,
+            "ctr" => (available - lineWidth - (broken ? trailing : 0)) / 2,
             "r" => available - lineWidth - (ended ? trailing : 0),
             _ => 0,
         };
@@ -884,8 +1006,9 @@ public static class TextLayout
         // Justified lines (not the last one of a paragraph) spread the free space over the spaces.
         var spaceExtra = 0.0;
         var justify = (paragraph.Align is "just" or "justLow" && !last) || paragraph.Align is "dist" or "thaiDist";
-        if (justify && available > lineWidth && CountInnerSpaces(all, pieces) is var spaces and > 0)
-            spaceExtra = (available - lineWidth) / spaces;
+        var filled = lineWidth + (broken ? trailing : 0);
+        if (justify && available > filled && CountInnerSpaces(all, pieces, broken) is var spaces and > 0)
+            spaceExtra = (available - filled) / spaces;
 
         var line = new LaidOutLine
         {
@@ -897,7 +1020,7 @@ public static class TextLayout
             Spread = spaceExtra > 0,
         };
         if (first && paragraph.Bullet is { Unseen: false } bullet)
-            line.Runs.AddRange(BulletRuns(bullet, BulletAt(paragraph) + offset, bulletWidth, false, BulletLift(bullet, paragraph.Spacing, singleAscent, singleDescent)));
+            line.Runs.AddRange(BulletRuns(bullet, BulletAt(paragraph) + BulletShift(paragraph, bullet, bulletWidth) + offset, bulletWidth, false, BulletLift(bullet, paragraph.Spacing, singleAscent, singleDescent)));
 
         var shift = 0.0;
         foreach (var (start, end, x) in pieces)
@@ -994,7 +1117,7 @@ public static class TextLayout
         };
         if (first && paragraph.Bullet is { Unseen: false } bullet)
         {
-            var bulletAt = BulletAt(paragraph);
+            var bulletAt = BulletAt(paragraph) + BulletShift(paragraph, bullet, bulletWidth);
             var bulletX = paragraph.RightToLeft ? width - bulletAt - bulletWidth : bulletAt + (x - lineStart);
             line.Runs.AddRange(BulletRuns(bullet, bulletX, bulletWidth, paragraph.RightToLeft, BulletLift(bullet, paragraph.Spacing, singleAscent, singleDescent)));
         }
@@ -1137,6 +1260,9 @@ public static class TextLayout
         }
     }
 
+    /// <summary>How wide the widest line is without the spaces at its end; 0 where that is not known of every line.</summary>
+    public static double Widest(LaidOutText layout) => layout.Lines.Count == 0 || layout.Lines.Exists(l => l.Extent == null) ? 0 : layout.Lines.Max(l => l.Extent ?? 0);
+
     /// <summary>
     /// The smallest box around the text of an OpenDocument file's shape placed across the text area, the paragraphs keeping their alignment
     /// within it (draw:textarea-horizontal-align, measured with LibreOffice: custom shapes, rectangles and frames with and without lines that
@@ -1197,11 +1323,23 @@ public static class TextLayout
     /// </summary>
     static double BulletAt(ParagraphInput paragraph) => paragraph.Begins?.Label ?? EffectiveMargin(paragraph) + Math.Min(0, paragraph.Indent);
 
-    static int CountInnerSpaces(string all, List<(int Start, int End, double X)> pieces)
+    /// <summary>How far behind that place a sign stands that is centered in its room or ends with it (Bullet.Share).</summary>
+    static double BulletShift(ParagraphInput paragraph, Bullet bullet, double width) =>
+        bullet.Share * Math.Max(0, (paragraph.Begins is { } begins ? begins.Words - begins.Label : -paragraph.Indent) - width);
+
+    /// <param name="trailing">Whether those at its end count too, which stand behind the last piece.</param>
+    static int CountInnerSpaces(string all, List<(int Start, int End, double X)> pieces, bool trailing = false)
     {
         if (pieces.Count == 0) return 0;
         var text = string.Concat(pieces.Select(p => all[p.Start..p.End])).TrimEnd(' ');
-        return text.Count(c => c == ' ');
+        var behind = 0;
+        if (trailing)
+        {
+            var visible = pieces.FindLast(p => all.AsSpan(p.Start, p.End - p.Start).ContainsAnyExcept(' '));
+            for (var at = visible.Start + all[visible.Start..visible.End].TrimEnd(' ').Length; at < all.Length && all[at] == ' '; at++)
+                behind++;
+        }
+        return text.Count(c => c == ' ') + behind;
     }
 
     /// <summary>Width in points of all[start..end], measured run by run.</summary>
@@ -1212,17 +1350,19 @@ public static class TextLayout
     /// (multiples of defTabSz from the text area's left edge; measured with generated/text-tabs). A hanging first line
     /// stops at the paragraph's margin first.
     /// </summary>
-    static double TabStop(ParagraphInput paragraph, string all, List<TextStyle> styles, int after, double x)
+    /// <param name="limit">Where the line ends: in an OpenDocument file's shape a stop beyond it is one at its end.</param>
+    static double TabStop(ParagraphInput paragraph, string all, List<TextStyle> styles, int after, double x, double limit)
     {
         // A hanging first line has a stop at the paragraph's margin (measured: marL 60 pt, indent -40 pt).
         var margin = EffectiveMargin(paragraph);
         var open = paragraph.EndStyle.OpenDocument;
         if (paragraph.Indent < 0 && x < margin - 1e-6 && !open)
             return margin;
-        foreach (var (position, align) in paragraph.TabStops)
+        foreach (var (said, align) in paragraph.TabStops)
         {
-            if (position <= x + 1e-6)
+            if (said <= x + 1e-6)
                 continue;
+            var position = open ? Math.Max(x, Math.Min(said, limit)) : said;
             if (align == "l")
                 return position;
             // The text the stop aligns: up to the next tab or line break.
@@ -1243,7 +1383,7 @@ public static class TextLayout
             return (Math.Floor(x / tab + 1e-9) + 1) * tab;
         // Left of the margin the next but one is taken (measured with LibreOffice: a margin of 4 cm and first lines 1 to 3.9 cm left of it).
         var from = paragraph.StopsFrom ?? paragraph.MarginLeft;
-        return from + (Math.Truncate((x - from) / tab + 1e-9) + 1) * tab;
+        return Math.Max(x, Math.Min(limit, from + (Math.Truncate((x - from) / tab + 1e-9) + 1) * tab));
     }
 
     /// <summary>

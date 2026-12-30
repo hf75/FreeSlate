@@ -51,6 +51,15 @@ sealed class OdfDocument
     /// </summary>
     public bool GroundsEndAtMargins(bool pictured) => release is { Open: var open } known && (open || known.Before(6, 3) || pictured && known.Before(7, 0));
 
+    /// <summary>
+    /// Whether the words of a custom shape break at its sides where no style says anything of it: only where the file has a default style of shapes, and not in files of OpenOffice and LibreOffice
+    /// before their versions 3.4; but always in drawings and slides without the common style "standard" (measured with files that name 28 programs, with eighteen sorts of common styles).
+    /// </summary>
+    public bool ShapesBreakLines => breaks ??= Kind is OdfKind.Drawing or OdfKind.Presentation && Styles.Find("graphic", "standard") == null
+        || Styles.Default("graphic") != null && !(release is { } known && known.Before(3, 4));
+
+    bool? breaks;
+
     /// <summary>A version of OpenOffice or of LibreOffice.</summary>
     readonly record struct Release(bool Open, int Major, int Minor)
     {
@@ -77,7 +86,7 @@ sealed class OdfDocument
                 var build = number.IndexOf("$Build-", StringComparison.Ordinal) is > 0 and var at ? Number(number[(at + 7)..]) : null;
                 return Number(number) switch
                 {
-                    >= 640 and <= 645 => new Release(true, 1, 0), 680 => new Release(true, 2, 0), 300 when build is <= 9379 => new Release(true, 3, 0), 310 or 320 or 330 or 340 => new Release(true, 3, 1),
+                    >= 640 and <= 645 => new Release(true, 1, 0), 680 => new Release(true, 2, 0), 300 when build is <= 9379 => new Release(true, 3, 0), 310 or 320 or 330 => new Release(true, 3, 1), 340 => new Release(true, 3, 4),
                     >= 400 and < 410 => new Release(true, 4, 0), >= 410 and < 640 => new Release(true, 4, 1), _ => null,
                 };
             }
@@ -125,7 +134,8 @@ sealed class OdfDocument
     /// Whether a program of the time before OpenOffice.org 3 wrote it, whose files LibreOffice knows by their build and reads a little
     /// otherwise (measured).
     /// </summary>
-    public bool Elder => elder ??= Generator.IndexOf("_project/680m", StringComparison.Ordinal) is >= 0 and var at && Generator.IndexOf("$Build-", at, StringComparison.Ordinal) > 0;
+    public bool Elder => elder ??= Generator.IndexOf("_project/680m", StringComparison.Ordinal) is >= 0 and var at && Generator.IndexOf("$Build-", at, StringComparison.Ordinal) > 0
+        || Generator.StartsWith("NeoOffice/2", StringComparison.Ordinal);
 
     bool? elder;
 
