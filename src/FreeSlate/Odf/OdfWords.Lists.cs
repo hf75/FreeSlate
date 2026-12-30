@@ -309,10 +309,15 @@ sealed partial class OdfWords
     string PictureBullet(string relation, ListLevel level)
     {
         var id = pictureBullets.Count.ToString(CultureInfo.InvariantCulture);
-        var width = OdfUnits.Points((string?)level.Element.Element(Style("list-level-properties"))?.Attribute(Fo("width"))) ?? level.Height ?? 12;
+        var said = level.Element.Element(Style("list-level-properties"));
+        var width = OdfUnits.Points((string?)said?.Attribute(Fo("width"))) ?? level.Height ?? 12;
+        // Where the picture stands: in the middle of its line where nothing is said (measured with LibreOffice).
+        var (at, of) = ((string?)said?.Attribute(Style("vertical-pos")), (string?)said?.Attribute(Style("vertical-rel")));
+        var side = at is "top" ? "Top" : at is "bottom" ? "Bottom" : "Middle";
+        var stands = of == "char" && at != null ? side.ToLowerInvariant() : of == "baseline" && at != null ? "base" + side : "line" + side;
         pictureBullets.Add(new XElement(W + "numPicBullet", new XAttribute(W + "numPicBulletId", id), new XElement(W + "pict",
             new XElement(Vml.V + "shape", new XAttribute("id", "_x0000_i" + (1025 + pictureBullets.Count).ToString(CultureInfo.InvariantCulture)), new XAttribute("style", $"width:{OdfUnits.PointText(width)};height:{OdfUnits.PointText(level.Height ?? 12)}"),
-                new XAttribute(Vml.O + "bullet", "t"), new XElement(Vml.V + "imagedata", new XAttribute(R + "id", relation), new XAttribute(Vml.O + "title", ""))))));
+                new XAttribute(Vml.O + "bullet", "t"), byOffice || document.Ours ? null : new XAttribute(Docx.Wml.Own + "at", stands), new XElement(Vml.V + "imagedata", new XAttribute(R + "id", relation), new XAttribute(Vml.O + "title", ""))))));
         return id;
     }
 

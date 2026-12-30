@@ -449,6 +449,9 @@ sealed partial class OdfWords
         "textboxTightWrap", "outlineLvl", "divId", "cnfStyle", "rPr", "sectPr", "pPrChange",
     ];
 
+    /// <summary>Whether tab stops hold past the margins, but for those of the text's sections.</summary>
+    bool PastMargin => !byOffice && !document.Ours && document.Setting("TabOverMargin") == "true";
+
     /// <summary>Whether tab stops count from the paragraph's indent, as OpenOffice has them, rather than from the edge of the text.</summary>
     readonly bool tabsFromIndent;
 

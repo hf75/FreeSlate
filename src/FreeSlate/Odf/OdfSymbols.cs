@@ -36,6 +36,7 @@ static class OdfSymbols
         {
             '\uE00A' => '■',
             '\uE00C' => '◆',
+            '\uF095' when font?.StartsWith("StarBats", StringComparison.OrdinalIgnoreCase) == true => '•',
             var other => other,
         };
         return (sign.ToString(), sign is >= '\uE000' and <= '\uEFFF' ? null : "");

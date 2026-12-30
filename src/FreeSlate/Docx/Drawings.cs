@@ -51,9 +51,10 @@ public sealed record DrawingInline(XElement Drawing, string Part, RunFormat Form
 
     /// <summary>
     /// What of the letters in its line an OpenDocument text lets the drawing stand at: "top", "middle" or "bottom"; null for one that
-    /// stands on the baseline or by its distance from it.
+    /// stands on the baseline or by its distance from it. Pictures that are signs of lists stand at their letters so, in their line ("lineTop",
+    /// "lineMiddle", "lineBottom") or at the baseline ("baseTop", "baseMiddle", "baseBottom").
     /// </summary>
-    public string? At => (string?)Xml?.Attribute(Wml.Own + "at");
+    public string? At => (string?)(Xml ?? Drawing).Attribute(Wml.Own + "at");
 }
 
 /// <summary>A floating drawing anchored at its run (w:drawing/wp:anchor, catalog: drawing.anchor); it takes no room in the line.</summary>

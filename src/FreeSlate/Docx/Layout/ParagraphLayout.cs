@@ -1608,8 +1608,8 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                     var open = context.Profile.OpenDocument;
                     // OpenDocument texts say what a stop past the indent does (measured with LibreOffice: 45 paragraphs of left, right,
                     // centered and decimal stops from 15 to 20 cm in lines of 15 and 17 cm, and 51 of one to four tabs, with and without the
-                    // three settings). As a rule nothing goes past the indent.
-                    if (open && !extended && stop != null && !positional.ContainsKey(i) && segments.Count <= 1 && Math.Abs(limit - ownLimit) < 0.01
+                    // three settings). As a rule nothing goes past the indent, and in a section never.
+                    if (open && !extended && format.Bounded != true && stop != null && !positional.ContainsKey(i) && segments.Count <= 1 && Math.Abs(limit - ownLimit) < 0.01
                         && (context.Profile.TabStopsPastEdge || context.Profile.TabStopsReachEdge && stop.Align != "decimal"))
                     {
                         var (edge, reached) = (Math.Max(width, ownLimit), AlignedEnd(stop, text, i, advances));
@@ -2553,11 +2553,15 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         var labelLength = 0;
         if (paragraph.Label is { } label)
         {
+            var letters = label.Format;
             if (PictureBullet(label) is { } picture)
             {
+                // The letters of a label with a picture are as large as that for Word's sake; where the picture stands by itself they are the paragraph's.
+                if (picture.At != null)
+                    letters = paragraph.MarkFormat;
                 objects[text.Length] = picture;
                 text.Append('\uFFFC');
-                list.Add(styles.Style(label.Format, WordSlot.Ascii));
+                list.Add(styles.Style(letters, WordSlot.Ascii));
                 sources.Add(-1);
             }
             else
@@ -2566,11 +2570,11 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             if (label.Suffix == "tab")
             {
                 text.Append('\t');
-                list.Add(styles.Style(label.Format, WordSlot.Ascii));
+                list.Add(styles.Style(letters, WordSlot.Ascii));
                 sources.Add(-1);
             }
             else if (label.Suffix == "space")
-                AddText(" ", label.Format, number: true);
+                AddText(" ", letters, number: true);
         }
         // In a table cell a decimal tab stop aligns a paragraph without tabs at its decimal point, as if a tab began it
         // (docx/external/libreoffice/extras-odfexport/table_number_format_3: numbers at a stop of 1884 twips without tab
@@ -2774,7 +2778,8 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     /// A picture bullet (w:lvlPicBulletId, catalog: numbering.pictureBullets) as an inline picture: about 2 pt less high
     /// than the number's font size (0.996 × size − 1.97 pt), as wide as its aspect ratio makes it, standing on the
     /// baseline where the number would (measured with docx/local/picture-bullets2: 8 to 48 pt make 6 to 45.85 pt
-    /// pictures); null without one.
+    /// pictures); null without one. One of an OpenDocument text is as large as its shape says and stands where that says (see
+    /// <see cref="DrawingInline.At"/>), with half a point around it (measured with LibreOffice).
     /// </summary>
     DrawingInline? PictureBullet(ListLabel label)
     {
@@ -2788,24 +2793,27 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         if (embed == null && !picture.Descendants(v + "shape").Any())
             return null;
         // The picture's aspect ratio from its VML style or its extent.
-        var aspect = 1.0;
+        var (aspect, height) = (1.0, 0.0);
+        var stands = (string?)picture.Descendants(v + "shape").FirstOrDefault()?.Attribute(Wml.Own + "at");
         if (picture.Descendants(v + "shape").FirstOrDefault()?.Attribute("style")?.Value is { } style
             && Vml.StyleLength(style, "width") is { } sw && Vml.StyleLength(style, "height") is { } sh && sh > 0)
-            aspect = sw / sh;
+            (aspect, height) = (sw / sh, stands != null ? sh : 0);
         else if (picture.Descendants(Drawings.Wp + "extent").FirstOrDefault() is { } extent
             && double.TryParse((string?)extent.Attribute("cx"), System.Globalization.CultureInfo.InvariantCulture, out var cx)
             && double.TryParse((string?)extent.Attribute("cy"), System.Globalization.CultureInfo.InvariantCulture, out var cy) && cy > 0)
             aspect = cx / cy;
-        var height = Math.Max(1, 0.996 * styles.Style(label.Format, WordSlot.Ascii).Size - 1.97);
+        if (height <= 0)
+            height = Math.Max(1, 0.996 * styles.Style(label.Format, WordSlot.Ascii).Size - 1.97);
         var (w, h) = ((long)Math.Round(height * aspect * 12700), (long)Math.Round(height * 12700));
+        XObject[] around = stands == null ? [] : [new XAttribute(Wml.Own + "at", stands), new XElement(Drawings.Wp + "effectExtent", ((string[])["l", "t", "r", "b"]).Select(side => new XAttribute(side, 6350)))];
         var a = FreeSlate.Ns.A;
         XNamespace pic = "http://schemas.openxmlformats.org/drawingml/2006/picture";
         if (embed == null)
             return new DrawingInline(new XElement(Drawings.Wp + "inline",
                 new XElement(Drawings.Wp + "extent", new XAttribute("cx", w), new XAttribute("cy", h)),
                 new XElement(Drawings.Wp + "docPr", new XAttribute("id", 0), new XAttribute("name", "Picture bullet"))), part, label.Format);
-        var drawing = new XElement(Drawings.Wp + "inline",
-            new XElement(Drawings.Wp + "extent", new XAttribute("cx", w), new XAttribute("cy", h)),
+        var drawing = new XElement(Drawings.Wp + "inline", around.OfType<XAttribute>(),
+            new XElement(Drawings.Wp + "extent", new XAttribute("cx", w), new XAttribute("cy", h)), around.OfType<XElement>(),
             new XElement(Drawings.Wp + "docPr", new XAttribute("id", 0), new XAttribute("name", "Picture bullet")),
             new XElement(a + "graphic", new XElement(a + "graphicData", new XAttribute("uri", pic.NamespaceName),
                 new XElement(pic + "pic",
@@ -3039,6 +3047,8 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             var start = (label ? "left" : t.Align) switch
             {
                 "center" or "right" or "end" or "decimal" when t.Position > limit + 0.005 => limit - width,
+                // Measured with LibreOffice: left, right and centered stops past the edges of sections with one and two columns.
+                _ when !label && format.Bounded == true && t.Position > limit + 0.005 => limit - width,
                 "center" => Math.Min(t.Position - width / 2, limit - width),
                 "right" or "end" => t.Position - width,
                 "decimal" => Math.Min(DecimalStart(text, tab + 1, end, advances, t.Position, width, t.Symbol, context.DecimalSymbol), limit - width),
@@ -3446,10 +3456,16 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             foreach (var piece in line.Pieces.Where(p => p.Drawing?.At != null))
             {
                 var height = piece.Drawing!.Box.Height;
+                // Signs of lists in the line stand at its top where they are higher than the letters, wherever they stand else (measured).
                 piece.Lift = piece.Drawing.At switch
                 {
                     "top" => lettersAbove - height,
-                    "middle" => (lettersAbove - lettersBelow - height) / 2,
+                    ['l', ..] when height > lettersAbove + lettersBelow => lettersAbove - height,
+                    "lineTop" => lettersAbove - height,
+                    "middle" or "lineMiddle" => (lettersAbove - lettersBelow - height) / 2,
+                    "baseTop" => -height,
+                    "baseMiddle" => -height / 2,
+                    "baseBottom" => -0.5,
                     _ => -lettersBelow,
                 };
                 (above, below) = (Math.Max(above, height + piece.Lift), Math.Max(below, -piece.Lift));

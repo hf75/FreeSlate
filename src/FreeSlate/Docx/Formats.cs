@@ -715,6 +715,12 @@ public sealed class ParagraphFormat
     /// <summary>Whether the lines stand on the lines the page keeps for them (style:register-true; see <see cref="Wml.Own"/>).</summary>
     public bool? Register;
 
+    /// <summary>
+    /// Whether the paragraph stands in a section of an OpenDocument text whose tab stops hold past the margin: there they do not, what follows a
+    /// tab to one ending at the section's edge (see <see cref="Wml.Own"/>).
+    /// </summary>
+    public bool? Bounded;
+
     /// <summary>The number the paragraph's first line has where lines are numbered, instead of going on (fs:from; 0 for going on).</summary>
     public int? LineNumber;
 
@@ -760,6 +766,7 @@ public sealed class ParagraphFormat
         {
             Leading = pPr.OwnNumber("leading") is { } leading ? leading / 20 : Leading;
             Register = (string?)pPr.Attribute(Wml.Own + "register") is { } register ? register == "1" : Register;
+            Bounded = (string?)pPr.Attribute(Wml.Own + "bounded") is { } bounded ? bounded == "1" : Bounded;
             HyphenKeep = (string?)pPr.Attribute(Wml.Own + "hyphenKeep") ?? HyphenKeep;
             Elasticity = (string?)pPr.Attribute(Wml.Own + "elasticity") is { } elastic ? FreeSlate.Docx.Elasticity.Read(elastic) : Elasticity;
             Hyphens = (string?)pPr.Attribute(Wml.Own + "hyphens") is { } broken ? HyphenRules.Read(broken) : Hyphens;
@@ -932,6 +939,7 @@ public sealed class ParagraphFormat
         Hyphens = top.Hyphens ?? Hyphens;
         HyphenKeep = top.HyphenKeep ?? HyphenKeep;
         Register = top.Register ?? Register;
+        Bounded = top.Bounded ?? Bounded;
         LineNumber = top.LineNumber ?? LineNumber;
         ContextualSpacing = top.ContextualSpacing ?? ContextualSpacing;
         KeepNext = top.KeepNext ?? KeepNext;

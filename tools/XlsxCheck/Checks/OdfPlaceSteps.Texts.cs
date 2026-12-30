@@ -127,6 +127,11 @@ public sealed partial class OdfPlaceSteps
         var past = Para("P1", "fo:margin-right=\"12cm\"", within: TabStops(Stop("8cm"))) + Para("P2", "fo:margin-right=\"12cm\"", within: TabStops(Stop("8cm", "right")));
         foreach (var settings in new[] { "", "TabOverflow=false", "TabOverMargin=true", "TabOverSpacing=true" })
             Stand("stops past the indent on the right, " + (settings.Length > 0 ? settings : "as today"), "aa, bb, cc, dd, ee", Text(P("aa" + Tab + "bb", "P1") + P("cc" + Tab + "dd", "P2") + P("ee"), past, settings: settings));
+        const string sections = "<style:style style:name=\"One\" style:family=\"section\"><style:section-properties fo:margin-right=\"5cm\"/></style:style>"
+            + "<style:style style:name=\"Two\" style:family=\"section\"><style:section-properties><style:columns fo:column-count=\"2\" fo:column-gap=\"1cm\"/></style:section-properties></style:style>";
+        foreach (var (name, what) in new[] { ("One", "with a margin"), ("Two", "with columns") })
+            Stand($"stops past the edge of a section {what} end there", "aa, bb, cc, dd, ee, ff", Text($"<text:section text:style-name=\"{name}\" text:name=\"s\">{P("aa" + Tab + "bb", "P1")}{P("cc" + Tab + "dd", "P2")}</text:section>"
+                + P("ee" + Tab + "ff", "P2"), sections + Para("P1", within: TabStops(Stop("15cm"))) + Para("P2", within: TabStops(Stop("15cm", "right"))), settings: "TabOverMargin=true"));
         Stand("numbers at a stop with a character of its own", "aa, 12.5, 7,25, 12x5", Text(P("aa" + Tab + "12.5", "P1") + P("bb" + Tab + "7,25", "P1") + P("cc" + Tab + "12x5", "P1"), Para("P1", within: TabStops(Stop("5cm", "char")))));
     }
 
@@ -197,6 +202,14 @@ public sealed partial class OdfPlaceSteps
         var ends = "<text:list-style style:name=\"L2\">" + Level(1, "text:list-level-position-and-space-mode=\"label-alignment\" fo:text-align=\"end\"", Aligned("1.5cm", "-0.5cm", stop: "1.5cm")) + "</text:list-style>";
         var older = "<text:list-style style:name=\"L3\">" + Level(1, "text:space-before=\"0.4cm\" text:min-label-width=\"0.7cm\" text:min-label-distance=\"0.3cm\"", "") + "</text:list-style>";
         Stand("labels of lists", "1., aa, bb, cc, dd", Text(Items("L1", P("aa")) + Items("L2", P("bb")) + Items("L3", P("cc"), P("dd")), newer + ends + older));
+        const string dot = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGNQSDigkHCAAUIBACCOBQE+qfjoAAAAAElFTkSuQmCC";
+        foreach (var (at, of) in new[] { ("", ""), ("top", "line"), ("middle", "line"), ("middle", "char"), ("bottom", "char"), ("top", "baseline"), ("middle", "baseline"), ("bottom", "baseline") })
+        {
+            var says = at.Length > 0 ? $" style:vertical-pos=\"{at}\" style:vertical-rel=\"{of}\"" : "";
+            var pictured = $"<text:list-style style:name=\"L4\"><text:list-level-style-image text:level=\"1\"><style:list-level-properties text:list-level-position-and-space-mode=\"label-alignment\"{says} fo:width=\"0.7cm\" fo:height=\"0.7cm\">"
+                + Aligned("1.5cm", "-1cm", stop: "1.5cm") + $"</style:list-level-properties><office:binary-data>{dot}</office:binary-data></text:list-level-style-image></text:list-style>";
+            Stand($"lines with a picture as the sign of a list, {(at.Length > 0 ? $"{at} of the {of}" : "nothing said")}", "aa, bb, cc, dd", Text(P("aa") + Items("L4", P("bb"), P("cc")) + P("dd"), pictured));
+        }
         Stand("a list without a style has a sign", "aa, bb, cc", Text(Items("", P("aa"), P("bb") + Items("", P("cc"))) + P("dd")));
         Stand("labels as large as a single span's letters", "1., aa, 2., bb", Text(Items("L1", P(S("aa", "T")), P("bb")), newer + Span("T", "fo:font-size=\"24pt\"")));
         var frame = $"<draw:frame draw:style-name=\"fr\" text:anchor-type=\"paragraph\" svg:x=\"8cm\" svg:y=\"0cm\" svg:width=\"4cm\" svg:height=\"2cm\"><draw:text-box>{Items("L1", P("bb"), P("cc"))}</draw:text-box></draw:frame>";

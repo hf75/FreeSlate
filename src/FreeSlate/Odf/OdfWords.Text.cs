@@ -653,6 +653,8 @@ sealed partial class OdfWords
             if (!words.byOffice && line.Aligned != "center" && content.FindIndex(e => e.Name == MathLayout.M + "oMath") is >= 0 and var at && content.All(e => e == content[at] || e.Name.LocalName is "bookmarkStart" or "bookmarkEnd"))
                 content[at] = new XElement(MathLayout.M + "oMathPara", new XElement(MathLayout.M + "oMathParaPr", new XElement(MathLayout.M + "jc", new XAttribute(MathLayout.M + "val",
                     line.Aligned is "end" or "right" ? "right" : "left"))), content[at]);
+            if (place.Area != null && words.PastMargin && content.DescendantsAndSelf(W + "tab").Any())
+                properties.SetAttributeValue(Docx.Wml.Own + "bounded", 1);
             return new XElement(W + "p", properties.HasElements || properties.HasAttributes ? properties : null, content);
         }
 

@@ -1105,7 +1105,8 @@ public static partial class SkiaScene
                 var first = begins.Min();
                 begins = Array.ConvertAll(begins, b => b == first ? 0 : b);
             }
-            // Where every UTF-16 unit of the text begins in its bytes; halves of characters stand as U+FFFD.
+            // Where every UTF-16 unit of the text begins in its bytes; halves of characters stand as U+FFFD. What only keeps a line from
+            // breaking (U+2060 behind a hyphen of Word's that does not break) is nothing to those who search and copy.
             var bytes = new byte[Encoding.UTF8.GetMaxByteCount(text.Length)];
             var starts = new uint[text.Length];
             var length = 0;
@@ -1113,7 +1114,8 @@ public static partial class SkiaScene
             {
                 Rune.DecodeFromUtf16(text.AsSpan(i), out var rune, out var units);
                 starts.AsSpan(i, units).Fill((uint)length);
-                length += rune.EncodeToUtf8(bytes.AsSpan(length));
+                if (rune.Value != 0x2060 || length == 0)
+                    length += rune.EncodeToUtf8(bytes.AsSpan(length));
                 i += units;
             }
             var run = builder.AllocatePositionedTextRun(face, count, length);

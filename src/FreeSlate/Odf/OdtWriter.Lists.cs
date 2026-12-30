@@ -96,7 +96,7 @@ sealed partial class OdtWriter
             var size = letters.Size ?? styles.Run(styles.DefaultParagraphStyle, null, null).Size ?? 10;
             var height = Math.Max(1, 0.996 * size - 1.97);
             var (wide, high) = OdfPictures.Size(bytes) is var (w, h) && h > 0 ? (height * w / h, height) : (height, height);
-            properties.Add(new XAttribute(Fo("width"), Points(wide)), new XAttribute(Fo("height"), Points(high)), new XAttribute(Style("vertical-pos"), "middle"), new XAttribute(Style("vertical-rel"), "line"), stands);
+            properties.Add(new XAttribute(Fo("width"), Points(wide)), new XAttribute(Fo("height"), Points(high)), new XAttribute(Style("vertical-pos"), "bottom"), new XAttribute(Style("vertical-rel"), "baseline"), stands);
             return new XElement(Text("list-level-style-image"), at, OdfOutput.Link(output.Picture(bytes)), properties);
         }
         properties.Add(stands);
