@@ -36,6 +36,7 @@ public sealed partial class OdsCarriedSteps : SmallSteps
         Beside();
         Uncounted();
         Ends();
+        Concealed();
         Papers();
         Called();
         Beneath();

@@ -91,7 +91,7 @@ sealed partial class OdsWriter
     /// </summary>
     (int Row, int Column, double Left, double Top)? Ends(Worksheet sheet, SheetDrawing drawing, XElement element)
     {
-        if ((string?)element.Attribute(Drawn("transform")) is not { } turned || drawing.From is not { } from)
+        if ((string?)element.Attribute(Drawn("transform")) is not { } turned || Begins(sheet, drawing) is not { } from)
             return drawing.To is { } to ? Within(sheet, to) : null;
         var (across, down) = OdfMatrix.Parse(turned).Apply(0, 0);
         double Size(string name) => OdfUnits.Points((string?)element.Attribute(OdfNs.Svg + name)) ?? 0;
@@ -133,6 +133,48 @@ sealed partial class OdsWriter
         return corner with { Left = Math.Min(corner.Left, (right - left) / OdfUnits.EmuPerPoint), Top = Math.Min(corner.Top, (bottom - top) / OdfUnits.EmuPerPoint) };
     }
 
+    /// <summary>
+    /// The cell a drawing begins in, and how far from its corner. LibreOffice hides together with a row or a column whatever begins in it (measured), so that a drawing that
+    /// begins in hidden cells and reaches out of them is said to begin in the next one that is shown, which is the same place.
+    /// </summary>
+    (int Row, int Column, double Left, double Top)? Begins(Worksheet sheet, SheetDrawing drawing)
+    {
+        if (drawing.From is not { } said)
+            return null;
+        var (first, cell) = (Within(sheet, said), Within(sheet, said with { Left = double.MaxValue, Top = double.MaxValue }));
+        var end = drawing.Placement == DrawingPlacement.MoveAndSize && drawing.To is { } to ? Within(sheet, to) : (Row: Grid.Rows - 1, Column: Grid.Columns - 1, Left: 1.0, Top: 1.0);
+        if (Shown(first.Row, first.Top, cell.Top, (end.Row, end.Top), sheet.IsRowHidden) is { } down && Shown(first.Column, first.Left, cell.Left, (end.Column, end.Left), sheet.IsColumnHidden) is { } across)
+            first = (down.At, across.At, across.Into, down.Into);
+        if (drawing.Rotation % 180 == 0)
+            return first;
+        // One that is turned begins where its outline does, which reaches beyond the box it is measured by, over hidden cells before it perhaps.
+        var (sine, cosine) = Math.SinCos(drawing.Rotation * Math.PI / 180);
+        var (width, height) = ObjectFrame.Lies(drawing.Rotation) ? (drawing.Height, drawing.Width) : (drawing.Width, drawing.Height);
+        var aside = (width - Math.Abs(drawing.Width * cosine) - Math.Abs(drawing.Height * sine)) / 2;
+        var above = (height - Math.Abs(drawing.Width * sine) - Math.Abs(drawing.Height * cosine)) / 2;
+        return Reached(Measured(sheet), (first.Row, first.Column), first.Left + aside, first.Top + above) is { } outline
+            && (Between(outline.Row, first.Row, sheet.IsRowHidden) || Between(outline.Column, first.Column, sheet.IsColumnHidden)) ? (outline.Row, outline.Column, outline.Left - aside, outline.Top - above) : first;
+
+        static bool Between(int one, int other, Func<int, bool> hidden)
+        {
+            for (var at = Math.Min(one, other); at < Math.Max(one, other); at++)
+            {
+                if (hidden(at))
+                    return true;
+            }
+            return false;
+        }
+
+        static (int At, double Into)? Shown(int at, double into, double size, (int At, double Into) end, Func<int, bool> hidden)
+        {
+            // The end of a row is where the next one begins: if that is hidden, so is what stands there.
+            if (!hidden(at) && (at >= end.At || into < size - 0.1 || !hidden(at + 1)))
+                return (at, into);
+            for (at++; at < end.At && hidden(at); at++) { }
+            return at < end.At || at == end.At && end.Into > 0 && !hidden(at) ? (at, 0) : null;
+        }
+    }
+
     /// <summary>The columns and rows of the sheet asked for last.</summary>
     (Worksheet? Sheet, DrawingEdits.Geometry? Cells) measured;
 
@@ -151,7 +193,8 @@ sealed partial class OdsWriter
     {
         // A drawing measures from the corner of the cell it hangs on; an object lying more across than along by the box it stands in then.
         var fastened = Hangs(drawing);
-        var (left, top) = fastened && drawing.From is { } from && Within(sheet, from) is var first ? (first.Left, first.Top) : (drawing.Left, drawing.Top);
+        var first = fastened ? Begins(sheet, drawing) : null;
+        var (left, top) = first is { } from ? (from.Left, from.Top) : (drawing.Left, drawing.Top);
         var (width, height, turned) = (drawing.Width, drawing.Height, drawing.Rotation);
         // The chart of a sheet of its own fills the page it prints on.
         if (!sheet.HasCells && drawing.Kind == DrawingKind.Chart && Room(sheet) is ( > 36, > 36) room)
@@ -175,7 +218,7 @@ sealed partial class OdsWriter
             stands.SetAttributeValue(Drawn("z-index"), over);
             if (number != null && stands.Attribute(OdfMarks.Number) == null)
                 stands.SetAttributeValue(OdfMarks.Number, number);
-            if (told != null && fastened && drawing.From is { } cell)
+            if (told != null && first is { } cell)
                 stands.Add(new XAttribute(OdsTold.Row, cell.Row), new XAttribute(OdsTold.Column, cell.Column));
             if (fastened && drawing.Placement == DrawingPlacement.MoveAndSize && Ends(sheet, drawing, stands) is { } end)
             {

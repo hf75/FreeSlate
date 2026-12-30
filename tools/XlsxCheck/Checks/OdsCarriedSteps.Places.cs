@@ -232,6 +232,96 @@ public sealed partial class OdsCarriedSteps
         Is("a row made higher beneath it", "S.D3 48.4pt", string.Join(' ', Part(Saved(higher), "content.xml").Descendants().Where(e => e.Name.LocalName == "custom-shape").Select(e => $"{Of(e, "end-cell-address")} {Of(e, "end-x")}")));
     }
 
+    /// <summary>
+    /// LibreOffice hides with a row or a column whatever begins in it: a drawing that reaches out of hidden cells begins in the next one that is shown, and one of its own files is not seen.
+    /// </summary>
+    void Concealed()
+    {
+        // The cell each drawing stands in, and whether the file says that it is not to be seen.
+        static string Told(byte[] file)
+        {
+            var (row, said) = (0, new List<string>());
+            foreach (var line in Part(file, "content.xml").Descendants().Where(e => e.Name.LocalName == "table-row"))
+            {
+                var column = 0;
+                foreach (var cell in line.Elements())
+                {
+                    said.AddRange(cell.Elements().Where(e => e.Name.LocalName == "custom-shape").Select(e => $"{Of(e, "name")} {new CellRef(row, column)}{(Of(e, "display") is { } shown ? " " + shown : "")}"));
+                    column += int.Parse(Of(cell, "number-columns-repeated") ?? "1", CultureInfo.InvariantCulture);
+                }
+                row += int.Parse(Of(line, "number-rows-repeated") ?? "1", CultureInfo.InvariantCulture);
+            }
+            return string.Join(", ", said);
+        }
+        static string Lies(Workbook book) => string.Join(", ", book.Sheets[0].Drawings.Select(d => FormattableString.Invariant($"{d.Name} {d.Left:0.#} {d.Top:0.#} {d.Width:0.#} {d.Height:0.#}{(d.Hidden ? " hidden" : "")}")));
+        using (var book = Workbook.Create("S"))
+        {
+            var sheet = book.Sheets[0];
+            void Add(string name, double left, double top, double width, double height, DrawingPlacement placement)
+            {
+                var shape = sheet.AddShape("rect", left, top, width, height);
+                (shape.Name, shape.Placement) = (name, placement);
+            }
+            Add("Rows", 48, 30, 48, 90, DrawingPlacement.MoveAndSize);
+            Add("Within", 144, 30, 48, 30, DrawingPlacement.MoveAndSize);
+            Add("Columns", 240, 90, 144, 30, DrawingPlacement.MoveAndSize);
+            Add("Moves", 480, 30, 48, 45, DrawingPlacement.Move);
+            Add("Over", 576, 15, 48, 90, DrawingPlacement.MoveAndSize);
+            // The outline of a turned one reaches far to the left of its box.
+            Add("Turned", 240, 150, 60, 144, DrawingPlacement.MoveAndSize);
+            sheet.Drawings[^1].Rotation = 30;
+            Is("drawings where nothing is hidden", "Over M2, Rows B3, Within D3, Moves K3, Columns F7, Turned F11", Told(book.ToOds()));
+            sheet.HideRows(2, 3);
+            sheet.HideColumns(5, 5);
+            var file = book.ToOds();
+            Is("drawings that begin in hidden cells", "Over M2, Within D3, Rows B5, Moves K5, Columns G7, Turned E11", Told(file));
+            using var again = Workbook.Open(file);
+            Is("they lie where they did", Lies(book), Lies(again));
+        }
+        const string Low = "<style:style style:name=\"r\" style:family=\"table-row\"><style:table-row-properties style:row-height=\"20pt\" style:use-optimal-row-height=\"false\"/></style:style>"
+            + "<style:style style:name=\"w\" style:family=\"table-column\"><style:table-column-properties style:column-width=\"20mm\"/></style:style>";
+        static string Shape(string place) => $"<draw:custom-shape draw:name=\"One\" {place}><draw:enhanced-geometry svg:viewBox=\"0 0 100 100\" draw:type=\"rectangle\" draw:enhanced-path=\"M 0 0 L 100 0 100 100 0 100 Z N\"/></draw:custom-shape>";
+        static byte[] File(string generator, int hidden, params string[] cells) => Book(string.Concat(cells.Select((c, i) => $"<table:table-row table:style-name=\"r\"{(i == hidden ? " table:visibility=\"collapse\"" : "")}>{c}{Rest(1)}</table:table-row>")), Low,
+            generator: generator, columns: "<table:table-column table:style-name=\"w\"/><table:table-column table:style-name=\"w\" table:visibility=\"collapse\"/><table:table-column table:style-name=\"w\" table:number-columns-repeated=\"3\"/>");
+        const string Ends = "svg:x=\"5pt\" svg:y=\"5pt\" svg:width=\"30pt\" svg:height=\"45pt\" table:end-cell-address=\"S.A4\" table:end-x=\"35pt\" table:end-y=\"10pt\"", Libre = "LibreOffice/26.8";
+        foreach (var (name, generator, hidden, place, wanted) in new[]
+        {
+            ("in a hidden row", Libre, 1, Ends, true), ("in a row that is shown", Libre, 2, Ends, false), ("in a hidden row of Excel's file", "MicrosoftOffice/16.0 MicrosoftExcel", 1, Ends, false),
+            ("at the end of the row before", Libre, 2, "svg:x=\"5pt\" svg:y=\"20pt\" svg:width=\"30pt\" svg:height=\"30pt\"", true), ("a little above it", Libre, 2, "svg:x=\"5pt\" svg:y=\"19.9pt\" svg:width=\"30pt\" svg:height=\"30pt\"", false),
+            ("so far down that a hidden row is there", Libre, 3, "svg:x=\"5pt\" svg:y=\"50pt\" svg:width=\"30pt\" svg:height=\"30pt\"", true), ("beside a hidden column", Libre, -1, "svg:x=\"19.9mm\" svg:y=\"5pt\" svg:width=\"30pt\" svg:height=\"30pt\"", false),
+            ("at a hidden column", Libre, -1, "svg:x=\"20mm\" svg:y=\"5pt\" svg:width=\"30pt\" svg:height=\"30pt\"", true),
+            // A turn against the clock by 30 degrees lifts the other end by 15 points.
+            ("turned whose outline begins above the hidden row", Libre, 1, "svg:width=\"30pt\" svg:height=\"10pt\" draw:transform=\"rotate (0.5235987755982988) translate (5pt 5pt)\"", false),
+            ("turned whose outline begins in it", Libre, 1, "svg:width=\"30pt\" svg:height=\"10pt\" draw:transform=\"rotate (0.5235987755982988) translate (5pt 18pt)\"", true),
+        })
+        {
+            using var book = Workbook.Open(File(generator, hidden, Cell("a"), Cell("b", more: Shape(place)), Cell("c"), Cell("d"), Cell("e")));
+            Is("a drawing " + name, wanted, book.Sheets[0].Drawings.Single().Hidden);
+        }
+        // How far away it lies is said as if the row were shown: 10 of the 20 points of the one above it.
+        using (var book = Workbook.Open(File(Libre, 2, Cell("a"), Cell("b"), Cell("c"), Cell("d", more: Shape("svg:x=\"5pt\" svg:y=\"-30pt\" svg:width=\"30pt\" svg:height=\"30pt\"")), Cell("e"))))
+            Is("a drawing that lies above its cell beyond a hidden row", "One 5 29 30 30", Lies(book));
+        using (var book = Workbook.Open(File(Libre, 1, Cell("a"), Cell("b", more: Shape(Ends)), Cell("c"), Cell("d"), Cell("e"))))
+        {
+            book.Sheets[0]["A1"] = "x";
+            Is("a file with a drawing in a hidden row", "One A2", Told(Saved(book)));
+            book.Sheets[0].Drawings[0].Top = 45;
+            Is("that is moved out of it", "One A4 none", Told(Saved(book)));
+            book.Sheets[0].Drawings[0].Top = 24.5;
+            book.Sheets[0].Drawings[0].Hidden = false;
+            Is("that is to be seen", "One A3", Told(Saved(book)));
+        }
+        using (var book = Workbook.Open(File(Libre, -1, Cell("a"), Cell("b", more: Shape(Ends)), Cell("c"), Cell("d"), Cell("e"))))
+        {
+            book.Sheets[0].HideRows(1, 1);
+            var saved = Saved(book);
+            using var again = Workbook.Open(saved);
+            Is("a row hidden in which a drawing begins", $"One A3 / {Lies(book)}", $"{Told(saved)} / {Lies(again)}");
+            book.Sheets[0].HideRows(2, 3);
+            Is("all the rows it lies over", "One A2", Told(Saved(book)));
+        }
+    }
+
     /// <summary>Names the workbook does not list move with their cells, those Excel has of its own are said once, and formulas name sheets as they did.</summary>
     void Called()
     {

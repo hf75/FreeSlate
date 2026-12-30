@@ -519,6 +519,7 @@ sealed partial class OdfMerge
         }
         // The order they lie in is said by numbers: all anew where it is another.
         static string? Order(IEnumerable<XElement> shapes) => string.Join(' ', shapes.Select(s => Number(s) + ":" + (string?)s.Attribute(Draw("z-index"))));
+        static bool Unseen(XElement shape) => (string?)shape.Attribute(OdfNs.DrawOoo + "display") == "none";
         var layered = Order(olds) != Order(news);
         var done = new HashSet<string>(StringComparer.Ordinal);
         foreach (var shape in news)
@@ -545,6 +546,8 @@ sealed partial class OdfMerge
             var (loose, said) = (Loose(own, old[0]), EndOf(own));
             (int, int)? stands = held is { } mine && trail != null && Ahead(trail.Rows, mine.Row) is >= 0 and var row && Ahead(trail.Columns, mine.Column) is >= 0 and var column ? (row, column) : null;
             moved |= held != null && stands == null;
+            // What was hidden, with the row or column it stands in perhaps, and is to be seen now goes to the cell the workbook has it on.
+            moved |= held != null && held != after1 && Unseen(old[0]) && !Unseen(shape);
             var simple = own.Name != Draw("g") && own.Attribute(Svg("x1")) == null;
             if (held is { } hangs && before1 is { } counted && hangs != counted && leaf.Old?.Corner is { } corner)
             {
@@ -592,6 +595,9 @@ sealed partial class OdfMerge
                 own.SetAttributeValue(name, (string?)shape.Attribute(name));
             if (moved || spots || ended)
                 Finished(leaf, own, said, old[0], shape, moved || spots ? after1 : stands, moved, loose);
+            // What was hidden only with the cell it stood in says so itself in another one.
+            if ((moved || spots) && Unseen(shape) && (string?)own.Attribute(OdfNs.DrawOoo + "display") is not ("none" or "printer"))
+                own.SetAttributeValue(OdfNs.DrawOoo + "display", "none");
             if (layered)
                 own.SetAttributeValue(Draw("z-index"), (string?)shape.Attribute(Draw("z-index")));
         }

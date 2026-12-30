@@ -206,7 +206,7 @@ sealed partial class OdsWriter
         }
         Marks(sheet);
         foreach (var (drawing, height) in of.Drawings.Select((d, i) => (d, i)))
-            (Hangs(drawing) && drawing.From is { } from && told == null ? sheet.At(from.Row, from.Column).Drawings : sheet.Loose).Add((drawing, height));
+            (told == null && Hangs(drawing) && Begins(of, drawing) is { } from ? sheet.At(from.Row, from.Column).Drawings : sheet.Loose).Add((drawing, height));
         foreach (var link in of.Hyperlinks)
         {
             if (link.Range.Count > 1000)

@@ -30,7 +30,11 @@ sealed partial class OdsReader
                     continue;
                 geometry ??= new DrawingEdits.Geometry(sheet);
                 var (x, y) = geometry.Place((cell.First, 0, row.First, 0));
-                all.AddRange(shapes.Select(s => (s, x / 12700.0, y / 12700.0, true)));
+                foreach (var shape in shapes)
+                {
+                    var (across, down) = ByExcel || Ours ? default : Hung(sheet, row.First, cell.First, shape);
+                    all.Add((shape, x / 12700.0 - across, y / 12700.0 - down, true));
+                }
             }
         }
         all.AddRange((from.Shapes?.Elements() ?? []).Select(s => (s, 0.0, 0.0, false)));
@@ -51,6 +55,56 @@ sealed partial class OdsReader
                 Fasten(sheet);
         }
         (numbering, sheet.Measured) = (null, null);
+    }
+
+    /// <summary>
+    /// How much nearer to its cell a drawing lies than it says, for hidden columns and rows between them: how far it is away is said as if all cells were shown. One that begins in a
+    /// hidden column or row is hidden with it. So LibreOffice does it (measured with 26.8); Excel shows what reaches out of hidden cells.
+    /// </summary>
+    (double Across, double Down) Hung(Worksheet sheet, int row, int column, XElement shape)
+    {
+        var own = shape.Name == OdsNs.XDraw + "a" && shape.Elements().FirstOrDefault() is { } led ? led : shape;
+        var (x, y) = Beginning(own);
+        var across = Passed(column, Grid.Columns - 1, x, c => onPaper.WidthOf(sheet.OwnPixels(c)), sheet.IsColumnHidden);
+        var down = Passed(row, Grid.Rows - 1, y, r => onPaper.HeightOf(sheet.Cells.Row(r) is { } line && !double.IsNaN(line.Height) ? line.Height : sheet.StandardHeight), sheet.IsRowHidden);
+        // Of one that is turned only the place counts where its outline begins, of any other its own cell as well.
+        if (across.Hidden || down.Hidden || own.Attribute(OdsNs.XDraw + "transform") == null && (sheet.IsRowHidden(row) || sheet.IsColumnHidden(column)))
+            own.SetAttributeValue(OdfNs.DrawOoo + "display", "none");
+        return (across.Unseen, down.Unseen);
+
+        // Whether the cell is hidden that a place lies in, so far from the beginning of another one, and how much of hidden ones lies between them.
+        static (bool Hidden, double Unseen) Passed(int at, int last, double into, Func<int, double> size, Func<int, bool> hidden)
+        {
+            var unseen = 0.0;
+            // The very end of a cell is the beginning of the next one.
+            for (; at < last && size(at) is var whole && into > whole - 0.02; at++)
+                (into, unseen) = (into - whole, unseen + (hidden(at) ? whole : 0));
+            while (at > 0 && into < -0.02)
+            {
+                var whole = size(--at);
+                (into, unseen) = (into + whole, unseen - (hidden(at) ? whole : 0));
+            }
+            return (hidden(at), unseen);
+        }
+    }
+
+    /// <summary>The first corner of a drawing's outline, seen from its cell's.</summary>
+    static (double X, double Y) Beginning(XElement shape)
+    {
+        double? Said(string name) => OdfUnits.Points((string?)shape.Attribute(OdfNs.Svg + name));
+        if (shape.Name == OdsNs.XDraw + "g")
+        {
+            var parts = shape.Elements().Where(e => e.Name == OdsNs.XDraw + "g" || e.Attribute(OdfNs.Svg + "width") != null || e.Attribute(OdfNs.Svg + "x1") != null).Select(Beginning).ToList();
+            return parts.Count > 0 ? (parts.Min(p => p.X), parts.Min(p => p.Y)) : default;
+        }
+        if (Said("x1") is { } x1)
+            return (Math.Min(x1, Said("x2") ?? x1), Math.Min(Said("y1") ?? 0, Said("y2") ?? 0));
+        var (x, y, width, height) = (Said("x") ?? 0, Said("y") ?? 0, Said("width") ?? 0, Said("height") ?? 0);
+        if ((string?)shape.Attribute(OdsNs.XDraw + "transform") is not { } turned)
+            return (x, y);
+        var turn = OdfMatrix.Parse(turned);
+        (double X, double Y)[] corners = [turn.Apply(x, y), turn.Apply(x + width, y), turn.Apply(x, y + height), turn.Apply(x + width, y + height)];
+        return (corners.Min(c => c.X), corners.Min(c => c.Y));
     }
 
     void Draw(Worksheet sheet, XElement element, double left, double top, bool fastened) => Try(() =>
