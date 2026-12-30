@@ -29,6 +29,7 @@ public sealed partial class OdsPageSteps : SmallSteps
         Lines();
         Blanks();
         Drawings();
+        LetterColors();
         Axes();
     }
 
@@ -104,6 +105,13 @@ public sealed partial class OdsPageSteps : SmallSteps
     /// <param name="ends">Whether only the first and the last text of each page are looked at.</param>
     void Prints(string what, byte[] file, string wanted, bool ends = false)
     {
+        if (Environment.GetEnvironmentVariable("FREESLATE_PLACES") is { Length: > 0 } folder)
+        {
+            var path = Path.Combine(folder, $"page{++number:000}.fods");
+            System.IO.File.WriteAllBytes(path, file);
+            System.IO.File.AppendAllText(Path.Combine(folder, "pages.txt"), $"{path}\t{what}\t{(ends ? "ends" : "all")}\t{wanted}\n");
+            return;
+        }
         using var book = Workbook.Open(file);
         book.Culture = Culture.Get("de-DE");
         var got = Pages(book);
@@ -111,6 +119,8 @@ public sealed partial class OdsPageSteps : SmallSteps
             got = got.ConvertAll(p => p.Count > 2 ? [p[0], p[^1]] : p);
         Placed(what, got, wanted);
     }
+
+    int number;
 
     void Placed(string what, List<List<(string Text, double X, double Y)>> got, string wanted)
     {

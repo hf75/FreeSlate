@@ -400,7 +400,7 @@ sealed partial class SheetPrint : SheetDevice
     /// </summary>
     RangeRef? WithDrawings(RangeRef? range)
     {
-        foreach (var anchor in (Drawings?.Anchors ?? []).Concat(PrintedBoxes.Select(b => b.Anchor)))
+        foreach (var anchor in Placed)
         {
             var under = Under(anchor);
             var reach = new RangeRef(0, 0, under.LastRow, under.LastColumn);
@@ -467,11 +467,14 @@ sealed partial class SheetPrint : SheetDevice
         return c;
     }
 
+    /// <summary>The objects that take their place on the pages.</summary>
+    IEnumerable<SheetDrawings.Anchor> Placed => (Drawings?.Anchors ?? []).Concat(Drawings?.Unseen ?? []).Concat(PrintedBoxes.Select(b => b.Anchor));
+
     /// <summary>Whether a page shows anything of the sheet: a cell that holds or shows something, a text that flows into it, an object, a sparkline.</summary>
     bool Shows(PrintPage page)
     {
         var range = new RangeRef(page.Rows.First, page.Columns.First, page.Rows.Last, page.Columns.Last);
-        if ((Drawings?.Anchors ?? []).Concat(PrintedBoxes.Select(b => b.Anchor)).Any(a => range.Intersects(new RangeRef(a.Row, a.Column, a.ToRow, a.ToColumn)))
+        if (Placed.Any(a => range.Intersects(new RangeRef(a.Row, a.Column, a.ToRow, a.ToColumn)))
             || (Sparklines?.Cells ?? []).Any(c => range.Contains(c.Row, c.Column)) || Sheet.MergedRanges.Any(m => range.Intersects(m)))
             return true;
         var styles = Sheet.Workbook.Styles;

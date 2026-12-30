@@ -243,9 +243,9 @@ abstract partial class SheetPainter
         // conditional format gives (w-draft).
         if (!device.Formulas && sheet.NamedColor(fromRow, fromColumn) is { } named && (device.Conditions.IsEmpty || device.Tables.Apply(row, column, sheet.Style(row, column)).Font.Color == font.Color))
             runs = runs.ConvertAll(r => r with { Font = r.Font with { Color = named } });
-        // A text that fills its cell does not wrap, whatever else its format says.
+        // A text that fills its cell does not wrap, whatever else its format says; in files of other programs one that is only to be spread up and down does not (measured with LibreOffice).
         var wraps = alignment.Horizontal != HorizontalAlignment.Fill && (alignment.WrapText || alignment.Horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed
-            || alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed);
+            || sheet.Workbook.Said == null && alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed);
         var alone = !wraps && !device.Formulas && kind == ValueKind.Text && SheetDevice.BreaksLines(sheet.Workbook, alignment, text);
         wraps |= alone;
         // A line feed in a text that does not wrap shows nothing, but the text is taken for as much wider as the sign for
@@ -259,6 +259,9 @@ abstract partial class SheetPainter
             runs = runs.ConvertAll(r => r with { Text = r.Text.Replace("\n", "", StringComparison.Ordinal).Replace("\r", "", StringComparison.Ordinal) });
         }
         var laid = runs.Count == 1 && MissingGlyphs.None(text) ? [Lay(runs[0])] : LayAll(runs);
+        onDark = sheet.Workbook.Said != null && format.Fill is { Gradient: null, Pattern: FillPattern.Solid } fill && Docx.Layout.ParagraphLayout.DarkAsOpenDocument(Color(fill.Foreground, Ink));
+        if (onDark && (rich || alignment.TextRotation == 255 || alignment.Horizontal == HorizontalAlignment.Distributed || SeveralScripts(text)))
+            laid = Whitened(laid);
         // Logical values and errors stand in the middle, in files of other programs at the side of numbers (measured with LibreOffice).
         var aligned = sheet.Workbook.Said != null && kind is (ValueKind.Logical or ValueKind.Error) ? ValueKind.Number : kind;
         var horizontal = alignment.Horizontal;
@@ -267,6 +270,8 @@ abstract partial class SheetPainter
             {
                 ValueKind.Number => HorizontalAlignment.Right,
                 ValueKind.Logical or ValueKind.Error => HorizontalAlignment.Center,
+                // In files of other programs the direction a cell says goes before that of its first letter (measured with LibreOffice).
+                _ when sheet.Workbook.Said != null && alignment.ReadingOrder != 0 => alignment.ReadingOrder == 2 ? HorizontalAlignment.Right : HorizontalAlignment.Left,
                 // From right to left the caption of a pivot table's field stands at the side the sheet begins at (c-drill turned round).
                 _ => reading.RightLetter || flow.FromRight && format.PivotButton ? HorizontalAlignment.Right : HorizontalAlignment.Left,
             };
@@ -655,6 +660,8 @@ abstract partial class SheetPainter
         var lines = TextLines.Break(laid.ConvertAll(l => new TextSpan(l.Run.Text, l.Widths, l.Lean, l.Advances)), alone ? int.MaxValue : whole ? room + Slack : room, whole);
         if (lines.Count == 0)
             return;
+        if (onDark && lines.Count > 1)
+            laid = Whitened(laid);
         // Each line is as high as its own runs make it, those of a text in one font a default row of it.
         var font = laid[0].Run.Font;
         var one = laid.Count == 1 ? device.LineOf([font]) : default;
@@ -998,6 +1005,33 @@ abstract partial class SheetPainter
         if (!rowGaps.TryGetValue(rows[i], out var gap))
             rowGaps[rows[i]] = gap = device.RowGap(rows[i]);
         return gap;
+    }
+
+    /// <summary>
+    /// Whether the text being drawn stands on a dark ground in a sheet of another program. LibreOffice prints letters without a
+    /// color of their own black there too, but white in the texts it lays out piece by piece: those with several looks or scripts,
+    /// of several lines, spread out or stacked ones, and ones turned otherwise than by a quarter (measured with 27 grounds and 60 kinds of cells).
+    /// </summary>
+    bool onDark;
+
+    /// <summary>A text whose letters without a color of their own are white.</summary>
+    static List<Laid> Whitened(List<Laid> laid) => laid.ConvertAll(l => l.Run.Font.Color is null or { Kind: ColorKind.Automatic }
+        ? l with { Run = l.Run with { Font = l.Run.Font with { Color = StyleColor.FromRgb(0xFFFFFF) } } } : l);
+
+    /// <summary>Whether a text has signs of more than one of the three kinds of scripts: western ones with their digits, those of East Asia, and those from right to left or of joined letters.</summary>
+    static bool SeveralScripts(string text)
+    {
+        var kinds = 0;
+        foreach (var c in text)
+            kinds |= c switch
+            {
+                < '0' or '\u00A0' => 0,
+                < '\u0590' => char.IsLetterOrDigit(c) ? 1 : 0,
+                < '\u1100' or >= '\uFB1D' and <= '\uFDFF' or >= '\uFE70' and <= '\uFEFE' => 4,
+                < '\u1200' or >= '\u2E80' and <= '\uD7FF' or >= '\uF900' and <= '\uFAFF' or >= '\uFE30' and <= '\uFE4F' or >= '\uFF00' and <= '\uFFEF' => 2,
+                _ => char.IsLetter(c) ? 1 : 0,
+            };
+        return (kinds & (kinds - 1)) != 0;
     }
 
     /// <summary>The runs a cell's text prints in: those of its rich text where it shows that text, else the text in the cell's font.</summary>

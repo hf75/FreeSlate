@@ -16,6 +16,9 @@ static class OdsText
     /// <summary>The most characters a paragraph is read to: a cell holds 32,767.</summary>
     const int MaxLength = 1 << 20;
 
+    /// <summary>What stands before the style of a run that is the text of a link, where the white space stays as written: LibreOffice gives links a look of their own.</summary>
+    public const char Link = '\u0001';
+
     /// <summary>Reads the paragraph the reader stands on and moves behind it.</summary>
     /// <param name="asWritten">
     /// Whether the white space stays as the markup has it, line breaks as line breaks. LibreOffice does so in cells (measured with
@@ -91,7 +94,12 @@ static class OdsText
                                 reader.Read();
                                 break;
                             }
-                            styles.Push(reader.LocalName == "span" ? reader.GetAttribute("style-name", OdsNs.Text) ?? styles.Peek() : styles.Peek());
+                            styles.Push(reader.LocalName switch
+                            {
+                                "span" => reader.GetAttribute("style-name", OdsNs.Text) ?? styles.Peek(),
+                                "a" when asWritten => Link + styles.Peek()?.TrimStart(Link),
+                                _ => styles.Peek(),
+                            });
                             if (reader.LocalName == "a" && depthOfLink == 0)
                                 depthOfLink = reader.Depth;
                             ends.Push(reader.Depth);

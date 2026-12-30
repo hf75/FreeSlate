@@ -87,8 +87,8 @@ public sealed partial class OdsPageSteps
         var rows = Row("r", Text("one")) + Row("flat", Text("")) + Row("r", $"<t:table-cell>{Box("in a cell", 0.3, 0.1, 3, 1.5) + Box("its foot", 0.3, 0.1, 3, 1.5, style: "gb")}</t:table-cell>") + Row("r", Text("four"))
             + Row("r", "<t:table-cell/>", $"<t:table-cell>{Box("to a cell", 0.1, 0.1, 4, 3, "t:end-cell-address=\"S.D11\" t:end-x=\"0.5cm\" t:end-y=\"0.2cm\"") + Box("its end", 0.1, 0.1, 4, 3, "t:end-cell-address=\"S.D11\" t:end-x=\"0.5cm\" t:end-y=\"0.2cm\"", "gb")}</t:table-cell>")
             + Row("r", Text("six")) + hidden + Row("r", Text("ten")) + Row("r", Text("eleven")) + Row("r", Text("twelve"));
-        Prints("shapes on paper", Flat(Table($"<t:shapes>{Box("free", 9.37, 1.13, 3, 1) + Box("lower", 9.37, 7.77, 3, 1, style: "gb")}</t:shapes>" + Default(8, "c") + rows, ""), sizes), "one@57.6 66.8;in@65.1 88.9;a@77.5 88.9;cell@85.8 88.9;four@57.6 99.0;free@322.2 99.2;to@123.4 115.5;a@135.8 115.5;cell@144.1 115.5;its@65.1 118.2;foot@79.5 118.2;six@57.6 125.6;ten@57.6 139.0;its@123.4 144.7;end@137.8 144.7;eleven@57.6 152.3;twelve@57.6 165.5;lower@322.2 302.4");
-        Prints("shapes on paper at 60 percent", Flat(Table($"<t:shapes>{Box("free", 9.37, 1.13, 3, 1) + Box("lower", 9.37, 7.77, 3, 1, style: "gb")}</t:shapes>" + Default(8, "c") + rows, ""), sizes, "s:scale-to=\"60%\""), "one@57.2 62.6;in@61.7 76.0;a@69.1 76.0;cell@74.1 76.0;four@57.2 82.1;free@216.0 82.2;to@96.7 92.0;a@104.1 92.0;cell@109.1 92.0;its@61.7 93.6;foot@70.3 93.6;six@57.2 98.0;ten@57.2 106.0;its@96.7 109.6;end@105.3 109.6;eleven@57.2 114.0;twelve@57.2 121.9;lower@216.0 204.1");
+        Prints("shapes on paper", Flat(Table($"<t:shapes>{Box("free", 9.37, 1.13, 3, 1) + Box("lower", 9.37, 7.77, 3, 1, style: "gb")}</t:shapes>" + Default(8, "c") + rows, ""), sizes), "one@57.7 66.9;in@65.2 89.2;a@77.5 89.2;cell@85.8 89.2;four@57.7 99.1;free@322.3 99.4;to@123.5 115.8;a@135.8 115.8;cell@144.1 115.8;its@65.2 118.4;foot@79.5 118.4;six@57.7 125.7;ten@57.7 139.0;its@123.5 145.2;end@137.8 145.2;eleven@57.7 152.3;twelve@57.7 165.6;lower@322.3 302.7");
+        Prints("shapes on paper at 60 percent", Flat(Table($"<t:shapes>{Box("free", 9.37, 1.13, 3, 1) + Box("lower", 9.37, 7.77, 3, 1, style: "gb")}</t:shapes>" + Default(8, "c") + rows, ""), sizes, "s:scale-to=\"60%\""), "one@57.3 62.8;in@61.8 76.2;a@69.2 76.2;cell@74.1 76.2;four@57.3 82.1;free@216.1 82.3;to@96.8 92.1;a@104.2 92.1;cell@109.1 92.1;its@61.8 93.7;foot@70.4 93.7;six@57.3 98.1;ten@57.3 106.0;its@96.8 109.8;end@105.4 109.8;eleven@57.3 114.0;twelve@57.3 122.0;lower@216.1 204.3");
         // What lies beneath the cells comes first, whatever its place among the others.
         using (var book = Opened(Flat(Table($"<t:shapes>{Box("over", 1, 1, 3, 1, "d:z-index=\"0\"") + Box("under", 1, 1, 3, 1, "d:z-index=\"1\" t:table-background=\"true\"")}</t:shapes>" + Default(8, "c") + Row("r", Text("a")), ""), sizes)))
             Is("a shape in the background", "a under over", string.Join(' ', Texts(book.Pages()[0].Items).Select(t => t.Text)));
@@ -114,7 +114,7 @@ public sealed partial class OdsPageSteps
             + Control("fixed-text", "f1", "form:label=\"a label\" form:control-implementation=\"ooo:com.sun.star.form.component.FixedText\"") + Control("button", "p1", "form:label=\"Press\"") + Control("combobox", "c1", "form:current-value=\"chosen\" form:dropdown=\"true\"");
         var file = Flat(Table($"<o:forms><form:form form:name=\"F\">{controls}</form:form></o:forms><t:shapes>{At("t1", 1, 2) + At("b1", 1, 3) + At("b2", 1, 4) + At("l1", 6, 2, 4, 2) + At("f1", 1, 5) + At("p1", 6, 5) + At("c1", 1, 6)}</t:shapes>" + Default(8, "c")
             + Row("r", Text("a"), "<t:table-cell t:number-columns-repeated=\"4\"/>", "<t:table-cell o:value-type=\"boolean\" o:boolean-value=\"true\"/>") + Row("r", "<t:table-cell t:number-columns-repeated=\"5\"/>", Text("third")), ""), sizes);
-        Prints("controls on paper", file, "a@57.6 66.8;WAHR@409.0 66.8;third@377.5 80.2;first@228.8 122.3;typed@87.1 128.3;second@228.8 132.8;third@228.8 143.6;linked@96.5 149.5;not@96.5 177.9;linked@110.6 177.9;a@85.0 207.4;label@91.2 207.4;Press@274.3 213.6;chosen@87.1 241.7");
+        Prints("controls on paper", file, "a@57.7 66.9;WAHR@409.0 66.9;third@377.6 80.2;first@228.9 122.0;typed@87.1 128.1;second@228.9 132.6;third@228.9 143.2;linked@96.5 149.3;not@96.5 177.7;linked@110.6 177.7;a@85.0 207.0;label@91.3 207.0;Press@274.3 213.0;chosen@87.1 241.4");
         using (var book = Opened(file))
         {
             // One that is changed is Excel's from then on; saved in between it is still the file's.
@@ -123,10 +123,69 @@ public sealed partial class OdsPageSteps
                 Is("controls saved again", before, Said(again));
             Is("the state of a linked check box", ControlState.On, book.Sheets[0].Controls.First(c => c.Text == "linked").State);
         }
+        // Controls that begin in rows or columns that are hidden are not seen, those that reach over them are.
+        var unseen = Flat(Table($"<o:forms><form:form form:name=\"F\">{string.Concat(new[] { "here", "gone", "past", "over" }.Select(n => Control("checkbox", n, $"form:label=\"{n}\"")))}</form:form></o:forms>" + Default(1, "c") + Default(1, "c").Replace("<t:table-column", "<t:table-column t:visibility=\"collapse\"") + Default(4, "c")
+            + Row("r", Text("a"), $"<t:table-cell>{At("past", 0.1, 0.1)}</t:table-cell>", $"<t:table-cell>{At("here", 0.1, 0.1)}</t:table-cell>") + Row("r", Text("b"), "<t:table-cell/>", $"<t:table-cell>{At("gone", 0.1, 0.1)}</t:table-cell>").Replace("<t:table-row", "<t:table-row t:visibility=\"collapse\"")
+            + Row("r", Text("c"), "<t:table-cell/>", "<t:table-cell/>", "<t:table-cell/>", $"<t:table-cell>{At("over", 0.1, 0.1, h: 2)}</t:table-cell>") + hidden + Row("r", Text("d")) + Row("r", Text("e")) + Row("r", Text("f")), ""), sizes);
+        using (var book = Opened(unseen))
+        {
+            Is("controls in hidden rows and columns", "here over", string.Join(' ', Texts(book.Pages()[0].Items).Select(t => t.Text).Where(t => t.Length == 4)));
+            Is("the same as this engine's users see them", "gone past", string.Join(' ', book.Sheets[0].Drawings.Where(d => d.Hidden).Select(d => d.Name).Order()));
+        }
+        // What nobody sees takes its place all the same: as many pages as if it were seen, also with nothing else on the sheet.
+        const string gone = "<t:table-row t:visibility=\"collapse\"";
+        static string High(string more = "") => $"<t:table-cell><d:rect d:style-name=\"none\" v:x=\"0.2cm\" v:y=\"0cm\" v:width=\"3cm\" v:height=\"33cm\"{more}/></t:table-cell>";
+        foreach (var (what, content) in new[]
+        {
+            ("one that is seen", Row("r", Text("a")) + Row("r", High())),
+            ("one that is hidden", Row("r", Text("a")) + Row("r", High(" xmlns:drawooo=\"http://openoffice.org/2010/draw\" drawooo:display=\"none\""))),
+            ("one in a hidden row", Row("r", Text("a")) + Row("r", High()).Replace("<t:table-row", gone)),
+            ("one in a hidden row and nothing else", Row("r", "<t:table-cell/>") + Row("r", High()).Replace("<t:table-row", gone)),
+        })
+        {
+            using var book = Opened(Flat(Table(content), sizes));
+            Is("pages with " + what, 2, book.Pages().Count);
+        }
         // A named range with merged cells in it stays a range: tables have none.
         using (var book = Opened(Flat(Table(Row("r", Text("a"), Text("b")) + Row("r", "<t:table-cell t:number-columns-spanned=\"2\" t:number-rows-spanned=\"1\" o:value-type=\"string\"><x:p>c</x:p></t:table-cell>", "<t:covered-table-cell/>") + Row("r", Text("d"), Text("e")), Default(2, "c"))
             + "<t:database-ranges><t:database-range t:name=\"R\" t:target-range-address=\"S.A1:S.B3\"/></t:database-ranges>", sizes)))
             Is("merged cells in a named range", "1 0", $"{book.Sheets[0].MergedRanges.Count} {book.Tables.Count}");
+    }
+
+    /// <summary>
+    /// Letters of no color of their own print white on a dark ground where LibreOffice lays a cell's text out piece by piece, black in all
+    /// other cells; words of links are dark blue, but where their own span says a color.
+    /// </summary>
+    void LetterColors()
+    {
+        static string Cell(string look, string paragraphs) => $"<t:table-cell t:style-name=\"{look}\" o:value-type=\"string\">{paragraphs}</t:table-cell>";
+        static string Letters(string name, string looks) => $"<s:style s:name=\"{name}\" s:family=\"text\"><s:text-properties {looks}/></s:style>";
+        const string dark = "f:background-color=\"#000080\"", link = "<x:a xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://example.org/\">";
+        (string What, string Cell, string Paragraph, string Text, string Content, string Wanted)[] cells =
+        [
+            ("one look", dark, "", "", "<x:p>aa bb</x:p>", "aa:#000000 bb:#000000"), ("two looks", dark, "", "", "<x:p>aa <x:span x:style-name=\"B\">bb</x:span></x:p>", "aa:#ffffff bb:#ffffff"),
+            ("two looks on a light ground", "f:background-color=\"#ffff99\"", "", "", "<x:p>aa <x:span x:style-name=\"B\">bb</x:span></x:p>", "aa:#000000 bb:#000000"),
+            ("two looks and a color", dark, "", "f:color=\"#000000\"", "<x:p>aa <x:span x:style-name=\"B\">bb</x:span></x:p>", "aa:#000000 bb:#000000"),
+            ("two paragraphs", dark, "", "", "<x:p>aa</x:p><x:p>bb</x:p>", "aa:#ffffff bb:#ffffff"), ("two lines", dark + " f:wrap-option=\"wrap\"", "", "", "<x:p>aaaaaaaa bbbbbbbb</x:p>", "aaaaaaaa:#ffffff bbbbbbbb:#ffffff"),
+            ("one line that could wrap", dark + " f:wrap-option=\"wrap\"", "", "", "<x:p>aa bb</x:p>", "aa:#000000 bb:#000000"), ("letters of two scripts", dark, "", "", "<x:p>aa \u65e5\u672c</x:p>", "aa:#ffffff \u65e5\u672c:#ffffff"),
+            ("letters of one script", dark, "", "", "<x:p>\u65e5\u672c</x:p>", "\u65e5\u672c:#000000"), ("a slant", dark + " s:rotation-angle=\"45\"", "", "", "<x:p>aa</x:p>", "aa:#ffffff"), ("a quarter turn", dark + " s:rotation-angle=\"90\"", "", "", "<x:p>aa</x:p>", "aa:#000000"),
+            ("distributed", dark, "f:text-align=\"justify\" css3t:text-justify=\"distribute\" xmlns:css3t=\"http://www.w3.org/TR/css3-text/\"", "", "<x:p>aa bb</x:p>", "aa:#ffffff bb:#ffffff"),
+            ("a link", dark, "", "f:color=\"#c00000\"", $"<x:p>{link}aa</x:a></x:p>", "aa:#000080"), ("a link in a text", dark, "", "", $"<x:p>aa {link}bb</x:a></x:p>", "aa:#ffffff bb:#000080"),
+            ("a bold link", dark, "", "", $"<x:p><x:span x:style-name=\"B\">{link}aa</x:a></x:span></x:p>", "aa:#000080"), ("a colored link", dark, "", "", $"<x:p><x:span x:style-name=\"C\">{link}aa</x:a></x:span></x:p>", "aa:#ff8000"),
+            ("no style at all", dark, "", "", "<x:p>aa <x:span x:style-name=\"\">bb</x:span></x:p>", "aa:#000000 bb:#000000"),
+        ];
+        var file = Flat(Table(string.Concat(cells.Select((c, i) => Row("r", Cell("L" + i, c.Content)))), Default(1, "c")), Column("c", "2.5cm") + Height("r", "1.2cm") + Letters("B", "f:font-weight=\"bold\"") + Letters("C", "f:color=\"#ff8000\"")
+            + string.Concat(cells.Select((c, i) => Look("L" + i, c.Cell + " s:text-align-source=\"fix\"", c.Paragraph, c.Text))));
+        static IEnumerable<TextItem> Written(IEnumerable<SceneItem> items) => items.SelectMany(item => item is TextItem text ? [text] : item is IHoldsItems held ? Written(held.Items) : Enumerable.Empty<TextItem>());
+        using var book = Opened(file);
+        // One cell after the other, whatever pieces its text comes in: every letter with its color.
+        var written = new Queue<(char Letter, string Color)>(book.Pages().SelectMany(p => Written(p.Items)).SelectMany(t => t.Text.Where(c => !char.IsWhiteSpace(c)).Select(c => (c, t.Color.ToHex()))));
+        foreach (var (what, _, _, _, _, wanted) in cells)
+            Is("the color of letters in a cell: " + what, wanted, string.Join(' ', wanted.Split(' ').Select(w => w[..w.IndexOf(':')]).Select(word =>
+            {
+                var letters = Enumerable.Range(0, Math.Min(word.Length, written.Count)).Select(_ => written.Dequeue()).ToList();
+                return string.Concat(letters.Select(l => l.Letter)) + ":" + string.Join('/', letters.Select(l => l.Color).Distinct());
+            })));
     }
 
     /// <summary>Axes of charts are divided and named as LibreOffice has them.</summary>

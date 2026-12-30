@@ -784,7 +784,15 @@ sealed partial class OdsReader
             if (runFonts.TryGetValue((styleName, span), out var font))
                 return font;
             var letters = new Dictionary<string, string>(styles.Resolved(styles.Find(styleName, "table-cell") ?? formats.DefaultStyle, "text"), StringComparer.Ordinal);
-            OdsStyles.Lay(letters, styles.Said(styles.Find(span, "text"), "text"));
+            var linked = span is [OdsText.Link, ..];
+            var said = styles.Said(styles.Find(linked ? span![1..] : span, "text"), "text");
+            OdsStyles.Lay(letters, said);
+            // Links are dark blue in LibreOffice's cells, whatever the cell says, but where a span about them has a color, be it the automatic one (measured).
+            if (linked && !said.ContainsKey("fo:color") && said.GetValueOrDefault("style:use-window-font-color") != "true")
+            {
+                letters.Remove("style:use-window-font-color");
+                letters["fo:color"] = "#000080";
+            }
             return runFonts[(styleName, span)] = formats.Font(letters).Replace("font>", "rPr>", StringComparison.Ordinal).Replace("<name ", "<rFont ", StringComparison.Ordinal);
         }
         var own = Look(null);
@@ -801,7 +809,7 @@ sealed partial class OdsReader
             }
         }
         // Of LibreOffice's texts also one with a style of its own that says what the cell says: its row is as high as such a text needs.
-        if (runs.TrueForAll(r => r.Font == own) && (ByExcel || Ours || !paragraphs.Exists(p => p.Runs.Exists(r => r.Style != null && styles.Said(styles.Find(r.Style, "text"), "text").Any()))))
+        if (runs.TrueForAll(r => r.Font == own) && (ByExcel || Ours || !paragraphs.Exists(p => p.Runs.Exists(r => r.Style != null && (r.Style is [OdsText.Link, ..] || styles.Said(styles.Find(r.Style, "text"), "text").Any())))))
             return null;
         return string.Concat(runs.Select(r => "<r>" + r.Font + XlsxStrings.Text(r.Text.ToString()) + "</r>"));
     }

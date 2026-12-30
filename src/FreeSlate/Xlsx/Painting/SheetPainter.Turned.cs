@@ -260,6 +260,8 @@ abstract partial class SheetPainter
         var (lines, x, y, wide, longest) = TurnedBox(laid.ConvertAll(l => new TextSpan(l.Run.Text, l.Widths, l.Lean, l.Advances)), height, alignment, room,
             device.FontPixels(720) / 720.0, wraps, number, cellRight - cellLeft, rowBottom - rowTop);
         (x, y) = (cellLeft + x, rowTop + y);
+        if (onDark && (!quarter || lines.Count > 1))
+            laid = Whitened(laid);
         var high = lines.Count * height;
         var turned = new List<SceneItem>();
         for (var k = 0; k < lines.Count; k++)

@@ -190,7 +190,7 @@ sealed partial class SheetPrint
     }
 
     bool Objects(RangeRef range) =>
-        (Drawings?.Anchors ?? []).Concat(PrintedBoxes.Select(b => b.Anchor)).Any(a => range.Intersects(Under(a)))
+        Placed.Any(a => range.Intersects(Under(a)))
         || (Sparklines?.Cells ?? []).Any(c => range.Contains(c.Row, c.Column)) || (noted ??= [.. Sheet.Notes.Select(note => note.Cell)]).Exists(cell => range.Contains(cell.Row, cell.Column));
 
     List<CellRef>? noted;

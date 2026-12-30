@@ -71,6 +71,9 @@ sealed partial class OdsReader
         put.Prints = Formed(said, "printable") != "false";
         put.Placement = Placement(element, fastened);
         Made(put, element);
+        // One that begins in a hidden row or column is hidden with it, or the file says it is.
+        if ((string?)element.Attribute(OdfNs.DrawOoo + "display") == "none")
+            put.Hidden = true;
         if (sheet.Workbook.Said != null)
             Try(() => Look(sheet, put, element, said, (x, y, place.Width, place.Height)));
         return true;

@@ -103,6 +103,12 @@ sealed class SheetDrawings
     /// <summary>The anchored objects in the order they are drawn, the later over the earlier.</summary>
     public List<Anchor> Anchors { get; } = [];
 
+    /// <summary>
+    /// On paper, in a file of another program, the objects nobody sees: LibreOffice prints all the pages there would be if they were
+    /// seen, also those with nothing else (measured with 26.8: hidden themselves, with their row and with their column).
+    /// </summary>
+    public List<Anchor> Unseen { get; } = [];
+
     SheetDrawings(Worksheet sheet, string part)
     {
         book = sheet.Workbook;
@@ -147,7 +153,7 @@ sealed class SheetDrawings
         if (kept.Count > 0)
             drawings.Read(kept, device);
         if (document?.Root is not { } root)
-            return drawings.Anchors.Count > 0 ? drawings : null;
+            return drawings.Anchors.Count + drawings.Unseen.Count > 0 ? drawings : null;
         DrawingAnchors.Number(root);
         DrawingAnchors.Settle(root);
         DrawingInk.Settle(sheet.Workbook, part, root);
@@ -159,8 +165,8 @@ sealed class SheetDrawings
                 continue;
             var index = DrawingAnchors.NumberOf(anchor);
             var shape = anchor.Elements().FirstOrDefault(e => e.Name.LocalName is "sp" or "pic" or "graphicFrame" or "grpSp" or "cxnSp" or "contentPart");
-            if (shape == null || device.OnPaper && anchor.Element(Xdr + "clientData")?.Attribute("fPrintsWithSheet")?.Value is "0" or "false"
-                || shape.Descendants().FirstOrDefault(e => e.Name.LocalName == "cNvPr")?.Attribute("hidden")?.Value is "1" or "true")
+            var unseen = shape?.Descendants().FirstOrDefault(e => e.Name.LocalName == "cNvPr")?.Attribute("hidden")?.Value is "1" or "true";
+            if (shape == null || device.OnPaper && anchor.Element(Xdr + "clientData")?.Attribute("fPrintsWithSheet")?.Value is "0" or "false" || unseen && !drawings.Counts)
                 continue;
             var from = anchor.Element(Xdr + "from");
             var to = anchor.Element(Xdr + "to");
@@ -192,12 +198,20 @@ sealed class SheetDrawings
                 continue;
             var placed = drawings.Anchors[^1] with { Index = index };
             drawings.Anchors.RemoveAt(had);
+            if (unseen)
+            {
+                drawings.Unseen.Add(placed);
+                continue;
+            }
             drawings.Anchors.AddRange(kept.Count > 0 && shape.Name.LocalName == "grpSp" ? drawings.Layers(placed) : [placed]);
         }
         if (kept.Count > 0)
             drawings.Anchors.Sort((a, b) => (a.Index, a.Layer).CompareTo((b.Index, b.Layer)));
-        return drawings.Anchors.Count > 0 ? drawings : null;
+        return drawings.Anchors.Count + drawings.Unseen.Count > 0 ? drawings : null;
     }
+
+    /// <summary>Whether what nobody sees takes its place on the pages.</summary>
+    bool Counts => paper && book.Said != null;
 
     DrawingEdits.Geometry? geometry;
 
@@ -256,7 +270,7 @@ sealed class SheetDrawings
         var undrawn = sheet.Objects.Undrawn.Select(k => k.Id).ToList();
         foreach (var one in kept)
         {
-            if (one.Hidden || device.OnPaper && !one.Prints || one.Corners() is not var (from, to, goes) || one.Picture(out var source) is var picture && picture == null && one.Kind != KeptKind.Control)
+            if (one.Hidden && !Counts || device.OnPaper && !one.Prints || one.Corners() is not var (from, to, goes) || one.Picture(out var source) is var picture && picture == null && one.Kind != KeptKind.Control)
                 continue;
             var placed = new Anchor(from.Column, from.ColumnOffset, from.Row, from.RowOffset, to.Column, to.ColumnOffset, to.Row, to.RowOffset, false, 0, 0, picture ?? one.Anchor,
                 (one.Drawn ?? one.Group) is { } at ? drawn.IndexOf(at) : drawn.Count + undrawn.IndexOf(one.Id));
@@ -266,7 +280,7 @@ sealed class SheetDrawings
                 placed = placed with { Sized = true, Width = Along(from.Column, from.ColumnOffset, to.Column, to.ColumnOffset, device.ScreenWidth), Height = Along(from.Row, from.RowOffset, to.Row, to.RowOffset, device.ScreenHeight) };
             if (goes != DrawingPlacement.MoveAndSize)
                 placed = Apart(placed, withCell: goes == DrawingPlacement.Move);
-            Anchors.Add(placed with
+            (one.Hidden ? Unseen : Anchors).Add(placed with
             {
                 Kept = one,
                 Group = one is { Drawn: null, Group: { } group } && DrawingEdits.Marker(group, "from") is { } first && DrawingEdits.Marker(group, "to") is { } last
