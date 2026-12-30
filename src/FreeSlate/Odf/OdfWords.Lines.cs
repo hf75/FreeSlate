@@ -229,7 +229,7 @@ sealed partial class OdfWords
 
     /// <summary>The style a note's sign has in the text or before the note.</summary>
     Tone Noted(string kind, string attribute, Tone tone) => (string?)Notes(kind)?.Attribute(Text(attribute)) is { } name && styles.Find("text", name) is { } style
-        ? new Tone(styles.Over(tone.Look, style, "text", withParents: true), letters.GetValueOrDefault(name) ?? tone.Style, tone.Key + "|" + name) : tone;
+        ? new Tone(styles.Over(tone.Look, style, "text", withParents: true), styles.Chain(style).Select(s => letters.GetValueOrDefault(s.Name)).FirstOrDefault(s => s != null) ?? tone.Style, tone.Key + "|" + name) : tone;
 
     sealed partial class Story
     {

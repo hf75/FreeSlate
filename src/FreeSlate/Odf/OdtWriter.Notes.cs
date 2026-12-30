@@ -46,19 +46,44 @@ sealed partial class OdtWriter
             var section = context.Document.Descendants(W + "sectPr").Select(s => s.Child(kind + "Pr")).FirstOrDefault(p => p != null);
             string? Value(string name) => section.Child(name).NumberFormat() ?? settings.Child(name).NumberFormat();
             string Letters(string? id) => id != null && letters.TryGetValue(id, out var named) ? named.Name : Neutral;
-            var first = notes.Values.Where(n => n.Attr("type") is null or "normal").SelectMany(n => n.Descendants(W + "r")).FirstOrDefault(r => r.Child(kind + "Ref") != null);
+            // One look goes for the numbers of all notes: that of most.
+            var first = notes.Values.Where(n => n.Attr("type") is null or "normal").Select(n => n.Descendants(W + "r").FirstOrDefault(r => r.Child(kind + "Ref") != null)).OfType<XElement>()
+                .GroupBy(r => r.Child("rPr")?.ToString(SaveOptions.DisableFormatting) ?? "").MaxBy(g => g.Count())?.First();
             var refers = context.Document.Descendants(W + "r").FirstOrDefault(r => r.Child(kind + "Reference") != null);
             var usual = styles.IdByName(kind + " reference", "character");
             var paragraph = styles.IdByName(kind + " text", "paragraph") is { } id && paragraphs.TryGetValue(id, out var text) ? text.Name : null;
+            var sign = first != null ? first.Child("rPr").Child("rStyle").Val() : usual;
+            var (before, within) = (Letters(sign), Letters(refers != null ? refers.Child("rPr").Child("rStyle").Val() : usual));
+            // LibreOffice sets the number before a note by chance without its look where the signs in the text have the same style (measured), so it has one of its own.
+            var own = first != null ? OwnLook(first, sign) : null;
+            if (own != null || before == within && before != Neutral)
+            {
+                var name = char.ToUpperInvariant(kind[0]) + kind[1..] + " Symbol";
+                while (letters.Values.Any(l => l.Name == OdfStyles.Encode(name)))
+                    name += " 2";
+                output.Common.Add(new XElement(Style("style"), new XAttribute(Style("name"), OdfStyles.Encode(name)), new XAttribute(Style("display-name"), name), new XAttribute(Style("family"), "text"),
+                    before != Neutral ? new XAttribute(Style("parent-style-name"), before) : null, new XAttribute(Wml.Own + "sign", kind), own));
+                before = OdfStyles.Encode(name);
+            }
             output.Common.Add(new XElement(Text("notes-configuration"), new XAttribute(Text("note-class"), kind),
-                new XAttribute(Text("citation-style-name"), Letters(first != null ? first.Child("rPr").Child("rStyle").Val() : usual)),
-                new XAttribute(Text("citation-body-style-name"), Letters(refers != null ? refers.Child("rPr").Child("rStyle").Val() : usual)),
+                new XAttribute(Text("citation-style-name"), before),
+                new XAttribute(Text("citation-body-style-name"), within),
                 paragraph != null ? new XAttribute(Text("default-style-name"), paragraph) : null,
                 new XAttribute(Text("start-value"), Math.Max(0, (OdfUnits.Whole(Value("numStart")) ?? 1) - 1)), new XAttribute(Style("num-format"), FormatOf(Value("numFmt") ?? (endnote ? "lowerRoman" : "decimal"))), Synchronous(Value("numFmt")),
                 endnote ? null : new XAttribute(Text("start-numbering-at"), Value("numRestart") switch { "eachPage" => "page", "eachSect" => "chapter", _ => "document" }),
                 endnote ? null : new XAttribute(Text("footnotes-position"), Value("pos") switch { "beneathText" => "text", "sectEnd" => "section", "docEnd" => "document", _ => "page" }),
                 endnote ? null : Notices(notes.Values, settings)));
         }
+    }
+
+    /// <summary>What the number before a note says of its letters beyond its paragraph's style and its own.</summary>
+    XElement? OwnLook(XElement run, string? style)
+    {
+        var below = run.Ancestors(W + "p").FirstOrDefault().Child("pPr").Child("pStyle").Val() ?? styles.DefaultParagraphStyle;
+        var ground = below != null && paragraphs.TryGetValue(below, out var named) ? named.Letters : standard.Letters;
+        if (style != null && letters.TryGetValue(style, out var sign))
+            ground = ground.With(sign.Said);
+        return LooksOf(below, run.Child("rPr"), null).Said.Where(part => part != "hyphens").Less(ground).Element(Style("text-properties"));
     }
 
     /// <summary>

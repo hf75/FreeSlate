@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Text.RegularExpressions;
 using FreeSlate;
 using FreeSlate.Rendering;
 
@@ -19,6 +20,7 @@ public sealed class OdfOfficeSteps : SmallSteps
         at = folder;
         Places();
         Letters();
+        Notes();
         Numbers();
     }
 
@@ -73,6 +75,65 @@ public sealed class OdfOfficeSteps : SmallSteps
             var before = reader.ReadToEnd().Split("<text:bibliography-mark ")[0];
             Is("From Word, a citation with other brackets than letters, bold " + bold, bold, before.LastIndexOf("<text:span ", StringComparison.Ordinal) > before.LastIndexOf("<text:p ", StringComparison.Ordinal));
         }
+    }
+
+    /// <summary>
+    /// The number before a note has a style of its own, since LibreOffice sets it plain by chance where the sign in the text has the same; it comes back in the one it had.
+    /// </summary>
+    void Notes()
+    {
+        const string styles = "<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:style w:type=\"character\" w:styleId=\"Sign\"><w:name w:val=\"footnote reference\"/>"
+            + "<w:rPr><w:vertAlign w:val=\"superscript\"/></w:rPr></w:style></w:styles>";
+        foreach (var (what, defined, looks, sign, back) in new[]
+        {
+            ("a named style", styles, "", "Footnote_20_Symbol < Footnote_20_anchor, Footnote_20_anchor", "<w:rStyle w:val=\"FootnoteReference\" />"),
+            ("a named style, bold in most notes", styles, "<w:b/>", "Footnote_20_Symbol < Footnote_20_anchor bold, Footnote_20_anchor", "<w:rStyle w:val=\"FootnoteReference\" /><w:b />"),
+            ("no style", "", "", "Footnote_20_Symbol <  super, Default_20_Paragraph_20_Font", "<w:vertAlign w:val=\"superscript\" />"),
+        })
+        {
+            using var word = WordDocument.New("Liberation Sans", size: 11);
+            word.Insert(word.Beginning!.Value, 0, "abc");
+            if (defined.Length > 0)
+                word.DefineStyles(defined);
+            foreach (var offset in new[] { 1, 2, 3 })
+                word.InsertNote(word.Beginning!.Value, offset, "<w:r><w:t>note</w:t></w:r>");
+            var file = word.ToArray(WordFormat.OpenXml);
+            // The first of the three notes stays as it is.
+            if (looks.Length > 0)
+                file = Changed(file, "word/footnotes.xml", t => { var at = t.IndexOf("</w:rPr><w:footnoteRef", StringComparison.Ordinal) + 1; return t[..at] + t[at..].Replace("</w:rPr><w:footnoteRef", looks + "</w:rPr><w:footnoteRef", StringComparison.Ordinal); });
+            using var changed = WordDocument.Open(file);
+            var odt = changed.ToArray(WordFormat.OpenDocument);
+            var said = Part(odt, "styles.xml");
+            var settings = Regex.Match(said, "<text:notes-configuration text:note-class=\"footnote\"[^>]*>").Value;
+            string Of(string name) => Regex.Match(settings, name + "=\"([^\"]*)\"").Groups[1].Value;
+            var own = Regex.Match(said, "<style:style style:name=\"Footnote_20_Symbol\".*?(/>|</style:style>)", RegexOptions.Singleline).Value;
+            Is("From Word, the numbers of notes with " + what, sign, $"{Of("text:citation-style-name")} < {Regex.Match(own, "parent-style-name=\"([^\"]*)\"").Groups[1].Value}"
+                + (own.Contains("fo:font-weight=\"bold\"") ? " bold" : "") + (own.Contains("text-position=\"super") ? " super" : "") + ", " + Of("text:citation-body-style-name"));
+            using var again = WordDocument.Open(odt);
+            var word2 = again.ToArray(WordFormat.OpenXml);
+            Is("... and back", $"{back} {back} {back} False", string.Join(' ', Regex.Matches(Part(word2, "word/footnotes.xml"), "<w:rPr>((?:(?!</w:rPr>).)*)</w:rPr><w:footnoteRef").Select(m => m.Groups[1].Value)) + " " + Part(word2, "word/styles.xml").Contains("Symbol"));
+        }
+    }
+
+    static string Part(byte[] file, string name)
+    {
+        using var package = new ZipArchive(new MemoryStream(file));
+        using var reader = new StreamReader(package.GetEntry(name)!.Open());
+        return reader.ReadToEnd();
+    }
+
+    static byte[] Changed(byte[] file, string name, Func<string, string> change)
+    {
+        var text = change(Part(file, name));
+        using var kept = new MemoryStream();
+        kept.Write(file);
+        using (var package = new ZipArchive(kept, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            package.GetEntry(name)!.Delete();
+            using var writer = new StreamWriter(package.CreateEntry(name).Open());
+            writer.Write(text);
+        }
+        return kept.ToArray();
     }
 
     /// <summary>All ways PowerPoint numbers paragraphs in.</summary>

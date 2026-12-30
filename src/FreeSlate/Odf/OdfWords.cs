@@ -251,7 +251,8 @@ sealed partial class OdfWords
         }
         foreach (var style in styles.Common.ToList())
         {
-            if (style.Family != "text" || style.Name.Length == 0)
+            // The style our writer gives the numbers before notes alone is none of Word's.
+            if (style.Family != "text" || style.Name.Length == 0 || style.Element.Attribute(Wml.Own + "sign") != null)
                 continue;
             var look = styles.Over(OdfLook.Empty, style, "text", withParents: true);
             var called = Called(style, null, UsualLetters);
