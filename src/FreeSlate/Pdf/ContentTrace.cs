@@ -43,7 +43,11 @@ sealed class ContentTrace(CancellationToken token)
 
     /// <summary>8.5.4. A clip path, and the one that was there before. That of a form has no operator.</summary>
     /// <param name="Exact">Whether it is precisely the box.</param>
-    internal sealed record Cut(Run Run,int At,(double X,double Y,double R,double T) Box,bool Exact,Cut? Outer);
+    internal sealed record Cut(Run Run,int At,(double X,double Y,double R,double T) Box,bool Exact,Cut? Outer)
+    {
+        /// <summary>The path. Only there if the trace takes note of paths.</summary>
+        internal PathMark? Shape { get; init; }
+    }
 
     /// <summary>How a mark looks on the page, as far as it matters for whether anybody can see it.</summary>
     /// <param name="order">When it is drawn. What comes later lies above it.</param>
@@ -93,6 +97,10 @@ sealed class ContentTrace(CancellationToken token)
         internal double[] Dash = [];
         /// <summary>Only there if the trace takes note of it.</summary>
         internal Form? Form;
+        /// <summary>The path itself, in the units of its program. Only there if the trace takes note of it.</summary>
+        internal string? Path;
+        /// <summary>How much of what lies below cannot be seen any more, from 0 to 1.</summary>
+        internal double FillAlpha = 1, StrokeAlpha = 1;
     }
 
     /// <summary>What tells the shape of a path from others, wherever it stands on the page and whatever its operators are: how long its
@@ -146,11 +154,15 @@ sealed class ContentTrace(CancellationToken token)
     /// <summary>Whether it takes note of the shapes of paths.</summary>
     internal bool Forms { get; init; }
 
+    /// <summary>Whether it takes note of the paths themselves, for drawing them again.</summary>
+    internal bool Paths { get; init; }
+
     internal sealed class ImageMark(int at,Matrix ctm,Dict image) : Mark(at,ctm)
     {
         internal readonly Dict Image = image;
         /// <summary>In pixels.</summary>
         internal int Width, Height;
+        internal double Alpha = 1;
     }
 
     /// <param name="pattern">The pattern whose shading it is, if the operator only chooses it. Then the matrix is the one of the
@@ -195,7 +207,12 @@ sealed class ContentTrace(CancellationToken token)
     {
         /// <summary>The number of what draws it in the program of the font.</summary>
         internal uint Glyph { get; init; }
+        /// <summary>Its outline. Only there if the trace takes note of paths.</summary>
+        internal Outline? Shape { get; init; }
     }
+
+    /// <param name="Place">From the units of the path to the page.</param>
+    internal sealed record Outline(string Path,Matrix Place);
 
     internal readonly List<Run> Runs = [];
     /// <summary>Patterns whose cell shows up in several places.</summary>
@@ -416,6 +433,20 @@ sealed partial class Interpreter
         if (program != null) Execute(program,new State(page.Transform,[]) { ClipBox = (-1e6,-1e6,1e6,1e6) },page.Resources);
     }
 
+    /// <summary>The same for forms that are drawn above the page, for example the looks of fields, each with the way to its place.</summary>
+    internal void TraceLooks(params IReadOnlyList<(Matrix Place,Dict Look)> more)
+    {
+        if (more.Count == 0) return;
+        var (calls,looks) = (new StringBuilder(),new Dict());
+        foreach (var (place,look) in more)
+        {
+            string name = "L"+looks.Count;
+            looks[name] = look;
+            calls.Append("q ").Append(PageOverlay.Numbers(place)).Append(" cm /").Append(name).Append(" Do Q\n");
+        }
+        Execute(Encoding.ASCII.GetBytes(calls.ToString()),new State(page.Transform,[]) { ClipBox = (-1e6,-1e6,1e6,1e6) },new Dict { ["XObject"] = looks });
+    }
+
     void TracePath(State s,Dict resources,bool fill,bool stroke,bool evenOdd,bool? clip,StringBuilder path)
     {
         var box = Trace!.TakeBox();
@@ -426,7 +457,8 @@ sealed partial class Interpreter
         }
         var mark = new ContentTrace.PathMark(Trace.At,s.Ctm,fill,stroke,evenOdd,clip,box)
         {
-            Width = s.Width, Miter = s.Miter, Cap = s.Cap, Join = s.Join, Dash = s.Dash, Phase = s.Offset, Cut = s.Cuts, Fills = s.FillPaint, Strokes = s.StrokePaint
+            Width = s.Width, Miter = s.Miter, Cap = s.Cap, Join = s.Join, Dash = s.Dash, Phase = s.Offset, Cut = s.Cuts, Fills = s.FillPaint, Strokes = s.StrokePaint,
+            Path = Trace.Paths ? path.ToString() : null, FillAlpha = s.FillAlpha*s.Fade, StrokeAlpha = s.StrokeAlpha*s.Fade
         };
         Trace.Add(mark);
         bool exact = false;
@@ -460,7 +492,7 @@ sealed partial class Interpreter
         if (stroke) TracePattern(s,s.StrokePattern,s.StrokeSetter,ContentTrace.Common(shape,s.ClipBox),resources);
         if (clip == null) return;
         s.ClipBox = ContentTrace.Common(s.ClipBox,shape);
-        s.Cuts = new(Trace.Current!,Trace.At,shape,exact,s.Cuts);
+        s.Cuts = new(Trace.Current!,Trace.At,shape,exact,s.Cuts) { Shape = Trace.Paths ? mark : null };
     }
 
     // 9.3.6. The letters of a text that are a clip path once it ends.
@@ -488,7 +520,7 @@ sealed partial class Interpreter
     {
         var mark = new ContentTrace.ImageMark(Trace!.At,s.Ctm,image)
         {
-            Width = (int)file.Num(image.Get("Width")), Height = (int)file.Num(image.Get("Height")), Cut = s.Cuts, Fills = s.FillPaint
+            Width = (int)file.Num(image.Get("Width")), Height = (int)file.Num(image.Get("Height")), Cut = s.Cuts, Fills = s.FillPaint, Alpha = s.FillAlpha*s.Fade
         };
         Trace.Add(mark);
         if (Trace.Looks)
@@ -619,7 +651,10 @@ sealed partial class Interpreter
         if (font.Type3 is { } type3) ink = type3.Lookup(g.Procedure) is { } program ? ProcedureInk(type3,program) : null;
         else if (g.Path.Length != 0 && Trace.Extent(g.Path) is { } box) ink = ContentTrace.Mapped(g.InkTransform(1),box);
         double spacing = s.CharSpace+(g.Space ? s.WordSpace : 0), advance = font.Vertical ? g.AdvanceY : g.Width;
-        mark.Letters.Add(new(at,length,g.Text,s.Size == 0 ? 0 : -1000*(advance+spacing/s.Size),s.Ctm.Then(local),g.Width,ink) { Glyph = g.Id });
+        mark.Letters.Add(new(at,length,g.Text,s.Size == 0 ? 0 : -1000*(advance+spacing/s.Size),s.Ctm.Then(local),g.Width,ink)
+        {
+            Glyph = g.Id, Shape = Trace.Paths && font.Type3 == null && g.Path.Length != 0 ? new(g.Path,s.Ctm.Then(local).Then(g.InkTransform(1))) : null
+        });
     }
 
     // 9.6.5. The glyph says what it covers, or it is found out by carrying it out.

@@ -167,7 +167,7 @@ sealed class PageRules
     }
 
     /// <summary>Pieces of one line, as those of the cells beside each other or of dashes, are one line.</summary>
-    static List<PageRule> Joined(List<PageRule> rules)
+    internal static List<PageRule> Joined(List<PageRule> rules)
     {
         const double Near = 1, Gap = 3;
         var lines = new List<PageRule>();

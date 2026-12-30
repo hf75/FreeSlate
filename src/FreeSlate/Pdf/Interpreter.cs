@@ -194,7 +194,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
         return value.ToString("0.########", CultureInfo.InvariantCulture);
     }
     static string Rect(double x, double y, double w, double h) => $"M{N(x)} {N(y)}h{N(w)}v{N(h)}h{N(-w)}Z";
-    static Matrix MatrixOf(double[] a) => a.Length != 6 ? Matrix.Identity : new(a[0], a[1], a[2], a[3], a[4], a[5]);
+    internal static Matrix MatrixOf(double[] a) => a.Length != 6 ? Matrix.Identity : new(a[0], a[1], a[2], a[3], a[4], a[5]);
     static uint Alpha(uint color, double alpha) => color & 0x00ffffff | (uint)Math.Round(Math.Clamp(alpha, 0, 1) * (color >> 24)) << 24;
     static VectorPen Pen(State s, double scale = 1) => new(Alpha(s.Stroke, s.StrokeAlpha), s.Width * scale,
         s.Cap, s.Join, s.Miter, scale == 1 ? s.Dash : s.Dash.Select(v => v * scale).ToArray(), s.Offset * scale)

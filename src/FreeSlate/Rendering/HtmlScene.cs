@@ -325,6 +325,10 @@ public static class HtmlScene
                         var stroke = path.Stroke is { } color ? $" stroke=\"{color.ToHex()}\" stroke-width=\"{Units.Css4(path.StrokeWidth)}\"" : "";
                         if (path.Stroke != null && path.Round)
                             stroke += " stroke-linejoin=\"round\" stroke-linecap=\"round\"";
+                        if (path.Stroke != null && path.Dashes.Length > 0)
+                            stroke += $" stroke-dasharray=\"{string.Join(' ', path.Dashes.Select(d => Units.Css4(d)))}\"";
+                        if (path.EvenOdd)
+                            stroke += " fill-rule=\"evenodd\"";
                         var opacity = path.Opacity < 1 ? $" opacity=\"{Units.Css4(path.Opacity)}\"" : "";
                         html.Append($"<path d=\"{path.Data}\" fill=\"{path.Fill?.ToHex() ?? "none"}\"{stroke}{opacity}/>");
                     }

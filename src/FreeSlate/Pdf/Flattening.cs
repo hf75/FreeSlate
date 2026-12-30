@@ -55,6 +55,11 @@ namespace FreeSlate
         internal void BuildFlatLooks(ObjectPlan plan,PdfFlattenOptions options,CancellationToken token)
         {
             RequireFlattening(options);
+            AddLooks(plan,options,token);
+        }
+
+        void AddLooks(ObjectPlan plan,PdfFlattenOptions options,CancellationToken token)
+        {
             var work = new FormWork();
             foreach (var flat in Flats(options,token))
             {
@@ -72,6 +77,66 @@ namespace FreeSlate
                 }
             }
             if (work.Boxes.Count != 0) BuildFormLooks(plan,work,token);
+        }
+
+        /// <summary>The same document with what has been typed into it, and with a stored look for all fields and comments that can be seen. It is this one
+        /// if nothing is missing.</summary>
+        internal PdfDocument WithLooks(PdfFlattenOptions options,CancellationToken token)
+        {
+            var result = this;
+            if (HasXfa && pages.Any(p => p.Xfa != null)) return result;
+            foreach (bool typed in new[] { true,false })
+            {
+                if (typed && fieldChanges.Count == 0) continue;
+                PdfDocument? next = null;
+                try
+                {
+                    var plan = result.file.CreateWholePlan();
+                    if (typed) result.BuildFieldValues(plan);
+                    else result.AddLooks(plan,options,token);
+                    if (plan.Empty) continue;
+                    next = result.Next(result.CanContinue ? result.Appended(plan,token) : result.Consolidated(plan,token));
+                }
+                // A form that cannot be drawn is no reason to do without the rest of the document.
+                catch (Exception e) when (e is InvalidDataException or NotSupportedException or UnauthorizedAccessException) { continue; }
+                if (result != this) result.Dispose();
+                result = next;
+                result.ShowLayersOf(this);
+            }
+            return result;
+        }
+
+        /// <summary>The stored looks of fields, films and models, and of those comments and watermarks on a page that draw or say something by themselves, as
+        /// they are seen on the screen. Buttons to be pushed are no content.</summary>
+        (IReadOnlyList<(Matrix Place,Dict Look)> Fields,IReadOnlyList<(Matrix Place,Dict Look)> Comments) OwnLooks(int number,PdfPage page,bool comments,CancellationToken token)
+        {
+            var items = page.Xfa != null ? [] : file.Array(page.Page.Get("Annots"));
+            if (items.Length == 0) return ([],[]);
+            var (written,drawn) = (new List<(Matrix,Dict)>(),new List<(Matrix,Dict)>());
+            var reader = new Interpreter(file,fonts,hidden,page,_ => null) { LayerUsage = activeLayerUsage,ViewZoom = viewZoom,TraceToken = token };
+            var threads = file.Threads(page.Page);
+            for (int i = 0; i < items.Length; i++)
+            {
+                token.ThrowIfCancellationRequested();
+                if (file.Dictionary(items[i]) is not { Stream:null } note) continue;
+                string kind = file.Name(note.Get("Subtype"));
+                bool part = kind is "Widget" or "3D" or "RichMedia" or "Screen" or "Movie";
+                bool own = kind == "Widget" ? file.Name(file.FieldAttribute(note,"FT")) != "Btn" || ((int)file.Num(file.FieldAttribute(note,"Ff")) & AnnotationWriter.Push) == 0 :
+                    part || kind == "Watermark" || comments && kind is "FreeText" or "Stamp" or "Ink" or "Line" or "Square" or "Circle" or "Polygon" or "PolyLine" && !threads.Reply(i);
+                if (!own || Display(reader,file,note,number,i,printed:false) is not int flags || !reader.Visible(note.Get("OC")) || reader.StoredLook(note,renewed:true) is not { } look ||
+                    Placed(note,look,page,flags) is not var (place,_)) continue;
+                // Table 95. It can leave out what a form always says, and take its fonts from the form of the document.
+                if (file.Name(look.Get("Subtype")) != "Form" || file.Dictionary(look.Get("Resources")) == null)
+                {
+                    var whole = new Dict { Number = look.Number,Stream = look.Stream };
+                    foreach (var (key,value) in look) whole[key] = value;
+                    whole["Subtype"] = "Form";
+                    if (file.Dictionary(look.Get("Resources")) == null) whole["Resources"] = file.Dictionary(file.Catalog.Get("AcroForm"))?.Get("DR") ?? page.Resources;
+                    look = whole;
+                }
+                (part ? written : drawn).Add((place,look));
+            }
+            return (written,drawn);
         }
 
         /// <summary>Draw fields and comments into the pages and take them away.</summary>

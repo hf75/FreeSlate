@@ -377,6 +377,9 @@ sealed partial class Interpreter
         bool fallback = !alphaOnly && name == "ICCBased" && (profile = Profile(parameters)) == null;
         uint coverageInk = !alphaOnly || stencil ? tint : InvisibleShade(space) ? 0u : 0xff000000u;
         if (fallback) space = IccAlternate(parameters,channels);
+        // Pictures show the same colors again and again, and converting one can take a while. The key are the samples behind a one.
+        bool plain = !stencil && !alphaOnly && matte == null && palette == null && embeddedAlpha != 2 && deviceState == null && extra == null && checkInk == null && channels*bits <= 32;
+        var (keys,colors) = plain ? (new ulong[4096],new uint[4096]) : ([],[]);
         int at = 0;
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
@@ -386,9 +389,11 @@ sealed partial class Interpreter
                 int alpha = (sourceAlpha * 255 + max/2) / max;
                 double coverage = opacity != null && (applyAlpha || matte != null) ? opacity.At(x, y) : 1;
                 if (applyAlpha && opacity != null) alpha = (int)Math.Round(coverage * 255);
+                ulong sampled = 1;
                 for (int c = 0; c < channels; c++)
                 {
                     int sample = PdfFile.Sample(bytes, y * stride, x * stored + c, bits);
+                    sampled = sampled << bits | (uint)sample;
                     if (masked && keyMiss == null)
                     {
                         double key = native != null && native[c] != bits ?
@@ -408,7 +413,9 @@ sealed partial class Interpreter
                 }
                 if (chromaMiss!=null && !chromaMiss[y*w+x] && opacity==null) masked=true;
                 uint color;
-                if (alphaOnly) color = coverageInk;
+                int slot = (int)(sampled*0x9e3779b97f4a7c15 >> 52);
+                if (plain && keys[slot] == sampled) color = colors[slot];
+                else if (alphaOnly) color = coverageInk;
                 else if (paletteSamples != null)
                 {
                     // Undo preblending after lookup. Pixels sharing a palette
@@ -435,6 +442,7 @@ sealed partial class Interpreter
                         : ProofProfile != null && !fallback ? Color(cs ?? space,components) : Color(space,components,remap: remap);
                     if (deviceState != null && !stencil)
                         color = PrintColor(deviceState,space,components,color,deviceState.FillOverprint);
+                    if (plain) (keys[slot],colors[slot]) = (sampled,color);
                 }
                 if (extra != null && blending?.Native is { } target && paint != null)
                 {

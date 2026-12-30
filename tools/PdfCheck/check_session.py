@@ -70,7 +70,7 @@ class Session:
                 if min(sizes) < 0 or sum(sizes) > 80 * 1024 * 1024:
                     raise ValueError("Invalid probe page size")
                 result.page = tuple(receive(size) for size in sizes)
-            if args[0] in ("check-revision", "check-full-copy", "check-edit") and code == 0:
+            if args[0] in ("check-revision", "check-full-copy", "check-edit", "check-word") and code == 0:
                 size, = _SIZE.unpack(receive(_SIZE.size))
                 if not 0 < size <= 16 * 1024 * 1024:
                     raise ValueError("Invalid probe revision size")

@@ -699,6 +699,8 @@ public static partial class SkiaScene
                         using var shape = SKPath.ParseSvgPathData(path.Data);
                         if (shape == null)
                             continue;
+                        if (path.EvenOdd)
+                            shape.FillType = SKPathFillType.EvenOdd;
                         // A motif's tint, drawn see-through as a whole (its fill and its stroke together, as SVG's opacity).
                         if (path.Opacity < 1)
                         {
@@ -715,6 +717,8 @@ public static partial class SkiaScene
                             using var pen = Pen(stroke, (float)path.StrokeWidth);
                             if (path.Round)
                                 (pen.StrokeJoin, pen.StrokeCap) = (SKStrokeJoin.Round, SKStrokeCap.Round);
+                            using var dashes = path.Dashes.Length > 0 && path.Dashes.Length % 2 == 0 ? SKPathEffect.CreateDash(Array.ConvertAll(path.Dashes, d => (float)d), 0) : null;
+                            pen.PathEffect = dashes;
                             canvas.DrawPath(shape, pen);
                         }
                         if (path.Opacity < 1)
@@ -1045,6 +1049,9 @@ public static partial class SkiaScene
         {
             var font = text.Font;
             var glyphs = font.GlyphsWithFeatures(text.Text, text.Features, text.RightToLeft, text.Language);
+            // A soft hyphen within a line is a space without width, which would divide the word for whoever reads or searches the PDF file.
+            if (text.Text.Contains('\u00ad'))
+                glyphs = [.. glyphs.Where(g => g.Advance != 0 || g.Cluster >= text.Text.Length || text.Text[g.Cluster] != '\u00ad')];
             if (glyphs.Length == 0)
                 return;
             // The glyphs' places before the run's scale (w:w) applies about its start: the positions hold the scale

@@ -40,10 +40,10 @@ internal static class EditCheck
         }
     }
 
-    static T Request<T>(string path) => JsonSerializer.Deserialize<T>(File.ReadAllBytes(path),Json) ??
+    internal static T Request<T>(string path) => JsonSerializer.Deserialize<T>(File.ReadAllBytes(path),Json) ??
         throw new InvalidDataException("Expected a request.");
 
-    static int Publish(MemoryStream data,string output,CheckSession.Payload? probe)
+    internal static int Publish(MemoryStream data,string output,CheckSession.Payload? probe)
     {
         if (probe != null)
         {
@@ -245,7 +245,7 @@ internal static class EditCheck
     // The steps begin with the file "Into" if it is given. The other one can then be inserted under the name "*". Pages
     // are compared "Bare", without their annotations, if some of them are new.
     internal sealed record Editing(string? Password = null,Change[]? Steps = null,Output? Save = null,bool Revision = false,int? Limit = null,
-        string? Into = null,bool? Bare = null);
+        string? Into = null,bool? Bare = null,PdfWordOptions? Word = null,Dictionary<int,bool>? Layers = null);
 
     // Some steps make a new document. The session it is in replaces the one before.
     static PdfEditSession Apply(PdfEditSession session,Change step)
@@ -355,7 +355,7 @@ internal static class EditCheck
         if (found.Count != 0) throw new InvalidDataException($"{found.Count} of what is there: {string.Join(" | ",found.Take(12))}");
     }
 
-    static PdfEditSession Start(string path,string? password)
+    internal static PdfEditSession Start(string path,string? password)
     {
         if (Environment.GetEnvironmentVariable("FREESLATE_PDF_CERT_PEM") is not { Length:>0 } certificate)
             return PdfEditSession.Open(path,password ?? Environment.GetEnvironmentVariable("FREESLATE_PDF_PASSWORD"));
@@ -363,7 +363,7 @@ internal static class EditCheck
         return PdfEditSession.OpenWithCertificate(path,recipient);
     }
 
-    static PdfEditSession Perform(PdfEditSession session,Editing wanted,List<object> report)
+    internal static PdfEditSession Perform(PdfEditSession session,Editing wanted,List<object> report)
     {
         if (wanted.Limit is int limit) session.Limit = limit;
         foreach (var step in wanted.Steps ?? [])

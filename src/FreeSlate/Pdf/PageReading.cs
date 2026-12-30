@@ -33,11 +33,21 @@ sealed class PageReading
         internal Line Line = null!;
         /// <summary>The same letter once more at the same place, or directly beside it.</summary>
         internal List<(ContentTrace.TextMark Text,int Index)>? Twins;
+        /// <summary>What it is there for, if it is no letter.</summary>
+        internal Inset? Inset;
 
         internal ContentTrace.Letter Traced => Mark.Letters[Index];
         internal double Along => Line.Along(X,Y);
         internal double From => Along+Math.Min(0,Advance);
         internal double To => Along+Math.Max(0,Advance);
+    }
+
+    /// <summary>Something that stands in a line like a single letter although it consists of several of them, as a formula does.</summary>
+    /// <param name="Marks">The lines that belong to it.</param>
+    /// <param name="Level">The height of the line on which it stands, from the top of the page.</param>
+    internal sealed record Inset(IReadOnlyList<Letter> Letters,IReadOnlyList<ContentTrace.PathMark> Marks,(double X,double Y,double R,double T) Box,double Level,double Size)
+    {
+        internal string Text { get; init; } = "";
     }
 
     /// <summary>Letters beside each other. The direction is the one in which they follow each other, the numbers are distances
@@ -48,6 +58,10 @@ sealed class PageReading
         /// <summary>From one end of the line to the other.</summary>
         internal readonly List<Letter> Letters = [];
         internal double From = double.PositiveInfinity, To = double.NegativeInfinity, Level, Above, Below, Size;
+        /// <summary>How much further something in it reaches above and below than its letters do.</summary>
+        internal double Rise, Drop;
+        /// <summary>Whether its letters have been written in several goes, each into the gaps of the one before.</summary>
+        internal bool Mixed;
         /// <summary>Whether it is read from its end to its beginning, apart from words of other scripts.</summary>
         internal bool Backwards;
         internal Paragraph Owner = null!;
@@ -112,7 +126,8 @@ sealed class PageReading
     internal List<Paragraph> Paragraphs { get; } = [];
     internal ContentTags? Tags => tags;
 
-    internal PageReading(string text,TextRangeMap map,ContentTrace trace,PdfPage view,ContentTags? tags,CancellationToken token)
+    /// <param name="insets">Letters and lines that count as one.</param>
+    internal PageReading(string text,TextRangeMap map,ContentTrace trace,PdfPage view,ContentTags? tags,CancellationToken token,IReadOnlyList<Inset>? insets = null)
     {
         (Text,width,height,page,this.tags,this.token) = (text,view.Width,view.Height,view.Page,tags,token);
         (rules,pictures) = (new(width,height),new(width,height));
@@ -129,13 +144,15 @@ sealed class PageReading
                     };
                     if (box is { } whole && ContentTrace.Common(whole,mark.Look?.Clip ?? (0,0,width,height)) is var seen && seen.R > seen.X && seen.T > seen.Y) pictures.Add(seen,seen);
                 }
-        foreach (var rule in Lined((trace.Rules ?? []).Where(r => !r.Mark.Hidden && r.Mark.Look?.Blank != true)))
+        var within = (insets ?? []).SelectMany(i => i.Marks).ToHashSet();
+        foreach (var rule in Lined((trace.Rules ?? []).Where(r => !r.Mark.Hidden && r.Mark.Look?.Blank != true && !within.Contains(r.Mark))))
             if (ContentTrace.Common(rule.Box,rule.Mark.Look?.Clip ?? rule.Box) is var seen && seen.R >= seen.X && seen.T >= seen.Y)
             {
                 rules.Add(Wider(seen),rule);
                 drawings.Add(rule);
             }
         Gather(map);
+        if (insets != null) Replace(insets);
         MakeLines();
         Join();
         foreach (var line in Lines) Settle(line);
@@ -231,6 +248,27 @@ sealed class PageReading
         copies = LetterCopies.Merge(Letters);
     }
 
+    void Replace(IReadOnlyList<Inset> insets)
+    {
+        var parts = new Dictionary<(ContentTrace.TextMark,int),Inset>();
+        foreach (var inset in insets)
+            foreach (var letter in inset.Letters) parts[(letter.Mark,letter.Index)] = inset;
+        var known = new HashSet<Inset>(ReferenceEqualityComparer.Instance);
+        for (int i = 0; i < Letters.Count; i++)
+        {
+            var letter = Letters[i];
+            if (!parts.TryGetValue((letter.Mark,letter.Index),out var inset) || !known.Add(inset)) continue;
+            var (x,_,r,_) = inset.Box;
+            var like = inset.Letters.Where(l => l.Size > .85*inset.Size).GroupBy(l => l.Style).MaxBy(g => g.Count())?.Key ?? letter.Style;
+            Letters[i] = new(letter.Mark,letter.Index,letter.Start,letter.End,"\ufffc")
+            {
+                X = x, Y = inset.Level, DirX = 1, DirY = 0, Advance = r-x, Step = r-x, Em = inset.Size, Size = inset.Size, Above = .9*inset.Size, Below = -.2*inset.Size, Style = like, Inset = inset
+            };
+        }
+        // The spaces between them go as well.
+        Letters.RemoveAll(l => l.Inset == null && (parts.ContainsKey((l.Mark,l.Index)) || l.Blank && insets.Any(i => l.X+l.Advance/2 is var x && x > i.Box.X && x < i.Box.R && l.Y > i.Box.Y && l.Y < i.Box.T+.3*l.Size)));
+    }
+
     List<(int Start,int End,int By)> copies = [];
 
     /// <summary>A part of the text of the page, or what lies above it if that is only a copy.</summary>
@@ -276,8 +314,9 @@ sealed class PageReading
     static void Add(Line line,Letter letter)
     {
         double level = line.Across(letter.X,letter.Y);
-        // The largest letters say where the line is. A small one can stand above it or below.
-        if (letter.Size > line.Size*1.05)
+        // The largest letters say where the line is. A small one can stand above it or below. Brackets are as high as what they hold.
+        bool bracket = Bracket(letter), first = line.Letters.Count != 0 && !bracket && !letter.Blank && line.Letters.TrueForAll(l => l.Blank || Bracket(l));
+        if (first ? letter.Size < line.Size*.95 || letter.Size > line.Size*1.05 : letter.Size > line.Size*1.05 && !(bracket && line.Letters.Exists(l => !l.Blank && !Bracket(l))))
         {
             (line.Above,line.Below) = (line.Above+line.Level-level,line.Below+line.Level-level);
             (line.Level,line.Size) = (level,letter.Size);
@@ -287,6 +326,21 @@ sealed class PageReading
         line.Letters.Add(letter);
         letter.Line = line;
         (line.From,line.To) = (Math.Min(line.From,letter.From),Math.Max(line.To,letter.To));
+    }
+
+    /// <summary>The signs of sums, products, integrals and others that are larger than the letters beside them.</summary>
+    internal static bool Operator(char sign) => sign is '\u2211' or '\u220f' or '\u2210' or >= '\u222b' and <= '\u2233' or >= '\u22c0' and <= '\u22c3' or >= '\u2a00' and <= '\u2a11' or '\uf0e5' or '\uf0d5' or '\uf0f2';
+
+    /// <summary>Whether a letter does not tell how large the text of its line is.</summary>
+    internal static bool Large(Letter letter) => Bracket(letter) || letter.Text is [var sign] && Operator(sign);
+
+    /// <summary>Whether a letter is a bracket, or a part of a tall one.</summary>
+    internal static bool Bracket(Letter letter)
+    {
+        if (letter.Text is not [var sign]) return false;
+        // The numbers of the font Symbol, from programs that give no other ones.
+        if (sign is >= '\uf020' and <= '\uf07e') sign -= '\uf000';
+        return sign is '(' or ')' or '[' or ']' or '{' or '}' or '|' or >= '\u239b' and <= '\u23b3' or >= '\u2308' and <= '\u230b' or >= '\u27e6' and <= '\u27ef' or >= '\uf0e6' and <= '\uf0fe' or >= '\uf8e6' and <= '\uf8fe';
     }
 
     static bool Parallel(Line a,double x,double y) => a.X*x+a.Y*y > .9998;
@@ -301,7 +355,7 @@ sealed class PageReading
     }
 
     // Whether letters stand above a line, or below it, as an exponent or an index does.
-    static bool Raised(double size,double small,double up) => small < .85*size && small > .4*size && up > -.45*size && up < .7*size;
+    static bool Raised(double size,double small,double up) => small < .85*size && small > .4*size && up > -.45*size && up < (small < .56*size ? .82 : .7)*size;
 
     // Whether one of two sizes is that of a letter beside which several lines of the other one have room.
     static bool Initial(double a,double b) => Math.Min(a,b) <= .4*Math.Max(a,b);
@@ -340,6 +394,62 @@ sealed class PageReading
     // Many programs do not draw a line from one end to the other.
     void Join()
     {
+        Interlace();
+        Attach();
+        if (Interlace()) Attach();
+        Lines.RemoveAll(l => l.Letters.Count == 0);
+        Insert();
+        // Spaces alone are no line.
+        Lines.RemoveAll(l => l.Letters.All(c => c.Blank));
+        Stretch();
+        Lines = Lines.OrderBy(l => l.Letters.Min(c => c.Start)).ToList();
+        for (int i = 0; i < Lines.Count; i++) Lines[i].Order = i;
+    }
+
+    // Some programs write the signs of a formula first, and the letters between them in another font behind that.
+    bool Interlace()
+    {
+        bool any = false;
+        foreach (var group in Lines.Where(l => l.Letters.Count != 0 && l.Letters.Count < 200).GroupBy(l => (Math.Round(l.X*200),Math.Round(l.Y*200))).Where(g => g.Count() > 1).ToArray())
+        {
+            token.ThrowIfCancellationRequested();
+            var sorted = group.OrderByDescending(l => l.Level).ToList();
+            for (int i = 0; i < sorted.Count; i++)
+                for (int k = i+1; k < sorted.Count; k++)
+                {
+                    var (a,b) = (sorted[i],sorted[k]);
+                    if (a.Level-b.Level > .1*Math.Max(a.Size,b.Size)) break;
+                    if (a.From >= b.To || b.From >= a.To || Math.Max(a.Size,b.Size) > 1.7*Math.Min(a.Size,b.Size) || !Filled(a,b)) continue;
+                    Unite(a,b);
+                    a.Mixed = any = true;
+                    sorted.RemoveAt(k);
+                    k = i;
+                }
+        }
+        if (any) Lines.RemoveAll(l => l.Letters.Count == 0);
+        return any;
+
+        // Whether the letters of one line stand in the gaps of the other, and leave no wide ones there.
+        static bool Filled(Line a,Line b)
+        {
+            Letter? before = null;
+            int turns = 0;
+            double size = Math.Min(a.Size,b.Size);
+            foreach (var letter in a.Letters.Concat(b.Letters).Where(l => !l.Blank).OrderBy(l => l.From))
+            {
+                if (before != null && before.Line != letter.Line)
+                {
+                    if (letter.From-before.To is < 0 and var over && over < -.25*size || letter.From-before.To > .6*size) return false;
+                    turns++;
+                }
+                before = letter;
+            }
+            return turns > 1;
+        }
+    }
+
+    void Attach()
+    {
         foreach (var group in Lines.GroupBy(l => (Math.Round(l.X*200),Math.Round(l.Y*200))).Where(g => g.Count() > 1).ToArray())
         {
             token.ThrowIfCancellationRequested();
@@ -376,15 +486,57 @@ sealed class PageReading
                 Unite(best,line);
             }
         }
-        Lines.RemoveAll(l => l.Letters.Count == 0);
-        Insert();
-        // Spaces alone are no line.
-        Lines.RemoveAll(l => l.Letters.All(c => c.Blank));
-        Lines = Lines.OrderBy(l => l.Letters.Min(c => c.Start)).ToList();
-        for (int i = 0; i < Lines.Count; i++) Lines[i].Order = i;
     }
 
-    static bool Few(Line line) => line.Letters.Count < 10;
+    // The words of a line that goes from edge to edge can be far from each other. The distance is the same everywhere then, a line above or below ends at the
+    // same place, and its words do not stand below those of this one, as those of a table do.
+    void Stretch()
+    {
+        foreach (var group in Lines.GroupBy(l => (Math.Round(l.X*200),Math.Round(l.Y*200))).Where(g => g.Count() > 3).ToArray())
+        {
+            var rows = new List<List<Line>>();
+            foreach (var line in group.OrderByDescending(l => l.Level))
+                if (rows.Count != 0 && rows[^1][0].Level-line.Level < .1*line.Size) rows[^1].Add(line);
+                else rows.Add([line]);
+            var runs = new List<(int Row,List<Line> Words,double From,double To)>();
+            for (int r = 0; r < rows.Count; r++)
+            {
+                var row = rows[r];
+                if (row.Count < 3) continue;
+                row.Sort((a,b) => a.From.CompareTo(b.From));
+                for (int i = 0; i+2 < row.Count; i++)
+                {
+                    int last = i+1;
+                    double size = row[i].Size, gap = row[last].From-row[i].To, near = .015*size+.12;
+                    if (gap <= .6*size || gap > 40*size) continue;
+                    while (last+1 < row.Count && Math.Abs(row[last+1].From-row[last].To-gap) <= near && Math.Abs(row[last+1].Size-size) < .05*size) last++;
+                    if (last > i+1 && Math.Abs(row[i+1].Size-size) < .05*size) runs.Add((r,row[i..(last+1)],row[i].From,row[last].To));
+                    i = last-1;
+                }
+            }
+            foreach (var (r,words,from,to) in runs)
+            {
+                token.ThrowIfCancellationRequested();
+                double size = words[0].Size;
+                bool full = false, table = false;
+                foreach (int way in new[] { -1,1 })
+                    for (int k = r+way, seen = 0; k >= 0 && k < rows.Count && seen < 1 && Math.Abs(rows[k][0].Level-words[0].Level) < 2.4*size; k += way)
+                    {
+                        var other = rows[k].FindAll(l => l.To > from-.5 && l.From < to+.5 && l.Letters.Count != 0);
+                        if (other.Count == 0) continue;
+                        seen++;
+                        // One line without gaps, or another one like this.
+                        full |= (other.Count == 1 || runs.Exists(o => o.Row == k && Math.Abs(o.To-to) < .6)) && Math.Abs(other.Max(l => l.To)-to) < .6 && other.Min(l => l.From) < from+3*size && other.Min(l => l.From) > from-4*size;
+                        table |= words.Skip(1).SkipLast(1).Any(w => other.Exists(o => o.From > from+1 && Math.Abs(o.From-w.From) < .4 || o.To < to-1 && Math.Abs(o.To-w.To) < .4));
+                    }
+                if (!full || table) continue;
+                foreach (var word in words.Skip(1)) Unite(words[0],word);
+            }
+        }
+        Lines.RemoveAll(l => l.Letters.Count == 0);
+    }
+
+    static bool Few(Line line) => line.Letters.Count < (line.Mixed ? 40 : 10);
 
     // A space that has been written before a gap stands in the way of what fills it.
     static void Unite(Line line,Line other)
@@ -430,6 +582,11 @@ sealed class PageReading
         // What comes behind the last letter does not show.
         int first = line.Letters.FindIndex(l => !l.Blank), last = line.Letters.FindLastIndex(l => !l.Blank);
         (line.From,line.To) = (line.Letters[first].From,line.Letters.Skip(first).Take(last-first+1).Max(l => l.To));
+        // Word ends a paragraph with a space, which can be larger than the text.
+        line.Size = line.Letters.Max(l => l.Blank || Large(l) ? 0 : l.Size);
+        if (line.Size == 0) line.Size = line.Letters.Max(l => l.Blank ? 0 : l.Size);
+        foreach (var letter in line.Letters)
+            if (letter.Inset is { } inset) (line.Rise,line.Drop) = (Math.Max(line.Rise,inset.Level-inset.Box.Y-.9*line.Size),Math.Max(line.Drop,inset.Box.T-inset.Level-.25*line.Size));
         if (line.Letters.Exists(l => l.Text.Length != 0 && TextEdit.Backwards(l.Text[0]))) Turn(line);
     }
 
@@ -488,21 +645,58 @@ sealed class PageReading
     }
 
     /// <summary>Whether a space lies between two letters of a line that are read after each other.</summary>
-    bool Parts(Letter before,Letter letter) => letter.Line.Gaps?.Contains(letter) ?? Apart(before,letter);
+    internal bool Parts(Letter before,Letter letter) => letter.Line.Gaps?.Contains(letter) ?? Apart(before,letter);
 
     /// <summary>Whether a new word begins between two letters that follow each other in a line.</summary>
     internal bool Apart(Letter left,Letter right)
     {
         if (left.Blank || right.Blank) return true;
+        double size = Math.Max(left.Size,right.Size), gap = right.Along-left.Along-Math.Max(left.Advance,left.Step);
+        if (left.Line == right.Line && Tracking(left.Line) is > 0 and var spread) return gap > (spread+.15)*size;
         var (first,second) = left.Start <= right.Start ? (left,right) : (right,left);
         int between = second.Start-first.End;
         // An exponent is read as a line of its own, wherever it stands, and the way of the pen says nothing about words that are read from right to left.
-        bool level = Math.Abs(left.Line.Across(left.X,left.Y)-left.Line.Across(right.X,right.Y)) < .1*Math.Max(left.Size,right.Size);
-        if (level && !Turned(left) && !Turned(right) && between is >= 0 and <= 2) return Text.AsSpan(first.End,between).IndexOfAny(' ','\n') >= 0;
-        double gap = right.Along-left.Along-Math.Max(left.Advance,left.Step);
-        return gap > .15*Math.Max(left.Size,right.Size);
+        bool level = Math.Abs(left.Line.Across(left.X,left.Y)-left.Line.Across(right.X,right.Y)) < .1*size;
+        if (level && left.Inset == null && right.Inset == null && !Turned(left) && !Turned(right) && between is >= 0 and <= 2) return Text.AsSpan(first.End,between).IndexOfAny(' ','\n') >= 0;
+        return gap > .15*size;
 
         static bool Turned(Letter letter) => letter.Text.Length != 0 && TextEdit.Backwards(letter.Text[0]);
+    }
+
+    readonly Dictionary<Line,(int Letters,double Value)> trackings = new(ReferenceEqualityComparer.Instance);
+
+    // How far apart the letters of a line are, in ems, if they are spaced as those of many titles are, or 0.
+    double Tracking(Line line)
+    {
+        if (trackings.TryGetValue(line,out var known) && known.Letters == line.Letters.Count) return known.Value;
+        double value = 0;
+        if (!line.Backwards && line.Logical == null && line.Letters.Count > 4)
+        {
+            var gaps = new List<double>();
+            int letters = 0, words = 0, others = 0, alphabet = 0;
+            Letter? before = null;
+            foreach (var letter in line.Letters)
+            {
+                if (letter.Blank) { before = null; continue; }
+                letters++;
+                if (letter.Text.Length != 1 || !char.IsLetter(letter.Text[0])) others++;
+                if (before == null) words++;
+                else
+                {
+                    gaps.Add((letter.Along-before.Along-Math.Max(before.Advance,before.Step))/Math.Max(before.Size,letter.Size));
+                    if (letter.Text.Length == 1 && before.Text.Length == 1 && letter.Text[0] == before.Text[0]+1) alphabet++;
+                }
+                before = letter;
+            }
+            if (gaps.Count > 3 && others < .4*letters && alphabet < .5*gaps.Count && gaps.Order().ElementAt(gaps.Count/2) is > .06 and < .8 and var middle)
+            {
+                double slack = Math.Max(.05,.2*middle);
+                words += gaps.Count(g => g > middle+.15);
+                if (gaps.Count(g => Math.Abs(g-middle) < slack) >= .7*gaps.Count && letters >= 2.5*words) value = middle;
+            }
+        }
+        trackings[line] = (line.Letters.Count,value);
+        return value;
     }
 
     // Paragraphs.
@@ -560,7 +754,7 @@ sealed class PageReading
         for (int i = at+step; i >= 0 && i < sorted.Length; i += step)
         {
             var other = sorted[i];
-            double size = Math.Max(line.Size,other.Size), way = Math.Abs(line.Level-other.Level);
+            double size = Math.Max(line.Size,other.Size), way = Way(line,other);
             if (way > 2.6*Math.Max(size,line.Size) && way > 100) break;
             if (way < .35*size || Math.Min(line.To,other.To)-Math.Max(line.From,other.From) <= .05*size) continue;
             if (found != null) return Math.Abs(found.Level-other.Level) < .35*size ? null : Fits(line,found);
@@ -568,8 +762,11 @@ sealed class PageReading
         }
         return found == null ? null : Fits(line,found);
 
-        static Line? Fits(Line a,Line b) => Math.Abs(a.Level-b.Level) <= 2.6*Math.Max(a.Size,b.Size) ? b : null;
+        static Line? Fits(Line a,Line b) => Way(a,b) <= 2.6*Math.Max(a.Size,b.Size) ? b : null;
     }
+
+    // How far two lines are from each other, without what others than letters add to it.
+    static double Way(Line a,Line b) => Math.Abs(a.Level-b.Level)-(a.Level > b.Level ? a.Drop+b.Rise : a.Rise+b.Drop);
 
     // How far the lines go that begin at the same place, from top to bottom.
     Dictionary<Line,double> Reaches()
@@ -585,16 +782,34 @@ sealed class PageReading
                 var column = sorted[first..last].OrderBy(l => l.Level).ToArray();
                 for (int i = 0; i < column.Length; i++)
                 {
-                    double to = column[i].To, far = 20*column[i].Size, wall = Obstacle(column[i]), own = to;
-                    int beside = 1;
-                    for (int k = i-1; k >= 0 && column[i].Level-column[k].Level < far; k--) Reach(column[k]);
-                    for (int k = i+1; k < column.Length && column[k].Level-column[i].Level < far; k++) Reach(column[k]);
+                    double to = column[i].To, far = 20*column[i].Size, wall = Obstacle(column[i]), own = to, others = to;
+                    int beside = 1, alike = 1;
+                    bool beyond = false;
+                    foreach (int way in new[] { -1,1 })
+                    {
+                        double limit = double.NaN;
+                        int same = 0;
+                        for (int k = i+way; k >= 0 && k < column.Length && Math.Abs(column[i].Level-column[k].Level) < far; k += way)
+                        {
+                            // A line above both columns of a text says nothing about one of them.
+                            if (same > 3 && column[k].To > limit)
+                            {
+                                beyond |= wall < limit+column[i].Size;
+                                break;
+                            }
+                            if (column[k].To-column[k].From > 8*column[k].Size && Obstacle(column[k]) is var next) (limit,same) = (next,Math.Abs(next-limit) <= column[k].Size ? same+1 : 1);
+                            Reach(column[k]);
+                        }
+                    }
+                    // Neither does a title in larger letters.
+                    if (alike < 4) to = Math.Max(to,others);
                     // The distance between two columns of text belongs to none of them.
-                    result[column[i]] = to <= wall ? to : beside > 3 && own-column[i].From > 8*column[i].Size ? own : wall;
+                    result[column[i]] = to <= wall && !beyond ? to : beside > 3 && own-column[i].From > 8*column[i].Size ? own : wall;
 
                     void Reach(Line line)
                     {
-                        to = Math.Max(to,line.To);
+                        if (line.Size/column[i].Size is < .8 or > 1.25) others = Math.Max(others,line.To);
+                        else (to,alike) = (Math.Max(to,line.To),alike+1);
                         if (Math.Abs(Obstacle(line)-wall) > line.Size) return;
                         own = Math.Max(own,line.To);
                         beside++;
@@ -819,7 +1034,7 @@ sealed class PageReading
         var ends = column.Count(l => Math.Abs(l.To-widest) <= Tolerance(l,l));
         bool justified = ends >= 2 && ends >= .4*column.Count && column.Count >= 3;
         var steps = new double[column.Count];
-        for (int i = 1; i < column.Count; i++) steps[i] = column[i-1].Level-column[i].Level;
+        for (int i = 1; i < column.Count; i++) steps[i] = Way(column[i-1],column[i]);
         var paragraph = new Paragraph();
         Paragraphs.Add(paragraph);
         paragraph.Lines.Add(column[0]);
@@ -870,13 +1085,15 @@ sealed class PageReading
         double limit = reach[a];
         foreach (var line in after == null ? paragraph.Lines.Append(b) : paragraph.Lines.Append(b).Append(after))
             if (Obstacle(line) is var wall && wall >= a.To) limit = Math.Min(limit,wall);
-        bool same = Math.Abs(b.From-left) <= tolerance, center = Math.Abs(b.From+b.To-a.From-a.To) <= 2*tolerance, right = Math.Abs(b.To-a.To) <= tolerance;
+        bool same = Math.Abs(b.From-left) <= tolerance || Initial(a) is { } initial && Initial(b) == null && Math.Abs(b.From-initial.From) < .25*initial.Size, center = Math.Abs(b.From+b.To-a.From-a.To) <= 2*tolerance, right = Math.Abs(b.To-a.To) <= tolerance;
         if (!same)
         {
             // The first line can begin further to the right than the others, or further to the left.
             double before = b.From-a.From;
             bool indented = paragraph.Lines.Count == 1 && before < 0 && before > -6*size, hanging = paragraph.Lines.Count == 1 && before > 0 && before < 8*size && label == 0;
-            if (!indented && !center && !right) score -= hanging ? 1 : before > 0 ? 6 : 4;
+            // The lines below one with a number begin below the number as well.
+            bool flush = paragraph.Lines.Count == 1 && label != 0 && Math.Abs(before) <= tolerance;
+            if (!indented && !center && !right && !flush) score -= hanging ? 1 : before > 0 ? 6 : 4;
         }
         // Whether the first word of the line would still have found room above.
         double needed = Word(b)+(Joined(last,first) ? 0 : Space(a));
@@ -899,6 +1116,16 @@ sealed class PageReading
         return score;
     }
 
+    // The large letter at the beginning of a text that a line stands beside.
+    Line? Initial(Line line)
+    {
+        Obstacle(line);
+        var (x,y) = line.At(line.From,line.Level+.3*line.Size);
+        foreach (var other in places!.Near((x-1.5*line.Size,y-.5,x+.5,y+.5)))
+            if (other.Size > 1.8*line.Size && Parallel(line,other.X,other.Y) && other.To < line.From+.1*other.Size && line.Level > other.Level-.3*line.Size && other.Letters.Count(l => !l.Blank) < 3 && other.Letters.Exists(l => !l.Blank && char.IsLetter(l.Text[0]))) return other;
+        return null;
+    }
+
     // Whether something is drawn between two lines: a line, or the side of a box that holds only one of them.
     bool Separated(Line a,Line b,double from,double to)
     {
@@ -908,6 +1135,11 @@ sealed class PageReading
             var (x,y,r,t) = rule.Box;
             if (t-y > 3 || r-x < .5*(to-from) || Underlines(rule,a)) continue;
             if (!rule.Side || rule.Mark.Stroke) return true;
+            // The color behind the letters of a line does not go beyond them.
+            if (Within(a) || Within(b)) continue;
+
+            bool Within(Line line) => line.Along(x,y) is var one && line.Along(r,y) is var other && Math.Min(one,other) > line.From-1.5 && Math.Max(one,other) < line.To+.6*line.Size;
+
             (sides ??= []).Add(rule);
         }
         // Some programs give each line of a cell a background of its own.
@@ -1099,6 +1331,13 @@ sealed class PageReading
     // 14.8.2.5.3. Whether two lines go on without a space.
     static bool Joined(Letter last,Letter first) => last.Text is "-" or "\u00ad" or "\u2010" || last.Text.Length != 0 && first.Text.Length != 0 && TextFlow.Unspaced(last.Text[^1]) && TextFlow.Unspaced(first.Text[0]);
 
+    /// <summary>Whether the text of a line goes on in another one without a space.</summary>
+    internal static bool Joined(Line line,Line next)
+    {
+        var last = line.Read.LastOrDefault(l => !l.Blank);
+        return last != null && last == line.Read[^1] && next.Read.FirstOrDefault(l => !l.Blank) is { } first && Joined(last,first);
+    }
+
     /// <summary>How wide a space usually is in a line.</summary>
     internal double Space(Line line)
     {
@@ -1122,6 +1361,26 @@ sealed class PageReading
     /// that would leave a gap between them, and some fit all of them to the dots of a printer.</summary>
     internal double Kerning(Letter like,string first,string second)
     {
+        FindPairs();
+        if (like.Style.Font == null) return 0;
+        var own = Kind(like);
+        return pairs!.TryGetValue((own.Item1,own.Item2,first,second),out double known) ? known : tracks.GetValueOrDefault(own);
+    }
+
+    /// <summary>The letters that follow each other within words, how much further they are from each other than others of their font and size, in ems, and how often.</summary>
+    internal List<(PdfFont Font,double Size,string First,string Second,double More,int Count)> Pairs
+    {
+        get
+        {
+            FindPairs();
+            return neighbors!;
+        }
+    }
+
+    List<(PdfFont Font,double Size,string First,string Second,double More,int Count)>? neighbors;
+
+    void FindPairs()
+    {
         if (pairs == null)
         {
             var found = new Dictionary<(PdfFont,double,string,string),List<double>>();
@@ -1142,10 +1401,13 @@ sealed class PageReading
             pairs = found.ToDictionary(p => p.Key,p => Middle(p.Value));
             foreach (var (kind,(sum,count)) in all)
                 if (count > 7) tracks[kind] = sum/count;
+            neighbors = [];
+            foreach (var group in found.GroupBy(p => (p.Key.Item1,p.Key.Item2)))
+            {
+                double usual = Middle(group.SelectMany(p => p.Value));
+                foreach (var (key,values) in group) neighbors.Add((key.Item1,key.Item2,key.Item3,key.Item4,pairs[key]-usual,values.Count));
+            }
         }
-        if (like.Style.Font == null) return 0;
-        var own = Kind(like);
-        return pairs.TryGetValue((own.Item1,own.Item2,first,second),out double known) ? known : tracks.GetValueOrDefault(own);
     }
 
     readonly Dictionary<(PdfFont,double),double?> loose = [];
@@ -1221,12 +1483,13 @@ sealed class PageReading
         }
         int next = end;
         while (next < line.Letters.Count && line.Letters[next].Blank) next++;
-        if (next >= line.Letters.Count || line.Letters[next].From-line.Letters[end-1].To < .1*line.Size) return null;
+        if (next >= line.Letters.Count || line.Letters[next].From-line.Letters[end-1].To is var gap && gap < .1*line.Size) return null;
         string text = label.ToString();
         if (text.Length == 0) return null;
         bool bullet = text.Length == 1 && (text[0] is '•' or '◦' or '▪' or '●' or '■' or '□' or '–' or '—' or '-' or '*' or '·' or '‣' or '⁃' or '➢' or '✓' or '►' or '○' or '\u2212' or >= '\ue000' and <= '\uf8ff' ||
             text[0] == 'o' && line.Letters[first].Style.Font != line.Letters[next].Style.Font);
-        return bullet || Numbered(text) ? next : null;
+        // A number without a point is one as well if its text stands behind a tab.
+        return bullet || Numbered(text) || text.Length < 4 && text.All(char.IsAsciiDigit) && gap > .7*line.Size && gap > 2*Space(line) && char.IsLetter(line.Letters[next].Text[0]) ? next : null;
     }
 
     // "3.", "3)", "(3)", "a)", "iv." or "3.1".
@@ -1248,7 +1511,7 @@ sealed class PageReading
         int? label = Label(first);
         double begin = label is int behind ? first.Letters[behind].From : first.From;
         paragraph.Cell = Celled(paragraph);
-        paragraph.Step = lines.Count > 1 ? Middle(lines.Zip(lines.Skip(1),(a,b) => a.Level-b.Level)) : double.NaN;
+        paragraph.Step = lines.Count > 1 ? Middle(lines.Zip(lines.Skip(1),Way)) : double.NaN;
         if (lines.Count > 1)
         {
             var rest = lines.Skip(1).ToArray();
@@ -1325,7 +1588,8 @@ sealed class PageReading
     }
 
     /// <summary>How much room the first word of a line would need at the end of the one before.</summary>
-    internal double Follower(Line line,Line next) => Word(next)+(Joined(line.Read.Last(l => !l.Blank),next.Read.First(l => !l.Blank)) ? 0 : Space(line));
+    /// <param name="other">The page of the next line, if it is another one.</param>
+    internal double Follower(Line line,Line next,PageReading? other = null) => (other ?? this).Word(next)+(Joined(line.Read.Last(l => !l.Blank),next.Read.First(l => !l.Blank)) ? 0 : Space(line));
 
     // How far the lines of a paragraph can go whose words have not been spread. Each word that has not found room any more says that
     // the edge is before its end, and each line that it is behind the end of that one.
@@ -1393,7 +1657,7 @@ sealed class PageReading
                 }
                 if (before?.Line == line && !letter.Blank && !before.Blank && Parts(before,letter)) Gap();
                 int start = said.Length;
-                string own = letter.End > letter.Start ? Plain(Text[letter.Start..letter.End]) : "";
+                string own = letter.Inset != null ? letter.Text : letter.End > letter.Start ? Plain(Text[letter.Start..letter.End]) : "";
                 if (letter == fold) own = "";
                 if (!letter.Blank) said.Append(own);
                 else if (Open()) said.Append(' ');
@@ -1401,9 +1665,8 @@ sealed class PageReading
                 before = group = letter;
             }
             if (i+1 == paragraph.Lines.Count) break;
-            var (last,first) = (line.Read.Last(l => !l.Blank),paragraph.Lines[i+1].Read.First(l => !l.Blank));
             int end = said.Length;
-            if (fold == null && Open() && !(Joined(last,first) && last == line.Read.Last())) said.Append(' ');
+            if (fold == null && Open() && !Joined(line,paragraph.Lines[i+1])) said.Append(' ');
             pieces.Add(new(null,end,said.Length,Ends:true));
         }
         while (said.Length != 0 && said[^1] == ' ') said.Length--;
@@ -1443,8 +1706,10 @@ sealed class PageReading
     }
 
     /// <summary>14.8.2.5.3. The hyphen at the end of a line that is only there because the line ends.</summary>
-    Letter? Fold(Paragraph paragraph,Line line,Line next)
+    /// <param name="beyond">The page on which the other line stands, if it is another one.</param>
+    internal Letter? Fold(Paragraph paragraph,Line line,Line next,PageReading? beyond = null)
     {
+        bool Said(string word) => Text.Contains(word,StringComparison.OrdinalIgnoreCase) || beyond?.Text.Contains(word,StringComparison.OrdinalIgnoreCase) == true;
         var letters = line.Read.ToArray();
         int last = Array.FindLastIndex(letters,l => !l.Blank);
         var hyphen = letters[last];
@@ -1454,9 +1719,11 @@ sealed class PageReading
         if (own is not ("-" or "\u2010") || last == 0 || last+1 < letters.Length || !Letters(letters[last-1])) return null;
         string before = string.Concat(letters.Take(last).Reverse().TakeWhile(Letters).Reverse().Select(l => l.Text));
         string after = string.Concat(next.Read.SkipWhile(l => l.Blank).TakeWhile(Letters).Select(l => l.Text));
+        // The hyphens in an address belong to it.
+        if (letters.Take(last).Reverse().TakeWhile(l => !l.Blank).Concat(next.Read.SkipWhile(l => l.Blank).TakeWhile(l => !l.Blank)).Any(l => l.Text is "/" or "\\" or "@" or "=" or "_")) return null;
         if (before.Length < 2 || after.Length == 0 || !char.IsLower(after[0]) || after is "und" or "oder" or "bis" or "bzw" or "sowie" or "and" or "or" or "to" or "et" or "ou" or "y" or "o" or "e") return null;
-        if (Text.Contains(before+own+after,StringComparison.OrdinalIgnoreCase)) return null;
-        return Divides || paragraph.Alignment == PdfTextAlignment.Justify || Text.Contains(before+after,StringComparison.OrdinalIgnoreCase) ? hyphen : null;
+        if (Said(before+own+after)) return null;
+        return Divides || beyond?.Divides == true || paragraph.Alignment == PdfTextAlignment.Justify || Said(before+after) ? hyphen : null;
 
         static bool Letters(Letter letter) => letter.Text.Length != 0 && letter.Text.All(char.IsLetter);
     }

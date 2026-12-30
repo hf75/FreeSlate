@@ -71,7 +71,7 @@ sealed partial class Comparing
     }
 
     // What stands at the same place on several pages and says the same, apart from numbers, is a header or a footer.
-    static void FindRunning(List<ComparedSheet> sheets)
+    internal static void FindRunning(List<ComparedSheet> sheets)
     {
         var groups = new Dictionary<string,List<(ComparedBlock Block,int Page)>>(StringComparer.Ordinal);
         for (int i = 0; i < sheets.Count; i++)

@@ -1295,6 +1295,8 @@ if (args[0] == "items" && args.Length >= 2) return ItemCheck.List(OpenPdf(args[1
 if (args[0] == "pictures" && args.Length == 4) return ItemCheck.Pictures(OpenPdf(args[1]),int.Parse(args[2]),args[3]);
 if (args[0] == "content-contract" && args.Length == 2) return ItemCheck.Contract(args[1]);
 if (args[0] == "versions" && args.Length is 3 or 4) return CompareCheck.Compare(OpenPdf(args[1]),OpenPdf(args[2]),args.ElementAtOrDefault(3));
+if (args[0] == "word-round" && args.Length is 3 or 4) return ConvertCheck.Round(args[1],args[2],args.ElementAtOrDefault(3));
+if (args[0] == "word-same" && args.Length == 3) return ConvertCheck.Same(args[1],args[2]);
 if (args[0] == "looks" && args.Length is 6 or 7) return CompareCheck.Looks(OpenPdf(args[1]),int.Parse(args[2]),OpenPdf(args[3]),int.Parse(args[4]),args[5],args.ElementAtOrDefault(6));
 if (args[0] == "scans" && args.Length == 2) return ReadingCheck.Scans(OpenPdf(args[1]));
 if (args[0] == "scan" && args.Length is >= 4 and <= 6) return ReadingCheck.Scan(args);
@@ -1306,11 +1308,12 @@ if (args[0] == "controls" && args.Length == 2) return ControlCheck.List(OpenPdf(
 if (args[0] == "edit-contract" && args.Length == 2) return EditCheck.EditContract(args[1]);
 if (args[0] == "full-copy-each" && args.Length is 3 or 4) return EditCheck.Each(args[1],args[2],args.ElementAtOrDefault(3));
 if (args[0] == "edit-each" && args.Length == 4) return EditCheck.EditEach(args[1],args[2],args[3]);
-if (args[0] == "full-copy" && args.Length is 3 or 4 || args[0] == "edit" && args.Length == 4)
+if (args[0] is "full-copy" or "word" && args.Length is 3 or 4 || args[0] == "edit" && args.Length == 4)
 {
     try
     {
         return args[0] == "edit" ? EditCheck.Edit(args[1],args[2],args[3],snapshot) :
+            args[0] == "word" ? ConvertCheck.Word(args[1],args[2],args.ElementAtOrDefault(3),snapshot) :
             EditCheck.FullCopy(args[1],args[2],args.ElementAtOrDefault(3),snapshot);
     }
     catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or

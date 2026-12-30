@@ -31,6 +31,14 @@ namespace FreeSlate.Pdf
         /// <param name="tint">The color of one that is only a shape.</param>
         internal (byte[] Data,bool Photo) Exported(Dict image,Dict resources,uint tint)
         {
+            var (data,photo,_) = Exported(image,resources,tint,trim:false);
+            return (data,photo);
+        }
+
+        /// <param name="trim">Whether an edge that is completely transparent stays away. Programs export shadows as pictures of a whole page.</param>
+        /// <returns>The file, and the part of the picture that is left in it: its sides as shares of the width and the height.</returns>
+        internal (byte[] Data,bool Photo,(double X,double Y,double R,double T) Part) Exported(Dict image,Dict resources,uint tint,bool trim)
+        {
             pixels = imageSamples = 0;
             if (!file.DataAvailable(image)) throw new NotSupportedException("The data of this picture are in another file.");
             var space = ImageSpace(image,resources);
@@ -44,9 +52,9 @@ namespace FreeSlate.Pdf
             {
                 var stored = file.DecodeImage(image);
                 if (!Dct.RequiresSampleDecoding(stored) && Dct.Describe(stored) is { Count:1 or 3 } header && header.Count == Components(space))
-                    if (SpaceName(space) is "DeviceGray" or "DeviceRGB" or "G" or "RGB") return (WrittenPicture.Unturned(stored),true);
+                    if (SpaceName(space) is "DeviceGray" or "DeviceRGB" or "G" or "RGB") return (WrittenPicture.Unturned(stored),true,(0,0,1,1));
                     else if (SpaceName(space) == "ICCBased" && file.Dictionary(file.Array(space).ElementAtOrDefault(1)) is { Stream:not null } stream && file.Decode(stream) is { Length:>=128 } profile)
-                        return (WrittenPicture.Profiled(WrittenPicture.Unturned(stored),profile),true);
+                        return (WrittenPicture.Profiled(WrittenPicture.Unturned(stored),profile),true,(0,0,1,1));
             }
             if (plain && SpaceName(space) is "DeviceGray" or "G" && file.Num(image.Get("BitsPerComponent"),8) == 1 && (decode.Length == 0 || decode is [0,1] or [1,0]))
             {
@@ -56,11 +64,32 @@ namespace FreeSlate.Pdf
                     var rows = bits.Bytes.AsSpan(0,bits.Stride*height).ToArray();
                     if (decode is [1,0])
                         for (int i = 0; i < rows.Length; i++) rows[i] ^= 255;
-                    return (Metafiles.Png.EncodeBits(width,height,rows),false);
+                    return (Metafiles.Png.EncodeBits(width,height,rows),false,(0,0,1,1));
                 }
             }
             var (wide,high,rgba) = Colored(image,resources,tint);
-            return (Metafiles.Png.Encode(wide,high,rgba),false);
+            var (left,top,right,bottom) = trim ? Seen(wide,high,rgba) : (0,0,wide,high);
+            if (right <= left) return ([],false,default);
+            if ((long)(right-left)*(bottom-top) > .9*wide*high) return (Metafiles.Png.Encode(wide,high,rgba),false,(0,0,1,1));
+            var kept = new byte[(right-left)*(bottom-top)*4];
+            for (int y = top; y < bottom; y++) rgba.AsSpan((y*wide+left)*4,(right-left)*4).CopyTo(kept.AsSpan((y-top)*(right-left)*4));
+            return (Metafiles.Png.Encode(right-left,bottom-top,kept),false,((double)left/wide,(double)top/high,(double)right/wide,(double)bottom/high));
+        }
+
+        // The box around the pixels that are not completely transparent, and one pixel more on each side.
+        static (int Left,int Top,int Right,int Bottom) Seen(int width,int height,byte[] rgba)
+        {
+            int left = width, right = 0, top = height, bottom = 0;
+            for (int y = 0; y < height; y++)
+            {
+                var row = rgba.AsSpan(y*width*4,width*4);
+                int from = 0, to = width;
+                while (from < width && row[from*4+3] == 0) from++;
+                if (from == width) continue;
+                while (row[to*4-1] == 0) to--;
+                (left,right,top,bottom) = (Math.Min(left,from),Math.Max(right,to),Math.Min(top,y),y+1);
+            }
+            return right <= left ? (0,0,0,0) : (Math.Max(0,left-1),Math.Max(0,top-1),Math.Min(width,right+1),Math.Min(height,bottom+1));
         }
 
         /// <summary>The pixels of a picture: red, green, blue and opacity.</summary>

@@ -71,7 +71,7 @@ sealed partial class PdfFont
     internal bool Bold => bold ??= Characteristics is { FontWeight:>=600 } or { ForceBold:true } || embedded &&
         (Style is int style && (style & 1) != 0 || face?.Table("OS/2") is { Length:>=6 } table && (table[4] << 8 | table[5]) is >= 600 and <= 1000);
 
-    internal bool Slanted => slanted ??= Characteristics.Italic || embedded && Style is int style && (style & 2) != 0;
+    internal bool Slanted => slanted ??= Characteristics.Italic || sloped || embedded && Style is int style && (style & 2) != 0;
 
     // OpenType 1.9, head: macStyle.
     int? Style => face?.Table("head") is { Length:>=46 } head ? head[44] << 8 | head[45] : null;

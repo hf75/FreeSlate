@@ -15,8 +15,16 @@ static class LetterCopies
     internal static List<(int Start,int End,int By)> Merge(List<Letter> letters)
     {
         var result = new List<(int,int,int)>();
+        // Some effects need a text three times.
+        for (int i = 0; i < 4 && Merge(letters,result); i++) { }
+        return result;
+    }
+
+    static bool Merge(List<Letter> letters,List<(int,int,int)> result)
+    {
+        int known = result.Count;
         var above = new bool[letters.Count];
-        var known = new Dictionary<(string,long,long),List<int>>();
+        var places = new Dictionary<(string,long,long),List<int>>();
         var below = new int[letters.Count];
         for (int i = 0; i < letters.Count; i++)
         {
@@ -26,10 +34,10 @@ static class LetterCopies
             double far = Math.Min(Far*letter.Size,10*Grid), least = far;
             for (long x = Cell(letter.X-far); x <= Cell(letter.X+far); x++)
                 for (long y = Cell(letter.Y-far); y <= Cell(letter.Y+far); y++)
-                    foreach (int k in known.GetValueOrDefault((letter.Text,x,y)) ?? [])
+                    foreach (int k in places.GetValueOrDefault((letter.Text,x,y)) ?? [])
                         if (Alike(letters[k],letter) && double.Hypot(letters[k].X-letter.X,letters[k].Y-letter.Y) is var way && way <= least) (least,below[i]) = (way,k);
             var key = (letter.Text,Cell(letter.X),Cell(letter.Y));
-            if (!known.TryGetValue(key,out var list)) known[key] = list = [];
+            if (!places.TryGetValue(key,out var list)) places[key] = list = [];
             // Each letter only looks at a few others.
             if (list.Count < 50) list.Add(i);
         }
@@ -55,15 +63,15 @@ static class LetterCopies
                 (b.Twins ??= []).Add((a.Mark,a.Index));
                 if (a.Twins != null) b.Twins.AddRange(a.Twins);
                 if (a.End <= a.Start) continue;
-                if (result.Count != 0 && result[^1] is var (start,end,by) && by == b.Start-a.Start && a.Start >= start && a.Start <= end+1) result[^1] = (start,Math.Max(end,a.End),by);
+                if (result.Count > known && result[^1] is var (start,end,by) && by == b.Start-a.Start && a.Start >= start && a.Start <= end+1) result[^1] = (start,Math.Max(end,a.End),by);
                 else result.Add((a.Start,a.End,b.Start-a.Start));
             }
             i += count-1;
         }
-        if (result.Count == 0) return result;
+        if (!above.Contains(true)) return false;
         int at = 0;
         letters.RemoveAll(_ => above[at++]);
-        return result;
+        return true;
 
         static long Cell(double value) => (long)Math.Floor(value/Grid);
     }

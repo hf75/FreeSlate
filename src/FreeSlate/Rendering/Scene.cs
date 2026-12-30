@@ -388,6 +388,12 @@ public sealed record PathItem(string Data, RgbColor? Fill, RgbColor? Stroke, dou
 
     /// <summary>Whether its strokes join and end round (an art border's drawn motifs) rather than mitred and cut.</summary>
     public bool Round { get; init; }
+
+    /// <summary>Whether figures within others are holes whatever their direction is (a drawing taken from a PDF page).</summary>
+    public bool EvenOdd { get; init; }
+
+    /// <summary>The lengths of its strokes' dashes and of the gaps between them, in points; empty for unbroken ones.</summary>
+    public double[] Dashes { get; init; } = [];
 }
 
 /// <summary>Paths in points drawn together (the shapes of a basic art border).</summary>

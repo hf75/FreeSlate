@@ -38,6 +38,7 @@ sealed partial class PdfFont : IDisposable
     Dictionary<string, uint>? postNames;
     int mappings;
     bool mapVertical, identity;
+    readonly bool sloped;
     public readonly bool Vertical;
     public readonly PdfType3? Type3;
     public readonly string Name;
@@ -63,6 +64,8 @@ sealed partial class PdfFont : IDisposable
             checkingSimple = file;
         var descriptor = file.FontDetails(metrics,out _);
         Characteristics=CharacterProperties.Read(file,descriptor,Name);
+        // Some programs forget the flag for it.
+        sloped = file.Num(descriptor?.Get("ItalicAngle")) is not 0 and > -60 and < 60 || Name.Contains("Italic",StringComparison.OrdinalIgnoreCase) || Name.Contains("Oblique",StringComparison.OrdinalIgnoreCase);
         double above = file.Num(descriptor?.Get("Ascent"))/1000, below = -Math.Abs(file.Num(descriptor?.Get("Descent")))/1000;
         Reach = (above > 0 ? Math.Clamp(above,.6,1.1) : .8,below < 0 ? Math.Clamp(below,-.35,-.1) : -.2);
         var enc = file.Dictionary(font.Get("Encoding"));
@@ -897,12 +900,14 @@ sealed partial class PdfFont : IDisposable
                 source,(uint)code,length);
         }
         uint glyph = SelectGlyph(code,cid,proc,scalar,text);
-        if ((text.Length == 0 || directTrueType && source == PdfUnicodeSource.Recovery) &&
+        bool unknown = text.AsSpan().IndexOfAnyExcept('\0') < 0;
+        if ((unknown || directTrueType && source == PdfUnicodeSource.Recovery) &&
             embedded && glyph != 0 && face != null &&
             (reverseGlyphs ??= PdfTrueType.ReverseMap(face)).TryGetValue(glyph, out int unicodeValue))
         {
             text = char.ConvertFromUtf32(unicodeValue);
             source = PdfUnicodeSource.EmbeddedMap;
+            unknown = false;
         }
         FontData? drawing = face;
         Variant? variant = null;
@@ -944,6 +949,7 @@ sealed partial class PdfFont : IDisposable
             int standard = embedded ? -1 : PdfFontTables.StandardWidth(Name,proc);
             width = standard >= 0 ? standard : outline?.Width ?? (variant?.Advance ?? drawing?.GlyphAdvance(glyph) ?? 0)*1000/em;
         }
+        if (unknown && Origin(glyph,width) is { } origin) (text,source) = (origin,PdfUnicodeSource.Recovery);
         // Preserve the character code, Unicode, glyph ID and text matrix. Only
         // change substitute ink, and never fit a MissingWidth overflow code.
         FreeSlate.Html.Matrix? fit = null;
