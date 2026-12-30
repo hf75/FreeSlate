@@ -23,9 +23,9 @@ Difficulty: **1** direct mapping to HTML/CSS/SVG … **5** research project.
 | [Texts](#text) | 19 | 6 | 6 | 3 | 4 | 2.8 | 0 | 19 |
 | [Spreadsheets](#sheet) | 14 | 3 | 7 | 2 | 2 | 3.0 | 0 | 14 |
 | [Formulas](#formula) | 1 | 0 | 1 | 0 | 0 | 4.0 | 0 | 1 |
-| [Databases](#database) | 4 | 0 | 0 | 2 | 2 | 3.8 | 1 | 2 |
+| [Databases](#database) | 4 | 0 | 0 | 2 | 2 | 3.8 | 0 | 4 |
 | [Forms](#forms) | 3 | 0 | 0 | 1 | 2 | 3.7 | 0 | 3 |
-| **Total** | **88** | **29** | **28** | **16** | **15** | **2.9** | **3** | **84** |
+| **Total** | **88** | **29** | **28** | **16** | **15** | **2.9** | **2** | **86** |
 
 <a id="package"></a>
 
@@ -996,7 +996,7 @@ Spreadsheets as workbooks of Excel's model, read by Xlsx/Ods/OdsReader and writt
 
 **Rendering:** Values of every type, repeated cells and rows, merged ones, outlines, hidden and filtered rows, widths and heights, rich text with links and fields, looks with borders, fills, turned text and protection.
 
-**Office behaviour:** Of 6.6 million cells of 1,049 spreadsheets 6.0 million come out as Excel reads them, value and look.
+**Office behaviour:** Of 6.6 million cells of 1,049 spreadsheets 4.2 million come out as Excel reads them in every respect. Nearly all others differ in the font, in which files of other programs are read as LibreOffice shows them, or in the alignment; the values of 1,900 cells differ.
 
 **Elements (18):** [`office:spreadsheet`](../format/opendocument/office.md#officespreadsheet), [`style:table-cell-properties`](../format/opendocument/style.md#styletable-cell-properties), [`style:table-column-properties`](../format/opendocument/style.md#styletable-column-properties), [`style:table-properties`](../format/opendocument/style.md#styletable-properties), [`style:table-row-properties`](../format/opendocument/style.md#styletable-row-properties), [`table:covered-table-cell`](../format/opendocument/table.md#tablecovered-table-cell), [`table:desc`](../format/opendocument/table.md#tabledesc), [`table:table`](../format/opendocument/table.md#tabletable), [`table:table-cell`](../format/opendocument/table.md#tabletable-cell), [`table:table-column`](../format/opendocument/table.md#tabletable-column), [`table:table-column-group`](../format/opendocument/table.md#tabletable-column-group), [`table:table-columns`](../format/opendocument/table.md#tabletable-columns), [`table:table-header-columns`](../format/opendocument/table.md#tabletable-header-columns), [`table:table-header-rows`](../format/opendocument/table.md#tabletable-header-rows), [`table:table-row`](../format/opendocument/table.md#tabletable-row), [`table:table-row-group`](../format/opendocument/table.md#tabletable-row-group), [`table:table-rows`](../format/opendocument/table.md#tabletable-rows), [`table:title`](../format/opendocument/table.md#tabletitle)
 
@@ -1200,8 +1200,8 @@ LibreOffice Base's files (.odb), read as workbooks with a sheet for every table.
 |---|---|---|---|---:|---:|
 | [Embedded databases and their tables](#database.tables) | P2 | ●●●●● | done | 24 | 0 |
 | [Queries](#database.queries) | P2 | ●●●●○ | done | 8 | 0 |
-| [Schema and representations](#database.definitions) | P3 | ●●○○○ | partial | 15 | 0 |
-| [Forms and reports](#database.forms) | P3 | ●●●●○ | todo | 4 | 0 |
+| [Schema and representations](#database.definitions) | P3 | ●●○○○ | done | 15 | 0 |
+| [Forms and reports](#database.forms) | P3 | ●●●●○ | done | 4 | 0 |
 
 <a id="database.tables"></a>
 
@@ -1209,7 +1209,7 @@ LibreOffice Base's files (.odb), read as workbooks with a sheet for every table.
 
 `database.tables` · P2 · difficulty 5 · done
 
-**Rendering:** `Odf/OdfDatabase` reads the files of the two databases that lie in such a document themselves: HSQLDB 1.8 (script, log and rows, packed or not) and backups of Firebird. Every table becomes a sheet with a table on it, its columns typed. Written files hold an HSQLDB database. A database that lies elsewhere, on a server or in other files, is not opened.
+**Rendering:** `Odf/OdfDatabase` reads the files of the two databases that lie in such a document themselves: HSQLDB 1.8 (script, log and rows) and the backups of Firebird 3, with keys, relations, indexes, descriptions, views and pictures, and writes changed rows, columns and tables back into them; all else in the file stays. Every table becomes a sheet with a table on it, its columns typed. A new file holds an HSQLDB database. Of a database that lies elsewhere the queries, forms, reports and what the file says of its tables are shown; its rows are not fetched.
 
 **Elements (24):** [`db:application-connection-settings`](../format/opendocument/db.md#dbapplication-connection-settings), [`db:auto-increment`](../format/opendocument/db.md#dbauto-increment), [`db:character-set`](../format/opendocument/db.md#dbcharacter-set), [`db:connection-data`](../format/opendocument/db.md#dbconnection-data), [`db:connection-resource`](../format/opendocument/db.md#dbconnection-resource), [`db:data-source`](../format/opendocument/db.md#dbdata-source), [`db:data-source-setting`](../format/opendocument/db.md#dbdata-source-setting), [`db:data-source-setting-value`](../format/opendocument/db.md#dbdata-source-setting-value), [`db:data-source-settings`](../format/opendocument/db.md#dbdata-source-settings), [`db:database-description`](../format/opendocument/db.md#dbdatabase-description), [`db:delimiter`](../format/opendocument/db.md#dbdelimiter), [`db:driver-settings`](../format/opendocument/db.md#dbdriver-settings), [`db:file-based-database`](../format/opendocument/db.md#dbfile-based-database), [`db:login`](../format/opendocument/db.md#dblogin), [`db:server-database`](../format/opendocument/db.md#dbserver-database), [`db:table-exclude-filter`](../format/opendocument/db.md#dbtable-exclude-filter), [`db:table-filter`](../format/opendocument/db.md#dbtable-filter), [`db:table-filter-pattern`](../format/opendocument/db.md#dbtable-filter-pattern), [`db:table-include-filter`](../format/opendocument/db.md#dbtable-include-filter), [`db:table-setting`](../format/opendocument/db.md#dbtable-setting), [`db:table-settings`](../format/opendocument/db.md#dbtable-settings), [`db:table-type`](../format/opendocument/db.md#dbtable-type), [`db:table-type-filter`](../format/opendocument/db.md#dbtable-type-filter), [`office:database`](../format/opendocument/office.md#officedatabase)
 
@@ -1221,7 +1221,7 @@ LibreOffice Base's files (.odb), read as workbooks with a sheet for every table.
 
 `database.queries` · P2 · difficulty 4 · done
 
-**Rendering:** A query becomes a Power Query that works its SQL out on the tables of the workbook, and is written as a query again.
+**Rendering:** A query becomes a Power Query that works its SQL out on the tables of the workbook, and is written as a query again. `Database.Read` answers any SELECT statement as the file's own database does, `Database.SetQuery` keeps one; queries in folders keep their folders.
 
 **Elements (8):** [`db:column`](../format/opendocument/db.md#dbcolumn), [`db:columns`](../format/opendocument/db.md#dbcolumns), [`db:filter-statement`](../format/opendocument/db.md#dbfilter-statement), [`db:order-statement`](../format/opendocument/db.md#dborder-statement), [`db:queries`](../format/opendocument/db.md#dbqueries), [`db:query`](../format/opendocument/db.md#dbquery), [`db:query-collection`](../format/opendocument/db.md#dbquery-collection), [`db:update-table`](../format/opendocument/db.md#dbupdate-table)
 
@@ -1231,9 +1231,9 @@ LibreOffice Base's files (.odb), read as workbooks with a sheet for every table.
 
 ### Schema and representations
 
-`database.definitions` · P3 · difficulty 2 · partial
+`database.definitions` · P3 · difficulty 2 · done
 
-**Rendering:** The definitions a database itself holds are used. Those beside it, and how tables were shown (widths, orders, filters), are not.
+**Rendering:** Keys, relations, defaults, descriptions and computed columns are those the database itself has, or, for one that lies elsewhere, those of `db:schema-definition`. `db:table-representations` become widths, number formats, hidden columns, orders and filters of the sheets, and are written back.
 
 **Elements (15):** [`db:column-definition`](../format/opendocument/db.md#dbcolumn-definition), [`db:column-definitions`](../format/opendocument/db.md#dbcolumn-definitions), [`db:index`](../format/opendocument/db.md#dbindex), [`db:index-column`](../format/opendocument/db.md#dbindex-column), [`db:index-columns`](../format/opendocument/db.md#dbindex-columns), [`db:indices`](../format/opendocument/db.md#dbindices), [`db:key`](../format/opendocument/db.md#dbkey), [`db:key-column`](../format/opendocument/db.md#dbkey-column), [`db:key-columns`](../format/opendocument/db.md#dbkey-columns), [`db:keys`](../format/opendocument/db.md#dbkeys), [`db:schema-definition`](../format/opendocument/db.md#dbschema-definition), [`db:table-definition`](../format/opendocument/db.md#dbtable-definition), [`db:table-definitions`](../format/opendocument/db.md#dbtable-definitions), [`db:table-representation`](../format/opendocument/db.md#dbtable-representation), [`db:table-representations`](../format/opendocument/db.md#dbtable-representations)
 
@@ -1243,9 +1243,11 @@ LibreOffice Base's files (.odb), read as workbooks with a sheet for every table.
 
 ### Forms and reports
 
-`database.forms` · P3 · difficulty 4 · todo
+`database.forms` · P3 · difficulty 4 · done
 
-**Rendering:** Not shown; the forms and reports of a database are texts of their own within its file.
+**Rendering:** `Odf/OdfForm` fills a form with a record, `Odf/OdfReport` and its neighbours print a report as LibreOffice's report builder does, into a text or a spreadsheet; charts in it are filled with the rows of their own query. Both stay in the file when it is saved.
+
+**Office behaviour:** Of 179 prints of own reports by LibreOffice all have the words of the engine's, nearly all within 0.2 points. LibreOffice shows the group of the first page in the repeated headers of all; the engine shows each page's own.
 
 **Elements (4):** [`db:component`](../format/opendocument/db.md#dbcomponent), [`db:component-collection`](../format/opendocument/db.md#dbcomponent-collection), [`db:forms`](../format/opendocument/db.md#dbforms), [`db:reports`](../format/opendocument/db.md#dbreports)
 

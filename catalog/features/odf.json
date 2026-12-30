@@ -4269,7 +4269,7 @@
       "difficulty": 3,
       "status": "done",
       "strategy": "Values of every type, repeated cells and rows, merged ones, outlines, hidden and filtered rows, widths and heights, rich text with links and fields, looks with borders, fills, turned text and protection.",
-      "office": "Of 6.6 million cells of 1,049 spreadsheets 6.0 million come out as Excel reads them, value and look.",
+      "office": "Of 6.6 million cells of 1,049 spreadsheets 4.2 million come out as Excel reads them in every respect. Nearly all others differ in the font, in which files of other programs are read as LibreOffice shows them, or in the alignment; the values of 1,900 cells differ.",
       "elements": [
         "office:spreadsheet",
         "style:table-cell-properties",
@@ -5220,7 +5220,7 @@
       "priority": "P2",
       "difficulty": 5,
       "status": "done",
-      "strategy": "`Odf/OdfDatabase` reads the files of the two databases that lie in such a document themselves: HSQLDB 1.8 (script, log and rows, packed or not) and backups of Firebird. Every table becomes a sheet with a table on it, its columns typed. Written files hold an HSQLDB database. A database that lies elsewhere, on a server or in other files, is not opened.",
+      "strategy": "`Odf/OdfDatabase` reads the files of the two databases that lie in such a document themselves: HSQLDB 1.8 (script, log and rows) and the backups of Firebird 3, with keys, relations, indexes, descriptions, views and pictures, and writes changed rows, columns and tables back into them; all else in the file stays. Every table becomes a sheet with a table on it, its columns typed. A new file holds an HSQLDB database. Of a database that lies elsewhere the queries, forms, reports and what the file says of its tables are shown; its rows are not fetched.",
       "elements": [
         "db:application-connection-settings",
         "db:auto-increment",
@@ -5402,7 +5402,7 @@
       "priority": "P2",
       "difficulty": 4,
       "status": "done",
-      "strategy": "A query becomes a Power Query that works its SQL out on the tables of the workbook, and is written as a query again.",
+      "strategy": "A query becomes a Power Query that works its SQL out on the tables of the workbook, and is written as a query again. `Database.Read` answers any SELECT statement as the file's own database does, `Database.SetQuery` keeps one; queries in folders keep their folders.",
       "elements": [
         "db:column",
         "db:columns",
@@ -5471,8 +5471,8 @@
       "title": "Schema and representations",
       "priority": "P3",
       "difficulty": 2,
-      "status": "partial",
-      "strategy": "The definitions a database itself holds are used. Those beside it, and how tables were shown (widths, orders, filters), are not.",
+      "status": "done",
+      "strategy": "Keys, relations, defaults, descriptions and computed columns are those the database itself has, or, for one that lies elsewhere, those of `db:schema-definition`. `db:table-representations` become widths, number formats, hidden columns, orders and filters of the sheets, and are written back.",
       "elements": [
         "db:column-definition",
         "db:column-definitions",
@@ -5590,8 +5590,9 @@
       "title": "Forms and reports",
       "priority": "P3",
       "difficulty": 4,
-      "status": "todo",
-      "strategy": "Not shown; the forms and reports of a database are texts of their own within its file.",
+      "status": "done",
+      "strategy": "`Odf/OdfForm` fills a form with a record, `Odf/OdfReport` and its neighbours print a report as LibreOffice's report builder does, into a text or a spreadsheet; charts in it are filled with the rows of their own query. Both stay in the file when it is saved.",
+      "office": "Of 179 prints of own reports by LibreOffice all have the words of the engine's, nearly all within 0.2 points. LibreOffice shows the group of the first page in the repeated headers of all; the engine shows each page's own.",
       "elements": [
         "db:component",
         "db:component-collection",
