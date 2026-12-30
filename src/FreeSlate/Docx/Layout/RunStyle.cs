@@ -167,21 +167,32 @@ public static class WordFonts
     /// The part of a line above and below the baseline as OpenDocument texts have it (measured with LibreOffice: 60 fonts at 20 pt,
     /// five of them at twelve sizes from 8 to 24 pt on both rasters, all to the twip): the font's hhea ascender, descender and line
     /// gap, or its OS/2 typo metrics where it sets USE_TYPO_METRICS, each in whole dots of the raster for letters of whole dots; the
-    /// two together, the first and the gap then in whole twips, the gap above the letters.
+    /// two together, the first and the gap then in whole twips, the gap above the letters. On slides the line is as high as the two
+    /// together or as each in whole hundredths of a millimeter, whichever is more (six fonts at 89 sizes from 4 to 48 pt, all to the hundredth).
     /// </summary>
-    public static (double Above, double Below) OpenMetrics(FontData font, double size, int raster, bool leading)
+    /// <param name="units">The units of an inch heights are whole numbers of: twips in texts, hundredths of a millimeter (2540) in shapes on slides and sheets.</param>
+    public static (double Above, double Below) OpenMetrics(FontData font, double size, int raster, bool leading, int units = 1440)
     {
         var (ascent, descent, gap) = font.Hhea;
         if (font.Typo is { Use: true } typo && typo.Ascender + typo.Descender != 0)
             (ascent, descent, gap) = (typo.Ascender, typo.Descender, typo.LineGap);
         else if (ascent + descent == 0)
             (ascent, descent, gap) = (font.WinAscent, font.WinDescent, 0);
-        var letters = Math.Round(size * raster / 72, MidpointRounding.AwayFromZero);
+        var letters = OpenDots(size, raster, units);
         double Dots(double share) => Math.Round(share * letters, MidpointRounding.AwayFromZero);
-        double Twips(double dots) => Math.Round(dots * 1440 / raster, MidpointRounding.AwayFromZero);
-        var (up, whole) = (Twips(Dots(ascent)), Twips(Dots(ascent) + Dots(descent)));
-        return ((up + (leading ? Twips(Dots(gap)) : 0)) / 20, (whole - up) / 20);
+        double Whole(double dots) => Math.Round(dots * units / raster, MidpointRounding.AwayFromZero);
+        var (up, whole) = (Whole(Dots(ascent)), Whole(Dots(ascent) + Dots(descent)));
+        if (units != 1440)
+            whole = Math.Max(whole, up + Whole(Dots(descent)));
+        return ((up + (leading ? Whole(Dots(gap)) : 0)) * 72 / units, (whole - up) * 72 / units);
     }
+
+    /// <summary>
+    /// How many dots of the raster an OpenDocument file's letters of a size are high: of the size in whole units (measured on slides with
+    /// twenty sizes: 10.5 points are 370 hundredths of a millimeter and so 87 dots of 1/600 inch, not 88).
+    /// </summary>
+    public static double OpenDots(double size, int raster, int units) =>
+        Math.Round(Math.Round(size * units / 72, MidpointRounding.AwayFromZero) * raster / units, MidpointRounding.AwayFromZero);
 
     /// <summary>What Word adds above and below an East Asian font's win ascent and descent, in em: 15 % of their sum, rounded to the font's units.</summary>
     static double EastAsianExtra(FontData font) =>

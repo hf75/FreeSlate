@@ -124,6 +124,8 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
         var strict = !byOffice && !document.Ours;
         // Tab stops are counted from the indent, in a list from the paragraph's own without the list's (measured with LibreOffice).
         var edge = Math.Max(0, left);
+        // Where the room for the label begins, and where the words of the first line do unless the label is wider than its room.
+        (double Label, double Words)? begins = null;
         if (level != null)
         {
             if (level.Margin is { } margin)
@@ -132,6 +134,14 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
                     left = margin;
                 if (paragraph[Fo("text-indent")] == null || Math.Abs(first) < 0.01)
                     first = level.Indent;
+            }
+            // The paragraph's places and the list's add up, and the words of the first line stand behind the label, not at the margin
+            // of the lines that follow (measured with LibreOffice: fifteen kinds of labels, six indents, two sizes, in boxes and cells).
+            else if (strict)
+            {
+                var start = left + first + level.Space;
+                begins = (Math.Max(0, start), start + level.Width);
+                (left, first) = (left + level.Space + level.Width, first - level.Width);
             }
             // Office writes the places both ways, and old files say them in the paragraph's style once more: they count once.
             else if (!byOffice && !(Math.Abs(left - level.Space - level.Width) < 0.3 && Math.Abs(first + level.Width) < 0.3 && left > 0.3))
@@ -162,6 +172,12 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             new XAttribute("rtl", rtl ? 1 : 0));
         if (Math.Abs(edge - Math.Max(0, left)) > 0.01)
             result.Add(new XAttribute(Docx.Wml.Own + "stops", OdfUnits.Emu(edge)));
+        // A label no paragraph of its list shows takes its room all the same.
+        var unseen = begins != null && !labelled && name == A + "pPr" ? Label(level, true, number, text, part, ground).ToList() : [];
+        if (unseen.Exists(e => e.Name.LocalName == "buNone"))
+            unseen.Clear();
+        if (name == A + "pPr" && begins is var (label, words) && (unseen.Count > 0 || Math.Abs(own) > 0.01))
+            result.Add(new XAttribute(Docx.Wml.Own + "label", OdfUnits.Emu(label)), new XAttribute(Docx.Wml.Own + "words", OdfUnits.Emu(words)));
         if (paragraph[Style("vertical-align")] is { } vertical && vertical switch { "top" => "t", "middle" => "ctr", "bottom" => "b", "baseline" => "base", _ => null } is { } align)
             result.Add(new XAttribute("fontAlgn", align));
         if (paragraph[Style("punctuation-wrap")] is { } hanging)
@@ -186,6 +202,11 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
         {
             result.Add(new XElement(A + "tabLst", stops.Take(32).Select(s => new XElement(A + "tab", new XAttribute("pos", OdfUnits.Emu(Math.Max(0, (OdfUnits.Points((string?)s.Attribute(Style("position"))) ?? 0) + edge))),
                 new XAttribute("algn", (string?)s.Attribute(Style("type")) switch { "center" => "ctr", "right" => "r", "char" => "dec", _ => "l" })))));
+        }
+        if (unseen.Count > 0)
+        {
+            result.Add(new XElement(A + "extLst", new XElement(A + "ext", new XAttribute("uri", Pptx.TextRenderer.UnseenLabel),
+                new XElement(Docx.Wml.Own + "label", new XAttribute(XNamespace.Xmlns + "fs", Docx.Wml.Own.NamespaceName), unseen))));
         }
         return result;
     }

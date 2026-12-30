@@ -51,6 +51,8 @@ public sealed partial class OdfPlaceSteps : SmallSteps
         Ends();
         ShapesOfTexts();
         Slides();
+        Shrinking();
+        Labels();
         Colors();
         Offices();
         // Whatever the engine makes of a file, it stays as it is where nothing was changed.

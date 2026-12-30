@@ -278,7 +278,8 @@ sealed partial class OdfPresentation
             body.Add(new XElement(A + "prstTxWarp", new XAttribute("prst", "textPlain"), new XElement(A + "avLst")));
             shrinks = false;
         }
-        var scale = OdfUnits.Percent((string?)shape.Attribute(OdfNs.Loext + "fit-to-size-font-scale") ?? look[OdfNs.Loext + "fit-to-size-font-scale"] ?? look[OdfNs.Draw + "fit-to-size-font-scale"]);
+        // LibreOffice fits a text anew whatever scale its file says (measured).
+        var scale = !document.ByOffice && !document.Ours ? null : OdfUnits.Percent((string?)shape.Attribute(OdfNs.Loext + "fit-to-size-font-scale") ?? look[OdfNs.Loext + "fit-to-size-font-scale"] ?? look[OdfNs.Draw + "fit-to-size-font-scale"]);
         body.Add(shrinks ? new XElement(A + "normAutofit", scale is < 0.9995 and > 0.01 ? new XAttribute("fontScale", (long)Math.Round(scale.Value * 100000)) : null,
             (long?)shape.Attribute(A + "lnSpcReduction") is > 0 and <= 20000 and var closer ? new XAttribute("lnSpcReduction", closer) : null) : new XElement(A + (tall && !warped ? "spAutoFit" : "noAutofit")));
         // One that grows with its words does not become lower than this without them.

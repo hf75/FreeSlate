@@ -69,8 +69,9 @@ public sealed record TextStyle(
 
     /// <summary>
     /// Whether lines are as high as in the shapes of an OpenDocument file: the font's ascent and descent in whole dots of 1/600 inch,
-    /// without the gap it wants between lines; closer lines keep a fifth of their height below the baseline, wider and exact ones all
-    /// that is below it (measured with LibreOffice: eight fonts, spacings of 50 to 200 % and of 12 and 30 points, lines of several sizes).
+    /// without the gap it wants between lines, in whole hundredths of a millimeter; closer lines keep a fifth of their height below the baseline,
+    /// wider and exact ones all that is below it (measured with LibreOffice: eight fonts, spacings of 50 to 200 % and of 12 and 30 points,
+    /// lines of several sizes; twelve sizes at twelve spacings to the hundredth).
     /// </summary>
     public bool OpenDocument { get; init; }
 
@@ -81,17 +82,20 @@ public sealed record TextStyle(
     public bool Even { get; init; }
 
     /// <summary>
-    /// How much wider than the font has them its letters stand (1: as they are): in a shape of an OpenDocument file whose text shrinks to
-    /// fit, their average width is a whole number of dots of 1/600 inch, whether it shrank or not (measured with LibreOffice: six fonts in
-    /// twenty sizes).
+    /// How much wider than the font has them its letters stand (1: as they are): in the shapes of an OpenDocument file the size is a whole
+    /// number of dots of 1/600 inch, and where a text may shrink to fit but has room at its own size, the average width is (measured with
+    /// LibreOffice: four fonts in twenty-five sizes, right-aligned lines; six fonts in twenty sizes).
     /// </summary>
     public double Breadth { get; init; } = 1;
+
+    /// <summary>See <see cref="Breadth"/>.</summary>
+    public static double WholeBreadth(double size) => size * 600 / 72 is > 1 and var dots ? Docx.Layout.WordFonts.OpenDots(size, 600, 2540) / dots : 1;
 
     /// <summary>See <see cref="Breadth"/>.</summary>
     public static double FittedBreadth(ResolvedFont font, double size)
     {
         var (average, dots) = (font.Data.AverageWidth, size * 600 / 72);
-        return average > 0 && dots > 1 ? Math.Max(1, Math.Round(average * Math.Round(dots))) / (average * dots) : 1;
+        return average > 0 && dots > 1 ? Math.Max(1, Math.Round(average * Docx.Layout.WordFonts.OpenDots(size, 600, 2540))) / (average * dots) : 1;
     }
 
     /// <summary>A length of the run's layout (an advance, kerning, letter spacing): on PowerPoint's master units, or as it is where the run is Unrounded.</summary>
@@ -147,6 +151,12 @@ public sealed record TextRun(string Text, TextStyle Style)
 public readonly record struct LineSpacing(bool Exact, double Value)
 {
     public static readonly LineSpacing Single = new(false, 1);
+
+    /// <summary>Whether the paragraph asks for more than single spacing, whatever is left of it where its text shrinks, or the line holds nothing: such lines of an OpenDocument file's shapes lose what is over a whole hundredth of a millimeter.</summary>
+    public bool Truncated { get; init; }
+
+    /// <summary>A length in whole hundredths of a millimeter, as all heights in the shapes of OpenDocument files are.</summary>
+    public static double Hundredths(double points) => Math.Round(points * 2540 / 72, MidpointRounding.AwayFromZero) * 72 / 2540;
 }
 
 /// <summary>Space before/after a paragraph: points, or a multiple of single spacing (1.2 × font size).</summary>
@@ -174,6 +184,9 @@ public sealed record Bullet(string Text, TextStyle Style, string? Picture = null
 
     /// <summary>Whether the sign stands in the middle of its line's height, not on the baseline: in the shapes of OpenDocument files, but not their numbers.</summary>
     public bool Centered { get; init; }
+
+    /// <summary>Whether it only takes its room: the label of a list for a paragraph that does not show one (OpenDocument files).</summary>
+    public bool Unseen { get; init; }
 
     /// <summary>
     /// What follows Text in fonts or sizes of its own: a number in another script draws its punctuation in the text's
@@ -205,9 +218,22 @@ public sealed class ParagraphInput
     public double MarginRight { get; init; }
     public double Indent { get; init; }
     public LineSpacing Spacing { get; init; } = LineSpacing.Single;
+
+    /// <summary>
+    /// The spacing of its last line where that holds nothing, in the shape of an OpenDocument file: that of an empty paragraph is what the
+    /// paragraph says, not brought closer where the text shrinks; that of the text's first one, and of a line behind the break that ends a
+    /// paragraph, is single unless a height is said (measured with LibreOffice: 706 boxes of two to four sizes, sixteen patterns of lines and seven spacings). Null: as other lines'.
+    /// </summary>
+    public LineSpacing? Bare { get; init; }
     public ParagraphSpace SpaceBefore { get; init; } = ParagraphSpace.None;
     public ParagraphSpace SpaceAfter { get; init; } = ParagraphSpace.None;
     public Bullet? Bullet { get; init; }
+
+    /// <summary>
+    /// Where the label of a list and the words of the first line begin in the shape of an OpenDocument file, the words behind the label if
+    /// that reaches further. Null: by the margin and the indent, as in PowerPoint, where words behind a label begin at the margin.
+    /// </summary>
+    public (double Label, double Words)? Begins { get; init; }
     public double DefaultTabSize { get; init; } = 72;
 
     /// <summary>
@@ -284,6 +310,9 @@ public sealed class LaidOutLine
     /// <summary>The descent the line would have at single spacing, which its glyphs reach below its baseline (see LaidOutText.Bound).</summary>
     public double SingleDescent { get; init; }
 
+    /// <summary>What it takes below its baseline where it ends a text, for the height the text is placed by (LaidOutText.Bound).</summary>
+    public double Ending { get; init; }
+
     /// <summary>How high the line would be at single spacing.</summary>
     public double Single { get; init; }
     public double Width { get; init; }
@@ -354,7 +383,7 @@ public sealed class LaidOutLine
     {
         var moved = new LaidOutLine
         {
-            Paragraph = Paragraph, ParagraphText = ParagraphText, Baseline = baseline, Ascent = Ascent, Descent = Descent, SingleDescent = SingleDescent, Width = Width, Align = Align,
+            Paragraph = Paragraph, ParagraphText = ParagraphText, Baseline = baseline, Ascent = Ascent, Descent = Descent, SingleDescent = SingleDescent, Ending = Ending, Single = Single, Width = Width, Align = Align,
             Start = Start, Extent = Extent, Spread = Spread, Id = Id, Sources = Sources, Last = Last, Mark = Mark, Break = Break, Blank = Blank, Origin = Origin,
         };
         moved.Runs.AddRange(Runs);
@@ -377,8 +406,15 @@ public sealed class LaidOutText
     /// Calibri, Arial and Times New Roman at 12, 24 and 48 pt, at 80, 100 and 150 % line spacing, all to 0.001 pt),
     /// where Height takes the descent of its spacing. By it a text stands in the middle or at the bottom of its shape, and
     /// a table's row grows (measured from 80 to 200 % and with exact spacing: at the bottom the last line always stands alike).
+    /// In the shapes of OpenDocument files it is Height (measured with LibreOffice at 80 and 90 %, at every anchor).
     /// </summary>
     public double Bound { get => bound ?? Height; set => bound = value; }
+
+    /// <summary>
+    /// How high the text is without the empty paragraphs that end it, but with the room below the one before them: by this LibreOffice shrinks
+    /// a text to its shape (measured with 562 boxes).
+    /// </summary>
+    public double Filled { get; set; }
 
     double? bound;
 
@@ -412,16 +448,20 @@ public static class TextLayout
         var result = new LaidOutText();
         double cursor = 0;
         double pendingAfter = 0;
+        var filled = false;
 
         for (var p = 0; p < paragraphs.Count; p++)
         {
             var paragraph = paragraphs[p];
             var firstSize = paragraph.Runs.FirstOrDefault(r => r.Text != "\n")?.Style.Size ?? paragraph.EndStyle.Size;
-            var natural = paragraph.EndStyle.Natural;
+            var (natural, open) = (paragraph.EndStyle.Natural, paragraph.EndStyle.OpenDocument);
             var lines = natural ? BreakLines(paragraph, width, wrap, trailingSpaces).ToList() : BreakLines(paragraph, width, wrap, trailingSpaces);
+            if (filled)
+                result.Filled = cursor + pendingAfter;
+            filled = paragraph.Runs.Exists(r => r.Text.Length > 0);
             if (p > 0 || spaceFirstLast)
-                cursor += pendingAfter + (natural ? paragraph.SpaceBefore.Of(((List<LaidOutLine>)lines)[0].Single) : paragraph.SpaceBefore.Points(firstSize));
-            pendingAfter = natural ? paragraph.SpaceAfter.Of(((List<LaidOutLine>)lines)[^1].Single) : paragraph.SpaceAfter.Points(firstSize);
+                cursor += pendingAfter + (natural ? paragraph.SpaceBefore.Of(((List<LaidOutLine>)lines)[0].Single) : open ? LineSpacing.Hundredths(paragraph.SpaceBefore.Points(firstSize)) : paragraph.SpaceBefore.Points(firstSize));
+            pendingAfter = natural ? paragraph.SpaceAfter.Of(((List<LaidOutLine>)lines)[^1].Single) : open ? LineSpacing.Hundredths(paragraph.SpaceAfter.Points(firstSize)) : paragraph.SpaceAfter.Points(firstSize);
 
             foreach (var line in lines)
             {
@@ -434,7 +474,9 @@ public static class TextLayout
         }
         result.Height = cursor + (spaceFirstLast ? pendingAfter : 0);
         result.After = spaceFirstLast ? 0 : pendingAfter;
-        result.Bound = result.Lines.Count > 0 ? result.Height - result.Lines[^1].Descent + result.Lines[^1].SingleDescent : result.Height;
+        result.Bound = result.Lines.Count > 0 ? result.Height - result.Lines[^1].Descent + result.Lines[^1].Ending : result.Height;
+        if (filled)
+            result.Filled = result.Height;
         return result;
     }
 
@@ -456,7 +498,9 @@ public static class TextLayout
         if (spacing.Exact)
             return (above + spacing.Value - whole, below);
         var height = whole * Math.Max(0.01, spacing.Value);
-        return spacing.Value < 1 ? (height * 0.8, height * 0.2) : (above + height - whole, below);
+        if (spacing.Value < 1 && !spacing.Truncated && LineSpacing.Hundredths(height * 0.8) is var ascent)
+            return (ascent, LineSpacing.Hundredths(height) - ascent);
+        return (above + (spacing.Truncated ? Math.Floor(Math.Round(whole * 2540 / 72, 6) * spacing.Value) * 72 / 2540 : LineSpacing.Hundredths(height)) - whole, below);
     }
 
     /// <summary>What a run takes above and below its baseline at single spacing.</summary>
@@ -465,7 +509,7 @@ public static class TextLayout
         if (style.Even)
             return (style.Size, 0.2 * style.Size);
         if (style.OpenDocument)
-            return Docx.Layout.WordFonts.LineMetrics(style.Font.Data, style.Size, Docx.Layout.LineHeights.OpenCoarseNoLeading);
+            return Docx.Layout.WordFonts.OpenMetrics(style.Font.Data, style.Size, 600, false, 2540);
         if (style.Natural)
         {
             // The gap between lines, the letters above and below their line each in units of 1/14400 inch (measured in TextRange2.BoundHeight: six lines of Arial at 12 points are 82.83 high, of Times New Roman 82.8).
@@ -608,7 +652,8 @@ public static class TextLayout
         var firstStart = marginLeft + paragraph.Indent;
         // A number in two fonts or sizes is as wide as its pieces together (Bullet.After).
         bulletWidth += paragraph.Bullet?.AfterWidths.Sum() ?? 0;
-        var textStart = paragraph.Bullet != null ? Math.Max(Math.Max(marginLeft, firstStart), BulletAt(paragraph) + bulletWidth) : firstStart;
+        var textStart = paragraph.Begins is { } begins ? Math.Max(begins.Words, paragraph.Bullet != null ? begins.Label + bulletWidth : 0)
+            : paragraph.Bullet != null ? Math.Max(Math.Max(marginLeft, firstStart), BulletAt(paragraph) + bulletWidth) : firstStart;
 
         var current = new List<(int Start, int End, double X)>();
         // The tabs on the current line, where each reaches from and to before the line is aligned.
@@ -766,7 +811,7 @@ public static class TextLayout
         {
             lineStyles = pieces.Count > 0 && pieces[0].Start < styles.Count ? [styles[pieces[0].Start]] : [paragraph.EndStyle];
             blank = lineStyles[0];
-            (ascent, descent) = Metrics(blank, paragraph.Spacing);
+            (ascent, descent) = Metrics(blank, last && paragraph.Bare is { } bare ? bare : paragraph.Spacing);
             (singleAscent, singleDescent) = Metrics(blank, LineSpacing.Single);
         }
         else
@@ -814,14 +859,14 @@ public static class TextLayout
 
         var line = new LaidOutLine
         {
-            Ascent = ascent, Descent = descent, SingleDescent = singleDescent, Single = singleAscent + singleDescent, Width = lineWidth, Align = paragraph.Align, Start = lineStart, Origin = lineStart + offset,
+            Ascent = ascent, Descent = descent, SingleDescent = singleDescent, Ending = paragraph.EndStyle.OpenDocument ? descent : singleDescent, Single = singleAscent + singleDescent, Width = lineWidth, Align = paragraph.Align, Start = lineStart, Origin = lineStart + offset,
             Blank = blank,
             Extent = !paragraph.EndStyle.OpenDocument ? null
                 : Math.Min(justify ? width : double.MaxValue, (first && paragraph.Bullet == null ? Math.Max(0, paragraph.MarginLeft - paragraph.Indent) : paragraph.MarginLeft)
                     + lineWidth + (justify || ended ? trailing : 0) + paragraph.MarginRight),
             Spread = spaceExtra > 0,
         };
-        if (first && paragraph.Bullet is { } bullet)
+        if (first && paragraph.Bullet is { Unseen: false } bullet)
             line.Runs.AddRange(BulletRuns(bullet, BulletAt(paragraph) + offset, bulletWidth, false, BulletLift(bullet, paragraph.Spacing, singleAscent, singleDescent)));
 
         var shift = 0.0;
@@ -915,9 +960,9 @@ public static class TextLayout
 
         var line = new LaidOutLine
         {
-            Ascent = ascent, Descent = descent, SingleDescent = singleDescent, Single = singleAscent + singleDescent, Width = used, Align = paragraph.Align, Start = lineStart, Origin = paragraph.RightToLeft ? x + used : x,
+            Ascent = ascent, Descent = descent, SingleDescent = singleDescent, Ending = paragraph.EndStyle.OpenDocument ? descent : singleDescent, Single = singleAscent + singleDescent, Width = used, Align = paragraph.Align, Start = lineStart, Origin = paragraph.RightToLeft ? x + used : x,
         };
-        if (first && paragraph.Bullet is { } bullet)
+        if (first && paragraph.Bullet is { Unseen: false } bullet)
         {
             var bulletAt = BulletAt(paragraph);
             var bulletX = paragraph.RightToLeft ? width - bulletAt - bulletWidth : bulletAt + (x - lineStart);
@@ -975,7 +1020,7 @@ public static class TextLayout
         if (!bullet.Centered)
             return 0;
         var (up, down) = Single(bullet.Style with { Even = false });
-        var middle = spacing is { Exact: false, Value: < 1 and var share } ? (above + below) * (0.5 - 0.2 * share) : (above - below) / 2;
+        var middle = spacing is { Exact: false, Truncated: false, Value: < 1 and var share } ? (above + below) * (0.5 - 0.2 * share) : (above - below) / 2;
         return middle - (up - down) / 2;
     }
 
@@ -1120,7 +1165,7 @@ public static class TextLayout
     /// indented further, whose text then starts at the indent (measured with the object model: marL 0 and indent
     /// 27 pt start the text at 27 pt, marL 36 and indent 0 right after the bullet; LibreOffice's bullet-indent).
     /// </summary>
-    static double BulletAt(ParagraphInput paragraph) => EffectiveMargin(paragraph) + Math.Min(0, paragraph.Indent);
+    static double BulletAt(ParagraphInput paragraph) => paragraph.Begins?.Label ?? EffectiveMargin(paragraph) + Math.Min(0, paragraph.Indent);
 
     static int CountInnerSpaces(string all, List<(int Start, int End, double X)> pieces)
     {
