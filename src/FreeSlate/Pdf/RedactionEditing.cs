@@ -139,7 +139,7 @@ public sealed partial class PdfDocument
         // They are read again: the objects of the document have got other numbers.
         if (marks) places = PendingBlackouts(places.Select(p => p.Page).Distinct());
         var objects = new PdfFile.PlannedObjects(file,plan);
-        var setter = new Typesetter(plan);
+        var setter = Setter(plan);
         foreach (var group in places.GroupBy(p => p.Page).OrderBy(g => g.Key))
         {
             token.ThrowIfCancellationRequested();

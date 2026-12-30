@@ -102,7 +102,7 @@ public sealed partial class PdfDocument
     internal PdfQuad BuildNewText(ObjectPlan plan,int number,string text,PdfQuad area,PdfTextFormat format,bool wrap,CancellationToken token)
     {
         RequireContentChange();
-        var setter = new Typesetter(plan);
+        var setter = Setter(plan);
         var across = Across(area);
         double width = double.Hypot(across.A,across.B), height = double.Hypot(across.C,across.D);
         if (format.Size == 0) format = format with { Size = Math.Max(1,setter.Fitting(text,format,width,height)) };

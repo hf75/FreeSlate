@@ -45,34 +45,40 @@ namespace FreeSlate.Pdf
 {
     /// <summary>Text that is added to a file: broken into lines, shaped, and shown with the letters of its fonts
     /// embedded. One of these serves everything that is written in one step, so that it shares the fonts.</summary>
-    sealed class Typesetter(ObjectPlan plan,FontResolver? resolver = null)
+    /// <param name="written">The fonts of earlier steps, if they can get more letters.</param>
+    sealed class Typesetter(PdfFile.PlannedObjects objects,WrittenFonts? written)
     {
         // Slanted by as much as most italic faces are, and stroked by as much as Windows widens a missing bold face.
         const double Slant = .2126, Embolden = 1/42d;
 
-        readonly FontResolver fonts = resolver ?? FontResolver.Default;
+        readonly FontResolver fonts = FontResolver.Default;
         readonly Dictionary<FontData,Glyphs> faces = [];
         readonly Dictionary<(string,bool,bool),ResolvedFont> chosen = [];
         readonly Dictionary<(string,bool,bool),ResolvedFont?> others = [];
 
         // 9.9. The glyphs of a font that are used, under their own numbers.
-        sealed class Glyphs(FontData font,Reference id,Dict definition)
+        /// <param name="known">Those the document has already.</param>
+        sealed class Glyphs(FontData font,Reference id,Dict definition,SortedDictionary<uint,string>? known = null)
         {
             internal readonly FontData Font = font;
             internal readonly Reference Id = id;
             internal readonly Dict Definition = definition;
-            internal readonly SortedDictionary<uint,string> Used = [];
+            internal readonly SortedDictionary<uint,string> Used = known ?? [];
+            /// <summary>Whether the document lacks some of it.</summary>
+            internal bool Grown { get; private set; } = known == null;
 
             /// <summary>Whether the glyph can stand for this text everywhere.</summary>
             internal bool Use(uint glyph,string text)
             {
-                if (Used.TryGetValue(glyph,out var known) && known.Length != 0) return known == text;
-                Used[glyph] = text;
+                if (Used.TryGetValue(glyph,out var before) && before.Length != 0) return before == text;
+                (Used[glyph],Grown) = (text,true);
                 return true;
             }
 
-            internal double Width(uint glyph) => Math.Round(Font.GlyphAdvance(glyph)*1000d/Font.UnitsPerEm,2);
+            internal double Width(uint glyph) => Typesetter.Width(Font,glyph);
         }
+
+        internal static double Width(FontData font,uint glyph) => Math.Round(font.GlyphAdvance(glyph)*1000d/font.UnitsPerEm,2);
 
         ResolvedFont Main(PdfTextFormat format)
         {
@@ -369,15 +375,16 @@ namespace FreeSlate.Pdf
         Glyphs FaceOf(FontData font)
         {
             if (faces.TryGetValue(font,out var face)) return face;
+            if (written?.Find(objects,font) is var (id,known)) return faces[font] = new(font,id,new(),known);
             var definition = new Dict();
-            return faces[font] = new(font,plan.Add(definition),definition);
+            return faces[font] = new(font,objects.Add(definition),definition);
         }
 
         /// <summary>Write the fonts, each with the glyphs that have been used.</summary>
         internal void Finish()
         {
             foreach (var face in faces.Values)
-                if (face.Definition.Count == 0) Embed(face);
+                if (face.Grown && face.Definition.Count == 0) Embed(face);
         }
 
         void Embed(Glyphs face)
@@ -390,7 +397,11 @@ namespace FreeSlate.Pdf
             byte[] program = complete ? whole : FontSubset.Subset(whole,font.Index,face.Used.Keys,[],axes,font.WeightAxis != null || axes != null) ??
                 throw new NotSupportedException("The font "+font.Family+" cannot be embedded.");
             var tables = Tables(program);
-            string name = (complete ? "" : Tag(face)+"+")+PostScriptName(font);
+            bool outlines = tables.ContainsKey("glyf");
+            // Letters with an accent are made of others, which have a width as well.
+            if (outlines)
+                foreach (uint glyph in Outlines(program,tables)) face.Used.TryAdd(glyph,"");
+            string name = Name(font,complete ? null : face.Used.Keys);
             double Units(double em) => Math.Round(em*1000);
             var (ascender,descender,_) = font.Hhea;
             int style = (font.Serif ? 2 : 0)|(font.FixedPitch ? 1 : 0)|32;
@@ -404,22 +415,19 @@ namespace FreeSlate.Pdf
                 ["ItalicAngle"] = Math.Round(angle,2), ["Ascent"] = Units(ascender), ["Descent"] = Units(-descender),
                 ["CapHeight"] = Units(font.CapHeight), ["StemV"] = Math.Round(50+Math.Pow(font.WeightClass/65d,2))
             };
-            bool outlines = tables.ContainsKey("glyf");
             if (outlines)
             {
-                // Letters with an accent are made of others, which have a width as well.
-                foreach (uint glyph in Outlines(program,tables)) face.Used.TryAdd(glyph,"");
                 byte[] part = Sfnt(program,tables,["cvt ","fpgm","glyf","head","hhea","hmtx","loca","maxp","prep"]);
-                descriptor["FontFile2"] = plan.Add(PageOverlay.Stream(part,new() { ["Length1"] = part.Length }));
+                descriptor["FontFile2"] = objects.Add(PageOverlay.Stream(part,new() { ["Length1"] = part.Length }));
             }
             else if (tables.TryGetValue("CFF ",out var cff))
-                descriptor["FontFile3"] = plan.Add(PageOverlay.Stream(program[cff.At..(cff.At+cff.Length)],new() { ["Subtype"] = "CIDFontType0C" }));
+                descriptor["FontFile3"] = objects.Add(PageOverlay.Stream(program[cff.At..(cff.At+cff.Length)],new() { ["Subtype"] = "CIDFontType0C" }));
             else throw new NotSupportedException("The font "+font.Family+" cannot be embedded.");
             var child = new Dict
             {
                 ["Type"] = "Font", ["Subtype"] = outlines ? "CIDFontType2" : "CIDFontType0", ["BaseFont"] = name,
                 ["CIDSystemInfo"] = new Dict { ["Registry"] = "Adobe"u8.ToArray(),["Ordering"] = "Identity"u8.ToArray(),["Supplement"] = 0 },
-                ["FontDescriptor"] = plan.Add(descriptor), ["W"] = Widths(face)
+                ["FontDescriptor"] = objects.Add(descriptor), ["W"] = Widths(face)
             };
             if (outlines) child["CIDToGIDMap"] = "Identity";
             var d = face.Definition;
@@ -428,8 +436,10 @@ namespace FreeSlate.Pdf
             // 9.7.6.1. A CFF font without character identifiers of its own takes the name of its map as well.
             d["BaseFont"] = outlines ? name : name+"-Identity-H";
             d["Encoding"] = "Identity-H";
-            d["DescendantFonts"] = new object[] { plan.Add(child) };
-            d["ToUnicode"] = plan.Add(PageOverlay.Stream(Encoding.ASCII.GetBytes(Meanings(face.Used.Where(g => g.Value.Length != 0).Select(g => (g.Key,g.Value))))));
+            d["DescendantFonts"] = new object[] { objects.Add(child) };
+            d["ToUnicode"] = objects.Add(PageOverlay.Stream(Encoding.ASCII.GetBytes(Meanings(face.Used.Where(g => g.Value.Length != 0).Select(g => (g.Key,g.Value))))));
+            objects.Become(face.Id,d);
+            written?.Add(font,face.Id);
 
             byte[]? Table(string tag) => tables.TryGetValue(tag,out var t) ? program[t.At..(t.At+t.Length)] : font.Table(tag);
         }
@@ -483,11 +493,14 @@ namespace FreeSlate.Pdf
             return map.Append("endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n").ToString();
         }
 
-        // 9.9.2. Six letters that tell the subsets of a font apart.
-        static string Tag(Glyphs face)
+        /// <summary>The name of a font with these of its glyphs, or with all of them.</summary>
+        internal static string Name(FontData font,IEnumerable<uint>? glyphs) => (glyphs == null ? "" : Tag(font,glyphs)+"+")+PostScriptName(font);
+
+        // 9.9.2. Six letters that tell the subsets of a font apart, also those of its instances.
+        static string Tag(FontData font,IEnumerable<uint> glyphs)
         {
             ulong hash = 14695981039346656037;
-            foreach (uint glyph in face.Used.Keys) hash = (hash^glyph)*1099511628211;
+            foreach (uint part in glyphs.Concat(font.Instance.Select(c => (uint)c))) hash = (hash^part)*1099511628211;
             return string.Create(6,hash,(tag,h) => { for (int i = 0; i < 6; i++) { tag[i] = (char)('A'+h%26); h /= 26; } });
         }
 

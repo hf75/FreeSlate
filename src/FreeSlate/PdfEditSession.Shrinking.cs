@@ -18,6 +18,7 @@ public sealed partial class PdfEditSession
         ObjectDisposedException.ThrowIf(disposed,this);
         long saved = 0;
         Step("Shrink",(pdf,plan) => saved = pdf.BuildShrunk(plan,options,CancellationToken),forget:true);
+        document.Written.Clear();
         return saved;
     }
 }

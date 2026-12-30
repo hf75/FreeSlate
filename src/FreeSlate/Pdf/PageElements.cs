@@ -26,7 +26,7 @@ public sealed partial class PdfDocument
             document.RequireContentChange();
             (this.document,file,this.token) = (document,document.file,token);
             objects = new(file,plan);
-            setter = new(plan);
+            setter = document.Setter(plan);
             // 14.8.2.2.2. Older files cannot say what an artifact is.
             document.RequireVersion(objects,"1.7");
         }

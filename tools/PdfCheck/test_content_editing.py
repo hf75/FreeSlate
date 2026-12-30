@@ -373,6 +373,67 @@ class TestAdding(Content):
         area = self.items(out)[-1]["Area"]
         self.assertAlmostEqual((area[3] - area[1]) / (area[2] - area[0]), -.577, delta=.01)
 
+    def letters_of(self, data, page=1):
+        """What the codes of the embedded fonts of a page stand for."""
+        found = {}
+        for font in pypdf.PdfReader(BytesIO(data)).pages[page - 1]["/Resources"]["/Font"].values():
+            font = font.get_object()
+            if "/DescendantFonts" in font:
+                codes = re.findall(r"<[0-9A-F]{4}> <([0-9A-F]+)>", font["/ToUnicode"].get_data().decode().split("beginbfchar", 1)[1])
+                self.assertNotIn(font["/BaseFont"], found)
+                found[font["/BaseFont"]] = "".join(sorted(bytes.fromhex(c).decode("utf-16-be") for c in codes))
+        return found
+
+    def test_new_texts_share_their_fonts(self):
+        data = scene(LINES)
+        form = dict(Font="Arial", Size=14)
+        words = ["Hello", "Quiz", "\u00c4rger", "Hello"]
+        steps = [dict(Do="write", At=1, To=w, Area=[30, 60 + 30 * i], Format=form) for i, w in enumerate(words)]
+        heavy = dict(Do="write", At=1, To="Quiz", Area=[130, 60], Format=dict(form, Bold=True))
+        out = self.edit(data, *steps[:2], heavy, *steps[2:])
+        found = self.letters_of(out)
+        self.assertCountEqual(found.values(), ["Qiuz", "".join(sorted({*"HelloQuiz\u00c4rger"}))])
+        self.assertEqual(len({name[:6] for name in found}), 2)
+        self.assertEqual(self.texts(out)[1:], ["Hello", "Quiz", "Quiz", "\u00c4rger", "Hello"])
+        # Each looks as it does alone.
+        for step in steps + [heavy]:
+            x, y = step["Area"]
+            for alone, shown in zip(self.pixels(self.edit(data, step)), self.pixels(out)):
+                part = numpy.s_[y - 2:y + 24, x - 2:x + 60]
+                self.assertTrue((alone[part] < 128).any())
+                self.assertLessEqual(numpy.abs(alone[part] - shown[part]).max(), 1)
+
+    def test_a_font_has_only_letters_that_are_still_used(self):
+        data = scene(LINES)
+        step = lambda text, y: dict(Do="write", At=1, To=text, Area=[30, y], Format=dict(Font="Arial", Size=14))
+        hello, quiz, jam, undo = step("Hello", 60), step("Quiz", 90), step("Jam", 90), dict(Do="undo")
+        for steps, expected in (([quiz, undo, hello], "Helo"), ([hello, quiz, undo, jam], "HJaelmo"), ([hello, quiz, undo, dict(Do="redo"), step("Jam", 120)], "HJQaeilmouz"),
+                                ([hello, quiz, undo, undo, jam], "Jam")):
+            with self.subTest(expected=expected):
+                out = self.edit(data, *steps)
+                self.assertEqual(list(self.letters_of(out).values()), [expected])
+        # A revision has the last state of the font.
+        out = self.edit(data, hello, quiz, jam, Revision=True)
+        self.assertTrue(out.startswith(data))
+        self.assertEqual((out.count(b"/FontFile2"), list(self.letters_of(out).values())), (1, ["HJQaeilmouz"]))
+        # A file that got smaller lacks letters. They have to come again.
+        steps = [hello, quiz, dict(Do="erase", At=1, Indices=[2])]
+        out = self.edit(data, *steps, dict(Do="shrink"), step("Quiz", 120))
+        self.assertEqual(self.texts(out)[1:], ["Hello", "Quiz"])
+        for expected, shown in zip(self.pixels(self.edit(data, *steps, step("Quiz", 120))), self.pixels(out)):
+            self.assertLessEqual(numpy.abs(expected - shown).max(), 1)
+
+    def test_fonts_are_shared_over_many_steps(self):
+        # A long history is written anew now and then, and all objects get other numbers.
+        words = ["Hello"] * 230 + ["Quiz"]
+        out = self.edit(scene(b""), *[dict(Do="write", At=1, To=w, Area=[10 + 45 * (i % 5), 5 + 7 * (i // 5)], Format=dict(Font="Arial", Size=5)) for i, w in enumerate(words)])
+        self.assertEqual(list(self.letters_of(out).values()), ["HQeilouz"])
+        self.assertEqual(sorted(" ".join(self.texts(out)).split()), sorted(words))
+        # Back over two of these places, and on from there.
+        steps = [dict(Do="write", At=1, To="Hello", Area=[10, 10], Format=dict(Font="Arial", Size=5), Times=210), dict(Do="undo", Times=205)]
+        out = self.edit(scene(b""), *steps, dict(Do="write", At=1, To="Quiz", Area=[10, 30], Format=dict(Font="Arial", Size=5), Times=120), Limit=300)
+        self.assertEqual(list(self.letters_of(out).values()), ["HQeilouz"])
+
     def test_a_picture_fits_its_area(self):
         for rotation, unit in ((0, 1), (90, 1), (180, 2), (270, 1.5)):
             data = scene(LINES, rotation=rotation, unit=unit)

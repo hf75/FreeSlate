@@ -45,7 +45,7 @@ public sealed partial class PdfDocument
     internal void BuildItemChange(ObjectPlan plan,IReadOnlyList<PdfPageItem> wanted,Matrix? change,CancellationToken token)
     {
         foreach (var item in wanted) Known(item);
-        var setter = new Typesetter(plan);
+        var setter = Setter(plan);
         var links = new List<(PdfLink Before,PdfLink? After)>();
         var marks = new List<PdfComment>();
         var contents = new List<(int Page,ContentTrace.Part Part,Reference Owner,int Key)>();
@@ -219,7 +219,7 @@ public sealed partial class PdfDocument
     /// <param name="wrap">Whether lines are broken anew where it is necessary.</param>
     internal void BuildTextChanges(ObjectPlan plan,IEnumerable<int> numbers,TextChanges changes,bool wrap,CancellationToken token)
     {
-        var setter = new Typesetter(plan);
+        var setter = Setter(plan);
         var links = new List<(PdfLink Before,PdfLink After)>();
         var marks = new List<PdfComment>();
         CodeNames? names = null;

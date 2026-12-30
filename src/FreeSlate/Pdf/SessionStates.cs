@@ -98,6 +98,12 @@ namespace FreeSlate
     {
         internal PdfFile Source => file;
 
+        /// <summary>The fonts that the steps so far have embedded.</summary>
+        internal WrittenFonts Written { get; private init; } = new();
+
+        // In a signed document everything that was there stays as it is.
+        Typesetter Setter(ObjectPlan plan) => new(new(file,plan),IsSigned ? null : Written);
+
         // An editing session needs every page and annotation as an object that it can change, and a complete history.
         internal bool CanContinue => file.CanAppend && pages.All(p => p.Page.Number != null &&
             file.Array(p.Page.Get("Annots")).All(a => a is Reference));
@@ -131,7 +137,7 @@ namespace FreeSlate
         {
             var next = new PdfDocument(file.With(bytes))
             {
-                ShadingDpi = ShadingDpi, UseInkMixingHints = UseInkMixingHints, ProofProfile = ProofProfile
+                ShadingDpi = ShadingDpi, UseInkMixingHints = UseInkMixingHints, ProofProfile = ProofProfile, Written = Written
             };
             // Earlier saves of an encrypted file cannot be opened again without the password. No change adds a signature to them.
             if (file.IsEncrypted && next.HasPossibleSignedHistory)
@@ -189,6 +195,10 @@ namespace FreeSlate
         }
 
         // The same content in new bytes, with a correct directory and without a history.
-        internal byte[] Consolidated(ObjectPlan? plan,CancellationToken token) => PdfFile.WholeFile.Write(file,plan,new(),token);
+        internal byte[] Consolidated(ObjectPlan? plan,CancellationToken token)
+        {
+            plan ??= file.CreateWholePlan();
+            return PdfFile.WholeFile.Write(file,plan,new(),token,number => Written.Renumber(new(file,plan),number));
+        }
     }
 }

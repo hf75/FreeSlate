@@ -35,8 +35,14 @@ sealed partial class PdfFile
         readonly Dictionary<Reference,Reference?> targets = [];
         int remaining = 20_000_000;
 
-        internal static byte[] Write(PdfFile file,ObjectPlan? plan,FreeSlate.PdfSaveOptions options,CancellationToken token) =>
-            new WholeFile(file,plan ?? file.CreateWholePlan(),options,token).Run();
+        /// <param name="numbered">Learns which number each object has in the new file.</param>
+        internal static byte[] Write(PdfFile file,ObjectPlan? plan,FreeSlate.PdfSaveOptions options,CancellationToken token,Action<Func<Reference,Reference?>>? numbered = null)
+        {
+            var whole = new WholeFile(file,plan ?? file.CreateWholePlan(),options,token);
+            byte[] result = whole.Run();
+            numbered?.Invoke(r => whole.Target(r) is { } target && whole.numbers.TryGetValue(target,out int number) ? new Reference(number,0) : null);
+            return result;
+        }
 
         WholeFile(PdfFile file,ObjectPlan plan,FreeSlate.PdfSaveOptions options,CancellationToken token)
         {

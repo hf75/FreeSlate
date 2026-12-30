@@ -39,7 +39,7 @@ public sealed partial class PdfDocument
         {
             (this.document,this.plan,this.token) = (document,plan,token);
             objects = new(document.file,plan);
-            setter = new(plan);
+            setter = document.Setter(plan);
         }
 
         internal AnnotationWriter Writer(int number)
