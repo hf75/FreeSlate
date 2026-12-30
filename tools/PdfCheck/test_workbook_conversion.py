@@ -608,7 +608,8 @@ class TestSheets(Tabling):
         made = self.sheet(data)
         self.assertEqual(made.rows(), [[v.translate(LETTERS) if isinstance(v, str) else v for v in row] for row in rows])
         self.assertEqual(made.root.find(f"{MAIN}sheetViews/{MAIN}sheetView").get("rightToLeft"), "1")
-        self.stands(data, most=2.5)
+        # A bracket can be stored as it looks or as it is read.
+        self.stands(data, most=2.5, same="()")
 
     def test_what_the_document_says_about_itself(self):
         data = book(table([("A", "B"), ("1", "2")]))

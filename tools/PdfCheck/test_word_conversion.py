@@ -296,12 +296,13 @@ class Converting(Content):
                 pages.append([tuple(w) for w in words])
         return pages
 
-    def stands(self, before, after=None, most=1.5, without=()):
-        """All words of a file but some are where they were after a way to Word and back."""
+    def stands(self, before, after=None, most=1.5, without=(), same=""):
+        """All words of a file but some are where they were after a way to Word and back. Some characters may stand for each other."""
+        alike = str.maketrans(same, same[:1] * len(same))
         old, new = self.places(before), self.places(after or self.printed())
         self.assertEqual(len(new), len(old))
         for number, pages in enumerate(zip(old, new), 1):
-            a, b = ([w for w in page if w[0] not in without] for page in pages)
+            a, b = ([(w[0].translate(alike), *w[1:]) for w in page if w[0] not in without] for page in pages)
             self.assertEqual(sorted(w[0] for w in a), sorted(w[0] for w in b), f"page {number}")
             for text, x, y in a:
                 near = min((w for w in b if w[0] == text), key=lambda w: abs(w[1] - x) + abs(w[2] - y))
