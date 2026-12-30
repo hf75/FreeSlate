@@ -253,6 +253,12 @@ sealed partial class OdfMerge
                     Cell(cell, olds[i], news[i], master);
                 else if ((string?)olds[i].Attribute(OdfMarks.Print) != (string?)news[i].Attribute(OdfMarks.Print) && i < cells.Count)
                     cells[i].ReplaceWith(Import(news[i], master));
+                // A cell the file left out at the row's end has got a text: it and those before it are written now.
+                else if ((string?)olds[i].Attribute(OdfMarks.Print) != (string?)news[i].Attribute(OdfMarks.Print))
+                {
+                    for (var k = own.Elements().Count(e => e.Name == Table("table-cell") || e.Name == Table("covered-table-cell")); k <= i; k++)
+                        own.Add(Import(news[k], master));
+                }
             }
             return;
         }

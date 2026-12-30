@@ -679,10 +679,16 @@ public static class TextLayout
         var first = true;
         var endsWithBreak = false;
 
+        // What letters are set apart counts behind the last one of a line in an OpenDocument file's shape only where a line break follows
+        // (measured with LibreOffice, spaces that end a paragraph alike).
+        double Apart(int start, int end) => paragraph.EndStyle.OpenDocument && end > start && end <= styles.Count ? Math.Max(0, styles[end - 1].LetterSpacing) : 0;
+
         void Finish(bool lastOfParagraph, int lineBreak = -1)
         {
-            var line = BuildLine(paragraph, all, styles, levels, current, lineStart, lastContentEnd, width, first, lastOfParagraph, bulletWidth, lineTabs,
-                paragraph.EndStyle.OpenDocument ? Math.Max(0, x - lastContentEnd) : 0, lastOfParagraph || lineBreak >= 0);
+            var apart = lineBreak < 0 && current.Count > 0 ? Apart(current[^1].Start, current[^1].End) : 0;
+            var blank = apart > 0 && x - lastContentEnd > 0.001;
+            var line = BuildLine(paragraph, all, styles, levels, current, lineStart, lastContentEnd - (blank ? 0 : apart), width, first, lastOfParagraph, bulletWidth, lineTabs,
+                paragraph.EndStyle.OpenDocument ? Math.Max(0, x - lastContentEnd - (blank && lastOfParagraph ? apart : 0)) : 0, lastOfParagraph || lineBreak >= 0);
             line.ParagraphText = all;
             line.Sources = offsets;
             line.Last = lastOfParagraph;
@@ -754,6 +760,15 @@ public static class TextLayout
             var content = segment.Width - segment.TrailingWidth;
             // A line of an OpenDocument file's shape ends behind a slash only where the letter after it had room too (measured with LibreOffice).
             var ahead = paragraph.EndStyle.OpenDocument && all[segment.End - 1] == '/' && segment.End < all.Length ? Measure(all, styles, segment.End, segment.End + 1) : 0;
+            // How much of the line it needs where it ends that.
+            var needed = content;
+            if (paragraph.EndStyle.OpenDocument)
+            {
+                var visible = segment.End;
+                while (visible > segment.Start && all[visible - 1] == ' ')
+                    visible--;
+                needed -= Apart(segment.Start, visible);
+            }
             // Hanging punctuation stays on the line even past its end (measured: 、 and 。 hang, the character before
             // them is not pushed to the next line).
             var hanging = paragraph.HangingPunctuation && paragraph.Kinsoku ? HangingWidth(all, styles, segment) : 0;
@@ -761,7 +776,7 @@ public static class TextLayout
             // what fits of the word after its stop, possibly nothing (measured with stops near the end of a 385 pt
             // line: "Text⇥after" puts the tab on a line of its own and "after" on the next, a stop 35 pt earlier
             // keeps "afte" after it; a stop past the line's end leaves the tab alone).
-            if (wrap && tabs.Count > 0 && x + content - hanging > limit + 0.01)
+            if (wrap && tabs.Count > 0 && x + needed - hanging > limit + 0.01)
             {
                 if (current.Count > 0)
                 {
@@ -770,7 +785,7 @@ public static class TextLayout
                     foreach (var tab in tabs)
                         Tab(tab);
                 }
-                if (x + content - hanging > limit + 0.01)
+                if (x + needed - hanging > limit + 0.01)
                 {
                     BreakBetweenCharacters(segment, tabs[^1].Start);
                     tabs.Clear();
@@ -779,11 +794,11 @@ public static class TextLayout
             }
             tabs.Clear();
             // latinLnBrk: a Latin word that does not fit is broken to fill the line (measured).
-            var breakWord = paragraph.LatinBreak && current.Count > 0 && x + content > limit + 0.01 && IsLatinWord(all, segment);
-            if (wrap && current.Count > 0 && x + content + ahead - hanging > limit + 0.01 && !breakWord)
+            var breakWord = paragraph.LatinBreak && current.Count > 0 && x + needed > limit + 0.01 && IsLatinWord(all, segment);
+            if (wrap && current.Count > 0 && x + needed + ahead - hanging > limit + 0.01 && !breakWord)
                 Finish(false);
 
-            if (wrap && x + content - hanging > limit + 0.01 && (current.Count == 0 || breakWord) && segment.End - segment.Start > 1)
+            if (wrap && x + needed - hanging > limit + 0.01 && (current.Count == 0 || breakWord) && segment.End - segment.Start > 1)
             {
                 BreakBetweenCharacters(segment, null);
                 continue;

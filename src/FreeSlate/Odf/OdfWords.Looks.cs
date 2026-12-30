@@ -101,9 +101,11 @@ sealed partial class OdfWords
     static string Exact(double points) => Math.Round(points, 4).ToString(CultureInfo.InvariantCulture);
 
     /// <summary>The shadow of a box, as far down as across (the mean of both, measured with LibreOffice); null where it has none.</summary>
-    static (double X, double Y, string Color)? Cast(OdfLook look)
+    static (double X, double Y, string Color)? Cast(OdfLook look) => Cast(look[Style("shadow")]);
+
+    static (double X, double Y, string Color)? Cast(string? said)
     {
-        if (look[Style("shadow")] is not { } said || said == "none")
+        if (said is null or "none")
             return null;
         var (color, reach) = ("808080", new List<double>());
         foreach (var word in said.Split(' ', StringSplitOptions.RemoveEmptyEntries))
@@ -117,6 +119,38 @@ sealed partial class OdfWords
             return null;
         var far = (Math.Abs(x) + Math.Abs(y)) / 2;
         return (x < 0 ? -far : far, y < 0 ? -far : far, color);
+    }
+
+    static readonly string[] LetterSides = ["left", "top", "right", "bottom"];
+
+    /// <summary>
+    /// The box around letters, each of whose sides has its line and its distance to the letters where it has a line, and its shadow (see
+    /// <see cref="Docx.Wml.Own"/>); lengths are in whole twips (measured with LibreOffice).
+    /// </summary>
+    static XElement LetterBox(OdfLook t)
+    {
+        string? Of(string name, string side) => t[OdfNs.Loext + (name + "-" + side)] ?? t[Fo(name + "-" + side)];
+        static double Twips(double points) => Math.Round(points * 20) / 20;
+        var edges = LetterSides.Select(side => Edge.Of(Of("border", side), t[OdfNs.Loext + ("border-line-width-" + side)] ?? t[Style("border-line-width-" + side)])).ToArray();
+        var spaces = LetterSides.Select(side => Math.Max(0, OdfUnits.Points(Of("padding", side)) ?? 0)).ToArray();
+        var first = Array.FindIndex(edges, e => e != null);
+        var none = new XElement(W + "bdr", Val("none"), new XAttribute(W + "sz", 0), new XAttribute(W + "space", 0), new XAttribute(W + "color", "auto"));
+        var cast = Cast(t[OdfNs.Loext + "shadow"] ?? t[Style("shadow")]);
+        if (first < 0 && cast == null)
+            return none;
+        var result = first < 0 ? none : edges[first]!.Value.Word("bdr", spaces[first], cast != null);
+        result.SetAttributeValue(Docx.Wml.Own + "rooms", string.Join(' ', edges.Select((e, i) => Exact(e is { } edge ? Twips(edge.Width) + Twips(spaces[i]) : 0))));
+        if (cast is { } shadow)
+            result.SetAttributeValue(Docx.Wml.Own + "shadow", Exact(Twips(shadow.X)) + " " + Exact(shadow.Y < 0 ? -Math.Abs(Twips(shadow.X)) : Math.Abs(Twips(shadow.X))) + " " + shadow.Color);
+        if (edges.Any(e => e != edges[0]) || spaces.Any(s => s != spaces[0]))
+        {
+            for (var i = 0; i < edges.Length; i++)
+            {
+                if (edges[i]?.Word("bdr", spaces[i]) is { } line)
+                    result.Add(new XElement(Docx.Wml.Own + LetterSides[i], line.Attributes()));
+            }
+        }
+        return result;
     }
 
     static Edge? EdgeOf(OdfLook look, string side)
@@ -337,10 +371,12 @@ sealed partial class OdfWords
             result.Add(new XElement(W + "u", Val(Underline(t)), OdfUnits.Color(t[Style("text-underline-color")]) is { } line ? new XAttribute(W + "color", line) : null));
         if (Says(Style("text-blinking")))
             result.Add(Said("effect", t[Style("text-blinking")] == "true" ? "blinkBackground" : "none"));
-        var border = t[OdfNs.Loext + "border"] ?? t[Fo("border-top")] ?? t[OdfNs.Loext + "border-top"];
-        if (border != null || !partial)
+        var border = t[OdfNs.Loext + "border-top"] ?? t[Fo("border-top")];
+        if (!byOffice && !document.Ours && (!partial || LetterSides.Any(side => (t[OdfNs.Loext + ("border-" + side)] ?? t[Fo("border-" + side)]) != null) || (t[OdfNs.Loext + "shadow"] ?? t[Style("shadow")]) != null))
+            result.Add(LetterBox(t));
+        else if (border != null || !partial)
         {
-            result.Add(Edge.Of(border) is { } edge ? edge.Word("bdr", OdfUnits.Points(t[OdfNs.Loext + "padding"] ?? t[Fo("padding-left")]) ?? 0, (t[OdfNs.Loext + "shadow"] ?? "none") != "none")
+            result.Add(Edge.Of(border) is { } edge ? edge.Word("bdr", OdfUnits.Points(t[OdfNs.Loext + "padding-left"] ?? t[Fo("padding-left")]) ?? 0, (t[OdfNs.Loext + "shadow"] ?? "none") != "none")
                 : new XElement(W + "bdr", Val("none"), new XAttribute(W + "sz", 0), new XAttribute(W + "space", 0), new XAttribute(W + "color", "auto")));
         }
         if (Says(Fo("background-color")))
@@ -381,6 +417,9 @@ sealed partial class OdfWords
                 combined == "lines" && (open ?? close) is { Length: > 0 } ? new XAttribute(W + "combineBrackets", open switch { "[" => "square", "<" => "angle", "{" => "curly", _ => "round" }) : null,
                 combined != "lines" ? new XAttribute(W + "vertCompress", 1) : null));
         }
+        // Letters turned a quarter: up at 90 degrees, down at every other angle but none (measured with LibreOffice).
+        else if (!byOffice && !document.Ours && OdfUnits.Degrees(t[Style("text-rotation-angle")], 1) is { } angle && (angle != 0 || partial))
+            result.Add(new XElement(W + "eastAsianLayout", new XAttribute(W + "id", 1), new XAttribute(W + "vert", angle != 0 ? 1 : 0), new XAttribute(Docx.Wml.Own + "turn", angle == 90 ? "up" : "down")));
         // The looks of Word's newer letters stand in our own files in its words.
         if (document.Ours)
         {
@@ -490,6 +529,13 @@ sealed partial class OdfWords
         /// <summary>What its tab stops count from, its own ones and those that follow at equal distances; null where the file's settings say it.</summary>
         public double? Stops { get; init; }
 
+        /// <summary>Where the inside of the box around the paragraph begins, and how wide the box of its label is, where its indents do not say it.</summary>
+        public double? Inside { get; init; }
+        public double? Label { get; init; }
+
+        /// <summary>Where the tab stop of the paragraph's list stands, and where it stands for this paragraph, where that is another place.</summary>
+        public (double From, double To)? Stop { get; init; }
+
         public static implicit operator Edges((double Left, double Right, double First) said) => new(said.Left, said.Right, said.First);
     }
 
@@ -501,6 +547,14 @@ sealed partial class OdfWords
     Edges Within(OdfLook p, double left, double right, double first)
     {
         var (before, after) = (Beside(p, "left"), Beside(p, "right"));
+        // In older files the lines begin where their indents say, whatever the border and its distance take, only not left of these (measured
+        // with LibreOffice: boxes with ten indents, with lines on all sides, at one alone and with none).
+        if (formerIndents && before > 0 && !document.Ours)
+        {
+            var inside = left + before + Math.Min(0, first);
+            var lines = Math.Max(inside, left);
+            return new(lines, right + after, Math.Max(inside, left + first) - lines) { Stops = tabsFromIndent ? left : null };
+        }
         // The border and its distance stand between the indent and the text, whatever the first line's indent is; tab stops count from the
         // indent without them, a hanging first line's among them (measured with LibreOffice: 48 paragraphs with borders and 36 with stops).
         return new(left + before, right + after, first) { Stops = before > 0 && tabsFromIndent && !document.Ours ? left : null };
@@ -508,9 +562,14 @@ sealed partial class OdfWords
 
     static bool Lined(OdfLook p) => EdgeOf(p, "left") != null || EdgeOf(p, "right") != null || EdgeOf(p, "top") != null || EdgeOf(p, "bottom") != null;
 
+    /// <summary>Whether a paragraph stands in a box: lines, a ground, a shadow or only room around it.</summary>
+    bool Boxed(OdfLook p) => Lined(p) || Ground(p) != null || Cast(p) != null || !byOffice && !document.Ours && !linesOutside && (Padding(p, "left") > 0 || Padding(p, "right") > 0);
+
     static XElement Indent(Edges indents) => new(W + "ind", new XAttribute(W + "left", Twips(indents.Left)), new XAttribute(W + "right", Twips(indents.Right)),
         indents.First < 0 ? new XAttribute(W + "hanging", Twips(-indents.First)) : new XAttribute(W + "firstLine", Twips(indents.First)),
-        indents.Stops is { } stops ? new XAttribute(Docx.Wml.Own + "stops", Twips(stops)) : null);
+        indents.Stops is { } stops ? new XAttribute(Docx.Wml.Own + "stops", Twips(stops)) : null,
+        indents.Inside is { } inside ? new XAttribute(Docx.Wml.Own + "inside", Twips(inside)) : null,
+        indents.Label is { } label ? new XAttribute(Docx.Wml.Own + "label", Twips(label)) : null);
 
     /// <summary>What stands above a paragraph, in points; in our own files what it has beyond that where a page begins with it.</summary>
     double Above(OdfLook p) => document.Ours && OdfUnits.Whole(p[W + "before"]) is { } own ? own / 20.0 : OdfUnits.Points(p[Fo("margin-top")]) ?? 0;
@@ -537,8 +596,10 @@ sealed partial class OdfWords
         result.Add(uncounted);
         var borders = new XElement(W + "pBdr");
         var shadow = p[Style("shadow")] is not (null or "none");
+        // What stands above and below the letters without any line counts only beside what stands left or right of them (measured with LibreOffice).
+        var aside = document.Ours || Padding(p, "left") > 0 || Padding(p, "right") > 0;
         foreach (var side in new[] { "top", "left", "bottom", "right" })
-            borders.Add(EdgeOf(p, side) is { } edge ? edge.Word(side, Padding(p, side), shadow) : new XElement(W + side, Val("nil"), !byOffice && (Lined(p) || !linesOutside) && Padding(p, side) is > 0 and var kept ? new XAttribute(Docx.Wml.Own + "space", Exact(kept)) : null));
+            borders.Add(EdgeOf(p, side) is { } edge ? edge.Word(side, Padding(p, side), shadow) : new XElement(W + side, Val("nil"), !byOffice && (Lined(p) || aside && !linesOutside) && Padding(p, side) is > 0 and var kept ? new XAttribute(Docx.Wml.Own + "space", Exact(kept)) : null));
         if (!byOffice && Cast(p) is { } cast)
             borders.SetAttributeValue(Docx.Wml.Own + "shadow", Exact(cast.X) + " " + Exact(cast.Y) + " " + cast.Color);
         if (!byOffice && p[Style("join-border")] == "false" && Lined(p))
@@ -549,6 +610,8 @@ sealed partial class OdfWords
         var edges = indents ?? Indents(p);
         var stops = edges.Stops ?? (tabsFromIndent ? edges.Left : 0);
         var tabs = new XElement(W + "tabs");
+        if (edges.Stop is var (listed, moved))
+            tabs.Add(new XElement(W + "tab", Val("clear"), new XAttribute(W + "pos", Twips(listed))), new XElement(W + "tab", Val("num"), new XAttribute(W + "pos", Twips(moved))));
         foreach (var stop in p.Child(Style("tab-stops"))?.Elements(Style("tab-stop")) ?? [])
         {
             if (OdfUnits.Points((string?)stop.Attribute(Style("position"))) is not { } position)

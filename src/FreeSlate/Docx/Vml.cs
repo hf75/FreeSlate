@@ -257,6 +257,9 @@ public static class Vml
             Wrap(shape.Element(W10 + "wrap")),
             docPr, graphic,
             RelativeSize(style, "width", true), RelativeSize(style, "height", false));
+        // What stands above its paragraph's letters within its place, in a text made of an OpenDocument one (see Paginator.FromParagraph).
+        if (shape.Attribute(Wml.Own + "above") is { } above)
+            anchor.Element(Drawings.Wp + "positionV")?.Add(new XAttribute(above));
         anchor.AddAnnotation(new Origin(shape));
         if (TurnedSides(content, style, width, height, fonts) is { } turned)
             anchor.SetAttributeValue(TurnedBox, string.Join(" ", new[] { turned.L, turned.T, turned.R, turned.B }.Select(v => v.ToString("R", CultureInfo.InvariantCulture))));

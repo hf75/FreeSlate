@@ -1098,6 +1098,21 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                     continue;
                 }
                 // Text set across the line: a little line of its own, turned a quarter against the line.
+                if (piece.Across is { Format.AcrossDown: { } downwards } quarter && layout != null)
+                {
+                    var (runs, reach, up, under) = layout.Turned(quarter, piece.AcrossRest);
+                    var lowest = baseline - piece.Shift - (up - under) / 2 + reach / 2;
+                    var turnedText = new AcrossItem(x + (downwards ? under : up), downwards ? lowest - reach : lowest, []);
+                    var along = 0.0;
+                    foreach (var (style, text, advances) in runs)
+                    {
+                        var part = new Piece { Text = text, Style = style, Advances = advances };
+                        AddItem(turnedText.Items, style.Size * PxPerPt < HintedBelow || style.Font.Data.IsColor ? BrowserText(part, along, -style.Raise) : Glyphs(part, along, -style.Raise));
+                        along += advances.Sum();
+                    }
+                    items.Add(downwards ? new RotatedItem(180, turnedText.X, turnedText.Y, [turnedText]) : turnedText);
+                    continue;
+                }
                 if (piece.Across is { } across && layout != null)
                 {
                     var (acrossStyle, length, _, ascent, middle) = layout.Across(across, placed.Line.Vertical);
@@ -1940,6 +1955,16 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             var box = pieces.GetRange(i, j - i + 1);
             var at = baseline - box[0].Style.Raise - box[0].Shift;
             var (above, below) = (box.Max(p => p.Style.Metrics.Above), box.Max(p => p.Style.Metrics.Below));
+            if (border.Box is { } own)
+            {
+                // The spaces at a line's end are not in the box where it goes on.
+                var (rooms, last) = (own.Rooms, box[^1]);
+                var spaces = last.GoesOn ? last.Text.Length - last.Text.TrimEnd(' ').Length : 0;
+                var drawn = PageBorders.Frame(own, left + box[0].X, at - above - rooms.Top, left + last.X + last.Width - last.Advances.TakeLast(spaces).Sum(), at + below + rooms.Bottom, last.GoesOn);
+                Fills(drawn.Fills, drawn.Strokes, items);
+                i = j;
+                continue;
+            }
             var room = PageBorders.Room(border);
             if (PageBorders.Frame(border, left + box[0].X, at - above - room, left + box[^1].X + box[^1].Width, at + below + room) is { } frame)
                 Fills(frame.Fills, frame.Strokes, items);

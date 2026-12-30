@@ -35,6 +35,9 @@ public sealed class RunFormat
     public string? Emphasis, CombineBrackets;
     public bool? CombineLines, AcrossLine;
 
+    /// <summary>Whether text set across the line runs down the page, as letters of OpenDocument texts may, and not up (see <see cref="Wml.Own"/>); null for Word's.</summary>
+    internal bool? AcrossDown;
+
     /// <summary>What the letters make their line reach above and below the baseline in points where it is not what their font does (see <see cref="Wml.Own"/>).</summary>
     public (double Above, double Below)? Reach;
 
@@ -215,6 +218,7 @@ public sealed class RunFormat
                     CombineLines = e.Attr("combine") is { } combine ? combine is "1" or "true" or "on" : CombineLines;
                     CombineBrackets = e.Attr("combineBrackets") ?? CombineBrackets;
                     AcrossLine = e.Attr("vert") is { } across ? across is "1" or "true" or "on" : AcrossLine;
+                    AcrossDown = (string?)e.Attribute(Wml.Own + "turn") is { } turn ? turn == "down" : AcrossDown;
                     break;
                 case "position":
                     if (e.HalfPoints("val") is { } position)
@@ -362,6 +366,7 @@ public sealed class RunFormat
         CombineBrackets = top.CombineBrackets ?? CombineBrackets;
         CombineLines = top.CombineLines ?? CombineLines;
         AcrossLine = top.AcrossLine ?? AcrossLine;
+        AcrossDown = top.AcrossDown ?? AcrossDown;
         Reach = top.Reach ?? Reach;
         Revision = top.Revision ?? Revision;
         Change = top.Change ?? Change;
@@ -440,6 +445,7 @@ public sealed class RunFormat
         && FormatValues.Same(CombineBrackets, other.CombineBrackets)
         && FormatValues.Same(CombineLines, other.CombineLines)
         && FormatValues.Same(AcrossLine, other.AcrossLine)
+        && AcrossDown == other.AcrossDown
         && Reach == other.Reach
         && FormatValues.Same(Revision, other.Revision)
         && FormatValues.Same(Change, other.Change)
@@ -521,6 +527,7 @@ public sealed class RunFormat
         hash.Add(CombineBrackets);
         hash.Add(CombineLines);
         hash.Add(AcrossLine);
+        hash.Add(AcrossDown);
         hash.Add(Reach);
         hash.Add(Revision);
         hash.Add(Change);
@@ -649,6 +656,12 @@ public sealed class ParagraphFormat
     /// </summary>
     public double? StopsFrom;
 
+    /// <summary>
+    /// Where the inside of the paragraph's box begins, and how wide the box of its label is, in points: said beside its indents where they do
+    /// not tell it, in lists of OpenDocument texts (see <see cref="Wml.Own"/>).
+    /// </summary>
+    internal double? BoxFrom, LabelWidth;
+
     /// <summary>Indents in hundredths of a character (w:leftChars, w:rightChars, w:firstLineChars; a hanging one negative).</summary>
     public double? LeftChars, RightChars, FirstLineChars;
 
@@ -721,6 +734,13 @@ public sealed class ParagraphFormat
     /// </summary>
     public bool? Bounded;
 
+    /// <summary>
+    /// The stretch of an OpenDocument text the paragraph stands in, each beginning or end of a section beginning another (see <see cref="Wml.Own"/>):
+    /// a number greater than nothing within sections of the page's text and a smaller one elsewhere, and whether the paragraph is the first that
+    /// stands there.
+    /// </summary>
+    internal (int Number, bool First)? Stretch;
+
     /// <summary>The number the paragraph's first line has where lines are numbered, instead of going on (fs:from; 0 for going on).</summary>
     public int? LineNumber;
 
@@ -767,6 +787,7 @@ public sealed class ParagraphFormat
             Leading = pPr.OwnNumber("leading") is { } leading ? leading / 20 : Leading;
             Register = (string?)pPr.Attribute(Wml.Own + "register") is { } register ? register == "1" : Register;
             Bounded = (string?)pPr.Attribute(Wml.Own + "bounded") is { } bounded ? bounded == "1" : Bounded;
+            Stretch = pPr.OwnNumber("stretch") is { } stretch ? ((int)stretch, pPr.Attribute(Wml.Own + "first") != null) : Stretch;
             HyphenKeep = (string?)pPr.Attribute(Wml.Own + "hyphenKeep") ?? HyphenKeep;
             Elasticity = (string?)pPr.Attribute(Wml.Own + "elasticity") is { } elastic ? FreeSlate.Docx.Elasticity.Read(elastic) : Elasticity;
             Hyphens = (string?)pPr.Attribute(Wml.Own + "hyphens") is { } broken ? HyphenRules.Read(broken) : Hyphens;
@@ -782,7 +803,7 @@ public sealed class ParagraphFormat
                 case "textDirection": TextDirection = e.Val() ?? TextDirection; break;
                 case "ind":
                     if ((e.Twips("start") ?? e.Twips("left")) is { } indent)
-                        (Left, StopsFrom) = (indent, e.OwnNumber("stops") / 20);
+                        (Left, StopsFrom, BoxFrom, LabelWidth) = (indent, e.OwnNumber("stops") / 20, e.OwnNumber("inside") / 20, e.OwnNumber("label") / 20);
                     Right = e.Twips("end") ?? e.Twips("right") ?? Right;
                     if (e.Twips("hanging") is { } hanging)
                         FirstLine = -hanging;
@@ -920,7 +941,7 @@ public sealed class ParagraphFormat
         Justification = top.Justification ?? Justification;
         TextDirection = top.TextDirection ?? TextDirection;
         // What the stops count from goes with the left indent.
-        (Left, StopsFrom) = top.Left != null ? (top.Left, top.StopsFrom) : (Left, StopsFrom);
+        (Left, StopsFrom, BoxFrom, LabelWidth) = top.Left != null ? (top.Left, top.StopsFrom, top.BoxFrom, top.LabelWidth) : (Left, StopsFrom, BoxFrom, LabelWidth);
         Right = top.Right ?? Right;
         FirstLine = top.FirstLine ?? FirstLine;
         LeftChars = top.LeftChars ?? LeftChars;
@@ -940,6 +961,7 @@ public sealed class ParagraphFormat
         HyphenKeep = top.HyphenKeep ?? HyphenKeep;
         Register = top.Register ?? Register;
         Bounded = top.Bounded ?? Bounded;
+        Stretch = top.Stretch ?? Stretch;
         LineNumber = top.LineNumber ?? LineNumber;
         ContextualSpacing = top.ContextualSpacing ?? ContextualSpacing;
         KeepNext = top.KeepNext ?? KeepNext;
@@ -975,6 +997,8 @@ public sealed class ParagraphFormat
         && FormatValues.Same(TextDirection, other.TextDirection)
         && FormatValues.Same(Left, other.Left)
         && FormatValues.Same(StopsFrom, other.StopsFrom)
+        && FormatValues.Same(BoxFrom, other.BoxFrom)
+        && FormatValues.Same(LabelWidth, other.LabelWidth)
         && FormatValues.Same(Right, other.Right)
         && FormatValues.Same(FirstLine, other.FirstLine)
         && FormatValues.Same(LeftChars, other.LeftChars)
@@ -993,6 +1017,7 @@ public sealed class ParagraphFormat
         && FormatValues.Same(Hyphens, other.Hyphens)
         && FormatValues.Same(HyphenKeep, other.HyphenKeep)
         && FormatValues.Same(Register, other.Register)
+        && Stretch == other.Stretch
         && FormatValues.Same(LineNumber, other.LineNumber)
         && FormatValues.Same(ContextualSpacing, other.ContextualSpacing)
         && FormatValues.Same(KeepNext, other.KeepNext)
@@ -1031,6 +1056,8 @@ public sealed class ParagraphFormat
         hash.Add(TextDirection);
         hash.Add(Left);
         hash.Add(StopsFrom);
+        hash.Add(BoxFrom);
+        hash.Add(LabelWidth);
         hash.Add(Right);
         hash.Add(FirstLine);
         hash.Add(LeftChars);
@@ -1049,6 +1076,7 @@ public sealed class ParagraphFormat
         hash.Add(Hyphens);
         hash.Add(HyphenKeep);
         hash.Add(Register);
+        hash.Add(Stretch);
         hash.Add(LineNumber);
         hash.Add(ContextualSpacing);
         hash.Add(KeepNext);

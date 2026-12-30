@@ -73,6 +73,18 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     /// <summary>Whether no cell begins with the space before its first paragraph, nor the rest of one that a page's end cut.</summary>
     public bool CellsBeginBare => Says("cellsBeginBare");
 
+    /// <summary>Whether what stands above a paragraph falls away at the top of the page it begins by its own wish.</summary>
+    public bool BreaksDrop => Says("breaksDrop");
+
+    /// <summary>Whether drawings placed from their paragraph count from the end of the one before, above what that one has below it.</summary>
+    public bool DrawingsFromBefore => Says("fromBefore");
+
+    /// <summary>Whether a row of a table is kept with the next one where its first paragraph is.</summary>
+    public bool RowsKeep => !OpenDocument || Says("rowsKeep");
+
+    /// <summary>Whether a first line that goes below a drawing has its paragraph's space before there once more.</summary>
+    public bool PushedKeepsSpace => Says("pushedKeeps");
+
     /// <summary>Whether drawings stand on pages by their numbers rather than at paragraphs.</summary>
     public bool PagedDrawings => Says("paged");
 

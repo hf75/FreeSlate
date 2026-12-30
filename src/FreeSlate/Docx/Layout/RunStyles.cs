@@ -290,7 +290,7 @@ public sealed class RunStyles(DocumentContext context)
             Imprint = format.Imprint == true,
             Hollow = format.Outline == true,
             Shadow = format.Shadow == true,
-            Border = format.Border is { Visible: true } border ? border : null,
+            Border = format.Border is { Visible: true } or { Box: not null } ? format.Border : null,
             Hidden = format.Vanish == true || format.SpecVanish == true,
             Highlight = WordFonts.Highlight(format.Highlight),
             Shading = format.ShadingPattern != null || format.ShadingFill != null ? Shading.Color(format.ShadingPattern, format.ShadingColor, format.ShadingFill) : null,

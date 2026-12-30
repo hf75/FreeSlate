@@ -168,12 +168,13 @@ sealed partial class OdfWords
 
     /// <summary>
     /// The lists of a text of another program than Word. One that goes on with the list before it goes on with the one that stands last
-    /// in the file, whether in a cell, a frame, a note or the text, where that has the same style. The items in the text, in the notes
+    /// in the file, whether in a cell, a frame, a note or the text, where that has the same style; in files of the time before
+    /// OpenOffice.org 3 with the last one of its style, whatever lists stand between them. The items in the text, in the notes
     /// and in frames, headers and footers are counted each for themselves (measured with LibreOffice).
     /// </summary>
-    sealed class Listing
+    sealed class Listing(bool elder)
     {
-        readonly Dictionary<string, int[][]> known = new(StringComparer.Ordinal);
+        readonly Dictionary<string, int[][]> known = new(StringComparer.Ordinal), styled = new(StringComparer.Ordinal);
         (int[][] Numbers, string? Style)? last;
 
         /// <summary>The numbers of a list by where its items stand (see <see cref="Area"/>) and their level.</summary>
@@ -181,9 +182,10 @@ sealed partial class OdfWords
         /// <param name="goes">Whether it goes on with the last list.</param>
         public int[][] Of(string id, string before, bool goes, string? style)
         {
-            if (!known.TryGetValue(before, out var numbers))
+            if (!known.TryGetValue(before, out var numbers) && !(goes && elder && id.Length == 0 && styled.TryGetValue(style ?? "", out numbers)))
                 numbers = goes && last is { } list && list.Style == style ? list.Numbers : [new int[11], new int[11], new int[11]];
             last = (numbers, style);
+            styled[style ?? ""] = numbers;
             if (id.Length > 0)
                 known[id] = numbers;
             return numbers;
@@ -192,7 +194,7 @@ sealed partial class OdfWords
         public static int Area(Place place) => place.Framed > 0 ? 2 : place.Part switch { Main => 0, Footnotes or Endnotes => 1, _ => 2 };
     }
 
-    readonly Listing listing = new();
+    readonly Listing listing;
 
     /// <summary>A story of the document: the body, a header, a note, the text of a frame or a cell.</summary>
     sealed partial class Story
@@ -312,6 +314,7 @@ sealed partial class OdfWords
                         break;
                     case "table" when element.Name.Namespace == OdfNs.Table:
                         Table(element, place);
+                        stretch.Empty &= !place.Flows;
                         break;
                     case "section" when element.Name.Namespace == OdfNs.Text:
                         if (Included(element) is { } source)
@@ -322,7 +325,10 @@ sealed partial class OdfWords
                     case "table-of-content" or "illustration-index" or "table-index" or "object-index" or "user-index" or "alphabetical-index" or "bibliography" when element.Name.Namespace == OdfNs.Text:
                         Index(element, place);
                         break;
-                    case "index-title" or "index-body" when element.Name.Namespace == OdfNs.Text:
+                    case "index-title" when element.Name.Namespace == OdfNs.Text:
+                        Apart(place, () => Walk(element.Elements(), place));
+                        break;
+                    case "index-body" when element.Name.Namespace == OdfNs.Text:
                         Walk(element.Elements(), place);
                         break;
                     case "soft-page-break":
@@ -408,7 +414,7 @@ sealed partial class OdfWords
             depth = Math.Min(depth, 10);
             // A list without a style of its own has the one its paragraphs' style names.
             style ??= styles.Chain(styles.Find("paragraph", (string?)p.Attribute(Text("style-name")), place.Master)).Select(s => styles.List(s.Attribute(Style("list-style-name")), place.Master)).FirstOrDefault(l => l != null);
-            if (LevelOf(style, depth) is not { } level)
+            if (words.ShownAt(style, depth) is not { } level)
             {
                 Paragraph(p, place, null, depth);
                 return;
@@ -426,7 +432,7 @@ sealed partial class OdfWords
             {
                 Count(style, item, depth);
                 // An item may have another list's look: its own.
-                if (styles.List((string?)item.Attribute(Text("style-override")), place.Master) is { } other && LevelOf(other, depth) is { } different)
+                if (styles.List((string?)item.Attribute(Text("style-override")), place.Master) is { } other && words.ShownAt(other, depth) is { } different)
                     (style, level) = (other, different);
             }
             Paragraph(p, place, new Item(style!, level, Math.Min(depth, 9) - 1, item != null, Numbers(counters)));
@@ -548,10 +554,12 @@ sealed partial class OdfWords
                 broken = false;
             }
             var properties = Lines(place, style, named, look, text, item);
-            // Programs but Word keep what stands above a paragraph where a page begins with it: so does Word where the break stands in the text.
+            // Programs but Word keep what stands above a paragraph where a page begins with it: so does Word where the break stands in the text,
+            // which leaves an empty box where there is one around the paragraph.
             var column = breaks == "column" || place.Flows && look[Fo("break-before")] == "column";
             var keeps = !words.byOffice && !words.document.Ours && words.SpacesStart && words.Above(look) > 0.05;
-            var how = !broken && !column ? null : words.document.Ours ? look[W + "br"] : keeps && broken && !words.BreaksDrop && words.Ground(look) == null && !Lined(look) ? "first" : null;
+            var kept = keeps && broken && !words.BreaksDrop;
+            var how = !broken && !column ? null : words.document.Ours ? look[W + "br"] : kept && !words.Boxed(look) ? "first" : null;
             var begins = broken && how == null;
             properties.Elements(W + "pageBreakBefore").Remove();
             if (begins != (named.Lines.Element(W + "pageBreakBefore") is { } always && On(always)))
@@ -560,6 +568,12 @@ sealed partial class OdfWords
             if (outlined is { } own ? named.Outline != own && levels != own : (named.Outline ?? levels) is <= 9 && p.Name == Text("p") && !words.byOffice && place.Flows)
                 properties.Add(Said("outlineLvl", outlined is <= 9 and { } deep ? (deep - 1).ToString(CultureInfo.InvariantCulture) : "9"));
 
+            if (stretch.Count > 0 && !place.Hidden)
+            {
+                if (words.Boxed(look))
+                    properties.Add(new XAttribute(Wml.Own + "stretch", place.Flows && stretch.Around > 0 ? stretch.Count : -stretch.Count), place.Flows && stretch.Empty ? new XAttribute(Wml.Own + "first", 1) : null);
+                stretch.Empty &= !place.Flows;
+            }
             var paint = words.Ground(look) ?? place.Ground;
             var tone = new Tone(text, null, words.Scope(place) + (style?.Name ?? ""));
             var line = new Line(this, place, named, paint);
@@ -601,7 +615,7 @@ sealed partial class OdfWords
                 held.Add(new XElement(Wml.Own + "label", letters));
             }
             var before = words.Above(look);
-            if (keeps && lower > 0.05 && !words.Sums && !words.BreaksDrop && !words.BreaksOverlap && (how != null || parted > 0))
+            if (keeps && lower > 0.05 && !words.Sums && !words.BreaksDrop && !words.BreaksOverlap && (how != null || parted > 0 || kept))
                 Distance([holder], after: false, lower);
             holder.AddAnnotation(new Room(before, OdfUnits.Points(look[Fo("margin-bottom")]) ?? 0));
             if (before > 0 && (!words.SpacesStart && (broken || !any) || column && words.BreaksDrop && !words.document.Ours))
@@ -611,15 +625,17 @@ sealed partial class OdfWords
             }
             if (line.Heads.Count > 0)
             {
-                // The distance above the paragraph lies beside the pictures over it, or above them.
+                // The distance above the paragraph lies beside the pictures over it, or above them. Some files want it once more below what
+                // pushed the first line down (see LayoutProfile.PushedKeepsSpace).
                 Result.AddRange(line.Heads);
-                Distance([holder], after: false, -before);
+                if (!words.Pushes)
+                    Distance([holder], after: false, -before);
             }
             if (line.Above > 0.05)
-                Distance([holder], after: false, line.Above);
+                Distance([holder], after: false, line.Above + (words.Pushes ? before : 0));
             Result.Add(holder);
-            // A table before it has its distance below: Word's tables have none, so the paragraph takes it.
-            if (under > 0.05 && holder.Annotation<Room>() is { } room && (words.Sums ? under : under - room.Before) is > 0.05 and var more)
+            // A table before it has its distance below: Word's tables have none, so the paragraph takes it where no break parts them.
+            if (under > 0.05 && (!broken && !column || words.byOffice || words.document.Ours) && holder.Annotation<Room>() is { } room && (words.Sums ? under : under - room.Before) is > 0.05 and var more)
                 Distance([holder], after: false, more);
             under = 0;
             any = true;
@@ -720,7 +736,7 @@ sealed partial class OdfWords
                 look = look.With(new XElement(Style("paragraph-properties"), new XAttribute(Style("writing-mode"), backwards ? "rl-tb" : "lr-tb")));
             var edges = item != null ? words.Indents(style, look, item.Said, item.Labelled) : words.Indents(look);
             // What a section takes from the lines at their beginning it takes from the tab stops too, whatever these count from.
-            edges = edges with { Left = edges.Left + place.Left, Right = edges.Right + place.Right, Stops = edges.Stops is { } stops ? stops + place.Left : place.Left != 0 && !words.tabsFromIndent && !words.byOffice && !words.document.Ours ? place.Left : null };
+            edges = edges with { Left = edges.Left + place.Left, Right = edges.Right + place.Right, Inside = edges.Inside + place.Left, Stops = edges.Stops is { } stops ? stops + place.Left : place.Left != 0 && !words.tabsFromIndent && !words.byOffice && !words.document.Ours ? place.Left : null };
             var first = edges.First;
             var result = words.Paragraph(look, text, edges, place.Below != null && !words.byOffice && !words.document.Ours);
             if (!place.Flows)
@@ -877,14 +893,30 @@ sealed partial class OdfWords
 
         // Parts of the text with columns, margins or a ground of their own.
 
+        /// <summary>How many beginnings and ends of sections have been, how many are around the place now, and whether nothing stands there yet.</summary>
+        (int Count, int Around, bool Empty) stretch;
+
+        /// <summary>Goes through a section, whose paragraphs' boxes are none with those before and behind it (see ParagraphFormat.Stretch).</summary>
+        void Apart(Place place, Action walk)
+        {
+            var counts = !words.byOffice && !words.document.Ours;
+            var around = counts && place.Flows ? 1 : 0;
+            if (counts)
+                stretch = (stretch.Count + 1, stretch.Around + around, stretch.Empty || place.Flows);
+            walk();
+            if (counts)
+                stretch = (stretch.Count + 1, stretch.Around - around, stretch.Empty || place.Flows);
+        }
+
         /// <param name="walk">How to go through what it holds; as any text where nothing is said.</param>
         void Part(XElement section, Place place, Action<Place>? walk = null)
         {
-            walk ??= inner => Walk(section.Elements(), inner);
+            var read = walk ?? (inner => Walk(section.Elements(), inner));
             place = Now(place);
             var style = styles.Find("section", (string?)section.Attribute(Text("style-name")), place.Master);
             var look = style != null ? styles.Look(style, "section") : OdfLook.Empty;
             var hidden = (string?)section.Attribute(Text("display")) == "none" || (string?)section.Attribute(Text("is-hidden")) == "true";
+            walk = hidden ? read : inner => Apart(inner, () => read(inner));
             double Beside(string side) => OdfUnits.Points(look[Fo("margin-" + side)]) ?? 0;
             var (left, right) = (Beside("left"), Beside("right"));
             var area = place.Area ?? (place.Left, place.Right, place.Width);

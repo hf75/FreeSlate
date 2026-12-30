@@ -34,6 +34,18 @@ sealed partial class OdfWords
     static ListLevel? LevelOf(XElement? list, int level) => list?.Elements().FirstOrDefault(l => OdfUnits.Whole((string?)l.Attribute(Text("level"))) == level
         && (l.Name.LocalName.StartsWith("list-level-style", StringComparison.Ordinal) || l.Name.LocalName == "outline-level-style")) is { } element ? new ListLevel(element) : null;
 
+    /// <summary>
+    /// How a list looks at a level. A level its style leaves out has plain numbers, each 18 points further in than the one above it (measured
+    /// with LibreOffice: styles with some of their levels and with none, numbers and bullets, for four levels).
+    /// </summary>
+    ListLevel? ShownAt(XElement? list, int level) => LevelOf(list, level) ?? (byOffice || document.Ours || list == null || list.Name.LocalName == "outline-style" ? null : UsualLevels[Math.Clamp(level, 1, 10) - 1]);
+
+    static readonly ListLevel[] UsualLevels = [.. Enumerable.Range(1, 10).Select(level => new ListLevel(new XElement(Text("list-level-style-number"), new XAttribute(Text("level"), level),
+        new XAttribute(Style("num-suffix"), "."), new XAttribute(Style("num-format"), "1"),
+        new XElement(Style("list-level-properties"), new XAttribute(Text("list-level-position-and-space-mode"), "label-alignment"),
+            new XElement(Style("list-level-label-alignment"), new XAttribute(Text("label-followed-by"), "listtab"),
+                new XAttribute(Text("list-tab-stop-position"), OdfUnits.PointText(18 * (level + 1))), new XAttribute(Fo("text-indent"), "-18pt"), new XAttribute(Fo("margin-left"), OdfUnits.PointText(18 * (level + 1))))))))];
+
     /// <summary>Whether a list style has labels whose size is a share of the text's.</summary>
     bool Relative(XElement list) => list.Elements().Any(l => OdfUnits.IsPercent((string?)l.Element(Style("text-properties"))?.Attribute(Fo("font-size")))
         || (string?)l.Attribute(Text("style-name")) is { } named && styles.Chain(styles.Find("text", named)).Any(s => OdfUnits.IsPercent((string?)s.Element.Element(Style("text-properties"))?.Attribute(Fo("font-size")))));
@@ -45,7 +57,7 @@ sealed partial class OdfWords
         var key = (list, Relative(list) ? Math.Round(size, 1) : 0, hangs);
         if (numberings.TryGetValue(key, out var known))
             return known;
-        var result = Made(new XElement(W + "abstractNum", new XAttribute(OdfMarks.Called, list.Name.LocalName == "outline-style" ? "Outline" : (string?)list.Attribute(Style("name")) ?? "")), [.. Enumerable.Range(1, 9).Select(l => LevelOf(list, l))]);
+        var result = Made(new XElement(W + "abstractNum", new XAttribute(OdfMarks.Called, list.Name.LocalName == "outline-style" ? "Outline" : (string?)list.Attribute(Style("name")) ?? "")), [.. Enumerable.Range(1, 9).Select(l => ShownAt(list, l))]);
         for (var i = 0; i < 9; i++)
             result.Counts[i] = result.Levels[i]?.Element is { } element && element.Name.LocalName is "list-level-style-number" or "outline-level-style" && FormatOf((string?)element.Attribute(Style("num-format"))).Format != "none";
         for (var i = 0; i < 9; i++)
@@ -238,7 +250,7 @@ sealed partial class OdfWords
         result.Add(new XElement(W + "lvlJc", Val(side), boxed ? [new XAttribute(Docx.Wml.Own + "width", Twips(level.Width)), new XAttribute(Docx.Wml.Own + "distance", gap)] : Array.Empty<XAttribute>()));
         numbering.Indents[index] = Indent(new Edges(left, 0, -hanging) { Stops = level.Margin == null && tabsFromIndent && !document.Ours ? 0 : null });
         var lines = new XElement(W + "pPr");
-        if (level.Margin != null && after == "tab" && OdfUnits.Points((string?)element.Descendants(Style("list-level-label-alignment")).FirstOrDefault()?.Attribute(Text("list-tab-stop-position"))) is { } stop
+        if (Stop(level) is { } stop
             && !((byOffice || document.Ours) && hanging > 0 && Math.Abs(stop - left) < 0.06))
             lines.Add(new XElement(W + "tabs", new XElement(W + "tab", Val("num"), new XAttribute(W + "pos", Twips(stop)))));
         var indent = new XElement(numbering.Indents[index]!);
@@ -351,7 +363,7 @@ sealed partial class OdfWords
     XElement? ListedBy(Named style) => ListOf(style) == null ? null : listedBy.GetValueOrDefault(style);
 
     /// <summary>The level of a list a named style's paragraphs stand at.</summary>
-    ListLevel? LevelOf(Named style) => ListOf(style) is var (_, level) ? LevelOf(ListedBy(style), level + 1) : null;
+    ListLevel? LevelOf(Named style) => ListOf(style) is var (_, level) ? ShownAt(ListedBy(style), level + 1) : null;
 
     /// <summary>The list a named style puts its paragraphs in, itself or by a parent.</summary>
     (string Num, int Level)? ListOf(Named style)
@@ -410,31 +422,54 @@ sealed partial class OdfWords
         return false;
     }
 
+    /// <summary>The tab stop a level of the newer way sets behind its labels, or null.</summary>
+    static double? Stop(ListLevel level) => level.Margin != null && level.Element.Descendants(Style("list-level-label-alignment")).FirstOrDefault() is { } alignment
+        && (string?)alignment.Attribute(OdfNs.Loext + "label-followed-by") != "newline" && (string?)alignment.Attribute(Text("label-followed-by")) is not ("space" or "nothing")
+        ? OdfUnits.Points((string?)alignment.Attribute(Text("list-tab-stop-position"))) : null;
+
     /// <summary>The indents of a paragraph in a list: the level's, or its own where it says some.</summary>
     /// <param name="labelled">Whether it has the item's label: the later paragraphs of an item have none.</param>
     Edges Indents(OdfStyle? style, OdfLook p, ListLevel level, bool labelled)
     {
-        var (listLeft, hanging, _, _) = Stand(level);
+        var (listLeft, hanging, side, _) = Stand(level);
         var (left, right, first) = ((OdfUnits.Points(p[Fo("margin-left")]) ?? 0) + Beside(p, "left"), (OdfUnits.Points(p[Fo("margin-right")]) ?? 0) + Beside(p, "right"), OdfUnits.Points(p[Fo("text-indent")]) ?? 0);
+        // The box around a paragraph in a list begins where its label would, its later paragraphs' too (measured with LibreOffice).
+        var boxed = !byOffice && !document.Ours && Boxed(p);
         // In the older way Office's programs only repeat at the level what the paragraph says.
         if (level.Margin != null || byOffice)
         {
             if (!Owns(style, "margin-left"))
                 left += listLeft - (OdfUnits.Points(p[Fo("margin-left")]) ?? 0);
-            if (!labelled)
-                first = 0;
-            else if (!Owns(style, "text-indent"))
+            if (!Owns(style, "text-indent"))
                 first = -hanging;
+            else if (formerIndents && !document.Ours)
+                first = 0;
+            // In older files the tab stop of the list counts from the paragraph's own indent (measured with LibreOffice).
+            (double, double)? stop = labelled && formerIndents && !document.Ours && Owns(style, "margin-left") && OdfUnits.Points(p[Fo("margin-left")]) is { } from and not 0 && Stop(level) is { } listed ? (listed, listed + from) : null;
+            return new(left, right, labelled ? first : 0)
+            {
+                Inside = boxed && !labelled && first < 0 ? left + first : null, Stop = stop,
+                Stops = Beside(p, "left") is > 0 and var taken && tabsFromIndent && !byOffice && !document.Ours ? left - taken : null,
+            };
         }
-        else
+        // Older files go without the indent of the first line.
+        var (own, end) = (OdfUnits.Points(p[Fo("margin-left")]) ?? 0, OdfUnits.Points(p[Fo("margin-right")]) ?? 0);
+        // The tab stops count from the paragraph's own indent, without the list's (measured with LibreOffice).
+        double? stops = tabsFromIndent && !document.Ours ? own : null;
+        var room = Beside(p, "left");
+        if (boxed && formerIndents)
         {
-            // Files that say how they are laid out but not this are as old as that, and go without the indent of the first line.
-            first = labelled ? (document.Setting("IgnoreFirstLineIndentInNumbering") is { } ignored ? ignored == "true" : document.Configured) ? -hanging : first - hanging : 0;
-            var own = OdfUnits.Points(p[Fo("margin-left")]) ?? 0;
-            // The tab stops count from the paragraph's own indent, without the list's (measured with LibreOffice).
-            return Within(p, own + listLeft, OdfUnits.Points(p[Fo("margin-right")]) ?? 0, first) with { Stops = tabsFromIndent && !document.Ours ? own : null };
+            // The label begins within the box, the lines where the list says, or within the box where that is further in; what is left
+            // between them is the label's (measured with LibreOffice: labels at three sides, narrower and wider than the box's room, with and
+            // without indents of the paragraph's own).
+            var inside = own + level.Space + room + (room > 0 ? Math.Min(0, first) : 0);
+            var (start, lines) = (Math.Max(inside, own + level.Space), Math.Max(inside, own + listLeft));
+            var wide = lines - start;
+            return new(lines, right, !labelled ? 0 : side switch { "right" => -hanging, "center" => -wide / 2, _ => -wide })
+                { Stops = stops, Inside = inside, Label = Math.Abs(wide - level.Width) > 0.03 ? wide : null };
         }
-        return (left, right, first);
+        return Within(p, own + listLeft, end, labelled ? formerIndents ? -hanging : first - hanging : 0) with
+            { Stops = stops, Inside = boxed ? own + level.Space + room + Math.Min(0, first) : null };
     }
 
     /// <summary>What Word has counted of a numbering in one story: the body, a header, the text of a frame.</summary>

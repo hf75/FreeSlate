@@ -15,7 +15,7 @@ namespace FreeSlate.Docx.Layout;
 /// Error texts and the words of PAGEREF \p are in the language of Word's user interface: German as measured with
 /// docx/local/fielderrors, else English; an empty field shows nothing.
 /// </remarks>
-public sealed class FieldEvaluator
+public sealed partial class FieldEvaluator
 {
     readonly DocumentContext context;
     readonly bool german;
@@ -648,6 +648,11 @@ public sealed class FieldEvaluator
                 return T("Error! Main Document Only.", "Fehler! Nur Hauptdokument");
             case "SEQ":
                 return sequences.GetValueOrDefault(field);
+            // References of OpenDocument texts to what is not there say so in the words of the programs that write them, whatever they ask for.
+            case "REF" or "PAGEREF" or "NOTEREF" when context.Profile.OpenDocument && words.Count > 1 && !words[1].StartsWith('\\') && !bookmarks.ContainsKey(words[1]):
+                return T("Error: Reference source not found", "Fehler: Verweis nicht gefunden");
+            case "REF" or "NOTEREF" when context.Profile.OpenDocument && words.Count > 1 && bookmarks.TryGetValue(words[1], out var place) && words.Skip(2).Any(w => w is "\\n" or "\\r" or "\\w" or "\\p"):
+                return paragraph == null && on == null ? null : words.Contains("\\p") ? Direction(field, words[1], place.Paragraph, paragraph) : NumberOf(place.Paragraph, paragraph, words);
             case "PAGEREF" when words.Count > 1 && bookmarkPages.TryGetValue(words[1], out var target):
             {
                 // \p: "above" or "below" on the same page, else "on page" and the number.
@@ -830,12 +835,15 @@ public sealed class FieldEvaluator
     /// first on its page (the last with \l), else the last before the page; in the body the nearest before the field,
     /// else after it. \n gives the paragraph's number instead.
     /// </summary>
-    string StyleReference(List<string> words, FieldInline field, PageBox? on)
+    string? StyleReference(List<string> words, FieldInline field, PageBox? on)
     {
         on ??= Laying;
         var name = words[1];
         if (CharacterReference(name, words.Contains("\\l"), field, on) is { } marked)
             return marked;
+        // A note of an OpenDocument text keeps what it was saved with: the place of its fields is not known here.
+        if (context.Profile.OpenDocument && on == null && !paragraphOf.ContainsKey(field))
+            return null;
         // Whether paragraphs of a style match, looked up once for each.
         var matching = new Dictionary<(string? Style, int? Level), bool>();
         bool Matches(ParagraphBlock p)
@@ -846,6 +854,9 @@ public sealed class FieldEvaluator
         bool Named(ParagraphBlock p)
         {
             var id = p.Format.Style ?? context.Styles.DefaultParagraphStyle;
+            // OpenDocument texts name a style, whatever level its paragraphs have.
+            if (context.Profile.OpenDocument)
+                return id != null && string.Equals(context.Styles.Find(id)?.Name, int.TryParse(name, out _) ? "heading " + name : name, StringComparison.OrdinalIgnoreCase);
             if (int.TryParse(name, out var level))
                 return p.Format.OutlineLevel == level - 1 && id != null && context.Styles.Find(id)?.Name is { } heading && heading.StartsWith("heading", StringComparison.OrdinalIgnoreCase);
             // A built-in heading goes by the name Word's user interface gives it, in its language (docx/external/
@@ -896,6 +907,8 @@ public sealed class FieldEvaluator
             }
             found ??= Paragraphs.Skip(at + 1).FirstOrDefault(Matches);
         }
+        if (found == null && context.Profile.OpenDocument)
+            return T("Error: Reference source not found", "Fehler: Verweis nicht gefunden");
         // A heading level that no paragraph has gives an error of its own (docx/external/libreoffice/
         // extras-ooxmlexport/tdf146248).
         if (found == null && int.TryParse(name, out _))
@@ -904,7 +917,7 @@ public sealed class FieldEvaluator
             return T($"Error! Use the Home tab to apply {name} to the text that you want to appear here.",
                 $"Fehler! Verwenden Sie die Registerkarte 'Start', um {name} dem Text zuzuweisen, der hier angezeigt werden soll.");
         if (words.Contains("\\n") || words.Contains("\\r") || words.Contains("\\w"))
-            return found.Label?.Text ?? "";
+            return context.Profile.OpenDocument ? NumberOf(found, paragraphOf.GetValueOrDefault(field), words) : found.Label?.Text ?? "";
         // \s (Word's captions with chapter numbers): the number alone, from its first digit to its last, without the
         // level's text around it (docx/external/powertools/HC061: "Table {STYLEREF 1 \s}." of a heading "1." prints
         // "Table 1.").
@@ -914,7 +927,7 @@ public sealed class FieldEvaluator
             var (first, end) = (label.IndexOfAny("0123456789".ToCharArray()), label.LastIndexOfAny("0123456789".ToCharArray()));
             return first >= 0 ? label[first..(end + 1)] : label.Trim().Trim('.', ')', '(', ':', '-');
         }
-        return Text(found.Content).Trim();
+        return Text(found.Content, context.Profile.OpenDocument).Trim();
     }
 
     /// <summary>
@@ -951,7 +964,7 @@ public sealed class FieldEvaluator
         if (found == null)
             return "";
         if (words[1] == "name")
-            return Text(found.Content).Trim();
+            return Text(found.Content, open: true).Trim();
         var number = found.Label?.Text.Trim() ?? "";
         if (words[1] == "number")
             return number;
@@ -1057,7 +1070,8 @@ public sealed class FieldEvaluator
     }
 
     /// <summary>The text of inlines as a paragraph shows it.</summary>
-    static string Text(IEnumerable<Inline> inlines)
+    /// <param name="open">Whether as in the fields of OpenDocument texts: a line break is a space, and the marks of notes are left out.</param>
+    static string Text(IEnumerable<Inline> inlines, bool open = false)
     {
         var sb = new StringBuilder();
         foreach (var inline in inlines)
@@ -1066,8 +1080,9 @@ public sealed class FieldEvaluator
             {
                 case TextInline t: sb.Append(t.Text); break;
                 case TabInline: sb.Append(' '); break;
-                case FieldInline f: sb.Append(Text(f.Cached)); break;
-                case NoteReferenceInline n: sb.Append(n.Mark); break;
+                case FieldInline f: sb.Append(Text(f.Cached, open)); break;
+                case NoteReferenceInline n when !open: sb.Append(n.Mark); break;
+                case BreakInline when open: sb.Append(' '); break;
             }
         }
         return sb.ToString();

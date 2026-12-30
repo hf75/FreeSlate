@@ -32,6 +32,12 @@ sealed partial class OdfWords
         /// </summary>
         public string? Stays { get; init; }
 
+        /// <summary>
+        /// What stands above the letters of its paragraph within how far down it is, where it is placed from these letters: that distance may be
+        /// smaller where the paragraph stands. Null for all others and for the files of Office and of this engine.
+        /// </summary>
+        public double? Above { get; init; }
+
         /// <summary>The number of the page it stands on, for those that stand on pages rather than at paragraphs.</summary>
         public int? Page { get; init; }
 
@@ -114,7 +120,7 @@ sealed partial class OdfWords
     /// <summary>A drawing beside the text (wp:anchor).</summary>
     static XElement Anchored(XElement named, double width, double height, (double Left, double Top, double Right, double Bottom) around, XElement graphic, Standing at)
     {
-        XElement Position(string name, string from, double offset, string? aligned) => new(Wp + name, new XAttribute("relativeFrom", from), aligned != null ? new XElement(Wp + "align", aligned) : new XElement(Wp + "posOffset", Math.Clamp(OdfUnits.Emu(offset), int.MinValue, int.MaxValue)));
+        XElement Position(string name, string from, double offset, string? aligned) => new(Wp + name, new XAttribute("relativeFrom", from), name == "positionV" && at.Above is { } above ? new XAttribute(Docx.Wml.Own + "above", Twips(above)) : null, aligned != null ? new XElement(Wp + "align", aligned) : new XElement(Wp + "posOffset", Math.Clamp(OdfUnits.Emu(offset), int.MinValue, int.MaxValue)));
         long Room(double points) => Math.Max(0, OdfUnits.Emu(points));
         return Drawing(graphic, new XElement(Wp + "anchor", new XAttribute("distT", Room(at.Room.Top)), new XAttribute("distB", Room(at.Room.Bottom)), new XAttribute("distL", Room(at.Room.Left)), new XAttribute("distR", Room(at.Room.Right)),
             new XAttribute("simplePos", 0), new XAttribute("relativeHeight", at.Order), new XAttribute("behindDoc", at.Behind ? 1 : 0), new XAttribute("locked", 0), new XAttribute("layoutInCell", at.Cell ? 1 : 0), new XAttribute("allowOverlap", at.Overlaps ? 1 : 0), at.Stays != null ? new XAttribute(Docx.Wml.Own + "stays", at.Stays) : null,
@@ -488,7 +494,8 @@ sealed partial class OdfWords
                     || wrap == "run-through" && document.Setting("DisableOffPagePositioning") == "true" ? "free"
                 : look[Style("flow-with-text")] == "true" ? "text" : "page",
             Tables = tables, Page = byOffice || document.Ours || !OfPage(frame) ? null : Math.Max(1, OdfUnits.Whole((string?)frame.Attribute(Text("anchor-page-number"))) ?? 1),
-            Overlaps = look[OdfNs.Loext + "allow-overlap"] != "false", 
+            Overlaps = look[OdfNs.Loext + "allow-overlap"] != "false",
+            Above = !byOffice && !document.Ours && down is "paragraph-content" or "frame-content" ? inset.Before : null,
             Cell = !place.Celled || (byOffice || document.Ours ? look[Style("flow-with-text")] != "false" || from is not ("page" or "margin") : look[Style("flow-with-text")] == "true"),
         };
     }
@@ -1048,6 +1055,7 @@ sealed partial class OdfWords
         }
         return new XElement(W + "object", new XAttribute(W + "dxaOrig", Twips(at.Width)), new XAttribute(W + "dyaOrig", Twips(at.Height)),
             new XElement(Vml.V + "shape", new XAttribute("id", name), new XAttribute("style", style), new XAttribute("coordsize", "21600,21600"), new XAttribute("path", "m,l,21600r21600,l21600,xe"), new XAttribute("filled", "f"), new XAttribute("stroked", "f"), new XAttribute(Vml.O + "ole", ""),
+                stands?.Above is { } above ? new XAttribute(Docx.Wml.Own + "above", Twips(above)) : null,
                 new XElement(Vml.V + "imagedata", picture.Descendants(A + "blip").FirstOrDefault()?.Attribute(R + "embed") is { } shown ? new XAttribute(R + "id", shown.Value) : null, new XAttribute(Vml.O + "title", "")), wrap),
             new XElement(Vml.O + "OLEObject", new XAttribute("Type", "Embed"), new XAttribute("ProgID", program), new XAttribute("ShapeID", name), new XAttribute("DrawAspect", "Content"), new XAttribute("ObjectID", "_1" + number.PadLeft(9, '0')), new XAttribute(R + "id", id)));
     }
@@ -1086,7 +1094,9 @@ sealed partial class OdfWords
                 var (where, from) = (look[Style("horizontal-pos")] ?? "from-left", look[Style("horizontal-rel")] ?? "paragraph");
                 var own = from is "paragraph-content" or "frame-content";
                 double Said(string name) => OdfUnits.Points((string?)frame.Attribute(OdfNs.Svg + name)) ?? 0;
-                var before = Heads.Count > 0 ? 0 : (look[Style("vertical-rel")] == "paragraph-content" ? Inset.Before : 0) + (look[Style("vertical-pos")] is null or "from-top" ? Math.Max(0, Said("y")) : 0);
+                // Where it says how far below it stands, its own distance above lies within that.
+                var before = Heads.Count > 0 ? 0 : (look[Style("vertical-rel")] == "paragraph-content" ? Inset.Before : 0)
+                    + (look[Style("vertical-pos")] is null or "from-top" ? Math.Max(0, Said("y") - (words.byOffice || words.document.Ours ? 0 : OdfUnits.Points(look[Fo("margin-top")]) ?? 0)) : 0);
                 var left = (own ? Inset.Left : 0) + (where is "center" or "right" or "outside" or "left" or "inside" ? 0 : Said("x"));
                 var properties = new XElement(W + "pPr", new XElement(W + "keepNext"), new XElement(W + "spacing", new XAttribute(W + "before", Twips(before)), new XAttribute(W + "after", 0), new XAttribute(W + "line", 240), new XAttribute(W + "lineRule", "auto")),
                     new XElement(W + "ind", new XAttribute(W + "left", Twips(left)), new XAttribute(W + "right", Twips(own ? Inset.Right : 0)), new XAttribute(W + "firstLine", 0)),

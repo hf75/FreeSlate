@@ -121,6 +121,14 @@ sealed class OdfDocument
     /// </summary>
     public bool Ours => Generator.StartsWith(OdfOutput.Generator, StringComparison.Ordinal);
 
+    /// <summary>
+    /// Whether a program of the time before OpenOffice.org 3 wrote it, whose files LibreOffice knows by their build and reads a little
+    /// otherwise (measured).
+    /// </summary>
+    public bool Elder => elder ??= Generator.IndexOf("_project/680m", StringComparison.Ordinal) is >= 0 and var at && Generator.IndexOf("$Build-", at, StringComparison.Ordinal) > 0;
+
+    bool? elder;
+
     public OdfPackage? Package => package;
 
     OdfDocument(OdfPackage? package, string folder, XElement content, XElement? styles, XElement? meta, XElement? settings, OdfKind kind)

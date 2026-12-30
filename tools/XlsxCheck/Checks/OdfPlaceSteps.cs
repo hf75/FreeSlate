@@ -49,6 +49,25 @@ public sealed partial class OdfPlaceSteps : SmallSteps
         Rows();
         Between();
         Ends();
+        LetterBoxes();
+        ParagraphBoxes();
+        TurnedLetters();
+        Apart();
+        Grids();
+        Cells();
+        HeadsAndFeet();
+        ListsInBoxes();
+        BoxedApart();
+        LinesBesideTables();
+        LevelsUnsaid();
+        PushedLines();
+        ColumnWidths();
+        References();
+        WholeTables();
+        CutRows();
+        FramesAtParagraphs();
+        FormerPrograms();
+        Nested();
         ShapesOfTexts();
         Slides();
         Shrinking();
@@ -173,6 +192,7 @@ public sealed partial class OdfPlaceSteps : SmallSteps
                     BoxItem { Transform: { } given } => given,
                     TransformItem changed => changed.Transform,
                     SvgGroupItem { Transform: { } flipped } => flipped,
+                    AcrossItem across => Matrix.Translate(across.X, across.Y).Then(Matrix.Rotate(-90)),
                     RotatedItem t => Matrix.Translate(t.PivotX, t.PivotY).Then(Matrix.Rotate(t.Angle)).Then(Matrix.Translate(-t.PivotX, -t.PivotY)),
                     _ => Matrix.Identity,
                 };

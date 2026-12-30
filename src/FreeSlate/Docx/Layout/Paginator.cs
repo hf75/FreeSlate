@@ -1249,7 +1249,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         for (var k = 0; k < group.Count; k++)
         {
             var own = Frame.Read(group[k].Format, context.Profile.OpenDocument);
-            if (boxes.Count > 0 && (own == null ? boxes[^1].Box == null : own.Same(boxes[^1].Box)))
+            if (boxes.Count > 0 && (own == null ? boxes[^1].Box == null : own.Follows(boxes[^1].Box)))
                 boxes[^1] = boxes[^1] with { To = k };
             else
                 boxes.Add((k, k, own));
@@ -3589,6 +3589,18 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 page.BodyTop = Math.Max(page.BodyTop, above / 20);
             if (properties.BottomFixed && page.Footer != null && RoomOf(page.Footer) is { } below)
                 page.BodyBottom = Math.Min(page.BodyBottom, properties.PageHeight - below / 20);
+            // Headers and footers leave the text of OpenDocument files a fifth of what the page's margins leave: the footer takes its
+            // room first, all but what the header has at least, the header what is left (measured with LibreOffice).
+            if (context.Profile.OpenDocument && (page.Header != null || page.Footer != null))
+            {
+                var end = properties.PageHeight - ((page.Footer == null ? null : context.Load(page.Footer).Root?.OwnNumber("edge") / 20) ?? properties.Footer);
+                var least = (end - properties.Header) / 5;
+                if (page.BodyBottom - page.BodyTop < least - 0.01)
+                {
+                    page.BodyBottom = Math.Max(page.BodyBottom, Math.Min(properties.Top + least, end));
+                    page.BodyTop = Math.Min(page.BodyTop, page.BodyBottom - least);
+                }
+            }
         }
         page.Border = PageBorders.Layout(page.Upright ?? page, context.Settings);
         pages.Add(page);
@@ -3960,9 +3972,11 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 var storyBefore = paragraph.Format.BeforeAuto == true && !context.Profile.AddsSpacing ? first ? 0 : 14
                     : context.Profile.OpenDocument && b > 0 && blocks[b - 1] is ParagraphBlock above && Joins(paragraph, above) ? 0 : paragraph.Format.Before ?? 0;
                 y += first ? storyBefore : context.Between(after, storyBefore);
+                var (afterAbove, ownAbove) = (first ? 0 : after, y - paragraphTop);
+                double TopOf(AnchorInline anchor) => FromParagraph(context.Profile, anchor, paragraphTop, afterAbove, ownAbove);
                 var frame = Frame.Read(paragraph.Format, context.Profile.OpenDocument);
-                var continues = frame != null && frame.Same(previousFrame);
-                var nextContinues = frame != null && b + 1 < blocks.Count && blocks[b + 1] is ParagraphBlock following && frame.Same(Frame.Read(following.Format, context.Profile.OpenDocument));
+                var continues = frame != null && frame.Follows(previousFrame);
+                var nextContinues = frame != null && b + 1 < blocks.Count && blocks[b + 1] is ParagraphBlock following && Frame.Read(following.Format, context.Profile.OpenDocument)?.Follows(frame) == true;
                 double? betweenAt = null;
                 var boxTop = continues || frame is { OpenAbove: true } ? paragraphTop : y + (frame?.TopShadow ?? 0);
                 if (frame != null && !continues)
@@ -3993,10 +4007,10 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 foreach (var own in paragraph.Content.OfType<AnchorInline>())
                 {
                     if ((string?)own.Anchor.Element(Docx.Drawings.Wp + "positionV")?.Attribute("relativeFrom") == "paragraph"
-                        && ExclusionOf(PlaceAnchor(own, on, paragraphTop, linesTop, left, width), own: true) is { } area && area.Bottom > linesTop + 0.01)
+                        && ExclusionOf(PlaceAnchor(own, on, TopOf(own), linesTop, left, width), own: true) is { } area && area.Bottom > linesTop + 0.01)
                         around.Add(area);
                     else if (marginInStory is { } storyMargin && MarginPushes(own)
-                        && ExclusionOf(PlaceAnchor(own, on, paragraphTop, linesTop, left, width, marginTop: storyMargin), own: true) is { } margined && margined.Bottom > linesTop + 0.01)
+                        && ExclusionOf(PlaceAnchor(own, on, TopOf(own), linesTop, left, width, marginTop: storyMargin), own: true) is { } margined && margined.Bottom > linesTop + 0.01)
                         around.Add(margined);
                 }
                 if (settings.PastObjects)
@@ -4026,7 +4040,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 foreach (var anchor in paragraph.Content.OfType<AnchorInline>())
                 {
                     var (lineTop, x) = lineTops.GetValueOrDefault(anchor, (paragraphTop, left));
-                    anchors.Add(new CellAnchor(anchor, paragraphTop, lineTop) { CharacterX = x });
+                    anchors.Add(new CellAnchor(anchor, TopOf(anchor), lineTop) { CharacterX = x });
                 }
                 after = context.Profile.OpenDocument && b + 1 < blocks.Count && blocks[b + 1] is ParagraphBlock below ? SpaceAfter(paragraph, below) : OwnAfter(paragraph);
             }
@@ -4151,6 +4165,14 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     /// <summary>The last of those, which lines of a column share.</summary>
     LineCount? lineCount;
 
+    /// <summary>The width of each of a section's columns where they are alike.</summary>
+    double EqualWidth(SectionProperties s, double textWidth)
+    {
+        var width = (textWidth - s.ColumnSpace * (s.Columns - 1)) / s.Columns;
+        // In OpenDocument texts all but the last are cut to whole twips (measured with LibreOffice: a line that just fits).
+        return context.Profile.OpenDocument ? Math.Floor(width * 20 + 0.02) / 20 : width;
+    }
+
     (double Left, double Width) Column(int index)
     {
         var s = section;
@@ -4167,8 +4189,10 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         }
         else
         {
-            columnWidth = (textWidth - s.ColumnSpace * (s.Columns - 1)) / s.Columns;
+            columnWidth = EqualWidth(s, textWidth);
             columnLeft = left + index * (columnWidth + s.ColumnSpace);
+            if (context.Profile.OpenDocument && index == s.Columns - 1)
+                columnWidth = left + textWidth - columnLeft;
         }
         // The columns of a right-to-left section (w:bidi) run from the right (LibreOffice's extras-ooxmlexport/
         // tdf135343_columnSectionBreak_c12v3: "RTL 1" centered in the right-hand first column); a section on the next
@@ -4334,7 +4358,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         for (var k = 0; k < s.Columns; k++)
         {
             var (width, space) = s.ColumnWidths is { Count: > 0 } widths ? widths[Math.Min(k, widths.Count - 1)]
-                : ((page.TextWidth - s.ColumnSpace * (s.Columns - 1)) / s.Columns, s.ColumnSpace);
+                : (EqualWidth(s, page.TextWidth), s.ColumnSpace);
             columns.Add((left, width));
             left += width + space;
         }
@@ -4826,7 +4850,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             return;
         }
         if (!columnEmpty)
-            y += pendingAfter;
+            y += context.Led(pendingAfter, pendingExtra, 0);
         // A table whose first cell's first paragraph breaks the page before it (w:pageBreakBefore, its own or its
         // style's) begins on a new page, unless the page is still empty (docx/external/libreoffice/extras-ooxmlexport/
         // tdf89377_tableWithBreakBeforeParaStyle: two tables on pages of their own).
@@ -4840,10 +4864,13 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // A table whose first row is kept with the next one begins a keep chain, unless it continues one (measured
         // with docx/local/tk1, tk4, tk7, tk9: such rows go to the next page with the paragraphs kept with them).
         var chained = previous != null ? previous.Format.KeepNext == true : tableKept;
-        if (!columnEmpty && !chained && RowKept(table.Table, 0) && ChainBreaks(blocks, index, null, width, y))
+        var moved = false;
+        if (!columnEmpty && !chained && (RowKept(table.Table, 0) || Follows(table.Table) || Undivided(table.Table)) && ChainBreaks(blocks, index, null, width, y)
+            || !columnEmpty && chained && Undivided(table.Table) && y + box.Rows.Sum(r => r.Height) > Bottom + 0.01)
         {
             NextColumn(natural: true);
             (left, width) = Column(column);
+            moved = true;
         }
         if (context.Profile.OpenDocument)
             box = Cleared(table, box, 0, left, width);
@@ -4853,7 +4880,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             left += BelowFloats(box, left, table.Element, table.Table.Format.Justification);
         var breakAfter = BelowOwnDrawings(box, left, index + 1 < blocks.Count);
         tableKept = RowKept(table.Table, box.Rows.Count - 1);
-        PlaceRows(blocks, index, table, box, left, width, breakAfter, keeps, null);
+        PlaceRows(blocks, index, table, box, left, width, breakAfter, keeps, null, moved);
     }
 
     /// <summary>
@@ -4861,7 +4888,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     /// up again (<paramref name="resume"/>); in the body a checkpoint at the first row boundary on each page the table
     /// goes on to, where a run laying edited blocks out again stops if it stands as there before.
     /// </summary>
-    void PlaceRows(List<Block> blocks, int index, TableBlock table, TableBox box, double left, double width, bool breakAfter, bool keeps, TableRun? resume)
+    void PlaceRows(List<Block> blocks, int index, TableBlock table, TableBox box, double left, double width, bool breakAfter, bool keeps, TableRun? resume, bool moved = false)
     {
         var headers = box.Rows.TakeWhile(r => r.Header).ToList();
         var headersHeight = headers.Sum(h => h.Height);
@@ -4962,9 +4989,16 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             return Cut(end) ?? (force ? parts : null);
         }
         bool Takes(RowBox row, double top) => Fits(row, top) || Split(row, top) != null;
+        // The header rows of OpenDocument texts stand on every page of their table: a row that has no room below them there and cannot be
+        // divided runs over the page's end (measured with LibreOffice).
+        bool RunsOver(RowBox row) => context.Profile.OpenDocument && !row.Header && headers.Count > 0 && y <= page!.BodyTop + headersHeight + 0.01;
         // In OpenDocument texts a row that may not split does where it stands if no page has room for all of it below
-        // the header rows (measured with LibreOffice's Cool16066_headlineAndUnsplittableRow).
-        bool Tall(RowBox row) => context.Profile.OpenDocument && row.CantSplit && !row.Header && row.Height + headersHeight > Bottom - page!.BodyTop + 0.01;
+        // the header rows (measured with LibreOffice's Cool16066_headlineAndUnsplittableRow). Where something else stands above it LibreOffice
+        // looks only as far as the paragraph after the first that does not fit here: a row that is not higher than a page up to there goes on
+        // to the next one first, unless the whole table has moved on before (measured with 84 rows of 36 lines in paragraphs of 1 to 36;
+        // Cool16072_rowTallerThanPageStillSplits).
+        bool Tall(RowBox row) => context.Profile.OpenDocument && row.CantSplit && !row.Header && row.Height + headersHeight > Bottom - page!.BodyTop + 0.01
+            && (moved || y <= page!.BodyTop + headersHeight + 0.01 || row.Known(Bottom - y) + headersHeight > Bottom - page!.BodyTop + 0.01);
         // Before Word 2013 a row's own drawings of layoutInCell 0 that text goes around stand from the top of its part on
         // the page, however its content moves (CellAnchor.FromRowTop). Where one stands over the content of the row's part
         // here, the content goes below it, each cell's top margin below the drawing, if the line of its anchor then stays
@@ -5060,7 +5094,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             // A row kept with the next one that begins a keep chain inside the table goes to the next column with it
             // where the chain does not fit here (measured with docx/local/tkr-e, tkr-g; docx/external/libreoffice/
             // extras-ooxmlexport/tdf104061_tableSectionColumns: a heading row before a row of 173 pt at least).
-            var moves = r > 0 && last != null && !columnEmpty && RowKept(table.Table, r) && !RowKept(table.Table, r - 1)
+            var moves = r > 0 && last != null && !columnEmpty && !Follows(table.Table) && RowKept(table.Table, r) && !RowKept(table.Table, r - 1)
                         && ChainBreaks(blocks, index, null, width, y, fromRow: r);
             row = Around(row);
             while (moves || !Fits(row, y))
@@ -5086,15 +5120,16 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     whole = false;
                     row = down > 0 ? parts.Tail.Lowered(-down) : parts.Tail;
                 }
-                else if (columnEmpty && carriedHere == null)
+                else if (columnEmpty && carriedHere == null || !moves && RunsOver(row))
                     break;
                 else if (down > 0)
                     row = row.Lowered(-down);
                 (partEnd, down) = (null, 0.0);
                 if (Break(r) && whole)
                     row = box.Rows[r];
+                moved |= r == 0 && whole;
                 broke = true;
-                omitted = !row.Header && headers.Count > 0 && !Takes(row, y + headersHeight);
+                omitted = !row.Header && headers.Count > 0 && !context.Profile.OpenDocument && !Takes(row, y + headersHeight);
                 if (!row.Header && !omitted)
                 {
                     foreach (var header in headers)
@@ -5160,6 +5195,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             y += headersHeight;
         pendingAfter = 0;
         pendingOwnAfter = 0;
+        pendingExtra = 0;
         page!.TrailingSpace = 0;
         previous = null;
         stylePrevious = LastParagraph(table.Table);
@@ -5235,6 +5271,21 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     /// stands 3.6 pt below its 30.4 pt).
     /// </summary>
     /// <param name="marginTop">Where the bottom margin begins for the drawings of a footer that reaches above it (see StoryOf), else null.</param>
+    /// <summary>
+    /// The height a drawing counts from that is placed from its paragraph, in an OpenDocument text (measured with LibreOffice): from below the
+    /// room the paragraph before has below it, or from above that where the text says so; one placed from the paragraph's letters from these,
+    /// whatever of the paragraph's own distance above them, which its place has within it for Word, is there.
+    /// </summary>
+    /// <param name="top">Where the paragraph begins, below the room the one before has below it.</param>
+    /// <param name="after">The room the one before has below it.</param>
+    /// <param name="own">What stands above the paragraph's letters from there on.</param>
+    internal static double FromParagraph(LayoutProfile profile, AnchorInline anchor, double top, double after, double own)
+    {
+        if (!profile.OpenDocument || anchor.Anchor.Element(Docx.Drawings.Wp + "positionV") is not { } position || (string?)position.Attribute("relativeFrom") != "paragraph")
+            return top;
+        return position.OwnNumber("above") is { } above ? top + own - above / 20 : profile.DrawingsFromBefore ? top - after : top;
+    }
+
     PlacedDrawing PlaceAnchor(AnchorInline anchor, PageBox page, double paragraphTop, double lineTop, double columnLeft, double columnWidth,
         CellAnchor? cell = null, double? character = null, IReadOnlyList<PlacedDrawing>? before = null, double? marginTop = null) =>
         Clear(Placed(anchor, page, paragraphTop, lineTop, columnLeft, columnWidth, cell, character, marginTop), before ?? page.Drawings, page.Section.PageWidth,
@@ -5639,6 +5690,12 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         /// <summary>The shadow such a box casts: how far right and down, less than nothing left and up, and its color.</summary>
         (double X, double Y, RgbColor Color)? cast;
 
+        /// <summary>Whether no paragraph after it goes on with it, however alike its own box is.</summary>
+        bool alone;
+
+        /// <summary>The stretch of the text it stands in (see ParagraphFormat.Stretch): boxes of two are never one (measured with LibreOffice).</summary>
+        int stretch;
+
         public static Frame? Read(ParagraphFormat format, bool openDocument)
         {
             var fill = Shading.Color(format.Shading);
@@ -5657,15 +5714,22 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 // From a hanging first line's start (measured with docx/local/pbh-*: hanging 360 to 1080 twips with and
                 // without a number, borders and shading alone, in modes 14 and 15; paragraphs of the same left indent
                 // but other first lines in boxes of their own).
-                indentLeft = Math.Min(format.Left ?? 0, (format.Left ?? 0) + (format.FirstLine ?? 0)),
+                indentLeft = format.BoxFrom ?? Math.Min(format.Left ?? 0, (format.Left ?? 0) + (format.FirstLine ?? 0)),
                 indentRight = format.Right ?? 0,
                 exact = openDocument,
+                stretch = format.Stretch?.Number ?? 0,
             };
             if (openDocument && ((string?)b?.Attribute(Wml.Own + "shadow"))?.Split(' ') is [var x, var y, var color]
                 && double.TryParse(x, NumberStyles.Float, CultureInfo.InvariantCulture, out var across) && double.TryParse(y, NumberStyles.Float, CultureInfo.InvariantCulture, out var down))
                 frame.cast = (across, down, Shading.Value(color) ?? RgbColor.Black);
+            if (openDocument && b?.Attribute(Wml.Own + "alone") != null)
+            {
+                (frame.alone, frame.borders) = (true, new XElement(b));
+                frame.borders.SetAttributeValue(Wml.Own + "alone", null);
+            }
             return frame.Top is { Visible: true } || frame.Left is { Visible: true } || frame.Bottom is { Visible: true }
-                || frame.Right is { Visible: true } || frame.Between is { Visible: true } || fill != null ? frame : null;
+                || frame.Right is { Visible: true } || frame.Between is { Visible: true } || fill != null || frame.cast != null
+                || openDocument && (frame.Top?.Kept > 0 || frame.Left?.Kept > 0 || frame.Bottom?.Kept > 0 || frame.Right?.Kept > 0) ? frame : null;
         }
 
         /// <summary>
@@ -5706,9 +5770,10 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         /// is shaded too, the space after one in its color, what the space before the next has more in that one's (measured in modes 14
         /// and 15; other indents end the box).
         /// </summary>
-        public bool Same(Frame? other) =>
-            other != null && XNode.DeepEquals(borders, other.borders) && (Lined || Fill != null && (exact ? Fill == other.Fill : other.Fill != null)) && !(exact && borders?.Attribute(Wml.Own + "alone") != null)
-            && Math.Abs(indentLeft - other.indentLeft) < 0.01 && Math.Abs(indentRight - other.indentRight) < 0.01;
+        /// <param name="above">The box of the paragraph before this one's, which alone says in an OpenDocument text whether it ends with it (measured with LibreOffice).</param>
+        public bool Follows(Frame? above) =>
+            above is { alone: false } && stretch == above.stretch && XNode.DeepEquals(borders, above.borders) && (Lined || (exact ? Fill == above.Fill : Fill != null && above.Fill != null))
+            && Math.Abs(indentLeft - above.indentLeft) < (exact ? 0.06 : 0.01) && Math.Abs(indentRight - above.indentRight) < 0.01;
 
         /// <summary>
         /// The box from <paramref name="boxTop"/> to <paramref name="boxBottom"/>: shading, then the sides, the top or
@@ -6002,7 +6067,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             // after the paragraph before and without its own space before (measured with docx/local/bsp-lead-15, -14:
             // 12.7 pt of shading 8 pt below the box before, which closes; docx/external/libreoffice/extras-ooxmlexport/
             // tdf153964_topMarginAfterBreak14, -15).
-            if (Frame.Read(paragraph.Format, context.Profile.OpenDocument) is { Fill: not null } bareFrame)
+            if (!context.Profile.OpenDocument && Frame.Read(paragraph.Format, context.Profile.OpenDocument) is { Fill: not null } bareFrame)
             {
                 var (bareLeft, bareWidth) = Column(column);
                 var bareTop = y + (columnEmpty ? 0 : pendingAfter);
@@ -6054,13 +6119,17 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         var parted = context.Profile.OpenDocument && !bare ? Frame.Read(format, openDocument: true) : null;
         var closing = parted != null ? BorderLine.Room(parted.Bottom) + parted.BottomShadow : 0;
         var opening = parted != null ? parted.TopShadow + BorderLine.Room(parted.Top) : 0;
+        // Where a section of such a text begins, and where it goes on in another page or column or behind a section within it, the room of
+        // the first box's top stands above the box once more (measured with LibreOffice: boxes with lines, shading and shadows, in one and
+        // two columns, over two pages, before and behind sections within others and tables of contents with titles; not in cells).
+        var again = parted != null && format.Stretch is { Number: > 0 } ? opening : 0;
 
         // Space between this paragraph and the previous one.
         // A paragraph that begins a page of an OpenDocument text by its own wish has no neighbour above it (measured with LibreOffice).
         var before = bare ? 0 : context.Profile.OpenDocument && (led || brokeBefore) ? OwnBefore(paragraph) : SpaceBefore(paragraph);
         var spacing = SpaceAbove(before, brokeBefore);
         var gap = spacing.Here;
-        if (!columnEmpty && previous != null && lines.Count > 0)
+        if (!columnEmpty && (previous != null || context.Profile.OpenDocument) && lines.Count > 0)
             gap = context.Led(gap, pendingExtra, lines[0].LeadAbove);
         // All columns of an OpenDocument text's section begin below what its first paragraph has above it (measured with LibreOffice).
         if (section.LevelColumns && section.Columns > 1 && columnEmpty && column == 0 && gap > 0 && top is Top.Document or Top.Section or Top.Continuous)
@@ -6086,7 +6155,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             var bottom = chained && keptNotes is { } open && open.Page == page ? Math.Min(page!.BodyBottom - open.Height, bodyEnd ?? double.MaxValue) : Bottom;
             bool moves;
             var counted = MarkLine(paragraph, lines, lines.Count - 1) ? lines.Take(lines.Count - 1).ToList() : lines;
-            var framed = parted != null ? closing + (parted.Same(previous != null ? Frame.Read(previous.Format, openDocument: true) : null) ? 0 : opening) : 0;
+            var framed = parted != null ? closing + (parted.Follows(previous != null ? Frame.Read(previous.Format, openDocument: true) : null) ? 0 : opening + (format.Stretch is { First: true } ? again : 0)) : 0;
             if (format.KeepNext == true && index + 1 < blocks.Count && blocks[index + 1] is ParagraphBlock or TableBlock && !chained)
                 moves = ChainBreaks(blocks, index, lines, width, y + gap + framed);
             else if (format.KeepLines == true)
@@ -6118,8 +6187,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // there; one that begins with a page or column break opens a box of its own after it, and the box before it
         // closes (measured with docx/local/bsp-end-15, -14, bsp-lead-*, bsp-only-*, bsp2-flow, bsp2-flowc).
         var frame = Frame.Read(format, context.Profile.OpenDocument);
-        var continues = frame != null && !led && previous != null && (!columnEmpty || top == Top.Break && parted == null) && frame.Same(Frame.Read(previous.Format, context.Profile.OpenDocument));
-        var nextContinues = frame != null && next != null && !StartsWithBreak(next) && frame.Same(Frame.Read(next.Format, context.Profile.OpenDocument));
+        var continues = frame != null && !led && previous != null && (!columnEmpty || top == Top.Break && parted == null) && frame.Follows(Frame.Read(previous.Format, context.Profile.OpenDocument));
+        var nextContinues = frame != null && next != null && !StartsWithBreak(next) && Frame.Read(next.Format, context.Profile.OpenDocument)?.Follows(frame) == true;
         if (!continues)
             CloseBox();
         // The box of a paragraph that goes on with the one before begins below that one's space after, which lies in
@@ -6148,6 +6217,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             y += BorderLine.Room(divisions[d].Frame.Top);
         }
         var paragraphTop = (Page: page!, Top: y - ownBefore);
+        var (afterAbove, ownAbove) = (columnEmpty ? 0 : pendingAfter, ownBefore);
+        double TopOf(AnchorInline anchor) => FromParagraph(context.Profile, anchor, paragraphTop.Top, afterAbove, ownAbove);
         var betweenAt = y;
         double? betweenLine = null;
         var aboveBox = y;
@@ -6157,7 +6228,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 boxTop = y;
             else if (!continues)
             {
-                y += frame.TopShadow;
+                y += frame.TopShadow + (columnEmpty || format.Stretch is { First: true } ? again : 0);
                 if (!fromAbove)
                     boxTop = y;
                 y += BorderLine.Room(frame.Top);
@@ -6194,7 +6265,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             return lines.Take(at + 1).Sum(l => l.Height) + (at >= lines.Count - 1 ? SpaceAfter(paragraph, index + 1 < blocks.Count ? blocks[index + 1] : null) : 0);
         }
         if (!columnEmpty && firstPart.Any(anchor =>
-                ExclusionOf(PlaceAnchor(anchor, page!, paragraphTop.Top, y, left, width)) is { TopAndBottom: true } e && e.Top < y - 0.01 && e.Bottom > page!.BodyTop
+                ExclusionOf(PlaceAnchor(anchor, page!, TopOf(anchor), y, left, width)) is { TopAndBottom: true } e && e.Top < y - 0.01 && e.Bottom > page!.BodyTop
                 && Pushed(e) is { } top && e.Bottom + y - top + (lines.Count > 0 ? lines[0].FitHeight : 0) > Bottom + 0.01))
         {
             NextColumn(natural: true);
@@ -6212,7 +6283,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // of 1.5 lines not; docx/external/libreoffice/extras-ooxmlexport/tdf123243, tdf115719).
         else if (!columnEmpty && context.Profile.HeldDrawingsTakeParagraph && firstPart.Any(anchor =>
                      lines.FindIndex(l => l.Anchors?.Any(a => ReferenceEquals(a, anchor)) == true) <= 0
-                     && PlaceAnchor(anchor, page!, paragraphTop.Top, y, left, width) is { HeldUp: true } placed && ExclusionOf(placed) != null
+                     && PlaceAnchor(anchor, page!, TopOf(anchor), y, left, width) is { HeldUp: true } placed && ExclusionOf(placed) != null
                      && placed.Y - Math.Max(0, new DrawingBox(placed.Drawing).Effect.Top) < y + LineBottom(anchor) - 0.01))
         {
             NextColumn(natural: true);
@@ -6225,10 +6296,10 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // column stands where it stood in the left; so do drawings that go back and forth, np-a14, np-a15). So does its
         // box.
         if (!wasEmpty && columnEmpty && context.Profile.DrawingsFollowMovedParagraph)
-            paragraphTop = (page!, y);
+            (paragraphTop, afterAbove, ownAbove) = ((page!, y), 0, 0);
         if (frame != null && !bare && !wasEmpty && columnEmpty)
         {
-            boxTop = fromAbove ? y - spacing.Excess : y + frame.TopShadow;
+            boxTop = fromAbove ? y - spacing.Excess : y + again + frame.TopShadow;
             if (!fromAbove)
                 y = boxTop + (BorderLine.Room(frame.Top));
             betweenLine = null;
@@ -6257,7 +6328,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             var placedOwn = new List<PlacedDrawing>();
             foreach (var anchor in firstPart)
             {
-                var placed = PlaceAnchor(anchor, page!, paragraphTop.Top, y, left, width, before: [.. page!.Drawings, .. placedOwn]);
+                var placed = PlaceAnchor(anchor, page!, TopOf(anchor), y, left, width, before: [.. page!.Drawings, .. placedOwn]);
                 placedOwn.Add(placed);
                 if (ExclusionOf(placed) is { } own)
                 {
@@ -6352,12 +6423,12 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 // framepr-pagebreak-style, extras-layout/tdf170846_1, _2: below frames).
                 var dropped = SpaceAbove(before, brokeBefore).Dropped && lines.Count > 0
                               && owned.Values.Any(e => e.Top < linesTop + lines[0].Height - 0.01 && e.Bottom > linesTop + 0.01);
-                // LibreOffice only moves the line down, with what its line spacing sets between two lines, and the paragraph's box holds the
-                // room beside the object (measured).
+                // LibreOffice only moves the line down, with what its line spacing sets between two lines, in some files with the paragraph's
+                // space before once more, and the paragraph's box holds the room beside the object (measured).
                 settings = settings with
                 {
                     PushedSpace = !context.Profile.OpenDocument ? (dropped ? spacing.Between : ownBefore) + opening
-                        : lines.Count == 0 ? 0 : Math.Max(lines[0].LeadAbove, lines[0].Overhang),
+                        : lines.Count == 0 ? 0 : Math.Max(lines[0].LeadAbove, lines[0].Overhang) + (context.Profile.PushedKeepsSpace ? ownBefore : 0),
                 };
                 try
                 {
@@ -6577,8 +6648,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             if (parted != null)
             {
                 (betweenLine, partOpens) = (null, true);
-                partTop = y + parted.TopShadow;
-                y += opening;
+                partTop = y + again + parted.TopShadow;
+                y += again + opening;
                 return;
             }
             if (frame == null || bare || !partFirst)
@@ -6709,6 +6780,15 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     var back = 0;
                     if (k == 1)
                         back = 1;
+                    else if (context.Profile.OpenDocument && section.Columns > 1 && Column(column + 1 < section.Columns ? column + 1 : 0).Width is var wide && Math.Abs(wide - width) > 0.01)
+                    {
+                        // LibreOffice counts the lines that go on as they break in the column they go to (measured: 28 paragraphs that go
+                        // on from narrow columns in wide ones and the other way).
+                        while (k - back >= 2 && layout.Layout(paragraph, wide, settings, from: lines[k - back].TextStart).Count < 2)
+                            back++;
+                        if (k - back < 2)
+                            back = k;
+                    }
                     else if (lines.Count - k == 1 && k >= 2)
                         back = k >= 3 ? 1 : k;
                     if (back > 0 && back <= here && !(hereAtTop && back == here))
@@ -6744,7 +6824,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 // line 12 pt below it).
                 if (k == 0 && owned.Count > 0)
                 {
-                    paragraphTop = (page!, y);
+                    (paragraphTop, afterAbove, ownAbove) = ((page!, y), 0, 0);
                     firstLineTop = (page!, y);
                     exclusions = PageExclusions();
                     tall.Clear();
@@ -6777,6 +6857,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             // Where the first line stands as planned the paragraph begins above it; moved to another column or page,
             // it begins with the line.
             var planned = page == paragraphTop.Page && page == firstLineTop.Page && Math.Abs(y - skip - firstLineTop.Top) < 0.01;
+            if (paragraphStart == null && !planned)
+                (afterAbove, ownAbove) = (0, 0);
             paragraphStart ??= (new ParagraphPart(page!, planned ? paragraphTop.Top : y, left, width), planned ? skip : 0);
             if (currentPart is not { } part || !ReferenceEquals(part.Page, page) || Math.Abs(part.Left - left) > 0.01)
                 currentPart = ReferenceEquals(paragraphStart.Value.Part.Page, page) && Math.Abs(paragraphStart.Value.Part.Left - left) < 0.01
@@ -6955,6 +7037,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     (columnLeft, columnWidth) = (columnLeft + start - indent, Math.Max(0, columnWidth - start + indent));
                 }
             }
+            anchorTop = !inLine || paragraphStart is { } beginning && at.Part.Equals(beginning.Part)
+                ? FromParagraph(context.Profile, anchor, anchorTop, afterAbove, ownAbove) : FromParagraph(context.Profile, anchor, anchorTop, 0, 0);
             anchorPage.Drawings.Add(PlaceAnchor(anchor, anchorPage, anchorTop, lineTop, columnLeft, columnWidth, character: character));
         }
         pendingAfter = SpaceAfter(paragraph, index + 1 < blocks.Count ? blocks[index + 1] : null);
@@ -7004,7 +7088,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             balanced = true;
             return;
         }
-        if (Enumerable.Range(1, Math.Max(0, section.Columns - 1)).Any(c => Math.Abs(Column(c).Width - Column(0).Width) > 0.01) && flow.All(f => f.Block != null))
+        // The equal columns of an OpenDocument text are whole twips wide, one of them one twip more than another.
+        if (Enumerable.Range(1, Math.Max(0, section.Columns - 1)).Any(c => Math.Abs(Column(c).Width - Column(0).Width) > (context.Profile.OpenDocument ? 0.06 : 0.01)) && flow.All(f => f.Block != null))
         {
             BalanceUnequal();
             return;
@@ -7116,10 +7201,17 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // keeps it whole).
         var shared = context.Profile.SharesSectionEndSpace && items[^1].Block is { EndsSection: not null } && !page.Lines[items[^1].Index].SectionMark;
         var bottom = columnTop;
+        var (moved, at) = (0.0, -1);
         for (var i = 0; i < items.Count; i++)
         {
             var (c, offset) = result[i];
             var old = page.Lines[items[i].Index];
+            if (c != at)
+                (moved, at) = (0, c);
+            // The lines the page keeps for its text are the same in every column (style:register-true; measured with LibreOffice).
+            if (items[i].Block?.Format.Register == true)
+                moved += ToRegister(columnTop + offset + moved + old.Line.Baseline);
+            offset += moved;
             page.Lines[items[i].Index] = old with { Left = Column(c).Left + (items[i].Block is { } block ? Mirror(block.Format) : 0), Top = columnTop + offset };
             // A column ends below its last line and the space after its paragraph (measured with page-setup: the
             // next section's heading stands its space after and its own space before below the longest column).
@@ -7480,16 +7572,24 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 {
                     var row = box.Rows[r];
                     var kept = RowKept(table.Table, r);
+                    if (y + row.Height + row.BottomBorderWidth > Bottom + 0.01 && Undivided(table.Table))
+                        return !gives;
+                    // One that may be divided is where it has no room, whatever is to follow it (measured with LibreOffice).
+                    if (y + row.Height + row.BottomBorderWidth > Bottom + 0.01 && Follows(table.Table) && (r > 0 || k == index))
+                        return false;
                     if (y + row.Height + row.BottomBorderWidth > Bottom + 0.01)
-                        return kept || Bottom - y <= row.TopWidth + 1 || row.Split(Bottom - y - row.BottomBorderWidth) == null ? !gives : false;
+                        return kept && !Follows(table.Table) || Bottom - y <= row.TopWidth + 1 || row.Split(Bottom - y - row.BottomBorderWidth) == null ? !gives : false;
                     y += row.Height;
-                    if (!kept)
+                    if (!kept && (r == box.Rows.Count - 1 || !Follows(table.Table) && !Undivided(table.Table)))
                         return false;
                 }
                 continue;
             }
             if (blocks[k] is not ParagraphBlock paragraph)
                 return false;
+            // A capital over several lines stands beside those of the paragraph behind it.
+            if (context.Profile.OpenDocument && paragraph.Format.Frame?.Attr("dropCap") is "drop" or "margin")
+                continue;
             if (k > index)
             {
                 if (paragraph.Format.PageBreakBefore == true)
@@ -7552,11 +7652,25 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     /// paragraph is kept with the next one (measured with docx/local/tk4, tk6, tk8, tk9: the other cells and
     /// paragraphs do not count).
     /// </summary>
-    static bool RowKept(TableModel table, int row) =>
-        table.Rows.Where(r => !r.Format.Hidden).ElementAtOrDefault(row)?.Cells.FirstOrDefault()?.Blocks.FirstOrDefault() is ParagraphBlock { Format.KeepNext: true };
+    /// <remarks>
+    /// Tables of OpenDocument texts say themselves whether they are kept with what follows and whether they may be divided; the paragraphs
+    /// in their cells count only where the text says so (measured with LibreOffice: 88 texts of tables before, over and behind a page's end).
+    /// </remarks>
+    bool RowKept(TableModel table, int row)
+    {
+        if (context.Profile.OpenDocument && table.Format is { Follows: true } or { Undivided: true } && row == table.Rows.Count(r => !r.Format.Hidden) - 1)
+            return table.Format.Follows;
+        return context.Profile.RowsKeep
+            && table.Rows.Where(r => !r.Format.Hidden).ElementAtOrDefault(row)?.Cells.FirstOrDefault()?.Blocks.FirstOrDefault() is ParagraphBlock { Format.KeepNext: true };
+    }
+
+    /// <summary>Whether a table of an OpenDocument text is kept with what follows it, and whether it may not be divided.</summary>
+    bool Follows(TableModel table) => context.Profile.OpenDocument && table.Format.Follows;
+
+    bool Undivided(TableModel table) => context.Profile.OpenDocument && table.Format.Undivided;
 
     /// <summary>Whether a block is kept with the next one: a paragraph by w:keepNext, a table by its last row (see RowKept).</summary>
-    static bool KeptWithNext(Block block) => block switch
+    bool KeptWithNext(Block block) => block switch
     {
         ParagraphBlock paragraph => paragraph.Format.KeepNext == true,
         TableBlock table => table.Table.Rows.Count(r => !r.Format.Hidden) is var rows and > 0 && RowKept(table.Table, rows - 1),
@@ -7770,7 +7884,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             // paragraph before it (measured with docx/local/sptm-11, -12, -14: 18 pt after none; sbk-*: 14 pt, also
             // beforeAutospacing, after 0, 6 and 20 pt keep 14, 8 and 0 in modes 11, 12 and 14; -15 none;
             // python-docx/sty-known-styles; LibreOffice's extras-ooxmlexport/fdo81492).
-            Top.Break when brokeBefore && context.Profile.PageBreakKeepsSpaceBefore => new(between, excess, excess, false),
+            // In OpenDocument texts it does unless they say otherwise (measured with LibreOffice).
+            Top.Break when brokeBefore && (context.Profile.PageBreakKeepsSpaceBefore || context.Profile.OpenDocument && !context.Profile.BreaksDrop) => new(between, excess, excess, false),
             // Otherwise a break drops it at the top of a page; a column that begins below other text of its page keeps what the space
             // before has more than the space after the paragraph before it (measured in modes 14 and 15, with the spaces added up and
             // with the wider one counting: 10 pt before after 8 pt after leave 10 and 2 pt at the top of the second column, whether the

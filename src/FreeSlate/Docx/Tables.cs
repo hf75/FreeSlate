@@ -3,6 +3,46 @@ using FreeSlate.Drawing;
 
 namespace FreeSlate.Docx;
 
+/// <summary>
+/// The box around letters of an OpenDocument text: what each side takes beside them, distance and line together, in points, the sides'
+/// lines (null for none) and its shadow (see <see cref="Wml.Own"/>).
+/// </summary>
+sealed record LetterBox(double Left, double Top, double Right, double Bottom, (double X, double Y, RgbColor Color)? Shadow)
+{
+    /// <summary>The lines of the left, upper, right and lower side.</summary>
+    public (BorderLine? Left, BorderLine? Top, BorderLine? Right, BorderLine? Bottom) Lines { get; init; }
+
+    /// <summary>
+    /// What the box takes beside the letters with its shadow, which is as wide at the side it falls to; without any line it widens the
+    /// box at the right wherever it falls (measured with LibreOffice).
+    /// </summary>
+    public (double Left, double Top, double Right, double Bottom) Rooms
+    {
+        get
+        {
+            if (Shadow is not { } shadow)
+                return (Left, Top, Right, Bottom);
+            var (far, turned) = (Math.Abs(shadow.X), shadow.X < 0 && Lines is not (null, null, null, null));
+            return (Left + (turned ? far : 0), Top + (shadow.Y < 0 ? far : 0), Right + (turned ? 0 : far), Bottom + (shadow.Y < 0 ? 0 : far));
+        }
+    }
+
+    public static LetterBox? Read(XElement border)
+    {
+        static double[] Numbers(string? said) => [.. (said ?? "").Split(' ').Select(w => double.TryParse(w, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var points) && double.IsFinite(points) ? points : 0)];
+        if (border.Name.LocalName != "bdr" || Numbers((string?)border.Attribute(Wml.Own + "rooms")) is not [var left, var top, var right, var bottom])
+            return null;
+        var cast = (string?)border.Attribute(Wml.Own + "shadow");
+        (double, double, RgbColor)? shadow = Numbers(cast) is [var x, var y, _] ? (x, y, Shading.Value(cast!.Split(' ')[2]) ?? RgbColor.Black) : null;
+        BorderLine? Side(string name) => border.Element(Wml.Own + name) is { } own ? BorderLine.Read(own) : null;
+        var all = border.HasElements || border.Val() is null or "none" or "nil" ? null : BorderLine.Read(new XElement(border.Name.Namespace + "side", border.Attributes()));
+        return new LetterBox(left, top, right, bottom, shadow)
+        {
+            Lines = border.HasElements ? (Side("left"), Side("top"), Side("right"), Side("bottom")) : (all, all, all, all),
+        };
+    }
+}
+
 /// <summary>A border line (w:top, w:insideV …, catalog: table.borders): its style, width in points, color and space.</summary>
 public sealed record BorderLine(string Style, double Width, RgbColor Color, double Space)
 {
@@ -17,6 +57,9 @@ public sealed record BorderLine(string Style, double Width, RgbColor Color, doub
 
     /// <summary>How far the box of a paragraph from an OpenDocument file stands off its text on a side that has no line.</summary>
     public double Kept { get; init; }
+
+    /// <summary>The box around letters of an OpenDocument text, each side of its own; null where all four are this line.</summary>
+    internal LetterBox? Box { get; init; }
 
     /// <summary>What a side of a paragraph's box takes beside or above its text: the distance and the line.</summary>
     public static double Room(BorderLine? line) => line == null ? 0 : line.Visible ? line.Space + line.Total : line.Kept;
@@ -78,6 +121,7 @@ public sealed record BorderLine(string Style, double Width, RgbColor Color, doub
             Shadow = e.Attr("shadow") is "1" or "true" or "on",
             AutoColor = named == null,
             Strokes = strokes,
+            Box = LetterBox.Read(e),
         };
     }
 
@@ -372,10 +416,18 @@ public sealed class TableFormat
     public bool NoOverlap;
     public string? Caption, Description;
 
+    /// <summary>
+    /// Whether a table of an OpenDocument text may not be divided where a page has room for it, and whether it is kept with what follows it
+    /// (see <see cref="Wml.Own"/>).
+    /// </summary>
+    internal bool Undivided, Follows;
+
     public void Apply(XElement? tblPr)
     {
         if (tblPr == null)
             return;
+        Undivided |= tblPr.OwnNumber("undivided") == 1;
+        Follows |= tblPr.OwnNumber("follows") == 1;
         Style = tblPr.Child("tblStyle").Val() ?? Style;
         Width = TableWidth.Read(tblPr.Child("tblW")) ?? Width;
         Justification = tblPr.Child("jc").Val() ?? Justification;

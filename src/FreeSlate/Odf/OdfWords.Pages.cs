@@ -104,12 +104,19 @@ sealed partial class OdfWords
 
     static bool Mirrors(Page a, Page b) => Math.Abs(a.Left - a.Right) > 0.6 && Math.Abs(a.Width - b.Width) < 0.6 && Math.Abs(a.Height - b.Height) < 0.6 && Math.Abs(a.Left - b.Right) < 0.6 && Math.Abs(a.Right - b.Left) < 0.6;
 
-    /// <summary>Whether the pages after a section's first are of another size or have other margins, so that they need a section of their own.</summary>
+    /// <summary>
+    /// Whether the pages after a section's first are of another size, have other margins or keep other lines for their text, so that they
+    /// need a section of their own.
+    /// </summary>
     bool Differs(XElement? master)
     {
         var next = Next(master);
-        return next != master && PageOf(master) is var a && PageOf(next) is var b && !Alike(a, b) && !(Next(next) == master && Mirrors(a, b));
+        return next != master && PageOf(master) is var a && PageOf(next) is var b && (!Alike(a, b) && !(Next(next) == master && Mirrors(a, b)) || !byOffice && !document.Ours && Register(master) != Register(next));
     }
+
+    /// <summary>The paragraph style that says how far apart the lines are that a page keeps for its text (style:register-truth-ref-style-name).</summary>
+    string? Register(XElement? master) => (string?)master?.Attribute(Style("page-layout-name")) is { } name && styles.PageLayouts.TryGetValue(name, out var layout)
+        ? (string?)layout.Element(Style("page-layout-properties"))?.Attribute(Style("register-truth-ref-style-name")) : null;
 
     /// <summary>
     /// The master page a text begins with that names none: the one called "Standard". Where there is none it has plain pages in
@@ -339,7 +346,7 @@ sealed partial class OdfWords
     }
 
     /// <param name="width">What the columns share.</param>
-    static XElement Columns(XElement? said, double width)
+    XElement Columns(XElement? said, double width)
     {
         var count = Math.Clamp(OdfUnits.Whole((string?)said?.Attribute(Fo("column-count"))) ?? 1, 1, 45);
         var gap = OdfUnits.Points((string?)said?.Attribute(Fo("column-gap")));
@@ -351,15 +358,26 @@ sealed partial class OdfWords
         if (count > 1 && said!.Element(Style("column-sep")) is { } line && (OdfUnits.Points((string?)line.Attribute(Style("width"))) ?? 1) > 0 && (string?)line.Attribute(Style("style")) != "none")
             result.SetAttributeValue(W + "sep", 1);
         // The gap is meant for columns that say nothing of themselves; LibreOffice goes by it wherever there is one.
-        if (count == 1 || each.Count < count || gap > 0 && each.All(c => (OdfUnits.Points((string?)c.Attribute(Fo("start-indent"))) ?? 0) == 0 && (OdfUnits.Points((string?)c.Attribute(Fo("end-indent"))) ?? 0) == 0))
+        var foreign = !byOffice && !document.Ours;
+        if (count == 1 || each.Count < count || foreign && gap != null || gap > 0 && each.All(c => (OdfUnits.Points((string?)c.Attribute(Fo("start-indent"))) ?? 0) == 0 && (OdfUnits.Points((string?)c.Attribute(Fo("end-indent"))) ?? 0) == 0))
             return result;
         static double Of(XElement column, string name) => OdfUnits.Points((string?)column.Attribute(Fo(name))) ?? 0;
         var shares = each.Take(count).Select(c => OdfUnits.Number(((string?)c.Attribute(Style("rel-width")))?.TrimEnd('*')) is > 0 and var share ? share : 1).ToList();
         var sum = shares.Sum();
         var texts = new List<(double Width, double After)>();
+        // LibreOffice reckons in whole twips: a column's share is cut to them, its indents are rounded, and the last one has what is left.
+        static double Whole(double points) => Math.Round(points * 20) / 20;
+        var left = Whole(width);
         for (var i = 0; i < count; i++)
-            texts.Add((Math.Max(1, width * shares[i] / sum - Of(each[i], "start-indent") - Of(each[i], "end-indent")), i + 1 < count ? Of(each[i], "end-indent") + Of(each[i + 1], "start-indent") : 0));
-        if (texts.All(t => Math.Abs(t.Width - texts[0].Width) < 0.8) && texts.Take(count - 1).All(t => Math.Abs(t.After - texts[0].After) < 0.8))
+        {
+            var share = !foreign ? width * shares[i] / sum : i + 1 < count ? Math.Floor(Whole(width) * 20 * shares[i] / sum + 1e-6) / 20 : left;
+            left -= share;
+            var (start, end) = (Of(each[i], "start-indent"), Of(each[i], "end-indent"));
+            texts.Add(foreign ? (Math.Max(1, share - Whole(start) - Whole(end)), i + 1 < count ? Whole(end) + Whole(Of(each[i + 1], "start-indent")) : 0)
+                : (Math.Max(1, share - start - end), i + 1 < count ? end + Of(each[i + 1], "start-indent") : 0));
+        }
+        var near = foreign ? 0.01 : 0.8;
+        if (texts.All(t => Math.Abs(t.Width - texts[0].Width) < near) && texts.Take(count - 1).All(t => Math.Abs(t.After - texts[0].After) < near))
             result.SetAttributeValue(W + "space", Twips(texts[0].After));
         else
         {

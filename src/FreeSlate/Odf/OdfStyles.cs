@@ -46,7 +46,12 @@ sealed class OdfLook
 
     public IReadOnlyDictionary<XName, string> Values => values;
 
-    static readonly XName[] Sides = [OdfNs.Fo + "margin", OdfNs.Fo + "padding", OdfNs.Fo + "border", OdfNs.Style + "border-line-width"];
+    static readonly XName[] Sides =
+    [
+        OdfNs.Fo + "margin", OdfNs.Fo + "padding", OdfNs.Fo + "border", OdfNs.Style + "border-line-width",
+        // (Around letters newer files of LibreOffice say them with its own names.)
+        OdfNs.Loext + "padding", OdfNs.Loext + "border", OdfNs.Loext + "border-line-width",
+    ];
     static readonly string[] Edges = ["-left", "-right", "-top", "-bottom"];
     static readonly XName[] Heights = [OdfNs.Fo + "line-height", OdfNs.Style + "line-height-at-least", OdfNs.Style + "line-spacing"];
     static readonly string[] Scripts = ["", "-asian", "-complex"];

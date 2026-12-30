@@ -111,7 +111,9 @@ sealed partial class OdfWords
             var width = nested || align == "margins" && !words.byOffice || said is not > 1 ? free : said.Value;
             var columns = ColumnsOf(table, place);
             var most = rows.Max(r => r.Row.Elements().Where(c => c.Name.Namespace == OdfNs.Table).Sum(c => Math.Max(1, OdfUnits.Whole((string?)c.Attribute(OdfNs.Table + "number-columns-repeated")) ?? 1)));
-            while (columns.Count < Math.Min(most, 200))
+            // Cells beyond the columns the file names are left out as LibreOffice leaves them out (measured).
+            var named = columns.Count > 0 && !words.byOffice && !words.document.Ours;
+            while (!named && columns.Count < Math.Min(most, 200))
                 columns.Add((null, null));
             var shares = !words.byOffice && !words.document.Ours && columns.Any(c => c.Share != null) ? Shared(columns, width, align != "margins" && look[Style("rel-width")] == null && said is > 1)
                 : columns.All(c => c.Share is > 0) && !words.byOffice ? columns.Select(c => c.Share!.Value).ToList() : columns.All(c => c.Width is > 0) ? columns.Select(c => c.Width!.Value).ToList() : columns.Select(c => c.Width ?? width / columns.Count).ToList();
@@ -132,7 +134,7 @@ sealed partial class OdfWords
             // Lines that are not one where cells meet: every cell has a frame of its own within its room. Where nothing says so they are not one
             // either, but in a file that is not packed and says nothing at all of its tables they are (measured with LibreOffice).
             var model = look[OdfNs.Table + "border-model"] ?? (words.byOffice || words.document.Ours || words.document.Package is { Flat: true } && words.styles.Default("table") == null ? null : "separating");
-            var apart = !words.byOffice && !nested && model == "separating" && OdfUnits.Whole(look[W + "tblCellSpacing"]) is not > 0;
+            var apart = nested ? place.Apart : !words.byOffice && model == "separating" && OdfUnits.Whole(look[W + "tblCellSpacing"]) is not > 0;
             // In a table that runs from right to left Word's right is the end, at the left.
             var side = align switch { "center" => "center", "right" => backwards && !words.byOffice ? null : "right", "left" when backwards && !words.byOffice => "right", "left" when !words.byOffice && !words.document.Ours => "left", _ => null };
             var properties = new XElement(W + "tblPr", floats, backwards ? new XElement(W + "bidiVisual") : null, new XElement(W + "tblW", new XAttribute(W + "w", edges[^1]), new XAttribute(W + "type", "dxa")),
@@ -147,6 +149,13 @@ sealed partial class OdfWords
             var reaching = new Reaching?[columns.Count + 1];
             var whole = look[Style("may-break-between-rows")] == "false";
             var follows = look[Fo("keep-with-next")] == "always";
+            if (!words.byOffice && !words.document.Ours)
+            {
+                if (whole)
+                    properties.SetAttributeValue(Wml.Own + "undivided", 1);
+                if (follows)
+                    properties.SetAttributeValue(Wml.Own + "follows", 1);
+            }
             var ground = words.Ground(look);
             var first = true;
             // Frames that wait for this page have nothing to stand at in a table, which may go over pages.
@@ -200,11 +209,15 @@ sealed partial class OdfWords
                 broken = false;
             else if (Result.LastOrDefault() is { } last && last.Name == W + "tbl")
             {
-                var between = Tiny(words.Sums ? under + above : Math.Max(under, above));
+                // The distance between two tables falls away where a page ends there, as that above a paragraph does.
+                var apartBy = words.Sums ? under + above : Math.Max(under, above);
+                var filler = Tiny(words.byOffice || words.document.Ours ? apartBy : Math.Min(apartBy, 0.1));
+                if (!words.byOffice && !words.document.Ours && apartBy > 0.1)
+                    filler.Element(W + "pPr")!.Element(W + "spacing")!.SetAttributeValue(W + "before", Twips(apartBy - 0.1));
                 // A table that stays with what follows it stays with the table behind it.
                 if (last.Elements(W + "tr").LastOrDefault()?.Descendants(W + "keepNext").Any() == true)
-                    between.Element(W + "pPr")!.AddFirst(new XElement(W + "keepNext"));
-                Result.Add(between);
+                    filler.Element(W + "pPr")!.AddFirst(new XElement(W + "keepNext"));
+                Result.Add(filler);
             }
             else if (above > 0.05 && Result.LastOrDefault() is { } before && before.Name == W + "p" && any && shown && before.Annotation<Room>() is { } room
                 && (words.byOffice || words.document.Ours || before.Element(W + "pPr")?.Element(W + "rPr")?.Element(W + "vanish") == null))
@@ -395,6 +408,9 @@ sealed partial class OdfWords
                 if (!hidden)
                     Eat(span - 1);
             }
+            // Cells the file leaves out at a row's end are there all the same, without lines, but as high as an empty paragraph (measured with LibreOffice).
+            for (; !words.byOffice && !words.document.Ours && c < columns; c++)
+                result.Add(Cell(new XElement(OdfNs.Table + "table-cell", new XAttribute(OdfNs.Table + "style-name", "")), row, place, edges[c + 1] - edges[c], 1, 1, rowGround, false, false, apart));
             if (!result.HasElements)
                 return null;
             if (skipped > 0)
@@ -436,7 +452,9 @@ sealed partial class OdfWords
             var look = styles.Look("table-cell", (string?)cell.Attribute(OdfNs.Table + "style-name") ?? (string?)row.Attribute(OdfNs.Table + "default-cell-style-name"), "table-cell", place.Master);
             var nested = cell.Elements(OdfNs.Table + "table").Any(t => (string?)t.Attribute(OdfNs.Table + "is-sub-table") == "true");
             double Room(string side) => nested ? 0 : Padding(look, side);
-            var borders = new XElement(W + "tcBorders", new[] { "top", "left", "bottom", "right" }.Select(s => EdgeOf(look, s) is { } edge ? edge.Word(s, 0) : null));
+            // Where every cell has lines of its own those of the table within have theirs, and the cell it fills has none (measured with LibreOffice).
+            var bare = nested && apart && !words.document.Ours;
+            var borders = new XElement(W + "tcBorders", new[] { "top", "left", "bottom", "right" }.Select(s => !bare && EdgeOf(look, s) is { } edge ? edge.Word(s, 0) : null));
             var direction = (look[OdfNs.Loext + "writing-mode"] ?? look[Style("writing-mode")]) switch { "tb-rl" or "tb" => "tbRl", "bt-lr" => "btLr", "tb-lr" => "tbLrV", _ => null };
             var properties = new XElement(W + "tcPr", new XElement(W + "tcW", new XAttribute(W + "w", width), new XAttribute(W + "type", "dxa")),
                 span > 1 ? Said("gridSpan", span.ToString(CultureInfo.InvariantCulture)) : null, down > 1 ? Said("vMerge", "restart") : null, borders.HasElements ? borders : null,
@@ -445,9 +463,12 @@ sealed partial class OdfWords
                 new XElement(W + "tcMar", new[] { "top", "left", "bottom", "right" }.Select(s => new XElement(W + s, new XAttribute(W + "w", Twips(Room(s))), new XAttribute(W + "type", "dxa")))),
                 direction != null ? Said("textDirection", direction) : null,
                 look[Style("vertical-align")] switch { "middle" => Said("vAlign", "center"), "bottom" => Said("vAlign", "bottom"), _ => null });
-            double Line(string side) => EdgeOf(look, side)?.Width ?? 0;
+            double Line(string side) => bare ? 0 : EdgeOf(look, side)?.Width ?? 0;
+            if (bare)
+                properties.SetAttributeValue(Wml.Own + "alone", 1);
             var inner = Within(place with
             {
+                Apart = bare,
                 Holders = place.Holders.Push(row.Parent?.Name == OdfNs.Table + "table-header-rows" ? "table-header()" : "table()"),
                 Width = Math.Max(5, width / 20.0 - Room("left") - Room("right") - (words.byOffice ? (Line("left") + Line("right")) / 2 : apart ? Line("left") + Line("right") : 0)), Left = 0, Right = 0, Area = null, Columned = false, Flows = false, Celled = true, Rim = (Room("left"), Room("right")), Ground = null, Hidden = place.Hidden || hidden, Backwards = Runs(look) ?? place.Backwards,
             });
@@ -469,7 +490,7 @@ sealed partial class OdfWords
             // What lies below the text of a cell at its foot counts here, as it does there.
             var result = OdfMarks.Hand(cell, new XElement(W + "tc", properties, inner.Result));
             var around = new Around(Line("top"), Line("left"), Line("bottom"), Line("right"));
-            result.AddAnnotation(nested && !words.byOffice && !words.document.Ours && inner.Result.Find(e => e.Name == W + "tbl") is { } filling ? Outward(filling, properties, around) : around);
+            result.AddAnnotation(nested && !bare && !words.byOffice && !words.document.Ours && inner.Result.Find(e => e.Name == W + "tbl") is { } filling ? Outward(filling, properties, around) : around);
             return result;
         }
 

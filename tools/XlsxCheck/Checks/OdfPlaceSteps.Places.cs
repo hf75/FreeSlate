@@ -199,6 +199,186 @@ public sealed partial class OdfPlaceSteps
         a label whose picture is missing keeps its room | aa 99.3 67.9, bb 56.8 81.7
         where lines end between signs | z0 115.7 81.7, z1 77.8 109.3, z2 56.8 136.9, z3 115.7 164.5, z4 78.4 205.9, z5 97.1 233.5, z6 97.1 261.1, z7 115.7 288.7, z8 97.1 316.3, z9 106.4 343.9, z10 56.8 385.3, z11 115.7 412.9, z12 115.7 440.5, z13 115.7 468.1, z14 69.1 509.5, z15 56.8 550.9
         and in a shape | z0 76.7 105.1, z1 56.7 165.6, z2 121.7 205.9, z3 76.7 286.5, z4 56.7 367.1, z5 91.6 427.6, z6 91.6 488.1, z7 76.7 568.7
+        letters in a box on all sides | aa 56.8 74.6, bb 77.1 74.6, cc 98.8 74.6, dd 56.8 95.0
+        letters in a box at the left alone | aa 56.8 67.9, bb 77.1 67.9, cc 92.1 67.9, dd 56.8 81.7
+        letters in a box above alone | aa 56.8 74.6, bb 70.4 74.6, cc 85.4 74.6, dd 56.8 88.4
+        letters in a box with sides of their own | aa 56.8 67.9, bb 81.9 67.9, cc 100.8 67.9, dd 56.8 81.7
+        letters in a box without lines, which counts nothing | aa 56.8 67.9, bb 70.4 67.9, cc 85.4 67.9, dd 56.8 81.7
+        letters in a box with a shadow | aa 56.8 74.6, bb 77.1 74.6, cc 104.4 74.6, dd 56.8 100.7
+        letters in a box a shadow alone | aa 56.8 67.9, bb 70.4 67.9, cc 91.1 67.9, dd 56.8 87.4
+        letters of two sizes share their box, two boxes that differ stand apart | aa 56.8 85.8, bb 77.1 85.8, cc 89.1 85.8, dd 124.7 85.8, ee 147.4 85.8, ff 56.8 108.8
+        a box around letters goes over several lines | aa 56.8 74.6, bb 385.8 128.8, cc 407.8 128.8, dd 56.8 149.2
+        also in lines aligned at the right | aa 77.8 74.6, bb 506.2 128.8, cc 528.1 128.8, dd 56.8 149.2
+        a box around letters counts for the spacing of lines of 150% | aa 56.8 67.9, bb 128.4 101.9, cc 56.8 129.3, dd 56.8 150.0
+        a box around letters counts for the spacing of lines of 80% | aa 56.8 65.5, bb 128.4 85.1, cc 56.8 98.2, dd 56.8 111.7
+        a shadow of a paragraph without lines takes room | aa 56.8 67.9, bb 56.8 81.7, cc 56.8 95.5, dd 56.8 115.0
+        the box that begins a section stands lower | aa 56.8 67.9, bb 63.5 95.0, cc 63.5 108.8, dd 56.8 129.3
+        a shadow above it counts too, and a distance does as ever | aa 56.8 67.9, bb 69.1 106.3, cc 63.5 154.2, dd 56.8 174.7
+        boxes before, in and behind a section are not one | aa 63.5 74.6, bb 63.5 108.3, cc 63.5 135.4, dd 56.8 155.9
+        nor are those of a section within another | aa 56.8 67.9, bb 63.5 95.0, cc 63.5 128.8, dd 63.5 162.5
+        the box of a second paragraph stands where it does elsewhere | aa 56.8 67.9, bb 56.8 81.7, cc 63.5 102.2, dd 56.8 122.6
+        in a cell a section changes nothing | aa 56.8 67.9, bb 63.5 88.4, cc 63.5 115.5, dd 56.8 135.9
+        a hidden section parts no boxes | aa 63.5 74.6, bb 63.5 88.4, cc 56.8 108.8
+        the title of a table of contents is a section of its own | aa 56.8 67.9, bb 63.5 95.0, cc 63.5 128.8, dd 63.5 142.6, ee 56.8 163.0
+        a box in a section stands lower on the next page too | aa 56.8 67.9, bb 63.5 95.0, 2:cc 518.1 164.0, 2:dd 56.8 184.5
+        letters turned up | aa 56.8 80.2, two 81.7 74.7, bb 87.2 80.2, cc 56.8 106.2
+        letters turned up, larger | aa 56.8 95.8, two 89.2 86.7, bb 96.4 95.8, cc 56.8 131.8
+        letters turned down | aa 56.8 80.2, two 73.1 77.0, bb 87.2 80.2, cc 56.8 106.2
+        letters turned not at all | aa 56.8 67.9, two 90.8 67.9, bb 111.8 67.9, cc 56.8 81.7
+        letters turned up, set apart | aa 56.8 71.8, w 81.7 65.4, bb 87.2 71.8, cc 56.8 89.6
+        letters of two sizes turned alike go on one behind the other | aa 56.8 124.7, two 89.2 158.0, four 89.2 90.0, bb 96.4 124.7, cc 56.8 189.5
+        those turned another way stand beside them | aa 56.8 70.0, one 81.7 74.4, two 86.8 56.7, bb 101.1 70.0, cc 56.8 85.9
+        a paragraph of turned letters | aa 56.8 67.9, two 68.0 88.5, bb 56.8 120.0, right 536.2 145.3, cc 56.8 156.5
+        turned letters among lines of 150% | aa 56.8 67.9, two 77.0 95.4, bb 82.6 100.9, cc 56.8 133.8, dd 56.8 154.5, ee 56.8 175.2
+        and at the beginning of a line of 150% | two 68.0 74.7, bb 73.6 80.2, cc 56.8 113.1, dd 56.8 133.8
+        turned letters among lines of 80% | aa 56.8 65.5, two 77.0 90.7, bb 82.6 96.1, cc 56.8 112.1, dd 56.8 123.1, ee 56.8 136.6
+        and at the beginning of a line of 80% | two 68.0 75.7, bb 73.6 81.2, cc 56.8 96.1, dd 56.8 109.6
+        letters set apart end a line without that, end | q 395.5 81.7, x 526.4 81.7, z 533.5 95.5
+        letters set apart end a line without that, center | q 336.0 81.7, x 466.9 81.7, z 295.1 95.5
+        letters set apart end a line without that, justify | q 344.4 81.7, x 526.1 81.7, z 56.8 95.5
+        what fits a line does not count it | aa 56.8 67.9, x 56.8 95.5, cc 56.8 109.3
+        nor do letters in a drawing, end | q 210.6 44.7, x 211.7 64.8, z 217.8 85.0
+        nor do letters in a drawing, center | q 207.6 44.7, x 171.2 64.8, z 137.2 85.0
+        each page style keeps lines of its own | aa 56.8 71.7, bb 56.8 90.1, cc 56.8 108.5, dd 56.8 126.9, 2:ee 85.2 77.1, 2:ff 85.2 102.6, 2:gg 85.2 128.1
+        lines as close as a share of their height | aa 56.8 75.4, bb 56.8 93.8, cc 56.8 112.2, dd 56.8 130.6, ee 56.8 149.0
+        closer lines on such lines | aa 56.8 71.7, bb 56.8 90.1, cc 56.8 108.5, dd 56.8 126.9, ee 56.8 145.3
+        the columns of a section stand on the page's lines | aa 56.8 71.7, bb 56.8 90.1, cc 56.8 108.5, dd 311.9 90.1, ee 311.9 108.5
+        cells left out at the end of a row, collapsing | aa 62.5 81.6, bb 223.1 81.6, cc 383.7 81.6, dd 62.5 116.4, ee 62.5 151.2, ff 56.8 180.3
+        a row without any cell, collapsing | aa 62.5 74.1, bb 62.5 114.0, cc 56.8 133.9
+        cells beyond the columns are left out, collapsing | aa 62.5 74.1, bb 223.1 74.1, cc 383.7 74.1, dd 62.5 99.7, ee 56.8 119.6
+        cells left out at the end of a row, separating | aa 63.0 81.6, bb 223.6 81.6, cc 384.2 81.6, dd 63.0 116.9, ee 63.0 152.2, ff 56.8 181.3
+        a row without any cell, separating | aa 63.0 74.1, bb 63.0 114.0, cc 56.8 133.9
+        cells beyond the columns are left out, separating | aa 63.0 74.1, bb 223.6 74.1, cc 384.2 74.1, dd 63.0 100.2, ee 56.8 120.1
+        below a cell's last line stands what the letters of its paragraph ask for, 9pt | aa 62.5 71.3, bb 62.5 101.9, cc 56.8 121.8
+        below a cell's last line stands what the letters of its paragraph ask for, 12pt | aa 62.5 74.1, bb 62.5 107.0, cc 56.8 127.0
+        below a cell's last line stands what the letters of its paragraph ask for, 20pt | aa 62.5 81.6, bb 62.5 120.9, cc 56.8 140.8
+        the heads of a table stand on every page of it | aa 56.8 67.9, h0 62.5 87.9, a0 62.5 144.6, a9 62.5 268.8, 2:h0 62.5 74.1, 2:a20 62.5 268.8, 3:h0 62.5 74.1, 3:b0 62.5 130.8, 4:h0 62.5 74.1, 4:bb 56.8 274.9
+        also where the next row has no room below them | aa 56.8 67.9, h0 62.5 87.9, h2 62.5 201.3, 2:h0 62.5 74.1, 2:h2 62.5 187.5, 3:h0 62.5 74.1
+        a fifth of the page is left for its text: high head | a0 56.8 200.6, a2 56.8 228.2, 2:a5 56.8 200.6
+        a fifth of the page is left for its text: a head as high as the page | a0 56.8 249.3, a2 56.8 276.9, 2:a5 56.8 276.9
+        a fifth of the page is left for its text: high foot | a0 56.8 90.2, a2 56.8 117.8, 2:a5 56.8 90.2
+        a fifth of the page is left for its text: both | a0 56.8 130.4, a2 56.8 158.0, 2:a5 56.8 158.0
+        items of newer lists in boxes, first lines ignored: false | aa 56.8 67.9, cc 119.2 96.9, dd 105.9 138.3, ff 71.9 196.2, gg 56.8 238.9
+        items of newer lists in boxes, with a margin, first lines ignored: false | aa 56.8 67.9, 1. 83.3 96.9, bb 99.3 96.9, cc 141.9 96.9, dd 100.3 138.3, 2. 83.3 152.1, ee 99.3 152.1, ff 100.3 196.2, gg 56.8 252.7
+        items of newer lists in boxes, with a margin and a first line, first lines ignored: false | aa 56.8 67.9, 1. 120.2 96.9, bb 141.9 96.9, cc 170.2 96.9, dd 100.3 138.3, 2. 120.2 152.1, ee 141.9 152.1, ff 120.2 165.9, gg 56.8 222.4
+        items of newer, first line in lists in boxes, first lines ignored: false | aa 56.8 67.9, 1. 103.1 96.9, bb 127.7 96.9, cc 158.9 96.9, dd 88.9 138.3, 2. 103.1 152.1, ee 127.7 152.1, ff 71.9 196.2, gg 56.8 238.9
+        items of newer, first line in lists in boxes, with a margin, first lines ignored: false | aa 56.8 67.9, 1. 114.4 96.9, bb 127.7 96.9, cc 170.2 96.9, dd 100.3 138.3, 2. 114.4 152.1, ee 127.7 152.1, ff 100.3 165.9, gg 56.8 222.4
+        items of newer, first line in lists in boxes, with a margin and a first line, first lines ignored: false | aa 56.8 67.9, 1. 120.2 96.9, bb 141.9 96.9, cc 170.2 96.9, dd 100.3 138.3, 2. 120.2 152.1, ee 141.9 152.1, ff 120.2 165.9, gg 56.8 222.4
+        items of older lists in boxes, first lines ignored: false | aa 56.8 67.9, 1. 83.3 96.9, bb 111.7 96.9, cc 141.9 96.9, dd 111.7 138.3, 2. 83.3 152.1, ee 111.7 152.1, ff 71.9 196.2, gg 56.8 238.9
+        items of older lists in boxes, with a margin, first lines ignored: false | aa 56.8 67.9, 1. 111.7 96.9, bb 140.0 96.9, cc 170.2 96.9, dd 140.0 138.3, 2. 111.7 152.1, ee 140.0 152.1, ff 100.3 196.2, gg 56.8 252.7
+        items of older lists in boxes, with a margin and a first line, first lines ignored: false | aa 56.8 67.9, 1. 131.5 96.9, bb 159.9 96.9, cc 198.6 96.9, dd 140.0 138.3, 2. 131.5 152.1, ee 159.9 152.1, ff 120.2 196.2, gg 56.8 252.7
+        a first line of 0.7cm in a box, first lines ignored: false | aa 56.8 67.9, bb 120.2 96.9, cc 56.8 153.4
+        a first line of -0.7cm in a box, first lines ignored: false | aa 56.8 67.9, bb 80.4 96.9, cc 56.8 153.4
+        items of newer lists in boxes, first lines ignored: true | aa 56.8 67.9, cc 119.2 96.9, dd 105.9 138.3, ff 71.9 196.2, gg 56.8 238.9
+        items of newer lists in boxes, with a margin, first lines ignored: true | aa 56.8 67.9, 1. 83.3 96.9, bb 127.7 96.9, cc 170.2 96.9, dd 100.3 138.3, 2. 83.3 152.1, ee 127.7 152.1, ff 100.3 196.2, gg 56.8 252.7
+        items of newer lists in boxes, with a margin and a first line, first lines ignored: true | aa 56.8 67.9, 1. 100.3 96.9, bb 127.7 96.9, cc 170.2 96.9, dd 100.3 138.3, 2. 100.3 152.1, ee 127.7 152.1, ff 105.0 165.9, gg 56.8 222.4
+        items of newer, first line in lists in boxes, first lines ignored: true | aa 56.8 67.9, 1. 103.1 96.9, bb 127.7 96.9, cc 158.9 96.9, dd 88.9 138.3, 2. 103.1 152.1, ee 127.7 152.1, ff 71.9 196.2, gg 56.8 238.9
+        items of newer, first line in lists in boxes, with a margin, first lines ignored: true | aa 56.8 67.9, 1. 114.4 96.9, bb 156.0 96.9, cc 198.6 96.9, dd 100.3 138.3, 2. 114.4 152.1, ee 156.0 152.1, ff 100.3 165.9, gg 56.8 222.4
+        items of newer, first line in lists in boxes, with a margin and a first line, first lines ignored: true | aa 56.8 67.9, 1. 100.3 96.9, bb 156.0 96.9, cc 198.6 96.9, dd 100.3 138.3, 2. 100.3 152.1, ee 156.0 152.1, ff 105.0 165.9, gg 56.8 222.4
+        items of older lists in boxes, first lines ignored: true | aa 56.8 67.9, 1. 83.3 96.9, bb 97.9 96.9, cc 113.5 96.9, dd 96.5 138.3, 2. 83.3 152.1, ee 97.9 152.1, ff 71.9 196.2, gg 56.8 238.9
+        items of older lists in boxes, with a margin, first lines ignored: true | aa 56.8 67.9, 1. 111.7 96.9, bb 126.3 96.9, cc 141.9 96.9, dd 124.8 138.3, 2. 111.7 152.1, ee 126.3 152.1, ff 100.3 196.2, gg 56.8 252.7
+        items of older lists in boxes, with a margin and a first line, first lines ignored: true | aa 56.8 67.9, 1. 111.7 96.9, bb 126.3 96.9, cc 141.9 96.9, dd 124.8 138.3, 2. 111.7 152.1, ee 126.3 152.1, ff 105.0 196.2, gg 56.8 252.7
+        a first line of 0.7cm in a box, first lines ignored: true | aa 56.8 67.9, bb 105.0 96.9, cc 56.8 153.4
+        a first line of -0.7cm in a box, first lines ignored: true | aa 56.8 67.9, bb 80.4 96.9, cc 56.8 153.4
+        room without lines: top | aa 56.8 67.9, bb 56.8 81.7, cc 56.8 95.5, dd 56.8 109.3
+        room without lines: left | aa 56.8 67.9, bb 70.9 81.7, cc 70.9 95.5, dd 56.8 109.3
+        room without lines: bottom | aa 56.8 67.9, bb 56.8 81.7, cc 56.8 95.5, dd 56.8 109.3
+        room without lines: top left | aa 56.8 67.9, bb 70.9 95.9, cc 70.9 109.7, dd 56.8 123.5
+        room without lines: top bottom | aa 56.8 67.9, bb 56.8 81.7, cc 56.8 95.5, dd 56.8 109.3
+        room without lines: left bottom | aa 56.8 67.9, bb 70.9 81.7, cc 70.9 95.5, dd 56.8 123.5
+        room without lines: top left bottom right | aa 56.8 67.9, bb 70.9 95.9, cc 70.9 109.7, dd 56.8 137.6
+        room above a ground alone | aa 56.8 67.9, bb 56.8 81.7, cc 56.8 95.5
+        room above beside a line at the left | aa 56.8 67.9, bb 57.8 95.9, cc 56.8 109.7
+        a box that begins a page keeps its distance | aa 71.9 97.2, 2:bb 71.9 97.2, 2:cc 71.9 133.7, 2:dd 56.8 171.1
+        a box that begins a page keeps its distance, in files that drop it | aa 71.9 83.1, 2:bb 71.9 83.1, 2:cc 71.9 119.5, 2:dd 56.8 157.0
+        a box that begins a page keeps its distance, also in those | aa 71.9 97.2, 2:bb 71.9 83.1, 2:cc 71.9 119.5, 2:dd 56.8 157.0
+        a table's distance goes no further than its page | aa 56.8 67.9, 2:bb 56.8 82.1, 2:cc 56.8 104.4
+        borders joined: true above, true below | aa 56.8 67.9, bb 71.9 96.9, cc 71.9 110.7, dd 56.8 139.6
+        borders joined: true above, false below | aa 56.8 67.9, bb 71.9 96.9, cc 71.9 110.7, dd 56.8 139.6
+        borders joined: false above, true below | aa 56.8 67.9, bb 71.9 96.9, cc 71.9 141.0, dd 56.8 169.9
+        borders joined: false above, false below | aa 56.8 67.9, bb 71.9 96.9, cc 71.9 141.0, dd 56.8 169.9
+        lines beside tables, today: a share of 150 % | aa 56.8 75.4, bb 56.8 108.1, cc 56.8 135.0, dd 56.8 169.5, ee 56.8 202.2
+        lines beside tables, today: a share and a distance | aa 56.8 86.8, bb 56.8 133.6, cc 56.8 171.9, dd 56.8 231.9, ee 56.8 278.7
+        lines beside tables, today: room between the lines | aa 56.8 75.4, bb 56.8 110.7, cc 56.8 151.8, dd 56.8 189.0, ee 56.8 224.3
+        lines beside tables, once: a share of 150 % | aa 56.8 74.6, bb 56.8 100.6, cc 56.8 132.1, dd 56.8 165.3, ee 56.8 191.4
+        lines beside tables, once: a share and a distance | aa 56.8 74.6, bb 56.8 103.7, cc 56.8 135.5, dd 56.8 171.8, ee 56.8 201.0
+        lines beside tables, once: room between the lines | aa 56.8 74.6, bb 56.8 103.7, cc 56.8 138.3, dd 56.8 174.6, ee 56.8 203.8
+        lines beside tables, with the lines of once: a share of 150 % | aa 56.8 75.4, bb 56.8 108.1, cc 56.8 146.5, dd 56.8 181.0, ee 56.8 213.7
+        lines beside tables, with the lines of once: a share and a distance | aa 56.8 86.8, bb 56.8 133.6, cc 56.8 183.4, dd 56.8 243.4, ee 56.8 290.2
+        lines beside tables, with the lines of once: room between the lines | aa 56.8 75.4, bb 56.8 110.7, cc 56.8 151.8, dd 56.8 189.0, ee 56.8 224.3
+        a text made for a printer has lines as high as others where it is not there | w7 56.8 63.3, v7 56.8 71.3, w8 56.8 80.3, v8 56.8 89.5, w9 56.8 99.6, v9 56.8 110.0, w11 56.8 122.2, v11 56.8 134.8, w13 56.8 149.4, v13 56.8 164.3, w14 56.8 180.2, v14 56.8 196.3
+        the same where the text names none | w7 56.8 63.3, v7 56.8 71.3, w8 56.8 80.3, v8 56.8 89.5, w9 56.8 99.6, v9 56.8 110.0, w11 56.8 122.2, v11 56.8 134.8, w13 56.8 149.4, v13 56.8 164.3, w14 56.8 180.2, v14 56.8 196.3
+        levels a list says nothing of have numbers | 1) 73.8 67.9, aa 90.8 67.9, bb 110.8 81.7, cc 128.8 95.5, 2. 110.8 109.3, dd 128.8 109.3, 2) 73.8 123.1, ee 90.8 123.1
+        also those above the one it describes | 1. 74.8 67.9, aa 92.8 67.9, 1) 73.8 81.7, bb 90.8 81.7, cc 128.8 95.5, dd 128.8 109.3, 2. 110.8 109.3, ee 92.8 123.1
+        and all of a list that says nothing | 1. 74.8 67.9, aa 92.8 67.9, bb 110.8 81.7, cc 128.8 95.5, dd 128.8 109.3, 2. 110.8 109.3, ee 92.8 123.1
+        a line below a frame as wide as the text, AddVerticalFrameOffsets=true | aa 56.8 67.9, ii 56.8 95.9, cc 56.8 144.0, dd 56.8 157.8
+        the same in a cell, AddVerticalFrameOffsets=true | aa 56.8 67.9, ii 71.0 95.9, cc 56.8 144.0, dd 56.8 157.8
+        the same in a frame, AddVerticalFrameOffsets=true | aa 56.8 67.9, bb 56.8 146.6, dd 71.8 95.9, cc 244.9 146.6, ee 71.8 144.0, ff 56.8 160.4
+        words below a picture in a frame, AddVerticalFrameOffsets=true | aa 56.8 67.9, bb 56.8 152.3, cc 244.9 152.3, dd 71.8 149.7, ee 56.8 166.1
+        a line below a frame as wide as the text, AddVerticalFrameOffsets=false | aa 56.8 67.9, ii 56.8 95.9, cc 56.8 129.9, dd 56.8 143.7
+        the same in a cell, AddVerticalFrameOffsets=false | aa 56.8 67.9, ii 71.0 95.9, cc 56.8 129.9, dd 56.8 143.7
+        the same in a frame, AddVerticalFrameOffsets=false | aa 56.8 67.9, bb 56.8 132.5, dd 71.8 95.9, cc 244.9 132.5, ee 71.8 129.9, ff 56.8 146.3
+        words below a picture in a frame, AddVerticalFrameOffsets=false | aa 56.8 67.9, bb 56.8 138.2, cc 244.9 138.2, dd 71.8 135.6, ee 56.8 152.0
+        columns with a gap are alike whatever else they say | aa 56.8 67.9, bb 157.0 67.9, cc 223.1 67.9, dd 323.3 67.9, ee 389.4 67.9, ff 489.6 67.9
+        also where the gap is none | aa 56.8 67.9, bb 157.0 67.9, cc 217.4 67.9, dd 317.6 67.9, ee 378.0 67.9, ff 478.2 67.9
+        a line in a column of the share 19916 | officers 56.8 67.9, him 203.2 67.9, yy 314.8 67.9, bb 56.8 81.7
+        a line in a column of the share 19917 | officers 56.8 67.9, him 184.5 67.9, yy 293.2 67.9, bb 56.8 81.7
+        a line in a column of the share 19923 | officers 56.8 67.9, him 184.5 67.9, yy 293.3 67.9, bb 56.8 81.7
+        a line in a column of the share 19924 | officers 56.8 67.9, him 184.5 67.9, yy 293.3 67.9, bb 56.8 81.7
+        a paragraph of a narrow column goes on whole in a wide one | aa 56.8 233.5, bb 387.0 81.7, cc 170.1 95.5
+        a paragraph of a narrow column gives its last lines in a wide one | aa 56.8 192.1, bb 417.9 81.7, cc 170.1 95.5
+        a paragraph of a narrow column gives two lines in a wide one | aa 56.8 219.7, bb 263.1 95.5, cc 170.1 109.3
+        a table that may break | x4 56.8 123.1, a0 56.8 136.9, c2 56.8 274.9, 2:c3 56.8 67.9, 2:d5 56.8 150.7, 2:zz 56.8 164.5
+        a table that may not | x4 56.8 123.1, 2:a0 56.8 67.9, 2:d3 56.8 274.9, 3:d4 56.8 67.9, 3:zz 56.8 95.5
+        a table that may not and fits the next page | x4 56.8 123.1, 2:a0 56.8 67.9, 2:c3 56.8 219.7, 2:zz 56.8 233.5
+        a table that may not, a paragraph kept with it | x4 56.8 123.1, 2:xx 56.8 67.9, 2:a0 56.8 81.7, 2:c3 56.8 233.5, 2:zz 56.8 247.3
+        a table that may break, a paragraph kept with it | x4 56.8 123.1, xx 56.8 136.9, a0 56.8 150.7, c1 56.8 274.9, 2:c2 56.8 67.9, 2:zz 56.8 95.5
+        a table kept with the next paragraph, 4 lines above | x3 56.8 109.3, 2:a0 56.8 67.9, 2:c3 56.8 219.7, 2:zz 56.8 233.5
+        a table kept with the next paragraph that may not break, 4 lines above | x3 56.8 109.3, 2:a0 56.8 67.9, 2:c3 56.8 219.7, 2:zz 56.8 233.5
+        a table kept with the next paragraph, 5 lines above | x4 56.8 123.1, a0 56.8 136.9, c2 56.8 274.9, 2:c3 56.8 67.9, 2:zz 56.8 81.7
+        a table kept with the next paragraph that may not break, 5 lines above | x3 56.8 109.3, 2:a0 56.8 67.9, 2:c3 56.8 219.7, 2:zz 56.8 233.5
+        a row higher than a page that may not split | x4 56.8 123.1, 2:a0 56.8 67.9, 2:a15 56.8 274.9, 3:a16 56.8 67.9, 3:zz 56.8 261.1
+        such a row below a head | x4 56.8 123.1, 2:h0 56.8 67.9, 2:a0 56.8 81.7, 2:a14 56.8 274.9, 3:h0 56.8 67.9, 3:a15 56.8 81.7, 4:zz 56.8 67.9
+        such a row below another | x4 56.8 123.1, b1 56.8 150.7, 2:a0 56.8 67.9, 2:a15 56.8 274.9, 3:a16 56.8 67.9, 3:zz 56.8 261.1
+        such a row of paragraphs of 1 lines, 1 lines above | x0 56.8 67.9, a0 56.8 81.7, a14 56.8 274.9, 2:a15 56.8 67.9
+        such a row of paragraphs of 1 lines, 2 lines above | x1 56.8 81.7, 2:a0 56.8 67.9, 2:a15 56.8 274.9, 3:a16 56.8 67.9
+        such a row of paragraphs of 3 lines, 4 lines above | x3 56.8 109.3, a0 56.8 123.1, a11 56.8 274.9, 2:a12 56.8 67.9
+        such a row of paragraphs of 3 lines, 5 lines above | x4 56.8 123.1, 2:a0 56.8 67.9
+        such a row of paragraphs of 6 lines, 10 lines above | x9 56.8 192.1, a0 56.8 205.9, a5 56.8 274.9, 2:a6 56.8 67.9
+        such a row of paragraphs of 6 lines, 11 lines above | x10 56.8 205.9, 2:a0 56.8 67.9, 2:a15 56.8 274.9
+        such a row of a table that moved on | x14 56.8 261.1, 2:b0 56.8 67.9, 2:b1 56.8 81.7, 2:a0 56.8 95.5, 2:a13 56.8 274.9, 3:a14 56.8 67.9
+        a paragraph kept with a table of one row that is kept with the next | x4 56.8 123.1, xx 56.8 136.9, a0 56.8 150.7, a9 56.8 274.9, 2:a10 56.8 67.9, 2:zz 56.8 123.1
+        rows whose paragraphs keep with the next, as in Word: true | x7 56.8 164.5, 2:a0 56.8 67.9, 2:b0 56.8 123.1, 2:c3 56.8 219.7, 2:zz 56.8 233.5
+        rows whose paragraphs keep with the next, as in Word: false | x7 56.8 164.5, a0 56.8 178.3, b0 56.8 233.5, b3 56.8 274.9, 2:c0 56.8 67.9, 2:zz 56.8 123.1
+        two tables with a distance, 4 lines above | x3 56.8 109.3, a0 56.8 140.1, a5 56.8 209.1, b0 56.8 251.3, zz 56.8 276.4
+        two tables with a distance, 9 lines above | x8 56.8 178.3, a0 56.8 209.1, a5 56.8 278.1, 2:b0 56.8 67.9, 2:zz 56.8 93.1
+        a paragraph's last line alone behind a row's cut | x12 56.8 233.5, a0 56.8 247.3, a2 56.8 274.9, 2:a3 56.8 67.9, 2:zz 56.8 81.7
+        a paragraph's first line alone before a row's cut | x14 56.8 261.1, a0 56.8 274.9, 2:a1 56.8 67.9, 2:zz 56.8 95.5
+        lines of a row over a cut, Two | a0 56.8 67.9, a15 56.8 274.9, 2:a16 56.8 67.9, 2:a28 56.8 233.5, 2:zz 56.8 247.3
+        lines of a row over a cut, Kept | a0 56.8 67.9, a15 56.8 274.9, 2:a16 56.8 67.9, 2:a28 56.8 233.5, 2:zz 56.8 247.3
+        lines of a row over a cut, Whole | a0 56.8 67.9, a15 56.8 274.9, 2:a16 56.8 67.9, 2:a28 56.8 233.5, 2:zz 56.8 247.3
+        lines of a row that may not split and is higher than a page | a0 56.8 67.9, a14 56.8 261.1, 2:a15 56.8 67.9, 2:a28 56.8 247.3, 2:zz 56.8 261.1
+        a paragraph's first line may stand alone in such a row | a0 56.8 67.9, a15 56.8 274.9, 2:a16 56.8 67.9, 2:a29 56.8 247.3, 2:zz 56.8 261.1
+        frames at a paragraph with 0.3 cm above behind one with 0.5 cm below | a0 56.8 67.9, b0 56.8 104.4, e0 198.6 95.9, f0 283.5 104.4, g0 368.6 104.4, cc 56.8 118.2, a1 56.8 132.0, b1 56.8 168.4, e1 198.6 159.9, f1 283.5 168.4, g1 368.6 168.4, dd 56.8 182.2
+        frames at a paragraph with 0.5 cm above behind one with 0.3 cm below | a0 56.8 67.9, b0 56.8 104.4, e0 198.6 90.2, f0 283.5 104.4, g0 368.6 98.7, cc 56.8 118.2, a1 56.8 132.0, b1 56.8 168.4, e1 198.6 154.3, f1 283.5 168.4, g1 368.6 162.8, dd 56.8 182.2
+        frames at a paragraph with 0.3 cm above behind one with 0.5 cm below, the wider distance alone | a0 56.8 67.9, b0 56.8 95.9, e0 198.6 95.9, f0 283.5 95.9, g0 368.6 104.4, cc 56.8 109.7, a1 56.8 123.5, b1 56.8 151.4, e1 198.6 151.4, f1 283.5 151.4, g1 368.6 159.9, dd 56.8 165.2
+        frames at a paragraph with 0.5 cm above behind one with 0.3 cm below, the wider distance alone | a0 56.8 67.9, b0 56.8 95.9, e0 198.6 90.2, f0 283.5 95.9, g0 368.6 98.7, cc 56.8 109.7, a1 56.8 123.5, b1 56.8 151.4, e1 198.6 145.8, f1 283.5 151.4, g1 368.6 154.3, dd 56.8 165.2
+        frames at a paragraph with 0.3 cm above behind one with 0.5 cm below, the former way | a0 56.8 67.9, b0 56.8 104.4, e0 198.6 81.7, f0 283.5 104.4, g0 368.6 90.2, cc 56.8 118.2, a1 56.8 132.0, b1 56.8 168.4, e1 198.6 145.8, f1 283.5 168.4, g1 368.6 154.3, dd 56.8 182.2
+        frames at a paragraph with 0.5 cm above behind one with 0.3 cm below, the former way | a0 56.8 67.9, b0 56.8 104.4, e0 198.6 81.7, f0 283.5 104.4, g0 368.6 90.2, cc 56.8 118.2, a1 56.8 132.0, b1 56.8 168.4, e1 198.6 145.8, f1 283.5 168.4, g1 368.6 154.3, dd 56.8 182.2
+        frames at a paragraph with 0.3 cm above behind one with 0.5 cm below, the former way and the wider distance alone | a0 56.8 67.9, b0 56.8 95.9, e0 198.6 81.7, f0 283.5 95.9, g0 368.6 90.2, cc 56.8 109.7, a1 56.8 123.5, b1 56.8 151.4, e1 198.6 137.3, f1 283.5 151.4, g1 368.6 145.8, dd 56.8 165.2
+        frames at a paragraph with 0.5 cm above behind one with 0.3 cm below, the former way and the wider distance alone | a0 56.8 67.9, b0 56.8 95.9, e0 198.6 81.7, f0 283.5 95.9, g0 368.6 90.2, cc 56.8 109.7, a1 56.8 123.5, b1 56.8 151.4, e1 198.6 137.3, f1 283.5 151.4, g1 368.6 145.8, dd 56.8 165.2
+        a list that goes on behind another, by LibreOffice/26.8.0.0 | 1. 56.8 67.9, 2. 56.8 81.7, 1) 56.8 95.5, 2:1. 56.8 67.9, 2:dd 85.2 67.9, 2:ee 85.2 81.7
+        a list that goes on behind another, by OpenOffice.org/3.0 | 1. 56.8 67.9, 2. 56.8 81.7, 1) 56.8 95.5, 2:1. 56.8 67.9, 2:dd 85.2 67.9, 2:ee 85.2 81.7
+        a list that goes on behind another, by StarOffice/8 | 1. 56.8 67.9, 2. 56.8 81.7, 1) 56.8 95.5, 2:3. 56.8 67.9, 2:dd 85.2 67.9, 2:1. 56.8 81.7, 2:ee 85.2 81.7
+        a list that goes on behind another, by OpenOffice.org/2.0 | 1. 56.8 67.9, 2. 56.8 81.7, 1) 56.8 95.5, 2:3. 56.8 67.9, 2:dd 85.2 67.9, 2:1. 56.8 81.7, 2:ee 85.2 81.7
+        a table within a cell, thick lines left, collapsing | aa 58.2 85.9, bb 86.9 85.9, cc 58.2 102.5, dd 86.9 102.5, ee 58.2 69.3, kk 58.2 119.1, zz 56.8 134.3
+        a table within a cell, thick lines top, collapsing | aa 58.2 90.9, bb 86.9 90.9, cc 58.2 107.5, dd 86.9 107.5, ee 58.2 69.3, kk 58.2 124.1, zz 56.8 139.3
+        a table within a cell, thick lines left top, collapsing | aa 58.2 90.9, bb 86.9 90.9, cc 58.2 107.5, dd 86.9 107.5, ee 58.2 69.3, kk 58.2 124.1, zz 56.8 139.3
+        a table within a cell, thick lines right bottom, collapsing | aa 58.2 85.9, bb 86.9 85.9, cc 58.2 102.5, dd 86.9 102.5, ee 58.2 69.3, kk 58.2 124.1, zz 56.8 139.3
+        a table within a cell, thick lines left, separating | aa 63.2 85.9, bb 86.9 85.9, cc 63.2 102.5, dd 86.9 102.5, ee 58.2 69.3, kk 58.2 119.1, zz 56.8 134.3
+        a table within a cell, thick lines top, separating | aa 58.2 90.9, bb 86.9 90.9, cc 58.2 107.5, dd 86.9 107.5, ee 58.2 69.3, kk 58.2 124.1, zz 56.8 139.3
+        a table within a cell, thick lines left top, separating | aa 63.2 90.9, bb 86.9 90.9, cc 63.2 107.5, dd 86.9 107.5, ee 58.2 69.3, kk 58.2 124.1, zz 56.8 139.3
+        a table within a cell, thick lines right bottom, separating | aa 58.2 85.9, bb 86.9 85.9, cc 58.2 102.5, dd 86.9 102.5, ee 58.2 69.3, kk 58.2 124.1, zz 56.8 139.3
         of the distances between two paragraphs of a shape the wider counts | aa 85.0 82.0, bb 85.0 115.7, cc 85.0 140.8
         names of styles count for nothing there | aa 85.0 82.0, bb 85.0 99.6, cc 85.0 114.2
         lines of a share of their height there | aa 85.0 88.9, bb 85.0 109.6, cc 85.0 120.0, dd 85.0 129.6

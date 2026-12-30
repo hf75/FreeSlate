@@ -168,6 +168,45 @@ public static class PageBorders
     /// <summary>The room a run border takes beside its text: its space and its lines (catalog: run.decoration).</summary>
     public static double Room(BorderLine line) => SideOf(line) is { } side ? WordDevice.LineWidth(line.Space) + side.Total : 0;
 
+    /// <summary>The room a run border takes at each side of its text.</summary>
+    public static (double Left, double Top, double Right, double Bottom) Rooms(BorderLine line)
+    {
+        if (line.Box is { } box)
+            return box.Rooms;
+        var room = Room(line);
+        return (room, room, room, room);
+    }
+
+    /// <summary>
+    /// The box around letters of an OpenDocument text whose outer edges with its shadow these are, open at the right where it goes on in
+    /// the next line; the shadow lies beside it, not behind it (measured with LibreOffice).
+    /// </summary>
+    internal static PageBorderBox Frame(LetterBox box, double left, double top, double right, double bottom, bool goesOn)
+    {
+        var fills = new List<FillRect>();
+        var strokes = new List<Stroke>();
+        if (box.Shadow is { } shadow)
+        {
+            var far = Math.Abs(shadow.X);
+            var rooms = box.Rooms;
+            (left, top) = (left + rooms.Left - box.Left, top + rooms.Top - box.Top);
+            (right, bottom) = (right - (goesOn ? 0 : rooms.Right - box.Right), bottom - (rooms.Bottom - box.Bottom));
+            fills.Add(new FillRect(left + shadow.X, shadow.Y < 0 ? top - far : bottom, right - left, far, shadow.Color));
+            fills.Add(new FillRect(shadow.X < 0 ? left - far : right, shadow.Y < 0 ? top : top + far, far, Math.Max(0, bottom - top - far), shadow.Color));
+        }
+        static Side? Of(BorderLine? line) => line == null ? null : SideOf(line);
+        var (first, over, last, under) = (Of(box.Lines.Left), Of(box.Lines.Top), goesOn ? null : Of(box.Lines.Right), Of(box.Lines.Bottom));
+        if (over != null)
+            Draw(over, true, false, top, left, right, first, last, fills, strokes, false);
+        if (under != null)
+            Draw(under, true, true, bottom, left, right, first, last, fills, strokes, false);
+        if (first != null)
+            Draw(first, false, false, left, top, bottom, over, under, fills, strokes, false);
+        if (last != null)
+            Draw(last, false, true, right, top, bottom, over, under, fills, strokes, false);
+        return new PageBorderBox(fills, strokes, true);
+    }
+
     /// <summary>
     /// A frame of one line whose outer edges are a box's (run borders, catalog: run.decoration): its sides drawn as a
     /// page border's are, the gaps of double lines left open (measured with docx/local/ulsizes).

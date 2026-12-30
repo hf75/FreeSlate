@@ -26,13 +26,18 @@ sealed partial class OdfWords
     /// <summary>Whether letters are kerned where nothing is said of it: in files of one piece, not in packages (measured with LibreOffice).</summary>
     readonly bool kerned;
 
+    /// <summary>Whether a paragraph's own indent of its first line counts for nothing where it has a label, as in older files, and boxes take no room from its lines.</summary>
+    readonly bool formerIndents;
+
     /// <summary>Whether lines run from right to left where nothing is said of it: the first page's do.</summary>
     readonly bool backwards;
 
     OdfWords(OdfDocument document)
     {
-        (this.document, styles, byOffice) = (document, document.Styles, document.ByOffice);
+        (this.document, styles, byOffice, listing) = (document, document.Styles, document.ByOffice, new Listing(document.Elder));
         tabsFromIndent = !byOffice && document.Setting("TabsRelativeToIndent") != "false";
+        // Files that say how they are laid out but not this are as old as that.
+        formerIndents = !byOffice && (document.Setting("IgnoreFirstLineIndentInNumbering") is { } ignored ? ignored == "true" : document.Configured);
         hiddenCounts = !byOffice && !document.Ours && document.Configured && document.Setting("IgnoreHiddenCharsForLineCalculation") != "true";
         linesOutside = !byOffice && !document.Ours && document.Setting("InvertBorderSpacing") == "true";
         kerned = !byOffice && document.Package is { Flat: true };
@@ -83,6 +88,9 @@ sealed partial class OdfWords
 
         /// <summary>The color of the section around it, for paragraphs that have none of their own.</summary>
         public string? Ground { get; init; }
+
+        /// <summary>Whether it is a cell of a table whose cells have lines of their own, which hold for the table that fills it too.</summary>
+        public bool Apart { get; init; }
 
         /// <summary>How deep it lies in frames: text in a frame's frame.</summary>
         public int Framed { get; init; }
@@ -425,6 +433,9 @@ sealed partial class OdfWords
     bool BreaksDrop => !byOffice && document.Setting("TabOverSpacing") == "true" && document.Setting("TabOverMargin") != "true";
     bool BreaksOverlap => !byOffice && document.Setting("TabOverMargin") == "true" && !Sums;
 
+    /// <summary>Whether a first line that a drawing pushes down has its paragraph's distance above once more below that (measured with LibreOffice).</summary>
+    bool Pushes => !byOffice && !document.Ours && document.Setting("AddVerticalFrameOffsets") == "true";
+
     /// <summary>The direction a section, cell or frame gives its text; null where it leaves that to what stands around it.</summary>
     static bool? Runs(OdfLook look) => look[Style("writing-mode")] switch { "rl-tb" or "rl" => true, "lr-tb" or "lr" => false, _ => null };
 
@@ -508,6 +519,14 @@ sealed partial class OdfWords
                 }
                 if (document.Setting("JustifyLinesWithShrinking") == "true")
                     rules.Add("shrink");
+                if (BreaksDrop)
+                    rules.Add("breaksDrop");
+                if (Pushes)
+                    rules.Add("pushedKeeps");
+                if (document.Setting("TableRowKeep") == "true")
+                    rules.Add("rowsKeep");
+                if (document.Setting("UseFormerObjectPositioning") == "true")
+                    rules.Add("fromBefore");
                 if (document.Setting("TabOverMargin") == "true")
                     rules.Add("tabsPast");
                 else if (document.Setting("TabOverSpacing") == "true")

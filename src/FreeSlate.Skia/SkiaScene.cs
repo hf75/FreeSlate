@@ -978,6 +978,9 @@ public static partial class SkiaScene
         {
             var font = text.Font;
             var glyphs = font.GlyphsWithFeatures(text.Text, text.Features, text.RightToLeft, text.Language);
+            // Signs that only say where lines may end are no glyphs: fonts show them as an empty space, which readers of a PDF would take for one.
+            if (text.Text.AsSpan().ContainsAny('\u200B', '\u2060', '\uFEFF'))
+                glyphs = Array.FindAll(glyphs, g => g.Advance != 0 || text.Text[Math.Min(g.Cluster, text.Text.Length - 1)] is not ('\u200B' or '\u2060' or '\uFEFF'));
             if (glyphs.Length == 0)
                 return;
             // The glyphs' places before the run's scale (w:w) applies about its start: the positions hold the scale

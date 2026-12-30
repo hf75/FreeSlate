@@ -589,10 +589,18 @@ sealed partial class OdtWriter
                     var level = first.Length == 1 && first[0] is >= '1' and <= '9' ? first[0] - '0'
                         : styles.IdByName(first, "paragraph") is { } id && styles.Find(id)?.Name is { } name && name.StartsWith("heading ", StringComparison.OrdinalIgnoreCase) && OdfUnits.Whole(name[8..]) is >= 1 and <= 9 and var heading ? heading : 0;
                     var numbered = field.Has("\\n") || field.Has("\\r") || field.Has("\\w") || field.Has("\\s");
-                    if (level > 0)
+                    if (level > 0 && !field.Has("\\l") && !field.Has("\\t"))
                         return new XElement(Text("chapter"), new XAttribute(Text("display"), numbered ? "number" : "name"), new XAttribute(Text("outline-level"), level), shown);
-                    return numbered || styles.IdByName(first, "paragraph") is not { } other || !writer.paragraphs.TryGetValue(other, out var named) ? null
-                        : new XElement(Loext("style-ref"), new XAttribute(Loext("style-name"), named.Name), new XAttribute(Text("reference-format"), "text"), shown);
+                    // What the standard's field of chapters cannot say: LibreOffice's own, which calls the style by the name people see.
+                    if (field.Has("\\s") || field.Has("\\p"))
+                        return null;
+                    var styleName = level > 0 ? "heading " + level.ToString(CultureInfo.InvariantCulture) : first;
+                    var nearest = styles.IdByName(styleName, "paragraph") is { } ofLines && writer.paragraphs.TryGetValue(ofLines, out var named) ? named.Name
+                        : styles.IdByName(styleName, "character") is { } ofLetters && writer.letters.TryGetValue(ofLetters, out var marked) ? marked.Name : null;
+                    return nearest == null ? null : new XElement(Loext("style-ref"),
+                        new XAttribute(Text("reference-format"), field.Has("\\w") ? "number-all-superior" : field.Has("\\r") ? "number" : field.Has("\\n") ? "number-no-superior" : "text"),
+                        new XAttribute(Text("ref-name"), OdfStyles.Decode(nearest)), field.Has("\\l") ? new XAttribute(Loext("reference-from-bottom"), "true") : null,
+                        numbered && field.Has("\\t") ? new XAttribute(Loext("reference-hide-non-numerical"), "true") : null, shown);
                 case "SEQ" when first != null && !field.Has("\\h"):
                     writer.sequences.Add(first);
                     var formula = field.Switch("\\r") is { } reset && OdfUnits.Whole(reset) is { } from ? from.ToString(CultureInfo.InvariantCulture) : field.Has("\\c") ? first : first + "+1";

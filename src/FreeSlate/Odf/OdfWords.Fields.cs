@@ -211,7 +211,7 @@ sealed partial class OdfWords
                         Chapter(element, tone);
                         return;
                     case "style-ref":
-                        code = words.paragraphs.TryGetValue((string?)element.Attribute(OdfNs.Loext + "style-name") ?? Said("style-name") ?? "", out var searched) ? "STYLEREF " + Quoted(searched.Name) : null;
+                        code = StyleReference(element);
                         break;
                     case "sequence":
                         Sequence(element, tone, Show);
@@ -452,18 +452,47 @@ sealed partial class OdfWords
                 var format = (string?)element.Attribute(Text("reference-format"));
                 var mark = kind switch { "sequence-ref" => (format is "category-and-value" ? "all:" : "seq:") + name, "reference-ref" => "ref:" + name, "note-ref" => "note:" + name, _ => name };
                 var known = words.MarkName(mark);
+                // Whatever it asks for, one that has nothing to refer to says so (measured with LibreOffice: every kind and format).
+                if (!words.byOffice && !words.document.Ours && !words.Marked.Contains(mark))
+                    return "REF " + known + " \\h";
                 return format switch
                 {
-                    "page" => "PAGEREF " + known + " \\h",
                     "direction" => (kind == "note-ref" ? "NOTEREF " : "REF ") + known + " \\p \\h",
-                    "text" or "value" or null when kind == "note-ref" => "NOTEREF " + known + " \\h",
-                    "text" or null when kind != "sequence-ref" => "REF " + known + " \\h",
-                    "value" or "category-and-value" when kind == "sequence-ref" => "REF " + known + " \\h",
                     "number" => "REF " + known + " \\r \\h",
                     "number-no-superior" => "REF " + known + " \\n \\h",
                     "number-all-superior" => "REF " + known + " \\w \\h",
+                    "chapter" => null,
+                    "value" or "category-and-value" when kind == "sequence-ref" => "REF " + known + " \\h",
+                    "text" or "caption" when kind == "sequence-ref" => null,
+                    "text" => (kind == "note-ref" ? "NOTEREF " : "REF ") + known + " \\h",
+                    // The page is what they show that say nothing or what there is not for their kind.
+                    _ => "PAGEREF " + known + " \\h",
+                };
+            }
+
+            /// <summary>A reference to the nearest paragraph or letters of a style, which it calls by the name people see.</summary>
+            string? StyleReference(XElement element)
+            {
+                var switches = (string?)element.Attribute(Text("reference-format")) switch
+                {
+                    "text" => "",
+                    "number" => " \\r",
+                    "number-no-superior" => " \\n",
+                    "number-all-superior" => " \\w",
                     _ => null,
                 };
+                var shown = (string?)element.Attribute(Text("ref-name"));
+                // LibreOffice calls its own headings as its surface does: files saved with a German one say so.
+                if (shown is { Length: 13 } && shown.StartsWith("Überschrift ", StringComparison.Ordinal))
+                    shown = "Heading " + shown[^1];
+                // Older files of ours name it as the file does.
+                var own = (string?)element.Attribute(OdfNs.Loext + "style-name");
+                var named = words.paragraphs.Values.Concat(words.letters.Values).FirstOrDefault(s => s.Source is { } source && (shown != null ? source.Display == shown : source.Name == own));
+                if (switches == null || named == null && (shown == null || words.document.Ours))
+                    return null;
+                return "STYLEREF " + (named == null ? Quoted(shown!) : CodeOf(named.Name)) + switches
+                    + ((string?)element.Attribute(OdfNs.Loext + "reference-from-bottom") == "true" ? " \\l" : "")
+                    + ((string?)element.Attribute(OdfNs.Loext + "reference-hide-non-numerical") == "true" ? " \\t" : "");
             }
 
             /// <summary>An entry of an index, which nobody sees in the text.</summary>
@@ -657,12 +686,25 @@ sealed partial class OdfWords
             .Select(g => (Level: g.Key, Name: g.Select(h => styles.Chain(styles.Find("paragraph", (string?)h.Attribute(Text("style-name")))).FirstOrDefault(s => !s.Automatic) is { } common
                 && paragraphs.TryGetValue(common.Name, out var named) ? named.Name : null).Where(n => n != null).GroupBy(n => n).OrderByDescending(n => n.Count()).FirstOrDefault()?.Key))
             .Where(h => h.Name != null).Select(h => (h.Level, Name: h.Name!)).OrderBy(h => h.Level)];
-        return headings.LastOrDefault(h => h.Level <= level).Name is not { } name ? null
-            : name.StartsWith("heading ", StringComparison.OrdinalIgnoreCase) && OdfUnits.Whole(name[8..]) is >= 1 and <= 9 ? name[8..] : Quoted(name);
+        return headings.LastOrDefault(h => h.Level <= level).Name is { } name ? CodeOf(name) : null;
     }
+
+    /// <summary>How Word's fields call a style: Word's own headings by their level, which every language has, others by their name.</summary>
+    static string CodeOf(string name) => name.StartsWith("heading ", StringComparison.OrdinalIgnoreCase) && OdfUnits.Whole(name[8..]) is >= 1 and <= 9 ? name[8..] : Quoted(name);
 
     List<(int Level, string Name)>? headings;
 
     /// <summary>The marks references ask for beyond those the text has.</summary>
     readonly HashSet<string> asked = new(StringComparer.Ordinal);
+
+    /// <summary>What references can mean in the file: its marks, bookmarks, numbered captions and notes, called as in Reference.</summary>
+    HashSet<string> Marked => marked ??= [.. document.Roots.SelectMany(r => r.Descendants()).SelectMany(e => e.Name.Namespace != OdfNs.Text ? [] : e.Name.LocalName switch
+    {
+        "reference-mark" or "reference-mark-start" => ["ref:" + (string?)e.Attribute(Text("name"))],
+        "bookmark" or "bookmark-start" => [(string?)e.Attribute(Text("name")) ?? ""],
+        "sequence" when (string?)e.Attribute(Text("ref-name")) is { } name => new[] { "seq:" + name, "all:" + name },
+        "note" => ["note:" + (string?)e.Attribute(Text("id"))],
+        _ => [],
+    })];
+    HashSet<string>? marked;
 }
