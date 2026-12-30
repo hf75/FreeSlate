@@ -181,20 +181,25 @@ sealed partial class OdtWriter
         return name;
     }
 
+    /// <summary>The names people see of the styles of letters.</summary>
+    readonly HashSet<string> usedByLetters = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>A name as people see it that no other style has.</summary>
+    static string Sole(string name, HashSet<string> used)
+    {
+        // A name is one word of XML: what is not a letter in one stands coded in it.
+        name = new string([.. name.Where(c => c >= ' ' && !char.IsSurrogate(c))]).Trim();
+        if (name.Length == 0)
+            name = "Style";
+        var result = name;
+        for (var i = 2; !used.Add(result); i++)
+            result = name + " " + i.ToString(CultureInfo.InvariantCulture);
+        return result;
+    }
+
     void AddStyles()
     {
-        var (used, usedByLetters) = (new HashSet<string>(StringComparer.OrdinalIgnoreCase), new HashSet<string>(StringComparer.OrdinalIgnoreCase));
-        static string Sole(string name, HashSet<string> used)
-        {
-            // A name is one word of XML: what is not a letter in one stands coded in it.
-            name = new string([.. name.Where(c => c >= ' ' && !char.IsSurrogate(c))]).Trim();
-            if (name.Length == 0)
-                name = "Style";
-            var result = name;
-            for (var i = 2; !used.Add(result); i++)
-                result = name + " " + i.ToString(CultureInfo.InvariantCulture);
-            return result;
-        }
+        var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         XElement Defined(string family, string shown, string name, params XObject?[] said) => new(Style("style"), new XAttribute(Style("name"), name), name != shown ? new XAttribute(Style("display-name"), shown) : null,
             new XAttribute(Style("family"), family), said);
 

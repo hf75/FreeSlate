@@ -307,6 +307,9 @@ sealed partial class OdtWriter
             }
             // That its end is hidden says nothing of its letters.
             var mark = MarkOf(p, styleId).Said.Where(part => part != "hidden").With(named.Letters.Where(part => part == "hidden"));
+            // Word leaves the end's shading out of the paragraph's label, LibreOffice does not: there a word of our own tells it.
+            if (listed != null && !writer.context.Profile.OpenDocument && mark.Said("ground", W + "highlight") == null && mark.Said("ground", Fo("background-color"))?.Value is { } shade and not "transparent")
+                mark = Without(mark, "ground", new XAttribute(Fo("background-color"), "transparent"), new XAttribute(W + "shading", shade));
             return new Look(format, named, styleId, said, below, mark, listed);
         }
 
@@ -388,6 +391,7 @@ sealed partial class OdtWriter
                 Dropped(letter, line);
             foreach (var (part, hidden) in parts)
             {
+                line.StyleId = part == formed ? look.StyleId : styles.ParagraphStyleOf(Direct(part).Style);
                 if (Equation(part, line))
                     continue;
                 Inlines(part.Elements().Where(e => e.Name != W + "pPr"), line);
@@ -442,6 +446,17 @@ sealed partial class OdtWriter
                 said = Without(said, "align", new XAttribute(Fo("text-align"), side));
             line.Paragraph.SetAttributeValue(Text("style-name"), null);
             var pieces = line.Pieces;
+            // Of paragraphs that run on in one because their ends are hidden each has a number, though only the first that shows anything shows it.
+            var counted = parts.Where(p => p.Hidden || p.Paragraph == last).Select(p => p.Paragraph).ToList();
+            void Counted(XElement other)
+            {
+                var direct = Direct(other);
+                var format = styles.Paragraph(direct.Style, direct, table: tableParagraph);
+                if ((other != last || numbers) && writer.LevelOf(format, null) is { } deep)
+                    count.Word.Values(format.NumberingId!, deep);
+            }
+            foreach (var other in counted.TakeWhile(p => p != formed))
+                Counted(other);
             if (writer.marking)
                 OdfMarks.Tell(pieces[0].Piece, [.. dropped is var (first, _) ? new[] { first } : [], .. parts.Select(p => p.Paragraph)]);
             for (var i = 0; i < pieces.Count; i++)
@@ -460,11 +475,13 @@ sealed partial class OdtWriter
                 if (i + 1 < pieces.Count)
                     now = Without(now, "below", new XAttribute(Fo("margin-bottom"), "0pt"));
                 var name = Styled(look, now, i == 0 ? [.. own] : []);
-                piece.ReplaceAttributes(new XAttribute(Text("style-name"), name), piece.Attributes());
+                piece.ReplaceAttributes(new XAttribute(Text("style-name"), name), i == 0 && Marker(look, formed, piece) is { } marker ? new XAttribute(Loext("marker-style-name"), marker) : null, piece.Attributes());
                 if (i > 0 && level != null)
                     piece.SetAttributeValue(Text("is-list-header"), "true");
                 Place(piece, look.Listed, labelled: i == 0);
             }
+            foreach (var other in counted.SkipWhile(p => p != formed).Skip(1))
+                Counted(other);
             // What was taken from it looks like it.
             foreach (var gone in plain)
                 gone.SetAttributeValue(Text("style-name"), (string?)pieces[0].Piece.Attribute(Text("style-name")));
@@ -474,6 +491,47 @@ sealed partial class OdtWriter
             CloseIndex(last);
             Leaving(last);
         }
+
+        /// <summary>
+        /// The style of the letters of a paragraph's label, where it is needed. LibreOffice sets a label in the letters the paragraph itself has, and in those of a span
+        /// that covers all of its text; Word goes by the paragraph's end alone, of which the label takes neither shading nor small capitals. A bullet is bold or slanted in
+        /// LibreOffice by this style only (measured with its version 26.8, whose setting ApplyParagraphMarkFormatToNumbering this asks for).
+        /// </summary>
+        string? Marker(Look look, XElement formed, XElement piece)
+        {
+            if (look.Listed is not var (num, at) || writer.context.Numbering.Find(num)!.Levels[at] is not { } level)
+                return null;
+            // In texts of OpenDocument a label may have letters of its own.
+            var own = writer.context.Profile.OpenDocument;
+            var end = formed.Child("pPr")?.Element(Wml.Own + "label")?.Child("rPr") is { } letters ? writer.LooksOf(look.StyleId, letters, tableRun).Said : look.Mark;
+            var wanted = end;
+            if (!own && end.Said("small caps", Fo("font-variant"))?.Value != "normal")
+                wanted = Without(wanted, "small caps", new XAttribute(Fo("font-variant"), "normal"));
+            var covering = Covering(piece);
+            // The tab behind the label is struck through where the text after it is: LibreOffice goes by the label alone.
+            if (level.Suffix != "nothing" && end.Said("strike", Style("text-line-through-type")) is { Value: not "none" } struck && Opening(piece) is { } opening && opening.Says("strike") && !opening.Alike(end, "strike"))
+                wanted = Without(wanted, "strike", new XAttribute(Style("text-line-through-style"), "solid"), new XAttribute(struck), new XAttribute(Style("text-line-through-mode"), "skip-white-space"));
+            if (writer.RaiseOf(level) is { } raise)
+                wanted = Without(wanted, "position", new XAttribute(raise));
+            bool Has(string part, string kind, string property, string value) => part.StartsWith(kind, StringComparison.Ordinal)
+                && wanted.Said(part, part.Length == kind.Length ? Fo(property) : Style(property + part[kind.Length..]))?.Value == value;
+            bool Needed(string part) => covering?.Says(part) == true || !wanted.Alike(look.Mark, part)
+                || level.Format == "bullet" && (Has(part, "weight", "font-weight", "bold") || Has(part, "slant", "font-style", "italic"));
+            return wanted.Where(part => part is not ("underline" or "hint" or "hyphens" or "combine") && !part.StartsWith("language", StringComparison.Ordinal) && Needed(part)).Element(Style("text-properties")) is { } said
+                ? writer.output.Styles.Style("text", said) : null;
+        }
+
+        /// <summary>What the spans that cover all of a paragraph's text say; null where none does.</summary>
+        OdfSaid? Covering(XElement paragraph) => paragraph.Nodes().Where(n => n is not XElement e || !Marks(e)).Take(2).ToList() is [XElement span] ? Spoken(span) : null;
+
+        /// <summary>What the span says a paragraph's text begins with; null where it begins without one.</summary>
+        OdfSaid? Opening(XElement paragraph) => paragraph.Nodes().FirstOrDefault(n => n is not XElement e || !Marks(e)) is XElement span ? Spoken(span) : null;
+
+        OdfSaid? Spoken(XElement span) => span.Name == Text("span") ? writer.spoken.GetValueOrDefault(((string?)span.Attribute(Text("style-name")) ?? "", writer.output.OnMaster)) : null;
+
+        /// <summary>Whether an element only marks a place in the text.</summary>
+        static bool Marks(XElement e) => e.Name.Namespace == OdfNs.Text && (e.Name.LocalName is "bookmark" or "change-start" or "change-end" || e.Name.LocalName.EndsWith("mark-start", StringComparison.Ordinal)
+            || e.Name.LocalName.EndsWith("mark-end", StringComparison.Ordinal));
 
         static OdfSaid Without(OdfSaid said, string part, params XObject?[] instead)
         {

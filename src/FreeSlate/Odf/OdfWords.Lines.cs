@@ -443,13 +443,15 @@ sealed partial class OdfWords
             public (Tone End, Tone Label) EndOf(XElement paragraph, Tone tone)
             {
                 var (own, marker) = (words.document.Ours, (string?)paragraph.Attribute(OdfNs.Loext + "marker-style-name"));
-                var end = own ? marker != null ? Spanned(tone, marker) : tone : Covered(paragraph, tone);
+                // In our own files the paragraph says all of its end, and the marker only what other programs would show otherwise.
+                var end = !own ? Covered(paragraph, tone) : tone.Look[W + "shading"] is not { } shade ? tone
+                    : tone with { Look = tone.Look.With(new XElement(Style("text-properties"), new XAttribute(Fo("background-color"), shade))), Key = tone.Key + "|shaded" };
                 var said = !own && marker != null ? Spanned(tone, marker) : end;
                 // A hidden end joins the paragraph with the next one.
                 if (said.Look[Text("display")] == "none")
                     end = said;
                 var label = !own && marker != null && words.document.Setting("ApplyParagraphMarkFormatToNumbering") == "true" ? said : end;
-                if (own && marker != null || paragraph.Descendants(Text("span")).LastOrDefault() is not { } last || !string.IsNullOrWhiteSpace(paragraph.Value)
+                if (paragraph.Descendants(Text("span")).LastOrDefault() is not { } last || !string.IsNullOrWhiteSpace(paragraph.Value)
                     || paragraph.Descendants().Any(e => e.Name != Text("span") && e.Name != Text("a") && !Marks(e) && e.Name != Text("soft-page-break")))
                     return (end, label);
                 // The empty line goes by the innermost of them alone.

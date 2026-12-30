@@ -11,6 +11,9 @@ sealed partial class OdtWriter
 {
     readonly Dictionary<(OdfSaid Ground, OdfSaid Said, string? Style, bool Master), string?> spans = [];
 
+    /// <summary>What the styles of spans that have no name of their own say, with the named ones they stand on.</summary>
+    readonly Dictionary<(string Name, bool Master), OdfSaid> spoken = [];
+
     sealed partial class Flow
     {
         /// <summary>A paragraph while its lines are written.</summary>
@@ -34,13 +37,15 @@ sealed partial class OdtWriter
 
             public Line(Flow flow, Look look, Func<XElement> begun, bool quiet = false)
             {
-                (this.flow, this.begun, Look, Ground, Quiet) = (flow, begun, look, look.Mark, quiet);
+                (this.flow, this.begun, Look, StyleId, Ground, Quiet) = (flow, begun, look, look.StyleId, look.Mark, quiet);
                 holder = begun();
                 Pieces.Add((holder, null));
             }
 
             public Look Look { get; }
-            public string? StyleId => Look.StyleId;
+
+            /// <summary>The style of paragraphs whose letters the text has: of several that run on in one each part has its own.</summary>
+            public string? StyleId { get; set; }
 
             /// <summary>The letters what follows is said against: those of the paragraph's end, and of a link.</summary>
             public OdfSaid Ground { get; private set; }
@@ -80,13 +85,19 @@ sealed partial class OdtWriter
                 string? result;
                 if (character != null && writer.letters.TryGetValue(character, out var named))
                 {
-                    var less = said.Less(Ground.With(named.Said)).Element(Style("text-properties"));
+                    var apart = said.Less(Ground.With(named.Said));
+                    var less = apart.Element(Style("text-properties"));
                     result = less == null ? named.Name : writer.output.Styles.Style("text", new XAttribute(Style("parent-style-name"), named.Name), less);
+                    if (less != null)
+                        writer.spoken[(result, writer.output.OnMaster)] = named.Said.With(apart);
                 }
                 else
                 {
-                    var less = said.Where(part => part != "hyphens").Less(Ground).Element(Style("text-properties"));
+                    var apart = said.Where(part => part != "hyphens").Less(Ground);
+                    var less = apart.Element(Style("text-properties"));
                     result = less == null ? null : writer.output.Styles.Style("text", less);
+                    if (result != null)
+                        writer.spoken[(result, writer.output.OnMaster)] = apart;
                 }
                 return writer.spans[key] = result;
             }

@@ -90,6 +90,7 @@ sealed partial class OdtWriter
         var letters = new RunFormat();
         letters.Apply(level.RunProperties);
         var looks = LevelLetters(letters);
+        var named = looks != null ? LabelStyle(looks, level.Suffix != "nothing") : null;
         if (level.PictureBullet is { } picture && context.Numbering.PictureBullet(picture) is { } drawn && PictureOf(drawn, context.Numbering.Part) is { } bytes)
         {
             // Word sets the picture as high as the label's letters, less two points.
@@ -103,7 +104,8 @@ sealed partial class OdtWriter
         if (level.Format == "bullet")
         {
             var sign = level.Text is { Length: > 0 } text ? text : "\u200B";
-            return new XElement(Text("list-level-style-bullet"), at, new XAttribute(Text("bullet-char"), sign), properties, looks);
+            // The font of a bullet, and nothing else, LibreOffice reads from the level itself.
+            return new XElement(Text("list-level-style-bullet"), at, named, new XAttribute(Text("bullet-char"), sign), properties, looks);
         }
         var shown = level.Text ?? "";
         var counts = level.Format != "none";
@@ -115,15 +117,67 @@ sealed partial class OdtWriter
         var plain = places.Count > 0 && places[^1] == index && places.Zip(places.Skip(1)).All(p => p.Second == p.First + 1) && Places().Replace(shown[before.Length..^after.Length], "%").Replace("%.%", "%%", StringComparison.Ordinal)
             .Replace("%.%", "%%", StringComparison.Ordinal).Trim('%').Length == 0;
         var format = counts && places.Contains(index) ? FormatOf(level.Legal && level.Format != "decimalZero" ? "decimal" : level.Format) : "";
-        return new XElement(Text("list-level-style-number"), at, places.Count > 0 ? new XAttribute(Loext("num-list-format"), Places().Replace(shown, "%$1%")) : null,
+        return new XElement(Text("list-level-style-number"), at, named, places.Count > 0 ? new XAttribute(Loext("num-list-format"), Places().Replace(shown, "%$1%")) : null,
             before.Length > 0 ? new XAttribute(Style("num-prefix"), before) : null, after.Length > 0 ? new XAttribute(Style("num-suffix"), after) : null, new XAttribute(Style("num-format"), format),
             format.Length > 0 ? Synchronous(level.Format) : null, level.Start > 0 || counts ? new XAttribute(Text("start-value"), Math.Max(0, level.Start)) : null,
-            plain && places.Count > 1 ? new XAttribute(Text("display-levels"), places.Count) : null, level.Legal ? new XAttribute(Loext("is-legal"), "true") : null, properties, looks);
+            plain && places.Count > 1 ? new XAttribute(Text("display-levels"), places.Count) : null, level.Legal ? new XAttribute(Loext("is-legal"), "true") : null, properties);
+    }
+
+    /// <summary>The styles of labels by what they say.</summary>
+    readonly Dictionary<string, string> labelStyles = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The style a level names for the letters of its labels: LibreOffice and Word go by a common one, not by what stands in the level itself. It belongs to
+    /// the level and is none of the document's.
+    /// </summary>
+    /// <param name="parted">Whether a tab or blank follows the label. LibreOffice draws the lines of the label on under it, Word does not.</param>
+    XAttribute LabelStyle(XElement looks, bool parted)
+    {
+        looks = new XElement(looks);
+        if (looks.Attribute(Style("text-position")) is { } raise && Raises(raise))
+        {
+            looks.SetAttributeValue(W + "position", raise.Value);
+            raise.Remove();
+        }
+        if (parted && (string?)looks.Attribute(Style("text-underline-style")) is not (null or "none"))
+            looks.SetAttributeValue(Style("text-underline-mode"), "skip-white-space");
+        if (parted && (string?)looks.Attribute(Style("text-line-through-type")) is not (null or "none"))
+            looks.SetAttributeValue(Style("text-line-through-mode"), "skip-white-space");
+        var said = looks.ToString(SaveOptions.DisableFormatting);
+        if (!labelStyles.TryGetValue(said, out var name))
+        {
+            var shown = Sole("ListLabel " + (labelStyles.Count + 1).ToString(CultureInfo.InvariantCulture), usedByLetters);
+            labelStyles[said] = name = OdfStyles.Encode(shown);
+            output.Common.Add(new XElement(Style("style"), new XAttribute(Style("name"), name), new XAttribute(Style("display-name"), shown), new XAttribute(Style("family"), "text"),
+                new XAttribute(Wml.Own + "sign", "label"), marking ? new XAttribute(OdfMarks.Called, "label:" + said) : null, looks));
+        }
+        return new XAttribute(Text("style-name"), name);
+    }
+
+    /// <summary>
+    /// Whether letters stand higher or lower than the line by a share of their size. Where the style of a level says so Word raises all text of the document
+    /// (measured with its version of 2026), so that only a word of our own tells it there, and for LibreOffice every paragraph's own style of its label.
+    /// </summary>
+    static bool Raises(XAttribute position) => position.Value.Split(' ')[0] is not ("super" or "sub" or "0%");
+
+    readonly Dictionary<NumberingLevel, XAttribute?> raises = [];
+
+    /// <summary>How far a level raises its labels; null where it does not.</summary>
+    XAttribute? RaiseOf(NumberingLevel level)
+    {
+        if (raises.TryGetValue(level, out var known))
+            return known;
+        var letters = new RunFormat();
+        letters.Apply(level.RunProperties);
+        return raises[level] = letters.Position is null or 0 || LevelLetters(letters)?.Attribute(Style("text-position")) is not { } position || !Raises(position) ? null : position;
     }
 
     /// <summary>What a level says of its labels' letters, whatever paragraph they stand in.</summary>
     XElement? LevelLetters(RunFormat level)
     {
+        // Word has no small capitals in labels.
+        if (!context.Profile.OpenDocument)
+            level.SmallCaps = null;
         OdfSaid On(RunFormat ground)
         {
             var format = ground.Clone();
@@ -131,7 +185,9 @@ sealed partial class OdtWriter
             return Letters(format);
         }
         var (odd, strange, plain, upon) = (Letters(Odd), On(Odd), Letters(styles.DefaultRun), On(styles.DefaultRun));
-        return upon.Where(part => !strange.Alike(odd, part) || !upon.Alike(plain, part)).Element(Style("text-properties"));
+        // What it switches off shows over letters that have it.
+        var (loud, still) = (Letters(Loud), On(Loud));
+        return upon.Where(part => !strange.Alike(odd, part) || !upon.Alike(plain, part) || !still.Alike(loud, part)).Element(Style("text-properties"));
     }
 
     /// <summary>

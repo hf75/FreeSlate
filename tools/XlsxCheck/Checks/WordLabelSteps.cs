@@ -11,7 +11,7 @@ namespace XlsxCheck.Checks;
 /// The labels of lists in Word's own files, the tabs behind them and in struck text, and the signs of emphasis (measured with Word 365,
 /// in the compatibility modes 12 and 15). The markup is made by hand.
 /// </summary>
-public sealed class WordLabelSteps : SmallSteps
+public sealed partial class WordLabelSteps : SmallSteps
 {
     public override string Name => "wordlabels";
 
@@ -57,10 +57,13 @@ public sealed class WordLabelSteps : SmallSteps
 
     static IEnumerable<T> All<T>(IEnumerable<SceneItem> items) where T : SceneItem => items.SelectMany(i => i is IHoldsItems holder ? All<T>(holder.Items) : i is T one ? [one] : []);
 
+    /// <summary>Whether what is drawn went through a file of OpenDocument before.</summary>
+    static bool copied;
+
     static List<SceneItem> Items(string folder, string body)
     {
-        var path = Path.Combine(folder, "labels.docx");
-        File.WriteAllBytes(path, Document(body));
+        var path = Path.Combine(folder, copied ? "labels.odt" : "labels.docx");
+        File.WriteAllBytes(path, copied ? Copy(Document(body)) : Document(body));
         return [.. DocxConverter.ToScenes(path, culture: CultureInfo.GetCultureInfo("de-DE"))[0].Items];
     }
 
@@ -99,6 +102,19 @@ public sealed class WordLabelSteps : SmallSteps
 
     public override void Run(string folder)
     {
+        foreach (var by in new[] { false, true })
+        {
+            copied = by;
+            Drawn(folder);
+        }
+        copied = false;
+        Copies(folder);
+    }
+
+    /// <summary>What is drawn: of a file of Word, and of what our own OpenDocument file made of it.</summary>
+    void Drawn(string folder)
+    {
+        void Is(string what, string wanted, string got) => base.Is(copied ? what + ", in a copy as OpenDocument" : what, wanted, got);
         Is("A line under the end of a paragraph is none under its label, only the level's own, which leaves out the tab", "n1. end|n2. both(u)|n1.(u) level|n2.(u) both(u)",
             Lines(folder, Paragraph(1, Under, Run("end")), Paragraph(1, Under, Run("both", Under)), Paragraph(2, "", Run("level")), Paragraph(2, Under, Run("both", Under))));
         Is("The tab behind a label struck through is so where the text behind it is", "n1.(s) end|n2.(s) (s) both(s)|n3. letters(s)|n4.(d) other(s)|n5.(d) (d) both(d)|n1.(s) (s) level(s)|n2.(s) plain",
@@ -109,7 +125,7 @@ public sealed class WordLabelSteps : SmallSteps
         Is("The same goes for a space behind the label", "n1.(s) (s) level(s)|n2.(s) plain", Lines(folder, Paragraph(4, "", Run("level", Struck + "<w:sz w:val=\"40\"/>")), Paragraph(4, "", Run("plain"))));
         Is("Labels have no small capitals, but capitals", "n1. end|n1. level|N2. capitals", Lines(folder, Paragraph(1, "<w:smallCaps/>", Run("end")), Paragraph(6, "", Run("level")), Paragraph(1, "<w:caps/>", Run("capitals"))));
         Is("The label of a paragraph whose end is hidden shows, and those of the ones joined with it count", "n1.! onetwo|n3. three|n4. four",
-            Lines(folder, Paragraph(1, Hidden + Red, Run("one ")), Paragraph(1, "", Run("two")), Paragraph(1, "", Run("three")), Paragraph(1, "", Run("four"))));
+            Lines(folder, Paragraph(1, Hidden + Red, Run("one")), Paragraph(1, "", Run("two")), Paragraph(1, "", Run("three")), Paragraph(1, "", Run("four"))));
         Is("A label its level hides keeps its place", "hidden 72", string.Join(' ', All<TextItem>(Items(folder, Paragraph(5, "", Run("hidden")))).Select(t => FormattableString.Invariant($"{t.Text} {t.X:0}"))));
         Is("Tabs struck through", "both(s) (s) both(s)|both(s) both(s)|none (s) none|none (s) none|end(s) (s)", Lines(folder, Paragraph(0, "", Run("both", Struck), Run(Tab, Struck), Run("both", Struck)),
             Paragraph(0, "", Run("both", Struck), Run(Tab), Run("both", Struck)), Paragraph(0, "", Run("none"), Run(Tab, Struck), Run("none")), Paragraph(0, "", Run("none"), Run(Tab, Struck), Run(Tab, Struck), Run("none")),

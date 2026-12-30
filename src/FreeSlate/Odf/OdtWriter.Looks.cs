@@ -75,7 +75,9 @@ sealed partial class OdtWriter
         else
             said.Say("border", new XAttribute(Loext("border"), "none"));
         var ground = WordFonts.Highlight(format.Highlight) ?? Shading.Color(format.ShadingPattern, format.ShadingColor, format.ShadingFill);
-        said.Say("ground", new XAttribute(Fo("background-color"), format.ShadingPattern == null && format.Highlight == null || ground == null ? "transparent" : Hex(ground.Value)));
+        // A highlighter's color is Word's own word, which goes with the letters where shading does not: before a paragraph to its label.
+        said.Say("ground", new XAttribute(Fo("background-color"), format.ShadingPattern == null && format.Highlight == null || ground == null ? "transparent" : Hex(ground.Value)),
+            WordFonts.Highlight(format.Highlight) != null ? new XAttribute(W + "highlight", format.Highlight!) : null);
         said.Say("emphasis", new XAttribute(Style("text-emphasize"), format.Emphasis switch { "dot" => "dot above", "comma" => "accent above", "circle" => "circle above", "underDot" => "dot below", _ => "none" }));
         var (opens, closes) = format.CombineBrackets switch { "round" => ("(", ")"), "square" => ("[", "]"), "angle" => ("<", ">"), "curly" => ("{", "}"), _ => ("", "") };
         said.Say("combine", format.CombineLines == true
@@ -188,6 +190,12 @@ sealed partial class OdtWriter
         Ascii = "\u2042a", HAnsi = "\u2042a", EastAsia = "\u2042e", ComplexScript = "\u2042c", Size = 1111, SizeComplex = 1112, Color = "010203", Underline = "wavyDouble", UnderlineColor = "030201", VerticalAlign = "baseline",
         Position = 1113, Spacing = 111, Kern = 1114, Scale = 599, Language = "qaa", LanguageEastAsia = "qab", LanguageBidi = "qac", ShadingPattern = "clear", ShadingFill = "010204", Emphasis = "underDot",
         CombineLines = true, CombineBrackets = "curly", Border = new BorderLine("single", 9, RgbColor.Black, 9), DoubleStrike = false,
+    };
+
+    /// <summary>Letters with all that can be switched on and off.</summary>
+    static readonly RunFormat Loud = new()
+    {
+        Bold = true, BoldComplex = true, Italic = true, ItalicComplex = true, Caps = true, Strike = true, Outline = true, Shadow = true, Emboss = true, Vanish = true, Highlight = "yellow",
     };
 
     // Lines.

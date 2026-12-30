@@ -179,6 +179,9 @@ sealed partial class OdfWords
         var look = OdfLook.Empty.With(new XElement(Style("text-properties"), new XAttribute(Fo("font-size"), sizes), new XAttribute(Style("font-size-asian"), sizes), new XAttribute(Style("font-size-complex"), sizes)));
         var named = styles.Find("text", (string?)element.Attribute(Text("style-name")));
         look = styles.Over(look, named, "text", withParents: true).With(element.Element(Style("text-properties")));
+        // How far our own files raise a label stands beside its style.
+        if (document.Ours && look[W + "position"] is { } raised)
+            look = look.With(new XElement(Style("text-properties"), new XAttribute(Style("text-position"), raised)));
         var sized = styles.Chain(named).Select(s => s.Element).Append(element).Any(e => e.Element(Style("text-properties")) is { } said && (said.Attribute(Fo("font-size")) ?? said.Attribute(Style("font-size-asian"))) != null);
         var scale = 1.0;
         string? family = null, picture = null;
@@ -244,6 +247,9 @@ sealed partial class OdfWords
         result.Add(lines);
 
         var letters = Letters(look, partial: true);
+        // Our own files leave the tab behind a label without the label's line.
+        if (document.Ours && letters.Element(W + "u") is { } lined && (string?)lined.Attribute(W + "val") == "words")
+            lined.SetAttributeValue(W + "val", "single");
         if (!sized && scale == 1)
         {
             letters.Element(W + "sz")?.Remove();

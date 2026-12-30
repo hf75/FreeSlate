@@ -79,10 +79,15 @@ sealed partial class OdfMerge
             return name switch { "style-name" => (Look, "presentation"), "presentation-page-layout-name" => (Slide, ""), _ => null };
         if (attribute == Calcext("apply-style-name") || attribute == Calcext("style") && on == "date-is")
             return (Look, "table-cell");
+        if (attribute == OdfNs.Loext + "marker-style-name")
+            return (Look, "text");
         return attribute == OdfNs.XLink + "href" ? (Linked, "") : attribute == OdfNs.Chart + "style-name" ? (Look, "chart") : null;
     }
 
     static readonly HashSet<string> Paints = ["gradient", "hatch", "fill-image", "marker", "opacity", "stroke-dash"];
+
+    /// <summary>What tells that a common style is for the signs of notes or the labels of a list, and no style of the document.</summary>
+    static readonly XName Sign = Docx.Wml.Own + "sign";
 
     /// <summary>Whether an attribute only says what a thing is called or where it stands among others; so do the notes of our own but one: that a rule of a conditional format does not stop the others.</summary>
     static bool Passed(XElement e, XName attribute) => attribute.Namespace == Docx.Wml.Own && attribute.LocalName != "stop" || attribute.Namespace == XNamespace.Xmlns || attribute == OdfNs.Xml + "id" || attribute == Text("id") || attribute == Draw("id")
@@ -566,6 +571,10 @@ sealed partial class OdfMerge
                 var called = (string?)style.Element.Attribute(OdfMarks.Called);
                 if (called is { Length: > 0 } && original.Looks.Find(family, called, master) != null || applied.TryGetValue(name, out called))
                     return names[key] = called;
+                // A style that only is a sign, such as one of a list's labels, may be there already.
+                if (ours && style.Element.Attribute(Sign) is { } sign && original.Styles.Element(Office("styles"))?.Elements(style.Element.Name)
+                        .FirstOrDefault(s => (string?)s.Attribute(Sign) == sign.Value && Canon(s, original, master: true) == Canon(style.Element, after, master: true)) is { } alike)
+                    return names[key] = (string)alike.Attribute(Style("name"))!;
                 return Common(style.Element, style.Name, key);
             case Listed:
                 if (after.Looks.List(name, master) is not { } list)
@@ -832,7 +841,7 @@ sealed partial class OdfMerge
             }
             if (made.Name == Text("reference-format"))
                 continue;
-            if (attribute.IsNamespaceDeclaration || attribute.Name.Namespace == Docx.Wml.Own && attribute.Name.LocalName != "stop" || attribute.Name.Namespace == Ns.A && !ours)
+            if (attribute.IsNamespaceDeclaration || attribute.Name.Namespace == Docx.Wml.Own && attribute.Name.LocalName != "stop" && !(ours && attribute.Name == Sign) || attribute.Name.Namespace == Ns.A && !ours)
                 continue;
             if (attribute.Name == OdfNs.Xml + "id" || attribute.Name == Text("id") || attribute.Name == Draw("id") && from.Name != Draw("glue-point") || attribute.Name == Draw("start-shape") || attribute.Name == Draw("end-shape"))
                 made.SetAttributeValue(attribute.Name, IdOf(attribute.Value));

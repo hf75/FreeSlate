@@ -340,7 +340,15 @@ sealed partial class OdfWords
                 : new XElement(W + "bdr", Val("none"), new XAttribute(W + "sz", 0), new XAttribute(W + "space", 0), new XAttribute(W + "color", "auto")));
         }
         if (Says(Fo("background-color")))
-            result.Add(Shading(OdfUnits.Color(t[Fo("background-color")]) ?? "auto"));
+        {
+            // Our own files tell a highlighter's color from shading.
+            var ground = OdfUnits.Color(t[Fo("background-color")]);
+            var marked = document.Ours && t[W + "highlight"] is { } said && ground != null && Docx.Layout.WordFonts.Highlight(said) is { } color && color == FreeSlate.Drawing.RgbColor.FromHex(ground) ? said : null;
+            if (marked != null || document.Ours && !partial)
+                result.Add(Said("highlight", marked ?? "none"));
+            if (marked == null || !partial)
+                result.Add(Shading(marked == null ? ground ?? "auto" : "auto"));
+        }
         if (Says(Style("text-position")))
         {
             var align = Said("vertAlign", raised is { Usual: true } high ? high.Rise > 0 ? "superscript" : "subscript" : "baseline");
