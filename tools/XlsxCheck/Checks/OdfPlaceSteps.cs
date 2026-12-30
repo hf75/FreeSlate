@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Html;
 using FreeSlate.Rendering;
@@ -41,6 +43,12 @@ public sealed partial class OdfPlaceSteps : SmallSteps
         Notes();
         Frames();
         Tables();
+        PageStyles();
+        Beside();
+        Hidden();
+        Rows();
+        Between();
+        Ends();
         ShapesOfTexts();
         Slides();
         Colors();
@@ -53,18 +61,20 @@ public sealed partial class OdfPlaceSteps : SmallSteps
     /// Compares the places of words in the engine's drawing of a file with those measured: words of the first page, or of the one that
     /// stands before them ("2:word"), and those with a star with their color too.
     /// </summary>
-    void Stand(string what, string words, string file)
+    /// <param name="packed">Whether a text is written as a package, not as one flat file.</param>
+    void Stand(string what, string words, string file, bool packed = false)
     {
-        var ending = file.Contains("opendocument.text\"") ? ".fodt" : file.Contains("opendocument.presentation\"") ? ".fodp" : ".fodg";
+        var ending = packed ? ".odt" : file.Contains("opendocument.text\"") ? ".fodt" : file.Contains("opendocument.presentation\"") ? ".fodp" : ".fodg";
         var path = Path.Combine(at, $"place{++number:000}{ending}");
-        System.IO.File.WriteAllText(path, file, new UTF8Encoding(false));
+        System.IO.File.WriteAllBytes(path, packed ? Packed(file) : new UTF8Encoding(false).GetBytes(file));
         if (Environment.GetEnvironmentVariable("FREESLATE_PLACES") is { Length: > 0 })
         {
             System.IO.File.AppendAllText(Path.Combine(at, "places.txt"), $"{path}|{what}|{words}\n");
             return;
         }
         var again = Path.Combine(at, "again" + ending);
-        if (ending == ".fodt")
+        var written = ending is ".fodt" or ".odt";
+        if (written)
         {
             using var text = WordDocument.Open(path);
             text.Save(again);
@@ -74,10 +84,10 @@ public sealed partial class OdfPlaceSteps : SmallSteps
             using var slides = PresentationDocument.Open(path);
             slides.Save(again);
         }
-        if (System.IO.File.ReadAllText(again) != file)
+        if (!System.IO.File.ReadAllBytes(again).AsSpan().SequenceEqual(System.IO.File.ReadAllBytes(path)))
             changed.Add(what);
         var measured = places.GetValueOrDefault(what) ?? words;
-        var pieces = (ending == ".fodt" ? Pieces(DocxConverter.ToScenes(path), 1) : Pieces(PptxConverter.ToScenes(path), 72.0 / 96)).ToList();
+        var pieces = (written ? Pieces(DocxConverter.ToScenes(path), 1) : Pieces(PptxConverter.ToScenes(path), 72.0 / 96)).ToList();
         var got = new List<string>();
         foreach (var said in measured.Split(", "))
         {
@@ -105,6 +115,35 @@ public sealed partial class OdfPlaceSteps : SmallSteps
     }
 
     static double Number(string text) => double.Parse(text, CultureInfo.InvariantCulture);
+
+    /// <summary>A flat text as a package: each part holds the pieces of it that belong there.</summary>
+    static byte[] Packed(string flat)
+    {
+        var root = XDocument.Parse(flat, LoadOptions.PreserveWhitespace).Root!;
+        const string kind = "application/vnd.oasis.opendocument.text";
+        var office = root.Name.Namespace;
+        XElement Part(string name, params string[] pieces) => new(office + ("document-" + name), root.Attributes().Where(a => a.Name.LocalName != "mimetype"), pieces.Select(p => root.Element(office + p)));
+        var parts = new[]
+        {
+            ("content.xml", Part("content", "font-face-decls", "automatic-styles", "body")), ("styles.xml", Part("styles", "font-face-decls", "styles", "automatic-styles", "master-styles")),
+            ("meta.xml", Part("meta", "meta")), ("settings.xml", Part("settings", "settings")),
+        };
+        using var bytes = new MemoryStream();
+        using (var package = new ZipArchive(bytes, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            void Write(string name, string text, CompressionLevel level = CompressionLevel.Fastest)
+            {
+                using var into = package.CreateEntry(name, level).Open();
+                into.Write(Encoding.UTF8.GetBytes(text));
+            }
+            Write("mimetype", kind, CompressionLevel.NoCompression);
+            foreach (var (name, part) in parts)
+                Write(name, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + part.ToString(SaveOptions.DisableFormatting));
+            Write("META-INF/manifest.xml", $"<?xml version=\"1.0\" encoding=\"UTF-8\"?><m:manifest xmlns:m=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\" m:version=\"1.3\"><m:file-entry m:full-path=\"/\" m:version=\"1.3\" m:media-type=\"{kind}\"/>"
+                + string.Concat(parts.Select(p => $"<m:file-entry m:full-path=\"{p.Item1}\" m:media-type=\"text/xml\"/>")) + "</m:manifest>");
+        }
+        return bytes.ToArray();
+    }
 
     /// <summary>The pieces of text on the pages: the page, the letters, their color and where each stands.</summary>
     static IEnumerable<(int Page, string Text, string Color, Func<int, (double X, double Y)> At)> Pieces(List<PageScene> pages, double unit)

@@ -70,6 +70,12 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     public bool CellsDropSpaceAfter => Says("cellsDropSpace");
     public bool CellsDropLineExtra => Says("cellsDropExtra") || CellsDropSpaceAfter;
 
+    /// <summary>Whether no cell begins with the space before its first paragraph, nor the rest of one that a page's end cut.</summary>
+    public bool CellsBeginBare => Says("cellsBeginBare");
+
+    /// <summary>Whether drawings stand on pages by their numbers rather than at paragraphs.</summary>
+    public bool PagedDrawings => Says("paged");
+
     bool Says(string word) => openDocument?.Contains(word) == true;
 
     // Paragraph spacing and line heights.

@@ -84,6 +84,12 @@ sealed partial class OdfWords
         /// <summary>The part of the text it was made for (text:section).</summary>
         public XElement? Source { get; init; }
 
+        /// <summary>Whether it begins at a page break alone: with the page style that follows the one of the page before, whichever that has come to be.</summary>
+        public bool GoesOn { get; init; }
+
+        /// <summary>For the pages behind a section's first ones, which are of another page style: whether they begin at an even page, counted from the section's first.</summary>
+        public bool? Even { get; init; }
+
         public XElement Properties { get; } = new(W + "sectPr");
     }
 
@@ -171,8 +177,25 @@ sealed partial class OdfWords
 
     void FinishSections()
     {
+        // Pages behind the first of another size or with other margins at the sides: Word needs a section for them, which only the text can
+        // begin; our layout has them from the section before (see SectionProperties.Then).
+        var foreign = !byOffice && !document.Ours;
+        List<Section> all = [.. sections];
+        var behind = new List<(Section Before, Section Then)>();
+        foreach (var section in foreign ? sections : [])
+        {
+            var (before, master) = (section, section.Master);
+            for (var step = 1; step <= 12 && Differs(master); step++)
+            {
+                master = Next(master);
+                var then = new Section { Master = master, Columns = section.Columns, Room = section.Room, Backwards = section.Backwards, Source = section.Source, Even = ((section.Number ?? 1) + step) % 2 == 0 };
+                all.Add(then);
+                behind.Add((before, then));
+                before = then;
+            }
+        }
         // Which page styles the first, the odd and the even pages of each section are of.
-        var plans = sections.Select(s =>
+        var plans = all.Select(s =>
         {
             var first = s.Master;
             var second = Next(first);
@@ -182,19 +205,24 @@ sealed partial class OdfWords
             var third = Next(second);
             if (Differs(second))
                 third = second;
-            return s.Number is { } n && n % 2 == 0 && third != second ? (First: first, Even: third, Odd: second) : (First: first, Even: second, Odd: third);
+            return (s.Even ?? s.Number % 2 == 0) && third != second ? (First: first, Even: third, Odd: second) : (First: first, Even: second, Odd: third);
         }).ToList();
         evenHeaders = plans.Any(p => p.Even != p.Odd || p.Even != null && (Area(p.Even, "header-left") ?? Area(p.Even, "footer-left")) != null);
-        mirrored = sections.Any(s => PageUsage(s.Master) == "mirrored") || plans.Any(p => p.Even != p.Odd && Mirrors(PageOf(p.Even), PageOf(p.Odd)));
+        bool Turns((XElement? First, XElement? Even, XElement? Odd) p) => PageUsage(foreign ? p.Even : p.First) == "mirrored" || p.Even != p.Odd && Mirrors(PageOf(p.Even), PageOf(p.Odd));
+        mirrored = plans.Any(Turns);
         var said = new HashSet<string>(StringComparer.Ordinal);
-        for (var i = 0; i < sections.Count; i++)
+        for (var i = 0; i < all.Count; i++)
         {
-            var (section, plan) = (sections[i], plans[i]);
+            var (section, plan) = (all[i], plans[i]);
             var properties = section.Properties;
             var (first, even, odd) = plan;
             var page = PageOf(first);
             var (firstPage, oddPage, evenPage) = (page, PageOf(odd), PageOf(even));
             OdfMarks.Hand(section.Source, properties);
+            if (section.GoesOn)
+                properties.SetAttributeValue(Docx.Wml.Own + "goesOn", 1);
+            if (foreign && even == odd && PageUsage(even) is "left" or "right")
+                properties.SetAttributeValue(Docx.Wml.Own + "side", PageUsage(even));
             properties.SetAttributeValue(OdfMarks.Masters, string.Join('|', new[] { first, even, odd }.Select(m => (string?)m?.Attribute(Style("name")))));
             // The pages after the first may begin their text higher or lower: what they have less is the page's margin, and the rest is taken by the header.
             var top = Math.Min(page.Top, Math.Min(oddPage.Top, evenPage.Top));
@@ -218,9 +246,10 @@ sealed partial class OdfWords
                     var shift = kind == "header" ? (Above: on.Above - above, Room: on.Top - top) : (Above: on.Below - below, Room: on.Bottom - bottom);
                     var source = master == null ? null : Area(master, area) ?? Area(master, kind);
                     var part = AreaPart(kind, master, source, shift.Above, shift.Room);
-                    if (part == null && !said.Contains(kind + type))
+                    if (part == null && (i >= sections.Count || !said.Contains(kind + type)))
                         return;
-                    said.Add(kind + type);
+                    if (i < sections.Count)
+                        said.Add(kind + type);
                     properties.Add(new XElement(W + (kind + "Reference"), new XAttribute(W + "type", type), new XAttribute(R + "id", parts.Relate(Main, kind, part ?? Nothing(kind)))));
                 }
                 if (title)
@@ -229,15 +258,17 @@ sealed partial class OdfWords
                     Refer("even", even, kind + "-left");
                 Refer("default", odd, kind);
             }
-            if (section.Type != "nextPage" || i > 0)
+            // A text whose first page is a left one begins with the number two (measured with LibreOffice).
+            if (section.Type != "nextPage" || i > 0 || foreign && PageUsage(first) == "left")
                 properties.Add(Said("type", section.Type == "nextPage" ? PageUsage(first) switch { "left" => "evenPage", "right" => "oddPage", _ => "nextPage" } : section.Type));
             var look = PageLook(first);
             properties.Add(new XElement(W + "pgSz", new XAttribute(W + "w", Twips(Math.Min(page.Width, WordsLargestPage))), new XAttribute(W + "h", Twips(Math.Min(page.Height, WordsLargestPage))),
                 page.Width > page.Height ? new XAttribute(W + "orient", "landscape") : null,
                 page.Width > WordsLargestPage ? new XAttribute(Wml.Own + "w", OdfUnits.Text(page.Width)) : null, page.Height > WordsLargestPage ? new XAttribute(Wml.Own + "h", OdfUnits.Text(page.Height)) : null));
             // With mirrored margins left is the inner one, which a page style made for left pages has at its right.
-            var (left, right) = mirrored && (PageUsage(first) == "left" || even != odd && first == even && Mirrors(evenPage, oddPage)) ? (page.Right, page.Left) : (page.Left, page.Right);
-            properties.Add(new XElement(W + "pgMar", new XAttribute(W + "top", Twips(page.FixedTop ? -top : top)), new XAttribute(W + "right", Twips(right + section.Room.Right)), new XAttribute(W + "bottom", Twips(page.FixedBottom ? -bottom : bottom)),
+            var turns = foreign && mirrored && !Turns(plan) ? new XAttribute(Docx.Wml.Own + "mirrors", 0) : null;
+            var (left, right) = mirrored && turns == null && (PageUsage(first) == "left" || even != odd && first == even && Mirrors(evenPage, oddPage)) ? (page.Right, page.Left) : (page.Left, page.Right);
+            properties.Add(new XElement(W + "pgMar", turns, new XAttribute(W + "top", Twips(page.FixedTop ? -top : top)), new XAttribute(W + "right", Twips(right + section.Room.Right)), new XAttribute(W + "bottom", Twips(page.FixedBottom ? -bottom : bottom)),
                 new XAttribute(W + "left", Twips(left + section.Room.Left)), new XAttribute(W + "header", Twips(above)), new XAttribute(W + "footer", Twips(below + Lift(odd, "footer", oddPage))), new XAttribute(W + "gutter", Twips(OdfUnits.Points(look[OdfNs.Loext + "margin-gutter"]) ?? 0))));
             // Lines around the first page alone, or around all but the first.
             var (around, later) = (PageBorders(look), first != odd && title ? PageBorders(PageLook(odd)) : null);
@@ -261,7 +292,11 @@ sealed partial class OdfWords
             var format = FormatOf(look[Style("num-format")] ?? "1").Format;
             if (section.Number != null || format is not ("decimal" or "none"))
                 properties.Add(new XElement(W + "pgNumType", format is not ("decimal" or "none") ? Format("fmt", look[Style("num-format")], look[Style("num-letter-sync")]) : null, section.Number is { } number ? new XAttribute(W + "start", number) : null));
-            properties.Add(Columns(section.Columns ?? look.Child(Style("columns")), page.Width - page.Left - page.Right - section.Room.Left - section.Room.Right));
+            var columns = Columns(section.Columns ?? look.Child(Style("columns")), page.Width - page.Left - page.Right - section.Room.Left - section.Room.Right);
+            // Those of a part of the text all begin where its first line stands, those of a page at its top.
+            if (!byOffice && !document.Ours && section.Columns != null)
+                columns.SetAttributeValue(Docx.Wml.Own + "level", 1);
+            properties.Add(columns);
             if (title)
                 properties.Add(new XElement(W + "titlePg"));
             if (document.Ours && look[W + "vAlign"] is ("center" or "bottom" or "both") and var stands)
@@ -284,6 +319,8 @@ sealed partial class OdfWords
                 && (look[OdfNs.Draw + "fill"] == null || OdfUnits.Percent(look[OdfNs.Draw + "opacity"]) is not < 0.5))
                 properties.SetAttributeValue(Docx.Wml.Own + "ground", shade);
         }
+        foreach (var (before, then) in behind)
+            before.Properties.Add(new XElement(Docx.Wml.Own + "then", then.Properties));
     }
 
     string? PageUsage(XElement? master) => (string?)master?.Attribute(Style("page-layout-name")) is { } name && styles.PageLayouts.TryGetValue(name, out var layout) ? (string?)layout.Attribute(Style("page-usage")) : null;
@@ -413,8 +450,14 @@ sealed partial class OdfWords
         // Where the footer's text begins: at the top of its room, which it makes higher where it needs more, into the distance to the text
         // where that gives way (see StoryOf).
         var gives = look[Style("dynamic-spacing")] == "true" ? OdfUnits.Points(look[Fo("margin-top")]) ?? 0 : 0;
-        AddArea(part, kind, content, [.. source?.Attributes(OdfMarks.Number) ?? [], .. kind == "footer" && source != null && !byOffice && !document.Ours
-            ? new XAttribute[] { new(Docx.Wml.Own + "edge", Twips(page.Below - shift)), new(Docx.Wml.Own + "room", Twips(page.Bottom - room - gives)) } : []]);
+        List<XAttribute> says = [.. source?.Attributes(OdfMarks.Number) ?? []];
+        if (!byOffice && !document.Ours && (room > 0.1 || kind == "footer" && source != null))
+        {
+            says.Add(new XAttribute(Docx.Wml.Own + "room", Twips(kind == "header" ? page.Top : page.Bottom - gives)));
+            if (kind == "footer" && source != null)
+                says.Add(new XAttribute(Docx.Wml.Own + "edge", Twips(page.Below - shift)));
+        }
+        AddArea(part, kind, content, [.. says]);
         return part;
     }
 
@@ -588,6 +631,6 @@ sealed partial class OdfWords
         var top = kind == "header" ? 0 : page.Height - page.Bottom;
         var height = kind == "header" ? page.Top : page.Bottom;
         return Anchored("Margin", page.Width, height, Plain(new XElement(Drawings.Wps + "spPr", Box(page.Width, height), new XElement(A + "noFill"), new XElement(A + "ln", new XElement(A + "noFill")))),
-            new Standing("page", 0, null, "page", top, null) { Wrap = new XElement(Drawings.Wp + "wrapTopAndBottom"), Behind = true });
+            new Standing("page", 0, null, "page", top, null) { Wrap = new XElement(Drawings.Wp + "wrapTopAndBottom"), Behind = true, Margin = !byOffice && !document.Ours });
     }
 }

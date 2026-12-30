@@ -58,6 +58,34 @@ sealed partial class OdfWords
             return result;
         }
 
+        /// <summary>
+        /// The widths of columns that are said as shares, as LibreOffice reads them (measured). A share is 23 at least, and one that says nothing
+        /// has that. In a table as wide as its place, or as a part of it, columns said as lengths have a share by the narrowest of them. In one
+        /// of a width of its own they are as wide as they say, and each other column takes its share of what the ones before it have left
+        /// only, the last all of it.
+        /// </summary>
+        static List<double> Shared(List<(double? Width, double? Share)> columns, double width, bool own)
+        {
+            bool Fixed((double? Width, double? Share) column) => column is { Share: null, Width: > 0 };
+            double Part((double? Width, double? Share) column) => Math.Max(23, column.Share ?? 0);
+            if (!own)
+            {
+                var (least, narrowest) = (columns.Where(c => !Fixed(c)).Min(Part), columns.Where(Fixed).Select(c => c.Width!.Value).DefaultIfEmpty(1).Min());
+                return columns.Select(c => Fixed(c) ? c.Width!.Value / narrowest * least : Part(c)).ToList();
+            }
+            var sum = columns.Where(c => !Fixed(c)).Sum(Part);
+            var rest = Math.Max(1, width - columns.Where(Fixed).Sum(c => c.Width!.Value));
+            var last = columns.FindLastIndex(c => !Fixed(c));
+            var result = new List<double>();
+            for (var i = 0; i < columns.Count; i++)
+            {
+                result.Add(Fixed(columns[i]) ? columns[i].Width!.Value : i == last ? rest : rest * Part(columns[i]) / sum);
+                if (!Fixed(columns[i]))
+                    rest -= result[^1];
+            }
+            return result;
+        }
+
         /// <param name="floats">Where it stands beside the text (w:tblpPr); null for a table in the text.</param>
         /// <param name="begins">Whether a table beside the text begins a page.</param>
         void Table(XElement table, Place place, XElement? floats = null, bool begins = false)
@@ -85,7 +113,8 @@ sealed partial class OdfWords
             var most = rows.Max(r => r.Row.Elements().Where(c => c.Name.Namespace == OdfNs.Table).Sum(c => Math.Max(1, OdfUnits.Whole((string?)c.Attribute(OdfNs.Table + "number-columns-repeated")) ?? 1)));
             while (columns.Count < Math.Min(most, 200))
                 columns.Add((null, null));
-            var shares = columns.All(c => c.Share is > 0) && !words.byOffice ? columns.Select(c => c.Share!.Value).ToList() : columns.All(c => c.Width is > 0) ? columns.Select(c => c.Width!.Value).ToList() : columns.Select(c => c.Width ?? width / columns.Count).ToList();
+            var shares = !words.byOffice && !words.document.Ours && columns.Any(c => c.Share != null) ? Shared(columns, width, align != "margins" && look[Style("rel-width")] == null && said is > 1)
+                : columns.All(c => c.Share is > 0) && !words.byOffice ? columns.Select(c => c.Share!.Value).ToList() : columns.All(c => c.Width is > 0) ? columns.Select(c => c.Width!.Value).ToList() : columns.Select(c => c.Width ?? width / columns.Count).ToList();
             var sum = Math.Max(1e-6, shares.Sum());
             if (words.byOffice && columns.All(c => c.Width is > 0) || said == null && align != "margins" && columns.All(c => c.Width is > 0))
                 width = columns.Sum(c => c.Width!.Value);
@@ -100,15 +129,17 @@ sealed partial class OdfWords
             var result = OdfMarks.Hand(table, new XElement(W + "tbl"));
             // Where nothing is said of it the columns run from left to right on every page (measured with LibreOffice; Word goes by the page).
             var backwards = look[Style("writing-mode")] is "rl-tb" or "rl" || (look[Style("writing-mode")] == "page" || look[Style("writing-mode")] == null && words.byOffice) && words.backwards;
-            // Lines that are not one where cells meet: every cell has a frame of its own within its room.
-            var apart = !words.byOffice && !nested && look[OdfNs.Table + "border-model"] == "separating" && OdfUnits.Whole(look[W + "tblCellSpacing"]) is not > 0;
+            // Lines that are not one where cells meet: every cell has a frame of its own within its room. Where nothing says so they are not one
+            // either, but in a file that is not packed and says nothing at all of its tables they are (measured with LibreOffice).
+            var model = look[OdfNs.Table + "border-model"] ?? (words.byOffice || words.document.Ours || words.document.Package is { Flat: true } && words.styles.Default("table") == null ? null : "separating");
+            var apart = !words.byOffice && !nested && model == "separating" && OdfUnits.Whole(look[W + "tblCellSpacing"]) is not > 0;
             // In a table that runs from right to left Word's right is the end, at the left.
-            var side = align switch { "center" => "center", "right" => backwards && !words.byOffice ? null : "right", "left" when backwards && !words.byOffice => "right", _ => null };
+            var side = align switch { "center" => "center", "right" => backwards && !words.byOffice ? null : "right", "left" when backwards && !words.byOffice => "right", "left" when !words.byOffice && !words.document.Ours => "left", _ => null };
             var properties = new XElement(W + "tblPr", floats, backwards ? new XElement(W + "bidiVisual") : null, new XElement(W + "tblW", new XAttribute(W + "w", edges[^1]), new XAttribute(W + "type", "dxa")),
                 side != null ? Said("jc", side) : null,
                 words.document.Ours && OdfUnits.Whole(look[W + "tblCellSpacing"]) is > 0 and var gap ? new XElement(W + "tblCellSpacing", new XAttribute(W + "w", gap), new XAttribute(W + "type", "dxa"))
                     : apart ? new XElement(W + "tblCellSpacing", new XAttribute(W + "w", 0), new XAttribute(W + "type", "dxa")) : null,
-                side != null || floats != null ? null : new XElement(W + "tblInd", new XAttribute(W + "w", Twips(backwards && !words.byOffice ? right + place.Right : left + place.Left)), new XAttribute(W + "type", "dxa")),
+                side is "center" or "right" || floats != null ? null : new XElement(W + "tblInd", new XAttribute(W + "w", Twips(backwards && !words.byOffice ? right + place.Right : left + place.Left)), new XAttribute(W + "type", "dxa")),
                 new XElement(W + "tblLayout", new XAttribute(W + "type", "fixed")),
                 (string?)table.Element(OdfNs.Table + "title") is { Length: > 0 } title ? Said("tblCaption", title) : null, (string?)table.Element(OdfNs.Table + "desc") is { Length: > 0 } described ? Said("tblDescription", described) : null);
             result.Add(properties, new XElement(W + "tblGrid", Enumerable.Range(0, columns.Count).Select(i => new XElement(W + "gridCol", new XAttribute(W + "w", edges[i + 1] - edges[i])))));
@@ -118,9 +149,19 @@ sealed partial class OdfWords
             var follows = look[Fo("keep-with-next")] == "always";
             var ground = words.Ground(look);
             var first = true;
+            // Frames that wait for this page have nothing to stand at in a table, which may go over pages.
+            var here = broken ? page - 1 : page;
+            if (floats == null && place.Flows && !words.byOffice && !words.document.Ours && waiting.Any(w => w.Page <= here))
+            {
+                var holder = Tiny(0.1);
+                Result.Add(holder);
+                foreach (var (_, frame) in waiting.Where(w => w.Page <= here))
+                    Stand(frame, holder);
+                waiting.RemoveAll(w => w.Page <= here);
+            }
             for (var r = 0; r < rows.Count; r++)
             {
-                var made = Row(rows[r].Row, rows[r].Header, place, edges, reaching, ground, first && broken);
+                var made = Row(rows[r].Row, rows[r].Header, place, edges, reaching, ground, first && broken, apart);
                 if (made == null)
                     continue;
                 if (follows || whole && r + 1 < rows.Count)
@@ -165,19 +206,27 @@ sealed partial class OdfWords
                     between.Element(W + "pPr")!.AddFirst(new XElement(W + "keepNext"));
                 Result.Add(between);
             }
-            else if (above > 0.05 && Result.LastOrDefault() is { } before && before.Name == W + "p" && any && before.Annotation<Room>() is { } room)
+            else if (above > 0.05 && Result.LastOrDefault() is { } before && before.Name == W + "p" && any && shown && before.Annotation<Room>() is { } room
+                && (words.byOffice || words.document.Ours || before.Element(W + "pPr")?.Element(W + "rPr")?.Element(W + "vanish") == null))
             {
                 var more = words.Sums ? above : Math.Max(0, above - room.After);
                 if (more > 0.05)
                     Distance(Result, after: true, more);
             }
             else if (above > 0.5 && !broken)
-                Result.Add(Tiny(above));
+            {
+                // What stands above the first table of a section with columns stands above all of them (measured with LibreOffice).
+                var columned = place.Columned && !words.byOffice && !words.document.Ours;
+                var filler = Tiny(columned ? 0.1 : above);
+                if (columned)
+                    filler.Element(W + "pPr")!.Element(W + "spacing")!.SetAttributeValue(W + "before", Twips(above - 0.1));
+                Result.Add(filler);
+            }
             under = below;
             Result.Add(result);
             any = true;
             shown |= !place.Hidden;
-            if (place.Flows && look[Fo("break-after")] is "page" or "column")
+            if (place is { Flows: true, Unseen: false } && look[Fo("break-after")] is "page" or "column")
                 breaks = look[Fo("break-after")];
         }
 
@@ -193,7 +242,7 @@ sealed partial class OdfWords
         /// </summary>
         /// <param name="apart">Whether every cell has a frame of its own, whose lines take their whole room.</param>
         /// <param name="nested">Whether the table fills a cell, which takes the lines round it (see <see cref="Outward"/>).</param>
-        static void Settle(XElement table, bool apart, bool nested)
+        void Settle(XElement table, bool apart, bool nested)
         {
             static double Said(XElement? e, string name) => OdfUnits.Number((string?)e?.Attribute(W + name)) ?? 0;
             static XElement Margin(XElement cell, string side) => cell.Element(W + "tcPr")!.Element(W + "tcMar")!.Element(W + side)!;
@@ -243,6 +292,12 @@ sealed partial class OdfWords
                     var left = Said(height, "val") / 20 - ((string?)height.Attribute(W + "hRule") != "exact" ? counted + over + under : apart ? 0 : under);
                     if (left > 0.05)
                         height.SetAttributeValue(W + "val", Twips(left));
+                    else if (!words.byOffice && !words.document.Ours && (string?)height.Attribute(W + "hRule") == "exact")
+                    {
+                        // A row lower than the padding of its cells is as low as it says: nothing of its text is to be seen.
+                        foreach (var cell in cells)
+                            Margin(cell, "bottom").SetAttributeValue(W + "w", 0);
+                    }
                     else
                         height.Remove();
                 }
@@ -268,7 +323,7 @@ sealed partial class OdfWords
                 indent.Value = Twips(Said(indent.Parent, "w") / 20 + within);
         }
 
-        XElement? Row(XElement row, bool header, Place place, long[] edges, Reaching?[] reaching, string? ground, bool broken)
+        XElement? Row(XElement row, bool header, Place place, long[] edges, Reaching?[] reaching, string? ground, bool broken, bool apart)
         {
             var look = styles.Look("table-row", (string?)row.Attribute(OdfNs.Table + "style-name"), "table-row", place.Master);
             var cells = new List<XElement>();
@@ -332,7 +387,7 @@ sealed partial class OdfWords
                 var hidden = Covered(cell);
                 var span = hidden ? 1 : Math.Clamp(OdfUnits.Whole((string?)cell.Attribute(OdfNs.Table + "number-columns-spanned")) ?? 1, 1, columns - c);
                 var down = hidden ? 1 : Math.Clamp(OdfUnits.Whole((string?)cell.Attribute(OdfNs.Table + "number-rows-spanned")) ?? 1, 1, 10_000);
-                var made = Cell(cell, row, place, edges[c + span] - edges[c], span, down, rowGround, hidden, broken && c == 0);
+                var made = Cell(cell, row, place, edges[c + span] - edges[c], span, down, rowGround, hidden, broken && c == 0, apart);
                 result.Add(made);
                 if (down > 1)
                     reaching[c] = new Reaching(down - 1, span, made.Element(W + "tcPr")!);
@@ -376,7 +431,7 @@ sealed partial class OdfWords
             last!.AddAfterSelf(Run(Char("end")));
         }
 
-        XElement Cell(XElement cell, XElement row, Place place, long width, int span, int down, string? ground, bool hidden, bool broken)
+        XElement Cell(XElement cell, XElement row, Place place, long width, int span, int down, string? ground, bool hidden, bool broken, bool apart)
         {
             var look = styles.Look("table-cell", (string?)cell.Attribute(OdfNs.Table + "style-name") ?? (string?)row.Attribute(OdfNs.Table + "default-cell-style-name"), "table-cell", place.Master);
             var nested = cell.Elements(OdfNs.Table + "table").Any(t => (string?)t.Attribute(OdfNs.Table + "is-sub-table") == "true");
@@ -394,7 +449,7 @@ sealed partial class OdfWords
             var inner = Within(place with
             {
                 Holders = place.Holders.Push(row.Parent?.Name == OdfNs.Table + "table-header-rows" ? "table-header()" : "table()"),
-                Width = Math.Max(5, width / 20.0 - Room("left") - Room("right") - (words.byOffice ? (Line("left") + Line("right")) / 2 : 0)), Left = 0, Right = 0, Area = null, Columned = false, Flows = false, Celled = true, Rim = (Room("left"), Room("right")), Ground = null, Hidden = place.Hidden || hidden, Backwards = Runs(look) ?? place.Backwards,
+                Width = Math.Max(5, width / 20.0 - Room("left") - Room("right") - (words.byOffice ? (Line("left") + Line("right")) / 2 : apart ? Line("left") + Line("right") : 0)), Left = 0, Right = 0, Area = null, Columned = false, Flows = false, Celled = true, Rim = (Room("left"), Room("right")), Ground = null, Hidden = place.Hidden || hidden, Backwards = Runs(look) ?? place.Backwards,
             });
             inner.gone = gone;
             var content = cell.Elements().Any(e => e.Name.Namespace == OdfNs.Text && e.Name.LocalName is not "soft-page-break" || e.Name == OdfNs.Table + "table") ? cell : new XElement(cell.Name, cell.Elements(), new XElement(Text("p")));

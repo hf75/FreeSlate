@@ -31,6 +31,18 @@ sealed partial class OdfWords
         /// room of the text, "free" for nothing; null for the files of Office and of this engine, where Word's own rule holds.
         /// </summary>
         public string? Stays { get; init; }
+
+        /// <summary>The number of the page it stands on, for those that stand on pages rather than at paragraphs.</summary>
+        public int? Page { get; init; }
+
+        /// <summary>
+        /// What LibreOffice has tables do where they meet it (measured): begin "below" it, begin right of it for one at the "left", end left of
+        /// it for one at the "right"; null where they stand as if it were not there.
+        /// </summary>
+        public string? Tables { get; init; }
+
+        /// <summary>Whether it only keeps the text of a first page off its margin, for programs that do not read what the header says.</summary>
+        public bool Margin { get; init; }
     }
 
     /// <summary>
@@ -80,7 +92,9 @@ sealed partial class OdfWords
             Move(lift.Shape, left, top);
         var box = Box(width, height)[0];
         box.Add(new XElement(A + "chOff", new XAttribute("x", 0), new XAttribute("y", 0)), new XElement(A + "chExt", box.Element(A + "ext")!.Attributes()));
-        return Graphic(GroupUri, new XElement(Wpg + "wgp", new XElement(Wpg + "cNvGrpSpPr"), new XElement(Wpg + "grpSpPr", box), lifts.Where(l => l.Behind).Select(l => l.Shape),
+        // The group is as high as the box is with its text.
+        var grows = shape.Element(Wps + "bodyPr")?.Attribute(Wml.Own + "least") != null ? new XAttribute(Wml.Own + "grows", 1) : null;
+        return Graphic(GroupUri, new XElement(Wpg + "wgp", grows, new XElement(Wpg + "cNvGrpSpPr"), new XElement(Wpg + "grpSpPr", box), lifts.Where(l => l.Behind).Select(l => l.Shape),
             Neighbour(Graphic(ShapeUri, shape), new XElement(Wp + "docPr", new XAttribute("id", ++drawings + 10_000), new XAttribute("name", "Text Box")), width, height), lifts.Where(l => !l.Behind).Select(l => l.Shape)));
     }
 
@@ -104,6 +118,7 @@ sealed partial class OdfWords
         long Room(double points) => Math.Max(0, OdfUnits.Emu(points));
         return Drawing(graphic, new XElement(Wp + "anchor", new XAttribute("distT", Room(at.Room.Top)), new XAttribute("distB", Room(at.Room.Bottom)), new XAttribute("distL", Room(at.Room.Left)), new XAttribute("distR", Room(at.Room.Right)),
             new XAttribute("simplePos", 0), new XAttribute("relativeHeight", at.Order), new XAttribute("behindDoc", at.Behind ? 1 : 0), new XAttribute("locked", 0), new XAttribute("layoutInCell", at.Cell ? 1 : 0), new XAttribute("allowOverlap", at.Overlaps ? 1 : 0), at.Stays != null ? new XAttribute(Docx.Wml.Own + "stays", at.Stays) : null,
+            at.Page is { } page ? new XAttribute(Docx.Wml.Own + "page", page) : null, at.Tables != null ? new XAttribute(Docx.Wml.Own + "tables", at.Tables) : null, at.Margin ? new XAttribute(Docx.Wml.Own + "margin", 1) : null,
             new XElement(Wp + "simplePos", new XAttribute("x", 0), new XAttribute("y", 0)), Position("positionH", at.FromAcross, at.Across, at.AlignedAcross), Position("positionV", at.FromDown, at.Down, at.AlignedDown),
             Extent(width, height), Around(around), at.Wrap ?? new XElement(Wp + "wrapNone"), named, new XElement(Wp + "cNvGraphicFramePr"), graphic));
     }
@@ -438,6 +453,18 @@ sealed partial class OdfWords
         var wrap = look[Style("wrap")] ?? (frame.Name == OdfNs.Draw + "frame" || byOffice ? "parallel" : "run-through");
         // LibreOffice does not know the wider side by the standard's word for it, and has text on both.
         var side = wrap switch { "left" => "left", "right" => "right", "dynamic" => "largest", "biggest" when byOffice || document.Ours => "largest", _ => "bothSides" };
+        // Tables keep away from the text's own frames only, those that shapes hold among them, not from what is drawn with the drawing tools.
+        var holds = shapes.HoldsFrame(frame, place.Master);
+        var tables = byOffice || document.Ours || !holds && !shapes.OwnFrame(frame, place.Master) ? null : (where, wrap) switch
+        {
+            ("left" or "right", "none") when holds => where,
+            (_, "none") => holds ? null : "below",
+            ("left", "parallel" or "right" or "biggest") => "left",
+            ("right", "parallel" or "left" or "biggest") => "right",
+            // A frame that is a table that goes over pages counts as one at the left where there is more room right of it.
+            ("from-left", "parallel" or "right" or "biggest") when Floating(frame, place) != null && from == "column" && place.Width - x - width > x => "left",
+            _ => null,
+        };
         if (wrap == "dynamic" && !byOffice && !document.Ours && from is "column" or "margin" or "page")
         {
             // LibreOffice's best way round: a side takes text from two centimeters on, and of a frame wider than one and a half only the wider side does.
@@ -460,10 +487,14 @@ sealed partial class OdfWords
                 : Math.Abs(at.Turn) > 0.01 || frame.Name != OdfNs.Draw + "frame" && document.Setting("DoNotCaptureDrawObjsOnPage") == "true"
                     || wrap == "run-through" && document.Setting("DisableOffPagePositioning") == "true" ? "free"
                 : look[Style("flow-with-text")] == "true" ? "text" : "page",
+            Tables = tables, Page = byOffice || document.Ours || !OfPage(frame) ? null : Math.Max(1, OdfUnits.Whole((string?)frame.Attribute(Text("anchor-page-number"))) ?? 1),
             Overlaps = look[OdfNs.Loext + "allow-overlap"] != "false", 
             Cell = !place.Celled || (byOffice || document.Ours ? look[Style("flow-with-text")] != "false" || from is not ("page" or "margin") : look[Style("flow-with-text")] == "true"),
         };
     }
+
+    /// <summary>Whether a drawing stands on a page of the text rather than at a paragraph, before all of which it then is in the file.</summary>
+    static bool OfPage(XElement drawing) => (string?)drawing.Attribute(Text("anchor-type")) == "page" && drawing.Parent?.Name == OdfNs.Office + "text";
 
     /// <summary>
     /// The table a frame is there for alone, so that it stands beside the text and may still run over pages: so LibreOffice has the
@@ -477,7 +508,7 @@ sealed partial class OdfWords
     XElement Floats(XElement frame, Place place, (double Left, double Right, double Before) inset)
     {
         var stands = StandingOf(frame, shapes.Look(frame, place.Master), OdfPlace.Of(frame), place, "paragraph", inset);
-        return new XElement(W + "tblpPr", frame.Attributes(OdfMarks.Number), new XAttribute(W + "leftFromText", Twips(stands.Room.Left)), new XAttribute(W + "rightFromText", Twips(stands.Room.Right)), new XAttribute(W + "topFromText", Twips(stands.Room.Top)),
+        return new XElement(W + "tblpPr", frame.Attributes(OdfMarks.Number), stands.Tables != null ? new XAttribute(Docx.Wml.Own + "tables", stands.Tables) : null, new XAttribute(W + "leftFromText", Twips(stands.Room.Left)), new XAttribute(W + "rightFromText", Twips(stands.Room.Right)), new XAttribute(W + "topFromText", Twips(stands.Room.Top)),
             new XAttribute(W + "bottomFromText", Twips(stands.Room.Bottom)), new XAttribute(W + "vertAnchor", stands.FromDown == "page" ? "page" : "text"), new XAttribute(W + "horzAnchor", stands.FromAcross is "page" or "margin" ? stands.FromAcross : "text"),
             new XAttribute(W + "tblpX", Twips(stands.Across)),
             // Before Word 2013 a table right at the top of the page stood with the text.
@@ -855,7 +886,7 @@ sealed partial class OdfWords
                 if (place.Lifts == null)
                     return null;
                 var lift = new XElement("lift");
-                var beside = inline ? null : StandingOf(frame, look, shown, place, anchor!, inset);
+                var beside = inline && (stood || byOffice || document.Ours) ? null : StandingOf(frame, look, shown, place, anchor!, inset);
                 lift.AddAnnotation(new Floater(Neighbour(graphic, Named(usual), shown.Width, shown.Height), shown.Width, shown.Height, Beside("bottom"), beside));
                 return (lift, default);
             }

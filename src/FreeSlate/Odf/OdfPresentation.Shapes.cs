@@ -299,6 +299,9 @@ sealed partial class OdfPresentation
             {
                 if (!HoldsFrame(shape, sheet.Master))
                     body.Add(new XAttribute(Docx.Wml.Own + "whole", 1));
+                // One that holds a frame gets wider with a line that does not break, but not narrower.
+                else if ((string?)body.Attribute("wrap") == "none")
+                    body.Add(new XAttribute(Docx.Wml.Own + "leastWidth", OdfUnits.Emu(OdfPlace.Of(shape).Width)));
                 // One of any form is as high as its words, higher or lower than it says it is, unless it has none (measured with LibreOffice).
                 if (tall)
                     body.Add(new XAttribute(Docx.Wml.Own + "least", custom != null && !frame && holder.Elements().Any(e => e.Name.Namespace == OdfNs.Text && e.Value.Length > 0) ? 0 : OdfUnits.Emu(Math.Max(0, OdfPlace.Of(shape).Height))));

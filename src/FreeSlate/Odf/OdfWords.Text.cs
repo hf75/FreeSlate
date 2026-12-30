@@ -220,6 +220,7 @@ sealed partial class OdfWords
         /// <summary>Whether something of it is to be seen: hidden text alone begins no page.</summary>
         bool shown;
         string? breaks;
+        string? later;
 
         /// <summary>Which page the text has come to, by the breaks the file says.</summary>
         int page = 1;
@@ -527,6 +528,7 @@ sealed partial class OdfWords
                 item = new Item(headings, said, level - 1, counts, Numbers(outline));
             }
             var hidden = place.Hidden || p.Descendants(Text("hidden-paragraph")).Any(h => (string?)h.Attribute(Text("is-hidden")) == "true" && h.Ancestors().First(a => a.Name == Text("p") || a.Name == Text("h")) == p);
+            hidden |= !words.byOffice && !words.document.Ours && text[Text("display")] == "none";
             if (hidden != place.Hidden)
                 place = place with { Hidden = hidden };
 
@@ -569,8 +571,9 @@ sealed partial class OdfWords
                 else
                     line.Put(stop, tone);
             }
-            breaks = null;
-            if (place.Flows && waiting.Count > 0)
+            breaks = later;
+            later = null;
+            if (place is { Flows: true, Hidden: false } && waiting.Count > 0)
             {
                 foreach (var (_, frame) in waiting.Where(w => w.Page <= page))
                     line.Stand(frame, tone);
@@ -622,7 +625,7 @@ sealed partial class OdfWords
             any = true;
             shown |= !place.Hidden;
             page += p.Descendants(Text("soft-page-break")).Count();
-            if (place.Flows && look[Fo("break-after")] is "page" or "column")
+            if (place is { Flows: true, Unseen: false } && look[Fo("break-after")] is "page" or "column")
                 breaks = look[Fo("break-after")];
             OdfMarks.Hand(p, Result, from);
         }
@@ -656,7 +659,7 @@ sealed partial class OdfWords
         /// <summary>The page breaks before a paragraph or table: a new section where a page style is named; whether it begins a page itself.</summary>
         bool Break(OdfStyle? style, OdfLook look, Place place)
         {
-            if (!place.Flows)
+            if (!place.Flows || place.Unseen)
                 return false;
             var stands = any && shown;
             var before = breaks == "page" || look[Fo("break-before")] is "page" or "even-page" or "odd-page" or "left" or "right" or "auto-page";
@@ -678,10 +681,16 @@ sealed partial class OdfWords
             }
             if (!before || !stands)
                 return false;
+            if (place.Hidden && !words.byOffice && !words.document.Ours)
+            {
+                // The page that a paragraph begins which nobody sees begins with what comes behind it.
+                later = "page";
+                return false;
+            }
             page++;
             if (words.Differs(now))
             {
-                words.Begin(new Section { Master = Next(now), Columns = words.sections[^1].Columns, Room = words.sections[^1].Room, Backwards = words.sections[^1].Backwards, Source = words.sections[^1].Source }, Result, any);
+                words.Begin(new Section { Master = Next(now), GoesOn = !words.byOffice && !words.document.Ours, Columns = words.sections[^1].Columns, Room = words.sections[^1].Room, Backwards = words.sections[^1].Backwards, Source = words.sections[^1].Source }, Result, any);
                 any = shown = false;
                 return false;
             }
@@ -877,7 +886,7 @@ sealed partial class OdfWords
             double Beside(string side) => OdfUnits.Points(look[Fo("margin-" + side)]) ?? 0;
             var (left, right) = (Beside("left"), Beside("right"));
             var area = place.Area ?? (place.Left, place.Right, place.Width);
-            var inner = place with { Holders = section.Name == Text("section") ? place.Holders.Push("section()") : place.Holders, Area = area, Left = area.Left + left, Right = area.Right + right, Width = Math.Max(10, area.Width - left - right), Hidden = place.Hidden || hidden, Ground = words.Ground(look) ?? place.Ground, Backwards = Runs(look) ?? place.Backwards };
+            var inner = place with { Holders = section.Name == Text("section") ? place.Holders.Push("section()") : place.Holders, Area = area, Left = area.Left + left, Right = area.Right + right, Width = Math.Max(10, area.Width - left - right), Hidden = place.Hidden || hidden, Unseen = place.Unseen || hidden && !words.byOffice && !words.document.Ours, Ground = words.Ground(look) ?? place.Ground, Backwards = Runs(look) ?? place.Backwards };
             var columns = look.Child(Style("columns"));
             var count = OdfUnits.Whole((string?)columns?.Attribute(Fo("column-count"))) ?? 1;
             if (!place.Flows || count < 2 && !place.Columned || hidden)

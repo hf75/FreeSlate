@@ -68,6 +68,7 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
     /// </summary>
     public PlacedDrawing FittedChildren(PlacedDrawing drawing, PageBox page, TextSettings settings)
     {
+        drawing = AsHigh(drawing);
         if (!drawing.ChildText!.Any(c => c.Text.Count > 0 && c.Shape.Element(Drawings.Wps + "bodyPr") is { } b && Grows(b) && !Vertical(b)))
             return drawing;
         var clone = new XElement(drawing.Drawing);
@@ -96,6 +97,46 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         }
         var placed = drawing with { Drawing = clone, ChildText = children };
         return resized && drawing.Drawing.Attribute(Vml.Source) != null ? Stretched(placed, fits, page, settings) ?? placed : placed;
+    }
+
+    /// <summary>The group a frame of an OpenDocument text is with what stands in its text, where it grows with that; null for other drawings.</summary>
+    static XElement? Growing(XElement drawing) =>
+        drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Drawings.Wpg + "wgp") is { } group && group.Attribute(Wml.Own + "grows") != null ? group : null;
+
+    /// <summary>
+    /// How high a frame of an OpenDocument text with drawings in its text is with that text, as LibreOffice shows it whatever height the
+    /// file gives it: the group it became is that high, its other members in their places. Null for other drawings.
+    /// </summary>
+    /// <param name="children">The texts of the group's boxes.</param>
+    /// <param name="fields">What the page's fields in the frame say.</param>
+    public static double? GroupHeight(XElement drawing, string part, IReadOnlyList<(XElement Shape, List<Block> Text)>? children, double width, double height, PageFields fields,
+        TableLayout blocks, TextSettings settings, Drawing.Theme? theme)
+    {
+        if (Growing(drawing) is not { } group)
+            return null;
+        foreach (var (shape, text) in children ?? [])
+        {
+            if (shape.Parent == group && text.Count > 0 && shape.Element(Drawings.Wps + "bodyPr") is { } body && body.Attribute(Wml.Own + "least") != null)
+                return FitToText(new PlacedDrawing(shape, part, 0, 0, width, height), text, body, shape, fields, blocks, settings, theme).Height;
+        }
+        return null;
+    }
+
+    /// <summary>Such a group as high as it is placed: its members keep their size and their place from its top.</summary>
+    static PlacedDrawing AsHigh(PlacedDrawing drawing)
+    {
+        if (Growing(drawing.Drawing) is not { } group || drawing.ChildText == null)
+            return drawing;
+        var clone = new XElement(drawing.Drawing);
+        var height = (long)Math.Round(drawing.Height * 12700);
+        if (Growing(clone)!.Element(Drawings.Wpg + "grpSpPr")?.Element(Ns.A + "xfrm") is not { } xfrm || xfrm.Element(Ns.A + "chExt") is not { } inner
+            || xfrm.Element(Ns.A + "ext") is not { } outer || (long?)inner.Attribute("cy") == height)
+            return drawing;
+        inner.SetAttributeValue("cy", height);
+        outer.SetAttributeValue("cy", height);
+        var originals = group.Descendants(Drawings.Wps + "wsp").ToList();
+        var copies = Growing(clone)!.Descendants(Drawings.Wps + "wsp").ToList();
+        return drawing with { Drawing = clone, ChildText = [.. drawing.ChildText.Select(c => (originals.IndexOf(c.Shape) is >= 0 and var at ? copies[at] : c.Shape, c.Text))] };
     }
 
     /// <summary>

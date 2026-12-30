@@ -636,7 +636,7 @@ public sealed class FieldEvaluator
             case "PAGE" when page != null:
                 return page.ChapterPrefix + NumberText.Format(page.DisplayNumber, format ?? page.Section.PageNumberFormat);
             case "NUMPAGES" when pages.Count > 0:
-                return NumberText.Format(pages.Count, format);
+                return NumberText.Format(PageBox.Count(pages, context.Profile), format);
             case "SECTIONPAGES" when page != null:
                 return NumberText.Format(pages.Count(p => p.SectionIndex == page.SectionIndex && !p.Blank), format);
             case "SECTION" when sections.TryGetValue(field, out var section):

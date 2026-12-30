@@ -75,6 +75,9 @@ sealed partial class OdfWords
         /// <summary>Whether nobody is to see it: a section that is hidden.</summary>
         public bool Hidden { get; init; }
 
+        /// <summary>Whether what it holds begins and ends no pages: a section that is hidden, not so a paragraph that is (measured with LibreOffice).</summary>
+        public bool Unseen { get; init; }
+
         /// <summary>Whether its text runs from the right where its paragraphs do not say: as the section or cell around it says.</summary>
         public bool? Backwards { get; init; }
 
@@ -500,6 +503,8 @@ sealed partial class OdfWords
                         rules.Add("cellsDropSpace");
                     if (document.Setting("AddParaLineSpacingToTableCells") != "true")
                         rules.Add("cellsDropExtra");
+                    if (!SpacesStart)
+                        rules.Add("cellsBeginBare");
                 }
                 if (document.Setting("JustifyLinesWithShrinking") == "true")
                     rules.Add("shrink");
@@ -515,6 +520,8 @@ sealed partial class OdfWords
                     rules.Add("skipIndent");
                 if (Notice(forward: false) != null)
                     rules.Add("backward");
+                if (document.Body.Elements().Any(OfPage))
+                    rules.Add("paged");
                 compat.Add(Set("openDocument", string.Join('.', rules)));
             }
         }

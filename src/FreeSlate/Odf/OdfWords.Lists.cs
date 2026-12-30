@@ -217,7 +217,9 @@ sealed partial class OdfWords
             new XElement(Opc.MarkupCompatibility.Mc + "Fallback", Said("numFmt", "decimal"))));
 
         var (left, hanging, side, after) = Stand(level);
-        result.Add(Said("suff", text.Length == 0 && picture == null && !document.Ours ? "nothing" : after));
+        // The label of a picture that is missing still takes its tab stop (measured with LibreOffice).
+        var bare = text.Length == 0 && picture == null && !document.Ours && (byOffice || element.Name.LocalName != "list-level-style-image");
+        result.Add(Said("suff", bare ? "nothing" : after));
         result.Add(new XElement(W + "lvlText", Val(text)));
         if (picture != null)
             result.Add(Said("lvlPicBulletId", picture));

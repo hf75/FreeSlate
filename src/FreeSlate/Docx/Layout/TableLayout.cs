@@ -145,6 +145,56 @@ public sealed class CellPart
     }
 
     /// <summary>
+    /// The part without the boxes of the paragraphs beside a cut before the line <paramref name="rest"/> of an OpenDocument text, and what
+    /// they are there: the box above the cut closed below its last line's letters, the one below it opened above its first line, where the
+    /// lines from there on keep it (measured with LibreOffice: paragraphs alone and joined to one box, in the text and in cells).
+    /// </summary>
+    internal (CellPart Part, List<FillRect> Closed, List<FillRect> Opened) Unboxed(PlacedLine rest)
+    {
+        var at = Lines.FindIndex(l => ReferenceEquals(l, rest));
+        var before = at > 0 ? Lines[at - 1] : null;
+        var (closed, opened) = (new List<FillRect>(), new List<FillRect>());
+        if (before?.Boxed == null && rest.Boxed == null)
+            return (this, closed, opened);
+        var fills = Fills.ToList();
+        bool Take(PlacedLine line)
+        {
+            var (box, into) = line.Boxed!.Value;
+            var found = false;
+            foreach (var rect in box.Rects(line.Left, line.Top - into, line.Top - into + box.Height, box.Opens, box.Closes, box.Between))
+            {
+                var k = fills.FindIndex(f => f.Color == rect.Color && Math.Abs(f.X - rect.X) < 0.01 && Math.Abs(f.Y - rect.Y) < 0.01
+                    && Math.Abs(f.Width - rect.Width) < 0.01 && Math.Abs(f.Height - rect.Height) < 0.01);
+                if (k >= 0)
+                    fills.RemoveAt(k);
+                found |= k >= 0;
+            }
+            return found;
+        }
+        var lines = Lines.ToList();
+        var within = before?.Boxed is { } a && rest.Boxed is { } b && ReferenceEquals(a.Box, b.Box);
+        if (before?.Boxed is { } above && !(before.Line.Last && above.Box.Closes) && Take(before))
+            closed = above.Box.Rects(before.Left, before.Top - above.Into, before.Top + before.Line.FitHeight + BorderLine.Room(above.Box.Frame.Bottom), above.Box.Opens, closes: true, above.Box.Between);
+        if (rest.Boxed is { } below && (within ? closed.Count > 0 : Take(rest)))
+        {
+            var room = BorderLine.Room(below.Box.Frame.Top);
+            var box = below.Box with { Height = below.Box.Height - below.Into + room, Opens = true, Between = null };
+            opened = box.Rects(rest.Left, rest.Top - room, rest.Top - room + box.Height, opens: true, box.Closes, between: null);
+            for (var k = at; k < lines.Count && lines[k].Boxed is { } boxed && ReferenceEquals(boxed.Box, below.Box); k++)
+                lines[k] = lines[k] with { Boxed = (box, boxed.Into - below.Into + room) };
+        }
+        var part = new CellPart
+        {
+            ContentTop = ContentTop, BottomMargin = BottomMargin, Diagonals = Diagonals, Align = Align, Lowered = Lowered, Carried = Carried, Span = Span, Along = Along, Cuts = Cuts,
+        };
+        part.Lines.AddRange(lines);
+        part.Fills.AddRange(fills);
+        part.Strokes.AddRange(Strokes);
+        part.Anchors.AddRange(Anchors);
+        return (part, closed, opened);
+    }
+
+    /// <summary>
     /// The part cut before the line at <paramref name="restTop"/> (null: all of it stays), the lines from it on, and
     /// the fills, strokes and drawings below the cut, moved up by <paramref name="offset"/> into the part after the cut;
     /// <paramref name="carry"/> is the room above the nested cell's content that line stands in (see RowBox.Split).
@@ -270,7 +320,18 @@ public sealed class RowBox
     /// Whether the row's at-least height goes over a cut (OpenDocument, measured with LibreOffice): such a row is cut where its lines do not fit, not
     /// where its height does not, and its rest is only as much higher than its lines as the part before the cut leaves of the height.
     /// </summary>
-    public bool LeastGoesOn { get; init; }
+    public bool LeastGoesOn => Open != null;
+
+    /// <summary>The rules of the OpenDocument text the row stands in, null in the documents of Word.</summary>
+    public LayoutProfile? Open { get; init; }
+
+    /// <summary>
+    /// What a part of a cell needs from the top of a line to its end where this line is its last: the line with the space after its
+    /// paragraph. In an OpenDocument text a line within a paragraph ends with its letters, and the last of one as the cell itself does,
+    /// with or without what its line spacing adds and the space after it (measured with LibreOffice).
+    /// </summary>
+    double Room(PlacedLine l) => Open == null ? l.Line.Height + l.After
+        : (l.Boxed?.Box.Closing ?? 0) + (!l.Line.Last || Open.CellsDropLineExtra ? l.Line.FitHeight + (l.Line.Last && !Open.CellsDropSpaceAfter ? l.After : 0) : l.Line.Height + l.After);
 
     /// <summary>
     /// Whether a paragraph whose drawing that text goes around would reach past a cut goes on with it, as from Word 2013
@@ -303,7 +364,7 @@ public sealed class RowBox
         var delta = PageTopWidth - TopWidth;
         var copy = new RowBox
         {
-            Height = Height + delta, Header = Header, CantSplit = CantSplit, Exact = Exact, Least = Least, LeastGoesOn = LeastGoesOn, AnchorsReach = AnchorsReach, TopWidth = PageTopWidth, BottomBorderWidth = BottomBorderWidth,
+            Height = Height + delta, Header = Header, CantSplit = CantSplit, Exact = Exact, Least = Least, Open = Open, AnchorsReach = AnchorsReach, TopWidth = PageTopWidth, BottomBorderWidth = BottomBorderWidth,
             PageTopBorders = PageTopBorders, PageTopStrokes = PageTopStrokes, PageTopWidth = PageTopWidth, Place = Place,
             PageBottomBorders = PageBottomBorders, PageBottomStrokes = PageBottomStrokes, PageBottomWidth = PageBottomWidth,
         };
@@ -312,6 +373,8 @@ public sealed class RowBox
         copy.Frames.AddRange(Frames);
         copy.TopBorders.AddRange(PageTopBorders);
         copy.TopStrokes.AddRange(PageTopStrokes ?? []);
+        copy.Foot.AddRange(Foot);
+        copy.FootStrokes.AddRange(FootStrokes);
         copy.BottomBorders.AddRange(BottomBorders);
         copy.BottomStrokes.AddRange(BottomStrokes);
         foreach (var cell in Cells)
@@ -338,6 +401,10 @@ public sealed class RowBox
     public List<Stripe> Verticals { get; } = [];
     public List<FillRect> TopBorders { get; } = [];
     public List<Stroke> TopStrokes { get; } = [];
+
+    /// <summary>The lines at the foot of cells that have lines of their own (see TableLayout.Laid), from the row's bottom up, within it.</summary>
+    public List<FillRect> Foot { get; } = [];
+    public List<Stroke> FootStrokes { get; } = [];
 
     /// <summary>The lines below the row where the table ends or breaks after it, drawn at the row's bottom.</summary>
     public List<FillRect> BottomBorders { get; } = [];
@@ -402,7 +469,7 @@ public sealed class RowBox
             // beside it or of a table nested in it goes on where the margin would reach past the page's bottom, in modes
             // 11 and 15; rowmar-11, -12, -14; sr-4, sr-5: rows with 5.65 pt margins, mode 15).
             var margin = cell.BottomMargin;
-            var rest = cell.Lines.Where(l => l.Top - cell.Lowered + Math.Max(l.Line.Height + l.After, l.UnitHeight) + margin + l.CarryBelow > available + 0.01)
+            var rest = cell.Lines.Where(l => l.Top - cell.Lowered + Math.Max(Room(l), l.UnitHeight) + margin + l.CarryBelow > available + 0.01)
                 .MinBy(l => l.Top);
             // Widow control keeps two lines of a paragraph on each side of the cut, else the paragraph goes on whole,
             // from Word 2013 on (measured with docx/local/rs3-*: three lines with two above the cut, or one, go on, four
@@ -464,7 +531,9 @@ public sealed class RowBox
             // paragraph above it, which ends the part before the cut (measured with docx/local/spg-14, spg-15, spgf-14,
             // spgf-15: 12 pt before after 0, 6 and 18 pt after keep 12, 6 and 0 pt, in inline and floating tables;
             // docx/external/libreoffice/core-layout/floattable-deleted-anchor).
-            var offset = rest != null ? rest.Top - cell.ContentTop - rest.Carry - rest.Lead : 0;
+            // A paragraph's box is one of its own in each part of an OpenDocument text's cell, its top line and its distance above the
+            // first line of the rest (measured with LibreOffice).
+            var offset = rest != null ? rest.Top - cell.ContentTop - rest.Carry - rest.Lead - (rest.Boxed?.Box.Opening ?? 0) : 0;
             CellPart headPart, tailPart;
             // A cut through a table nested in the cell breaks it as a table: the cell's content is laid out again for the
             // cut (see TableLayout.Content), the nested row it goes through cut as a row of the table itself; one through a
@@ -477,8 +546,13 @@ public sealed class RowBox
             if (spec is { Table: > 0 } through && cell.Relaid(through) is { } relaid)
                 (headPart, tailPart) = relaid;
             else
-                (headPart, tailPart) = cell.Partition(rest?.Top, rest?.Carry ?? 0, offset, cut,
+            {
+                var (parted, closed, opened) = cut && Open != null ? cell.Unboxed(rest!) : (cell, [], []);
+                (headPart, tailPart) = parted.Partition(rest?.Top, rest?.Carry ?? 0, offset, cut,
                     cell.Cuts is { } kept && spec is { } plain ? cut ? kept with { Made = [.. kept.Made, plain with { Table = 0 }], Origin = plain.At } : kept with { Origin = plain.At } : null);
+                headPart.Fills.AddRange(closed);
+                tailPart.Fills.AddRange(opened.Select(f => f with { Y = f.Y - offset }));
+            }
             any |= headPart.Lines.Count > 0;
             continues |= tailPart.Lines.Count > 0;
             // The continuation holds its nested rows whole, as high as their fills reach, so that it splits again where
@@ -488,7 +562,7 @@ public sealed class RowBox
             // whose lines went on (LibreOffice's writerfilter-dmapper/floattable-hidemark: the paragraph after the
             // table 6.75 pt lower).
             if (tailPart.Lines.Count > 0)
-                tailHeight = Math.Max(tailHeight, Math.Max(tailPart.Lines.Max(l => l.Top + l.Line.Height + l.After + l.CarryBelow),
+                tailHeight = Math.Max(tailHeight, Math.Max(tailPart.Lines.Max(l => l.Top + Room(l) + l.CarryBelow),
                     Math.Max(tailPart.Fills.Count > 0 ? tailPart.Fills.Max(f => f.Y + f.Height) : 0,
                         tailPart.Anchors.Max(a => a.Reach) ?? 0)) + cell.BottomMargin);
             head.Cells.Add(headPart);
@@ -505,7 +579,7 @@ public sealed class RowBox
         // line below it).
         if (continues && head.Cells.All(c => c.Anchors.Count == 0))
         {
-            var bottom = head.Cells.Max(c => Math.Max(c.Lines.Count == 0 ? 0 : c.Lines.Max(l => l.Top + l.Line.Height + l.After + l.CarryBelow) - c.Lowered,
+            var bottom = head.Cells.Max(c => Math.Max(c.Lines.Count == 0 ? 0 : c.Lines.Max(l => l.Top + Room(l) + l.CarryBelow) - c.Lowered,
                 c.Fills.Count == 0 ? 0 : c.Fills.Max(f => f.Y + f.Height)) + c.BottomMargin);
             head.Height = Math.Min(available, Math.Max(bottom, TopWidth + Least));
         }
@@ -523,9 +597,9 @@ public sealed class RowBox
     /// Cells aligned to the middle or the bottom align again in a part of a split row: within the part's height, or
     /// for the part before the cut down to the bottom of its tallest content (measured with docx/local/rowsplit-28c).
     /// </summary>
-    static void Realign(List<CellPart> parts, double? height)
+    void Realign(List<CellPart> parts, double? height)
     {
-        double? Bottom(CellPart part) => part.Lines.Count == 0 ? null : part.Lines.Max(l => l.Top + l.Line.Height + l.After) - part.Lowered + part.BottomMargin;
+        double? Bottom(CellPart part) => part.Lines.Count == 0 ? null : part.Lines.Max(l => l.Top + Room(l)) - part.Lowered + part.BottomMargin;
         var bottoms = parts.Select(Bottom).ToList();
         if (height == null && bottoms.All(b => b == null))
             return;
@@ -670,7 +744,7 @@ public sealed class RowBox
     {
         var copy = new RowBox
         {
-            Height = height, Header = Header, CantSplit = CantSplit, Exact = Exact, Least = Least, LeastGoesOn = LeastGoesOn, AnchorsReach = AnchorsReach, TopWidth = TopWidth, BottomBorderWidth = BottomBorderWidth,
+            Height = height, Header = Header, CantSplit = CantSplit, Exact = Exact, Least = Least, Open = Open, AnchorsReach = AnchorsReach, TopWidth = TopWidth, BottomBorderWidth = BottomBorderWidth,
             PageTopBorders = PageTopBorders, PageTopStrokes = PageTopStrokes, PageTopWidth = PageTopWidth, Place = Place,
             PageBottomBorders = PageBottomBorders, PageBottomStrokes = PageBottomStrokes, PageBottomWidth = PageBottomWidth,
         };
@@ -681,6 +755,8 @@ public sealed class RowBox
         copy.Frames.AddRange(Frames);
         copy.TopBorders.AddRange(TopBorders);
         copy.TopStrokes.AddRange(TopStrokes);
+        copy.Foot.AddRange(Foot);
+        copy.FootStrokes.AddRange(FootStrokes);
         copy.BottomBorders.AddRange(BottomBorders);
         copy.BottomStrokes.AddRange(BottomStrokes);
         return copy;
@@ -725,6 +801,9 @@ public sealed class TableBox
     /// cell spacing).
     /// </summary>
     public List<(double From, double To, BorderLine? Line)> BottomEdges { get; } = [];
+
+    /// <summary>The part of the column the table was laid out for where frames beside it leave no more, from the column's left; null for all of it.</summary>
+    public (double Left, double Right)? Room { get; init; }
 }
 
 /// <summary>
@@ -758,7 +837,9 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     /// <param name="CellInside">The inside of the cell being laid out, between the inner edges of its side lines,
     /// relative to its text's left: drawings that text goes around stay within it across (see <see cref="CellExclusion"/>).</param>
     /// <param name="Boxed">Whether the blocks are a text box's.</param>
-    readonly record struct Scope(TextSettings Settings, bool Nested = false, bool OfCell = false, (double Left, double Right)? CellInside = null, bool Boxed = false);
+    /// <param name="Room">What of the column the table itself may take, from the column's left; null for all of it.</param>
+    readonly record struct Scope(TextSettings Settings, bool Nested = false, bool OfCell = false, (double Left, double Right)? CellInside = null, bool Boxed = false,
+        (double Left, double Right)? Room = null);
 
     /// <summary>
     /// Whether the table being laid out has its first cell's text at its indent and its percentage width with its
@@ -820,9 +901,35 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     /// <param name="settings">The settings the cells' paragraphs are laid out under (see TextSettings).</param>
     /// <param name="before">The style of the paragraph before the table (<see cref="NoParagraph"/> for none), which contextual spacing compares its first paragraph with.</param>
     /// <param name="joined">The bottom lines of a table right before this one (<see cref="TableBox.BottomEdges"/>), which it continues.</param>
+    /// <param name="room">What of the column the table may take, from the column's left; null for all of it.</param>
     public TableBox Layout(TableModel table, double available, TextSettings settings, PageFields? fields = null, string? before = NoParagraph,
-        IReadOnlyList<(double From, double To, BorderLine? Line)>? joined = null) =>
-        Layout(new Scope(settings), table, available, fields, before, joined);
+        IReadOnlyList<(double From, double To, BorderLine? Line)>? joined = null, (double Left, double Right)? room = null) =>
+        Layout(new Scope(settings, Room: room), table, available, fields, before, joined);
+
+    /// <summary>
+    /// Has a table keep within the room frames leave it beside them: one at the column's left or right moves there, as wide as it is where that
+    /// fits, any other is cut where the frames are (measured with LibreOffice), its columns narrower alike.
+    /// </summary>
+    /// <param name="x">Where the columns begin and end, from the table's left.</param>
+    static void Keep((double Left, double Right)? room, string? side, double[] x, ref double origin, ref double width)
+    {
+        if (room is not var (left, right))
+            return;
+        var (from, to) = (origin, origin + width);
+        (from, to) = side switch
+        {
+            "left" or "start" => (Math.Max(from, left), Math.Min(Math.Max(from, left) + width, right)),
+            "right" or "end" => (Math.Max(Math.Min(to, right) - width, left), Math.Min(to, right)),
+            _ => (Math.Max(from, left), Math.Min(to, right)),
+        };
+        var edges = width - x[^1];
+        if (to - from - edges < 1 || x[^1] < 1)
+            return;
+        var share = (to - from - edges) / x[^1];
+        for (var k = 0; k < x.Length; k++)
+            x[k] *= share;
+        (origin, width) = (from, to - from);
+    }
 
     TableBox Layout(Scope scope, TableModel table, double available, PageFields? fields = null, string? before = NoParagraph,
         IReadOnlyList<(double From, double To, BorderLine? Line)>? joined = null)
@@ -867,7 +974,8 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         RgbColor? CellShading(CellModel cell, RowModel row) => cell.Format.OwnShading ? Shading.Color(cell.Format.Shading)
             : Shading.Color(cell.Format.Shading) ?? Shading.Color(row.ShadingException) ?? Shading.Color(format.Shading);
         var rows = table.Rows.Where(r => !r.Format.Hidden).ToList();
-        var neighbors = Neighbors(rows, before);
+        // In OpenDocument texts a cell's paragraphs have no neighbours outside of it (measured with LibreOffice).
+        var neighbors = context.Profile.OpenDocument ? [] : Neighbors(rows, before);
         var columns = ColumnsOf(table, rows);
 
         var (at, origin, span, horizontal, inMargin, vertical) = Meeting(format, rows, columns);
@@ -877,8 +985,15 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         // docx/local/altchunk-tables: an HTML table with cellspacing="0" has its 1.5 pt frame and 0.75 pt cell borders).
         var spacingSet = rows.Count > 0 ? rows[0].Format.CellSpacing ?? format.CellSpacing : format.CellSpacing;
         var spacing = spacingSet ?? 0;
-        if (spacingSet != null)
+        // The cells of an OpenDocument text's table that have lines of their own, without a gap between them, are laid out and go over pages as
+        // those with common lines do, only that their lines lie within them (measured with LibreOffice).
+        var apart = context.Profile.OpenDocument && spacingSet == 0;
+        if (spacingSet != null && !apart)
             return Spaced(scope, table, rows, columns, at, available, spacing, fields, neighbors, origin, span);
+        if (apart)
+            (horizontal, inMargin, vertical) = (new BorderLine?[rows.Count + 1, columns], new bool[rows.Count + 1, columns], new BorderLine?[rows.Count, columns + 1]);
+        (double Top, double Left, double Bottom, double Right) Own(CellModel cell) => !apart ? default
+            : (Width(cell.CellBorders.Top), Width(cell.CellBorders.Left), Width(cell.CellBorders.Bottom), Width(cell.CellBorders.Right));
 
         var grid = Grid(scope, table, rows, columns, vertical, available, fields);
         var x = new double[grid.Length + 1];
@@ -918,10 +1033,11 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             // of the left margin; btv-15 at it).
             _ => rtl ? indent - (Legacy(scope) ? lastTextInset : 0) : startOffset,
         };
+        Keep(scope.Room, justification, x, ref origin0, ref tableWidth);
         var lastMargin = rows.Count > 0 && rows[0].Cells.Count > 0 ? Margins(rows[0], rows[0].Cells[^1], format).Right : format.Styled ? 0 : DefaultMargin;
         var box = new TableBox
         {
-            Left = origin0, Width = tableWidth, Inset = justification is "center" or "right" or "end" ? 0 : indent - origin0,
+            Left = origin0, Width = tableWidth, Room = scope.Room, Inset = justification is "center" or "right" or "end" ? 0 : indent - origin0,
             TextInsets = (shift + Math.Max(firstMargin, shift), rightBorder / 2 + Math.Max(lastMargin, rightBorder / 2)),
         };
         double X(double position) => origin0 + (rtl ? tableWidth - position : position);
@@ -954,6 +1070,12 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         (double Top, double Left, double Bottom, double Right) CellMargins(int r, CellModel cell, int last = -1)
         {
             var own = Margins(rows[r], cell, format);
+            if (apart)
+            {
+                // Half of the lines at the sides is part of the margins already, as Word wants it.
+                var lines = Own(cell);
+                return (own.Top + lines.Top, own.Left + lines.Left / 2, own.Bottom + lines.Bottom, own.Right + lines.Right / 2);
+            }
             return cell.Format.Alone ? own : (rowEdges[r].Top, own.Left, rowEdges[last < 0 ? r : last].Bottom, own.Right);
         }
         var topWidths = new double[rows.Count + 1];
@@ -980,9 +1102,10 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 var margins = CellMargins(r, cell);
                 var leftLine = Width(vertical[r, c0]);
                 var rightLine = Width(vertical[r, c1]);
-                var textLeft = x[c0] + shift + Math.Max(margins.Left, leftLine / 2);
-                var textRight = x[c1] + shift - Math.Max(margins.Right, rightLine / 2);
-                var cellScope = scope with { CellInside = (x[c0] + shift + leftLine / 2 - textLeft, x[c1] + shift - rightLine / 2 - textLeft) };
+                // In an OpenDocument text a thick line does not push the words away: they stand as far from its middle as the cell says (measured with LibreOffice).
+                var textLeft = x[c0] + shift + (context.Profile.OpenDocument ? margins.Left : Math.Max(margins.Left, leftLine / 2));
+                var textRight = x[c1] + shift - (context.Profile.OpenDocument ? margins.Right : Math.Max(margins.Right, rightLine / 2));
+                var cellScope = scope with { Room = null, CellInside = (x[c0] + shift + leftLine / 2 + Own(cell).Left - textLeft, x[c1] + shift - rightLine / 2 - Own(cell).Right - textLeft) };
                 var (cellWidth, cellEdge, cellShading, cellNeighbors) = (Math.Max(1, textRight - textLeft), textLeft - x[c0] - shift, CellShading(cell, rows[r]),
                     neighbors.GetValueOrDefault(cell, (NoParagraph, NoParagraph)));
                 var content = Content(cellScope, cell, cellWidth, fields, cellNeighbors, cellEdge, cellShading);
@@ -1006,7 +1129,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             // margin, the bottom margin comes below it (rowmar-15: rows of 30 pt at least with margins of 5 and 3 pt
             // are 38 pt high, rows of exactly 30 pt 33 pt).
             if (f.Height is { } h && h > 0)
-                heights[r] = f.HeightRule == "exact" ? Math.Max(0, h - topWidths[r]) + rowEdges[r].Bottom : Math.Max(heights[r], rowEdges[r].Top + h + rowEdges[r].Bottom);
+                heights[r] = f.HeightRule == "exact" ? Math.Max(0, h - topWidths[r]) + (apart ? 0 : rowEdges[r].Bottom) : Math.Max(heights[r], rowEdges[r].Top + h + rowEdges[r].Bottom);
         }
         // A vertically merged cell taller than its rows makes its last row higher.
         foreach (var (cell, rowsSpanned) in span)
@@ -1048,7 +1171,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 Header = row.Format.Header, CantSplit = row.Format.CantSplit, TopWidth = topWidths[r], Height = topWidths[r] + heights[r],
                 Exact = specified > 0 && row.Format.HeightRule == "exact",
                 Least = row.Format.HeightRule == "exact" || specified <= 0 ? 0 : rowEdges[r].Top + specified + rowEdges[r].Bottom,
-                LeastGoesOn = context.Profile.OpenDocument, AnchorsReach = context.Profile.AnchorsReachPastCut,
+                Open = context.Profile.OpenDocument ? context.Profile : null, AnchorsReach = context.Profile.AnchorsReachPastCut,
                 Place = new RowPlace(modelRows[r], gridLines, topWidths[r] + rowEdges[r].Top + rowEdges[r].Bottom, uprights, over, under),
             };
             // Shading of every cell the row passes through, also cells merged from above.
@@ -1196,7 +1319,8 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     // What the cell holds is cut at its inside: between its side lines, from below the row's top line
                     // to its bottom (measured with docx/external/libreoffice/core-layout/para-border-in-cell-clip: Word
                     // clips a paragraph's borders past its lines and below a row of exact height away).
-                    var (insideLeft, insideRight) = (cellFrom + Width(vertical[cellRow, rtl ? c1 : c0]) / 2, cellFrom + cellWidth - Width(vertical[cellRow, rtl ? c0 : c1]) / 2);
+                    var around = Own(cell);
+                    var (insideLeft, insideRight) = (cellFrom + Width(vertical[cellRow, rtl ? c1 : c0]) / 2 + (rtl ? around.Right : around.Left), cellFrom + cellWidth - Width(vertical[cellRow, rtl ? c0 : c1]) / 2 - (rtl ? around.Left : around.Right));
                     foreach (var fill in laidOut.Fills)
                     {
                         var (fx, fy) = (textFrom + fill.X, top + laidOut.Lowering(fill, lowered) + fill.Y);
@@ -1210,7 +1334,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     {
                         // Drawings in the cell: across from its text area or from the inner edge of its left line, down from
                         // its content's top (measured with docx/local/cell-anchor).
-                        var inner = vertical[cellRow, c0] is { Visible: true } edge ? edge.Total / 2 : 0;
+                        var inner = vertical[cellRow, c0] is { Visible: true } edge ? edge.Total / 2 : around.Left;
                         foreach (var anchor in laidOut.Anchors)
                         {
                             var moved = anchor.Offset(textFrom, top + lowered);
@@ -1254,7 +1378,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             }
             // Lines at the row's top, from the outer edge of the vertical line at their start to that at their end; where
             // the row begins a part of the table on a page, the table's top line (RowBox.AtPageTop).
-            if (r > 0 || joined is { Count: > 0 })
+            if (!apart && (r > 0 || joined is { Count: > 0 }))
             {
                 (rowBox.PageTopBorders, rowBox.PageTopStrokes) = ([], []);
                 // A cell merged down from the row above has its own top line there, not that of the cell it goes on
@@ -1293,7 +1417,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             }
             // Where a page, a column or the end of a linked text box cuts the table after the row (or in it), the table's
             // bottom line closes the part, a cell's own bottom line over it (RowBox.PageBottomBorders).
-            if (r + 1 < rows.Count)
+            if (!apart && r + 1 < rows.Count)
             {
                 (rowBox.PageBottomBorders, rowBox.PageBottomStrokes) = ([], []);
                 for (var k = 0; k < columns; k++)
@@ -1305,6 +1429,26 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                         Horizontal(cut, left, width, 0, rowBox.PageBottomBorders, rowBox.PageBottomStrokes);
                         rowBox.PageBottomWidth = Math.Max(rowBox.PageBottomWidth, cut.Total);
                     }
+                }
+            }
+            // Each cell's own lines, within the room it takes; those of one merged over rows go through all of them.
+            for (var k = 0; apart && k < columns; k++)
+            {
+                if (at[r, k] is not { } here || k > 0 && at[r, k - 1] == here)
+                    continue;
+                var owner = Owner(here)!;
+                var (from, width) = Range(x[k] + shift, x[Math.Min(columns, k + Math.Max(1, here.Format.GridSpan))] + shift);
+                var (begins, ends) = (r == 0 || Owner(at[r - 1, k]) != owner, r == rows.Count - 1 || Owner(at[r + 1, k]) != owner);
+                if (begins && owner.CellBorders.Top is { Visible: true } top)
+                    Horizontal(top, from, width, 0, rowBox.TopBorders, rowBox.TopStrokes);
+                if (ends && owner.CellBorders.Bottom is { Visible: true } bottom)
+                    Horizontal(bottom, from, width, -bottom.Total, rowBox.Foot, rowBox.FootStrokes);
+                foreach (var (line, edge) in new[] { (rtl ? owner.CellBorders.Right : owner.CellBorders.Left, from), (rtl ? owner.CellBorders.Left : owner.CellBorders.Right, from + width - Width(rtl ? owner.CellBorders.Left : owner.CellBorders.Right)) })
+                {
+                    if (line is not { Visible: true })
+                        continue;
+                    foreach (var (offset, thickness, color) in Painted(line))
+                        rowBox.Verticals.Add(new Stripe(edge + offset, thickness, color, Dash(line)));
                 }
             }
             // Vertical lines through the row, centered on their grid lines.
@@ -1331,7 +1475,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 while (end + 1 < columns && Owner(at[last, end + 1]) == cell)
                     end++;
                 var (from, width) = Range(x[k] + shift, x[end + 1] + shift);
-                var line = (cell.CellBorders.Bottom ?? TableBorder(rows[last], format, b => b.InsideH)) is { Visible: true } bottom ? bottom : null;
+                var line = !apart && (cell.CellBorders.Bottom ?? TableBorder(rows[last], format, b => b.InsideH)) is { Visible: true } bottom ? bottom : null;
                 box.BottomEdges.Add((from, from + width, line));
             }
         }
@@ -1427,8 +1571,9 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             _ when Legacy(scope) => format.Indent is { } legacyIndent ? legacyIndent - legacyInset : -Width(outer.Left) / 2,
             _ => format.Indent ?? 0,
         };
+        Keep(scope.Room, format.Justification, x, ref origin0, ref tableWidth);
         var frameTop = Width(outer.Top) + gap;
-        var box = new TableBox { Left = origin0, Width = tableWidth, Frame = outer, ContinuationTop = Width(outer.Top) + spacing };
+        var box = new TableBox { Left = origin0, Width = tableWidth, Room = scope.Room, Frame = outer, ContinuationTop = Width(outer.Top) + spacing };
         // The cells laid out row by row and the rows' heights; a cell merged down (w:vMerge) counts in the last of its
         // rows, which grows where they are lower together, and the cells it continues in draw nothing (measured with
         // docx/external/poi/bug57031: a SAS table's two-line heading merged over two header rows of one line).
@@ -1462,7 +1607,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 var lineShare = gap > 0 ? 1 : 0.5;
                 var textLeft = left + Width(borders.Left) * lineShare + margins.Left;
                 var textRight = right - Width(borders.Right) * lineShare - margins.Right;
-                var content = Content(scope with { CellInside = (-margins.Left, textRight - textLeft + margins.Right) }, cell, Math.Max(1, textRight - textLeft), fields,
+                var content = Content(scope with { Room = null, CellInside = (-margins.Left, textRight - textLeft + margins.Right) }, cell, Math.Max(1, textRight - textLeft), fields,
                     neighbors.GetValueOrDefault(cell, (NoParagraph, NoParagraph)), textLeft - left, Shading.Color(cell.Format.Shading));
                 parts.Add((cell, content with { Left = textLeft, Width = Math.Max(1, textRight - textLeft) }, left, right, borders, margins));
                 cellHeights[cell] = Width(borders.Top) + margins.Top + content.Height + margins.Bottom + Width(borders.Bottom);
@@ -2550,6 +2695,27 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     /// </summary>
     internal sealed record LastBox(List<FillRect> Rects, double Bottom, double Line);
 
+    /// <summary>
+    /// The box (borders and shading) of a paragraph in a cell of an OpenDocument text as it was drawn there: the width of its column, its
+    /// height, whether it has its own top and bottom line, and where the line between it and the paragraph above stands, from its top.
+    /// </summary>
+    internal sealed record Boxing(Paginator.Frame Frame, double Width, double Height, bool Opens, bool Closes, double? Between)
+    {
+        /// <summary>What the box takes above its first line.</summary>
+        public double Opening => Frame.TopShadow + BorderLine.Room(Frame.Top);
+
+        /// <summary>What the box takes below its last line.</summary>
+        public double Closing => BorderLine.Room(Frame.Bottom) + Frame.BottomShadow;
+
+        /// <summary>What the box draws in a column that begins at <paramref name="left"/>.</summary>
+        public List<FillRect> Rects(double left, double top, double bottom, bool opens, bool closes, double? between)
+        {
+            var rects = new List<FillRect>();
+            Frame.Draw(rects, rects, left, Width, top, bottom, opens, closes, top + between);
+            return rects;
+        }
+    }
+
     /// <summary>The box of the last paragraph of the blocks laid out last (<see cref="Blocks"/>), or null.</summary>
     internal LastBox? Last { get; private set; }
 
@@ -2946,14 +3112,17 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                         ? blocks[b + 1] switch
                         {
                             ParagraphBlock p => StyleOf(p),
-                            TableBlock t => FirstParagraph(t.Table) is { } p ? StyleOf(p) : NoParagraph,
+                            TableBlock t when !context.Profile.OpenDocument => FirstParagraph(t.Table) is { } p ? StyleOf(p) : NoParagraph,
                             _ => NoParagraph,
                         }
                         : next;
                     // Drawings count from the paragraph's top above its own space before, as in the body. One that goes
                     // on at the top of a part keeps what its space before has more than the space after above (RowBox.Split).
                     var paragraphTop = y + (first || resumed ? 0 : after);
-                    var room = first ? before : resumed ? Math.Max(0, before - flowAfter) : context.Between(after, before, ownAfter);
+                    // At the top of the rest of a cut row a paragraph has its whole space before in an OpenDocument text, whether it begins or
+                    // goes on there, none where the text says that no cell begins with one (measured with LibreOffice).
+                    var above = !context.Profile.OpenDocument ? Math.Max(0, before - flowAfter) : context.Profile.CellsBeginBare ? 0 : paragraph.Format.Before ?? 0;
+                    var room = first ? before : resumed ? above : context.Between(after, before, ownAfter);
                     if (!first && !resumed && lines.Count > 0 && b > 0 && blocks[b - 1] is ParagraphBlock && (context.Profile.FormerLineSpacing || paragraph.Format.Leading is > 0))
                         room = context.Led(room, lines[^1].Line.Overhang, paragraphs.Layout(paragraph, width, scope.Settings, fields).FirstOrDefault()?.LeadAbove ?? 0);
                     y += room;
@@ -3001,7 +3170,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                         lines.Add(new PlacedLine(line, 0, y)
                         {
                             Widow = (paragraph.Format.WidowControl ?? true) && (context.Profile.SplitRowsKeepLines || !scope.OfCell),
-                            Lead = !first && lines.Count == firstLine ? Math.Max(0, before - flowAfter) : 0,
+                            Lead = context.Profile.OpenDocument || !first && lines.Count == firstLine ? above : 0,
                         });
                         y += line.Height;
                     }
@@ -3019,8 +3188,15 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     {
                         if (!nextContinues)
                             y += BorderLine.Room(frame.Bottom);
-                        var (drawnFrom, boxBottom) = (fills.Count, y + (nextContinues || frame.OpenBelow ? after : 0));
+                        // What the spacing of the last line adds below its letters lies below the box in an OpenDocument text (measured with LibreOffice).
+                        var (drawnFrom, boxBottom) = (fills.Count, y + (nextContinues || frame.OpenBelow ? after : 0) - (context.Profile.OpenDocument && !nextContinues && lines.Count > firstLine ? lines[^1].Line.Overhang : 0));
                         frame.Draw(fills, fills, 0, width, boxTop, boxBottom, top: !continues, bottom: !nextContinues, between: betweenAt);
+                        if (context.Profile.OpenDocument)
+                        {
+                            var boxing = new Boxing(frame, width, boxBottom - boxTop, !continues, !nextContinues, betweenAt - boxTop);
+                            for (var l = firstLine; l < lines.Count; l++)
+                                lines[l] = lines[l] with { Boxed = (boxing, lines[l].Top - boxTop) };
+                        }
                         if (b == blocks.Count - 1)
                             lastBox = new LastBox(fills.GetRange(drawnFrom, fills.Count - drawnFrom), boxBottom, Width(frame.Bottom));
                         if (!nextContinues)
@@ -3052,8 +3228,9 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     if (paragraph.Format.Frame == null)
                         flowAfter = after;
                     if (lines.Count > firstLine)
-                        lines[^1] = lines[^1] with { After = after, Keep = paragraph.Format.KeepNext == true && context.Profile.SplitRowsKeepLines };
-                    previous = style;
+                        lines[^1] = lines[^1] with { After = context.Profile.OpenDocument ? ownAfter : after, Keep = paragraph.Format.KeepNext == true && context.Profile.SplitRowsKeepLines };
+                    // LibreOffice leaves the room above a paragraph out only where the one before it leaves out its own below (measured).
+                    previous = context.Profile.OpenDocument && spaced ? NoParagraph : style;
                     first = false;
                     break;
                 }
@@ -3163,7 +3340,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     Frame(box, shift, tableTop, y, fills);
                     after = 0;
                     ownAfter = 0;
-                    previous = box.Rows.Count > 0 ? context.Styles.ParagraphStyleOf(null) : previous;
+                    previous = context.Profile.OpenDocument ? NoParagraph : box.Rows.Count > 0 ? context.Styles.ParagraphStyleOf(null) : previous;
                     first = false;
                     break;
                 }
@@ -3302,6 +3479,8 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         foreach (var fill in row.TopBorders)
             borders.Add(fill with { X = left + fill.X, Y = top + fill.Y });
         strokes.AddRange(row.TopStrokes.Select(s => s.Offset(left, top)));
+        borders.AddRange(row.Foot.Select(f => f with { X = left + f.X, Y = top + height + f.Y }));
+        strokes.AddRange(row.FootStrokes.Select(s => s.Offset(left, top + height)));
         foreach (var stripe in row.Verticals)
         {
             if (stripe.Dash != null)

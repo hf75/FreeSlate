@@ -567,6 +567,8 @@ public static class TextLayout
         var all = chars.ToString();
         var offsets = sources.ToArray();
         var breaks = LineBreaker.Opportunities(all, paragraph.Kinsoku);
+        if (paragraph.EndStyle.OpenDocument)
+            LineBreaker.OpenDocument(all, breaks);
         // Bidi levels of the paragraph (catalog: text.rtl); neutrals the rules leave open follow their run's language.
         var levels = Bidi.Levels(all, paragraph.RightToLeft, i => i < styles.Count ? styles[i].RightToLeft : null);
 
@@ -690,6 +692,8 @@ public static class TextLayout
             }
 
             var content = segment.Width - segment.TrailingWidth;
+            // A line of an OpenDocument file's shape ends behind a slash only where the letter after it had room too (measured with LibreOffice).
+            var ahead = paragraph.EndStyle.OpenDocument && all[segment.End - 1] == '/' && segment.End < all.Length ? Measure(all, styles, segment.End, segment.End + 1) : 0;
             // Hanging punctuation stays on the line even past its end (measured: 、 and 。 hang, the character before
             // them is not pushed to the next line).
             var hanging = paragraph.HangingPunctuation && paragraph.Kinsoku ? HangingWidth(all, styles, segment) : 0;
@@ -716,7 +720,7 @@ public static class TextLayout
             tabs.Clear();
             // latinLnBrk: a Latin word that does not fit is broken to fill the line (measured).
             var breakWord = paragraph.LatinBreak && current.Count > 0 && x + content > limit + 0.01 && IsLatinWord(all, segment);
-            if (wrap && current.Count > 0 && x + content - hanging > limit + 0.01 && !breakWord)
+            if (wrap && current.Count > 0 && x + content + ahead - hanging > limit + 0.01 && !breakWord)
                 Finish(false);
 
             if (wrap && x + content - hanging > limit + 0.01 && (current.Count == 0 || breakWord) && segment.End - segment.Start > 1)

@@ -67,6 +67,12 @@ public sealed record AnchorInline(XElement Anchor, string Part, RunFormat Format
 
     /// <summary>The left and right indent of the paragraph the drawing is anchored in, in points.</summary>
     public (double Left, double Right) Indents { get; set; }
+
+    /// <summary>
+    /// The number of the page the drawing stands on, whichever text comes to be there, as OpenDocument texts say it; null for one that
+    /// stands where its paragraph does.
+    /// </summary>
+    internal int? Page { get; } = Anchor.OwnNumber("page") is { } page ? (int)page : null;
 }
 
 /// <summary>A drawing placed on a page: its element, the part its relationships belong to and its extent's box.</summary>

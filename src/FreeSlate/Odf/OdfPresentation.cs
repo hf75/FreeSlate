@@ -508,6 +508,9 @@ sealed partial class OdfPresentation
     internal bool LoneFrame(XElement shape, bool master) => silent && !document.ByOffice && !document.Ours && shape.Name.LocalName == "frame" && shape.Element(OdfNs.Draw + "text-box") != null
         && StyleOf(shape, master) is { Automatic: true, Parent: null };
 
+    /// <summary>Whether what stands in a text is one of its own frames, with words or a picture, and nothing that is drawn (see <see cref="LoneFrame"/>).</summary>
+    internal bool OwnFrame(XElement shape, bool master) => shape.Name.LocalName == "frame" && StyleOf(shape, master) is not { Automatic: true, Parent: null };
+
     /// <summary>
     /// Whether a shape in a text has a frame of the text within it, whose words are laid out as the text's own and cut where the frame
     /// ends: its style stands on that of the frames itself (so LibreOffice tells them apart; those of its drawing tools, lines, boxes and

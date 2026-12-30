@@ -106,6 +106,89 @@ public sealed partial class OdfPlaceSteps
         a row of at least 4 cm goes over a page's end by its lines | aa 56.8 285.8, r0 62.5 305.8, 2:r3 62.5 87.9, 2:bb 62.5 136.2, 2:cc 56.8 156.2
         a row of at least 4 cm goes over a page's end by its only line | aa 56.8 285.8, 2:r0 62.5 74.1, 2:bb 62.5 187.5, 2:cc 56.8 207.4
         the last distance in a cell counts | aa 62.5 74.1, bb 62.5 113.8, cc 56.8 144.8
+        the pages behind the first have the margins of their own page style | aa 70.9 67.9, 2:zz 423.3 123.1
+        and their own size, in turn | aa 70.9 67.9, 2:zz 554.7 95.5, 3:bb 70.9 67.9
+        a page break goes on with the page style that has its turn | aa 70.9 90.2, 2:bb 141.9 90.2, 3:cc 70.9 146.9, 4:dd 70.9 146.9
+        also behind pages that came by themselves | aa 70.9 67.9, 2:zz 423.3 123.1, 3:bb 70.9 124.6
+        columns on a later page have the width of its page style | aa 70.9 67.9, 2:zz 423.3 123.1, 2:bb 141.9 136.9, 2:cc 354.4 136.9
+        a page style for right pages passes over the left ones, which count | 1 70.9 67.9, 2:3 113.5 67.9, 3:5 113.5 67.9, 2:bb 113.5 90.2, 2:5 128.5 90.2, 3:cc 113.5 90.2
+        pages of a style named on the wrong side leave one out | 1 70.9 67.9, 2:3 113.5 67.9, 3:4 70.9 67.9, 2:bb 113.5 90.2, 2:4 128.5 90.2
+        a text that begins with a left page has the number two and counts a page before it | 2 56.8 67.9, 3 71.8 90.2, bb 56.8 90.2, 2:3 141.9 67.9, 2:cc 141.9 90.2
+        pages mirror by their own page style, not by the first one's | aa 70.9 67.9, 2:bb 28.5 67.9, 3:cc 85.2 67.9
+        a table ends on the first page where that one's margin says, and goes on where the next one's says | aa 70.9 146.9, r0 70.9 160.7, 2:r7 70.9 166.7
+        a frame stands on the page it names | aa 56.8 67.9, 2:ff 56.7 96.3, 2:l17 170.2 95.5, 3:l39 56.8 178.3
+        the text goes on behind a page that a frame fills | aa 56.8 67.9, 2:ff 56.7 67.9, 3:l20 56.8 136.9, 4:l39 56.8 178.3
+        frames stand on pages the text does not reach | aa 56.8 67.9, 3:ff 56.7 96.3
+        a table runs across a frame that says how far it is from the left | aa 56.8 67.9, a0 56.8 81.7, b0 297.7 81.7, a2 56.8 109.3, b2 297.7 109.3, zz 170.2 123.1
+        a table runs across one in the middle | aa 56.8 67.9, a0 56.8 81.7, b0 297.7 81.7, a2 56.8 109.3, b2 297.7 109.3, zz 56.8 123.1
+        a table begins right of a frame at the left | aa 56.8 67.9, a0 170.2 81.7, b0 354.4 81.7, a2 170.2 109.3, b2 354.4 109.3, zz 170.2 123.1
+        a table ends left of a frame at the right | aa 56.8 67.9, a0 56.8 81.7, b0 241.0 81.7, a2 56.8 109.3, b2 241.0 109.3, zz 56.8 123.1
+        a table at the left moves right of a frame there | aa 56.8 67.9, a0 170.2 81.7, b0 311.9 81.7, a2 170.2 109.3, b2 311.9 109.3, zz 170.2 123.1
+        a table at the right moves left of a frame there | aa 56.8 67.9, a0 141.9 81.7, b0 283.5 81.7, a2 141.9 109.3, b2 283.5 109.3, zz 56.8 123.1
+        a table in the middle gets narrower | aa 56.8 67.9, a0 170.2 81.7, b0 304.8 81.7, a2 170.2 109.3, b2 304.8 109.3, zz 170.2 123.1
+        a table runs across a frame with text at its wider side | aa 56.8 67.9, a0 56.8 81.7, b0 297.7 81.7, a2 56.8 109.3, b2 297.7 109.3, zz 170.2 123.1
+        a table begins below a frame without text beside it | aa 56.8 67.9, a0 56.8 141.6, b0 297.7 141.6, a2 56.8 169.2, b2 297.7 169.2, zz 56.8 183.0
+        also one that would stand beside it | aa 56.8 67.9, a0 255.2 141.6, b0 397.0 141.6, a2 255.2 169.2, b2 397.0 169.2, zz 56.8 183.0
+        each part of a table goes by the frames of its page | aa 56.8 67.9, a0 170.2 81.7, b0 354.4 81.7, 2:a30 56.8 274.9, 2:b30 297.7 274.9, 3:zz 56.8 67.9
+        a table runs across a drawn shape without text beside it | aa 56.8 67.9, a0 56.8 81.7, b0 297.7 81.7, zz 56.8 141.6
+        a table runs across a frame of the drawing tools without text beside it | aa 56.8 67.9, a0 56.8 81.7, b0 297.7 81.7, zz 56.8 141.7
+        a table runs across a drawn shape at the left | aa 56.8 67.9, a0 56.8 81.7, b0 297.7 81.7, zz 170.2 123.1
+        a table runs across a frame of the drawing tools at the left | aa 56.8 67.9, a0 56.8 81.7, b0 297.7 81.7, zz 170.2 123.1
+        a shape that holds a frame does not get narrower than it says | aa 56.8 67.9, bb 170.2 81.7, cc 170.2 95.5
+        hidden sections begin and end no pages | aa 56.8 67.9, bb 56.8 81.7
+        the page a hidden paragraph begins is that of what comes behind it | aa 56.8 67.9, 2:bb 56.8 67.9, 3:cc 56.8 67.9
+        a frame of the page before hidden text | ff 170.1 153.0, bb 56.8 67.9
+        a frame of the page before a table | ff 170.1 153.0, cell 56.8 82.1, bb 56.8 95.9
+        a table stands apart from hidden text before it | aa 56.8 67.9, cell 56.8 95.9, bb 56.8 109.7
+        thick lines that are one do not push the words away | aa 59.7 78.8, bb 300.5 78.8, cc 59.7 106.3, dd 300.5 106.3, ee 56.8 130.9
+        thick lines of each cell of its own | aa 67.7 78.8, bb 308.5 78.8, cc 67.7 114.3, dd 308.5 114.3, ee 56.8 138.9
+        a flat file that says nothing of its tables' lines | aa 59.7 78.8, bb 300.5 78.8, cc 59.7 106.3, dd 300.5 106.3, ee 56.8 130.9
+        a flat file that has a usual look of tables but says nothing of their lines | aa 67.7 78.8, bb 308.5 78.8, cc 67.7 114.3, dd 308.5 114.3, ee 56.8 138.9
+        a package that says nothing of its tables' lines | aa 67.7 78.8, bb 308.5 78.8, cc 67.7 114.3, dd 308.5 114.3, ee 56.8 138.9
+        a row of cells with lines of their own goes over pages | l0 68.4 79.6, x0 309.4 79.6, l13 68.4 259.0, 2:l14 68.4 79.6, 2:l27 68.4 259.0, 3:l28 68.4 79.6, 3:l29 68.4 93.4, 3:zz 56.8 118.8
+        also with a table in the cell | l0 80.1 91.2, x0 188.9 91.2, y0 309.4 79.6, l11 80.1 243.0, 2:l14 80.1 105.0, 3:l27 80.1 105.0, 3:zz 56.8 169.7
+        a package whose usual look of tables says that their lines are one | aa 59.7 78.8, bb 300.5 78.8, cc 59.7 106.3, dd 300.5 106.3, ee 56.8 130.9
+        columns that share a table of its own width | aa 56.8 67.9, bb 113.4 67.9, cc 255.2 67.9
+        one of them says a length: a table of its own width | aa 56.8 67.9, bb 113.5 67.9, cc 283.5 67.9
+        columns that share a table as wide as the page | aa 56.8 67.9, bb 137.1 67.9, cc 378.0 67.9
+        one of them says a length: a table as wide as the page | aa 56.8 67.9, bb 194.4 67.9, cc 401.0 67.9
+        a cell of loose lines goes over a page's end | l0 59.7 263.3, 2:l5 59.7 162.6, 2:bb 56.8 197.9
+        and one of loose paragraphs | l0 59.7 254.8, 2:l3 59.7 160.9, 2:bb 56.8 196.2
+        a cell of loose lines goes over a page's end, as in older files | l0 59.7 263.3, 2:l5 59.7 162.6, 2:bb 56.8 179.7
+        and one of loose paragraphs, as in older files | l0 59.7 254.8, 2:l3 59.7 160.9, 2:bb 56.8 178.0
+        a cell of loose lines goes over a page's end, its lines alone | l0 59.7 263.3, 2:l5 59.7 162.6, 2:bb 56.8 191.1
+        and one of loose paragraphs, its lines alone | l0 59.7 254.8, 2:l3 59.7 160.9, 2:bb 56.8 189.4
+        a cell of loose lines goes over a page's end, beginning bare | l0 59.7 254.8, 2:l5 59.7 133.4, 2:bb 56.8 168.7
+        and one of loose paragraphs, beginning bare | l0 59.7 246.3, 2:l3 59.7 152.4, 2:bb 56.8 187.7
+        a paragraph in a box goes over a page's end | l0 63.0 249.1, 2:l6 63.0 129.3, 2:bb 56.8 149.2
+        paragraphs in one box go over a page's end | l0 63.0 249.1, 2:l6 63.0 129.3, 2:bb 56.8 149.2
+        a paragraph in a box in a cell goes over a page's end | l0 65.8 252.4, 2:l6 65.8 132.6, 2:bb 56.8 155.9
+        paragraphs in one box in a cell go over a page's end | l0 65.8 252.4, 2:l6 65.8 132.6, 2:bb 56.8 155.9
+        a paragraph in a box goes over a page's end with distances | l0 63.0 257.6, 2:l6 63.0 129.3, 2:bb 56.8 154.9
+        paragraphs in one box go over a page's end with distances | l0 63.0 257.6, 2:l6 63.0 213.8, 2:bb 56.8 239.4
+        a paragraph in a box in a cell goes over a page's end with distances | l0 65.8 260.9, 2:l6 65.8 154.9, 2:bb 56.8 183.9
+        paragraphs in one box in a cell go over a page's end with distances | l0 65.8 260.9, 2:l6 65.8 225.7, 2:bb 56.8 254.6
+        a paragraph in a box goes over a page's end of loose lines | l0 63.0 249.1, 2:l6 63.0 156.9, 2:bb 56.8 183.7
+        paragraphs in one box go over a page's end of loose lines | l0 63.0 249.1, 2:l6 63.0 156.9, 2:bb 56.8 183.7
+        a paragraph in a box in a cell goes over a page's end of loose lines | l0 65.8 252.4, 2:l6 65.8 180.9, 2:bb 56.8 211.1
+        paragraphs in one box in a cell go over a page's end of loose lines | l0 65.8 252.4, 2:l6 65.8 180.9, 2:bb 56.8 211.1
+        rows lower than the padding of their cells | r0 59.7 71.3, r2 59.7 93.1, r4 59.7 115.0, bb 56.8 132.1
+        the lines of a row above the note of one of them | l0 59.7 254.8, 2:l5 59.7 126.5, n0 64.3 281.3, 2:bb 56.8 143.6
+        a long note of a row goes on with it | l0 59.7 254.8, 2:l5 59.7 126.5, n0 64.3 281.3, 2:n5 56.8 281.3
+        the note of a line that goes on goes with it | l0 59.7 254.8, 2:l5 59.7 112.7, 2:n0 64.3 281.3, 2:bb 56.8 129.8
+        paragraphs of one style that ask for it stand close | aa 56.8 79.3, bb 56.8 93.1, cc 56.8 106.9, dd 56.8 149.0, ee 56.8 191.2
+        where only one of two asks for it | aa 56.8 79.3, bb 56.8 104.4, cc 56.8 146.6, dd 56.8 177.4
+        in cells and headers | head 56.8 79.3, foot 56.8 768.8, aa 56.8 126.7, bb 56.8 140.5, cc 56.8 182.7
+        lines below a frame as wide as the text | aa 56.8 147.3, bb 56.8 161.1, cc 56.8 174.9, dd 56.8 188.7
+        lines below a frame as wide as the text of one and a half times their height | aa 56.8 154.2, bb 56.8 174.9, cc 56.8 195.6, dd 56.8 216.3
+        lines below a frame as wide as the text of twice their height | aa 56.8 161.1, bb 56.8 188.7, cc 56.8 216.3, dd 56.8 243.9
+        a frame in the line grows with its text, a shape in it | aa 56.8 67.9, f0 56.7 81.7, f3 56.7 123.1, bb 56.8 137.0
+        columns of a part of the text begin level | aa 56.8 67.9, bb 56.8 110.1, cc 56.8 132.4, dd 311.9 110.1, ee 311.9 132.4
+        also where it begins the page | bb 56.8 96.3, cc 56.8 118.6, dd 311.9 96.3, ee 311.9 118.6
+        a column's break takes no line | aa 56.8 67.9, bb 56.8 110.1, cc 311.9 110.1, dd 311.9 123.9
+        a label whose picture is missing keeps its room | aa 99.3 67.9, bb 56.8 81.7
+        where lines end between signs | z0 115.7 81.7, z1 77.8 109.3, z2 56.8 136.9, z3 115.7 164.5, z4 78.4 205.9, z5 97.1 233.5, z6 97.1 261.1, z7 115.7 288.7, z8 97.1 316.3, z9 106.4 343.9, z10 56.8 385.3, z11 115.7 412.9, z12 115.7 440.5, z13 115.7 468.1, z14 69.1 509.5, z15 56.8 550.9
+        and in a shape | z0 76.7 105.1, z1 56.7 165.6, z2 121.7 205.9, z3 76.7 286.5, z4 56.7 367.1, z5 91.6 427.6, z6 91.6 488.1, z7 76.7 568.7
         of the distances between two paragraphs of a shape the wider counts | aa 85.0 82.0, bb 85.0 115.7, cc 85.0 140.8
         names of styles count for nothing there | aa 85.0 82.0, bb 85.0 99.6, cc 85.0 114.2
         lines of a share of their height there | aa 85.0 88.9, bb 85.0 109.6, cc 85.0 120.0, dd 85.0 129.6

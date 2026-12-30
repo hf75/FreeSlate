@@ -267,6 +267,10 @@ public sealed class SectionProperties
     public double ColumnSpace = 36;
     public bool ColumnSeparator;
     public List<(double Width, double Space)>? ColumnWidths;
+    /// <summary>Whether all columns begin where the first line of the section stands, in the texts of OpenDocument files.</summary>
+    public bool LevelColumns;
+    /// <summary>Whether its even pages have mirrored margins where the document says so; in OpenDocument files the page style does.</summary>
+    public bool Mirrors = true;
     public string VerticalAlign = "top";
     public XElement? Element;
 
@@ -275,6 +279,15 @@ public sealed class SectionProperties
 
     /// <summary>The pages the endnotes of an OpenDocument text have behind it; null where they follow the text, as they always do in Word (see OdfWords.Flow).</summary>
     public SectionProperties? NotePages;
+
+    /// <summary>The pages behind its first one where an OpenDocument text has another page style there, with other margins or on other paper; null where all are alike, as they always are in Word (see OdfWords.FinishSections).</summary>
+    public SectionProperties? Then;
+
+    /// <summary>Whether the section begins at a page break alone: with the page style behind the one the text before it has come to (see <see cref="Then"/>).</summary>
+    public bool GoesOn;
+
+    /// <summary>The side all its pages are for, "left" or "right", in OpenDocument texts: numbers of the other side are passed over. Null for any.</summary>
+    public string? Side;
 
     /// <summary>The section as printed, where this is it turned for laying out vertical text (<see cref="Turned"/>), else null.</summary>
     public SectionProperties? Upright;
@@ -302,6 +315,7 @@ public sealed class SectionProperties
     {
         var turned = (SectionProperties)MemberwiseClone();
         turned.Upright = this;
+        turned.Then = Then is { Vertical: true } ? Then.Turned() : Then;
         (turned.PageWidth, turned.PageHeight) = (PageHeight, PageWidth);
         (turned.Left, turned.Right) = (Top, Bottom);
         (turned.Top, turned.Bottom) = LinesFromLeft ? (Left, Right) : (Right, Left);
@@ -391,6 +405,9 @@ public sealed class SectionProperties
         s.PageWidth = size.OwnNumber("w") ?? size.Twips("w") ?? s.PageWidth;
         s.PageHeight = size.OwnNumber("h") ?? size.Twips("h") ?? s.PageHeight;
         var margins = sectPr.Child("pgMar");
+        s.Mirrors = margins?.Attribute(Wml.Own + "mirrors") == null;
+        s.GoesOn = sectPr.Attribute(Wml.Own + "goesOn") != null;
+        s.Side = (string?)sectPr.Attribute(Wml.Own + "side");
         // A negative top or bottom margin is kept whatever the header or footer needs (ISO/IEC 29500 17.6.11).
         var top = margins.Twips("top") ?? s.Top;
         var bottom = margins.Twips("bottom") ?? s.Bottom;
@@ -406,12 +423,15 @@ public sealed class SectionProperties
         s.Columns = Math.Max(1, (int)(cols.Number("num") ?? 1));
         s.ColumnSpace = cols.Twips("space") ?? 36;
         s.ColumnSeparator = cols.Attr("sep") is "1" or "true" or "on";
+        s.LevelColumns = cols?.Attribute(Wml.Own + "level") != null;
         if (cols?.Attr("equalWidth") is "0" or "false" or "off" && cols.Elements(Wml.W + "col").Any())
             s.ColumnWidths = cols.Elements(Wml.W + "col").Select(c => (c.Twips("w") ?? 0, c.Twips("space") ?? 0)).ToList();
         s.VerticalAlign = sectPr.Child("vAlign").Val() ?? "top";
         s.TextDirection = sectPr.Child("textDirection").Val() ?? "lrTb";
         if (sectPr.Element(Wml.Own + "endnotes")?.Element(Wml.W + "sectPr") is { } apart)
             s.NotePages = Read(apart, resolve, culture);
+        if (sectPr.Element(Wml.Own + "then")?.Element(Wml.W + "sectPr") is { } then)
+            s.Then = Read(then, resolve, culture);
         return s;
     }
 

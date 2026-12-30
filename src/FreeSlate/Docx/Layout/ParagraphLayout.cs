@@ -783,6 +783,9 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     /// <summary>Where the line being built ends with an automatic hyphen, or -1.</summary>
     int autoHyphenAt = -1;
 
+    /// <summary>Whether words of a paragraph may be broken at the ends of its lines.</summary>
+    bool Hyphenates(ParagraphFormat format) => context.Settings.Child("autoHyphenation").OnOff() == true && format.SuppressAutoHyphens != true;
+
     /// <summary>
     /// The places a hyphen may stand before in the paragraph's text (catalog: paragraph.hyphenation), or null where it
     /// is not hyphenated: with automatic hyphenation (w:autoHyphenation) and not suppressed (w:suppressAutoHyphens), the
@@ -790,7 +793,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     /// </summary>
     bool[]? Hyphenation(string text, List<RunStyle> charStyles, ParagraphFormat format)
     {
-        if (context.Settings.Child("autoHyphenation").OnOff() != true || format.SuppressAutoHyphens == true)
+        if (!Hyphenates(format))
             return null;
         var own = context.Profile.OpenDocument;
         var rules = own ? format.Hyphens ?? HyphenRules.Usual : HyphenRules.Usual;
@@ -809,7 +812,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             var language = charStyles[i].Language ?? context.Culture.Name;
             var word = text[i..end];
             var numeric = end < text.Length && char.IsDigit(text[end]) || i > 0 && char.IsDigit(text[i - 1]);
-            var unbroken = own && (word.Length < rules.Letters || end > lastLetter || Address(text, i));
+            var unbroken = own && (word.Length < rules.Letters || end > lastLetter || LineBreaker.IsAddress(text, i));
             if (!numeric && !unbroken && (caps || word.Any(char.IsLower)) && FreeSlate.Text.Hyphenator.For(language, own) is { } hyphenator)
             {
                 foreach (var point in hyphenator.Points(word))
@@ -821,38 +824,6 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             i = end;
         }
         return result;
-    }
-
-    /// <summary>Whether a letter belongs to an address of the web or of mail, which OpenDocument texts do not hyphenate (measured with LibreOffice).</summary>
-    static bool Address(string text, int at)
-    {
-        var (start, end) = (at, at);
-        while (start > 0 && !char.IsWhiteSpace(text[start - 1]))
-            start--;
-        while (end < text.Length && !char.IsWhiteSpace(text[end]))
-            end++;
-        var word = text.AsSpan(start, end - start).TrimStart("(<[\"'\u201C\u201E\u2018");
-        return word.Contains("://", StringComparison.Ordinal) || word.StartsWith("www.", StringComparison.OrdinalIgnoreCase) || word.IndexOf('@') > 0;
-    }
-
-    /// <summary>
-    /// Where lines of OpenDocument texts end within words besides (measured with LibreOffice: thirty kinds of joined words in columns
-    /// of three widths): after | ! ? and an ellipsis before a letter or digit, before an ellipsis, an en dash or a hyphen of
-    /// typographers, and before the first backslash of a path; not between a hyphen and a slash. No-break spaces keep no line together
-    /// at the other spaces beside them: they are letters that begin the next.
-    /// </summary>
-    static void BreakAsOpenDocument(string text, bool[] breaks)
-    {
-        for (var i = 0; i + 1 < text.Length; i++)
-        {
-            var (before, after) = (text[i], text[i + 1]);
-            if (before is '|' or '!' or '?' or '\u2026' && char.IsLetterOrDigit(after) || char.IsLetterOrDigit(before) && after is '\u2026' or '\u2013' or '\u2010' || before == ':' && after == '\\')
-                breaks[i] = true;
-            else if (before == '-' && after == '/' || before == '\u2010' || before == ' ' && after == '\u2060')
-                breaks[i] = false;
-            else if (before == ' ' && (after == '\u00A0' || char.IsLetterOrDigit(after) || char.GetUnicodeCategory(after) is UnicodeCategory.OpenPunctuation or UnicodeCategory.InitialQuotePunctuation))
-                breaks[i] = true;
-        }
     }
 
     /// <summary>The room run borders take before the first character of their boxes, by its place in the text.</summary>
@@ -1191,10 +1162,15 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         {
             if (inline is FieldInline { Cached: { Count: > 0 } cached })
                 Grow(cached, settings, fields);
-            if (inline is not DrawingInline { Text: { Count: > 0 } text } drawing || Drawings.InlineSwapped(drawing.Drawing)
-                || drawing.Drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Drawings.Wps + "wsp") is not { } shape
-                || shape.Element(Drawings.Wps + "bodyPr") is not { } body || !TextBoxLayout.Grows(body) && (string?)body.Attribute("wrap") != "none"
-                || (string?)body.Element(Ns.A + "prstTxWarp")?.Attribute("prst") is not (null or "textNoShape"))
+            var group = inline is DrawingInline { ChildText.Count: > 0 } grouped ? grouped : null;
+            XElement? shape = null, body = null;
+            List<Block>? text = null;
+            if (inline is DrawingInline { Text: { Count: > 0 } words } boxed && !Drawings.InlineSwapped(boxed.Drawing)
+                && boxed.Drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Drawings.Wps + "wsp") is { } single
+                && single.Element(Drawings.Wps + "bodyPr") is { } its && (TextBoxLayout.Grows(its) || (string?)its.Attribute("wrap") == "none")
+                && (string?)its.Element(Ns.A + "prstTxWarp")?.Attribute("prst") is null or "textNoShape")
+                (shape, body, text) = (single, its, words);
+            if (inline is not DrawingInline drawing || text == null && group == null)
                 continue;
             var (width, height) = Drawings.Extent(drawing.Drawing);
             if (boxLayouts.Count == boxesDeep)
@@ -1203,8 +1179,14 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             try
             {
                 var own = settings with { InCell = false, Vertical = false, TurnEastAsian = false, Unaligned = false, AlignIn = null, Background = null, ColumnWidth = null, PushedSpace = 0, BreakUnseen = null };
-                var fitted = TextBoxLayout.FitToText(new PlacedDrawing(drawing.Drawing, drawing.Part, 0, 0, width, height), text, body, shape, fields ?? new PageFields(1, "decimal", 0, 0),
-                    boxLayouts[boxesDeep - 1], own, context.Theme);
+                var known = fields ?? new PageFields(1, "decimal", 0, 0);
+                if (text == null)
+                {
+                    if (TextBoxLayout.GroupHeight(drawing.Drawing, drawing.Part, drawing.ChildText, width, height, known, boxLayouts[boxesDeep - 1], own, context.Theme) is { } high)
+                        drawing.Grown = (width, high);
+                    continue;
+                }
+                var fitted = TextBoxLayout.FitToText(new PlacedDrawing(drawing.Drawing, drawing.Part, 0, 0, width, height), text, body!, shape, known, boxLayouts[boxesDeep - 1], own, context.Theme);
                 drawing.Grown = (fitted.Width, fitted.Height);
             }
             finally
@@ -1371,7 +1353,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         BreakAfterHyphens(text, breaks, rules, labelWhole);
         BreakAroundObjects(text, breaks, rules, labelWhole);
         if (context.Profile.OpenDocument)
-            BreakAsOpenDocument(text, breaks);
+            LineBreaker.OpenDocument(text, breaks, labelWhole, Hyphenates(format));
         if (format.WordWrap == false)
             BreakWords(text, breaks, rules);
         // Punctuation that may not begin a line may hang past its end instead, where the paragraph lets it
@@ -1740,6 +1722,9 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                 // "可从页看起，" in lines 0.5 pt apart, the comma 5.8 pt over hangs half, 6.3 to 7.8 pt over it stands
                 // inside, the nine spaces squeezed by up to 24 %, 8.3 to 12.8 pt over it hangs half again).
                 var endX = contentX - EndSpace(contentEnd - 1) + (contentEnd > i ? Slanted(contentEnd - 1) : 0);
+                // A line of an OpenDocument text ends behind a slash only where the letter after it had room too (measured with LibreOffice).
+                if (context.Profile.OpenDocument && contentEnd == wordEnd && contentEnd > i && contentEnd < text.Length && text[contentEnd - 1] == '/')
+                    endX += advances[contentEnd];
                 var halfMark = compressing && segments.Count <= 1 && contentEnd > i ? HalfMark(text, advances, charStyles, contentEnd - 1) : 0;
                 var fits = !(halfMark > 0 && endX > Fit() + 0.005 && endX - halfMark <= Fit() + 0.005) && Takes(endX);
                 if (!fits && halfMark > 0 && Takes(endX - halfMark))
@@ -2163,7 +2148,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
         BreakAfterHyphens(text, breaks, rules, paragraph.Label?.Suffix is "tab" or "space" ? labelLength + 1 : labelLength);
         BreakAroundObjects(text, breaks, rules, paragraph.Label?.Suffix is "tab" or "space" ? labelLength + 1 : labelLength);
         if (context.Profile.OpenDocument)
-            BreakAsOpenDocument(text, breaks);
+            LineBreaker.OpenDocument(text, breaks, paragraph.Label?.Suffix is "tab" or "space" ? labelLength + 1 : labelLength, Hyphenates(format));
         if (format.WordWrap == false)
             BreakWords(text, breaks, rules);
         var left = format.Left ?? 0;
@@ -2505,7 +2490,8 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                         Add(cached);
                     break;
                 case AnchorInline anchor:
-                    anchored.Add((text.Length, anchor));
+                    if (anchor.Page == null)
+                        anchored.Add((text.Length, anchor));
                     break;
                 case PermissionInline permission:
                     permissions.Add((text.Length, permission.Start));
