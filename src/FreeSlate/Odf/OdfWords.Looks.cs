@@ -250,12 +250,14 @@ sealed partial class OdfWords
         return Math.Abs(rise) < 0.005 && size > 0.995 ? null : (rise, size, Math.Abs(rise) is >= 0.2 and <= 0.4 && size is >= 0.5 and <= 0.7, false);
     }
 
-    static string Underline(OdfLook look)
+    /// <param name="place">"underline", or "overline" for the line above the letters.</param>
+    static string Underline(OdfLook look, string place = "underline")
     {
-        var (style, type) = (look[Style("text-underline-style")], look[Style("text-underline-type")]);
+        XName Of(string what) => Style("text-" + place + "-" + what);
+        var (style, type) = (look[Of("style")], look[Of("type")]);
         if (style is null or "none" && type is null or "none")
             return "none";
-        var heavy = look[Style("text-underline-width")] is "bold" or "thick" or "medium" || OdfUnits.Points(look[Style("text-underline-width")]) is > 1.5;
+        var heavy = look[Of("width")] is "bold" or "thick" or "medium" || OdfUnits.Points(look[Of("width")]) is > 1.5;
         var both = type == "double";
         return style switch
         {
@@ -265,7 +267,7 @@ sealed partial class OdfWords
             "dot-dash" => heavy ? "dashDotHeavy" : "dotDash",
             "dot-dot-dash" => heavy ? "dashDotDotHeavy" : "dotDotDash",
             "wave" or "small-wave" => both ? "wavyDouble" : heavy ? "wavyHeavy" : "wave",
-            _ => both ? "double" : heavy ? "thick" : look[Style("text-underline-mode")] == "skip-white-space" ? "words" : "single",
+            _ => both ? "double" : heavy ? "thick" : look[Of("mode")] == "skip-white-space" ? "words" : "single",
         };
     }
 
@@ -369,6 +371,9 @@ sealed partial class OdfWords
             result.Add(Sized("szCs", OdfUnits.Points(t[Style("font-size-complex")]) ?? size ?? 12));
         if (Says(Style("text-underline-style"), Style("text-underline-type")))
             result.Add(new XElement(W + "u", Val(Underline(t)), OdfUnits.Color(t[Style("text-underline-color")]) is { } line ? new XAttribute(W + "color", line) : null));
+        // Word has no line above letters.
+        if (t[Style("text-overline-style")] != null || t[Style("text-overline-type")] != null)
+            result.Add(new XElement(Docx.Wml.Own + "overline", Val(Underline(t, "overline")), OdfUnits.Color(t[Style("text-overline-color")]) is { } over ? new XAttribute(W + "color", over) : null));
         if (Says(Style("text-blinking")))
             result.Add(Said("effect", t[Style("text-blinking")] == "true" ? "blinkBackground" : "none"));
         var border = t[OdfNs.Loext + "border-top"] ?? t[Fo("border-top")];

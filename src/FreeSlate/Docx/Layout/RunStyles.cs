@@ -284,6 +284,8 @@ public sealed class RunStyles(DocumentContext context)
             Lines = format.Reach,
             Underline = revision?.Kind switch { "ins" => "single", "moveTo" => "double", _ => format.Underline is { } u && u != "none" ? u : null },
             UnderlineColor = revision?.Kind is "ins" or "moveTo" ? null : format.UnderlineColor is { Length: 6 } uc ? RgbColor.FromHex(uc) : null,
+            Overline = format.Overline is { } o && o != "none" ? o : null,
+            OverlineColor = format.OverlineColor is { Length: 6 } oc ? RgbColor.FromHex(oc) : null,
             Strike = revision?.Kind == "del" || format.Strike == true && revision?.Kind != "moveFrom",
             DoubleStrike = revision?.Kind == "moveFrom" || format.DoubleStrike == true && revision?.Kind != "del",
             Emboss = format.Emboss == true,

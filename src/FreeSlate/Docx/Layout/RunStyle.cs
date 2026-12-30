@@ -22,6 +22,10 @@ public sealed record RunStyle(
     public string? Underline { get; init; }
     public RgbColor? UnderlineColor { get; init; }
 
+    /// <summary>The line above the text, which only OpenDocument texts have, by the names of underlines; null for none. Its color where it is not the text's.</summary>
+    public string? Overline { get; init; }
+    public RgbColor? OverlineColor { get; init; }
+
     /// <summary>The w:r the style is a run's (<see cref="RunFormat.Source"/>), which Word's PDF writes as one with a like run after it.</summary>
     public (string Properties, string? PropertiesRevision, string? Revision)? Source { get; init; }
 

@@ -1192,13 +1192,20 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                         ?? (SceneItem?)Glyphs(piece, x + moveX, textBaseline + moveY, turned, device));
                     AddItem(selection, SelectionText(piece, x + moveX, textBaseline + moveY, device));
                 }
-                Strikes(piece, x, textBaseline, contentEnd, drawnText);
+                if (!context.Profile.OpenDocument)
+                    Strikes(piece, x, textBaseline, contentEnd, drawnText);
                 if (piece.Style.Emphasis is { } emphasis)
                     EmphasisMarks(piece, emphasis, x, baseline - piece.Style.Raise - piece.Shift, device, drawnText);
             }
             // w:ulTrailSpace underlines the spaces that end the line too (docx/external/libreoffice/extras-cjk/
             // UnderlineTrailingSpace: 70 and 80 underlined spaces drawn in mode 15).
-            Underlines(placed.Line, placed.Left, baseline, context.Profile.UnderlinesTrailingSpaces ? double.MaxValue : contentEnd, device, items);
+            if (context.Profile.OpenDocument)
+                OpenLines(placed.Line, placed.Left, baseline, placed.Line.Pieces.Any(p => p.SpaceExtra != 0) ? contentEnd : double.MaxValue, device, items);
+            else
+            {
+                Underlines(placed.Line, placed.Left, baseline, context.Profile.UnderlinesTrailingSpaces ? double.MaxValue : contentEnd, device, items);
+                OpenLines(placed.Line, placed.Left, baseline, contentEnd, device, items, above: true);
+            }
             if (places != null)
                 items.Add(places.Item(placed.Line, baseline - placed.Line.Baseline, placed.Left));
             if (places?.Letters(placed.Line, baseline) is { } letters)
@@ -1780,8 +1787,11 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
     };
 
     /// <summary>Whether a piece carries its underline: text and tabs, not objects or the spacers past floating objects.</summary>
-    static bool Underlined(Piece piece) =>
-        piece.Style.Underline != null && piece.Width > 0 && (!piece.IsTab || piece.Start >= 0) && piece.Drawing == null
+    static bool Underlined(Piece piece) => piece.Style.Underline != null && Ruled(piece);
+
+    /// <summary>Whether a piece can have lines under or above it.</summary>
+    static bool Ruled(Piece piece) =>
+        piece.Width > 0 && (!piece.IsTab || piece.Start >= 0) && piece.Drawing == null
         && piece.Equation == null && piece.CheckBox == null && piece.Ruby == null && piece.Combined == null && piece.Across == null && !piece.Separator;
 
     /// <summary>

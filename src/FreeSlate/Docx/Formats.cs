@@ -57,6 +57,9 @@ public sealed class RunFormat
     /// <summary>w:u: the underline style and its color.</summary>
     public string? Underline, UnderlineColor;
 
+    /// <summary>A line above the letters, which only OpenDocument knows (fs:overline, see Wml.Own): its kind as w:u has them, and its color.</summary>
+    public string? Overline, OverlineColor;
+
     /// <summary>w:bdr: the border around the run's text (catalog: run.decoration).</summary>
     public BorderLine? Border;
 
@@ -128,6 +131,8 @@ public sealed class RunFormat
             Reach = (above / 20, (rPr.OwnNumber("below") ?? 0) / 20);
         foreach (var e in rPr.Elements())
         {
+            if (e.Name == Wml.Own + "overline")
+                (Overline, OverlineColor) = (e.Val() ?? Overline, Wml.HexColor(e.Attr("color")) ?? OverlineColor);
             if (e.Name.Namespace == Wml.W14)
             {
                 var value = (string?)e.Attribute(Wml.W14 + "val");
@@ -377,6 +382,8 @@ public sealed class RunFormat
         ThemeShade = top.ThemeShade ?? ThemeShade;
         Underline = top.Underline ?? Underline;
         UnderlineColor = top.UnderlineColor ?? UnderlineColor;
+        Overline = top.Overline ?? Overline;
+        OverlineColor = top.OverlineColor ?? OverlineColor;
         Border = top.Border ?? Border;
         Highlight = top.Highlight ?? Highlight;
         ShadingPattern = top.ShadingPattern ?? ShadingPattern;
@@ -456,6 +463,8 @@ public sealed class RunFormat
         && FormatValues.Same(ThemeShade, other.ThemeShade)
         && FormatValues.Same(Underline, other.Underline)
         && FormatValues.Same(UnderlineColor, other.UnderlineColor)
+        && FormatValues.Same(Overline, other.Overline)
+        && FormatValues.Same(OverlineColor, other.OverlineColor)
         && FormatValues.Same(Border, other.Border)
         && FormatValues.Same(Highlight, other.Highlight)
         && FormatValues.Same(ShadingPattern, other.ShadingPattern)
@@ -538,6 +547,8 @@ public sealed class RunFormat
         hash.Add(ThemeShade);
         hash.Add(Underline);
         hash.Add(UnderlineColor);
+        hash.Add(Overline);
+        hash.Add(OverlineColor);
         hash.Add(Border);
         hash.Add(Highlight);
         hash.Add(ShadingPattern);

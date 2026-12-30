@@ -1006,7 +1006,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             double formatOrigin = 0, formatEnd = double.NaN;
             // Where each run's format run starts, from which the places of its characters count (see Places).
             var origins = line.Id != null ? new List<double>(line.Runs.Count) : null;
-            var shared = Shared(line, lineLeft, baseline);
+            var shared = OpenDocument ? null : Shared(line, lineLeft, baseline);
             foreach (var run in line.Runs)
             {
                 sharedUnderline = shared != null && shared.TryGetValue(run, out var common) ? common : null;
@@ -1228,7 +1228,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     public string EmitLine(LaidOutLine line, double left, double baseline)
     {
         var items = new List<SceneItem>();
-        var shared = Shared(line, left, baseline);
+        var shared = OpenDocument ? null : Shared(line, left, baseline);
         foreach (var run in line.Runs)
         {
             sharedUnderline = shared != null && shared.TryGetValue(run, out var common) ? common : null;
@@ -1702,6 +1702,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     {
         if (style.Underline == null && style.Strike == null)
             return [];
+        if (OpenDocument)
+            return OpenDecorations(run, style, data, x, y);
         var items = new List<SceneItem>();
         var (gridX, gridY) = Grid ?? (0, 0);
         var device = Device;
@@ -1844,6 +1846,73 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         // An outline of a width in pixels and a color, flat, with a preset dash.
         static Outline Stroked(double widthPx, RgbColor color, string dash) =>
             new(widthPx * Units.EmuPerPixel, new SolidFill(color), dash, "flat", "miter", 4, "sng");
+    }
+
+    /// <summary>
+    /// The lines under and through a run in files of LibreOffice and other programs (measured; see <see cref="OpenRules"/>): each run has its own by its font and size,
+    /// raised letters where they stand, at their exact places; tabs and a list's label have none.
+    /// </summary>
+    static List<SceneItem> OpenDecorations(PlacedRun run, TextStyle style, FontData data, double x, double y)
+    {
+        var items = new List<SceneItem>();
+        if (run.Width <= 0 || run.Text == "\t")
+            return items;
+        if (style.Underline is { } underline && !(underline == "words" && string.IsNullOrWhiteSpace(run.Text)))
+        {
+            var (middle, thick) = OpenRules.Under(data, underline.StartsWith("wavy", StringComparison.Ordinal));
+            var fill = style.UnderlineColor is { } color ? $" fill=\"{color.ToHex()}\"" + (color.A < 0.999 ? $" fill-opacity=\"{Units.Css4(color.A)}\"" : "") : "";
+            // The names of the same lines in texts.
+            var kind = underline switch
+            {
+                "dbl" => "double", "heavy" => "thick", "dashHeavy" => "dashedHeavy", "dotDashHeavy" => "dashDotHeavy", "dotDotDashHeavy" => "dashDotDotHeavy",
+                "wavy" => "wave", "wavyDbl" => "wavyDouble", _ => underline,
+            };
+            Rule(kind, y - middle * style.Size, thick * style.Size, style.UnderlineColor ?? style.Color, fill, style.UnderlineColor is { } waved ? waved.ToHex() : "currentColor");
+        }
+        if (style.Strike is { } strike)
+        {
+            var (middle, thick) = OpenRules.Through(data);
+            Rule(strike == "dblStrike" ? "double" : "single", y - middle * style.Size, thick * style.Size, style.Color, "", "currentColor");
+        }
+        return items;
+
+        void Rule(string kind, double middle, double thick, RgbColor color, string fill, string stroke)
+        {
+            void Bar(double from, double to, double at, double height) =>
+                items.Add(new ShapeRectItem((x + from) * PxPerPt, (at - height / 2) * PxPerPt, (to - from) * PxPerPt, height * PxPerPt, new SolidFill(color), null, fill));
+            // Half waves four times as long as they swing to a side.
+            void Wave(double at, double by, double width)
+            {
+                var path = new StringBuilder($"M{Units.Css(x * PxPerPt)} {Units.Css(at * PxPerPt)}");
+                for (var (from, up) = (0.0, true); from < run.Width - 1e-6 && by > 0.01; from += 4 * by, up = !up)
+                    path.Append($"C{Units.Css((x + from) * PxPerPt)} {Units.Css(at * PxPerPt)} {Units.Css((x + from + 2 * by) * PxPerPt)} {Units.Css((at + (up ? -2 : 2) * by) * PxPerPt)} {Units.Css((x + from + 4 * by) * PxPerPt)} {Units.Css(at * PxPerPt)}");
+                items.Add(new ShapePathItem(path.ToString(), Fill.None, new Outline(width * PxPerPt * Units.EmuPerPixel, new SolidFill(color), "solid", "flat", "miter", 4, "sng"),
+                    $" fill=\"none\" stroke=\"{stroke}\" stroke-width=\"{Units.Css(width * PxPerPt)}\""));
+            }
+            switch (kind)
+            {
+                case "double":
+                    Bar(0, run.Width, middle - thick * 2 / 3, thick * 2 / 3);
+                    Bar(0, run.Width, middle + thick * 4 / 3, thick * 2 / 3);
+                    break;
+                case "wave" or "wavyHeavy":
+                    Wave(middle, thick, kind == "wave" ? 0.25 : 0.5);
+                    break;
+                case "wavyDouble":
+                    Wave(middle + thick / 3, thick * 2 / 3, 0.25);
+                    Wave(middle + thick * 1.05, thick * 2 / 3, 0.25);
+                    break;
+                default:
+                    var height = kind == "thick" || kind.EndsWith("Heavy", StringComparison.Ordinal) ? 2 * thick : thick;
+                    if (OpenRules.Pattern(kind) is not { } pattern || height <= 0.01)
+                        Bar(0, run.Width, middle, height);
+                    else
+                        for (var (at, k) = (0.0, 0); at < run.Width - 1e-6; at += pattern[k] * height, k = (k + 1) % pattern.Length)
+                            if (k % 2 == 0)
+                                Bar(at, Math.Min(run.Width, at + pattern[k] * height), middle, height);
+                    break;
+            }
+        }
     }
 
     static XElement? TxBody(XElement shape) => shape.Element(Ns.P + "txBody") ?? shape.Element(Ns.A + "txBody");

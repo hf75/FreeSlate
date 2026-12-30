@@ -285,6 +285,12 @@ sealed partial class OdfWords
             }
         }
         letters.Element(W + "lang")?.Remove();
+        // A label has the line through its paragraph's letters, but neither the one under nor the one above them unless the file is so old that its settings do not
+        // know this one yet (measured: whether it is true or false makes no difference, nor does any other).
+        if (!byOffice && !document.Ours && (!document.Configured || document.Setting("ConsiderTextWrapOnObjPos") != null))
+            foreach (var name in new[] { W + "u", Docx.Wml.Own + "overline" })
+                if (letters.Element(name) == null)
+                    letters.Add(new XElement(name, Val("none")));
         if (family != null)
         {
             letters.Element(W + "rFonts")?.Remove();

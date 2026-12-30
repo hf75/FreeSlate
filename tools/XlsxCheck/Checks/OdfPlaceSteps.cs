@@ -81,6 +81,7 @@ public sealed partial class OdfPlaceSteps : SmallSteps
         Shrinking();
         Labels();
         LettersOfSlides();
+        LinesOfLetters();
         ShapesOfUnknownStyles();
         TextBeyondShapes();
         ShrunkTexts();
@@ -209,18 +210,20 @@ public sealed partial class OdfPlaceSteps : SmallSteps
                     yield return (label.Text, "", _ => turned.Map((label.X, label.Y)));
                 if (item is not IHoldsItems holder)
                     continue;
-                var own = item switch
-                {
-                    BoxItem { Transform: { } given } => given,
-                    TransformItem changed => changed.Transform,
-                    SvgGroupItem { Transform: { } flipped } => flipped,
-                    AcrossItem across => Matrix.Translate(across.X, across.Y).Then(Matrix.Rotate(-90)),
-                    RotatedItem t => Matrix.Translate(t.PivotX, t.PivotY).Then(Matrix.Rotate(t.Angle)).Then(Matrix.Translate(-t.PivotX, -t.PivotY)),
-                    _ => Matrix.Identity,
-                };
-                foreach (var piece in Within(holder.Items, turned.Then(own)))
+                foreach (var piece in Within(holder.Items, turned.Then(Turned(item))))
                     yield return piece;
             }
         }
     }
+
+    /// <summary>How an item places what it holds.</summary>
+    static Matrix Turned(SceneItem holder) => holder switch
+    {
+        BoxItem { Transform: { } given } => given,
+        TransformItem changed => changed.Transform,
+        SvgGroupItem { Transform: { } flipped } => flipped,
+        AcrossItem across => Matrix.Translate(across.X, across.Y).Then(Matrix.Rotate(-90)),
+        RotatedItem t => Matrix.Translate(t.PivotX, t.PivotY).Then(Matrix.Rotate(t.Angle)).Then(Matrix.Translate(-t.PivotX, -t.PivotY)),
+        _ => Matrix.Identity,
+    };
 }

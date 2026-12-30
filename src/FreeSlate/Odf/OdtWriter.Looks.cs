@@ -70,6 +70,10 @@ sealed partial class OdtWriter
         said.Say("underline", new XAttribute(Style("text-underline-style"), line.Style), new XAttribute(Style("text-underline-type"), line.Type), new XAttribute(Style("text-underline-width"), line.Width),
             new XAttribute(Style("text-underline-mode"), line.Words ? "skip-white-space" : "continuous"),
             new XAttribute(Style("text-underline-color"), Shading.Value(format.UnderlineColor) is { } drawn ? Hex(drawn) : "font-color"));
+        var over = Underline(format.Overline);
+        said.Say("overline", new XAttribute(Style("text-overline-style"), over.Style), new XAttribute(Style("text-overline-type"), over.Type), new XAttribute(Style("text-overline-width"), over.Width),
+            new XAttribute(Style("text-overline-mode"), over.Words ? "skip-white-space" : "continuous"),
+            new XAttribute(Style("text-overline-color"), Shading.Value(format.OverlineColor) is { } ruled ? Hex(ruled) : "font-color"));
         // A text from an OpenDocument file has a line of its own at each side of the box, and a shadow of its own.
         if (format.Border is { Box: { } box } boxed && (boxed.Visible || box.Shadow != null || box.Lines is not (null, null, null, null)))
         {
@@ -193,7 +197,7 @@ sealed partial class OdtWriter
     /// <summary>Letters no document has.</summary>
     static readonly RunFormat Odd = new()
     {
-        Ascii = "\u2042a", HAnsi = "\u2042a", EastAsia = "\u2042e", ComplexScript = "\u2042c", Size = 1111, SizeComplex = 1112, Color = "010203", Underline = "wavyDouble", UnderlineColor = "030201", VerticalAlign = "baseline",
+        Ascii = "\u2042a", HAnsi = "\u2042a", EastAsia = "\u2042e", ComplexScript = "\u2042c", Size = 1111, SizeComplex = 1112, Color = "010203", Underline = "wavyDouble", UnderlineColor = "030201", Overline = "wavyDouble", OverlineColor = "030201", VerticalAlign = "baseline",
         Position = 1113, Spacing = 111, Kern = 1114, Scale = 599, Language = "qaa", LanguageEastAsia = "qab", LanguageBidi = "qac", ShadingPattern = "clear", ShadingFill = "010204", Emphasis = "underDot",
         CombineLines = true, CombineBrackets = "curly", Border = new BorderLine("single", 9, RgbColor.Black, 9), DoubleStrike = false,
     };
