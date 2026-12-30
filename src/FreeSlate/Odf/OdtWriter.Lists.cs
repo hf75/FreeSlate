@@ -36,16 +36,44 @@ sealed partial class OdtWriter
         if (!listNames.TryGetValue(key, out var name))
         {
             listNames[key] = name = "WWNum" + (listNames.Count + 1).ToString(CultureInfo.InvariantCulture);
-            output.Common.Add(new XElement(Text("list-style"), new XAttribute(Style("name"), name), CalledOf(Definition(instance.AbstractId)), levels));
+            output.Common.Add(new XElement(Text("list-style"), new XAttribute(Style("name"), name), CalledOf(Definition(instance.AbstractId)),
+                // What fields call the list by (LISTNUM).
+                Definition(instance.AbstractId).Child("name").Val() is { Length: > 0 } called ? new XAttribute(W + "name", called) : null, levels));
         }
         return listStyles[num] = name;
     }
 
-    /// <summary>The definition of a numbering as the document says it, where that is asked for.</summary>
+    /// <summary>The numbers of the fields that count themselves, by the elements that begin them.</summary>
+    Dictionary<XElement, string> Counted
+    {
+        get
+        {
+            if (counted == null)
+            {
+                counted = [];
+                void Read(IEnumerable<Block> blocks)
+                {
+                    foreach (var block in blocks)
+                    {
+                        foreach (var text in (block as ParagraphBlock)?.Content.OfType<TextInline>() ?? [])
+                        {
+                            if (text.Xml is { Name.LocalName: "fldChar" or "fldSimple" } begins)
+                                counted.TryAdd(begins, text.Text);
+                        }
+                        foreach (var cell in (block as TableBlock)?.Table.Rows.SelectMany(r => r.Cells) ?? [])
+                            Read(cell.Blocks);
+                    }
+                }
+                Read(new ModelReader(context).Body());
+            }
+            return counted;
+        }
+    }
+    Dictionary<XElement, string>? counted;
+
+    /// <summary>The definition of a numbering as the document says it.</summary>
     XElement? Definition(string id)
     {
-        if (!marking)
-            return null;
         definitions ??= (context.Numbering.Part is { } part ? context.Load(part).Root?.Elements(W + "abstractNum") : null)?.Where(a => a.Attr("abstractNumId") != null)
             .GroupBy(a => a.Attr("abstractNumId")!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal) ?? [];
         return definitions.GetValueOrDefault(id);
@@ -81,9 +109,15 @@ sealed partial class OdtWriter
         var paragraph = new ParagraphFormat();
         paragraph.Apply(level.ParagraphProperties);
         var stop = level.Suffix is "space" or "nothing" ? null : paragraph.Tabs?.FirstOrDefault(t => t.Align is "num" or "left" or "list")?.Position;
-        var stands = new XElement(Style("list-level-label-alignment"), new XAttribute(Text("label-followed-by"), level.Suffix switch { "space" => "space", "nothing" => "nothing", _ => "listtab" }),
+        // A label that shows nothing: for Word its tab stops where the paragraph begins if there is a stop, for others only behind that.
+        var bytes = level.PictureBullet is { } picture && context.Numbering.PictureBullet(picture) is { } drawn ? PictureOf(drawn, context.Numbering.Part) : null;
+        var empty = bytes == null && (level.PictureBullet != null || (level.Text ?? "").Length == 0);
+        var stays = empty && stop is { } near && Math.Abs(near - left - first) < 0.05;
+        var stands = new XElement(Style("list-level-label-alignment"), new XAttribute(Text("label-followed-by"), level.Suffix switch { "space" => "space", "nothing" => "nothing", _ => stays ? "nothing" : "listtab" }), stays ? new XAttribute(W + "suff", "tab") : null,
             stop is { } tab ? new XAttribute(Text("list-tab-stop-position"), Points(tab)) : null, new XAttribute(Fo("text-indent"), Points(first)), new XAttribute(Fo("margin-left"), Points(left)));
         var properties = new XElement(Style("list-level-properties"), new XAttribute(Text("list-level-position-and-space-mode"), "label-alignment"),
+            // How far the text stands from its number in lists of Word 6, which a level says for its label only in the older way that has other indents.
+            level.Legacy is var (room, gap) ? new XAttribute(W + "legacy", Points(gap) + " " + Points(room)) : null,
             level.Justification switch { "center" => new XAttribute(Fo("text-align"), "center"), "right" or "end" => new XAttribute(Fo("text-align"), "end"), _ => null });
 
         // A label is set in the letters of its paragraph's end, but for what the level says.
@@ -91,7 +125,7 @@ sealed partial class OdtWriter
         letters.Apply(level.RunProperties);
         var looks = LevelLetters(letters);
         var named = looks != null ? LabelStyle(looks, level.Suffix != "nothing") : null;
-        if (level.PictureBullet is { } picture && context.Numbering.PictureBullet(picture) is { } drawn && PictureOf(drawn, context.Numbering.Part) is { } bytes)
+        if (bytes != null)
         {
             // Word sets the picture as high as the label's letters, less two points.
             var size = letters.Size ?? styles.Run(styles.DefaultParagraphStyle, null, null).Size ?? 10;
@@ -102,11 +136,9 @@ sealed partial class OdtWriter
         }
         properties.Add(stands);
         if (level.Format == "bullet")
-        {
-            var sign = level.Text is { Length: > 0 } text ? text : "\u200B";
             // The font of a bullet, and nothing else, LibreOffice reads from the level itself.
-            return new XElement(Text("list-level-style-bullet"), at, named, new XAttribute(Text("bullet-char"), sign), properties, looks);
-        }
+            return empty ? new XElement(Text("list-level-style-number"), at, named, new XAttribute(Style("num-format"), ""), new XAttribute(W + "numFmt", "bullet"), properties)
+                : new XElement(Text("list-level-style-bullet"), at, named, new XAttribute(Text("bullet-char"), level.Text!), properties, looks);
         var shown = level.Text ?? "";
         var counts = level.Format != "none";
         if (!counts && !shown.Contains('%', StringComparison.Ordinal))
@@ -119,7 +151,7 @@ sealed partial class OdtWriter
         var format = counts && places.Contains(index) ? FormatOf(level.Legal && level.Format != "decimalZero" ? "decimal" : level.Format) : "";
         return new XElement(Text("list-level-style-number"), at, named, places.Count > 0 ? new XAttribute(Loext("num-list-format"), Places().Replace(shown, "%$1%")) : null,
             before.Length > 0 ? new XAttribute(Style("num-prefix"), before) : null, after.Length > 0 ? new XAttribute(Style("num-suffix"), after) : null, new XAttribute(Style("num-format"), format),
-            format.Length > 0 ? Synchronous(level.Format) : null, level.Start > 0 || counts ? new XAttribute(Text("start-value"), Math.Max(0, level.Start)) : null,
+            format.Length > 0 ? Beside(level.Format) : null, level.Start > 0 || counts ? new XAttribute(Text("start-value"), Math.Max(0, level.Start)) : null,
             plain && places.Count > 1 ? new XAttribute(Text("display-levels"), places.Count) : null, level.Legal ? new XAttribute(Loext("is-legal"), "true") : null, properties);
     }
 
@@ -172,6 +204,30 @@ sealed partial class OdtWriter
         return raises[level] = letters.Position is null or 0 || LevelLetters(letters)?.Attribute(Style("text-position")) is not { } position || !Raises(position) ? null : position;
     }
 
+    /// <summary>
+    /// A style of letters the document has in common, for labels: only from such a one LibreOffice knows the letters of a level, but for the font of a bullet
+    /// (measured: 40 lists).
+    /// </summary>
+    XAttribute LabelStyle(XElement looks)
+    {
+        var key = looks.ToString(SaveOptions.DisableFormatting);
+        if (!labels.TryGetValue(key, out var name))
+            output.Common.Add(new XElement(Style("style"), CalledSign("ListLabel", out name), new XAttribute(Style("family"), "text"), new XAttribute(W + "sign", 1), new XElement(looks)));
+        labels[key] = name;
+        return new XAttribute(Text("style-name"), name);
+    }
+    readonly Dictionary<string, string> labels = [];
+
+    /// <summary>The names of a style of our own for signs, which no style of the text has.</summary>
+    XAttribute[] CalledSign(string usual, out string name)
+    {
+        var (called, count) = (usual, 1);
+        while (letters.Values.Any(l => string.Equals(l.Name, OdfStyles.Encode(called), StringComparison.OrdinalIgnoreCase)) || labels.ContainsValue(OdfStyles.Encode(called)))
+            called = usual + " " + (++count).ToString(CultureInfo.InvariantCulture);
+        name = OdfStyles.Encode(called);
+        return [new(Style("name"), name), new(Style("display-name"), called)];
+    }
+
     /// <summary>What a level says of its labels' letters, whatever paragraph they stand in.</summary>
     XElement? LevelLetters(RunFormat level)
     {
@@ -191,12 +247,20 @@ sealed partial class OdtWriter
     }
 
     /// <summary>
+    /// What stands beside the word for a way to write numbers: that Word's letters go on after z as AA, BB, CC, and Word's own name where this engine would come
+    /// to another by the word.
+    /// </summary>
+    static XAttribute? Beside(string? format) => format switch
+    {
+        null or "" or "lowerAlphabet" or "upperAlphabet" => null,
+        "lowerLetter" or "upperLetter" => new XAttribute(Style("num-letter-sync"), "true"),
+        _ => OdfWords.FormatOf(FormatOf(format)) is { Custom: null } read && read.Format != format ? new XAttribute(W + "numFmt", format) : null,
+    };
+
+    /// <summary>
     /// OpenDocument's word for a way to write numbers. Beyond the digits, letters and Roman numbers a program goes by the first of them,
     /// and knows them only as LibreOffice writes them, to the letter.
     /// </summary>
-    /// <summary>Word's letters go on after z as AA, BB, CC.</summary>
-    static XAttribute? Synchronous(string? format) => format is "lowerLetter" or "upperLetter" ? new XAttribute(Style("num-letter-sync"), "true") : null;
-
     static string FormatOf(string? format) => format switch
     {
         null or "decimal" or "decimalHalfWidth" or "numberInDash" => "1",

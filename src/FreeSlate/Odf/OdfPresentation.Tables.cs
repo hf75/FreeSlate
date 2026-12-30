@@ -119,14 +119,36 @@ sealed partial class OdfPresentation
             var (box, graphic, lines, letters) = (Look(cell, "table-cell"), Look(cell, "graphic"), Look(cell, "paragraph"), Look(cell, "text"));
             // Where nothing says how far the words stand from a cell's edges, they stand at them on "standard" and on a file's own "default", a millimetre away on
             // LibreOffice's own "default".
-            long Room(string side, double otherwise) => OdfUnits.Emu(OdfUnits.Points(box[OdfNs.Fo + ("padding-" + side)] ?? graphic[OdfNs.Fo + ("padding-" + side)])
-                ?? (!foreign ? otherwise : bare && below == null ? 2.8346 : 0));
-            var properties = new XElement(A + "tcPr", new XAttribute("marL", Room("left", 7.0866)), new XAttribute("marR", Room("right", 7.0866)),
-                new XAttribute("marT", Room("top", 3.5433)), new XAttribute("marB", Room("bottom", 3.5433)));
+            long Room(string side, double otherwise)
+            {
+                var (one, other) = (box[OdfNs.Fo + ("padding-" + side)], graphic[OdfNs.Fo + ("padding-" + side)]);
+                return OdfUnits.Emu(OdfUnits.Points(foreign ? other ?? one : one ?? other) ?? (!foreign ? otherwise : bare && below == null ? 2.8346 : 0));
+            }
             var mode = box[OdfNs.Loext + "writing-mode"] ?? graphic[OdfNs.Loext + "writing-mode"] ?? box[OdfNs.Style + "writing-mode"] ?? graphic[OdfNs.Style + "writing-mode"];
-            if (mode switch { "tb-rl90" or "sideways-rl" => "vert", "bt-lr" or "sideways-lr" => "vert270", "tb-rl" => "eaVert", _ => null } is { } turned)
+            var turned = mode switch { "tb-rl90" or "sideways-rl" => "vert", "bt-lr" or "sideways-lr" => "vert270", "tb-rl" => "eaVert", _ => null };
+            var stands = graphic[OdfNs.Draw + "textarea-vertical-align"] ?? box[OdfNs.Style + "vertical-align"];
+            if (foreign)
+            {
+                // In LibreOffice only an angle turns the words of a cell, a quarter up or down, or the direction its paragraphs say, and what says where they
+                // stand across the cell then says it across their lines (measured: 119 cells).
+                var angle = OdfUnits.Degrees(box[OdfNs.Style + "rotation-angle"], 1) is { } degrees ? (degrees % 360 + 360) % 360 : 0;
+                turned = angle > 0 ? angle < 180 ? "vert270" : "vert" : lines[OdfNs.Style + "writing-mode"] == "tb-rl" ? "eaVert" : null;
+                if (turned != null)
+                {
+                    stands = graphic[OdfNs.Draw + "textarea-horizontal-align"] switch
+                    {
+                        "center" => "middle", "right" => turned == "vert270" ? "bottom" : "top", _ => turned == "vert270" ? "top" : "bottom",
+                    };
+                }
+            }
+            // The room beside turned words goes with them there: what is said for the left stands before their lines (measured).
+            var (left, top, right, bottom) = (Room("left", 7.0866), Room("top", 3.5433), Room("right", 7.0866), Room("bottom", 3.5433));
+            if (foreign && turned != null)
+                (left, top, right, bottom) = turned == "vert270" ? (top, right, bottom, left) : (bottom, left, top, right);
+            var properties = new XElement(A + "tcPr", new XAttribute("marL", left), new XAttribute("marR", right), new XAttribute("marT", top), new XAttribute("marB", bottom));
+            if (turned != null)
                 properties.Add(new XAttribute("vert", turned));
-            properties.Add(new XAttribute("anchor", (graphic[OdfNs.Draw + "textarea-vertical-align"] ?? box[OdfNs.Style + "vertical-align"]) switch { "middle" => "ctr", "bottom" => "b", _ => "t" }));
+            properties.Add(new XAttribute("anchor", stands switch { "middle" => "ctr", "bottom" => "b", _ => "t" }));
             foreach (var (name, side) in new[] { ("lnL", "left"), ("lnR", "right"), ("lnT", "top"), ("lnB", "bottom") })
             {
                 // The border between two cells is one line, which either of them says.
@@ -162,7 +184,7 @@ sealed partial class OdfPresentation
                 Known = level => common[Math.Clamp(level, 0, 8)] is var known && office != null ? (known.Paragraph, new XElement(A + "rPr"))
                     : foreign ? (known.Paragraph, new XElement(known.Run.Name, known.Run.Attributes(), known.Run.Elements().Where(e => e.Name != A + "solidFill"))) : known, Styled = office != null,
             };
-            var body = new XElement(A + "txBody", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), text.Paragraphs(cell.Element, place));
+            var body = new XElement(A + "txBody", new XElement(A + "bodyPr", foreign && lines[OdfNs.Style + "font-independent-line-spacing"] == "true" ? EvenLines() : null), new XElement(A + "lstStyle"), text.Paragraphs(cell.Element, place));
             var made = new XElement(A + "tc", cell.Columns > 1 ? new XAttribute("gridSpan", Math.Min(cell.Columns, wide - column)) : null, cell.Rows > 1 ? new XAttribute("rowSpan", Math.Min(cell.Rows, rows.Count - row)) : null, body, properties);
             return marking ? OdfMarks.Hand(cell.Element, made) : made;
         }

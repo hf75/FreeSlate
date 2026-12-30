@@ -13,6 +13,20 @@ static class OdfFlat
         return OdfPackageWriter.Bytes(Document(package, ""));
     }
 
+    /// <summary>Bytes written in base 64, also without the signs that fill up their end, as LibreOffice reads them; null for something else.</summary>
+    internal static byte[]? Decoded(string text)
+    {
+        try
+        {
+            var signs = text.Count(c => !char.IsWhiteSpace(c));
+            return Convert.FromBase64String(signs % 4 == 0 ? text : text + new string('=', 4 - signs % 4));
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+
     static XElement Document(OdfPackage package, string folder)
     {
         XElement? Part(string name) => package.TryRead(folder + name) is { Length: > 0 } bytes ? OdfPackage.Xml(bytes).Root : null;
@@ -107,15 +121,8 @@ static class OdfFlat
                     continue;
                 if (held.Name == OdfNs.Office + "binary-data")
                 {
-                    byte[] bytes;
-                    try
-                    {
-                        bytes = Convert.FromBase64String(held.Value);
-                    }
-                    catch (FormatException)
-                    {
+                    if (Decoded(held.Value) is not { } bytes)
                         continue;
-                    }
                     var name = $"{(shown.Name.LocalName == "object-ole" ? "Ole" : "Pictures")}/{(++pictures).ToString(CultureInfo.InvariantCulture)}";
                     held.Remove();
                     writer.Add(folder + name, "", bytes);

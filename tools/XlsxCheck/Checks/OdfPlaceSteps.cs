@@ -89,6 +89,19 @@ public sealed partial class OdfPlaceSteps : SmallSteps
         PlaceholdersOfUnknownStyles();
         CellsOfSlides();
         SizesOfPages();
+        TopsOfPages();
+        NumbersOfPages();
+        NamesOfOthers();
+        BreaksOfSections();
+        HeightsOfRows();
+        LastLines();
+        LettersOfLabels();
+        WordsOfCells();
+        TurnedInLines();
+        WordsOfLines();
+        WordsOnPictures();
+        DimensionLines();
+        LinesOfPictures();
         EditedShapes();
         EditedMargins();
         TabsOfShapes();
@@ -190,7 +203,7 @@ public sealed partial class OdfPlaceSteps : SmallSteps
     }
 
     /// <summary>The pieces of text on the pages: the page, the letters, their color and where each stands.</summary>
-    static IEnumerable<(int Page, string Text, string Color, Func<int, (double X, double Y)> At)> Pieces(List<PageScene> pages, double unit)
+    internal static IEnumerable<(int Page, string Text, string Color, Func<int, (double X, double Y)> At)> Pieces(List<PageScene> pages, double unit)
     {
         for (var k = 0; k < pages.Count; k++)
         {

@@ -3405,7 +3405,12 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         if (turns)
             columnsRightToLeft = properties.Element?.Child("bidi").OnOff() == true;
         tables.PageArea = AreaOf(properties);
-        settings = settings with
+        settings = Under(properties, context, settings);
+    }
+
+    /// <summary>The settings the text of a section is laid out under: its grids, its direction, its ground.</summary>
+    internal static TextSettings Under(SectionProperties properties, DocumentContext context, TextSettings settings) =>
+        settings with
         {
             Vertical = properties.Upright != null,
             TurnEastAsian = properties.TurnEastAsian,
@@ -3419,7 +3424,6 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             SnapCell = properties.Element.Child("docGrid") is { } snapGrid && snapGrid.Attr("type") == "snapToChars"
                 ? (context.Styles.Run(null, null, null).Size ?? 10) + (snapGrid.Number("charSpace") ?? 0) / 4096 : null,
         };
-    }
 
     /// <summary>How many page styles lie between the one the section begins with and that of the page in hand (see SectionProperties.Then).</summary>
     int behind;
@@ -5492,28 +5496,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         if (TextBoxLayout.GroupHeight(placed.Drawing, placed.Part, placed.ChildText, placed.Width, placed.Height,
             new PageFields(page.DisplayNumber, page.Section.PageNumberFormat, 0, 0) { Chapter = page.ChapterPrefix }, tables, settings, context.Theme) is { } high)
             placed = placed with { Height = high };
-        if (anchor.Text is not { Count: > 0 } text || placed.Body is not { } body)
-            return Held(placed);
-        var shape = placed.Drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Docx.Drawings.Wps + "wsp");
-        var fitted = TextBoxLayout.FitToText(placed, text, body, shape, page, tables, settings, context.Theme);
-        // A box that grows or shrinks to its text is aligned as it then is (LibreOffice's core-doc/
-        // text-box-word-wrap: a header box without wrapping saved 34.95 pt wide, 103.1 pt with its text, ends at the
-        // page's right edge).
-        var grown = fitted.Width - placed.Width;
-        if (Math.Abs(grown) > 0.01 && anchor.Anchor.Element(Docx.Drawings.Wp + "positionH")?.Element(Docx.Drawings.Wp + "align")?.Value.Trim() is { } align)
-        {
-            var odd = page.DisplayNumber % 2 == 1;
-            var move = align switch
-            {
-                "right" => grown,
-                "center" => grown / 2,
-                "inside" => odd ? 0 : grown,
-                "outside" => odd ? grown : 0,
-                _ => 0,
-            };
-            fitted = fitted with { X = fitted.X - move };
-        }
-        return Held(fitted);
+        return Held(Fitted(placed, anchor, page, tables, settings, context.Theme));
 
         // From Word 2013 on a drawing of the text that text goes around, placed from its paragraph or line, stays
         // between the margins with its effect extents, as high as it is drawn: past the bottom margin it moves up to end
@@ -5548,6 +5531,33 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             var lowest = s.PageHeight - s.Bottom - below - drawing.Height;
             return drawing with { Y = Math.Max(Math.Min(drawing.Y, lowest), s.Top + above), HeldUp = drawing.Y > lowest + 0.01 };
         }
+    }
+
+    /// <summary>A box of text that goes by its text (see TextBoxLayout.FitToText) as large as that makes it, at its place.</summary>
+    internal static PlacedDrawing Fitted(PlacedDrawing placed, AnchorInline anchor, PageBox page, TableLayout tables, TextSettings settings, FreeSlate.Drawing.Theme? theme)
+    {
+        if (anchor.Text is not { Count: > 0 } text || placed.Body is not { } body)
+            return placed;
+        var shape = placed.Drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Docx.Drawings.Wps + "wsp");
+        var fitted = TextBoxLayout.FitToText(placed, text, body, shape, page, tables, settings, theme);
+        // A box that grows or shrinks to its text is aligned as it then is (LibreOffice's core-doc/
+        // text-box-word-wrap: a header box without wrapping saved 34.95 pt wide, 103.1 pt with its text, ends at the
+        // page's right edge).
+        var grown = fitted.Width - placed.Width;
+        if (Math.Abs(grown) > 0.01 && anchor.Anchor.Element(Docx.Drawings.Wp + "positionH")?.Element(Docx.Drawings.Wp + "align")?.Value.Trim() is { } align)
+        {
+            var odd = page.DisplayNumber % 2 == 1;
+            var move = align switch
+            {
+                "right" => grown,
+                "center" => grown / 2,
+                "inside" => odd ? 0 : grown,
+                "outside" => odd ? grown : 0,
+                _ => 0,
+            };
+            fitted = fitted with { X = fitted.X - move };
+        }
+        return fitted;
     }
 
     internal static PlacedDrawing Anchored(AnchorInline anchor, PageBox page, double paragraphTop, double lineTop, double columnLeft, double columnWidth,

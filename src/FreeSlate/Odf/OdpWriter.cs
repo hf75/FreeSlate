@@ -292,11 +292,46 @@ sealed partial class OdpWriter
         // A slide has a filling of its own only where it says one, or where the master's has other colors on it.
         var own = root?.Element(Ns.P + "cSld")?.Element(Ns.P + "bg") != null || root?.Element(Ns.P + "clrMapOvr")?.Element(Ns.A + "overrideClrMapping") != null ? paint.Fill(sheet.Renderer.Ground, width, height).ToList() : null;
         var (page, arrangement) = slide.LayoutPart is { } layout && layouts.TryGetValue(layout, out var known) ? known : ("Default", null);
+        Overfull(slide, root);
         var written = shapes.Shapes(SlideRenderer.Shapes(slide.Slide), sheet with { Family = page });
         var timing = drawing ? null : Timing(root, sheet, written, number);
         return output.Told(new XElement(Draw("page"), new XAttribute(Draw("name"), names[number - 1]), timing != null ? new[] { new XAttribute(OdfNs.Xml + "id", PageId(number)), new XAttribute(Draw("id"), PageId(number)) } : null,
             new XAttribute(Draw("style-name"), PageStyle(part, own, drawing ? null : Transition(root, part))), new XAttribute(Draw("master-page-name"), page),
             arrangement != null ? new XAttribute(Presentation("presentation-page-layout-name"), arrangement) : null, written, timing, drawing ? null : Notes(part, number), Remarks(part)), [.. new[] { root }.OfType<XElement>()]);
+    }
+
+    /// <summary>
+    /// Marks the shapes whose text may be shrunk to them but is not yet, although it is higher than they are: PowerPoint shows it as large as it is said until
+    /// somebody types in it, while LibreOffice shrinks every text that may be when it opens the file (measured).
+    /// </summary>
+    static void Overfull(SlideContext slide, XElement? root)
+    {
+        // Few words in a large shape need no layout to know that they fit: two lines more than they would fill with wide letters.
+        static bool Doubtful(XElement shape)
+        {
+            var paragraphs = shape.Element(Ns.P + "txBody")!.Elements(Ns.A + "p").Select(p => p.Descendants(Ns.A + "t").Sum(t => t.Value.Length)).ToList();
+            var size = shape.Descendants().Select(e => e.Name == Ns.A + "rPr" || e.Name == Ns.A + "endParaRPr" ? e.Long("sz") : null).Max() / 100.0 ?? (Placeholders.Ph(shape) is { } ph && Placeholders.Type(ph) is "title" or "ctrTitle" ? 44 : 32);
+            var room = shape.Element(Ns.P + "spPr")?.Element(Ns.A + "xfrm")?.Element(Ns.A + "ext");
+            var (width, height) = ((room.Long("cx") ?? 6000000) / OdfUnits.EmuPerPoint, (room.Long("cy") ?? 1000000) / OdfUnits.EmuPerPoint);
+            return (paragraphs.Sum(p => Math.Ceiling(p * size * 0.7 / Math.Max(1, width - 14.4)) + 0.4) + 1) * size * 1.25 > height;
+        }
+        var may = new Dictionary<uint, XElement>();
+        foreach (var shape in root?.Descendants(Ns.P + "sp") ?? [])
+        {
+            shape.RemoveAnnotations<OdfShapeWriter.Overfull>();
+            if (shape.Element(Ns.P + "txBody") is { } body && body.Descendants(Ns.A + "t").Any() && SlideRenderer.Identity(shape)?.Attribute("id") is { } id && uint.TryParse(id.Value, out var number)
+                && body.Element(Ns.A + "bodyPr") is { } said && said.Element(Ns.A + "spAutoFit") == null && said.Element(Ns.A + "noAutofit") == null && said.Element(Ns.A + "normAutofit") is not { HasAttributes: true } && Doubtful(shape))
+                may.TryAdd(number, shape);
+        }
+        if (may.Count == 0)
+            return;
+        var renderer = new SlideRenderer(slide, new SvgPaint()) { Refitting = may.Keys.ToHashSet() };
+        renderer.Scene();
+        foreach (var (number, fit) in renderer.Fitted)
+        {
+            if (fit.Height == null && (fit.Scale < 1 || fit.Reduction > 0) && may.TryGetValue(number, out var shape))
+                shape.AddAnnotation(new OdfShapeWriter.Overfull());
+        }
     }
 
     /// <summary>The notes master with its text's levels where a slide's master has those of its body.</summary>

@@ -55,6 +55,7 @@ sealed class OdfLook
     static readonly string[] Edges = ["-left", "-right", "-top", "-bottom"];
     static readonly XName[] Heights = [OdfNs.Fo + "line-height", OdfNs.Style + "line-height-at-least", OdfNs.Style + "line-spacing"];
     static readonly string[] Scripts = ["", "-asian", "-complex"];
+    static readonly (XName Share, XName Distance)[] Shares = [(Ns.A + "spcBef", OdfNs.Fo + "margin-top"), (Ns.A + "spcAft", OdfNs.Fo + "margin-bottom")];
 
     /// <summary>What may be said as a share of what the style below has.</summary>
     internal static readonly HashSet<XName> Relative =
@@ -94,6 +95,12 @@ sealed class OdfLook
             {
                 foreach (var height in Heights)
                     result.values.Remove(height);
+            }
+            // So does a distance to one that is said as a share of the letters' size.
+            foreach (var (share, distance) in Shares)
+            {
+                if (element.Attribute(distance) != null || element.Attribute(Sides[0]) != null)
+                    result.values.Remove(share);
             }
             foreach (var script in Scripts)
             {
@@ -555,11 +562,14 @@ sealed class OdfStyles
         if (text.Length >= 2 && (text[0] == '\'' || text[0] == '"'))
         {
             var end = text.IndexOf(text[0], 1);
-            return end > 0 ? text[1..end] : text[1..];
+            return Named(end > 0 ? text[1..end] : text[1..]);
         }
         // OpenOffice names several faces after each other with semicolons; the first is the one asked for.
         var comma = text.IndexOfAny([',', ';']);
-        return comma > 0 ? text[..comma].Trim().Trim('\'', '"') : text;
+        return Named(comma > 0 ? text[..comma].Trim().Trim('\'', '"') : text);
+
+        // What LibreOffice wants of a font's features stands behind its name ("Linux Libertine G:pnum=1").
+        static string Named(string name) => name.IndexOf(':') is > 0 and var features ? name[..features].TrimEnd() : name;
     }
 
     /// <summary>The font families of a list as CSS writes it, without their quotes.</summary>

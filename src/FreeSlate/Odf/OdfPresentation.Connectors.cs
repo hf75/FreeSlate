@@ -27,6 +27,15 @@ sealed partial class OdfPresentation
             var (sx, sy) = (Math.Abs(last.X - first.X) > 1e-6 ? (x2 - x1) / (last.X - first.X) : 72.0 / 2540, Math.Abs(last.Y - first.Y) > 1e-6 ? (y2 - y1) / (last.Y - first.Y) : 72.0 / 2540);
             points = [.. steps.Where(s => s.Points.Length >= 2).Select(s => (x1 + (s.Points[^2] - first.X) * sx, y1 + (s.Points[^1] - first.Y) * sy))];
         }
+        if (Speaks(connector))
+        {
+            // Words stand upright in the box the connector spans, as in a rectangle there (measured with LibreOffice). DrawingML's connectors have none:
+            // it is a shape with their way as its outline, which holds on to nothing.
+            var (box2, way) = kind == "curve" && points.Count > 1 ? Curved(x1, y1, x2, y2, path)
+                : Free(kind == "line" ? [(x1, y1), (x2, y2)] : points.Count > 1 ? points : [(x1, y1), ((x1 + x2) / 2, y1), ((x1 + x2) / 2, y2), (x2, y2)]);
+            return Known(new XElement(P + "sp", new XElement(P + "nvSpPr", Named(connector, sheet, "Connector", click), new XElement(P + "cNvSpPr"), new XElement(P + "nvPr")),
+                Properties(sheet, look, box2, way, "none", "solid", false, ends: true), Body(connector, sheet, null, "none")), sheet);
+        }
         var (place, geometry) = kind == "line" ? (Between(x1, y1, x2, y2), Preset("straightConnector1"))
             : kind == "curve" ? Curved(x1, y1, x2, y2, path) : Cornered(x1, y1, x2, y2, points, kind);
         var held = new XElement(P + "cNvCxnSpPr");
@@ -179,14 +188,7 @@ sealed partial class OdfPresentation
         if (!level || way.Count > 6 || kind == "lines")
         {
             // A way DrawingML has no name for.
-            var (left, top) = (way.Min(p => p.X), way.Min(p => p.Y));
-            var free = new OdfPath();
-            free.Move(way[0].X, way[0].Y);
-            foreach (var point in way.Skip(1))
-                free.Line(point.X, point.Y);
-            free.Current.NoFill = true;
-            var (w, h) = (way.Max(p => p.X) - left, way.Max(p => p.Y) - top);
-            return (new OdfPlace(left, top, w, h), free.Custom(w, h, (x, y) => (x - left, y - top)));
+            return Free(way);
         }
         // DrawingML's connectors set out to the right from the top left corner and end at the bottom right one: turned and mirrored as it needs.
         var upright = Math.Abs(way[0].X - way[1].X) < 0.05;
@@ -213,6 +215,19 @@ sealed partial class OdfPresentation
         for (var i = 1; i < way.Count - 2; i++)
             values.Add(($"adj{i.ToString(CultureInfo.InvariantCulture)}", (long)Math.Round((i % 2 == 1 ? along(way[i]) : across(way[i])) * 100000)));
         return (place, Preset(name, [.. values]));
+    }
+
+    /// <summary>A way from corner to corner as an outline of its own.</summary>
+    static (OdfPlace, XElement) Free(List<(double X, double Y)> way)
+    {
+        var (left, top) = (way.Min(p => p.X), way.Min(p => p.Y));
+        var free = new OdfPath();
+        free.Move(way[0].X, way[0].Y);
+        foreach (var point in way.Skip(1))
+            free.Line(point.X, point.Y);
+        free.Current.NoFill = true;
+        var (w, h) = (way.Max(p => p.X) - left, way.Max(p => p.Y) - top);
+        return (new OdfPlace(left, top, w, h), free.Custom(w, h, (x, y) => (x - left, y - top)));
     }
 
     static (OdfPlace, XElement) Curved(double x1, double y1, double x2, double y2, OdfPath path)

@@ -29,6 +29,9 @@ sealed partial class OdfWords
     /// <summary>Whether a paragraph's own indent of its first line counts for nothing where it has a label, as in older files, and boxes take no room from its lines.</summary>
     readonly bool formerIndents;
 
+    /// <summary>Whether what cells keep above and below their text, and their lines, come on top of the least height of a row.</summary>
+    readonly bool heightsBare;
+
     /// <summary>Whether lines run from right to left where nothing is said of it: the first page's do.</summary>
     readonly bool backwards;
 
@@ -40,9 +43,11 @@ sealed partial class OdfWords
         formerIndents = !byOffice && (document.Setting("IgnoreFirstLineIndentInNumbering") is { } ignored ? ignored == "true" : document.Configured);
         hiddenCounts = !byOffice && !document.Ours && document.Configured && document.Setting("IgnoreHiddenCharsForLineCalculation") != "true";
         linesOutside = !byOffice && !document.Ours && document.Setting("InvertBorderSpacing") == "true";
+        heightsBare = !byOffice && !document.Ours && document.Setting("MinRowHeightInclBorder") == "true";
         kerned = !byOffice && document.Package is { Flat: true };
         compatibility = document.Ours ? document.Setting(Compatibility)?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => char.IsAsciiLetter(w[0]) && w.All(c => char.IsAsciiLetterOrDigit(c) || c is '=' or '-' or '.')).ToArray() ?? [] : [];
         older = compatibility.FirstOrDefault(w => w.StartsWith("compatibilityMode=", StringComparison.Ordinal)) is { } mode && OdfUnits.Whole(mode[18..]) is < 15;
+        unturned = older && compatibility.Any(w => w is "compatibilityMode=11" or "compatibilityMode=12");
         shapes = OdfPresentation.Within(document, parts);
         backwards = PageLook(FirstPage)[Style("writing-mode")] is "rl-tb" or "rl";
     }
@@ -369,7 +374,7 @@ sealed partial class OdfWords
             {
                 string? Own(string name) => document.Ours ? (string?)font.Element.Attribute(W + name) : null;
                 // A font nothing was known of stays one.
-                if (document.Ours && font is { Generic: null, Pitch: null, Charset: null } && !font.Element.HasElements && Own("charset") == null)
+                if (document.Ours && (Own("unlisted") != null || font is { Generic: null, Pitch: null, Charset: null }) && !font.Element.HasElements && Own("charset") == null)
                     continue;
                 var panose = ((string?)font.Element.Attribute(OdfNs.Svg + "panose-1"))?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(n => byte.TryParse(n, NumberStyles.Integer, CultureInfo.InvariantCulture, out var b) ? b : (byte)0).ToArray();
                 var instead = byOffice || document.Ours ? Own("altName") : string.Join(',', OdfFonts.StandIns(font));
@@ -410,10 +415,16 @@ sealed partial class OdfWords
         "compatibilityMode=15", "overrideTableStyleFontSizeAndJustification=1", "enableOpenTypeFeatures=1", "doNotFlipMirrorIndents=1", "differentiateMultirowTableHeaders=1", "useWord2013TrackBottomHyphenation=0",
     ];
 
+    /// <summary>The settings outside of w:compat that are kept with those words, in the order they stand in.</summary>
+    internal static readonly string[] OwnSettings = ["noPunctuationKerning", "characterSpacingControl", "strictFirstAndLastChars"];
+
     readonly string[] compatibility;
 
     /// <summary>Whether Word lays the document out as it did before Word 2013.</summary>
     readonly bool older;
+
+    /// <summary>Whether it does so as before Word 2010, where drawings turned across their line keep the sides of their box.</summary>
+    readonly bool unturned;
 
     /// <summary>Whether anything in the document may be hyphenated.</summary>
     bool Hyphenating => hyphenating ??= document.Roots.Any(p => p.Descendants(Style("text-properties")).Any(t => (string?)t.Attribute(Fo("hyphenate")) == "true"));
@@ -458,16 +469,25 @@ sealed partial class OdfWords
         root.Add(Said("defaultTabStop", Twips(OdfUnits.Points(usual[Style("tab-stop-distance")]) is > 1 and var stop ? stop : byOffice || document.Package is not { Flat: false } ? 35.45 : 56.7)));
         On("autoHyphenation", !byOffice && styles.Common.Any(s => s.Family == "paragraph" && styles.Look(s, "text")[Fo("hyphenate")] == "true") || hyphenates);
         var hyphenation = styles.Common.FirstOrDefault(s => s.Family == "paragraph" && s.Name == "Standard") is { } common ? styles.Look(common, "text") : styles.DefaultLook("paragraph", "text");
-        if (!byOffice && !document.Ours)
+        if (!byOffice)
         {
-            var lines = styles.Common.FirstOrDefault(s => s.Family == "paragraph" && s.Name == "Standard") is { } first ? styles.Look(first, "paragraph") : usual;
+            var lines = !document.Ours && styles.Common.FirstOrDefault(s => s.Family == "paragraph" && s.Name == "Standard") is { } first ? styles.Look(first, "paragraph") : usual;
             if (OdfUnits.Whole(lines[Fo("hyphenation-ladder-count")]) is > 0 and < 100 and var most)
                 root.Add(Said("consecutiveHyphenLimit", most.ToString(CultureInfo.InvariantCulture)));
-            root.Add(Said("hyphenationZone", (OdfUnits.Whole(hyphenation[OdfNs.Loext + "hyphenation-zone"]) is > 0 and < 10_000 and var near ? near : 0).ToString(CultureInfo.InvariantCulture)));
+            var near = OdfUnits.Whole(hyphenation[OdfNs.Loext + "hyphenation-zone"]) is > 0 and < 10_000 and var zone ? zone : 0;
+            if (near > 0 || !document.Ours)
+                root.Add(Said("hyphenationZone", near.ToString(CultureInfo.InvariantCulture)));
             On("doNotHyphenateCaps", hyphenation[OdfNs.Loext + "hyphenation-no-caps"] == "true");
         }
         On("evenAndOddHeaders", evenHeaders);
-        root.Add(Said("characterSpacingControl", "doNotCompress"));
+        foreach (var name in OwnSettings)
+        {
+            var word = compatibility.FirstOrDefault(w => w == name || w.StartsWith(name + "=", StringComparison.Ordinal));
+            if (name == "characterSpacingControl")
+                root.Add(Said(name, word?.Split('=') is [_, var kind] ? kind : "doNotCompress"));
+            else
+                On(name, word != null);
+        }
         if (NoteSettings("footnote") is { } footnotes)
             root.Add(footnotes);
         if (NoteSettings("endnote") is { } endnotes)
@@ -477,7 +497,7 @@ sealed partial class OdfWords
         if (compatibility.Length > 0)
         {
             // The words of the document this file was made of.
-            foreach (var word in compatibility)
+            foreach (var word in compatibility.Where(w => !OwnSettings.Contains(w.Split('=')[0])))
                 compat.Add(word.Split('=', 2) is [var name, var value] ? Set(name, value) : new XElement(W + word));
         }
         else
@@ -488,6 +508,8 @@ sealed partial class OdfWords
                 compat.Add(new XElement(W + "doNotExpandShiftReturn"));
             foreach (var (name, value) in new[] { ("compatibilityMode", "15"), ("overrideTableStyleFontSizeAndJustification", "1"), ("enableOpenTypeFeatures", byOffice ? "0" : "1"), ("doNotFlipMirrorIndents", "1"), ("differentiateMultirowTableHeaders", "1") })
                 compat.Add(Set(name, value));
+            if (document.Ours)
+                compat.Add(Set("useWord2013TrackBottomHyphenation", "0"));
             // How the lines run and break is measured with the program these texts are made with (see LayoutProfile.OpenDocument).
             if (!byOffice && !document.Ours)
             {

@@ -268,11 +268,11 @@ sealed partial class OdfShapeWriter
             var fill = cell.Fill is NoFill && ground != null ? ground : cell.Fill;
             var tcPr = cell.Element.Element(Ns.A + "tcPr");
             var align = tcPr.Str("anchor") switch { "ctr" => "middle", "b" => "bottom", _ => "top" };
-            XAttribute[] room =
+            XAttribute[] Rooms(double left, double top, double right, double bottom) =>
             [
-                new(Fo("padding-left"), OdfUnits.PointText(cell.Room.Left)), new(Fo("padding-right"), OdfUnits.PointText(cell.Room.Right)), new(Fo("padding-top"), OdfUnits.PointText(cell.Room.Top)),
-                new(Fo("padding-bottom"), OdfUnits.PointText(cell.Room.Bottom)),
+                new(Fo("padding-left"), OdfUnits.PointText(left)), new(Fo("padding-right"), OdfUnits.PointText(right)), new(Fo("padding-top"), OdfUnits.PointText(top)), new(Fo("padding-bottom"), OdfUnits.PointText(bottom)),
             ];
+            var room = Rooms(cell.Room.Left, cell.Room.Top, cell.Room.Right, cell.Room.Bottom);
             XAttribute[] borders = [new(Fo("border-left"), Border(cell.Left)), new(Fo("border-right"), Border(cell.Right)), new(Fo("border-top"), Border(cell.Top)), new(Fo("border-bottom"), Border(cell.Bottom))];
             var direction = tcPr.Str("vert") switch
             {
@@ -282,13 +282,25 @@ sealed partial class OdfShapeWriter
                 "mongolianVert" => [new XAttribute(OdfNs.Style + "writing-mode", "tb-lr")],
                 _ => [],
             };
+            // LibreOffice turns the words of a cell by an angle, or East Asian ones by what stands with the paragraphs, and places them across their lines as if
+            // that were the way across the cell (measured).
+            var angle = tcPr.Str("vert") switch { "vert" => 270, "vert270" => 90, _ => (int?)null };
+            var upright = angle == null && direction is [{ Name.LocalName: "writing-mode", Value: "tb-rl" }];
+            var side = (angle, align) switch
+            {
+                (null, _) when !upright => null, (_, "middle") => "center", (90, "top") or (not 90, "bottom") => "left", _ => "right",
+            };
+            // The room beside turned words goes with them there: what is said for the left stands before their lines.
+            var beside = side == null ? room : angle == 90 ? Rooms(cell.Room.Bottom, cell.Room.Left, cell.Room.Top, cell.Room.Right) : Rooms(cell.Room.Top, cell.Room.Right, cell.Room.Bottom, cell.Room.Left);
             // Each program looks for these in another group of properties: all of them have them.
             var style = output.Styles.Style("table-cell",
                 new XElement(OdfNs.Style + "table-cell-properties", new XAttribute(OdfNs.Style + "vertical-align", align), room, borders, direction,
+                    angle is { } degrees ? new XAttribute(OdfNs.Style + "rotation-angle", degrees) : null,
                     fill is SolidFill { Color: { A: > 0.9995 } color } ? new XAttribute(Fo("background-color"), color.ToHex()) : null,
                     cell.Falling is { Visible: true } ? new XAttribute(OdfNs.Style + "diagonal-tl-br", Border(cell.Falling)) : null, cell.Rising is { Visible: true } ? new XAttribute(OdfNs.Style + "diagonal-bl-tr", Border(cell.Rising)) : null),
-                new XElement(OdfNs.Style + "graphic-properties", paint.Fill(fill, width, height), new XAttribute(Draw("textarea-vertical-align"), align), room, direction),
-                new XElement(OdfNs.Style + "paragraph-properties", borders));
+                new XElement(OdfNs.Style + "graphic-properties", paint.Fill(fill, width, height), new XAttribute(Draw("textarea-vertical-align"), align),
+                    side != null ? new XAttribute(Draw("textarea-horizontal-align"), side) : null, beside, direction),
+                new XElement(OdfNs.Style + "paragraph-properties", borders, upright ? direction : null, Even is { } even ? new XAttribute(OdfNs.Style + "font-independent-line-spacing", even ? "true" : "false") : null));
             return output.Told(new XElement(Name("table-cell"), new XAttribute(Name("style-name"), style), cell.ColumnSpan > 1 ? new XAttribute(Name("number-columns-spanned"), cell.ColumnSpan) : null,
                 cell.RowSpan > 1 ? new XAttribute(Name("number-rows-spanned"), cell.RowSpan) : null, text.Paragraphs(cell.Text)), cell.Element);
         }

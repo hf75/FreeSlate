@@ -280,9 +280,10 @@ sealed partial class OdfPresentation
             body.Add(new XAttribute("numCol", Math.Min(count, 16)), new XAttribute("spcCol", OdfUnits.Emu(OdfUnits.Points((string?)columns.Attribute(OdfNs.Fo + "column-gap")) ?? 0)));
         if (warped)
             body.Add(custom!.Bent is { } bent ? new XElement(bent) : new XElement(A + "prstTxWarp", new XAttribute("prst", custom.Warp), new XElement(A + "avLst", custom.WarpValues().Select(v => new XElement(A + "gd", new XAttribute("name", v.Name), new XAttribute("fmla", "val " + v.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)))))));
-        var shrinks = look[OdfNs.Style + "shrink-to-fit"] == "true" || look[OdfNs.Draw + "fit-to-size"] == "shrink-to-fit";
+        var shrinks = look[OdfNs.Style + "shrink-to-fit"] == "true" || look[OdfNs.Draw + "fit-to-size"] == "shrink-to-fit" || document.Ours && (string?)shape.Attribute(A + "normAutofit") == "1";
         // Turned words do not make their shape wider (LibreOffice makes it as high as they are wide then, which nobody means).
-        var tall = drawn && !frame && (custom == null || !apart && direction is "vert" or "vert270") ? false : look[OdfNs.Draw + "auto-grow-height"] is { } said ? said == "true" : usual == "grow" || strict && (frame || custom != null);
+        var tall = (drawn || strict) && !frame && (custom == null || drawn && !apart && direction is "vert" or "vert270") ? false
+            : look[OdfNs.Draw + "auto-grow-height"] is { } said ? said == "true" : usual == "grow" || strict && (frame || custom != null);
         if (look[OdfNs.Draw + "fit-to-size"] is "true" or "all" && !warped)
         {
             // Letters pulled to the size of their box: a warp that bends nothing does the same.
@@ -304,8 +305,7 @@ sealed partial class OdfPresentation
         // Lines as high as the size alone says: the shape's own style or that of its text says so, not the paragraphs' (measured with LibreOffice).
         if (!silent && !document.ByOffice && !document.Ours
             && (Evenly(styles.Find("paragraph", Said(shape, "text-style-name"), sheet.Master)) ?? Evenly(StyleOf(shape, sheet.Master) ?? styles.Below)) == true)
-            body.Add(new XElement(A + "extLst", new XElement(A + "ext", new XAttribute("uri", Pptx.TextRenderer.EvenLines),
-                new XElement(Docx.Wml.Own + "even", new XAttribute(XNamespace.Xmlns + "fs", Docx.Wml.Own.NamespaceName)))));
+            body.Add(EvenLines());
 
         if (silent)
         {
@@ -353,6 +353,10 @@ sealed partial class OdfPresentation
         }
         return new XElement(P + "txBody", body, new XElement(A + "lstStyle"), paragraphs);
     }
+
+    /// <summary>What the body of a text says whose lines are as high as the size of their letters alone makes them.</summary>
+    static XElement EvenLines() => new(A + "extLst", new XElement(A + "ext", new XAttribute("uri", Pptx.TextRenderer.EvenLines),
+        new XElement(Docx.Wml.Own + "even", new XAttribute(XNamespace.Xmlns + "fs", Docx.Wml.Own.NamespaceName))));
 
     /// <summary>Whether a style makes lines as high as the size of their letters alone says; null where it says nothing of it.</summary>
     bool? Evenly(OdfStyle? style) => styles.Chain(style).Select(s => (string?)s.Element.Element(OdfNs.Style + "paragraph-properties")?.Attribute(OdfNs.Style + "font-independent-line-spacing"))
@@ -746,8 +750,14 @@ sealed partial class OdfPresentation
         var place = Between(x1, y1, x2, y2);
         if (Speaks(line))
         {
+            // The words of a line run along it, from its start to its end (measured with LibreOffice).
+            if (!document.ByOffice && !document.Ours)
+            {
+                var length = Math.Sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
+                place = new OdfPlace((x1 + x2 - length) / 2, (y1 + y2) / 2, length, 0, (Math.Atan2(y2 - y1, x2 - x1) * 180 / Math.PI + 360) % 360);
+            }
             return Known(new XElement(P + "sp", new XElement(P + "nvSpPr", Named(line, sheet, "Line", click), new XElement(P + "cNvSpPr"), new XElement(P + "nvPr")),
-                Properties(sheet, look, place, Preset("line"), "none", "solid", false, ends: true), Body(line, sheet, null, "none")), sheet);
+                Properties(sheet, Unfilled(look), place, Preset("line"), "none", "solid", false, ends: true), Body(line, sheet, null, "none")), sheet);
         }
         return new XElement(P + "cxnSp", new XElement(P + "nvCxnSpPr", Named(line, sheet, "Line", click), new XElement(P + "cNvCxnSpPr"), new XElement(P + "nvPr")),
             Properties(sheet, Unfilled(look), place, Preset("line"), "none", "solid", false, ends: true));
@@ -757,19 +767,22 @@ sealed partial class OdfPresentation
 
     static OdfLook Unfilled(OdfLook look) => look.With(Empties);
 
-    /// <summary>A dimension line: the line beside what it measures, its two guides, and the length written on it.</summary>
+    /// <summary>
+    /// A dimension line: the line beside what it measures, its two guides, and the length written on it (its places and what counts where the file says
+    /// nothing are measured with LibreOffice).
+    /// </summary>
     XElement Measure(XElement measure, Sheet sheet, XElement? click)
     {
         var look = LookOf(measure, sheet.Master);
         var (x1, y1, x2, y2) = (Length(measure, "x1"), Length(measure, "y1"), Length(measure, "x2"), Length(measure, "y2"));
         var length = Math.Sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
         var (ux, uy) = length > 0 ? ((x2 - x1) / length, (y2 - y1) / length) : (1, 0);
-        double Told(string name, double otherwise) => OdfUnits.Points(look[OdfNs.Draw + name]) ?? otherwise;
-        // What a file does not say is 8, 2 and 1 millimeters in LibreOffice.
-        var (off, over, gap) = (Told("line-distance", 22.677), Told("guide-overhang", 5.669), Told("guide-distance", 2.835));
-        if (look[OdfNs.Draw + "placing"] == "below")
-            (off, over, gap) = (-off, -over, -gap);
-        // Beside the line on its left hand, seen from its start.
+        // Beside the line on its left hand, seen from its start, or on the other side of it.
+        var side = look[OdfNs.Draw + "placing"] == "below" ? -1 : 1;
+        // Where nothing is said they are 8, 2 and 1 millimeters, which LibreOffice takes for twips in texts.
+        var usual = 72 / 25.4 * (silent ? 2540.0 / 1440 : 1);
+        double Told(string name, double millimeters) => side * (OdfUnits.Points(look[OdfNs.Draw + name]) ?? millimeters * usual);
+        var (off, over, gap) = (Told("line-distance", 8), Told("guide-overhang", 2), Told("guide-distance", 1));
         var (nx, ny) = (uy, -ux);
         (double X, double Y) At(double x, double y, double way) => (x + nx * way, y + ny * way);
         var plain = Unfilled(look);
@@ -777,27 +790,67 @@ sealed partial class OdfPresentation
             new XElement(P + "nvCxnSpPr", new XElement(P + "cNvPr", new XAttribute("id", sheet.Next()), new XAttribute("name", "Line")), new XElement(P + "cNvCxnSpPr"), new XElement(P + "nvPr")),
             Properties(sheet, plain, Between(a.X, a.Y, b.X, b.Y), Preset("line"), "none", "solid", false, ends));
         var names = Named(measure, sheet, "Dimension Line", click);
-        var (from, to) = (At(x1, y1, off), At(x2, y2, off));
-        var shapes = new List<XElement> { Stroke(from, to, true), Stroke(At(x1, y1, gap + Told("start-guide", 0)), At(x1, y1, off + over), false), Stroke(At(x2, y2, gap + Told("end-guide", 0)), At(x2, y2, off + over), false) };
-        var unit = look[OdfNs.Draw + "unit"] ?? "cm";
-        var (size, digits) = (unit switch { "mm" => 25.4 / 72, "m" => 0.0254 / 72, "km" => 0.0000254 / 72, "pt" => 1.0, "pc" => 1 / 12.0, "inch" or "in" => 1 / 72.0, "ft" => 1 / 864.0, "mi" => 1 / 864.0 / 5280, _ => 2.54 / 72 }, Math.Clamp(OdfUnits.Whole(look[OdfNs.Draw + "decimal-places"]) ?? 2, 0, 10));
-        var said = Math.Round(length * size, digits).ToString("F" + digits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) + (look[OdfNs.Draw + "show-unit"] == "false" ? "" : unit is "automatic" ? "cm" : unit);
-        if (measure.Elements(OdfNs.Text + "p").FirstOrDefault() is { } own)
+        var from = At(x1, y1, off);
+
+        // The measure stands as fields in the text, which hold it as its program showed it. A line without a text shows it as well.
+        var letters = Below(measure, sheet.Master, "")(0).Text;
+        var told = string.Join('\n', measure.Elements(OdfNs.Text + "p").Select(p => p.Value)).Trim();
+        var words = told.Length > 0 ? Body(measure, sheet, null, "none") : null;
+        if (words == null)
         {
-            // The measure stands as a field in the text, which holds it as it was.
-            if (own.Value.Trim().Length > 0)
-                said = own.Value.Trim();
-            var turn = Math.Atan2(uy, ux) * 180 / Math.PI;
-            if (turn is > 90 or <= -90)
-                turn += 180;
-            var letters = Below(measure, sheet.Master, "")(0).Text;
-            var high = (OdfUnits.Points(letters[OdfNs.Fo + "font-size"]) ?? 18) * 1.3;
-            var (mx, my) = At((x1 + x2) / 2, (y1 + y2) / 2, off + high / 2);
-            shapes.Add(new XElement(P + "sp", new XElement(P + "nvSpPr", new XElement(P + "cNvPr", new XAttribute("id", sheet.Next()), new XAttribute("name", "Dimension")), new XElement(P + "cNvSpPr", new XAttribute("txBox", 1)), new XElement(P + "nvPr")),
-                new XElement(P + "spPr", new OdfPlace(mx - length / 2, my - high / 2, Math.Max(length, 1), high, (turn + 360) % 360).Transform(), Preset("rect")),
-                new XElement(P + "txBody", new XElement(A + "bodyPr", new XAttribute("wrap", "none"), new XAttribute("lIns", 0), new XAttribute("tIns", 0), new XAttribute("rIns", 0), new XAttribute("bIns", 0), new XAttribute("anchor", "b"), new XAttribute("anchorCtr", 1)),
-                    new XElement(A + "lstStyle"), new XElement(A + "p", new XElement(A + "pPr", new XAttribute("algn", "ctr")), new XElement(A + "r", OdfText.Less(text.Run(A + "rPr", letters, sheet.Ground), common[0].Run), new XElement(A + "t", said))))));
+            var unit = look[OdfNs.Draw + "unit"] is { } named and not "automatic" ? named : silent ? "mm" : "cm";
+            var size = unit switch { "mm" => 25.4 / 72, "m" => 0.0254 / 72, "km" => 0.0000254 / 72, "pt" => 1.0, "pc" => 1 / 12.0, "inch" or "in" => 1 / 72.0, "ft" => 1 / 864.0, "mi" => 1 / 864.0 / 5280, _ => 2.54 / 72 };
+            told = Math.Round(length * size, Math.Clamp(OdfUnits.Whole(look[OdfNs.Draw + "decimal-places"]) ?? 2, 0, 9)).ToString(CultureInfo.InvariantCulture) + (look[OdfNs.Draw + "show-unit"] == "true" ? " " + unit : "");
+            words = new XElement(P + "txBody", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), new XElement(A + "p", new XElement(A + "r", OdfText.Less(text.Run(A + "rPr", letters, sheet.Ground), common[0].Run), new XElement(A + "t", told))));
         }
+        var high = (double?)words.Descendants(A + "rPr").Select(r => r.Attribute("sz")).FirstOrDefault(z => z != null) / 100 ?? OdfUnits.Points(letters[OdfNs.Fo + "font-size"]) ?? (silent ? 12 : 18);
+        var estimated = told.Split('\n').Max(line => line.Length) * high / 2;
+        var tall = Math.Max(1, measure.Elements(OdfNs.Text + "p").Count() + measure.Descendants(OdfNs.Text + "line-break").Count()) * high * 1.17;
+
+        // They run along the line so that they are read from the left or from below, about its middle, or beside it where they are longer.
+        var across = look[OdfNs.Draw + "parallel"] == "true";
+        var turn = (Math.Atan2(uy, ux) * 180 / Math.PI + (across ? 270 : 360)) % 360;
+        var turned = turn is > 45.5 and < 224.5;
+        if (turned)
+            turn = (turn + 180) % 360;
+        // What stands around them turns with them.
+        var body = words.Element(A + "bodyPr")!;
+        double Room(string name) => ((double?)body.Attribute(name) ?? 0) / 12700;
+        var (left, top, right, bottom) = turned ? (Room("rIns"), Room("bIns"), Room("lIns"), Room("tIns")) : (Room("lIns"), Room("tIns"), Room("rIns"), Room("bIns"));
+        var beside = across ? 0 : look[OdfNs.Draw + "measure-align"] switch { "left-outside" => -1, "right-outside" => 1, "inside" => 0, _ => estimated + left + right > length ? -1 : 0 };
+        var wide = beside == 0 && !across ? Math.Max(length, 1) : estimated + left + right;
+        tall += top + bottom;
+        // Above the line, as they are read, its letters stand on it; below it they hang from it.
+        var align = look[OdfNs.Draw + "measure-vertical-align"];
+        var above = align != "below" ^ (side < 0 && !turned);
+        var shift = align == "center" ? 0 : above ? tall / 2 - 0.212 * high : (silent ? 0.24 : 0.176) * high - tall / 2;
+        var (upX, upY) = (Math.Sin(turn * Math.PI / 180), -Math.Cos(turn * Math.PI / 180));
+        var along = beside == 0 ? length / 2 : beside < 0 ? -wide / 2 : length + wide / 2;
+        (double X, double Y) On(double way) => (from.X + ux * way, from.Y + uy * way);
+        // The line goes on below words beside it, and ends before words that stand on it.
+        var shapes = new List<XElement>();
+        if (align == "center" && beside == 0 && !across && wide > estimated)
+            shapes.AddRange([Stroke(from, On((length - estimated) / 2), true), Stroke(On(length), On((length + estimated) / 2), true)]);
+        else
+            shapes.Add(Stroke(from, On(length), true));
+        if (beside != 0 && align != "center" && !across)
+            shapes.Add(Stroke(On(beside < 0 ? -wide : length), On(beside < 0 ? 0 : length + wide), false));
+        shapes.AddRange([Stroke(At(x1, y1, gap - Told("start-guide", 0)), At(x1, y1, off + over), false), Stroke(At(x2, y2, gap - Told("end-guide", 0)), At(x2, y2, off + over), false)]);
+
+        var (mx, my) = On(along);
+        (mx, my) = across ? (mx + side * nx * wide / 2, my + side * ny * wide / 2) : (mx + upX * shift, my + upY * shift);
+        body.ReplaceWith(new XElement(A + "bodyPr", new XAttribute("wrap", "none"), new XAttribute("lIns", OdfUnits.Emu(left)), new XAttribute("tIns", OdfUnits.Emu(top)), new XAttribute("rIns", OdfUnits.Emu(right)), new XAttribute("bIns", OdfUnits.Emu(bottom)),
+            new XAttribute("anchor", align == "center" || across ? "ctr" : above ? "b" : "t"), new XAttribute("anchorCtr", beside == 0 && !across ? 1 : 0),
+            across ? new XAttribute(Docx.Wml.Own + "block", side < 0 ^ turned ? "r" : "l") : beside == 0 ? null : new XAttribute(Docx.Wml.Own + "block", beside < 0 ^ turned ? "r" : "l")));
+        // A block as wide as its longest line stands there, whatever indents its paragraphs have.
+        foreach (var lines in words.Elements(A + "p").Elements(A + "pPr"))
+        {
+            lines.SetAttributeValue("marL", 0);
+            lines.SetAttributeValue("marR", null);
+            lines.SetAttributeValue("indent", 0);
+        }
+        shapes.Add(new XElement(P + "sp", new XElement(P + "nvSpPr", new XElement(P + "cNvPr", new XAttribute("id", sheet.Next()), new XAttribute("name", "Dimension")), new XElement(P + "cNvSpPr", new XAttribute("txBox", 1)), new XElement(P + "nvPr")),
+            new XElement(P + "spPr", new OdfPlace(mx - wide / 2, my - tall / 2, wide, tall, turn).Transform(), Preset("rect")), words));
         return Grouped(names, shapes);
     }
 
@@ -837,6 +890,10 @@ sealed partial class OdfPresentation
     {
         var place = where ?? OdfPlace.Of(frame);
         var look = LookOf(frame, sheet.Master);
+        // One whose style names no other, or one that is not there, has only the line, the filling and the shadow this says itself, where shapes
+        // have those of the usual style (measured with LibreOffice).
+        if (!silent && !document.ByOffice && !document.Ours && StyleOf(frame, sheet.Master) is var alone and not { Automatic: false } && (alone == null || styles.Find(alone.Family, alone.Parent, sheet.Master) == null))
+            look = alone == null ? OdfLook.Empty : styles.Over(OdfLook.Empty, alone, "graphic");
         if (look[OdfNs.Style + "mirror"] is { } mirror)
         {
             if (mirror.Contains("horizontal", StringComparison.Ordinal))
@@ -868,13 +925,14 @@ sealed partial class OdfPresentation
             id == null && link != null && quiet ? new XAttribute(Docx.Wml.Own + "unsigned", 1) : null, OdfPaint.Tones(look));
         if (vector != null)
             blip.Add(OdfPictures.Vector(vector));
-        if (media == null && held == null && Speaks(frame))
+        if (media == null && Speaks(frame))
         {
             // A picture with a text over it: a shape that is filled with the picture.
             var written = Drawn(new XElement(OdfNs.Draw + "rect", frame.Attributes(), frame.Elements().Where(e => e.Name.Namespace != OdfNs.Draw), frame.Elements(OdfNs.Draw + "image").Elements(OdfNs.Text + "p")), sheet, click);
-            var properties = written.Element(P + "spPr")!;
-            properties.Elements().Where(e => e.Name.LocalName is "solidFill" or "gradFill" or "pattFill" or "blipFill" or "noFill").Remove();
-            properties.Element(A + "prstGeom")!.AddAfterSelf(new XElement(A + "blipFill", new XAttribute("rotWithShape", 1), blip, bytes != null ? OdfPaint.Clip(look, bytes) : null, new XElement(A + "stretch", new XElement(A + "fillRect"))));
+            var (properties, painted) = (written.Element(P + "spPr")!, Paint(sheet));
+            properties.Elements().Where(e => e.Name.LocalName is "solidFill" or "gradFill" or "pattFill" or "blipFill" or "noFill" or "ln" or "effectLst").Remove();
+            properties.Element(A + "prstGeom")!.AddAfterSelf(new XElement(A + "blipFill", new XAttribute("rotWithShape", 1), blip, bytes != null ? OdfPaint.Clip(look, bytes) : null, new XElement(A + "stretch", new XElement(A + "fillRect"))),
+                painted.Line(look, "none", ends: false), painted.Effects(look));
             return written;
         }
         var paint = Paint(sheet);

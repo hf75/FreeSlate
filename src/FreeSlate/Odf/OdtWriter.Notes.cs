@@ -34,6 +34,9 @@ sealed partial class OdtWriter
 
     (string? Part, Dictionary<string, XElement>? Notes) footnotes, endnotes;
 
+    /// <summary>How many notes whose lines are indented had a tab behind their sign, and how many had none.</summary>
+    (int Tabbed, int Bare) hanging;
+
     /// <summary>What holds for all notes of a kind: the signs' styles, how they are counted and where they stand.</summary>
     void AddNotesSettings()
     {
@@ -69,7 +72,7 @@ sealed partial class OdtWriter
                 new XAttribute(Text("citation-style-name"), before),
                 new XAttribute(Text("citation-body-style-name"), within),
                 paragraph != null ? new XAttribute(Text("default-style-name"), paragraph) : null,
-                new XAttribute(Text("start-value"), Math.Max(0, (OdfUnits.Whole(Value("numStart")) ?? 1) - 1)), new XAttribute(Style("num-format"), FormatOf(Value("numFmt") ?? (endnote ? "lowerRoman" : "decimal"))), Synchronous(Value("numFmt")),
+                new XAttribute(Text("start-value"), Math.Max(0, (OdfUnits.Whole(Value("numStart")) ?? 1) - 1)), new XAttribute(Style("num-format"), FormatOf(Value("numFmt") ?? (endnote ? "lowerRoman" : "decimal"))), Beside(Value("numFmt")),
                 endnote ? null : new XAttribute(Text("start-numbering-at"), Value("numRestart") switch { "eachPage" => "page", "eachSect" => "chapter", _ => "document" }),
                 endnote ? null : new XAttribute(Text("footnotes-position"), Value("pos") switch { "beneathText" => "text", "sectEnd" => "section", "docEnd" => "document", _ => "page" }),
                 endnote ? null : Notices(notes.Values, settings)));
@@ -390,7 +393,14 @@ sealed partial class OdtWriter
             var hanging = flow.Hangs;
             var tab = !hanging ? null : flow.Root.DescendantsAndSelf().FirstOrDefault(e => e.Name == Text("p") || e.Name == Text("h")) is { } first ? First(first) : null;
             if (tab?.Name == Text("tab"))
+            {
                 tab.Remove();
+                writer.hanging.Tabbed++;
+            }
+            else if (hanging)
+            {
+                writer.hanging.Bare++;
+            }
             line.Put(style, writer.Hand(note, new XElement(Text("note"), new XAttribute(Text("id"), NoteName(endnote, id)), new XAttribute(Text("note-class"), endnote ? "endnote" : "footnote"),
                 new XElement(Text("note-citation"), sign != null ? new XAttribute(Text("label"), sign) : null, sign ?? number),
                 new XElement(Text("note-body"), hanging && tab?.Name != Text("tab") ? new XAttribute(W + "tab", 0) : null, flow.Root.Nodes()))));

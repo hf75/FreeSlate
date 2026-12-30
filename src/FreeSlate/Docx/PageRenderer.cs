@@ -1003,7 +1003,8 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 {
                     if (piece.Leader != null)
                         AddItem(items, LeaderText(piece, placed.Left + piece.X, x - placed.Left - piece.X, baseline - piece.Style.Raise - piece.Shift));
-                    Strikes(piece, x, baseline - piece.Style.Raise - piece.Shift, contentEnd, items);
+                    if (!context.Profile.OpenDocument)
+                        Strikes(piece, x, baseline - piece.Style.Raise - piece.Shift, contentEnd, items);
                     continue;
                 }
                 // A note separator: its font's strikeout stroke, 144 pt long, on whole device dots as strikethrough

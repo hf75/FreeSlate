@@ -109,6 +109,23 @@ public static class DocxConverter
         return [.. new Pages(context, culture, markup).Scenes()];
     }
 
+    /// <summary>The pages a document comes to, for writers that have to say by the page what Word says by the section.</summary>
+    internal static List<PageBox> PagesOf(DocumentContext context) => LaidOut(context).Pages;
+
+    static (List<PageBox> Pages, Paginator Paginator, ParagraphLayout Layout, ModelReader Reader) LaidOut(DocumentContext context)
+    {
+        var reader = new ModelReader(context);
+        var blocks = reader.Body();
+        var layout = new ParagraphLayout(context, new RunStyles(context));
+        // Notes are read after the body: their numbers come from the order of their references.
+        var footnotes = reader.Notes(endnotes: false);
+        var endnoteParts = reader.Notes(endnotes: true);
+        var endnotes = endnoteParts.Where(n => n.Key is not ("separator" or "continuationSeparator" or "continuationNotice")).OrderBy(n => reader.EndnoteNumber(n.Key))
+            .Where(n => reader.EndnoteNumber(n.Key) > 0).Select(n => (reader.EndnoteSection(n.Key), n.Value)).ToList();
+        var paginator = new Paginator(context, layout, reader) { EndnoteContinuation = endnoteParts.GetValueOrDefault("continuationSeparator") };
+        return (paginator.Paginate(blocks, reader.LastSection(), footnotes, endnotes, endnoteParts.GetValueOrDefault("separator")), paginator, layout, reader);
+    }
+
     /// <summary>A document laid out into pages and drawn page by page (see Scenes), with the paper sizes they print on.</summary>
     sealed class Pages(DocumentContext context, CultureInfo? culture, bool markup)
     {
@@ -120,17 +137,7 @@ public static class DocxConverter
 
         public IEnumerable<PageScene> Scenes()
         {
-            var reader = new ModelReader(context);
-            var blocks = reader.Body();
-            var styles = new RunStyles(context);
-            var layout = new ParagraphLayout(context, styles);
-            // Notes are read after the body: their numbers come from the order of their references.
-            var footnotes = reader.Notes(endnotes: false);
-            var endnoteParts = reader.Notes(endnotes: true);
-            var endnotes = endnoteParts.Where(n => n.Key is not ("separator" or "continuationSeparator" or "continuationNotice")).OrderBy(n => reader.EndnoteNumber(n.Key))
-                .Where(n => reader.EndnoteNumber(n.Key) > 0).Select(n => (reader.EndnoteSection(n.Key), n.Value)).ToList();
-            var paginator = new Paginator(context, layout, reader) { EndnoteContinuation = endnoteParts.GetValueOrDefault("continuationSeparator") };
-            var pages = paginator.Paginate(blocks, reader.LastSection(), footnotes, endnotes, endnoteParts.GetValueOrDefault("separator"));
+            var (pages, paginator, layout, reader) = LaidOut(context);
             Drawings = new Drawings(context, culture ?? CultureInfo.CurrentCulture);
             // The markup view's comments; its pages have the pane where the document has balloons.
             var comments = markup ? reader.Comments() : [];

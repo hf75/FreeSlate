@@ -730,9 +730,9 @@ sealed partial class OdfMerge
         // What is in it has its place there until now.
         foreach (var inner in own.Descendants().Where(e => e.Attribute(OdfMarks.Number) != null))
             used.Remove(inner);
-        // Its text, where it holds that itself or in a box or a body of its own.
+        // Its text, where it holds that itself, or in a box or a body of its own, or where it was typed onto the picture.
         if (now.Name.Namespace == OdfNs.Draw && now.Name.LocalName is not ("frame" or "g" or "a") || now.Name == Office("annotation"))
-            Story(own.Name == Draw("frame") && own.Element(Draw("text-box")) is { } boxed ? boxed : own, was, now, master);
+            Story(own.Name == Draw("frame") && (own.Element(Draw("text-box")) ?? own.Elements(Draw("image")).FirstOrDefault(i => i.Elements().Any(Paragraph))) is { } boxed ? boxed : own, was, now, master);
         foreach (var part in new[] { Draw("text-box"), Text("note-body") })
         {
             if (own.Element(part) is { } box && was.Element(part) is { } old && now.Element(part) is { } fresh)

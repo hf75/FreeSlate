@@ -40,6 +40,12 @@ static class OdfNs
         Report = "http://openoffice.org/2005/report",
         Xml = XNamespace.Xml;
 
+    /// <summary>
+    /// Whether an element's name belongs neither to OpenDocument nor to the programs that write it. Among letters its content counts as if it were not
+    /// there (ODF 1.3 part 3, 3.17; so LibreOffice has it, measured).
+    /// </summary>
+    public static bool Foreign(XName name) => !Known.Contains(name.Namespace);
+
     /// <summary>The prefixes all programs use: some files leave their declarations out.</summary>
     public static readonly (string Prefix, XNamespace Name)[] Usual =
     [
@@ -49,4 +55,6 @@ static class OdfNs
         ("ooow", "http://openoffice.org/2004/writer"), ("oooc", "http://openoffice.org/2004/calc"), ("rpt", Report), ("of", "urn:oasis:names:tc:opendocument:xmlns:of:1.2"), ("tableooo", "http://openoffice.org/2009/table"),
         ("css3t", "http://www.w3.org/TR/css3-text/"), ("grddl", "http://www.w3.org/2003/g/data-view#"), ("formx", "urn:openoffice:names:experimental:ooxml-odf-interop:xmlns:form:1.0"), ("chartooo", "http://openoffice.org/2010/chart"),
     ];
+
+    static readonly HashSet<XNamespace> Known = [.. Usual.Select(u => u.Name), Manifest, XForms, Xhtml, Dom, OfficeOoo, ChartOoo, Xml];
 }

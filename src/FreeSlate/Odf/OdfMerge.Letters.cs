@@ -98,7 +98,7 @@ sealed partial class OdfMerge
                         spaced = Blank(e, spaced);
                     continue;
                 }
-                if (name is "span" or "a" or "meta" && e.Nodes().Any())
+                if ((name is "span" or "a" or "meta" || OdfNs.Foreign(e.Name)) && e.Nodes().Any())
                 {
                     Read(e, [.. around, e], p, -1, ref spaced);
                     continue;
@@ -484,7 +484,8 @@ sealed partial class OdfMerge
             var alike = !Paged || second.Skip(ends[q]).Take(ends[q + 1] - 1 - ends[q]).Where(l => l.Letter).Select(l => FormatOf(l.Around, after)).Distinct().Count() < 2;
             if (target == null && model >= 0)
             {
-                target = new XElement(heads[model].Name, heads[model].Attributes().Where(a => a.Name != OdfMarks.Number && a.Name != OdfNs.Xml + "id" && a.Name != Text("id") && a.Name != Text("restart-numbering") && a.Name != Text("start-value")));
+                target = new XElement(heads[model].Name, heads[model].Attributes().Where(a => a.Name != OdfMarks.Number && a.Name != OdfNs.Xml + "id" && a.Name != Text("id") && a.Name != Text("restart-numbering") && a.Name != Text("start-value")
+                    && a.Name.Namespace != Docx.Wml.W));
                 Reform(target, was[of[model]], now[q], master, letters: alike);
                 Plain(target, now[q], master);
             }

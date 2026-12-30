@@ -47,8 +47,21 @@ sealed partial class OdfWords
                 new XAttribute(Text("list-tab-stop-position"), OdfUnits.PointText(18 * (level + 1))), new XAttribute(Fo("text-indent"), "-18pt"), new XAttribute(Fo("margin-left"), OdfUnits.PointText(18 * (level + 1))))))))];
 
     /// <summary>Whether a list style has labels whose size is a share of the text's.</summary>
-    bool Relative(XElement list) => list.Elements().Any(l => OdfUnits.IsPercent((string?)l.Element(Style("text-properties"))?.Attribute(Fo("font-size")))
-        || (string?)l.Attribute(Text("style-name")) is { } named && styles.Chain(styles.Find("text", named)).Any(s => OdfUnits.IsPercent((string?)s.Element.Element(Style("text-properties"))?.Attribute(Fo("font-size")))));
+    bool Relative(XElement list) => list.Elements().Any(l => OdfUnits.IsPercent((string?)LettersOf(l).Own?.Attribute(Fo("font-size")))
+        || styles.Chain(LettersOf(l).Named).Any(s => OdfUnits.IsPercent((string?)s.Element.Element(Style("text-properties"))?.Attribute(Fo("font-size")))));
+
+    /// <summary>
+    /// The letters of a level's labels: a style of letters, and what the level says itself. LibreOffice goes by a style the document has in common alone, and takes
+    /// from the level itself no more than the font of a bullet (measured: 40 lists).
+    /// </summary>
+    (OdfStyle? Named, XElement? Own) LettersOf(XElement level)
+    {
+        var (named, own) = (styles.Find("text", (string?)level.Attribute(Text("style-name"))), level.Element(Style("text-properties")));
+        if (byOffice || document.Ours)
+            return (named, own);
+        return (named is { Automatic: true } ? null : named,
+            level.Name.LocalName == "list-level-style-bullet" && own != null ? new XElement(own.Name, own.Attributes().Where(a => a.Name.LocalName is "font-name" or "font-family" or "font-family-generic" or "font-pitch" or "font-charset")) : null);
+    }
 
     /// <summary>The numbering of a list style, for paragraphs whose letters have a size.</summary>
     /// <param name="hangs">Whether the text of the paragraphs begins where their indent is, however little room the list says its labels have: in drawn shapes.</param>
@@ -57,9 +70,10 @@ sealed partial class OdfWords
         var key = (list, Relative(list) ? Math.Round(size, 1) : 0, hangs);
         if (numberings.TryGetValue(key, out var known))
             return known;
-        var result = Made(new XElement(W + "abstractNum", new XAttribute(OdfMarks.Called, list.Name.LocalName == "outline-style" ? "Outline" : (string?)list.Attribute(Style("name")) ?? "")), [.. Enumerable.Range(1, 9).Select(l => ShownAt(list, l))]);
+        var result = Made(new XElement(W + "abstractNum", new XAttribute(OdfMarks.Called, list.Name.LocalName == "outline-style" ? "Outline" : (string?)list.Attribute(Style("name")) ?? "")), [.. Enumerable.Range(1, 9).Select(l => ShownAt(list, l))],
+            document.Ours ? (string?)list.Attribute(W + "name") : null);
         for (var i = 0; i < 9; i++)
-            result.Counts[i] = result.Levels[i]?.Element is { } element && element.Name.LocalName is "list-level-style-number" or "outline-level-style" && FormatOf((string?)element.Attribute(Style("num-format"))).Format != "none";
+            result.Counts[i] = result.Levels[i]?.Element is { } element && element.Name.LocalName is "list-level-style-number" or "outline-level-style" && FormatOf(element).Format != "none";
         for (var i = 0; i < 9; i++)
             result.Element.Add(LevelMarkup(result, i, size));
         if (hangs)
@@ -70,7 +84,7 @@ sealed partial class OdfWords
         return numberings[key] = result;
     }
 
-    Numbering Made(XElement element, ListLevel?[] levels)
+    Numbering Made(XElement element, ListLevel?[] levels, string? called = null)
     {
         var id = abstracts.Count.ToString(CultureInfo.InvariantCulture);
         element.SetAttributeValue(W + "abstractNumId", id);
@@ -78,6 +92,8 @@ sealed partial class OdfWords
         element.AddFirst(Said("nsid", (0x4F440000 + abstracts.Count).ToString("X8", CultureInfo.InvariantCulture)));
         if (element.Element(W + "multiLevelType") == null)
             element.Element(W + "nsid")!.AddAfterSelf(Said("multiLevelType", "multilevel"));
+        if (called is { Length: > 0 })
+            element.Element(W + "multiLevelType")!.AddAfterSelf(Said("name", called));
         abstracts.Add(element);
         return new Numbering { Id = id, Num = Instance(id, null), Element = element, Levels = levels };
     }
@@ -109,14 +125,24 @@ sealed partial class OdfWords
     }
 
     /// <summary>Word's name for the way an element has numbers written, and beside it what letters do after z where that is not what they do in Word.</summary>
-    static XObject[] Format(string attribute, string? format, string? synchronous)
+    /// <param name="own">The name itself, where our own files say it.</param>
+    static XObject[] Format(string attribute, string? format, string? synchronous, string? own = null)
     {
+        if (own != null)
+            return [new XAttribute(W + attribute, own)];
         var name = FormatOf(format).Format;
         return format is "a" or "A" && synchronous != "true" ? [new XAttribute(W + attribute, name), new XAttribute(Docx.Wml.Own + "letters", format == "a" ? "lowerAlphabet" : "upperAlphabet")] : [new XAttribute(W + attribute, name)];
     }
 
+    /// <summary>Word's name for the way an element has its numbers written: our own files say it beside the word where that alone would come to another.</summary>
+    (string Format, string? Custom) FormatOf(XElement element) => NumberName((string?)element.Attribute(W + "numFmt")) is { } own ? (own, null)
+        : (string?)element.Attribute(Style("num-format")) is var said && !byOffice && !document.Ours && said is ['一', ..] && !said.EndsWith("(ko)", StringComparison.Ordinal) ? ("chineseCountingThousand", null) // measured: 十, 十一, 一百零一
+        : FormatOf(said);
+
+    string? NumberName(string? own) => document.Ours && own is { Length: > 0 and < 60 } && own.All(char.IsAsciiLetterOrDigit) ? own : null;
+
     /// <summary>Word's name for a way of writing numbers, and for one it only knows by its first numbers those.</summary>
-    static (string Format, string? Custom) FormatOf(string? format) => format switch
+    public static (string Format, string? Custom) FormatOf(string? format) => format switch
     {
         null or "" => ("none", null),
         "a" => ("lowerLetter", null),
@@ -189,12 +215,12 @@ sealed partial class OdfWords
         // The label's letters: a size in percent is one of the paragraph's.
         var sizes = OdfUnits.PointText(size);
         var look = OdfLook.Empty.With(new XElement(Style("text-properties"), new XAttribute(Fo("font-size"), sizes), new XAttribute(Style("font-size-asian"), sizes), new XAttribute(Style("font-size-complex"), sizes)));
-        var named = styles.Find("text", (string?)element.Attribute(Text("style-name")));
-        look = styles.Over(look, named, "text", withParents: true).With(element.Element(Style("text-properties")));
+        var (named, own) = LettersOf(element);
+        look = styles.Over(look, named, "text", withParents: true).With(own);
         // How far our own files raise a label stands beside its style.
         if (document.Ours && look[W + "position"] is { } raised)
             look = look.With(new XElement(Style("text-properties"), new XAttribute(Style("text-position"), raised)));
-        var sized = styles.Chain(named).Select(s => s.Element).Append(element).Any(e => e.Element(Style("text-properties")) is { } said && (said.Attribute(Fo("font-size")) ?? said.Attribute(Style("font-size-asian"))) != null);
+        var sized = styles.Chain(named).Select(s => s.Element.Element(Style("text-properties"))).Append(own).Any(said => said != null && (said.Attribute(Fo("font-size")) ?? said.Attribute(Style("font-size-asian"))) != null);
         var scale = 1.0;
         string? family = null, picture = null;
         var (format, custom, text) = ("none", (string?)null, "");
@@ -218,8 +244,9 @@ sealed partial class OdfWords
                 }
                 break;
             default:
-                (format, custom) = FormatOf((string?)element.Attribute(Style("num-format")));
-                text = Pattern(element, index, numbering.Counts);
+                (format, custom) = FormatOf(element);
+                // A bullet of ours without a sign.
+                text = format == "bullet" ? "" : Pattern(element, index, numbering.Counts);
                 for (var k = 0; k < index; k++)
                 {
                     if (text.Contains("%" + (k + 1).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal))
@@ -247,11 +274,12 @@ sealed partial class OdfWords
             result.Element(W + "suff")!.SetAttributeValue(W + "val", "tab");
             result.Add(new XElement(W + "legacy", new XAttribute(W + "legacy", 1), new XAttribute(W + "legacySpace", gap), new XAttribute(W + "legacyIndent", Twips(level.Width))));
         }
+        if (document.Ours && ((string?)element.Element(Style("list-level-properties"))?.Attribute(W + "legacy"))?.Split(' ') is [var between, var room] && OdfUnits.Points(between) is { } space && OdfUnits.Points(room) is { } takes)
+            result.Add(new XElement(W + "legacy", new XAttribute(W + "legacy", 1), new XAttribute(W + "legacySpace", Twips(space)), new XAttribute(W + "legacyIndent", Twips(takes))));
         result.Add(new XElement(W + "lvlJc", Val(side), boxed ? [new XAttribute(Docx.Wml.Own + "width", Twips(level.Width)), new XAttribute(Docx.Wml.Own + "distance", gap)] : Array.Empty<XAttribute>()));
         numbering.Indents[index] = Indent(new Edges(left, 0, -hanging) { Stops = level.Margin == null && tabsFromIndent && !document.Ours ? 0 : null });
         var lines = new XElement(W + "pPr");
-        if (Stop(level) is { } stop
-            && !((byOffice || document.Ours) && hanging > 0 && Math.Abs(stop - left) < 0.06))
+        if (Stop(level) is { } stop && !(byOffice && hanging > 0 && Math.Abs(stop - left) < 0.06))
             lines.Add(new XElement(W + "tabs", new XElement(W + "tab", Val("num"), new XAttribute(W + "pos", Twips(stop)))));
         var indent = new XElement(numbering.Indents[index]!);
         indent.Attribute(W + "right")!.Remove();
@@ -314,7 +342,7 @@ sealed partial class OdfWords
         if (level.Margin is { } margin)
         {
             var alignment = properties!.Element(Style("list-level-label-alignment"))!;
-            var follows = (string?)alignment.Attribute(OdfNs.Loext + "label-followed-by") == "newline" ? "nothing" : (string?)alignment.Attribute(Text("label-followed-by")) switch { "space" => "space", "nothing" => "nothing", _ => "tab" };
+            var follows = (string?)alignment.Attribute(OdfNs.Loext + "label-followed-by") == "newline" ? "nothing" : (string?)(alignment.Attribute(W + "suff") ?? alignment.Attribute(Text("label-followed-by"))) switch { "space" => "space", "nothing" => "nothing", _ => "tab" };
             return (margin, -level.Indent, side, follows);
         }
         // The older way: the label lies in a box before the text, at one of its sides.
@@ -477,7 +505,7 @@ sealed partial class OdfWords
 
     /// <summary>The tab stop a level of the newer way sets behind its labels, or null.</summary>
     static double? Stop(ListLevel level) => level.Margin != null && level.Element.Descendants(Style("list-level-label-alignment")).FirstOrDefault() is { } alignment
-        && (string?)alignment.Attribute(OdfNs.Loext + "label-followed-by") != "newline" && (string?)alignment.Attribute(Text("label-followed-by")) is not ("space" or "nothing")
+        && (string?)alignment.Attribute(OdfNs.Loext + "label-followed-by") != "newline" && (string?)(alignment.Attribute(W + "suff") ?? alignment.Attribute(Text("label-followed-by"))) is not ("space" or "nothing")
         ? OdfUnits.Points((string?)alignment.Attribute(Text("list-tab-stop-position"))) : null;
 
     /// <summary>The indents of a paragraph in a list: the level's, or its own where it says some.</summary>

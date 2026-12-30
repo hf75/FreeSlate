@@ -1,0 +1,97 @@
+namespace XlsxCheck.Checks;
+
+/// <summary>Notes, numbers, lists and the ends of paragraphs in <see cref="OdfWrittenSteps"/>.</summary>
+public sealed partial class OdfWrittenSteps
+{
+    const string Raised = "<w:vertAlign w:val=\"superscript\"/>";
+
+    static string Noted(string kind, params string[] notes) => string.Concat(notes.Select((n, i) => $"<w:{kind} w:id=\"{i + 2}\">{n}</w:{kind}>"));
+
+    static string To(int note, string look = Raised, string kind = "footnote") => $"<w:r><w:rPr>{look}</w:rPr><w:{kind}Reference w:id=\"{note}\"/></w:r>";
+
+    static string Sign(string look = Raised, string kind = "footnote") => $"<w:r><w:rPr>{look}</w:rPr><w:{kind}Ref/></w:r>";
+
+    /// <summary>The signs of notes: how they look in the text and before the note, and what stands behind them there.</summary>
+    void Notes()
+    {
+        const string named = "<w:rStyle w:val=\"Sign\"/>";
+        foreach (var (what, look, looks, behind) in new[]
+        {
+            ("signs of one style", named, "", " "), ("signs with looks of their own", Raised + Sized(30), "", " "), ("a tab behind signs that hang", named, "<w:ind w:left=\"567\" w:hanging=\"567\"/>", "\t"),
+            ("a tab behind signs that do not hang", named, "", "\t"), ("signs that hang without a tab", named, "<w:ind w:left=\"567\" w:hanging=\"567\"/>", ""),
+        })
+        {
+            var made = Text(what, Word(Around(R("aa") + To(2, look) + R(" bb") + To(3, look)), Style("Sign", letters: Raised, kind: "character"), parts:
+                ("footnotes", Noted("footnote", [.. new[] { "cc", "dd" }.Select(t => Around(Sign(look) + (behind == "\t" ? Tab + R(t) : R(behind + t)), looks))]))));
+            Says(what, made.Said("text:notes-configuration", "text:note-class", "text:citation-style-name", "text:citation-body-style-name"), made.Said("style:style", "style:name", "style:parent-style-name", "fs:sign!"), made.Setting("NoGapAfterNoteNumber"));
+        }
+    }
+
+    /// <summary>A list of one level that says what is given of its numbers, its place and its letters.</summary>
+    static string Level(string format, string text, string looks = "<w:ind w:left=\"567\" w:hanging=\"567\"/>", string letters = "", string more = "", int list = 1) =>
+        $"<w:abstractNum w:abstractNumId=\"{list}\"><w:lvl w:ilvl=\"0\"><w:start w:val=\"1\"/><w:numFmt w:val=\"{format}\"/>{more}<w:lvlText w:val=\"{text}\"/><w:lvlJc w:val=\"left\"/><w:pPr>{looks}</w:pPr><w:rPr>{letters}</w:rPr></w:lvl></w:abstractNum>";
+
+    static string Lists(params string[] levels) => string.Concat(levels) + string.Concat(levels.Select((_, i) => $"<w:num w:numId=\"{i + 1}\"><w:abstractNumId w:val=\"{i + 1}\"/></w:num>"));
+
+    static string Listed(int list = 1) => $"<w:numPr><w:ilvl w:val=\"0\"/><w:numId w:val=\"{list}\"/></w:numPr>";
+
+    /// <summary>What the numbers of lists look like, how they are counted, and where they and their text stand.</summary>
+    void NumbersOfLists()
+    {
+        var formats = new[] { "lowerLetter", "ideographDigital", "chineseCounting", "chineseCountingThousand", "chineseLegalSimplified", "koreanCounting", "koreanLegal", "japaneseLegal", "decimalZero", "ideographTraditional" };
+        var made = Text("ways to count", Word(string.Concat(formats.Select((_, i) => P($"a{i}", Listed(i + 1)) + P($"b{i}", Listed(i + 1)))) + string.Concat(Enumerable.Range(0, 10).Select(i => P($"c{i}", Listed(3)))),
+            parts: ("numbering", Lists([.. formats.Select((f, i) => Level(f, "%1.", list: i + 1))]))));
+        // By the signs and the examples of ECMA-376, 17.18.59.
+        foreach (var (format, said) in new[]
+        {
+            ("chineseLegalSimplified", "壹 壹拾 壹拾壹 贰拾壹 壹佰零伍 壹仟零壹拾 壹万贰仟叁佰肆拾伍"), ("ideographLegalTraditional", "壹 壹拾 壹拾壹 貳拾壹 壹佰零伍 壹仟零壹拾 壹萬貳仟參佰肆拾伍"),
+            ("japaneseLegal", "壱 壱拾 壱拾壱 弐拾壱 壱百伍 壱阡壱拾 壱萬弐阡参百四拾伍"), ("koreanCounting", "일 십 십일 이십일 백오 천십 만이천삼백사십오"), ("koreanLegal", "하나 열 열하나 스물하나 백오 천십 만이천삼백사십오"),
+        })
+            Is($"numbers as {format}", said, string.Join(' ', new[] { 1, 10, 11, 21, 105, 1010, 12345 }.Select(n => FreeSlate.Docx.NumberText.Format(n, format))));
+        Says("ways to count", made.Said("text:list-level-style-number", "style:num-format", "style:num-letter-sync", "w:numFmt"));
+
+        foreach (var (what, level, own) in new[]
+        {
+            ("a level of Word 6", Level("decimal", "%1.", more: "<w:legacy w:legacy=\"1\" w:legacySpace=\"120\" w:legacyIndent=\"360\"/>"), ""),
+            ("a bullet without a sign", Level("bullet", ""), ""),
+            ("a number without a sign whose text stands at its stop", Level("none", "", "<w:tabs><w:tab w:val=\"num\" w:pos=\"567\"/></w:tabs><w:ind w:left=\"567\" w:firstLine=\"0\"/>"), ""),
+            ("a stop at the indent beside an indent of the paragraph's own", Level("decimal", "%1.", "<w:tabs><w:tab w:val=\"num\" w:pos=\"720\"/></w:tabs><w:ind w:left=\"720\" w:hanging=\"360\"/>"), "<w:ind w:left=\"0\" w:firstLine=\"0\"/>"),
+            ("a paragraph's own stop of a number", Level("decimal", "%1."), "<w:tabs><w:tab w:val=\"num\" w:pos=\"1440\"/></w:tabs><w:ind w:left=\"0\" w:firstLine=\"0\"/>"),
+            ("a label with letters of its own", Level("decimal", "%1.", letters: "<w:b/><w:color w:val=\"FF0000\"/>" + Sized(40)), ""),
+            ("a bullet with letters of its own", Level("bullet", "x", letters: "<w:b/><w:color w:val=\"FF0000\"/>" + Sized(40)), ""),
+        })
+        {
+            made = Text(what, Word(P("aa") + P("bb", Listed() + own) + P("cc", Listed() + own) + P("dd"), parts: ("numbering", Lists(level))));
+            Says(what, made.Said("text:list-level-style-number", "text:style-name", "style:num-format", "w:numFmt"), made.Said("text:list-level-style-bullet", "text:style-name", "text:bullet-char"),
+                made.Said("style:list-level-properties", "w:legacy"), made.Said("style:list-level-label-alignment", "text:label-followed-by", "text:list-tab-stop-position", "fo:margin-left", "w:suff"),
+                made.Said("style:style", "style:name", "style:parent-style-name", "fs:sign!"), made.Looks("bb", "text:p", "style:paragraph-properties", "fo:margin-left"));
+        }
+
+        const string picture = "<w:numPicBullet w:numPicBulletId=\"0\"><w:pict><v:shape style=\"width:12pt;height:12pt\"><v:imagedata r:id=\"missing\"/></v:shape></w:pict></w:numPicBullet>";
+        made = Text("a bullet whose picture is missing", Word(P("aa", Listed()) + P("bb"), parts: ("numbering", picture + Lists(Level("bullet", "x", more: "<w:lvlPicBulletId w:val=\"0\"/>")))));
+        Says("a bullet whose picture is missing", made.Said("text:list-level-style-number", "style:num-format", "w:numFmt"), made.Said("text:list-level-style-bullet", "text:bullet-char"));
+    }
+
+    /// <summary>Fields that count for themselves, whose numbers Word never saves.</summary>
+    void CountedFields()
+    {
+        var made = Text("fields that count", Word(P("aa") + Around(R("bb ") + Field("LISTNUM LegalDefault \\l 1") + R(" cc")) + Around(R("dd ") + Field("LISTNUM LegalDefault \\l 1") + R(" ee ") + Field("LISTNUM LegalDefault \\l 2") + R(" ff"))
+            + Around(Field("AUTONUM") + R(" gg")) + Around(Field("AUTONUM") + R(" hh"))));
+        Says("fields that count", made.Said("text:p", "="));
+    }
+
+    /// <summary>How large the end of a paragraph is, by which its number and the empty line behind its last break go.</summary>
+    void ParagraphEnds()
+    {
+        static string Marked(string runs, int halves, string looks = "") => $"<w:p><w:pPr>{looks}<w:rPr>{Sized(halves)}</w:rPr></w:pPr>{runs}</w:p>";
+        foreach (var (what, paragraph) in new[]
+        {
+            ("a number before larger letters", Marked(R("bb", Sized(48)), 16, Listed())), ("a line behind a last break", Marked($"<w:r><w:rPr>{Sized(48)}</w:rPr><w:t>bb</w:t><w:br/></w:r>", 16)),
+            ("larger letters without either", Marked(R("bb", Sized(48)), 16)),
+        })
+        {
+            var made = Text(what, Word(P("aa") + paragraph + P("cc"), parts: ("numbering", Lists(Level("decimal", "%1.")))));
+            Says(what, made.Said("text:p", "loext:marker-style-name", "="), made.Said("style:text-properties", "fo:font-size"));
+        }
+    }
+}

@@ -354,28 +354,10 @@ sealed class OdfDocument
     public byte[]? Bytes(XElement element)
     {
         if (element.Element(OdfNs.Office + "binary-data") is { } data)
-        {
-            try
-            {
-                return Convert.FromBase64String(data.Value);
-            }
-            catch (FormatException)
-            {
-                return null;
-            }
-        }
+            return OdfFlat.Decoded(data.Value);
         var href = (string?)element.Attribute(OdfNs.XLink + "href");
         if (href?.StartsWith("data:", StringComparison.Ordinal) == true && href.IndexOf(";base64,", StringComparison.Ordinal) is > 0 and var comma)
-        {
-            try
-            {
-                return Convert.FromBase64String(href[(comma + 8)..]);
-            }
-            catch (FormatException)
-            {
-                return null;
-            }
-        }
+            return OdfFlat.Decoded(href[(comma + 8)..]);
         if (Entry(href) is not { } name)
             return null;
         try

@@ -182,6 +182,9 @@ sealed class OdfTextWriter(OdfOutput output)
             yield return new XAttribute(Style("font-charset" + side), "x-symbol");
     }
 
+    /// <summary>The distances above and below a paragraph of a slide.</summary>
+    static readonly string[] Distances = ["spcBef", "spcAft"];
+
     /// <summary>What a paragraph says of itself, as the properties of a style.</summary>
     /// <param name="listed">Whether it stands in a list, whose level says where its lines begin if its label hangs beside them.</param>
     public static XElement Properties(TextRenderer.ParagraphLook paragraph, double size, bool listed = false)
@@ -202,6 +205,12 @@ sealed class OdfTextWriter(OdfOutput output)
         var line = paragraph.Element("lnSpc") != null ? paragraph.Space("lnSpc") : new ParagraphSpace(true, 1);
         said.Add(new XAttribute(Fo("line-height"), line.Percent ? OdfUnits.PercentText(line.Value) : OdfUnits.PointText(line.Value)),
             new XAttribute(Fo("margin-top"), Distance("spcBef")), new XAttribute(Fo("margin-bottom"), Distance("spcAft")));
+        // That one goes along with the size of the letters no format of others has a word for.
+        foreach (var which in Distances)
+        {
+            if (paragraph.Space(which) is { Percent: true, Value: > 0 } share)
+                said.Add(new XAttribute(Ns.A + which, OdfUnits.PercentText(share.Value)));
+        }
         if (paragraph.Attribute("defTabSz") is not null && paragraph.Length("defTabSz") is > 0 and var tab)
             said.Add(new XAttribute(Style("tab-stop-distance"), OdfUnits.PointText(tab)), new XAttribute(OdfNs.Loext + "tab-stop-distance", OdfUnits.PointText(tab)));
         said.Add(new XAttribute(Style("punctuation-wrap"), paragraph.Attribute("hangingPunct") is "0" or "false" ? "simple" : "hanging"),
@@ -441,41 +450,37 @@ sealed class OdfTextWriter(OdfOutput output)
         if (!type.StartsWith("datetime", StringComparison.Ordinal))
             return null;
         var time = type is "datetime10" or "datetime11" or "datetime12" or "datetime13";
-        return new XElement(Text(time ? "time" : "date"), new XAttribute(Text("fixed"), "false"), new XAttribute(Style("data-style-name"), output.Styles.Data(Date(type, field.Element(Ns.A + "rPr").Str("lang")))), shown);
+        return new XElement(Text(time ? "time" : "date"), new XAttribute(Text("fixed"), "false"), new XAttribute(Style("data-style-name"), output.Styles.Data(Date(type, field.Element(Ns.A + "rPr").Str("lang")))),
+            new XAttribute(Ns.A + "type", type), shown);
     }
 
-    /// <summary>The way DrawingML's thirteen kinds of dates are written, as a style for them.</summary>
+    /// <summary>
+    /// The style of a date or time for each of DrawingML's thirteen kinds. LibreOffice knows only the forms it writes itself on slides, which it shows in the order
+    /// of the letters' language; for whatever else it shows a short date, or the time with its seconds (measured with its version 26.8). So each kind has the closest of these.
+    /// </summary>
     static XElement Date(string type, string? language)
     {
         XElement Part(string name, bool big = false, bool worded = false) =>
             new(OdfNs.Number + name, big ? new XAttribute(OdfNs.Number + "style", "long") : null, worded ? new XAttribute(OdfNs.Number + "textual", "true") : null);
         static XElement Between(string text) => new(OdfNs.Number + "text", text);
-        var german = language?.StartsWith("de", StringComparison.OrdinalIgnoreCase) == true;
-        var american = language == null || language.Equals("en-US", StringComparison.OrdinalIgnoreCase);
-        XElement[] Clock(bool seconds, bool halves) =>
-            [Part("hours", !halves), Between(":"), Part("minutes", true), .. seconds ? new[] { Between(":"), Part("seconds", true) } : [], .. halves ? new[] { Between(" "), Part("am-pm") } : []];
-        XElement[] plain = american ? [Part("month"), Between("/"), Part("day"), Between("/"), Part("year", true)] : german ? [Part("day", true), Between("."), Part("month", true), Between("."), Part("year", true)]
-            : [Part("day", true), Between("/"), Part("month", true), Between("/"), Part("year", true)];
-        XElement[] worded = american ? [Part("month", true, true), Between(" "), Part("day"), Between(", "), Part("year", true)] : [Part("day"), Between(german ? ". " : " "), Part("month", true, true), Between(" "), Part("year", true)];
+        XElement[] Worded(bool whole) => [Part("day"), Between(". "), Part("month", whole, true), Between(" "), Part("year", true)];
+        XElement[] Clock(bool seconds, bool halves) => [Part("hours"), Between(":"), Part("minutes"), .. seconds ? new[] { Between(":"), Part("seconds") } : [], .. halves ? new[] { Part("am-pm") } : []];
         XElement[] parts = type switch
         {
-            "datetime2" => [Part("day-of-week", true), Between(", "), .. worded],
-            "datetime3" => [Part("day"), Between(german ? ". " : " "), Part("month", true, true), Between(" "), Part("year", true)],
-            "datetime4" => worded,
-            "datetime5" => [Part("day", true), Between("-"), Part("month", false, true), Between("-"), Part("year")],
-            "datetime6" => [Part("month", true, true), Between(" "), Part("year")],
-            "datetime7" => [Part("month", false, true), Between("-"), Part("year")],
-            "datetime8" => [.. plain, Between(" "), .. Clock(false, american)],
-            "datetime9" => [.. plain, Between(" "), .. Clock(true, american)],
+            "datetime2" => [Part("day-of-week", true), Between(", "), .. Worded(true)],
+            "datetime3" or "datetime4" or "datetime6" => Worded(true),
+            "datetime5" or "datetime7" => Worded(false),
             "datetime10" => Clock(false, false),
             "datetime11" => Clock(true, false),
             "datetime12" => Clock(false, true),
             "datetime13" => Clock(true, true),
-            _ => plain,
+            _ => [Part("day", true), Between("."), Part("month", true), Between("."), Part("year", true)],
         };
         var style = new XElement(OdfNs.Number + (type is "datetime10" or "datetime11" or "datetime12" or "datetime13" ? "time-style" : "date-style"));
         if (language?.Split('-') is [{ Length: 2 or 3 } spoken, ..] tags)
             style.Add(new XAttribute(OdfNs.Number + "language", spoken.ToLowerInvariant()), tags.Skip(1).FirstOrDefault(t => t.Length == 2) is { } country ? new XAttribute(OdfNs.Number + "country", country.ToUpperInvariant()) : null);
+        if (type == "datetime2")
+            style.Add(new XAttribute(OdfNs.Number + "automatic-order", "true"));
         style.Add(parts);
         return style;
     }

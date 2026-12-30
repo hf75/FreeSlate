@@ -93,6 +93,27 @@ sealed partial class OdtWriter
         new(Style("number-wrapped-paragraphs"), "no-limit"),
     ];
 
+    /// <summary>
+    /// The lines round all paragraphs of a frame, by their sides. Null where they are not alike, where a line stands between the paragraphs, or where indents or
+    /// room above the first one keep them from the frame's edges.
+    /// </summary>
+    Dictionary<string, BorderLine>? Around(List<ParagraphFormat> looks)
+    {
+        if (looks[0].Borders is not { } borders || borders.Attributes().Any(a => !a.IsNamespaceDeclaration) || looks[0] is not { Before: null or <= 0, BeforeAuto: null or false }
+            || looks.Exists(look => !XNode.DeepEquals(look.Borders, borders) || look is not { Left: null or 0, Right: null or 0, FirstLine: null or >= 0 } || LevelOf(look, null) != null))
+            return null;
+        var lines = new Dictionary<string, BorderLine>(StringComparer.Ordinal);
+        foreach (var side in borders.Elements())
+        {
+            if (BorderLine.Read(side) is not { Visible: true } line)
+                continue;
+            if (side.Name.LocalName is "between" or "bar" || line is { Shadow: true } or { Strokes: not null })
+                return null;
+            lines[side.Name.LocalName switch { "start" => "left", "end" => "right", var name => name }] = line;
+        }
+        return lines.Count > 0 ? lines : null;
+    }
+
     /// <summary>How far others keep from it.</summary>
     static IEnumerable<XAttribute> Room(double left, double top, double right, double bottom) =>
         [new(Fo("margin-left"), Points(Math.Max(0, left))), new(Fo("margin-top"), Points(Math.Max(0, top))), new(Fo("margin-right"), Points(Math.Max(0, right))), new(Fo("margin-bottom"), Points(Math.Max(0, bottom)))];
@@ -164,7 +185,7 @@ sealed partial class OdtWriter
             var pile = writer.Pile;
             var box = new DrawingBox(drawing);
             var stands = inline ? null : StandingOf(drawing, line.Look.Format, format);
-            var (width, height) = stands != null ? (stands.Width, stands.Height) : Drawings.Extent(drawing);
+            var (width, height) = stands != null ? (stands.Width, stands.Height) : Extent(drawing);
             if (inline && (string?)drawing.Attribute(Vml.Rule) is { } rule)
             {
                 // A rule across the text takes its share of the room, and its paragraph does not say where it stands.
@@ -201,11 +222,15 @@ sealed partial class OdtWriter
             var (over, beneath) = inline && Drawings.InlineSwapped(drawing) ? ((width - height) / 2, (height - width) / 2) : (0, 0);
             var reach = (Left: Math.Max(0, over - bounds.Left), Top: Math.Max(0, beneath - bounds.Top), Right: Math.Max(0, bounds.Right - width + over), Bottom: Math.Max(0, bounds.Bottom - height + beneath));
 
+            // What Word keeps round one in its line where that is less than it needs as it is turned, for which OpenDocument has no word.
+            string? less = null;
             IEnumerable<XAttribute> Stands(double inside, (double Left, double Top, double Right, double Bottom)? around)
             {
                 // A group has no box of its own but the one round its shapes.
                 var (x, y) = (stands?.X ?? 0, stands?.Y ?? 0);
-                (double Left, double Top, double Right, double Bottom) past = around is var (l, t, r, b) ? (l - x, t - y, x + width - r, y + height - b) : (-reach.Left, -reach.Top, -reach.Right, -reach.Bottom);
+                (double Left, double Top, double Right, double Bottom) past = around is var (l, t, r, b) ? (l - x, t - y, x + width - r, y + height - b)
+                    // In its line a turned one that is narrower than what Word keeps for it has the rest beside it.
+                    : inline ? (bounds.Left - over, bounds.Top - beneath, width - bounds.Right - over, height - bounds.Bottom - beneath) : (-reach.Left, -reach.Top, -reach.Right, -reach.Bottom);
                 if (stands != null)
                 {
                     var (keep, effect) = (DrawingBox.Outward(box.Distance), DrawingBox.Outward(box.Effect));
@@ -216,10 +241,13 @@ sealed partial class OdtWriter
                 var (whole, tall) = Drawings.Box(drawing);
                 var (dx, dy) = Drawings.EffectOffset(drawing);
                 var (wide, high) = Drawings.InlineSwapped(drawing) ? (height, width) : (width, height);
+                var (before, above, behind, below) = (dx, dy, whole - wide - dx, tall - high - dy);
+                if (turn != 0 && around == null && Math.Min(Math.Min(before + past.Left, above + past.Top), Math.Min(behind + past.Right, below + past.Bottom)) < -0.05)
+                    less = string.Join(' ', ((double[])[before, above, behind, below]).Select(OdfUnits.PointText));
                 return
                 [
                     new XAttribute(Style("vertical-pos"), raised.At ?? (raised.Points != 0 ? "from-top" : "top")), new XAttribute(Style("vertical-rel"), raised.At != null ? "line" : "baseline"),
-                    .. Room(dx + past.Left - inside, dy + past.Top - inside, whole - wide - dx + past.Right - inside, tall - high - dy + past.Bottom - inside),
+                    .. Room(before + past.Left - inside, above + past.Top - inside, behind + past.Right - inside, below + past.Bottom - inside),
                 ];
             }
 
@@ -253,15 +281,26 @@ sealed partial class OdtWriter
             if (inline)
             {
                 frame.SetAttributeValue(Text("anchor-type"), "as-char");
+                frame.SetAttributeValue(W + "effectExtent", less);
                 frame.SetAttributeValue(Svg("x"), null);
                 frame.SetAttributeValue(Svg("y"), raised.At == null && raised.Points != 0 ? Points(-raised.Points - (OdfUnits.Points((string?)frame.Attribute(Svg("height"))) ?? height)) : null);
                 return made;
             }
             frame.SetAttributeValue(Text("anchor-type"), "char");
             frame.SetAttributeValue(Draw("z-index"), pile.GetValueOrDefault((Part == writer.context.MainPart, writer.context.StackingOrder(drawing))));
-            if (box.Polygon is { } outline && frame.Name == Draw("frame") && frame.Element(Draw("image")) != null)
-                frame.Add(new XElement(Draw("contour-polygon"), new XAttribute(Svg("width"), Points(width)), new XAttribute(Svg("height"), Points(height)), new XAttribute(Svg("viewBox"), "0 0 21600 21600"),
-                    new XAttribute(Draw("points"), string.Join(' ', outline.Select(p => $"{(long)Math.Round(p.X * 21600)},{(long)Math.Round(p.Y * 21600)}"))), new XAttribute(Draw("recreate-on-edit"), "false")));
+            if (box.Polygon is { } outline)
+            {
+                var points = string.Join(' ', outline.Select(p => $"{(long)Math.Round(p.X * 21600)},{(long)Math.Round(p.Y * 21600)}"));
+                if (frame.Name == Draw("frame") && frame.Element(Draw("image")) != null)
+                    frame.Add(new XElement(Draw("contour-polygon"), new XAttribute(Svg("width"), Points(width)), new XAttribute(Svg("height"), Points(height)), new XAttribute(Svg("viewBox"), "0 0 21600 21600"),
+                        new XAttribute(Draw("points"), points), new XAttribute(Draw("recreate-on-edit"), "false")));
+                else
+                    // Only pictures say what text keeps to: that of a shape is its own outline for other programs.
+                    frame.SetAttributeValue(W + "wrapPolygon", points);
+                // Word has the text keep nothing from the effects beside an outline. With them the text of other programs comes nearer to where Word has it.
+                if (DrawingBox.Outward(box.Effect) is var (left, top, right, bottom) && left + top + right + bottom > 0)
+                    frame.SetAttributeValue(W + "effectExtent", string.Join(' ', ((double[])[left, top, right, bottom]).Select(OdfUnits.PointText)));
+            }
             return made;
         }
 
@@ -277,6 +316,28 @@ sealed partial class OdtWriter
             return (string?)shape.Element(Drawings.Wps + "txbx")?.Attribute("id") is { Length: > 0 } id && writer.links.Contains((id, 1)) ? (id, 0) : null;
         }
 
+        /// <summary>The text of a box that is as high or as wide as its text makes it: Word shows it so, whatever size was saved for it. Null for others.</summary>
+        List<Block>? TextOf(XElement drawing) => Drawings.TextBoxContent(drawing) != null && drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Drawings.Wps + "wsp")?.Element(Drawings.Wps + "bodyPr") is { } body
+            && (TextBoxLayout.Grows(body) || (string?)body.Attribute("wrap") == "none") ? writer.Measured.TextBox(drawing) : null;
+
+        /// <summary>The settings text beside that of a section is laid out under here: that of headers keeps to no grid.</summary>
+        TextSettings SettingsAt(SectionProperties section) => Part == writer.context.MainPart ? Paginator.Under(section, writer.context, new TextSettings()) : new TextSettings();
+
+        /// <summary>How large a drawing in a line is.</summary>
+        (double Width, double Height) Extent(XElement drawing)
+        {
+            var (width, height) = Drawings.Extent(drawing);
+            if (TextOf(drawing) is not { Count: > 0 } text)
+                return (width, height);
+            var placed = new PlacedDrawing(drawing, Part, 0, 0, width, height);
+            var fitted = TextBoxLayout.FitToText(placed, text, placed.Body!, placed.Body!.Parent, new PageFields(1, "decimal", 0, 0), writer.Tables,
+                SettingsAt(writer.SectionAt ?? writer.Sections[^1]) with { Vertical = false, TurnEastAsian = false }, writer.context.Theme);
+            return (fitted.Width, fitted.Height);
+        }
+
+        /// <summary>Whether a drawing of a cell stands as if it were one of the text's: before Word 2013 one that is not laid out in its cell.</summary>
+        bool Outside(XElement drawing) => Kind == FlowKind.Cell && writer.context.Profile.HonorsLayoutInCell && (string?)drawing.Attribute("layoutInCell") is "0" or "false";
+
         /// <summary>Where a drawing beside the text stands, by the words OpenDocument has for what that is measured from.</summary>
         /// <param name="X">How far its box, before its turn, lies from where that begins.</param>
         /// <param name="Free">How wide that is.</param>
@@ -290,18 +351,26 @@ sealed partial class OdtWriter
             var (across, down) = (anchor.Element(Drawings.Wp + "positionH"), anchor.Element(Drawings.Wp + "positionV"));
             // Its paragraph is thought in the middle of the page, so that nothing has to be moved to stay on it.
             var top = (section.PageHeight - Drawings.Extent(anchor).Height) / 2 - DrawingBox.Points(down?.Element(Drawings.Wp + "posOffset")?.Value);
-            var placed = Paginator.Anchored(new AnchorInline(anchor, Part, format) { Indents = (paragraph.Left ?? 0, paragraph.Right ?? 0) }, new PageBox { Section = section, DisplayNumber = 1, TextLeft = left, TextWidth = text },
-                top, top, left, Width, null, left, writer.context.Profile.AnchorsAsWord2010);
+            // Before Word 2013 one that is not laid out in its cell stands as if it were one of the text's: its column is that of the page.
+            var outside = Outside(anchor);
+            var column = outside ? text : Width;
+            var (inline, page) = (new AnchorInline(anchor, Part, format) { Indents = (paragraph.Left ?? 0, paragraph.Right ?? 0), Text = TextOf(anchor) }, new PageBox { Section = section, DisplayNumber = 1, TextLeft = left, TextWidth = text });
+            // In a cell the cell is the page, inside its lines, and what it holds begins at its text; how far down that is nobody knows here.
+            (double Left, double Width)? cell = Kind == FlowKind.Cell && !outside && !new DrawingBox(anchor).LeavesCell ? (left - Rim.Left, Rim.Left + column + Rim.Right) : null;
+            var within = cell is var (from0, wide) ? new CellAnchor(inline, top, top) { Text = (left, column), Cell = (from0, wide), Content = (0, section.PageHeight), Inside = (from0, from0 + wide) } : null;
+            var placed = Paginator.Fitted(Paginator.Anchored(inline, page, top, top, left, column, within, left, writer.context.Profile.AnchorsAsWord2010), inline, page, writer.Tables, SettingsAt(section), writer.context.Theme);
             var simple = (string?)anchor.Attribute("simplePos") is "1" or "true" && anchor.Element(Drawings.Wp + "simplePos") != null;
             var (from, start, free) = (simple ? "page" : (string?)across?.Attribute("relativeFrom")) switch
             {
-                "page" => ("page", 0.0, section.PageWidth), "column" => ("paragraph", left, Width), "character" => ("char", left, 0.0),
+                "column" => (outside ? "page-content" : "paragraph", left, column), "character" => ("char", left, 0.0),
+                "page" or "leftMargin" or "rightMargin" or "insideMargin" or "outsideMargin" when cell is var (rim, room) => ("page", rim, room), _ when cell != null => ("paragraph", left, column),
+                "page" => ("page", 0.0, section.PageWidth),
                 "leftMargin" or "insideMargin" => ("page-start-margin", 0.0, 0.0), "rightMargin" or "outsideMargin" => ("page-end-margin", left + text, 0.0),
                 _ => ("page-content", left, text),
             };
             var (below, begin, high) = (simple ? "page" : (string?)down?.Attribute("relativeFrom")) switch
             {
-                "paragraph" => ("paragraph", top, 0.0), "line" => ("line", top, 0.0), "page" => ("page", 0.0, section.PageHeight),
+                "paragraph" => ("paragraph", top, 0.0), "line" => ("line", top, 0.0), _ when cell != null => ("page-content", 0.0, section.PageHeight), "page" => ("page", 0.0, section.PageHeight),
                 "topMargin" or "bottomMargin" or "insideMargin" or "outsideMargin" => ("page", 0.0, 0.0),
                 _ => ("page-content", section.Top, section.PageHeight - section.Top - section.Bottom),
             };
@@ -343,7 +412,7 @@ sealed partial class OdtWriter
                 if (Math.Abs(y + inside - at.Y) < 0.05)
                     (down, room) = (word, taken);
             }
-            var celled = Kind == FlowKind.Cell && (string?)drawing.Attribute("layoutInCell") is not ("0" or "false");
+            var celled = Kind == FlowKind.Cell && !Outside(drawing) && !new DrawingBox(drawing).LeavesCell;
             return
             [
                 new(Style("horizontal-pos"), across), new(Style("horizontal-rel"), at.Across), new(Style("vertical-pos"), down), new(Style("vertical-rel"), at.Down), .. Room(room.Left, room.Top, room.Right, room.Bottom),
@@ -511,8 +580,15 @@ sealed partial class OdtWriter
             }
         }
 
-        static XElement? CapitalOf(XElement p, XElement place, Line line) => new(Style("drop-cap"), new XAttribute(Style("lines"), (int)Math.Round(place.Number("lines") ?? 2)),
-            new XAttribute(Style("length"), Math.Max(1, string.Concat(p.Descendants(W + "t").Select(t => t.Value)).Length)), new XAttribute(Style("distance"), Points(place.Twips("hSpace") ?? 0)));
+        XElement? CapitalOf(XElement p, XElement place, Line line)
+        {
+            var lines = styles.Paragraph(p.Child("pPr").Child("pStyle").Val(), Direct(p));
+            var letters = writer.LooksOf(StyleOf(p), p.Descendants(W + "r").FirstOrDefault(r => r.Child("t") != null).Child("rPr"), tableRun).Format;
+            return new(Style("drop-cap"), new XAttribute(Style("lines"), (int)Math.Round(place.Number("lines") ?? 2)),
+                new XAttribute(Style("length"), Math.Max(1, string.Concat(p.Descendants(W + "t").Select(t => t.Value)).Length)), new XAttribute(Style("distance"), Points(place.Twips("hSpace") ?? 0)),
+                // How large they are and where they stand other programs work out themselves; this engine keeps what Word was told.
+                lines.LineRule == "exact" && lines.Line is { } high ? (object[])[new XAttribute(W + "line", (int)Math.Round(high)), new XAttribute(W + "sz", (int)Math.Round((letters.Size ?? 10) * 2)), new XAttribute(W + "position", (int)Math.Round((letters.Position ?? 0) * 2))] : null);
+        }
 
         /// <summary>Puts the frame whose paragraphs have been gathered beside the paragraph that comes next.</summary>
         void EndFrame()
@@ -524,12 +600,19 @@ sealed partial class OdtWriter
                 breaks = "page";
             double Twips(string name) => place.Twips(name) ?? 0;
             var (wide, high, exact) = (Twips("w"), Twips("h"), place.Attr("hRule") == "exact");
-            var direction = styles.Paragraph(paragraphs[0].Child("pPr").Child("pStyle").Val(), Direct(paragraphs[0])).TextDirection;
+            var looks = paragraphs.ConvertAll(p => styles.Paragraph(p.Child("pPr").Child("pStyle").Val(), Direct(p)));
+            var direction = looks[0].TextDirection;
             var turned = high > 0 && direction is "tbRl" or "tbRlV" or "btLr";
             // Lines alone in a frame without a width make it as wide as they are.
             var slim = wide <= 0 && paragraphs.Count == 1;
             var width = wide > 0 ? wide : Width;
-            var inner = new Flow(writer, Part, FlowKind.Frame, turned ? high : width, this);
+            // Lines round all its paragraphs Word draws round the whole frame, down to its height, and the text beside keeps its distance from them: they are
+            // the frame's own then. They stand a little further off its letters than those of paragraphs in the text (see Paginator.PlaceFrame).
+            var lines = turned || place.Attr("dropCap") is "drop" or "margin" || slim && place.Attr("x") == null && place.Attr("xAlign") is "right" or "outside" ? null : writer.Around(looks);
+            BorderLine? Line(string side) => lines?.GetValueOrDefault(side);
+            double Off(string side) => Line(side) is { } line ? line.Space + (side switch { "left" => 1.4, "right" => 1.55, _ => 0 }) : 0;
+            var (outerLeft, outerRight) = (Off("left") + (Line("left")?.Total ?? 0), Off("right") + (Line("right")?.Total ?? 0));
+            var inner = new Flow(writer, Part, FlowKind.Frame, turned ? high : width, this) { Unlined = lines != null };
             foreach (var p in paragraphs)
                 inner.Paragraph(p);
             inner.Finish();
@@ -553,18 +636,31 @@ sealed partial class OdtWriter
                 else
                     horizontal = "center";
             }
+            (x, width) = (x - outerLeft, width + outerLeft + outerRight);
             var anchor = VerticalAnchor(place, "vAnchor", "y", "yAlign");
             var down = anchor switch { "page" => "page", "margin" => "page-content", _ => "paragraph-content" };
             leaning |= anchor == "text";
             if (anchor != "text" && place.Attr("y") == null && place.Attr("yAlign") is ("bottom" or "outside" or "center") and var stand)
                 (vertical, below) = stand == "center" ? ("middle", below) : ("bottom", 0);
-            var properties = new XElement(Style("graphic-properties"), Bare(), Room(left, above, right, below), new XAttribute(Style("horizontal-pos"), horizontal), new XAttribute(Style("horizontal-rel"), across),
+            var properties = new XElement(Style("graphic-properties"), lines == null ? Bare() : Bare().Where(a => a.Name.LocalName is not ("border" or "padding" or "stroke")).Concat(Edges(Line, "", padding: Off)),
+                Room(left, above, right, below), new XAttribute(Style("horizontal-pos"), horizontal), new XAttribute(Style("horizontal-rel"), across),
                 new XAttribute(Style("vertical-pos"), vertical), new XAttribute(Style("vertical-rel"), down), new XAttribute(Style("wrap"), place.Attr("wrap") switch { "notBeside" => "none", "none" => "run-through", _ => slim || horizontal != "from-left" ? "parallel" : Sides(across == "page" ? x - writer.TextOf(section).Left : x, width, left, right) }),
-                new XAttribute(Style("run-through"), "foreground"), new XAttribute(Style("flow-with-text"), "false"), !turned ? null : new XAttribute(Loext("writing-mode"), direction == "btLr" ? "bt-lr" : "tb-rl90"));
-            beside.Add(new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", OdfShapeWriter.Real, properties)), new XAttribute(Draw("name"), writer.FrameName(null, "Frame")), new XAttribute(Text("anchor-type"), "paragraph"),
+                new XAttribute(Style("run-through"), "foreground"), new XAttribute(Style("flow-with-text"), "false"), !turned ? null : direction == "btLr" ? new[] { new XAttribute(Loext("writing-mode"), "bt-lr") }
+                    : [new(Style("writing-mode"), "tb-rl"), new(Loext("writing-mode"), "tb-rl90")]);
+            // That it is a frame of paragraphs and no box of its own stands there in Word's words, for this engine's own reading.
+            var frame = Kept(place);
+            beside.Add(writer.Hand(place, new XElement(Draw("frame"), frame, lines == null ? null : Kept(lines), direction != null ? new XAttribute(W + "textDirection", direction) : null, new XAttribute(Draw("style-name"), output.Styles.Style("graphic", OdfShapeWriter.Real, properties)), new XAttribute(Draw("name"), writer.FrameName(null, "Frame")), new XAttribute(Text("anchor-type"), "paragraph"),
                 new XAttribute(Svg("x"), Points(x)), new XAttribute(Svg("y"), Points(Twips("y"))), slim ? null : new XAttribute(Svg("width"), Points(width)), exact && high > 0 ? new XAttribute(Svg("height"), Points(high)) : null,
-                new XElement(Draw("text-box"), exact && high > 0 ? null : new XAttribute(Fo("min-height"), Points(Math.Max(1, high))), slim ? new XAttribute(Fo("min-width"), "1pt") : null, inner.Root.Nodes())));
+                new XElement(Draw("text-box"), exact && high > 0 ? null : new XAttribute(Fo("min-height"), Points(Math.Max(1, high))), slim ? new XAttribute(Fo("min-width"), "1pt") : null, inner.Root.Nodes())), new XElement(W + "all", paragraphs)));
         }
+
+        /// <summary>Lines of paragraphs in Word's words, for this engine's own reading.</summary>
+        public static XAttribute Kept(Dictionary<string, BorderLine> lines) => new(W + "pBdr", string.Join(' ', lines.Select(side => string.Create(CultureInfo.InvariantCulture,
+            $"{side.Key}={side.Value.Style},{Math.Round(side.Value.Width * 8)},{Math.Round(side.Value.Space)},{(side.Value.AutoColor ? "auto" : side.Value.Color.ToHex().TrimStart('#').ToUpperInvariant())}"))));
+
+        /// <summary>What Word says of the place of a frame or table, as one attribute of its name.</summary>
+        static XAttribute Kept(XElement place) =>
+            new(place.Name, string.Join(' ', place.Attributes().Where(a => a.Name.Namespace == W && !a.Value.Any(char.IsWhiteSpace)).Select(a => a.Name.LocalName + "=" + a.Value)));
 
         /// <summary>On which sides of a frame text stands: before its version of 2013 Word puts none where less than an inch is left for it, other programs do.</summary>
         /// <param name="x">Where the frame stands in the width of the text.</param>
@@ -615,7 +711,11 @@ sealed partial class OdtWriter
             var properties = new XElement(Style("graphic-properties"), Bare(), Room(Twips("leftFromText"), above, Twips("rightFromText"), below), new XAttribute(Style("horizontal-pos"), "from-left"), new XAttribute(Style("horizontal-rel"), across),
                 new XAttribute(Style("vertical-pos"), vertical), new XAttribute(Style("vertical-rel"), anchor switch { "page" => "page", "margin" => "page-content", _ => "paragraph" }), new XAttribute(Style("wrap"), "parallel"),
                 new XAttribute(Style("run-through"), "foreground"), new XAttribute(Style("flow-with-text"), Kind == FlowKind.Cell ? "true" : "false"), format.NoOverlap ? new XAttribute(Loext("allow-overlap"), "false") : null);
-            return new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", OdfShapeWriter.Real, properties)), new XAttribute(Draw("name"), writer.FrameName(null, "Table frame " + number)), new XAttribute(Text("anchor-type"), "paragraph"),
+            // Its place in Word's words, for this engine's own reading; what the table is indented by counts there too, which has no word of its own here.
+            var kept = new XElement(W + "tblpPr", place.Attributes());
+            if ((older || format.Framed) && place.Attr("tblpXSpec") == null && format.Indent is { } indent && Math.Abs(indent) > 0.02)
+                kept.SetAttributeValue(W + "tblpX", (int)Math.Round((Twips("tblpX") + indent) * 20));
+            return new XElement(Draw("frame"), Kept(kept), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", OdfShapeWriter.Real, properties)), new XAttribute(Draw("name"), writer.FrameName(null, "Table frame " + number)), new XAttribute(Text("anchor-type"), "paragraph"),
                 new XAttribute(Svg("x"), Points(x)), new XAttribute(Svg("y"), Points(y)), new XAttribute(Svg("width"), Points(width)), new XAttribute(Loext("may-break-between-pages"), "true"),
                 new XElement(Draw("text-box"), new XAttribute(Fo("min-height"), "1pt"), table));
         }

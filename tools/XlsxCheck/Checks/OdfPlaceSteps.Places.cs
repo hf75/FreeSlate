@@ -582,6 +582,165 @@ public sealed partial class OdfPlaceSteps
         cells of a table on a slide that names one it does not have | aa* 65.2 84.1 000000, bb* 292.0 78.7 000000, cc* 518.7 78.7 000000
         cells of a table on a slide that names the default one the file has | aa* 76.5 89.7 C00000, bb* 303.3 78.9 C00000, cc* 530.1 78.9 C00000
         cells of a table on a slide that names the default one it does not have | aa* 76.5 89.7 0000C0, bb* 303.3 78.9 0000C0, cc* 530.1 78.9 0000C0
+        a paragraph that begins a page | 2:bb 56.8 87.9
+        a paragraph behind one that ends a page | 2:bb 56.8 87.9
+        a paragraph that names its page's style | 2:bb 56.8 87.9
+        a section that begins a page | 2:bb 56.8 87.9, 2:cc 56.8 101.7
+        a paragraph in a section that begins a page | 2:bb 56.8 87.9, 2:cc 56.8 101.7
+        a paragraph that begins a page in a text of Word 2013 | 2:bb 56.8 67.9
+        a paragraph behind one that ends a page in a text of Word 2013 | 2:bb 56.8 67.9
+        a paragraph that names its page's style in a text of Word 2013 | 2:bb 56.8 87.9
+        a section that begins a page in a text of Word 2013 | 2:bb 56.8 87.9, 2:cc 56.8 101.7
+        a paragraph in a section that begins a page in a text of Word 2013 | 2:bb 56.8 87.9, 2:cc 56.8 101.7
+        a paragraph that begins a page in an older text of Word | 2:bb 56.8 87.9
+        a paragraph behind one that ends a page in an older text of Word | 2:bb 56.8 87.9
+        a paragraph that names its page's style in an older text of Word | 2:bb 56.8 87.9
+        a section that begins a page in an older text of Word | 2:bb 56.8 87.9, 2:cc 56.8 101.7
+        a paragraph in a section that begins a page in an older text of Word | 2:bb 56.8 87.9, 2:cc 56.8 101.7
+        a paragraph that begins a page in a text of Word 2013 where the wider distance counts | 2:bb 56.8 67.9
+        a paragraph behind one that ends a page in a text of Word 2013 where the wider distance counts | 2:bb 56.8 67.9
+        a paragraph that names its page's style in a text of Word 2013 where the wider distance counts | 2:bb 56.8 79.9
+        a section that begins a page in a text of Word 2013 where the wider distance counts | 2:bb 56.8 79.9, 2:cc 56.8 93.7
+        a paragraph in a section that begins a page in a text of Word 2013 where the wider distance counts | 2:bb 56.8 79.9, 2:cc 56.8 93.7
+        a paragraph that begins a page in an older text of Word where the wider distance counts | 2:bb 56.8 79.9
+        a paragraph behind one that ends a page in an older text of Word where the wider distance counts | 2:bb 56.8 79.9
+        a paragraph that names its page's style in an older text of Word where the wider distance counts | 2:bb 56.8 79.9
+        a section that begins a page in an older text of Word where the wider distance counts | 2:bb 56.8 79.9, 2:cc 56.8 93.7
+        a paragraph in a section that begins a page in an older text of Word where the wider distance counts | 2:bb 56.8 79.9, 2:cc 56.8 93.7
+        a paragraph that begins a page where nothing counts at the top | 2:bb 56.8 67.9
+        a paragraph behind one that ends a page where nothing counts at the top | 2:bb 56.8 67.9
+        a paragraph that names its page's style where nothing counts at the top | 2:bb 56.8 67.9
+        a section that begins a page where nothing counts at the top | 2:bb 56.8 67.9, 2:cc 56.8 81.7
+        a paragraph in a section that begins a page where nothing counts at the top | 2:bb 56.8 67.9, 2:cc 56.8 81.7
+        a paragraph whose page has the number 0 | aa 56.8 67.9, 1 70.4 67.9, 2:bb 56.8 67.9, 2:0 71.8 67.9
+        a paragraph whose page has the number 7 | aa 56.8 67.9, 1 70.4 67.9, 2:bb 56.8 67.9, 2:7 71.8 67.9
+        a paragraph whose page has the number auto | aa 56.8 67.9, 1 70.4 67.9, 2:bb 56.8 67.9, 2:2 71.8 67.9
+        a table whose page has the number 0 | aa 56.8 67.9, 1 70.4 67.9, 2:cc 56.8 67.9, 2:bb 56.8 81.7, 2:2 71.8 81.7
+        words in elements of other names | aa 56.8 67.9, bb 70.4 67.9, cc 85.4 67.9, dd 56.8 81.7, ee 71.8 81.7, ff 85.4 81.7, gg 96.2 81.7, hh 111.2 81.7, ii 56.8 95.5, jj 66.4 95.5, kk 85.2 95.5, ll 100.2 95.5, mm 109.8 95.5
+        words of slides in elements of other names | aa 28.3 44.7, bb 53.3 44.7, cc 78.4 44.7, dd 28.3 64.8, ee 53.3 64.8, ff 78.4 64.8, gg 93.3 64.8, hh 118.3 64.8, ii 28.3 85.0, jj 41.3 85.0, kk 63.8 85.0, ll 86.7 85.0, mm 99.7 85.0
+        letters of a font that is named with its features | aa 56.8 67.9, iiii 70.4 67.9, bb 102.2 67.9
+        letters of slides of a font that is named with its features | aa 28.3 44.7, iiii 53.4 44.7, bb 101.6 44.7
+        a page that begins behind a section without columns | aa 56.8 67.9, bb 56.8 81.7, cc 56.8 95.5, dd 56.8 109.3, 2:ee 56.8 67.9, 2:ff 56.8 81.7
+        a page that begins with a section behind one without columns | aa 56.8 67.9, bb 56.8 81.7, cc 56.8 95.5, dd 56.8 109.3, 2:ee 56.8 67.9, 2:ff 304.9 67.9, 2:gg 56.8 81.7
+        breaks of columns within a section without columns | aa 56.8 67.9, bb 56.8 81.7, cc 56.8 95.5, dd 56.8 109.3, ee 56.8 123.1
+        a break of columns behind a section without columns | aa 56.8 67.9, bb 56.8 81.7, cc 56.8 95.5, dd 56.8 109.3, ee 56.8 123.1
+        a page that begins behind a section with columns | aa 56.8 67.9, bb 56.8 81.7, cc 56.8 95.5, dd 304.9 81.7, 2:ee 56.8 67.9, 2:ff 56.8 81.7
+        a page that begins with a section behind one with columns | aa 56.8 67.9, bb 56.8 81.7, cc 56.8 95.5, dd 304.9 81.7, 2:ee 56.8 67.9, 2:ff 304.9 67.9, 2:gg 56.8 81.7
+        breaks of columns within a section with columns | aa 56.8 67.9, bb 56.8 81.7, cc 304.9 81.7, dd 304.9 95.5, ee 56.8 109.3
+        a break of columns behind a section with columns | aa 56.8 67.9, bb 56.8 81.7, cc 304.9 81.7, dd 56.8 95.5, ee 56.8 109.3
+        a page that begins within a section with columns | aa 56.8 67.9, bb 56.8 81.7, cc 56.8 95.5, dd 56.8 109.3, 2:ee 56.8 67.9, 2:ff 56.8 81.7, 2:gg 304.9 67.9, 2:hh 56.8 95.5
+        a break of columns in a text without any | aa 56.8 67.9, bb 56.8 81.7, cc 56.8 95.5
+        rows with a min-row-height, lines all round, collapsing | aa 56.8 67.9, bb 56.8 92.7, cc 56.8 132.7, dd 56.8 167.7
+        rows with a min-row-height, lines below, collapsing | aa 56.8 67.9, bb 56.8 86.7, cc 56.8 132.7, dd 56.8 167.7
+        rows with a row-height, lines all round, collapsing | aa 56.8 67.9, bb 56.8 92.7, cc 56.8 132.7, dd 56.8 167.7
+        rows with a row-height, lines below, collapsing | aa 56.8 67.9, bb 56.8 86.7, cc 56.8 132.7, dd 56.8 167.7
+        rows with a min-row-height, lines all round, separating | aa 56.8 67.9, bb 62.8 92.7, cc 62.8 132.7, dd 56.8 161.7
+        rows with a min-row-height, lines below, separating | aa 56.8 67.9, bb 56.8 86.7, cc 56.8 126.7, dd 56.8 161.7
+        rows with a row-height, lines all round, separating | aa 56.8 67.9, bb 62.8 92.7, cc 62.8 132.7, dd 56.8 161.7
+        rows with a row-height, lines below, separating | aa 56.8 67.9, bb 56.8 86.7, cc 56.8 126.7, dd 56.8 161.7
+        rows with a min-row-height, lines all round, collapsing where that counts too | aa 56.8 67.9, bb 56.8 92.7, cc 56.8 146.7, dd 56.8 195.7
+        rows with a min-row-height, lines below, collapsing where that counts too | aa 56.8 67.9, bb 56.8 86.7, cc 56.8 140.7, dd 56.8 183.7
+        rows with a row-height, lines all round, collapsing where that counts too | aa 56.8 67.9, bb 56.8 92.7, cc 56.8 135.7, dd 56.8 173.7
+        rows with a row-height, lines below, collapsing where that counts too | aa 56.8 67.9, bb 56.8 86.7, cc 56.8 135.7, dd 56.8 173.7
+        rows with a min-row-height, lines all round, separating where that counts too | aa 56.8 67.9, bb 62.8 92.7, cc 62.8 146.7, dd 56.8 189.7
+        rows with a min-row-height, lines below, separating where that counts too | aa 56.8 67.9, bb 56.8 86.7, cc 56.8 134.7, dd 56.8 177.7
+        rows with a row-height, lines all round, separating where that counts too | aa 56.8 67.9, bb 62.8 92.7, cc 62.8 135.7, dd 56.8 167.7
+        rows with a row-height, lines below, separating where that counts too | aa 56.8 67.9, bb 56.8 86.7, cc 56.8 129.7, dd 56.8 167.7
+        the line behind a last break: all in one span | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 127.7
+        the line behind a last break: the break in a span | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 113.9
+        the line behind a last break: two breaks behind a span | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 123.1
+        the line behind a last break: all in one span, the end with a style of its own | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 113.9
+        the line behind a last break: the break in a span, the end with a style of its own | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 113.9
+        the line behind a last break: two breaks behind a span, the end with a style of its own | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 123.1
+        the line behind a last break goes by the letters before it: all in one span | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 127.7
+        the line behind a last break goes by the letters before it: the break in a span | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 127.7
+        the line behind a last break goes by the letters before it: two breaks behind a span | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 123.1
+        the line behind a last break goes by the letters before it: all in one span, the end with a style of its own | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 127.7
+        the line behind a last break goes by the letters before it: the break in a span, the end with a style of its own | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 127.7
+        the line behind a last break goes by the letters before it: two breaks behind a span, the end with a style of its own | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 123.1
+        the line behind a last break goes by the paragraph's end: all in one span | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 127.7
+        the line behind a last break goes by the paragraph's end: the break in a span | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 113.9
+        the line behind a last break goes by the paragraph's end: two breaks behind a span | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 123.1
+        the line behind a last break goes by the paragraph's end: all in one span, the end with a style of its own | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 120.8
+        the line behind a last break goes by the paragraph's end: the break in a span, the end with a style of its own | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 120.8
+        the line behind a last break goes by the paragraph's end: two breaks behind a span, the end with a style of its own | aa 56.8 67.9, bb 56.8 89.2, cc 56.8 130.0
+        a label's letters where the level says letters | aa 56.8 67.9, 1. 85.2 83.6, bb 113.5 83.6, cc 56.8 97.8
+        a label's letters where the level names a common style | aa 56.8 67.9, 1. 85.2 98.6, bb 113.5 98.6, cc 56.8 116.3
+        a label's letters where the level names an automatic style | aa 56.8 67.9, 1. 85.2 83.6, bb 113.5 83.6, cc 56.8 97.8
+        a label's letters where nothing is said | aa 56.8 67.9, 1. 85.2 83.6, bb 113.5 83.6, cc 56.8 97.8
+        a label's letters where the level says letters, with the looks of the paragraph's end | aa 56.8 67.9, 1. 85.2 89.2, bb 113.5 89.2, cc 56.8 104.7
+        a label's letters where the level names a common style, with the looks of the paragraph's end | aa 56.8 67.9, 1. 85.2 98.6, bb 113.5 98.6, cc 56.8 116.3
+        a label's letters where the level names an automatic style, with the looks of the paragraph's end | aa 56.8 67.9, 1. 85.2 89.2, bb 113.5 89.2, cc 56.8 104.7
+        a label's letters where nothing is said, with the looks of the paragraph's end | aa 56.8 67.9, 1. 85.2 89.2, bb 113.5 89.2, cc 56.8 104.7
+        the room and the lines of cells on slides | a0 36.8 44.9, b0 36.8 58.4, a1 235.3 44.9, b1 235.3 58.4, a2 453.5 39.3, b2 453.5 52.7, a3 28.3 210.8, b3 28.3 224.2, a4 226.8 152.6, b4 226.8 166.1, a5 425.2 153.7, b5 425.2 168.1, a6 28.3 266.0, b6 28.3 279.5, a7 226.8 266.0, b7 226.8 279.5
+        words of cells on slides turned by the direction of their paragraphs | a0 44.3 28.3, b0 30.9 28.3
+        turned words of cells on slides | a0 44.9 104.9, b0 58.4 104.9, a1 237.7 113.4, b1 251.1 113.4, a2 493.5 113.4, b2 507.0 113.4, a3 154.1 226.8, b3 167.6 226.8, a4 237.7 190.9, b4 251.1 190.9, a5 436.1 155.1, b5 449.5 155.1, a6 55.6 263.6, b6 42.2 263.6, a7 242.7 255.1, b7 229.3 255.1, a8 498.6 255.1, b8 485.1 255.1, a9 159.2 368.5, b9 145.7 368.5, a10 242.7 401.0, b10 229.3 401.0, a11 441.2 433.6, b11 427.7 433.6
+        a shape turned by 30 degrees in a line | aa 56.8 67.9, bb 56.8 156.7, cc 207.9 156.7, dd 56.8 170.5
+        a picture turned by 30 degrees in a line | aa 56.8 67.9, bb 56.8 118.7, cc 202.4 118.7, dd 56.8 132.5
+        a shape turned by 90 degrees in a line | aa 56.8 67.9, bb 56.8 169.7, cc 151.4 169.7, dd 56.8 183.5
+        a picture turned by 90 degrees in a line | aa 56.8 67.9, bb 56.8 118.7, cc 202.4 118.7, dd 56.8 132.5
+        a shape turned by 135 degrees in a line | aa 56.8 67.9, bb 56.8 168.9, cc 201.5 168.9, dd 56.8 182.7
+        a picture turned by 135 degrees in a line | aa 56.8 67.9, bb 56.8 118.7, cc 202.4 118.7, dd 56.8 132.5
+        a frame of a page page across and page down | aa 56.8 67.9, ff 8.6 153.0
+        a frame of a page page across and page down, drawn | aa 56.8 67.9, ff 8.5 153.0
+        a frame of a page page-content across and page-content down | aa 56.8 67.9, ff 65.3 209.7
+        a frame of a page page-content across and page-content down, drawn | aa 56.8 67.9, ff 65.2 209.7
+        a frame of a page paragraph across and page down | aa 56.8 67.9, ff 8.6 153.0
+        a frame of a page paragraph across and page down, drawn | aa 56.8 67.9, ff 8.5 153.0
+        a frame of a page char across and page down | aa 56.8 67.9, ff 8.6 153.0
+        a frame of a page char across and page down, drawn | aa 56.8 67.9, ff 8.5 153.0
+        a frame of a page paragraph-content across and page down | aa 56.8 67.9, ff 65.3 153.0
+        a frame of a page paragraph-content across and page down, drawn | aa 56.8 67.9, ff 65.2 153.0
+        a frame of a page paragraph-start-margin across and page down | aa 56.8 67.9, ff 8.6 153.0
+        a frame of a page paragraph-start-margin across and page down, drawn | aa 56.8 67.9, ff 8.5 153.0
+        a frame of a page paragraph-end-margin across and page down | aa 56.8 67.9, ff 547.2 153.0
+        a frame of a page paragraph-end-margin across and page down, drawn | aa 56.8 67.9, ff 547.1 153.0
+        a frame of a page page across and paragraph down | aa 56.8 67.9, ff 8.6 153.0
+        a frame of a page page across and paragraph down, drawn | aa 56.8 67.9, ff 8.5 153.0
+        a frame of a page page across and paragraph-content down | aa 56.8 67.9, ff 8.6 209.7
+        a frame of a page page across and paragraph-content down, drawn | aa 56.8 67.9, ff 8.5 209.7
+        a frame of a page page across and char down | aa 56.8 67.9, ff 8.6 153.0
+        a frame of a page page across and char down, drawn | aa 56.8 67.9, ff 8.5 153.0
+        words of lines where nothing is said | ab0 56.7 101.4, ab1 333.7 100.0, ab2 728.6 71.0, ab3 73.0 396.9, ab4 153.8 226.8, ab5 435.7 384.3, ab6 757.4 240.8
+        words of connectors (line) where nothing is said | ab0 56.7 101.4, ab1 340.2 101.4, ab2 595.3 101.4, ab3 255.1 271.4, ab4 510.2 271.4
+        words of connectors (standard) where nothing is said | ab0 56.7 101.4, ab1 340.2 101.4, ab2 595.3 101.4, ab3 255.1 271.4, ab4 510.2 271.4
+        words of connectors (curve) where nothing is said | ab0 56.7 101.4, ab1 340.2 101.4, ab2 595.3 101.4, ab3 255.1 271.4, ab4 510.2 271.4
+        words of lines in the middle | ab0 56.7 91.3, ab1 337.7 90.8, ab2 733.8 79.7, ab3 63.0 396.9, ab4 163.8 226.8, ab5 429.2 392.0, ab6 762.3 249.6
+        words of connectors (line) in the middle | ab0 56.7 91.3, ab1 340.2 133.8, ab2 595.3 133.8, ab3 255.1 332.2, ab4 510.2 332.2
+        words of connectors (standard) in the middle | ab0 56.7 91.3, ab1 340.2 133.8, ab2 595.3 133.8, ab3 255.1 332.2, ab4 510.2 332.2
+        words of connectors (curve) in the middle | ab0 56.7 91.3, ab1 340.2 133.8, ab2 595.3 133.8, ab3 255.1 332.2, ab4 510.2 332.2
+        words of lines at the bottom | ab0 56.7 81.2, ab1 341.7 81.6, ab2 739.0 88.3, ab3 52.9 396.9, ab4 173.9 226.8, ab5 422.8 399.8, ab6 767.2 258.4
+        words of connectors (line) at the bottom | ab0 56.7 81.2, ab1 340.2 166.3, ab2 595.3 166.3, ab3 255.1 393.0, ab4 510.2 393.0
+        words of connectors (standard) at the bottom | ab0 56.7 81.2, ab1 340.2 166.3, ab2 595.3 166.3, ab3 255.1 393.0, ab4 510.2 393.0
+        words of connectors (curve) at the bottom | ab0 56.7 81.2, ab1 340.2 166.3, ab2 595.3 166.3, ab3 255.1 393.0, ab4 510.2 393.0
+        words of lines at the right | ab0 225.1 101.4, ab1 504.5 173.3, ab2 612.7 140.6, ab3 73.0 256.8, ab4 153.8 366.8, ab5 288.7 261.8, ab6 528.6 368.0
+        words of connectors (line) at the right | ab0 225.1 101.4, ab1 508.5 101.4, ab2 707.0 101.4, ab3 395.1 271.4, ab4 735.3 271.4
+        words of connectors (standard) at the right | ab0 225.1 101.4, ab1 508.5 101.4, ab2 707.0 101.4, ab3 395.1 271.4, ab4 735.3 271.4
+        words of connectors (curve) at the right | ab0 225.1 101.4, ab1 508.5 101.4, ab2 707.0 101.4, ab3 395.1 271.4, ab4 735.3 271.4
+        words of lines centered | ab0 56.7 101.4, ab1 333.7 100.0, ab2 728.6 71.0, ab3 73.0 396.9, ab4 153.8 226.8, ab5 435.7 384.3, ab6 757.4 240.8
+        words of connectors (line) centered | ab0 56.7 101.4, ab1 340.2 101.4, ab2 595.3 101.4, ab3 255.1 271.4, ab4 510.2 271.4
+        words of connectors (standard) centered | ab0 56.7 101.4, ab1 340.2 101.4, ab2 595.3 101.4, ab3 255.1 271.4, ab4 510.2 271.4
+        words of connectors (curve) centered | ab0 56.7 101.4, ab1 340.2 101.4, ab2 595.3 101.4, ab3 255.1 271.4, ab4 510.2 271.4
+        words on a picture, a rectangle and an ellipse of graphics where nothing is said | aa 170.1 73.0, bb 170.1 93.2, cc 170.1 243.1, dd 170.1 263.3, ee 170.1 413.2, ff 170.1 433.3
+        words on a picture, a rectangle and an ellipse of graphics that break lines and grow | aa 170.1 73.0, bb 170.1 93.2, cc 170.1 243.1, dd 170.1 263.3, ee 170.1 413.2, ff 170.1 433.3
+        words on a picture, a rectangle and an ellipse of graphics in the middle | aa 98.9 95.4, bb 98.9 115.5, cc 99.9 265.5, dd 99.9 285.6, ee 98.9 435.5, ff 98.9 455.7
+        words on a picture, a rectangle and an ellipse of graphics at the bottom right | aa 27.6 117.8, bb 27.6 137.9, cc 29.6 287.8, dd 29.6 308.0, ee 27.6 457.9, ff 27.6 478.1
+        words on a picture, a rectangle and an ellipse of presentation where nothing is said | aa 170.1 73.0, bb 170.1 93.2, cc 170.1 243.1, dd 170.1 263.3, ee 170.1 413.2, ff 170.1 433.3
+        words on a picture, a rectangle and an ellipse of presentation that break lines and grow | aa 170.1 73.0, bb 170.1 93.2, cc 170.1 243.1, dd 170.1 263.3, ee 170.1 413.2, ff 170.1 433.3
+        words on a picture, a rectangle and an ellipse of presentation in the middle | aa 98.9 95.4, bb 98.9 115.5, cc 99.9 265.5, dd 99.9 285.6, ee 98.9 435.5, ff 98.9 455.7
+        words on a picture, a rectangle and an ellipse of presentation at the bottom right | aa 27.6 117.8, bb 27.6 137.9, cc 29.6 287.8, dd 29.6 308.0, ee 27.6 457.9, ff 27.6 478.1
+        a dimension's words where nothing is said | ab0 202.6 90.6, ab1 556.9 135.8, ab2 135.8 392.7, ab3 317.4 392.7, ab4 539.8 301.1, ab5 717.5 430.8
+        a dimension's words further off | ab0 202.6 70.8, ab1 556.9 155.6, ab2 155.6 392.7, ab3 297.5 392.7, ab4 548.6 283.4, ab5 717.5 410.9
+        a dimension's words on the other side | ab0 202.6 144.8, ab1 556.9 90.4, ab2 90.4 392.7, ab3 371.5 392.7, ab4 515.5 349.5, ab5 717.5 484.9
+        a dimension's words below the line | ab0 202.6 99.4, ab1 556.9 144.6, ab2 144.6 392.7, ab3 326.2 392.7, ab4 535.8 309.0, ab5 717.5 439.6
+        a dimension's words on the line | ab0 202.6 95.0, ab1 556.9 140.2, ab2 140.2 392.7, ab3 321.8 392.7, ab4 537.8 305.0, ab5 717.5 435.1
+        a dimension's words across | ab0 216.9 91.2, ab1 571.1 155.6, ab2 135.6 387.0, ab3 298.0 386.8, ab4 552.3 308.1, ab5 749.8 431.4
+        a dimension's words before it | ab0 93.9 90.6, ab1 679.7 135.8, ab2 135.8 284.1, ab3 317.4 501.4, ab4 446.1 254.3, ab5 717.5 430.8
+        a dimension's words behind it | ab0 311.3 90.6, ab1 434.0 135.8, ab2 135.8 501.4, ab3 317.4 284.0, ab4 633.4 347.9, ab5 753.5 430.8
+        a dimension's words with room around | ab0 216.7 84.9, ab1 542.7 121.6, ab2 121.6 406.9, ab3 311.7 378.5, ab4 555.0 302.3, ab5 717.5 425.1
+        a dimension's words in a text where nothing is said | aa 56.8 67.9, ab 206.0 158.3
+        a dimension's words in a text further off | aa 56.8 67.9, ab 206.0 155.8
+        a dimension's words in a text on the other side | aa 56.8 67.9, ab 206.0 248.2
         slides: tabs of paragraphs with margins | a0 85.0 41.1, b0 198.4 41.1, a1 85.0 56.8, b1 182.8 56.8, a2 311.8 41.1, b2 453.5 41.1, a3 311.8 56.8, b3 453.5 56.8
         drawings: tabs of paragraphs with margins | a0 85.0 41.1, b0 198.4 41.1, a1 85.0 56.8, b1 182.8 56.8, a2 311.8 41.1, b2 453.5 41.1, a3 311.8 56.8, b3 453.5 56.8
         shapes in texts: tabs of paragraphs with margins | a0 141.8 98.2, b0 226.8 98.2, a1 141.8 114.3, b1 212.8 114.3, a2 368.5 98.2, b2 481.9 98.2, a3 368.5 114.3, b3 481.9 114.3

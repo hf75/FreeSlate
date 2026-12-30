@@ -581,8 +581,13 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     /// </summary>
     public bool PushedLinesMoveDrawings { get; } = mode < 15;
 
-    /// <summary>Whether a drawing turned across its line swaps its box's sides: from Word 2010 on (see Drawings.Box).</summary>
-    public bool TurnedDrawingsSwapSides { get; } = mode >= 14;
+    /// <summary>
+    /// Whether a drawing turned across its line swaps its box's sides: from Word 2010 on (see Drawings.Box). In OpenDocument texts of other programs
+    /// it takes the bounds it has as it is turned (measured with LibreOffice).
+    /// </summary>
+    public bool TurnedDrawingsSwapSides => swapsSides && !OpenDocument;
+
+    readonly bool swapsSides = mode >= 14;
 
     /// <summary>
     /// Whether an inline shape's or group's extent is drawn as far again right and down as its effect extents, the line

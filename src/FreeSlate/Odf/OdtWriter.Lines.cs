@@ -396,9 +396,9 @@ sealed partial class OdtWriter
                         var type = e.Attr("type");
                         if (type is "page" or "column")
                         {
-                            if (Kind == FlowKind.Body)
+                            if (Kind == FlowKind.Body && !(type == "page" && unseen))
                                 line.Break(type);
-                            else if (Kind != FlowKind.Cell)
+                            else if (Kind is not (FlowKind.Body or FlowKind.Cell))
                                 line.Put(Look(), new XElement(Text("line-break")));
                             break;
                         }

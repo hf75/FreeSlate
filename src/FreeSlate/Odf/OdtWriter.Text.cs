@@ -42,6 +42,9 @@ sealed partial class OdtWriter
         /// <summary>How wide the room of its lines is, in points.</summary>
         public double Width { get; set; }
 
+        /// <summary>Whether the lines round its paragraphs are those of the frame it stands in.</summary>
+        public bool Unlined { get; init; }
+
         /// <summary>All it comes to.</summary>
         public XElement Root { get; } = new("flow");
 
@@ -77,7 +80,7 @@ sealed partial class OdtWriter
             Settle();
             LoneCapital();
             if (beside.Count > 0 || breaks != null || !any)
-                Write(new XElement(W + "p", Kind == FlowKind.Body ? null : new XElement(W + "pPr")));
+                Write(new XElement(W + "p", any && breaks == null ? new XAttribute(Holds, 1) : null, Kind == FlowKind.Body ? null : new XElement(W + "pPr")));
             CloseIndex(null);
             foreach (var field in fields)
                 field.Marker?.Remove();
@@ -219,23 +222,38 @@ sealed partial class OdtWriter
         /// <summary>Whether text has stood in the section since it began.</summary>
         bool flowed;
 
+        /// <summary>Whether page breaks in the paragraph it is at go unseen.</summary>
+        bool unseen;
+
         /// <summary>How far the paragraphs before and after the end of a section stand from each other: what the one before and the end itself have below them.</summary>
         (double Lower, double End)? parted;
 
         /// <summary>
         /// An empty paragraph with the end of a section takes no room in Word where the text goes on on the page, nor where the break before
-        /// it has begun a page already: it is left out.
+        /// it has begun a page already: it is left out. So is one behind which a page begins if nobody sees it: where a page is just full it would begin one of its
+        /// own in LibreOffice, whose own reading of Word's files leaves it out too.
         /// </summary>
         bool OnlyEnds(XElement p)
         {
             if (Kind != FlowKind.Body || p.Child("pPr").Child("sectPr") == null || waiting.Count > 0 || beside.Count > 0 || capital != null || writer.section + 1 >= writer.Sections.Count
-                || p.Elements().Any(e => e.Name != W + "pPr" && e.Name.LocalName is not ("bookmarkStart" or "bookmarkEnd" or "permStart" or "permEnd" or "proofErr"))
+                || p.Elements().Any(e => e.Name != W + "pPr" && e.Name != W + "r" && e.Name.LocalName is not ("bookmarkStart" or "bookmarkEnd" or "permStart" or "permEnd" or "proofErr"))
                 || writer.Set("trackRevisions") && p.Child("pPr").Child("rPr").Child("ins") != null)
                 return false;
             var goesOn = !BeginsPage(writer.Sections[writer.section], writer.Sections[writer.section + 1]);
-            if (goesOn ? !flowed || breaks != null || master != null : breaks != "page")
+            // An index in columns begins in the paragraph that ends the section before them: it begins with its first line.
+            var begins = p.Elements(W + "r").Any();
+            if (begins && (!goesOn || index != null || fields.Count > 0 || !OnlyBegins(p)))
                 return false;
+            if (goesOn ? !flowed || breaks is not (null or "page") || master != null : breaks != "page" && !Unnoticed(p))
+                return false;
+            if (begins)
+                opening = p;
             between.AddRange(p.Elements().Where(e => e.Name.LocalName is "bookmarkStart" or "bookmarkEnd"));
+            if (!goesOn && breaks != "page")
+            {
+                var look = LookOf(p, false, false);
+                ended = (Styled(look, look.Said), OdfUnits.Points((string?)look.Said.Said("below", Fo("margin-bottom"))) ?? 0);
+            }
             if (goesOn)
             {
                 var direct = Direct(p);
@@ -243,6 +261,39 @@ sealed partial class OdtWriter
             }
             Leaving(p);
             return true;
+        }
+
+        /// <summary>
+        /// What the format has no words for: the style of an empty paragraph with the end of a section that is left out before a new page. Our
+        /// own reader puts it there again.
+        /// </summary>
+        static readonly XName LeftOut = W + "ended";
+
+        (string Style, double Lower)? ended;
+
+        /// <summary>Whether an empty paragraph at a page's end shows nothing, no line's number either, and moves nothing.</summary>
+        bool Unnoticed(XElement p)
+        {
+            var section = writer.Sections[writer.section];
+            var direct = Direct(p);
+            var format = styles.Paragraph(direct.Style, direct);
+            return !writer.marking && flowed && breaks == null && master == null && writer.plans[writer.section + 1] is { Master: not null, Part: null } && section.VerticalAlign == "top"
+                && section.Element.Child("lnNumType") == null && format.Borders == null && format.Shading == null;
+        }
+
+        /// <summary>The paragraph left out in which an index begins.</summary>
+        XElement? opening;
+
+        /// <summary>Whether a paragraph has nothing but the beginning of a field that holds an index.</summary>
+        bool OnlyBegins(XElement p)
+        {
+            var parts = p.Elements(W + "r").SelectMany(r => r.Elements()).Where(e => e.Name != W + "rPr").ToList();
+            if (parts.Exists(e => e.Name != W + "fldChar" && e.Name != W + "instrText") || parts[0].Attr("fldCharType") != "begin" || parts[^1].Attr("fldCharType") != "separate" || parts.Count(e => e.Name == W + "fldChar") != 2)
+                return false;
+            var field = new Field(parts[0]);
+            foreach (var said in parts.Where(e => e.Name == W + "instrText"))
+                field.Code.Append(said.Value);
+            return field.Type is "TOC" or "INDEX" or "BIBLIOGRAPHY";
         }
 
         string? StyleOf(XElement p) => styles.ParagraphStyleOf(p.Child("pPr").Child("pStyle").Val());
@@ -281,6 +332,11 @@ sealed partial class OdtWriter
                 below = named.Indented && (named.Listed != null || named.Outlined) ? below.Where(part => part != Indent) : below.With(writer.IndentsOf(num, at));
             }
             writer.OwnUnits(format, direct.Style);
+            if (Unlined)
+                format.Borders = null;
+            // A stop for numbers that the paragraph sets itself is one as others are: that of its list's level is said there.
+            if (direct.Tabs?.Exists(t => t.Align == "num") == true)
+                format.Tabs = format.Tabs?.ConvertAll(t => t.Align == "num" && direct.Tabs.Contains(t) ? t with { Align = "left" } : t);
             if (format.FirstLineChars is { } characters && characters != 0 && p.Descendants(W + "r").FirstOrDefault(r => r.Elements(W + "t").Any(t => t.Value.Length > 0)) is { } run
                 && writer.LooksOf(styleId, run.Child("rPr"), tableRun).Format is { Size: { } size } letter)
                 format.ApplyCharacterUnits(styles.Run(styles.DefaultParagraphStyle, null, null).Size ?? 10, size + (letter.Spacing ?? 0) * (writer.context.Profile.BalanceSpaces ? 2 : 1));
@@ -357,6 +413,9 @@ sealed partial class OdtWriter
                 : output.Styles.Style("paragraph", [new XAttribute(Style("parent-style-name"), look.Style.Name), .. attributes, lines, text]);
         }
 
+        /// <summary>Says of a paragraph that it is only there for the frames that stand at it, for this engine's own reading: Word needs none for them.</summary>
+        static readonly XName Holds = W + "holder";
+
         /// <summary>Writes a paragraph, with those before it that run on in it.</summary>
         void Write(XElement last)
         {
@@ -370,8 +429,11 @@ sealed partial class OdtWriter
             var look = LookOf(formed, !any, numbers);
             var level = look.Format.OutlineLevel is >= 0 and <= 8 and var deep ? deep + 1 : (int?)null;
             XElement Begun() => level != null ? new XElement(Text("h"), new XAttribute(Text("outline-level"), level.Value)) : new XElement(Text("p"));
-            OpenIndex(parts);
+            OpenIndex(opening != null ? [(opening, false), .. parts] : parts);
             var line = new Line(this, look, Begun);
+            // Before Word 2013 nobody sees a page break in the paragraph that ends a section where the next one goes on on the page.
+            unseen = Kind == FlowKind.Body && writer.context.Profile.ContinuousSectionsHidePageBreaks && last.Child("pPr").Child("sectPr") != null
+                && writer.section + 1 < writer.Sections.Count && !BeginsPage(writer.Sections[writer.section], writer.Sections[writer.section + 1]);
             foreach (var frame in beside)
                 line.Stand(frame);
             beside.Clear();
@@ -389,6 +451,9 @@ sealed partial class OdtWriter
             between.Clear();
             if (dropped is var (letter, _))
                 Dropped(letter, line);
+            if (opening != null)
+                Inlines(opening.Elements(W + "r"), line);
+            opening = null;
             foreach (var (part, hidden) in parts)
             {
                 line.StyleId = part == formed ? look.StyleId : styles.ParagraphStyleOf(Direct(part).Style);
@@ -414,15 +479,25 @@ sealed partial class OdtWriter
             // What of the space above counts where a page begins with the paragraph, Word and LibreOffice each work out themselves, the latter
             // by the settings TabOverSpacing and TabOverMargin (measured with its version 26.8).
             var starts = Kind == FlowKind.Body && any && (begins != null || master != null || look.Format.PageBreakBefore == true);
-            if (starts && breaks != null && master == null && writer.context.Profile.PageBreakKeepsSpaceBefore && OdfUnits.Points((string?)said.Said("above", Fo("margin-top"))) is > 0 and var before)
+            if (starts && master == null && (breaks != null || begins == null && !writer.context.Profile.PageBreakKeepsSpaceBefore) && OdfUnits.Points((string?)said.Said("above", Fo("margin-top"))) is > 0 and var before)
             {
-                // Only in the texts of older versions they differ: Word leaves the space out below a break that ends the paragraph before.
+                // Word leaves the space out below a break that ends the paragraph before, and since its version of 2013 where the paragraph itself begins the
+                // page; LibreOffice has it there in the texts of older versions and within sections of the text.
                 said = Without(said, "above", new XAttribute(Fo("margin-top"), "0pt"), new XAttribute(W + "before", (int)Math.Round(before * 20)));
             }
-            else if (!starts && parted is var (above, ended) && !writer.context.Profile.AddsSpacing && OdfUnits.Points((string?)said.Said("above", Fo("margin-top"))) is > 0 and var own1
-                && above + Math.Max(0, own1 - ended) is var apart && Math.Abs(apart - Math.Max(above, own1)) > 0.01)
+            else if (starts && ended is var (_, close) && Math.Abs(close - lower) > 0.01 && !writer.context.Profile.AddsSpacing && OdfUnits.Points((string?)said.Said("above", Fo("margin-top"))) is > 0 and var own2)
+            {
+                // It counts as far as it is more than what the paragraph before has below it, which is another one in the file.
+                said = Without(said, "above", new XAttribute(Fo("margin-top"), Points(own2 > close ? own2 - close + lower : 0)), new XAttribute(W + "before", (int)Math.Round(own2 * 20)));
+            }
+            else if (!starts && parted is var (above, ending) && !writer.context.Profile.AddsSpacing && OdfUnits.Points((string?)said.Said("above", Fo("margin-top"))) is > 0 and var own1
+                && above + Math.Max(0, own1 - ending) is var apart && Math.Abs(apart - Math.Max(above, own1)) > 0.01)
                 said = Without(said, "above", new XAttribute(Fo("margin-top"), Points(apart)));
             (parted, flowed) = (null, true);
+            // A break the paragraph itself begins with leaves the space above it, as far as it is more than the paragraph before has below it. In the texts of Word 2013 and later
+            // LibreOffice has it where the paragraph names its page style, though it is the same one.
+            var steady = starts && breaks == null && master == null && begins == "page" && !writer.marking && !writer.context.Profile.PageBreakKeepsSpaceBefore
+                && OdfUnits.Points((string?)said.Said("above", Fo("margin-top"))) > (writer.context.Profile.AddsSpacing ? 0 : lower) + 0.05 ? writer.SteadyPage(writer.section) : null;
             lower = OdfUnits.Points((string?)said.Said("below", Fo("margin-bottom"))) ?? 0;
             if (Settles && lower > 0.01 && last.Parent?.Name == W + "txbxContent" && !last.ElementsAfterSelf().Any(e => e.Name.LocalName is "p" or "tbl" or "sdt"))
             {
@@ -439,12 +514,15 @@ sealed partial class OdtWriter
                 if (breaks == null)
                     said = Broken(said, "auto");
             }
+            if (steady != null)
+                own.Add(new XAttribute(Style("master-page-name"), steady));
             (master, breaks, pageNumber) = (null, null, null);
             if (dropped is var (_, frame1) && CapitalOf(dropped.Value.Paragraph, frame1, line) is { } cap)
                 said = Without(said, "capital", cap);
             if (line.Aligned is { } side)
                 said = Without(said, "align", new XAttribute(Fo("text-align"), side));
             line.Paragraph.SetAttributeValue(Text("style-name"), null);
+            line.Paragraph.SetAttributeValue(Holds, (string?)last.Attribute(Holds));
             var pieces = line.Pieces;
             // Of paragraphs that run on in one because their ends are hidden each has a number, though only the first that shows anything shows it.
             var counted = parts.Where(p => p.Hidden || p.Paragraph == last).Select(p => p.Paragraph).ToList();
@@ -476,6 +554,10 @@ sealed partial class OdtWriter
                     now = Without(now, "below", new XAttribute(Fo("margin-bottom"), "0pt"));
                 var name = Styled(look, now, i == 0 ? [.. own] : []);
                 piece.ReplaceAttributes(new XAttribute(Text("style-name"), name), i == 0 && Marker(look, formed, piece) is { } marker ? new XAttribute(Loext("marker-style-name"), marker) : null, piece.Attributes());
+                piece.SetAttributeValue(LeftOut, ended?.Style);
+                ended = null;
+                if (i + 1 == pieces.Count)
+                    SayEnd(piece, MarkOf(formed, look.StyleId).Format);
                 if (i > 0 && level != null)
                     piece.SetAttributeValue(Text("is-list-header"), "true");
                 Place(piece, look.Listed, labelled: i == 0);
@@ -532,6 +614,19 @@ sealed partial class OdtWriter
         /// <summary>Whether an element only marks a place in the text.</summary>
         static bool Marks(XElement e) => e.Name.Namespace == OdfNs.Text && (e.Name.LocalName is "bookmark" or "change-start" or "change-end" || e.Name.LocalName.EndsWith("mark-start", StringComparison.Ordinal)
             || e.Name.LocalName.EndsWith("mark-end", StringComparison.Ordinal));
+
+        /// <summary>
+        /// Says how large the empty line behind a paragraph's last line break is where LibreOffice would else take the looks of a span over the whole text for it (measured).
+        /// </summary>
+        void SayEnd(XElement piece, RunFormat mark)
+        {
+            static bool Counts(XNode node) => node is XText { Value.Length: > 0 } || node is XElement e && !Marks(e);
+            if (piece.Attribute(Loext("marker-style-name")) != null || piece.Nodes().Where(Counts).Take(2).ToList() is not [XElement { Name: var name } span] || name != Text("span")
+                || span.DescendantNodes().LastOrDefault(Counts) is not XElement { Name.LocalName: "line-break" })
+                return;
+            piece.SetAttributeValue(Loext("marker-style-name"), writer.output.Styles.Style("text", new XElement(Style("text-properties"), new XAttribute(Fo("font-size"), Points(mark.Size ?? 10)),
+                new XAttribute(Style("font-size-asian"), Points(mark.Size ?? 10)), new XAttribute(Style("font-size-complex"), Points(mark.SizeComplex ?? mark.Size ?? 10)))));
+        }
 
         static OdfSaid Without(OdfSaid said, string part, params XObject?[] instead)
         {

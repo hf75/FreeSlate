@@ -277,7 +277,9 @@ public sealed class OdfShapeSteps : SmallSteps
             ("in a mirrored shape", line, "", "flipH=\"1\"", "25/0/200/100 0", false), ("in a shape turned both ways", line, "", "flipH=\"1\" flipV=\"1\"", "25/0/200/100 180", false),
             // 160.6 by 92.8 points within the insets, the other way round, 12.5 to the left of the shape's middle, in a box of 100 by 200.
             ("level in a shape on its side", line, "upright=\"1\"", "rot=\"5400000\"", "-16.1/16.1/91.1/183.9 90", false), ("level in a turned shape", line, "upright=\"1\"", "rot=\"10800000\"", "0/0/175/100 180", false),
-            ("a line a little too high", line, Tight, "", "0/0/175/101.5 0", false), ("two lines, one with room", line + line, Tight, "", "0/0/175/101.5 0", true), ("growing", line + line, Tight + " grows", "", "", false),
+            ("a line a little too high", line, Tight, "", "0/0/175/101.5 0", false), ("two lines, one with room", line + line, Tight, "", "0/0/175/101.5 0", true),
+            // Word shows it as high as its words need, whatever it says: 23 points and its insets.
+            ("growing", line + line, Tight + " grows", "", "0/0/171.8/113 0", false),
             ("lines apart", P("words", "<w:spacing w:line=\"480\" w:lineRule=\"auto\"/>"), "", "", "0/-11.5/175/88.5 0", false),
             ("lines apart in the middle", P("words", "<w:spacing w:line=\"480\" w:lineRule=\"auto\"/>"), "anchor=\"ctr\"", "", "0/-5.8/175/94.3 0", false),
             ("lines apart at the bottom", P("words", "<w:spacing w:line=\"480\" w:lineRule=\"auto\"/>"), "anchor=\"b\"", "", "", false),

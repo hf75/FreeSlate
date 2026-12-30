@@ -226,6 +226,9 @@ sealed partial class OdfWords
 
         /// <summary>Whether something of it is to be seen: hidden text alone begins no page.</summary>
         bool shown;
+
+        /// <summary>Whether something to be seen stands on the page before a section that has begun on it and holds nothing yet.</summary>
+        bool goes;
         string? breaks;
         string? later;
 
@@ -526,9 +529,23 @@ sealed partial class OdfWords
 
         // Paragraphs.
 
+        /// <summary>The empty paragraph our own writer has left out before a paragraph or table that begins a page: the end of a section stood in it.</summary>
+        void Ended(XElement block, Place place)
+        {
+            if (words.document.Ours && (string?)block.Attribute(W + "ended") is { } style)
+                Paragraph(new XElement(Text("p"), new XAttribute(Text("style-name"), style), new XAttribute(OdfMarks.Number, 0)), place, null);
+        }
+
         /// <param name="depth">The level of the list it stands in, from 1; null where that has no look and for one outside of lists.</param>
         void Paragraph(XElement p, Place place, Item? item, int? depth = null)
         {
+            Ended(p, place);
+            if (words.document.Ours && p.Attribute(W + "holder") != null && p.Elements().ToList() is [var only] && only.Attribute(W + "tbl") != null && only.Element(OdfNs.Draw + "text-box")?.Element(OdfNs.Table + "table") is { } lined)
+            {
+                // A table our own writer has put into a frame, because other programs have none where it stands.
+                Table(lined, place);
+                return;
+            }
             var from = Result.Count;
             var heading = p.Name == Text("h");
             var called = (string?)p.Attribute(Text("style-name"));
@@ -558,13 +575,29 @@ sealed partial class OdfWords
                 place = place with { Hidden = hidden };
 
             var (parted, lower) = (words.sections.Count, Result.LastOrDefault()?.Annotation<Room>()?.After ?? 0);
-            var broken = Break(style, look, place);
+            var (broken, restyled) = (Break(style, look, place), styled);
             place = Now(place);
             parted = words.sections.Count - parted;
             var (left, right, _) = words.Indents(look);
             var inset = (left + place.Left, right + place.Right, !words.SpacesStart && (broken || !any) ? 0 : words.Above(look));
+            var column = (breaks == "column" || place.Flows && look[Fo("break-before")] == "column") && (words.byOffice || words.document.Ours || Columned(place));
+            var frames = p.Descendants(OdfNs.Draw + "frame").Where(f => f.Ancestors().First(a => a.Name == Text("p") || a.Name == Text("h")) == p).ToList();
+            if (words.document.Ours && frames.Exists(f => words.Framing(f, place) != null))
+            {
+                // Paragraphs in a frame of Word's own stand before the paragraph the frame belongs to, behind the break that ended the one before them.
+                if ((broken || column) && look[W + "br"] == "last" && Result.LastOrDefault() is { } parting && parting.Name == W + "p")
+                {
+                    parting.Add(new XElement(W + "r", new XElement(W + "br", new XAttribute(W + "type", column ? "column" : "page"))));
+                    broken = column = false;
+                }
+                foreach (var frame in frames)
+                {
+                    if (words.Framing(frame, place) is { } framing)
+                        Framed(frame, framing, place);
+                }
+            }
             // Tables that float stand before the paragraph they belong to.
-            foreach (var frame in p.Descendants(OdfNs.Draw + "frame").Where(f => f.Ancestors().First(a => a.Name == Text("p") || a.Name == Text("h")) == p).ToList())
+            foreach (var frame in frames)
             {
                 if (Floating(frame, place) is not { } table)
                     continue;
@@ -572,12 +605,14 @@ sealed partial class OdfWords
                 Table(table, place with { Width = Math.Max(5, wide), Left = 0, Right = 0 }, words.Floats(frame, place, inset), broken);
                 broken = false;
             }
+            // A paragraph our own writer has put there for frames alone is none of the text.
+            if (words.document.Ours && p.Attribute(W + "holder") != null && !broken && !column && p.Elements().All(e => Floating(e, place) != null || words.Framing(e, place) != null))
+                return;
             var properties = Lines(place, style, named, look, text, item);
             // Programs but Word keep what stands above a paragraph where a page begins with it: so does Word where the break stands in the text,
             // which leaves an empty box where there is one around the paragraph.
-            var column = breaks == "column" || place.Flows && look[Fo("break-before")] == "column";
             var keeps = !words.byOffice && !words.document.Ours && words.SpacesStart && words.Above(look) > 0.05;
-            var kept = keeps && broken && !words.BreaksDrop;
+            var kept = keeps && broken && (!words.BreaksDrop || restyled || stretch.Around > 0);
             var how = !broken && !column ? null : words.document.Ours ? look[W + "br"] : kept && !words.Boxed(look) ? "first" : null;
             var begins = broken && how == null;
             properties.Elements(W + "pageBreakBefore").Remove();
@@ -617,7 +652,7 @@ sealed partial class OdfWords
                 line.Mark(target, []);
             var large = look.Child(Style("drop-cap"));
             var foreign = !words.byOffice && !words.document.Ours;
-            line.Skip = large != null && !foreign && item is not { Labelled: true } ? DropCap(p, large, look, text, named, properties, place) : 0;
+            line.Skip = large != null && !foreign && (words.document.Ours || item is not { Labelled: true }) ? DropCap(p, large, look, text, named, properties, place, item != null) : 0;
             line.Inset = inset;
             line.Aligned = look[Fo("text-align")];
             line.Inline(p, tone, properties);
@@ -668,6 +703,27 @@ sealed partial class OdfWords
             OdfMarks.Hand(p, Result, from);
         }
 
+        /// <summary>The paragraphs of a frame of Word's own, each of which says of the frame what it is.</summary>
+        void Framed(XElement frame, XElement framing, Place place)
+        {
+            var (since, begun, ends, then, below) = (Result.Count, any, breaks, later, under);
+            (breaks, later, under) = (null, null, 0);
+            var width = OdfPlace.Of(frame).Width;
+            // Lines round the frame are its paragraphs' own to Word.
+            var lines = SharedLines((string?)frame.Attribute(W + "pBdr"), "pBdr");
+            Walk(frame.Element(OdfNs.Draw + "text-box")!.Elements(), place with { Flows = false, Area = null, Columned = false, Left = 0, Right = 0, Width = width > 0 ? width : place.Width });
+            foreach (var paragraph in Result.Skip(since).Where(p => p.Name == W + "p"))
+            {
+                if (paragraph.Element(W + "pPr") is not { } properties)
+                    paragraph.AddFirst(properties = new XElement(W + "pPr"));
+                if (lines != null)
+                    properties.Element(W + "pBdr")?.Remove();
+                properties.Add(new XElement(framing), lines == null ? null : new XElement(lines), (string?)frame.Attribute(W + "textDirection") is { } direction ? Said("textDirection", direction) : null);
+                Order(properties, ParagraphOrder);
+            }
+            (any, breaks, later, under) = (begun, ends, then, below);
+        }
+
         /// <summary>A paragraph of the lines written so far, its mark looking as its own letters do.</summary>
         XElement Closed(Line line, XElement properties, Named named, Tone tone, Place place, Change? removed = null)
         {
@@ -696,27 +752,36 @@ sealed partial class OdfWords
             return new XElement(W + "p", properties.HasElements || properties.HasAttributes ? properties : null, content);
         }
 
+        /// <summary>
+        /// Whether what begins a page does so by naming the page style the text has already: what stands above it counts there even where it does not below other
+        /// breaks, as in sections of the text (see <see cref="BreaksDrop"/>; measured with LibreOffice).
+        /// </summary>
+        bool styled;
+
         /// <summary>The page breaks before a paragraph or table: a new section where a page style is named; whether it begins a page itself.</summary>
         bool Break(OdfStyle? style, OdfLook look, Place place)
         {
+            styled = false;
             if (!place.Flows || place.Unseen)
                 return false;
-            var stands = any && shown;
+            var stands = any ? shown : goes;
             var before = breaks == "page" || look[Fo("break-before")] is "page" or "even-page" or "odd-page" or "left" or "right" or "auto-page";
             var master = styles.Chain(style).Select(s => s.Attribute(Style("master-page-name"))).FirstOrDefault(m => m != null);
             var now = words.sections[^1].Master;
             if (master is { Length: > 0 } && styles.MasterPage(master) is { } next)
             {
-                var number = OdfUnits.Whole(look[Style("page-number")]) is >= 0 and var n && n > 0 ? n : (int?)null;
-                if (stands && next == now && Next(next) == next && number == null)
+                // Tables of older programs say zero where they mean none, a paragraph counts from it (measured with LibreOffice).
+                var number = OdfUnits.Whole(look[Style("page-number")]) is >= 0 and var n && (n > 0 || !words.byOffice && style?.Family == "paragraph") ? n : (int?)null;
+                // In our own files it is a section of Word's that begins there, unless a break is said beside the name.
+                if (stands && next == now && Next(next) == next && number == null && (before || !words.document.Ours))
                 {
                     page++;
-                    return true;
+                    return styled = true;
                 }
                 if (stands)
                     page++;
-                words.Begin(new Section { Master = next, Number = number, Columns = words.sections[^1].Columns, Room = words.sections[^1].Room, Backwards = words.sections[^1].Backwards, Source = words.sections[^1].Source }, Result, stands);
-                any = shown = false;
+                words.Begin(new Section { Master = next, Number = number, Columns = words.sections[^1].Columns, Room = words.sections[^1].Room, Backwards = words.sections[^1].Backwards, Source = words.sections[^1].Source }, Result, any && shown);
+                any = shown = goes = false;
                 return false;
             }
             if (!before || !stands)
@@ -728,16 +793,23 @@ sealed partial class OdfWords
                 return false;
             }
             page++;
+            goes = false;
             if (words.Differs(now))
             {
                 words.Begin(new Section { Master = Next(now), GoesOn = !words.byOffice && !words.document.Ours, Columns = words.sections[^1].Columns, Room = words.sections[^1].Room, Backwards = words.sections[^1].Backwards, Source = words.sections[^1].Source }, Result, any);
-                any = shown = false;
+                any = shown = goes = false;
                 return false;
             }
             return true;
         }
 
         XElement? Next(XElement? master) => words.Next(master);
+
+        /// <summary>
+        /// Whether a break of columns means anything in files of other programs: where the text has none it is passed over (Word begins a page there),
+        /// so it is before the first paragraph of a part of the text with columns (measured with LibreOffice).
+        /// </summary>
+        bool Columned(Place place) => place.Columned ? any : OdfUnits.Whole((string?)words.PageLook(words.sections[^1].Master).Child(Style("columns"))?.Attribute(Fo("column-count"))) > 1;
 
         /// <summary>The place with the width its text has on the pages it has come to: those of another page style may be wider, have other margins or columns.</summary>
         Place Now(Place place)
@@ -800,7 +872,8 @@ sealed partial class OdfWords
         /// <summary>
         /// The large letters a paragraph begins with, as Word has them: a framed paragraph before it, so many lines high. Returns how many letters it took.
         /// </summary>
-        int DropCap(XElement p, XElement drop, OdfLook look, OdfLook text, Named named, XElement properties, Place place)
+        /// <param name="listed">Whether the paragraph is one of a list: its number stands before the text, not before the large letters.</param>
+        int DropCap(XElement p, XElement drop, OdfLook look, OdfLook text, Named named, XElement properties, Place place, bool listed)
         {
             var lines = Math.Clamp(OdfUnits.Whole((string?)drop.Attribute(Style("lines"))) ?? 1, 1, 10);
             if (lines < 2)
@@ -819,12 +892,16 @@ sealed partial class OdfWords
             var run = words.RunLook(named, tone, "", false);
             foreach (var name in new[] { "sz", "szCs", "position" })
                 run.Element(W + name)?.Remove();
+            // Our own files say how large the letters were and where they stood.
+            if (words.document.Ours && drop.Attribute(W + "sz") is { } sized && drop.Attribute(W + "position") is { } sunk && OdfUnits.Whole((string?)drop.Attribute(W + "line")) is > 0 and var line)
+                (cap, lowered, high) = ((OdfUnits.Whole(sized.Value) ?? 0) / 2.0, -(OdfUnits.Whole(sunk.Value) ?? 0) / 2.0, line / 20.0);
             run.Add(Said("position", Whole(-lowered * 2)), Said("sz", Whole(cap * 2)), Said("szCs", Whole(cap * 2)));
             Order(run, LetterOrder);
             var gap = OdfUnits.Points((string?)drop.Attribute(Style("distance"))) ?? 0;
             var framed = new XElement(W + "pPr", properties.Element(W + "pStyle") is { } style ? new XElement(style) : null, new XElement(W + "keepNext"),
                 new XElement(W + "framePr", new XAttribute(W + "dropCap", "drop"), new XAttribute(W + "lines", lines), gap > 0 ? new XAttribute(W + "hSpace", Twips(gap)) : null, new XAttribute(W + "wrap", "around"),
                     new XAttribute(W + "vAnchor", "text"), new XAttribute(W + "hAnchor", "text")),
+                listed ? new XElement(W + "numPr", new XElement(W + "ilvl", Val("0")), new XElement(W + "numId", Val("0"))) : null,
                 new XElement(W + "spacing", new XAttribute(W + "before", 0), new XAttribute(W + "after", 0), new XAttribute(W + "line", Twips(high)), new XAttribute(W + "lineRule", "exact")), Indent((0, 0, 0)), Said("textAlignment", "baseline"));
             Order(framed, ParagraphOrder);
             Result.Add(new XElement(W + "p", framed, new XElement(W + "r", run, Spelled(spoken[..length]))));
@@ -1025,7 +1102,9 @@ sealed partial class OdfWords
             var inner = place with { Holders = section.Name == Text("section") ? place.Holders.Push("section()") : place.Holders, Area = area, Left = area.Left + left, Right = area.Right + right, Width = Math.Max(10, area.Width - left - right), Hidden = place.Hidden || hidden, Unseen = place.Unseen || hidden && !words.byOffice && !words.document.Ours, Ground = words.Ground(look) ?? place.Ground, Backwards = Runs(look) ?? place.Backwards };
             var columns = look.Child(Style("columns"));
             var count = OdfUnits.Whole((string?)columns?.Attribute(Fo("column-count"))) ?? 1;
-            if (!place.Flows || count < 2 && !place.Columned || hidden)
+            // One of Word's that brings pages of its own from the next one on.
+            var paged = words.document.Ours && place.Flows ? styles.MasterPage((string?)section.Attribute(OdtWriter.Paged)) : null;
+            if (!place.Flows || count < 2 && !place.Columned && paged == null || hidden)
             {
                 walk(inner);
                 return;
@@ -1042,16 +1121,18 @@ sealed partial class OdfWords
             }
             var type = breaks == "page" ? "nextPage" : "continuous";
             if (any || words.sections.Count > 1 || type == "nextPage")
-                words.Begin(new Section { Master = words.sections[^1].Master, Type = any || words.sections[^1].Type == "continuous" ? type : "nextPage", Columns = columns, Room = (inner.Left, inner.Right), Backwards = inner.Backwards, Source = section }, Result, any);
+                words.Begin(new Section { Master = paged ?? words.sections[^1].Master, Number = paged != null ? OdfUnits.Whole((string?)section.Attribute(W + "pageNumber")) : null, Type = any || words.sections[^1].Type == "continuous" ? type : "nextPage", Columns = columns, Room = (inner.Left, inner.Right), Backwards = inner.Backwards, Source = section }, Result, any);
             else
-                words.sections[^1] = new Section { Master = before.Master, Number = before.Number, Columns = columns, Room = (inner.Left, inner.Right), Backwards = inner.Backwards, Source = section };
+                words.sections[^1] = new Section { Master = paged ?? before.Master, Number = before.Number, Columns = columns, Room = (inner.Left, inner.Right), Backwards = inner.Backwards, Source = section };
             breaks = null;
+            goes = type == "continuous" && (any ? shown : goes);
             any = shown = false;
             walk(inner with { Width = Math.Max(10, words.ColumnOf(columns, inner.Width)), Left = 0, Right = 0, Columned = count > 1 });
             // At the end of the text only columns that are to be of one height need something after them.
             if (section.Parent == words.document.Body && !section.ElementsAfterSelf().Any() && (words.byOffice || (string?)look.Values.GetValueOrDefault(Text("dont-balance-text-columns")) == "true"))
                 return;
-            words.Begin(new Section { Master = words.sections[^1].Master, Type = "continuous", Columns = before.Columns, Room = before.Room, Backwards = before.Backwards, Source = before.Source }, Result, any);
+            words.Begin(new Section { Master = paged != null ? before.Master : words.sections[^1].Master, Type = "continuous", Columns = before.Columns, Room = before.Room, Backwards = before.Backwards, Source = before.Source }, Result, any);
+            goes = any ? shown : goes;
             any = shown = false;
         }
     }

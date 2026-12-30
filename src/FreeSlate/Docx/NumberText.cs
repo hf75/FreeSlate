@@ -20,6 +20,7 @@ public static class NumberText
     const string Iroha = "イロハニホヘトチリヌルヲワカヨタレソツネナラムウヰノオクヤマケフコエテアサキユメミシヱヒモセス";
     const string Ganada = "가나다라마바사아자차카타파하";
     const string Chosung = "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ";
+    static readonly string[] KoreanOnes = ["", "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉"], KoreanTens = ["", "열", "스물", "서른", "마흔", "쉰", "예순", "일흔", "여든", "아흔"];
     static readonly string[] HindiVowels = ["अ", "आ", "इ", "ई", "उ", "ऊ", "ऋ", "ए", "ऐ", "ओ", "औ", "अं", "अः"];
     const string HindiConsonants = "कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह";
 
@@ -64,7 +65,13 @@ public static class NumberText
         "koreanDigital" => DigitByDigit(n, "영일이삼사오육칠팔구"),
         // Financial numerals with their ten written as one ten (LibreOffice's extras-ooxmlexport/cjklist34: 壹 to 玖,
         // 10 壹拾, 11 壹拾壹, 20 貳拾).
-        "ideographLegalTraditional" when n is > 0 and < 10000 => Legal(n, "零壹貳參肆伍陸柒捌玖", "拾佰仟"),
+        "ideographLegalTraditional" when n is > 0 and < 100000 => Legal(n, "零壹貳參肆伍陸柒捌玖", "拾佰仟萬"),
+        // These by the signs and the examples of ECMA-376, 17.18.59 (壹拾, 壱拾, 십, 열하나, 스물); LibreOffice writes the Chinese and Korean ones alike (measured).
+        "chineseLegalSimplified" when n is > 0 and < 100000 => Legal(n, "零壹贰叁肆伍陆柒捌玖", "拾佰仟万"),
+        "japaneseLegal" when n is > 0 and < 100000 => Legal(n, " 壱弐参四伍六七八九", "拾百阡萬"),
+        "koreanCounting" when n is > 0 and < 100000 => Legal(n, " 일이삼사오육칠팔구", "십백천만", ones: false),
+        "koreanLegal" when n is > 0 and < 100 => KoreanTens[n / 10] + KoreanOnes[n % 10],
+        "koreanLegal" when n is > 0 and < 100000 => Legal(n, " 일이삼사오육칠팔구", "십백천만", ones: false),
         "japaneseCounting" or "chineseCounting" or "taiwaneseCounting" or "chineseCountingThousand"
             or "taiwaneseCountingThousand" or "japaneseLegal" or "ideographLegalTraditional" or "chineseLegalSimplified"
             or "koreanCounting" or "koreanLegal" when format != "chineseCounting" || n < 100 => Chinese(n),
@@ -213,16 +220,16 @@ public static class NumberText
         return sb.ToString();
     }
 
-    /// <summary>Chinese numerals: 一 … 十, 十一, 二十 …, 百 and 千 for larger numbers.</summary>
     /// <summary>
-    /// A number of 1 to 9999 in financial numerals: each digit with its unit (ten, hundred, thousand), one zero for
-    /// the zeros between, none at the end, the one before ten kept.
+    /// A number of 1 to 99999 with a unit (ten, hundred, thousand, ten thousand) behind each digit, as financial numerals write it: one zero for
+    /// the zeros between where there is a sign for it, none at the end.
     /// </summary>
-    static string Legal(int n, string digits, string units)
+    /// <param name="ones">Whether a unit that stands once has the one before it.</param>
+    static string Legal(int n, string digits, string units, bool ones = true)
     {
         var text = new System.Text.StringBuilder();
         var zero = false;
-        for (var power = 3; power >= 0; power--)
+        for (var power = 4; power >= 0; power--)
         {
             var digit = n / (int)Math.Pow(10, power) % 10;
             if (digit == 0)
@@ -230,16 +237,18 @@ public static class NumberText
                 zero = text.Length > 0;
                 continue;
             }
-            if (zero)
+            if (zero && digits[0] != ' ')
                 text.Append(digits[0]);
             zero = false;
-            text.Append(digits[digit]);
+            if (ones || digit > 1 || power == 0)
+                text.Append(digits[digit]);
             if (power > 0)
                 text.Append(units[power - 1]);
         }
         return text.ToString();
     }
 
+    /// <summary>Chinese numerals: 一 … 十, 十一, 二十 …, 百 and 千 for larger numbers.</summary>
     static string Chinese(int n)
     {
         const string digits = "〇一二三四五六七八九";

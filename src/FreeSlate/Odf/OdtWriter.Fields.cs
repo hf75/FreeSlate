@@ -233,6 +233,9 @@ sealed partial class OdtWriter
 
         readonly Stack<Field> fields = new();
 
+        /// <summary>How far the text of a cell keeps from its lines at both sides.</summary>
+        public (double Left, double Right) Rim { get; init; }
+
         /// <summary>Whether this is a cell that is calculated: the field within it is not told then.</summary>
         public bool Calculated { get; init; }
 
@@ -460,6 +463,12 @@ sealed partial class OdtWriter
                         words = words[(words.IndexOf(' ', StringComparison.Ordinal) is >= 0 and var space ? space : words.Length)..].TrimStart();
                     line.Put(style, new XElement(Text("placeholder"), new XAttribute(Text("placeholder-type"), "text"), words.TrimEnd()));
                     return;
+                case "LISTNUM" or "AUTONUM" or "AUTONUMLGL" or "AUTONUMOUT" when field.Begin != null && writer.Counted.GetValueOrDefault(field.Begin) is { Length: > 0 } number:
+                    // Word counts these itself and saves nothing: other programs show the number as it stands here.
+                    line.Put(style, MarkOf(field));
+                    line.Say(number, style);
+                    line.Put(null, new XElement(OdfNs.Field + "fieldmark-end"));
+                    return;
                 case "SYMBOL" when field.First is { } code && (code.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? int.TryParse(code[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var sign)
                     : int.TryParse(code, NumberStyles.None, CultureInfo.InvariantCulture, out sign)) && sign is > 31 and < 0xD800:
                     var symbol = format.Clone();
@@ -586,15 +595,20 @@ sealed partial class OdtWriter
                 case "STYLEREF" when ((string?)field.Begin?.Attribute(Wml.Own + "chapter"))?.Split(' ') is [var under, var what, ..]:
                     return new XElement(Text("chapter"), new XAttribute(Text("display"), what), new XAttribute(Text("outline-level"), under), shown);
                 case "STYLEREF" when first != null:
+                    // The field may call the style by the name Word shows for it in another language, of which its id was made.
+                    var said = Called(first, "paragraph") ?? Called(first, "character");
                     var level = first.Length == 1 && first[0] is >= '1' and <= '9' ? first[0] - '0'
-                        : styles.IdByName(first, "paragraph") is { } id && styles.Find(id)?.Name is { } name && name.StartsWith("heading ", StringComparison.OrdinalIgnoreCase) && OdfUnits.Whole(name[8..]) is >= 1 and <= 9 and var heading ? heading : 0;
+                        : (first.StartsWith("Überschrift ", StringComparison.OrdinalIgnoreCase) ? "heading " + first[12..] : said?.Type == "paragraph" ? said.Name : null) is { } name
+                            && name.StartsWith("heading ", StringComparison.OrdinalIgnoreCase) && OdfUnits.Whole(name[8..]) is >= 1 and <= 9 and var heading ? heading : 0;
+                    StyleDefinition? Called(string shown, string type) => styles.IdByName(shown, type) is { } id ? styles.Find(id)
+                        : styles.Find(shown) is { } exact && exact.Type == type ? exact : StyleSheet.IdOfShown(shown) is { } made && styles.Find(made) is { } like && like.Type == type ? like : null;
                     var numbered = field.Has("\\n") || field.Has("\\r") || field.Has("\\w") || field.Has("\\s");
                     if (level > 0 && !field.Has("\\l") && !field.Has("\\t"))
                         return new XElement(Text("chapter"), new XAttribute(Text("display"), numbered ? "number" : "name"), new XAttribute(Text("outline-level"), level), shown);
                     // What the standard's field of chapters cannot say: LibreOffice's own, which calls the style by the name people see.
                     if (field.Has("\\s") || field.Has("\\p"))
                         return null;
-                    var styleName = level > 0 ? "heading " + level.ToString(CultureInfo.InvariantCulture) : first;
+                    var styleName = level > 0 ? "heading " + level.ToString(CultureInfo.InvariantCulture) : said?.Name ?? first;
                     var nearest = styles.IdByName(styleName, "paragraph") is { } ofLines && writer.paragraphs.TryGetValue(ofLines, out var named) ? named.Name
                         : styles.IdByName(styleName, "character") is { } ofLetters && writer.letters.TryGetValue(ofLetters, out var marked) ? marked.Name : null;
                     return nearest == null ? null : new XElement(Loext("style-ref"),
@@ -727,10 +741,10 @@ sealed partial class OdtWriter
             lists.Clear();
             Holder = around;
             // The part of the text that began within the index goes on after it.
-            if (within is var (part, style, _) && part.Ancestors().Contains(element))
+            if (within is var (part, style, page, _) && part.Ancestors().Contains(element))
             {
                 within = null;
-                OpenPart(style);
+                OpenPart(style, page);
             }
         }
 

@@ -284,17 +284,19 @@ sealed partial class OdfShapeWriter
             told?.ForEach(Alone);
         var properties = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(line ? Fill.None : look.Fill, look), paint.Line(look.Outline, ends || line),
             OdfPaintWriter.Effects(look.Effects, colors, look.Turn, look.Mirrored), words != null ? Body(words, frame, Kept(shape, look, apart), Spare(shape), apart, fit.Cut) : null, words != null ? Upright(words.Attribute("vert")) : null, Decorative(shape));
+        if (shape.Annotation<Overfull>() != null)
+            properties.SetAttributeValue(OdfNs.Style + "shrink-to-fit", "false");
         if (frame && !apart)
         {
             var said = Styled(shape, empty: !speaks && !sheet.Pattern && held, properties, direction);
-            return Named(new XElement(Draw("frame"), said, Place(look.Box, look.Turn), Scale(words!), new XElement(Draw("text-box"), told ?? Words(shape, words!))), shape, first: false);
+            return Named(new XElement(Draw("frame"), said, Place(look.Box, look.Turn), Scale(words!, shape), new XElement(Draw("text-box"), told ?? Words(shape, words!))), shape, first: false);
         }
         properties.Add(OdfSolidWriter.Sides(look.Solid, colors));
         var geometry = OdfGeometryWriter.Write(look, box, turn, words != null && IsUpright(words) ? true : spoken != null && box != null ? false : null, spoken?.Over == true);
         OdfSolidWriter.Deepen(geometry, look.Scene, look.Solid, colors);
         if (apart)
             Extended(told!);
-        return Named(new XElement(Draw("custom-shape"), Styled(shape, empty: false, apart ? Real : null, properties, direction), Place(look.Box, look.Turn), words != null ? Scale(words) : null,
+        return Named(new XElement(Draw("custom-shape"), Styled(shape, empty: false, apart ? Real : null, properties, direction), Place(look.Box, look.Turn), words != null ? Scale(words, shape) : null,
             words != null ? told ?? Words(shape, words) : null, geometry), shape, first: true);
     }
 
@@ -411,9 +413,15 @@ sealed partial class OdfShapeWriter
         return runs.Length > 0 || even != null ? new XElement(OdfNs.Style + "paragraph-properties", runs, even != null ? new XAttribute(OdfNs.Style + "font-independent-line-spacing", even.Value ? "true" : "false") : null) : null;
     }
 
+    /// <summary>What a shape says whose text may be shrunk to it but is not, although it is too high for it.</summary>
+    internal sealed class Overfull;
+
     /// <summary>How far a text is shrunk to its shape, which the shape itself says.</summary>
-    static IEnumerable<XAttribute> Scale(TextRenderer.Looks words)
+    static IEnumerable<XAttribute> Scale(TextRenderer.Looks words, XElement shape)
     {
+        // No format of others has a name for text that is shrunk only from the next change on.
+        if (shape.Annotation<Overfull>() != null)
+            yield return new XAttribute(Ns.A + "normAutofit", 1);
         if (words.Element("noAutofit", "normAutofit", "spAutoFit") is not { Name.LocalName: "normAutofit" } fit)
             yield break;
         if (fit.Long("fontScale") is { } scale and < 100000)

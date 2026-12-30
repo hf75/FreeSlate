@@ -2115,7 +2115,7 @@ public sealed partial class ModelReader(DocumentContext context)
         return result.Count > 0 ? result : null;
     }
 
-    List<Block>? TextBox(XElement drawing) => Drawings.TextBoxContent(drawing) is { } content ? Box(content) : null;
+    internal List<Block>? TextBox(XElement drawing) => Drawings.TextBoxContent(drawing) is { } content ? Box(content) : null;
 
     /// <summary>The blocks of what a text box holds (w:txbxContent).</summary>
     public List<Block> Box(XElement content)

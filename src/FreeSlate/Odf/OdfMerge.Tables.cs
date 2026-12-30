@@ -154,15 +154,16 @@ sealed partial class OdfMerge
         if (news.Exists(r => Heads(r) != Heads(places[r])))
         {
             var heads = news.TakeWhile(Heads).Select(r => places[r]).ToList();
-            var others = news.Skip(heads.Count).Select(r => places[r]).Where(Heads).ToList();
             var first = places[news[0]];
             var holder = own.Element(Table("table-header-rows"));
             if (holder == null)
                 (first.Parent == own ? first : first.Ancestors().First(e => e.Parent == own)).AddBeforeSelf(holder = new XElement(Table("table-header-rows")));
-            foreach (var row in Enumerable.Reverse(others))
+            for (var j = heads.Count; j < news.Count; j++)
             {
+                if (places[news[j]] is not { } row || !Heads(row))
+                    continue;
                 row.Remove();
-                holder.AddAfterSelf(row);
+                (j == heads.Count ? holder : places[news[j - 1]]).AddAfterSelf(row);
             }
             foreach (var row in heads.Where(r => r.Parent != holder))
             {

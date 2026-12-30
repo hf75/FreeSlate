@@ -364,6 +364,9 @@ sealed partial class OdfMerge
             var copy = new XElement(group);
             foreach (var element in copy.DescendantsAndSelf())
                 element.Attributes().Where(a => Spots.Contains(a.Name) || Ending.Contains(a.Name)).Remove();
+            // The box of its words says how large it is in its outline, too.
+            foreach (var box in copy.Descendants(Draw("enhanced-geometry")).Where(g => (string?)g.Attribute(Draw("type")) == "rectangle"))
+                box.Attributes().Where(a => a.Name == Svg("viewBox") || a.Name == Draw("text-areas") || a.Name == Draw("enhanced-path")).Remove();
             return Canon(copy, side, master: false);
         }
         if (Rest(was, before) != Rest(now, after))

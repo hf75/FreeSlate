@@ -607,7 +607,9 @@ sealed partial class OdfWords
             borders.Add(EdgeOf(p, side) is { } edge ? edge.Word(side, Padding(p, side), shadow) : new XElement(W + side, Val("nil"), !byOffice && (Lined(p) || aside && !linesOutside) && Padding(p, side) is > 0 and var kept ? new XAttribute(Docx.Wml.Own + "space", Exact(kept)) : null));
         if (!byOffice && Cast(p) is { } cast)
             borders.SetAttributeValue(Docx.Wml.Own + "shadow", Exact(cast.X) + " " + Exact(cast.Y) + " " + cast.Color);
-        if (!byOffice && p[Style("join-border")] == "false" && Lined(p))
+        var between = document.Ours ? Story.SharedLines(p[W + "pBdr"], "pBdr")?.Element(W + "between") : null;
+        borders.Add(between);
+        if (!byOffice && between == null && p[Style("join-border")] == "false" && Lined(p))
             borders.SetAttributeValue(Docx.Wml.Own + "alone", 1);
         result.Add(borders);
         result.Add(Shading(Ground(p) ?? "auto"));
@@ -664,7 +666,7 @@ sealed partial class OdfWords
                 result.SetAttributeValue(Docx.Wml.Own + "register", 1);
             if (p[Fo("text-align")] == "justify" && Giving(p) is { } elastic)
                 result.SetAttributeValue(Docx.Wml.Own + "elasticity", elastic);
-            if (t[Fo("hyphenate")] == "true" && Hyphens(p, t) is var hyphens && hyphens != Docx.HyphenRules.Usual)
+            if (!document.Ours && t[Fo("hyphenate")] == "true" && Hyphens(p, t) is var hyphens && hyphens != Docx.HyphenRules.Usual)
                 result.SetAttributeValue(Docx.Wml.Own + "hyphens", hyphens.ToString());
             if (t[Fo("hyphenate")] == "true" && p[Fo("hyphenation-keep")] == "page")
             {

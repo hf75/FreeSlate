@@ -139,7 +139,7 @@ sealed partial class OdfWords
         {
             if (kind == "endnote" ? false : (string?)said.Attribute(Text("footnotes-position")) == "document")
                 result.Add(Said("pos", "beneathText"));
-            result.Add(new XElement(W + "numFmt", Format("val", (string?)said.Attribute(Style("num-format")) ?? (kind == "endnote" ? "i" : "1"), (string?)said.Attribute(Style("num-letter-sync")))));
+            result.Add(new XElement(W + "numFmt", Format("val", (string?)said.Attribute(Style("num-format")) ?? (kind == "endnote" ? "i" : "1"), (string?)said.Attribute(Style("num-letter-sync")), NumberName((string?)said.Attribute(W + "numFmt")))));
             // OpenOffice counts from nought here.
             if (OdfUnits.Whole((string?)said.Attribute(Text("start-value"))) is > 0 and var start)
                 result.Add(Said("numStart", (start + 1).ToString(CultureInfo.InvariantCulture)));
@@ -366,7 +366,7 @@ sealed partial class OdfWords
                     case XElement element when element.Name.Namespace == OdfNs.Loext:
                         Element(element, tone);
                         break;
-                    case XElement element when element.Name.Namespace == OdfNs.Presentation:
+                    case XElement element when element.Name.Namespace == OdfNs.Presentation || OdfNs.Foreign(element.Name):
                         Inline(element, tone);
                         break;
                 }
@@ -450,8 +450,20 @@ sealed partial class OdfWords
                 // A hidden end joins the paragraph with the next one.
                 if (said.Look[Text("display")] == "none")
                     end = said;
-                var label = !own && marker != null && words.document.Setting("ApplyParagraphMarkFormatToNumbering") == "true" ? said : end;
-                if (paragraph.Descendants(Text("span")).LastOrDefault() is not { } last || !string.IsNullOrWhiteSpace(paragraph.Value)
+                // Only a style without a name counts there, and one that says something: it keeps a span over the whole text off the label, which has its looks
+                // itself where the settings ask for that (measured with LibreOffice).
+                var counts = !own && marker != null && words.styles.Find("text", marker) is { Automatic: true } style && style.Element.Element(Style("text-properties")) is { HasAttributes: true };
+                var label = !counts ? end : words.document.Setting("ApplyParagraphMarkFormatToNumbering") == "true" ? said : tone;
+                // The empty line behind a last line break is as high as the letters before it, or as what the file says of the end alone, where its settings
+                // ask for that; what it says of the end keeps a span over the whole text off it in any case (measured with LibreOffice).
+                if (!own && LastBreak(paragraph) is { } broken)
+                {
+                    if (words.document.Setting("ApplyTextAttrToEmptyLineAtEndOfParagraph") == "true")
+                        end = broken.Ancestors(Text("span")).Where(s => s.Ancestors().Contains(paragraph)).Reverse().Aggregate(tone, (all, s) => Spanned(all, (string?)s.Attribute(Text("style-name"))));
+                    else if (counts)
+                        end = words.document.Setting("ApplyParagraphMarkFormatToEmptyLineAtEndOfParagraph") == "true" ? said : tone;
+                }
+                if (own && marker != null || paragraph.Descendants(Text("span")).LastOrDefault() is not { } last || !string.IsNullOrWhiteSpace(paragraph.Value)
                     || paragraph.Descendants().Any(e => e.Name != Text("span") && e.Name != Text("a") && !Marks(e) && e.Name != Text("soft-page-break")))
                     return (end, label);
                 // The empty line goes by the innermost of them alone.
@@ -459,6 +471,10 @@ sealed partial class OdfWords
                     end = Spanned(own ? end : tone, (string?)span.Attribute(Text("style-name")));
                 return (end, own ? end : label);
             }
+
+            /// <summary>The line break a paragraph ends with, if nothing stands behind it.</summary>
+            static XElement? LastBreak(XElement paragraph) => paragraph.DescendantNodes().LastOrDefault(n => n is XText { Value.Length: > 0 } || n is XElement e && e.Name != Text("span") && e.Name != Text("a") && !Marks(e))
+                is XElement last && last.Name == Text("line-break") ? last : null;
 
             /// <summary>What stands in a paragraph without being a part of its text.</summary>
             static bool Marks(XElement element) => element.Name.Namespace == OdfNs.Text
@@ -832,6 +848,8 @@ sealed partial class OdfWords
                     inner.Result.Insert(0, first = Tiny());
                 made.Add(inner.Result);
                 var before = body?.Elements().FirstOrDefault();
+                if (words.document.Ours && (before?.Name == OdfNs.Table + "table" || before?.Attribute(W + "holder") != null))
+                    before = before.Descendants().FirstOrDefault(e => e.Name == Text("p") && e.Attribute(W + "holder") == null || e.Name == Text("h")) ?? before;
                 var style = words.styles.Find("paragraph", (string?)before?.Attribute(Text("style-name")), place.Master);
                 if (before?.Name == Text("p") || before?.Name == Text("h"))
                     style = words.Placed(style, before, inner.start);

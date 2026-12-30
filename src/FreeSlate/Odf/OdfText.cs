@@ -53,6 +53,9 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
     /// <summary>Whether neither Office nor this engine wrote the file.</summary>
     readonly bool foreign = !document.ByOffice && !document.Ours;
 
+    /// <summary>Whether the file is one of our own.</summary>
+    readonly bool ours = document.Ours;
+
     /// <summary>
     /// Whether letters are kerned where nothing is said of it: in the drawings and slides of other programs only where the file has no common
     /// style "standard" of its own, so that LibreOffice's counts (measured).
@@ -213,8 +216,8 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
         else if (height is null or "normal" && OdfUnits.Points(paragraph[Style("line-spacing")]) is > 0 and var lead)
             height = OdfUnits.PointText(size * 1.17 + lead);
         result.Add(Spacing("lnSpc", height is null or "normal" ? "100%" : height));
-        result.Add(Spacing("spcBef", OdfUnits.PointText(Math.Max(0, (OdfUnits.Points(paragraph[Fo("margin-top")]) ?? 0) - above))));
-        result.Add(Spacing("spcAft", OdfUnits.PointText(OdfUnits.Points(paragraph[Fo("margin-bottom")]) ?? 0)));
+        result.Add(Spacing("spcBef", document.Ours && paragraph[A + "spcBef"] is { } before ? before : OdfUnits.PointText(Math.Max(0, (OdfUnits.Points(paragraph[Fo("margin-top")]) ?? 0) - above))));
+        result.Add(Spacing("spcAft", document.Ours && paragraph[A + "spcAft"] is { } after ? after : OdfUnits.PointText(OdfUnits.Points(paragraph[Fo("margin-bottom")]) ?? 0)));
         result.Add(Label(level, labelled && paragraph[Text("enable-numbering")] != "false", number, text, part, ground));
         var stops = paragraph.Child(Style("tab-stops"))?.Elements(Style("tab-stop")).ToList();
         if (stops is { Count: > 0 })
@@ -756,7 +759,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
                         space = false;
                     }
                     break;
-                case XElement element when element.Name == OdfNs.Loext + "content-control" || element.Name == OdfNs.Field + "fieldmark" || element.Name.Namespace == OdfNs.Loext && element.HasElements:
+                case XElement element when OdfNs.Foreign(element.Name) || element.Name == OdfNs.Loext + "content-control" || element.Name == OdfNs.Field + "fieldmark" || element.Name.Namespace == OdfNs.Loext && element.HasElements:
                     Inline(element, look, click);
                     break;
             }
@@ -857,7 +860,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             var type = element.Name.LocalName switch
             {
                 "page-number" when (string?)element.Attribute(Text("select-page")) is null or "current" => "slidenum",
-                "date" or "time" when (string?)element.Attribute(Text("fixed")) != "true" => DateField(text.styles.Data((string?)element.Attribute(OdfNs.Style + "data-style-name"), place.Master), element.Name.LocalName == "time"),
+                "date" or "time" when (string?)element.Attribute(Text("fixed")) != "true" => (text.ours ? (string?)element.Attribute(A + "type") : null) ?? DateField(text.styles.Data((string?)element.Attribute(OdfNs.Style + "data-style-name"), place.Master), element.Name.LocalName == "time"),
                 "date-time" => "datetime1",
                 _ => null,
             };

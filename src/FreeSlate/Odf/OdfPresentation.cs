@@ -637,7 +637,9 @@ sealed partial class OdfPresentation
     /// </summary>
     Func<int, (OdfLook Paragraph, OdfLook Text)> Below(XElement shape, bool master, string family)
     {
-        if (silent && !document.ByOffice && !document.Ours)
+        // The words of a dimension line are the only ones that have the letters of its own style and of that of its text (measured with LibreOffice).
+        var measures = shape.Name == OdfNs.Draw + "measure";
+        if (silent && !document.ByOffice && !document.Ours && !measures)
         {
             // The words of a text's shapes stand on the defaults alone: the letters and the alignment paragraphs have where nothing is said, and
             // over them what is said of all shapes; no style of a shape or of its text reaches them (measured with LibreOffice).
@@ -652,8 +654,8 @@ sealed partial class OdfPresentation
             }
             return _ => plain;
         }
-        var strict = apart || !silent && styles.Below != null;
-        var style = StyleOf(shape, master) ?? (strict ? styles.Below : null);
+        var strict = apart || !silent && styles.Below != null && !measures;
+        var style = StyleOf(shape, master) ?? (apart || !silent ? styles.Below : null);
         var whole = strict ? null : styles.Find("paragraph", (string?)shape.Attribute(OdfNs.Draw + "text-style-name"), master);
         var steps = style == null ? [] : styles.Chain(style).Where(s => !strict || !s.Automatic).ToList();
         if (strict)

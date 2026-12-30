@@ -86,13 +86,14 @@ sealed partial class OdfWords
             return result;
         }
 
-        /// <param name="floats">Where it stands beside the text (w:tblpPr); null for a table in the text.</param>
+        /// <param name="floats">Where it stands beside the text (w:tblpPr), and whether over others there; null for a table in the text.</param>
         /// <param name="begins">Whether a table beside the text begins a page.</param>
-        void Table(XElement table, Place place, XElement? floats = null, bool begins = false)
+        void Table(XElement table, Place place, List<XElement>? floats = null, bool begins = false)
         {
             var rows = Rows(table).ToList();
             if (rows.Count == 0)
                 return;
+            Ended(table, place);
             var style = styles.Find("table", (string?)table.Attribute(OdfNs.Table + "style-name"), place.Master);
             var look = style != null ? styles.Look(style, "table") : styles.DefaultLook("table", "table");
             var broken = floats != null ? begins : Break(style, look, place);
@@ -190,10 +191,40 @@ sealed partial class OdfWords
                 result.Add(made);
                 first = false;
             }
+            var shared = words.document.Ours && !nested ? SharedLines(look[W + "tblBorders"]) : null;
+            if (shared != null)
+                Parted(result, shared, before: true);
             if (!words.byOffice && !(nested && words.document.Ours) && properties.Element(W + "tblCellSpacing")?.Attribute(W + "w") is not { Value: not "0" })
                 Settle(result, apart, nested);
-            if (words.older && !place.Celled && side == null)
+            // Where our own files say its place in Word's words, that is what they mean already.
+            if (words.older && !place.Celled && side == null && !(words.document.Ours && floats != null && table.Parent?.Parent?.Attribute(W + "tblpPr") != null))
                 Older(result);
+            if (shared != null)
+            {
+                Parted(result, shared, before: false);
+                properties.Add(shared);
+                Order(properties, TableOrder);
+            }
+            if (words.document.Ours && OdfUnits.Whole(look[W + "tblCellSpacing"]) is > 0 and var spacing && properties.Element(W + "tblW") is { } across)
+            {
+                // The columns are as wide as the cells: Word counts the room between them and round them too, and half the lines round the table.
+                double Half(string line) => FreeSlate.Docx.BorderLine.Read(shared?.Element(W + line)) is { Visible: true } outer ? outer.Total * 10 : 0;
+                across.SetAttributeValue(W + "w", edges[^1] + 2 * spacing * (columns.Count + 1) + (long)Math.Round(Half("left") + Half("right")));
+            }
+            // A share of the text's width is Word's own, so that it follows the page's margins as there.
+            if (words.document.Ours && OdfUnits.Percent(look[W + "tblW"]) is > 0 and var ratio)
+                properties.Element(W + "tblW")!.ReplaceAttributes(new XAttribute(W + "w", (long)Math.Round(ratio * 5000)), new XAttribute(W + "type", "pct"));
+            if (words.document.Ours && floats == null && !nested)
+            {
+                if (look[W + "jc"] is { Length: > 0 } aside)
+                {
+                    properties.Elements().Where(e => e.Name == W + "jc" || e.Name == W + "tblInd").Remove();
+                    properties.Add(Said("jc", aside));
+                    Order(properties, TableOrder);
+                }
+                else if (look[W + "tblInd"] is { } indented && properties.Element(W + "tblInd") is { } own)
+                    own.ReplaceAttributes(new XAttribute(W + "w", OdfUnits.Whole(indented) ?? 0), new XAttribute(W + "type", indented == "none" ? "auto" : "dxa"));
+            }
             page += table.Descendants(Text("soft-page-break")).Count();
             if (first)
                 return;
@@ -243,6 +274,75 @@ sealed partial class OdfWords
             shown |= !place.Hidden;
             if (place is { Flows: true, Unseen: false } && look[Fo("break-after")] is "page" or "column")
                 breaks = look[Fo("break-after")];
+        }
+
+        static readonly string[] TableOrder =
+        [
+            "tblStyle", "tblpPr", "tblOverlap", "bidiVisual", "tblStyleRowBandSize", "tblStyleColBandSize", "tblW", "jc", "tblCellSpacing", "tblInd", "tblBorders", "shd", "tblLayout", "tblCellMar", "tblLook", "tblCaption", "tblDescription",
+        ];
+
+        /// <summary>The lines Word said of a table itself, of the paragraphs of a frame or between paragraphs, as our own files keep them: kind, width, the text's distance where there is one, and color.</summary>
+        public static XElement? SharedLines(string? said, string holder = "tblBorders")
+        {
+            var lines = (said ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(part => part.Split('=', ',')).Where(part => part.Length is 4 or 5 && SideOrder.Contains(part[0])
+                && part.Skip(1).All(p => p.Length > 0 && p.All(char.IsAsciiLetterOrDigit))).ToList();
+            return lines.Count == 0 ? null : new XElement(W + holder, lines.Select(part => new XElement(W + part[0], Val(part[1]), new XAttribute(W + "sz", part[2]),
+                new XAttribute(W + "space", part.Length == 5 ? part[3] : "0"), new XAttribute(W + "color", part[^1]))));
+        }
+
+        /// <summary>
+        /// Parts what a table says of its lines from what its cells do. Before the rows' room is settled the sides of cells that have no
+        /// line where the table has one say so; afterwards those that say the table's own line leave that to it.
+        /// </summary>
+        static void Parted(XElement table, XElement shared, bool before)
+        {
+            var lines = shared.Elements().ToDictionary(e => e.Name.LocalName, e => FreeSlate.Docx.BorderLine.Read(e)!, StringComparer.Ordinal);
+            var rows = table.Elements(W + "tr").Select(row =>
+            {
+                var at = OdfUnits.Whole((string?)row.Element(W + "trPr")?.Element(W + "gridBefore")?.Attribute(W + "val")) ?? 0;
+                var cells = new List<(int At, XElement Properties, bool GoesOn)>();
+                foreach (var properties in row.Elements(W + "tc").Select(c => c.Element(W + "tcPr")!))
+                {
+                    cells.Add((at, properties, properties.Element(W + "vMerge") is { } merged && merged.Attribute(W + "val") == null));
+                    at += OdfUnits.Whole((string?)properties.Element(W + "gridSpan")?.Attribute(W + "val")) ?? 1;
+                }
+                return cells;
+            }).ToList();
+            for (var r = 0; r < rows.Count; r++)
+            {
+                for (var c = 0; c < rows[r].Count; c++)
+                {
+                    var (at, properties, goesOn) = rows[r][c];
+                    var ends = r + 1 == rows.Count || !rows[r + 1].Exists(under => under.At == at && under.GoesOn);
+                    foreach (var (side, common) in new[]
+                    {
+                        ("top", goesOn ? null : r == 0 ? "top" : "insideH"), ("left", c == 0 ? "left" : "insideV"),
+                        ("bottom", !ends ? null : r + 1 == rows.Count ? "bottom" : "insideH"), ("right", c + 1 == rows[r].Count ? "right" : "insideV"),
+                    })
+                    {
+                        if (common == null || lines.GetValueOrDefault(common) is not { Visible: true } whole)
+                            continue;
+                        var own = properties.Element(W + "tcBorders");
+                        if (before && own?.Element(W + side) == null)
+                        {
+                            if (own == null)
+                            {
+                                properties.Add(own = new XElement(W + "tcBorders"));
+                                Order(properties, CellOrder);
+                            }
+                            own.Add(new XElement(W + side, Val("nil")));
+                            Order(own, SideOrder);
+                        }
+                        else if (!before && own?.Element(W + side) is { } line && FreeSlate.Docx.BorderLine.Read(line) is { Visible: true } said && said.Style == whole.Style
+                            && Math.Abs(said.Width - whole.Width) < 0.07 && said.Color == whole.Color)
+                        {
+                            line.Remove();
+                            if (!own.HasElements)
+                                own.Remove();
+                        }
+                    }
+                }
+            }
         }
 
         /// <summary>How wide the lines round a cell are as the file says them, in points.</summary>
@@ -304,7 +404,16 @@ sealed partial class OdfWords
                 if (row.Element(W + "trPr")?.Element(W + "trHeight") is { } height)
                 {
                     var (over, under) = (cells.Max(c => Said(Margin(c, "top"), "w")) / 20, cells.Max(c => Said(Margin(c, "bottom"), "w")) / 20);
-                    var left = Said(height, "val") / 20 - ((string?)height.Attribute(W + "hRule") != "exact" ? counted + over + under : apart ? 0 : under);
+                    var exact = (string?)height.Attribute(W + "hRule") == "exact";
+                    // Where the settings want it the distances come on top of a height, as in Word, and so do the lines the cells say above themselves
+                    // on top of a least one (measured with LibreOffice).
+                    var left = Said(height, "val") / 20 - (exact, words.heightsBare) switch
+                    {
+                        (true, true) => apart ? -under : 0,
+                        (true, false) => apart ? 0 : under,
+                        (false, true) => line - cells.Where(c => c.Element(W + "tcPr")!.Element(W + "vMerge") is not { } merged || merged.Attribute(W + "val") != null).Select(c => c.Annotation<Around>()?.Top ?? 0).DefaultIfEmpty().Max(),
+                        _ => counted + over + under,
+                    };
                     if (left > 0.05)
                         height.SetAttributeValue(W + "val", Twips(left));
                     else if (!words.byOffice && !words.document.Ours && (string?)height.Attribute(W + "hRule") == "exact")
@@ -329,7 +438,7 @@ sealed partial class OdfWords
         {
             var (properties, cell) = (table.Element(W + "tblPr")!, table.Element(W + "tr")?.Element(W + "tc")?.Element(W + "tcPr"));
             static double Said(XElement? e, string name) => OdfUnits.Number((string?)e?.Attribute(W + name)) ?? 0;
-            var (line, margin) = (Said(cell?.Element(W + "tcBorders")?.Element(W + "left"), "sz") / 8, Said(cell?.Element(W + "tcMar")?.Element(W + "left"), "w") / 20);
+            var (line, margin) = (FreeSlate.Docx.BorderLine.Read(cell?.Element(W + "tcBorders")?.Element(W + "left")) is { Visible: true } side ? side.Total : 0, Said(cell?.Element(W + "tcMar")?.Element(W + "left"), "w") / 20);
             var gap = Said(properties.Element(W + "tblCellSpacing"), "w") / 20;
             var within = gap > 0 ? 2 * gap + line / 2 + margin : line / 2 + Math.Max(margin, line / 2);
             if (properties.Element(W + "tblpPr")?.Attribute(W + "tblpX") is { } across)
@@ -456,7 +565,8 @@ sealed partial class OdfWords
             double Room(string side) => nested ? 0 : Padding(look, side);
             // Where every cell has lines of its own those of the table within have theirs, and the cell it fills has none (measured with LibreOffice).
             var bare = nested && apart && !words.document.Ours;
-            var borders = new XElement(W + "tcBorders", new[] { "top", "left", "bottom", "right" }.Select(s => !bare && EdgeOf(look, s) is { } edge ? edge.Word(s, 0) : null));
+            var refused = words.document.Ours ? look[W + "nil"]?.Split(' ') : null;
+            var borders = new XElement(W + "tcBorders", new[] { "top", "left", "bottom", "right" }.Select(s => !bare && EdgeOf(look, s) is { } edge ? edge.Word(s, 0) : refused?.Contains(s) == true ? new XElement(W + s, Val("nil")) : null));
             var direction = (look[OdfNs.Loext + "writing-mode"] ?? look[Style("writing-mode")]) switch { "tb-rl" or "tb" => "tbRl", "bt-lr" => "btLr", "tb-lr" => "tbLrV", _ => null };
             var properties = new XElement(W + "tcPr", new XElement(W + "tcW", new XAttribute(W + "w", width), new XAttribute(W + "type", "dxa")),
                 span > 1 ? Said("gridSpan", span.ToString(CultureInfo.InvariantCulture)) : null, down > 1 ? Said("vMerge", "restart") : null, borders.HasElements ? borders : null,
@@ -536,6 +646,6 @@ sealed partial class OdfWords
         }
 
         static readonly string[] CellOrder = ["cnfStyle", "tcW", "gridSpan", "hMerge", "vMerge", "tcBorders", "shd", "noWrap", "tcMar", "textDirection", "tcFitText", "vAlign", "hideMark"];
-        static readonly string[] SideOrder = ["top", "start", "left", "bottom", "end", "right", "insideH", "insideV", "tl2br", "tr2bl"];
+        static readonly string[] SideOrder = ["top", "start", "left", "bottom", "end", "right", "insideH", "insideV", "tl2br", "tr2bl", "between"];
     }
 }

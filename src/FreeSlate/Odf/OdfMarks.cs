@@ -53,7 +53,8 @@ static class OdfMarks
         for (var e = top; ;)
         {
             yield return e;
-            if (!Holds(e) && e.Name != OdfNs.Text + "tracked-changes" && e.Elements().FirstOrDefault() is { } first)
+            // Words typed onto a picture follow its data.
+            if (e.Name != OdfNs.Text + "tracked-changes" && e.Elements().FirstOrDefault(Holds(e) ? inner => e.Name == OdfNs.Draw + "image" && inner.Name.Namespace == OdfNs.Text : _ => true) is { } first)
             {
                 e = first;
                 continue;

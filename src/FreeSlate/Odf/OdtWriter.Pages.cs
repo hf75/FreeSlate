@@ -14,7 +14,17 @@ sealed partial class OdtWriter
     /// <summary>What Word's sections come to here.</summary>
     /// <param name="Master">The page style it begins a page of; null for one that goes on on the page.</param>
     /// <param name="Part">The style of the section of the text it is; null for one whose text runs across the page.</param>
-    sealed record Plan(string? Master, string? Part, bool Column, double Width);
+    /// <param name="Page">The page style of one that goes on on the page and has other pages than the one that began it (see Repages).</param>
+    sealed record Plan(string? Master, string? Part, bool Column, double Width, string? Page = null);
+
+    /// <summary>
+    /// What the format has no words for: the page style a part of the text brings, whose pages begin behind the one it begins on. For
+    /// others the page styles follow each other (see Follow).
+    /// </summary>
+    public static readonly XName Paged = W + "page";
+
+    /// <summary>The page style that follows another one for Word, where it names one that follows it as the document is laid out.</summary>
+    public static readonly XName Followed = W + "next";
 
     List<Plan> plans = [];
 
@@ -71,16 +81,25 @@ sealed partial class OdtWriter
             var group = all.GetRange(i, next - i);
             var (left, right) = (group.Min(s => s.Left), group.Min(s => s.Right));
             var columned = group.Count == 1 && group[0].Columns > 1;
-            // What stands in the headers stands on the pages of this section.
-            this.section = i;
-            var master = AddMaster(group[0], i, left, right, columned);
-            this.section = 0;
+            var repages = group.Exists(s => Repages(group[0], s));
+            var pages = new List<string>();
             foreach (var one in group)
             {
+                // What stands in the headers stands on the pages of this section.
+                this.section = i + pages.Count;
+                pages.Add(pages.Count == 0 || Repages(group[0], one) ? AddMaster(one, this.section, left, right, columned, alone: repages && pages.Count == 0) : pages[0]);
+            }
+            this.section = 0;
+            if (repages && !marking)
+                Follow(group, i, pages);
+            var master = pages[0];
+            foreach (var one in group)
+            {
+                var page = pages[group.IndexOf(one)] is var named && named != master ? named : null;
                 var (beside, after) = (one.Left - left, one.Right - right);
                 var width = TextWidth(one);
                 string? part = null;
-                if (!columned && (one.Columns > 1 || beside > 0.05 || after > 0.05))
+                if (!columned && (one.Columns > 1 || beside > 0.05 || after > 0.05 || page != null))
                 {
                     var last = one == group[^1];
                     output.OnMaster = false;
@@ -89,11 +108,81 @@ sealed partial class OdtWriter
                         new XAttribute(Text("dont-balance-text-columns"), last || !context.Profile.BalancesColumns || one.Element?.Child("cols")?.Attribute(Wml.Own + "unbalanced") != null ? "true" : "false"), new XAttribute(Style("editable"), "false"), Columns(one)));
                     output.OnMaster = true;
                 }
-                plans.Add(new Plan(one == group[0] ? master : null, part, one.Start == "nextColumn" && one != group[0], one.Columns > 1 ? one.ColumnWidths is [var (first, _), ..] ? first : (width - (one.Columns - 1) * one.ColumnSpace) / one.Columns : width));
+                plans.Add(new Plan(one == group[0] ? master : null, part, one.Start == "nextColumn" && one != group[0], one.Columns > 1 ? one.ColumnWidths is [var (first, _), ..] ? first : (width - (one.Columns - 1) * one.ColumnSpace) / one.Columns : width, page));
             }
             i = next;
         }
         output.OnMaster = false;
+    }
+
+    /// <summary>Whether a section that goes on on the page brings pages that look another way than those of the one that began it: headers and footers, room above and below, numbers.</summary>
+    static bool Repages(SectionProperties first, SectionProperties section)
+    {
+        static bool Alike(Dictionary<string, string> a, Dictionary<string, string> b) => a.Count == b.Count && a.All(e => b.GetValueOrDefault(e.Key) == e.Value);
+        static bool Near(double a, double b) => Math.Abs(a - b) < 0.05;
+        return section != first && (!Alike(first.Headers, section.Headers) || !Alike(first.Footers, section.Footers) || first.TitlePage != section.TitlePage || section.PageNumberStart != null || first.PageNumberFormat != section.PageNumberFormat
+            || !Near(first.Top, section.Top) || !Near(first.Bottom, section.Bottom) || first.TopFixed != section.TopFixed || first.BottomFixed != section.BottomFixed || first.VerticalAlign != section.VerticalAlign
+            || (first.Headers.Count > 0 && !Near(first.Header, section.Header)) || (first.Footers.Count > 0 && !Near(first.Footer, section.Footer)) || !XNode.DeepEquals(first.Element.Child("pgBorders"), section.Element.Child("pgBorders")));
+    }
+
+    /// <summary>The pages of the document as it is laid out; asked for only where sections bring other pages without beginning one.</summary>
+    List<PageBox>? laid;
+
+    /// <summary>
+    /// Lets the page styles of sections that go on on the page follow each other: the pages behind the one such a section begins on are
+    /// its own, which a page style alone cannot say. There are as many of them as there are pages until then, as the document is laid out.
+    /// </summary>
+    void Follow(List<SectionProperties> group, int number, List<string> names)
+    {
+        laid ??= DocxConverter.PagesOf(context);
+        var pages = laid.Where(p => !p.Blank && p.SectionIndex >= number && p.SectionIndex < number + group.Count).Select(p => p.SectionIndex - number).ToList();
+        var last = pages.FindLastIndex(k => names[k] != names[pages[^1]]) + 1;
+        if (last is 0 or > MostPages)
+            return;
+        XElement Called(string name) => masters.Find(m => (string?)m.Attribute(Style("name")) == name)!;
+        var before = Called(names[0]);
+        before.SetAttributeValue(Followed, (string?)before.Attribute(Style("next-style-name")) ?? names[0]);
+        for (var at = 1; at <= last; at++)
+        {
+            var section = group[pages[at]];
+            var page = Called(names[pages[at]]);
+            // Its first page is the one it begins on.
+            if ((string?)(page.Attribute(Followed) ?? page.Attribute(Style("next-style-name"))) is { } usual)
+                page = Called(usual);
+            if (at < last || section.TitlePage || page.Attribute(Followed) != null)
+            {
+                var shown = "Page " + (laid.FindIndex(p => p.SectionIndex >= number) + at + 1).ToString(CultureInfo.InvariantCulture);
+                page = new XElement(page);
+                page.SetAttributeValue(Style("name"), OdfStyles.Encode(shown));
+                page.SetAttributeValue(Style("display-name"), shown);
+                page.SetAttributeValue(Style("next-style-name"), null);
+                page.SetAttributeValue(Followed, null);
+                page.Elements().Where(e => e.Name.LocalName is "header-first" or "footer-first").Remove();
+                // Names stand once in a document.
+                page.Descendants().Where(e => e.Name.Namespace == OdfNs.Text && e.Name.LocalName is "bookmark" or "bookmark-start" or "bookmark-end").Remove();
+                page.Descendants().Attributes(XNamespace.Xml + "id").Remove();
+                masters.Add(page);
+            }
+            before.SetAttributeValue(Style("next-style-name"), (string?)page.Attribute(Style("name")));
+            before = page;
+        }
+    }
+
+    /// <summary>For how many pages page styles follow each other at most.</summary>
+    const int MostPages = 50;
+
+    /// <summary>
+    /// The page style of the pages a section stands on where they are all alike, so that to name it once more begins a page like any other; null where the first page
+    /// has headers of its own, another style follows or the section stands within the pages of others.
+    /// </summary>
+    string? SteadyPage(int number)
+    {
+        if (plans[number].Part != null)
+            return null;
+        while (number > 0 && plans[number].Master == null)
+            number--;
+        return plans[number].Master is { } name && masters.Find(m => (string?)m.Attribute(Style("name")) == name) is { } page && page.Attribute(Style("next-style-name")) == null && page.Attribute(Followed) == null
+            && !page.Elements().Any(e => e.Name.LocalName is "header-first" or "footer-first") ? name : null;
     }
 
     static double TextWidth(SectionProperties s) => Math.Max(10, (s.Vertical ? s.PageHeight - s.Top - s.Bottom : s.PageWidth - s.Left - s.Right - s.Gutter));
@@ -118,7 +207,8 @@ sealed partial class OdtWriter
     readonly Dictionary<string, string> masterNames = new(StringComparer.Ordinal);
 
     /// <summary>The page style of a section that begins a page, and where its first page differs in more than its header a second one for the others.</summary>
-    string AddMaster(SectionProperties section, int number, double left, double right, bool columned)
+    /// <param name="alone">Whether other sections must not share it.</param>
+    string AddMaster(SectionProperties section, int number, double left, double right, bool columned, bool alone = false)
     {
         var even = Set("evenAndOddHeaders");
         string[] types = [.. section.TitlePage ? ["first"] : Array.Empty<string>(), .. even ? ["even"] : Array.Empty<string>(), "default"];
@@ -171,7 +261,7 @@ sealed partial class OdtWriter
             return (string)start.Attribute(Style("name"))!;
         }
         // Sections that look alike share a page style, but one with a first page of its own: only another style begins with that again.
-        var key = section.TitlePage ? null : string.Join('|', types.Select(t => section.Headers.GetValueOrDefault(t) + "," + section.Footers.GetValueOrDefault(t)).Prepend(usual));
+        var key = section.TitlePage || alone ? null : string.Join('|', types.Select(t => section.Headers.GetValueOrDefault(t) + "," + section.Footers.GetValueOrDefault(t)).Prepend(usual));
         if (key != null && masterNames.TryGetValue(key, out var known))
             return known;
         var master = Master(name, usual, null, first: true, others: true);
@@ -220,7 +310,7 @@ sealed partial class OdtWriter
         var format = FormatOf(section.PageNumberFormat);
         var shadow = Sides.Select(Line).FirstOrDefault(l => l is { Shadow: true });
         var properties = new XElement(Style("page-layout-properties"), new XAttribute(Fo("page-width"), Points(section.PageWidth)), new XAttribute(Fo("page-height"), Points(section.PageHeight)),
-            new XAttribute(Style("num-format"), format), Synchronous(section.PageNumberFormat), new XAttribute(Style("print-orientation"), section.PageWidth > section.PageHeight ? "landscape" : "portrait"),
+            new XAttribute(Style("num-format"), format), Beside(section.PageNumberFormat), new XAttribute(Style("print-orientation"), section.PageWidth > section.PageHeight ? "landscape" : "portrait"),
             Sides.Select(s => new XAttribute(Fo("margin-" + s), Points(margins[s].Outside))), borders != null ? Edges(Line, "", padding: s => margins[s].Within) : null,
             shadow != null ? new XAttribute(Style("shadow"), $"#000000 {Points(shadow.Total)} {Points(shadow.Total)}") : null,
             new XAttribute(Style("writing-mode"), section.TextDirection switch { "tbRl" or "btLr" or "tbRlV" => "tb-rl", "tbLrV" => "tb-lr", _ => section.Element.Child("bidi").OnOff() == true ? "rl-tb" : "lr-tb" }),
@@ -244,7 +334,9 @@ sealed partial class OdtWriter
         if (grid.Attr("type") is not ("lines" or "linesAndChars" or "snapToChars") || grid.Twips("linePitch") is not (> 0 and var pitch))
             yield break;
         var size = styles.Run(styles.DefaultParagraphStyle, null, null).Size ?? 10;
-        var letter = Math.Min(size, pitch);
+        // Where only lines are counted the whole of one is there for the letters, in whose middle they stand in Word and in LibreOffice (measured); where
+        // letters are counted too, Word reads how far they stand from each other from the height that is left without the room for signs above them.
+        var letter = grid.Attr("type") == "lines" ? pitch : Math.Min(size, pitch);
         yield return new XAttribute(Style("layout-grid-mode"), grid.Attr("type") == "lines" ? "line" : "both");
         yield return new XAttribute(Style("layout-grid-standard-mode"), "false");
         yield return new XAttribute(Style("layout-grid-base-height"), Points(letter));
@@ -314,7 +406,7 @@ sealed partial class OdtWriter
     sealed partial class Flow
     {
         /// <summary>The section of the text its blocks stand in, and what that stands in.</summary>
-        (XElement Element, string Style, XElement Around)? within;
+        (XElement Element, string Style, string? Page, XElement Around)? within;
 
         /// <summary>Begins a section of the document: a page of its style, or a part of the text.</summary>
         public void Enter(int number)
@@ -331,15 +423,16 @@ sealed partial class OdtWriter
             else if (plan.Column)
                 breaks = "column";
             if (plan.Part != null)
-                OpenPart(plan.Part);
+                OpenPart(plan.Part, plan.Page, plan.Page != null ? section.PageNumberStart : null);
         }
 
-        void OpenPart(string style)
+        void OpenPart(string style, string? page, int? number = null)
         {
-            var element = new XElement(Text("section"), new XAttribute(Text("style-name"), style), new XAttribute(Text("name"), "Section" + (++writer.parts).ToString(CultureInfo.InvariantCulture)));
+            var element = new XElement(Text("section"), new XAttribute(Text("style-name"), style), new XAttribute(Text("name"), "Section" + (++writer.parts).ToString(CultureInfo.InvariantCulture)),
+                page != null ? new XAttribute(Paged, page) : null, number is { } begins ? new XAttribute(W + "pageNumber", begins) : null);
             writer.Hand(writer.SectionAt?.Element, element);
             Put(element);
-            within = (element, style, Holder);
+            within = (element, style, page, Holder);
             Holder = element;
         }
 
@@ -347,7 +440,7 @@ sealed partial class OdtWriter
         void Leave()
         {
             lists.Clear();
-            if (within is not var (element, _, around))
+            if (within is not var (element, _, _, around))
                 return;
             if (index != null && index.Element.Ancestors().Contains(element))
                 CloseIndex(null);

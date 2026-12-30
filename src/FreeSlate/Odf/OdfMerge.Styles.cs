@@ -11,6 +11,8 @@ sealed partial class OdfMerge
 
     internal static (string Kind, string Family)? Reference(XElement e, XName attribute)
     {
+        if (attribute == OdtWriter.Paged || attribute == OdtWriter.Followed)
+            return (Master, "");
         var (space, name, on) = (attribute.Namespace, attribute.LocalName, e.Name.LocalName);
         if (space == OdfNs.Text)
         {

@@ -286,6 +286,14 @@ public sealed class StyleSheet
     public string? IdByName(string name, string type) =>
         styles.Values.FirstOrDefault(s => s.Type == type && string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase))?.Id;
 
+    /// <summary>
+    /// The id Word makes of the name a style has in its user interface: without blanks and letters beyond ASCII. Fields call styles by these names, in whatever
+    /// language Word spoke (docx/external/libreoffice/extras-ooxmlexport/StyleRef-DE: "Intensive Hervorhebung" is Intense Emphasis with the id
+    /// IntensiveHervorhebung). Null where too little is left to go by.
+    /// </summary>
+    public static string? IdOfShown(string name) =>
+        string.Concat(name.Where(char.IsAsciiLetterOrDigit)) is { Length: > 2 } id && char.IsAsciiLetter(id[0]) ? id : null;
+
     /// <summary>A style and the styles it is based on, the root first (cycles are cut).</summary>
     public List<StyleDefinition> Chain(string? id)
     {

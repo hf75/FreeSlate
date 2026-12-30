@@ -155,11 +155,14 @@ sealed class OdfOutput(string mediaType, int depth = 0, string prefix = "", bool
     public IReadOnlyList<XElement> Faces => faces;
 
     /// <summary>Declares a font by its family, with what is known of it.</summary>
-    public void Face(string family, IEnumerable<XObject?> said)
+    /// <param name="instead">The families to take one after the other where a computer lacks it.</param>
+    public void Face(string family, IEnumerable<XObject?> said, params IEnumerable<string> instead)
     {
+        static string Quoted(string name) => name.AsSpan().ContainsAny(" ,;") ? $"'{name}'" : name;
         var face = faces.Find(f => string.Equals((string?)f.Attribute(OdfNs.Style + "name"), family, StringComparison.OrdinalIgnoreCase));
         if (face == null)
-            faces.Add(face = new XElement(OdfNs.Style + "font-face", new XAttribute(OdfNs.Style + "name", family), new XAttribute(OdfNs.Svg + "font-family", family.Contains(' ', StringComparison.Ordinal) ? $"'{family}'" : family)));
+            faces.Add(face = new XElement(OdfNs.Style + "font-face", new XAttribute(OdfNs.Style + "name", family),
+                new XAttribute(OdfNs.Svg + "font-family", string.Join(", ", instead.Where(n => !string.Equals(n, family, StringComparison.OrdinalIgnoreCase)).Prepend(family).Select(Quoted)))));
         face.Add(said);
     }
 

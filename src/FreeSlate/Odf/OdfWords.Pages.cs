@@ -98,7 +98,7 @@ sealed partial class OdfWords
     readonly List<Section> sections = [];
     bool evenHeaders, mirrored;
 
-    XElement? Next(XElement? master) => styles.MasterPage((string?)master?.Attribute(Style("next-style-name"))) ?? master;
+    XElement? Next(XElement? master) => styles.MasterPage((string?)((document.Ours ? master?.Attribute(OdtWriter.Followed) : null) ?? master?.Attribute(Style("next-style-name")))) ?? master;
 
     static bool Alike(Page a, Page b) => Math.Abs(a.Width - b.Width) < 0.6 && Math.Abs(a.Height - b.Height) < 0.6 && Math.Abs(a.Left - b.Left) < 0.6 && Math.Abs(a.Right - b.Right) < 0.6;
 
@@ -159,6 +159,8 @@ sealed partial class OdfWords
     void Begin(Section section, List<XElement> text, bool any)
     {
         var last = sections[^1];
+        // Columns that end level do so before a new page too, where Word fills them one after the other: another section stands between them and the page (measured with LibreOffice).
+        any |= !byOffice && !document.Ours && last.Type == "continuous" && section.Type != "continuous" && sections.Count > 1 && Level(sections[^2]);
         if (!any)
         {
             sections[^1] = new Section { Master = section.Master, Type = sections.Count > 1 && last.Type != "continuous" ? last.Type : section.Type, Number = section.Number ?? last.Number, Columns = section.Columns, Room = section.Room, Backwards = section.Backwards, Source = section.Source };
@@ -177,6 +179,10 @@ sealed partial class OdfWords
             properties.Add(last.Properties);
         sections.Add(section);
     }
+
+    /// <summary>Whether a section is a part of the text whose columns end level.</summary>
+    static bool Level(Section section) => OdfUnits.Whole((string?)section.Columns?.Attribute(Fo("column-count"))) > 1
+        && (string?)section.Columns!.Parent?.Attribute(Text("dont-balance-text-columns")) != "true";
 
     /// <summary>A paragraph nobody sees: where Word needs one and the text has none. One that is to have no height at all has the least there is in Word.</summary>
     static XElement Tiny(double height = 1) => new(W + "p", new XAttribute(OdfMarks.Number, 0), new XElement(W + "pPr", new XElement(W + "widowControl", Val("0")), new XElement(W + "spacing", new XAttribute(W + "before", 0), new XAttribute(W + "after", 0),
@@ -291,14 +297,15 @@ sealed partial class OdfWords
                     // What Word has no word for (see Paginator.NumberLines).
                     // LibreOffice says inside and outside where the standard has inner and outer, and knows only its own words.
                     (string?)lines.Attribute(Text("number-position")) is ("right" or "inner" or "inside" or "outer" or "outside") and var side ? new XAttribute(Docx.Wml.Own + "place", side) : null,
-                    Format("format", (string?)lines.Attribute(Style("num-format")) ?? "1", (string?)lines.Attribute(Style("num-letter-sync")))[^1] is XAttribute { Value: not ("decimal" or "none") } written ? new XAttribute(Docx.Wml.Own + "format", written.Value) : null,
+                    Format("format", (string?)lines.Attribute(Style("num-format")) ?? "1", (string?)lines.Attribute(Style("num-letter-sync")), NumberName((string?)lines.Attribute(W + "numFmt")))[^1] is XAttribute { Value: not ("decimal" or "none") } written ? new XAttribute(Docx.Wml.Own + "format", written.Value) : null,
                     (string?)lines.Attribute(Text("count-empty-lines")) == "false" ? new XAttribute(Docx.Wml.Own + "empty", 0) : null,
                     lines.Element(Text("linenumbering-separator")) is { Value.Length: > 0 } between && OdfUnits.Whole((string?)between.Attribute(Text("increment"))) is > 0 and var betweenBy
                         ? (object[])[new XAttribute(Docx.Wml.Own + "between", between.Value), new XAttribute(Docx.Wml.Own + "betweenBy", betweenBy)] : null));
             }
-            var format = FormatOf(look[Style("num-format")] ?? "1").Format;
+            var named = NumberName(look[W + "numFmt"]);
+            var format = named ?? FormatOf(look[Style("num-format")] ?? "1").Format;
             if (section.Number != null || format is not ("decimal" or "none"))
-                properties.Add(new XElement(W + "pgNumType", format is not ("decimal" or "none") ? Format("fmt", look[Style("num-format")], look[Style("num-letter-sync")]) : null, section.Number is { } number ? new XAttribute(W + "start", number) : null));
+                properties.Add(new XElement(W + "pgNumType", format is not ("decimal" or "none") ? Format("fmt", look[Style("num-format")], look[Style("num-letter-sync")], named) : null, section.Number is { } number ? new XAttribute(W + "start", number) : null));
             var columns = Columns(section.Columns ?? look.Child(Style("columns")), page.Width - page.Left - page.Right - section.Room.Left - section.Room.Right);
             // Those of a part of the text all begin where its first line stands, those of a page at its top.
             if (!byOffice && !document.Ours && section.Columns != null)

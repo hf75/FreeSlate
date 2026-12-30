@@ -138,7 +138,7 @@ sealed partial class OdtWriter
         {
             var known = table.GetValueOrDefault(family);
             string? Said(string name) => known?.Child(name).Val();
-            output.Face(family, known == null ? [] :
+            XObject?[] told = known == null ? [] :
             [
                 Said("family") is { } generic ? new XAttribute(Style("font-family-generic"), generic is "roman" or "swiss" or "modern" or "script" or "decorative" ? generic : "system") : null,
                 Said("pitch") is "fixed" or "variable" ? new XAttribute(Style("font-pitch"), Said("pitch")!) : null,
@@ -146,9 +146,25 @@ sealed partial class OdtWriter
                 Said("panose1") is { Length: 20 } panose && panose.All(char.IsAsciiHexDigit) ? new XAttribute(OdfNs.Svg + "panose-1", string.Join(' ', Convert.FromHexString(panose))) : null,
                 Said("altName") is { Length: > 0 } other ? new XAttribute(W + "altName", other) : null, Said("charset") is { } charset ? new XAttribute(W + "charset", charset) : null,
                 .. new[] { "usb0", "csb0" }.Select(n => known.Child("sig").Attr(n) is { } bits ? new XAttribute(W + n, bits) : null),
-            ]);
+            ];
+            // The old Courier of Windows, letters of dots alone, stands in for nothing in Word (see FontTable), in LibreOffice another font would for it.
+            output.Face(family, known == null ? Kind(family) : told, OdfStyles.Families(Said("altName") ?? "").Where(name => !name.Equals("Courier", StringComparison.OrdinalIgnoreCase)));
         }
         return family;
+    }
+
+    /// <summary>
+    /// What a font that the document's table of fonts does not name says of itself: where a computer lacks it, LibreOffice goes by that, and takes a much wider one
+    /// for a font a file says nothing of (measured).
+    /// </summary>
+    IEnumerable<XAttribute> Kind(string family)
+    {
+        if (FontTable.Available(context.Fonts, family, bold: false, italic: false)?.Data is not { } font || !(font.FixedPitch || font.Serif || font.SansSerif))
+            yield break;
+        yield return new XAttribute(Style("font-family-generic"), font.FixedPitch ? "modern" : font.Serif ? "roman" : "swiss");
+        yield return new XAttribute(Style("font-pitch"), font.FixedPitch ? "fixed" : "variable");
+        // Word does not know it from the document, and this engine shall not when it reads the file again.
+        yield return new XAttribute(W + "unlisted", 1);
     }
 
     static IEnumerable<XAttribute> Language(string tag, string side)
@@ -299,6 +315,10 @@ sealed partial class OdtWriter
     bool Automatic => automatic ??= new[] { context.Document.Root, context.Related("styles")?.Root }.Any(r => r?.Descendants(W + "spacing").Any(s => (s.Attr("beforeAutospacing") ?? s.Attr("afterAutospacing")) is not (null or "0" or "off" or "false")) == true);
     bool? automatic;
 
+    /// <summary>Whether any paragraph wants a line between itself and the next one like it. OpenDocument has no word for that: other programs show each such paragraph in a box of its own.</summary>
+    bool Divides => divides ??= new[] { context.Document.Root, context.Related("styles")?.Root }.Any(r => r?.Descendants(W + "between").Any() == true);
+    bool? divides;
+
     /// <summary>All that is to be said of a paragraph of a format.</summary>
     /// <param name="first">Whether it is the first of its text: a distance above it that Word sets by itself is none there.</param>
     OdfSaid Lines(ParagraphFormat format, bool first = false)
@@ -319,7 +339,8 @@ sealed partial class OdtWriter
         if (Automatic)
             said.Say("automatic", new XAttribute(W + "beforeAutospacing", format.BeforeAuto == true ? 1 : 0), new XAttribute(W + "afterAutospacing", format.AfterAuto == true ? 1 : 0));
         var line = format.Line is > 0 and var given ? given : 240;
-        said.Say("height", format.LineRule switch
+        // At least nothing is as high as the letters are.
+        said.Say("height", (format.Line == 0 && format.LineRule == "atLeast" ? "auto" : format.LineRule) switch
         {
             "exact" => new XAttribute(Fo("line-height"), Points(line / 20)),
             "atLeast" => new XAttribute(Style("line-height-at-least"), Points(line / 20)),
@@ -339,10 +360,11 @@ sealed partial class OdtWriter
         var guarded = format.WidowControl != false ? "2" : "0";
         said.Say("widows", new XAttribute(Fo("orphans"), guarded), new XAttribute(Fo("widows"), guarded));
         said.Say("break", new XAttribute(Fo("break-before"), format.PageBreakBefore == true ? "page" : "auto"));
-        var between = borders.Child("between") is { } gap && BorderLine.Read(gap) is { Visible: true };
+        var between = BorderLine.Read(borders.Child("between")) is { Visible: true } divided ? divided : null;
         said.Say("borders", (IEnumerable<XObject?>)[.. Edges(Line, "", padding: s => Line(s)?.Space ?? Whole(s)?.Kept ?? 0),
             new XAttribute(Style("shadow"), cast is { } own ? $"#{own.Color} {Points(own.Across)} {Points(own.Down)}" : Sides.Any(s => Line(s) is { Shadow: true }) ? "#000000 1.5pt 1.5pt" : "none"),
-            new XAttribute(Style("join-border"), between || borders?.Attribute(Wml.Own + "alone") != null ? "false" : "true")]);
+            Divides ? between != null ? Flow.Kept(new() { ["between"] = between }) : new XAttribute(W + "pBdr", "none") : null,
+            new XAttribute(Style("join-border"), between != null || borders?.Attribute(Wml.Own + "alone") != null ? "false" : "true")]);
         said.Say("ground", new XAttribute(Fo("background-color"), format.Shading != null && Shading.Color(format.Shading) is { } shade ? Hex(shade) : "transparent"));
         said.Say("tabs", Stops(format.Tabs));
         said.Say("numbered lines", new XAttribute(Text("number-lines"), format.SuppressLineNumbers == true ? "false" : "true"), new XAttribute(Text("line-number"), format.LineNumber ?? 0));

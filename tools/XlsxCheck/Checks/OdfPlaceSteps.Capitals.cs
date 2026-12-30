@@ -111,7 +111,7 @@ public sealed partial class OdfPlaceSteps
             document.Save(saved);
             var file = System.IO.File.ReadAllText(saved);
             var own = Regex.Matches(file, "<text:p text:style-name=\"([^\"]*)\"")[1].Groups[1].Value;
-            styles = Regex.Match(file, $"<style:style style:name=\"{own}\"[^>]*[^/]>(?:(?!</style:style>).)*?<style:drop-cap ([^>]*)/>", RegexOptions.Singleline) is { Success: true } said ? Regex.Replace(said.Groups[1].Value, "[a-z]+:", "").Trim() : "none";
+            styles = Regex.Match(file, $"<style:style style:name=\"{own}\"[^>]*[^/]>(?:(?!</style:style>).)*?<style:drop-cap ([^>]*)/>", RegexOptions.Singleline) is { Success: true } said ? string.Join(' ', Regex.Matches(said.Groups[1].Value, " ?style:([a-z]+=\"[^\"]*\")").Select(m => m.Groups[1].Value)) : "none";
             using var opened = WordDocument.Open(saved);
             return Laid(opened) == Laid(document) ? "as shown" : "shown " + Laid(document) + " but opened again " + Laid(opened);
         }

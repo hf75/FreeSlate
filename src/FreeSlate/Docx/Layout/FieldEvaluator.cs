@@ -864,13 +864,14 @@ public sealed partial class FieldEvaluator
             // finds no "heading 1" in German Word; tdf149089: nor does "标题 1"; StyleRef-DE, tdf166850: "Überschrift
             // 1" finds it).
             var own = id != null ? context.Styles.Find(id)?.Name : null;
+            var made = StyleSheet.IdOfShown(name);
             if (own != null && Heading(own) is { } ownLevel)
-                own = T($"Heading {ownLevel}", $"Überschrift {ownLevel}");
+                (own, made) = (T($"Heading {ownLevel}", $"Überschrift {ownLevel}"), null);
             // So does Normal, "Standard" in German Word (docx/external/libreoffice/extras-ooxmlexport/
             // Unsupportedtextfields: STYLEREF Normal prints the error).
             if (string.Equals(own, "Normal", StringComparison.OrdinalIgnoreCase))
                 return string.Equals(T("Normal", "Standard"), name, StringComparison.OrdinalIgnoreCase);
-            return string.Equals(id, name, StringComparison.OrdinalIgnoreCase) || string.Equals(own, name, StringComparison.OrdinalIgnoreCase);
+            return string.Equals(id, name, StringComparison.OrdinalIgnoreCase) || string.Equals(own, name, StringComparison.OrdinalIgnoreCase) || made != null && string.Equals(id, made, StringComparison.OrdinalIgnoreCase);
         }
         ParagraphBlock? found = null;
         var last = words.Contains("\\l");
@@ -988,7 +989,8 @@ public sealed partial class FieldEvaluator
     string? CharacterReference(string name, bool last, FieldInline field, PageBox? on)
     {
         var style = context.Styles.Find(name) is { Type: "character" } byId ? byId
-            : context.Styles.IdByName(name, "character") is { } id ? context.Styles.Find(id) : null;
+            : context.Styles.IdByName(name, "character") is { } id ? context.Styles.Find(id)
+            : StyleSheet.IdOfShown(name) is { } made && context.Styles.Find(made) is { Type: "character" } shown ? shown : null;
         if (style == null)
             return null;
         // The groups of runs in the style, in a paragraph's order.

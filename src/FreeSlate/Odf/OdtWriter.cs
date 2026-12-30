@@ -99,19 +99,21 @@ sealed partial class OdtWriter
             "ApplyParagraphMarkFormatToNumbering", "ApplyParagraphMarkFormatToEmptyLineAtEndOfParagraph", "AutoFirstLineIndentDisregardLineSpace", "BackgroundParaOverDrawings", "ClippedPictures", "CollapseEmptyCellPara",
             "ConsiderTextWrapOnObjPos", "ContinuousEndnotes", "DisableOffPagePositioning", "DoNotMirrorRtlDrawObjs", "DropCapPunctuation", "EmptyDbFieldHidesPara", "FootnoteInColumnToPageEnd",
             "FrameAutowidthWithMorePara", "HeaderSpacingBelowLastPara",
-            "IgnoreHiddenCharsForLineCalculation", "IgnoreTabsAndBlanksForLineCalculation", "MathBaselineAlignment", "MinRowHeightInclBorder", "MsWordCompGridMetrics", "MsWordCompTrailingBlanks",
-            "NoClippingWithWrapPolygon", "NoGapAfterNoteNumber", "NoNumberingShowFollowBy", "PaintHellOverHeaderFooter", "PropLineSpacingShrinksFirstLine", "SurroundTextWrapSmall",
+            "IgnoreHiddenCharsForLineCalculation", "IgnoreTabsAndBlanksForLineCalculation", "MathBaselineAlignment", "MsWordCompGridMetrics", "MsWordCompTrailingBlanks",
+            "NoClippingWithWrapPolygon", "NoNumberingShowFollowBy", "PaintHellOverHeaderFooter", "PropLineSpacingShrinksFirstLine", "SurroundTextWrapSmall",
             "TabAtLeftIndentForParagraphsInList", "TabOverSpacing", "TabOverflow", "TableRowKeep",
             "TreatSingleColumnBreakAsPageBreak", "UnbreakableNumberings",
         ];
         string[] no =
         [
             "ApplyTextAttrToEmptyLineAtEndOfParagraph", "ClipAsCharacterAnchoredWriterFlyFrames", "DoNotCaptureDrawObjsOnPage", "DoNotResetParaAttrsForNumFont", "HyphenateURLs", "IgnoreFirstLineIndentInNumbering", "InvertBorderSpacing",
-            "ListLabelAlignmentIgnoresDirection", "OutlineLevelYieldsNumbering", "SmallCapsPercentage66", "StylesNoDefault", "SubtractFlysAnchoredAtFlys", "TabsRelativeToIndent", "UnxForceZeroExtLeading", "UseFormerLineSpacing", "UseFormerObjectPositioning",
+            "ListLabelAlignmentIgnoresDirection", "MinRowHeightInclBorder", "OutlineLevelYieldsNumbering", "SmallCapsPercentage66", "StylesNoDefault", "SubtractFlysAnchoredAtFlys", "TabsRelativeToIndent", "UnxForceZeroExtLeading", "UseFormerLineSpacing", "UseFormerObjectPositioning",
             "UseFormerTextWrapping", "UseOldNumbering", "UseOldPrinterMetrics",
         ];
         var items = new List<(string Name, bool Value)>([.. yes.Select(n => (n, true)), .. no.Select(n => (n, false)), ("AddParaTableSpacing", profile.AddsSpacing), ("DoNotJustifyLinesWithManualBreak", !profile.ExpandsLineBreaks),
             ("EmbedFonts", context.Carried.Count > 0), ("GutterAtTop", context.Settings.Child("gutterAtTop").OnOff() == true),
+            // Without this word a note's text begins at the indent of its lines, as it does in Word where a tab stands behind the sign. It holds for all notes.
+            ("NoGapAfterNoteNumber", hanging.Tabbed <= hanging.Bare),
             // What Word does since its version of 2013, and did before.
             ("JustifyLinesWithShrinking", modern), ("AddFrameOffsets", !modern), ("HiddenParagraphMarkPerLineProperties", !modern), ("MsWordCompMinLineHeightByFly", !modern), ("TabOverMargin", !modern),
             ("AddExternalLeading", !context.Compat("noLeading")), ("AdjustTableLineHeightsToGridHeight", context.Compat("adjustLineHeightInTable")),
@@ -137,7 +139,16 @@ sealed partial class OdtWriter
             if (word.Length > 1 && word.All(c => char.IsAsciiLetterOrDigit(c) || c is '=' or '-' or '.'))
                 said.Add(word);
         }
-        return said.Contains("compatibilityMode=15") && said.All(s => OdfWords.UsualCompatibility.Contains(s)) ? null : string.Join(' ', said);
+        // The settings outside of those that say how lines run too.
+        foreach (var name in OdfWords.OwnSettings)
+        {
+            if (name == "characterSpacingControl" ? context.Settings.Child(name).Val() is { } kind and not "doNotCompress" && kind.All(char.IsAsciiLetter) : context.Settings.Child(name).OnOff() == true)
+                said.Add(name == "characterSpacingControl" ? name + "=" + context.Settings.Child(name).Val() : name);
+        }
+        // Where words are parted it counts too whether a document says how pages end with one: Word's own new ones do.
+        var usual = said.Contains("compatibilityMode=15") && said.All(s => OdfWords.UsualCompatibility.Contains(s))
+            && (said.Contains("useWord2013TrackBottomHyphenation=0") || context.Settings.Child("autoHyphenation").OnOff() != true);
+        return usual ? null : string.Join(' ', said);
     }
 
     // Styles.
@@ -208,6 +219,15 @@ sealed partial class OdtWriter
         defaultLetters.Say("hyphens", Hyphens(styles.DefaultParagraph));
         var lines = defaultLines.Element(Style("paragraph-properties"))!;
         lines.SetAttributeValue(Style("tab-stop-distance"), Points(context.DefaultTabStop));
+        if (context.Settings.Child("consecutiveHyphenLimit").Number("val") is > 0 and < 100 and var most)
+            lines.SetAttributeValue(Fo("hyphenation-ladder-count"), most);
+        if (context.Settings.Child("autoHyphenation").OnOff() == true && (context.Profile.HyphenMoves || context.Profile.HyphenBreaksAnew))
+        {
+            // No page ends with a part of a word: its line goes on to the next one, or that word alone.
+            lines.SetAttributeValue(Fo("hyphenation-keep"), "page");
+            if (context.Profile.HyphenBreaksAnew)
+                lines.SetAttributeValue(OdfNs.Loext + "hyphenation-keep-line", "true");
+        }
         output.Common.Add(new XElement(Style("default-style"), new XAttribute(Style("family"), "paragraph"), lines, defaultLetters.Element(Style("text-properties"))));
         output.Common.Add(new XElement(Style("default-style"), new XAttribute(Style("family"), "table"), new XElement(Style("table-properties"), new XAttribute(OdfNs.Table + "border-model", "collapsing"))));
         output.Common.Add(new XElement(Style("default-style"), new XAttribute(Style("family"), "table-row"), new XElement(Style("table-row-properties"), new XAttribute(Fo("keep-together"), "auto"))));
@@ -304,7 +324,19 @@ sealed partial class OdtWriter
         _ => null,
     };
 
-    XAttribute Hyphens(ParagraphFormat format) => new(Fo("hyphenate"), context.Settings.Child("autoHyphenation").OnOff() == true && format.SuppressAutoHyphens != true ? "true" : "false");
+    /// <summary>Whether the words of a paragraph are parted, and how much room a line has to leave for it: Word fills justified lines whatever they leave.</summary>
+    XObject?[] Hyphens(ParagraphFormat format)
+    {
+        if (context.Settings.Child("autoHyphenation").OnOff() != true || format.SuppressAutoHyphens == true)
+            return [new XAttribute(Fo("hyphenate"), "false")];
+        var fills = format.Justification is "both" or "distribute" && context.Profile.SqueezesJustifiedLines;
+        var zone = fills ? 0 : context.Profile.FixedHyphenationZone ? 18 : context.Settings.Child("hyphenationZone").Twips("val") ?? 18;
+        return
+        [
+            new XAttribute(Fo("hyphenate"), "true"), new XAttribute(OdfNs.Loext + "hyphenation-zone", zone > 0 ? Math.Round(zone * 20).ToString(CultureInfo.InvariantCulture) : "no-limit"),
+            context.Settings.Child("doNotHyphenateCaps").OnOff() == true ? new XAttribute(OdfNs.Loext + "hyphenation-no-caps", "true") : null,
+        ];
+    }
 
     /// <summary>A paragraph's indents in characters and its spacing in lines in points.</summary>
     void OwnUnits(ParagraphFormat format, string? styleId)
@@ -324,7 +356,7 @@ sealed partial class OdtWriter
         var style = styles.All.FirstOrDefault(s => s.Type == "character" && string.Equals(s.Name, "line number", StringComparison.OrdinalIgnoreCase));
         output.Common.Add(new XElement(Text("linenumbering-configuration"), style != null && letters.TryGetValue(style.Id, out var named) ? new XAttribute(Text("style-name"), named.Name) : null, new XAttribute(Text("number-lines"), "true"),
             new XAttribute(Text("increment"), Math.Max(1, (int)(numbered.Number("countBy") ?? 1))), new XAttribute(Text("offset"), Points(numbered.Twips("distance") is > 0 and var distance ? distance : 18)),
-            new XAttribute(Style("num-format"), FormatOf((string?)numbered.Attribute(Wml.Own + "format"))), Synchronous((string?)numbered.Attribute(Wml.Own + "format")),
+            new XAttribute(Style("num-format"), FormatOf((string?)numbered.Attribute(Wml.Own + "format"))), Beside((string?)numbered.Attribute(Wml.Own + "format")),
             new XAttribute(Text("number-position"), (string?)numbered.Attribute(Wml.Own + "place") ?? "left"),
             new XAttribute(Text("count-empty-lines"), (string?)numbered.Attribute(Wml.Own + "empty") == "0" ? "false" : "true"), new XAttribute(Text("count-in-text-boxes"), "false"),
             new XAttribute(Text("restart-on-page"), numbered.Attr("restart") is null or "newPage" ? "true" : "false"),

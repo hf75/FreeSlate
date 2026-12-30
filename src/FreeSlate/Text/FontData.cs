@@ -830,6 +830,9 @@ public sealed class FontData : IDisposable
     /// <summary>Whether the font has serifs by its PANOSE numbers: a Latin text face with a serif style of 2 to 10.</summary>
     public bool Serif => serif.Value;
 
+    /// <summary>Whether the font has no serifs by its PANOSE numbers: a Latin text face with a serif style of 11 to 15.</summary>
+    public bool SansSerif => Table("OS/2") is { Length: >= 42 } os2 && os2[32] == 2 && os2[33] is >= 11 and <= 15;
+
     readonly Lazy<bool> serif;
 
     bool ReadSerif()
