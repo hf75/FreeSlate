@@ -212,7 +212,7 @@ public sealed partial class Worksheet
             static PageText Text(string? text) => PageText.Parse(text ?? "");
             return new PageSetup
             {
-                Orientation = read.Landscape ? PageOrientation.Landscape : PageOrientation.Portrait, PaperSize = read.PaperSize, Scale = read.Scale, Fit = read.FitToPage ? new PageFit(read.FitWidth, read.FitHeight) : null, FitPages = new PageFit(read.FitWidth, read.FitHeight), Quality = new PageQuality(read.HorizontalDpi, read.VerticalDpi),
+                Orientation = read.Landscape ? PageOrientation.Landscape : PageOrientation.Portrait, PaperSize = read.PaperLeftOut ? 1 : read.PaperSize, Scale = read.Scale, Fit = read.FitToPage ? new PageFit(read.FitWidth, read.FitHeight) : null, FitPages = new PageFit(read.FitWidth, read.FitHeight), Quality = new PageQuality(read.HorizontalDpi, read.VerticalDpi),
                 Margins = new PageMargins(read.Left, read.Right, read.Top, read.Bottom, read.Header, read.Footer), CenterHorizontally = read.CenterHorizontally, CenterVertically = read.CenterVertically,
                 GridLines = read.Gridlines, Headings = read.Headings, BlackAndWhite = read.BlackAndWhite, Draft = read.Draft, OverThenDown = read.OverThenDown, FirstPageNumber = read.FirstPageNumber,
                 Notes = (PrintedNotes)Math.Max(0, Array.IndexOf(PageSetup.NoteNames, (string?)setup?.Attribute("cellComments") ?? "none")), Errors = (PrintedErrors)Math.Max(0, Array.IndexOf(PageSetup.ErrorNames, read.Errors)),
@@ -259,7 +259,8 @@ public sealed partial class Worksheet
                 void Set(string name, object? to) => setup.SetAttributeValue(name, to);
                 if (value.PaperSize != had.PaperSize)
                 {
-                    Set("paperSize", value.PaperSize == 0 ? null : value.PaperSize);
+                    // None at all would mean Letter.
+                    Set("paperSize", value.PaperSize);
                     Set("paperWidth", null);
                     Set("paperHeight", null);
                 }

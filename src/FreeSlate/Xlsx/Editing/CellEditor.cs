@@ -226,7 +226,8 @@ static class CellEditor
     /// <summary>
     /// Lines put in take the formats of the line before them, as Excel's Insert gives them by default (from the left or
     /// above), or of the one behind them where that is asked for: the formats of its cells, and of a row its format and
-    /// height, of a column its width and format. Cells that become check boxes this way hold FALSE, as those Excel makes
+    /// height, of a column its width and format. They are in the outline where that line is, but never hidden (measured
+    /// with groups that show and folded ones, with both ways to put lines in). Cells that become check boxes this way hold FALSE, as those Excel makes
     /// by its command (measured, also for the rows and columns of a table).
     /// </summary>
     internal static void Formats(LineEdit edit)
@@ -245,7 +246,7 @@ static class CellEditor
                 if (edit.Whole && source.HasProperties)
                 {
                     var row = cells.EnsureRow(r);
-                    (row.Style, row.Height, row.Descent) = (source.Style, source.Height, source.Descent);
+                    (row.Style, row.Height, row.Descent, row.OutlineLevel) = (source.Style, source.Height, source.Descent, source.OutlineLevel);
                     row.Flags = source.Flags & (RowFlags.CustomFormat | RowFlags.CustomHeight);
                 }
                 for (var i = 0; i < source.Count; i++)

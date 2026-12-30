@@ -14,7 +14,10 @@ sealed class PrintSettings
     /// <summary>The paper's number as Excel numbers paper sizes (9 is A4, 1 is Letter); 0 where the sheet names none.</summary>
     public int PaperSize;
 
-    /// <summary>Whether the sheet says how it prints and names no paper there: Excel leaves out the number of Letter, and takes that for it.</summary>
+    /// <summary>
+    /// Whether the sheet says how it prints and names no paper there: Excel leaves out the number of Letter, and takes that for it, but not where the
+    /// printer's own settings are not to count (usePrinterDefaults; measured, also with chart sheets).
+    /// </summary>
     public bool PaperLeftOut;
 
     /// <summary>The paper's size in millimetres where the sheet gives it as such (paperWidth, paperHeight), else null.</summary>
@@ -171,7 +174,7 @@ sealed class PrintSettings
                     PaperSize = (int)(Number(reader.GetAttribute("paperSize")) ?? 0);
                     if (Length(reader.GetAttribute("paperWidth")) is { } width && Length(reader.GetAttribute("paperHeight")) is { } height)
                         PaperMillimetres = (width, height);
-                    PaperLeftOut = PaperMillimetres == null && reader.HasAttributes && reader.GetAttribute("paperSize") == null;
+                    PaperLeftOut = PaperMillimetres == null && reader.GetAttribute("paperSize") == null && Flag(reader.GetAttribute("usePrinterDefaults"), true);
                     Landscape = reader.GetAttribute("orientation") switch
                     {
                         "landscape" => true,

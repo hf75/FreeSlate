@@ -52,7 +52,7 @@ static partial class SheetMarkup
                 "hyperlinks" when edited => e => Links(e, sheet, edit),
                 "autoFilter" when edited => e => Filter(e, sheet, edit),
                 "sortState" when edited => e => Sort(e, sheet, edit) ? [e] : null,
-                "cols" when edited && line is { Rows: false, Whole: true } => e => Columns(e, line),
+                "cols" when edited && line is { Rows: false, Whole: true } => e => Columns(e, line, sheet.DefaultWidth),
                 "rowBreaks" when edited && line is { Rows: true, Whole: true } => e => Breaks(e, line),
                 "colBreaks" when edited && line is { Rows: false, Whole: true } => e => Breaks(e, line),
                 "ignoredErrors" when edited => e => Checking.IgnoredErrors.After(e, sheet, edit),
@@ -221,13 +221,33 @@ static partial class SheetMarkup
         return changed;
     }
 
+    /// <summary>What a column says of itself alone, which the columns put in beside it do not take from it.</summary>
+    static readonly string[] Alone = ["bestFit", "hidden", "collapsed"];
+
+    /// <summary>
+    /// Columns put in beside a column with what that one has, but what it says of itself alone: beside a hidden one without any width they are as
+    /// wide as the others of the sheet (measured with Excel).
+    /// </summary>
+    static XElement PutIn(XElement col, double usual)
+    {
+        var made = new XElement(col);
+        foreach (var name in Alone)
+            made.SetAttributeValue(name, null);
+        if (double.TryParse((string?)made.Attribute("width"), NumberStyles.Float, CultureInfo.InvariantCulture, out var width) && width <= 0)
+        {
+            made.SetAttributeValue("width", usual.ToString("R", CultureInfo.InvariantCulture));
+            made.SetAttributeValue("customWidth", null);
+        }
+        return made;
+    }
+
     /// <summary>
     /// Columns put in take what the column before them is given but the width fitted to their contents (measured: put
     /// in at C, beside a B 15 wide, the new column is 15 wide; beside an A fitted to its contents, B is as wide without
     /// bestFit); columns taken out take their widths with them, and the others move, but a run that reaches the last
     /// column of the sheet still reaches it (measured: EP:XFD is EO:XFD once A is gone).
     /// </summary>
-    static List<XElement>? Columns(XElement element, LineEdit edit)
+    static List<XElement>? Columns(XElement element, LineEdit edit, double usual)
     {
         var changed = false;
         foreach (var col in Children(element, "col").ToList())
@@ -239,7 +259,7 @@ static partial class SheetMarkup
             int newFirst, newLast;
             if (edit is { Insert: true, Plain: true })
             {
-                changed |= ColumnsApart(col, edit, first, last);
+                changed |= ColumnsApart(col, edit, first, last, usual);
                 continue;
             }
             if (edit.Insert)
@@ -247,11 +267,10 @@ static partial class SheetMarkup
                 newFirst = first >= edit.At ? first + edit.Count : first;
                 // A run that reaches the column before the new ones gives them what it has.
                 newLast = last >= edit.At - 1 ? last + edit.Count : last;
-                if (first < edit.At && newLast >= edit.At && (string?)col.Attribute("bestFit") is "1" or "true")
+                if (first < edit.At && newLast >= edit.At && (Alone.Any(name => (string?)col.Attribute(name) is "1" or "true") || SheetSections.Number(col, "width") <= 0))
                 {
-                    // Split where the new columns are: they are not fitted to contents they do not have.
-                    var made = new XElement(col);
-                    made.SetAttributeValue("bestFit", null);
+                    // Split where the new columns are: they are not fitted to contents they do not have, nor hidden, nor do they stand for a folded group.
+                    var made = PutIn(col, usual);
                     made.SetAttributeValue("min", edit.At + 1);
                     made.SetAttributeValue("max", Math.Min(edit.At + edit.Count, Grid.Columns));
                     col.AddAfterSelf(made);
@@ -301,7 +320,7 @@ static partial class SheetMarkup
 
     /// <summary>Columns put in take nothing from the one before them: a run of columns goes on behind them; where they take after the one behind, they have what that has.</summary>
     /// <returns>Whether the run is another now.</returns>
-    static bool ColumnsApart(XElement col, LineEdit edit, int first, int last)
+    static bool ColumnsApart(XElement col, LineEdit edit, int first, int last, double usual)
     {
         if (last < edit.At)
             return false;
@@ -314,9 +333,7 @@ static partial class SheetMarkup
         var after = col;
         foreach (var run in runs.Where(r => r.First < Grid.Columns))
         {
-            var made = new XElement(col);
-            if (run.Made)
-                made.SetAttributeValue("bestFit", null);
+            var made = run.Made ? PutIn(col, usual) : new XElement(col);
             made.SetAttributeValue("min", run.First + 1);
             made.SetAttributeValue("max", Math.Min(run.Last, Grid.Columns - 1) + 1);
             after.AddAfterSelf(made);

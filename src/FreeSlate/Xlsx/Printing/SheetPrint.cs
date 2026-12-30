@@ -79,7 +79,7 @@ sealed partial class SheetPrint : SheetDevice
             (Settings.TitleRows, Settings.TitleColumns) = (Pivots.TitleRows, Pivots.TitleColumns);
         Metrics = new PrintMetrics(sheet.Workbook);
         FromRight = View.RightToLeft;
-        PaperNumber = Settings.PaperSize > 0 ? Settings.PaperSize : 9;
+        PaperNumber = Settings.PaperSize > 0 ? Settings.PaperSize : Settings.PaperLeftOut ? 1 : 9;
         var (width, height) = Settings.PaperMillimetres ?? Paper.Size(PaperNumber);
         var (w, h) = (Paper.Pixels(width), Paper.Pixels(height));
         if (Settings.Landscape)

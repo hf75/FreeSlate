@@ -24,6 +24,7 @@ sealed partial class CommandSteps : SmallSteps
         ApplyNames();
         Justify();
         MergedCells();
+        Groups();
     }
 
     /// <summary>A sheet of texts and numbers, row by row; a formula begins with =.</summary>
@@ -381,6 +382,37 @@ sealed partial class CommandSteps : SmallSteps
         sheet.SetValue(1, 0, "and");
         sheet.Protect();
         Refused<InvalidOperationException>("on a protected sheet", () => sheet.Justify("A1:B5", below: true));
+    }
+
+    /// <summary>Rows and columns put in beside groups and between hidden lines are in the outline where the line is they take their formats from, and never hidden (measured with Excel).</summary>
+    void Groups()
+    {
+        const string within = "1h 1h 1 1h 1h 1h";
+        foreach (var rows in new[] { true, false })
+        {
+            foreach (var (at, format, wanted) in new[] { (3, InsertFormat.Before, "0 1h 1h 1h 1h 1h"), (5, InsertFormat.Before, within), (8, InsertFormat.Before, "1h 1h 1h 1h 1h 1"), (3, InsertFormat.After, "1 1h 1h 1h 1h 1h"),
+                (5, InsertFormat.After, within), (8, InsertFormat.After, "1h 1h 1h 1h 1h 0") })
+            {
+                using var book = Workbook.Create("Data");
+                var sheet = book.Sheets[0];
+                for (var i = 0; i < 12; i++)
+                    sheet.SetValue(rows ? i : 0, rows ? 0 : i, i);
+                if (rows)
+                {
+                    sheet.GroupRows(3, 7);
+                    sheet.HideRows(3, 7);
+                    sheet.InsertRows(at, 1, format);
+                }
+                else
+                {
+                    sheet.GroupColumns(3, 7);
+                    sheet.HideColumns(3, 7);
+                    sheet.InsertColumns(at, 1, format);
+                }
+                Is($"{(rows ? "a row" : "a column")} put in at {at} with the formats of the line {(format == InsertFormat.After ? "behind" : "before")}", wanted,
+                    string.Join(' ', Enumerable.Range(3, 6).Select(i => (rows ? sheet.RowOutlineLevel(i) : sheet.ColumnOutlineLevel(i)) + ((rows ? sheet.IsRowHidden(i) : sheet.IsColumnHidden(i)) ? "h" : ""))));
+            }
+        }
     }
 
     /// <summary>Which merged cells a cell is one of, found by the sheet's lookup as by going through all of them.</summary>
