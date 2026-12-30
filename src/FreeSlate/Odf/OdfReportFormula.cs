@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text;
 using FreeSlate.Xlsx;
 
@@ -123,8 +124,6 @@ sealed partial class OdfReportFormula
 
         Node Joined(int level, int depth)
         {
-            if (depth > Deepest)
-                throw Refused();
             if (level == Signs.Length)
                 return One(depth);
             var left = Joined(level + 1, depth);
@@ -141,6 +140,8 @@ sealed partial class OdfReportFormula
 
         Node One(int depth)
         {
+            if (depth > Deepest || !RuntimeHelpers.TryEnsureSufficientExecutionStack())
+                throw Refused();
             if (Take("-"))
                 return new Signed(true, One(depth + 1));
             if (Take("+"))
@@ -148,7 +149,7 @@ sealed partial class OdfReportFormula
             var node = Bare(depth);
             while (Take("%"))
                 node = new Percent(node);
-            return depth > Deepest ? throw Refused() : node;
+            return node;
         }
 
         Node Bare(int depth)
@@ -248,6 +249,9 @@ sealed partial class OdfReportFormula
     {
         public object? Value(Node node)
         {
+            // Formulas come from files: one that uses up the stack would end the program.
+            if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
+                return Bad;
             switch (node)
             {
                 case Constant constant:

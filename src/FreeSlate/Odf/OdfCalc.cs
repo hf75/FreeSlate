@@ -33,7 +33,7 @@ static partial class OdfCalc
 
     sealed class Reader(string text, Func<string, string?> named)
     {
-        int at;
+        int at, parts;
         bool wrong;
 
         void Blank()
@@ -116,6 +116,8 @@ static partial class OdfCalc
 
         Term Power()
         {
+            if (!GoesOn(++parts))
+                return Fail();
             if (Sign(("-", "-")) != null)
                 return new Negated(Power());
             var left = Single();
@@ -125,7 +127,7 @@ static partial class OdfCalc
         Term Single()
         {
             Blank();
-            if (at >= text.Length)
+            if (at >= text.Length || !GoesOn(++parts))
                 return Fail();
             if (CellAt(text, at) is { } cells)
             {
@@ -184,8 +186,11 @@ static partial class OdfCalc
     [GeneratedRegex(@"<(?:([^<>]+)\.)?([A-Za-z]{1,2}[0-9]{1,5})(?::(?:[^<>:]+\.)?([A-Za-z]{1,2}[0-9]{1,5}))?>")]
     private static partial Regex Cell();
 
+    [GeneratedRegex(@"\G<(?:([^<>]+)\.)?([A-Za-z]{1,2}[0-9]{1,5})(?::(?:[^<>:]+\.)?([A-Za-z]{1,2}[0-9]{1,5}))?>")]
+    private static partial Regex Here();
+
     /// <summary>The cells named at a place of a formula, if it names any there.</summary>
-    static Match? CellAt(string text, int at) => Cell().Match(text, at) is { Success: true } found && found.Index == at ? found : null;
+    static Match? CellAt(string text, int at) => Here().Match(text, at) is { Success: true } found ? found : null;
 
     [GeneratedRegex(@"\G[0-9]+(?:[.,][0-9]+)?")]
     private static partial Regex Figure();

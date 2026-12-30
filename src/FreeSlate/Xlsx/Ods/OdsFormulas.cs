@@ -116,6 +116,9 @@ static class OdsFormulas
                         break;
                     case '(':
                         at++;
+                        // More of them make a formula longer than Excel keeps one.
+                        if (groups.Count > MaxLength / 2)
+                            throw new FormatException("The formula's parentheses lie too deep within each other.");
                         groups.Add((new StringBuilder(), false, false, false));
                         break;
                     case ')':

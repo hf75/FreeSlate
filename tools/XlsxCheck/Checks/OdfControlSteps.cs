@@ -166,6 +166,9 @@ public sealed class OdfControlSteps : SmallSteps
             + "<xforms:bind id=\"list\" nodeset=\"/data/list\"><xforms:bind id=\"items\" nodeset=\"item\"/><xforms:bind id=\"second\" nodeset=\"item[2]\"/></xforms:bind><xforms:bind id=\"sum\" nodeset=\"/data/sum\" calculate=\"concat(../name/@first, ' ', count(../list/item) * 2)\"/></xforms:model>";
         string Bound(string control) => Shown(control, data: model);
         Is("a bound field", "Lovelace", Bound("<form:text xforms:bind=\"name\" form:current-value=\"old\"/>"));
+        // What a binding calculates comes from the file: whatever it holds, it does not end the program.
+        foreach (var (what, path) in new[] { ("a long sum", "1" + string.Concat(Enumerable.Repeat(" + 1", 60_000))), ("many brackets", new string('(', 60_000) + "1" + new string(')', 60_000)), ("many steps", "/data" + string.Concat(Enumerable.Repeat("/..", 60_000))) })
+            Is("a binding with " + what, "", Shown("<form:text xforms:bind=\"sum\"/>", data: model.Replace("concat(../name/@first, ' ', count(../list/item) * 2)", path)));
         Is("a field bound to an attribute", "Ada", Bound("<form:text xforms:bind=\"first\"/>"));
         Is("a bound day", "10.12.1815", Bound("<form:date xforms:bind=\"born\"/>"));
         Is("a binding within another", "two", Bound("<form:text xforms:bind=\"second\"/>"));

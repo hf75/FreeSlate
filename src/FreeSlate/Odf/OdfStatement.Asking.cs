@@ -224,6 +224,7 @@ sealed partial class OdfStatement
         {
             if (question.Known is { } answer)
                 return answer;
+            Room();
             if (++asking.Depth > 60)
                 throw new FormatException("The statement asks statements that ask it.");
             var (before, known) = (lowest, asking.Before.Count);
@@ -249,10 +250,21 @@ sealed partial class OdfStatement
             }
         }
 
+        /// <summary>The rows of statements put together. Of many the first two lie innermost: they come first, one pair after the other.</summary>
         DatabaseRows Together(Question question, Scope? outer)
         {
-            var (kind, all, first, second) = question.Both!.Value;
-            var (left, right) = (Answer(first, outer), Answer(second, outer));
+            var pairs = new Stack<Question>([question]);
+            while (pairs.Peek().Both!.Value.Left is { Both: not null, Before.Count: 0, Known: null } inner)
+                pairs.Push(inner);
+            var rows = Answer(pairs.Peek().Both!.Value.Left, outer);
+            while (pairs.TryPop(out var pair))
+                rows = Together(pair, rows, Answer(pair.Both!.Value.Right, outer), outer);
+            return rows;
+        }
+
+        DatabaseRows Together(Question question, DatabaseRows left, DatabaseRows right, Scope? outer)
+        {
+            var (kind, all, _, _) = question.Both!.Value;
             if (left.Columns.Count != right.Columns.Count)
                 throw new FormatException("The statements put together have not as many columns.");
             var columns = left.Columns.Select((c, i) => c with { Type = Wider(c.Type, right.Columns[i].Type), Digits = Math.Max(c.Digits, right.Columns[i].Digits) }).ToList();
@@ -393,10 +405,11 @@ sealed partial class OdfStatement
                     Case or Call { Name: "IIF" or "NULLIF" } => "CASE", Call { Name: "CHARACTER_LENGTH" } => "CHAR_LENGTH", Call call => call.Name, _ => "",
                 };
             }
-            string? Written(Node of) => of switch
+            // A name is made of what is worked out only as far as a person could have written it.
+            string? Written(Node of, int level = 0) => level > MaxDepth ? null : of switch
             {
                 Named name when Found(name, scope) is var (depth, index, column) && depth == 0 => (scope.Head.Columns[index].Table is { } table ? NameText(table) + "." : "") + NameText(column.Name),
-                Constant constant => ValueText(constant.Value), Pair { Sign: "+" or "-" or "*" or "/" } pair when Written(pair.Left) is { } left && Written(pair.Right) is { } right => $"({left}{pair.Sign}{right})", _ => null,
+                Constant constant => ValueText(constant.Value), Pair { Sign: "+" or "-" or "*" or "/" } pair when Written(pair.Left, level + 1) is { } left && Written(pair.Right, level + 1) is { } right => $"({left}{pair.Sign}{right})", _ => null,
             };
             return node is Call { IsAggregate: true } asked ? $" {asked.Name}({(asked.Arguments.Count == 0 ? "*" : Written(asked.Arguments[0]) ?? "")})" : "";
         }
@@ -411,6 +424,7 @@ sealed partial class OdfStatement
 
         (Head Head, List<object?[]> Rows) Sourced(Source source, Scope? outer)
         {
+            Room();
             var head = new Head();
             switch (source)
             {
@@ -538,12 +552,16 @@ sealed partial class OdfStatement
         }
 
         /// <summary>A condition whose columns were already found in one of two tables, for the rows of both.</summary>
-        static Node Settled(Node on, Head left, Head right) => on switch
+        static Node Settled(Node on, Head left, Head right)
         {
-            Pair { Sign: "AND" } both => new Pair("AND", Settled(both.Left, left, right), Settled(both.Right, left, right)),
-            Pair { Sign: "=", Left: Named one, Right: Named other } when ReferenceEquals(one.Head, left) && ReferenceEquals(other.Head, right) => new Pair("=", new Placing(one.Index), new Placing(left.Columns.Count + other.Index)),
-            _ => on,
-        };
+            Room();
+            return on switch
+            {
+                Pair { Sign: "AND" } both => new Pair("AND", Settled(both.Left, left, right), Settled(both.Right, left, right)),
+                Pair { Sign: "=", Left: Named one, Right: Named other } when ReferenceEquals(one.Head, left) && ReferenceEquals(other.Head, right) => new Pair("=", new Placing(one.Index), new Placing(left.Columns.Count + other.Index)),
+                _ => on,
+            };
+        }
 
         /// <summary>What a column's values may be found by: numbers, texts, days ...; null where values of one type may be alike without looking so.</summary>
         static string? Hashed(DatabaseColumn column) => column.Type switch
@@ -575,12 +593,16 @@ sealed partial class OdfStatement
             return Fire ? Ordered(order, o => o.Keys, [.. nodes.Select(n => new Order(n, false, null))]).ConvertAll(o => o.Rows) : order.ConvertAll(o => o.Rows);
         }
 
-        static bool Aggregates(Node? node) => node switch
+        static bool Aggregates(Node? node)
         {
-            Call call => call.IsAggregate || call.Arguments.Exists(Aggregates), Pair pair => Aggregates(pair.Left) || Aggregates(pair.Right), Signed signed => Aggregates(signed.Of), Cast cast => Aggregates(cast.Of),
-            Case cased => Aggregates(cased.Of) || Aggregates(cased.Else) || cased.Parts.Exists(p => Aggregates(p.When) || Aggregates(p.Then)), Being being => Aggregates(being.Of) || Aggregates(being.Other),
-            Between between => Aggregates(between.Of) || Aggregates(between.From) || Aggregates(between.To), Among among => Aggregates(among.Of), Like like => Aggregates(like.Of), _ => false,
-        };
+            Room();
+            return node switch
+            {
+                Call call => call.IsAggregate || call.Arguments.Exists(Aggregates), Pair pair => Aggregates(pair.Left) || Aggregates(pair.Right), Signed signed => Aggregates(signed.Of), Cast cast => Aggregates(cast.Of),
+                Case cased => Aggregates(cased.Of) || Aggregates(cased.Else) || cased.Parts.Exists(p => Aggregates(p.When) || Aggregates(p.Then)), Being being => Aggregates(being.Of) || Aggregates(being.Other),
+                Between between => Aggregates(between.Of) || Aggregates(between.From) || Aggregates(between.To), Among among => Aggregates(among.Of), Like like => Aggregates(like.Of), _ => false,
+            };
+        }
 
         /// <summary>The rows once each, in their order: that is how both databases find those that are alike.</summary>
         List<object?[]> Alone(List<object?[]> rows, List<DatabaseColumn> columns)

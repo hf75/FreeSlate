@@ -179,6 +179,18 @@ public sealed partial class OdfTextSteps : SmallSteps
             var result = FieldFormula.Result(" =" + formula + " ", CultureInfo.CurrentCulture, "en-US", new Grid());
             Is("Word: " + formula, parts[1].Trim(), (result ?? "!").Trim());
         }
+        // Formulas come from files: whatever they hold, none ends the program.
+        static string Nested(int count, string before, string within, string after) => string.Concat(Enumerable.Repeat(before, count)) + within + string.Concat(Enumerable.Repeat(after, count));
+        Is("Word: a sum of many parts", "301", FieldFormula.Result("=1" + Nested(300, "+1", "", ""), CultureInfo.CurrentCulture, null, new Grid()));
+        Is("Word: many brackets", "(1)", FieldFormula.Result("=" + Nested(100, "(", "1", ")"), CultureInfo.CurrentCulture, null, new Grid()));
+        foreach (var (what, formula) in new[] { ("parts", "1" + Nested(60_000, "+1", "", "")), ("brackets", Nested(60_000, "(", "1", ")")), ("signs", Nested(60_000, "-", "1", "")), ("powers", "1" + Nested(60_000, "^1", "", "")), ("functions", Nested(60_000, "ABS(", "1", ")")) })
+        {
+            Is("Word: very many " + what, "!", FieldFormula.Result("=" + formula, CultureInfo.CurrentCulture, null, new Grid()) ?? "!");
+            // In a text of OpenDocument what the file shows stays.
+            var document = WordDocument.Open(File(P($"<text:expression text:formula=\"ooow:{formula.Replace("ABS(", "abs(")}\" office:value-type=\"float\" office:value=\"7\">7</text:expression>")));
+            document.RefreshFormulas();
+            Is("ODF: very many " + what, "7", document.Text(document.Beginning!.Value));
+        }
     }
 
     /// <summary>What Word counts of the cells round a formula.</summary>

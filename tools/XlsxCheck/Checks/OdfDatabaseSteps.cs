@@ -268,6 +268,50 @@ public sealed partial class OdfDatabaseSteps : SmallSteps
         // A statement that puts everything together with everything ends some day, and says so.
         Refused<FormatException>("a statement without an end", () => data.Read("SELECT COUNT(*) FROM " + string.Join(", ", Enumerable.Range(0, 12).Select(i => $"\"People\" \"P{i}\""))));
         Refused<FormatException>("a statement deep within itself", () => data.Read("SELECT " + new string('(', 100_000) + "1" + new string(')', 100_000) + " FROM \"People\""));
+        Long(data);
+    }
+
+    /// <summary>Statements of thousands of parts, as programs write them, and such as only somebody writes who means harm: each is answered or refused, none ends the program.</summary>
+    void Long(Database data)
+    {
+        static string Many(int count, string between, Func<int, string> part) => string.Join(between, Enumerable.Range(1, count).Select(part));
+        static string Nested(int count, string before, string within, string after) => string.Concat(Enumerable.Repeat(before, count)) + within + string.Concat(Enumerable.Repeat(after, count));
+        string One(string statement)
+        {
+            try
+            {
+                return $"{data.Read(statement).Rows[0][0]}";
+            }
+            catch (FormatException)
+            {
+                return "!";
+            }
+        }
+        Is("many conditions of which one holds", "8", One("SELECT COUNT(*) FROM \"People\" WHERE " + Many(20_000, " OR ", i => $"\"ID\" = {i}")));
+        Is("many conditions that all hold", "7", One("SELECT COUNT(*) FROM \"People\" WHERE " + Many(20_000, " AND ", i => $"\"ID\" <> {(i == 77 ? 3 : i + 10)}")));
+        Is("conditions of both kinds in their order", "2", One("SELECT COUNT(*) FROM \"People\" WHERE " + Many(3_000, " OR ", i => $"\"ID\" = {i} AND \"Town\" = 'Ulm' AND \"ID\" < 100")));
+        Is("many tables joined by the same", "6", One("SELECT COUNT(*) FROM \"Orders\" \"O0\"" + string.Concat(Enumerable.Range(1, 40).Select(i => $" LEFT JOIN \"People\" \"P{i}\" ON \"O0\".\"Who\" = \"P{i}\".\"ID\"")) + " WHERE \"O0\".\"Who\" IS NOT NULL"));
+        Is("many statements put together", "2000", One("SELECT COUNT(*) FROM (" + Many(2_000, " UNION ALL ", i => $"SELECT {i} AS \"N\" FROM \"People\" WHERE \"ID\" = 1") + ") \"X\""));
+        Is("each once, and one taken away in the end", "4", One("SELECT COUNT(*) FROM (" + Many(500, " UNION ", i => $"SELECT {i % 5} AS \"N\" FROM \"People\"") + " EXCEPT SELECT 3 FROM \"People\") \"X\""));
+        // In brackets a statement or joins may stand; which it is shows only far behind where brackets lie within brackets.
+        Is("a statement in many brackets", "8", One("SELECT COUNT(*) FROM " + Nested(20, "(", "SELECT * FROM \"People\"", ")") + " \"X\""));
+        Is("joins in many brackets", "5", One("SELECT COUNT(*) FROM " + Nested(20, "(", "\"Orders\" INNER JOIN \"People\" ON \"Orders\".\"Who\" = \"People\".\"ID\" OR 1 = 0", ")") + " WHERE \"Orders\".\"ID\" <> 13"));
+        Is("a statement in brackets put together with another", "16", One("SELECT COUNT(*) FROM ((SELECT \"ID\" FROM \"People\") UNION ALL (SELECT \"ID\" FROM \"People\")) \"X\""));
+        Is("a statement in brackets joined with a table", "8", One("SELECT COUNT(*) FROM ((SELECT \"ID\" FROM \"People\") \"A\" INNER JOIN \"People\" \"B\" ON \"A\".\"ID\" = \"B\".\"ID\")"));
+        Is("statements within statements", "8", One(Nested(20, "SELECT * FROM (", "SELECT COUNT(*) FROM \"People\"", ") \"X\"")));
+        foreach (var (what, statement) in new[]
+        {
+            ("nonsense in brackets", "SELECT * FROM " + Nested(60, "((", "SELECT nonsense", "))")), ("brackets that are not closed", "SELECT * FROM " + new string('(', 50_000)),
+            ("a sum of very many parts", "SELECT " + Many(60_000, " + ", _ => "1") + " FROM \"People\""), ("a text of very many parts", "SELECT " + Many(60_000, " || ", _ => "'a'") + " FROM \"People\""),
+            ("statements within statements without end", Nested(5_000, "SELECT * FROM (", "SELECT 1 FROM \"People\"", ") \"X\"")),
+            ("cases within cases", "SELECT " + Nested(50_000, "CASE WHEN 1 = 1 THEN ", "1", " END") + " FROM \"People\""),
+        })
+            Is(what, "!", One(statement));
+        // The formulas of reports.
+        object? Worked(string formula) => OdfReportFormula.Parse("rpt:" + formula)?.Value(new OdfReportState { Field = _ => 1m, Culture = Culture.Get("en-US") });
+        Is("a report's sum of many parts", "1500", $"{Worked(Many(1_500, "+", _ => "[A]"))}");
+        foreach (var (what, formula) in new[] { ("very many parts", Many(60_000, "+", _ => "1")), ("brackets", Nested(60_000, "(", "1", ")")), ("signs", Nested(60_000, "-", "1", "")), ("percent signs", Nested(60_000, "", "1", "%")), ("functions", Nested(60_000, "ABS(", "1", ")")) })
+            Is("a report's formula of " + what, "", $"{Worked(formula)}");
     }
 
     // ---------------------------------------------------------------- how tables are shown

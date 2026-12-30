@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -95,6 +96,15 @@ static partial class FieldFormula
     /// <summary>What the numbers in a text add up to; null where it has none.</summary>
     public static Amount? Sum(string text, CultureInfo culture) => new Reader(text, culture, true).Numbers();
 
+    /// <summary>The most parts a formula may have.</summary>
+    const int MostParts = 2000;
+
+    /// <summary>
+    /// Whether a formula may go on behind so many parts. One after the other or in brackets, they lie as deep within each other; formulas come from files, and one that uses up the
+    /// stack would end the program.
+    /// </summary>
+    public static bool GoesOn(int parts) => parts <= MostParts && RuntimeHelpers.TryEnsureSufficientExecutionStack();
+
     /// <summary>Whether a text is one number and nothing else, as ABOVE and the like go on for.</summary>
     static bool Alone(string text, CultureInfo culture)
     {
@@ -120,7 +130,7 @@ static partial class FieldFormula
 
     sealed class Reader(string text, CultureInfo culture, bool plain)
     {
-        int at;
+        int at, parts;
 
         public bool Wrong { get; private set; }
 
@@ -179,6 +189,7 @@ static partial class FieldFormula
                     at++;
                     continue;
                 }
+                parts = 0;
                 var term = Added();
                 if (Wrong || Now is ')' or '-' or '+' or '*' or '/' or '^' or '%' || char.ToLowerInvariant(Now) == 'e' && Digit(at + 1) || Value(term, culture, null) is not { } value)
                     return default(Amount);
@@ -264,6 +275,8 @@ static partial class FieldFormula
 
         Term Signed()
         {
+            if (!GoesOn(++parts))
+                return Fail();
             Blank();
             if (Now != '-')
                 return Single();
@@ -420,6 +433,8 @@ static partial class FieldFormula
     /// <param name="place">Where it stands; null for figures alone.</param>
     public static Amount? Value(Term term, CultureInfo culture, IPlace? place)
     {
+        if (!GoesOn(0))
+            return null;
         Amount? Of(Term t) => Value(t, culture, place);
         static Amount Truth(bool holds) => new(holds ? 1 : 0);
         switch (term)

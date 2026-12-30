@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text;
 using FreeSlate.Xlsx.Databases;
 
@@ -12,6 +13,15 @@ sealed partial class OdfStatement
 {
     /// <summary>The most parts a statement may lie within each other: none written by a person comes near.</summary>
     const int MaxDepth = 200;
+
+    static FormatException TooDeep() => new("The statement's parts lie too deep within each other.");
+
+    /// <summary>Sees to it that there is room to go on: statements come from files, and one that uses up the stack would end the program.</summary>
+    static void Room()
+    {
+        if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
+            throw TooDeep();
+    }
 
     // ---------------------------------------------------------------- what a statement is made of
 
@@ -341,10 +351,49 @@ sealed partial class OdfStatement
                 throw Refused();
         }
 
-        void Deeper(int depth)
+        static void Deeper(int depth)
         {
             if (depth > MaxDepth)
-                throw new FormatException("The statement's parts lie too deep within each other.");
+                throw TooDeep();
+            Room();
+        }
+
+        /// <summary>For each bracket that opens the place of the one that closes it; -1 for one that none does.</summary>
+        int[] Closing()
+        {
+            var (result, open) = (new int[pieces.Count], new Stack<int>());
+            for (var i = 0; i < pieces.Count; i++)
+            {
+                result[i] = -1;
+                if (pieces[i].Kind != PieceKind.Sign)
+                    continue;
+                if (pieces[i].Text == "(")
+                    open.Push(i);
+                else if (pieces[i].Text == ")" && open.TryPop(out var place))
+                    result[place] = i;
+            }
+            return result;
+        }
+
+        int[]? closing;
+
+        /// <summary>Whether a bracket holds a statement, not joins. Where another one comes first in it, that shows behind this one: ((SELECT ...) UNION ...), ((SELECT ...) AS "a" JOIN ...).</summary>
+        bool Asks(int open)
+        {
+            closing ??= Closing();
+            while (true)
+            {
+                var first = pieces[open + 1];
+                if (first is { Kind: PieceKind.Word, Text: "SELECT" or "WITH" })
+                    return true;
+                if (first is not { Kind: PieceKind.Sign, Text: "(" } || closing[open + 1] < 0)
+                    return false;
+                if (pieces[closing[open + 1] + 1] is { Kind: PieceKind.Word, Text: "UNION" or "EXCEPT" or "MINUS" or "INTERSECT" or "ORDER" or "LIMIT" or "OFFSET" or "FETCH" or "ROWS" or "FOR" })
+                    return true;
+                if (pieces[closing[open + 1] + 1] is not { Kind: PieceKind.Sign, Text: ")" })
+                    return false;
+                open++;
+            }
         }
 
         public Question Question(int depth)
@@ -595,27 +644,8 @@ sealed partial class OdfStatement
             }
             if (TakeSign("("))
             {
-                if (Is("SELECT") || Is("WITH") || IsSign("("))
-                {
-                    var before = at;
-                    try
-                    {
-                        result = new AskedSource(Question(depth + 1));
-                        NeedSign(")");
-                    }
-                    catch (FormatException) when (pieces[before] is { Kind: PieceKind.Sign })
-                    {
-                        // Joins within brackets, not a statement.
-                        at = before;
-                        result = Sources(depth + 1);
-                        NeedSign(")");
-                    }
-                }
-                else
-                {
-                    result = Sources(depth + 1);
-                    NeedSign(")");
-                }
+                result = Asks(at - 1) ? new AskedSource(Question(depth + 1)) : Sources(depth + 1);
+                NeedSign(")");
             }
             else
             {
@@ -644,19 +674,23 @@ sealed partial class OdfStatement
         public Node Expression(int depth)
         {
             Deeper(depth);
-            var left = Both(depth);
+            var parts = new List<Node> { Both(depth) };
             while (Take("OR"))
-                left = new Pair("OR", left, Both(depth));
-            return left;
+                parts.Add(Both(depth));
+            return Halved("OR", parts, 0, parts.Count);
         }
 
         Node Both(int depth)
         {
-            var left = Not(depth);
+            var parts = new List<Node> { Not(depth) };
             while (Take("AND"))
-                left = new Pair("AND", left, Not(depth));
-            return left;
+                parts.Add(Not(depth));
+            return Halved("AND", parts, 0, parts.Count);
         }
+
+        /// <summary>Conditions put together half by half: programs write thousands of them, which one after the other would lie as deep within each other.</summary>
+        static Node Halved(string sign, List<Node> parts, int from, int to) =>
+            to - from == 1 ? parts[from] : new Pair(sign, Halved(sign, parts, from, (from + to) / 2), Halved(sign, parts, (from + to) / 2, to));
 
         Node Not(int depth)
         {

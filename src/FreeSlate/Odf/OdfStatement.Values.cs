@@ -102,6 +102,7 @@ sealed partial class OdfStatement
         (DatabaseType Type, int Digits, int Length, string Kind) Described(Node? node, Scope scope)
         {
             static (DatabaseType, int, int, string) Plain(DatabaseType type, int digits = 0) => (type, digits, 0, "");
+            Room();
             switch (node)
             {
                 case Constant constant:
@@ -212,6 +213,7 @@ sealed partial class OdfStatement
 
         public object? Value(Node node, Scope scope)
         {
+            Room();
             switch (node)
             {
                 case Constant constant:
