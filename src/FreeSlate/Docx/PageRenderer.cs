@@ -1003,6 +1003,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 {
                     if (piece.Leader != null)
                         AddItem(items, LeaderText(piece, placed.Left + piece.X, x - placed.Left - piece.X, baseline - piece.Style.Raise - piece.Shift));
+                    Strikes(piece, x, baseline - piece.Style.Raise - piece.Shift, contentEnd, items);
                     continue;
                 }
                 // A note separator: its font's strikeout stroke, 144 pt long, on whole device dots as strikethrough
@@ -1682,12 +1683,12 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
     /// (measured with docx/local/ulsizes: Arial, Times New Roman, Calibri and Courier New from 8 to 72 pt, and
     /// docx/local/ulmixed: superscripts and raised text): a line from the font's strikeout position down, as thick as
     /// its strikeout size, both on whole device dots; double strikethrough is that line moved up and down by its
-    /// thickness. Spaces at the end of the line are not struck through.
+    /// thickness. Tabs are struck through too, spaces at the end of the line are not.
     /// </summary>
     static void Strikes(Piece piece, double x, double baseline, double contentEnd, List<SceneItem> items)
     {
         var style = piece.Style;
-        if (!style.Strike && !style.DoubleStrike || piece.IsTab)
+        if (!style.Strike && !style.DoubleStrike || piece.IsTab && piece.Start < 0)
             return;
         var width = Math.Min(piece.Width, contentEnd - x);
         if (width <= 0)
@@ -2090,7 +2091,8 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
 
     /// <summary>
     /// East Asian emphasis marks over (or under) every character but spaces (w:em, catalog: run.eastAsian), measured
-    /// with docx/local/ruby at 12 pt: a dot (U+FF0E) or comma (U+3001) in the run's font starting 0.17 em before the
+    /// with docx/local/ruby at 12 pt: a dot (U+FF0E) or comma (U+3001) in the run's font, or the one Word falls back to
+    /// where that has none (MS Mincho beside Calibri, Arial, Times New Roman, Cambria and Courier New), starting 0.17 em before the
     /// character's middle and 1.01 em above its baseline, a ring (U+02DA, Batang) 0.157 em before it and 0.29 em above,
     /// a dot below (U+FF0E, SimSun) 0.205 em before it and 0.38 em below (LibreOffice's extras-ooxmlexport/em: over
     /// Calibri 11 letters 2.53 to 8.82 pt wide as over ideographs).
@@ -2105,7 +2107,8 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             "underDot" => ("\uFF0E", "SimSun", -0.205, 0.38),
             _ => ("\uFF0E", null, -0.17, -1.01),
         };
-        var markStyle = family != null && context.Fonts.TryResolveTypeface(family, false, false) is { } font ? style with { Font = font } : style;
+        var markStyle = family != null && context.Fonts.TryResolveTypeface(family, false, false) is { } font ? style with { Font = font }
+            : style.Font.Data.HasGlyph(mark[0]) ? style : styles?.Fallback(style, mark[0]) ?? style;
         var positions = Positions(piece, device);
         for (var k = 0; k < piece.Text.Length; k++)
         {

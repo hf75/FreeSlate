@@ -2594,6 +2594,15 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             offset += ParagraphText.Length(inline);
         }
         (source, whole) = (-1, false);
+        // The tab or space behind a number is not underlined, and struck through only where what follows it is so too, be it the
+        // paragraph's end (measured with Word, modes 12 and 15).
+        if (labelLength < list.Count && paragraph.Label?.Suffix is "tab" or "space" && !context.Profile.OpenDocument && list[labelLength] is { Revision: null } gap
+            && (gap.Underline != null || gap.Strike || gap.DoubleStrike))
+        {
+            var after = labelLength + 1 < list.Count ? list[labelLength + 1] : styles.Style(paragraph.MarkFormat, WordSlot.Ascii);
+            var goesOn = after.Strike == gap.Strike && after.DoubleStrike == gap.DoubleStrike;
+            list[labelLength] = gaps.GetOrAdd((gap, goesOn), g => g.Item1 with { Underline = null, Strike = g.Item2 && g.Item1.Strike, DoubleStrike = g.Item2 && g.Item1.DoubleStrike });
+        }
         // Text of automatic color is white on dark shading, its own, its paragraph's or its cell's (measured with
         // docx/local/autocolor: where 0.30 red + 0.59 green + 0.11 blue of the shading is below 60 of 255, C00000 and
         // 006400 white, C80000, 006600 and 3C3C3C black; highlights change nothing); in a text box without shading it
@@ -2635,6 +2644,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
 
     readonly System.Collections.Concurrent.ConcurrentDictionary<RunStyle, RunStyle> whitened = new();
     readonly System.Collections.Concurrent.ConcurrentDictionary<(RunStyle, FreeSlate.Drawing.RgbColor), RunStyle> colored = new();
+    readonly System.Collections.Concurrent.ConcurrentDictionary<(RunStyle, bool), RunStyle> gaps = new();
 
     /// <summary>
     /// Whether a justified line takes a word that overflows it by squeezing its spaces: where they shrink less than half

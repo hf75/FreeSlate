@@ -1978,7 +1978,13 @@ public sealed partial class ModelReader(DocumentContext context)
                 numberFormat = context.Styles.Run(styleId, ownLetters.Style, ownLetters, tableRun);
             }
             (numberFormat.ShadingPattern, numberFormat.ShadingColor, numberFormat.ShadingFill) = (null, null, null);
+            // Nor does it take the mark's underline or that the mark is hidden, which only the level says of it, and it has
+            // no small capitals, whoever says them (measured with Word, modes 12 and 15).
+            if (!context.Profile.OpenDocument)
+                (numberFormat.Underline, numberFormat.UnderlineColor, numberFormat.Vanish) = (null, null, null);
             numberFormat.Overlay(levelRun);
+            if (!context.Profile.OpenDocument)
+                numberFormat.SmallCaps = null;
             label = new ListLabel(next.Text, numberFormat, next.Level.Suffix, next.Level.Justification, next.Level)
             {
                 Own = next.Own, List = context.Numbering.Find(format.NumberingId)?.AbstractId,
