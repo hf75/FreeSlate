@@ -89,7 +89,7 @@ public sealed partial class OdfDatabaseSteps
         var after = book.ToOdb();
         var (old, now) = (Files(before), Files(after));
         var names = old.Keys.Union(now.Keys).Where(n => n != "META-INF/manifest.xml" && !(old.TryGetValue(n, out var a) && now.TryGetValue(n, out var b) && a.AsSpan().SequenceEqual(b)));
-        static string[] Lines(Dictionary<string, byte[]> files) => files.TryGetValue("database/script", out var script) ? Encoding.ASCII.GetString(script).Split('\n', StringSplitOptions.RemoveEmptyEntries) : [];
+        static string[] Lines(Dictionary<string, byte[]> files) => files.TryGetValue("database/script", out var script) ? Encoding.ASCII.GetString(script).ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries) : [];
         var (left, right) = (Lines(old).ToList(), Lines(now).ToList());
         foreach (var line in Lines(old).Where(right.Remove))
             left.Remove(line);
@@ -119,6 +119,12 @@ public sealed partial class OdfDatabaseSteps
         Is("a database without a change is the same to the last byte", true, Workbook.Open(file).ToOdb().AsSpan().SequenceEqual(file));
         var cell = Saved(file, b => On(b, "Orders").Enter("C2", "12"));
         Is("a cell is one row of the script", ("database/script", "-INSERT INTO \"Orders\" VALUES(1,3,10.50,'2020-02-29')\n+INSERT INTO \"Orders\" VALUES(1,3,12.00,'2020-02-29')"), (cell.Files, cell.Script));
+        // The database writes its script with the line ends of the system it runs on.
+        foreach (var end in new[] { "\n", "\r\n" })
+        {
+            var ended = Saved(Trading(Trade.ReplaceLineEndings(end)), b => On(b, "Orders").Enter("C2", "12"));
+            Is("... and its lines end as they did" + (end.Length > 1 ? ", with two signs" : ""), (cell.Script, true), (ended.Script, Encoding.ASCII.GetString(Files(ended.Bytes)["database/script"]).ReplaceLineEndings(end) == Encoding.ASCII.GetString(Files(ended.Bytes)["database/script"])));
+        }
         var back = Saved(file, b => On(b, "Orders").Enter("C2", "12"), b => On(b, "Orders").Enter("C2", "10.5"));
         Is("one that is changed back is none", ("", true), (back.Files, back.Bytes.AsSpan().SequenceEqual(file)));
         Is("another order of the rows is none either", "", Saved(file, b => In(b, "Orders").Sort(In(b, "Orders").Key("ID", true))).Files.Replace("content.xml", "", StringComparison.Ordinal));

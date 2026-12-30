@@ -164,7 +164,7 @@ sealed partial class OdfPresentation
             var words = owner.styles.Find("paragraph", (string?)control.Attribute(OdfNs.Draw + "text-style-name"), sheet.Master)?.Element;
             align = (string?)words?.Element(OdfNs.Style + "paragraph-properties")?.Attribute(OdfNs.Fo + "text-align");
             letters = OdfLook.Empty.With(new XElement("said", new XAttribute(OdfNs.Fo + "font-family", "Segoe UI"), new XAttribute(OdfNs.Style + "font-family-generic", "system"),
-                new XAttribute(OdfNs.Fo + "font-size", Kind == "listbox" && Is("dropdown") ? "9pt" : "8pt"), new XAttribute(OdfNs.Fo + "color", "#" + Black)), words?.Element(OdfNs.Style + "text-properties"));
+                new XAttribute(OdfNs.Fo + "font-size", Kind == "grid" || Kind == "listbox" && Is("dropdown") ? "9pt" : "8pt"), new XAttribute(OdfNs.Fo + "color", "#" + Black)), words?.Element(OdfNs.Style + "text-properties"));
         }
 
         string? this[string name] => (string?)form.Attribute(F + name);
@@ -177,8 +177,10 @@ sealed partial class OdfPresentation
 
         double Size => OdfUnits.Points(letters[OdfNs.Fo + "font-size"]) ?? 8;
 
+        string? Family => letters[OdfNs.Fo + "font-family"]?.Trim('\'', '"') ?? letters[OdfNs.Style + "font-name"];
+
         /// <summary>How high a line of its words is: known of the fonts most controls have, so that signs and bars stand beside it.</summary>
-        double Line => Size * (letters[OdfNs.Fo + "font-family"]?.Trim('\'', '"') ?? letters[OdfNs.Style + "font-name"]) switch
+        double Line => Size * Family switch
         {
             "Segoe UI" => 1.33, "Calibri" or "Carlito" => 1.221, "Verdana" => 1.215, "Tahoma" => 1.207, "DejaVu Sans" => 1.164, "Courier New" or "Liberation Mono" => 1.133,
             "Times New Roman" or "Liberation Serif" => 1.107, "Arial" or "Helvetica" or "Liberation Sans" => 1.117, _ => 1.17,
@@ -271,28 +273,33 @@ sealed partial class OdfPresentation
         /// as wide as such a line: there it has room for one line only, and what does not fit into it stands on another one nobody sees.
         /// </summary>
         /// <param name="within">How high the shape is; 0 for the control's own height.</param>
-        XElement? Words(IReadOnlyList<string> lines, string anchor, string across, double beside, bool wraps, double above = 0, double within = 0, double wide = 0, string? ink = null)
+        XElement? Words(IReadOnlyList<string> lines, string anchor, string across, double beside, bool wraps, double above = 0, double within = 0, double wide = 0, string? ink = null, OdfLook? of = null)
         {
             if (lines.All(l => l.Length == 0))
                 return null;
             var tall = within > 0 ? within : height;
             var single = !wraps && lines.Count == 1;
-            var (top, bottom) = (above, above);
+            var (top, bottom, held) = (above, above, anchor);
             if (owner.silent && single)
             {
                 var spare = Math.Max(0, tall - 1.35 * Line);
                 (top, bottom) = anchor switch { "ctr" => (spare / 2, spare / 2), "b" => (spare, above), _ => (above, spare) };
                 // Without a place to break at it is the last letters that are cut off, not the last word.
                 if (lines[0].Length * Size * 0.5 > ((wide > 0 ? wide : width) - 2 * beside) * 0.8)
+                {
                     lines = [lines[0].Replace(' ', '\u00A0')];
+                    // Its rest stands on a line nobody sees, which must not lift it: it has its place by the room above it.
+                    if (anchor == "ctr")
+                        (held, top, bottom) = ("t", Math.Max(0, (tall - Line) / 2), Math.Max(0, (tall - 1.7 * Line) / 2));
+                }
             }
             var body = new XElement(A + "bodyPr", new XAttribute("vertOverflow", "clip"), new XAttribute("horzOverflow", "clip"), new XAttribute("wrap", wraps || owner.silent ? "square" : "none"),
-                new XAttribute("lIns", OdfUnits.Emu(beside)), new XAttribute("tIns", OdfUnits.Emu(top)), new XAttribute("rIns", OdfUnits.Emu(beside)), new XAttribute("bIns", OdfUnits.Emu(bottom)),
-                new XAttribute("anchor", anchor), new XElement(A + "noAutofit"));
+                new XAttribute("lIns", OdfUnits.Emu(beside)), new XAttribute("tIns", OdfUnits.Emu(top)), new XAttribute("rIns", OdfUnits.Emu(across is "start" or "left" ? 0 : beside)), new XAttribute("bIns", OdfUnits.Emu(bottom)),
+                new XAttribute("anchor", held), new XElement(A + "noAutofit"));
             var paragraph = OdfLook.Empty.With(new XElement("said", new XAttribute(OdfNs.Fo + "text-align", across), new XAttribute(OdfNs.Fo + "margin", "0cm"), new XAttribute(OdfNs.Fo + "margin-left", "0cm"),
                 new XAttribute(OdfNs.Fo + "margin-right", "0cm"), new XAttribute(OdfNs.Fo + "margin-top", "0cm"), new XAttribute(OdfNs.Fo + "margin-bottom", "0cm"), new XAttribute(OdfNs.Fo + "text-indent", "0cm"),
                 new XAttribute(OdfNs.Fo + "line-height", "100%")));
-            var written = ink != null ? letters.With(new XElement("said", new XAttribute(OdfNs.Fo + "color", "#" + ink))) : letters;
+            var written = ink != null ? letters.With(new XElement("said", new XAttribute(OdfNs.Fo + "color", "#" + ink))) : of ?? letters;
             var holder = new XElement(OdfNs.Draw + "text-box", lines.Select(line => new XElement(OdfNs.Text + "p", Spaced(line))));
             if (owner.silent)
             {
@@ -476,24 +483,30 @@ sealed partial class OdfPresentation
         /// </summary>
         XElement Grid()
         {
-            const double Heading = 15, Marks = 18.1, Row = 13.4;
+            const double Heading = 15, Marks = 18.1;
+            // A row is as high as its letters in whole points of the screen, and four more; columns are so many tenths of a millimetre wide, those that say nothing by the size
+            // of the letters. The names of the columns are in the letters of the system (measured).
+            var tall = Math.Round(Size * 4 / 3);
+            var (above, below) = Family switch { "Segoe UI" => (1.079, 0.251), "Times New Roman" or "Liberation Serif" => (0.891, 0.216), _ => (0.905, 0.212) };
+            var row = Math.Round((Math.Round(tall * above) + Math.Round(tall * below) + 4) * 254 / 96) * 72 / 254;
+            var system = letters.With(new XElement("said", new XAttribute(OdfNs.Fo + "font-family", "Segoe UI"), new XAttribute(OdfNs.Fo + "font-size", "9pt")));
             var columns = form.Elements(F + "column").Where(c => c.Elements().FirstOrDefault(e => e.Name.Namespace == F && e.Name.LocalName != "properties") is not { } inner || Property(inner, "Hidden") != "true").ToList();
             var rows = form.Elements(Wml.Own + "row").ToList();
             List<XElement?> parts = [Part(0, 0, width, height, Ground ?? White, Border(Dark) is { } color ? (color, Hair) : null), Part(0, 0, width, Math.Min(Heading, height), Face, (Dark, 0.1)), Part(0, 0, Math.Min(Marks, width), height, Ground ?? Face, (Black, 0.1))];
-            for (var i = 0; i < rows.Count && Heading + i * Row < height; i++)
-                parts.Add(Part(0, Heading + i * Row, Math.Min(Marks, width), Math.Min(Row, height - Heading - i * Row), Ground ?? Face, (Shade, 0.1)));
+            for (var i = 0; i < rows.Count && Heading + i * row < height; i++)
+                parts.Add(Part(0, Heading + i * row, Math.Min(Marks, width), Math.Min(row, height - Heading - i * row), Ground ?? Face, (Shade, 0.1)));
             var x = Marks;
             for (var c = 0; c < columns.Count && x < width; c++)
             {
                 var inner = columns[c].Elements().FirstOrDefault(e => e.Name.Namespace == F && e.Name.LocalName != "properties");
-                var wide = Math.Min((OdfUnits.Number(inner != null ? Property(inner, "Width") : null) ?? 2500) * 72 / 2540, width - x);
+                var wide = Math.Min(OdfUnits.Number(inner != null ? Property(inner, "Width") : null) * 72 / 254 ?? Size * 4.2, width - x);
                 var name = (string?)columns[c].Attribute(F + "label") ?? (string?)columns[c].Attribute(F + "name") ?? "";
-                parts.Add(Part(x, 0, wide, Math.Min(Heading, height), null, (Dark, 0.1), Words([Unmarked(name)], "ctr", "center", 1, wraps: false, within: Heading, wide: wide)));
-                for (var i = 0; i < rows.Count && Heading + i * Row < height; i++)
+                parts.Add(Part(x, 0, wide, Math.Min(Heading, height), null, (Dark, 0.1), Words([Unmarked(name)], "ctr", "center", 1, wraps: false, within: Heading, wide: wide, of: system)));
+                for (var i = 0; i < rows.Count && Heading + i * row < height; i++)
                 {
                     var cell = rows[i].Elements(Wml.Own + "cell").ElementAtOrDefault(c)?.Value ?? "";
-                    var tall = Math.Min(Row, height - Heading - i * Row);
-                    parts.Add(Part(x, Heading + i * Row, wide, tall, null, (Shade, 0.1), tall < Row / 2 ? null : Words([cell], "ctr", (string?)rows[i].Elements(Wml.Own + "cell").ElementAtOrDefault(c)?.Attribute(OdfNs.Fo + "text-align") ?? "start", 2, wraps: false, within: tall, wide: wide)));
+                    var high = Math.Min(row, height - Heading - i * row);
+                    parts.Add(Part(x, Heading + i * row, wide, high, null, (Shade, 0.1), high < row / 2 ? null : Words([cell], "ctr", (string?)rows[i].Elements(Wml.Own + "cell").ElementAtOrDefault(c)?.Attribute(OdfNs.Fo + "text-align") ?? "start", 0.2, wraps: false, within: high, wide: wide)));
                 }
                 x += wide;
             }
@@ -544,7 +557,9 @@ sealed partial class OdfPresentation
                         return value;
                     var money = Formatted(amount, Decimals(2));
                     var unit = Property(form, "CurrencySymbol") is { Length: > 0 } own ? own : CultureInfo.CurrentCulture.NumberFormat.CurrencySymbol;
-                    return Property(form, "PrependCurrencySymbol") == "true" ? unit + " " + money : money + " " + unit;
+                    // Where the field does not say it, the sign stands on the side the reader's language has it (measured).
+                    return Property(form, "PrependCurrencySymbol") is { } side ? side == "true" ? unit + " " + money : money + " " + unit
+                        : Culture.Get(CultureInfo.CurrentCulture.Name).Words.CurrencyAfter ? money + " " + unit : unit + " " + money;
                 case "number":
                     return OdfUnits.Number(value) is { } number ? Formatted(number, Code() ?? Decimals(2)) : value;
                 case "formatted-text":
@@ -554,13 +569,14 @@ sealed partial class OdfPresentation
                         return value;
                     // Cells have no days before 1900, fields do.
                     var code = Dated(Code());
-                    return day.Year > 1900 ? Formatted(day.ToOADate(), code) : day.ToString(code == null ? "d" : code.Contains("mmm", StringComparison.Ordinal) ? "D" : code.Replace('m', 'M'), CultureInfo.CurrentCulture);
+                    return day.Year > 1900 ? Formatted(day.ToOADate(), code) : day.ToString(code.Contains("mmm", StringComparison.Ordinal) ? "D" : code.Replace('m', 'M'), CultureInfo.CurrentCulture);
                 case "time":
                     // A clock of a field has two digits for each part, whatever the style has, and nothing before its half of the day.
                     return Hour(value) is not { } hour ? value : Formatted(hour, Code() is not { } clock ? "hh:mm" : clock.Contains("[h", StringComparison.Ordinal) ? clock
                         : "hh:mm" + (clock.Contains('s') ? ":ss" : "") + (clock.Contains("AM/PM", StringComparison.Ordinal) ? "AM/PM" : ""));
                 default:
-                    return value.ReplaceLineEndings(" ");
+                    // The lines of a text stand one behind the other in a field of one line, without anything between them (measured).
+                    return value.ReplaceLineEndings("");
             }
         }
 
@@ -570,10 +586,10 @@ sealed partial class OdfPresentation
         /// The code of a field for days: LibreOffice's have the parts in the order their style says, two digits for the day and the month and the
         /// signs of the reader's dates between them, but for the standard's "2020-03-04"; with a word in it, it is the reader's long date.
         /// </summary>
-        static string? Dated(string? code)
+        static string Dated(string? code)
         {
-            if (code == null)
-                return null;
+            // Without a style it is the reader's short date, whose day and month have two digits in a field too (measured).
+            code ??= Culture.Get(CultureInfo.CurrentCulture.Name).Words.BuiltIn[14];
             if (code.Contains("mmm", StringComparison.Ordinal) || code.Contains("ddd", StringComparison.Ordinal))
                 return Culture.Get(CultureInfo.CurrentCulture.Name).Words.LongDate;
             var order = string.Concat(code.Where(c => c is 'y' or 'm' or 'd').Distinct());
