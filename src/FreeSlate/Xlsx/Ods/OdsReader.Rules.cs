@@ -639,7 +639,7 @@ sealed partial class OdsReader
     }
 
     /// <summary>The columns of a filter with what they let through (table:filter); none where the filter says what Excel's cannot.</summary>
-    static List<XElement> Filter(XElement? filter, Worksheet sheet, RangeRef range)
+    List<XElement> Filter(XElement? filter, Worksheet sheet, RangeRef range)
     {
         XNamespace main = sheet.MainNamespace;
         var columns = new SortedDictionary<int, (List<XElement> Conditions, bool And)>();
@@ -694,19 +694,21 @@ sealed partial class OdsReader
             {
                 var custom = parts.Select(p => p.Operator switch
                 {
-                    "=" => ((string?)null, p.Value),
-                    "!=" or "<>" => ("notEqual", p.Value),
+                    "=" => ((string?)null, OdsPatterns.Literal(p.Value)),
+                    "!=" or "<>" => ("notEqual", OdsPatterns.Literal(p.Value)),
+                    "match" => OdsPatterns.Pattern(p.Value, wholeCells) is { } pattern ? (null, pattern) : ("", ""),
+                    "!match" => OdsPatterns.Pattern(p.Value, wholeCells) is { } pattern ? ("notEqual", pattern) : ("", ""),
                     ">" => ("greaterThan", p.Value),
                     ">=" => ("greaterThanOrEqual", p.Value),
                     "<" => ("lessThan", p.Value),
                     "<=" => ("lessThanOrEqual", p.Value),
                     // The standard's words and LibreOffice's own (measured), which reads the standard's as a comparison with the text as it is.
-                    "begins" or "begins-with" => (null, p.Value + "*"),
-                    "ends" or "ends-with" => (null, "*" + p.Value),
-                    "contains" => (null, "*" + p.Value + "*"),
-                    "!begins" or "does-not-begin-with" => ("notEqual", p.Value + "*"),
-                    "!ends" or "does-not-end-with" => ("notEqual", "*" + p.Value),
-                    "!contains" or "does-not-contain" => ("notEqual", "*" + p.Value + "*"),
+                    "begins" or "begins-with" => (null, OdsPatterns.Literal(p.Value) + "*"),
+                    "ends" or "ends-with" => (null, "*" + OdsPatterns.Literal(p.Value)),
+                    "contains" => (null, "*" + OdsPatterns.Literal(p.Value) + "*"),
+                    "!begins" or "does-not-begin-with" => ("notEqual", OdsPatterns.Literal(p.Value) + "*"),
+                    "!ends" or "does-not-end-with" => ("notEqual", "*" + OdsPatterns.Literal(p.Value)),
+                    "!contains" or "does-not-contain" => ("notEqual", "*" + OdsPatterns.Literal(p.Value) + "*"),
                     "!empty" => ("notEqual", " "),
                     "empty" => (null, " "),
                     _ => ("", ""),

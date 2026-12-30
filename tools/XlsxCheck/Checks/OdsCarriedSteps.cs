@@ -489,12 +489,35 @@ public sealed partial class OdsCarriedSteps : SmallSteps
             other.SortFilter([new SortField(0) { CustomOrder = ["Jo", "Jan"] }, new SortField(1)]);
             other.AutoFilter("A1:B4", 1, ColumnFilter.Matching("<>"));
             var file = Saved(book);
-            Is("lists in a file", "database-range name=Goods target-range-address=S.A1:S.B5 display-filter-buttons=true contains-footer=true<filter<filter-condition field-number=0 value=J operator=begins> sort<sort-by field-number=1 order=descending>>"
+            Is("lists in a file", "database-range name=Goods target-range-address=S.A1:S.B5 display-filter-buttons=true contains-footer=true<filter<filter-condition field-number=0 value=J.* operator=match> sort<sort-by field-number=1 order=descending>>"
                 + " | database-range target-range-address=Other.A1:Other.B4 display-filter-buttons=true<filter<filter-condition field-number=0 value= operator=!empty data-type=number> sort<sort-by field-number=0 data-type=Jo,Jan sort-by field-number=1>>", Said(file));
             using var again = Workbook.Open(file);
             var read = again.Tables["Goods"]!;
             Is("a table with totals read again", (1, book.Tables["Goods"]!.Columns[0].TotalsLabel, TotalsFunction.Sum, "=J*"), (read.TotalsRows, read.Columns[0].TotalsLabel, read.Columns[1].TotalsFunction, read.FilterOf(1)?.Criteria1));
             Is("how lists were sorted", "State ref=A2:B4 Condition descending=1 ref=B2:B4 | State ref=A2:B4 Condition ref=A2:A4 customList=Jo,Jan Condition ref=B2:B4", Kept(again, "xl/tables/table1.xml") + " | " + Kept(again, "xl/worksheets/sheet2.xml"));
+        }
+        // A pattern is a regular expression, the one form Excel writes and reads; where another condition stands beside one LibreOffice takes expressions for texts, so a
+        // text becomes one too, and beside anything else its own words stand (measured with both).
+        foreach (var (first, second, said) in new (string, string?, string)[]
+        {
+            ("=*a?n*", null, ".*a.n.* match"), ("<>*(x)+", null, @".*\(x\)\+ !match"), ("=a~?*", null, @"a\?.* match"), ("=J*", "=A.b", @"J.* match A\.b match"), ("<>*n", ">K", "n does-not-end-with K >"),
+            ("=J*", "<>3", "J begins-with 3 !="), ("=*~**", ">=K", "* contains K >="), ("=J?n*", "<K", "J.n.* match K <"),
+        })
+        {
+            using var book = Workbook.Create("S");
+            Fill(book.Sheets[0]);
+            book.Sheets[0].AutoFilter("A1:B4", 1, ColumnFilter.Matching(first, second));
+            var file = Saved(book);
+            Is($"a filter by {first} and {second}", said, string.Join(' ', Part(file, "content.xml").Descendants().Where(e => e.Name.LocalName == "filter-condition").Select(e => $"{Of(e, "value")} {Of(e, "operator")}")));
+            using var again = Workbook.Open(file);
+            Is($"a filter by {first} and {second} read again", (first, second), (again.Sheets[0].FilterOf(1)?.Criteria1, again.Sheets[0].FilterOf(1)?.Criteria2));
+        }
+        foreach (var (expression, whole, criteria) in new (string, string, string?)[] { ("^J.*n$", "true", "=J*n"), ("J", "false", "=*J*"), ("^J", "false", "=J*"), (@"\*.+", "true", "=~*?*"), ("[JK].*", "true", null), (@"\w.*", "true", null) })
+        {
+            using var book = Workbook.Open(Book(Row(Cell("Name")) + Row(Cell("Jan")) + Row(Cell("Anna")), before: $"<table:calculation-settings table:search-criteria-must-apply-to-whole-cell=\"{whole}\"/>",
+                after: "<table:database-ranges><table:database-range table:name=\"__Anonymous_Sheet_DB__0\" table:target-range-address=\"S.A1:S.A3\" table:display-filter-buttons=\"true\"><table:filter><table:filter-condition table:field-number=\"0\" "
+                    + $"table:value=\"{expression}\" table:operator=\"match\"/></table:filter></table:database-range></table:database-ranges>"));
+            Is($"a filter by the expression {expression}, {(whole == "true" ? "for the whole cell" : "for a part of it")}", criteria, book.Sheets[0].FilterOf(1)?.Criteria1);
         }
         // LibreOffice's words, and a sort changed in place: what the program adds to a range stays, what is reckoned for groups stands behind.
         var ranges = "<table:database-ranges>"
@@ -528,6 +551,21 @@ public sealed partial class OdsCarriedSteps : SmallSteps
         Is("a page of A4", "210mm 297mm portrait 3 PageStyle_A sheet", Told(Saved(book)));
         using var again = Workbook.Open(Saved(book));
         Is("the page read again", "9 3", $"{again.Sheets[0].PageSetup.PaperSize} {again.Sheets[0].PageSetup.FirstPageNumber}");
+        // A sheet that says how it prints and leaves the paper out means Letter, unless the printer's own settings are not to count; one that says nothing prints on the user's (measured with Excel).
+        sheet.PageSetup = sheet.PageSetup with { PaperSize = 5, Orientation = PageOrientation.Landscape };
+        var legal = book.ToArray(WorkbookFormat.OpenXml);
+        foreach (var (what, from, to, wanted) in new[] { ("a paper named", " paperSize=\"5\"", " paperSize=\"5\"", "5 1008x612"), ("a paper left out", " paperSize=\"5\"", "", "1 792x612"),
+            ("the printer's own", " paperSize=\"5\"", " paperSize=\"0\"", "0 842x595"), ("no settings of a printer", " paperSize=\"5\"", " usePrinterDefaults=\"0\"", "0 842x595") })
+        {
+            using var made = Workbook.Open(Changed(legal, "xl/worksheets/sheet1.xml", (from, to)));
+            Is(what, wanted, $"{made.Sheets[0].PageSetup.PaperSize} {made.Pages()[0].Width:0}x{made.Pages()[0].Height:0}");
+            made.Sheets[0].PageSetup = made.Sheets[0].PageSetup with { Scale = 90 };
+            using var kept = Workbook.Open(made.ToArray(WorkbookFormat.OpenXml));
+            Is(what + ", another setting changed", wanted, $"{kept.Sheets[0].PageSetup.PaperSize} {kept.Pages()[0].Width:0}x{kept.Pages()[0].Height:0}");
+        }
+        sheet.PageSetup = sheet.PageSetup with { PaperSize = 0 };
+        using (var made = Workbook.Open(book.ToArray(WorkbookFormat.OpenXml)))
+            Is("the user's own paper again", "0 842x595", $"{made.Sheets[0].PageSetup.PaperSize} {made.Pages()[0].Width:0}x{made.Pages()[0].Height:0}");
         // Files of LibreOffice, changed in place: a new sheet's page has no paper. LibreOffice prints notes that show, whatever a page says.
         static string Set(Worksheet sheet) => $"{sheet.PageSetup.PaperSize} {sheet.PageSetup.Scale} {sheet.PageSetup.Notes}";
         var file = Book(Row(Cell("a")));

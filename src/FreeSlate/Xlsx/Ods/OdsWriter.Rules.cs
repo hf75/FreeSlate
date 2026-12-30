@@ -423,6 +423,24 @@ sealed partial class OdsWriter
         }
         if (conditions.Count == 0)
             return;
+        // A regular expression holds for LibreOffice only in a filter of nothing else: a text beside it becomes one too, and where that cannot be the expressions become words.
+        if (conditions.Exists(c => c.Alternatives.Exists(a => a.Operator is "match" or "!match")))
+        {
+            static bool Alone((string Operator, string Value, List<string>? Items) a) => a.Operator is "match" or "!match" || a.Operator is "=" or "!=" && a.Items is not { Count: > 1 }
+                && !double.TryParse(a.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out _);
+            var alone = conditions.TrueForAll(c => c.Alternatives.TrueForAll(Alone));
+            foreach (var (_, alternatives, _) in conditions)
+            {
+                for (var i = 0; i < alternatives.Count; i++)
+                {
+                    var (sign, value, _) = alternatives[i];
+                    if (alone && sign is "=" or "!=")
+                        alternatives[i] = (sign == "=" ? "match" : "!match", OdsPatterns.Expression(OdsPatterns.Literal(value) + "*", out _)![..^2], null);
+                    else if (!alone && sign is "match" or "!match" && OdsPatterns.Pattern(value, true) is { } pattern && OdsPatterns.Word(pattern, sign == "!match") is var (word, text))
+                        alternatives[i] = (word, text, null);
+                }
+            }
+        }
         body.Start("table:filter");
         // Several columns, or two conditions of one that both have to hold, are joined; two of which one suffices stand in an "or".
         var parts = conditions.Sum(c => c.And ? c.Alternatives.Count : 1);
@@ -453,19 +471,21 @@ sealed partial class OdsWriter
         body.End();
     }
 
-    /// <summary>A comparison of a filter in OpenDocument's words: a text with a star before or behind it by the word for that.</summary>
+    /// <summary>
+    /// A comparison of a filter in OpenDocument's words. A pattern becomes a regular expression, the only form Excel writes and reads and LibreOffice knows too;
+    /// the standard's words for texts that begin with something, end with it or hold it are nothing to Excel and a comparison with the text itself to LibreOffice (measured with both).
+    /// </summary>
     static (string Operator, string Value, List<string>? Items) Custom(string? comparison, string value)
     {
         var not = comparison == "notEqual";
-        if (comparison is null or "equal" or "notEqual" && value.Contains('*') && !value.Contains('?') && !value.Contains('~'))
+        if (comparison is null or "equal" or "notEqual")
         {
-            var (before, after) = (value.StartsWith('*'), value.EndsWith('*'));
-            var inner = value.Trim('*');
-            if (inner.Length > 0 && !inner.Contains('*'))
-                return ((not ? "!" : "") + (before && after ? "contains" : before ? "ends" : "begins"), inner, null);
+            if (value is "" or " ")
+                return (not ? "!empty" : "empty", "", null);
+            if (OdsPatterns.Expression(value, out var plain) is { } expression)
+                return (not ? "!match" : "match", expression, null);
+            value = plain;
         }
-        if (value is "" or " " && comparison is null or "equal" or "notEqual")
-            return (not ? "!empty" : "empty", "", null);
         return (comparison switch { "notEqual" => "!=", "greaterThan" => ">", "greaterThanOrEqual" => ">=", "lessThan" => "<", "lessThanOrEqual" => "<=", _ => "=" }, value, null);
     }
 }

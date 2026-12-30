@@ -230,7 +230,11 @@ sealed partial class OdsReader
         labels.Finds = (string?)settings.Attribute(OdsNs.XTable + "automatic-find-labels") != "false";
         iteration = settings.Element(OdsNs.XTable + "iteration");
         asShown = (string?)settings.Attribute(OdsNs.XTable + "precision-as-shown") == "true";
+        wholeCells = (string?)settings.Attribute(OdsNs.XTable + "search-criteria-must-apply-to-whole-cell") != "false";
     }
+
+    /// <summary>Whether what filters look for has to be the whole text of a cell, not a part of it.</summary>
+    bool wholeCells = true;
 
     /// <summary>Whether formulas count with what the cells show instead of what they hold.</summary>
     bool asShown;
