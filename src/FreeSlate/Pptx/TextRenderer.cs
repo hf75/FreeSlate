@@ -213,6 +213,9 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <summary>"1": how far they are raised or lowered comes from their font, which makes them reach as high or deep as the letters around them.</summary>
     internal static readonly string RaisedEvenly = (Docx.Wml.Own + "evenly").ToString();
 
+    /// <summary>Whose font the blanks, digits and signs of a run have in another program's file, whatever letters stand beside them: "latin", "ea" or "cs".</summary>
+    internal static readonly string Signs = (Docx.Wml.Own + "signs").ToString();
+
     /// <summary>The extension of a text's properties (a:bodyPr) that says so: its element "even" of the engine's own namespace.</summary>
     internal const string EvenLines = "{0E5C1A7F-3B6D-4E0A-8C55-7A1D3F2B9C40}";
 
@@ -2072,7 +2075,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                             inRun += part.Length;
                             continue;
                         }
-                        foreach (var (piece, slot, script) in Scripts.Split(part))
+                        foreach (var (piece, slot, script) in OpenDocument && (string?)rPr?.Attribute(Signs) is { } signs
+                            ? Scripts.Split(part, signs switch { "cs" => FontSlot.Complex, "ea" => FontSlot.EastAsian, _ => FontSlot.Latin }) : Scripts.Split(part))
                         {
                             // A newline in the text breaks the line as a:br does but sizes it as a character (BreakInText).
                             foreach (var line in piece.Contains('\n') ? System.Text.RegularExpressions.Regex.Split(piece, "(\n)") : [piece])

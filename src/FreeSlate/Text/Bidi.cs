@@ -84,7 +84,8 @@ public static class Bidi
     /// <paramref name="language"/> knows it, else the paragraph's (measured: PowerPoint keeps "PowerPoint " with its
     /// space together in an Arabic paragraph); UAX #9 alone would give them the paragraph's direction.
     /// </summary>
-    public static byte[] Levels(string text, bool rightToLeft, Func<int, bool?>? language = null)
+    /// <param name="brackets">Whether the brackets of a pair run alike, as what is in them and before them says (rule N0, which Office does not know).</param>
+    public static byte[] Levels(string text, bool rightToLeft, Func<int, bool?>? language = null, bool brackets = false)
     {
         var n = text.Length;
         var levels = new byte[n];
@@ -170,6 +171,8 @@ public static class Bidi
                 case Type.EN when lastStrong == Type.L: types[i] = Type.L; break;
             }
         }
+        if (brackets)
+            Pair(text, types, original, sos);
         // N1, N2: runs of neutrals take the direction around them when both sides agree (numbers count as R),
         // else the embedding direction.
         static bool Neutral(Type t) => t is Type.B or Type.S or Type.WS or Type.ON or Type.BN;
@@ -216,6 +219,78 @@ public static class Bidi
         }
         return levels;
     }
+
+    /// <summary>
+    /// Rule N0: the two brackets of a pair take the paragraph's direction where something between them has it, else the other one where all
+    /// between them and what stands before them has that.
+    /// </summary>
+    static void Pair(string text, Type[] types, Type[] original, Type around)
+    {
+        static Type Strong(Type t) => t is Type.EN or Type.AN ? Type.R : t;
+        var (open, pairs) = (new Stack<(char Closing, int At)>(), new List<(int From, int To)>());
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (types[i] != Type.ON)
+                continue;
+            if (Closing(text[i]) is { } closing)
+            {
+                // More than that no program looks for (UAX #9, BD16).
+                if (open.Count == 63)
+                    break;
+                open.Push((closing, i));
+            }
+            else if (open.Any(o => o.Closing == text[i]))
+            {
+                while (open.Pop() is var (sign, from))
+                {
+                    if (sign != text[i])
+                        continue;
+                    pairs.Add((from, i));
+                    break;
+                }
+            }
+        }
+        foreach (var (from, to) in pairs.OrderBy(p => p.From))
+        {
+            Type? direction = null;
+            for (var i = from + 1; i < to && direction != around; i++)
+            {
+                if (Strong(types[i]) is Type.L or Type.R)
+                    direction = Strong(types[i]);
+            }
+            if (direction is not { } within)
+                continue;
+            if (within != around)
+            {
+                var before = around;
+                for (var i = from - 1; i >= 0; i--)
+                {
+                    if (Strong(types[i]) is not (Type.L or Type.R))
+                        continue;
+                    before = Strong(types[i]);
+                    break;
+                }
+                within = before;
+            }
+            foreach (var at in (int[])[from, to])
+            {
+                types[at] = within;
+                for (var i = at + 1; i < types.Length && original[i] == Type.NSM; i++)
+                    types[i] = within;
+            }
+        }
+    }
+
+    /// <summary>The bracket that closes this one, null for a sign that opens none.</summary>
+    static char? Closing(char sign) => sign switch
+    {
+        '(' => ')',
+        < '[' or '\u201A' or '\u201E' or '\u2E42' or >= '\uFE10' and <= '\uFE4F' => null,
+        '[' or '{' or '\uFF3B' or '\uFF5B' => (char)(sign + 2),
+        '\u298D' => '\u2990',
+        '\u298F' => '\u298E',
+        _ => CharUnicodeInfo.GetUnicodeCategory(sign) == UnicodeCategory.OpenPunctuation ? (char)(sign + 1) : null,
+    };
 
     /// <summary>
     /// The visual order of items with the given levels (L2): from the highest level down to the lowest odd one,

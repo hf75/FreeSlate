@@ -491,7 +491,8 @@ sealed class OdfStyles
     {
         var said = Said(style, kind);
         // A shape whose text runs in lines says so with the same word a paragraph has that runs from left to right: of the paragraphs it says nothing.
-        if (kind == "paragraph" && style.Family is "graphic" or "presentation" && (string?)said?.Attribute(OdfNs.Style + "writing-mode") == "lr-tb")
+        // A common style means both (measured with LibreOffice).
+        if (kind == "paragraph" && style.Family is "graphic" or "presentation" && (style.Automatic || Shares == OdfShares.All) && (string?)said?.Attribute(OdfNs.Style + "writing-mode") == "lr-tb")
         {
             said = new XElement(said!);
             said.Attribute(OdfNs.Style + "writing-mode")!.Remove();

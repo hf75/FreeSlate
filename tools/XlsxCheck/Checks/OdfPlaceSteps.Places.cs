@@ -741,6 +741,64 @@ public sealed partial class OdfPlaceSteps
         a dimension's words in a text where nothing is said | aa 56.8 67.9, ab 206.0 158.3
         a dimension's words in a text further off | aa 56.8 67.9, ab 206.0 155.8
         a dimension's words in a text on the other side | aa 56.8 67.9, ab 206.0 248.2
+        digits between letters from right to left | א 147.1 80.7, 11 113.3 80.7, ב 90.6 80.7, 22 56.8 80.7, c 170.6 80.7, 33 179.0 80.7, ג 194.0 80.7, ee 212.7 80.7, zz 56.8 96.9
+        digits between letters from right to left on a slide | א 146.9 80.7, 11 113.2 80.7, ב 90.3 80.7, 22 56.7 80.7, c 170.6 80.7, 33 178.9 80.7, ג 193.9 80.7, ee 212.7 80.7
+        digits between letters from right to left from right to left | א 522.5 80.7, 11 488.8 80.7, ב 466.0 80.7, 22 432.2 80.7, c 404.4 80.7, 33 412.7 80.7, ג 385.7 80.7, ee 367.5 80.7, zz 56.8 96.9
+        digits between letters from right to left from right to left on a slide | א 607.5 80.7, 11 573.8 80.7, ב 550.9 80.7, 22 517.3 80.7, c 489.4 80.7, 33 497.7 80.7, ג 470.6 80.7, ee 452.5 80.7
+        digits before letters from right to left | 11 56.8 80.7, א 127.9 80.7, 22 94.2 80.7, ב 71.4 80.7, zz 56.8 96.9
+        digits before letters from right to left on a slide | 11 56.7 80.7, א 128.2 80.7, 22 94.5 80.7, ב 71.7 80.7
+        digits before letters from right to left from right to left | 11 512.3 80.7, א 488.8 80.7, 22 455.0 80.7, ב 432.3 80.7, zz 56.8 96.9
+        digits before letters from right to left from right to left on a slide | 11 597.5 80.7, א 573.8 80.7, 22 540.1 80.7, ב 517.3 80.7
+        brackets around both | א 56.8 80.7, b 87.3 80.7, ב 96.4 80.7, ג 126.2 80.7, d 151.8 80.7, ד 160.9 80.7, e 189.7 80.7, zz 56.8 96.9
+        brackets around both on a slide | א 56.7 80.7, b 87.3 80.7, ב 96.3 80.7, ג 126.2 80.7, d 152.0 80.7, ד 161.0 80.7, e 189.9 80.7
+        brackets around both from right to left | א 522.4 80.7, b 492.2 80.7, ב 469.4 80.7, ג 434.0 80.7, d 403.8 80.7, ד 381.9 80.7, e 352.4 80.7, zz 56.8 96.9
+        brackets around both from right to left on a slide | א 607.4 80.7, b 577.3 80.7, ב 554.4 80.7, ג 518.9 80.7, d 488.8 80.7, ד 466.8 80.7, e 437.4 80.7
+        signs between both | א 56.8 80.7, • 80.4 80.7, b 98.8 80.7, € 107.8 80.7, ב 116.9 80.7, + 139.6 80.7, c 149.4 80.7, ג 157.8 80.7, zz 56.8 96.9
+        signs between both on a slide | א 56.7 80.7, • 80.3 80.7, b 98.8 80.7, € 107.7 80.7, ב 116.7 80.7, + 139.6 80.7, c 149.4 80.7, ג 157.7 80.7
+        signs between both from right to left | א 522.4 80.7, • 504.1 80.7, b 490.5 80.7, € 469.9 80.7, ב 447.1 80.7, + 422.2 80.7, c 409.3 80.7, ג 390.6 80.7, zz 56.8 96.9
+        signs between both from right to left on a slide | א 607.4 80.7, • 589.0 80.7, b 575.6 80.7, € 554.9 80.7, ב 532.1 80.7, + 507.2 80.7, c 494.3 80.7, ג 475.5 80.7
+        blanks in a row | א 102.2 80.7, ב 57.0 80.7, c 155.8 80.7, ג 170.1 80.7, d 226.4 80.7, zz 56.8 96.9
+        blanks in a row on a slide | א 102.0 80.7, ב 56.7 80.7, c 155.7 80.7, ג 170.0 80.7, d 226.3 80.7
+        blanks in a row from right to left | א 522.4 80.7, ב 477.1 80.7, c 434.2 80.7, ג 400.5 80.7, d 349.5 80.7, zz 56.8 96.9
+        blanks in a row from right to left on a slide | א 607.4 80.7, ב 562.1 80.7, c 519.3 80.7, ג 485.4 80.7, d 434.5 80.7
+        digits and signs beside letters of Asia | a 56.8 72.2, 11 65.1 72.2, 漢 79.7 72.2, 22 103.1 72.2, 字 118.1 72.2, • 141.6 72.2, b 150.7 72.2, € 159.7 72.2, c 168.7 72.2, zz 56.8 86.0
+        digits and signs beside letters of Asia from right to left | a 421.4 72.2, 11 429.7 72.2, 漢 444.2 72.2, 22 467.6 72.2, 字 482.6 72.2, • 506.1 72.2, b 515.2 72.2, € 524.2 72.2, c 533.2 72.2, zz 56.8 86.0
+        signs beside Thai letters | a 56.8 80.7, 11 65.1 80.7, ก 79.7 80.7, 22 101.4 80.7, ข 116.4 80.7, • 138.6 80.7, b 157.0 80.7, zz 56.8 96.9
+        signs beside Thai letters on a slide | a 56.7 80.7, 11 65.0 80.7, ก 80.0 80.7, 22 101.8 80.7, ข 116.8 80.7, • 139.0 80.7, b 157.4 80.7
+        signs beside Thai letters from right to left | a 432.4 80.7, 11 440.7 80.7, ก 455.2 80.7, 22 477.0 80.7, ข 492.0 80.7, • 514.1 80.7, b 532.5 80.7, zz 56.8 96.9
+        signs beside Thai letters from right to left on a slide | a 516.9 80.7, 11 525.2 80.7, ก 540.2 80.7, 22 562.0 80.7, ข 577.0 80.7, • 599.2 80.7, b 617.6 80.7
+        lines of letters from left to right in a paragraph from right to left | aa 72.9 67.9, bb 174.9 81.7, cc 527.6 95.5
+        labels from right to left that go by the page | 11 496.1 67.9, aa 442.9 67.9, 22 484.1 81.7, bb 441.5 81.7, 33 490.1 95.5, cc 442.9 95.5, 44 496.1 109.3, dd 484.0 109.3, 55 496.1 123.1, ee 485.4 123.1, 66 453.6 136.9, ff 445.8 136.9, 77 498.3 150.7, gg 441.5 150.7
+        labels from right to left that go by the lines | 11 484.5 67.9, aa 442.9 67.9, 22 496.1 81.7, bb 441.5 81.7, 33 490.1 95.5, cc 442.9 95.5, 44 484.1 109.3, dd 472.0 109.3, 55 484.1 123.1, ee 473.4 123.1, 66 453.6 136.9, ff 445.8 136.9, 77 498.3 150.7, gg 441.5 150.7
+        labels from right to left of LibreOffice 7 | 11 496.1 67.9, aa 442.9 67.9, 22 484.1 81.7, bb 441.5 81.7, 33 490.1 95.5, cc 442.9 95.5, 44 496.1 109.3, dd 484.0 109.3, 55 496.1 123.1, ee 485.4 123.1, 66 453.6 136.9, ff 445.8 136.9, 77 498.3 150.7, gg 441.5 150.7
+        labels from right to left of a program nobody knows | 11 484.5 67.9, aa 442.9 67.9, 22 496.1 81.7, bb 441.5 81.7, 33 490.1 95.5, cc 442.9 95.5, 44 484.1 109.3, dd 472.0 109.3, 55 484.1 123.1, ee 473.4 123.1, 66 453.6 136.9, ff 445.8 136.9, 77 498.3 150.7, gg 441.5 150.7
+        labels from right to left of a file without settings | 11 484.5 67.9, aa 442.9 67.9, 22 496.1 81.7, bb 441.5 81.7, 33 490.1 95.5, cc 442.9 95.5, 44 484.1 109.3, dd 472.0 109.3, 55 484.1 123.1, ee 473.4 123.1, 66 453.6 136.9, ff 445.8 136.9, 77 498.3 150.7, gg 441.5 150.7
+        places of own frames from right to left | ab0 492.9 67.9, cd0 478.8 67.9, ab1 549.6 115.7, cd1 478.8 115.7, ab2 492.9 163.5, cd2 478.8 163.5, ab3 67.7 211.3, cd3 478.8 211.3, ab4 549.6 259.1, cd4 478.8 259.1, ab5 124.4 306.9, cd5 478.8 306.9, ab6 521.2 354.7, cd6 478.8 354.7
+        places of lone frames from right to left | ab0 425.2 67.9, cd0 478.8 67.9, ab1 481.9 115.7, cd1 478.8 115.7, ab2 425.2 163.5, cd2 478.8 163.5, ab3 0.0 211.3, cd3 478.8 211.3, ab4 481.9 259.1, cd4 478.8 259.1, ab5 56.7 306.9, cd5 478.8 306.9, ab6 453.5 354.7, cd6 478.8 354.7
+        places of shape frames from right to left | ab0 425.2 67.9, cd0 478.8 67.9, ab1 481.9 115.7, cd1 478.8 115.7, ab2 425.2 163.5, cd2 478.8 163.5, ab3 0.0 211.3, cd3 478.8 211.3, ab4 481.9 259.1, cd4 478.8 259.1, ab5 56.7 306.9, cd5 478.8 306.9, ab6 453.5 354.7, cd6 478.8 354.7
+        places of own frames from right to left that count from the left | ab0 152.8 67.9, cd0 478.8 67.9, ab1 96.1 115.7, cd1 478.8 115.7, ab2 152.8 163.5, cd2 478.8 163.5, ab3 96.1 211.3, cd3 478.8 211.3, ab4 577.9 259.1, cd4 478.8 259.1, ab5 124.4 306.9, cd5 478.8 306.9, ab6 521.2 354.7, cd6 478.8 354.7
+        places of lone frames from right to left that count from the left | ab0 85.1 67.9, cd0 478.8 67.9, ab1 28.4 115.7, cd1 478.8 115.7, ab2 85.1 163.5, cd2 478.8 163.5, ab3 28.4 211.3, cd3 478.8 211.3, ab4 510.2 259.1, cd4 478.8 259.1, ab5 56.7 306.9, cd5 478.8 306.9, ab6 453.5 354.7, cd6 478.8 354.7
+        places of shape frames from right to left that count from the left | ab0 85.1 67.9, cd0 478.8 67.9, ab1 28.4 115.7, cd1 478.8 115.7, ab2 85.1 163.5, cd2 478.8 163.5, ab3 28.4 211.3, cd3 478.8 211.3, ab4 510.2 259.1, cd4 478.8 259.1, ab5 56.7 306.9, cd5 478.8 306.9, ab6 453.5 354.7, cd6 478.8 354.7
+        sides of paragraphs from right to left on a slide | ab0 551.1 44.7, 1 605.0 44.7, ab1 551.1 87.2, 2 605.0 87.2, ab2 56.7 129.7, 3 110.6 129.7, ab3 56.7 172.2, 4 110.6 172.2, ab4 551.1 214.8, 5 605.0 214.8, ab5 303.9 257.3, 6 357.8 257.3
+        sides of paragraphs from right to left on a slide in a file of LibreOffice 7 | ab0 551.1 44.7, 1 605.0 44.7, ab1 56.7 87.2, 2 110.6 87.2, ab2 551.1 129.7, 3 605.0 129.7, ab3 56.7 172.2, 4 110.6 172.2, ab4 551.1 214.8, 5 605.0 214.8, ab5 303.9 257.3, 6 357.8 257.3
+        a shape that has its direction from its common style | ab0 593.6 44.7, ab1 593.6 87.2, ab2 56.7 129.7, ab3 56.7 172.2, ab4 593.6 214.8, ab5 325.2 257.3
+        a shape that has its direction from its own style | ab0 56.7 44.7, ab1 56.7 87.2, ab2 593.6 129.7, ab3 56.7 172.2, ab4 593.6 214.8, ab5 325.2 257.3
+        a shape that has its direction from another style than the common one | ab0 593.6 44.7, ab1 593.6 87.2, ab2 56.7 129.7, ab3 56.7 172.2, ab4 593.6 214.8, ab5 325.2 257.3
+        words of frames in paragraphs | ab00 85.2 67.9, cd00 111.5 67.9, ab01 85.2 98.7, cd01 111.5 98.7, ab02 85.2 129.5, cd02 111.5 129.5, ab03 177.1 160.3, cd03 203.4 160.3, ab10 85.1 191.1, cd10 111.4 191.1, ab11 85.1 221.9, cd11 110.9 221.9, ab12 85.1 252.7, cd12 111.4 252.7, ab13 85.1 283.5, cd13 111.4 283.5, ab20 85.1 314.3, cd20 111.4 314.3, ab21 85.1 345.1, cd21 111.4 345.1, ab22 85.1 375.9, cd22 111.4 375.9, ab23 85.1 406.7, cd23 111.4 406.7, ab30 85.2 437.5, cd30 111.5 437.5, ab31 85.2 468.3, cd31 111.5 468.3, ab32 85.2 499.1, cd32 111.5 499.1, ab33 177.1 529.9, cd33 203.4 529.9
+        columns and words of tables on a page | aa0 59.7 70.8, bb0 79.3 70.8, cc0 173.2 70.8, dd0 192.9 70.8, aa1 59.7 104.1, bb1 79.3 104.1, cc1 173.2 104.1, dd1 192.9 104.1, aa2 59.7 137.4, bb2 79.3 137.4, cc2 173.2 137.4, dd2 192.9 137.4, aa3 299.6 170.7, bb3 319.2 170.7, cc3 186.0 170.7, dd3 205.6 170.7
+        places of tables | aa0 88.0 70.8, bb0 201.6 70.8, aa1 258.1 104.1, bb1 371.7 104.1, aa2 158.9 137.4, bb2 272.5 137.4, aa3 88.0 170.7, bb3 241.1 170.7
+        words of frames in paragraphs from right to left | ab00 460.5 67.9, cd00 486.9 67.9, ab01 460.5 98.7, cd01 486.9 98.7, ab02 368.6 129.5, cd02 394.9 129.5, ab03 460.5 160.3, cd03 486.9 160.3, ab10 368.5 191.1, cd10 394.8 191.1, ab11 368.5 221.9, cd11 394.4 221.9, ab12 368.5 252.7, cd12 394.8 252.7, ab13 368.5 283.5, cd13 394.8 283.5, ab20 368.5 314.3, cd20 394.8 314.3, ab21 368.5 345.1, cd21 394.8 345.1, ab22 368.5 375.9, cd22 394.8 375.9, ab23 368.5 406.7, cd23 394.8 406.7, ab30 368.6 437.5, cd30 395.0 437.5, ab31 460.5 468.3, cd31 486.9 468.3, ab32 368.6 499.1, cd32 395.0 499.1, ab33 460.5 529.9, cd33 486.9 529.9
+        columns and words of tables on a page from right to left | aa0 299.6 70.8, bb0 319.2 70.8, cc0 186.0 70.8, dd0 205.6 70.8, aa1 299.6 104.1, bb1 319.2 104.1, cc1 186.0 104.1, dd1 205.6 104.1, aa2 59.7 137.4, bb2 79.3 137.4, cc2 173.2 137.4, dd2 192.9 137.4, aa3 299.6 170.7, bb3 319.2 170.7, cc3 186.0 170.7, dd3 205.6 170.7
+        places of tables from right to left | aa0 349.0 70.8, bb0 234.0 70.8, aa1 519.0 104.1, bb1 404.1 104.1, aa2 419.9 137.4, bb2 304.9 137.4, aa3 448.2 170.7, bb3 293.8 170.7
+        a table runs as its cells | aa0 299.6 70.8, bb0 319.2 70.8, cc0 186.0 70.8, dd0 205.6 70.8
+        a table in a cell runs as that does | aa0 302.5 87.4, bb0 322.1 87.4, cc0 188.9 87.4, dd0 208.5 87.4, ee 514.3 70.8, ff 527.9 70.8
+        own frames of a page from right to left | ab0 549.6 103.5, ab1 450.4 160.2, ab2 67.7 216.9, ab3 138.6 273.6, ab4 478.8 330.3, ab5 322.9 387.0, ab6 96.1 443.7, ab7 138.6 500.4, zz 485.4 67.9
+        own frames of a page from right to left that says places count from the left | ab0 549.6 103.5, ab1 450.4 160.2, ab2 67.7 216.9, ab3 138.6 273.6, ab4 478.8 330.3, ab5 322.9 387.0, ab6 96.1 443.7, ab7 138.6 500.4, zz 485.4 67.9
+        own frames at the edges of their page | ab0 482.0 110.6, ab1 0.1 195.7, ab2 226.9 14.2, ab3 340.2 825.0, zz 56.8 67.9
+        drawn frames of a page from right to left | ab0 481.9 103.5, ab1 382.7 160.2, ab2 0.0 216.9, ab3 70.8 273.6, ab4 411.0 330.3, ab5 255.1 387.0, ab6 28.4 443.7, ab7 70.8 500.4, zz 485.4 67.9
+        drawn frames of a page from right to left that says places count from the left | ab0 481.9 103.5, ab1 382.7 160.2, ab2 0.0 216.9, ab3 70.8 273.6, ab4 411.0 330.3, ab5 255.1 387.0, ab6 28.4 443.7, ab7 70.8 500.4, zz 485.4 67.9
+        drawn frames at the edges of their page | ab0 552.7 110.6, ab1 -0.1 195.7, ab2 226.7 14.2, ab3 340.1 836.3, zz 56.8 67.9
+        shapes as narrow as their words keep their side | ab0 56.7 67.9, cd0 251.6 67.9, ab1 521.0 110.0, cd1 56.8 110.1, ab2 288.9 152.2, cd2 56.8 152.2, ab3 203.8 194.3, cd3 251.6 194.4
         slides: tabs of paragraphs with margins | a0 85.0 41.1, b0 198.4 41.1, a1 85.0 56.8, b1 182.8 56.8, a2 311.8 41.1, b2 453.5 41.1, a3 311.8 56.8, b3 453.5 56.8
         drawings: tabs of paragraphs with margins | a0 85.0 41.1, b0 198.4 41.1, a1 85.0 56.8, b1 182.8 56.8, a2 311.8 41.1, b2 453.5 41.1, a3 311.8 56.8, b3 453.5 56.8
         shapes in texts: tabs of paragraphs with margins | a0 141.8 98.2, b0 226.8 98.2, a1 141.8 114.3, b1 212.8 114.3, a2 368.5 98.2, b2 481.9 98.2, a3 368.5 114.3, b3 481.9 114.3

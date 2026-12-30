@@ -579,7 +579,9 @@ sealed partial class OdfWords
             place = Now(place);
             parted = words.sections.Count - parted;
             var (left, right, _) = words.Indents(look);
-            var inset = (left + place.Left, right + place.Right, !words.SpacesStart && (broken || !any) ? 0 : words.Above(look));
+            // What stands beside a paragraph from right to left counts its margins and places from there (measured with LibreOffice).
+            var against = !words.byOffice && !words.document.Ours && (look[Style("writing-mode")] is "rl-tb" or "rl" || look[Style("writing-mode")] is null or "page" && (place.Backwards ?? words.backwards));
+            var inset = ((against ? right : left) + place.Left, (against ? left : right) + place.Right, !words.SpacesStart && (broken || !any) ? 0 : words.Above(look), against);
             var column = (breaks == "column" || place.Flows && look[Fo("break-before")] == "column") && (words.byOffice || words.document.Ours || Columned(place));
             var frames = p.Descendants(OdfNs.Draw + "frame").Where(f => f.Ancestors().First(a => a.Name == Text("p") || a.Name == Text("h")) == p).ToList();
             if (words.document.Ours && frames.Exists(f => words.Framing(f, place) != null))
@@ -602,7 +604,7 @@ sealed partial class OdfWords
                 if (Floating(frame, place) is not { } table)
                     continue;
                 var wide = OdfUnits.Percent((string?)frame.Attribute(Style("rel-width"))) is > 0 and var share ? place.Width * share : OdfPlace.Of(frame).Width;
-                Table(table, place with { Width = Math.Max(5, wide), Left = 0, Right = 0 }, words.Floats(frame, place, inset), broken);
+                Table(table, place with { Width = Math.Max(5, wide), Left = 0, Right = 0, Backwards = words.byOffice || words.document.Ours ? place.Backwards : Runs(words.shapes.Look(frame, place.Master)) ?? against }, words.Floats(frame, place, inset), broken);
                 broken = false;
             }
             // A paragraph our own writer has put there for frames alone is none of the text.
@@ -630,7 +632,7 @@ sealed partial class OdfWords
             }
             var paint = words.Ground(look) ?? place.Ground;
             var tone = new Tone(text, null, words.Scope(place) + (style?.Name ?? ""));
-            var line = new Line(this, place, named, paint);
+            var line = new Line(this, place, named, paint) { Backwards = look[Style("writing-mode")] is "rl-tb" or "rl" };
             if (how != null || column)
             {
                 var stop = new XElement(W + "br", new XAttribute(W + "type", column ? "column" : "page"));
@@ -1007,7 +1009,7 @@ sealed partial class OdfWords
         /// </summary>
         static void Turn(List<XElement> content, bool backwards)
         {
-            var (text, texts) = (new System.Text.StringBuilder(), new List<(XElement Run, XElement Text, int At)>());
+            var (text, texts, notes) = (new StringBuilder(), new List<(XElement Run, XElement Text, int At)>(), new List<(XElement Run, int At)>());
             foreach (var run in content.SelectMany(e => e.DescendantsAndSelf(W + "r")).Where(r => !r.Ancestors(W + "txbxContent").Any()))
             {
                 foreach (var part in run.Elements().Where(e => e.Name != W + "rPr" && e.Name != W + "fldChar" && e.Name != W + "instrText"))
@@ -1018,43 +1020,54 @@ sealed partial class OdfWords
                         text.Append(part.Value);
                     }
                     else
+                    {
+                        if (part.Name.LocalName is "footnoteReference" or "endnoteReference")
+                            notes.Add((run, text.Length));
                         text.Append(part.Name.LocalName switch { "tab" => '\t', "br" or "cr" => '\n', "noBreakHyphen" => '-', _ => '\uFFFC' });
+                    }
                 }
             }
             var said = text.ToString();
-            if (texts.Count == 0 || !backwards && !Bidi.HasRightToLeft(said))
+            if (texts.Count == 0 && notes.Count == 0 || !backwards && !Bidi.HasRightToLeft(said))
                 return;
-            var levels = Bidi.Levels(said, backwards);
-            var right = new bool[said.Length];
-            // Digits go with the letters before them.
-            var strong = backwards;
-            for (var i = 0; i < said.Length; i++)
+            var ways = OdfText.Ways(said, backwards);
+            foreach (var (run, _) in notes.Where(n => ways[n.At] == OdfText.Backward))
             {
-                if (Bidi.Classify(char.IsHighSurrogate(said[i]) && i + 1 < said.Length && char.IsLowSurrogate(said[i + 1]) ? char.ConvertToUtf32(said[i], said[i + 1]) : said[i]) is Bidi.Type.L or Bidi.Type.R or Bidi.Type.AL)
-                    strong = levels[i] % 2 == 1;
-                right[i] = char.IsLowSurrogate(said[i]) && i > 0 ? right[i - 1] : levels[i] % 2 == 1 || levels[i] == 2 && strong;
+                if (run.Element(W + "rPr") is not { } look)
+                    run.AddFirst(look = new XElement(W + "rPr"));
+                if (look.Element(W + "rtl") == null)
+                {
+                    look.Add(new XElement(W + "rtl"));
+                    Order(look, LetterOrder);
+                }
             }
             foreach (var (run, part, at) in texts)
             {
                 var length = part.Value.Length;
-                var turned = run.Element(W + "rPr")?.Element(W + "rtl") != null;
-                if (length == 0 || !right.AsSpan(at, length).Contains(!turned) || run.Elements().Any(e => e != part && e.Name != W + "rPr"))
+                var letters = run.Element(W + "rPr");
+                var (turned, complex) = (letters?.Element(W + "rtl") != null, letters?.Element(W + "cs") != null);
+                bool Fits(char way) => way switch { OdfText.Backward or OdfText.AsianBackward => turned, OdfText.Behind => complex, _ => !turned };
+                if (length == 0 || ways.AsSpan(at, length).ToArray().All(Fits) || run.Elements().Any(e => e != part && e.Name != W + "rPr"))
                     continue;
                 var pieces = new List<XElement>();
                 for (var from = 0; from < length;)
                 {
                     var to = from + 1;
-                    while (to < length && right[at + to] == right[at + from])
+                    while (to < length && ways[at + to] == ways[at + from])
                         to++;
                     var piece = new XElement(run.Name, run.Attributes(), run.Element(W + "rPr"), new XElement(part.Name, part.Attributes(), part.Value[from..to]));
-                    if (right[at + from] != turned)
+                    if (!Fits(ways[at + from]))
                     {
                         var look = piece.Element(W + "rPr");
                         if (look == null)
                             piece.AddFirst(look = new XElement(W + "rPr"));
                         look.Elements().Where(e => e.Name == W + "rtl" || e.Name == W + "cs").Remove();
-                        if (!turned)
-                            look.Add(new XElement(W + "rtl"));
+                        if (ways[at + from] != OdfText.Forward)
+                        {
+                            if (ways[at + from] != OdfText.AsianBackward)
+                                look.Element(W + "rFonts")?.Attribute(W + "hint")?.Remove();
+                            look.Add(new XElement(W + (ways[at + from] == OdfText.Behind ? "cs" : "rtl")));
+                        }
                         Order(look, LetterOrder);
                     }
                     pieces.Add(piece);

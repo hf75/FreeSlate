@@ -22,6 +22,8 @@ public sealed partial class OdfWrittenSteps
         a number before larger letters -> ==aa; marker-style-name=T2 ==bb; ==cc | font-size=24pt; font-size=8pt; font-size=12pt
         a line behind a last break -> ==aa; marker-style-name=T2 ==bb; ==cc | font-size=24pt; font-size=8pt; font-size=12pt
         larger letters without either -> ==aa; ==bb; ==cc | font-size=24pt; font-size=8pt; font-size=12pt
+        digits and signs in runs from right to left -> rtl=Courier New
+        digits and signs in runs from right to left of a paragraph from right to left -> rtl=0; rtl=Courier New
         two paragraphs in a frame -> anchor-type=paragraph x=200pt y=5pt width=113.4pt framePr=w=2268 h=1134 hRule=atLeast hSpace=142 vSpace=100 wrap=around vAnchor=text hAnchor=margin x=4000 y=100 |  | stroke=none border=none padding=0pt margin-right=7.1pt
         words turned in a frame -> anchor-type=paragraph x=200pt y=5pt width=113.4pt framePr=w=2268 h=1134 hRule=atLeast hSpace=142 vSpace=100 wrap=around vAnchor=text hAnchor=margin x=4000 y=100 textDirection=btLr |  | stroke=none border=none padding=0pt margin-right=7.1pt
         a frame that begins a page -> anchor-type=paragraph x=200pt y=5pt width=113.4pt framePr=w=2268 h=1134 hRule=atLeast hSpace=142 vSpace=100 wrap=around vAnchor=text hAnchor=margin x=4000 y=100 |  | stroke=none border=none padding=0pt margin-right=7.1pt

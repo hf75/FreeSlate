@@ -382,6 +382,8 @@ static class SlideEdits
         if (format.Font is { } font)
         {
             var slots = FreeSlate.Text.Scripts.Split(text).Select(p => p.Slot).ToHashSet();
+            if ((string?)properties.Attribute(TextRenderer.Signs) is { } signs)
+                slots.Add(signs switch { "cs" => FreeSlate.Text.FontSlot.Complex, "ea" => FreeSlate.Text.FontSlot.EastAsian, _ => FreeSlate.Text.FontSlot.Latin });
             Place(properties, new XElement(Ns.A + "latin", new XAttribute("typeface", font)), RunOrder);
             if (slots.Contains(FreeSlate.Text.FontSlot.EastAsian))
                 Place(properties, new XElement(Ns.A + "ea", new XAttribute("typeface", font)), RunOrder);

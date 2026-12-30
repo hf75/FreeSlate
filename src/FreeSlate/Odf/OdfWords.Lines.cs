@@ -298,7 +298,15 @@ sealed partial class OdfWords
             readonly XElement root = new("line");
             XElement holder;
             bool space = true;
-            string last = "";
+
+            /// <summary>Whether the paragraph runs from right to left.</summary>
+            public bool Backwards { get; init; }
+
+            /// <summary>In this engine's own files: whether the letters before the place now stand in a run from right to left; null where there are none yet.</summary>
+            bool? turned;
+
+            /// <summary>The script of the letters before the place now; null where there are none yet.</summary>
+            string? last;
             bool linked;
 
             /// <summary>How many letters the drop cap before the paragraph has taken.</summary>
@@ -609,21 +617,67 @@ sealed partial class OdfWords
             /// <summary>A text in its parts by script: complex letters say that they are, and those of Asia may have a size and weight of their own.</summary>
             IEnumerable<(string Text, string Script, bool Rtl)> Parts(string value, OdfLook look)
             {
-                if (!value.AsSpan().ContainsAnyExceptInRange('\0', '\u058F'))
+                if (words.document.Ours && look[W + "rtl"] is { } said)
                 {
-                    yield return (value, "", false);
+                    turned = said != "0";
+                    yield return (value, said == "0" ? "" : "-complex", said != "0");
                     yield break;
                 }
+                // Blanks alone run with what stands before them.
+                if (words.document.Ours && string.IsNullOrWhiteSpace(value))
+                {
+                    turned ??= Backwards;
+                    yield return (value, turned.Value ? "-complex" : "", turned.Value);
+                    yield break;
+                }
+                if (words.document.Ours && (Backwards || FreeSlate.Text.Bidi.HasRightToLeft(value)))
+                {
+                    var ways = OdfText.Turned(value, Backwards);
+                    turned = ways.LastOrDefault();
+                    for (int from = 0, to; from < value.Length; from = to)
+                    {
+                        to = from + 1;
+                        while (to < value.Length && ways[to] == ways[from])
+                            to++;
+                        if (ways[from])
+                            yield return (value[from..to], "-complex", true);
+                        else
+                        {
+                            foreach (var part in Scripts(value[from..to], look))
+                                yield return part;
+                        }
+                    }
+                    yield break;
+                }
+                if (value.Length > 0)
+                    turned = false;
+                foreach (var part in Scripts(value, look))
+                    yield return part;
+            }
+
+            IEnumerable<(string Text, string Script, bool Rtl)> Scripts(string value, OdfLook look)
+            {
+                var foreign = !words.byOffice && !words.document.Ours;
+                if (!value.AsSpan().ContainsAnyExceptInRange('\0', '\u058F'))
+                {
+                    // Blanks of their own have the letters before them.
+                    yield return (value, foreign && string.IsNullOrWhiteSpace(value) ? last ?? "" : "", false);
+                    yield break;
+                }
+                // In files of Office the digits and signs beside letters that run from the right run with them.
+                var along = !foreign && FreeSlate.Text.Bidi.HasRightToLeft(value);
+                string? ScriptOf(Rune rune) => along && rune.Value < 0x80 && !Rune.IsLetter(rune) ? null : OdfText.Script(rune);
                 string Said(string script) => script == "-asian" ? (look[Style("font-size-asian")] ?? look[Fo("font-size")]) + "|" + (Bold(look[Style("font-weight-asian")] ?? look[Fo("font-weight")]) ? "b" : "") + "|" + (look[Style("font-style-asian")] ?? look[Fo("font-style")])
                     : look[Fo("font-size")] + "|" + (Bold(look[Fo("font-weight")]) ? "b" : "") + "|" + look[Fo("font-style")];
                 static string Kind(Rune rune, string script) => script != "-complex" ? script : rune.Value is >= 0x0590 and <= 0x08FF or >= 0xFB1D and <= 0xFEFF ? "rtl" : "-complex";
                 var (start, at) = (0, 0);
-                string? running = null;
+                var running = foreign ? last : null;
+                var signs = foreign && Signs(value, running);
                 foreach (var rune in value.EnumerateRunes())
                 {
-                    if (OdfText.Script(rune) is { } script && Kind(rune, script) is var kind && kind != running)
+                    if (ScriptOf(rune) is { } script && Kind(rune, script) is var kind && kind != running)
                     {
-                        if (running != null && (kind is "rtl" or "-complex" || running is "rtl" or "-complex" || Said(kind) != Said(running)))
+                        if (running != null && at > start && (kind is "rtl" or "-complex" || running is "rtl" or "-complex" || signs || Said(kind) != Said(running)))
                         {
                             yield return (value[start..at], running == "rtl" ? "-complex" : running, running == "rtl");
                             start = at;
@@ -633,7 +687,20 @@ sealed partial class OdfWords
                     at += rune.Utf16SequenceLength;
                 }
                 if (start < value.Length)
-                    yield return (value[start..], running == "rtl" ? "-complex" : running ?? last, running == "rtl");
+                    yield return (value[start..], running == "rtl" ? "-complex" : running ?? last ?? "", running == "rtl");
+
+                // Whether blanks or signs stand behind letters of Asia: they have the font of these.
+                static bool Signs(string value, string? script)
+                {
+                    foreach (var rune in value.EnumerateRunes())
+                    {
+                        if (OdfText.Script(rune) is { } next)
+                            script = next;
+                        else if (script == "-asian")
+                            return true;
+                    }
+                    return false;
+                }
             }
 
             /// <summary>Puts something that is no letter in the line.</summary>
@@ -787,7 +854,7 @@ sealed partial class OdfWords
                 var look = words.styles.Look("ruby", (string?)element.Attribute(Text("style-name")), "ruby", place.Master);
                 List<XElement> Written(XElement holder, Tone tone)
                 {
-                    var line = new Line(story, place, named, ground) { linked = true };
+                    var line = new Line(story, place, named, ground) { linked = true, Backwards = Backwards };
                     line.Inline(holder, tone);
                     return line.Finish();
                 }

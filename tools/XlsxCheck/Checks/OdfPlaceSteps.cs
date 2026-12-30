@@ -101,9 +101,16 @@ public sealed partial class OdfPlaceSteps : SmallSteps
         WordsOfLines();
         WordsOnPictures();
         DimensionLines();
+        LettersOfScripts();
+        LabelsFromTheRight();
+        FramesFromTheRight();
+        DirectionsOnSlides();
+        DirectionsOfHolders();
+        HeldByPages();
         LinesOfPictures();
         EditedShapes();
         EditedMargins();
+        EditedLetters();
         TabsOfShapes();
         LinksOfShapes();
         BreaksOfShapes();
@@ -211,12 +218,15 @@ public sealed partial class OdfPlaceSteps : SmallSteps
                 yield return (k + 1, piece.Text, piece.Color, piece.At);
         }
 
+        // Where a character's left edge is within its piece; one set as a whole from the right says how far each is from there.
+        static double Place(TextItem text, int k) => text is { RightToLeft: true, Placed: false } ? text.Width - (k + 1 < text.Positions.Length ? text.Positions[k + 1] : text.Width) : k < text.Positions.Length ? text.Positions[k] : 0;
+
         static IEnumerable<(string Text, string Color, Func<int, (double X, double Y)> At)> Within(IEnumerable<SceneItem> items, Matrix turned)
         {
             foreach (var item in items)
             {
                 if (item is TextItem text)
-                    yield return (text.Text, text.Color.ToHex().TrimStart('#').ToUpperInvariant(), k => turned.Map((text.X + (k < text.Positions.Length ? text.Positions[k] : 0), text.Y)));
+                    yield return (text.Text, text.Color.ToHex().TrimStart('#').ToUpperInvariant(), k => turned.Map((text.X + Place(text, k), text.Y)));
                 else if (item is SvgTextItem shown)
                     yield return (shown.Text, shown.Color.ToHex().TrimStart('#').ToUpperInvariant(), k => turned.Map((shown.Positions[Math.Min(k, shown.Positions.Length - 1)], shown.Y)));
                 else if (item is LabelItem label)

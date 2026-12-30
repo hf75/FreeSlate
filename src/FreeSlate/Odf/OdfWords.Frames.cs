@@ -47,6 +47,9 @@ sealed partial class OdfWords
         /// </summary>
         public string? Tables { get; init; }
 
+        /// <summary>The side it stands at ("l" or "r"), which a drawn shape keeps where its words make it wider or narrower (measured with LibreOffice); null where it does so round its middle.</summary>
+        public string? Held { get; init; }
+
         /// <summary>Whether it only keeps the text of a first page off its margin, for programs that do not read what the header says.</summary>
         public bool Margin { get; init; }
     }
@@ -120,7 +123,7 @@ sealed partial class OdfWords
     /// <summary>A drawing beside the text (wp:anchor).</summary>
     static XElement Anchored(XElement named, double width, double height, (double Left, double Top, double Right, double Bottom) around, XElement graphic, Standing at)
     {
-        XElement Position(string name, string from, double offset, string? aligned) => new(Wp + name, new XAttribute("relativeFrom", from), name == "positionV" && at.Above is { } above ? new XAttribute(Docx.Wml.Own + "above", Twips(above)) : null, aligned != null ? new XElement(Wp + "align", aligned) : new XElement(Wp + "posOffset", Math.Clamp(OdfUnits.Emu(offset), int.MinValue, int.MaxValue)));
+        XElement Position(string name, string from, double offset, string? aligned) => new(Wp + name, new XAttribute("relativeFrom", from), name == "positionV" ? at.Above is { } above ? new XAttribute(Docx.Wml.Own + "above", Twips(above)) : null : at.Held != null ? new XAttribute(Docx.Wml.Own + "held", at.Held) : null, aligned != null ? new XElement(Wp + "align", aligned) : new XElement(Wp + "posOffset", Math.Clamp(OdfUnits.Emu(offset), int.MinValue, int.MaxValue)));
         long Room(double points) => Math.Max(0, OdfUnits.Emu(points));
         return Drawing(graphic, new XElement(Wp + "anchor", new XAttribute("distT", Room(at.Room.Top)), new XAttribute("distB", Room(at.Room.Bottom)), new XAttribute("distL", Room(at.Room.Left)), new XAttribute("distR", Room(at.Room.Right)),
             new XAttribute("simplePos", 0), new XAttribute("relativeHeight", at.Order), new XAttribute("behindDoc", at.Behind ? 1 : 0), new XAttribute("locked", 0), new XAttribute("layoutInCell", at.Cell ? 1 : 0), new XAttribute("allowOverlap", at.Overlaps ? 1 : 0), at.Stays != null ? new XAttribute(Docx.Wml.Own + "stays", at.Stays) : null,
@@ -309,7 +312,8 @@ sealed partial class OdfWords
             across -= area.Left + area.Right;
             // A shape that holds a frame of the text has its words in the styles they name.
             var below = speech.Looks ?? (shapes.HoldsFrame(source, place.Master) ? null : shapes.Letters(source, place.Master));
-            var story = new Story(this, new Place { Part = place.Part, Master = place.Master, Width = Math.Max(5, across - Inset("lIns") - Inset("rIns")), Hidden = place.Hidden, Framed = place.Framed + 1, Below = below, Holders = holder.Name == OdfNs.Draw + "text-box" ? place.Holders.Push("text-box()") : place.Holders });
+            var backwards = byOffice || document.Ours ? (bool?)null : below == null && shapes.Look(source, place.Master)[Style("writing-mode")] is { } mode && (mode is "rl-tb" or "rl" || mode == "page" && place.Backwards == true);
+            var story = new Story(this, new Place { Part = place.Part, Master = place.Master, Width = Math.Max(5, across - Inset("lIns") - Inset("rIns")), Hidden = place.Hidden, Framed = place.Framed + 1, Below = below, Backwards = backwards, Holders = holder.Name == OdfNs.Draw + "text-box" ? place.Holders.Push("text-box()") : place.Holders });
             story.Walk(new XElement("words", holder.Elements().Where(e => e.Name.Namespace == OdfNs.Text && e.Name.LocalName is "p" or "h" or "list" or "section" || e.Name.Namespace == OdfNs.Table)));
             story.Finish();
             content = story.Result;
@@ -402,8 +406,8 @@ sealed partial class OdfWords
 
     /// <summary>The place of a frame or shape beside the text, as its style says it.</summary>
     /// <param name="at">Its box, turned about its middle, its left and top measured from what the style names.</param>
-    /// <param name="inset">What its paragraph takes at the left and right and above itself.</param>
-    Standing StandingOf(XElement frame, OdfLook look, OdfPlace at, Place place, string anchor, (double Left, double Right, double Before) inset)
+    /// <param name="inset">What its paragraph takes at the left and right and above itself, and whether it runs from right to left.</param>
+    Standing StandingOf(XElement frame, OdfLook look, OdfPlace at, Place place, string anchor, (double Left, double Right, double Before, bool Backwards) inset)
     {
         // Word leaves out how far the text keeps from its shapes, and takes an eighth of an inch at the sides again.
         double Beside(string side) => OdfUnits.Points(look[Fo("margin-" + side)]) ?? (byOffice && side is "left" or "right" ? 9 : 0);
@@ -445,12 +449,12 @@ sealed partial class OdfWords
         {
             case "left" or "inside":
                 x = start + room.Left;
-                if (where == "inside" && from is "page" or "margin")
+                if (where == "inside" && across is "page" or "page-content" && from != "column")
                     alignedX = "inside";
                 break;
             case "right" or "outside":
                 x = start + free - width - room.Right;
-                if (where == "outside" && from is "page" or "margin" || own && from == "page")
+                if (where == "outside" && across is "page" or "page-content" && from != "column" || own && from == "page")
                     alignedX = where;
                 break;
             case "center":
@@ -459,7 +463,7 @@ sealed partial class OdfWords
                     alignedX = where;
                 break;
             default:
-                x = start + left;
+                x = inset.Backwards && free > 0 && where != "from-inside" && (anchor == "page" || document.Setting("DoNotMirrorRtlDrawObjs") != "true") ? start + free - left - width : start + left;
                 break;
         }
 
@@ -488,13 +492,15 @@ sealed partial class OdfWords
         // LibreOffice keeps what stands beside the text on the page; our own files say where it stands for Word.
         if (!byOffice && !document.Ours && Math.Abs(at.Turn) < 0.01)
         {
-            double Kept(double value, double least, double most) => Math.Max(least, Math.Min(value, most));
+            // What belongs to a page itself may reach beyond its upper edge, and what is drawn there beyond the right and the lower one too.
+            var (paged, drawn) = (anchor == "page", anchor == "page" && !shapes.OwnFrame(frame, place.Master) && !shapes.HoldsFrame(frame, place.Master));
+            double Kept(double value, double least, double most) => Math.Max(least, drawn ? value : Math.Min(value, most));
             if (from == "page" && alignedX == null)
                 x = Kept(x, 0, page.Width - width);
             else if (from is "column" or "margin" && place is { Flows: true, Celled: false } && sections.Count > 0 && sections[^1].Columns == null)
                 x = Kept(x, -page.Left - place.Left, page.Width - page.Left - place.Left - width);
             if (below == "page")
-                y = Kept(y, 0, page.Height - height);
+                y = Kept(y, paged ? double.MinValue : 0, page.Height - height);
         }
 
         var wrap = look[Style("wrap")] ?? (frame.Name == OdfNs.Draw + "frame" || byOffice ? "parallel" : "run-through");
@@ -537,6 +543,7 @@ sealed partial class OdfWords
             Tables = tables, Page = byOffice || document.Ours || !OfPage(frame) ? null : Math.Max(1, OdfUnits.Whole((string?)frame.Attribute(Text("anchor-page-number"))) ?? 1),
             Overlaps = look[OdfNs.Loext + "allow-overlap"] != "false",
             Above = !byOffice && !document.Ours && down is "paragraph-content" or "frame-content" ? inset.Before : null,
+            Held = byOffice || document.Ours || own ? null : where switch { "left" or "inside" => "l", "right" or "outside" => "r", _ => null },
             Cell = !place.Celled || (byOffice || document.Ours ? look[Style("flow-with-text")] != "false" || from is not ("page" or "margin") : look[Style("flow-with-text")] == "true"),
         };
     }
@@ -576,7 +583,7 @@ sealed partial class OdfWords
     }
 
     /// <summary>Where such a table stands (w:tblpPr), and that no other may stand over it.</summary>
-    List<XElement> Floats(XElement frame, Place place, (double Left, double Right, double Before) inset)
+    List<XElement> Floats(XElement frame, Place place, (double Left, double Right, double Before, bool Backwards) inset)
     {
         var look = shapes.Look(frame, place.Master);
         var result = new List<XElement>();
@@ -788,7 +795,7 @@ sealed partial class OdfWords
         var room = Math.Max(5, width - insets.Left - insets.Right);
 
         List<Lifted> lifts = [];
-        var story = new Story(this, new Place { Part = place.Part, Master = place.Master, Width = room, Hidden = place.Hidden, Framed = place.Framed + 1, Lifts = lifts, Holders = place.Holders.Push("text-box()") });
+        var story = new Story(this, new Place { Part = place.Part, Master = place.Master, Width = room, Hidden = place.Hidden, Framed = place.Framed + 1, Lifts = lifts, Backwards = byOffice || document.Ours ? null : Runs(look) ?? place.Backwards, Holders = place.Holders.Push("text-box()") });
         story.Walk(box);
         story.Finish();
 
@@ -914,7 +921,7 @@ sealed partial class OdfWords
     /// <summary>A frame, picture, shape or object as what stands in a run, and how far the run is raised for it.</summary>
     /// <param name="anchor">What it stands at, where the frame does not say it itself.</param>
     /// <param name="inset">What its paragraph takes at the left and right and above itself.</param>
-    (XElement Content, Rise Raise)? Drawn(XElement frame, Place place, Tone? tone, string? anchor, (double Left, double Right, double Before) inset)
+    (XElement Content, Rise Raise)? Drawn(XElement frame, Place place, Tone? tone, string? anchor, (double Left, double Right, double Before, bool Backwards) inset)
     {
         var made = Shown(frame, place, tone, anchor, inset);
         if (made is var (content, _))
@@ -922,7 +929,7 @@ sealed partial class OdfWords
         return made;
     }
 
-    (XElement Content, Rise Raise)? Shown(XElement frame, Place place, Tone? tone, string? anchor, (double Left, double Right, double Before) inset)
+    (XElement Content, Rise Raise)? Shown(XElement frame, Place place, Tone? tone, string? anchor, (double Left, double Right, double Before, bool Backwards) inset)
     {
         string? link = null;
         while (frame.Name == OdfNs.Draw + "a")
@@ -935,6 +942,13 @@ sealed partial class OdfWords
         var look = Backed(shapes.Look(frame, place.Master), frame, place.Master);
         var at = Sized(frame, look, OdfPlace.Of(frame), place);
         anchor = (string?)frame.Attribute(Text("anchor-type")) ?? (Unsaid(frame, place) ? "as-char" : null) ?? look[Text("anchor-type")] ?? anchor ?? (place.Framed > 0 && frame.Attribute(OdfNs.Svg + "x") == null ? "as-char" : "paragraph");
+        // It stands on a page or at a paragraph that runs from the right or from the left, and so do its words where nothing is said of them (measured with LibreOffice).
+        if (!byOffice && !document.Ours)
+        {
+            if (anchor == "page")
+                inset.Backwards = backwards;
+            place = place with { Backwards = inset.Backwards };
+        }
         // Notes have only what stands in their lines, and so have pictures in the text of frames.
         var stood = anchor == "as-char";
         var framed = place.Framed > 0 && !stood && (Shows(frame) == "image" && look[Style("wrap")] != "run-through" || Shows(frame) is "object" or "object-ole" && !Charted(frame));
@@ -1159,7 +1173,7 @@ sealed partial class OdfWords
         sealed partial class Line
         {
             /// <summary>What the paragraph takes at the left and right and above itself.</summary>
-            public (double Left, double Right, double Before) Inset { get; set; }
+            public (double Left, double Right, double Before, bool Backwards) Inset { get; set; }
 
             /// <summary>How its paragraph is aligned.</summary>
             public string? Aligned { get; set; }

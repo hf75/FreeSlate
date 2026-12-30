@@ -655,8 +655,10 @@ public static class TextLayout
             if (fields![i] > 0 || fields[i + 1] > 0)
                 breaks[i] = fields[i] != fields[i + 1];
         }
-        // Bidi levels of the paragraph (catalog: text.rtl); neutrals the rules leave open follow their run's language.
-        var levels = Bidi.Levels(all, paragraph.RightToLeft, i => i < styles.Count ? styles[i].RightToLeft : null);
+        // Bidi levels of the paragraph (catalog: text.rtl); neutrals the rules leave open follow their run's language, but not in files of other
+        // programs, where the letters alone decide and brackets go in pairs (measured with LibreOffice).
+        var levels = paragraph.EndStyle.OpenDocument ? Bidi.Levels(all, paragraph.RightToLeft, brackets: true)
+            : Bidi.Levels(all, paragraph.RightToLeft, i => i < styles.Count ? styles[i].RightToLeft : null);
 
         // Segments end at break opportunities, line breaks and tabs.
         var segments = new List<Segment>();
@@ -1119,6 +1121,9 @@ public static class TextLayout
         {
             var bulletAt = BulletAt(paragraph) + BulletShift(paragraph, bullet, bulletWidth);
             var bulletX = paragraph.RightToLeft ? width - bulletAt - bulletWidth : bulletAt + (x - lineStart);
+            // In files of other programs the bullet stays beside the words also from right to left (measured with LibreOffice).
+            if (paragraph.RightToLeft && paragraph.EndStyle.OpenDocument)
+                bulletX -= width - lineStart - x - used;
             line.Runs.AddRange(BulletRuns(bullet, bulletX, bulletWidth, paragraph.RightToLeft, BulletLift(bullet, paragraph.Spacing, singleAscent, singleDescent)));
         }
         foreach (var k in Bidi.Reorder(items.Select(item => levels[item.Start]).ToList()))

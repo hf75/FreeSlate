@@ -288,12 +288,16 @@ sealed partial class OdfWords
         XName Scripted(string property, string side) => side.Length == 0 ? Fo(property) : Style(property + side);
 
         var (latin, asian, complex) = (styles.Family(t), styles.Family(t, "-asian"), styles.Family(t, "-complex"));
+        // Digits of a run from right to left have a font of their own in Word; this engine's files say it.
+        if (document.Ours && t[W + "rtl"] is { Length: > 1 } plain)
+            latin = plain;
         if (!partial)
         {
             latin ??= "Times New Roman";
             (asian, complex) = (asian ?? latin, complex ?? latin);
         }
-        var hint = document.Ours ? t[W + "hint"] : null;
+        // Blanks and signs that go with letters of Asia have their font.
+        var hint = document.Ours ? t[W + "hint"] : script == "-asian" && !byOffice ? "eastAsia" : null;
         if ((latin ?? asian ?? complex ?? hint) != null)
         {
             result.Add(new XElement(W + "rFonts", hint != null ? new XAttribute(W + "hint", hint) : null, latin != null ? new XAttribute(W + "ascii", latin) : null, asian != null ? new XAttribute(W + "eastAsia", asian) : null, latin != null ? new XAttribute(W + "hAnsi", latin) : null,

@@ -94,4 +94,21 @@ public sealed partial class OdfWrittenSteps
             Says(what, made.Said("text:p", "loext:marker-style-name", "="), made.Said("style:text-properties", "fo:font-size"));
         }
     }
+
+    /// <summary>
+    /// Runs that Word sets from right to left or from left to right against what their letters say: which way they go, and the font their digits, blanks and signs have there,
+    /// for which OpenDocument has no words.
+    /// </summary>
+    void RunsFromTheRight()
+    {
+        const string fonts = "<w:rFonts w:ascii=\"Courier New\" w:hAnsi=\"Courier New\" w:cs=\"Tahoma\"/><w:sz w:val=\"24\"/><w:szCs w:val=\"36\"/>", right = fonts + "<w:rtl/>";
+        foreach (var (what, looks) in new[] { ("", ""), (" of a paragraph from right to left", "<w:bidi/>") })
+        {
+            var made = Text("digits and signs in runs from right to left" + what, Word(Around(R("aa ", fonts) + R("\u05D0\u05D1 12, (34) \u05D2 ", right) + R("bb 56 ", fonts) + R("78 - ", right) + R("cc", fonts), looks) + P("zz")));
+            Says("digits and signs in runs from right to left" + what, made.Said("style:text-properties", "w:rtl!"));
+            Text("blanks in a row and alone in runs from right to left" + what, Word(Around(R("aa", fonts) + R("   ", right) + R("bb  cc", fonts) + R("  \u05D0   \u05D1  ", right) + R(" dd ", fonts) + R("\u05D2", right) + R(" ", right) + R("ee", fonts), looks) + P("zz")));
+            Text("words and signs that Word sets from left to right" + what, Word(Around(R("\u05D0\u05D1 ", right) + R("12. ", fonts) + R("(aa) ", fonts) + R("\u05D2 ", right) + R("...", fonts) + R("\u05D3", right), looks) + P("zz")));
+            Text("digits of Arabic and Hebrew runs" + what, Word(string.Concat(new[] { "ar-SA", "he-IL", "fa-IR" }.Select(l => Around(R("\u05D0 12 \u05D1 34", right + $"<w:lang w:bidi=\"{l}\"/>") + R(" aa", fonts), looks))) + P("zz")));
+        }
+    }
 }

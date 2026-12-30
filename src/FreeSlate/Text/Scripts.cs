@@ -121,6 +121,31 @@ public static class Scripts
         return pieces;
     }
 
+    /// <summary>
+    /// Splits text into pieces of one slot whose neutral characters have the slot given where no letter stands before them, and
+    /// go with the letters before them elsewhere; digits and the signs of ASCII never go with letters of Asia.
+    /// </summary>
+    public static List<(string Text, FontSlot Slot, string? Script)> Split(string text, FontSlot neutral)
+    {
+        var pieces = new List<(string Text, FontSlot Slot, string? Script)>();
+        var (start, at) = (0, 0);
+        (FontSlot Slot, string? Script)? kind = null;
+        foreach (var rune in text.EnumerateRunes())
+        {
+            var next = Of(rune.Value) ?? (neutral == FontSlot.EastAsian && rune.Value is > ' ' and < 0x100 and not 0xA0 ? (FontSlot.Latin, null) : kind ?? (neutral, null));
+            if (kind is { } before && next != before)
+            {
+                pieces.Add((text[start..at], before.Slot, before.Script));
+                start = at;
+            }
+            kind = next;
+            at += rune.Utf16SequenceLength;
+        }
+        if (kind is { } last)
+            pieces.Add((text[start..], last.Slot, last.Script));
+        return pieces;
+    }
+
     static bool IsRightToLeft(string? script) => script is "Arab" or "Hebr" or "Syrc" or "Thaa" or "Nkoo";
 
     /// <summary>The East Asian theme script for a language tag (ja, ko, zh-CN, zh-TW …), Japanese by default.</summary>

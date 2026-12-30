@@ -554,6 +554,8 @@ sealed partial class OdfWords
                     rules.Add("fromBefore");
                 if (CapitalsReach)
                     rules.Add("capitalsReach");
+                if (document.Setting("ListLabelAlignmentIgnoresDirection") is { } sides ? sides == "true" : document.Configured && document.Former)
+                    rules.Add("labelsKeepSides");
                 if (document.Setting("TabOverMargin") == "true")
                     rules.Add("tabsPast");
                 else if (document.Setting("TabOverSpacing") == "true")

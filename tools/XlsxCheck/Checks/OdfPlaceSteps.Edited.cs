@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using FreeSlate;
@@ -55,6 +56,9 @@ public sealed partial class OdfPlaceSteps
         var linked = Drawing(TextBox("s", place.Replace("5cm\" svg:height", "12cm\" svg:height"), P("aa <text:a xlink:type=\"simple\" xlink:href=\"https://example.org/\">" + Words("link", 6) + "</text:a> bb")),
             Shape("s", look + "draw:auto-grow-height=\"false\"", "standard"), kind: "presentation");
         var wide = Drawing(Custom("s", place.Replace("svg:width=\"5cm\"", "svg:width=\"2cm\""), P(Words("mmm", 5), "Q")), Shape("s", look + "draw:auto-grow-height=\"false\" fo:wrap-option=\"no-wrap\"", "standard") + Para("Q", "fo:text-align=\"start\"", parent: null));
+        var asian = Drawing(TextBox("s", place.Replace("svg:width=\"5cm\"", "svg:width=\"15cm\""), P("\u6F22\u5B57\u6F22\u5B57", "W")), Shape("s", look, "standard") + Para("W", "", Scripts, parent: null), kind: "presentation");
+        var turned = Drawing(TextBox("s", place, P("aa")), Shape("s", look, "standard"), kind: "presentation", generator: "LibreOffice/7.6.4.1$Linux_X86_64 LibreOffice_project/60$Build-1")
+            .Replace("<style:paragraph-properties style:tab-stop-distance=\"1.25cm\"/>", "<style:paragraph-properties style:tab-stop-distance=\"1.25cm\" fo:text-align=\"end\" style:writing-mode=\"rl-tb\"/>");
         foreach (var (what, file, change) in new (string, string, Action<PresentationDocument, uint, DeckShape, int>)[]
         {
             ("a shape as high as its text with more of it", growing, (deck, _, _, words) => deck.Insert(words, 3, " " + Words("mmm", 12))),
@@ -64,6 +68,8 @@ public sealed partial class OdfPlaceSteps
             ("a link cut short", linked, (deck, _, _, words) => deck.Delete(words, 10, 9)),
             ("a link with bold letters", linked, (deck, _, _, words) => deck.Format(words, 10, 6, new TextFormatting { Bold = true })),
             ("words wider than their shape in the middle of it", wide, (deck, _, _, words) => deck.Format(words, new ParagraphFormatting { Alignment = "center" })),
+            ("a word typed between letters of Asia", asian, (deck, _, _, words) => deck.Insert(words, 2, " Word 12 ")),
+            ("a new shape where the lines run from the right", turned, (deck, slide, _, _) => deck.AddTextBox(slide, 60, 300, 200, 50, "new words")),
         })
         {
             var ending = file.Contains("opendocument.graphics\"") ? ".fodg" : ".fodp";
@@ -101,5 +107,25 @@ public sealed partial class OdfPlaceSteps
         var (shown, again) = (Laid(document), Laid(opened));
         Is("columns with widths of their own beside a changed margin", "as shown", shown == again ? "as shown" : "shown " + shown + " but opened again " + again);
         static string Laid(WordDocument one) => string.Join(' ', Pieces([one.Scene(0)], 1).Select(p => FormattableString.Invariant($"{p.Text}@{p.At(0).X:0.0}/{p.At(0).Y:0.0}")));
+    }
+
+    /// <summary>A word typed between letters of another script has its blanks and digits as wide as when the file is read again.</summary>
+    void EditedLetters()
+    {
+        if (Environment.GetEnvironmentVariable("FREESLATE_PLACES") is { Length: > 0 })
+            return;
+        var path = Path.Combine(at, "typed.fodt");
+        foreach (var (what, letters) in new[] { ("letters of Asia", "\u6F22\u5B57\u6F22\u5B57"), ("Latin letters", "aabb") })
+        {
+            System.IO.File.WriteAllText(path, Text(P(letters, "W"), Para("W", "", Scripts)), new UTF8Encoding(false));
+            using var document = WordDocument.Open(path);
+            document.Insert(document.Beginning!.Value, 2, what.StartsWith('L') ? " \u6F22 \u5B57 " : " Word 12 \u2022 ");
+            var saved = Path.Combine(at, "typed-again.fodt");
+            document.Save(saved);
+            using var opened = WordDocument.Open(saved);
+            var (shown, again) = (Ends(document), Ends(opened));
+            Is("a word typed between " + what, "as shown", shown == again ? "as shown" : $"shown up to {shown} but opened again up to {again}");
+        }
+        static string Ends(WordDocument one) => Pieces([one.Scene(0)], 1).Max(p => p.At(p.Text.Length - 1).X).ToString("0.0", CultureInfo.InvariantCulture);
     }
 }

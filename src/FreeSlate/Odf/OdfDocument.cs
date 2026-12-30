@@ -139,6 +139,12 @@ sealed class OdfDocument
 
     bool? elder;
 
+    /// <summary>
+    /// Whether OpenOffice before its version 4.1 or LibreOffice before 26.8 wrote it: a text of theirs may mean by what it does not say what those programs did
+    /// (measured with files that name 21 programs).
+    /// </summary>
+    public bool Former => release is { Open: var open } known && known.Before(open ? 4 : 26, open ? 1 : 8);
+
     public OdfPackage? Package => package;
 
     OdfDocument(OdfPackage? package, string folder, XElement content, XElement? styles, XElement? meta, XElement? settings, OdfKind kind)
@@ -384,7 +390,7 @@ sealed class OdfDocument
     /// Whether the file says how it is laid out at all: a file that does and leaves a setting out is as old as that, and goes by
     /// how it was before there was the setting; one that says nothing goes by how texts are laid out today (measured with LibreOffice).
     /// </summary>
-    public bool Configured => configured ??= Sets.Any(s => ((string)s.Attribute(OdfNs.Config + "name")!).EndsWith("configuration-settings", StringComparison.Ordinal) && s.HasElements);
+    public bool Configured => configured ??= Sets.Any(s => ((string)s.Attribute(OdfNs.Config + "name")!).EndsWith("configuration-settings", StringComparison.Ordinal));
     bool? configured;
 
     /// <summary>A piece of what the document says of itself (dc:title, meta:keyword …).</summary>

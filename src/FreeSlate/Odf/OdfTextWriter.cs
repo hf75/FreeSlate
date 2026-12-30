@@ -194,9 +194,10 @@ sealed class OdfTextWriter(OdfOutput output)
         var said = new XElement(Style("paragraph-properties"),
             new XAttribute(Fo("margin-left"), OdfUnits.PointText(listed ? 0 : paragraph.Length("marL"))), new XAttribute(Fo("margin-right"), OdfUnits.PointText(paragraph.Length("marR"))),
             new XAttribute(Fo("text-indent"), OdfUnits.PointText(listed ? 0 : paragraph.Length("indent"))),
+            // "start" and "end" mean other sides to older programs where the lines run from the right, "left" and "right" do not.
             new XAttribute(Fo("text-align"), paragraph.Attribute("algn") switch
             {
-                "ctr" => "center", "r" => rtl ? "start" : "end", "just" or "justLow" or "dist" or "thaiDist" => "justify", "l" or null when !rtl => "start", "l" => "end", _ => "start",
+                "ctr" => "center", "just" or "justLow" or "dist" or "thaiDist" => "justify", "r" => rtl ? "right" : "end", "l" => rtl ? "left" : "start", _ => rtl ? "right" : "start",
             }),
             paragraph.Attribute("algn") is "dist" or "thaiDist" ? new XAttribute(Fo("text-align-last"), "justify") : null,
             new XAttribute(Style("writing-mode"), rtl ? "rl-tb" : "lr-tb"));

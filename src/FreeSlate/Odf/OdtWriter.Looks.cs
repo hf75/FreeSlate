@@ -107,6 +107,68 @@ sealed partial class OdtWriter
         return said;
     }
 
+    /// <summary>
+    /// What a run says of its direction where its letters and those beside it do not tell it (see <see cref="OdfText.Turned"/>), and of the
+    /// digits in one from right to left: they have the font of its Latin letters unless it is Hebrew (measured with Word). It is for this
+    /// engine's own reading: other programs go by the letters alone.
+    /// </summary>
+    /// <param name="turned">Whether another run of the paragraph runs from right to left.</param>
+    OdfSaid Turned(OdfSaid said, RunFormat format, XElement run, bool backwards, Func<XElement, bool> turned)
+    {
+        static string Words(XElement? run) => run == null ? "" : string.Concat(run.Elements(W + "t").Select(t => t.Value));
+        var text = Words(run);
+        if (text.Length == 0)
+            return said;
+        var turns = format.RightToLeft == true;
+        var own = turns && format.LanguageBidi?.Split('-')[0].ToLowerInvariant() is not ("he" or "iw")
+            && text.Any(c => FreeSlate.Text.Bidi.Classify(c) is FreeSlate.Text.Bidi.Type.EN or FreeSlate.Text.Bidi.Type.ET or FreeSlate.Text.Bidi.Type.AN)
+            && fonts.Family(format, WordSlot.Ascii) is var plain && plain != fonts.Family(format, WordSlot.ComplexScript) ? plain : null;
+        // Runs that look alike become one, so that the nearest letters beside it may count too; blanks alone run with what stands before them.
+        IEnumerable<XElement> Beside(bool back)
+        {
+            for (var node = back ? run.PreviousNode : run.NextNode; node != null; node = back ? node.PreviousNode : node.NextNode)
+            {
+                if (node is XElement other && other.Name == W + "r" && Words(other).Length > 0)
+                    yield return other;
+            }
+        }
+        string Nearest(bool back)
+        {
+            var found = "";
+            foreach (var words in Beside(back).Select(Words))
+            {
+                found = back ? words + found : found + words;
+                if (words.EnumerateRunes().Any(r => OdfText.WayOf(r) != null))
+                    break;
+            }
+            return found;
+        }
+        var (before, after) = (Nearest(true), Nearest(false));
+        bool Told(string before, string after)
+        {
+            var ways = OdfText.Turned(before + text + after, backwards);
+            for (var i = 0; i < text.Length; i++)
+            {
+                if (ways[before.Length + i] != turns)
+                    return false;
+            }
+            return true;
+        }
+        bool Follows() => (Beside(true).FirstOrDefault() is { } last ? turned(last) : backwards) == turns;
+        if (own == null && (string.IsNullOrWhiteSpace(text) ? Follows() : Told("", "")) && Told(before, "") && Told("", after) && Told(before, after))
+            return said;
+        var name = own ?? (turns ? "1" : "0");
+        if (!directions.TryGetValue((said, name), out var result))
+        {
+            var more = new OdfSaid();
+            more.Say("rtl", new XAttribute(W + "rtl", name));
+            directions[(said, name)] = result = said.With(more);
+        }
+        return result;
+    }
+
+    readonly Dictionary<(OdfSaid, string), OdfSaid> directions = [];
+
     /// <summary>The color of letters; that of the window's text, black on light ground and white on dark, where the file leaves it to the program.</summary>
     IEnumerable<XObject> Color(RunFormat format)
     {

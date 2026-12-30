@@ -2017,7 +2017,9 @@ public sealed partial class ModelReader(DocumentContext context)
             numberFormat.Overlay(levelRun);
             if (!context.Profile.OpenDocument)
                 numberFormat.SmallCaps = null;
-            label = new ListLabel(next.Text, numberFormat, next.Level.Suffix, next.Level.Justification, next.Level)
+            // A label at the right of its box ends where the text begins, but not where the text runs from the right.
+            var suffix = next.Level is { Suffix: "nothing", Box: not null, Justification: "right" or "end" } && format.Bidi == true ? "tab" : next.Level.Suffix;
+            label = new ListLabel(next.Text, numberFormat, suffix, next.Level.Justification, next.Level)
             {
                 Own = next.Own, List = context.Numbering.Find(format.NumberingId)?.AbstractId,
             };

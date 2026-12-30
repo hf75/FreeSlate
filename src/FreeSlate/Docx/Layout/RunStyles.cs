@@ -27,15 +27,16 @@ public sealed class RunStyles(DocumentContext context)
     /// ET: % $) unless the run's complex script language is Hebrew (w:lang w:bidi he-IL: Aharoni, none or ar-SA: Times
     /// New Roman; rtlslot-m, -o, -p; docx/external/powertools/HC002-Hebrew-01). w:hint="cs" changes nothing (rtlslot-c, -n).
     /// </summary>
-    public static WordSlot SlotOf(int c, RunFormat format) => SlotOf(c, format, format.RightToLeft == true);
+    public static WordSlot SlotOf(int c, RunFormat format) => SlotOf(c, format, format.RightToLeft == true, format.Hint == "eastAsia");
 
     /// <param name="rightToLeft">Whether the character takes the rules of a w:rtl run.</param>
-    static WordSlot SlotOf(int c, RunFormat format, bool rightToLeft)
+    /// <param name="asian">Whether signs that several scripts use have the font of East Asian letters (w:hint).</param>
+    static WordSlot SlotOf(int c, RunFormat format, bool rightToLeft, bool asian)
     {
         var slot = c < 0x80 || c is >= 0x0590 and <= 0x07BF or >= 0xFB50 and <= 0xFDFF or >= 0xFE70 and <= 0xFEFE ? WordSlot.Ascii
-            : Scripts.Of(c) is { Slot: FontSlot.EastAsian } || format.Hint == "eastAsia" && c is >= 0x2000 and <= 0x2BFF ? WordSlot.EastAsia
+            : Scripts.Of(c) is { Slot: FontSlot.EastAsian } || asian && c is >= 0x2000 and <= 0x2BFF ? WordSlot.EastAsia
             : WordSlot.HAnsi;
-        if (slot == WordSlot.EastAsia && format.Hint == "eastAsia")
+        if (slot == WordSlot.EastAsia && asian)
             return slot;
         if (format.UseComplexScript == true || rightToLeft && !KeepsFont(c, format))
             return WordSlot.ComplexScript;
@@ -63,7 +64,10 @@ public sealed class RunStyles(DocumentContext context)
     /// "a" in the ASCII font; a left-to-right paragraph's number all in the ASCII font, though its mark is w:rtl:
     /// docx/local/rtlnum-a to -f). Null for the characters of runs, whose w:rtl counts.
     /// </param>
-    public RunStyle Character(RunFormat format, int c, bool smallCapital = false, bool? numberRightToLeft = null)
+    /// <param name="before">
+    /// The last letter, digit or sign with a script of its own before the character in its run, 0 where there is none.
+    /// </param>
+    public RunStyle Character(RunFormat format, int c, bool smallCapital = false, bool? numberRightToLeft = null, int before = 0)
     {
         // Hebrew and Arabic letters of a number take the rules of a w:rtl run in a left-to-right paragraph too (Word's PDF
         // of docx/external/libreoffice/extras-ooxmlexport/tdf141231_arabicHebrewNumbering: an arabicAlpha number's letter
@@ -71,7 +75,15 @@ public sealed class RunStyles(DocumentContext context)
         var rightToLeft = numberRightToLeft is { } paragraph
             ? paragraph && Bidi.Classify(c) != Bidi.Type.L || Bidi.Classify(c) is Bidi.Type.R or Bidi.Type.AL
             : format.RightToLeft == true;
-        var slot = SlotOf(c, format, rightToLeft);
+        // Blanks and signs go with the letters of Asia before them in OpenDocument texts; what the run's hint says holds
+        // where it begins with them.
+        var asian = before != 0 && context.Profile.OpenDocument ? SlotOf(before, format, rightToLeft, false) == WordSlot.EastAsia : format.Hint == "eastAsia";
+        var slot = SlotOf(c, format, rightToLeft, asian);
+        if (asian && c is ' ' or 0xA0 && context.Profile.OpenDocument)
+            return Style(format, WordSlot.EastAsia, smallCapital);
+        // and what runs from right to left, digits too, has the letters of its script (both measured with LibreOffice).
+        if (rightToLeft && slot != WordSlot.EastAsia && context.Profile.OpenDocument)
+            return Style(format, WordSlot.ComplexScript, smallCapital, true);
         var style = Style(format, slot, smallCapital, slot == WordSlot.ComplexScript || rightToLeft && slot != WordSlot.EastAsia);
         // A list number's complex script font that the machine lacks becomes Times New Roman, not what the font table
         // puts for it (Word draws the "-" of a level whose w:cs font is missing in Times New Roman, whether the table

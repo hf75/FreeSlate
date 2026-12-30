@@ -88,6 +88,12 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     /// </summary>
     public bool CapitalsReach => Says("capitalsReach");
 
+    /// <summary>
+    /// Whether how a label is aligned means the sides of the page, also in paragraphs from right to left (measured with LibreOffice, a text's
+    /// ListLabelAlignmentIgnoresDirection, which its files before 26.8 do not say).
+    /// </summary>
+    public bool LabelsKeepSides => Says("labelsKeepSides");
+
     /// <summary>Whether a first line that goes below a drawing has its paragraph's space before there once more.</summary>
     public bool PushedKeepsSpace => Says("pushedKeeps");
 

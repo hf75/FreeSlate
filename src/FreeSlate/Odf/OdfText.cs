@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
+using Bidi = FreeSlate.Text.Bidi;
 
 namespace FreeSlate.Odf;
 
@@ -179,7 +180,8 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             new XAttribute("algn", paragraph[Fo("text-align")] switch
             {
                 "center" => "ctr",
-                "end" => rtl ? "l" : "r",
+                "end" => rtl && !document.StartIsLeft ? "l" : "r",
+                "start" when document.StartIsLeft => "l",
                 "right" => "r",
                 "left" => "l",
                 "justify" => paragraph[Fo("text-align-last")] == "justify" ? "dist" : "just",
@@ -544,19 +546,99 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
         return all;
     }
 
-    /// <summary>The script a letter belongs to, as OpenDocument tells them apart; null for those that go with the letters before them.</summary>
-    internal static string? Script(Rune rune)
+    /// <summary>
+    /// The script a letter belongs to, as OpenDocument tells them apart; null for blanks, signs and symbols that go with the letters before them.
+    /// Digits and the signs of ASCII and Latin 1 are Latin wherever they stand (measured with LibreOffice).
+    /// </summary>
+    internal static string? Script(Rune rune) => rune.Value switch
     {
-        var c = rune.Value;
-        if (c < 0x80)
-            return Rune.IsLetter(rune) ? "" : null;
-        return c switch
+        <= ' ' or 0xA0 or 0xB2 or 0xB3 or 0xB9 or >= 0x0300 and <= 0x036F => null,
+        < 0x0590 => "",
+        <= 0x109F or >= 0x1200 and <= 0x139F or >= 0x1780 and <= 0x18AF or >= 0x1900 and <= 0x1CFF or >= 0x2D30 and <= 0x2D7F or >= 0xA4D0 and <= 0xA4FF
+            or >= 0xFB1D and <= 0xFDFF or >= 0xFE70 and <= 0xFEFE or >= 0x10800 and <= 0x10FFF or >= 0x1E800 and <= 0x1EFFF => "-complex",
+        >= 0x1100 and <= 0x11FF or >= 0x2E80 and <= 0x4DBF or >= 0x4E00 and <= 0xA4CF or >= 0xA960 and <= 0xA97F or >= 0xAC00 and <= 0xD7FF or >= 0xF900 and <= 0xFAFF
+            or >= 0xFE30 and <= 0xFE4F or >= 0xFF00 and <= 0xFFEF or >= 0x1F200 and <= 0x1F2FF or >= 0x20000 and <= 0x3FFFF => "-asian",
+        // Letters that look like signs: raised and lowered ones, those of units and Braille.
+        0x2071 or 0x207F or >= 0x2090 and <= 0x209C or 0x2126 or 0x212A or 0x212B or 0x2132 or 0x214E or >= 0x2800 and <= 0x28FF => "",
+        >= 0x2000 and <= 0x2BFF or >= 0x2E00 and <= 0x2E7F or >= 0x4DC0 and <= 0x4DFF or >= 0xA700 and <= 0xA71F or >= 0xE000 and <= 0xF8FF or >= 0xFE00 and <= 0xFE6F
+            or >= 0xFEFF and <= 0xFFFF or >= 0x1D000 and <= 0x1D7FF or >= 0x1F000 and <= 0x1FBFF => null,
+        _ => "",
+    };
+
+    /// <summary>
+    /// Which letters of a text of this engine's own files stand in a run from right to left where the file does not say it: those whose script
+    /// runs so, and the blanks, digits and signs beside them; between letters of both ways these run with the paragraph. Blanks in a row part
+    /// the text, as they do in the file, and run with what stands before them.
+    /// </summary>
+    internal static bool[] Turned(string text, bool backwards)
+    {
+        var result = new bool[text.Length];
+        bool? before = null;
+        var (open, at) = (0, 0);
+        foreach (var rune in text.EnumerateRunes())
         {
-            >= 0x0590 and <= 0x08FF or >= 0x0900 and <= 0x109F or >= 0x1780 and <= 0x17FF or >= 0xFB1D and <= 0xFDFF or >= 0xFE70 and <= 0xFEFF => "-complex",
-            >= 0x1100 and <= 0x11FF or >= 0x2E80 and <= 0xA4CF or >= 0xAC00 and <= 0xD7FF or >= 0xF900 and <= 0xFAFF or >= 0xFE30 and <= 0xFE4F or >= 0xFF00 and <= 0xFFEF or >= 0x20000 and <= 0x3FFFF => "-asian",
-            >= 0x2000 and <= 0x2BFF => null,
-            _ => "",
-        };
+            var end = at + rune.Utf16SequenceLength;
+            if (rune.Value == ' ' && at > 0 && text[at - 1] == ' ')
+            {
+                if (at > open)
+                    Array.Fill(result, before ?? (open > 0 && text.AsSpan(open, at - open).Trim(' ').IsEmpty ? result[open - 1] : backwards), open, at - open);
+                result[at] = result[at - 1];
+                (before, open, at) = (null, end, end);
+                continue;
+            }
+            if (WayOf(rune) is { } turns)
+            {
+                Array.Fill(result, (before ?? turns) == turns ? turns : backwards, open, at - open);
+                Array.Fill(result, turns, at, end - at);
+                (before, open) = (turns, end);
+            }
+            at = end;
+        }
+        Array.Fill(result, before ?? backwards, open, text.Length - open);
+        return result;
+    }
+
+    /// <summary>Whether a letter runs from right to left whatever stands beside it (true) or from left to right (false); null for blanks, digits and signs.</summary>
+    internal static bool? WayOf(Rune rune) => rune.Value is >= 0x0590 and <= 0x08FF or >= 0xFB1D and <= 0xFEFF ? true : rune.Value < 0x80 && !Rune.IsLetter(rune) || Script(rune) == null ? null : false;
+
+    /// <summary>How a letter of a paragraph with letters that run from the right stands: as its style says, with the letters that run from the right, as one of Asia among these, or as a sign behind them.</summary>
+    internal const char Forward = ' ', Backward = 'r', AsianBackward = 'a', Behind = 'b';
+
+    /// <summary>
+    /// How the letters of a paragraph stand: what runs from the right (UAX #9) is written in the font of complex scripts, digits too, but for the letters of
+    /// Asia, and so are the blanks and signs that stand behind such letters or before the first of them (measured with LibreOffice).
+    /// </summary>
+    internal static char[] Ways(string text, bool backwards)
+    {
+        var levels = Bidi.Levels(text, backwards, brackets: true);
+        var ways = new char[text.Length];
+        for (var i = 0; i < text.Length;)
+        {
+            // Digits run with the letters right beside them.
+            var (end, latin) = (i, false);
+            for (; end < text.Length && levels[end] == levels[i]; end++)
+                latin |= Bidi.Classify(char.IsHighSurrogate(text[end]) && end + 1 < text.Length && char.IsLowSurrogate(text[end + 1]) ? char.ConvertToUtf32(text[end], text[end + 1]) : text[end]) == Bidi.Type.L;
+            Array.Fill(ways, levels[i] % 2 == 1 || levels[i] == 2 && !latin ? Backward : Forward, i, end - i);
+            i = end;
+        }
+        var (before, first) = (Forward, text.Length);
+        for (var i = 0; i < text.Length;)
+        {
+            var sign = Rune.TryGetRuneAt(text, i, out var rune) && Script(rune) == null && text[i] >= ' ';
+            var end = i + Math.Max(1, rune.Utf16SequenceLength);
+            if (!sign)
+                first = Math.Min(first, i);
+            else if (ways[i] == Forward && before is Backward or Behind)
+                ways.AsSpan(i, end - i).Fill(Behind);
+            if (ways[i] == Backward && !sign && Script(rune) == "-asian")
+                ways.AsSpan(i, end - i).Fill(AsianBackward);
+            before = ways[i];
+            i = end;
+        }
+        // Those that begin the text go with the first letters behind them.
+        if (first < text.Length && ways[first] == Backward)
+            ways.AsSpan(0, first).Replace(Forward, Behind);
+        return ways;
     }
 
     /// <summary>The paragraphs of one text, one after the other: the numbers of its lists run through it.</summary>
@@ -659,6 +741,8 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             var ground = place.Ground;
             var runs = new Runs(text, place, look);
             runs.Inline(p, look, null);
+            if (text.foreign)
+                runs.Settle((string?)pPr.Attribute("rtl") == "1");
             // The size of a picture before the text is one of its own here, and a share of the first letters' in DrawingML.
             if (pPr.Element(A + "buBlip") != null && level?.Height is { } high && runs.First is > 0 and var letters)
                 pPr.Element(A + "buSzPct")?.SetAttributeValue("val", Whole(Pictured(high, letters) * 100000));
@@ -715,6 +799,9 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
         int field;
 
         int fields;
+
+        /// <summary>What a run was made of: its look and the link it belongs to.</summary>
+        sealed record Made(OdfLook Look, XElement? Click);
 
         /// <summary>Whether the paragraph holds nothing at all.</summary>
         public bool Empty => result.Count == 0;
@@ -873,7 +960,9 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             var properties = text.Run(A + "rPr", look, place, "");
             if (click != null)
                 Place(properties, click);
-            result.Add(new XElement(A + "fld", new XAttribute("id", Guid(type, result.Count)), new XAttribute("type", type), properties, new XElement(A + "t", shown.Length > 0 ? shown : "‹#›")));
+            var made = new XElement(A + "fld", new XAttribute("id", Guid(type, result.Count)), new XAttribute("type", type), properties, new XElement(A + "t", shown.Length > 0 ? shown : "‹#›"));
+            made.AddAnnotation(new Made(look, click));
+            result.Add(made);
             space = false;
         }
 
@@ -899,14 +988,86 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
                 value = string.Concat(value.Select(c => OdfSymbols.Common(c.ToString(), family) is (var common, not null) ? common : c.ToString()));
             foreach (var (part, script) in Parts(value, look))
             {
-                var properties = text.Run(A + "rPr", look, place, script);
-                if (click != null)
-                    Place(properties, click);
-                if (result.Count > 0 && result[^1] is { } last && last.Name == A + "r" && ((int?)last.Attribute(Docx.Wml.Own + "field") ?? 0) == field && XNode.DeepEquals(last.Element(A + "rPr"), properties))
-                    last.Element(A + "t")!.Value += part;
-                else
-                    result.Add(new XElement(A + "r", field > 0 ? new XAttribute(Docx.Wml.Own + "field", field) : null, properties, new XElement(A + "t", part)));
+                Add(part, new Made(look, click), script, field, null, !text.foreign);
                 Last = script;
+            }
+        }
+
+        /// <param name="signs">Whose font the signs among the letters have (see Pptx.TextRenderer.Signs); null for what PowerPoint does.</param>
+        /// <param name="joins">Whether the letters go into the run before them where that looks alike.</param>
+        void Add(string letters, Made made, string script, int field, string? signs, bool joins)
+        {
+            var properties = text.Run(A + "rPr", made.Look, place, script);
+            if (signs != null)
+                properties.SetAttributeValue(Pptx.TextRenderer.Signs, signs);
+            if (made.Click != null)
+                Place(properties, made.Click);
+            if (joins && result.Count > 0 && result[^1] is { } last && last.Name == A + "r" && ((int?)last.Attribute(Docx.Wml.Own + "field") ?? 0) == field && XNode.DeepEquals(last.Element(A + "rPr"), properties))
+            {
+                last.Element(A + "t")!.Value += letters;
+                return;
+            }
+            var run = new XElement(A + "r", field > 0 ? new XAttribute(Docx.Wml.Own + "field", field) : null, properties, new XElement(A + "t", letters));
+            run.AddAnnotation(made);
+            result.Add(run);
+        }
+
+        /// <summary>
+        /// Gives blanks, digits and signs the letters they stand with, as LibreOffice does: those that run from the right are complex ones, others those before them;
+        /// digits and the signs of ASCII are Latin ones else.
+        /// </summary>
+        public void Settle(bool backwards)
+        {
+            var said = string.Concat(result.Select(e => e.Name.LocalName switch { "r" or "fld" => (string?)e.Element(A + "t") ?? "", "br" => "\n", _ => "\uFFFC" }));
+            var plain = !backwards && !said.AsSpan().ContainsAnyExceptInRange('\0', '\u058F');
+            if (said.Length == 0 || plain && result.Count == 1)
+                return;
+            var scripts = new string[said.Length];
+            var ways = plain ? null : Ways(said, backwards);
+            string? before = null;
+            var first = 0;
+            for (var i = 0; i < said.Length;)
+            {
+                var known = Rune.TryGetRuneAt(said, i, out var rune) ? Script(rune) : null;
+                var script = ways == null ? "" : ways[i] switch { Backward or Behind => "-complex", AsianBackward => "-asian", _ => known ?? before };
+                if (script != null && before == null)
+                    Array.Fill(scripts, script, first, i - first);
+                before = script ?? before;
+                for (var end = i + Math.Max(1, rune.Utf16SequenceLength); i < end; i++)
+                    scripts[i] = script ?? "";
+            }
+            var made = result.ToList();
+            result.Clear();
+            var at = 0;
+            foreach (var element in made)
+            {
+                var letters = element.Name.LocalName is "r" or "fld" ? (string?)element.Element(A + "t") ?? "" : ".";
+                if (element.Annotation<Made>() is not { } of)
+                    result.Add(element);
+                else if (element.Name.LocalName == "fld")
+                {
+                    if (letters.Length > 0 && scripts[at].Length > 0)
+                    {
+                        var properties = text.Run(A + "rPr", of.Look, place, scripts[at]);
+                        properties.SetAttributeValue(Pptx.TextRenderer.Signs, scripts[at] == "-complex" ? "cs" : "ea");
+                        if (of.Click != null)
+                            Place(properties, of.Click);
+                        element.Element(A + "rPr")!.ReplaceWith(properties);
+                    }
+                    result.Add(element);
+                }
+                else
+                {
+                    for (var from = 0; from < letters.Length;)
+                    {
+                        var to = from + 1;
+                        while (to < letters.Length && scripts[at + to] == scripts[at + from])
+                            to++;
+                        Add(letters[from..to], of, scripts[at + from], (int?)element.Attribute(Docx.Wml.Own + "field") ?? 0, plain ? null : scripts[at + from] switch { "-complex" => "cs", "-asian" => "ea", _ => "latin" }, true);
+                        from = to;
+                    }
+                }
+                at += letters.Length;
             }
         }
 

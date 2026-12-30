@@ -430,7 +430,7 @@ sealed partial class OdtWriter
             var level = look.Format.OutlineLevel is >= 0 and <= 8 and var deep ? deep + 1 : (int?)null;
             XElement Begun() => level != null ? new XElement(Text("h"), new XAttribute(Text("outline-level"), level.Value)) : new XElement(Text("p"));
             OpenIndex(opening != null ? [(opening, false), .. parts] : parts);
-            var line = new Line(this, look, Begun);
+            var line = new Line(this, look, Begun) { Turns = look.Format.Bidi == true || parts.Exists(p => p.Paragraph.Descendants(W + "rtl").Any()) };
             // Before Word 2013 nobody sees a page break in the paragraph that ends a section where the next one goes on on the page.
             unseen = Kind == FlowKind.Body && writer.context.Profile.ContinuousSectionsHidePageBreaks && last.Child("pPr").Child("sectPr") != null
                 && writer.section + 1 < writer.Sections.Count && !BeginsPage(writer.Sections[writer.section], writer.Sections[writer.section + 1]);

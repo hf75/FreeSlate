@@ -47,6 +47,9 @@ sealed partial class OdtWriter
             /// <summary>The style of paragraphs whose letters the text has: of several that run on in one each part has its own.</summary>
             public string? StyleId { get; set; }
 
+            /// <summary>Whether runs from right to left stand in it, or it runs so itself.</summary>
+            public bool Turns { get; init; }
+
             /// <summary>The letters what follows is said against: those of the paragraph's end, and of a link.</summary>
             public OdfSaid Ground { get; private set; }
 
@@ -340,6 +343,8 @@ sealed partial class OdtWriter
                 return;
             var properties = r.Child("rPr");
             var (format, said) = writer.LooksOf(line.StyleId, properties, tableRun);
+            if (line.Turns || format.RightToLeft == true)
+                said = writer.Turned(said, format, r, line.Look.Format.Bidi == true, o => writer.LooksOf(line.StyleId, o.Child("rPr"), tableRun).Format.RightToLeft == true);
             var character = properties.Child("rStyle").Val();
             var hidden = format.Vanish == true;
             string? style = null;

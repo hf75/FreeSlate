@@ -5544,6 +5544,9 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // text-box-word-wrap: a header box without wrapping saved 34.95 pt wide, 103.1 pt with its text, ends at the
         // page's right edge).
         var grown = fitted.Width - placed.Width;
+        // One of an OpenDocument text says itself at which side it stands.
+        if (Math.Abs(grown) > 0.01 && (string?)anchor.Anchor.Element(Docx.Drawings.Wp + "positionH")?.Attribute(Wml.Own + "held") is { } held)
+            return fitted with { X = held == "r" ? placed.X - grown : placed.X };
         if (Math.Abs(grown) > 0.01 && anchor.Anchor.Element(Docx.Drawings.Wp + "positionH")?.Element(Docx.Drawings.Wp + "align")?.Value.Trim() is { } align)
         {
             var odd = page.DisplayNumber % 2 == 1;

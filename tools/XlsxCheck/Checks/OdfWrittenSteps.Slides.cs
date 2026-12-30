@@ -21,7 +21,9 @@ public sealed partial class OdfWrittenSteps
         }
         using (var document = PresentationDocument.Open(deck))
             document.Save(slides);
-        Is(what + ", read again", "alike", Difference([PptxConverter.ToScenes(deck)[0]], [PptxConverter.ToScenes(slides)[0]], 72.0 / 96));
+        string Again() => Difference([PptxConverter.ToScenes(deck)[0]], [PptxConverter.ToScenes(slides)[0]], 72.0 / 96);
+        // Between the two a second may begin, which times show.
+        Is(what + ", read again", "alike", Again() is "alike" ? "alike" : Again());
         using (var document = PresentationDocument.Open(slides))
         {
             document.Save(again);

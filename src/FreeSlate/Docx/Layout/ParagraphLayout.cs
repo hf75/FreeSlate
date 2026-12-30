@@ -1347,7 +1347,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         laidSources = SourceMap.Of(sources);
         labelTab = paragraph.Label?.Suffix == "tab" ? labelLength : -1;
         legacyLabel = paragraph.Label?.Level.Legacy;
-        levels = BidiLevels(text, charStyles, format.Bidi == true, labelLength);
+        levels = BidiLevels(text, charStyles, format.Bidi == true, context.Profile.OpenDocument && paragraph.Label?.Suffix is "tab" or "space" ? labelLength + 1 : labelLength, context.Profile.OpenDocument);
         var advances = Advances(text, charStyles, settings.CharacterExtra + (settings.CharacterExtraEastAsian && snapCell != null ? snapCell.Value - settings.SnapCell!.Value : 0),
             settings.CharacterExtraEastAsian);
         SuffixSpace(paragraph, labelLength, advances);
@@ -1386,11 +1386,18 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         var labelEnd = paragraph.Label?.Suffix == "space" ? labelLength + 1 : labelLength;
         var labelWhole = paragraph.Label?.Suffix is "tab" or "space" ? labelLength + 1 : labelLength;
         labelled = labelWhole;
-        if (paragraph.Label is { Justification: "right" or "end" or "center" } label && labelLength > 0)
+        // The blank behind a label takes no room in paragraphs from right to left (measured with LibreOffice).
+        if (labelEnd > labelLength && labelLength > 0 && labelLength < advances.Length && format.Bidi == true && context.Profile.OpenDocument)
+            advances[labelLength] = 0;
+        // Texts of LibreOffice before 26.8 mean the sides of the page where they say how a label is aligned, those with a box for it always do.
+        var aligned = paragraph.Label?.Justification;
+        if (format.Bidi == true && (context.Profile.LabelsKeepSides || context.Profile.OpenDocument && paragraph.Label is { Level.Box: not null }))
+            aligned = aligned switch { "center" => aligned, "right" or "end" => "left", _ => "right" };
+        if (aligned is "right" or "end" or "center" && labelLength > 0)
         {
             // The space after a label belongs to it in OpenDocument texts (measured with LibreOffice).
             var labelWidth = advances.Take(context.Profile.OpenDocument ? labelEnd : labelLength).Sum();
-            labelShift = label.Justification == "center" ? labelWidth / 2 : labelWidth;
+            labelShift = aligned == "center" ? labelWidth / 2 : labelWidth;
         }
         boxedText = null;
         if (labelLength > 0 && paragraph.Label is { Level.Box: var (boxWidth, distance) } boxed)
@@ -1399,13 +1406,13 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             // The label stands at one side of its box or in the middle, but never outside of it (measured with LibreOffice): the first line's
             // indent is where Word sets it, at the box's left, its middle or its right without the distance to the text.
             var wide = advances.Take(labelLength).Sum();
-            var (before, within) = boxed.Justification switch
+            var before = boxed.Justification switch { "right" or "end" => boxWidth - distance, "center" => boxWidth / 2, _ => 0 };
+            var within = Math.Max(0, aligned switch
             {
-                "right" or "end" => (boxWidth - distance, boxWidth - distance - wide),
-                "center" => (boxWidth / 2, Math.Min((boxWidth - wide) / 2, boxWidth - distance - wide)),
-                _ => (0, 0),
-            };
-            within = Math.Max(0, within);
+                "right" or "end" => boxWidth - distance - wide,
+                "center" => Math.Min((boxWidth - wide) / 2, boxWidth - distance - wide),
+                _ => 0,
+            });
             labelShift = before - within;
             boxedText = Math.Max(boxWidth, wide + distance) - within - wide;
         }
@@ -2146,7 +2153,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         if (levels != null || format.Bidi == true)
         {
             foreach (var line in lines)
-                Visual(line, width, format.Bidi == true);
+                Visual(line, width, format.Bidi == true, context.Profile.OpenDocument);
         }
         // Where the editable ranges begin and end in their lines: at the character after their start, after the
         // character before their end.
@@ -2185,13 +2192,14 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             }
         }
         // Where the drawings are anchored in their lines, once the lines are aligned: at the start of the character
-        // before the anchor (measured with docx/local/anchor-char: after a space, a letter or a tab).
+        // before the anchor (measured with docx/local/anchor-char: after a space, a letter or a tab), in OpenDocument texts of the one behind it
+        // (measured with LibreOffice).
         foreach (var line in lines)
         {
             foreach (var anchor in line.Anchors ?? [])
             {
                 var index = anchored.First(a => ReferenceEquals(a.Anchor, anchor)).Index;
-                (line.AnchorX ??= new(ReferenceEqualityComparer.Instance))[anchor] = CharacterX(line, index - 1);
+                (line.AnchorX ??= new(ReferenceEqualityComparer.Instance))[anchor] = CharacterX(line, context.Profile.OpenDocument ? index : index - 1);
             }
         }
         Space(lines, format, Pitch(format), context.Profile.ExactFromTop, context.Profile.OpenDocument ? context.Profile : null, from == 0, settings.Drawn, paragraph.Opens);
@@ -2463,6 +2471,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             // has a capital of its own (measured with LibreOffice).
             var small = format.SmallCaps == true && format.Caps != true;
             RunStyle? previous = null;
+            var lettered = 0;
             var runes = value.EnumerateRunes().ToList();
             var index = 0;
             for (var r = 0; r < runes.Count; r++)
@@ -2471,7 +2480,9 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 var lower = small && (Rune.IsLower(rune) || rune.Value == ' ' && !context.Profile.OpenDocument);
                 var shown = lower && rune.Value == 0xDF && context.Profile.OpenDocument ? new Rune(0x1E9E)
                     : format.Caps == true || lower && rune.Value != 0x17F ? rune.Value == 0x131 ? new Rune('I') : Rune.ToUpperInvariant(rune) : rune;
-                var style = styles.Character(format, shown.Value, lower, number ? paragraph.Format.Bidi == true : null);
+                var style = styles.Character(format, shown.Value, lower, number ? paragraph.Format.Bidi == true : null, lettered);
+                if (shown.Value is not (' ' or 0xA0 or >= 0x2000 and <= 0x2BFF or >= 0xE000 and <= 0xF8FF or >= 0x1F000 and <= 0x1FAFF))
+                    lettered = shown.Value;
                 // A note's mark in Hebrew or Arabic letters takes the complex script font at the run's own size (Word's
                 // PDF of docx/external/libreoffice/extras-ooxmlexport/tdf141231_arabicHebrewNumbering: abjad and Hebrew
                 // marks of Calibri runs in the theme's Arial at 15.5 pt, not at w:szCs; text of such runs keeps Calibri,
@@ -4359,7 +4370,11 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
     /// left-to-right paragraph right-to-left runs are embeddings of their own, reversed as a whole ("abc def!" in a
     /// w:rtl run shows "!abc def", measured with docx/local/bidi).
     /// </summary>
-    static byte[]? BidiLevels(string text, List<RunStyle> styles, bool rightToLeft, int labelLength = 0)
+    /// <param name="open">
+    /// Whether it is a text of OpenDocument, where the letters alone say how they run, brackets go in pairs and a label is a text of its own,
+    /// so that "C." before Latin words of a right-to-left paragraph reads ".C" (measured with LibreOffice).
+    /// </param>
+    static byte[]? BidiLevels(string text, List<RunStyle> styles, bool rightToLeft, int labelLength = 0, bool open = false)
     {
         if (!rightToLeft && !styles.Any(s => s.RightToLeft || s.Override == "rtl") && !Bidi.HasRightToLeft(text))
             return null;
@@ -4368,7 +4383,10 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         // fdo43093b: "$" of a run without w:rtl stays after its "M"; extras-ooxmlimport/tdf129659: the period after
         // "Lemberg." in such a run stays at its end); a list number's as the paragraph does (docx/local/rtlnum-e:
         // "a." before Hebrew text in a right-to-left paragraph reads ".a").
-        var levels = Bidi.Levels(text, rightToLeft, i => i < labelLength ? null : i < styles.Count && styles[i].RightToLeft);
+        var apart = open ? labelLength : 0;
+        var levels = Bidi.Levels(text[apart..], rightToLeft, open ? null : i => i < labelLength ? null : i < styles.Count && styles[i].RightToLeft, open);
+        if (apart > 0)
+            levels = [.. Bidi.Levels(text[..apart], rightToLeft, brackets: open), .. levels];
         if (!rightToLeft)
         {
             for (var i = 0; i < text.Length && i < styles.Count;)
@@ -4427,7 +4445,8 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
     /// paragraph's line, laid out from the start edge, is mirrored across <paramref name="width"/>, so that its start
     /// indent, its tab stops and its alignment count from the right and its trailing spaces hang past the left margin.
     /// </summary>
-    static void Visual(Line line, double width, bool rightToLeft)
+    /// <param name="labelApart">Whether a label stands before the text also where both run alike (measured with LibreOffice).</param>
+    static void Visual(Line line, double width, bool rightToLeft, bool labelApart)
     {
         if (rightToLeft)
         {
@@ -4471,19 +4490,29 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 i++;
                 continue;
             }
-            var j = i;
-            while (j < pieces.Count && !pieces[j].IsTab)
+            var j = i + 1;
+            while (j < pieces.Count && !pieces[j].IsTab && !(labelApart && pieces[j - 1].IsLabel && !pieces[j].IsLabel))
                 j++;
             var segment = pieces.GetRange(i, j - i);
             var (start, end) = (segment[0].X, segment[^1].X + segment[^1].Width);
             var x = rightToLeft ? width - end : start;
-            foreach (var k in Bidi.Reorder(segment.Select(p => trailing.Contains(p) ? baseLevel : p.Level).ToList()))
+            var levels = segment.Select(p => trailing.Contains(p) ? baseLevel : p.Level).ToList();
+            // The spaces a run ends the line with have a place of their own, so that the pieces before them stay together.
+            var spaced = ending != null ? segment.IndexOf(ending) + 1 : 0;
+            if (spaced > 0)
+                levels.Insert(spaced, baseLevel);
+            foreach (var k in Bidi.Reorder(levels))
             {
-                segment[k].X = x;
-                x += segment[k].Width;
+                if (spaced > 0 && k == spaced)
+                {
+                    x += endingWidth;
+                    continue;
+                }
+                var piece = segment[spaced > 0 && k > spaced ? k - 1 : k];
+                var bare = piece == ending ? piece.Width - endingWidth : piece.Width;
+                piece.X = piece == ending && !rightToLeft ? x - endingWidth : x;
+                x += bare;
             }
-            if (ending != null && segment.Contains(ending))
-                ending.X += rightToLeft ? endingWidth : -endingWidth;
             i = j;
         }
     }

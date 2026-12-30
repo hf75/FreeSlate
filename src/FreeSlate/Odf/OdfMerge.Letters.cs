@@ -425,7 +425,7 @@ sealed partial class OdfMerge
                 {
                     var format = FormatOf(second[place].Around, after);
                     // It looks like the letter before it or behind it, or one of its script where that looks another way, or like one written newly already.
-                    var (near, script) = (-1, second[place].Letter ? ScriptOf(second[place].Key) : null);
+                    var (near, script) = (-1, second[place].Letter ? ScriptOf(second, place) : null);
                     foreach (var step in new[] { -1, 1 })
                     {
                         for (var n = place + step; n >= ends[q] && n < ends[q + 1] - 1; n += step)
@@ -436,7 +436,7 @@ sealed partial class OdfMerge
                                 break;
                             if (OwnOf(second[n]) < 0)
                                 continue;
-                            if (script == null || ScriptOf(second[n].Key) == script || near < 0 && Like(n) is var same && ReferenceEquals(Scripted(same, second[place]), same))
+                            if (script == null || ScriptOf(second, n) == script || near < 0 && Like(n) is var same && ReferenceEquals(Scripted(same), same))
                                 return Like(n);
                             if (near < 0)
                                 near = n;
@@ -444,7 +444,7 @@ sealed partial class OdfMerge
                     }
                     XElement[] Like(int n) => Rewrapped(own[OwnOf(second[n])].Around, first[second[n].Other].Around, second[n].Around, master);
                     if (near >= 0)
-                        return Scripted(Like(near), second[place]);
+                        return Scripted(Like(near));
                     if (model >= 0)
                     {
                         // Or like one of the paragraph this one is made like.
@@ -454,28 +454,24 @@ sealed partial class OdfMerge
                             if (!first[n].Shows || first[n].Other < 0 || FormatOf(first[n].Around, before) != format)
                                 continue;
                             like ??= own[first[n].Other].Around;
-                            if (script == null || ScriptOf(first[n].Key) == script)
+                            if (script == null || ScriptOf(first, n) == script)
                             {
                                 like = own[first[n].Other].Around;
                                 break;
                             }
                         }
                         if (like != null)
-                            return Scripted(like, second[place]);
+                            return Scripted(like);
                     }
                     if (second[place].Around.Length == 0)
-                        return Scripted([], second[place]);
+                        return Scripted([]);
                     if (!fresh.TryGetValue(format, out var made))
                         fresh[format] = made = [.. second[place].Around.Select(e => Shell(e, master))];
-                    return Scripted(made, second[place]);
-                }
+                    return Scripted(made);
 
-                // Letters of another script than those beside them may have a size and a font of their own there.
-                XElement[] Scripted(XElement[] around, Atom letter)
-                {
-                    if (!letter.Letter || ScriptOf(letter.Key) is not { } script)
-                        return around;
-                    return Lettered(around, target != null || model >= 0 ? paragraph : null, (string?)now[q].Attribute(Text("style-name")), letter.Around, script, master);
+                    // Letters of another script than those beside them may have a size and a font of their own there.
+                    XElement[] Scripted(XElement[] around) => script == null ? around
+                        : Lettered(around, target != null || model >= 0 ? paragraph : null, (string?)now[q].Attribute(Text("style-name")), second[place].Around, script, master);
                 }
             }
             while (part + 1 < mine.Count)
@@ -615,7 +611,19 @@ sealed partial class OdfMerge
         return name == null ? null : string.Join(", ", after.Meta?.Descendants(name).Select(e => e.Value) ?? []);
     }
 
-    static string? ScriptOf(string letter) => Rune.TryGetRuneAt(letter, 0, out var rune) ? OdfText.Script(rune) : null;
+    /// <summary>The script of a letter of a paragraph; blanks and signs that all scripts have go with the letter before them, or else with that behind them.</summary>
+    static string? ScriptOf(List<Atom> atoms, int place)
+    {
+        foreach (var step in new[] { -1, 1 })
+        {
+            for (var n = step < 0 ? place : place + 1; n >= 0 && n < atoms.Count && atoms[n].Paragraph == atoms[place].Paragraph; n += step)
+            {
+                if (atoms[n].Letter && Rune.TryGetRuneAt(atoms[n].Key, 0, out var rune) && OdfText.Script(rune) is { } script)
+                    return script;
+            }
+        }
+        return null;
+    }
 
     readonly Dictionary<(XElement?, string?, string?, string, string), XElement[]> lettered = [];
 

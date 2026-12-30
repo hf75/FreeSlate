@@ -132,19 +132,29 @@ sealed partial class OdfWords
             }
 
             var result = OdfMarks.Hand(table, new XElement(W + "tbl"));
-            // Where nothing is said of it the columns run from left to right on every page (measured with LibreOffice; Word goes by the page).
+            // Where nothing is said of it a table runs as the place it stands in does, and its columns as its cells; Word goes by the page.
             var backwards = look[Style("writing-mode")] is "rl-tb" or "rl" || (look[Style("writing-mode")] == "page" || look[Style("writing-mode")] == null && words.byOffice) && words.backwards;
+            if (named)
+            {
+                var way = Runs(look) ?? place.Backwards ?? words.backwards;
+                var head = rows[0].Row.Elements().FirstOrDefault(c => c.Name.Namespace == OdfNs.Table);
+                backwards = (head != null && StyleOf(head, rows[0].Row, place) is { } celled ? Runs(styles.Look(celled, "table-cell")) : null) ?? way;
+                if (way != (place.Backwards ?? words.backwards))
+                    place = place with { Backwards = way };
+            }
             // Lines that are not one where cells meet: every cell has a frame of its own within its room. Where nothing says so they are not one
             // either, but in a file that is not packed and says nothing at all of its tables they are (measured with LibreOffice).
             var model = look[OdfNs.Table + "border-model"] ?? (words.byOffice || words.document.Ours || words.document.Package is { Flat: true } && words.styles.Default("table") == null ? null : "separating");
             var apart = nested ? place.Apart : !words.byOffice && model == "separating" && OdfUnits.Whole(look[W + "tblCellSpacing"]) is not > 0;
             // In a table that runs from right to left Word's right is the end, at the left.
-            var side = align switch { "center" => "center", "right" => backwards && !words.byOffice ? null : "right", "left" when backwards && !words.byOffice => "right", "left" when !words.byOffice && !words.document.Ours => "left", _ => null };
+            var side = align switch { "center" => "center", "right" => backwards && !words.byOffice ? null : "right", "left" when backwards && words.document.Ours => "right", "left" when named && !backwards => "left", _ => null };
+            // What it leaves free where its lines begin: the sides of the page are meant, and where it stands at one of them what it says of the other counts for nothing.
+            var beside = !backwards || words.byOffice ? left + place.Left : place.Right + (!named ? right : align switch { "left" => place.Width - width - left, "right" => 0, _ => right });
             var properties = new XElement(W + "tblPr", floats, backwards ? new XElement(W + "bidiVisual") : null, new XElement(W + "tblW", new XAttribute(W + "w", edges[^1]), new XAttribute(W + "type", "dxa")),
                 side != null ? Said("jc", side) : null,
                 words.document.Ours && OdfUnits.Whole(look[W + "tblCellSpacing"]) is > 0 and var gap ? new XElement(W + "tblCellSpacing", new XAttribute(W + "w", gap), new XAttribute(W + "type", "dxa"))
                     : apart ? new XElement(W + "tblCellSpacing", new XAttribute(W + "w", 0), new XAttribute(W + "type", "dxa")) : null,
-                side is "center" or "right" || floats != null ? null : new XElement(W + "tblInd", new XAttribute(W + "w", Twips(backwards && !words.byOffice ? right + place.Right : left + place.Left)), new XAttribute(W + "type", "dxa")),
+                side is "center" or "right" || floats != null ? null : new XElement(W + "tblInd", new XAttribute(W + "w", Twips(beside)), new XAttribute(W + "type", "dxa")),
                 new XElement(W + "tblLayout", new XAttribute(W + "type", "fixed")),
                 (string?)table.Element(OdfNs.Table + "title") is { Length: > 0 } title ? Said("tblCaption", title) : null, (string?)table.Element(OdfNs.Table + "desc") is { Length: > 0 } described ? Said("tblDescription", described) : null);
             result.Add(properties, new XElement(W + "tblGrid", Enumerable.Range(0, columns.Count).Select(i => new XElement(W + "gridCol", new XAttribute(W + "w", edges[i + 1] - edges[i])))));
