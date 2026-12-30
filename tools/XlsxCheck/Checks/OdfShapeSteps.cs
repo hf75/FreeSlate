@@ -396,6 +396,18 @@ public sealed class OdfShapeSteps : SmallSteps
             var file = Odp(Slide(SlideShape("words", "upright=\"1\"", turn)));
             Is($"level words in a shape {turn}", (own, "7.2/3.6/7.2/3.6 t upright"), ((string?)Content(file).Descendants(OdfNs.Draw + "enhanced-geometry").Single().Attribute(OdfNs.Draw + "text-rotate-angle"), Back(file, slides: true)));
         }
+        // What is not to be seen says so in LibreOffice's word; the layer of such things the standard has for shapes, not for groups.
+        var hidden = SlideShape("words", "").Replace("name=\"One\"", "name=\"One\" hidden=\"1\"");
+        var group = $"<p:grpSp><p:nvGrpSpPr><p:cNvPr id=\"9\" name=\"All\" hidden=\"1\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"2540000\" cy=\"1270000\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"2540000\" cy=\"1270000\"/></a:xfrm></p:grpSpPr>{SlideShape("words", "")}</p:grpSp>";
+        foreach (var (what, shape, wanted) in new[] { ("shape", hidden, "custom-shape none Invisible"), ("group", group, "g none no layer") })
+        {
+            var file = Odp(Slide(shape));
+            var unseen = Content(file).Descendants().Single(e => e.Attribute(OdfNs.DrawOoo + "display") != null);
+            using var package = new ZipArchive(new MemoryStream(Deck(file)));
+            using var part = package.GetEntry("ppt/slides/slide1.xml")!.Open();
+            Is($"a hidden {what} on a slide", (wanted, 1), ($"{unseen.Name.LocalName} {(string?)unseen.Attribute(OdfNs.DrawOoo + "display")} {(string?)unseen.Attribute(OdfNs.Draw + "layer") ?? "no layer"}",
+                XElement.Load(part).Descendants(p + "cNvPr").Count(e => (string?)e.Attribute("hidden") is "1" or "true")));
+        }
     }
 
     // ---------------------------------------------------------------- files of others

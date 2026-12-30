@@ -716,13 +716,13 @@ sealed partial class OdsWriter
         return date + "T" + time.ToString(ticks % TimeSpan.TicksPerSecond == 0 ? "hh\\:mm\\:ss" : "hh\\:mm\\:ss\\.fffffff", CultureInfo.InvariantCulture);
     }
 
-    /// <summary>A time as a duration: PT36H30M0S for a day and a half and half an hour.</summary>
+    /// <summary>A time as a duration: PT36H30M0S for a day and a half and half an hour. Excel takes what stands behind the point for thousandths of a second: it needs three places at least.</summary>
     static string Time(double serial)
     {
         var (day, ticks) = Parts(serial);
         var time = new TimeSpan(ticks);
         var seconds = (ticks % TimeSpan.TicksPerMinute) / (decimal)TimeSpan.TicksPerSecond;
-        return $"PT{(day * 24 + time.Hours).ToString(CultureInfo.InvariantCulture)}H{time.Minutes.ToString(CultureInfo.InvariantCulture)}M{seconds.ToString("0.#######", CultureInfo.InvariantCulture)}S";
+        return $"PT{(day * 24 + time.Hours).ToString(CultureInfo.InvariantCulture)}H{time.Minutes.ToString(CultureInfo.InvariantCulture)}M{seconds.ToString(seconds % 1 == 0 ? "0" : "0.000####", CultureInfo.InvariantCulture)}S";
     }
 
     static (long Day, long Ticks) Parts(double serial)

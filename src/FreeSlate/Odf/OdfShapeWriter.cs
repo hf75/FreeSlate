@@ -150,8 +150,9 @@ sealed partial class OdfShapeWriter
             attributes.AddRange([new XAttribute(OdfNs.Xml + "id", id), new XAttribute(Draw("id"), id)]);
         if (said.Str("name") is { Length: > 0 } name)
             attributes.Add(new XAttribute(Draw("name"), name));
+        // Groups have no layer in the standard.
         if (SlideRenderer.Unseen(shape))
-            attributes.AddRange([new XAttribute(OdfNs.DrawOoo + "display", "none"), new XAttribute(Draw("layer"), "Invisible")]);
+            attributes.AddRange(made.Name == Draw("g") ? [new XAttribute(OdfNs.DrawOoo + "display", "none")] : [new XAttribute(OdfNs.DrawOoo + "display", "none"), new XAttribute(Draw("layer"), "Invisible")]);
         made.ReplaceAttributes(attributes, made.Attributes());
         XElement?[] words =
         [

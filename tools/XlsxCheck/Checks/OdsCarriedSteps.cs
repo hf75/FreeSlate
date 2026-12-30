@@ -456,6 +456,17 @@ public sealed partial class OdsCarriedSteps : SmallSteps
             book.Culture = Culture.EnUS;
             Is($"{code} of LibreOffice", (code, text), (book.Sheets[0].Style(0, 0).NumberFormatCode, book.Sheets[0].Text(0, 0)));
         }
+        // Excel reads what stands behind the point of a duration as thousandths, "0.5" as five of them (measured with Excel 365).
+        foreach (var (seconds, wanted) in new[] { (43200, "PT12H0M0S"), (43200.5, "PT12H0M0.500S"), (129600.05, "PT36H0M0.050S"), (37.1234567, "PT0H0M37.1234567S") })
+        {
+            using var book = Workbook.Create("S");
+            book.Sheets[0]["A1"] = seconds / 86400;
+            book.Sheets[0].Format("A1", new FormatChange { NumberFormat = "[h]:mm:ss.000" });
+            var file = Saved(book);
+            using var again = Workbook.Open(file);
+            var told = Part(file, "content.xml").Descendants().Attributes().First(a => a.Name.LocalName == "time-value").Value;
+            Is($"{seconds} seconds as a duration", (wanted, Math.Round(seconds, 6)), (told, Math.Round(again.Sheets[0][0, 0].Number * 86400, 6)));
+        }
     }
 
     /// <summary>Ranges with filters and tables: how they were sorted, rows of totals, texts that begin or end with something, columns without empty cells.</summary>
