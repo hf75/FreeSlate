@@ -1,0 +1,140 @@
+# From PDF to Word and Excel
+
+`PdfDocument.ToWord` makes a Word document out of a PDF file, and `PdfDocument.ToWorkbook` a workbook. The results are an
+ordinary `WordDocument` and an ordinary `Workbook`: they can be changed further, laid out, drawn, and saved in every format the
+engine writes, so also as `.odt` and `.ods`.
+
+A PDF file holds letters, lines and pictures at places. It does not say what a paragraph, a table or a column is, unless it has
+tags. The engine concludes that from where everything stands and takes the tags into account where there are some. That works
+well for documents that were written with an Office program, and less well the more freely a page is designed. Compare
+the result with the original where it matters.
+
+- [To Word](#to-word)
+- [To Excel](#to-excel)
+- [For both](#for-both)
+- [How it is checked](#how-it-is-checked)
+- [What is missing](#what-is-missing)
+
+## To Word
+
+```csharp
+using FreeSlate;
+
+using var pdf = PdfDocument.Open("report.pdf");
+using (var document = pdf.ToWord())
+    document.Save("report.docx");
+using (var document = pdf.ToWord(new PdfWordOptions { Pages = [2, 3], Comments = false }))
+    document.Save("two-pages.docx");
+```
+
+| On the pages | In the document |
+|---|---|
+| lines that belong together | paragraphs with their alignment, indents and distances; words divided at the ends of lines are whole again |
+| the looks most of the text has | styles, headings among them |
+| signs and numbers at the beginning of paragraphs | lists |
+| grids of lines, colored cells, and rows of texts below each other | tables with merged cells, also over several pages, with rows repeated on each page |
+| text in columns, pages of different sizes | sections |
+| what stands at the edges of each page | headers and footers, with fields for the numbers of pages |
+| notes at the foot of a page | footnotes |
+| a list of headings with the numbers of their pages | a table of contents |
+| pictures | pictures, with the text around them |
+| lines and surfaces | shapes, or a vector picture where there are very many |
+| formulas with fractions, roots or sums | drawings in the line, with the formula as their description |
+
+Text goes on from page to page, so that it can be edited, and breaks its lines and pages where the original did as far as
+Word allows. Presentations are different: their pages keep everything at its place, in boxes. `PdfWordOptions.Layout`
+chooses one or the other:
+
+```csharp
+using (var document = pdf.ToWord(new PdfWordOptions { Layout = PdfWordLayout.Fixed }))   // or Flowing
+    document.Save("as-it-was.docx");
+```
+
+Good to know:
+
+- Since Word 2013 justified lines take one more word if their spaces only have to become a little narrower for it. A document
+  that never does so is written for the layout of Word 2010, so that its lines end where they did. Word then shows "Compatibility
+  Mode" in the title of its window.
+- Signs of fonts such as Wingdings need the same font on the computer on which the document is read.
+- A formula that fits into a line stays text. The others are drawn, because a formula that was read wrongly would say something
+  else.
+- Letters along a curve, and what is drawn with a great many lines, stay drawings.
+
+## To Excel
+
+```csharp
+using FreeSlate;
+
+using var pdf = PdfDocument.Open("statement.pdf");
+using (var book = pdf.ToWorkbook())
+    book.Save("statement.xlsx");
+using (var book = pdf.ToWorkbook(new PdfWorkbookOptions { Sheets = PdfWorkbookSheets.Tables }))
+    book.Save("tables.xlsx");
+```
+
+`Sheets` says what gets a sheet of its own:
+
+| Value | Sheets |
+|---|---|
+| `Pages` (the default) | one for each page. Pages that show parts of one printed sheet, and those over which a table goes on, share one |
+| `Tables` | one for each table, also if it goes on over several pages. Everything else is left out |
+| `Document` | a single one with all pages below each other |
+
+**Cells.** Rows, columns and merged cells come from lines, colors and the places of the texts, and from the tags if there are
+some. In what Excel has printed itself they are exact, because it cuts off each text at the edges of its cell. A text that was
+cut off on paper is complete in its cell. Rows and columns that are repeated on each page are there once and are printed
+as titles.
+
+**Numbers.** A text becomes a number, a date, a time or an amount only if a number format shows exactly what the page shows.
+The document itself tells how it writes them, or `PdfWorkbookOptions.Culture` does:
+
+- 1.234,50 € becomes 1234.5 with the format of the page, (45) becomes -45 and 12 % becomes .12.
+- Digits that are names stay text: those with leading zeros or more than 15 digits, phone numbers, versions, IP addresses.
+- A date that could be read in two ways stays text if nothing else on the pages decides it.
+- Units, fractions and the results of faulty formulas (#VALUE!) stay text. `Numbers = false` leaves everything as text.
+
+**Looks.** Fonts, colors, patterns, gradients, lines, alignment, indents and turned text become those of the cells, and bars
+behind numbers become data bars. Pictures keep their files and stand over the cells. Charts and drawings become vector
+pictures, with their words as description.
+
+**Paper.** The sheets print like the pages: with their paper, margins and scale, their page breaks, their headers and footers
+with the numbers of the pages, and logos in them. If the document was not made by Excel, rows can need more room there, and the
+print gets a little smaller to keep the pages.
+
+**Names.** Sheets take their names from the bookmarks that lead to them, otherwise they are called like their pages.
+
+## For both
+
+- **Comments** come along with their answers: a note as a comment of the nearest word or cell, marked text as a comment of
+  that text. Text boxes, stamps and strokes are drawn. `Comments = false` leaves them out.
+- **Links** lead to the web, to files, and to the same places in the new document. Scripts are left out.
+- **Form fields** become their values, as they are at the moment, also if nobody has saved them yet.
+- **Scanned pages** give the text that has been [recognized](pdf-editing.md#text-in-scans) on them. Without that they stay
+  pictures.
+- **Layers** are taken as they are switched. What nobody can see on the page, such as white text on white paper, is left out.
+- **Hebrew and Arabic** are turned into the order in which they are read. A sheet that is filled from the right gets its
+  first column at the right.
+- **Properties**: title, author, subject, keywords and the date come along.
+- A file has to allow copying its content, otherwise an `UnauthorizedAccessException` is thrown.
+- Pages can be chosen and are taken in the order in which they are named. A `CancellationToken` stops both calls.
+
+## How it is checked
+
+- **Word**: 114 documents of other projects were printed by Word, converted back and laid out by the engine once more. 99.4 % of
+  their 409,553 words are there again, and 88 % stand on the page they stood on. Word itself opened and printed every result.
+- **Excel**: 111 workbooks of other projects were printed by Excel and converted back. 98.9 % of their 18,952 texts and numbers
+  are in a cell of their own again, and 98.4 % of the neighbors are neighbors again. Without the tags that Excel gives its PDF
+  files it is 98.0 % and 94.6 %. Excel itself opened and printed every result: on four of five pages nine of ten words stand
+  within 1.5 points of their old place.
+- Some 750 other files, among them standards, books, forms, slides and scans, become Word documents without an error.
+- `tools/PdfCheck` has the checks `test_word_conversion.py` and `test_workbook_conversion.py`, and the commands
+  `word input.pdf output.docx` and `workbook input.pdf output.xlsx`.
+
+## What is missing
+
+- **Word**: formulas do not become formulas of Word, form fields no content controls, and endnotes stay text. Diagrams made
+  of boxes with connecting lines can fall apart into single shapes. Lines of Chinese and Japanese text without punctuation at
+  their ends are not always joined to a paragraph.
+- **Excel**: formulas behind the numbers are not in a PDF file and cannot be found again. Charts are pictures, and
+  small boxes to tick are drawings. The numbers of rows and letters of columns, if they were printed, are cells like others.
+- There is no conversion to PowerPoint.

@@ -4,6 +4,13 @@ See the [edition and clause register](pdf-iso.md) for source locators, the [open
 
 FreeSlate opens static PDF documents in the engine, exports them as self-contained HTML and draws them with Skia. The desktop [viewer](samples.md#viewer), a sample program, accepts a PDF path, file picker or drop. Both the native Skia and HTML views support **PDF-Optionen** for outlines, optional layers, form fields and search. **Ctrl+F** opens search directly. Field and layer changes stay in memory for the current file revision and follow the view into a static export. **PDF mit Formularwerten speichern…** writes a separate editable revision. Switching files or replacing the source discards unsaved changes. The viewer leaves the input PDF intact. The HTML export is independent of the installed browser. A PDF export reconstructs the appearance using paths, which can change text antialiasing and leave the copy without searchable text. For imported PDFs the exporter buffers the newly generated PDF in memory to restore fractional paper dimensions independently of the raster fallback grid. Keep the original for signatures, original text, document structure, forms and attachments.
 
+Two guides of their own tell how programs change PDF files and what they can make of them:
+
+- [Editing PDF files](pdf-editing.md): `PdfEditSession` opens, changes and saves a file, with undo. It covers pages, text and pictures, comments, links, bookmarks, form fields, watermarks and page numbers, blacking out, hidden data, smaller files, passwords, text in scans, and the comparison of two versions.
+- [From PDF to Word and Excel](pdf-conversion.md): `PdfDocument.ToWord` and `PdfDocument.ToWorkbook`.
+
+This page is about everything else: reading, drawing, checking and signing, static copies, and the writers that append one kind of change to a file.
+
 ## Getting started
 
 ```cs
@@ -372,7 +379,7 @@ Example `changes.json` for a PDF with a form field called `given` and a user-swi
 
 ### Save page rotations in a new revision
 
-The API and PdfCheck can append a rotation update to a copy of the input. Specify one-based page numbers and absolute clockwise angles in multiples of 90. Negative angles wrap around. Unchanged angles produce an exact copy without an extra save.
+An [editing session](pdf-editing.md#pages) turns pages as well, among everything else it can do with them, and saves a complete new file or a revision. For this change alone the API and PdfCheck can append a rotation update to a copy of the input. Specify one-based page numbers and absolute clockwise angles in multiples of 90. Negative angles wrap around. Unchanged angles produce an exact copy without an extra save.
 
 ```cs
 using var pdf = PdfDocument.Open("input.pdf");
@@ -808,7 +815,7 @@ These measurements concern the stated files and render settings only. Preview su
 
 ## Remaining limits
 
-* Changes are saved as new revisions (`WriteIncrementalCopy` and the writers for forms, notes, metadata, FDF markup, signatures (`WriteSignedCopy`) and validation data (`WriteValidationDataCopy`)) or as static copies. What stands on a page, its text, pictures and paths, cannot be changed, and pages cannot be added, removed or joined with their text kept. An open document stays as it was read: the next change needs the saved file. Notes are refused on tagged files, and damaged files take no revision.
+* The writers on this page (`WriteIncrementalCopy` and those for forms, notes, metadata, FDF markup, signatures (`WriteSignedCopy`) and validation data (`WriteValidationDataCopy`)) append one revision each. The open document stays as it was read, so the next change needs the saved file, and damaged files take no revision. An [editing session](pdf-editing.md) has neither limit. What it does not do yet stands [at its end](pdf-editing.md#what-is-missing).
 * The [feature catalog](../catalog/features/pdf.json) records individual implementation boundaries. Neither a catalog entry nor a passing test establishes ISO conformance. The importer does not implement a PDF/A, PDF/X or PDF/UA validator.
 * [Colour management and separations](pdf-graphics-results.md) include ICC v2 and v4 matrices, curves, lookup tables and supported multi-process elements. Source and destination transforms support embedded and caller-supplied profiles, with explicit intent selection and black point compensation. The multi-process path permits 32 stages, 16 intermediate channels, 16,384 curve segments and 64 MiB per supported profile. ICCmax and proprietary elements are outside the profile set. Unsupported profiles use alternate colours where possible. The RGB preview can estimate ink coverage. The plate device preserves native process and spot samples and handles overprint, calibration, per-object screening and local trap jobs. The results are digital separations. Physical press calibration needs a device profile and job settings.
 * The renderer handles isolated and backdrop-dependent transparency groups, knockout, alpha-as-shape and text knockout. DeviceGray, CalGray and CalRGB groups include additive blending and CIE Y luminosity masks. CMYK, ICC and mixed ink groups, nested masks and SVG filter support can still affect the result. Overlapping tiling cells are composited within a repeat period, subject to a 4,096-cell overlap limit.
@@ -828,6 +835,8 @@ These measurements concern the stated files and render settings only. Preview su
 Use `pdf.EvaluateFunction(objectNumber, rows)` on an authorized document to inspect numeric results before printing or rendering. Each input row is an independent call. For instance, for a one-input function at object 5, run `PdfCheck evaluate-function file.pdf 5` with `[[0],[0.25],[0.5],[1]]` on standard input. The output is a JSON array of numeric rows. The [function checks](pdf-graphics-results.md#numeric-function-checks) describe the supported forms and work limits.
 
 ## Apply pending redactions to a separate copy
+
+This copy consists of pictures of the pages. `PdfEditSession.ApplyRedactions` [takes the content out of the file itself](pdf-editing.md#blacking-out) instead, and leaves the rest of the pages as text and drawings.
 
 Choose **Dokument** and **Schwärzungen anwenden** in the PDF options. Review the marked areas, leave black replacement selected unless the document's own artwork is wanted, and save to a new name. The source remains sensitive. The output contains unencrypted page images and loses searchability, forms, annotations, attachments, signatures and metadata. Check all pages before sharing. Only the marked areas are removed. A [description of the checks and limits](pdf-annotation-results.md#applying-redactions) covers the separate replacement layer and conservative geometry.
 

@@ -1,5 +1,5 @@
 {
-  "scope": "PDF processor, desktop viewer, diagnostic checks static export and incremental page rotation. ISO 32000-1:2008 and ISO 32000-2:2020. Entries describe implementation scope, not full coverage of normative requirements.",
+  "scope": "PDF processor, desktop viewer, diagnostic checks, static export, editing sessions and conversion to Word and Excel. ISO 32000-1:2008 and ISO 32000-2:2020. Entries describe implementation scope, not full coverage of normative requirements.",
   "definitions": {
     "implemented": "Implemented within the scope stated. Tests cover examples, not the entire specification.",
     "partial": "Only the listed subset is supported.",
@@ -1631,11 +1631,12 @@
       "clause": "7.5.6, 7.5.8, 7.7.3.3, 14.3-14.4",
       "since": "1.0",
       "status": "implemented",
-      "scope": "Write combined page geometry, rotation, form, explicit layer settings, portfolio, text note and metadata changes in one revision. Retain the earlier bytes, encryption policies and permissions. Restrict changes to signed data, reject unverifiable input and keep original linearization hints in the old prefix only. New notes require untagged fixed pages in PDF 1.5 or later. Replace or remove plain text notes while preserving history. Check dependencies and generation numbers before reusing an eligible number in a later save. Plain comment changes support PDFDocEncoding, UTF-16BE and PDF 2.0 UTF-8 with explicit language runs. Rewritten note lists use indirect references. Edit a text note through any group member and delete the group and its popups as a unit. Apply Locked and LockedContents independently.",
+      "scope": "Write combined page geometry, rotation, form, explicit layer settings, portfolio, text note and metadata changes in one revision. Retain the earlier bytes, encryption policies and permissions. Restrict changes to signed data, reject unverifiable input and keep original linearization hints in the old prefix only. New notes require fixed pages in PDF 1.5 or later and get an element in the structure tree of a tagged document. Reject only findings that a change adds. Replace or remove plain text notes while preserving history. Check dependencies and generation numbers before reusing an eligible number in a later save. Plain comment changes support PDFDocEncoding, UTF-16BE and PDF 2.0 UTF-8 with explicit language runs. Rewritten note lists use indirect references. Edit a text note through any group member and delete the group and its popups as a unit. Apply Locked and LockedContents independently.",
       "evidence": [
         "test_rotation_revision.py",
         "test_incremental_copy.py",
         "test_note_revision.py",
+        "test_tagged_notes.py",
         "test_product_roles.py",
         "test_output_security.py",
         "test_annex_updates.py",
@@ -1789,6 +1790,205 @@
         "test_lookup_depth.py",
         "test_outline_order.py",
         "test_numbered_labels.py"
+      ]
+    },
+    {
+      "id": "editing.session",
+      "clause": "7.5.4–7.5.8, 7.6",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Open a file and change it step by step. Every state can be read, drawn and searched, and steps are undone, redone, grouped and cancelled. A failed step changes nothing. Save a complete new file without anything that was deleted, or the original bytes with all changes in one revision behind them. Damaged files are put in order when they are opened. Protected files keep their protection and the permissions apply unless the owner password was given. Signed documents only grow and take what their signatures allow.",
+      "evidence": [
+        "test_edit_session.py",
+        "test_full_copy.py",
+        "test_signature_changes.py"
+      ]
+    },
+    {
+      "id": "editing.pages",
+      "clause": "7.7.3, 12.3.3, 12.4.2, 14.11.2",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Insert blank pages, delete, move, duplicate, rotate, crop and replace pages, change page labels, extract pages, split by number of pages, bookmarks or size, and combine files. Pages of other documents keep their programs, fonts and pictures as stored and bring along the links, comments, fields, layers, tags and bookmarks that belong to them. Fields get another name if theirs is taken. Links and bookmarks to deleted pages go, and a bookmark above others stays as a heading. Of a signature on an inserted page only the appearance stays. Articles, portfolios and pages of dynamic XFA forms are not taken over.",
+      "evidence": [
+        "test_page_editing.py",
+        "test_page_import.py"
+      ]
+    },
+    {
+      "id": "editing.content",
+      "clause": "7.8, 8–9, 14.6–14.8",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "List the paragraphs, pictures and drawings of a page in painting order with their areas, looks and the reason why something cannot be seen. Replace, rewrite, restyle and add text. The changed paragraph is broken into lines within its column, text below it moves, and letters shrink where room is missing. New letters come from the font of the page or an embedded one of the same family or kind, and texts added one after another share their fonts. Add, replace, crop, describe and extract pictures. Move, scale, turn, mirror and delete items, also in forms that are drawn several times. Links, marks, tags and unused resources follow. Text does not flow to another column or page, and the painting order cannot be changed.",
+      "evidence": [
+        "test_content_editing.py",
+        "test_text_editing.py",
+        "test_page_text.py"
+      ]
+    },
+    {
+      "id": "editing.elements",
+      "clause": "8.10–8.11, 14.8.2.2",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Add watermarks, backgrounds, headers, footers, page numbers, dates and Bates numbers as text, pictures or pages of PDF files, above or below the content, upright on turned pages and optionally only on the screen or in print. Mark them as pagination artifacts and remove them again, also those that Word, Acrobat or LibreOffice have marked.",
+      "evidence": [
+        "test_page_elements.py"
+      ]
+    },
+    {
+      "id": "editing.comments",
+      "clause": "12.5.6",
+      "since": "1.1",
+      "status": "implemented",
+      "scope": "Add, change, move and delete text markup, notes, text boxes with callouts, ink, lines, rectangles, ellipses, polygons, stamps, carets, attached files and redaction marks with normal appearances. Mark every place of a text or pattern and suggest replacements. Replies, review states and groups. Only entries that differ are written. Locked comments refuse changes. New comments get an element in the structure tree. Import the comments of an FDF file. Windows for the text of notes are left to the reader.",
+      "evidence": [
+        "test_comment_editing.py",
+        "test_tagged_notes.py",
+        "test_comment_threads.py"
+      ]
+    },
+    {
+      "id": "editing.links",
+      "clause": "12.3.2, 12.5.6.5, 12.6.4",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Add links to areas, to every place of a text and to web and mail addresses in the text, change and delete them. Targets are pages with all view modes, web addresses, files, named commands, resetting, sending and hiding fields, and scripts, which are stored and never run. Changing a target replaces its chain of actions.",
+      "evidence": [
+        "test_link_editing.py"
+      ]
+    },
+    {
+      "id": "editing.bookmarks",
+      "clause": "12.3.3",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Write a new outline or add, change, move and delete bookmarks with those below them, their targets, colors, styles and initial state. Make bookmarks from the headings of a tagged document.",
+      "evidence": [
+        "test_bookmark_editing.py"
+      ]
+    },
+    {
+      "id": "editing.forms",
+      "clause": "12.7",
+      "since": "1.2",
+      "status": "implemented",
+      "scope": "Create, change, rename, move and delete text fields, check boxes, radio buttons, combo and list boxes, push buttons and signature fields, with their appearances, tab order and order of calculation. Fill in and reset fields. The usual number, date, time, limit and sum scripts are carried out by the engine. Other scripts are left to a handler of the caller. New fields are refused in signed documents and XFA forms.",
+      "evidence": [
+        "test_form_editing.py"
+      ]
+    },
+    {
+      "id": "editing.redaction",
+      "clause": "12.5.6.23",
+      "since": "1.7",
+      "status": "implemented",
+      "scope": "Take everything in marked areas out of the file: letters, parts of lines, surfaces and meshes, picture samples, also in forms and masks, and the links, comments, fields and replacement texts that belong to it. JPEG pictures keep the coefficients of all other blocks. Apply the marks of other programs with their overlays. Find account numbers, addresses, dates and any other pattern. A revision that would keep the old content is refused. Other pages, bookmarks, metadata, attachments and embedded fonts are not changed.",
+      "evidence": [
+        "test_redaction_editing.py"
+      ]
+    },
+    {
+      "id": "editing.hidden",
+      "clause": "7.5.6, 8.11, 9.3.6, 12.6, 14.3, 14.5",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Find and remove metadata, attachments, comments, scripts and actions, invisible and covered text and pictures, recognized text, hidden layers, content beyond the edge of a page, hidden fields, private data of programs and what earlier revisions left behind. Pages look the same on the screen and in print. Not looked at are very small text, letters in embedded fonts and what a comment covers.",
+      "evidence": [
+        "test_hidden_data.py"
+      ]
+    },
+    {
+      "id": "editing.flattening",
+      "clause": "12.5.5, 12.7",
+      "since": "1.2",
+      "status": "implemented",
+      "scope": "Draw the appearances of fields and comments into the pages, as shown on the screen or as printed, for all, some fields or some pages. Remove the annotations with their replies, values and empty form dictionaries. Text stays text, and in a tagged document the content stays at its place in the order of reading.",
+      "evidence": [
+        "test_flattening.py"
+      ]
+    },
+    {
+      "id": "editing.shrinking",
+      "clause": "7.4.8, 8.9.5, 9.9",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Reduce pictures to the resolution at which the pages show them, compress photos as JPEG where that saves enough, and cut embedded TrueType fonts to the glyphs in use. Bilevel pictures have a limit of their own, and screenshots, drawings and masks lose nothing but pixels. Fonts of fields stay complete. Vector content is not changed.",
+      "evidence": [
+        "test_shrinking.py"
+      ]
+    },
+    {
+      "id": "editing.properties",
+      "clause": "7.11.4, 12.2, 12.3.2, 14.3",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Set title, authors, subject, keywords and other properties in the Info dictionary and in XMP, the opening view, viewer preferences and attachments with their descriptions and relationships. Any other change that a revision can make is a step of a session as well.",
+      "evidence": [
+        "test_document_settings.py"
+      ]
+    },
+    {
+      "id": "editing.recognition",
+      "clause": "9.3.6, 9.10",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Find pages that are pictures, hand them to a recognizer and lay its words over the scan as invisible text at their places, also on turned pages, with an element for each paragraph of a tagged document. Recognized text can be corrected and removed. A recognizer of its own computes two networks of PaddleOCR (PP-OCRv5, Latin letters) without other libraries, and other networks of that kind can be loaded. Scans are not straightened, and handwriting is not covered.",
+      "evidence": [
+        "test_recognition.py"
+      ]
+    },
+    {
+      "id": "editing.comparison",
+      "clause": "7.7–7.8, 9.10, 12.5, 12.7",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Pair the pages of two documents by their content and report inserted, deleted, moved and resized pages and differences in text, its look, pictures, drawings, links, comments and field values. Changed line and page ends and page numbers are no differences. Mark the differences in either document with comments. Compare two pages by their pixels.",
+      "evidence": [
+        "test_comparison.py"
+      ]
+    },
+    {
+      "id": "output.rewrite",
+      "clause": "7.5–7.6",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Write a document into a complete new file from its objects, unchanged in content, without earlier revisions and objects that nothing refers to. Keep, set, change or remove passwords, permissions and recipients, pack objects into streams, merge equal ones, declare a higher version and empty signature fields where the caller asks for it.",
+      "evidence": [
+        "test_full_copy.py",
+        "test_edit_session.py",
+        "test_file_maintenance.py"
+      ]
+    },
+    {
+      "id": "output.office",
+      "clause": "12.3, 12.5.6.5",
+      "since": "1.4",
+      "status": "implemented",
+      "scope": "PDF files made from Word, PowerPoint and Excel files have their links as link annotations and bookmarks for headings, slides or sheets. They are not tagged.",
+      "evidence": [
+        "test_office_export.py"
+      ]
+    },
+    {
+      "id": "output.word",
+      "clause": "8–9, 14.7–14.8",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Convert pages to a Word document with paragraphs, styles, lists, tables, sections, columns, headers, footers, footnotes, a table of contents, links, bookmarks, comments, pictures and drawings, or with everything at its place in text boxes. Structure comes from the tags and from the places of the content. Formulas with fractions or roots become drawings, and form fields their values.",
+      "evidence": [
+        "test_word_conversion.py"
+      ]
+    },
+    {
+      "id": "output.workbook",
+      "clause": "8–9, 14.7–14.8",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Convert pages to a workbook with one sheet for each page, each table or the whole document: rows, columns, merged cells, numbers, dates and amounts with their formats, fonts, fills, borders, data bars, links, comments, pictures and print settings. Pages of one printed sheet become one sheet again. A text becomes a number only if a format shows exactly the same characters. Charts become pictures, and formulas behind numbers are not in a PDF file.",
+      "evidence": [
+        "test_workbook_conversion.py"
       ]
     }
   ],
