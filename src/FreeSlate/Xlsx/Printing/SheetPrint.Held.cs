@@ -235,13 +235,14 @@ sealed partial class SheetPrint
 
     /// <summary>
     /// The largest percentage at which the sheet takes no more pages than it is fitted to. The rows of a page count only where something
-    /// stands in them, its columns always, and pages at the most are the ones times the others (measured).
+    /// stands in them, its columns always, and pages at the most are the ones times the others (measured). A sheet that would need less
+    /// than 12 percent prints at 6, whether or not that is enough (measured with LibreOffice 26.8).
     /// </summary>
     int Fitted(List<RangeRef> ranges)
     {
         var most = said!.Pages.GetValueOrDefault(Sheet)?.Most is > 0 and var pages && (Settings.FitWidth, Settings.FitHeight) == (1, pages) ? pages : 0;
         var held = new Dictionary<int, bool>();
-        for (var scale = 100; scale > 10; scale--)
+        for (var scale = 100; scale > 11; scale--)
         {
             var paged = new List<PrintPage>();
             Paginate(ranges, scale, breaks: false, paged);
@@ -258,7 +259,7 @@ sealed partial class SheetPrint
             if (fits)
                 return scale;
         }
-        return 10;
+        return 6;
 
         bool Filled(Span rows, RangeRef range)
         {

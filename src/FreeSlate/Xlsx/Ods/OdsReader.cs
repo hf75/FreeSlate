@@ -251,9 +251,10 @@ sealed partial class OdsReader
         if (!DateTime.TryParse(text.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind | DateTimeStyles.AllowWhiteSpaces, out var date))
             return null;
         date = DateTime.SpecifyKind(date, DateTimeKind.Unspecified);
-        var serial = DateSerial.FromDateTime(date, Date1904);
-        // The file counts from its own day: a day before 1 March 1900 is a day less in Excel's count.
-        return serial;
+        // The days of January and February 1900 have a number less in Excel than in the program that wrote the file, whose day 0, 30 December 1899, has a time
+        // of day alone here as there; older ones have no number in Excel and keep that of the file. Excel itself reads 31 December 1899 as 0 and no day before it.
+        var first = new DateTime(1899, 12, 30);
+        return !Date1904 && date < first.AddDays(1) ? (date - first).TotalDays : DateSerial.FromDateTime(date, Date1904);
     }
 
     /// <summary>A duration (PT12H30M15S, P1DT2H) in days.</summary>

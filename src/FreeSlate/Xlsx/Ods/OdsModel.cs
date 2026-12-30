@@ -40,6 +40,12 @@ sealed class OdsSheet(string name)
     /// <summary>Whether the table prints where it names no ranges (table:print).</summary>
     public bool Prints { get; init; } = true;
 
+    /// <summary>How wide the file says its columns are, run by run, in points.</summary>
+    public List<Printing.SaidRun> Widths { get; } = [];
+
+    /// <summary>The cells whose formula gives an empty cell: the file says 0 of them and an empty text.</summary>
+    public HashSet<(int Row, int Column)> Nothing { get; } = [];
+
     /// <summary>The cells that arrows lead to or a circle is around, with what the file says of them.</summary>
     public List<(int Row, int Column, XElement Marks)> Traced { get; } = [];
 

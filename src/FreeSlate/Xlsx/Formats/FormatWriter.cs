@@ -465,6 +465,8 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
         return k1 == 0 ? (0, 1) : (h1, k1);
     }
 
+    static readonly JulianCalendar Julian = new();
+
     /// <summary>
     /// A number as a date and time. The time is rounded to the smallest part of a second the section shows, a whole
     /// second without one, and what that makes of the day counts; negative numbers and days beyond the year 9999 are no
@@ -474,9 +476,13 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
     /// <param name="system">The section is the system's long date or time ([$-F800]).</param>
     bool Date(FormatSection section, double value, bool date1904, bool system = false)
     {
-        if (value < 0 && !section.ElapsedOnly && !date1904)
+        // The programs of OpenDocument show the days before 1900 too, and the time from the midnight before; only where hours, minutes or
+        // seconds are counted on a number below zero has a sign there (measured with LibreOffice 26.8).
+        var said = none != ' ';
+        if (said ? value < -700000 && !section.HasElapsed : value < 0 && !section.ElapsedOnly && !date1904)
             return false;
-        value = Math.Abs(value);
+        if (!said || section.HasElapsed)
+            value = Math.Abs(value);
         // Hours, minutes or seconds counted on and nothing else are a number, not a date: they have no last day.
         if (section.ElapsedOnly ? value >= 1e12 : value >= DateSerial.LastDay + 1)
             return false;
@@ -494,12 +500,25 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
         var total = (long)Math.Floor((value + 0.5 / (86400.0 * scale)) * 86400 * scale);
         var day = total / (86400 * scale);
         var rest = total - day * 86400 * scale;
+        if (rest < 0)
+            (day, rest) = (day - 1, rest + 86400 * scale);
         var (seconds, part) = (rest / scale, rest % scale);
         if (day > DateSerial.LastDay && !section.ElapsedOnly)
             return false;
         var serial = (int)Math.Min(day, DateSerial.LastDay);
-        var (year, month, dayOfMonth) = DateSerial.ToDate(serial, date1904);
-        var weekday = DateSerial.DayOfWeek(serial, date1904);
+        // Before the first day of Excel the calendar's own days, the Julian one's before 15 October 1582.
+        DateTime? early = null;
+        if (said && serial < (date1904 ? 0 : 1))
+        {
+            var first = date1904 ? new DateTime(1904, 1, 1) : new DateTime(1899, 12, 30);
+            if (serial < (DateTime.MinValue - first).TotalDays)
+                return false;
+            early = first.AddDays(serial);
+        }
+        var (year, month, dayOfMonth) = early is not { } old ? DateSerial.ToDate(serial, date1904)
+            : old >= new DateTime(1582, 10, 15) ? (old.Year, old.Month, old.Day) : (Julian.GetYear(old), Julian.GetMonth(old), Julian.GetDayOfMonth(old));
+        // Excel's own weekdays of January and February 1900 are one day behind.
+        var weekday = early is { } known ? (int)known.DayOfWeek : said && !date1904 && serial < 60 ? serial % 7 : DateSerial.DayOfWeek(serial, date1904);
         // The Buddhist year counts from the common one, and in the calendars with days of their own from theirs; it is
         // that year itself beside a tag, but for the Thai calendar's (measured: "bbbb" is 2569, "[$-411]bbbb" 2026,
         // "[$-60401]bbbb" 1447).
@@ -517,7 +536,7 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
             {
                 // Before March of 1900 Excel's numbers stand for days one later than from then on, as it has a 29th of
                 // February 1900; the day 0 is the first of January.
-                if (Calendars.Find(calendar, (date1904 ? new DateTime(1904, 1, 1) : new DateTime(1899, 12, serial < 60 ? 31 : 30)).AddDays(date1904 ? serial : Math.Max(serial, 1))) is not { } found)
+                if (Calendars.Find(calendar, early ?? (date1904 ? new DateTime(1904, 1, 1) : new DateTime(1899, 12, serial < 60 ? 31 : 30)).AddDays(date1904 ? serial : Math.Max(serial, 1))) is not { } found)
                     return false;
                 (year, month, dayOfMonth) = (found.Year, found.Month, found.Day);
                 nameOfMonth = Calendars.NameOf(found, names, section.Language);

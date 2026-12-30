@@ -59,7 +59,9 @@ sealed partial class OdsReader
             if (from.Follows)
                 Fitting.Follow(sheet);
             if (book.Said != null)
-                onPaper.Rows[sheet] = (Counted(from), Followers(from));
+                (onPaper.Rows[sheet], onPaper.Columns[sheet]) = ((Counted(from), Followers(from)), from.Widths);
+            if (from.Nothing.Count > 0)
+                onPaper.Nothing[sheet] = from.Nothing;
             Validations(from, sheet);
             if (from.ConditionalFormats is { } formats)
                 Conditions(from, sheet, formats);
@@ -110,6 +112,8 @@ sealed partial class OdsReader
         var uncounted = book.Said != null && counted > 1 && zeros == counted && marks == null;
         if (uncounted || valueless && book.Said != null && marks is not { Checks: true })
             book.Calculator.Fill(uncounted);
+        if (uncounted)
+            onPaper.Nothing.Clear();
         book.Calculator.Trust();
         onPaper.Revision = book.Revision;
     }

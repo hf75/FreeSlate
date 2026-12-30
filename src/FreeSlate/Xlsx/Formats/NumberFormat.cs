@@ -351,7 +351,7 @@ public sealed class NumberFormat
         }
         if (Choose(value) is not var (section, absolute))
             return Hashes;
-        var minus = value < 0 && !absolute;
+        var minus = value < 0 && !absolute && !(said && section is { Kind: SectionKind.Date, HasElapsed: false });
         var numerals = (numeric[0].Digits | numeric[0].Spelling) == 0 ? null : Numerals.Of(numeric[0], culture);
         var writer = new FormatWriter(culture, numerals, said);
         if (!writer.Number(section, value, date1904, generalCells))

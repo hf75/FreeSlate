@@ -74,6 +74,8 @@ sealed partial class OdsReader
         // A paper none of the usual ones is as large as is named by its sides. One the file does not say is unknown, which Excel writes as 0 when it saves such a file as a
         // workbook of its own: without a number it would be Letter.
         var sized = width > 0 && height > 0;
+        if (sized && sheet.Workbook.Said?.Pages is { } exact && exact.TryGetValue(sheet, out var kept))
+            exact[sheet] = kept with { Paper = (width, height) };
         if (!sized || Paper.Number(width, height) == 0)
         {
             Editing.SheetSections.Change(sheet, "pageSetup", setup =>

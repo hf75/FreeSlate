@@ -30,6 +30,10 @@ sealed class SaidSizes
     /// <summary>The points of a column so many pixels wide.</summary>
     public double WidthOf(int pixels) => widths.TryGetValue(pixels, out var points) ? points : pixels * 0.75;
 
+    /// <summary>The points of a column of a sheet: what the file says of it while nothing has changed, for columns that differ by less than a pixel.</summary>
+    public double WidthOf(Worksheet sheet, int column, int pixels) =>
+        (Revision == null || sheet.Workbook.Revision == Revision) && Columns.TryGetValue(sheet, out var runs) && At(runs, column) is { First: >= 0 } said ? said.Points : WidthOf(pixels);
+
     /// <summary>The points of a row that is kept so high.</summary>
     public double HeightOf(double kept) => heights.TryGetValue(Quarters(kept), out var points) ? points : kept;
 
@@ -39,21 +43,27 @@ sealed class SaidSizes
     /// </summary>
     public Dictionary<Worksheet, (int Columns, List<SaidRun> Runs)> Rows { get; } = [];
 
-    public int Revision { get; set; }
+    /// <summary>What the file says of the widths of columns, run by run.</summary>
+    public Dictionary<Worksheet, List<SaidRun>> Columns { get; } = [];
+
+    /// <summary>The state of the workbook as it was read; null as long as it is being read.</summary>
+    public int? Revision { get; set; }
+
+    /// <summary>The cells whose formula gives nothing: they show nothing, where in Excel a formula gives 0 at least.</summary>
+    public Dictionary<Worksheet, HashSet<(int Row, int Column)>> Nothing { get; } = [];
 
     /// <summary>What the file says of such a row; <see cref="SaidRun.None"/> where it says nothing, or once anything has changed.</summary>
-    public SaidRun RowOf(Worksheet sheet, int row)
+    public SaidRun RowOf(Worksheet sheet, int row) => sheet.Workbook.Revision == Revision && Rows.TryGetValue(sheet, out var said) ? At(said.Runs, row) : SaidRun.None;
+
+    static SaidRun At(List<SaidRun> runs, int line)
     {
-        if (sheet.Workbook.Revision != Revision || !Rows.TryGetValue(sheet, out var said))
-            return SaidRun.None;
-        var runs = said.Runs;
         var (low, high) = (0, runs.Count - 1);
         while (low <= high)
         {
             var middle = (low + high) / 2;
-            if (runs[middle].First > row)
+            if (runs[middle].First > line)
                 high = middle - 1;
-            else if (runs[middle].Last < row)
+            else if (runs[middle].Last < line)
                 low = middle + 1;
             else
                 return runs[middle];
@@ -96,6 +106,8 @@ sealed class SaidSizes
     public string Text(Worksheet sheet, NumberFormat format, in CellValue value, int row, int column, CellFormat style, CellFont font)
     {
         var (book, alignment) = (sheet.Workbook, style.Alignment);
+        if (value.Kind == ValueKind.Number && value.Number == 0 && Nothing.TryGetValue(sheet, out var empty) && empty.Contains((row, column)) && book.Revision == Revision)
+            return "";
         if (Dates.Contains(format.Code))
             format = NumberFormat.Parse(Ods.OdsNumberFormats.InOrder(format.Code, book.Culture));
         var widths = new SaidWidths(book.Styles.Face(font).Data, font.Size);
@@ -105,7 +117,7 @@ sealed class SaidSizes
             var around = Rooms.TryGetValue(sheet.FormatIndex(row, column), out var said) ? said : SaidRoom.Usual with { Left = Margin + alignment.Indent * 10 };
             room = -around.Left - around.Right;
             for (var (c, last) = (column, sheet.MergedAt(row, column)?.LastColumn ?? column); c <= last; c++)
-                room += WidthOf(sheet.ColumnPixels(c));
+                room += WidthOf(sheet, c, sheet.ColumnPixels(c));
         }
         return SaidText.Of(format, value, book.Culture, book.Date1904, room, widths.Exact);
     }
@@ -173,10 +185,10 @@ readonly record struct SaidBorder(SaidLine Left, SaidLine Right, SaidLine Top, S
 /// <summary>What a slanted text goes with (style:rotation-align): it stands within its cell, or moves along its own direction the further it is from an edge or the middle.</summary>
 enum SaidEdge { Inside, Bottom, Top, Center }
 
-/// <summary>A run of rows the file says once that follow what they hold.</summary>
+/// <summary>A run of rows the file says once that follow what they hold, or of columns.</summary>
 /// <param name="First">The first of them.</param>
 /// <param name="Last">The last one.</param>
-/// <param name="Points">How high the file says each is.</param>
+/// <param name="Points">How high, or wide, the file says each is.</param>
 /// <param name="Named">How many cells the file names in each, from the first column on.</param>
 readonly record struct SaidRun(int First, int Last, double Points, int Named)
 {
@@ -189,6 +201,9 @@ sealed record SaidPage(double Top, double Header, SaidBand Above, double Bottom,
 {
     /// <summary>Whether cells whose value is zero print; how the window shows them is said elsewhere.</summary>
     public bool Zeros { get; init; } = true;
+
+    /// <summary>The paper's sides in millimeters, upright, where a workbook keeps the number of one that is as large to a millimeter.</summary>
+    public (double Width, double Height)? Paper { get; init; }
 }
 
 /// <summary>

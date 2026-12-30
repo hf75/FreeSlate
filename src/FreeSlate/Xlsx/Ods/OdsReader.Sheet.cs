@@ -423,8 +423,12 @@ sealed partial class OdsReader
             var properties = style == null ? null : styles.Resolved(style, "column");
             var pixels = properties?.GetValueOrDefault("style:column-width") is { } width && OdsUnits.Points(width) is { } points
                 ? (int)Math.Round(points * 96 / 72, MidpointRounding.AwayFromZero) : standard;
-            if (pixels != standard)
-                onPaper.Width(pixels, OdsUnits.Points(properties!["style:column-width"])!.Value);
+            if (OdsUnits.Points(properties?.GetValueOrDefault("style:column-width")) is { } wide)
+            {
+                if (pixels != standard)
+                    onPaper.Width(pixels, wide);
+                sheet.Widths.Add(new(column.First, column.First + column.Count - 1, wide, 0));
+            }
             var format = column.DefaultCellStyle != null ? formats.Of(column.DefaultCellStyle) : 0;
             var cellStyle = column.DefaultCellStyle;
             var hidden = column.Visibility is "collapse" or "filter";
@@ -613,6 +617,10 @@ sealed partial class OdsReader
         return best.Item1 > 0 ? best : (usual, true);
     }
 
+    /// <summary>Whether a formula is a lookup and nothing else.</summary>
+    static bool Looks(string formula) => formula.EndsWith(')')
+        && (formula.StartsWith("VLOOKUP(", StringComparison.Ordinal) || formula.StartsWith("HLOOKUP(", StringComparison.Ordinal) || formula.StartsWith("LOOKUP(", StringComparison.Ordinal));
+
     /// <summary>
     /// The error a cell's text names: in English, in German, or by the numbers LibreOffice has for what Excel has no
     /// error of its own for (Err:502, "invalid argument"); any other is #VALUE!.
@@ -689,7 +697,12 @@ sealed partial class OdsReader
             {
                 case "float" or "percentage" or "currency":
                     if (double.TryParse(cell.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number))
+                    {
                         value = Number(number);
+                        // An empty cell that an array holds shows nothing, nor does one a lookup finds; any other formula gives 0 of it (measured with LibreOffice 26.8).
+                        if (number == 0 && Text(cell) == "" && (formula == null ? result : cell.Matrix || Looks(formula)) && reading!.Nothing.Count < MaxMerges)
+                            reading.Nothing.Add((row, column));
+                    }
                     break;
                 case "date":
                     if (cell.DateValue != null && Serial(cell.DateValue) is { } serial)

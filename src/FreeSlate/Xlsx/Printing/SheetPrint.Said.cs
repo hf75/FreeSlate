@@ -19,7 +19,7 @@ sealed partial class SheetPrint
     public bool AsSaid => said != null;
 
     (SaidSizes?, SaidLines?, SaidLines?) Said(SaidSizes? sizes) =>
-        sizes == null ? default : (sizes, new(SaidRow), new(column => Pixels(column) is > 0 and var pixels ? said!.WidthOf(pixels) : 0));
+        sizes == null ? default : (sizes, new(SaidRow), new(column => Pixels(column) is > 0 and var pixels ? said!.WidthOf(Sheet, column, pixels) : 0));
 
     int OfPoints(double points) => (int)Math.Round(points * Paper.Dpi / 72 * Scale / 100, MidpointRounding.AwayFromZero);
 
@@ -322,7 +322,10 @@ sealed partial class SheetPrint
         var (width, height) = Settings.PaperMillimetres ?? Paper.Size(PaperNumber);
         if (Settings.Landscape)
             (width, height) = (height, width);
-        var room = (Twips((rows ? height : width) / 25.4) - Twips(rows ? Settings.Header : Settings.Left) - Twips(rows ? Settings.Footer : Settings.Right)) * 100 / scale;
+        // The first and the last twip of the room are taken to the scale, each cut off (measured with 26.8, twip by twip at seven scales).
+        var before = Twips(rows ? Settings.Header : Settings.Left);
+        var last = Twips((rows ? height : width) / 25.4) - Twips(rows ? Settings.Footer : Settings.Right) - 1;
+        var room = last * 100 / scale - before * 100 / scale + 1;
         if (rows)
             room -= Twips(BandHeight(footer: false) / 72) + Twips(BandHeight(footer: true) / 72);
         return Settings.Headings ? room - (rows ? 256 : 567) : room;
