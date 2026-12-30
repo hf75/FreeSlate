@@ -96,6 +96,9 @@ public sealed class OdfSteps : SmallSteps
         var cells = Workbook.Open(Flat("spreadsheet", "<office:body><office:spreadsheet><table:table table:name=\"Numbers\"><table:table-column/><table:table-row><table:table-cell office:value-type=\"float\" office:value=\"2.5\"><text:p>2.5</text:p></table:table-cell>"
             + "<table:table-cell table:formula=\"of:=[.A1]*2\" office:value-type=\"float\" office:value=\"5\"><text:p>5</text:p></table:table-cell></table:table-row></table:table></office:spreadsheet></office:body>"));
         Is("a flat spreadsheet", ("Numbers", 2.5, "=A1*2", 5.0), (cells.Sheets[0].Name, cells.Sheets[0]["A1"].Number, cells.Sheets[0].Formula(0, 1), cells.Sheets[0]["B1"].Number));
+        // Signs XML has no room for are left out, a pair of halves stays one.
+        using (var document = WordDocument.Open(Flat("text", "<office:body><office:text><text:p text:style-name=\"a&#x2;\">a&#x1;b&#xFFFF;c \U0001F600&#x1F600;</text:p></office:text></office:body>")))
+            Is("a text with signs of control", "abc \U0001F600\U0001F600", Said(document));
         Refused<InvalidDataException>("a text as a workbook", () => Workbook.Open(text));
         Refused<InvalidDataException>("a workbook's markup cut short", () => Workbook.Open(text[..^20]));
     }
@@ -484,6 +487,12 @@ public sealed class OdfSteps : SmallSteps
         }
         // Every format a workbook is saved in makes a PDF of the same pages, with the title it has.
         book.SetProperties(new DocumentProperties { Title = "Two sheets" });
+        using (var smiling = Workbook.Create("S"))
+        {
+            smiling.SetProperties(new DocumentProperties { Title = "Sheets \U0001F600" });
+            using var old = Workbook.Open(smiling.ToArray(WorkbookFormat.Excel97));
+            Is("a title with a sign of two halves in an old file", "Sheets \U0001F600", old.Properties.Title);
+        }
         foreach (var ending in new[] { ".xlsx", ".xls", ".xlsb", ".ods", ".ots", ".fods", ".odb" })
         {
             var path = Path.Combine(folder, "printed" + ending);

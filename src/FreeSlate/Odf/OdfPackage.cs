@@ -555,7 +555,7 @@ sealed class OdfPackage : IDisposable
         try
         {
             using var reader = new BoundedXml(XmlReader.Create(new MemoryStream(bytes, writable: false), Lenient));
-            return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+            return Clean(XDocument.Load(reader, LoadOptions.PreserveWhitespace), bytes);
         }
         catch (XmlException) when (Array.Exists(OdfNs.Usual, n => bytes.AsSpan().IndexOf(System.Text.Encoding.UTF8.GetBytes("xmlns:" + n.Prefix + "=")) < 0))
         {
@@ -564,8 +564,31 @@ sealed class OdfPackage : IDisposable
             foreach (var (prefix, name) in OdfNs.Usual)
                 known.AddNamespace(prefix, name.NamespaceName);
             using var reader = new BoundedXml(XmlReader.Create(new MemoryStream(bytes, writable: false), Lenient, new XmlParserContext(null, known, null, XmlSpace.None)));
-            return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+            return Clean(XDocument.Load(reader, LoadOptions.PreserveWhitespace), bytes);
         }
+    }
+
+    static readonly System.Buffers.SearchValues<byte> Controls = System.Buffers.SearchValues.Create([.. Enumerable.Range(0, 32).Where(c => c is not (9 or 10 or 13)).Select(c => (byte)c)]);
+
+    /// <summary>Leaves out the signs XML has no room for, which a file may hold all the same: nothing that is made of it could be read again with them.</summary>
+    static XDocument Clean(XDocument document, ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.IndexOf("&#"u8) < 0 && bytes.IndexOfAny(Controls) < 0)
+            return document;
+        foreach (var node in document.DescendantNodes())
+        {
+            if (node is XText text && OdfMeta.Clean(text.Value) is { } kept && kept.Length < text.Value.Length)
+                text.Value = kept;
+            else if (node is XElement element)
+            {
+                foreach (var attribute in element.Attributes())
+                {
+                    if (OdfMeta.Clean(attribute.Value) is { } left && left.Length < attribute.Value.Length)
+                        attribute.Value = left;
+                }
+            }
+        }
+        return document;
     }
 
     public void Dispose() => zip?.Dispose();

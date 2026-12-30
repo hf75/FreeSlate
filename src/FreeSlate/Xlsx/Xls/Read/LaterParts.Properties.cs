@@ -27,8 +27,7 @@ sealed partial class LaterParts
 
     static string? Text(PropertySet? set, uint id) => Given(set?[id] switch { string text => Clean(text), int number => Said(number), _ => null });
 
-    /// <summary>A text without the characters XML has no way to say.</summary>
-    static string Clean(string text) => text.All(System.Xml.XmlConvert.IsXmlChar) ? text : string.Concat(text.Where(c => System.Xml.XmlConvert.IsXmlChar(c) || char.IsSurrogate(c)));
+    static string Clean(string text) => Odf.OdfMeta.Clean(text);
 
     void Core(PropertySet? summary, PropertySet? document)
     {
