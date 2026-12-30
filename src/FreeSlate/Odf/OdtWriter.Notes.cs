@@ -241,7 +241,7 @@ sealed partial class OdtWriter
         Change ChangeOf(string kind, XElement e) => new(kind, e.Attr("author"), DateOf(e.Attr("date")), writer.CalledOf(e)?.Value);
 
         static XElement Kinded(Change change, params object?[] content) => new(Text(change.Kind), new XElement(OdfNs.Office + "change-info", new XElement(OdfNs.Dc + "creator", change.Author ?? ""),
-            change.Date != null ? new XElement(OdfNs.Dc + "date", change.Date) : null), content);
+            new XElement(OdfNs.Dc + "date", change.Date ?? OdfProperties.NoDate)), content);
 
         string Region(string? called, params object?[] content)
         {

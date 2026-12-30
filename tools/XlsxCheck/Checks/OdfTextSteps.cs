@@ -60,6 +60,7 @@ public sealed partial class OdfTextSteps : SmallSteps
             Columns();
             Letters();
             Blanks();
+            Undated();
             Sheets();
         }
         finally
@@ -578,6 +579,25 @@ public sealed partial class OdfTextSteps : SmallSteps
             using var again = WordDocument.Open(bytes);
             Is("Blanks, " + what, wanted, Said(again));
         }
+    }
+
+    /// <summary>A change of which nobody knows when it was made: OpenDocument wants a day, for which LibreOffice says the first one of 1970; Word's markup says none.</summary>
+    void Undated()
+    {
+        string[] dates = ["<dc:date>2026-03-04T05:06:07</dc:date>", "<dc:date>1970-01-01T00:00:00</dc:date>", ""];
+        var body = "<text:tracked-changes>" + string.Concat(dates.Select((date, i) => $"<text:changed-region xml:id=\"c{i}\" text:id=\"c{i}\"><text:insertion><office:change-info><dc:creator>Somebody</dc:creator>{date}</office:change-info></text:insertion></text:changed-region>"))
+            + "</text:tracked-changes>" + P(string.Concat(dates.Select((_, i) => $"a<text:change-start text:change-id=\"c{i}\"/>b<text:change-end text:change-id=\"c{i}\"/>")));
+        static string Entry(byte[] file, string name, string pattern)
+        {
+            using var package = new ZipArchive(new MemoryStream(file));
+            using var reader = new StreamReader(package.GetEntry(name)!.Open());
+            return string.Join('|', System.Text.RegularExpressions.Regex.Matches(reader.ReadToEnd(), pattern).Select(m => m.Groups[1].Value));
+        }
+        using var document = WordDocument.Open(Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(File(body)).Replace("office:version", "xmlns:dc=\"http://purl.org/dc/elements/1.1/\" office:version", StringComparison.Ordinal)));
+        var word = document.ToArray(WordFormat.OpenXml);
+        Is("Changes with and without a day", "2026-03-04T05:06:07||", Entry(word, "word/document.xml", "<w:ins [^>]*?(?:w:date=\"([^\"Z]*)Z?\"[^>]*)?>"));
+        using var again = WordDocument.Open(word);
+        Is("Changes with and without a day, in OpenDocument", "2026-03-04T05:06:07|1970-01-01T00:00:00|1970-01-01T00:00:00", Entry(again.ToArray(WordFormat.OpenDocument), "content.xml", "<dc:date>([^<]*)</dc:date>"));
     }
 
     /// <summary>Letters that count on after z.</summary>

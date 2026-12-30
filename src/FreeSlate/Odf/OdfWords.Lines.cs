@@ -32,7 +32,7 @@ sealed partial class OdfWords
                 var said = kind.Element(OdfNs.Office + "change-info");
                 var author = (string?)said?.Element(OdfNs.Dc + "creator") ?? (string?)said?.Attribute(OdfNs.Office + "chg-author") ?? "";
                 var date = OdfProperties.Date((string?)said?.Element(OdfNs.Dc + "date") ?? (string?)said?.Attribute(OdfNs.Office + "chg-date-time"));
-                made = new Change(id, kind.Name.LocalName, author, date, kind.Name.LocalName == "deletion" ? kind : null, made);
+                made = new Change(id, kind.Name.LocalName, author, date == OdfProperties.NoDate ? null : date, kind.Name.LocalName == "deletion" ? kind : null, made);
             }
             if (made != null)
                 changes[id] = made;

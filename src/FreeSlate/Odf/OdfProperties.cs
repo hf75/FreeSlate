@@ -14,6 +14,9 @@ static class OdfProperties
         text != null && DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var date)
             ? date.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture) : null;
 
+    /// <summary>The day changes have of which nobody knows when they were made: the format wants one, and LibreOffice says and takes this one.</summary>
+    public const string NoDate = "1970-01-01T00:00:00";
+
     /// <summary>Writes the core properties of an Office document.</summary>
     public static void Core(OdfDocument document, XElement core)
     {
