@@ -405,6 +405,9 @@ public sealed partial class OdsCarriedSteps
             Is("one that leaves out the paper", "215.9mmx279.4mm", Paper(american.ToOds()));
             american.Sheets[0].PageSetup = american.Sheets[0].PageSetup with { Header = new PageText(Center: "Head") };
             Is("its paper after another change", "left out 215.9mmx279.4mm", $"{Told(american.ToArray(WorkbookFormat.OpenXml))} {Paper(american.ToOds())}");
+            american.Sheets[0].PageSetup = american.Sheets[0].PageSetup with { Footer = new PageText(Center: "&P of &N") };
+            using var counted = Workbook.Open(american.ToOds());
+            Is("the count of its pages, a number as the standard wants it", "1 &P of &N", $"{Part(american.ToOds(), "styles.xml").Descendants().First(e => e.Name.LocalName == "page-count").Value} {counted.Sheets[0].PageSetup.Footer?.Center}");
         }
         using (var book = Workbook.Open(Book(Row(Number(1, "bold")), Style("bold", "fo:font-weight=\"bold\""), columns: Columns(1, "Default"))))
         {

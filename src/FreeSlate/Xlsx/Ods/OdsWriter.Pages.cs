@@ -165,7 +165,8 @@ sealed partial class OdsWriter
                     Field("text:page-number");
                     break;
                 case 'N':
-                    Field("text:page-count");
+                    // The standard wants a number there; whoever reads the file counts the pages.
+                    Flush(() => output.TextElement("text:page-count", "1"));
                     break;
                 case 'D':
                     Field("text:date");
