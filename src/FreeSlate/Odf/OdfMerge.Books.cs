@@ -425,22 +425,59 @@ sealed partial class OdfMerge
         return drawn;
     }
 
-    /// <summary>Where only the columns beneath a drawing or only its rows changed, its end across the others stays as the file says it, which may be a little beside the size it says.</summary>
-    static void Halved(XElement own, string?[] said, XElement was, XElement now)
+    /// <summary>What a drawing is measured by, beside what says its <see cref="Ending"/> across and down.</summary>
+    static readonly XName[] Sizing = [Draw("transform"), Svg("width"), Svg("height")];
+
+    /// <summary>What says in which cell a drawing ends, and how far it reaches into that.</summary>
+    static string?[] EndOf(XElement shape) => Array.ConvertAll(Ending, e => (string?)shape.Attribute(e));
+
+    /// <summary>
+    /// Whether the workbook has a drawing of another width, or height, than the file says: that of its cells, which LibreOffice takes as well (measured, over hidden rows, too).
+    /// </summary>
+    static bool[] Loose(XElement own, XElement was)
     {
-        static Match Corner(string? address) => Cornered().Match(address ?? "");
-        var (held, told, first, second) = (Corner(said[0]), Corner((string?)own.Attribute(Ending[0])), Corner((string?)was.Attribute(Ending[0])), Corner((string?)now.Attribute(Ending[0])));
-        if (!held.Success || !told.Success || !first.Success || !second.Success)
-            return;
-        var kept = new bool[3];
-        for (var i = 1; i < 3; i++)
-            kept[i] = first.Groups[i + 1].Value == second.Groups[i + 1].Value && (string?)was.Attribute(Ending[i]) == (string?)now.Attribute(Ending[i]);
-        own.SetAttributeValue(Ending[0], told.Groups[1].Value + (kept[1] ? held : told).Groups[2].Value + (kept[2] ? held : told).Groups[3].Value);
+        return Array.ConvertAll(Sizing, s => own.Attribute(Sizing[0]) == null && OdfUnits.Points((string?)own.Attribute(s)) is { } one
+            && OdfUnits.Points((string?)was.Attribute(s)) is { } other && Math.Abs(one - other) > 1.5);
+    }
+
+    /// <summary>
+    /// Says anew where a drawing of the file ends, that has become another or whose cells have. An end that went along with its cells stays as the file says it, which may be a
+    /// little beside the size it says; and so does, where only rows changed, the end across the columns, and the other way round. A size the file is wrong about becomes the workbook's.
+    /// </summary>
+    /// <param name="said">Its end as the file says it, in the cells of today, like that before.</param>
+    static void Finished(Leaf leaf, XElement own, string?[] said, XElement was, XElement now, (int Row, int Column)? cell, bool moved, bool[] loose)
+    {
+        var unit = UnitOf(own);
         for (var i = 1; i < 3; i++)
         {
-            if (kept[i])
-                own.SetAttributeValue(Ending[i], said[i]);
+            if (loose[i] && OdfUnits.Points((string?)now.Attribute(Sizing[i])) is { } points)
+                own.SetAttributeValue(Sizing[i], Measured(points, unit));
         }
+        Ended(leaf, own, cell);
+        string?[] made = EndOf(own), before = EndOf(was), after = EndOf(now);
+        static Match Corner(string?[] end) => Cornered().Match(end[0] ?? "");
+        var (held, worked, first, second) = (Corner(said), Corner(made), Corner(before), Corner(after));
+        if (!held.Success || !worked.Success || !first.Success || !second.Success)
+            return;
+        var address = worked.Groups[1].Value;
+        for (var i = 1; i < 3; i++)
+        {
+            string Line(Match end) => end.Groups[i + 1].Value.TrimStart('$');
+            var along = Line(held) == Line(first) && OdfUnits.Points(said[i]) is { } one && OdfUnits.Points(before[i]) is { } other && Math.Abs(one - other) < 0.05;
+            if ((along || !moved) && Line(first) == Line(second) && before[i] == after[i])
+            {
+                address += held.Groups[i + 1].Value;
+                own.SetAttributeValue(Ending[i], said[i]);
+            }
+            else if (loose[i] && now.Attribute(Sizing[0]) == null && OdfUnits.Points(after[i]) is { } points)
+            {
+                address += second.Groups[i + 1].Value;
+                own.SetAttributeValue(Ending[i], Measured(points, unit));
+            }
+            else
+                address += worked.Groups[i + 1].Value;
+        }
+        own.SetAttributeValue(Ending[0], address);
     }
 
     /// <summary>The address of a cell: its sheet, its column, its row, with the signs that fix them.</summary>
@@ -505,6 +542,7 @@ sealed partial class OdfMerge
             var spots = old.Count == 1 && fresh.Count == 1 && Spots.Any(s => (string?)old[0].Attribute(s) != (string?)shape.Attribute(s));
             // Its own cell may be another, and go without the one the workbook has it on.
             var held = before1 != null ? Held(leaf, own) : null;
+            var (loose, said) = (Loose(own, old[0]), EndOf(own));
             (int, int)? stands = held is { } mine && trail != null && Ahead(trail.Rows, mine.Row) is >= 0 and var row && Ahead(trail.Columns, mine.Column) is >= 0 and var column ? (row, column) : null;
             moved |= held != null && stands == null;
             var simple = own.Name != Draw("g") && own.Attribute(Svg("x1")) == null;
@@ -550,13 +588,10 @@ sealed partial class OdfMerge
             }
             // Its end went along with the cells before: what is still another is said as a whole, for the file may say the same edge between two cells of the other one.
             var ended = Ending.Any(e => (string?)old[0].Attribute(e) != (string?)shape.Attribute(e));
-            var said = Array.ConvertAll(Ending, e => (string?)own.Attribute(e));
             foreach (var name in ended ? Ending : [])
                 own.SetAttributeValue(name, (string?)shape.Attribute(name));
             if (moved || spots || ended)
-                Ended(leaf, own, moved || spots ? after1 : stands);
-            if (!moved && (spots || ended))
-                Halved(own, said, old[0], shape);
+                Finished(leaf, own, said, old[0], shape, moved || spots ? after1 : stands, moved, loose);
             if (layered)
                 own.SetAttributeValue(Draw("z-index"), (string?)shape.Attribute(Draw("z-index")));
         }

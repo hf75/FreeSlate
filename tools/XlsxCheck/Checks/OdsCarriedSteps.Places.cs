@@ -205,6 +205,23 @@ public sealed partial class OdsCarriedSteps
             var ends = Placed(Saved(after)).Replace("mm", "", StringComparison.Ordinal).Split(' ');
             Is(name + " whose column is gone", gone, ends[0] + " " + string.Join(' ', ends[2..].Select((e, i) => Math.Round(double.Parse(e, CultureInfo.InvariantCulture) + (i == 0 ? (ends[1][2] - 'A') * 30 : 0)))));
         }
+        // An end in another cell than the size leads to, which LibreOffice goes by: it goes along with its cells.
+        using (var book = Workbook.Open(Changed(file, "content.xml", ("svg:height=\"60pt\"", "svg:height=\"85pt\""))))
+        {
+            foreach (var (edit, end) in new (Action<Worksheet>, string)[] { (s => s.InsertRows(0, 1), "S.A4 30pt"), (s => s.DeleteRows(2, 1), "S.A3 30pt"), (s => s.SetRowHeight(1, 1, 33), "S.A3 30pt") })
+            {
+                edit(book.Sheets[0]);
+                Is("the cell a drawing ends in that the file says another size of", end, Told(Saved(book)));
+            }
+        }
+        // What the file mirrors is turned in the workbook, and ends elsewhere there: across the columns it stays as the file says it.
+        var mirrored = Book(One("s", Cell("a", null, $"<draw:custom-shape draw:name=\"One\" svg:x=\"5mm\" svg:y=\"5mm\" svg:width=\"40mm\" svg:height=\"20mm\" table:end-cell-address=\"S.B2\" table:end-x=\"14.99mm\" table:end-y=\"10.89mm\">{Geometry(" draw:mirror-vertical=\"true\"")}</draw:custom-shape>") + Rest(1))
+            + string.Concat(Enumerable.Repeat(One("s", Rest(2)), 4)), row + Wide, columns: "<table:table-column table:style-name=\"w\" table:number-columns-repeated=\"2\"/>");
+        using (var book = Workbook.Open(mirrored))
+        {
+            book.Sheets[0].SetRowHeight(0, 0, 20);
+            Is("a mirrored shape above whose end a row is lower", "S.B2 14.99mm", string.Join(' ', Part(Saved(book), "content.xml").Descendants().Where(e => e.Name.LocalName == "custom-shape").Select(e => $"{Of(e, "end-cell-address")} {Of(e, "end-x")}")));
+        }
         // An end that is said a little beside the size: where only a column changes, it stays so in the other direction.
         var beside = Changed(file, "content.xml", ("svg:width=\"30pt\"", "svg:width=\"230pt\""), ("table:end-cell-address=\"S.A3\" table:end-x=\"40pt\" table:end-y=\"30pt\"", "table:end-cell-address=\"S.D3\" table:end-x=\"48.4pt\" table:end-y=\"31.5pt\""));
         using var wider = Workbook.Open(beside);
