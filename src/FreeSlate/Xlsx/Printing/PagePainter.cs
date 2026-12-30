@@ -79,7 +79,9 @@ sealed partial class PagePainter : SheetPainter
 
     protected override int Padding(FontWidths own) => print.AsSaid ? print.Padding : base.Padding(own);
 
-    protected override double Enter(int style) => print.AsSaid ? print.Enter(style) : 0;
+    protected override double Enter(int row, int column) => print.AsSaid ? print.Enter(row, column) : 0;
+
+    protected override double? Across(int from, int to) => print.AsSaid ? print.Across(from, to) : null;
 
     protected override int Above(CellFont font) => print.AsSaid ? print.RoomAbove + Vertical(font).Ascent : base.Above(font);
 

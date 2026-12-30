@@ -348,8 +348,9 @@ sealed class OdsStyles
     public static string? Letters(Dictionary<string, string> text) => text.GetValueOrDefault("style:use-window-font-color") == "true" ? null : text.GetValueOrDefault("fo:color");
 
     /// <summary>
-    /// What a style says of a kind itself and by the styles it is built on, without the style Default and the family's
-    /// default style: what it changes where it is applied to something that has a look already.
+    /// What a style says of a kind itself and by the styles it is built on, without the family's default style: what it
+    /// changes where it is applied to something that has a look already. In a file of another program the cells' style Default
+    /// counts among them (measured with LibreOffice 26.8), elsewhere it does not (measured with Excel).
     /// </summary>
     public Dictionary<string, string> Said(OdsStyle? style, string kind)
     {
@@ -362,13 +363,13 @@ sealed class OdsStyles
         return result;
     }
 
-    /// <summary>The data style a style or one it is built on names, Default aside.</summary>
+    /// <summary>The data style a style or one it is built on names, with or without Default as above.</summary>
     public string? Said(OdsStyle? style) => Chain(style).Select(s => s.DataStyle).FirstOrDefault(d => d != null);
 
     IEnumerable<OdsStyle> Chain(OdsStyle? style)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        for (var current = style; current != null && current.Name != "Default" && seen.Add(current.Name) && seen.Count < 64;)
+        for (var current = style; current != null && (ByOthers && current.Family == "table-cell" || current.Name != "Default") && seen.Add(current.Name) && seen.Count < 64;)
         {
             yield return current;
             current = current.Parent is { } parent ? Named(parent, current.Family) ?? Find(parent, current.Family) : null;

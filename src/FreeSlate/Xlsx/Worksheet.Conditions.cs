@@ -108,7 +108,7 @@ public sealed partial class Worksheet
         Set("type", TypeOf(rule));
         var look = rule.Kind is not (ConditionKind.ColorScale or ConditionKind.DataBar or ConditionKind.Icons) && rule.Look is { } given && given.Parts != FormatParts.None ? rule.Look : null;
         if (look != null && !newer)
-            Set("dxfId", Workbook.Styles.AddDifferentialFormat(Stylesheet.Differential(look, Workbook.Styles)).ToString(CultureInfo.InvariantCulture));
+            Set("dxfId", Workbook.Styles.AddDifferentialFormat(Stylesheet.Conditional(look, Workbook.Styles)).ToString(CultureInfo.InvariantCulture));
         Set("priority", priority.ToString(CultureInfo.InvariantCulture));
         Set("stopIfTrue", rule.StopIfTrue ? "1" : null);
         switch (rule.Kind)
@@ -186,7 +186,7 @@ public sealed partial class Worksheet
         var made = new XElement(x14 + "cfRule", rule.Attributes(), new XAttribute("id", id), rule.Elements().Select(e => e.Name.LocalName == "formula" ? Formula(e.Value) : e), text != null ? Formula(text) : null);
         if (look != null)
         {
-            var parts = XElement.Parse("<dxf>" + Stylesheet.Differential(look, Workbook.Styles) + "</dxf>");
+            var parts = XElement.Parse("<dxf>" + Stylesheet.Conditional(look, Workbook.Styles) + "</dxf>");
             foreach (var part in parts.Descendants())
                 part.Name = XName.Get(part.Name.LocalName, MainNamespace);
             made.Add(new XElement(x14 + "dxf", parts.Elements()));

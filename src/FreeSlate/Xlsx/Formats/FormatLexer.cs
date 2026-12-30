@@ -274,6 +274,8 @@ static class FormatLexer
             // A language given by its name is written by its number.
             if (dash >= 0 && Language(content[(dash + 1)..], section) is { } number)
                 raw = "[$" + text + "-" + number.ToString("X", CultureInfo.InvariantCulture) + "]";
+            if (dash == 1)
+                section.OwnLanguage = section.Language;
             tokens.Add(new FormatToken { Kind = TokenKind.Literal, Text = text, Raw = raw });
             return true;
         }

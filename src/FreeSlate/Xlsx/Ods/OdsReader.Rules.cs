@@ -49,6 +49,8 @@ sealed partial class OdsReader
         {
             onPaper.StandIns = styles.StandIns;
             onPaper.Dates = styles.Dates;
+            if (int.TryParse(styles.Default("table-cell")?.Get("cell", "style:decimal-places"), NumberStyles.None, CultureInfo.InvariantCulture, out var decimals))
+                onPaper.Decimals = decimals;
             onPaper.Width(OtherStandard, 64);
             book.Said = onPaper;
         }
@@ -59,7 +61,7 @@ sealed partial class OdsReader
             if (from.Follows)
                 Fitting.Follow(sheet);
             if (book.Said != null)
-                (onPaper.Rows[sheet], onPaper.Columns[sheet]) = ((Counted(from), Followers(from)), from.Widths);
+                (onPaper.Rows[sheet], onPaper.Heights[sheet], onPaper.Columns[sheet]) = ((Counted(from), Heights(from, true)), Heights(from, false), from.Widths);
             if (from.Nothing.Count > 0)
                 onPaper.Nothing[sheet] = from.Nothing;
             Validations(from, sheet);
@@ -369,6 +371,8 @@ sealed partial class OdsReader
         var priority = (ruled.Sheet == sheet ? ruled.Count : 0) + 1;
         sheet.AddConditionalFormat(ranges, rule, false, priority);
         ruled = (sheet, priority);
+        if (rule.Look?.Said is { } said && onPaper != null)
+            onPaper.Looks[(sheet, priority)] = said;
     }
 
     /// <summary>The conditions of the cells' styles, those of OpenDocument itself (style:map).</summary>
@@ -553,17 +557,35 @@ sealed partial class OdsReader
         var (text, cell) = (styles.Said(style, "text"), styles.Said(style, "cell"));
         string? weight = text.GetValueOrDefault("fo:font-weight"), slant = text.GetValueOrDefault("fo:font-style"), line = text.GetValueOrDefault("style:text-underline-style");
         var strike = text.GetValueOrDefault("style:text-line-through-style") ?? text.GetValueOrDefault("style:text-line-through-type");
-        BorderEdge Edge(string side) => OdsCellFormats.Line(cell.GetValueOrDefault("fo:border-" + side) ?? cell.GetValueOrDefault("fo:border")) is var (kind, color) && Enum.TryParse<BorderStyle>(kind, true, out var drawn)
+        BorderEdge Edge(string side) => Drawn(cell.GetValueOrDefault("fo:border-" + side) ?? cell.GetValueOrDefault("fo:border"));
+        BorderEdge Drawn(string? value) => OdsCellFormats.Line(value, styles.ByOthers) is var (kind, color) && Enum.TryParse<BorderStyle>(kind, true, out var drawn)
             ? new BorderEdge(drawn, Paint(color?.Length == 8 ? "#" + color[2..] : null) ?? StyleColor.Automatic) : default;
         var lined = cell.Keys.Any(k => k is "fo:border" or "fo:border-left" or "fo:border-right" or "fo:border-top" or "fo:border-bottom");
         var number = styles.Said(style) is { } data && styles.DataStyle(data) is { } format ? OdsNumberFormats.Code(styles, format) : null;
-        return new FormatChange
+        var look = new FormatChange
         {
             Bold = weight == null ? null : OdsCellFormats.Bold(weight), Italic = slant == null ? null : slant is "italic" or "oblique", Strike = strike == null ? null : strike != "none",
             Underline = line == null ? null : line == "none" ? UnderlineStyle.None : text.GetValueOrDefault("style:text-underline-type") == "double" ? UnderlineStyle.Double : UnderlineStyle.Single,
             FontColor = Paint(OdsStyles.Letters(text)) ?? (text.GetValueOrDefault("style:use-window-font-color") == "true" ? StyleColor.Automatic : null), Fill = Paint(cell.GetValueOrDefault("fo:background-color")) is { } fill ? CellFill.Solid(fill) : null,
             Border = lined ? new Styles.CellBorder { Left = Edge("left"), Right = Edge("right"), Top = Edge("top"), Bottom = Edge("bottom") } : null,
             NumberFormat = number is null or "General" ? null : number,
+        };
+        if (!styles.ByOthers)
+            return look;
+        // There a condition changes all its style names: the font, the alignment, the room, and what it says there is none of (measured with LibreOffice 26.8).
+        var paragraph = styles.Said(style, "paragraph");
+        var (up, down) = (OdsCellFormats.Line(cell.GetValueOrDefault("style:diagonal-bl-tr"), true) != null, OdsCellFormats.Line(cell.GetValueOrDefault("style:diagonal-tl-br"), true) != null);
+        var said = OdsCellFormats.Look(cell, paragraph);
+        return look with
+        {
+            FontName = OdsCellFormats.FontName(text), FontSize = OdsUnits.Points(text.GetValueOrDefault("fo:font-size")) is { } size ? Math.Clamp(Math.Round(size * 20, MidpointRounding.AwayFromZero) / 20, 1, 409) : null,
+            Fill = look.Fill ?? (cell.GetValueOrDefault("fo:background-color") == "transparent" ? CellFill.None : null), NumberFormat = number,
+            Horizontal = said.Horizontal, Vertical = OdsCellFormats.Standing(cell), TextRotation = OdsCellFormats.Turned(cell),
+            Indent = said.Indent is { } indent ? Math.Min(250, (int)Math.Round(indent / 10, MidpointRounding.AwayFromZero)) : null,
+            WrapText = cell.GetValueOrDefault("fo:wrap-option") is { } wrap ? wrap == "wrap" : null, ShrinkToFit = cell.GetValueOrDefault("style:shrink-to-fit") is { } shrink ? shrink == "true" : null,
+            ReadingOrder = paragraph.GetValueOrDefault("style:writing-mode") switch { null => null, "rl-tb" or "rl" => 2, "lr-tb" or "lr" => 1, _ => 0 },
+            Border = said.Lines == BorderSides.None ? null : (look.Border ?? new Styles.CellBorder()) with { DiagonalUp = up, DiagonalDown = down, Diagonal = Drawn(cell.GetValueOrDefault(up ? "style:diagonal-bl-tr" : "style:diagonal-tl-br")) },
+            Said = said,
         };
     }
 

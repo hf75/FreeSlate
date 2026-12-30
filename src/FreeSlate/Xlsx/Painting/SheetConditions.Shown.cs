@@ -15,7 +15,7 @@ sealed partial class SheetConditions
     {
         var value = sheet[row, column];
         foreach (var rule in Holding(row, column, value, static r => r.Kind == Kind.Icons))
-            return Icon(rule, value.Number);
+            return Icon(rule, Amount(value));
         return null;
     }
 
@@ -23,11 +23,13 @@ sealed partial class SheetConditions
     public CellFill? FillAt(int row, int column)
     {
         var value = sheet[row, column];
+        if (ByOthers)
+            return ScaleAt(row, column, value) ?? FormatOverlay.Solid(LookAt(row, column)?.Format?.Fill);
         foreach (var rule in Holding(row, column, value, static r => r.Kind == Kind.Scale || FormatOverlay.Solid(r.Format?.Fill) != null))
         {
             if (rule.Kind != Kind.Scale)
                 return FormatOverlay.Solid(rule.Format!.Fill);
-            if (Scaled(rule, value.Number) is { } color)
+            if (Scaled(rule, Amount(value)) is { } color)
                 return new CellFill { Pattern = FillPattern.Solid, Foreground = StyleColor.FromRgb(color) };
         }
         return null;
@@ -36,6 +38,8 @@ sealed partial class SheetConditions
     /// <summary>The font color the rules give a cell; null where they give none.</summary>
     public StyleColor? InkAt(int row, int column)
     {
+        if (ByOthers)
+            return LookAt(row, column)?.Format?.FontColor;
         foreach (var rule in Holding(row, column, sheet[row, column], static r => r.Format?.FontColor != null))
             return rule.Format!.FontColor;
         return null;
@@ -48,6 +52,12 @@ sealed partial class SheetConditions
     public (NumberFormat? Format, bool Hidden) TextAt(int row, int column, in CellValue value)
     {
         NumberFormat? format = null;
+        if (ByOthers)
+        {
+            foreach (var _ in Holding(row, column, value, static r => r.Hides))
+                return (null, true);
+            return (LookAt(row, column)?.NumberFormat(sheet.Workbook), false);
+        }
         foreach (var rule in Holding(row, column, value, static r => r.Hides || r.HasNumberFormat))
         {
             if (rule.Hides)

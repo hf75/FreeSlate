@@ -61,23 +61,7 @@ static class TextLines
     /// <param name="whole">Whether the spaces at a line's end have to fit too, as they have on a sheet from right to left.</param>
     public static List<TextLine> Break(IReadOnlyList<TextSpan> laid, int room, bool whole = false)
     {
-        // The characters with their runs and widths, a surrogate pair's width on its first half.
-        var chars = new List<(char C, int Run, int Index, int Width)>();
-        for (var r = 0; r < laid.Count; r++)
-        {
-            var text = laid[r].Text;
-            var own = laid[r].Own;
-            for (var k = 0; k < text.Length; k++)
-            {
-                var c = text[k];
-                if (c == '\r')
-                    continue;
-                var width = c == '\n' ? 0 : own != null ? own[k]
-                    : char.IsHighSurrogate(c) && k + 1 < text.Length ? laid[r].Widths.Width(char.ConvertToUtf32(c, text[k + 1]))
-                    : char.IsLowSurrogate(c) ? 0 : laid[r].Widths.Width(c);
-                chars.Add((c, r, k, width));
-            }
-        }
+        var chars = Characters(laid);
         var lines = new List<(int From, int To, bool Last)>();
         var start = 0;
         while (start < chars.Count)
@@ -115,6 +99,81 @@ static class TextLines
             }
             start = end;
         }
+        return Lines(laid, chars, lines);
+    }
+
+    /// <summary>
+    /// The same as LibreOffice breaks the texts of its cells (measured with version 26.8): a line ends where its rules for all texts let it, as soon as what
+    /// stands on it is wider than the room by any fraction of a pixel. Of the blanks a line ends with one may reach beyond the room; what follows
+    /// that begins the next line, also further blanks.
+    /// </summary>
+    public static List<TextLine> Break(IReadOnlyList<TextSpan> laid, double room)
+    {
+        var chars = Characters(laid);
+        var breaks = new bool[chars.Count];
+        var text = string.Concat(chars.Select(c => c.C));
+        for (var from = 0; from < text.Length;)
+        {
+            var to = text.IndexOf('\n', from) is >= 0 and var feed ? feed : text.Length;
+            var paragraph = text[from..to];
+            var ends = Text.LineBreaker.Opportunities(paragraph);
+            Text.LineBreaker.OpenDocument(paragraph, ends);
+            ends.CopyTo(breaks, from);
+            from = to + 1;
+        }
+        double Width(int k) => laid[chars[k].Run] is { Advances: null, Widths: Printing.SaidWidths exact } && !char.IsSurrogate(chars[k].C) ? exact.Exact(chars[k].C) : chars[k].Width;
+
+        var lines = new List<(int From, int To, bool Last)>();
+        for (var start = 0; start < chars.Count;)
+        {
+            var (used, end, breakAt, last) = (0.0, start, -1, true);
+            for (; end < chars.Count && chars[end].C != '\n'; end++)
+            {
+                if (end > start && breaks[end - 1])
+                    breakAt = end;
+                used += Width(end);
+                if (used <= room + 1e-6 || end == start || char.IsLowSurrogate(chars[end].C))
+                    continue;
+                // Behind a letter that has no room itself no blank stays either.
+                if (chars[end].C == ' ' && used - Width(end) <= room + 1e-6)
+                    end++;
+                else if (breakAt > start)
+                    end = breakAt;
+                last = end == chars.Count || chars[end].C == '\n';
+                break;
+            }
+            lines.Add((start, end, last));
+            if (end < chars.Count && chars[end].C == '\n' && ++end == chars.Count)
+                lines.Add((end, end, true));
+            start = end;
+        }
+        return Lines(laid, chars, lines);
+    }
+
+    /// <summary>The characters with their runs and widths, a surrogate pair's width on its first half.</summary>
+    static List<(char C, int Run, int Index, int Width)> Characters(IReadOnlyList<TextSpan> laid)
+    {
+        var chars = new List<(char C, int Run, int Index, int Width)>();
+        for (var r = 0; r < laid.Count; r++)
+        {
+            var text = laid[r].Text;
+            var own = laid[r].Own;
+            for (var k = 0; k < text.Length; k++)
+            {
+                var c = text[k];
+                if (c == '\r')
+                    continue;
+                var width = c == '\n' ? 0 : own != null ? own[k]
+                    : char.IsHighSurrogate(c) && k + 1 < text.Length ? laid[r].Widths.Width(char.ConvertToUtf32(c, text[k + 1]))
+                    : char.IsLowSurrogate(c) ? 0 : laid[r].Widths.Width(c);
+                chars.Add((c, r, k, width));
+            }
+        }
+        return chars;
+    }
+
+    static List<TextLine> Lines(IReadOnlyList<TextSpan> laid, List<(char C, int Run, int Index, int Width)> chars, List<(int From, int To, bool Last)> lines)
+    {
         var result = new List<TextLine>();
         foreach (var (from, to, last) in lines)
         {

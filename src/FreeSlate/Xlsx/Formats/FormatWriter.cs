@@ -7,8 +7,12 @@ namespace FreeSlate.Xlsx.Formats;
 /// <param name="culture">Whose separators and names the text has.</param>
 /// <param name="numerals">The digits the format writes numbers in; null for the common ones.</param>
 /// <param name="said">Whether rooms and empty places are blanks as other programs of OpenDocument have them (see <see cref="SaidText"/>).</param>
-struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = false)
+/// <param name="language">The language of the format, which decides the separators in those programs; 0 for that of the culture.</param>
+/// <param name="decimals">The most decimals a file of theirs has general numbers show; below zero where it says none.</param>
+struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = false, int language = 0, int decimals = -1)
 {
+    readonly (char Decimal, char Group, bool Pairs) signs = said && language != 0 ? SaidLanguage.Signs(language) : (culture.DecimalSeparator, culture.GroupSeparator, false);
+
     readonly StringBuilder text = new(24);
     readonly Culture culture = culture;
 
@@ -74,17 +78,23 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
                 {
                     if (token.Kind != TokenKind.General)
                         Common(token);
+                    else if (said && numerals == null)
+                    {
+                        // In other programs it is a number like every other: of all its digits, and in hundredths where a percent sign stands beside.
+                        var hundreds = section.Tokens.Count(t => t.Raw == "%");
+                        text.Append(SaidText.Whole(digits.IsZero ? digits : digits.Shift(2 * hundreds), Math.Abs(value) * Math.Pow(100, hundreds), signs.Decimal, decimals));
+                    }
                     else if (Numerals.WritesAll(section))
                     {
                         // All digits, as many as a text can have; a number with more is written the usual way and in the
                         // common digits (measured: 1E-253 has 255 characters, 1E-254 is "1E-254").
-                        var all = GeneralNumber.All(digits, culture.DecimalSeparator);
+                        var all = GeneralNumber.All(digits, signs.Decimal);
                         if (all.Length <= 255 && numerals != null)
                             numerals.General(all, text);
                         else
-                            text.Append(all.Length <= 255 ? all : GeneralNumber.Text(digits, GeneralNumber.MostCells, culture.DecimalSeparator));
+                            text.Append(all.Length <= 255 ? all : GeneralNumber.Text(digits, GeneralNumber.MostCells, signs.Decimal));
                     }
-                    else if (GeneralNumber.Text(digits, generalCells, culture.DecimalSeparator) is not { } general)
+                    else if (GeneralNumber.Text(digits, generalCells, signs.Decimal) is not { } general)
                         return false;
                     else if (numerals != null)
                         numerals.General(general, text);
@@ -130,8 +140,8 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
     {
         Put(digit);
         NonZero |= digit != '0';
-        if (grouping && position > 0 && position % 3 == 0)
-            text.Append(culture.GroupSeparator);
+        if (grouping && (signs.Pairs ? position > 2 && position % 2 == 1 : position > 0 && position % 3 == 0))
+            text.Append(signs.Group);
     }
 
     static int FloorDivide(int a, int b) => a >= 0 ? a / b : -((-a + b - 1) / b);
@@ -216,7 +226,7 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
                             Put(digit);
                         NonZero = true;
                     }
-                    text.Append(culture.DecimalSeparator);
+                    text.Append(signs.Decimal);
                     break;
                 case TokenKind.Percent:
                     text.Append('%');
@@ -260,7 +270,7 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
             if (denominator > 0)
                 numerator = Count(Digits15.Of(rest), denominator);
             else
-                (numerator, denominator) = Approximate(rest, limit - 1);
+                (numerator, denominator) = Approximate(rest, limit - 1, none != ' ');
             if (numerator >= denominator && numerator > 0)
             {
                 // The fraction rounds to a whole.
@@ -277,7 +287,7 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
             if (denominator > 0)
                 numerator = Count(number, denominator);
             else
-                (numerator, denominator) = Approximate(all, limit - 1);
+                (numerator, denominator) = Approximate(all, limit - 1, none != ' ');
             if (numerator >= MostNumerator)
                 return false;
         }
@@ -444,8 +454,10 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
     const double MostNumerator = 1e9;
 
     /// <summary>The last fraction of a number's continued fraction whose denominator is no more than a limit.</summary>
-    internal static (long Numerator, long Denominator) Approximate(double value, long limit)
+    /// <param name="nearest">Whether the fraction is the nearest of all with such denominators, as other programs show it (measured with LibreOffice: 0.1 by "?/?" is 1/9 there, 0 in Excel).</param>
+    internal static (long Numerator, long Denominator) Approximate(double value, long limit, bool nearest = false)
     {
+        var sought = value;
         long h0 = 0, h1 = 1, k0 = 1, k1 = 0;
         for (var i = 0; i < 64; i++)
         {
@@ -455,7 +467,12 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
             var a = (long)whole;
             var (h2, k2) = (a * h1 + h0, a * k1 + k0);
             if (k2 > limit)
+            {
+                // Between the last fraction and the next one lie others whose denominators are not too large; the last of them comes nearest.
+                if (nearest && (limit - k0) / k1 is > 0 and var steps && (h0 + steps * h1, k0 + steps * k1) is var (h, k) && Math.Abs(sought - (double)h / k) < Math.Abs(sought - (double)h1 / k1))
+                    return (h, k);
                 break;
+            }
             (h0, h1, k0, k1) = (h1, h2, k1, k2);
             var rest = value - whole;
             if (rest <= 0)
@@ -487,7 +504,7 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
         if (section.ElapsedOnly ? value >= 1e12 : value >= DateSerial.LastDay + 1)
             return false;
         var words = culture.Words;
-        var names = section.Language != 0 ? LanguageDates.Of(section.Language) ?? words.Names : words.Names;
+        var names = section.Language == 0 ? words.Names : (said ? SaidLanguage.Names(section.Language) : null) ?? LanguageDates.Of(section.Language) ?? words.Names;
         if (section.SystemDate || section.SystemTime)
         {
             // The system's long date or time, whatever else the section says.
@@ -547,8 +564,8 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
             else if (serial == 0 && !date1904 && Calendars.RefusesLeapDay(calendar))
                 dayOfMonth = 1;
         }
-        // The system's long date has the month in the form it has beside a day, where the language has one: "15 января 2026".
-        var months = system && Array.Exists(section.Tokens, t => t is { Kind: TokenKind.Day, Count: <= 2 }) ? names.MonthsOfDay : names.Months;
+        // The system's long date has the month in the form it has beside a day, where the language has one: "15 января 2026"; other programs have it behind every day.
+        var months = (system ? Array.Exists(section.Tokens, t => t is { Kind: TokenKind.Day, Count: <= 2 }) : said && SaidLanguage.Beside(section.Tokens, section.Language)) ? names.MonthsOfDay : names.Months;
         var (hour, minute, second) = ((int)(seconds / 3600), (int)(seconds / 60 % 60), (int)(seconds % 60));
         var all = total / scale;
         // Behind another part of the date a count of time beyond its unit counts what Excel has left of the number by
@@ -628,7 +645,7 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
                     Padded(second, Math.Min(token.Count, 2));
                     break;
                 case TokenKind.SubSecond:
-                    text.Append(culture.DecimalSeparator);
+                    text.Append(signs.Decimal);
                     var digits = part.ToString(CultureInfo.InvariantCulture).PadLeft(section.SubSeconds, '0');
                     foreach (var digit in digits.AsSpan(0, Math.Min(token.Count, digits.Length)))
                         Put(digit);

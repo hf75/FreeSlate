@@ -171,6 +171,9 @@ sealed class FormatSection
     /// <summary>The language of [$-409], its low sixteen bits; 0 for none.</summary>
     public int Language;
 
+    /// <summary>The language of a tag that names no currency beside it, which is that of the whole section to other programs than Excel.</summary>
+    public int OwnLanguage;
+
     /// <summary>
     /// The calendar and the digits the tag names besides ([$-107041E]: 7 counts the years of Buddha; [$-D000000]: D writes
     /// Thai digits); 0 for none. The highest bit of the calendar's byte does nothing (measured).

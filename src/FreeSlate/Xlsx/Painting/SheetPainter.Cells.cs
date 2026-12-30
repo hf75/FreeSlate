@@ -208,7 +208,7 @@ abstract partial class SheetPainter
         var line = side switch { LeftEdge => border.Left, RightEdge => border.Right, TopEdge => border.Top, _ => border.Bottom };
         if (line.Style == BorderStyle.None)
             return default;
-        if (!device.OnPaper || device.Sheet.Workbook.Said is not { Borders.Count: > 0 } file || Rank(i, j, side) != ByCell || !file.Borders.TryGetValue(device.Sheet.FormatIndex(SheetRow(i), SheetColumn(j)), out var said))
+        if (!device.OnPaper || device.Sheet.Workbook.Said is not { } file || Rank(i, j, side) != ByCell || file.BorderAt(device.Sheet, SheetRow(i), SheetColumn(j)) is var said && said == default)
             return EdgeOf(line);
         // The outer line of a double one is the first on the left and above, the second on the right and below.
         static SaidLine Reversed(SaidLine line) => line with { Outer = line.Inner, Inner = line.Outer };
@@ -571,7 +571,7 @@ abstract partial class SheetPainter
                 var (y0, y1) = (ys[i], ys[lastRow + 1]);
                 if (x1 <= x0 || y1 <= y0)
                     continue;
-                var edge = EdgeOf(border.Diagonal);
+                var edge = Exact(device) && sheet.Workbook.Said!.BorderAt(sheet, Merge(i, j)?.Row ?? rows[i], Merge(i, j)?.Column ?? columns[j]) is var said ? EdgeOf(border.Diagonal, said.Diagonal) : EdgeOf(border.Diagonal);
                 var lines = new List<SceneItem>();
                 if (border.DiagonalUp)
                     Diagonal(edge, x0, y1, x1, y0, lines);

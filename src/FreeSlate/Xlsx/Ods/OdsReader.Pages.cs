@@ -39,8 +39,9 @@ sealed partial class OdsReader
             {
                 if (Shown(element) == null)
                     return SaidBand.None;
-                var properties = said.Parent!.Element(OdsNs.XStyle + (element + "-style"))?.Element(OdsNs.XStyle + "header-footer-properties");
-                double? Points(XNamespace space, string name) => OdsUnits.Points(space == OdsNs.XFo ? Side(properties, name) : (string?)properties?.Attribute(space + name));
+                if (Properties(element) is not { HasAttributes: true } properties)
+                    return OtherBand;
+                double? Points(XNamespace space, string name) => OdsUnits.Points(space == OdsNs.XFo ? Side(properties, name) : (string?)properties.Attribute(space + name));
                 // Two centimeters stay free towards the cells where the file does not say how much (measured with LibreOffice under five page margins).
                 return new(Points(OdsNs.XSvg, "height") ?? Points(OdsNs.XFo, "min-height") ?? 0, Points(OdsNs.XFo, side) ?? 2 / 2.54 * 72, Points(OdsNs.XFo, "margin-left") ?? 0, Points(OdsNs.XFo, "margin-right") ?? 0,
                     Points(OdsNs.XSvg, "height") != null);
@@ -60,9 +61,13 @@ sealed partial class OdsReader
             fit = new PageFit(1, pages);
         var scale = Said(OdsNs.XStyle, "scale-to")?.TrimEnd('%') is { } percent && double.TryParse(percent, NumberStyles.Float, CultureInfo.InvariantCulture, out var share) ? (int)Math.Clamp(Math.Round(share), 10, 400) : 100;
 
-        // One the page's style says nothing of LibreOffice does not show (measured, only in spreadsheets).
-        XElement? Shown(string element) => master.Element(OdsNs.XStyle + element) is { } region && (string?)region.Attribute(OdsNs.XStyle + "display") != "false"
-            && (sheet.Workbook.Said == null || said == null || said.Parent!.Element(OdsNs.XStyle + (element.Split('-')[0] + "-style"))?.Element(OdsNs.XStyle + "header-footer-properties")?.HasAttributes == true) ? region : null;
+        // One the page's style says nothing of LibreOffice does not show, unless one for the first page stands beside it or one for the left pages that is shown
+        // (measured, only in spreadsheets).
+        XElement? Shown(string element) => master.Element(OdsNs.XStyle + element) is { } region && Displayed(region)
+            && (sheet.Workbook.Said == null || said == null || Properties(element.Split('-')[0])?.HasAttributes == true || Others(element.Split('-')[0])) ? region : null;
+        bool Others(string band) => master.Element(OdsNs.XStyle + (band + "-first")) != null || master.Element(OdsNs.XStyle + (band + "-left")) is { } left && Displayed(left);
+        XElement? Properties(string band) => said!.Parent!.Element(OdsNs.XStyle + (band + "-style"))?.Element(OdsNs.XStyle + "header-footer-properties");
+        static bool Displayed(XElement region) => (string?)region.Attribute(OdsNs.XStyle + "display") != "false";
         var (header, footer) = (Region(Shown("header")), Region(Shown("footer")));
         var (left, leftFoot, first, firstFoot) = (Shown("header-left"), Shown("footer-left"), Shown("header-first"), Shown("footer-first"));
         var (even, opening) = (left != null || leftFoot != null, first != null || firstFoot != null);

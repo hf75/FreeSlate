@@ -425,6 +425,7 @@ sealed partial class OdsReader
                 ? (int)Math.Round(points * 96 / 72, MidpointRounding.AwayFromZero) : standard;
             if (OdsUnits.Points(properties?.GetValueOrDefault("style:column-width")) is { } wide)
             {
+                wide = OdsUnits.Whole(wide);
                 if (pixels != standard)
                     onPaper.Width(pixels, wide);
                 sheet.Widths.Add(new(column.First, column.First + column.Count - 1, wide, 0));
@@ -522,7 +523,7 @@ sealed partial class OdsReader
         if (OdsUnits.Points(properties.GetValueOrDefault("style:row-height")) is not { } points)
             return (usual, true);
         var kept = Ours ? Math.Min(points, 409.6) : Kept(points);
-        onPaper.Height(kept, points);
+        onPaper.Height(kept, OdsUnits.Whole(points));
         return (kept, properties.GetValueOrDefault("style:use-optimal-row-height") == "true");
     }
 
@@ -565,17 +566,20 @@ sealed partial class OdsReader
         return counted;
     }
 
-    /// <summary>The rows that follow what they hold, with what the file says of them nevertheless: each run it says once, and behind the first rows those as high together.</summary>
-    List<Printing.SaidRun> Followers(OdsSheet sheet)
+    /// <summary>
+    /// The heights the file says of the rows that follow what they hold nevertheless, or of the others: each run it says once, and those as high together, of
+    /// the ones that follow only behind the first rows.
+    /// </summary>
+    List<Printing.SaidRun> Heights(OdsSheet sheet, bool follow)
     {
         var runs = new List<Printing.SaidRun>();
         foreach (var row in sheet.Rows)
         {
             if (styles.Find(row.Style, "table-row") is not { } style || styles.Resolved(style, "row") is not { } properties
-                || properties.GetValueOrDefault("style:use-optimal-row-height") != "true" || OdsUnits.Points(properties.GetValueOrDefault("style:row-height")) is not { } points)
+                || properties.GetValueOrDefault("style:use-optimal-row-height") == "true" != follow || OdsUnits.Points(properties.GetValueOrDefault("style:row-height")) is not { } said)
                 continue;
-            var last = row.First + row.Count - 1;
-            if (runs.Count > 0 && runs[^1] is var before && before.Last == row.First - 1 && before.Points == points && row.First > Printing.SheetPrint.FoundAnew)
+            var (points, last) = (OdsUnits.Whole(said), row.First + row.Count - 1);
+            if (runs.Count > 0 && runs[^1] is var before && before.Last == row.First - 1 && before.Points == points && (!follow || row.First > Printing.SheetPrint.FoundAnew))
                 runs[^1] = before with { Last = last };
             else
                 runs.Add(new(row.First, last, points, row.Cells.Count > 0 ? row.Cells[^1].First + row.Cells[^1].Count : 0));
@@ -744,6 +748,11 @@ sealed partial class OdsReader
                         kind = "s";
                         plain = plain.Length > MaxText ? plain[..MaxText] : plain;
                         value = (Rich(cell, plain, styleName) is { } runs ? strings.Rich(runs) : strings.Plain(plain)).ToString(CultureInfo.InvariantCulture);
+                    }
+                    else if (formula != null && !ByExcel && !Ours && Text(cell) == "")
+                    {
+                        // Older programs say nothing of a result that is a text of nothing, but have its empty paragraph; a formula that was never calculated has none.
+                        (kind, value) = ("str", "");
                     }
                     break;
             }

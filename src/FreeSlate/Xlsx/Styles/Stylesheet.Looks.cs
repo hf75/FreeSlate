@@ -94,7 +94,7 @@ public sealed partial class Stylesheet
 
     /// <summary>A differential format as the change it makes.</summary>
     /// <param name="styles">Those it is one of, whose language says which codes are Excel's own; null where the number format does not matter.</param>
-    internal static FormatChange Changes(DifferentialFormat format, Stylesheet? styles) => new()
+    internal static FormatChange Changes(DifferentialFormat format, Stylesheet? styles) => format.Rest with
     {
         NumberFormat = styles == null ? format.NumberFormatCode : styles.Meant(format.NumberFormatCode), FontName = format.FontName, FontSize = format.FontSize, Bold = format.Bold, Italic = format.Italic, Strike = format.Strike,
         Underline = format.Underline, FontColor = format.FontColor, FontOutline = format.Outline, FontShadow = format.Shadow, FontCondense = format.Condense, FontExtend = format.Extend,

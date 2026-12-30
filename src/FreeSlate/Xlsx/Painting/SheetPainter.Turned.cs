@@ -196,8 +196,8 @@ abstract partial class SheetPainter
         var (quarter, rises) = (Math.Abs(alignment.Degrees) == 90, alignment.Degrees > 0);
         var (sin, cos) = (Math.Abs(Math.Sin(alignment.Degrees * Math.PI / 180)), quarter ? 0 : Math.Cos(alignment.Degrees * Math.PI / 180));
 
-        List<TextLine> Lines(double most) => TextLines.Break(text, (int)Math.Clamp(most, 1, int.MaxValue));
-        var lines = Lines(wraps ? (bottom - top) / sin : int.MaxValue);
+        List<TextLine> Lines(double most) => TextLines.Break(text, Math.Max(1, most));
+        var lines = Lines(wraps ? (bottom - top) / sin : double.MaxValue);
         // Three tenths of what slanted lines are high together is not there for how long they are.
         for (var again = 0; wraps && !quarter && again < 4; again++)
         {
@@ -487,6 +487,39 @@ abstract partial class SheetPainter
         }
         var (clipTop, clipBottom) = device.OnPaper && horizontal != HorizontalAlignment.Fill ? (ys[0], ys[rows.Length]) : (cellTop, cellBottom);
         items.Add(new ClipItem((cellLeft + (flow.FromRight ? Slack : 0)) * Pt, clipTop * Pt, (cellRight - cellLeft) * Pt, (clipBottom - clipTop) * Pt, drawn));
+    }
+
+    /// <summary>
+    /// Draws the characters of a text below one another in a file of another program, those of all its paragraphs in one column (measured with
+    /// LibreOffice 26.8): it is a tenth wider than its widest letter, and what finds no room in the cell is cut. In the middle it stands further
+    /// left by the mean of the paddings, at the right by both of them, as if they had been taken twice.
+    /// </summary>
+    void Column(List<Laid> characters, HorizontalAlignment horizontal, VerticalAlignment vertical, in Printing.SaidRoom room, double cellLeft, double cellRight, double rowTop, double rowBottom)
+    {
+        var points = device.FontPixels(720) / 720.0;
+        var half = characters.Max(c => c.Advance) * 0.55;
+        var middle = horizontal switch
+        {
+            HorizontalAlignment.Right => cellRight - (room.Left + 2 * room.Right) * points - half,
+            HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous => (cellLeft + cellRight - (room.Left + room.Right) * points) / 2,
+            _ => cellLeft + room.Left * points + half,
+        };
+        var high = characters.Sum(c => Vertical(c.Run.Font).Ascent + Vertical(c.Run.Font).Descent);
+        var y = vertical switch
+        {
+            VerticalAlignment.Bottom => rowBottom - room.Bottom * points - high,
+            VerticalAlignment.Center => (rowTop + room.Top * points + rowBottom - room.Bottom * points - high) / 2,
+            _ => rowTop + room.Top * points,
+        };
+        var drawn = new List<SceneItem>();
+        foreach (var character in characters)
+        {
+            var font = Vertical(character.Run.Font);
+            if (y < rowBottom && y + font.Ascent + font.Descent > rowTop)
+                Draw(character, character.Run.Text, middle - character.Advance / 2.0, y + font.Ascent, null, drawn);
+            y += font.Ascent + font.Descent;
+        }
+        items.Add(new ClipItem(cellLeft * Pt, rowTop * Pt, (cellRight - cellLeft) * Pt, (rowBottom - rowTop) * Pt, drawn));
     }
 
     /// <summary>What the columns of stacked characters leave free of a cell's height by their vertical alignment: in the middle and at the bottom a pixel.</summary>

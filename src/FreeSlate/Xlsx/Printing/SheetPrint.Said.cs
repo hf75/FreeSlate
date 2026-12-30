@@ -26,11 +26,11 @@ sealed partial class SheetPrint
     /// <summary>The room around the text of the cell that is drawn, and whether an indent is part of it.</summary>
     (SaidRoom Room, bool Known) around = (SaidRoom.Usual, false);
 
-    /// <summary>Has the room around texts be that of the cells of a format.</summary>
+    /// <summary>Has the room around texts be that of a cell.</summary>
     /// <returns>How far the text stands to the right of where it did with the same room at both sides.</returns>
-    public double Enter(int style)
+    public double Enter(int row, int column)
     {
-        around = said!.Rooms.TryGetValue(style, out var room) ? (room, true) : (SaidRoom.Usual, false);
+        around = said!.RoomAt(Sheet, row, column);
         return OfPoints((around.Room.Left - around.Room.Right) / 2);
     }
 
@@ -74,7 +74,7 @@ sealed partial class SheetPrint
         var line = Sheet.Cells.Row(row);
         if (IsHidden(line))
             return 0;
-        if (Fixed(line) is { } own)
+        if (Fixed(line, row) is { } own)
             return own;
         if (said!.RowOf(Sheet, row) is { Last: >= FoundAnew } run)
             return run.Points;
@@ -85,9 +85,9 @@ sealed partial class SheetPrint
     }
 
     /// <summary>The height a row has whatever it holds; null for one that follows what it holds.</summary>
-    double? Fixed(Row? line) =>
-        line != null && !double.IsNaN(line.Height) ? (line.Flags & RowFlags.CustomHeight) != 0 ? said!.HeightOf(line.Height) : null
-        : Fits.SetsRows && (line == null || !Fits.Follows(line)) ? said!.HeightOf(Fits.UnlistedPoints) : null;
+    double? Fixed(Row? line, int row) =>
+        line != null && !double.IsNaN(line.Height) ? (line.Flags & RowFlags.CustomHeight) != 0 ? said!.HeightOf(Sheet, row, line.Height) : null
+        : Fits.SetsRows && (line == null || !Fits.Follows(line)) ? said!.HeightOf(Sheet, row, Fits.UnlistedPoints) : null;
 
     double[]? found;
 
@@ -108,7 +108,7 @@ sealed partial class SheetPrint
         {
             var line = Sheet.Cells.Row(r);
             var run = said!.RowOf(Sheet, r);
-            var need = IsHidden(line) || run.Last >= FoundAnew || Fixed(line) != null ? double.NaN : Needed(line, r);
+            var need = IsHidden(line) || run.Last >= FoundAnew || Fixed(line, r) != null ? double.NaN : Needed(line, r);
             if (!need.Equals(needed))
             {
                 Close(r);
@@ -129,12 +129,13 @@ sealed partial class SheetPrint
         {
             var format = Sheet.Workbook.Styles.CellFormat(style);
             var known = said!.Rooms.TryGetValue(style, out var room);
-            room = known ? room : SaidRoom.Usual;
-            var line = Math.Floor(format.Font.Size * 20 * 1.18 + 1e-6) + Math.Round(room.Top * 20) + Math.Round(room.Bottom * 20) - 23;
-            needs[style] = need = (line, format.Alignment.TextRotation != 0 || Breaks(format.Alignment), room, known);
+            needs[style] = need = Need(format, known ? room : SaidRoom.Usual, known);
         }
         return need;
     }
+
+    static (double Line, bool Shapes, SaidRoom Room, bool Known) Need(CellFormat format, SaidRoom room, bool known) =>
+        (Math.Floor(format.Font.Size * 20 * 1.18 + 1e-6) + Math.Round(room.Top * 20) + Math.Round(room.Bottom * 20) - 23, format.Alignment.TextRotation != 0 || Breaks(format.Alignment), room, known);
 
     /// <summary>
     /// What the cells need in twentieths of a point that hold nothing of their own in a row whose cells the file names up to a
@@ -217,11 +218,19 @@ sealed partial class SheetPrint
             if (cell.Column >= count)
                 break;
             var need = Need(cell.Style);
-            var shaped = cell.Kind != ValueKind.Empty && (need.Shapes || cell.TextItem is Strings.RichText || cell.Kind == ValueKind.Text && cell.Value.Text.AsSpan().ContainsAny('\n', '\r'));
-            if (!shaped && need.Line <= twips || Sheet.MergedAt(row, cell.Column) is { } range && range.LastRow > range.Row)
+            // Of a cell a condition holds for the line of its own font counts as well as what it shows then; an empty one keeps to its own (measured).
+            var least = 0.0;
+            var laid = cell.Kind != ValueKind.Empty && said.LookAt(Sheet, row, cell.Column) != null;
+            if (laid)
+            {
+                least = cell.TextItem is Strings.RichText || Sheet.Workbook.Styles.CellFormat(cell.Style).Alignment.TextRotation is 90 or 180 ? 0 : need.Line;
+                need = Need(Style(row, cell.Column), said.RoomAt(Sheet, row, cell.Column).Room, need.Known);
+            }
+            var shaped = cell.Kind != ValueKind.Empty && (laid || need.Shapes || cell.TextItem is Strings.RichText || cell.Kind == ValueKind.Text && cell.Value.Text.AsSpan().ContainsAny('\n', '\r'));
+            if (!shaped && Math.Max(least, need.Line) <= twips || Sheet.MergedAt(row, cell.Column) is { } range && range.LastRow > range.Row)
                 continue;
-            twips = Math.Max(twips, shaped && Shaped(row, cell, need.Room, need.Known) is { } pixels
-                ? Math.Max(pixels * LinePixel, cell.TextItem is Strings.RichText || Sheet.Workbook.Styles.CellFormat(cell.Style).Alignment.TextRotation is 90 or 180 ? 0 : need.Line) : need.Line);
+            twips = Math.Max(Math.Max(twips, least), shaped && Shaped(row, cell, need.Room, need.Known, laid) is { } pixels
+                ? Math.Max(pixels * LinePixel, laid || cell.TextItem is Strings.RichText || Style(row, cell.Column).Alignment.TextRotation is 90 or 180 ? 0 : need.Line) : need.Line);
         }
         return Math.Floor(twips);
     }
@@ -229,8 +238,38 @@ sealed partial class SheetPrint
     static bool Breaks(CellAlignment alignment) => alignment.Horizontal != HorizontalAlignment.Fill
         && (alignment.WrapText || alignment.Horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed || alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed);
 
+    /// <summary>The printer pixels a text has across some columns, less the room around it and its indent, all of them whole twentieths of a point (measured to one of these).</summary>
+    public double Across(int from, int to) =>
+        (Enumerable.Range(from, to - from + 1).Sum(c => (double)saidColumns!.Twips(c)) - Math.Round(around.Room.Left * 20) - Math.Round(around.Room.Right * 20)) * Paper.Dpi / 1440 * Scale / 100;
+
+    /// <summary>The twentieths of a point a column has for a pixel of the screen where lines are counted for the height of a row: some three percent more than there should be.</summary>
+    const double ColumnPixel = 15.4403;
+
+    Dictionary<long, bool>? filtering;
+
+    /// <summary>
+    /// The pixels of the screen the lines of a text have for that: the columns, hidden ones too, the paddings and an indent at the left each cut to
+    /// whole ones, and one less. The button of a filter takes 20 of them (measured with texts of 25 to 804 pixels). Across are those of
+    /// all of it, cut to whole ones at once and without the button.
+    /// </summary>
+    (double Room, double Across) OnScreen(int row, int from, int to, in SaidRoom around, HorizontalAlignment horizontal)
+    {
+        static double Whole(double points) => Math.Floor(Math.Round(points * 20) / ColumnPixel + 1e-6);
+        var (left, right) = (horizontal == HorizontalAlignment.Left ? around.Indent : 0, horizontal == HorizontalAlignment.Right ? around.Indent : 0);
+        var (room, across) = (-1 - Whole(around.Left - left) - Whole(left) - Whole(around.Right - right), -around.Left - around.Right);
+        for (var c = from; c <= to; c++)
+        {
+            var width = said!.WidthOf(Sheet, c, Sheet.OwnPixels(c));
+            (room, across) = (room + Whole(width), across + width);
+        }
+        return (HasButton(row, from) ? room - 20 : room, Whole(across));
+    }
+
+    bool HasButton(int row, int column) => (filtering ??= Sorting.Filtering.Buttons(Sheet)).ContainsKey(Grid.Key(row, column));
+
     /// <summary>The pixels of the screen a text takes that is turned, or of several lines or fonts; null for one line of one font.</summary>
-    double? Shaped(int row, in Cell cell, in SaidRoom around, bool known)
+    /// <param name="any">Whether that of one line of one font is wanted too.</param>
+    double? Shaped(int row, in Cell cell, in SaidRoom around, bool known, bool any = false)
     {
         var free = Math.Floor(around.Top * 20 / LinePixel) + Math.Floor(around.Bottom * 20 / LinePixel);
         var format = Style(row, cell.Column);
@@ -246,33 +285,49 @@ sealed partial class SheetPrint
             ? (Above: Whole(ascent * pixels), Below: Math.Max(Whole(descent * pixels), s.Font.VerticalAlign == Styles.FontVerticalAlign.Subscript ? Whole(0.33 * pixels) + Whole(descent * Whole(0.58 * pixels)) : 0)) : default);
         var one = reach.Max(r => r.Above) + reach.Max(r => r.Below);
         if (alignment.TextRotation == 255)
-            return text.EnumerateRunes().Count() * one + free;
+            return text.EnumerateRunes().Count(rune => rune.Value is not ('\n' or '\r')) * one + free;
         var alone = cell.Kind == ValueKind.Text && !Breaks(alignment) && BreaksLines(Sheet.Workbook, alignment, text);
         var wraps = cell.Kind == ValueKind.Text && (alone || Breaks(alignment));
         var turned = alignment.TextRotation is > 90 and <= 180 ? alignment.TextRotation - 90 : alignment.TextRotation;
         if (!wraps && turned == 0)
-            return runs is { Count: > 0 } ? one + free : null;
-        var laid = spans.ConvertAll(s => new TextSpan(s.Text, new SaidWidths(s.Data, s.Font.Size * Paper.Dpi / 72), 0));
-        var room = int.MaxValue;
+            return any || runs is { Count: > 0 } ? one + free : null;
+        var pixels = spans.ConvertAll(s => new SaidWidths(s.Data, Whole(s.Font.Size * 4 / 3)));
+        var (sin, cos) = Math.SinCos(turned * Math.PI / 180);
+        var (room, plain, most) = (double.MaxValue, !wraps && runs is not { Count: > 0 }, double.MaxValue);
         if (wraps && turned != 90 && !alone)
         {
-            var range = Sheet.MergedAt(row, cell.Column);
-            room = -(int)Math.Round((around.Left + around.Right + (known ? 0 : alignment.Indent * 10.0)) * Paper.Dpi / 72);
-            for (var c = cell.Column; c <= (range?.LastColumn ?? cell.Column); c++)
-                room += Column100(c);
+            var last = Sheet.MergedAt(row, cell.Column)?.LastColumn ?? cell.Column;
+            (room, var across) = OnScreen(row, cell.Column, last, around, alignment.Horizontal);
+            room -= known ? 0 : Math.Floor(alignment.Indent * 200 / ColumnPixel);
+            // A slanted text and one beside a button, if of one font, are taken for one line without a look at it where what this needs, by letters of whole pixels, is
+            // no more than nine tenths of the room: how wide it is, turned as it is, or how long a line of the cell is at that angle where it goes with an edge.
+            if ((turned != 0 || HasButton(row, cell.Column)) && runs is not { Count: > 0 } && !text.AsSpan().ContainsAny('\n', '\r')
+                && text.EnumerateRunes().Sum(rune => Whole(pixels[0].Exact(rune.Value))) is var wide
+                && Math.Floor(turned == 0 ? wide : around.Edge == SaidEdge.Inside ? wide * cos + one * sin : one / sin) <= 0.9 * across)
+                (room, plain) = (double.MaxValue, true);
+            // No slanted text that wraps makes its row higher than six times its letters.
+            if (turned != 0)
+                most = 6 * Whole(format.Font.Size * 4 / 3);
         }
-        var lines = TextLines.Break(laid, Math.Max(1, room));
-        var pixels = spans.ConvertAll(s => new SaidWidths(s.Data, Math.Round(s.Font.Size * 4 / 3, MidpointRounding.AwayFromZero)));
+        var lines = TextLines.Break(spans.Zip(pixels, (s, widths) => new TextSpan(s.Text, widths, 0)).ToList(), Math.Max(1, room));
         var height = lines.Select((_, k) => TextLines.Runs(lines, k).ToList()).Sum(used => used.Max(r => reach[r].Above) + used.Max(r => reach[r].Below));
         if (turned == 0)
             return height + free;
-        // Each letter of a text of one line and one font counts in whole pixels, those of others as wide as they are.
-        var plain = !wraps && runs is not { Count: > 0 };
-        double Width(TextLine line) => line.Pieces.Sum(piece => spans[piece.Run].Text.Substring(piece.Start, piece.Length).EnumerateRunes()
-            .Sum(rune => pixels[piece.Run].Exact(rune.Value) is var exact && plain ? Math.Round(exact, MidpointRounding.AwayFromZero) : exact));
-        var (sin, cos) = Math.SinCos(turned * Math.PI / 180);
+        // Each letter of a text of one line and one font counts in whole pixels, those of others as wide as they are, without the blanks at the end.
+        double Width(TextLine line)
+        {
+            var wide = 0.0;
+            for (var k = line.Pieces.Count - 1; k >= 0; k--)
+            {
+                var piece = line.Pieces[k];
+                var letters = spans[piece.Run].Text.AsSpan(piece.Start, piece.Length);
+                foreach (var rune in (plain || wide > 0 ? letters : letters.TrimEnd(' ')).EnumerateRunes())
+                    wide += plain ? Whole(pixels[piece.Run].Exact(rune.Value)) : pixels[piece.Run].Exact(rune.Value);
+            }
+            return wide;
+        }
         var tall = lines.Max(Width) * sin + height * cos;
-        return (plain ? Math.Floor(tall) : Math.Round(tall, MidpointRounding.AwayFromZero)) + free;
+        return Math.Min(most, plain ? Math.Floor(tall) : Whole(tall)) + free;
     }
 
     // ---------------------------------------------------------------- headers and footers
@@ -292,17 +347,21 @@ sealed partial class SheetPrint
     }
 
     /// <summary>
-    /// The last column a text reaches in LibreOffice, which measures it for this on a screen of 96 dpi, with letters of whole pixels,
-    /// and lets it have a pixel more than its cell is wide (measured with 45 rows of texts of all lengths, to a pixel).
+    /// The last column a text reaches in LibreOffice, which measures it for this on a screen of 96 dpi, with letters of whole pixels, and
+    /// adds the paddings and the indent of its cell, each cut to whole pixels. The columns count in twentieths of a point, of which a
+    /// pixel is 15 less half a percent (measured with texts of 25 to 1,234 pixels, to a fiftieth of a millimeter).
     /// </summary>
+    /// <param name="width">The printer pixels of the text.</param>
     /// <param name="centred">Whether it stands in the middle of its cell, half of what is too wide for that at either side.</param>
-    int Flows(double width, double size, double edge, int column, bool centred)
+    int Flows(double width, double size, in SaidRoom room, int column, bool centred)
     {
-        var pixels = size * 96 / 72;
-        width = width * Math.Round(pixels) / pixels + Paper.Dpi / 96.0;
+        static double Whole(double points) => Math.Floor(Math.Round(points * 20) / 15 + 1e-6);
+        var letters = size * 96 / 72;
+        var pixels = Math.Round(width * 96 / Paper.Dpi * Math.Round(letters) / letters) + Whole(room.Left - room.Indent) + Whole(room.Indent) + Whole(room.Right);
+        var missing = (long)(pixels * 15 / 1.0051) - saidColumns!.Twips(column);
         if (centred)
-            width -= (width - edge) / 2;
-        for (; width > edge && column + 1 < Grid.Columns; edge += Column100(column))
+            missing /= 2;
+        for (; missing > 0 && column + 1 < Grid.Columns; missing -= saidColumns.Twips(column))
             column++;
         return column;
     }

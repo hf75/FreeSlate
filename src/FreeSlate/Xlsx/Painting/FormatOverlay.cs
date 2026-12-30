@@ -89,6 +89,37 @@ sealed class FormatOverlay
     }
 
     /// <summary>
+    /// A cell's format with all that the style of a condition names over its own, as files of other programs mean it: also the
+    /// alignment, and that there is no fill or no line (measured with LibreOffice 26.8).
+    /// </summary>
+    /// <param name="color">The fill a color scale gives, which goes before the style's.</param>
+    public static CellFormat Laid(CellFormat cell, DifferentialFormat? look, CellFill? color)
+    {
+        if (look == null)
+            return color == null ? cell : With(cell, cell.Font, color, cell.Border);
+        var overlay = new FormatOverlay();
+        overlay.Take(look);
+        var made = overlay.Over(cell);
+        var (border, rest, own) = (cell.Border, look.Rest, cell.Alignment);
+        if (look.Border is { } lines)
+        {
+            BorderEdge Side(BorderSides side, BorderEdge line, BorderEdge before) => (look.Lines & side) != 0 ? line : before;
+            border = border with
+            {
+                Left = Side(BorderSides.Left, lines.Left, border.Left), Right = Side(BorderSides.Right, lines.Right, border.Right),
+                Top = Side(BorderSides.Top, lines.Top, border.Top), Bottom = Side(BorderSides.Bottom, lines.Bottom, border.Bottom),
+            };
+            if ((look.Lines & BorderSides.DiagonalUp) != 0)
+                border = border with { Diagonal = lines.Diagonal, DiagonalUp = lines.DiagonalUp, DiagonalDown = lines.DiagonalDown };
+        }
+        return With(cell, made.Font, color ?? (Solid(look.Fill) == null && look.Fill is { Pattern: FillPattern.None, Gradient: null } ? CellFill.None : made.Fill), border, own with
+        {
+            Horizontal = rest.Horizontal ?? own.Horizontal, Vertical = rest.Vertical ?? own.Vertical, WrapText = rest.WrapText ?? own.WrapText, ShrinkToFit = rest.ShrinkToFit ?? own.ShrinkToFit,
+            Indent = rest.Indent ?? own.Indent, TextRotation = rest.TextRotation is { } turned ? turned < 0 ? 90 - turned : turned : own.TextRotation, ReadingOrder = rest.ReadingOrder ?? own.ReadingOrder,
+        });
+    }
+
+    /// <summary>
     /// A cell's format with the overlay's properties under its own: what table styles do. What counts as the cell's own
     /// was measured against Excel 16: bold, italic, underlined and struck out where the cell is, never that it is not;
     /// its face and size where they are not the default font's; its fill unless it has the first of the workbook, which is
@@ -127,13 +158,13 @@ sealed class FormatOverlay
         static BorderEdge Own(BorderEdge own, BorderEdge? other) => own.Style != BorderStyle.None ? own : other ?? own;
     }
 
-    static CellFormat With(CellFormat cell, CellFont font, CellFill fill, CellBorder border) => new(cell.Styles)
+    static CellFormat With(CellFormat cell, CellFont font, CellFill fill, CellBorder border, CellAlignment? alignment = null) => new(cell.Styles)
     {
         NumberFormatId = cell.NumberFormatId,
         Font = font,
         Fill = fill,
         Border = border,
-        Alignment = cell.Alignment,
+        Alignment = alignment ?? cell.Alignment,
         Protection = cell.Protection,
         NamedFormatIndex = cell.NamedFormatIndex,
         QuotePrefix = cell.QuotePrefix,

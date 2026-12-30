@@ -66,7 +66,7 @@ sealed partial class OdsReader
         var own = shape.Name == OdsNs.XDraw + "a" && shape.Elements().FirstOrDefault() is { } led ? led : shape;
         var (x, y) = Beginning(own);
         var across = Passed(column, Grid.Columns - 1, x, c => onPaper.WidthOf(sheet, c, sheet.OwnPixels(c)), sheet.IsColumnHidden);
-        var down = Passed(row, Grid.Rows - 1, y, r => onPaper.HeightOf(sheet.Cells.Row(r) is { } line && !double.IsNaN(line.Height) ? line.Height : sheet.StandardHeight), sheet.IsRowHidden);
+        var down = Passed(row, Grid.Rows - 1, y, r => onPaper.HeightOf(sheet, r, sheet.Cells.Row(r) is { } line && !double.IsNaN(line.Height) ? line.Height : sheet.StandardHeight), sheet.IsRowHidden);
         // Of one that is turned only the place counts where its outline begins, of any other its own cell as well.
         if (across.Hidden || down.Hidden || own.Attribute(OdsNs.XDraw + "transform") == null && (sheet.IsRowHidden(row) || sheet.IsColumnHidden(column)))
             own.SetAttributeValue(OdfNs.DrawOoo + "display", "none");

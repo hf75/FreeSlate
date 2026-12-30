@@ -204,9 +204,9 @@ static class OdsNumberFormats
 
     static string Plain(OdsStyles styles, OdsDataStyle style)
     {
-        // A boolean style is no format of Excel's: the cell shows TRUE and FALSE by itself (measured: General).
+        // A boolean style is no format of Excel's: the cell shows TRUE and FALSE by itself (measured: General). In LibreOffice it does so in the language of the style.
         if (style.Kind == "boolean")
-            return "General";
+            return (styles.ByOthers ? Section(style, true).Language : "") + "General";
         // The short date of the language (DD/MM/YYYY in automatic order) is Excel's short date (measured: m/d/yyyy;
         // other dates of automatic order keep their parts).
         if (!styles.ByOthers && style.Kind == "date" && (string?)style.Element.Attribute(OdsNs.XNumber + "automatic-order") == "true" && style.Maps.Count == 0)
@@ -227,7 +227,7 @@ static class OdsNumberFormats
             // Two conditions for one style are two sections to LibreOffice (measured); in the files this engine wrote for a while they are one, that of all numbers before a text's.
             if (styles.DataStyle(map.ApplyStyle) is not { } applied || !seen.Add(applied.Name) && (!styles.ByOthers || applied == style))
                 continue;
-            var (color, language, body) = Section(applied);
+            var (color, language, body) = Section(applied, styles.ByOthers);
             // A number style of nothing before the last is the general format to Excel (measured: [>0][h]:mm;[<1]General;), a text style of
             // nothing shows nothing (measured: General;General;;@). In LibreOffice both show nothing: so it writes 0;-0;;@.
             sections.Add(body.Length == 0 && applied.Kind != "text" && (!styles.ByOthers || applied.Kind == "boolean") ? "General" : body);
@@ -235,7 +235,7 @@ static class OdsNumberFormats
             languages.Add(language);
             conditions.Add(Condition(map.Condition));
         }
-        var (mainColor, mainLanguage, main) = Section(style);
+        var (mainColor, mainLanguage, main) = Section(style, styles.ByOthers);
         // Alone, one of nothing shows no number in LibreOffice, whatever its kind, but texts as they are (measured).
         if (sections.Count == 0)
             return main.Length > 0 ? mainColor + mainLanguage + main : styles.ByOthers ? ";;" : style.Kind == "text" ? Nothing : "General";
@@ -300,8 +300,10 @@ static class OdsNumberFormats
     /// One section of a code: its color, its language ([$-407], with the calendar its parts name: [$-10409] for
     /// gregorian; a currency's language goes with its symbol) and the parts of the data style in their order.
     /// </summary>
-    static (string Color, string Language, string Body) Section(OdsDataStyle style)
+    /// <param name="byOthers">Whether neither Excel nor this engine wrote the file: a currency style says its own language, too, and languages count that Excel does not name.</param>
+    static (string Color, string Language, string Body) Section(OdsDataStyle style, bool byOthers = false)
     {
+        int Spoken(string? language, string? country) => OdsLanguages.Number(language, country) is > 0 and var known ? known : byOthers ? Region.Of(language + "-" + country)?.Number ?? 0 : 0;
         var code = new StringBuilder();
         var element = style.Element;
         var colorName = element.Element(OdsNs.XStyle + "text-properties")?.Attribute(OdsNs.XFo + "color")?.Value is { } color && ColorName(color) is { } named
@@ -309,10 +311,13 @@ static class OdsNumberFormats
         var styleLanguage = (string?)element.Attribute(OdsNs.XNumber + "language");
         var styleCountry = (string?)element.Attribute(OdsNs.XNumber + "country");
         var prefix = "";
+        // LibreOffice takes the separators from the style's own language, whatever its currency is.
+        if (style.Kind == "currency" && byOthers && Spoken(styleLanguage, styleCountry) is > 0 and var spoken)
+            prefix = "[$-" + OdsLanguages.Hex(spoken) + "]";
         if (style.Kind != "currency")
         {
             // The calendar a date's parts name goes before the language, also where there is none (measured: [$-10000]).
-            var language = OdsLanguages.Number(styleLanguage, styleCountry);
+            var language = Spoken(styleLanguage, styleCountry);
             var calendar = style.Kind is "date" or "time"
                 ? element.Elements().Select(e => OdsLanguages.Calendar((string?)e.Attribute(OdsNs.XNumber + "calendar"))).FirstOrDefault(c => c != 0) : 0;
             // The digits of another script: East Asian ones beside their own language by [DBNum1] and the like, all others by the byte before the calendar.

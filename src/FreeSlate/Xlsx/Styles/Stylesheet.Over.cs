@@ -177,6 +177,23 @@ public sealed partial class Stylesheet
         return made;
     }
 
+    /// <summary>The content of a condition's differential format. That of a file of another program names what its style does and nothing else, also a side that is to have no line.</summary>
+    internal static string Conditional(FormatChange look, Stylesheet styles)
+    {
+        if (look.Said is not { } said)
+            return Differential(look, styles);
+        if (look.Border is not { } border)
+            return Differential(look, styles, named: true);
+        var lines = new XElement("border", border.DiagonalUp ? new XAttribute("diagonalUp", "1") : null, border.DiagonalDown ? new XAttribute("diagonalDown", "1") : null);
+        foreach (var (side, name, line) in new[] { (BorderSides.Left, "left", border.Left), (BorderSides.Right, "right", border.Right), (BorderSides.Top, "top", border.Top),
+            (BorderSides.Bottom, "bottom", border.Bottom), (BorderSides.DiagonalUp, "diagonal", border.Diagonal) })
+        {
+            if ((said.Lines & side) != 0)
+                lines.Add(Side(name, line));
+        }
+        return Differential(look, styles, named: true, lines);
+    }
+
     /// <summary>An alignment with all that a change names, the defaults too.</summary>
     static XElement? Aligned(FormatChange change)
     {

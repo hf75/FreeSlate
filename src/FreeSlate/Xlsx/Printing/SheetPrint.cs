@@ -458,10 +458,11 @@ sealed partial class SheetPrint : SheetDevice
         var font = format.Font;
         var widths = Widths(PrintMetrics.FamilyOf(font, styles), font.Family, PrintMetrics.PrinterSize(font.Size), font.Bold, font.Italic);
         var text = Sheet.Text(r, column, 100);
-        var width = (BreaksLines(Sheet.Workbook, alignment, text) ? text.Split('\n').Max(line => WidthOf(line, font, widths)) : WidthOf(text, font, widths)) + widths.Lean;
+        double Of(string line) => widths is SaidWidths exact && MissingGlyphs.None(line) ? exact.Exact(line) * font.Size * Paper.Dpi / 72 / exact.Size : WidthOf(line, font, widths);
+        var width = (BreaksLines(Sheet.Workbook, alignment, text) ? text.Split('\n').Max(Of) : Of(text)) + widths.Lean;
         var edge = Column100(column);
         if (AsSaid)
-            return Flows(width, font.Size, edge, column, alignment.Horizontal == HorizontalAlignment.Center);
+            return Flows(width, font.Size, said!.RoomAt(Sheet, r, column).Room, column, alignment.Horizontal == HorizontalAlignment.Center);
         var padding = PaddingOf(widths);
         var end = alignment.Horizontal == HorizontalAlignment.Center ? (edge - width) / 2 + 4 + width : padding + width;
         var c = column;
@@ -517,7 +518,7 @@ sealed partial class SheetPrint : SheetDevice
         {
             // A text that goes with the edge of its cell it leans away from to the right has the next column printed, however short it is,
             // unless it wraps or is aligned to the right (measured with LibreOffice).
-            var room = said!.Rooms.GetValueOrDefault(Sheet.FormatIndex(row, column), SaidRoom.Usual);
+            var room = said!.RoomAt(Sheet, row, column).Room;
             if (wraps || alignment.Horizontal == HorizontalAlignment.Right || room.Edge != (alignment.Degrees > 0 ? SaidEdge.Bottom : SaidEdge.Top))
                 return column;
             var (_, x, _, wide, _) = SheetPainter.TurnedBox([new TextSpan(Sheet.Text(row, column, 100), widths, widths.Lean)], Line100(font), alignment, room,

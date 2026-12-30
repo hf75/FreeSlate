@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Xml;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Calc;
@@ -62,6 +63,8 @@ sealed partial class SheetConditions
         public bool Untestable;
         /// <summary>For a rule by a text: the text looked for, a formula of its own.</summary>
         public ParsedFormula? Wanted;
+        /// <summary>For a comparison in a file of another program: the values it compares with.</summary>
+        public ParsedFormula?[]? Operands;
         public DifferentialFormat? Format;
         public int Rank = 10, Deviations;
         public bool Percent, Bottom, Above = true, Equal;
@@ -114,6 +117,8 @@ sealed partial class SheetConditions
         public bool HasRich;
         /// <summary>For duplicates and uniques: how often each value is there.</summary>
         public CountedValues? Counted;
+        /// <summary>For duplicates and uniques in a file of another program: how often each text is there.</summary>
+        public Dictionary<string, int>? Words;
         /// <summary>The thresholds worked out, for color scales, data bars and icon sets.</summary>
         public double[] Edges = [];
     }
@@ -184,7 +189,7 @@ sealed partial class SheetConditions
             conditions.Place(read, cells);
         }
         conditions.rules.RemoveAll(rule => rule.Kind == Kind.None || rule.Ranges.Length == 0
-                                           || rule.Kind is not (Kind.Scale or Kind.Bar or Kind.Icons) && rule.Format == null && !rule.Stop);
+                                           || rule.Kind is not (Kind.Scale or Kind.Bar or Kind.Icons) && rule.Format == null && !rule.Stop && !conditions.ByOthers);
         conditions.rules.Sort((a, b) => a.Priority != b.Priority ? a.Priority.CompareTo(b.Priority) : a.Order.CompareTo(b.Order));
         conditions.ChangesTexts = conditions.rules.Exists(r => r.Hides || r.HasNumberFormat);
         return conditions;
@@ -377,6 +382,7 @@ sealed partial class SheetConditions
     /// <summary>Forgets what was worked out from the sheet's values: they have changed.</summary>
     public void Forget()
     {
+        looks.Clear();
         foreach (var rule in rules)
         {
             rule.Figures = null;
@@ -390,6 +396,8 @@ sealed partial class SheetConditions
     /// </summary>
     public CellFormat Apply(int row, int column, CellFormat style, out DataBar? bar, out CellIcon? icon)
     {
+        if (ByOthers)
+            return ApplyThere(row, column, style, out bar, out icon);
         (bar, icon) = (null, null);
         var iconed = false;
         FormatOverlay? overlay = null;
@@ -401,15 +409,15 @@ sealed partial class SheetConditions
             switch (rule.Kind)
             {
                 case Kind.Scale:
-                    if (overlay?.Fill == null && Scaled(rule, value.Number) is { } color)
+                    if (overlay?.Fill == null && Scaled(rule, Amount(value)) is { } color)
                         (overlay ??= new FormatOverlay()).Fill = new CellFill { Pattern = FillPattern.Solid, Foreground = StyleColor.FromRgb(color) };
                     break;
                 case Kind.Bar:
-                    bar ??= Bar(rule, value.Number);
+                    bar ??= Bar(rule, Amount(value));
                     break;
                 case Kind.Icons:
                     // The first set decides, also where it was told to show no icon (measured).
-                    icon = iconed ? icon : Icon(rule, value.Number);
+                    icon = iconed ? icon : Icon(rule, Amount(value));
                     iconed = true;
                     break;
                 default:
@@ -425,6 +433,8 @@ sealed partial class SheetConditions
 
     bool Holds(Rule rule, int row, int column, in CellValue value)
     {
+        if (ByOthers && HoldsThere(rule, row, column, value) is { } there)
+            return there;
         switch (rule.Kind)
         {
             case Kind.Scale or Kind.Bar or Kind.Icons:
@@ -576,7 +586,10 @@ sealed partial class SheetConditions
             return known;
         var figures = new Figures();
         var numbers = new List<double>();
-        if (rule.Kind is Kind.Duplicate or Kind.Unique)
+        var others = ByOthers;
+        if (others)
+            figures.Words = new Dictionary<string, int>(StringComparer.Ordinal);
+        else if (rule.Kind is Kind.Duplicate or Kind.Unique)
             figures.Counted = new CountedValues(sheet.Workbook) { Cells = rule.Ranges.Sum(r => (long)r.Rows * r.Columns) };
         foreach (var range in rule.Ranges)
         {
@@ -590,7 +603,14 @@ sealed partial class SheetConditions
                     var value = sheet[r, row.Cells[i].Column];
                     if (value.Kind == ValueKind.Error && value.Rich is { Kind: not RichKind.Error })
                         figures.HasRich = true;
-                    if (figures.Counted != null)
+                    if (others)
+                    {
+                        if (value.Kind == ValueKind.Text && rule.Kind is Kind.Duplicate or Kind.Unique)
+                            CollectionsMarshal.GetValueRefOrAddDefault(figures.Words!, Culture.Alike(value.Text), out _)++;
+                        else if (value.Kind is ValueKind.Number or ValueKind.Logical or ValueKind.Error)
+                            numbers.Add(Amount(value));
+                    }
+                    else if (figures.Counted != null)
                         figures.Counted.Add(value);
                     else if (value.Kind == ValueKind.Number)
                         numbers.Add(value.Number);
@@ -654,8 +674,8 @@ sealed partial class SheetConditions
         if (count < 2)
             return null;
         var colors = rule.Colors.Take(count).Select(c => sheet.Workbook.Styles.Resolve(c) ?? 0u).ToArray();
-        // Where all numbers are the same, they have the highest one's color (measured).
-        if (value >= edges[count - 1] && edges[count - 1] <= edges[0])
+        // Where all numbers are the same, they have the highest one's color (measured); LibreOffice gives them the lowest one's of two.
+        if (value >= edges[count - 1] && edges[count - 1] <= edges[0] && !(ByOthers && count == 2))
             return colors[count - 1] & 0xFFFFFF;
         if (value <= edges[0])
             return colors[0] & 0xFFFFFF;
@@ -682,6 +702,8 @@ sealed partial class SheetConditions
             return null;
         var styles = sheet.Workbook.Styles;
         var (low, high) = (edges[0], edges[1]);
+        if (ByOthers)
+            return BarThere(rule, value, low, high);
         var (shortest, longest) = (rule.MinLength / 100.0, rule.MaxLength / 100.0);
         double? axis = null;
         double share;

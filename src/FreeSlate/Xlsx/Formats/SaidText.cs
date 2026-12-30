@@ -27,11 +27,12 @@ static class SaidText
     };
 
     /// <param name="room">The cell's width without what it keeps free at its sides, in the unit <paramref name="width"/> measures in.</param>
-    public static string Of(NumberFormat format, in CellValue value, Culture culture, bool date1904, double room, Func<string, double> width)
+    /// <param name="decimals">The most decimals the file has numbers without a format of their own show; below zero where it says none.</param>
+    public static string Of(NumberFormat format, in CellValue value, Culture culture, bool date1904, double room, Func<string, double> width, int decimals = -1)
     {
-        if (format.IsGeneral && value.Kind == ValueKind.Number)
-            return Standard(value.Number, room, width, culture.DecimalSeparator);
-        var shown = format.Format(value, culture, date1904, GeneralNumber.MostCells, said: true);
+        if ((format.IsGeneral || format.GeneralLanguage != 0) && value.Kind == ValueKind.Number)
+            return Standard(value.Number, room, width, format.IsGeneral ? culture.DecimalSeparator : SaidLanguage.Signs(format.GeneralLanguage).Decimal, decimals);
+        var shown = format.Format(value, culture, date1904, GeneralNumber.MostCells, said: true, decimals);
         if (value.Kind == ValueKind.Text && shown.FillAt < 0)
             return ShownText.Cut(shown.Text);
         var free = room - width(shown.Text);
@@ -41,32 +42,44 @@ static class SaidText
             : shown.Text.Insert(shown.FillAt, string.Concat(Enumerable.Repeat(shown.Fill, Math.Min(ShownText.LongestText, (int)(free / each)))));
     }
 
-    /// <summary>A number in the standard format, in full.</summary>
-    static string Whole(Digits15 number, double size, char separator)
+    /// <summary>A number in the standard format, in full and without its sign.</summary>
+    internal static string Whole(Digits15 number, double size, char separator, int decimals)
     {
+        if (number.IsZero)
+            return "0";
+        // Where a file says how many decimals such numbers have, that many at most stand in a plain number and all of them before an exponent.
+        if (decimals >= 0 && size <= 1e15)
+            return Plain(number, decimals, separator);
+        if (decimals >= 0)
+        {
+            number = number.Significant(decimals + 1);
+            return Scientific(new Digits15(number.Digits.PadRight(decimals + 1, '0'), number.Point), separator, 2);
+        }
         // Whole numbers keep up to sixteen digits.
         if (size < 1e16 && size == Math.Floor(size))
             return ((long)size).ToString(CultureInfo.InvariantCulture);
         if (size >= 1e15)
             return Scientific(number, separator, 3);
-        var decimals = number.Digits.Length - number.Point;
-        return size >= 1e-4 || size >= 1e-9 && decimals <= 16 ? Plain(number, decimals, separator) : Scientific(number, separator, 2);
+        var places = number.Digits.Length - number.Point;
+        return size >= 1e-4 || size >= 1e-9 && places <= 16 ? Plain(number, places, separator) : Scientific(number, separator, 2);
     }
 
-    static string Standard(double value, double room, Func<string, double> width, char separator)
+    static string Standard(double value, double room, Func<string, double> width, char separator, int decimals)
     {
         var number = Digits15.Of(value);
-        if (number.IsZero)
-            return width("0") <= room ? "0" : TooWide;
-        var (size, sign) = (Math.Abs(value), value < 0 ? "-" : "");
-        var whole = sign + Whole(number, size, separator);
+        var size = Math.Abs(value);
+        var whole = Whole(number, size, separator, decimals);
+        if (whole == "0")
+            return width(whole) <= room ? whole : TooWide;
+        var sign = value < 0 ? "-" : "";
+        whole = sign + whole;
         if (width(whole) <= room)
             return whole;
         room -= Reserve;
         if (size is >= 1e-4 and < 1e15)
         {
             // As many decimals as fit; what is nothing without them loses its sign.
-            for (var places = Math.Clamp(number.Digits.Length - number.Point, 0, 20); places >= 0; places--)
+            for (var places = Math.Clamp(number.Digits.Length - number.Point, 0, decimals < 0 ? 20 : Math.Min(20, decimals)); places >= 0; places--)
             {
                 var plain = Plain(number, places, separator);
                 plain = plain == "0" ? plain : sign + plain;

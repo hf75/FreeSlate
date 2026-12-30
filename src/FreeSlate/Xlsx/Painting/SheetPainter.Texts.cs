@@ -85,7 +85,10 @@ abstract partial class SheetPainter
     int Padding(Laid own) => Padding(own.Widths);
 
     /// <summary>Goes on to the text of a cell of a format: where these keep different room at their sides, how far their texts stand to the right for it.</summary>
-    protected virtual double Enter(int style) => 0;
+    protected virtual double Enter(int row, int column) => 0;
+
+    /// <summary>The room a text has across some columns to wrap in, to a fraction of a pixel; null where it goes by whole ones.</summary>
+    protected virtual double? Across(int from, int to) => null;
 
     protected virtual int Padding(FontWidths own) => Inset + (own.DigitWidth + 3) / 4;
 
@@ -111,7 +114,7 @@ abstract partial class SheetPainter
                 if (device.ColumnWidth(column) == 0)
                     continue;
                 var merged = Merge(i, j);
-                if (merged is { } m && (m.Row != row || m.Column != column))
+                if (merged is { } m && (m.Row != row || m.Column != column || Spreads(m)))
                     continue;
                 Cell(i, column, j, merged);
             }
@@ -134,6 +137,55 @@ abstract partial class SheetPainter
             if (right < int.MaxValue)
                 Cell(i, right, -1, null);
         }
+        Spread();
+    }
+
+    /// <summary>
+    /// Whether merged cells reach over the page in a file of another program: LibreOffice lays their text out in all of them and
+    /// prints on every page what lies there, where Excel takes the page's part of them for the whole.
+    /// </summary>
+    bool Spreads(RangeRef range) => Exact(device) && (range.Row < rows[0] || range.LastRow > rows[^1] || range.Column < columns[0] || range.LastColumn > columns[^1]);
+
+    /// <summary>The page's parts of the texts of merged cells that reach over it.</summary>
+    void Spread()
+    {
+        if (!Exact(device))
+            return;
+        for (var i = 0; i < rows.Length; i++)
+        {
+            for (var j = 0; j < columns.Length; j++)
+            {
+                if (Merge(i, j) is not { } range || !Spreads(range) || i > 0 && Merge(i - 1, j) == range || j > 0 && Merge(i, j - 1) == range)
+                    continue;
+                var (count, lastRow, lastColumn) = (items.Count, i, j);
+                Cell(i, range.Column, j, range, spread: true);
+                if (items.Count == count)
+                    continue;
+                while (lastRow + 1 < rows.Length && Merge(lastRow + 1, j) == range)
+                    lastRow++;
+                while (lastColumn + 1 < columns.Length && Merge(i, lastColumn + 1) == range)
+                    lastColumn++;
+                var (left, right) = Turned(xs[j], xs[lastColumn + 1]);
+                var drawn = items.GetRange(count, items.Count - count);
+                items.RemoveRange(count, drawn.Count);
+                items.Add(new ClipItem(left * Pt, ys[i] * Pt, (right - left) * Pt, (ys[lastRow + 1] - ys[i]) * Pt, drawn));
+            }
+        }
+    }
+
+    /// <summary>Where a row of the sheet begins on the page, also one above or below it; NaN for one between print titles and the page's rows.</summary>
+    double Y(int row)
+    {
+        if (Array.BinarySearch(rows, row) is >= 0 and var i)
+            return ys[i];
+        if (row > rows[0] && row < rows[^1])
+            return double.NaN;
+        double y = row < rows[0] ? ys[0] : ys[rows.Length];
+        for (var r = row; r < rows[0]; r++)
+            y -= device.RowHeight(r);
+        for (var r = rows[^1] + 1; r < row; r++)
+            y += device.RowHeight(r);
+        return y;
     }
 
     /// <summary>The page's index of a sheet column, -1 for one not on the page.</summary>
@@ -199,9 +251,10 @@ abstract partial class SheetPainter
     }
 
     /// <summary>The text of a cell in row i of the page; j is its column's index on the page, -1 for a cell beside the page.</summary>
-    void Cell(int i, int column, int j, RangeRef? merged)
+    /// <param name="spread">Whether i and j are the first of the merged cells on the page, whose text is laid out in all of them.</param>
+    void Cell(int i, int column, int j, RangeRef? merged, bool spread = false)
     {
-        var row = rows[i];
+        var row = spread ? merged!.Value.Row : rows[i];
         ref readonly var cell = ref sheet.Cells.Find(row, column);
         RepeatedLabel? repeats = null;
         if (Unsafe.IsNullRef(in cell) || cell.Kind == ValueKind.Empty && !(device.Formulas && cell.HasFormula))
@@ -214,7 +267,9 @@ abstract partial class SheetPainter
             if (Unsafe.IsNullRef(in cell) || cell.Kind == ValueKind.Empty)
                 return;
         }
-        if (j >= 0 && Value(i, j, merged, cell))
+        if (Exact(device) && sheet.Workbook.Said!.RoomAt(sheet, row, column).Room.Unprinted)
+            return;
+        if (j >= 0 && !spread && Value(i, j, merged, cell))
             return;
         var kind = RichShown.Kind(cell, sheet.Workbook.Culture);
         if (j < 0)
@@ -229,7 +284,7 @@ abstract partial class SheetPainter
         var text = device.Formulas ? device.Written(fromRow, fromColumn) : device.Text(fromRow, fromColumn);
         if (text.Length == 0)
             return;
-        var format = (j >= 0 ? Format(i, j) : null) ?? Style(row, column);
+        var format = (j >= 0 && columns[j] == column && rows[i] == row ? Format(i, j) : null) ?? Style(row, column);
         // Where a sheet shows its formulas all but entered texts stand in one line at the left of the bottom, whatever their
         // format says, and no text flows out of its cell (measured).
         var alignment = format.Alignment;
@@ -282,17 +337,23 @@ abstract partial class SheetPainter
             horizontal = HorizontalAlignment.Center;
         // The cell's room: its column, or the columns and rows it is merged across, as far as they are on the page.
         var (before, behind) = Lines(column);
-        var (rowTop, rowBottom) = (ys[i], ys[i + 1]);
+        var (rowTop, rowBottom, final) = (ys[i], ys[i + 1], column);
         if (double.IsNaN(before))
             return;
-        if (merged is { } range && j >= 0)
+        if (spread)
+        {
+            (behind, rowTop, rowBottom, final) = (Lines(merged!.Value.LastColumn).Behind, Y(row), Y(merged.Value.LastRow + 1), merged.Value.LastColumn);
+            if (double.IsNaN(behind) || double.IsNaN(rowTop) || double.IsNaN(rowBottom))
+                return;
+        }
+        else if (merged is { } range && j >= 0)
         {
             var (lastColumn, lastRow) = (j, i);
             while (lastColumn + 1 < columns.Length && Merge(i, lastColumn + 1) == range)
                 lastColumn++;
             while (lastRow + 1 < rows.Length && Merge(lastRow + 1, j) == range)
                 lastRow++;
-            (behind, rowBottom) = (xs[lastColumn + 1], ys[lastRow + 1]);
+            (behind, rowBottom, final) = (xs[lastColumn + 1], ys[lastRow + 1], columns[lastColumn]);
         }
         var last = horizontal == HorizontalAlignment.CenterContinuous && merged == null ? Selected(i, column, before, laid.Sum(l => l.Width), ref behind) : column;
         var (cellLeft, cellRight) = Turned(before, behind);
@@ -301,10 +362,10 @@ abstract partial class SheetPainter
         if (alignment.TextRotation is > 0 and <= 180 && sheet.Workbook.Said is { } said)
         {
             if (j >= 0 || Math.Abs(alignment.Degrees) != 90)
-                Turned(laid, reading, wraps && !alone, aligned == ValueKind.Number, alignment, said.Rooms.GetValueOrDefault(cell.Style, Printing.SaidRoom.Usual), cellLeft, cellRight, rowTop, rowBottom, Reach);
+                Turned(laid, reading, wraps && !alone, aligned == ValueKind.Number, alignment, said.RoomAt(sheet, row, column).Room, cellLeft, cellRight, rowTop, rowBottom, Reach);
             return;
         }
-        if (Enter(cell.Style) is not 0 and var aside)
+        if (Enter(row, column) is not 0 and var aside)
             (cellLeft, cellRight) = (cellLeft + aside, cellRight + aside);
         // The padding goes by the cell's own font as it prints (a superscript's smaller one).
         var own = Lay(new RichTextRun("", font));
@@ -343,6 +404,7 @@ abstract partial class SheetPainter
         if (alignment.TextRotation == 255)
         {
             // Stacked: a character a line, centred unless aligned otherwise.
+            var exact = Exact(device);
             var stacked = new List<Laid>();
             foreach (var piece in laid)
             {
@@ -350,11 +412,15 @@ abstract partial class SheetPainter
                 for (var k = 0; k < chars.Length; k++)
                 {
                     var length = char.IsHighSurrogate(chars[k]) && k + 1 < chars.Length ? 2 : 1;
+                    if (exact && chars[k] is '\n' or '\r')
+                        continue;
                     stacked.Add(Lay(piece.Run with { Text = chars.Substring(k, length) }, piece.Pixels, piece.Family));
                     k += length - 1;
                 }
             }
-            if (stacked.Count > 0 && j >= 0)
+            if (stacked.Count > 0 && j >= 0 && exact)
+                Column(stacked, wraps ? HorizontalAlignment.Left : horizontal, vertical, sheet.Workbook.Said!.RoomAt(sheet, row, column).Room, cellLeft, cellRight, rowTop, rowBottom);
+            else if (stacked.Count > 0 && j >= 0)
                 Stacked(stacked, wraps, alignment.Horizontal == HorizontalAlignment.General ? HorizontalAlignment.Center : Across(horizontal), vertical,
                     cellLeft, cellRight, rowTop, rowBottom, padding, alignment.Indent * device.TurnedIndentStep, ahead, merged != null);
             return;
@@ -386,8 +452,9 @@ abstract partial class SheetPainter
             }
             var back = iconRight == 0 ? 0 : side == HorizontalAlignment.Right ? 2 * (padding - Inset) : side == HorizontalAlignment.CenterContinuous ? icon / 2 : 0;
             Wrapped(laid, reading, side, vertical, cellLeft + iconLeft, cellRight - iconRight, rowTop, rowBottom, padding, indent, label: label, shift: shift, shared: RowGap(i), merged: merged != null, guides: guides, foot: merged == null ? 2 * foot : foot, back: back, alone: alone,
+                across: Across(column, final),
                 flowing: alone && merged == null && !alignment.ShrinkToFit ? Flowing : null,
-                paragraphs: !alone && vertical == VerticalAlignment.Bottom && sheet.Workbook.Said is { } file && !file.Rooms.GetValueOrDefault(cell.Style).AtBottom);
+                paragraphs: !alone && vertical == VerticalAlignment.Bottom && sheet.Workbook.Said is { } file && !file.RoomAt(sheet, row, column).Room.AtBottom);
             return;
         }
         var width = laid.Sum(l => l.Width);
@@ -657,7 +724,7 @@ abstract partial class SheetPainter
     /// <summary>A text that wraps in its cell (c-wrap, c-valign): broken into lines and placed line by line.</summary>
     /// <param name="flowing">Gives how far lines that begin and end there show beyond their cell, whose edges it is given; null for lines cut there.</param>
     void Wrapped(List<Laid> laid, Reading reading, HorizontalAlignment horizontal, VerticalAlignment vertical, double cellLeft, double cellRight,
-        double rowTop, double rowBottom, int padding, int indent, PivotLabel? label = null, int shift = 0, int? shared = null, bool merged = false, Guides? guides = null, int foot = 0, int back = 0, bool alone = false, bool paragraphs = false, Func<double, double, double, double, (double Left, double Right)>? flowing = null)
+        double rowTop, double rowBottom, int padding, int indent, PivotLabel? label = null, int shift = 0, int? shared = null, bool merged = false, Guides? guides = null, int foot = 0, int back = 0, bool alone = false, bool paragraphs = false, double? across = null, Func<double, double, double, double, (double Left, double Right)>? flowing = null)
     {
         // Lines that are centred or reach from side to side keep their indent at both of them (r-align).
         var behind = Fitting.BothSides(horizontal) ? indent : 0;
@@ -665,7 +732,8 @@ abstract partial class SheetPainter
         // On a sheet from right to left the spaces a line breaks after take their room at its end (c-wrap and c-valign turned
         // round), and so they do on any where a text does not simply go from left to right (orderwrap).
         var whole = flow.FromRight || !reading.Plain;
-        var lines = TextLines.Break(laid.ConvertAll(l => new TextSpan(l.Run.Text, l.Widths, l.Lean, l.Advances)), alone ? int.MaxValue : whole ? room + Slack : room, whole);
+        var spans = laid.ConvertAll(l => new TextSpan(l.Run.Text, l.Widths, l.Lean, l.Advances));
+        var lines = across is { } exact && !alone ? TextLines.Break(spans, exact - indent - behind - shift) : TextLines.Break(spans, alone ? int.MaxValue : whole ? room + Slack : room, whole);
         if (lines.Count == 0)
             return;
         if (onDark && lines.Count > 1)
@@ -682,14 +750,25 @@ abstract partial class SheetPainter
         // The widest line stands in the middle of the cell, a half pixel left going to its right, and the others in the
         // middle of that one, where it goes to their left ("Wolfgang", "Amadeus" and "Mozart", 59, 58 and 43 pixels wide in 89,
         // begin at 15, 16 and 23; v-straight).
-        var widest = lines.Max(l => l.Width + (whole ? l.After : 0));
+        int Wide(TextLine line) => line.Width + (whole ? line.After : Exact(device) ? Blanks(line) : 0);
+        // In files of other programs the blanks a text ends with count where they all have room; where not, and behind the other lines, those at the
+        // right count but for the last one, and those in the middle do not, there in no line of several (measured with LibreOffice).
+        int Blanks(TextLine line)
+        {
+            if (line.After <= 0 || horizontal is not (HorizontalAlignment.Right or HorizontalAlignment.Center))
+                return 0;
+            if (line.Last && (horizontal == HorizontalAlignment.Right || lines.Count == 1 && laid.Count == 1) && (alone || line.Width + line.After <= (across ?? room)))
+                return line.After;
+            return horizontal == HorizontalAlignment.Right && line.Pieces is [.., var end] ? line.After - laid[end.Run].Widths.Width(' ') : 0;
+        }
+        var widest = lines.Max(Wide);
         double Middle(int width, int more = 0) => Math.Floor((inner - shift - widest + more) / 2.0) + Math.Ceiling((widest - width) / 2.0);
         var drawn = new List<SceneItem>();
         var (from, to) = (double.MaxValue, double.MinValue);
         for (var k = 0; k < lines.Count; k++)
         {
             var line = lines[k];
-            var width = line.Width + (whole ? line.After : 0);
+            var width = Wide(line);
             var baseline = baselines[k];
             var (stretch, letters, side) = Along(horizontal, line, k == lines.Count - 1, laid, reading);
             double x = side switch

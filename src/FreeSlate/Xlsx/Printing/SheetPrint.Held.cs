@@ -186,7 +186,41 @@ sealed partial class SheetPrint
         var range = new RangeRef(page.Rows.First, page.Columns.First, page.Rows.Last, page.Columns.Last);
         var rows = Enumerable.Range(range.Row, range.LastRow - range.Row + 1);
         // What hidden rows hold counts, but rows that are hidden all are no page (measured).
-        return rows.Any(row => saidRows!.Twips(row) > 0) && (rows.Any(row => Holds(row, range.Column, range.LastColumn)) || Objects(range));
+        return rows.Any(row => saidRows!.Twips(row) > 0) && (rows.Any(row => Holds(row, range.Column, range.LastColumn)) || Objects(range) || Spread(range));
+    }
+
+    /// <summary>
+    /// Whether merged cells reach into a page from others: all the columns of their first row count, whatever they hold (measured).
+    /// Of the rows below that one does where their text stands, which LibreOffice leaves out with its page.
+    /// </summary>
+    bool Spread(RangeRef page)
+    {
+        foreach (var range in Sheet.MergedRanges)
+        {
+            if (!range.Intersects(page) || range.Column >= page.Column && range.Row >= page.Row)
+                continue;
+            if (range.Row >= page.Row || Sheet[range.Row, range.Column].Kind != ValueKind.Empty && Stands(range) is var row && row >= page.Row && row <= page.LastRow)
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>The row the text of merged cells stands in.</summary>
+    int Stands(RangeRef range)
+    {
+        var vertical = Style(range.Row, range.Column).Alignment.Vertical;
+        if (vertical is not (VerticalAlignment.Center or VerticalAlignment.Bottom))
+            return range.Row;
+        var last = range.LastRow;
+        if (vertical == VerticalAlignment.Center)
+        {
+            var (height, half) = (0L, 0L);
+            for (var r = range.Row; r <= range.LastRow; r++)
+                height += saidRows!.Twips(r);
+            for (last = range.Row; last < range.LastRow && (half += saidRows!.Twips(last)) * 2 < height;)
+                last++;
+        }
+        return last;
     }
 
     bool Objects(RangeRef range) =>

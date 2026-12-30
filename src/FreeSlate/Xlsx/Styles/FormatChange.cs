@@ -70,6 +70,9 @@ public sealed record FormatChange
     /// <summary>Whether the cells' formulas are not shown once their sheet is protected.</summary>
     public bool? FormulaHidden { get; init; }
 
+    /// <summary>What a style of a file of another program says beside: then each part the change names stands for itself, and a line without a style takes one away.</summary>
+    internal Printing.SaidLook? Said { get; init; }
+
     /// <summary>The parts of a format the change touches.</summary>
     internal FormatParts Parts =>
         (NumberFormat != null ? FormatParts.Number : 0)

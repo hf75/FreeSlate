@@ -37,11 +37,18 @@ sealed class SaidSizes
     /// <summary>The points of a row that is kept so high.</summary>
     public double HeightOf(double kept) => heights.TryGetValue(Quarters(kept), out var points) ? points : kept;
 
+    /// <summary>The points of a row of a sheet: what the file says of it while nothing has changed, for rows that differ by less than a quarter of a pixel.</summary>
+    public double HeightOf(Worksheet sheet, int row, double kept) =>
+        (Revision == null || sheet.Workbook.Revision == Revision) && Heights.TryGetValue(sheet, out var runs) && At(runs, row) is { First: >= 0 } said ? said.Points : HeightOf(kept);
+
     /// <summary>
     /// What the file says of rows that follow what they hold, run by run of rows it says once, with how many of a sheet's columns
     /// count for what these need; and the state of the workbook this is from.
     /// </summary>
     public Dictionary<Worksheet, (int Columns, List<SaidRun> Runs)> Rows { get; } = [];
+
+    /// <summary>What the file says of the heights of the other rows, run by run.</summary>
+    public Dictionary<Worksheet, List<SaidRun>> Heights { get; } = [];
 
     /// <summary>What the file says of the widths of columns, run by run.</summary>
     public Dictionary<Worksheet, List<SaidRun>> Columns { get; } = [];
@@ -83,6 +90,25 @@ sealed class SaidSizes
         return Has(key.Name) ? key.Name : (StandIns.GetValueOrDefault(key.Name) ?? []).Prepend(MetricTwins.OriginalOf(key.Name)).FirstOrDefault(Has) ?? key.Name;
     });
 
+    /// <summary>What the styles of conditions say beside, by the sheet and the rule's rank on it.</summary>
+    public Dictionary<(Worksheet Sheet, int Priority), SaidLook> Looks { get; } = [];
+
+    /// <summary>What the style says that a condition gives a cell; null where none holds for it, and once anything has changed.</summary>
+    public SaidLook? LookAt(Worksheet sheet, int row, int column) =>
+        Looks.Count > 0 && sheet.Workbook.Revision == Revision && sheet.Conditions.RankAt(row, column) is { } rank ? Looks.GetValueOrDefault((sheet, rank)) : null;
+
+    /// <summary>The room around the text of a cell, and whether the file says it: then an indent is part of it.</summary>
+    public (SaidRoom Room, bool Known) RoomAt(Worksheet sheet, int row, int column)
+    {
+        var style = sheet.FormatIndex(row, column);
+        return !Rooms.TryGetValue(style, out var room) ? (SaidRoom.Usual, false)
+            : (LookAt(sheet, row, column)?.Over(room, sheet.Workbook.Styles.CellFormat(style).Alignment.Horizontal) ?? room, true);
+    }
+
+    /// <summary>The lines around a cell.</summary>
+    public SaidBorder BorderAt(Worksheet sheet, int row, int column) =>
+        Borders.GetValueOrDefault(sheet.FormatIndex(row, column)) is var border && LookAt(sheet, row, column) is { } look ? look.Over(border) : border;
+
     /// <summary>The room around the texts of cells by the index of their format. A format set since has the usual one.</summary>
     public Dictionary<int, SaidRoom> Rooms { get; } = [];
 
@@ -102,6 +128,9 @@ sealed class SaidSizes
     /// <summary>The formats of dates that stand in the order of the reader's language.</summary>
     public HashSet<string> Dates { get; set; } = [];
 
+    /// <summary>The most decimals numbers without a format of their own show (style:decimal-places of the usual cell); below zero where the file says none.</summary>
+    public int Decimals { get; set; } = -1;
+
     /// <summary>What a cell shows of a value, by the widths the file says of columns, paddings and letters, whatever the sheet is drawn on.</summary>
     public string Text(Worksheet sheet, NumberFormat format, in CellValue value, int row, int column, CellFormat style, CellFont font)
     {
@@ -114,12 +143,12 @@ sealed class SaidSizes
         var room = double.PositiveInfinity;
         if (alignment.TextRotation == 0 && !alignment.ShrinkToFit)
         {
-            var around = Rooms.TryGetValue(sheet.FormatIndex(row, column), out var said) ? said : SaidRoom.Usual with { Left = Margin + alignment.Indent * 10 };
+            var around = RoomAt(sheet, row, column) is (var said, true) ? said : SaidRoom.Usual with { Left = Margin + alignment.Indent * 10 };
             room = -around.Left - around.Right;
             for (var (c, last) = (column, sheet.MergedAt(row, column)?.LastColumn ?? column); c <= last; c++)
                 room += WidthOf(sheet, c, sheet.ColumnPixels(c));
         }
-        return SaidText.Of(format, value, book.Culture, book.Date1904, room, widths.Exact);
+        return SaidText.Of(format, value, book.Culture, book.Date1904, room, widths.Exact, Decimals);
     }
 
     /// <summary>
@@ -152,8 +181,14 @@ readonly record struct SaidRoom(double Left, double Top, double Right, double Bo
     /// </summary>
     public bool AtBottom { get; init; }
 
+    /// <summary>The part of the room at the left or right that is the cell's indent.</summary>
+    public double Indent { get; init; }
+
     /// <summary>The edge of its cell a slanted text goes with.</summary>
     public SaidEdge Edge { get; init; }
+
+    /// <summary>Whether what the cell holds does not print (style:print-content); its fill and its lines do anyway (measured).</summary>
+    public bool Unprinted { get; init; }
 }
 
 /// <summary>What a line around a cell is drawn with.</summary>

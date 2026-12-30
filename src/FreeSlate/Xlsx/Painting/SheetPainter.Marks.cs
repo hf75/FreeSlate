@@ -66,8 +66,38 @@ abstract partial class SheetPainter
     /// <summary>Where the axis of a cell's bars begins that stands so far into their room, and where the bars at its left end and those at its right begin.</summary>
     protected virtual (double Axis, double Before, double After) AxisAt(double at) => (at - Scaled(8) / 2, at - 4, at + 4);
 
+    /// <summary>
+    /// A data bar as LibreOffice prints it (measured): from side to side of its cell but for two dots, its gradient ending in white; the
+    /// axis a hair's width through the whole cell, only beside a bar and between its two sides.
+    /// </summary>
+    void BarThere(DataBar bar, double x0, double y0, double x1, double y1)
+    {
+        var (left, right, top, bottom) = (x0 + 2, x1 - 2, y0 + 2, y1 - 2);
+        var axis = left + (bar.Axis ?? 0) * (right - left);
+        var before = bar.Axis != null && bar.Negative;
+        var width = bar.Length * (before ? axis - left : right - axis);
+        if (width <= 0 || bottom <= top)
+            return;
+        var from = before ? axis - width : axis;
+        if (bar.Gradient)
+        {
+            var (color, white) = (Rgb(bar.Fill), Rgb(0xFFFFFF));
+            List<DrawingStop> stops = before == flow.FromRight ? [new(0, color), new(1, white)] : [new(0, white), new(1, color)];
+            Shape(new DrawingGradient(stops, 0, true, null, (0, 0, 0, 0), (0, 0, 0, 0), true), from, top, width, bottom - top);
+        }
+        else
+            Rect(from, top, width, bottom - top, Rgb(bar.Fill));
+        if (bar.Axis is > 0 and < 1)
+            Rect(axis, y0, 1, y1 - y0, Rgb(bar.AxisColor));
+    }
+
     void Bar(DataBar bar, double x0, double y0, double x1, double y1)
     {
+        if (Exact(device))
+        {
+            BarThere(bar, x0, y0, x1, y1);
+            return;
+        }
         var (left, right, top, bottom) = BarRoom(x0, y0, x1, y1);
         if (right <= left || bottom <= top)
             return;
@@ -182,19 +212,28 @@ abstract partial class SheetPainter
             _ => bottom - RowGap(i),
         };
         var y = baseline + Vertical(font).Descent - IconRise - size;
+        double side = size;
+        if (Exact(device))
+        {
+            // LibreOffice prints it as high as the letters are said to be, in the lower left corner of the cell wherever the text stands
+            // (measured); the icons drawn here keep a sixteenth of their size free on each side.
+            var seen = font.Size / Pt;
+            side = seen * 8 / 7;
+            (x, y) = (x0 + 2 - side / 16, y1 - 2 - seen - side / 16);
+        }
         var drawn = new List<SceneItem>();
         var defs = new StringBuilder();
-        foreach (var (color, path) in ConditionIcons.Shapes(icon.Set, icon.Index, x * Css, y * Css, size * Css))
+        foreach (var (color, path) in ConditionIcons.Shapes(icon.Set, icon.Index, x * Css, y * Css, side * Css))
         {
             var fill = new SolidFill(Rgb(color));
-            drawn.Add(new ShapePathItem(path, fill, null, paint.Fill(fill, size * Css, size * Css, defs)));
+            drawn.Add(new ShapePathItem(path, fill, null, paint.Fill(fill, side * Css, side * Css, defs)));
         }
         if (drawn.Count == 0)
             return;
         if (defs.Length > 0)
             items.Add(new DefsItem(defs.ToString()));
         // An icon larger than its cell is cut at the cell's edges.
-        if (y < y0 || y + size > y1 || x + size > x1)
+        if (y < y0 || y + side > y1 || x + side > x1)
             items.Add(new ClipItem(x0 * Pt, y0 * Pt, (x1 - x0) * Pt, (y1 - y0) * Pt, drawn));
         else
             items.AddRange(drawn);

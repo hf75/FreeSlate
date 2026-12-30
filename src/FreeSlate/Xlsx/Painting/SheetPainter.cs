@@ -144,7 +144,7 @@ abstract partial class SheetPainter
                     formats[i + 1, j + 1] = format;
                     if (i >= 0 && i < rows.Length && j >= 0 && j < columns.Length)
                         (bars[i, j], icons[i, j]) = (bar, icon);
-                    if (!ReferenceEquals(format, style))
+                    if (!ReferenceEquals(format, style) && !Exact(device))
                         conditional[i + 1, j + 1] = Changed(style.Border, format.Border);
                 }
             }

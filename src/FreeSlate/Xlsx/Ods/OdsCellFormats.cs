@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Ods;
 
@@ -64,7 +65,7 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
         var lines = Sizes == null ? default : Lines(own);
         for (var twin = 0; ; twin++)
         {
-            index = xlsx.Format(NumberFormat(defaultStyle), Font(styles.Resolved(defaultStyle, "text")), Fill(own), Border(own),
+            index = xlsx.Format(NumberFormat(defaultStyle), Font(styles.Resolved(defaultStyle, "text")), Fill(own), Border(own, styles.ByOthers),
                 Alignment(normal, styles.Resolved(defaultStyle, "paragraph")), Protection(normal), twin: twin);
             if (Sizes == null || Sizes.Keep(index, Printing.SaidRoom.Usual, lines))
                 return emptyMerged[name ?? ""] = index;
@@ -91,7 +92,7 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
         var (room, lines) = Sizes == null ? default : (Room(cell, paragraph), Lines(cell));
         for (var twin = 0; ; twin++)
         {
-            var index = xlsx.Format(NumberFormat(style), Font(text), Fill(cell), Border(cell), Alignment(cell, paragraph, Sizes != null), Protection(cell), twin: twin);
+            var index = xlsx.Format(NumberFormat(style), Font(text), Fill(cell), Border(cell, styles.ByOthers), Alignment(cell, paragraph, Sizes != null), Protection(cell), twin: twin);
             if (Sizes == null || Sizes.Keep(index, room, lines))
                 return index;
         }
@@ -112,15 +113,66 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
         return new(Side("left") + (side is "start" or "left" ? indent : 0), Side("top"), Side("right") + (side is "end" or "right" ? indent : 0), Side("bottom"))
         {
             AtBottom = cell.GetValueOrDefault("style:vertical-align") == "bottom",
-            Edge = Angle(cell) is 0 or 90 or 270 ? Printing.SaidEdge.Inside : cell.GetValueOrDefault("style:rotation-align") switch
-            {
-                "none" => Printing.SaidEdge.Inside,
-                "top" => Printing.SaidEdge.Top,
-                "center" => Printing.SaidEdge.Center,
-                _ => Printing.SaidEdge.Bottom,
-            },
+            Indent = side is "start" or "left" or "end" or "right" ? indent : 0,
+            Edge = Angle(cell) is 0 or 90 or 270 ? Printing.SaidEdge.Inside : Goes(cell.GetValueOrDefault("style:rotation-align") ?? ""),
+            Unprinted = cell.GetValueOrDefault("style:print-content") == "false",
         };
     }
+
+    /// <summary>What a style says of that, of the lines and of whether its cells print, for where it is laid over the format of a cell.</summary>
+    public static Printing.SaidLook Look(Dictionary<string, string> cell, Dictionary<string, string> paragraph)
+    {
+        double? Side(string side) => (OdsUnits.Points(cell.GetValueOrDefault("fo:padding-" + side)) ?? OdsUnits.Points(cell.GetValueOrDefault("fo:padding"))) is { } points ? Math.Max(0, points) : null;
+        bool Names(string side) => cell.ContainsKey("fo:border-" + side) || cell.ContainsKey("fo:border");
+        var horizontal = Aligned(cell, paragraph);
+        var indent = Indent(paragraph, horizontal == HorizontalAlignment.Right, true);
+        return new()
+        {
+            Left = Side("left"), Top = Side("top"), Right = Side("right"), Bottom = Side("bottom"), Indent = indent is { } margin ? Math.Max(0, margin) : null, Horizontal = horizontal,
+            AtBottom = cell.GetValueOrDefault("style:vertical-align") is { } vertical ? vertical == "bottom" : null,
+            Edge = cell.GetValueOrDefault("style:rotation-align") is { } edge ? Goes(edge) : Turned(cell) is null or 0 or 90 or -90 or 255 ? null : Goes(""),
+            Printed = cell.GetValueOrDefault("style:print-content") is { } printed ? printed != "false" : null,
+            Lines = (Names("left") ? BorderSides.Left : 0) | (Names("right") ? BorderSides.Right : 0) | (Names("top") ? BorderSides.Top : 0) | (Names("bottom") ? BorderSides.Bottom : 0)
+                | (cell.ContainsKey("style:diagonal-bl-tr") || cell.ContainsKey("style:diagonal-tl-br") ? BorderSides.DiagonalUp | BorderSides.DiagonalDown : 0),
+            Border = Lines(cell),
+        };
+    }
+
+    /// <summary>How a style aligns the text across its cell; null where it says nothing of it.</summary>
+    public static HorizontalAlignment? Aligned(Dictionary<string, string> cell, Dictionary<string, string> paragraph) =>
+        cell.GetValueOrDefault("style:repeat-content") == "true" ? HorizontalAlignment.Fill
+        : cell.GetValueOrDefault("style:text-align-source") == "value-type" ? HorizontalAlignment.General
+        : paragraph.GetValueOrDefault("fo:text-align") switch
+        {
+            "start" or "left" => HorizontalAlignment.Left,
+            "end" or "right" => HorizontalAlignment.Right,
+            "center" => HorizontalAlignment.Center,
+            "justify" => paragraph.GetValueOrDefault("css3t:text-justify") == "distribute" ? HorizontalAlignment.Distributed : HorizontalAlignment.Justify,
+            _ => null,
+        };
+
+    /// <summary>How it aligns the text up and down; null where it says nothing of it.</summary>
+    public static VerticalAlignment? Standing(Dictionary<string, string> cell) => cell.GetValueOrDefault("style:vertical-align") switch
+    {
+        "top" => VerticalAlignment.Top,
+        "middle" => VerticalAlignment.Center,
+        "justify" => cell.GetValueOrDefault("loext:vertical-justify") == "distribute" ? VerticalAlignment.Distributed : VerticalAlignment.Justify,
+        null => null,
+        _ => VerticalAlignment.Bottom,
+    };
+
+    /// <summary>How it turns the text, from 90 degrees up to 90 down, or 255 for letters one below the other; null where it says nothing of it.</summary>
+    public static int? Turned(Dictionary<string, string> cell) =>
+        cell.GetValueOrDefault("style:direction") == "ttb" ? 255 : !cell.ContainsKey("style:rotation-angle") ? null
+        : Angle(cell) is var degrees && degrees <= 90 ? degrees : degrees >= 270 ? degrees - 360 : 0;
+
+    static Printing.SaidEdge Goes(string align) => align switch
+    {
+        "none" => Printing.SaidEdge.Inside,
+        "top" => Printing.SaidEdge.Top,
+        "center" => Printing.SaidEdge.Center,
+        _ => Printing.SaidEdge.Bottom,
+    };
 
     /// <summary>The lines around a cell as wide as its style says.</summary>
     static Printing.SaidBorder Lines(Dictionary<string, string> cell)
@@ -263,23 +315,23 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
         return "<fill><patternFill patternType=\"solid\"><fgColor rgb=\"" + color + "\"/><bgColor rgb=\"" + color + "\"/></patternFill></fill>";
     }
 
-    /// <summary>The borders' markup from table cell properties.</summary>
-    public static string Border(Dictionary<string, string> cell)
+    /// <summary>The borders' markup from table cell properties; every line of a file of another program has the color it says.</summary>
+    public static string Border(Dictionary<string, string> cell, bool byOthers)
     {
         var all = cell.GetValueOrDefault("fo:border");
         string? Side(string name) => cell.GetValueOrDefault("fo:border-" + name) ?? all;
-        var up = Line(cell.GetValueOrDefault("style:diagonal-bl-tr"));
-        var down = Line(cell.GetValueOrDefault("style:diagonal-tl-br"));
+        var up = Line(cell.GetValueOrDefault("style:diagonal-bl-tr"), byOthers);
+        var down = Line(cell.GetValueOrDefault("style:diagonal-tl-br"), byOthers);
         var border = new StringBuilder("<border");
         if (up != null)
             border.Append(" diagonalUp=\"1\"");
         if (down != null)
             border.Append(" diagonalDown=\"1\"");
         border.Append('>');
-        Edge(border, "left", Line(Side("left")));
-        Edge(border, "right", Line(Side("right")));
-        Edge(border, "top", Line(Side("top")));
-        Edge(border, "bottom", Line(Side("bottom")));
+        Edge(border, "left", Line(Side("left"), byOthers));
+        Edge(border, "right", Line(Side("right"), byOthers));
+        Edge(border, "top", Line(Side("top"), byOthers));
+        Edge(border, "bottom", Line(Side("bottom"), byOthers));
         Edge(border, "diagonal", up ?? down);
         return border.Append("</border>").ToString();
     }
@@ -303,8 +355,8 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
     /// <summary>The color of a border line Excel gives none: automatic.</summary>
     const string AutomaticColor = "auto";
 
-    /// <summary>A border line ("0.74pt solid #000000") as Excel's line style and color; null for none.</summary>
-    public static (string Style, string? Color)? Line(string? value)
+    /// <summary>A border line ("0.74pt solid #000000") as Excel's line style and color; null for none. Excel takes no color of a double-thin one.</summary>
+    public static (string Style, string? Color)? Line(string? value, bool byOthers = false)
     {
         if (value == null)
             return null;
@@ -345,7 +397,7 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
             "dash-dot-dot" => medium ? "mediumDashDotDot" : "dashDotDot",
             _ => thick ? "thick" : medium ? "medium" : "thin",
         };
-        return (excel, style == "double-thin" ? AutomaticColor : color);
+        return (excel, style == "double-thin" && !byOthers ? AutomaticColor : color);
     }
 
     /// <summary>The alignment's markup from table cell and paragraph properties; null where it is the default.</summary>
@@ -454,4 +506,10 @@ static class OdsUnits
             _ => null,
         };
     }
+
+    /// <summary>
+    /// How wide a column or how high a row is that is said to be so many points: LibreOffice takes them in whole hundredths of a millimeter and makes
+    /// whole twentieths of a point of these (measured with 24 sizes in four units).
+    /// </summary>
+    public static double Whole(double points) => Math.Round(Math.Floor(points * 2540 / 72 + 0.5 + 1e-7) * 1440 / 2540) / 20;
 }
