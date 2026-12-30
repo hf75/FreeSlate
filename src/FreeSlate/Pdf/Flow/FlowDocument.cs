@@ -91,13 +91,9 @@ sealed partial class FlowDocument
         Space();
     }
 
-    List<FlowBand> Read(FlowSheet sheet,List<Thing> things)
+    // What comments draw and say by themselves lies over everything else.
+    static IEnumerable<FlowFigure> Stuck(FlowSheet sheet)
     {
-        var room = new FlowRoom(0,0,sheet.Width,sheet.Height);
-        var figures = floating[sheet] = Drawn(sheet,[.. Marks(sheet)],things,room,page:true);
-        // What is written upwards or across keeps its place.
-        figures.AddRange(things.Where(t => t.Text is { Flat:false }).Select(t => Figure(t.Text!)));
-        things.RemoveAll(t => t.Text is { Flat:false });
         foreach (var laid in sheet.Laid)
         {
             List<FlowMark> marks = [.. Marks(laid)];
@@ -105,8 +101,18 @@ sealed partial class FlowDocument
             var figure = new FlowFigure(sheet) { Place = FlowPlace.Front, LastSheet = sheet, Box = marks.Select(m => m.Box).Concat(laid.Texts.Select(t => t.Box)).Aggregate(ContentTrace.Union) };
             figure.Marks.AddRange(marks.OrderBy(m => m.Mark.Look!.Order));
             figure.Texts.AddRange(laid.Texts);
-            figures.Add(figure);
+            yield return figure;
         }
+    }
+
+    List<FlowBand> Read(FlowSheet sheet,List<Thing> things)
+    {
+        var room = new FlowRoom(0,0,sheet.Width,sheet.Height);
+        var figures = floating[sheet] = Drawn(sheet,[.. Marks(sheet)],things,room,page:true);
+        // What is written upwards or across keeps its place.
+        figures.AddRange(things.Where(t => t.Text is { Flat:false }).Select(t => Figure(t.Text!)));
+        things.RemoveAll(t => t.Text is { Flat:false });
+        figures.AddRange(Stuck(sheet));
         if (Fixed) Lay(sheet,things,figures);
         // A page without anything else still needs something they can belong to, and an empty one is a page as well.
         if (things.Count == 0) things.Add(Thing.Of(new FlowFigure(sheet) { LastSheet = sheet, Box = (0,72,1,73) }));

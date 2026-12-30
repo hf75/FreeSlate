@@ -100,6 +100,7 @@ sealed partial class FlowText : FlowBlock
         int ends = 0, begins = 0;
         FlowLook? open = null;
         var (gaps,holds,spacings) = (Gaps(),Holds(),Spacings());
+        if (letters.Framed && Flat && !Backwards) Close();
         Letter? before = null;
         for (int p = 0; p < pieces.Count; p++)
         {
@@ -152,8 +153,9 @@ sealed partial class FlowText : FlowBlock
                 else if (place < body && !letter.Blank) ends = said.Length+piece.End-piece.Start;
             if (piece.End <= piece.Start)
             {
-                // Two spaces between two sentences.
-                if (letter.Blank && letter.Text == " " && open != null && said.Length != 0 && said[^1] == ' ' && before?.Line == letter.Line && (letter.From < letter.Line.To || letter.Line != lines[^1]) && (said.Length < 2 || said[^2] != ' ')) Add(" ",open);
+                // Two spaces between two sentences. Word draws a single one twice where the direction of the text changes.
+                if (letter.Blank && letter.Text == " " && open != null && said.Length != 0 && said[^1] == ' ' && before?.Line == letter.Line && (letter.From < letter.Line.To || letter.Line != lines[^1]) && (letters.Spaces || said.Length < 2 || said[^2] != ' ') &&
+                    !letter.Line.Letters.Exists(o => o != letter && o.Blank && Math.Abs(o.From-letter.From) < .5*letter.Advance)) Add(" ",open);
                 continue;
             }
             if (letter.Inset is { } inset)
@@ -236,13 +238,23 @@ sealed partial class FlowText : FlowBlock
                 var body = label is int at && line == lines[0] ? line.Letters[at] : null;
                 int leads = leader is var (first,_) && line == lines[^1] ? first : int.MaxValue;
                 for (int i = 0; i < between.Length; i++)
-                    if (between[i] > least && words[i+1] != body && line.Letters.IndexOf(words[i+1]) < leads) all.Add((line,words[i].To,words[i+1]));
+                    if (between[i] > least && words[i+1] != body && line.Letters.IndexOf(words[i+1]) < leads && !(letters.Whole && Filled(line,words[i],words[i+1]))) all.Add((line,words[i].To,words[i+1]));
             }
             // Each of them must find its own place before any other.
             var places = all.ConvertAll(g => g.Next.From);
             if (all.Count == 0 || all.Exists(g => places.Exists(p => p > g.From+.5 && p < g.Next.From-.5)) || lines.Count > 1 && source.Alignment is PdfTextAlignment.Center or PdfTextAlignment.Right) return result;
             foreach (var gap in all) result.Add(gap.Next);
             return result;
+
+            static bool Filled(Line line,Letter from,Letter to) => from.Mark.Object == to.Mark.Object &&
+                line.Letters.Where(l => l.Blank && l.From > from.From && l.From < to.From && l.Mark.Object == from.Mark.Object).Sum(l => l.Advance) > .8*(to.From-from.To);
+        }
+
+        // A line that ends although its cell has room for the next word ends by a sign of its own.
+        void Close()
+        {
+            for (int i = 0; i+1 < lines.Count; i++)
+                if (Ends(lines[i],lines[i+1])) broken.Add(lines[i]);
         }
 
         // The first letters of the words that a space holds together with the one before them. A word goes to the next line without need if it does.
@@ -299,21 +311,6 @@ sealed partial class FlowText : FlowBlock
             double Space(Line line) => line.Letters.Find(l => l.Blank && l.Text is " " or "\u00a0" && l.Traced.Width > 0) is { } blank ? blank.Traced.Width*blank.Em : sheet.Reading.Gap(source,line.Letters.First(l => !l.Blank));
         }
 
-        IEnumerable<Letter[]> Words(Line line)
-        {
-            var word = new List<Letter>();
-            foreach (var letter in line.Letters)
-            {
-                if (word.Count != 0 && (letter.Blank || sheet.Reading.Parts(word[^1],letter)))
-                {
-                    yield return [.. word];
-                    word.Clear();
-                }
-                if (!letter.Blank) word.Add(letter);
-            }
-            if (word.Count != 0) yield return [.. word];
-        }
-
         // 17.3.2.35. How much further apart letters are than their font wants it. Single words can have a distance of their own.
         Dictionary<Letter,double> Spacings()
         {
@@ -347,6 +344,25 @@ sealed partial class FlowText : FlowBlock
             Runs[^1] = Runs[^1] with { End = said.Length };
             if (Runs[^1].End <= Runs[^1].Start) Runs.RemoveAt(Runs.Count-1);
         }
+    }
+
+    /// <summary>Whether the first word of the next line would have had room at the end of one, in a cell whose edges cut off both of them. Measured: Excel leaves up to 5 points free there.</summary>
+    internal bool Ends(Line line,Line next) => line.Letters.Find(l => !l.Blank)?.Mark.Look is { } look && Words(next).FirstOrDefault() is { Length:>0 } word &&
+        look.Clip.R-look.Clip.X-(line.To-line.From)-(word[^1].To-word[0].From) > 2.5+.65*line.Size;
+
+    IEnumerable<Letter[]> Words(Line line)
+    {
+        var word = new List<Letter>();
+        foreach (var letter in line.Letters)
+        {
+            if (word.Count != 0 && (letter.Blank || Sheet.Reading.Parts(word[^1],letter)))
+            {
+                yield return [.. word];
+                word.Clear();
+            }
+            if (!letter.Blank) word.Add(letter);
+        }
+        if (word.Count != 0) yield return [.. word];
     }
 
     /// <summary>Holds words of these letters together with the ones behind them.</summary>
@@ -423,7 +439,7 @@ sealed partial class FlowText : FlowBlock
         }
         // 17.3.2.43. Letters that are wider or narrower than those of the font.
         double wide = style.Font?.Vertical == true || letter.Size <= 0 ? 1 : letter.Em/letter.Size;
-        return new(letters.Name(style.Font),Math.Max(.5,Math.Round(size*2,MidpointRounding.AwayFromZero)/2),FlowSheet.Plain(Sheet.Tint(letter)),bold,italic) { Script = script, Ground = ground?.Color, Wide = Math.Abs(wide-1) < .025 || wide is < .1 or > 6 ? 100 : (int)Math.Round(100*wide) };
+        return new(letters.Name(style.Font),Math.Max(.5,Math.Round(size/letters.Step,MidpointRounding.AwayFromZero)*letters.Step),FlowSheet.Plain(Sheet.Tint(letter)),bold,italic) { Script = script, Ground = ground?.Color, Wide = Math.Abs(wide-1) < .025 || wide is < .1 or > 6 ? 100 : (int)Math.Round(100*wide) };
     }
 
     /// <summary>How far the lines reach that stand in full, and how far they could at most go, as their words tell. For text that is

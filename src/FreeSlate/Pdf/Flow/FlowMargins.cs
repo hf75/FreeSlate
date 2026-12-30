@@ -37,7 +37,7 @@ sealed partial class FlowDocument
         {
             var part = own.FindAll(t => t.Box.Y < sheet.Height/2 == above);
             // A line between them and the text that is closer to them.
-            if (part.Count != 0 && things.Count != 0)
+            if (part.Count != 0 && things.Count != 0 && !Celled)
             {
                 double edge = above ? part.Max(t => t.Box.T) : part.Min(t => t.Box.Y), text = above ? things.Min(t => t.Box.Y) : things.Max(t => t.Box.T);
                 foreach (var rule in sheet.Rules)
@@ -98,7 +98,8 @@ sealed partial class FlowDocument
         var own = sheets.ConvertAll(s => margins[s]);
         var number = sheets.ConvertAll(Shown);
         for (int i = 0; i < number.Count; i++) section.Number ??= number[i]-i;
-        int first = section.Number ?? Sheets.IndexOf(sheets[0])+1;
+        // Measured: Excel counts all pages that it prints for this, whatever numbers they show.
+        int first = Celled ? Sheets.IndexOf(sheets[0])+1 : section.Number ?? Sheets.IndexOf(sheets[0])+1;
         section.First = own.Count > 1 && own[0].Key != own[1].Key && !(own.Count > 2 && own[0].Key == own[2].Key) ? own[0] : null;
         var rest = section.First == null ? own : own.Skip(1).ToList();
         int skipped = own.Count-rest.Count;

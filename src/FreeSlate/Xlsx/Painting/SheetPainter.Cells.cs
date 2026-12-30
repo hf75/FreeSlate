@@ -114,7 +114,9 @@ abstract partial class SheetPainter
     }
 
     /// <summary>The tile of a pattern as Excel prints it: 8 rows of 8 pixels, the leftmost the highest bit, set in the foreground.</summary>
-    protected virtual byte[] Tile(FillPattern pattern) => pattern switch
+    protected virtual byte[] Tile(FillPattern pattern) => Printed(pattern);
+
+    internal static byte[] Printed(FillPattern pattern) => pattern switch
     {
         FillPattern.MediumGray => [0x88, 0x22, 0x88, 0x22, 0x88, 0x22, 0x88, 0x22],
         FillPattern.DarkGray => [0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55],

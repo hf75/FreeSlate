@@ -8,14 +8,15 @@ using FreeSlate.Skia;
 /// <summary>Converts PDF documents to those of Word and Excel, and measures how much of a page is still where it was.</summary>
 static class ConvertCheck
 {
-    /// <summary>A document as one for Word. The request has the options, and steps of an editing session that come first.</summary>
-    internal static int Word(string source,string output,string? request,CheckSession.Payload? probe)
+    /// <summary>A document as one for Word, or as a workbook. The request has the options, and steps of an editing session that come first.</summary>
+    internal static int Convert(string source,string output,string? request,CheckSession.Payload? probe,bool cells)
     {
         var wanted = request == null ? new() : EditCheck.Request<EditCheck.Editing>(request);
         using var session = EditCheck.Perform(EditCheck.Start(source,wanted.Password),wanted,[]);
         using var data = new MemoryStream();
         foreach (var (layer,shown) in wanted.Layers ?? []) session.Document.SetLayerVisible(layer,shown);
-        session.Document.ToWord(wanted.Word).Save(data);
+        if (cells) session.Document.ToWorkbook(wanted.Workbook).Save(data);
+        else session.Document.ToWord(wanted.Word).Save(data);
         return EditCheck.Publish(data,output,probe);
     }
 
@@ -57,6 +58,97 @@ static class ConvertCheck
         });
         foreach (string line in results.Order(StringComparer.Ordinal)) Console.WriteLine(line);
         return 0;
+    }
+
+    /// <summary>What a workbook shows: each text with its cell, and which one follows it in its row and in its column.</summary>
+    sealed record Shown(List<(string Text,bool Number)> Cells,List<(string,string,bool)> Pairs)
+    {
+        internal static Shown Of(Workbook book,Func<string,bool>? printed)
+        {
+            var result = new Shown([],[]);
+            foreach (var sheet in book.Sheets.Where(s => s is { HasCells:true, Visibility:FreeSlate.Xlsx.SheetVisibility.Visible }))
+            {
+                var above = new Dictionary<int,string>();
+                foreach (var row in sheet.FilledCells().GroupBy(c => c.Row))
+                {
+                    if (sheet.IsRowHidden(row.Key)) continue;
+                    string? before = null;
+                    foreach (var cell in row.OrderBy(c => c.Column))
+                    {
+                        if (sheet.IsColumnHidden(cell.Column)) continue;
+                        string text = string.Concat(sheet.Text(cell.Row,cell.Column).Where(c => !char.IsWhiteSpace(c) && c != '\u00ad'));
+                        if (text.Length == 0 || printed?.Invoke(text) == false) continue;
+                        // A number that was a text before is written as in the language of the workbook.
+                        text = text.Replace(',','.');
+                        result.Cells.Add((text,cell.Value.IsNumber));
+                        if (before != null) result.Pairs.Add((before,text,true));
+                        if (above.TryGetValue(cell.Column,out var over)) result.Pairs.Add((over,text,false));
+                        before = above[cell.Column] = text;
+                    }
+                }
+            }
+            return result;
+        }
+    }
+
+    /// <summary>Each document to a workbook, and that compared with the one that was printed. A line of the list has the document, a name and that workbook.</summary>
+    internal static int Workbooks(string list,string folder,string? only)
+    {
+        var results = new ConcurrentBag<string>();
+        var names = File.ReadAllLines(list).Where(l => l.Length != 0).Select(l => l.Split('\t')).Where(p => only == null || only.Split(',').Any(o => p[1].Contains(o,StringComparison.OrdinalIgnoreCase))).ToArray();
+        Directory.CreateDirectory(folder);
+        Parallel.ForEach(names,new ParallelOptions { MaxDegreeOfParallelism = 12 },parts =>
+        {
+            string name = parts[1], into = Path.Combine(folder,name+".xlsx");
+            try
+            {
+                var time = Stopwatch.StartNew();
+                using var pdf = PdfDocument.Open(parts[0]);
+                using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+                var made = pdf.ToWorkbook(null,limit.Token);
+                using (var file = File.Create(into)) made.Save(file);
+                long took = time.ElapsedMilliseconds;
+                if (parts.Length < 3) results.Add($"{name}\tsheets {made.Sheets.Count}\tms {took}");
+                else
+                {
+                    var pages = Enumerable.Range(1,pdf.PageCount).Select(p => string.Concat(pdf.PageItems(p).OfType<PdfTextItem>().Select(i => string.Concat(i.Text.Where(c => !char.IsWhiteSpace(c) && c != '\u00ad'))+"\n"))).ToArray();
+                    var book = Workbook.Open(parts[2]);
+                    book.Culture = FreeSlate.Xlsx.Culture.DeDE;
+                    var before = Shown.Of(book,t => Array.Exists(pages,p => p.Contains(t)));
+                    var back = Workbook.Open(into);
+                    back.Culture = book.Culture;
+                    var after = Shown.Of(back,null);
+                    File.WriteAllLines(Path.ChangeExtension(into,"txt"),[.. Other("cell",before.Cells.ConvertAll(c => c.Text),after.Cells.ConvertAll(c => c.Text)),
+                        .. Other("pair",before.Pairs.ConvertAll(p => p.Item1+(p.Item3 ? " > " : " v ")+p.Item2),after.Pairs.ConvertAll(p => p.Item1+(p.Item3 ? " > " : " v ")+p.Item2)),
+                        .. Other("number",[.. before.Cells.Where(c => c.Number).Select(c => c.Text)],[.. after.Cells.Where(c => c.Number).Select(c => c.Text)])]);
+                    results.Add(name+"\t"+Match("cells",before.Cells.ConvertAll(c => c.Text),after.Cells.ConvertAll(c => c.Text))+"\t"+Match("pairs",before.Pairs,after.Pairs)+"\t"+
+                        Match("numbers",[.. before.Cells.Where(c => c.Number).Select(c => c.Text)],[.. after.Cells.Where(c => c.Number).Select(c => c.Text)])+
+                        $"\tsheets {made.Sheets.Count}\tpages {pdf.PageCount}\tmerged {made.Sheets.Sum(s => s.MergedRanges.Count)}\tcolumns {made.Sheets.Max(s => s.UsedRange?.LastColumn+1 ?? 0)}\tms {took}{(book.Sheets.Any(s => s.HasCells && s.PageSetup.Headings) ? "\theadings" : "")}");
+                }
+            }
+            catch (Exception e) { results.Add($"{name}\tFAIL {e.GetType().Name}: {e.Message.Split('\n')[0]} {e.StackTrace?.Split('\n').FirstOrDefault(l => l.Contains("FreeSlate"))?.Trim()}"); }
+        });
+        foreach (string line in results.Order(StringComparer.Ordinal)) Console.WriteLine(line);
+        return 0;
+
+        static IEnumerable<string> Other(string what,List<string> before,List<string> after)
+        {
+            var counts = new Dictionary<string,int>();
+            foreach (string one in before) counts[one] = counts.GetValueOrDefault(one)+1;
+            foreach (string one in after) counts[one] = counts.GetValueOrDefault(one)-1;
+            return counts.Where(c => c.Value != 0).OrderBy(c => c.Value < 0).Select(c => $"{(c.Value > 0 ? "lost" : "new")} {what} {Math.Abs(c.Value)} {c.Key}");
+        }
+
+        // How many there are before, how many afterwards, and how many are the same.
+        static string Match<T>(string what,List<T> before,List<T> after) where T : notnull
+        {
+            var counts = new Dictionary<T,int>();
+            foreach (var one in before) counts[one] = counts.GetValueOrDefault(one)+1;
+            int same = 0;
+            foreach (var one in after)
+                if (counts.GetValueOrDefault(one) is > 0 and var left) (counts[one],same) = (left-1,same+1);
+            return string.Create(CultureInfo.InvariantCulture,$"{what} {before.Count}/{after.Count}/{same} {(before.Count+after.Count == 0 ? 1 : 2d*same/(before.Count+after.Count)):0.000}");
+        }
     }
 
     internal static int Same(string first,string second)

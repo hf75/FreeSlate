@@ -938,14 +938,8 @@ public static class TextLayout
     {
         var levels = Bidi.Levels(text, true);
         var order = Bidi.Reorder(levels);
-        return string.Concat(order.Select(i => levels[i] % 2 == 1 ? Mirror(text[i]) : text[i]));
+        return string.Concat(order.Select(i => levels[i] % 2 == 1 ? Bidi.Mirror(text[i]) : text[i]));
     }
-
-    static char Mirror(char c) => c switch
-    {
-        '(' => ')', ')' => '(', '[' => ']', ']' => '[', '{' => '}', '}' => '{', '<' => '>', '>' => '<',
-        '\u00AB' => '\u00BB', '\u00BB' => '\u00AB', '\u2039' => '\u203A', '\u203A' => '\u2039', _ => c,
-    };
 
     /// <summary>
     /// How far fontAlgn raises a run above the baseline: t lines up the tops of the runs with the line's, b their

@@ -1290,20 +1290,28 @@ static partial class RangeEditor
     }
 
     /// <summary>Adds a relationship of a part; gives its id.</summary>
-    internal static string AddRelationship(OpcPackage package, string source, string type, string target, bool external)
+    internal static string AddRelationship(OpcPackage package, string source, string type, string target, bool external) => AddRelationships(package, source, type, [target], external)[0];
+
+    /// <summary>Adds relationships of a part in one go; gives their ids.</summary>
+    internal static List<string> AddRelationships(OpcPackage package, string source, string type, IEnumerable<string> targets, bool external)
     {
         var part = OpcPackage.RelationshipsPart(source);
         var document = package.Exists(part) ? package.ReadXml(part) : new XDocument(new XElement(PackageRelationships + "Relationships"));
         var ids = document.Root!.Elements(PackageRelationships + "Relationship").Select(r => (string?)r.Attribute("Id")).ToHashSet();
         var number = ids.Count + 1;
-        while (ids.Contains("rId" + number.ToString(CultureInfo.InvariantCulture)))
-            number++;
-        var id = "rId" + number.ToString(CultureInfo.InvariantCulture);
-        var relationship = new XElement(PackageRelationships + "Relationship", new XAttribute("Id", id), new XAttribute("Type", type), new XAttribute("Target", target));
-        if (external)
-            relationship.SetAttributeValue("TargetMode", "External");
-        document.Root.Add(relationship);
+        var added = new List<string>();
+        foreach (var target in targets)
+        {
+            while (ids.Contains("rId" + number.ToString(CultureInfo.InvariantCulture)))
+                number++;
+            var id = "rId" + number++.ToString(CultureInfo.InvariantCulture);
+            var relationship = new XElement(PackageRelationships + "Relationship", new XAttribute("Id", id), new XAttribute("Type", type), new XAttribute("Target", target));
+            if (external)
+                relationship.SetAttributeValue("TargetMode", "External");
+            document.Root.Add(relationship);
+            added.Add(id);
+        }
         package.Replace(part, PackageParts.Bytes(document));
-        return id;
+        return added;
     }
 }

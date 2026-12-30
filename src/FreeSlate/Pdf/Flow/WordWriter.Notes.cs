@@ -68,9 +68,9 @@ sealed partial class WordWriter
 
         void Write(PdfComment comment,int number,int? above)
         {
-            string[] lines = Clean(comment.Text).Split('\n');
-            string initials = string.Concat(Clean(comment.Author).Split([' ','.','-'],StringSplitOptions.RemoveEmptyEntries).Select(w => char.ToUpperInvariant(w[0])).Take(4));
-            var made = new XElement(W+"comment",At("id",Number(number)),At("author",Clean(comment.Author)),(comment.Created ?? comment.Modified) is { } date ? At("date",date.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'",CultureInfo.InvariantCulture)) : null,At("initials",initials));
+            string[] lines = FlowRemark.Clean(comment.Text).Split('\n');
+            string initials = string.Concat(FlowRemark.Clean(comment.Author).Split([' ','.','-'],StringSplitOptions.RemoveEmptyEntries).Select(w => char.ToUpperInvariant(w[0])).Take(4));
+            var made = new XElement(W+"comment",At("id",Number(number)),At("author",FlowRemark.Clean(comment.Author)),(comment.Created ?? comment.Modified) is { } date ? At("date",date.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'",CultureInfo.InvariantCulture)) : null,At("initials",initials));
             for (int i = 0; i < lines.Length; i++)
                 made.Add(new XElement(W+"p",i+1 == lines.Length ? new XAttribute(W14+"paraId",Id(number)) : null,new XElement(W+"pPr",new XElement(W+"pStyle",At("val","CommentText"))),
                     i == 0 ? new XElement(W+"r",new XElement(W+"rPr",new XElement(W+"rStyle",At("val","CommentReference"))),new XElement(W+"annotationRef")) : null,
@@ -80,8 +80,5 @@ sealed partial class WordWriter
         }
 
         static string Id(int number) => (0x10000000+number).ToString("X8",CultureInfo.InvariantCulture);
-
-        // XML 1.0, 2.2.
-        static string Clean(string text) => string.Concat(text.ReplaceLineEndings("\n").Where(c => c is '\n' or '\t' or >= ' ' and not ('\ufffe' or '\uffff')));
     }
 }

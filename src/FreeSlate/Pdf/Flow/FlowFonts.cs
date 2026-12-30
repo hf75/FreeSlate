@@ -13,6 +13,15 @@ sealed partial class FlowFonts(FontLocator locator)
     readonly Dictionary<PdfFont,string> names = new(ReferenceEqualityComparer.Instance);
     readonly Dictionary<(string,bool,bool),(double Above,double Below)> heights = [];
 
+    /// <summary>To which part of a point sizes are rounded.</summary>
+    internal double Step { get; init; } = .5;
+    /// <summary>Whether several spaces side by side stay, which place words in cells.</summary>
+    internal bool Spaces { get; init; }
+    /// <summary>Whether everything that a program draws in one go belongs together, however many spaces are in it.</summary>
+    internal bool Whole { get; init; }
+    /// <summary>Whether the clip path of a text is the cell in which its lines have been divided.</summary>
+    internal bool Framed { get; init; }
+
     /// <summary>Families that this computer does not have, and what takes their place.</summary>
     internal Dictionary<string,(string Instead,bool Serif,bool Even)> Missing { get; } = new(StringComparer.OrdinalIgnoreCase);
 

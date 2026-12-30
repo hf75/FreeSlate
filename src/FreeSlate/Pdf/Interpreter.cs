@@ -641,6 +641,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                     else if (!show && validation != null) Image(s with { Output=[],Backdrop=null },image,resources);
                     break;
                 case "BT":
+                    if (Trace != null) Trace.Objects++;
                     s.Text = s.Line = Matrix.Identity;
                     textClip.Clear();
                     textBegin = offset;

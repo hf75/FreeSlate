@@ -33,6 +33,9 @@ sealed class FlowRemark(PdfComment comment)
         _ => look with { Below = true }
     };
 
+    /// <summary>XML 1.0, 2.2. A text without what cannot be written.</summary>
+    internal static string Clean(string text) => string.Concat(text.ReplaceLineEndings("\n").Where(c => c is '\n' or '\t' or >= ' ' and not ('\ufffe' or '\uffff')));
+
     static uint Paper(uint color,double share)
     {
         uint result = 0;

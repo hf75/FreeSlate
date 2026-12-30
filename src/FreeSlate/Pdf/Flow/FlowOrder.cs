@@ -24,7 +24,8 @@ sealed partial class FlowDocument
     }
 
     /// <summary>The order in which a page is read: first a column, then the one beside it, where its text runs in columns.</summary>
-    List<FlowBand> Arrange(FlowSheet sheet,List<Thing> things,FlowRoom room)
+    /// <param name="take">Takes the things that stand in one column in place of the bands.</param>
+    List<FlowBand> Arrange(FlowSheet sheet,List<Thing> things,FlowRoom room,Action<List<Thing>,FlowRoom>? take = null)
     {
         var result = new List<FlowBand>();
         List<Thing> beside = [], alone = [];
@@ -53,7 +54,7 @@ sealed partial class FlowDocument
                 if (2*beside.Count(t => t.Text?.Backwards == true) > beside.Count) columns.Reverse();
                 var band = new FlowBand(sheet,columns);
                 for (int i = 0; i < columns.Count; i++)
-                    band.Items[i].AddRange(Arrange(sheet,beside.FindAll(t => t.Middle >= columns[i].Left && t.Middle <= columns[i].Right),room with { Left = columns[i].Left, Right = columns[i].Right }).SelectMany(b => b.Items).SelectMany(c => c));
+                    band.Items[i].AddRange(Arrange(sheet,beside.FindAll(t => t.Middle >= columns[i].Left && t.Middle <= columns[i].Right),room with { Left = columns[i].Left, Right = columns[i].Right },take).SelectMany(b => b.Items).SelectMany(c => c));
                 result.Add(band);
             }
             else alone.AddRange(beside);
@@ -63,6 +64,12 @@ sealed partial class FlowDocument
         void Alone()
         {
             if (alone.Count == 0) return;
+            if (take != null)
+            {
+                take(alone,room);
+                alone = [];
+                return;
+            }
             var band = new FlowBand(sheet,[(room.Left,room.Right)]);
             band.Items[0].AddRange(Stack(sheet,alone,room));
             result.Add(band);

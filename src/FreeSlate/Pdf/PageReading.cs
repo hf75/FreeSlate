@@ -20,7 +20,9 @@ sealed class PageReading
         internal readonly int Index = index;
         /// <summary>What it stands for in the text of the page.</summary>
         internal readonly int Start = start, End = end;
-        internal readonly string Text = text;
+        internal string Text = text;
+        /// <summary>What the file says about it. In words that are read from right to left the other bracket of a pair can be meant.</summary>
+        internal readonly string Named = text;
         /// <summary>Where the pen stands, and the direction of the line.</summary>
         internal double X, Y, DirX, DirY;
         /// <summary>How far the letter itself reaches, and how far the pen moves for it.</summary>
@@ -118,6 +120,8 @@ sealed class PageReading
     readonly ContentTags? tags;
     readonly Dict page;
     readonly CancellationToken token;
+    /// <summary>Whether what stands in different cells of a table is kept apart even where the distance between them is that of words.</summary>
+    readonly bool cells;
 
     internal string Text { get; }
     /// <summary>In the order in which they are drawn.</summary>
@@ -127,9 +131,9 @@ sealed class PageReading
     internal ContentTags? Tags => tags;
 
     /// <param name="insets">Letters and lines that count as one.</param>
-    internal PageReading(string text,TextRangeMap map,ContentTrace trace,PdfPage view,ContentTags? tags,CancellationToken token,IReadOnlyList<Inset>? insets = null)
+    internal PageReading(string text,TextRangeMap map,ContentTrace trace,PdfPage view,ContentTags? tags,CancellationToken token,IReadOnlyList<Inset>? insets = null,bool cells = false)
     {
-        (Text,width,height,page,this.tags,this.token) = (text,view.Width,view.Height,view.Page,tags,token);
+        (Text,width,height,page,this.tags,this.token,this.cells) = (text,view.Width,view.Height,view.Page,tags,token,cells);
         (rules,pictures) = (new(width,height),new(width,height));
         var ruled = (trace.Rules ?? []).Select(r => r.Mark).ToHashSet();
         foreach (var run in trace.Runs)
@@ -235,7 +239,8 @@ sealed class PageReading
             if (!styles.TryGetValue(style,out var known)) styles[style] = known = style;
             // The place of a letter counts in units of its own size, the way of the pen in thousandths of the size of the font.
             double unit = mark.Size == 0 ? 0 : (mark.Font?.Vertical == true ? CharacterProperties.Height(traced.Place) : length)*Math.Sign(mark.Size);
-            string text = traced.Text;
+            // Word names the dots that it draws beside an Arabic ligature after whatever comes behind it, which can be a space.
+            string text = traced is { Text:" ", Width:< .001, Ink:not null } ? "" : traced.Text;
             Letters.Add(new(mark,index,cell.Start,cell.End,text)
             {
                 X = cell.At.X, Y = cell.At.Y, DirX = cell.X, DirY = cell.Y, Advance = cell.Advance, Step = -traced.Back/1000*unit, Em = unit,
@@ -301,7 +306,7 @@ sealed class PageReading
         Letter? before = null;
         foreach (var letter in Letters)
         {
-            if (line == null || !Continues(line,before!,letter)) Lines.Add(line = new(letter.DirX,letter.DirY));
+            if (line == null || !Continues(line,before!,letter) || cells && Foreign(before!,letter)) Lines.Add(line = new(letter.DirX,letter.DirY));
             Add(line,letter);
             before = letter;
         }
@@ -310,6 +315,68 @@ sealed class PageReading
         for (int i = 0; i < Lines.Count; i++)
             if (Divided(Lines[i]) is { } rest) Lines.Insert(i+1,rest);
     }
+
+    // Whether two letters beside each other are parts of different cells. The tags tell it, or the box in which a program has drawn the text of a cell,
+    // or the distance, if there is no space between them.
+    bool Foreign(Letter a,Letter b)
+    {
+        if (a.Mark == b.Mark) return false;
+        double size = Math.Min(a.Size,b.Size), end = a.To, begin = a.Line.Along(b.X,b.Y)+Math.Min(0,b.Advance);
+        if (tags != null && Element(a) is { } one && Element(b) is { } other)
+            return one != other && (CellOf(one) != CellOf(other) || begin-end > .1*size || begin < a.From);
+        if (a.DirX > .9998 && a.Mark.Look is { } left && b.Mark.Look is { } right && left.Clip != right.Clip)
+        {
+            // A text that is too long for its cell is cut off there, and what follows it can stand upon its end.
+            if (a.From > left.Clip.R-.5 || begin+Math.Abs(b.Advance) < right.Clip.X+.5) return true;
+            double from = Math.Min(end,left.Clip.R), to = Math.Max(begin,right.Clip.X);
+            (from,to) = (Math.Min(from,to)-.5,Math.Max(from,to)+.5);
+            if (left.Clip.R > from && left.Clip.R < to || right.Clip.X > from && right.Clip.X < to) return true;
+        }
+        return !a.Blank && !b.Blank && begin-end > (a.Mark.Object != b.Mark.Object && !(spread ??= Spread()) ? .19 : .42)*size;
+    }
+
+    bool? spread;
+
+    // Whether the program places each word for itself and writes no spaces. Few cells begin with a small letter.
+    bool Spread()
+    {
+        int moves = 0, small = 0;
+        for (int i = 1; i < Letters.Count; i++)
+        {
+            var (a,b) = (Letters[i-1],Letters[i]);
+            if (a.Blank || b.Blank || a.Mark == b.Mark || a.Mark.Object == b.Mark.Object || a.DirX*b.DirX+a.DirY*b.DirY < .9998) continue;
+            double gap = (b.X-a.X)*a.DirX+(b.Y-a.Y)*a.DirY-a.Advance;
+            if (Math.Abs((b.Y-a.Y)*a.DirX-(b.X-a.X)*a.DirY) > .1*a.Size || gap < .12*a.Size || gap > .6*a.Size) continue;
+            moves++;
+            if (b.Text is [var first,..] && char.IsLower(first)) small++;
+        }
+        return small > 5 && small > .3*moves;
+    }
+
+    /// <summary>14.8.4.8.3. The cell of a table that an element belongs to, if the document says it. A note at the foot of the page has its place where its sign stands, but it is not in the cell.</summary>
+    Dict? CellOf(Dict element) => tags!.Around(element,"TD","TH","Note","FENote") is { } cell && tags.Role(cell) is "TD" or "TH" ? cell : null;
+
+    /// <summary>The element with some role that something on the page belongs to, if the document has one.</summary>
+    internal Dict? Around(ContentTrace.Mark mark,string role) => tags?.Element(mark.Within,page) is { } element ? tags.Around(element,role) : null;
+
+    /// <summary>The sheet of a workbook that the page shows, if the program that printed it says so.</summary>
+    /// <param name="marks">What it shows beside its text.</param>
+    internal object? Worksheet(IEnumerable<ContentTrace.Mark> marks)
+    {
+        if (tags == null) return null;
+        foreach (var mark in Paragraphs.SelectMany(p => p.Lines).Take(200).Select(l => l.Letters.Find(l => !l.Blank)?.Mark).Concat(marks))
+            if (mark != null && tags.Element(mark.Within,page) is { } element && tags.Within(element,"Worksheet") is { } sheet) return sheet;
+        return null;
+    }
+
+    /// <summary>The cell of a table that a line belongs to, if the document says it.</summary>
+    internal Dict? CellOf(Line line) => tags != null && line.Letters.Find(l => !l.Blank) is { } letter && tags.Element(letter.Mark.Within,page) is { } element ? CellOf(element) : null;
+
+    /// <summary>Whether the document says that a line stands in the row of a table right below that of another one.</summary>
+    internal bool Follows(Line above,Line below) => CellOf(above) is { } one && CellOf(below) is { } other && tags!.Around(one,"TR") is { } row && tags.Around(other,"TR") is { } next && tags.Next(row) == next;
+
+    /// <summary>The table that a line belongs to, if the document says it.</summary>
+    internal Dict? TableOf(Line line) => CellOf(line) is { } cell ? tags!.Around(cell,"Table") : null;
 
     static void Add(Line line,Letter letter)
     {
@@ -469,7 +536,7 @@ sealed class PageReading
                         continue;
                     }
                     if (Math.Abs(other.Level-line.Level) > .35*size && !(gap < .35*size && (Few(line) && Raised(other.Size,line.Size,line.Level-other.Level) || Few(other) && Raised(line.Size,other.Size,other.Level-line.Level))) ||
-                        gap < -.3*size || gap > .6*size || Math.Abs(gap) >= least || Initial(other.Size,line.Size)) continue;
+                        gap < -.3*size || gap > .6*size || Math.Abs(gap) >= least || Initial(other.Size,line.Size) || cells && Foreign(other.Letters.MaxBy(l => l.To)!,line.Letters.MinBy(l => l.From)!)) continue;
                     if (gap > .1*size && Math.Abs(line.X) > .9998)
                     {
                         var (x,y) = line.At(other.To,line.Level);
@@ -508,7 +575,7 @@ sealed class PageReading
                 {
                     int last = i+1;
                     double size = row[i].Size, gap = row[last].From-row[i].To, near = .015*size+.12;
-                    if (gap <= .6*size || gap > 40*size) continue;
+                    if (gap <= (cells ? .19 : .6)*size || gap > (cells ? 2 : 40)*size) continue;
                     while (last+1 < row.Count && Math.Abs(row[last+1].From-row[last].To-gap) <= near && Math.Abs(row[last+1].Size-size) < .05*size) last++;
                     if (last > i+1 && Math.Abs(row[i+1].Size-size) < .05*size) runs.Add((r,row[i..(last+1)],row[i].From,row[last].To));
                     i = last-1;
@@ -562,6 +629,14 @@ sealed class PageReading
         {
             token.ThrowIfCancellationRequested();
             double from = line.Letters.Where(c => !c.Blank).Min(c => c.From), to = line.Letters.Where(c => !c.Blank).Max(c => c.To);
+            if (line.Letters.TrueForAll(c => c.Blank || Floats(c)))
+            {
+                // Marks stand as far above their letters as these need it, few of them below.
+                bool low = line.Letters.Exists(c => c.Text is "\u0650" or "\u064d");
+                if (index.Near(Wider(line.Box)).Where(o => o != line && Parallel(line,o.X,o.Y) && Math.Abs(o.Level-line.Level) < o.Size && o.Letters.Exists(c => !c.Blank && c.From-.1*c.Size < to && c.To+.1*c.Size > from))
+                    .MinBy(o => line.Level-o.Level is var up && up < 0 && !low ? -3*up : Math.Abs(up)) is { } home) Unite(home,line);
+                continue;
+            }
             foreach (var other in index.Near(Wider(line.Box)))
             {
                 if (other == line || other.Letters.Count == 0 || !Parallel(line,other.X,other.Y) || !Raised(other.Size,line.Size,line.Level-other.Level)) continue;
@@ -587,6 +662,7 @@ sealed class PageReading
         if (line.Size == 0) line.Size = line.Letters.Max(l => l.Blank ? 0 : l.Size);
         foreach (var letter in line.Letters)
             if (letter.Inset is { } inset) (line.Rise,line.Drop) = (Math.Max(line.Rise,inset.Level-inset.Box.Y-.9*line.Size),Math.Max(line.Drop,inset.Box.T-inset.Level-.25*line.Size));
+        foreach (var letter in line.Letters) letter.Text = letter.Named;
         if (line.Letters.Exists(l => l.Text.Length != 0 && TextEdit.Backwards(l.Text[0]))) Turn(line);
     }
 
@@ -597,12 +673,19 @@ sealed class PageReading
         var parts = new List<Letter?>();
         var said = new StringBuilder();
         Letter? before = null;
+        // From here on each bracket is the one that it looks like.
+        foreach (var letter in line.Letters)
+            if (letter.Inset == null && letter.Traced.Leans < 0) letter.Text = FreeSlate.Text.Bidi.Mirror(letter.Text[0]).ToString();
         // Word writes the space behind the last letter over it.
         var over = line.Letters.Where(l => l.Blank && line.Letters.Exists(o => !o.Blank && Math.Min(o.To,l.To)-Math.Max(o.From,l.From) > .5*(l.To-l.From))).ToHashSet();
-        foreach (var letter in Based(line.Letters))
+        var marks = Marks(line.Letters);
+        var above = marks.Values.SelectMany(m => m).ToHashSet();
+        foreach (var letter in line.Letters)
         {
-            if (over.Contains(letter)) continue;
+            if (above.Contains(letter) || over.Contains(letter)) continue;
             if (before != null && !before.Blank && !letter.Blank && Apart(before,letter)) Next(null,' ');
+            // Marks above and below letters stand before them here, so that they come behind them in the end.
+            foreach (var mark in marks.GetValueOrDefault(letter) ?? []) Next(mark,Sign(mark));
             Next(letter,Sign(letter));
             before = letter;
         }
@@ -610,11 +693,14 @@ sealed class PageReading
         line.Backwards = ways.Length != 0 && (ways[0] && ways[^1] || ways[0] != ways[^1] && 2*ways.Count(w => w) > ways.Length);
         (line.Logical,line.Gaps) = ([],[]);
         bool gap = false;
-        foreach (int i in FreeSlate.Text.Bidi.Reorder(FreeSlate.Text.Bidi.Levels(said.ToString(),line.Backwards)))
+        var levels = FreeSlate.Text.Bidi.Levels(said.ToString(),line.Backwards);
+        foreach (int i in FreeSlate.Text.Bidi.Reorder(levels))
         {
             if (parts[i] is { } letter)
             {
                 line.Logical.Add(letter);
+                // L4. They are shown mirrored within such words. Where nobody sees one, as over a scan, it is what it says.
+                if ((levels[i] & 1) != 0 && letter.Text.Length == 1 && letter.Traced.Leans != 0) letter.Text = FreeSlate.Text.Bidi.Mirror(letter.Text[0]).ToString();
                 if (gap) line.Gaps.Add(letter);
             }
             gap = parts[i] == null;
@@ -632,16 +718,22 @@ sealed class PageReading
     static char Sign(Letter letter) => letter.Blank ? ' ' : letter.Text.Length == 0 ? '\ufffc' : !char.IsSurrogate(letter.Text[0]) ? letter.Text[0] :
         letter.Text.Length > 1 && FreeSlate.Text.Bidi.HasRightToLeft(letter.Text) ? '\u05d0' : 'a';
 
-    // Marks above and below letters stand before them here, so that they come behind them in the end.
-    static IEnumerable<Letter> Based(List<Letter> letters)
+    // A mark of an Arabic or Hebrew letter, or dots that are drawn on their own.
+    static bool Floats(Letter l) => !l.Blank && l.Inset == null && (l.Text.Length == 0 ? l.Advance < .01*l.Size : TextEdit.Backwards(l.Text[0]) &&
+        (l.Advance < .01*l.Size || char.GetUnicodeCategory(l.Text[0]) == System.Globalization.UnicodeCategory.NonSpacingMark));
+
+    // Which marks belong to which letters.
+    static Dictionary<Letter,List<Letter>> Marks(List<Letter> letters)
     {
-        static bool Mark(Letter l) => l.Text.Length != 0 && TextEdit.Backwards(l.Text[0]) && char.GetUnicodeCategory(l.Text[0]) == System.Globalization.UnicodeCategory.NonSpacingMark;
-        if (!letters.Exists(Mark) || !letters.Exists(l => !l.Blank && !Mark(l))) return letters;
         var marks = new Dictionary<Letter,List<Letter>>();
+        // The dots of an Arabic ligature can be drawn on their own. Then they stand for its second letter.
+        var above = letters.Where(l => Floats(l) && (l.Text.Length != 0 && char.GetUnicodeCategory(l.Text[0]) == System.Globalization.UnicodeCategory.NonSpacingMark ||
+            letters.Exists(o => !o.Blank && o.Advance > .01*o.Size && o.From <= l.Along && l.Along <= o.To))).ToHashSet();
+        if (above.Count == 0) return marks;
         // Many of them begin where their letter does, although they do not move the pen.
-        foreach (var mark in letters.Where(Mark))
-            if (letters.Where(l => !l.Blank && !Mark(l)).MinBy(l => Math.Abs(l.From-mark.Along) is var near && near < .05*l.Size ? near-1e6 : Math.Max(0,Math.Max(l.From-mark.Along,mark.Along-l.To))) is { } own) (marks.TryGetValue(own,out var list) ? list : marks[own] = []).Add(mark);
-        return letters.Where(l => !Mark(l)).SelectMany(l => marks.TryGetValue(l,out var own) ? own.Append(l) : [l]);
+        foreach (var mark in letters.Where(above.Contains))
+            if (letters.Where(l => !l.Blank && !above.Contains(l)).MinBy(l => Math.Abs(l.From-mark.Along) is var near && near < .05*l.Size ? near-1e6 : Math.Max(0,Math.Max(l.From-mark.Along,mark.Along-l.To))) is { } own) (marks.TryGetValue(own,out var list) ? list : marks[own] = []).Add(mark);
+        return marks;
     }
 
     /// <summary>Whether a space lies between two letters of a line that are read after each other.</summary>
@@ -1657,7 +1749,7 @@ sealed class PageReading
                 }
                 if (before?.Line == line && !letter.Blank && !before.Blank && Parts(before,letter)) Gap();
                 int start = said.Length;
-                string own = letter.Inset != null ? letter.Text : letter.End > letter.Start ? Plain(Text[letter.Start..letter.End]) : "";
+                string own = letter.Inset != null || letter.Text != letter.Named || letter.Text.Length == 0 && !letter.Blank && Text.AsSpan(letter.Start,letter.End-letter.Start) is " " ? letter.Text : letter.End > letter.Start ? Plain(Text[letter.Start..letter.End]) : "";
                 if (letter == fold) own = "";
                 if (!letter.Blank) said.Append(own);
                 else if (Open()) said.Append(' ');

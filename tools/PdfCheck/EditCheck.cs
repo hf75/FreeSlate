@@ -245,7 +245,7 @@ internal static class EditCheck
     // The steps begin with the file "Into" if it is given. The other one can then be inserted under the name "*". Pages
     // are compared "Bare", without their annotations, if some of them are new.
     internal sealed record Editing(string? Password = null,Change[]? Steps = null,Output? Save = null,bool Revision = false,int? Limit = null,
-        string? Into = null,bool? Bare = null,PdfWordOptions? Word = null,Dictionary<int,bool>? Layers = null);
+        string? Into = null,bool? Bare = null,PdfWordOptions? Word = null,PdfWorkbookOptions? Workbook = null,Dictionary<int,bool>? Layers = null);
 
     // Some steps make a new document. The session it is in replaces the one before.
     static PdfEditSession Apply(PdfEditSession session,Change step)

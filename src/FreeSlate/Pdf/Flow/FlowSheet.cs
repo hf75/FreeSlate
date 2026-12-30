@@ -10,7 +10,8 @@ namespace FreeSlate
     {
         /// <summary>What a page shows, for writing it again by other means.</summary>
         /// <param name="comments">Whether comments come along, and marks on its text.</param>
-        internal FlowSheet ReadForFlow(int number,FlowFonts letters,bool comments,CancellationToken token)
+        /// <param name="cells">Whether it is read for the cells of a sheet.</param>
+        internal FlowSheet ReadForFlow(int number,FlowFonts letters,bool comments,CancellationToken token,bool cells = false)
         {
             using var part = file.Part();
             var page = Page(number);
@@ -31,9 +32,9 @@ namespace FreeSlate
 
             FlowSheet Sheet(Interpreter reader,IReadOnlyList<PdfLink> links,IReadOnlyList<PdfComment> remarks)
             {
-                var reading = ReadLines(reader,page,token);
+                var reading = ReadLines(reader,page,token,cells:cells);
                 var formulas = FlowFormulas.Find(reading,reader.Trace!.Runs.Where(r => !PageSight.Apart(r)).SelectMany(r => r.Marks).OfType<ContentTrace.PathMark>().Where(m => !m.Hidden && !m.Unpainted && m.Look?.Blank != true),page.Width,page.Height,token);
-                if (formulas.Count != 0) reading = ReadLines(reader,page,token,insets:formulas);
+                if (formulas.Count != 0) reading = ReadLines(reader,page,token,insets:formulas,cells:cells);
                 var result = new FlowSheet(this,number,page.Width,page.Height,label,reading) { Tiles = reader.Trace!.Repeated };
                 result.Read(ReadItems(number,page,reader,reading,token).Entries,links,remarks,letters,Paginated,token);
                 return result;
@@ -99,6 +100,8 @@ namespace FreeSlate.Pdf
                 foreach (var mark in Marks) mark.Used = value;
             }
         }
+        /// <summary>What it is filled with, if that is not only the color.</summary>
+        internal CellGround? Ground { get; init; }
         /// <summary>When it is drawn. What comes later lies above it.</summary>
         internal int Order => Marks[0].Mark.Look!.Order;
     }
@@ -387,7 +390,8 @@ namespace FreeSlate.Pdf
             var paint = mark.Stroke ? mark.Strokes : mark.Fills;
             if (paint?.Pattern != null) return null;
             var stroke = FlowStroke.Solid;
-            if (rule.Pieces is { } pieces) stroke = pieces.Average(p => across ? p.Box.R-p.Box.X : p.Box.T-p.Box.Y) < 1.8*Math.Max(thick,.5) ? FlowStroke.Dotted : FlowStroke.Dashed;
+            // Pieces that touch each other are a line without gaps.
+            if (rule.Pieces is { } pieces && pieces.Zip(pieces.Skip(1),(a,b) => across ? b.Box.X-a.Box.R : b.Box.Y-a.Box.T).Average() > .2) stroke = pieces.Average(p => across ? p.Box.R-p.Box.X : p.Box.T-p.Box.Y) < 1.8*Math.Max(thick,.5) ? FlowStroke.Dotted : FlowStroke.Dashed;
             else if (mark.Stroke && mark.Dash is { Length:>0 } dash && dash.Any(d => d > 0)) stroke = dash[0] <= 1.8*mark.Width ? FlowStroke.Dotted : FlowStroke.Dashed;
             return new(own,across,across ? (y+t)/2 : (x+r)/2,across ? x : y,across ? r : t,Math.Max(thick,.1),Mixed(paint?.Color ?? 0,mark.Stroke ? mark.StrokeAlpha : mark.FillAlpha),stroke);
         }

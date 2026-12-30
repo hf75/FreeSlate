@@ -296,11 +296,12 @@ class Converting(Content):
                 pages.append([tuple(w) for w in words])
         return pages
 
-    def stands(self, before, after=None, most=1.5):
-        """All words of a file are where they were after a way to Word and back."""
+    def stands(self, before, after=None, most=1.5, without=()):
+        """All words of a file but some are where they were after a way to Word and back."""
         old, new = self.places(before), self.places(after or self.printed())
         self.assertEqual(len(new), len(old))
-        for number, (a, b) in enumerate(zip(old, new), 1):
+        for number, pages in enumerate(zip(old, new), 1):
+            a, b = ([w for w in page if w[0] not in without] for page in pages)
             self.assertEqual(sorted(w[0] for w in a), sorted(w[0] for w in b), f"page {number}")
             for text, x, y in a:
                 near = min((w for w in b if w[0] == text), key=lambda w: abs(w[1] - x) + abs(w[2] - y))
@@ -326,6 +327,14 @@ CENTER = "While the lines of this one stand in the middle of the page, so that t
 INSET = "This one begins with a line that is set in a little, as in many books, and the other lines of it begin at the edge of the page."
 HANGING = "Its first line stands out to the left, and all of those below it begin farther to the right of that, as in a list of books."
 PLAIN = dict(rFonts="Arial", sz="20")
+
+
+# Hebrew letters and two of their points have the places of small Latin ones in this font.
+WIDTHS = {"a": 590, "b": 547, "c": 422, "d": 500, "e": 592, "f": 250, "g": 320, "h": 0, "i": 0, " ": 278, "(": 333, ")": 333} | {c: 556 for c in "0123456789"}
+HEBREW = (b"<< /Type /Font /Subtype /TrueType /BaseFont /Arial /FirstChar 32 /LastChar 105 /Widths [" + b" ".join(b"%d" % WIDTHS.get(chr(i), 500) for i in range(32, 106)) +
+          b"] /Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [97 /afii57664 /afii57665 /afii57666 /afii57667 /afii57668 /afii57669 /afii57670 /afii57798 /afii57807] >> "
+          b"/FontDescriptor << /Type /FontDescriptor /FontName /Arial /Flags 32 /FontBBox [-665 -325 2000 1006] /ItalicAngle 0 /Ascent 905 /Descent -212 /CapHeight 716 /StemV 80 >> >>")
+LETTERS = str.maketrans({c: chr(0x5d0 + i) for i, c in enumerate("abcdefg")} | {"h": "\u05b7", "i": "\u05bc"})
 
 
 class TestText(Converting):
@@ -519,22 +528,27 @@ class TestText(Converting):
         self.stands(data)
 
     def test_text_from_the_right_to_the_left(self):
-        # Hebrew letters have the places of small Latin ones in this font.
-        widths = {"a": 590, "b": 547, "c": 422, "d": 500, "e": 592, "f": 250, "g": 320, " ": 278}
-        font = (b"<< /Type /Font /Subtype /TrueType /BaseFont /Arial /FirstChar 32 /LastChar 103 /Widths [" + b" ".join(b"%d" % widths.get(chr(i), 500) for i in range(32, 104)) +
-                b"] /Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [97 /afii57664 /afii57665 /afii57666 /afii57667 /afii57668 /afii57669 /afii57670] >> "
-                b"/FontDescriptor << /Type /FontDescriptor /FontName /Arial /Flags 32 /FontBBox [-665 -325 2000 1006] /ItalicAngle 0 /Ascent 905 /Descent -212 /CapHeight 716 /StemV 80 >> >>")
-        room = lambda line, size=10: sum(widths[c] for c in line) * size / 1000
+        room = lambda line, size=10: sum(WIDTHS[c] for c in line) * size / 1000
         text = "abc defg ab cdef gabc de fgab cde fg abc defab gfe dc bag fed cba ab cd efg abcd ef gab"
         drawn = lambda y, text, **more: flow(text, y=y, align="right", font=b"/H", wide=room, drawn=lambda line: line[::-1], **more)
-        data = scene(drawn(300, text) + drawn(240, text, first=20) + drawn(180, "ab cde"), dict(hebrew=font), fonts=b"/H @hebrew")
+        data = scene(drawn(300, text) + drawn(240, text, first=20) + drawn(180, "ab cde"), dict(hebrew=HEBREW), fonts=b"/H @hebrew")
         made = self.word(data)
-        letters = str.maketrans({c: chr(0x5d0 + i) for i, c in enumerate("abcdefg")})
-        self.assertEqual(made.texts(), [text.translate(letters)] * 2 + ["ab cde".translate(letters)])
+        self.assertEqual(made.texts(), [text.translate(LETTERS)] * 2 + ["ab cde".translate(LETTERS)])
         for paragraph in made.paragraphs():
             shape = made.shape(paragraph)
             self.assertEqual((shape["bidi"], shape["jc"]), (dict(val="1"), dict(val="left")))
         self.stands(data)
+
+    def test_points_and_brackets_from_the_right_to_the_left(self):
+        def ending(y, *parts):
+            """Letters from the left to the right, and over the middle of each the points that belong to it."""
+            x, content = 220 - sum(WIDTHS[p[0]] for p in parts) / 100, b""
+            for own, *points in parts:
+                content += said(x, y, "\\" + own if own in "()" else own, font=b"/H 10 Tf") + b"".join(said(x + WIDTHS[own] / 200, y, p, font=b"/H 10 Tf") for p in points)
+                x += WIDTHS[own] / 100
+            return content
+        data = scene(ending(300, "c", "bh", "a", " ", "f", "ei", "d") + ending(260, "g", " ", "(", "ch", "b", ")", " ", "a"), dict(hebrew=HEBREW), fonts=b"/H @hebrew")
+        self.assertEqual(self.word(data).texts(), ["deif abhc".translate(LETTERS), "a (bch) g".translate(LETTERS)])
 
 
 LONG = "A line of text that belongs to this page and is long enough to be read as one with several others below it, so that everybody can see where its edges are."

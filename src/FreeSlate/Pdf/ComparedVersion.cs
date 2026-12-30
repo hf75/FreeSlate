@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using FreeSlate.Html;
@@ -183,6 +184,26 @@ namespace FreeSlate.Pdf
                 Words.Add(new(this,Words.Count,start,end,Plain(text[start..end],matchCase)) { Format = item.Runs.ElementAtOrDefault(run)?.Format });
             }
             Key = string.Concat(Words.Select(w => w.Key+" "));
+        }
+
+        // "3/12" in a header are two numbers, the one of the page and that of all pages.
+        internal void Part()
+        {
+            string count = Sheet.Document.PageCount.ToString(CultureInfo.InvariantCulture);
+            int at = Words.FindIndex(w => w.Key.Length > count.Length+1 && w.Key.EndsWith("/"+count,StringComparison.Ordinal) && w.Key.AsSpan(0,w.Key.Length-count.Length-1).IndexOfAnyExceptInRange('0','9') < 0);
+            if (at < 0) return;
+            var words = Words.ToArray();
+            Words.Clear();
+            for (int i = 0; i < words.Length; i++)
+            {
+                var word = words[i];
+                if (i == at && Item.Text.LastIndexOf('/',word.End-1,word.End-word.Start) is >= 0 and var middle)
+                {
+                    Words.Add(new(this,Words.Count,word.Start,middle,word.Key[..^(count.Length+1)]) { Format = word.Format });
+                    Words.Add(new(this,Words.Count,middle+1,word.End,count) { Format = word.Format });
+                }
+                else Words.Add(new(this,Words.Count,word.Start,word.End,word.Key) { Format = word.Format });
+            }
         }
 
         const string Leader = "\u2026\u2026";

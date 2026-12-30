@@ -187,6 +187,8 @@ sealed class ContentTrace(CancellationToken token)
         internal PdfFont? Font;
         internal double Size, CharSpace, WordSpace, Scale = 1, Rise;
         internal int Mode;
+        /// <summary>9.4.1. Which text object of the page it is drawn in, counted from the first one.</summary>
+        internal int Object;
         /// <summary>The text matrix before the first letter, and the one that the next line begins from.</summary>
         internal Matrix Text, Line;
         /// <summary>The operator that has chosen the font, unless it came with other parameters.</summary>
@@ -209,6 +211,8 @@ sealed class ContentTrace(CancellationToken token)
         internal uint Glyph { get; init; }
         /// <summary>Its outline. Only there if the trace takes note of paths.</summary>
         internal Outline? Shape { get; init; }
+        /// <summary>Whether a bracket looks like what the program says that it is (1) or like the other one of its pair (-1), because some say what they meant and others what stands on the page. Zero if its outline does not tell it.</summary>
+        internal int Leans { get; init; }
     }
 
     /// <param name="Place">From the units of the path to the page.</param>
@@ -244,6 +248,8 @@ sealed class ContentTrace(CancellationToken token)
 
     /// <summary>Whether to take note of how everything looks.</summary>
     internal bool Looks { get; init; }
+    /// <summary>How many text objects have begun.</summary>
+    internal int Objects;
 
     /// <summary>The thin lines that paths draw, and the sides of boxes, as far as they go across or down.</summary>
     internal List<PageReading.Rule>? Rules { get; init; }
@@ -385,6 +391,44 @@ sealed class ContentTrace(CancellationToken token)
             if (piece.Kind == 'C') box = Around(Around(box,piece.Second.X,piece.Second.Y),piece.End.X,piece.End.Y);
         }
         return outlines[path] = box.R < box.X ? null : box;
+    }
+
+    readonly Dictionary<string,int> leans = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Whether the middle of an outline lies further to the left (-1) or to the right (1) than its ends, as that of a bracket does.</summary>
+    internal int Lean(string path)
+    {
+        if (leans.TryGetValue(path,out int known)) return known;
+        if (Extent(path) is not { } box) return leans[path] = 0;
+        double middle = (box.Y+box.T)/2, first = double.PositiveInfinity, last = double.NegativeInfinity;
+        (double X,double Y) start = default, pen = default;
+        foreach (var piece in PathData.Read(path,Matrix.Identity))
+        {
+            if (piece.Kind == 'M') start = pen = piece.First;
+            else if (piece.Kind == 'L') To(piece.First);
+            else if (piece.Kind == 'Z') To(start);
+            else
+            {
+                var from = pen;
+                for (int i = 1; i <= 8; i++)
+                {
+                    double t = i/8.0, u = 1-t, a = u*u*u, b = 3*u*u*t, c = 3*u*t*t, d = t*t*t;
+                    To((a*from.X+b*piece.First.X+c*piece.Second.X+d*piece.End.X,a*from.Y+b*piece.First.Y+c*piece.Second.Y+d*piece.End.Y));
+                }
+            }
+        }
+        double lean = first > last ? 0 : ((first+last)/2-(box.X+box.R)/2)/(box.R-box.X);
+        return leans[path] = lean < -.05 ? -1 : lean > .05 ? 1 : 0;
+
+        void To((double X,double Y) next)
+        {
+            if (pen.Y != next.Y && (pen.Y-middle)*(next.Y-middle) <= 0)
+            {
+                double x = pen.X+(next.X-pen.X)*(middle-pen.Y)/(next.Y-pen.Y);
+                (first,last) = (Math.Min(first,x),Math.Max(last,x));
+            }
+            pen = next;
+        }
     }
 
     /// <summary>Whether a box is one again on the page.</summary>
@@ -597,7 +641,7 @@ sealed partial class Interpreter
     {
         var mark = new ContentTrace.TextMark(Trace!.At,s.Ctm,Trace.Item,bytes)
         {
-            Font = s.Font, Size = s.Size, CharSpace = s.CharSpace, WordSpace = s.WordSpace, Scale = s.Scale, Rise = s.Rise, Mode = s.Mode, Text = s.Text,
+            Object = Trace.Objects, Font = s.Font, Size = s.Size, CharSpace = s.CharSpace, WordSpace = s.WordSpace, Scale = s.Scale, Rise = s.Rise, Mode = s.Mode, Text = s.Text,
             Line = s.Line, Setter = s.FontSetter, Pen = s.Width, Cut = s.Cuts, Fills = s.FillPaint, Strokes = s.StrokePaint
         };
         Trace.Add(mark);
@@ -653,7 +697,8 @@ sealed partial class Interpreter
         double spacing = s.CharSpace+(g.Space ? s.WordSpace : 0), advance = font.Vertical ? g.AdvanceY : g.Width;
         mark.Letters.Add(new(at,length,g.Text,s.Size == 0 ? 0 : -1000*(advance+spacing/s.Size),s.Ctm.Then(local),g.Width,ink)
         {
-            Glyph = g.Id, Shape = Trace.Paths && font.Type3 == null && g.Path.Length != 0 ? new(g.Path,s.Ctm.Then(local).Then(g.InkTransform(1))) : null
+            Glyph = g.Id, Shape = Trace.Paths && font.Type3 == null && g.Path.Length != 0 ? new(g.Path,s.Ctm.Then(local).Then(g.InkTransform(1))) : null,
+            Leans = font.Type3 == null && g.Path.Length != 0 && g.Text.Length == 1 && FreeSlate.Text.Bidi.Mirror(g.Text[0]) is var other && other != g.Text[0] ? Trace.Lean(g.Path)*(g.Text[0] < other ? -1 : 1) : 0
         });
     }
 

@@ -67,6 +67,13 @@ public static class Bidi
         };
     }
 
+    /// <summary>UAX #9, L4. The sign that looks like the mirror image of a bracket or a quotation mark.</summary>
+    public static char Mirror(char c) => c switch
+    {
+        '(' => ')', ')' => '(', '[' => ']', ']' => '[', '{' => '}', '}' => '{', '<' => '>', '>' => '<',
+        '\u00AB' => '\u00BB', '\u00BB' => '\u00AB', '\u2039' => '\u203A', '\u203A' => '\u2039', _ => c,
+    };
+
     /// <summary>Whether <paramref name="text"/> needs the algorithm at all (it has right-to-left characters).</summary>
     public static bool HasRightToLeft(string text)
     {

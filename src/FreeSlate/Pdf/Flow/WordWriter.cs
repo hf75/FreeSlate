@@ -21,7 +21,7 @@ sealed partial class WordWriter
 
     WordWriter(FlowDocument flow,CancellationToken token)
     {
-        (this.flow,this.token) = (flow,token);
+        (this.flow,this.token,sketches) = (flow,token,new(flow,token));
         remarks = flow.Remarks.SelectMany(r => new object?[] { r.From?.Text,r.To?.Text,r.Home }.OfType<object>().Distinct().Select(t => (Home:t,Remark:r))).ToLookup(r => r.Home,r => r.Remark);
     }
 
@@ -336,7 +336,7 @@ sealed partial class WordWriter
     }
 
     // RFC 3986, 2. An address in which every sign may stand there.
-    static string? Address(PdfTarget target)
+    internal static string? Address(PdfTarget target)
     {
         string? said = target switch { PdfWebTarget web => web.Address, PdfFileTarget file => file.Path.Replace('\\','/'), _ => null };
         if (string.IsNullOrWhiteSpace(said) || said.Length > 2048 || !Uri.TryCreate(said,UriKind.RelativeOrAbsolute,out var uri) || uri.IsAbsoluteUri && uri.Scheme is "javascript" or "vbscript" or "data") return null;

@@ -35,8 +35,8 @@ public sealed partial class PdfDocument
     /// <param name="reader">One that has gone through the page.</param>
     /// <param name="tagged">Whether the tags of the document help to find paragraphs.</param>
     /// <param name="insets">Letters and lines that count as one.</param>
-    internal PageReading ReadLines(Interpreter reader,PdfPage page,CancellationToken token,bool tagged = true,IReadOnlyList<PageReading.Inset>? insets = null) =>
-        new(reader.TextSoFar,reader.TextAreas!,reader.Trace!,page,tagged ? Tags : null,token,insets);
+    internal PageReading ReadLines(Interpreter reader,PdfPage page,CancellationToken token,bool tagged = true,IReadOnlyList<PageReading.Inset>? insets = null,bool cells = false) =>
+        new(reader.TextSoFar,reader.TextAreas!,reader.Trace!,page,tagged ? Tags : null,token,insets,cells);
 
     internal PageReading ReadLines(int number,CancellationToken token,bool tagged = true)
     {

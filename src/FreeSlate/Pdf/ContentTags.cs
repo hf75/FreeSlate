@@ -50,6 +50,18 @@ sealed class ContentTags
 
     internal Dict? Parent(Dict element) => Known(element.Get("P"));
 
+    /// <summary>The element with a name of its own that something is a part of, whatever role stands behind the name.</summary>
+    internal object? Within(Dict element,string name)
+    {
+        var at = element;
+        for (int i = 0; i < 64 && Parent(at) is { } parent; i++)
+        {
+            if (file.Name(parent.Get("S")) == name) return at.Get("P") is Reference own ? own : parent;
+            at = parent;
+        }
+        return null;
+    }
+
     static bool Inline(string role) => role is "Span" or "Quote" or "Reference" or "BibEntry" or "Code" or "Link" or "Annot" or "Em" or "Strong" or "Sub" or "Formula" or
         "Ruby" or "RB" or "RT" or "RP" or "Warichu" or "WT" or "WP" or "NonStruct" or "Private";
 
@@ -62,6 +74,26 @@ sealed class ContentTags
         var at = element;
         for (int i = 0; i < 64 && Inline(Role(at)) && Parent(at) is { } parent && !Container(Role(parent)); i++) at = parent;
         return blocks[element] = at;
+    }
+
+    readonly Dictionary<Dict,(Dict? First,Dictionary<Dict,Dict> Next)> orders = new(ReferenceEqualityComparer.Instance);
+
+    // The first element that one holds, and which of them follows which.
+    (Dict? First,Dictionary<Dict,Dict> Next) Order(Dict parent)
+    {
+        if (orders.TryGetValue(parent,out var known)) return known;
+        Dict[] kids = [.. file.Array(parent.Get("K")).Select(Known).OfType<Dict>()];
+        var next = new Dictionary<Dict,Dict>(ReferenceEqualityComparer.Instance);
+        for (int i = 1; i < kids.Length; i++) next.TryAdd(kids[i-1],kids[i]);
+        return orders[parent] = (kids.FirstOrDefault(),next);
+    }
+
+    /// <summary>14.8.4.8.3. The row of a table right behind another one, also if a part of the table ends between them.</summary>
+    internal Dict? Next(Dict row)
+    {
+        if (Parent(row) is not { } parent) return null;
+        if (Order(parent).Next.TryGetValue(row,out var next)) return next;
+        return Role(parent) is "THead" or "TBody" or "TFoot" && Parent(parent) is { } table && Order(table).Next.TryGetValue(parent,out var part) ? Order(part).First : null;
     }
 
     /// <summary>The nearest element with one of some roles that holds this one.</summary>

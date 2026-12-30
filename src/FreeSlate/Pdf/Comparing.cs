@@ -77,11 +77,17 @@ sealed partial class Comparing
         for (int i = 0; i < sheets.Count; i++)
             foreach (var block in sheets[i].Blocks)
             {
-                if (block.Words.Count == 0 || !block.Running && !Edge(block)) continue;
+                if (block.Words.Count == 0 || !block.Running && !Edge(block,.3)) continue;
+                block.Part();
                 string key = Masked(block);
                 if (!groups.TryGetValue(key,out var list)) groups[key] = list = [];
                 list.Add((block,i));
             }
+        // What stands below each other in the middle of a page as well is a column of a table, which goes on up to the edge.
+        ILookup<string,ComparedBlock>?[] inner = new ILookup<string,ComparedBlock>?[sheets.Count];
+        foreach (var (key,list) in groups.Where(g => g.Key.Trim('#',' ').Length != 0 && !g.Value.Exists(b => b.Block.Running)).ToArray())
+            if (list.Exists(b => (inner[b.Page] ??= sheets[b.Page].Blocks.Where(o => o.Words.Count != 0 && !Edge(o)).ToLookup(Masked,StringComparer.Ordinal))[key]
+                .Count(o => Math.Abs(o.Box.X-b.Block.Box.X) < 1 || Math.Abs(o.Box.R-b.Block.Box.R) < 1) > 2)) groups.Remove(key);
         // How many of the pages around have it as well.
         var known = new Dictionary<ComparedBlock,int>(ReferenceEqualityComparer.Instance);
         foreach (var group in groups.Values)
@@ -110,6 +116,21 @@ sealed partial class Comparing
                         if (!block.Running && (counted || !Counted(block))) first = top ? Math.Min(first,block.Box.T) : Math.Max(first,block.Box.Y);
                     }
                 }
+        // One with many lines goes on farther from the edge than others do. A row of a table that is the same on each page has something beside it.
+        foreach (var sheet in sheets)
+            foreach (bool top in new[] { true,false })
+            {
+                var own = sheet.Blocks.Where(b => b.Words.Count != 0 && b.Box.Y < sheet.Height/2 == top).ToArray();
+                if (!Array.Exists(own,b => b.Running)) continue;
+                double end = top ? own.Where(b => b.Running).Max(b => b.Box.T) : own.Where(b => b.Running).Min(b => b.Box.Y);
+                foreach (var block in own.Where(b => !b.Running).OrderBy(b => top ? b.Box.Y : -b.Box.T))
+                {
+                    if (!known.TryGetValue(block,out int same) || same < 3 || Counted(block) || (top ? block.Box.Y-end : end-block.Box.T) > block.Words[0].Format.Size ||
+                        sheet.Blocks.Exists(o => o != block && !o.Running && o.Words.Count != 0 && o.Box.Y < block.Box.T-1 && o.Box.T > block.Box.Y+1)) break;
+                    block.Running = true;
+                    end = top ? Math.Max(end,block.Box.T) : Math.Min(end,block.Box.Y);
+                }
+            }
         foreach (var group in groups.Values)
         {
             var series = group.Select(b => b.Block).Where(b => b.Running).ToArray();
@@ -137,7 +158,7 @@ sealed partial class Comparing
         static bool Counted(ComparedBlock block) => block.Words.TrueForAll(w => Numbered(w,block.Sheet));
     }
 
-    static bool Edge(ComparedBlock block) => block.Box.T < .15*block.Sheet.Height || block.Box.Y > .85*block.Sheet.Height;
+    static bool Edge(ComparedBlock block,double share = .15) => block.Box.T < share*block.Sheet.Height || block.Box.Y > (1-share)*block.Sheet.Height;
 
     // Headers have the same distance from the top, and footers from the bottom.
     static bool Level(ComparedBlock a,ComparedBlock b) => Math.Abs(a.Box.Y-b.Box.Y) < 2.5 || Math.Abs(a.Sheet.Height-a.Box.T-b.Sheet.Height+b.Box.T) < 2.5;

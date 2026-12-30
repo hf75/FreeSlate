@@ -81,14 +81,15 @@ public sealed partial class Worksheet
         style == BorderStyle.None ? default : new BorderEdge(style, color is { Kind: not ColorKind.Automatic } given ? given : new StyleColor(ColorKind.Indexed, 64));
 
     /// <summary>Gives cells lines, without a word to the pivot tables they may belong to.</summary>
-    internal void LineCells(RangeRef range, BorderSides sides, BorderStyle style, StyleColor? color)
+    /// <param name="both">Whether the neighbours keep theirs at the same edges. Where a page ends between them, each has its own.</param>
+    internal void LineCells(RangeRef range, BorderSides sides, BorderStyle style, StyleColor? color, bool both = false)
     {
         var line = Line(style, color);
-        LineCells(range, sides, _ => line);
+        LineCells(range, sides, _ => line, both);
     }
 
-    /// <inheritdoc cref="LineCells(RangeRef, BorderSides, BorderStyle, StyleColor?)"/>
-    void LineCells(RangeRef range, BorderSides sides, Func<BorderEdge, BorderEdge> line)
+    /// <inheritdoc cref="LineCells(RangeRef, BorderSides, BorderStyle, StyleColor?, bool)"/>
+    void LineCells(RangeRef range, BorderSides sides, Func<BorderEdge, BorderEdge> line, bool both = false)
     {
         bool Has(BorderSides side) => (sides & side) != 0;
         // The rows and columns at the edges of the range, and those within. A whole column has no upper edge, a whole row no left one.
@@ -124,13 +125,13 @@ public sealed partial class Worksheet
             }
         }
         // The neighbours' lines at the same edges go.
-        if (Has(BorderSides.Top) && range.Row > 0)
+        if (!both && Has(BorderSides.Top) && range.Row > 0)
             Without(new RangeRef(range.Row - 1, range.Column, range.Row - 1, range.LastColumn), b => b.Bottom, b => b with { Bottom = default });
-        if (Has(BorderSides.Bottom) && range.LastRow < Grid.Rows - 1)
+        if (!both && Has(BorderSides.Bottom) && range.LastRow < Grid.Rows - 1)
             Without(new RangeRef(range.LastRow + 1, range.Column, range.LastRow + 1, range.LastColumn), b => b.Top, b => b with { Top = default });
-        if (Has(BorderSides.Left) && range.Column > 0)
+        if (!both && Has(BorderSides.Left) && range.Column > 0)
             Without(new RangeRef(range.Row, range.Column - 1, range.LastRow, range.Column - 1), b => b.Right, b => b with { Right = default });
-        if (Has(BorderSides.Right) && range.LastColumn < Grid.Columns - 1)
+        if (!both && Has(BorderSides.Right) && range.LastColumn < Grid.Columns - 1)
             Without(new RangeRef(range.Row, range.LastColumn + 1, range.LastRow, range.LastColumn + 1), b => b.Left, b => b with { Left = default });
 
         TableLooks.Formatted(this, range);

@@ -81,18 +81,21 @@ sealed partial class FlowDocument
                 for (int k = i; k < list.Count && list[k].Page-list[i].Page <= 4; k++) pages.Add(list[k].Page);
                 if (pages.Count > 2 || pages.Count == 2 && Sheets.Count <= 4) repeated[list[i].Mark] = key;
             }
-
-        static string Sign(FlowMark mark)
-        {
-            var (x,y,r,t) = mark.Box;
-            return string.Create(CultureInfo.InvariantCulture,$"{Math.Round(x)} {Math.Round(y)} {Math.Round(r)} {Math.Round(t)} {mark.Mark switch
-            {
-                ContentTrace.ImageMark image => RuntimeHelpers.GetHashCode(image.Image).ToString(CultureInfo.InvariantCulture),
-                ContentTrace.PathMark path => $"{path.Fill} {path.Stroke} {path.Fills?.Color:x} {path.Strokes?.Color:x} {path.Figures} {path.Path?.Length/20}",
-                _ => mark.Mark.GetType().Name
-            }}");
-        }
     }
+
+    // What is drawn there.
+    static string Sign(FlowMark mark)
+    {
+        var (x,y,r,t) = mark.Box;
+        return string.Create(CultureInfo.InvariantCulture,$"{Math.Round(x)} {Math.Round(y)} {Math.Round(r)} {Math.Round(t)} {Motif(mark)}");
+    }
+
+    static string Motif(FlowMark mark) => mark.Mark switch
+    {
+        ContentTrace.ImageMark image => RuntimeHelpers.GetHashCode(image.Image).ToString(CultureInfo.InvariantCulture),
+        ContentTrace.PathMark path => $"{path.Fill} {path.Stroke} {path.Fills?.Color:x} {path.Strokes?.Color:x} {path.Figures} {path.Path?.Length/20}",
+        _ => mark.Mark.GetType().Name
+    };
 
     // What repeats itself, for the header or for the footer.
     List<FlowFigure> Ornaments(FlowSheet sheet,bool above,out string key)

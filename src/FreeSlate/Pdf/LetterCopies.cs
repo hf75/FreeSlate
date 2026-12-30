@@ -81,6 +81,14 @@ static class LetterCopies
 
     static bool Alone(Letter letter) => letter.Mark.Letters.Count(l => l.Ink != null) == 1;
 
+    // Whether a clip path cuts a letter off. The end of a text that is too long for its cell can lie below the one in the next cell, without being a copy of it.
+    static bool Cut(Letter letter)
+    {
+        if (letter.Mark.Look is not { Clip:var clip }) return false;
+        double x = letter.X+letter.DirX*letter.Advance/2+.3*letter.Size*letter.DirY, y = letter.Y+letter.DirY*letter.Advance/2-.3*letter.Size*letter.DirX;
+        return x < clip.X || x > clip.R || y < clip.Y || y > clip.T;
+    }
+
     static bool Alike(Letter a,Letter b) => a.Mark != b.Mark && a.Blank == b.Blank && Math.Abs(a.Size-b.Size) <= .02*b.Size && a.DirX*b.DirX+a.DirY*b.DirY > .9998 &&
-        (a.Style.Font == b.Style.Font || a.Style.Font != null && a.Style.Font.Name == b.Style.Font?.Name) && a.Mark.Look?.Blank == b.Mark.Look?.Blank && a.Mark.Hidden == b.Mark.Hidden;
+        (a.Style.Font == b.Style.Font || a.Style.Font != null && a.Style.Font.Name == b.Style.Font?.Name) && a.Mark.Look?.Blank == b.Mark.Look?.Blank && a.Mark.Hidden == b.Mark.Hidden && Cut(a) == Cut(b);
 }

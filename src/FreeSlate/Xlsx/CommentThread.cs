@@ -112,7 +112,11 @@ public sealed partial class Worksheet
     }
 
     /// <summary>The thread of comments at a cell; null for a cell without one.</summary>
-    public CommentThread? Comment(int row, int column) => Comments.FirstOrDefault(t => t.Cell == new CellRef(row, column));
+    public CommentThread? Comment(int row, int column)
+    {
+        Load();
+        return CommentThreads.All(this).Find(t => t.Cell == new CellRef(row, column)).Id is { } id ? new CommentThread(this, id) : null;
+    }
 
     public CommentThread? Comment(string cell) => CellRef.Parse(cell) is var place ? Comment(place.Row, place.Column) : null;
 

@@ -15,7 +15,7 @@ sealed partial class WordWriter
 {
     static readonly XNamespace A = Ns.A, Wp = Drawings.Wp, Pic = Drawings.Pic, Wps = Drawings.Wps, Wpg = Drawings.Wpg;
 
-    readonly Dictionary<(Dict,uint),(byte[] Data,(double X,double Y,double R,double T) Part)> pictures = [];
+    readonly FlowSketch sketches;
     int drawings;
 
     /// <summary>Whether what is written belongs to a box or to a note. Word refuses shapes there, and a box in another one lets it crash. Pictures may stand there.</summary>
@@ -47,11 +47,11 @@ sealed partial class WordWriter
     XElement Formula(PageReading.Inset inset,FlowLook look,FlowLook style)
     {
         var (x,y,r,t) = inset.Box;
-        List<FlowMark> marks = [.. Drawn(inset.Letters),.. inset.Marks.Where(m => m.Path != null).Select(m => new FlowMark(null!,m,new PdfDrawingItem(default),inset.Box,new HashSet<Dict>()))];
+        List<FlowMark> marks = [.. sketches.Drawn(inset.Letters),.. inset.Marks.Where(m => m.Path != null).Select(m => new FlowMark(null!,m,new PdfDrawingItem(default),inset.Box,new HashSet<Dict>()))];
         var paths = new List<(FlowMark Own,List<PathData.Piece> Pieces)>();
         if (!boxed)
             foreach (var mark in marks)
-                if (Pieces((ContentTrace.PathMark)mark.Mark) is { Count:>1 } pieces) paths.Add((mark,pieces));
+                if (FlowSketch.Pieces((ContentTrace.PathMark)mark.Mark) is { Count:>1 } pieces) paths.Add((mark,pieces));
         var shapes = new List<XElement>();
         for (int i = 0,next; i < paths.Count; i = next)
         {
@@ -76,19 +76,6 @@ sealed partial class WordWriter
             else letters.Add(said);
         }
         return new(W+"r",letters,group == null ? new XElement(W+"t",inset.Text) : boxed ? drawing : new XElement(Mc+"AlternateContent",new XElement(Mc+"Choice",Own("Requires","wpg"),drawing)));
-    }
-
-    // The outlines of letters.
-    IEnumerable<FlowMark> Drawn(IEnumerable<PageReading.Letter> letters)
-    {
-        var item = new PdfDrawingItem(default);
-        foreach (var letter in letters)
-        {
-            token.ThrowIfCancellationRequested();
-            if (letter.Blank || letter.Traced.Shape is not { } outline) continue;
-            var mark = new ContentTrace.PathMark(0,outline.Place,true,false,false,null,default) { Path = outline.Path, Fills = (letter.Mark.Mode & 3) == 1 ? letter.Mark.Strokes : letter.Mark.Fills };
-            if (Pieces(mark) is { Count:>1 } pieces) yield return new(null!,mark,item,Box(pieces),new HashSet<Dict>());
-        }
     }
 
     static XElement Graphic(string uri,XElement? content) => new(A+"graphic",new XElement(A+"graphicData",Own("uri",uri),content));
@@ -169,7 +156,7 @@ sealed partial class WordWriter
         var (x,y,r,t) = box;
         List<XElement> parts;
         if (!boxed || figure is { Texts.Count:0, Body:null, Marks: [{ Mark:ContentTrace.ImageMark }] }) parts = [.. Parts(figure)];
-        else if (Sketch([.. figure.Marks,.. Texts(figure).SelectMany(t => t.Source.Lines).SelectMany(l => Drawn(l.Letters))],box,x,y) is { } sketch) parts = [sketch];
+        else if (Sketch([.. figure.Marks,.. Texts(figure).SelectMany(t => t.Source.Lines).SelectMany(l => sketches.Drawn(l.Letters))],box,x,y) is { } sketch) parts = [sketch];
         else return null;
         XElement graphic;
         string? needs = null;
@@ -217,9 +204,9 @@ sealed partial class WordWriter
             }
             if (mark.Mark is ContentTrace.PathMark path)
             {
-                if (path.Path == null || Pieces(path) is not { Count:>1 } pieces) continue;
+                if (path.Path == null || FlowSketch.Pieces(path) is not { Count:>1 } pieces) continue;
                 // Many programs draw the ground of a shape first and its border on its own.
-                if (path is { Fill:true, Stroke:false } && i+1 < figure.Marks.Count && figure.Marks[i+1].Mark is ContentTrace.PathMark { Fill:false, Stroke:true, Path:not null } border && Same(pieces,Pieces(border)))
+                if (path is { Fill:true, Stroke:false } && i+1 < figure.Marks.Count && figure.Marks[i+1].Mark is ContentTrace.PathMark { Fill:false, Stroke:true, Path:not null } border && Same(pieces,FlowSketch.Pieces(border)))
                 {
                     if (open.Count != 0 && Shape(open,x,y) is { } above) yield return above;
                     open = [];
@@ -289,46 +276,12 @@ sealed partial class WordWriter
     XElement? Sketch(List<FlowMark> marks,(double X,double Y,double R,double T) box,double x,double y)
     {
         double wide = box.R-box.X, high = box.T-box.Y;
-        if (!(wide*high > .01)) return null;
-        var items = new List<SceneItem>();
-        foreach (var own in marks)
-        {
-            token.ThrowIfCancellationRequested();
-            if (own.Mark is ContentTrace.ImageMark image)
-            {
-                // From the unit square, whose upper side is the picture's.
-                var (bytes,share) = Bytes(own,image);
-                if (bytes.Length == 0) continue;
-                var place = new Matrix(share.R-share.X,0,0,share.Y-share.T,share.X,1-share.Y);
-                items.Add(new TransformItem(Pixels(image.Ctm.Then(place)),[new ImageItem(Pictures.Keep(this,OfficeParts.Kind(bytes).Type,bytes),0,0,96/72d,96/72d)]));
-                continue;
-            }
-            if (own.Mark is not ContentTrace.PathMark mark || mark.Path == null || own.Box.R <= own.Box.X && own.Box.T <= own.Box.Y) continue;
-            RgbColor? fill = !mark.Fill || mark.FillAlpha <= 0 || mark is { Fills.Pattern: { Stream:not null } pattern } && !own.Tiles.Contains(pattern) ? null : Shown(mark.Fills,0xd9d9d9,mark.FillAlpha);
-            RgbColor? stroke = !mark.Stroke || mark.StrokeAlpha <= 0 ? null : Shown(mark.Strokes,0x808080,mark.StrokeAlpha);
-            if (fill == null && stroke == null) continue;
-            SceneItem item = new TransformItem(Pixels(mark.Ctm),[new PathsItem([new(mark.Path,fill,stroke,mark.Width) { EvenOdd = mark.EvenOdd, Round = mark is { Cap:1, Join:1 }, Dashes = mark.Dash.Any(d => d > 0) && mark.Dash.Length%2 == 0 ? mark.Dash : [] }])]);
-            var whole = ContentTrace.Nothing;
-            foreach (var (px,py) in ContentTrace.Covered(mark)) whole = ContentTrace.Around(whole,px,py);
-            if ((own.Box.X > whole.X+.3 || own.Box.Y > whole.Y+.3 || own.Box.R < whole.R-.3 || own.Box.T < whole.T-.3))
-                item = new ClipItem(own.Box.X,own.Box.Y,own.Box.R-own.Box.X,own.Box.T-own.Box.Y,[item]);
-            items.Add(item);
-        }
-        if (items.Count == 0 || parts.Picture(part,MetafileWriter.Write([new TransformItem(Pixels(Matrix.Translate(-box.X,-box.Y)),items)],wide,high,word:true)) is not { } id) return null;
+        if (sketches.Draw(marks,box) is not { } drawn || parts.Picture(part,drawn) is not { } id) return null;
         int number = ++drawings;
         return new(Pic+"pic",new XElement(Pic+"nvPicPr",new XElement(Pic+"cNvPr",Own("id",number),Own("name",$"Picture {number}")),new XElement(Pic+"cNvPicPr")),
             new XElement(Pic+"blipFill",new XElement(A+"blip",new XAttribute(R+"embed",id)),new XElement(A+"stretch",new XElement(A+"fillRect"))),
             new XElement(Pic+"spPr",new XElement(A+"xfrm",new XElement(A+"off",Own("x",Emu(box.X-x)),Own("y",Emu(box.Y-y))),new XElement(A+"ext",Own("cx",Emu(wide)),Own("cy",Emu(high)))),
                 new XElement(A+"prstGeom",Own("prst","rect"),new XElement(A+"avLst"))));
-
-        // The ways of a transformation count in pixels, everything else in points.
-        static Matrix Pixels(Matrix m) => m with { E = m.E*96/72, F = m.F*96/72 };
-
-        static RgbColor? Shown(ContentTrace.Paint? paint,uint otherwise,double alpha)
-        {
-            uint color = FlowSheet.Plain(paint is { Pattern:not null } ? otherwise : paint?.Color ?? 0);
-            return new((color >> 16 & 255)/255d,(color >> 8 & 255)/255d,(color & 255)/255d,Math.Min(alpha,1));
-        }
     }
 
     static bool Alike(ContentTrace.PathMark a,ContentTrace.PathMark b) => a.Fill == b.Fill && a.Stroke == b.Stroke && (!a.Fill || a.Fills?.Pattern == null && b.Fills?.Pattern == null && a.Fills?.Color == b.Fills?.Color && a.FillAlpha == b.FillAlpha) &&
@@ -340,24 +293,15 @@ sealed partial class WordWriter
     static List<PathData.Piece>? Outline(FlowMark mark)
     {
         for (var cut = mark.Mark.Cut; cut != null; cut = cut.Outer)
-            if (!cut.Exact && cut.Shape is { Path:not null } shape) return Pieces(shape) is { Count:>2 and <4000 } pieces ? pieces : null;
+            if (!cut.Exact && cut.Shape is { Path:not null } shape) return FlowSketch.Pieces(shape) is { Count:>2 and <4000 } pieces ? pieces : null;
         return null;
-    }
-
-    static List<PathData.Piece>? Pieces(ContentTrace.PathMark mark)
-    {
-        try
-        {
-            return PathData.Read(mark.Path!,mark.Ctm);
-        }
-        catch (FormatException) { return null; }
     }
 
     // 20.1.9.8. A shape of one or more paths.
     XElement? Shape(List<(FlowMark Own,List<PathData.Piece> Pieces)> paths,double x,double y,ContentTrace.PathMark? border = null)
     {
         var box = ContentTrace.Nothing;
-        foreach (var (_,pieces) in paths) box = ContentTrace.Union(box,Box(pieces));
+        foreach (var (_,pieces) in paths) box = ContentTrace.Union(box,FlowSketch.Box(pieces));
         if (box.R < box.X || !double.IsFinite(box.X+box.Y+box.R+box.T) || Math.Max(Math.Abs(box.X)+Math.Abs(box.R),Math.Abs(box.Y)+Math.Abs(box.T)) > 40_000) return null;
         double wide = box.R-box.X, high = box.T-box.Y;
         XElement form;
@@ -377,18 +321,6 @@ sealed partial class WordWriter
             Filled(paths[0].Own,box),mark == null ? new XElement(A+"ln",new XElement(A+"noFill")) : Lined(border ?? mark)),new XElement(Wps+"bodyPr"));
 
         static XElement Preset(string name) => new(A+"prstGeom",Own("prst",name),new XElement(A+"avLst"));
-    }
-
-    static (double X,double Y,double R,double T) Box(List<PathData.Piece> pieces)
-    {
-        var box = ContentTrace.Nothing;
-        foreach (var piece in pieces)
-        {
-            if (piece.Kind == 'Z') continue;
-            box = ContentTrace.Around(box,piece.First.X,piece.First.Y);
-            if (piece.Kind == 'C') box = ContentTrace.Around(ContentTrace.Around(box,piece.Second.X,piece.Second.Y),piece.End.X,piece.End.Y);
-        }
-        return box;
     }
 
     static XElement Form(IEnumerable<List<PathData.Piece>> paths,(double X,double Y,double R,double T) box)
@@ -474,26 +406,10 @@ sealed partial class WordWriter
         return said;
     }
 
-    // The file of a picture, and which part of it is left if its edges are not seen.
-    (byte[] Data,(double X,double Y,double R,double T) Part) Bytes(FlowMark own,ContentTrace.ImageMark image)
-    {
-        uint tint = image.Fills is { Pattern:null } paint ? paint.Color : 0xff000000;
-        if (!pictures.TryGetValue((image.Image,tint),out var known))
-        {
-            try
-            {
-                known = flow.Document.Exported(own,tint,token);
-            }
-            catch (Exception e) when (e is InvalidDataException or NotSupportedException) { known = ([],default); }
-            pictures[(image.Image,tint)] = known;
-        }
-        return known;
-    }
-
     // 20.2.
     XElement? Picture(FlowMark own,ContentTrace.ImageMark image,double x,double y)
     {
-        var (bytes,share) = Bytes(own,image);
+        var (bytes,share) = sketches.Bytes(own,image);
         if (bytes.Length == 0 || parts.Picture(part,bytes) is not { } id) return null;
         // From the unit square, whose upper side is the picture's, to the page.
         var m = image.Ctm.Then(new Matrix(share.R-share.X,0,0,share.T-share.Y,share.X,1-share.T));

@@ -37,16 +37,43 @@ public sealed partial class Worksheet
     public void SetHyperlink(RangeRef range, string address, string? text = null, string? place = null, string? tip = null)
     {
         ArgumentNullException.ThrowIfNull(address);
+        var (target, location, shown) = Written(address, place);
+        Link(range, target, location, text, shown, tip);
+    }
+
+    /// <summary>An address and a place as files have them, and what a link shows without a text of its own: where it leads, a place behind a dash (measured).</summary>
+    static (string? Target, string? Place, string Shown) Written(string address, string? place)
+    {
         var target = address.Trim();
         if (place == null && target.IndexOf('#') is >= 0 and var at)
             (target, place) = (target[..at], target[(at + 1)..]);
         target = Whole(target);
-        // Without a text of its own a link shows where it leads, a place behind a dash (measured).
         var shown = string.IsNullOrEmpty(place) ? target : target.Length == 0 ? place : target + " - " + place;
         // A file by its path is written as an address.
         if (target.Length > 2 && (target[1] == ':' && target[2] is '\\' or '/' || target.StartsWith(@"\\", StringComparison.Ordinal)))
             target = "file:///" + target;
-        Link(range, target.Length == 0 ? null : target.Replace(" ", "%20", StringComparison.Ordinal), string.IsNullOrEmpty(place) ? null : place, text, shown, tip);
+        return (target.Length == 0 ? null : target.Replace(" ", "%20", StringComparison.Ordinal), string.IsNullOrEmpty(place) ? null : place, shown);
+    }
+
+    /// <summary>Makes cells that hold something and have no link yet lead somewhere, all of them in one go. They keep the look they have.</summary>
+    internal void AddHyperlinks(IReadOnlyCollection<(RangeRef Range, ObjectLink Goal)> links)
+    {
+        if (links.Count == 0 || Part == null)
+            return;
+        var written = links.Select(l => (l.Range, Goal: l.Goal.Address is { } address ? Written(address, l.Goal.Location) : (null, l.Goal.Location, l.Goal.Location ?? ""))).ToList();
+        var ids = new Queue<string>(RangeEditor.AddRelationships(Workbook.Package, Part, RangeEditor.HyperlinkType, written.Where(l => l.Goal.Item1 != null).Select(l => l.Goal.Item1!), true));
+        var (section, element) = RangeEditor.Section(this, "hyperlinks");
+        foreach (var (range, (target, place, shown)) in written)
+        {
+            var link = new XElement(element.Name.Namespace + "hyperlink", new XAttribute("ref", range.ToMarkup()));
+            if (target != null)
+                link.SetAttributeValue(XName.Get("id", RangeEditor.RelationshipsNamespace), ids.Dequeue());
+            link.SetAttributeValue("location", place);
+            link.SetAttributeValue("display", shown);
+            element.Add(link);
+        }
+        RangeEditor.Write(this, section, element, "hyperlink");
+        Touch();
     }
 
     public void SetHyperlink(string range, string address, string? text = null, string? place = null, string? tip = null) => SetHyperlink(RangeRef.Parse(range), address, text, place, tip);
