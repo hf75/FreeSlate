@@ -31,6 +31,12 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
     /// <summary>How much larger the letters are than what is said for a whole chart, whose title takes over a size a fifth larger.</summary>
     public double Scale { get; init; } = 1;
 
+    /// <summary>Whether it is a text in a diagram, whose layout sees to the size of its letters, its lines and its turn: these cannot be given to it otherwise (measured: vbaexcel3/40-smartart).</summary>
+    public bool Arranged { get; init; }
+
+    /// <summary>The properties of the text as a whole as it is drawn; what is said of them itself goes before them. Null where nothing draws it otherwise.</summary>
+    public Func<XElement?>? Drawn { get; init; }
+
     /// <summary>Writes out a text a chart makes up of itself, before some of its letters are changed.</summary>
     public Action? WriteOut { get; init; }
 
@@ -46,7 +52,19 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
     public XElement? Letters => letters?.Invoke();
 
     /// <summary>The properties of the text as a whole: where it stands, its margins, its way.</summary>
-    public XElement? Frame => Body?.Element(A + "bodyPr");
+    public XElement? Frame
+    {
+        get
+        {
+            var own = Body?.Element(A + "bodyPr");
+            if (Drawn?.Invoke() is not { } drawn)
+                return own;
+            var told = new XElement(A + "bodyPr", drawn.Attributes(), own?.Elements());
+            foreach (var said in own?.Attributes() ?? [])
+                told.SetAttributeValue(said.Name, said.Value);
+            return told;
+        }
+    }
 
     /// <summary>Changes the properties of the text as a whole.</summary>
     public void AlterFrame(Action<XElement> alter) => change(() =>

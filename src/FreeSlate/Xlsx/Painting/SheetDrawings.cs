@@ -608,6 +608,14 @@ sealed partial class SheetDrawings
         return (presentation!, made);
     }
 
+    /// <summary>What lays out the texts of a diagram's shapes in a width, in points.</summary>
+    public Func<XElement, double, Text.LaidOutText> Measure()
+    {
+        Renderer(new SvgPaint());
+        var text = new TextRenderer(context!, presentation!.Fonts);
+        return (body, width) => text.LayoutCell(body, [], width);
+    }
+
     /// <summary>An object of a drawing as the slide's shape it is drawn as.</summary>
     public static XElement AsSlide(XElement shape) => Presentation(new XElement(shape));
 

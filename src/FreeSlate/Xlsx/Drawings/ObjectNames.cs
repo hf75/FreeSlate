@@ -9,6 +9,9 @@ static class ObjectNames
 
     public static string Chart(Culture culture) => German(culture) ? "Diagramm" : "Chart";
 
+    /// <summary>What a SmartArt diagram is called.</summary>
+    public static string Diagram(Culture culture) => German(culture) ? "Diagramm" : "Diagram";
+
     public static string TextBox(Culture culture) => German(culture) ? "Textfeld" : "TextBox";
 
     public static string Connector(Culture culture) => German(culture) ? "Gerade Verbindung mit Pfeil" : "Straight Arrow Connector";

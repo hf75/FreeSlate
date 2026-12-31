@@ -14,7 +14,7 @@ sealed class FillObject(VbaObject owner, LookPlaces places) : LookPart(owner, pl
         t.Property("Visible As MsoTriState", o => o.Tri(p => o.Places.FillOf(p) != null || Fill(p).Visible), (o, value) =>
         {
             var on = Flag(value);
-            o.Each(p => Fill(p).Visible = on);
+            o.Each(p => Fill(p).Visible = on || p.StaysSeen && Fill(p).Visible);
         });
         t.Get("Type As MsoFillType", o => o.Choice(p => o.Places.FillOf(p) != null ? MixedChoice : (int)Fill(p).Kind));
         t.Property("ForeColor As ColorFormat", o => o.Fore, (o, value) => o.Fore.Take(value));

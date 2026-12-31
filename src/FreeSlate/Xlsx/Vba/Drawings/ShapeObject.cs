@@ -18,7 +18,7 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Home)
         t.Get("DrawingObject As Object", o => OldObject.Of(o.Drawing));
         t.Hide("DrawingObject");
         t.Get("HasSmartArt As MsoTriState", o => o.Drawing.IsSmartArt ? -1 : 0);
-        t.Get("SmartArt As SmartArt", o => throw (o.Drawing.IsSmartArt ? ExcelErrors.NotDone("SmartArt is kept and shown, but not changed") : DrawingErrors.Bad()));
+        t.Get("SmartArt As SmartArt", o => o.Drawing.SmartArt != null ? new SmartArtObject(o.Drawing) : throw DrawingErrors.Bad());
         t.Refused("Script", "belongs to web pages of old, which are not written here");
         // The Excel that was asked, whose windows nobody sees, refused pictures too (questions/vba/vbaexcel3/16-rest); this follows the documentation.
         t.Method("PlacePictureInCell", async (o, _) =>
@@ -66,7 +66,8 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Home)
         DrawingKind.Embedded => drawing.Embedded?.IsLinked == true ? 10 : 7,
         DrawingKind.Ink => 22,
         DrawingKind.Model3D => drawing.IsLinked ? 31 : 30,
-        _ => drawing.IsSmartArt ? 24 : drawing.IsSlicer ? 25 : 1,
+        DrawingKind.SmartArt => 24,
+        _ => drawing.IsSlicer ? 25 : 1,
     };
 
     /// <summary>Its preset outline, as MsoAutoShapeType numbers them.</summary>
@@ -125,7 +126,7 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Home)
     }
 
     /// <summary>Where the looks of an object are said.</summary>
-    public static FormatPlace PlaceOf(SheetDrawing drawing) => drawing.Kind == DrawingKind.Chart && AreaOf(drawing) is { } area ? area : drawing.Formats;
+    public static FormatPlace PlaceOf(SheetDrawing drawing) => drawing.Kind == DrawingKind.Chart && AreaOf(drawing) is { } area ? area : drawing.SmartArt is { } diagram ? new DiagramGround(diagram) : drawing.Formats;
 
     static FormatPlace? AreaOf(SheetDrawing drawing)
     {
@@ -207,11 +208,14 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Home)
     public static void Raise(SheetDrawing drawing, double height) =>
         Put(drawing, drawing.Left, drawing.Top, drawing.KeepsRatio && drawing.Height > 0 ? drawing.Width * height / drawing.Height : drawing.Width, height);
 
+    /// <summary>An object that can be turned and turned over: a diagram cannot (measured).</summary>
+    public static SheetDrawing Turnable(SheetDrawing drawing) => drawing.Kind != DrawingKind.SmartArt ? drawing : throw DrawingErrors.Bad();
+
     public static void Turn(SheetDrawing drawing, double degrees)
     {
         if (!double.IsFinite(degrees) || Math.Abs(degrees) > 1e6)
             throw DrawingErrors.Bad();
-        drawing.Rotation = (degrees % 360 + 360) % 360;
+        Turnable(drawing).Rotation = (degrees % 360 + 360) % 360;
         ConnectorObject.Follow(drawing);
     }
 

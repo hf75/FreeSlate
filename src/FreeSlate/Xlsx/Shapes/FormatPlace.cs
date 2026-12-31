@@ -114,6 +114,9 @@ class FormatPlace(Workbook book, Func<XElement?> properties, Func<XElement> made
     /// <summary>Whether a line that is not seen says of itself how wide it would be, and is seen when it gets a color, as those of the pieces of charts (measured).</summary>
     public virtual bool IsOfChart => false;
 
+    /// <summary>Whether a fill and a line stay where they are switched off, as those of the shapes in a diagram do (measured: vbaexcel3/40-smartart).</summary>
+    public virtual bool StaysSeen => false;
+
     /// <summary>Whether it is the box of a note, whose fill keeps two colors whatever it shows, and knows by numbers which way its gradient goes (measured).</summary>
     public virtual bool IsNote => false;
 
@@ -141,7 +144,7 @@ class FormatPlace(Workbook book, Func<XElement?> properties, Func<XElement> made
 }
 
 /// <summary>The properties of a shape, a picture or a line on a sheet, with the style beside them.</summary>
-sealed class ShapePlace(Workbook book, string? part, Func<XElement> shape, Action<Action> change)
+class ShapePlace(Workbook book, string? part, Func<XElement> shape, Action<Action> change)
     : FormatPlace(book, () => Child(shape(), "spPr"), () => Child(shape(), "spPr") ?? throw new InvalidOperationException("This object has no look of its own."), change, Dml.ShapeOrder)
 {
     static XElement? Child(XElement shape, string name) => shape.Elements().FirstOrDefault(e => e.Name.LocalName == name || name == "spPr" && e.Name.LocalName == "grpSpPr");

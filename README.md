@@ -80,7 +80,7 @@ The arrows in the workbook differ on purpose: FreeSlate draws icons of its own i
 | Fidelity, workbooks | 1,974 of 1,981 workbooks from LibreOffice, Apache POI, ClosedXML, PhpSpreadsheet and others give Excel's results in every cell, the last digits aside; printed pages score **97.8 %** over 1,261 pages in 188 workbooks, all broken into pages as by Excel; on the screen **90.5 %** of the small tiles 59 workbooks were cut into lie on the pixels Excel puts them on |
 | Fidelity, OpenDocument files | held against LibreOffice's print of files of LibreOffice, Apache Tika, pandoc, the ODF Toolkit and others: 4,265 of 4,309 files have as many pages; **89 %** of the words of 1,984 texts, presentations and drawings that print with the same fonts in both, and **94 %** of those of 1,262 spreadsheets, stand within two points of their place there |
 | Fidelity, formulas | Excel's answers were given alike, the last digits aside, to 116,650 of 116,896 questions about functions, operators and conversions, and to 102,515 of the 102,516 cases of the public [spreadsheet benchmark](https://github.com/GRID-is/spreadsheet-benchmark) (commit 7b6278e, run by ourselves; 102,281 at the first run, before the differences were looked into) |
-| Fidelity, macros and models | Excel's answers were given alike to 80,146 of 81,423 questions about VBA, its dialogs, Excel's objects and its macros of old, to 13,476 of 13,645 about the query language M and to 13,496 of 13,544 about DAX |
+| Fidelity, macros and models | Excel's answers were given alike to 81,553 of 82,821 questions about VBA, its dialogs, Excel's objects and its macros of old, to 13,476 of 13,645 about the query language M and to 13,496 of 13,544 about DAX |
 | PDF | Reading, drawing, checking and signing; [editing](docs/pdf-editing.md) of pages, text, pictures, comments, links and forms, blacking out, text recognition, comparison; [conversion to Word and Excel](docs/pdf-conversion.md). See [measurements and limitations](docs/pdf.md) and the [feature catalog](catalog/features/pdf.json) |
 
 The score of a slide or page is the share of its content pixels that match the Office rendering within a small
@@ -146,12 +146,12 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
 - **Calculation**: Excel's functions with dynamic arrays, `LET` and `LAMBDA`, tables, names, data tables, circular
   references and functions of a program's own; a change calculates only what depends on it.
 - **Sheets**: number formats in the user's language (36 languages), cell and table styles, conditional formats,
-  sparklines, charts, pictures and shapes, pivot tables with slicers and timelines, controls, notes and comments, pictures,
+  sparklines, charts, SmartArt, pictures and shapes, pivot tables with slicers and timelines, controls, notes and comments, pictures,
   check boxes and data types in cells, drawn for a program's window, in Excel's three views, and as Excel prints them,
   with its page breaks, headers and footers.
 - **Changes**: calls for what a spreadsheet program offers its users, from typing, filling, sorting and filtering to
-  tables, pivot tables, charts (with the styles and color schemes of Excel's galleries, and shapes drawn in them), goal
-  seek and scenarios, each step with undo and redo; workbooks several people changed are merged with their history.
+  tables, pivot tables, charts (with the styles and color schemes of Excel's galleries, and shapes drawn in them), SmartArt
+  diagrams, goal seek and scenarios, each step with undo and redo; workbooks several people changed are merged with their history.
 - **Macros**: VBA runs in an interpreter of its own, with Excel's objects, events and dialogs, breakpoints and single
   steps. A macro reaches nothing outside the workbook that the program around it does not allow.
 - **Queries and models**: Power Query's language M, connections and "Refresh All"; data models with measures in DAX,

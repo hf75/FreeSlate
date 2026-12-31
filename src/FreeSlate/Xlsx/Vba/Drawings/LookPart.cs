@@ -48,6 +48,20 @@ abstract class LookPart(VbaObject owner, LookPlaces places) : BookPart(places.Bo
 
     public static readonly VbaValue MixedNumber = (float)int.MinValue;
 
+    /// <summary>What several things have alike, or the value that says they differ.</summary>
+    public static VbaValue Common<TPlace>(IEnumerable<TPlace> all, Func<TPlace, VbaValue> read, VbaValue mixed)
+    {
+        VbaValue? told = null;
+        foreach (var one in all)
+        {
+            var next = read(one);
+            if (told is { } before && (before.Kind != next.Kind || (before.IsText ? before.ToText() != next.ToText() : before.ToDouble() != next.ToDouble())))
+                return mixed;
+            told = next;
+        }
+        return told ?? mixed;
+    }
+
     protected VbaObject Owner => owner;
 
     public LookPlaces Places => places;

@@ -55,9 +55,29 @@ Console.WriteLine($"{data.Tables.Count()} table, row 2 hidden: {data.IsRowHidden
 Console.WriteLine(macros.Run("Tax", 200).ToText());     // 38
 ```
 
-Macros see Excel's objects: ranges, formats, tables, filters, shapes, charts, pivot tables, queries, windows and the page
-setup. A member that is not there raises error 445 and names itself. A run is one step of the workbook's history, once that
+Macros see Excel's objects: ranges, formats, tables, filters, shapes, charts, diagrams, pivot tables, queries, windows and
+the page setup. A member that is not there raises error 445 and names itself. A run is one step of the workbook's history, once that
 has begun (`book.History.Begin()`).
+
+SmartArt diagrams are changed as in Excel, point by point. `SmartArtLayouts`, `SmartArtColors` and `SmartArtQuickStyles` have
+Excel's order and ids, so that a macro gets the layout it asks for by either; what draws it, and what `Name` tells, is
+our own.
+
+```csharp
+macros.Add(VbaModuleKind.Standard, "Diagrams", """
+    Function Steps() As String
+        With ActiveSheet.Shapes.AddSmartArt(Application.SmartArtLayouts(39), 320, 10, 300, 120).SmartArt
+            .AllNodes(1).TextFrame2.TextRange.Text = "Order"
+            .AllNodes(2).TextFrame2.TextRange.Text = "by mail"
+            .AllNodes(2).Demote
+            .AllNodes(1).AddNode(msoSmartArtNodeAfter).TextFrame2.TextRange.Text = "Pack"
+            .Color = Application.SmartArtColors(4)
+            Steps = .AllNodes.Count & " points, " & .Nodes.Count & " of them steps, the second: " & .Nodes(2).TextFrame2.TextRange.Text
+        End With
+    End Function
+    """);
+Console.WriteLine(macros.Run("Steps").ToText());        // 4 points, 3 of them steps, the second: Pack
+```
 
 Macro sheets of Excel 4 run as well: a name tells where a macro begins, `RETURN` ends it. Their commands work on cells, charts
 (`GALLERY.LINE`), pivot tables (`PIVOT.ADD.FIELDS`), drawn objects (`CREATE.OBJECT`), menus and toolbars (`ADD.BAR`), and dialogs
@@ -385,13 +405,13 @@ Console.WriteLine($"{shares.Text(1, 0)}: {shares.Text(1, 1)}, {shares.Text(1, 2)
 
 ## How it is checked
 
-Excel was asked 98,000 questions about the macro language, the dialogs, its objects, M and DAX; they and the answers lie in
+Excel was asked 110,000 questions about the macro language, the dialogs, its objects, M and DAX; they and the answers lie in
 [tests/corpus/xlsx/questions](../tests/corpus/xlsx/questions/README.md).
 
 ## What is missing
 
-- Macros: `Shapes.AddSmartArt`, `PivotTable.Format` with the reports of Excel 2003, permissions and
-  research, new documents of other programs. XML of one's own is not checked against schemas.
+- Macros: `PivotTable.Format` with the reports of Excel 2003, permissions and research, new documents of other programs. XML
+  of one's own is not checked against schemas. An object that was cut stays on its sheet until it is pasted or the macro ends.
 - Charts in macros: where titles, legends and plots stand is reckoned and can lie a point or two beside Excel's.
 - Macro sheets: `CALL`, `REGISTER`, DDE, files opened by `FOPEN`, mail, printing and the editions of the Macintosh are always
   refused. Menus, toolbars and dialogs described in cells follow the documentation; they were not compared with Excel.

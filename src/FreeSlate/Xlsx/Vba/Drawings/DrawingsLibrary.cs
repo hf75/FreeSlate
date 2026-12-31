@@ -13,10 +13,6 @@ static partial class ExcelLibrary
         l.Add(LinkFormatObject.Described);
         l.Add(ShapesObject.Described);
         l.Add(ShapeObject.Described);
-        l.Add(NoteShapeObject.Described);
-        l.Add(NoteShapeObject.Ranged);
-        l.Add(NoteAdjustmentsObject.Described);
-        l.Add(NoteTextBoxObject.Described);
         l.Add(ShapeRangeObject.Described);
         l.Add(GroupShapesObject.Described);
         l.Add(FreeformBuilderObject.Described);
@@ -34,8 +30,21 @@ static partial class ExcelLibrary
         l.Add(ShadowObject.Described);
         l.Add(DepthObject.Described);
         l.Add(TextFrameObject.Described);
-        l.Add(NoteFrameObject.Described);
         l.Add(TextFrame2Object.Described);
+        // What the boxes of notes and the shapes of diagrams have under the names of the others, behind those: both libraries have the same ones first.
+        l.Add(NoteShapeObject.Described);
+        l.Add(NoteShapeObject.Ranged);
+        l.Add(NoteAdjustmentsObject.Described);
+        l.Add(NoteTextBoxObject.Described);
+        l.Add(NoteFrameObject.Described);
+        l.Add(DiagramShapeObject.Described);
+        l.Add(DiagramShapeObject.Item);
+        l.Add(DiagramShapeObject.Ranged);
+        l.Add(DiagramItemsObject.Described);
+        l.Add(DiagramOutlineObject.Adjusted);
+        l.Add(DiagramOutlineObject.Nodes);
+        l.Add(TextFrameObject.OfPoint);
+        l.Add(TextFrameObject.OfDiagram);
         foreach (var type in OldObject.Described.Values.Concat(OldObjects.Described.Values))
             l.Add(type);
     }
@@ -79,6 +88,21 @@ static partial class OfficeLibrary
         l.Add(ThemeFontsObject.Described);
         l.Add(ThemeFontObject.Described);
         l.Add(ThemeEffectsObject.Described);
+        l.Add(SmartArtObject.Described);
+        l.Add(SmartArtNodesObject.Described);
+        l.Add(SmartArtNodeObject.Described);
+        foreach (var type in SmartArtDefinitionObject.Described.Concat(SmartArtDefinitionsObject.Described))
+            l.Add(type);
+    }
+}
+
+sealed partial class ApplicationObject
+{
+    static partial void AddDrawings(VbaTypeBuilder<ApplicationObject> t)
+    {
+        t.Get("SmartArtLayouts As SmartArtLayouts", o => new SmartArtDefinitionsObject(o.Excel, SmartArtKind.Layout));
+        t.Get("SmartArtQuickStyles As SmartArtQuickStyles", o => new SmartArtDefinitionsObject(o.Excel, SmartArtKind.QuickStyle));
+        t.Get("SmartArtColors As SmartArtColors", o => new SmartArtDefinitionsObject(o.Excel, SmartArtKind.Color));
     }
 }
 

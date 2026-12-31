@@ -44,7 +44,20 @@ sealed partial class ShapesObject(Worksheet sheet) : SheetPart(sheet)
         t.Method($"AddPicture2({PictureFile}, Compress As MsoPictureCompress) As Shape", (o, a) => new ShapeObject(o.AddPicture(a)));
         t.Refused("AddDiagram, AddCanvas", "is of diagrams and canvases of old, which Excel has no longer");
         t.Method($"Add3DModel(Filename As String, [LinkToFile As MsoTriState = 0], [SaveWithDocument As MsoTriState = -1], [Left As Single = -1], [Top As Single = -1], [Width As Single = -1], [Height As Single = -1]) As Shape", (o, a) => new ShapeObject(o.AddModel(a)));
-        t.Refused("AddSmartArt", "SmartArt is kept and shown, but not made");
+        // A diagram asked for in a chart stands on its sheet, and one with sides below zero has none (measured).
+        t.Method("AddSmartArt(Layout As SmartArtLayout, [Left], [Top], [Width], [Height]) As Shape", (o, a) =>
+        {
+            var layout = SmartArtDefinitionObject.Given(a[0], SmartArtKind.Layout);
+            var sheet = o.Sheet.Ground;
+            try
+            {
+                return new ShapeObject(sheet.AddSmartArt(layout, Math.Max(0, a.Number(1, 0)), Math.Max(0, a.Number(2, 0)), Math.Max(0, a.Number(3, 360)), Math.Max(0, a.Number(4, 216))).Drawing);
+            }
+            catch (InvalidOperationException)
+            {
+                throw ExcelErrors.Failed();
+            }
+        });
         DescribeOthers(t);
         t.Inherits(Shared);
     });

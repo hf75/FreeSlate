@@ -14,7 +14,7 @@ sealed class LineObject(VbaObject owner, LookPlaces places, bool ends = false) :
         t.Property("Visible As MsoTriState", o => o.Tri(p => o.Places.LineOf(p) != null || Line(p).Visible), (o, value) =>
         {
             var on = Flag(value);
-            o.Each(p => Line(p).Visible = on);
+            o.Each(p => Line(p).Visible = on || p.StaysSeen && Line(p).Visible);
         });
         t.Property("ForeColor As ColorFormat", o => o.Fore, (o, value) => o.Fore.Take(value));
         t.Property("BackColor As ColorFormat", o => o.Back, (o, value) => o.Back.Take(value));

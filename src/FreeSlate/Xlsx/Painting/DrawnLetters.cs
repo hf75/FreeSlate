@@ -24,19 +24,28 @@ sealed class DrawnLetters
 
     static readonly XNamespace A = Dml.A;
 
-    readonly SheetDrawing drawing;
+    readonly (double Left, double Top, double Width, double Height) box;
+    readonly double turn;
 
     public IReadOnlyList<Line> Lines { get; }
 
     public DrawnLetters(SheetDrawing drawing)
+        : this(drawing.Sheet, new XElement(drawing.Markup), (drawing.Left, drawing.Top, drawing.Width, drawing.Height), drawing.Rotation + (drawing.Flipped.Down ? 180 : 0))
     {
-        this.drawing = drawing;
-        Lines = Lay();
     }
 
-    List<Line> Lay()
+    /// <param name="sheet">The sheet.</param>
+    /// <param name="shape">The shape (xdr:sp), which is changed by it.</param>
+    /// <param name="box">Where it lies.</param>
+    /// <param name="turn">By how many degrees it is turned about its middle.</param>
+    public DrawnLetters(Worksheet sheet, XElement shape, (double Left, double Top, double Width, double Height) box, double turn)
     {
-        var shape = new XElement(drawing.Markup);
+        (this.box, this.turn) = (box, turn);
+        Lines = Lay(sheet, shape);
+    }
+
+    List<Line> Lay(Worksheet sheet, XElement shape)
+    {
         // A shape that is not seen has its text all the same.
         foreach (var said in shape.Descendants().Where(e => e.Name.LocalName == "cNvPr").ToList())
             said.SetAttributeValue("hidden", null);
@@ -79,7 +88,7 @@ sealed class DrawnLetters
             ids[paragraph] = paragraphs.Count;
             paragraphs.Add((paragraph, [.. places]));
         }
-        var drawn = SheetDrawings.Of(drawing.Sheet, drawing.Sheet.DrawingPart ?? "").Placed(shape, ids, drawing.Left, drawing.Top, drawing.Width, drawing.Height).OrderBy(l => l.Line.Block).ToList();
+        var drawn = SheetDrawings.Of(sheet, sheet.DrawingPart ?? "").Placed(shape, ids, box.Left, box.Top, box.Width, box.Height).OrderBy(l => l.Line.Block).ToList();
         var made = new List<Line>();
         var top = drawn.Count > 0 ? drawn[0].Line.Top : 0;
         // Lines that stand one before the other, from the left to the right in text that runs down, are as they are.
@@ -117,8 +126,8 @@ sealed class DrawnLetters
     {
         get
         {
-            var (x, y) = (drawing.Left + drawing.Width / 2, drawing.Top + drawing.Height / 2);
-            return Matrix.Translate(x, y).Then(Matrix.Rotate(drawing.Rotation + (drawing.Flipped.Down ? 180 : 0))).Then(Matrix.Translate(-x, -y));
+            var (x, y) = (box.Left + box.Width / 2, box.Top + box.Height / 2);
+            return Matrix.Translate(x, y).Then(Matrix.Rotate(turn)).Then(Matrix.Translate(-x, -y));
         }
     }
 

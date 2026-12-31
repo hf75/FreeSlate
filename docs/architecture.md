@@ -145,6 +145,14 @@ document's theme and fonts to produce Word's enriched `data1.xml` (`pres` points
 `dsp:dataModelExt`) and `drawing1.xml` (`dsp:drawing` with theme format scheme fill, line and effect styles materialized
 into `dsp:spPr`).
 
+`Diagram` is a diagram that can be changed. Its points are a tree (`PointTree`) that moves them as Office does: what lies
+below one goes along, nothing is lost. `PointPlaces` knows where Office puts a new point and where it refuses one, from the
+limits the layouts give (`chMax`, `chPref`). A look made by hand, a turn, a size (`Scale`) or a description belongs to a shape
+and is kept at the points it shows, from where the next layout takes it. On sheets, `Xlsx/Objects/DiagramParts` finds and
+saves the five parts of a diagram and arranges it after each change, or once where several are held together;
+`SmartArtDiagram` and `SmartArtPoint` are the classes for programs, `Xlsx/Vba/Drawings/SmartArtObjects` and
+`DiagramShapeObjects` those macros see. Their rules are measured in Excel (`questions/vba/vbaexcel3/40-smartart`).
+
 ## The player (`Resources/player.js`)
 
 The player runs the slide show inside the document: the transitions (classic, Office 2010 and 2013 transitions and

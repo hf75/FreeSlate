@@ -408,7 +408,9 @@ public sealed partial class Worksheet
         var package = Workbook.Package;
         var root = anchor.AncestorsAndSelf().Last();
         static IEnumerable<string> Named(IEnumerable<XElement> elements) => elements.SelectMany(e => e.DescendantsAndSelf()).SelectMany(e => e.Attributes()).Where(a => a.Name.NamespaceName == OfficeRelationships).Select(a => a.Value);
-        var own = Named([anchor]).Distinct().ToList();
+        // The shapes of a SmartArt diagram are named by its data, not by its frame.
+        var shown = DiagramParts.Drawings(Workbook, part, [anchor]).ToList();
+        var own = Named([anchor]).Concat(shown).Distinct().ToList();
         LinkedPictures.RemoveCopies(this, [anchor]);
         anchor.Remove();
         if (!root.HasElements)
@@ -428,7 +430,7 @@ public sealed partial class Worksheet
             Touch();
             return;
         }
-        var kept = Named(root.Elements()).ToHashSet();
+        var kept = Named(root.Elements()).Concat(shown.Count > 0 ? DiagramParts.Drawings(Workbook, part, root.Elements()) : []).ToHashSet();
         Workbook.Parts.Write(part, root.Document!);
         foreach (var id in own.Where(i => !kept.Contains(i)))
         {

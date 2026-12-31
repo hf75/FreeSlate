@@ -286,6 +286,21 @@ chair.Model3D.Pose = chair.Model3D.Pose.Turned('Z', 10);      // about its own a
 File.WriteAllBytes("chair.png", chair.Picture!);              // what programs show that know no models
 ```
 
+`AddSmartArt` puts a SmartArt diagram on a sheet. Layouts, colors and styles go by the names or the ids of Office's; the
+definitions behind them are our own, so that a diagram says the same in a look of its own, and Excel goes on with it as with
+any other. Write its points as an `Outline` with a tab for every level, or add, move and change them one by one. Each change
+arranges the diagram anew; between `Hold` and its end that is done once.
+
+```csharp
+var plan = book.AddSheet("Plan").AddSmartArt("process1", 20, 20, 400, 160);
+plan.Outline = "Draft\n\tText\n\tPictures\nReview\nPrint";
+plan.Points[2].Text = "Print it";
+plan.Points[2].Add("Send");                                   // behind it, on its level
+(plan.Colors, plan.Style) = ("colorful1", "simple3");
+plan.Layout = "chevron1";                                     // the same points in another layout
+Console.WriteLine(string.Join(", ", plan.AllPoints.Select(p => $"{p.Level} {p.Text}")));   // 1 Draft, 2 Text, 2 Pictures, 1 Review, 1 Print it, 1 Send
+```
+
 Notes are boxes beside their cells. `SetNote` writes one, `NoteBox` places and dresses it: all outlines of Excel's older
 shapes, fills, lines, shadows, margins, turned text. They show when the mouse is over their cell, or always (`Drawn`).
 

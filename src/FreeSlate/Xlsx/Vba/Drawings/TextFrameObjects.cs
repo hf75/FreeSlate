@@ -19,18 +19,13 @@ abstract class FramePart(VbaObject owner, Workbook book, Func<IReadOnlyList<Draw
 
     public bool HasNone => texts().Count == 0;
 
-    protected VbaValue Told(Func<DrawingText, VbaValue> read, VbaValue mixed)
-    {
-        VbaValue? told = null;
-        foreach (var text in Texts)
-        {
-            var next = read(text);
-            if (told is { } before && before.ToDouble() != next.ToDouble())
-                return mixed;
-            told = next;
-        }
-        return told ?? mixed;
-    }
+    /// <summary>Whether it is the frame of a shape in a diagram that shows the words of no point: the text of that is there only by name (measured).</summary>
+    public bool IsWordless { get; init; }
+
+    /// <summary>Whether it is a text in a diagram, whose layout sees to the size of its letters, its columns and its turn.</summary>
+    protected bool IsArranged => Texts.Any(t => t.Arranged);
+
+    protected VbaValue Told(Func<DrawingText, VbaValue> read, VbaValue mixed) => LookPart.Common(Texts, read, mixed);
 
     protected VbaValue Choice(Func<DrawingText, int> read) => Told(t => read(t), LookPart.MixedChoice);
 
@@ -95,19 +90,24 @@ sealed class TextFrame2Object(VbaObject owner, Workbook book, Func<IReadOnlyList
     {
         DescribeFrame(t);
         t.Get("HasText As MsoTriState", o => o.HasNone ? 0 : o.Tri(text => text.Length > 0));
-        t.Get("TextRange As TextRange2", o => new TextRange2Object(o, o.Book, [.. o.Texts.Select(text => new TextSpan(text))]));
+        t.Get("TextRange As TextRange2", o => new TextRange2Object(o, o.Book, o.IsWordless ? [] : [.. o.Texts.Select(text => new TextSpan(text))]));
         t.Method("DeleteText", o => o.Each(text => text.Replace(0, text.Length, "")));
         t.Property("HorizontalAnchor As MsoHorizontalAnchor", o => o.Choice(text => Flagged(text, "anchorCtr") ? 2 : 1), (o, value) =>
             o.Say("anchorCtr", value.ToInt32() switch { 1 => null, 2 => "1", _ => throw DrawingErrors.Bad() }));
         t.Property("VerticalAnchor As MsoVerticalAnchor", o => o.Choice(text => Said(text, "anchor") switch { "ctr" => 3, "b" => 4, _ => 1 }), (o, value) =>
             o.Say("anchor", value.ToInt32() switch { 1 or 2 or 5 => "t", 3 => "ctr", 4 => "b", _ => throw DrawingErrors.Bad() }));
-        t.Property("WordWrap As MsoTriState", o => o.Tri(text => Said(text, "wrap") != "none"), (o, value) => o.Say("wrap", LookPart.Flag(value) ? null : "none"));
+        // Lines in a diagram always wrap: nothing comes of it there (measured).
+        t.Property("WordWrap As MsoTriState", o => o.Tri(text => Said(text, "wrap") != "none"), (o, value) =>
+        {
+            if (o.IsWordless || !o.IsArranged)
+                o.Say("wrap", LookPart.Flag(value) ? null : "none");
+        });
         t.Property("AutoSize As MsoAutoSize", o => o.Choice(Fits), (o, value) =>
         {
-            var way = value.ToInt32() is >= 0 and <= 2 and var number ? number : throw DrawingErrors.Bad();
+            var way = value.ToInt32() is >= 0 and <= 2 and var number && !o.IsArranged ? number : throw DrawingErrors.Bad();
             o.Each(text => Fit(text, way));
         });
-        t.Property("NoTextRotation As MsoTriState", o => o.Tri(text => Flagged(text, "upright")), (o, value) => o.Say("upright", LookPart.Flag(value) ? "1" : null));
+        t.Property("NoTextRotation As MsoTriState", o => o.Tri(text => Flagged(text, "upright")), (o, value) => o.Say("upright", o.IsArranged ? throw DrawingErrors.Bad() : LookPart.Flag(value) ? "1" : null));
         t.Property("WarpFormat As MsoWarpFormat", o => o.Choice(text => Array.IndexOf(Warps, Warp(text)) + 1), (o, value) => o.Bend(value, Warps));
         t.Property("PathFormat As MsoPathFormat", o => o.Choice(text => Array.IndexOf(Paths, Warp(text)) + 1), (o, value) => o.Bend(value, Paths));
         t.Get("WordArtformat As MsoPresetTextEffect", _ => LookPart.MixedChoice);
@@ -150,13 +150,14 @@ sealed class TextColumn2Object(VbaObject owner, Workbook book, Func<IReadOnlyLis
         // A text that does not wrap stands in one column (measured).
         t.Property("Number As Long", o => o.Choice(text => Said(text, "wrap") == "none" ? 1 : (int)Dml.Number(text.Frame, "numCol", 1)), (o, value) =>
         {
-            var number = value.ToInt32() is >= 1 and <= 16 and var given ? given : throw DrawingErrors.Bad();
+            var number = value.ToInt32() is >= 1 and <= 16 and var given && !o.IsArranged ? given : throw DrawingErrors.Bad();
             o.Say("numCol", number == 1 ? null : Dml.Text(number));
         });
         t.Property("Spacing As Single", o => o.Told(text => (float)(Dml.Number(text.Frame, "spcCol", 0) / 12700), LookPart.MixedNumber), (o, value) =>
         {
             var points = value.ToDouble() is >= 0 and <= 1584 and var given ? given : throw DrawingErrors.Bad();
-            o.Say("spcCol", Dml.Text(points * 12700));
+            if (!o.IsArranged)
+                o.Say("spcCol", Dml.Text(points * 12700));
         });
         t.Property("TextDirection As MsoTextDirection", o => o.Choice(text => Flagged(text, "rtlCol") ? 2 : 1), (o, value) => o.Say("rtlCol", value.ToInt32() switch { 1 => "0", 2 => "1", _ => throw DrawingErrors.Bad() }));
         t.Inherits(Shared);
@@ -313,5 +314,19 @@ sealed partial class TextFrameObject(VbaObject owner, Workbook book, Func<IReadO
 
     static partial void DescribeCharacters(VbaTypeBuilder<TextFrameObject> t);
 
-    public override VbaType Type => Described;
+    /// <summary>That of a shape that shows a point of a diagram, and that of a diagram and of one of its GroupItems: they have margins and a way the text runs, all else is not to be had (measured).</summary>
+    public static readonly VbaType OfPoint = Arranged(ExcelErrors.NoSuchMember, ExcelErrors.NoSuchMember), OfDiagram = Arranged(() => ExcelErrors.Failed(), DrawingErrors.Failed);
+
+    static VbaType Arranged(Func<VbaException> lacks, Func<VbaException> flows) => VbaType.Of<TextFrameObject>("TextFrame", t =>
+    {
+        DescribeFrame(t);
+        t.Fails("AutoMargins, AutoSize, ReadingOrder, HorizontalAlignment, VerticalAlignment, Characters", lacks);
+        t.Fails("HorizontalOverflow, VerticalOverflow", flows);
+        t.Inherits(Shared);
+    });
+
+    /// <summary>What it has, where that is not what the text of a shape on a sheet has.</summary>
+    public VbaType? Kind { get; init; }
+
+    public override VbaType Type => Kind ?? Described;
 }

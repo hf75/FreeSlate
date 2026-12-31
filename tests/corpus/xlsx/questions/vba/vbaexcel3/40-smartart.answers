@@ -1,0 +1,1320 @@
+# hash=4FA3D246D679A2D9 excel=16.0.20625 asked=2026-12-31
+== Lists
+$SmartArtLayouts
+Count L159, Creator L1480803660, Parent $Microsoft Excel, Application $Microsoft Excel
+B-1
+B-1
+$SmartArtLayout
+Creator L1480803660, Parent E450, Application $Microsoft Excel
+B0
+B-1
+B-1
+E-2147024809
+E-2147024809
+E-2147024809
+$urn:microsoft.com/office/officeart/2005/8/layout/default
+$urn:microsoft.com/office/officeart/2008/layout/AlternatingHexagons
+$urn:microsoft.com/office/officeart/2008/layout/AlternatingHexagons
+E-2147024809
+E-2147024809
+E-2147024809
+E-2147024809
+E-2147417848
+E-2147417848
+E-2147417848
+B-1
+E-2147024809
+E-2147024809
+B-1
+L159
+E450
+$SmartArtQuickStyles
+Count L14, Creator L1480803660, Parent $Microsoft Excel, Application $Microsoft Excel
+B-1
+B-1
+$SmartArtQuickStyle
+Creator L1480803660, Parent E450, Application $Microsoft Excel
+B0
+B-1
+B-1
+E-2147024809
+E-2147024809
+E-2147024809
+$urn:microsoft.com/office/officeart/2005/8/quickstyle/simple1
+$urn:microsoft.com/office/officeart/2005/8/quickstyle/simple2
+$urn:microsoft.com/office/officeart/2005/8/quickstyle/simple2
+E-2147024809
+E-2147024809
+E-2147024809
+E-2147024809
+E-2147467259
+E-2147467259
+E-2147467259
+B-1
+E-2147024809
+E-2147024809
+B-1
+L14
+E450
+$SmartArtColors
+Count L38, Creator L1480803660, Parent $Microsoft Excel, Application $Microsoft Excel
+B-1
+B-1
+$SmartArtColor
+Creator L1480803660, Parent E450, Application $Microsoft Excel
+B0
+B-1
+B-1
+E-2147024809
+E-2147024809
+E-2147024809
+$urn:microsoft.com/office/officeart/2005/8/colors/accent0_1
+$urn:microsoft.com/office/officeart/2005/8/colors/accent0_2
+$urn:microsoft.com/office/officeart/2005/8/colors/accent0_2
+E-2147024809
+E-2147024809
+E-2147024809
+E-2147024809
+E-2147467259
+E-2147467259
+E-2147467259
+B-1
+E-2147024809
+E-2147024809
+B-1
+L38
+E450
+== LayoutIds
+urn:microsoft.com/office/officeart/2005/8/layout/default list
+urn:microsoft.com/office/officeart/2008/layout/AlternatingHexagons list
+urn:microsoft.com/office/officeart/2005/8/layout/pList1 list
+urn:microsoft.com/office/officeart/2008/layout/LinedList hierarchy
+urn:microsoft.com/office/officeart/2005/8/layout/vList2 list
+urn:microsoft.com/office/officeart/2005/8/layout/list1 list
+urn:microsoft.com/office/officeart/2005/8/layout/hList1 list
+urn:microsoft.com/office/officeart/2008/layout/SquareAccentList list
+urn:microsoft.com/office/officeart/2005/8/layout/hList2 list
+urn:microsoft.com/office/officeart/2005/8/layout/bList2 list
+urn:microsoft.com/office/officeart/2005/8/layout/hList9 list
+urn:microsoft.com/office/officeart/2024/layout/VerticalActionList list
+urn:microsoft.com/office/officeart/2008/layout/IncreasingCircleProcess list
+urn:microsoft.com/office/officeart/2009/3/layout/PieProcess list
+urn:microsoft.com/office/officeart/2005/8/layout/hProcess7 process
+urn:microsoft.com/office/officeart/2005/8/layout/lProcess2 list
+urn:microsoft.com/office/officeart/2005/8/layout/pList2 list
+urn:microsoft.com/office/officeart/2005/8/layout/hList7 list
+urn:microsoft.com/office/officeart/2008/layout/PictureStrips list
+urn:microsoft.com/office/officeart/2005/8/layout/vList4 list
+urn:microsoft.com/office/officeart/2008/layout/AlternatingPictureBlocks picture
+urn:microsoft.com/office/officeart/2005/8/layout/vList3 list
+urn:microsoft.com/office/officeart/2008/layout/PictureAccentList picture
+urn:microsoft.com/office/officeart/2005/8/layout/vList5 list
+urn:microsoft.com/office/officeart/2005/8/layout/chevron2 process
+urn:microsoft.com/office/officeart/2008/layout/VerticalAccentList list
+urn:microsoft.com/office/officeart/2005/8/layout/vList6 process
+urn:microsoft.com/office/officeart/2005/8/layout/hList6 list
+urn:microsoft.com/office/officeart/2009/3/layout/BlockDescendingList list
+urn:microsoft.com/office/officeart/2024/layout/IconCircleLabelList list
+urn:microsoft.com/office/officeart/2005/8/layout/hList3 list
+urn:microsoft.com/office/officeart/2005/8/layout/process4 process
+urn:microsoft.com/office/officeart/2008/layout/VerticalCurvedList list
+urn:microsoft.com/office/officeart/2005/8/layout/pyramid2 pyramid
+urn:microsoft.com/office/officeart/2005/8/layout/target3 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/hierarchy3 hierarchy
+urn:microsoft.com/office/officeart/2008/layout/VerticalCircleList list
+urn:microsoft.com/office/officeart/2005/8/layout/hierarchy4 hierarchy
+urn:microsoft.com/office/officeart/2005/8/layout/process1 process
+urn:microsoft.com/office/officeart/2009/3/layout/StepUpProcess process
+urn:microsoft.com/office/officeart/2005/8/layout/StepDownProcess process
+urn:microsoft.com/office/officeart/2024/layout/NumberedLinearArrowProcess process
+urn:microsoft.com/office/officeart/2005/8/layout/process3 process
+urn:microsoft.com/office/officeart/2005/8/layout/hProcess10 process
+urn:microsoft.com/office/officeart/2005/8/layout/hProcess4 process
+urn:microsoft.com/office/officeart/2005/8/layout/hProcess9 process
+urn:microsoft.com/office/officeart/2009/3/layout/IncreasingArrowsProcess process
+urn:microsoft.com/office/officeart/2005/8/layout/hProcess3 process
+urn:microsoft.com/office/officeart/2005/8/layout/hProcess6 process
+urn:microsoft.com/office/officeart/2024/layout/BulletTimeline process
+urn:microsoft.com/office/officeart/2024/layout/BulletTimelineInverted process
+urn:microsoft.com/office/officeart/2008/layout/CircleAccentTimeline process
+urn:microsoft.com/office/officeart/2005/8/layout/hProcess11 process
+urn:microsoft.com/office/officeart/2005/8/layout/chevron1 process
+urn:microsoft.com/office/officeart/2005/8/layout/hChevron3 process
+urn:microsoft.com/office/officeart/2005/8/layout/lProcess3 process
+urn:microsoft.com/office/officeart/2009/3/layout/SubStepProcess process
+urn:microsoft.com/office/officeart/2009/3/layout/PhasedProcess process
+urn:microsoft.com/office/officeart/2009/3/layout/RandomtoResultProcess process
+urn:microsoft.com/office/officeart/2005/8/layout/process2 process
+urn:microsoft.com/office/officeart/2005/8/layout/vProcess5 process
+urn:microsoft.com/office/officeart/2005/8/layout/lProcess1 process
+urn:microsoft.com/office/officeart/2009/layout/CircleArrowProcess process
+urn:microsoft.com/office/officeart/2005/8/layout/process5 process
+urn:microsoft.com/office/officeart/2005/8/layout/bProcess3 process
+urn:microsoft.com/office/officeart/2005/8/layout/bProcess4 process
+urn:microsoft.com/office/officeart/2008/layout/AscendingPictureAccentProcess process
+urn:microsoft.com/office/officeart/2005/8/layout/arrow2 process
+urn:microsoft.com/office/officeart/2009/3/layout/DescendingProcess process
+urn:microsoft.com/office/officeart/2005/8/layout/bProcess2 process
+urn:microsoft.com/office/officeart/2005/8/layout/equation1 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/equation2 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/funnel1 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/gear1 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/arrow6 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/arrow4 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/arrow5 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/arrow1 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/cycle2 cycle
+urn:microsoft.com/office/officeart/2005/8/layout/cycle1 cycle
+urn:microsoft.com/office/officeart/2005/8/layout/cycle5 cycle
+urn:microsoft.com/office/officeart/2005/8/layout/cycle6 cycle
+urn:microsoft.com/office/officeart/2005/8/layout/cycle3 cycle
+urn:microsoft.com/office/officeart/2005/8/layout/cycle7 cycle
+urn:microsoft.com/office/officeart/2005/8/layout/cycle8 cycle
+urn:microsoft.com/office/officeart/2005/8/layout/chart3 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/radial6 cycle
+urn:microsoft.com/office/officeart/2005/8/layout/radial1 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/radial5 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/radial3 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/cycle4 relationship
+urn:microsoft.com/office/officeart/2008/layout/RadialCluster relationship
+urn:microsoft.com/office/officeart/2005/8/layout/orgChart1 hierarchy
+urn:microsoft.com/office/officeart/2008/layout/NameandTitleOrganizationalChart hierarchy
+urn:microsoft.com/office/officeart/2008/layout/HalfCircleOrganizationChart hierarchy
+urn:microsoft.com/office/officeart/2009/layout/CirclePictureHierarchy hierarchy
+urn:microsoft.com/office/officeart/2005/8/layout/hierarchy1 hierarchy
+urn:microsoft.com/office/officeart/2005/8/layout/hierarchy6 hierarchy
+urn:microsoft.com/office/officeart/2009/3/layout/HorizontalOrganizationChart hierarchy
+urn:microsoft.com/office/officeart/2008/layout/HorizontalMultiLevelHierarchy hierarchy
+urn:microsoft.com/office/officeart/2005/8/layout/hierarchy2 hierarchy
+urn:microsoft.com/office/officeart/2005/8/layout/hierarchy5 hierarchy
+urn:microsoft.com/office/officeart/2005/8/layout/balance1 relationship
+urn:microsoft.com/office/officeart/2009/3/layout/CircleRelationship relationship
+urn:microsoft.com/office/officeart/2008/layout/HexagonCluster picture
+urn:microsoft.com/office/officeart/2009/3/layout/OpposingIdeas relationship
+urn:microsoft.com/office/officeart/2009/3/layout/PlusandMinus relationship
+urn:microsoft.com/office/officeart/2009/layout/ReverseList relationship
+urn:microsoft.com/office/officeart/2005/8/layout/arrow3 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/pyramid4 pyramid
+urn:microsoft.com/office/officeart/2005/8/layout/target2 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/radial4 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/radial2 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/target1 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/venn1 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/venn3 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/venn2 relationship
+urn:microsoft.com/office/officeart/2005/8/layout/matrix3 matrix
+urn:microsoft.com/office/officeart/2005/8/layout/matrix1 matrix
+urn:microsoft.com/office/officeart/2005/8/layout/matrix2 matrix
+urn:microsoft.com/office/officeart/2005/8/layout/pyramid1 pyramid
+urn:microsoft.com/office/officeart/2005/8/layout/pyramid3 pyramid
+urn:microsoft.com/office/officeart/2008/layout/AccentedPicture picture
+urn:microsoft.com/office/officeart/2008/layout/CircularPictureCallout picture
+urn:microsoft.com/office/officeart/2009/3/layout/SnapshotPictureList picture
+urn:microsoft.com/office/officeart/2009/3/layout/SpiralPicture picture
+urn:microsoft.com/office/officeart/2008/layout/CaptionedPictures picture
+urn:microsoft.com/office/officeart/2008/layout/BendingPictureCaption picture
+urn:microsoft.com/office/officeart/2008/layout/BendingPictureSemiTransparentText picture
+urn:microsoft.com/office/officeart/2008/layout/BendingPictureBlocks picture
+urn:microsoft.com/office/officeart/2008/layout/BendingPictureCaptionList picture
+urn:microsoft.com/office/officeart/2008/layout/TitledPictureBlocks picture
+urn:microsoft.com/office/officeart/2008/layout/PictureGrid picture
+urn:microsoft.com/office/officeart/2008/layout/PictureAccentBlocks picture
+urn:microsoft.com/office/officeart/2008/layout/AlternatingPictureCircles picture
+urn:microsoft.com/office/officeart/2008/layout/TitlePictureLineup picture
+urn:microsoft.com/office/officeart/2008/layout/PictureLineup picture
+urn:microsoft.com/office/officeart/2009/3/layout/FramedTextPicture picture
+urn:microsoft.com/office/officeart/2008/layout/BubblePictureList picture
+urn:microsoft.com/office/officeart/2024/layout/AlternatingCircleProcess timeline
+urn:microsoft.com/office/officeart/2026/layout/NumberedDotsHorizontal timeline
+urn:microsoft.com/office/officeart/2026/layout/NumberedDotsVertical timeline
+urn:microsoft.com/office/officeart/2026/layout/SmallDotsHorizontal timeline
+urn:microsoft.com/office/officeart/2026/layout/SmallDotsVertical timeline
+urn:microsoft.com/office/officeart/2024/layout/MeetTheTeam meettheteam
+urn:microsoft.com/office/officeart/2024/layout/MeetTheTeamCard meettheteam
+urn:microsoft.com/office/officeart/2024/layout/MeetTheTeamCardVertical meettheteam
+urn:microsoft.com/office/officeart/2024/layout/MeetTheTeamOval meettheteam
+urn:microsoft.com/office/officeart/2026/layout/TextCardSideLineNumbered textcard
+urn:microsoft.com/office/officeart/2026/layout/TextCardSideLineIcon textcard
+urn:microsoft.com/office/officeart/2026/layout/TextCardSideLineQuote textcard
+urn:microsoft.com/office/officeart/2026/layout/TextCardSideLineWideImage textcard
+urn:microsoft.com/office/officeart/2026/layout/TextCardShortLine textcard
+urn:microsoft.com/office/officeart/2026/layout/TextCardShortLineNumber textcard
+urn:microsoft.com/office/officeart/2026/layout/TextCardShortLineQuote textcard
+urn:microsoft.com/office/officeart/2026/layout/TextCardShortLineWide textcard
+urn:microsoft.com/office/officeart/2024/layout/HorizontalActionList textcard
+urn:microsoft.com/office/officeart/2024/layout/NumberedTitleCardList textcard
+urn:microsoft.com/office/officeart/2024/layout/NumberedTitleList textcard
+== StyleIds
+urn:microsoft.com/office/officeart/2005/8/quickstyle/simple1 simple
+urn:microsoft.com/office/officeart/2005/8/quickstyle/simple2 simple
+urn:microsoft.com/office/officeart/2005/8/quickstyle/simple3 simple
+urn:microsoft.com/office/officeart/2005/8/quickstyle/simple4 simple
+urn:microsoft.com/office/officeart/2005/8/quickstyle/simple5 simple
+urn:microsoft.com/office/officeart/2005/8/quickstyle/3d1 3D
+urn:microsoft.com/office/officeart/2005/8/quickstyle/3d2 3D
+urn:microsoft.com/office/officeart/2005/8/quickstyle/3d3 3D
+urn:microsoft.com/office/officeart/2005/8/quickstyle/3d4 3D
+urn:microsoft.com/office/officeart/2005/8/quickstyle/3d5 3D
+urn:microsoft.com/office/officeart/2005/8/quickstyle/3d6 3D
+urn:microsoft.com/office/officeart/2005/8/quickstyle/3d7 3D
+urn:microsoft.com/office/officeart/2009/2/quickstyle/3d8 3D
+urn:microsoft.com/office/officeart/2005/8/quickstyle/3d9 3D
+== ColorIds
+urn:microsoft.com/office/officeart/2005/8/colors/accent0_1 mainScheme
+urn:microsoft.com/office/officeart/2005/8/colors/accent0_2 mainScheme
+urn:microsoft.com/office/officeart/2005/8/colors/accent0_3 mainScheme
+urn:microsoft.com/office/officeart/2005/8/colors/colorful1 colorful
+urn:microsoft.com/office/officeart/2005/8/colors/colorful2 colorful
+urn:microsoft.com/office/officeart/2005/8/colors/colorful3 colorful
+urn:microsoft.com/office/officeart/2005/8/colors/colorful4 colorful
+urn:microsoft.com/office/officeart/2005/8/colors/colorful5 colorful
+urn:microsoft.com/office/officeart/2005/8/colors/accent1_1 accent1
+urn:microsoft.com/office/officeart/2005/8/colors/accent1_2 accent1
+urn:microsoft.com/office/officeart/2005/8/colors/accent1_3 accent1
+urn:microsoft.com/office/officeart/2005/8/colors/accent1_4 accent1
+urn:microsoft.com/office/officeart/2005/8/colors/accent1_5 accent1
+urn:microsoft.com/office/officeart/2005/8/colors/accent2_1 accent2
+urn:microsoft.com/office/officeart/2005/8/colors/accent2_2 accent2
+urn:microsoft.com/office/officeart/2005/8/colors/accent2_3 accent2
+urn:microsoft.com/office/officeart/2005/8/colors/accent2_4 accent2
+urn:microsoft.com/office/officeart/2005/8/colors/accent2_5 accent2
+urn:microsoft.com/office/officeart/2005/8/colors/accent3_1 accent3
+urn:microsoft.com/office/officeart/2005/8/colors/accent3_2 accent3
+urn:microsoft.com/office/officeart/2005/8/colors/accent3_3 accent3
+urn:microsoft.com/office/officeart/2005/8/colors/accent3_4 accent3
+urn:microsoft.com/office/officeart/2005/8/colors/accent3_5 accent3
+urn:microsoft.com/office/officeart/2005/8/colors/accent4_1 accent4
+urn:microsoft.com/office/officeart/2005/8/colors/accent4_2 accent4
+urn:microsoft.com/office/officeart/2005/8/colors/accent4_3 accent4
+urn:microsoft.com/office/officeart/2005/8/colors/accent4_4 accent4
+urn:microsoft.com/office/officeart/2005/8/colors/accent4_5 accent4
+urn:microsoft.com/office/officeart/2005/8/colors/accent5_1 accent5
+urn:microsoft.com/office/officeart/2005/8/colors/accent5_2 accent5
+urn:microsoft.com/office/officeart/2005/8/colors/accent5_3 accent5
+urn:microsoft.com/office/officeart/2005/8/colors/accent5_4 accent5
+urn:microsoft.com/office/officeart/2005/8/colors/accent5_5 accent5
+urn:microsoft.com/office/officeart/2005/8/colors/accent6_1 accent6
+urn:microsoft.com/office/officeart/2005/8/colors/accent6_2 accent6
+urn:microsoft.com/office/officeart/2005/8/colors/accent6_3 accent6
+urn:microsoft.com/office/officeart/2005/8/colors/accent6_4 accent6
+urn:microsoft.com/office/officeart/2005/8/colors/accent6_5 accent6
+== Made
+S0 | S0 | S360 | S216
+Name $Diagram 1, Type L24, AutoShapeType L-2, HasSmartArt L-1, HasChart L0, Child L0, Connector L0, ConnectionSiteCount L4, Placement L1
+LockAspectRatio L0, Rotation S0, HorizontalFlip L0, VerticalFlip L0, ShapeStyle L0, BackgroundStyle L0, BlackWhiteMode L1, AlternativeText $, Title $, Visible L-1, ZOrderPosition L1
+$GroupObject
+A1
+G15
+L0
+L-2
+S1
+L0
+L0
+E-2147024809
+E-2147024809
+E1004
+E-2147024809
+E-2147024809
+$SmartArt
+Creator L1480803660, Parent E438, Application $Microsoft Excel, AllNodes E450, Nodes E450, Layout E438, QuickStyle E438, Color E438, Reverse L0
+B-1
+$Diagram 1
+$urn:microsoft.com/office/officeart/2005/8/layout/default
+$urn:microsoft.com/office/officeart/2005/8/quickstyle/simple1
+$urn:microsoft.com/office/officeart/2005/8/colors/accent1_2
+B-1
+B-1
+$list
+$SmartArt
+$SmartArt
+$SmartArt
+$SmartArt
+$SmartArt
+Count L5, Creator L1480803660, Application $Microsoft Excel
+Creator L1480803660, Application $Microsoft Excel, Parent E450, Level L1, Type L1, Hidden L0, Nodes E450, Shapes E450, TextFrame2 E438, ParentNode E440, OrgChartLayout E440
+B0
+B0
+B0
+E-2147024809
+E-2147024809
+E-2147024809
+E-2147024809
+E-2147024809
+L1
+L0
+E-2147024809
+E-2147024809
+E-2147024809
+E-2147024809
+L0
+L0
+E-2147024809
+E-2147024809
+E-2147024809
+L1
+E-2147024891
+L255
+S-2,147484E+09
+$Diagram 2
+L2
+== Places
+S30 | S40 | S360 | S216
+S30 | S40 | S200 | S216
+S0 | S0 | S200 | S100
+S0 | S0 | S200 | S100
+S10 | S10 | S0 | S100
+S10 | S10 | S0 | S0
+L6
+B-1
+L7
+E13
+E13
+E13
+E450
+Diagram 1
+Diagram 2
+Diagram 3
+Diagram 4
+Diagram 5
+Diagram 6
+== Begun1
+1 11111 5
+2 121212 3
+3 1111 4
+4 1222 1
+5 1212 2
+6 111 3
+7 122122122 3
+8 12221222 2
+9 122122122 3
+10 111 3
+11 122122 2
+12 1212121212 5
+13 121212 3
+14 121212 3
+15 121212 3
+16 122122122 3
+17 111 3
+18 111 3
+19 111 3
+20 122122122 3
+21 111 3
+22 111 3
+23 122 1
+24 122122122 3
+25 122122122 3
+26 121212 3
+27 122122 2
+28 122122122 3
+29 122122122 3
+30 111 3
+31 1222 1
+32 122122122 3
+33 111 3
+34 111 3
+35 122122122 3
+36 122122 2
+37 122122 2
+38 123323 1
+39 111 3
+40 111 3
+41 121212 3
+42 111 3
+43 121212 3
+44 122122122 3
+45 122122122 3
+46 111 3
+47 121212 3
+48 111 3
+49 122122122 3
+50 1212121212 5
+51 1212121212 5
+52 122122 2
+53 111 3
+== Begun2
+54 111 3
+55 111 3
+56 122122122 3
+57 12211 3
+58 122212212 3
+59 1212 2
+60 111 3
+61 111 3
+62 122122 2
+63 111 3
+64 11111 5
+65 11111 5
+66 111111111 9
+67 11 2
+68 111 3
+69 11111 5
+70 111111111 9
+71 111 3
+72 111 3
+73 1111 4
+74 111 3
+75 11 2
+76 11 2
+77 11 2
+78 11 2
+79 11111 5
+80 11111 5
+81 11111 5
+82 11111 5
+83 11111 5
+84 111 3
+85 111 3
+86 111 3
+87 12222 1
+88 12222 1
+89 12222 1
+90 12222 1
+91 12121212 4
+92 1222 1
+93 12a222 1
+94 12a222 1
+95 12a222 1
+96 123323 1
+97 123323 1
+98 123323111 4
+99 12a222 1
+100 1222 1
+101 123323 1
+102 123323111 4
+103 1221222 2
+104 122 1
+105 111 3
+106 1212 2
+== Begun3
+107 11 2
+108 11 2
+109 11 2
+110 1111 4
+111 122122122 3
+112 1222 1
+113 122122122 3
+114 111 3
+115 111 3
+116 1111 4
+117 1111 4
+118 1111 4
+119 12222 1
+120 1111 4
+121 111 3
+122 111 3
+123 1111 4
+124 1111 4
+125 12 1
+126 11111 5
+127 121212 3
+128 11 2
+129 111 3
+130 111 3
+131 111 3
+132 121212 3
+133 1111 4
+134 111 3
+135 111 3
+136 121212 3
+137 111 3
+138 1 1
+139 111 3
+140 1212121212 5
+141 1212121212 5
+142 1212121212 5
+143 12121212 4
+144 12121212 4
+145 12121212 4
+146 12121212 4
+147 12121212 4
+148 12121212 4
+149 121212 3
+150 121212 3
+151 121212 3
+152 121212 3
+153 121212 3
+154 121212 3
+155 121212 3
+156 121212 3
+157 121212 3
+158 111 3
+159 111 3
+== Ways1
+layout 1: 1:A 1:B 1:C 1:D 1:E
+E-2147024809
+0 1 -> 1:A 1:B 1:C 1:D 1:E
+1 1 -> 1:A 1:B 1:new 1:C 1:D 1:E
+2 1 -> 1:A 1:B 1:new 1:C 1:D 1:E
+3 1 -> 1:A 1:new 1:B 1:C 1:D 1:E
+E-2147024809
+4 1 -> 1:A 1:B 1:C 1:D 1:E
+E-2147024809
+5 1 -> 1:A 1:B 1:C 1:D 1:E
+E-2147024809
+6 1 -> 1:A 1:B 1:C 1:D 1:E
+E-2147024809
+0 2 -> 1:A 1:B 1:C 1:D 1:E
+E-2147024809
+1 2 -> 1:A 1:B 1:C 1:D 1:E
+E-2147024809
+2 2 -> 1:A 1:B 1:C 1:D 1:E
+E-2147024809
+3 2 -> 1:A 1:B 1:C 1:D 1:E
+E-2147024809
+4 2 -> 1:A 1:B 1:C 1:D 1:E
+E-2147024809
+5 2 -> 1:A 1:B 1:C 1:D 1:E
+E-2147024809
+6 2 -> 1:A 1:B 1:C 1:D 1:E
+== Ways5
+layout 5: 1:A 2:B 1:C 2:D
+E-2147024809
+0 1 -> 1:A 2:B 1:C 2:D
+E-2147024809
+1 1 -> 1:A 2:B 1:C 2:D
+E-2147024809
+2 1 -> 1:A 2:B 1:C 2:D
+E-2147024809
+3 1 -> 1:A 2:B 1:C 2:D
+E-2147024809
+4 1 -> 1:A 2:B 1:C 2:D
+E-2147024809
+5 1 -> 1:A 2:B 1:C 2:D
+E-2147024809
+6 1 -> 1:A 2:B 1:C 2:D
+E-2147024809
+0 2 -> 1:A 2:B 1:C 2:D
+E-2147024809
+1 2 -> 1:A 2:B 1:C 2:D
+E-2147024809
+2 2 -> 1:A 2:B 1:C 2:D
+E-2147024809
+3 2 -> 1:A 2:B 1:C 2:D
+E-2147024809
+4 2 -> 1:A 2:B 1:C 2:D
+E-2147024809
+5 2 -> 1:A 2:B 1:C 2:D
+E-2147024809
+6 2 -> 1:A 2:B 1:C 2:D
+== Ways7
+layout 7: 1:A 2:B 2:C 1:D 2:E 2:F 1:G 2:H 2:I
+E-2147024809
+0 1 -> 1:A 2:B 2:C 1:D 2:E 2:F 1:G 2:H 2:I
+E-2147024809
+1 1 -> 1:A 2:B 2:C 1:D 2:E 2:F 1:G 2:H 2:I
+E-2147024809
+2 1 -> 1:A 2:B 2:C 1:D 2:E 2:F 1:G 2:H 2:I
+E-2147024809
+3 1 -> 1:A 2:B 2:C 1:D 2:E 2:F 1:G 2:H 2:I
+E-2147024809
+4 1 -> 1:A 2:B 2:C 1:D 2:E 2:F 1:G 2:H 2:I
+E-2147024809
+5 1 -> 1:A 2:B 2:C 1:D 2:E 2:F 1:G 2:H 2:I
+E-2147024809
+6 1 -> 1:A 2:B 2:C 1:D 2:E 2:F 1:G 2:H 2:I
+E-2147024809
+0 2 -> 1:A 2:B 2:C 1:D 2:E 2:F 1:G 2:H 2:I
+E-2147024809
+1 2 -> 1:A 2:B 2:C 1:D 2:E 2:F 1:G 2:H 2:I
+E-2147024809
+2 2 -> 1:A 2:B 2:C 1:D 2:E 2:F 1:G 2:H 2:I
+E-2147024809
+3 2 -> 1:A 2:B 2:C 1:D 2:E 2:F 1:G 2:H 2:I
+E-2147024809
+4 2 -> 1:A 2:B 2:C 1:D 2:E 2:F 1:G 2:H 2:I
+E-2147024809
+5 2 -> 1:A 2:B 2:C 1:D 2:E 2:F 1:G 2:H 2:I
+E-2147024809
+6 2 -> 1:A 2:B 2:C 1:D 2:E 2:F 1:G 2:H 2:I
+== Ways39
+layout 39: 1:A 1:B 1:C
+E-2147024809
+0 1 -> 1:A 1:B 1:C
+1 1 -> 1:A 1:B 1:new 1:C
+2 1 -> 1:A 1:B 1:new 1:C
+3 1 -> 1:A 1:new 1:B 1:C
+E-2147024809
+4 1 -> 1:A 1:B 1:C
+E-2147024809
+5 1 -> 1:A 1:B 1:C
+E-2147024809
+6 1 -> 1:A 1:B 1:C
+E-2147024809
+0 2 -> 1:A 1:B 1:C
+E-2147024809
+1 2 -> 1:A 1:B 1:C
+E-2147024809
+2 2 -> 1:A 1:B 1:C
+E-2147024809
+3 2 -> 1:A 1:B 1:C
+E-2147024809
+4 2 -> 1:A 1:B 1:C
+E-2147024809
+5 2 -> 1:A 1:B 1:C
+E-2147024809
+6 2 -> 1:A 1:B 1:C
+== Ways93
+layout 93: 1:A 2a:B 2:C 2:D 2:E
+E-2147024809
+0 1 -> 1:A 2a:B 2:C 2:D 2:E
+1 1 -> 1:A 2a:B 2a:new 2:C 2:D 2:E
+2 1 -> 1:A 2a:B 2a:new 2:C 2:D 2:E
+3 1 -> 1:A 2a:new 2a:B 2:C 2:D 2:E
+4 1 -> 1:A 2a:new 3a:B 2:C 2:D 2:E
+5 1 -> 1:A 2a:B 3:new 2:C 2:D 2:E
+E-2147024809
+6 1 -> 1:A 2a:B 2:C 2:D 2:E
+E-2147024809
+0 2 -> 1:A 2a:B 2:C 2:D 2:E
+1 2 -> 1:A 2a:B 3a:new 2:C 2:D 2:E
+E-2147024809
+2 2 -> 1:A 2a:B 2:C 2:D 2:E
+E-2147024809
+3 2 -> 1:A 2a:B 2:C 2:D 2:E
+E-2147024809
+4 2 -> 1:A 2a:B 2:C 2:D 2:E
+E-2147024809
+5 2 -> 1:A 2a:B 2:C 2:D 2:E
+E-2147024809
+6 2 -> 1:A 2a:B 2:C 2:D 2:E
+== Ways97
+layout 97: 1:A 2:B 3:C 3:D 2:E 3:F
+E-2147024809
+0 1 -> 1:A 2:B 3:C 3:D 2:E 3:F
+1 1 -> 1:A 2:B 3:C 3:D 2:new 2:E 3:F
+2 1 -> 1:A 2:B 3:C 3:D 2:new 2:E 3:F
+3 1 -> 1:A 2:new 2:B 3:C 3:D 2:E 3:F
+4 1 -> 1:A 2:new 3:B 4:C 4:D 2:E 3:F
+5 1 -> 1:A 2:B 3:C 3:D 3:new 2:E 3:F
+E-2147024809
+6 1 -> 1:A 2:B 3:C 3:D 2:E 3:F
+E-2147024809
+0 2 -> 1:A 2:B 3:C 3:D 2:E 3:F
+E-2147024809
+1 2 -> 1:A 2:B 3:C 3:D 2:E 3:F
+E-2147024809
+2 2 -> 1:A 2:B 3:C 3:D 2:E 3:F
+E-2147024809
+3 2 -> 1:A 2:B 3:C 3:D 2:E 3:F
+E-2147024809
+4 2 -> 1:A 2:B 3:C 3:D 2:E 3:F
+E-2147024809
+5 2 -> 1:A 2:B 3:C 3:D 2:E 3:F
+E-2147024809
+6 2 -> 1:A 2:B 3:C 3:D 2:E 3:F
+== Emptied
+1 emptied: 0 0
+1:A 1:B
+1:A 1:B 1:C
+1:A 2:B 1:C
+1:A 2:B 1:D 1:C
+1:A 2:B 1:D 1:C 1:E
+93 emptied: 0 0
+1:A 2:B
+1:A 2:B 2:C
+E-2147467259
+1:A 2:B 2:C
+1:A 2:B 2:C 2:D
+1:A 2:B 3:E 2:C 2:D
+97 emptied: 0 0
+1:A 2:B
+1:A 2:B 2:C
+E-2147467259
+1:A 2:B 2:C
+1:A 2:B 2:C 2:D
+1:A 2:B 3:E 2:C 2:D
+39 emptied: 0 0
+1:A 1:B
+1:A 1:B 1:C
+1:A 2:B 1:C
+1:A 2:B 1:D 1:C
+1:A 2:B 1:D 1:C 1:E
+76 emptied: 0 0
+1:A 1:B
+E-2147024809
+1:A 1:B
+1:A 2:B
+1:A 2:B 1:D
+E-2147024809
+1:A 2:B 1:D
+== DeletedTree
+Delete 97: 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+1 -> 1:B 2:C 3:D 2:E 2:F 3:G
+2 -> 1:A 2:C 3:D 3:E 2:F 3:G
+3 -> 1:A 2:B 3:D 3:E 2:F 3:G
+4 -> 1:A 2:B 3:C 3:E 2:F 3:G
+5 -> 1:A 2:B 3:C 4:D 2:F 3:G
+6 -> 1:A 2:B 3:C 4:D 3:E 2:G
+7 -> 1:A 2:B 3:C 4:D 3:E 2:F
+== PromotedTree
+Promote 97: 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+E440
+1 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+2 -> 1:A 1:B 2:C 3:D 2:E 2:F 3:G
+3 -> 1:A 2:B 2:C 3:D 3:E 2:F 3:G
+4 -> 1:A 2:B 3:C 3:D 3:E 2:F 3:G
+5 -> 1:A 2:B 3:C 4:D 2:E 2:F 3:G
+6 -> 1:A 2:B 3:C 4:D 3:E 1:F 2:G
+7 -> 1:A 2:B 3:C 4:D 3:E 2:F 2:G
+== DemotedTree
+Demote 97: 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+E440
+1 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+E440
+2 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+E440
+3 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+E440
+4 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+5 -> 1:A 2:B 3:C 4:D 4:E 2:F 3:G
+6 -> 1:A 2:B 3:C 4:D 3:E 3:F 3:G
+E440
+7 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+== RaisedUpTree
+ReorderUp 97: 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+E440
+1 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+E440
+2 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+E440
+3 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+E440
+4 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+5 -> 1:A 2:B 3:E 3:C 4:D 2:F 3:G
+6 -> 1:A 2:F 3:G 2:B 3:C 4:D 3:E
+E440
+7 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+== LoweredDownTree
+ReorderDown 97: 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+E440
+1 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+2 -> 1:A 2:F 3:G 2:B 3:C 4:D 3:E
+3 -> 1:A 2:B 3:E 3:C 4:D 2:F 3:G
+E440
+4 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+E440
+5 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+E440
+6 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+E440
+7 -> 1:A 2:B 3:C 4:D 3:E 2:F 3:G
+== DeletedStaff
+Delete 93: 1:A 2a:P 2a:Q 2:B 3a:R 3:C 2:D
+1 -> 1a:P 2a:Q 2:B 3a:R 3:C 2:D
+2 -> 1:A 2a:Q 2:B 3a:R 3:C 2:D
+3 -> 1:A 2a:P 2:B 3a:R 3:C 2:D
+4 -> 1:A 2a:P 2a:Q 2a:R 3:C 2:D
+5 -> 1:A 2a:P 2a:Q 2:B 3:C 2:D
+6 -> 1:A 2a:P 2a:Q 2:B 3a:R 2:D
+7 -> 1:A 2a:P 2a:Q 2:B 3a:R 3:C
+== PromotedStaff
+Promote 93: 1:A 2a:P 2a:Q 2:B 3a:R 3:C 2:D
+E440
+1 -> 1:A 2a:P 2a:Q 2:B 3a:R 3:C 2:D
+2 -> 1:A 1a:P 2a:Q 2:B 3a:R 3:C 2:D
+3 -> 1:A 2a:P 1a:Q 2:B 3a:R 3:C 2:D
+4 -> 1:A 2a:P 2a:Q 1:B 2a:R 2:C 2:D
+5 -> 1:A 2a:P 2a:Q 2:B 2a:R 3:C 2:D
+6 -> 1:A 2a:P 2a:Q 2:B 3a:R 2:C 2:D
+7 -> 1:A 2a:P 2a:Q 2:B 3a:R 3:C 1:D
+== DemotedStaff
+Demote 93: 1:A 2a:P 2a:Q 2:B 3a:R 3:C 2:D
+E440
+1 -> 1:A 2a:P 2a:Q 2:B 3a:R 3:C 2:D
+E440
+2 -> 1:A 2a:P 2a:Q 2:B 3a:R 3:C 2:D
+3 -> 1:A 2a:P 3a:Q 2:B 3a:R 3:C 2:D
+4 -> 1:A 2a:P 2a:Q 3:B 3a:R 3:C 2:D
+E440
+5 -> 1:A 2a:P 2a:Q 2:B 3a:R 3:C 2:D
+6 -> 1:A 2a:P 2a:Q 2:B 3a:R 4:C 2:D
+7 -> 1:A 2a:P 2a:Q 2:B 3a:R 3:C 3:D
+== RaisedUpStaff
+ReorderUp 93: 1:A 2a:P 2a:Q 2:B 3a:R 3:C 2:D
+E440
+1 -> 1:A 2a:P 2a:Q 2:B 3a:R 3:C 2:D
+E440
+2 -> 1:A 2a:P 2a:Q 2:B 3a:R 3:C 2:D
+3 -> 1:A 2a:Q 2a:P 2:B 3a:R 3:C 2:D
+4 -> 1:A 2a:P 2:B 3a:R 3:C 2a:Q 2:D
+E440
+5 -> 1:A 2a:P 2a:Q 2:B 3a:R 3:C 2:D
+6 -> 1:A 2a:P 2a:Q 2:B 3:C 3a:R 2:D
+7 -> 1:A 2a:P 2a:Q 2:D 2:B 3a:R 3:C
+== LoweredDownStaff
+ReorderDown 93: 1:A 2a:P 2a:Q 2:B 3a:R 3:C 2:D
+E440
+1 -> 1:A 2a:P 2a:Q 2:B 3a:R 3:C 2:D
+2 -> 1:A 2a:Q 2a:P 2:B 3a:R 3:C 2:D
+3 -> 1:A 2a:P 2:B 3a:R 3:C 2a:Q 2:D
+4 -> 1:A 2a:P 2a:Q 2:D 2:B 3a:R 3:C
+5 -> 1:A 2a:P 2a:Q 2:B 3:C 3a:R 2:D
+E440
+6 -> 1:A 2a:P 2a:Q 2:B 3a:R 3:C 2:D
+E440
+7 -> 1:A 2a:P 2a:Q 2:B 3a:R 3:C 2:D
+== MovedWithin
+Delete 1 -> 1:A1 2:A2 1:B
+Delete 2 -> 1:A 2:A2 1:B
+Delete 3 -> 1:A 2:A1 1:B
+Delete 4 -> 1:A 2:A1 3:A2
+E440
+Promote 1 -> 1:A 2:A1 3:A2 1:B
+Promote 2 -> 1:A 1:A1 2:A2 1:B
+Promote 3 -> 1:A 2:A1 2:A2 1:B
+E440
+Promote 4 -> 1:A 2:A1 3:A2 1:B
+E440
+Demote 1 -> 1:A 2:A1 3:A2 1:B
+E440
+Demote 2 -> 1:A 2:A1 3:A2 1:B
+E440
+Demote 3 -> 1:A 2:A1 3:A2 1:B
+Demote 4 -> 1:A 2:A1 3:A2 2:B
+E440
+ReorderUp 1 -> 1:A 2:A1 3:A2 1:B
+E440
+ReorderUp 2 -> 1:A 2:A1 3:A2 1:B
+E440
+ReorderUp 3 -> 1:A 2:A1 3:A2 1:B
+ReorderUp 4 -> 1:B 1:A 2:A1 3:A2
+ReorderDown 1 -> 1:B 1:A 2:A1 3:A2
+E440
+ReorderDown 2 -> 1:A 2:A1 3:A2 1:B
+E440
+ReorderDown 3 -> 1:A 2:A1 3:A2 1:B
+E440
+ReorderDown 4 -> 1:A 2:A1 3:A2 1:B
+1 at 1 -> 1:A 2:A1 3:A2 1:new 1:B
+2 at 1 -> 1:A 2:A1 3:A2 1:new 1:B
+3 at 1 -> 1:new 1:A 2:A1 3:A2 1:B
+E-2147024809
+4 at 1 -> 1:A 2:A1 3:A2 1:B
+E-2147024809
+5 at 1 -> 1:A 2:A1 3:A2 1:B
+1 at 2 -> 1:A 2:A1 3:A2 1:new 1:B
+2 at 2 -> 1:A 2:A1 3:A2 1:new 1:B
+3 at 2 -> 1:new 1:A 2:A1 3:A2 1:B
+E-2147024809
+4 at 2 -> 1:A 2:A1 3:A2 1:B
+E-2147024809
+5 at 2 -> 1:A 2:A1 3:A2 1:B
+1 at 3 -> 1:A 2:A1 3:A2 1:new 1:B
+2 at 3 -> 1:A 2:A1 3:A2 1:new 1:B
+3 at 3 -> 1:new 1:A 2:A1 3:A2 1:B
+E-2147024809
+4 at 3 -> 1:A 2:A1 3:A2 1:B
+E-2147024809
+5 at 3 -> 1:A 2:A1 3:A2 1:B
+1 at 4 -> 1:A 2:A1 3:A2 1:B 1:new
+2 at 4 -> 1:A 2:A1 3:A2 1:B 1:new
+3 at 4 -> 1:A 2:A1 3:A2 1:new 1:B
+E-2147024809
+4 at 4 -> 1:A 2:A1 3:A2 1:B
+E-2147024809
+5 at 4 -> 1:A 2:A1 3:A2 1:B
+== Added
+97 0 -> 1:A 2:B 3:new 2:C 2:D
+97 1 -> 1:A 2:B 3:new 2:C 2:D
+97 2 -> 1:A 2:B 3:new 2:C 2:D
+97 3 -> 1:A 2:B 2:C 3:new 2:D
+97 4 -> 1:A 2:B 2:C 2:D 3:new
+97 0 -> 1:A 2:B 3:b1 3:b2 3:b3 2:C 3:new 2:D
+97 1 -> 1:A 2:B 3:b1 3:b2 3:b3 2:C 3:new 2:D
+97 2 -> 1:A 2:B 3:b1 4:new 3:b2 3:b3 2:C 2:D
+97 3 -> 1:A 2:B 3:b1 4:new 3:b2 3:b3 2:C 2:D
+97 4 -> 1:A 2:B 3:b1 3:b2 4:new 3:b3 2:C 2:D
+97 5 -> 1:A 2:B 3:b1 3:b2 3:b3 4:new 2:C 2:D
+97 6 -> 1:A 2:B 3:b1 3:b2 3:b3 2:C 3:new 2:D
+97 7 -> 1:A 2:B 3:b1 3:b2 3:b3 2:C 2:D 3:new
+93 0 -> 1:A 2:B 3:new 2:C 2:D
+93 1 -> 1:A 2:B 3:new 2:C 2:D
+93 2 -> 1:A 2:B 3:new 2:C 2:D
+93 3 -> 1:A 2:B 2:C 3:new 2:D
+93 4 -> 1:A 2:B 2:C 2:D 3:new
+93 0 -> 1:A 2:B 3:b1 3:b2 3:b3 2:C 3:new 2:D
+93 1 -> 1:A 2:B 3:b1 3:b2 3:b3 2:C 3:new 2:D
+93 2 -> 1:A 2:B 3:b1 4:new 3:b2 3:b3 2:C 2:D
+93 3 -> 1:A 2:B 3:b1 4:new 3:b2 3:b3 2:C 2:D
+93 4 -> 1:A 2:B 3:b1 3:b2 4:new 3:b3 2:C 2:D
+93 5 -> 1:A 2:B 3:b1 3:b2 3:b3 4:new 2:C 2:D
+93 6 -> 1:A 2:B 3:b1 3:b2 3:b3 2:C 3:new 2:D
+93 7 -> 1:A 2:B 3:b1 3:b2 3:b3 2:C 2:D 3:new
+== Looks
+39 urn:microsoft.com/office/officeart/2005/8/layout/process1 1:A 2:A1 2:A2 1:B 2:B1 3:B1x 1:C
+E424
+L7
+97 urn:microsoft.com/office/officeart/2005/8/layout/hierarchy1 1:A 2:A1 2:A2 1:B 2:B1 3:B1x 1:C
+E424
+L7
+93 urn:microsoft.com/office/officeart/2005/8/layout/orgChart1 1:A 2:A1 2:A2 1:B 2:B1 3:B1x 1:C
+E424
+L7
+121 urn:microsoft.com/office/officeart/2005/8/layout/pyramid1 1:A 2:A1 2:A2 1:B 2:B1 3:B1x 1:C
+E424
+L7
+1 urn:microsoft.com/office/officeart/2005/8/layout/default 1:A 2:A1 2:A2 1:B 2:B1 3:B1x 1:C
+E424
+L7
+73 urn:microsoft.com/office/officeart/2005/8/layout/funnel1 1:A 2:A1 2:A2 1:B 2:B1 3:B1x 1:C
+E424
+L7
+119 urn:microsoft.com/office/officeart/2005/8/layout/matrix1 1:A 2:A1 2:A2 1:B 2:B1 3:B1x 1:C
+E424
+L7
+5 urn:microsoft.com/office/officeart/2005/8/layout/vList2 1:A 2:A1 2:A2 1:B 2:B1 3:B1x 1:C
+E424
+L7
+L1
+E13
+E13
+E-2147417848
+E438
+E13
+$urn:microsoft.com/office/officeart/2005/8/layout/vList2
+$urn:microsoft.com/office/officeart/2005/8/colors/accent0_3
+E438
+E13
+E-2147417848
+E13
+$urn:microsoft.com/office/officeart/2005/8/colors/accent0_3
+$urn:microsoft.com/office/officeart/2005/8/quickstyle/simple4
+E438
+E13
+E-2147417848
+E13
+$urn:microsoft.com/office/officeart/2005/8/quickstyle/simple4
+B0
+B-1
+$urn:microsoft.com/office/officeart/2005/8/colors/accent1_2
+$urn:microsoft.com/office/officeart/2005/8/quickstyle/simple1
+$urn:microsoft.com/office/officeart/2005/8/layout/vList2
+1:A 2:A1 2:A2 1:B 2:B1 3:B1x 1:C
+== Kept
+B-1
+L77 | S7 | L-1 | L88
+B-1
+B0
+B0
+L-1
+B0
+L99
+B-1
+B0
+L99
+B0
+B0
+L0
+L16777215
+== Turned
+L0
+L-1
+L0
+L-1
+L-1
+L0
+E13
+L0
+L0
+L0
+L-1
+L0
+L-1
+L-1
+L0
+E13
+L0
+L0
+L0
+L-1
+L0
+L-1
+L-1
+L0
+E13
+L0
+L0
+L0
+L-1
+L0
+L-1
+L-1
+L0
+E13
+L0
+L0
+L1
+L2
+L3
+L4
+E-2147024809
+L4
+E-2147024809
+L4
+E-2147024809
+L4
+L2
+E-2147024809
+L2
+L3
+L5
+L2
+L3
+L5
+L2
+L5
+L2
+L5
+L2
+E-2147467259
+E-2147024809
+E-2147467259
+E-2147467259
+E-2147024809
+E-2147467259
+== Hidden
+73 A0 A10 A20 A30 A40 A50 B0 B10 C0 D0 E-1 F-1 G-1 H-1
+119 A0 A10 A20 A30 A40 A5-1 B-1 B1-1 C-1 D-1 E-1 F-1 G-1 H-1
+104 A0 A10 A20 A30 A40 A50 B-1 B1-1 C-1 D-1 E-1 F-1 G-1 H-1
+58 A0 A10 A20 A30 A40 A5-1 B0 B10 C0 D-1 E-1 F-1 G-1 H-1
+106 A0 A10 A20 A30 A40 A50 B0 B10 C-1 D-1 E-1 F-1 G-1 H-1
+107 A0 A10 A20 A30 A40 A50 B0 B10 C-1 D-1 E-1 F-1 G-1 H-1
+33 A0 A10 A20 A30 A40 A50 B0 B10 C0 D0 E0 F0 G0 H-1
+76 A0 A10 A20 A30 A40 A50 B0 B10 C-1 D-1 E-1 F-1 G-1 H-1
+103 A0 A10 A20 A30 A40 A5-1 B0 B10 C-1 D-1 E-1 F-1 G-1 H-1
+91 A0 A10 A20 A30 A40 A50 B0 B10 C0 D0 E-1 F-1 G-1 H-1
+Level L1, Type L1, Hidden L-1, OrgChartLayout E440, Shapes E440
+$E
+L1
+E-2147467259
+E-2147024809
+1:A 2:A1 1:B 1:C 1:D 1:changed 2:E1 1:F
+E-2147024809
+1:A 2:A1 1:B 1:C 1:D 1:changed 2:E1 1:F
+E-2147467259
+1:A 2:A1 1:B 1:C 1:D 1:changed 2:E1 1:F
+E-2147467259
+1:A 2:A1 1:B 1:C 1:D 1:changed 2:E1 1:F
+1:A 2:A1 1:B 1:C 1:D 1:changed 1:E1 1:F
+1:A 2:A1 1:B 1:C 1:D 1:changed 1:F
+== Dressed
+L1 | L-2 | L-2 | L0
+L2 | L-2 | L-2 | L0
+L3 | L-2 | L-2 | L0
+L4 | L-2 | L-2 | L0
+L5 | L0 | L0 | L0
+L6 | L-2 | L-2 | L0
+L7 | L-2 | L-2 | L0
+L8 | L-2 | L-2 | L0
+L9 | L-2 | L-2 | L0
+L10 | L0 | L0 | L0
+L11 | L0 | L0 | L0
+L12 | L-2 | L-2 | L0
+L13 | L-2 | L-2 | L0
+L14 | L8 | L0 | L0
+E-2147024809
+L15 | L9 | L0 | L0
+E-2147024809
+L16 | L9 | L0 | L0
+== Pieces
+$ShapeRange
+$Shape
+B-1
+$SmartArtNode
+$SmartArtNode
+E-2147467259
+E-2147467259
+E-2147467259
+$GroupShapes
+$Shape
+B-1
+E1004
+E1004
+Creator L1480803660, Type L1, Child L-1, Connector E445, HasChart E445, HasSmartArt L0, HorizontalFlip L0, VerticalFlip L0, Rotation S0, ShapeStyle L0, BackgroundStyle L0
+Name E445, ID E445, Visible E445, Title $, AlternativeText $, LockAspectRatio L0, BlackWhiteMode L1, ZOrderPosition L0, ConnectionSiteCount E445, Decorative L0
+ParentGroup E438, GroupItems E70, DrawingObject E438, Chart E445, SmartArt E5, Placement E438, OnAction E438, TextFrame E438, TopLeftCell E438, Hyperlink E438, Locked E445
+E445
+E445
+E445
+E445
+E445
+$said
+S0
+E-2147024809
+E-2147024809
+E445
+L7
+L77
+S3
+L-1
+S6
+E445
+E5
+E-2147467259
+E5
+Creator L1480803660, Type L1, Child L-1, Connector E445, HasChart E445, HasSmartArt L0, HorizontalFlip L0, VerticalFlip L0, Rotation S0, ShapeStyle L-2, BackgroundStyle L-2
+Name E445, ID E445, Visible E445, Title $titled, AlternativeText $said, LockAspectRatio L0, BlackWhiteMode L1, ZOrderPosition L0, ConnectionSiteCount E445, Decorative L0
+ParentGroup E438, GroupItems E1004, DrawingObject E1004, Chart E445, SmartArt E5, Placement E1004, OnAction E1004, TextFrame E438, TopLeftCell E1004, Hyperlink E1004, Locked E1004
+E445
+E445
+E445
+E445
+E445
+$said
+S0
+E-2147024809
+E-2147024809
+E1004
+L7
+L77
+S3
+L-1
+S6
+E445
+E5
+E-2147467259
+E5
+$TextFrame
+$Shape
+MarginLeft := 3 -> 0 | S3
+MarginBottom := 4 -> 0 | S4
+Orientation := 2 -> 0 | L2
+Orientation := 1 -> 0 | L1
+E438
+$TextFrame
+$Shape
+MarginLeft := 3 -> 0 | S3
+MarginBottom := 4 -> 0 | S4
+Orientation := 2 -> 0 | L2
+Orientation := 1 -> 0 | L1
+E1004
+$TextFrame
+$Shape
+E1004
+delete 0 | 2
+1:A 2:A1
+== Words
+WordWrap := 0 -> 0 | L-1
+NoTextRotation := 0 -> 5 | L0
+WordWrap := -1 -> 0 | L-1
+NoTextRotation := -1 -> 5 | L0
+AutoSize := 0 -> 5 | L0
+AutoSize := 1 -> 5 | L0
+AutoSize := 2 -> 5 | L0
+HorizontalAnchor := 2 -> 0 | L2
+VerticalAnchor := 1 -> 0 | L1
+VerticalAnchor := 4 -> 0 | L4
+Orientation := 2 -> 0 | L2
+Orientation := 1 -> 0 | L1
+MarginLeft := 5 -> 0 | S5
+MarginTop := 3 -> 0 | S3
+E-2147024809
+L1
+S0,1
+$one
+two
+three
+L13
+L2
+$two
+three
+L-1
+L0
+L-2
+L2
+L-1
+S9
+$one
+two
+three!
+$?one
+two
+three!
+L6
+$?one
+2
+three!
+$?one
+2
+three!
+L2
+L0
+$
+L0
+L0
+L-1
+1:last 1:B
+L0
+$
+L0
+L0
+== Shut
+Layout -2147024809 | 2
+Color -2147024809 | 2
+QuickStyle -2147024809 | 2
+Reverse -2147024809 | 2
+Reset -2147024809 | 2
+AddNode -2147024809 | 2
+Larger -2147024809 | 2
+Promote -2147467259 | 2
+Demote -2147467259 | 2
+ReorderDown -2147467259 | 2
+Add -2147024809 | 2
+Fill 0 | 2
+L77
+Line 0 | 2
+S7
+ShapeStyle -2147024809 | 2
+AlternativeText -2147024809 | 2
+Rotation -2147024809 | 2
+Delete of a shape -2147024809 | 2
+Text -2147024809 | 2
+Bold -2147024809 | 2
+MarginLeft -2147024809 | 2
+Fill of the diagram 0 | 2
+L77
+Duplicate 1004 | 2
+Delete -2147024809 | 2
+E1004
+L1
+== Gone
+E424
+E424
+E424
+$C
+$C
+E424
+E-2147467259
+E-2147467259
+E-2147467259
+E-2147467259
+E-2147467259
+E-2147467259
+E-2147467259
+E424
+$urn:microsoft.com/office/officeart/2005/8/colors/accent1_2
+E-2147467259
+E-2147467259
+== Copied
+Copy 0
+Paste 0
+L1
+$Diagram 1
+L24
+1:A 1:B
+1:second 1:B
+1:A 1:first
+L1
+1:second 1:B
+1:third 1:B
+1:second 1:B
+== Cut
+Cut 0
+L0
+Paste 0
+L1
+$Diagram 2
+B-1
+S400
+1:A 1:B
+$GroupObject

@@ -44,12 +44,19 @@ sealed class TextSpan(DrawingText text, int start = 0, int? length = null)
     }
 }
 
+/// <summary>An object whose text is drawn in lines: a point or a shape of a diagram.</summary>
+interface IDrawsText
+{
+    /// <summary>Lays the lines out, and how many characters they have before the object's own; null where no shape shows its text, or several do.</summary>
+    (Func<DrawnLetters> Letters, int Before)? Drawn { get; }
+}
+
 /// <summary>TextRange2: characters of the text of shapes, whole paragraphs, words, runs or any, with their looks.</summary>
 /// <param name="parent">The frame of the text.</param>
 /// <param name="book">The workbook.</param>
-/// <param name="spans">The characters: of one text, or of each shape of a ShapeRange.</param>
+/// <param name="characters">The characters: of one text, or of each shape of a ShapeRange; none for a shape that shows no words, though it could.</param>
 /// <param name="unit">What Count counts and an index means; nothing for characters asked for as one.</param>
-sealed class TextRange2Object(VbaObject parent, Workbook book, IReadOnlyList<TextSpan> spans, TextRange2Object.Unit unit = TextRange2Object.Unit.None) : BookPart(book)
+sealed class TextRange2Object(VbaObject parent, Workbook book, IReadOnlyList<TextSpan> characters, TextRange2Object.Unit unit = TextRange2Object.Unit.None) : BookPart(book)
 {
     /// <summary>The pieces a text is taken apart into.</summary>
     public enum Unit { None, Paragraph, Sentence, Word, Character, Line, Run, Formula }
@@ -122,7 +129,8 @@ sealed class TextRange2Object(VbaObject parent, Workbook book, IReadOnlyList<Tex
         t.Get("BoundHeight As Single", o => (float)o.Around.Height);
         t.Method("RotatedBounds(ByRef X1 As Single, ByRef Y1 As Single, ByRef X2 As Single, ByRef Y2 As Single, ByRef X3 As Single, ByRef Y3 As Single, ByRef x4 As Single, ByRef y4 As Single)", (o, a) =>
         {
-            var corners = o.Reached is var (start, end) ? o.Drawn.Turned(start, end) ?? throw DrawingErrors.Failed() : [];
+            var (letters, start, end) = o.Drawn;
+            var corners = letters.Turned(start, end) ?? throw DrawingErrors.Failed();
             for (var i = 0; i < corners.Length; i++)
             {
                 a.Set(i * 2, (float)corners[i].X);
@@ -136,43 +144,56 @@ sealed class TextRange2Object(VbaObject parent, Workbook book, IReadOnlyList<Tex
 
     public override VbaObject? Parent => parent;
 
-    IReadOnlyList<TextSpan> Spans => spans;
+    /// <exception cref="VbaException">Error 424: there are none.</exception>
+    IReadOnlyList<TextSpan> Spans => characters.Count > 0 ? characters : throw ExcelErrors.Deleted();
 
     Unit Kind => unit;
 
-    TextSpan First => spans.Count > 0 ? spans[0] : throw DrawingErrors.Bad();
+    /// <summary>The first text. Of the points one shape of a diagram shows together no single one can be told (measured).</summary>
+    TextSpan First => !IsShared ? Spans[0] : throw DrawingErrors.Bad();
 
-    /// <summary>The shape that shows the text; nothing where that is a part of a chart, or are several shapes.</summary>
-    SheetDrawing? Shown
+    bool IsShared => Spans is [{ Text.Arranged: true }, _, ..];
+
+    /// <summary>What draws the text, and how many characters it draws before it; nothing where that is a part of a chart, or are several shapes.</summary>
+    (Func<DrawnLetters> Letters, int Before)? Shown
     {
         get
         {
             for (VbaObject? owner = parent; owner is ExcelObject held && !ReferenceEquals(held, held.Parent); owner = held.Parent)
             {
+                if (owner is IDrawsText shows)
+                    return shows.Drawn;
                 if (owner is ShapeSet set)
-                    return set.Drawings is [{ Kind: DrawingKind.Shape } drawing] ? drawing : null;
+                    return set.Drawings is [{ Kind: DrawingKind.Shape } drawing] ? (() => new DrawnLetters(drawing), 0) : null;
             }
             return null;
         }
     }
 
-    /// <summary>The lines of the text as they are drawn; only shapes tell where theirs are.</summary>
-    DrawnLetters Drawn => Shown is { } drawing ? new DrawnLetters(drawing) : throw DrawingErrors.Failed();
+    /// <summary>
+    /// The lines of the text as they are drawn, and the characters among those of the drawn text; the whole text has the end of its last paragraph too (measured). Only shapes tell where their lines are.
+    /// </summary>
+    (DrawnLetters Letters, int Start, int End) Drawn
+    {
+        get
+        {
+            var (letters, before) = Shown ?? throw DrawingErrors.Failed();
+            var (start, length) = First is { Start: 0, Length: null } all ? (0, all.Now.Length + 1) : First.Now;
+            return (letters(), before + start, before + start + length);
+        }
+    }
 
-    /// <summary>The characters among those of the drawn text; the whole text has the end of its last paragraph too (measured).</summary>
-    (int Start, int End) Reached => First is { Start: 0, Length: null } all ? (0, all.Now.Length + 1) : (First.Now.Start, First.Now.Start + First.Now.Length);
-
-    (double Left, double Top, double Width, double Height) Around => Reached is var (start, end) && end > start ? Drawn.Around(start, end) ?? throw DrawingErrors.Failed() : throw DrawingErrors.Failed();
+    (double Left, double Top, double Width, double Height) Around => Drawn is var (letters, start, end) && end > start ? letters.Around(start, end) ?? throw DrawingErrors.Failed() : throw DrawingErrors.Failed();
 
     void Each(Action<TextSpan> change)
     {
-        foreach (var span in spans)
+        foreach (var span in Spans)
             change(span);
     }
 
-    string Text => spans.Select(s => s.Read()).Distinct(StringComparer.Ordinal).ToArray() is [var one] ? one : "";
+    string Text => IsShared ? throw DrawingErrors.Bad() : Spans.Select(s => s.Read()).Distinct(StringComparer.Ordinal).ToArray() is [var one] ? one : "";
 
-    IReadOnlyList<FormatPlace> Letters(bool changes) => [.. spans.SelectMany(s => s.Text.Places(s.Now.Start, s.Now.Length, changes))];
+    IReadOnlyList<FormatPlace> Letters(bool changes) => [.. Spans.SelectMany(s => s.Text.Places(s.Now.Start, s.Now.Length, changes))];
 
     TextRange2Object Part(int start, int length, Unit unit = Unit.None) => new(parent, Book, [new TextSpan(First.Text, start, length)], unit);
 
@@ -189,17 +210,17 @@ sealed class TextRange2Object(VbaObject parent, Workbook book, IReadOnlyList<Tex
                 return [];
             case Unit.Line:
                 // Lines are those drawn, each with the end of the line or paragraph that ends it; an empty one at the end of the text is none (measured).
-                return [.. (Shown is { } drawing ? new DrawnLetters(drawing) : throw new VbaException(-2147418113, "Catastrophic failure")).Lines.Select(l => (Start: Math.Max(l.Start, start), End: Math.Min(l.End, start + length)))
-                    .Where(l => l.End > l.Start).Select(l => (l.Start, l.End - l.Start))];
+                var (letters, before) = Shown ?? throw new VbaException(-2147418113, "Catastrophic failure");
+                return [.. letters().Lines.Select(l => (Start: Math.Max(l.Start - before, start), End: Math.Min(l.End - before, start + length))).Where(l => l.End > l.Start).Select(l => (l.Start, l.End - l.Start))];
             case Unit.Run:
                 return [.. text.Runs(start, length)];
             case Unit.Character:
                 return [.. Enumerable.Range(start, length).Select(i => (i, 1))];
             case Unit.Paragraph:
             {
-                // A paragraph has the break that ends it.
+                // A paragraph has the break that ends it; a text without letters has one, but for a point of a diagram (measured).
                 var lines = text.Lines();
-                return [.. lines.Select((l, i) => (l.Start, l.Length + (i < lines.Count - 1 ? 1 : 0))).Where(l => l.Start < start + length && l.Item2 + l.Start > start || lines.Count == 1)
+                return [.. lines.Select((l, i) => (l.Start, l.Length + (i < lines.Count - 1 ? 1 : 0))).Where(l => l.Start < start + length && l.Item2 + l.Start > start || lines.Count == 1 && !text.Arranged)
                     .Select(l => (Math.Max(l.Start, start), Math.Min(l.Start + l.Item2, start + length) - Math.Max(l.Start, start)))];
             }
         }
@@ -244,7 +265,7 @@ sealed class TextRange2Object(VbaObject parent, Workbook book, IReadOnlyList<Tex
     TextRange2Object Some(Unit unit, int from, int count)
     {
         if (from == -1 && count == -1)
-            return new TextRange2Object(parent, Book, [.. spans.Select(s => new TextSpan(s.Text, s.Start, s.Length))], unit);
+            return new TextRange2Object(parent, Book, [.. Spans.Select(s => new TextSpan(s.Text, s.Start, s.Length))], unit);
         var pieces = unit == Unit.Line && Shown == null ? throw DrawingErrors.Bad() : Pieces(unit);
         (from, count) = (from == -1 ? 1 : from, count == -1 ? 1 : count);
         if (from < 1 || count < 0 || from - 1 + count > pieces.Count)

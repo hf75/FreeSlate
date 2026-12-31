@@ -3185,8 +3185,7 @@ areas:
   - id: color
     title: Colors in drawings
     description: >-
-      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
-      objects to it yet, hence todo.
+      As in pptx.yaml and docx.yaml: the shared renderer draws these on sheets, too.
     features:
       - id: color.models
         title: Color models
@@ -3214,8 +3213,7 @@ areas:
   - id: shape
     title: Shapes and geometry
     description: >-
-      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
-      objects to it yet, hence todo.
+      As in pptx.yaml and docx.yaml: the shared renderer draws these on sheets, too.
     features:
       - id: shape.basic
         title: Shapes
@@ -3329,8 +3327,7 @@ areas:
   - id: fill
     title: Fills
     description: >-
-      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
-      objects to it yet, hence todo.
+      As in pptx.yaml and docx.yaml: the shared renderer draws these on sheets, too.
     features:
       - id: fill.solid
         title: No fill and solid fill
@@ -3380,8 +3377,7 @@ areas:
   - id: line
     title: Lines and outlines
     description: >-
-      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
-      objects to it yet, hence todo.
+      As in pptx.yaml and docx.yaml: the shared renderer draws these on sheets, too.
     features:
       - id: line.basic
         title: Outline width and color
@@ -3439,8 +3435,7 @@ areas:
   - id: effect
     title: Effects
     description: >-
-      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
-      objects to it yet, hence todo.
+      As in pptx.yaml and docx.yaml: the shared renderer draws these on sheets, too.
     features:
       - id: effect.list
         title: Effect lists
@@ -3544,8 +3539,7 @@ areas:
   - id: picture
     title: Pictures
     description: >-
-      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
-      objects to it yet, hence todo.
+      As in pptx.yaml and docx.yaml: the shared renderer draws these on sheets, too.
     features:
       - id: picture.basic
         title: Pictures
@@ -3657,8 +3651,7 @@ areas:
   - id: text
     title: Text in shapes, charts and SmartArt
     description: >-
-      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
-      objects to it yet, hence todo.
+      As in pptx.yaml and docx.yaml: the shared renderer draws these on sheets, too.
     features:
       - id: text.body
         title: Text body and text box
@@ -4289,8 +4282,8 @@ areas:
   - id: smartart
     title: SmartArt
     description: >-
-      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
-      objects to it yet, hence todo.
+      As in pptx.yaml and docx.yaml: the shared renderer draws them on sheets, too. Programs and macros can make and
+      change them (smartart.data).
     features:
       - id: smartart.drawing
         title: Saved SmartArt drawing
@@ -4314,7 +4307,14 @@ areas:
         priority: P3
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `smartart.data`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `smartart.data`. Worksheet.AddSmartArt makes a diagram from the engine's own
+          definitions, SheetDrawing.SmartArt changes one of any origin (Pptx/SmartArt/Diagram, PointTree, PointPlaces;
+          Xlsx/Objects/DiagramParts): points added, written, moved, raised and lowered, another layout, other colors, another
+          style, right to left, ways of an organization chart, shapes made larger or smaller, looks of single shapes, reset.
+          The diagram is arranged anew and its drawing saved after each change, and the pictures in places for some are
+          cropped to them each time, however they were cropped before. Where new points go, what is refused and what a change
+          leaves of looks made by hand is measured in Excel (questions/vba/vbaexcel3/40-smartart).
 
       - id: smartart.layout
         title: SmartArt layout engine
@@ -5136,8 +5136,8 @@ areas:
           ConvertToFormulas; QueryTables, Connections, Queries and RefreshAll; XmlMaps with import and Range.XPath,
           themes, several windows of a workbook. What a macro draws, charts, pivots and queries is one step of the
           history, once that has begun (History.Begin). A member that is not done raises error 445 with its name, and
-          XlsxCheck vba-members counts them. Checked by the questions in questions/vba/vbaexcel3 (39 files, 17,550
-          answers as Excel gives them, 368 otherwise: details, and lines behind one that differs) and small "drawn by
+          XlsxCheck vba-members counts them. Checked by the questions in questions/vba/vbaexcel3 (39 files, 18,947
+          answers as Excel gives them, 369 otherwise: details, and lines behind one that differs) and small "drawn by
           macros". A text file of a query table is read from the files the host has for macros, any other source answers
           through Connections.Sources, and Chart.Export asks the host (IExcelHost.DrawChart). Charts for macros have
           their parts and places (GetChartElement, PointsToPixels, Position), shapes inside, series of mixed kinds, the
@@ -5147,8 +5147,9 @@ areas:
           CreateForecastSheet, publishing as web pages, pictures of headers, document inspectors, signatures as far as
           they are read, merging and purging the history of a shared workbook, OpenXML, theme colors, fonts and effects
           from files, connection files (.odc), DetectRelationships and a sheet in front, a selection and panes for each
-          window are done as well (questions 20 to 37). Missing for macros: SmartArt, documents of other
-          programs made anew, PivotTable.Format with the reports of old, texts of shapes on the clipboard, and what is
+          window are done as well (questions 20 to 37), and SmartArt with all its members: Shapes.AddSmartArt, points and
+          their shapes and texts, and the lists of layouts, colors and styles, by Excel's numbers and ids, but with the names of
+          our own definitions (question 40). Missing for macros: documents of other programs made anew, PivotTable.Format with the reports of old, texts of shapes on the clipboard, and what is
           another program, a service or a device: mail, DDE, signing, rights, SharePoint, the Assistant. The interpreter
           is in src/FreeSlate/Vba (Syntax, Compiling, Runtime), the objects are in src/FreeSlate/Xlsx/Vba. Checked by
           XlsxCheck vba (51 modules with Excel's answers in tests/corpus/xlsx/questions/vba/vbaexcel1 and vbaexcel2),

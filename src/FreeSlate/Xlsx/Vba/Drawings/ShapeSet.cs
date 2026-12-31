@@ -39,18 +39,7 @@ abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)
 
     IReadOnlyList<DrawingText> Texts => [.. Leaves(Drawings).Where(d => d.HasWords).Select(d => d.Words)];
 
-    protected VbaValue Told(Func<SheetDrawing, VbaValue> read, VbaValue mixed)
-    {
-        VbaValue? told = null;
-        foreach (var drawing in Drawings)
-        {
-            var next = read(drawing);
-            if (told is { } before && (before.Kind != next.Kind || (before.IsText ? before.ToText() != next.ToText() : before.ToDouble() != next.ToDouble())))
-                return mixed;
-            told = next;
-        }
-        return told ?? mixed;
-    }
+    protected VbaValue Told(Func<SheetDrawing, VbaValue> read, VbaValue mixed) => LookPart.Common(Drawings, read, mixed);
 
     VbaValue Number(Func<SheetDrawing, double> read) => Told(d => (float)read(d), LookPart.MixedNumber);
 
@@ -84,7 +73,12 @@ abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)
         t.Get("ConnectionSiteCount As Long", o => ShapeObject.SitesOf(o.One));
         t.Get("Child As MsoTriState", o => o.Tri(d => d.Parent != null));
         t.Get("ParentGroup As Shape", o => o.First.Parent is { } group ? new ShapeObject(group) : throw ExcelErrors.Failed());
-        t.Get("GroupItems As GroupShapes", o => o.One is { Kind: DrawingKind.Group } group ? new GroupShapesObject(group) : throw ExcelErrors.Failed());
+        t.Get("GroupItems As GroupShapes", o => o.One switch
+        {
+            { Kind: DrawingKind.Group } group => new GroupShapesObject(group),
+            { Kind: DrawingKind.SmartArt } diagram => new DiagramItemsObject(new SmartArtObject(diagram)),
+            _ => throw ExcelErrors.Failed(),
+        });
         t.Property("AlternativeText As String", o => o.Told(d => d.Description, ""), (o, value) => o.Each(d => d.Description = value.ToText()));
         t.Property("Title As String", o => o.Told(d => d.Title, ""), (o, value) => o.Each(d => d.Title = value.ToText()));
         t.Property("Decorative As MsoTriState", o => o.Tri(d => d.Decorative), (o, value) =>
@@ -114,7 +108,7 @@ abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)
         t.Method("Flip(FlipCmd As MsoFlipCmd)", (o, a) =>
         {
             var down = a[0].ToInt32() switch { 0 => false, 1 => true, _ => throw DrawingErrors.Bad() };
-            o.Each(d => d.Mirror(down));
+            o.Each(d => ShapeObject.Turnable(d).Mirror(down));
         });
         t.Get("ZOrderPosition As Long", o => ShapeObject.PlaceInOrder(o.One));
         t.Method("ZOrder(ZOrderCmd As MsoZOrderCmd)", (o, a) =>
@@ -150,13 +144,13 @@ abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)
             var number = value.ToInt32();
             if (number is < 1 or > ShapeStyles.ShapeCount and < ShapeStyles.FirstLine || number >= ShapeStyles.FirstLine + ShapeStyles.LineCount)
                 throw DrawingErrors.Bad();
-            foreach (var drawing in Leaves(o.Drawings))
+            foreach (var drawing in Leaves(o.Drawings).Where(d => d.Kind != DrawingKind.SmartArt))
                 drawing.StyleNumber = number;
         });
         t.Property("BackgroundStyle As MsoBackgroundStyleIndex", _ => 0, (o, value) =>
         {
             var number = value.ToInt32() is >= 1 and <= ShapeStyles.BackgroundCount and var given ? given : throw DrawingErrors.Bad();
-            foreach (var drawing in Leaves(o.Drawings))
+            foreach (var drawing in Leaves(o.Drawings).Where(d => d.Kind != DrawingKind.SmartArt))
                 drawing.ApplyBackground(number);
         });
         t.Get("GraphicStyle As MsoGraphicStyleIndex", _ => 0);
@@ -164,13 +158,16 @@ abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)
         t.Property("BlackWhiteMode As MsoBlackWhiteMode", o => o.Choice(d => d.ColorlessWay), (o, value) =>
         {
             var way = value.ToInt32() is >= 1 and var number && number < SheetDrawing.Colorless.Length ? number : throw DrawingErrors.Bad();
-            o.Each(d => d.ColorlessWay = way);
+            foreach (var drawing in o.Drawings.Where(d => d.Kind != DrawingKind.SmartArt))
+                drawing.ColorlessWay = way;
         });
-        t.Method("PickUp", o => o.Excel.PickedUp = o.First.Model);
+        // A diagram has no look of its own that another object could take, and takes none (measured).
+        t.Method("PickUp", o => o.Excel.PickedUp = o.First is { Kind: not DrawingKind.SmartArt } one ? one.Model : throw DrawingErrors.Bad());
         t.Method("Apply", o =>
         {
-            var look = o.Excel.PickedUp ?? throw DrawingErrors.Failed();
-            foreach (var drawing in Leaves(o.Drawings))
+            var all = Leaves(o.Drawings).ToList();
+            var look = all.Exists(d => d.Kind == DrawingKind.SmartArt) ? throw DrawingErrors.Bad() : o.Excel.PickedUp ?? throw DrawingErrors.Failed();
+            foreach (var drawing in all)
                 drawing.TakeLook(look);
         });
         t.Method("SetShapesDefaultProperties", o =>
@@ -183,7 +180,7 @@ abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)
         });
 
         // Its text and its outline.
-        t.Get("TextFrame As TextFrame", o => new TextFrameObject(o, o.Book, () => o.Texts));
+        t.Get("TextFrame As TextFrame", o => new TextFrameObject(o, o.Book, () => o.Texts) { Kind = o.Drawings.Any(d => d.Kind == DrawingKind.SmartArt) ? TextFrameObject.OfDiagram : null });
         t.Get("TextFrame2 As TextFrame2", o => new TextFrame2Object(o, o.Book, () => o.Texts));
         t.Get("TextEffect As TextEffectFormat", o => Leaves(o.Drawings).All(d => d.Kind == DrawingKind.Shape) ? new TextEffectObject(o, () => o.Texts) : throw DrawingErrors.Bad());
         t.Get("Adjustments As Adjustments", o => new AdjustmentsObject(o));
@@ -204,7 +201,17 @@ abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)
         t.Method("Delete", o =>
         {
             foreach (var drawing in o.Drawings.ToList())
-                ShapeObject.Delete(o.Excel, drawing);
+            {
+                try
+                {
+                    ShapeObject.Delete(o.Excel, drawing);
+                }
+                // A protected sheet keeps its diagrams with an error of their own (measured).
+                catch (InvalidOperationException) when (drawing.Kind == DrawingKind.SmartArt)
+                {
+                    throw DrawingErrors.Bad();
+                }
+            }
         });
         t.Method("Select([Replace])", async (o, a) => await o.Excel.SelectDrawingsAsync(o.Sheet, o.Drawings, a.Flag(0, true)));
         t.Method("Ungroup As ShapeRange", o =>

@@ -17,7 +17,7 @@ public enum DrawingKind
     Shape,
     Connector,
     Group,
-    /// <summary>SmartArt or anything else a sheet can hold: it is kept, and can be moved.</summary>
+    /// <summary>Anything else a sheet can hold: it is kept, and can be moved.</summary>
     Other,
     /// <summary>A form control: a button, a check box, a list and so on (<see cref="SheetDrawing.Control"/>).</summary>
     Control,
@@ -33,6 +33,8 @@ public enum DrawingKind
     Timeline,
     /// <summary>A 3D model (<see cref="SheetDrawing.Model3D"/>).</summary>
     Model3D,
+    /// <summary>A SmartArt diagram (<see cref="SheetDrawing.SmartArt"/>).</summary>
+    SmartArt,
 }
 
 /// <summary>What becomes of an object when the cells beneath it move or change their size.</summary>
@@ -158,6 +160,7 @@ public sealed partial class SheetDrawing
         "graphicFrame" when SlicerName != null => DrawingKind.Slicer,
         "graphicFrame" when TimelineName != null => DrawingKind.Timeline,
         "graphicFrame" when ModelPart != null => DrawingKind.Model3D,
+        "graphicFrame" when IsSmartArt => DrawingKind.SmartArt,
         _ => DrawingKind.Other,
     };
 
@@ -356,8 +359,11 @@ public sealed partial class SheetDrawing
 
     void Move(long x, long y, long width, long height, double degrees)
     {
-        var was = ModelElement != null ? Now : default;
+        var was = ModelElement != null || IsSmartArt ? Now : default;
         Lay(x, y, width, height, degrees);
+        // A diagram is arranged anew for its new size; in a frame without room it stays as it was (measured).
+        if (IsSmartArt && (was.Width, was.Height) != (width, height) && width > 0 && height > 0)
+            Diagram?.Arrange(() => (Width, Height));
         Refit(was.Width, was.Height, width, height);
     }
 

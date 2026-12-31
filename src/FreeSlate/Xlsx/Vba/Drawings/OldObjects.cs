@@ -253,7 +253,7 @@ sealed class OldObject : OldSet
     public static string KindOf(SheetDrawing drawing) => drawing.Kind switch
     {
         DrawingKind.Picture => "Picture",
-        DrawingKind.Group => "GroupObject",
+        DrawingKind.Group or DrawingKind.SmartArt => "GroupObject",
         DrawingKind.Connector => drawing.Preset is "line" or "straightConnector1" ? "Line" : "Rectangle",
         DrawingKind.Shape when drawing.IsTextBox => "TextBox",
         DrawingKind.Shape => drawing.Preset switch { null => "Drawing", "ellipse" => "Oval", "arc" or "blockArc" => "Arc", _ => "Rectangle" },

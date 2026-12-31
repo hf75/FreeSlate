@@ -297,6 +297,7 @@ static partial class ObjectCopies
                 }
             }
             Relate(book.Package, one.Part, drawing!, whole, known);
+            DiagramParts.Separate(book.Package, one.Part, drawing!, whole);
             // A picture of cells may come to look otherwise than the one it is a copy of. It has no copy in the VML drawing.
             LinkedPictures.Separate(book.Package, drawing!, whole);
             whole.Descendants(Painting.LivePictures.A14 + "cameraTool").Attributes("spid").Remove();
