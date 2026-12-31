@@ -194,7 +194,7 @@ sealed partial class OdsReader
         {
             var sheet = name.Sheet == null ? -1 : sheets.IndexOf(name.Sheet);
             // The names Excel has a use for itself it writes without their prefix here (measured: Print_Area is _xlnm.Print_Area).
-            var called = Array.Exists(BuiltIn, b => b.Equals(name.Name, StringComparison.OrdinalIgnoreCase)) ? "_xlnm." + name.Name : Formulas.FormulaParser.Filed(name.Name);
+            var called = Array.Exists(BuiltIn, b => b.Equals(name.Name, StringComparison.OrdinalIgnoreCase)) ? "_xlnm." + name.Name : Formulas.FormulaParser.Filed(Openable.Name(name.Name));
             if (OdsFormulas.Read(name.Formula, renamed, files: FileOf) is { } formula && known.Add((sheet, called.ToUpperInvariant())))
                 list.Add((called, sheet, OdsFormulas.Anywhere(formula, name.Base), name.Hidden));
         }

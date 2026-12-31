@@ -168,7 +168,7 @@ static partial class PivotFormats
             var data = part.References switch { [] when fields.Count == 1 => 0, [{ Field: -2, Items: [var only] }] => only, _ => -1 };
             if ((uint)data >= (uint)fields.Count)
                 continue;
-            var id = table.Workbook.Styles.EnsureNumberFormat(code);
+            var id = table.Workbook.Styles.EnsureNumberFormat(Formats.NumberFormat.Taken(code));
             fields[data].Element!.SetAttributeValue("numFmtId", id == 0 ? null : PivotMarkup.Text(id));
             changed = true;
         }

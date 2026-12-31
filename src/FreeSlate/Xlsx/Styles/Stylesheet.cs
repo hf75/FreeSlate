@@ -331,7 +331,7 @@ public sealed partial class Stylesheet
     CellFont ReadFont(XElement font, CellFont? first = null) => new()
     {
         Name = ((string?)Child(font, "scheme")?.Attribute("val") switch { "major" => MajorFont, "minor" => MinorFont, _ => null })
-               ?? (string?)Child(font, "name")?.Attribute("val") ?? first?.Name ?? MinorFont ?? "Calibri",
+               ?? ((string?)Child(font, "name")?.Attribute("val") is { Length: > 0 } name ? name : null) ?? first?.Name ?? MinorFont ?? "Calibri",
         Size = Number(Child(font, "sz"), "val") ?? first?.Size ?? 11,
         Bold = On(Child(font, "b")),
         Italic = On(Child(font, "i")),

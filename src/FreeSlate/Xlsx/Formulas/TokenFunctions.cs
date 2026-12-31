@@ -120,10 +120,10 @@ sealed class TokenFunction
     static TokenFunction Find(string name, TokenFormat format)
     {
         var made = new TokenFunction { Name = name };
-        if (name.StartsWith("_xludf.", StringComparison.OrdinalIgnoreCase))
+        if (name.StartsWith(Openable.Mark, StringComparison.OrdinalIgnoreCase))
         {
             // A function of the user's that is named as one of Excel's: the tokens tell them apart, the name goes without the mark.
-            made.Name = name["_xludf.".Length..];
+            made.Name = name[Openable.Mark.Length..];
             return made;
         }
         var plain = name;

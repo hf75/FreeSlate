@@ -91,7 +91,7 @@ static class WorkbookPart
         if ((name.Flags & 0x20) != 0 && !name.Name.StartsWith("_xlnm.", StringComparison.OrdinalIgnoreCase))
             name.Name = "_xlnm." + name.Name;
         else if ((name.Flags & 0x20) == 0)
-            name.Name = Formulas.FormulaParser.Filed(DefinedNames.Plain(name.Name));
+            name.Name = Formulas.FormulaParser.Filed(DefinedNames.Plain(Openable.Name(name.Name)));
         name.Rgce = data.Bytes(data.Count());
         name.Extra = data.Left >= 4 ? data.Bytes(data.Count()) : [];
         name.Comment = data.Left >= 4 ? data.NullableText() : null;

@@ -101,7 +101,7 @@ sealed class StyleRecords
         // A run without a color is black, whatever the color of its cell.
         Exchange.PutColor(scratch, Child(font, "color"), context.Styles);
         scratch.U8(Text(Child(font, "scheme"), "val") switch { "major" => 1, "minor" => 2, _ => 0 });
-        var name = Text(Child(font, "rFont") ?? Child(font, "name"), "val") is { } written ? XString.Decode(written) : otherwise?.Name ?? "Calibri";
+        var name = Text(Child(font, "rFont") ?? Child(font, "name"), "val") is { Length: > 0 } written ? XString.Decode(written) : otherwise?.Name ?? "Calibri";
         scratch.Text(name.Length > 31 ? name[..31] : name);
         return scratch.ToArray();
     }

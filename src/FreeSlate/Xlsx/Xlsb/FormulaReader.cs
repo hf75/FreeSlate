@@ -726,7 +726,7 @@ static class FormulaReader
         var plain = Calc.Functions.Plain(name);
         if (!ReferenceEquals(plain, name))
             return Calc.Functions.Find(plain) != null && Formulas.TypedFormula.Stored(plain) == plain ? plain : name;
-        return name.IndexOf('!') < 0 && (Calc.Functions.Find(name) != null || Functions.Number(name, command: false) >= 0) ? "_xludf." + name : name;
+        return name[..(name.LastIndexOf('!') + 1)] + Openable.Called(name[(name.LastIndexOf('!') + 1)..]);
     }
 
     /// <summary>

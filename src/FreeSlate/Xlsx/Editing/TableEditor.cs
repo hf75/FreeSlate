@@ -56,6 +56,8 @@ static partial class TableEditor
     public static void RenameColumn(TableColumn column, string name)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
+        if (name.Length > RangeTables.LongestName)
+            throw new ArgumentException("A column's name has no more than 255 characters.", nameof(name));
         Unprotected(column.Table);
         Rename(column.Table, column.Index, name);
         Done(column.Table.Sheet);
@@ -1017,6 +1019,8 @@ static partial class TableEditor
             var text = HeadText(sheet, row, column);
             if (text.Length == 0)
                 text = RangeTables.Unique(RangeTables.Word(book), table.Columns.Where((_, i) => i != index).Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase), numbered: true);
+            else if (text.Length > RangeTables.LongestName)
+                text = text[..RangeTables.LongestName];
             if (text == table.Columns[index].Name)
                 Head(table, index, text);
             else

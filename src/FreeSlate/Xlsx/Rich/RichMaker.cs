@@ -30,8 +30,7 @@ static class RichMaker
                 flags.Add((name, Bag(own)));
             if (field.NumberFormat is { } format)
             {
-                if (!Formats.NumberFormat.TryParse(format, out _))
-                    throw new FormatException($"'{format}' is no number format.");
+                Formats.NumberFormat.Taken(format);
                 if (item is double)
                     formats.Add((name, new RichStyle(format, format)));
             }

@@ -153,8 +153,8 @@ public sealed record PageSetup
             throw new ArgumentOutOfRangeException(nameof(Scale), Scale, "The scale is 10 to 400 percent.");
         if ((Fit ?? FitPages) is var fit && (fit.Wide is < 0 or > 32767 || fit.High is < 0 or > 32767))
             throw new ArgumentOutOfRangeException(nameof(Fit), "A sheet fits on 0 to 32767 pages.");
-        if (Margins is var m && !(m.Left >= 0 && m.Right >= 0 && m.Top >= 0 && m.Bottom >= 0 && m.Header >= 0 && m.Footer >= 0))
-            throw new ArgumentOutOfRangeException(nameof(Margins), "A margin cannot be negative.");
+        if (Margins is var m && !Array.TrueForAll([m.Left, m.Right, m.Top, m.Bottom, m.Header, m.Footer], size => size >= 0 && double.IsFinite(size)))
+            throw new ArgumentOutOfRangeException(nameof(Margins), "A margin cannot be negative, nor without end.");
         foreach (var text in new[] { Header, Footer, EvenHeader, EvenFooter, FirstHeader, FirstFooter })
         {
             if (text.ToString().Length > 255)
@@ -400,6 +400,8 @@ public sealed partial class Worksheet
             breaks.Elements().Where(e => SheetSections.Number(e, "id") == at).Remove();
             if (add)
             {
+                if (breaks.Elements().Count(e => e.Name.LocalName == "brk") >= Openable.MostBreaks)
+                    throw new InvalidOperationException("A sheet has no more than 1,023 page breaks in each direction.");
                 var made = new XElement(breaks.Name.Namespace + "brk", new XAttribute("id", at), new XAttribute("max", last), new XAttribute("man", "1"));
                 if (breaks.Elements().LastOrDefault(e => SheetSections.Number(e, "id") < at) is { } before)
                     before.AddAfterSelf(made);

@@ -200,33 +200,37 @@ static class SheetWriter
 
     static bool NeedsPreserve(string text) => text.Length > 0 && (char.IsWhiteSpace(text[0]) || char.IsWhiteSpace(text[^1]));
 
+    /// <summary>Writes a cell's formula, but for one that is longer than a file may hold it: the cell then has its value alone.</summary>
     static void WriteFormula(XmlOut output, Worksheet sheet, in Cell cell, Formula formula, int r, int c, Dictionary<Formula, Group>? groups, ref int next, CellExtra? extra)
     {
-        output.Raw("<f");
         var own = formula.Row == r && formula.Column == c;
-        var written = false;
-        if ((cell.Flags & CellFlags.ArrayAnchor) != 0 && sheet.Arrays.GetValueOrDefault(Grid.Key(r, c)) is { } array)
+        var array = (cell.Flags & CellFlags.ArrayAnchor) != 0 ? sheet.Arrays.GetValueOrDefault(Grid.Key(r, c)) : null;
+        var group = array == null ? groups?.GetValueOrDefault(formula) : null;
+        var assigned = extra is { AssignsName: true } ? MacroSheetText.Assigned(formula.Text) : null;
+        var written = group is { Index: >= 0 };
+        var text = written ? "" : assigned ?? sheet.Workbook.SavedFormula(own ? formula.Text : FormulaText.At(formula, r, c));
+        if (text.Length > Openable.LongestFormula)
+            return;
+        output.Raw("<f");
+        if (array != null)
         {
             output.Raw(" t=\"array\"").Attribute("ref", array.Range.ToMarkup());
             if (array.Always)
                 output.Raw(" aca=\"1\"");
         }
-        else if (groups != null && groups.TryGetValue(formula, out var group))
+        else if (group != null)
         {
             output.Raw(" t=\"shared\"");
-            if (group.Index < 0)
+            if (!written)
             {
                 // The first cell of those that hold the formula writes it; the others name it.
                 group.Index = next++;
                 output.Attribute("ref", group.Range.ToMarkup());
             }
-            else
-                written = true;
             output.Attribute("si", group.Index);
         }
         if ((cell.Flags & CellFlags.Always) != 0)
             output.Raw(" ca=\"1\"");
-        var assigned = extra is { AssignsName: true } ? MacroSheetText.Assigned(formula.Text) : null;
         if (assigned != null)
             output.Raw(" bx=\"1\"");
         if (written)
@@ -234,7 +238,6 @@ static class SheetWriter
             output.Raw("/>");
             return;
         }
-        var text = assigned ?? sheet.Workbook.SavedFormula(own ? formula.Text : FormulaText.At(formula, r, c));
         output.Raw(NeedsPreserve(text) ? " xml:space=\"preserve\">" : ">").Text(text).Raw("</f>");
     }
 

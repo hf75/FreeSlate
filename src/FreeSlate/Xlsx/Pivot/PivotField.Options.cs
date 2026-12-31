@@ -15,7 +15,7 @@ public sealed partial class PivotField
         get => Definition?.NumberFormatId is { } id and not 0 ? Table.Workbook.Styles.Code(id) : null;
         set
         {
-            var id = value == null ? 0 : Table.Workbook.Styles.EnsureNumberFormat(value);
+            var id = value == null ? 0 : Table.Workbook.Styles.EnsureNumberFormat(Formats.NumberFormat.Taken(value));
             Change(e => e.SetAttributeValue("numFmtId", id == 0 ? null : PivotMarkup.Text(id)));
         }
     }

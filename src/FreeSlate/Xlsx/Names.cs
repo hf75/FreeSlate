@@ -380,6 +380,8 @@ public sealed partial class DefinedNames : IReadOnlyCollection<DefinedName>
     internal DefinedName Put(string name, string formula, Worksheet? sheet)
     {
         var text = formula.StartsWith('=') ? formula[1..] : formula;
+        if (text.Length > Openable.LongestFormula)
+            throw new FormatException("A formula has no more than 8,192 characters, the equals sign among them.");
         if (index.TryGetValue((name, sheet), out var existing))
         {
             existing.Text = text;

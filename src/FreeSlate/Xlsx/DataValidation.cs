@@ -201,6 +201,8 @@ public sealed record DataValidation
     /// <summary>What is wrong with a rule Excel would not take; null where it is fine (measured: a list without an entry, a highest value below the lowest).</summary>
     internal string? Fault()
     {
+        if (ErrorTitle?.Length > 32 || PromptTitle?.Length > 32 || ErrorMessage?.Length > 255 || PromptMessage?.Length > 255)
+            return "A title has no more than 32 characters and a message no more than 255.";
         if (Kind == ValidationKind.Any)
             return null;
         if (string.IsNullOrWhiteSpace(First) || First == "\"\"")
@@ -210,8 +212,6 @@ public sealed record DataValidation
             return "The rule needs a second value.";
         if (two && double.TryParse(First, NumberStyles.Float, CultureInfo.InvariantCulture, out var low) && double.TryParse(Second, NumberStyles.Float, CultureInfo.InvariantCulture, out var high) && low > high)
             return "The lowest value lies above the highest.";
-        if (ErrorTitle?.Length > 32 || PromptTitle?.Length > 32 || ErrorMessage?.Length > 255 || PromptMessage?.Length > 255)
-            return "A title has no more than 32 characters and a message no more than 255.";
         return null;
     }
 }

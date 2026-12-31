@@ -40,6 +40,16 @@ sealed partial class BookWriter
             var display = Text(link, "display") is { } shown ? XString.Decode(shown) : sheet.Text(range.Row, range.Column);
             // An address as a whole begins with its kind; every other target is a file beside the workbook.
             var address = target != null && Scheme(target);
+            var file = target == null || address && !target.StartsWith("file:", StringComparison.OrdinalIgnoreCase) || target.Contains("/../", StringComparison.Ordinal) ? null : FilePath(target);
+            var url = target != null && file == null ? Cut(target, Openable.LongestPlace) : "";
+            // Excel opens no file in which the end of a record parts an address (measured), so the text gives way to it, and the place where that is not enough.
+            var room = BiffWriter.Largest - 32 - (file?.Length ?? (target != null ? 46 + 2 * url.Length : 0));
+            if (place != null)
+            {
+                place = Cut(place, Math.Min(Openable.LongestPlace, (room - 6) / 2));
+                room -= 6 + 2 * place.Length;
+            }
+            display = Cut(display, Math.Max((room - 6) / 2, 0));
             Output.Begin(Rt.HLink);
             Ref8(range);
             Span<byte> number = stackalloc byte[16];
@@ -48,18 +58,14 @@ sealed partial class BookWriter
             Output.U32((target != null ? 1u : 0) | (address ? 2u : 0) | (place != null ? 8u : 0) | (display.Length > 0 ? 0x14u : 0));
             if (display.Length > 0)
                 LinkText(display);
-            if (target != null)
+            if (file != null)
+                Output.Bytes(file);
+            else if (target != null)
             {
-                if (address && !target.StartsWith("file:", StringComparison.OrdinalIgnoreCase) || target.Contains("/../", StringComparison.Ordinal))
-                {
-                    UrlClass.TryWriteBytes(number);
-                    var url = Cut(target, 2084);
-                    Output.Bytes(number).I32(2 * (url.Length + 1) + 24).Characters(url, true).U16(0);
-                    UrlData.TryWriteBytes(number);
-                    Output.Bytes(number).U32(0).U32(0x0300ABA5);
-                }
-                else
-                    FilePath(target);
+                UrlClass.TryWriteBytes(number);
+                Output.Bytes(number).I32(2 * (url.Length + 1) + 24).Characters(url, true).U16(0);
+                UrlData.TryWriteBytes(number);
+                Output.Bytes(number).U32(0).U32(0x0300ABA5);
             }
             if (place != null)
                 LinkText(place);
@@ -82,8 +88,11 @@ sealed partial class BookWriter
         /// <summary>A text with its length, the closing zero counted.</summary>
         void LinkText(string text) => Output.I32(text.Length + 1).Characters(text, true).U16(0);
 
-        /// <summary>The path of a file ([MS-OSHARED] 2.3.7.8): how many folders up it begins, then the rest in bytes and, where those cannot say it, in Unicode.</summary>
-        void FilePath(string target)
+        /// <summary>
+        /// The path of a file ([MS-OSHARED] 2.3.7.8): how many folders up it begins, then the rest in bytes and, where those cannot say it, in Unicode. Without the second
+        /// Excel opens no file in which the first has more than 260 (measured).
+        /// </summary>
+        static byte[] FilePath(string target)
         {
             var path = target.StartsWith("file:///", StringComparison.OrdinalIgnoreCase) ? target[8..] : target.StartsWith("file:", StringComparison.OrdinalIgnoreCase) ? target[5..] : target;
             if (path.Contains('%'))
@@ -93,22 +102,31 @@ sealed partial class BookWriter
             while (path.StartsWith(@"..\", StringComparison.Ordinal))
                 (up, path) = (up + 1, path[3..]);
             var plain = new byte[path.Length + 1];
-            var narrow = true;
+            var narrow = path.Length <= 260;
             for (var i = 0; i < path.Length; i++)
             {
                 narrow &= path[i] < 0x80;
                 plain[i] = path[i] < 0x100 ? (byte)path[i] : (byte)'?';
             }
-            Span<byte> number = stackalloc byte[16];
-            FileClass.TryWriteBytes(number);
-            Output.Bytes(number).U16(up).I32(plain.Length).Bytes(plain);
+            var made = new MemoryStream();
+            using var output = new BinaryWriter(made);
+            output.Write(FileClass.ToByteArray());
+            output.Write((ushort)up);
+            output.Write(plain.Length);
+            output.Write(plain);
             // How long the name of a server at the beginning is, all bits for none; then a fixed number and twenty bytes that say nothing.
             var server = path.StartsWith(@"\\", StringComparison.Ordinal) && path.IndexOf('\\', 2) is > 2 and var end ? end : 0xFFFF;
-            Output.U16(server).U16(0xDEAD).Zeros(20);
-            if (narrow)
-                Output.U32(0);
-            else
-                Output.I32(4 + 2 + 2 * path.Length).I32(2 * path.Length).U16(3).Bytes(Encoding.Unicode.GetBytes(path));
+            output.Write((ushort)server);
+            output.Write((ushort)0xDEAD);
+            output.Write(new byte[20]);
+            output.Write(narrow ? 0 : 4 + 2 + 2 * path.Length);
+            if (!narrow)
+            {
+                output.Write(2 * path.Length);
+                output.Write((ushort)3);
+                output.Write(Encoding.Unicode.GetBytes(path));
+            }
+            return made.ToArray();
         }
     }
 }

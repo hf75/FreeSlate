@@ -36,7 +36,7 @@ sealed class TextRecords(StyleRecords styles, Stylesheet formats)
             if (!there)
             {
                 place = count++;
-                records.Begin(Brt.SSTItem).U8(0).Text(text).End();
+                records.Begin(Brt.SSTItem).U8(0).Text(Openable.Text(text)).End();
             }
             return place;
         }

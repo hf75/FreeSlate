@@ -43,6 +43,8 @@ static class ObjectLinks
             address = "file:///" + address;
         if (address.Length == 0 && place.Length == 0)
             throw new ArgumentException("A link leads to an address or to a place in the workbook.", nameof(link));
+        if (!Openable.IsAddress(address))
+            throw new ArgumentException($"'{address}' is no address: the name of its server holds a sign such names do not have.", nameof(link));
         var target = address.Replace(" ", "%20", StringComparison.Ordinal) + (place.Length > 0 ? "#" + place : "");
         var id = RangeEditor.AddRelationship(package, part, RangeEditor.HyperlinkType, target, address.Length > 0);
         var made = new XElement(A + "hlinkClick", new XAttribute(XNamespace.Xmlns + "r", R), new XAttribute(R + "id", id), string.IsNullOrEmpty(link.Tip) ? null : new XAttribute("tooltip", link.Tip));

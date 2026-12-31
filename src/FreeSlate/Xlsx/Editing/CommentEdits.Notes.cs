@@ -11,13 +11,15 @@ static partial class CommentEdits
     public static string Text(XElement comment)
     {
         var text = comment.Elements().FirstOrDefault(e => e.Name.LocalName == "text");
-        return text == null ? "" : string.Concat(text.Descendants().Where(e => e.Name.LocalName == "t" && e.Parent!.Name.LocalName != "rPh").Select(e => e.Value));
+        return text == null ? "" : string.Concat(text.Descendants().Where(e => e.Name.LocalName == "t" && e.Parent!.Name.LocalName != "rPh").Select(e => Strings.XString.Decode(e.Value)));
     }
 
     /// <summary>Gives a cell a note of a text, in the font Excel writes notes in, or its note another text, in the font of the first character it had (both measured).</summary>
     public static void Set(Worksheet sheet, CellRef cell, string text, string? author, double? width, double? height)
     {
         Unthreaded(sheet, cell);
+        // Excel cuts a note as it cuts the text of a cell (measured).
+        text = Openable.Text(text);
         var first = Notes(sheet, new RangeRef(cell)) is [{ Comment: var comment }, ..]
             ? comment.Elements().FirstOrDefault(e => e.Name.LocalName == "text")?.Elements().FirstOrDefault(e => e.Name.LocalName == "r")?.Elements().FirstOrDefault(e => e.Name.LocalName == "rPr") : null;
         Put(sheet, cell, main =>
@@ -25,7 +27,7 @@ static partial class CommentEdits
             XElement Value(string name, string value) => new(main + name, new XAttribute("val", value));
             return new XElement(main + "text", text.Length == 0 ? null : new XElement(main + "r",
                 first != null ? new XElement(first) : new XElement(main + "rPr", new XElement(main + "b"), Value("sz", "9"), new XElement(main + "color", new XAttribute("indexed", "81")), Value("rFont", "Segoe UI"), Value("family", "2")),
-                new XElement(main + "t", text.Trim() != text || text.Contains('\n') ? new XAttribute(XNamespace.Xml + "space", "preserve") : null, text)));
+                new XElement(main + "t", text.Trim() != text || text.Contains('\n') ? new XAttribute(XNamespace.Xml + "space", "preserve") : null, Strings.XString.Encode(text))));
         }, author, width, height);
     }
 

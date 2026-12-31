@@ -709,10 +709,14 @@ sealed partial class TokenWriter(TokenFormat format, TokenTables tables)
         Lead(function);
         var user = TokenFunction.Of(function.Name, format);
         var own = Referring(state, keep);
+        var called = function.Name[(mark + 1)..];
+        // One named as a function of Excel's goes without the mark that tells it from that.
+        if (called.StartsWith(Openable.Mark, StringComparison.OrdinalIgnoreCase))
+            called = called[Openable.Mark.Length..];
         // Another workbook's name with a LAMBDA is not known as one here.
-        if (xls && sheet.Book == "0" && tables.MakesFunction(function.Name[(mark + 1)..]))
+        if (xls && sheet.Book == "0" && tables.MakesFunction(called))
             throw new Beyond();
-        var (sheets, name) = tables.Name(sheet, function.Name[(mark + 1)..], called: true);
+        var (sheets, name) = tables.Name(sheet, called, called: true);
         External(sheets, name, 1);
         for (var i = 0; i < function.Arguments.Length; i++)
             Argument(user, function.Arguments, i, state, own);

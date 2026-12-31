@@ -220,6 +220,12 @@ public sealed class NumberFormat
     {
         if (sections == null)
             return null;
+        // General in the fourth section stands for the text, as @ does (measured).
+        if (sections is [_, _, _, { Kind: SectionKind.General, HasCondition: false } last])
+        {
+            last.Kind = SectionKind.Text;
+            last.Tokens = Array.ConvertAll(last.Tokens, static t => t.Kind == TokenKind.General ? t with { Kind = TokenKind.At } : t);
+        }
         // The fourth section is for texts: it has no places for digits and no dates.
         if (sections.Length == 4 && sections[3].Kind != SectionKind.Text && (sections[3].Kind != SectionKind.Number || sections[3].HasDigits))
             return null;
@@ -228,6 +234,9 @@ public sealed class NumberFormat
             if (sections[i].Kind == SectionKind.Text)
                 return null;
         }
+        // Texts are not compared with a number.
+        if (sections[^1] is { Kind: SectionKind.Text, HasCondition: true })
+            return null;
         // The third section takes what the first two leave: it has no condition of its own.
         var numbers = sections.Length == 4 || sections[^1].Kind == SectionKind.Text ? sections.Length - 1 : sections.Length;
         if (numbers == 3 && sections[2].HasCondition)
@@ -260,6 +269,109 @@ public sealed class NumberFormat
 
     /// <summary>A code as Excel writes it into files: signs that show as they are stand behind a backslash (measured: yyyy-mm-dd is yyyy\-mm\-dd).</summary>
     internal static string Filed(string code) => FormatLexer.Read(code, Notation.File) is { } sections ? FormatTranslator.Write(sections, Notation.File, Notation.File, filed: true) : code;
+
+    /// <summary>The room a file has for a code, in the pieces <see cref="Room"/> counts.</summary>
+    const int MostRoom = 255;
+
+    /// <summary>
+    /// A code that Excel opens in a file: the code itself, or the same with signs behind a backslash that stand bare in it (yy% as yy\%), or General for one that is
+    /// none or too long: Excel refuses the whole file for such ones (measured with 1,100 codes).
+    /// </summary>
+    internal static string Openable(string code)
+    {
+        if (!TryParse(code, out _))
+            return "General";
+        var filed = Filed(code);
+        return Room(filed) > MostRoom ? "General" : filed;
+    }
+
+    /// <summary>A code that a program gives a cell or a field, as it is.</summary>
+    /// <exception cref="FormatException">It is no number format, or longer than Excel takes one.</exception>
+    internal static string Taken(string code) => !TryParse(code, out _) ? throw new FormatException($"'{code}' is no number format.")
+        : code.Length > 60 && Room(Filed(code)) > MostRoom ? throw new FormatException($"'{code}' is too long for a number format.") : code;
+
+    /// <summary>
+    /// What a code takes of the room there is: texts two for each character and one for each piece, the rest a little for each piece, however many places a number has.
+    /// So up to 125 characters stand between quotes, 122 beside a number, 83 behind backslashes (measured for 77 codes, right to two or three characters).
+    /// </summary>
+    static int Room(string code)
+    {
+        var (room, sections) = (0, 1);
+        // Whether the section shows the value, and whether a number has begun in it.
+        var (shows, number) = (false, false);
+        for (var i = 0; i < code.Length; i++)
+        {
+            var c = code[i];
+            switch (c)
+            {
+                case '"':
+                    var end = code.IndexOf('"', i + 1) is >= 0 and var quote ? quote : code.Length;
+                    room += 1 + 2 * (end - i - 1);
+                    i = end;
+                    break;
+                case '\\' or '_' or '*':
+                    room += 3;
+                    i++;
+                    break;
+                case '[':
+                    var close = code.IndexOf(']', i) is >= 0 and var bracket ? bracket : code.Length;
+                    var word = code.AsSpan(i + 1, Math.Max(close - i - 1, 0));
+                    if (word is ['$', ..])
+                        room += 15 + 2 * (word.IndexOf('-') is >= 0 and var dash ? dash - 1 : word.Length - 1);
+                    else
+                        room += word is ['<' or '>' or '=', ..] ? 10 : 2;
+                    shows |= word is ['$' or 'h' or 'H' or 'm' or 'M' or 's' or 'S', ..];
+                    i = close;
+                    break;
+                case '0' or '#' or '?':
+                    var last = i;
+                    while (last + 1 < code.Length && code[last + 1] is '0' or '#' or '?' or ',')
+                        last++;
+                    room += (number ? 3 : 1) + (code.AsSpan(i, last - i + 1).TrimEnd(',').Contains(',') ? 3 : 0);
+                    shows = number = true;
+                    i = last;
+                    break;
+                case ';':
+                    room += shows ? 5 : 0;
+                    shows = number = false;
+                    sections++;
+                    break;
+                case 'E' or 'e' when i + 1 < code.Length && code[i + 1] is '+' or '-':
+                    room += 4;
+                    i++;
+                    break;
+                case 'A' or 'a' when i + 4 < code.Length && code[i + 2] == '/':
+                    room += 10;
+                    i += 4;
+                    break;
+                case 'G' when code.AsSpan(i).StartsWith("General", StringComparison.Ordinal):
+                    shows |= room > 0;
+                    room++;
+                    i += 6;
+                    break;
+                case '@':
+                    room++;
+                    shows = true;
+                    break;
+                case '.' or '/':
+                    room += number ? 2 : 1;
+                    break;
+                case var letter when char.IsLetter(letter):
+                    while (i + 1 < code.Length && code[i + 1] == letter)
+                        i++;
+                    room++;
+                    shows = true;
+                    break;
+                default:
+                    room += 3;
+                    break;
+            }
+        }
+        // A text alone takes less than one with more behind it.
+        if (sections == 1 && !shows && code is ['"', ..] && code.IndexOf('"', 1) != code.Length - 1)
+            room += 3;
+        return room + (shows ? 5 : 0) + (sections == 1 ? 4 : sections < 4 ? 3 : 1);
+    }
 
     /// <summary>The code of a built-in format as files have it that write it out: with the currency sign of the culture (_-* #,##0.00\ "€"_-).</summary>
     internal static string? FiledBuiltIn(int id, Culture culture) => culture.Words.BuiltIn.TryGetValue(id, out var code) && FormatLexer.Read(code, Notation.English) is { } sections

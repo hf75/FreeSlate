@@ -117,13 +117,13 @@ static class Notation
                 at = text.IndexOf(c, at + 1) is > 0 and var end ? end + 1 : text.Length;
                 continue;
             }
-            if (!char.IsLetter(c) && c is not ('_' or '\\'))
+            if (!FormulaParser.IsNameStart(c))
             {
                 at++;
                 continue;
             }
             var start = at;
-            while (at < text.Length && (char.IsLetterOrDigit(text[at]) || text[at] is '_' or '.' or '\\' or '?'))
+            while (at < text.Length && FormulaParser.IsNameChar(text[at]))
                 at++;
             // Beside a dollar sign a word is a column.
             if ((c | 0x20) is 'r' or 'c' && !(start > 0 && text[start - 1] == '$') && !(at < text.Length && text[at] == '$')

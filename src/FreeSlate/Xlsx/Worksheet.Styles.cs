@@ -231,8 +231,7 @@ public sealed partial class Worksheet
     {
         ArgumentNullException.ThrowIfNull(code);
         Check(row, column);
-        if (!NumberFormat.TryParse(code, out _))
-            throw new FormatException($"'{code}' is no number format.");
+        NumberFormat.Taken(code);
         var index = FormatIndex(row, column);
         var styles = Workbook.Styles;
         var format = styles.EnsureCellFormat(index, styles.EnsureNumberFormat(code));

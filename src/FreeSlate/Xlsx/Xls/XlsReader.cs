@@ -660,7 +660,7 @@ sealed partial class XlsReader
             if (supBook.Path == "\0")
                 supBook.Kind = 3;
             for (var i = 0; i < sheets && record.Remaining >= 3; i++)
-                supBook.Sheets.Add(record.XLUnicodeString());
+                supBook.Sheets.Add(Openable.Sheet(record.XLUnicodeString()));
         }
         book.SupBooks.Add(supBook);
     }
@@ -808,7 +808,7 @@ sealed partial class XlsReader
                 record.Skip(Math.Min(record.Remaining, ((flagByte & 1) != 0 ? 2 : 1) * (length - 1)));
         }
         else
-            name.Name = record.XLUnicodeStringNoCch(length);
+            name.Name = Openable.Name(record.XLUnicodeStringNoCch(length));
         size = (ushort)Math.Min(size, record.Remaining);
         var tokens = record.Bytes(size).ToArray();
         name.Formula = Counted(new XlsFormula(tokens, record.Remaining > 0 ? record.Bytes(record.Remaining).ToArray() : []));

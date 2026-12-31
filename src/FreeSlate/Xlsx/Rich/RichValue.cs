@@ -316,8 +316,7 @@ public sealed class RichValue : IEquatable<RichValue>
         ArgumentNullException.ThrowIfNull(format);
         if (!double.IsFinite(number))
             throw new ArgumentException("The number is none a cell can hold.", nameof(number));
-        if (!Xlsx.Formats.NumberFormat.TryParse(format, out _))
-            throw new FormatException($"'{format}' is no number format.");
+        Xlsx.Formats.NumberFormat.Taken(format);
         return new RichValue(RichStructure.FormattedNumber, [new PropertyBag(["_Self"], [new RichStyle(format, format)])], CellValue.From(number));
     }
 

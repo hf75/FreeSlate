@@ -81,9 +81,9 @@ sealed class LongFormulaSteps : SmallSteps
         data.InsertRows(0, 1);
         book.Recalculate();
         Is("moved", "16000", data["C2"].ToString());
-        // In an array formula the at sign stays with the first part (see Evaluator.Single): three times 1, and 3,000 times 1, 2 and 3.
-        data.SetArrayFormula("K2:K3", "=SUM(@(A2:A4+" + Long("A2:A4", "+", 3000) + "))");
+        // In an array formula the at sign stays with the first part (see Evaluator.Single): three times 1, and 1,300 times 1, 2 and 3.
+        data.SetArrayFormula("K2:K3", "=SUM(@(A2:A4+" + Long("A2:A4", "+", 1300) + "))");
         book.Recalculate();
-        Is("an array formula", "18003", data["K2"].ToString());
+        Is("an array formula", "7803", data["K2"].ToString());
     }
 }

@@ -85,11 +85,11 @@ public sealed record FormatChange
     /// <summary>Says what is wrong with a change Excel would not take, before anything is changed.</summary>
     internal void Check()
     {
-        if (NumberFormat != null && !Formats.NumberFormat.TryParse(NumberFormat, out _))
-            throw new FormatException($"'{NumberFormat}' is no number format.");
+        if (NumberFormat != null)
+            Formats.NumberFormat.Taken(NumberFormat);
         if (FontSize is { } size && !(size >= 1 && size <= 409))
             throw new ArgumentOutOfRangeException(nameof(FontSize), size, "A font has a size of 1 to 409 points.");
-        if (FontName is { Length: 0 or > 31 })
+        if (FontName is { Length: 0 or > 31 } || FontName?.Contains('\0') == true)
             throw new ArgumentException("A font's name has 1 to 31 characters.", nameof(FontName));
         if (Indent is < 0 or > 250)
             throw new ArgumentOutOfRangeException(nameof(Indent), Indent, "An indent has 0 to 250 steps.");

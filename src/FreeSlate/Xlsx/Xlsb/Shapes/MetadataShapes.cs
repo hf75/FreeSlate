@@ -103,7 +103,8 @@ static class MetadataShapes
                 x.U8("fDynamic", null);
                 x.U8("fCollapsed", null);
             },
-        }.Of(0x20002, "{BDBB8CDC-FA1E-496E-A857-3C3F30C029C3}"),
+            // In small letters: Excel does not open a file whose arrays that spill are told by the same in capitals (measured).
+        }.Of(0x20002, "{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}"),
         new Shape("xlrd:rvb", Brt.BeginRichValueBlock, Brt.EndRichValueBlock)
         {
             Last = x =>

@@ -116,8 +116,7 @@ static class OdsFormulas
         }
     }
 
-    /// <summary>The most characters of a formula Excel keeps.</summary>
-    const int MaxLength = 8192;
+    const int MaxLength = Openable.LongestFormula;
 
     /// <summary>What stands for LAMBDA, and for a call of what it gives, among the functions' names.</summary>
     const string Lambda = "LAMBDA";
@@ -543,7 +542,7 @@ static class OdsFormulas
                 return;
             }
             // A name that reads as a cell, a row or a column has a prefix in the file (but for those LET and LAMBDA give, which have one of their own).
-            Current.Append(FormulaParser.IsLogical(name) || calls.Exists(c => c.Name is "LET" or Lambda) ? name : FormulaParser.Filed(name));
+            Current.Append(FormulaParser.IsLogical(name) || calls.Exists(c => c.Name is "LET" or Lambda) ? name : FormulaParser.Filed(Openable.Name(name)));
         }
 
         /// <summary>

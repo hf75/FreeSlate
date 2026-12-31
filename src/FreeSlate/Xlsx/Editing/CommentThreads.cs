@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
+using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate.Xlsx.Editing;
 
@@ -49,7 +50,7 @@ static class CommentThreads
         return (cell, thread.Select(c =>
         {
             var (name, provider, user) = persons.GetValueOrDefault((string?)c.Attribute("personId") ?? "", ("", null, null));
-            return new CellComment(c.Element(Threads + "text")?.Value ?? "", name, Date((string?)c.Attribute("dT"))) { Id = (string?)c.Attribute("id") ?? "", Provider = provider, User = user };
+            return new CellComment(XString.Decode(c.Element(Threads + "text")?.Value ?? ""), name, Date((string?)c.Attribute("dT"))) { Id = (string?)c.Attribute("id") ?? "", Provider = provider, User = user };
         }).ToList(), (string?)thread[0].Attribute("done") is "1" or "true");
     }
 
@@ -96,7 +97,7 @@ static class CommentThreads
     static XElement Made(Workbook book, string cell, string text, string author, string id, string? parent) => new(Threads + "threadedComment",
         new XAttribute("ref", cell),
         new XAttribute("dT", (book.Clock?.Invoke() ?? DateTime.Now).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.ff", CultureInfo.InvariantCulture)),
-        new XAttribute("personId", Person(book, author)), new XAttribute("id", id), parent == null ? null : new XAttribute("parentId", parent), new XElement(Threads + "text", text));
+        new XAttribute("personId", Person(book, author)), new XAttribute("id", id), parent == null ? null : new XAttribute("parentId", parent), new XElement(Threads + "text", XString.Encode(Openable.Text(text))));
 
     /// <summary>Begins a thread at a cell and gives its id.</summary>
     public static string Begin(Worksheet sheet, CellRef cell, string text, string author)
@@ -167,7 +168,7 @@ static class CommentThreads
         }
         // Who is mentioned stands by its place in the text, which is another now.
         thread[index].Elements(Threads + "mentions").Remove();
-        thread[index].SetElementValue(Threads + "text", text);
+        thread[index].SetElementValue(Threads + "text", XString.Encode(Openable.Text(text)));
     });
 
     public static void Delete(Worksheet sheet, string id)

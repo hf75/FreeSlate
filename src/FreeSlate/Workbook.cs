@@ -162,6 +162,9 @@ public sealed partial class Workbook : IDisposable
         // A workbook nobody changed is saved as it came, but for one in another format.
         if (RemovesPersonalInformation && (!cells || parts.Count > 0 || Package.Changes is { Replaced.Count: > 0 } or { Removed.Count: > 0 }))
             LeaveOutPeople(parts);
+        // What came in another format may hold what Excel takes for damage in this one.
+        if (Format != WorkbookFormat.OpenXml)
+            Openable.Settle(Package, part, parts);
         return parts;
     }
 

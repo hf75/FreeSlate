@@ -85,9 +85,9 @@ public sealed partial class Worksheet
             do
                 id = "rId" + (++number).ToString(CultureInfo.InvariantCulture);
             while (ids.Contains(id));
-            document.Root.Add(new XElement(Relating + "Relationship", new XAttribute("Id", id), new XAttribute("Type", RangeEditor.HyperlinkType), new XAttribute("Target", target), new XAttribute("TargetMode", "External")));
+            document.Root.Add(new XElement(Relating + "Relationship", new XAttribute("Id", id), new XAttribute("Type", RangeEditor.HyperlinkType), new XAttribute("Target", Openable.Address(target)), new XAttribute("TargetMode", "External")));
             element.Add(new XElement(element.Name.Namespace + "hyperlink", new XAttribute("ref", new CellRef(row, column).ToString()), new XAttribute(XName.Get("id", RangeEditor.RelationshipsNamespace), id),
-                this[row, column] is { Kind: ValueKind.Text } value && value.Text == target ? null : new XAttribute("display", target)));
+                this[row, column] is { Kind: ValueKind.Text } value && value.Text == target || target.Length > Openable.LongestPlace ? null : new XAttribute("display", target)));
             SetNamedStyle(new RangeRef(row, column, row, column), "Hyperlink");
         }
         package.Replace(part, PackageParts.Bytes(document));

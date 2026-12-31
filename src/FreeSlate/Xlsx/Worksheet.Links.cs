@@ -94,6 +94,7 @@ public sealed partial class Worksheet
 
     void Link(RangeRef range, string? target, string? place, string? text, string shown, string? tip)
     {
+        CheckLink(target, place, text, tip);
         Checked(range);
         Formattable("insertHyperlinks");
         Refusals.Unshared(Workbook);
@@ -109,17 +110,26 @@ public sealed partial class Worksheet
             link.SetAttributeValue(XName.Get("id", RangeEditor.RelationshipsNamespace), RangeEditor.AddRelationship(Workbook.Package, Part, RangeEditor.HyperlinkType, target, true));
         link.SetAttributeValue("location", place);
         link.SetAttributeValue("tooltip", string.IsNullOrEmpty(tip) ? null : tip);
-        // The text the link was given is written where the cells do not show it themselves.
+        // The text the link was given is written where the cells do not show it themselves; an address may be longer than a text there.
         var said = text ?? shown;
-        if (target == null)
-            link.SetAttributeValue("display", said);
-        else if (!range.IsSingleCell || this[range.Row, range.Column] is not { Kind: ValueKind.Text } value || value.Text != said)
-            link.SetAttributeValue("display", said);
+        if (target == null || !range.IsSingleCell || this[range.Row, range.Column] is not { Kind: ValueKind.Text } value || value.Text != said)
+            link.SetAttributeValue("display", said.Length > Openable.LongestPlace ? said[..Openable.LongestPlace] : said);
         element.Add(link);
         RangeEditor.Write(this, section, element, "hyperlink");
         DropLinkTargets();
         SetNamedStyle(range, "Hyperlink");
         Touch();
+    }
+
+    /// <summary>Refuses what Excel refuses of a link: a server whose name is none, a place, a text or a tip that is too long.</summary>
+    static void CheckLink(string? address, string? place, string? text, string? tip)
+    {
+        if (address != null && !Openable.IsAddress(address))
+            throw new ArgumentException($"'{address}' is no address: the name of its server holds a sign such names do not have.", nameof(address));
+        if (place?.Length > Openable.LongestPlace || text?.Length > Openable.LongestPlace)
+            throw new ArgumentException("The place a link leads to, and its text, have no more than 2,084 characters.", place?.Length > Openable.LongestPlace ? nameof(place) : nameof(text));
+        if (tip?.Length > Openable.LongestWord)
+            throw new ArgumentException("The tip of a link has no more than 255 characters.", nameof(tip));
     }
 
     /// <summary>Relationships of hyperlinks no hyperlink names any more go.</summary>

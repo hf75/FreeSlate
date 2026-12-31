@@ -111,13 +111,21 @@ static class TableMaker
         {
             var column = area.Column + c;
             var value = sheet[area.Row, column];
-            var text = value.IsEmpty ? "" : value.IsText ? value.Text : sheet.Text(area.Row, column);
-            names[c] = text.Length == 0 ? RangeTables.Unique(RangeTables.Word(sheet.Workbook), taken, numbered: true) : RangeTables.Unique(text, taken);
+            var text = Said(c);
+            // One that has to be cut leaves its name to a column further right that has it as it stands (measured).
+            var others = text.Length > RangeTables.LongestName ? Enumerable.Range(c + 1, names.Length - c - 1).Select(Said).Concat(taken).ToHashSet(StringComparer.OrdinalIgnoreCase) : taken;
+            names[c] = text.Length == 0 ? RangeTables.Unique(RangeTables.Word(sheet.Workbook), taken, numbered: true) : RangeTables.Unique(text, others);
             taken.Add(names[c]);
             if (!value.IsText || value.Rich != null || value.Text != names[c] || sheet.HasFormula(area.Row, column))
                 sheet.PutValue(area.Row, column, CellValue.From(names[c]));
         }
         return names;
+
+        string Said(int c)
+        {
+            var value = sheet[area.Row, area.Column + c];
+            return value.IsEmpty ? "" : value.IsText ? value.Text : sheet.Text(area.Row, area.Column + c);
+        }
     }
 
     /// <summary>

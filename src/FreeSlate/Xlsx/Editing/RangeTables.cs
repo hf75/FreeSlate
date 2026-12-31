@@ -237,14 +237,20 @@ static class RangeTables
         return written.ToString();
     }
 
-    /// <summary>A name no other column has: the word with the smallest number free, or the name with one.</summary>
+    /// <summary>The most characters of a column's name, and of what is left of a name that gets a number (measured).</summary>
+    internal const int LongestName = 255, LongestStem = 252;
+
+    /// <summary>A name no other column has: the word with the smallest number free, or the name with one. What is too long is cut.</summary>
     internal static string Unique(string name, HashSet<string> others, bool numbered = false)
     {
+        if (name.Length > LongestName)
+            name = name[..LongestName];
         if (!numbered && !others.Contains(name))
             return name;
+        var stem = name.Length > LongestStem ? name[..LongestStem] : name;
         for (var n = numbered ? 1 : 2; ; n++)
         {
-            var made = name + n.ToString(CultureInfo.InvariantCulture);
+            var made = stem + n.ToString(CultureInfo.InvariantCulture);
             if (!others.Contains(made))
                 return made;
         }

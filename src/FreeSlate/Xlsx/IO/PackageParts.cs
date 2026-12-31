@@ -78,6 +78,19 @@ static class PackageParts
         parts[OpcPackage.ContentTypesPart] = Bytes(types);
     }
 
+    /// <summary>Gives the relationships by which a part names some others another kind (the last segment of the type).</summary>
+    public static void Relate(OpcPackage package, Dictionary<string, byte[]?> parts, string source, IReadOnlySet<string> targets, string kind)
+    {
+        var ids = package.Relationships(source).Where(r => !r.External && targets.Contains(r.Target)).Select(static r => r.Id).ToHashSet();
+        if (ids.Count == 0)
+            return;
+        var relationshipsPart = OpcPackage.RelationshipsPart(source);
+        var relationships = Read(package, parts, relationshipsPart, () => new XDocument(new XElement(Relationships + "Relationships")));
+        foreach (var relationship in relationships.Root!.Elements(Relationships + "Relationship").Where(r => ids.Contains((string?)r.Attribute("Id") ?? "")))
+            relationship.SetAttributeValue("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/" + kind);
+        parts[relationshipsPart] = Bytes(relationships);
+    }
+
     /// <summary>Takes a part away with the relationship that names it and its content type.</summary>
     public static void Remove(OpcPackage package, Dictionary<string, byte[]?> parts, string source, Relationship relationship)
     {

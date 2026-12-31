@@ -361,7 +361,7 @@ sealed partial class OdsReader
                 else if (place != null)
                     place = OdsReferences.ToExcel(place, renamed) ?? place;
                 if (place != null)
-                    xml.Append(" location=\"").Append(XmlOut.Escape(place, attribute: true)).Append('"');
+                    xml.Append(" location=\"").Append(XmlOut.Escape(Openable.Cut(place, Openable.LongestPlace), attribute: true)).Append('"');
                 if (!string.IsNullOrEmpty(tip))
                     xml.Append(" tooltip=\"").Append(XmlOut.Escape(tip.Length > 255 ? tip[..255] : tip, attribute: true)).Append('"');
                 xml.Append("/>");

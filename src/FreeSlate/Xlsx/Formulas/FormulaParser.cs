@@ -259,7 +259,7 @@ sealed partial class FormulaParser
     }
 
     /// <summary>Whether a character can begin a value: after a blank it makes the blank the intersection operator.</summary>
-    static bool StartsOperand(char c) => char.IsLetter(c) || c is '$' or '_' or '\\' or '\'' or '[' or '(' or '#' or '@' || char.IsAsciiDigit(c);
+    static bool StartsOperand(char c) => char.IsLetter(c) || IsNameStart(c) || c is '$' or '_' or '\\' or '\'' or '[' or '(' or '#' or '@' || char.IsAsciiDigit(c);
 
     /// <summary>
     /// Two cells joined by a colon with nothing between are one reference to an area. A name typed after the colon that
@@ -637,9 +637,11 @@ sealed partial class FormulaParser
         return !CellRef.TryParse(text, out _) && !culture.IsByNumbers(text) && !culture.IsTrue(text) && !culture.IsFalse(text);
     }
 
-    static bool IsNameStart(char c) => char.IsLetter(c) || c is '_' or '\\';
-    // The middle dots of Japanese words are letters to Excel.
-    internal static bool IsNameChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '.' or '\\' or '?' or '\u30FB' or '\uFF65';
+    /// <summary>What a name begins with: a letter, _ or \, and some more signs beyond ASCII.</summary>
+    internal static bool IsNameStart(char c) => c < '\u0080' ? char.IsAsciiLetter(c) || c is '_' or '\\' : NameSigns.Begins(c);
+
+    /// <summary>What may stand in a name: letters, digits, a few signs, and beyond ASCII nearly all.</summary>
+    internal static bool IsNameChar(char c) => c < '\u0080' ? char.IsAsciiLetterOrDigit(c) || c is '_' or '.' or '\\' or '?' : NameSigns.Holds(c);
 
     /// <summary>
     /// Whether a word is a cell, points and a cell, and at most points and more behind them (A1.B2, A1..B2, A1...B2,

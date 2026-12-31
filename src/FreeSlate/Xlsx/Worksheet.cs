@@ -409,7 +409,8 @@ public sealed partial class Worksheet
     }
 
     /// <summary>
-    /// Gives a cell a value in place of what it held; an empty value empties the cell and leaves it its format. Refused
+    /// Gives a cell a value in place of what it held; an empty value empties the cell and leaves it its format. As in
+    /// Excel a text ends after 32,767 characters, and a number that is none (NaN, infinite) becomes #NUM!. Refused
     /// for a cell in the middle of an array formula entered for a range, or of a data table.
     /// </summary>
     public void SetValue(int row, int column, CellValue value)
@@ -460,7 +461,7 @@ public sealed partial class Worksheet
     /// that is no formula is kept as it is written, as one of a file is, and calculates to nothing;
     /// <see cref="SetFormulaLocal(int, int, string, ReferenceStyle?, Culture?)"/> refuses it, in English too, as Excel does.
     /// </summary>
-    /// <exception cref="FormatException">The formula names cells by numbers and cannot be read.</exception>
+    /// <exception cref="FormatException">The formula names cells by numbers and cannot be read, or has more than 8,192 characters.</exception>
     public void SetFormula(int row, int column, string formula, ReferenceStyle style = ReferenceStyle.A1)
     {
         PutFormula(row, column, formula, style);
@@ -479,6 +480,8 @@ public sealed partial class Worksheet
         if (style is { } given)
             text = Notation.Read(text, row, column, given, name => Workbook.Names.Find(name, this) != null);
         text = Workbook.Completed(text, this, row, column);
+        if (text.Length > Openable.LongestFormula)
+            throw new FormatException("A formula has no more than 8,192 characters, the equals sign among them.");
         CheckTied(new RangeRef(row, column, row, column));
         Edited();
         ref var cell = ref Formatted(row, column);

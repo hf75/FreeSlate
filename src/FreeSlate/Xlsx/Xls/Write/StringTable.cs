@@ -126,7 +126,8 @@ sealed class StringTable(Stylesheet styles, StyleTable formats)
 
     /// <summary>
     /// Writes the texts and where every so many of them begin, for programs that look one up. A text may go on in the next
-    /// record: between two characters, where the next record says anew how they are stored, and between two runs.
+    /// record: between two characters, where the next record says anew how they are stored, and between two runs. How it is
+    /// read aloud begins a record where it would not fit whole: Excel opens no file in which its first bytes are parted (measured).
     /// </summary>
     /// <param name="output">The stream.</param>
     /// <param name="offset">What is to be added to the places in it, for the places in the file.</param>
@@ -172,7 +173,7 @@ sealed class StringTable(Stylesheet styles, StyleTable formats)
             }
             for (var at = 0; phonetic != null && at < phonetic.Length;)
             {
-                Need(1);
+                Need(Math.Min(phonetic.Length - at, BiffWriter.Largest));
                 var take = Math.Min(phonetic.Length - at, output.Room);
                 output.Bytes(phonetic.AsSpan(at, take));
                 at += take;

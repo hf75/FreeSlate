@@ -189,7 +189,7 @@ static class FormatTranslator
     {
         foreach (var c in text)
         {
-            if (NeedsEscape(c, to, date, begun) || counts && c == ' ' || filed && c is not ('$' or '²' or '³') && !(date && c == ':') && !(char.IsAsciiDigit(c) && Denominator(code)))
+            if (NeedsEscape(c, to, date, begun) || counts && c == ' ' || filed && c is not ('$' or '²' or '³') && !(date && c == ':') && !(char.IsAsciiDigit(c) && !date && Denominator(code)))
                 code.Append('\\');
             code.Append(c);
         }

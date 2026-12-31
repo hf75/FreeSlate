@@ -85,10 +85,18 @@ struct Cell
 /// <summary>What changes a cell; these take a cell that may be written to, so that none given to be read is changed in a copy.</summary>
 static class CellWriting
 {
-    /// <summary>Gives the cell a value and leaves it its formula.</summary>
+    /// <summary>
+    /// Gives the cell a value and leaves it its formula. A cell's own text ends after 32,767 characters, and a number that is none (NaN, one without end) is #NUM!, as
+    /// where a program gives Excel such values (measured).
+    /// </summary>
     public static void SetValue(this ref Cell cell, in CellValue value)
     {
         var formula = cell.Formula;
+        if (value.Kind == ValueKind.Number && !double.IsFinite(value.Number))
+        {
+            (cell.Kind, cell.Number, cell.Item) = (ValueKind.Error, (double)CellError.Number, formula);
+            return;
+        }
         cell.Kind = value.Kind;
         if (value.Rich is { } rich)
         {
@@ -100,7 +108,7 @@ static class CellWriting
         {
             case ValueKind.Text:
                 cell.Number = 0;
-                cell.Item = formula == null ? value.Text : new TextResult(formula, value.Text);
+                cell.Item = formula == null ? Openable.Text(value.Text) : new TextResult(formula, value.Text);
                 break;
             case ValueKind.Error:
                 cell.Number = (double)value.Error;

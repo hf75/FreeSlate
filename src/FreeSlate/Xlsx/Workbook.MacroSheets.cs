@@ -1,4 +1,6 @@
 using System.Text;
+using System.Xml.Linq;
+using FreeSlate.Opc;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Editing;
 
@@ -40,6 +42,45 @@ public sealed partial class Workbook
         sheets.Insert(index, sheet);
         SheetsChanged();
         return sheet;
+    }
+
+    /// <summary>
+    /// A file that holds no macros has a macro sheet as a sheet of cells, those empty that held formulas, and no names of macros; formulas that call them stay. So
+    /// Excel saves such a workbook (measured), and it opens no file of this kind that has a macro sheet or names a macro.
+    /// </summary>
+    void LeaveMacroSheets(Dictionary<string, byte[]?> parts)
+    {
+        var there = sheets.Where(static s => s is { Kind: SheetKind.Macro, Part: not null }).Select(static s => s.Part!).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var sheet in there)
+        {
+            var document = Markup(sheet);
+            var root = document.Root!;
+            var main = root.Elements().FirstOrDefault()?.Name.Namespace ?? markup.Root!.Name.Namespace;
+            root.Name = main + "worksheet";
+            foreach (var view in root.Element(main + "sheetViews")?.Elements(main + "sheetView") ?? [])
+                view.SetAttributeValue("showFormulas", null);
+            foreach (var cell in root.Element(main + "sheetData")?.Elements(main + "row").Elements(main + "c").Where(c => c.Element(main + "f") != null).ToList() ?? [])
+            {
+                cell.Elements().Remove();
+                cell.SetAttributeValue("t", null);
+            }
+            parts[sheet] = PackageParts.Bytes(document);
+        }
+        PackageParts.Retype(Package, parts, there.Select(static s => (s, "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml")).ToList());
+        PackageParts.Relate(Package, parts, part, there, "worksheet");
+        if ((parts.TryGetValue(part, out var saved) ? saved : Package.ReadBytes(part)) is { } bytes && bytes.AsSpan().IndexOf(" xlm=\""u8) >= 0)
+        {
+            var book = Markup(part);
+            book.Descendants().Where(static e => e.Name.LocalName == "definedName" && (string?)e.Attribute("xlm") is "1" or "true").Remove();
+            book.Descendants().Where(static e => e.Name.LocalName == "definedNames" && !e.HasElements).Remove();
+            parts[part] = PackageParts.Bytes(book);
+        }
+
+        XDocument Markup(string name)
+        {
+            using var stream = new MemoryStream((parts.TryGetValue(name, out var changed) ? changed : null) ?? Package.ReadBytes(name), false);
+            return BoundedXml.Load(stream);
+        }
     }
 
     /// <summary>A workbook with macro sheets is of a kind that may have macros: Excel opens it as no other.</summary>

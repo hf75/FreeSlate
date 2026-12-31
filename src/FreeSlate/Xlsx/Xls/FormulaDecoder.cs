@@ -522,6 +522,12 @@ sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
             {
                 case NameNode { Sheet: null } named:
                     name = named.Name;
+                    // One the format has a number for is another's when it is called by its name.
+                    if (FunctionTable.Number(name) >= 0)
+                    {
+                        name = Openable.Mark + name;
+                        break;
+                    }
                     // A newer function: the file names it with the prefix (_xlfn.IFERROR); a package writes it as its own.
                     var plain = Calc.Functions.Plain(name);
                     if (!ReferenceEquals(plain, name) && Calc.Functions.Find(plain) is { } known)
@@ -534,7 +540,7 @@ sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                         name = TypedFormula.Stored(translated.Name);
                     break;
                 case NameNode named:
-                    name = named.Sheet.Text + "!" + named.Name;
+                    name = named.Sheet.Text + "!" + Openable.Called(named.Name);
                     break;
                 case ErrorNode error:
                     name = error.Text;

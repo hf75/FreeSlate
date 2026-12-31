@@ -207,6 +207,7 @@ static class XlsbPackage
                 now[name] = type;
         }
         package.Replace(OpcPackage.ContentTypesPart, ContentTypes(package.ReadBytes(OpcPackage.ContentTypesPart), now));
+        Openable.Complete(package, converted[workbook].Name);
 
         // The markup of a part.
         byte[] Part(string name, string kind)
