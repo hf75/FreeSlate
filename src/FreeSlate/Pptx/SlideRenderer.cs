@@ -381,12 +381,14 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         // A gradient or a picture that does not turn with its shape (rotWithShape="0") lies level over the room its outline takes on the
         // slide, turned and mirrored as it is; one that does, a picture too, over the bounds of the outline (measured in PowerPoint with
         // triangles, ellipses and outlines smaller and larger than their box, turned by 30, 60 and 90 degrees and mirrored, on the screen;
-        // its PDF files have every gradient about a point in the middle). LibreOffice lays all its fillings level, the lines of a hatch counted
-        // from the corner of that room.
+        // its PDF files have every gradient about a point in the middle). Excel lays a picture over each part of a note's shape by itself
+        // (measured with a cloud and its bubbles). LibreOffice lays all its fillings level, the lines of a hatch counted from the corner of
+        // that room.
         Fill Spread(Fill own)
         {
             if (camera != null || shape.Name.LocalName == "pic" || paintBounds is not var (left, top, width, height)
-                || own is not (GradientFill { Path: not "shape" } or Drawing.PictureFill or PatternFill { Hatch: not null }))
+                || own is not (GradientFill { Path: not "shape" } or Drawing.PictureFill or PatternFill { Hatch: not null })
+                || own is Drawing.PictureFill && slide.Presentation is { Excel: true, OpenDocument: false } && filled.Count > 1)
                 return own;
             var toSlide = ToPx(slideMatrix);
             var level = own switch
