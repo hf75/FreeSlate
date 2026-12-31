@@ -1690,6 +1690,51 @@
       for (const step of this.done) run(step, Infinity, true);
       if (current) run(current, t, false);
       for (const [key, target] of this.timeline.targets) if (target) target.render(states.get(key));
+      // When rendering a deterministic animation frame (?frame=ms), seek embedded videos to match p:cmd playFrom().
+      if (!show) this.seekMedia(current, t);
+    }
+
+    /** Seeks slide videos for static/frame-captured evaluation (?frame=ms) based on scheduled playFrom/stop commands. */
+    seekMedia(current, t) {
+      const active = new Map();
+      const applyStep = (step, elapsed) => {
+        for (const b of step.behaviors) {
+          if (b.node.t !== 'cmd' || !b.node.target) continue;
+          const spid = String(b.node.target.spid);
+          if (elapsed < b.start) continue;
+          const cmd = String(b.node.cmd || '');
+          const m = /^playFrom\(([-0-9.]+)\)/.exec(cmd);
+          if (m) {
+            const dt = Number.isFinite(elapsed) ? Math.min(b.dur || Infinity, elapsed - b.start) : (b.dur || 0);
+            active.set(spid, parseFloat(m[1]) + dt / 1000);
+          } else if (cmd === 'stop') {
+            active.delete(spid);
+          }
+        }
+      };
+      for (const step of this.done) applyStep(step, Infinity);
+      if (current) applyStep(current, t);
+      for (const [spid, offset] of active) {
+        const el = mediaOf(this.slide, spid);
+        if (!el || el.tagName !== 'VIDEO') continue;
+        el.muted = true;
+        el.preload = 'auto';
+        el.classList.add('playing');
+        const targetSec = trimStart(el) + offset;
+        const doSeek = () => {
+          const trimEnd = (parseFloat(el.dataset.trimEnd) || 0) / 1000;
+          const maxSec = Number.isFinite(el.duration) ? Math.max(0, el.duration - trimEnd - 0.01) : targetSec;
+          const sec = Math.max(0, Math.min(targetSec, maxSec));
+          if (Math.abs((el.currentTime || 0) - sec) > 0.005) {
+            try { el.currentTime = sec; } catch {}
+          }
+        };
+        if (el.readyState >= 1) doSeek();
+        else {
+          el.addEventListener('loadedmetadata', doSeek, { once: true });
+          el.load();
+        }
+      }
     }
 
     reset() {
@@ -1712,21 +1757,35 @@
       const duration = Math.max(0, spec && spec.dur !== undefined ? spec.dur : 0);
       let effect = null;
       try { effect = transitionEffect(type, spec || {}, outgoing, incoming, cover); } catch (e) { console.error(e); }
+      let done = false, raf = 0;
       // A transition that fails ends at once: the show goes on with the new slide.
       const finish = () => {
+        if (done) return;
+        done = true;
+        if (raf) cancelAnimationFrame(raf);
+        if (show && show.skipTransition === finish) show.skipTransition = null;
         try { if (effect && effect.end) effect.end(); } catch (e) { console.error(e); }
         resolve();
       };
       if (!effect || duration === 0 || !outgoing) { finish(); return; }
+      if (show) show.skipTransition = finish;
+      // Keep the outgoing slide cleanly on top while async prepare() (e.g. WebGL rasterization) finishes,
+      // preventing the incoming slide from flashing full-screen before frame 0.
+      outgoing.style.zIndex = '2';
+      incoming.style.zIndex = '1';
       // 3D transitions draw the slides as images first.
       const ready = effect.prepare ? Promise.resolve().then(() => effect.prepare()) : Promise.resolve();
       ready.then(() => {
+        if (done) return;
+        outgoing.style.zIndex = '';
+        incoming.style.zIndex = '';
         const started = performance.now();
         const tick = () => {
+          if (done) return;
           try {
             const p = Math.min(1, (performance.now() - started) / duration);
             effect.frame(p);
-            if (p < 1) requestAnimationFrame(tick);
+            if (p < 1) raf = requestAnimationFrame(tick);
             else finish();
           } catch (e) { console.error(e); finish(); }
         };
@@ -1742,7 +1801,14 @@
    * with the document's styles and the shared glyphs, in an SVG foreignObject, which the browser draws like the
    * page itself.
    */
+  let rasterCache = null;
   function rasterize(slide, layer = 'all') {
+    if (!rasterCache) {
+      rasterCache = {
+        css: [...document.querySelectorAll('style')].map(e => e.textContent).join('\n'),
+        glyphs: [...document.querySelectorAll('svg.glyphs')].map(e => new XMLSerializer().serializeToString(e)).join(''),
+      };
+    }
     const copy = slide.cloneNode(true);
     copy.removeAttribute('id');
     // Only the content (no background, transparent) or only the background.
@@ -1751,10 +1817,8 @@
     for (const k of ['transform', 'opacity', 'clipPath', 'maskImage', 'zIndex', 'visibility', 'filter']) copy.style[k] = '';
     if (layer === 'content') copy.style.background = 'transparent';
     Object.assign(copy.style, { margin: '0', position: 'relative', left: '0', top: '0', display: 'block' });
-    const css = [...document.querySelectorAll('style')].map(e => e.textContent).join('\n');
-    const glyphs = [...document.querySelectorAll('svg.glyphs')].map(e => new XMLSerializer().serializeToString(e)).join('');
     const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="${W}" height="${H}">` +
-      `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px;height:${H}px;overflow:hidden"><style>${css}</style>${glyphs}` +
+      `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px;height:${H}px;overflow:hidden"><style>${rasterCache.css}</style>${rasterCache.glyphs}` +
       `${new XMLSerializer().serializeToString(copy)}</div></foreignObject></svg>`;
     return new Promise(resolve => {
       const image = new Image();
@@ -1766,8 +1830,8 @@
 
   /**
    * A WebGL scene over the stage: textured triangles in 3D seen by a camera on the slide's middle axis (eye
-   * distance in slide heights), each vertex with its own brightness, each mesh with its own opacity. Meshes are
-   * { tex, pos: [x, y, z …] (slide pixels, z toward the viewer), uv: [u, v …], shade: [s …] or a number, alpha }.
+   * distance in slide heights), each vertex with its own diffuse brightness (shade) and specular glint (spec),
+   * each mesh with its own opacity/tint/solid flag. Also supports full-screen custom fragment shaders (e.g. Ripple).
    */
   function glScene(stage) {
     const canvas = document.createElement('canvas');
@@ -1775,22 +1839,37 @@
     canvas.width = Math.max(1, Math.round(W * scale));
     canvas.height = Math.max(1, Math.round(H * scale));
     canvas.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;z-index:4;pointer-events:none`;
-    const gl = canvas.getContext('webgl', { premultipliedAlpha: false, alpha: true, antialias: true });
+    const opts = { premultipliedAlpha: false, alpha: true, antialias: true };
+    const gl = canvas.getContext('webgl2', opts) || canvas.getContext('webgl', opts);
     if (!gl) return null;
-    const shader = (kind, code) => { const sh = gl.createShader(kind); gl.shaderSource(sh, code); gl.compileShader(sh); return sh; };
-    const program = gl.createProgram();
-    gl.attachShader(program, shader(gl.VERTEX_SHADER, `
-      attribute vec3 pos; attribute vec2 uv; attribute float shade;
-      uniform mat4 projection; varying vec2 vUv; varying float vShade;
-      void main() { gl_Position = projection * vec4(pos, 1.0); vUv = uv; vShade = shade; }`));
-    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
-      precision mediump float; uniform sampler2D tex; uniform float alpha; uniform vec4 tint;
-      varying vec2 vUv; varying float vShade;
-      void main() { vec4 c = texture2D(tex, vUv); vec3 rgb = mix(c.rgb * vShade, tint.rgb, tint.a); gl_FragColor = vec4(rgb, c.a * alpha); }`));
-    gl.linkProgram(program);
-    gl.useProgram(program);
+    const isGl2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
+    const aniso = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+    const maxAniso = aniso ? Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1) : 1;
+    const compile = (kind, code) => { const sh = gl.createShader(kind); gl.shaderSource(sh, code); gl.compileShader(sh); return sh; };
+    const makeProgram = (vs, fs) => {
+      const p = gl.createProgram();
+      gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+      gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      return p;
+    };
+    const program = makeProgram(`
+      attribute vec3 pos; attribute vec2 uv; attribute float shade; attribute float spec;
+      uniform mat4 projection; varying vec2 vUv; varying float vShade; varying float vSpec;
+      void main() { gl_Position = projection * vec4(pos, 1.0); vUv = uv; vShade = shade; vSpec = spec; }`, `
+      precision mediump float; uniform sampler2D tex; uniform float alpha; uniform vec4 tint; uniform float solid;
+      varying vec2 vUv; varying float vShade; varying float vSpec;
+      void main() {
+        if (solid > 0.5) { gl_FragColor = vec4(tint.rgb, tint.a * alpha * vShade); return; }
+        vec4 c = texture2D(tex, vUv);
+        vec3 rgb = mix(c.rgb * vShade + vec3(vSpec), tint.rgb, tint.a);
+        gl_FragColor = vec4(rgb, c.a * alpha);
+      }`);
     const loc = name => gl.getAttribLocation(program, name);
-    const buffers = { pos: gl.createBuffer(), uv: gl.createBuffer(), shade: gl.createBuffer() };
+    const buffers = { pos: gl.createBuffer(), uv: gl.createBuffer(), shade: gl.createBuffer(), spec: gl.createBuffer(), fsQuad: gl.createBuffer() };
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.fsQuad);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
+    const customPrograms = new Map();
     const textures = new Map();
     const texture = image => {
       let t = textures.get(image);
@@ -1799,16 +1878,52 @@
         gl.bindTexture(gl.TEXTURE_2D, t);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-        for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+        if (isGl2) {
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          if (aniso && maxAniso > 1) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+        } else {
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        }
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         textures.set(image, t);
       }
       return t;
     };
+    // 1x1 white fallback texture for solid-color shadow/overlay meshes.
+    const whiteTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, whiteTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
     stage.appendChild(canvas);
     return {
       canvas,
+      gl,
+      texture,
+      /** Draws a full-screen custom fragment shader (e.g. Ripple water refraction) with cached textures. */
+      quadShader(key, fragSrc, bind) {
+        let p = customPrograms.get(key);
+        if (!p) {
+          p = makeProgram(`
+            attribute vec2 aPos; varying vec2 vUv;
+            void main() { gl_Position = vec4(aPos, 0.0, 1.0); vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5); }`, fragSrc);
+          customPrograms.set(key, p);
+        }
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.BLEND);
+        gl.useProgram(p);
+        const aLoc = gl.getAttribLocation(p, 'aPos');
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffers.fsQuad);
+        gl.enableVertexAttribArray(aLoc);
+        gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+        bind(gl, p, texture);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      },
       /** Draws the meshes (in order, with depth) over a background color [r, g, b, a] (0 … 1). */
       draw(meshes, eye = 2, background = [0, 0, 0, 1]) {
+        gl.useProgram(program);
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.clearColor(...background);
         gl.clearDepth(1);
@@ -1824,18 +1939,23 @@
           2 / W, 0, 0, 0, 0, -2 / H, 0, 0, 0, 0, -1 / Z, -1 / D, -1, 1, 0, 1]));
         for (const mesh of meshes) {
           const n = mesh.pos.length / 3;
+          if (!n) continue;
           const shade = typeof mesh.shade === 'number' || mesh.shade === undefined ? new Float32Array(n).fill(mesh.shade === undefined ? 1 : mesh.shade) : new Float32Array(mesh.shade);
-          for (const [name, data, size] of [['pos', new Float32Array(mesh.pos), 3], ['uv', new Float32Array(mesh.uv), 2], ['shade', shade, 1]]) {
+          const spec = typeof mesh.spec === 'number' || mesh.spec === undefined ? new Float32Array(n).fill(mesh.spec || 0) : new Float32Array(mesh.spec);
+          for (const [name, data, size] of [['pos', new Float32Array(mesh.pos), 3], ['uv', new Float32Array(mesh.uv || new Float32Array(n * 2)), 2], ['shade', shade, 1], ['spec', spec, 1]]) {
+            const a = loc(name);
+            if (a < 0) continue;
             gl.bindBuffer(gl.ARRAY_BUFFER, buffers[name]);
             gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
-            gl.enableVertexAttribArray(loc(name));
-            gl.vertexAttribPointer(loc(name), size, gl.FLOAT, false, 0, 0);
+            gl.enableVertexAttribArray(a);
+            gl.vertexAttribPointer(a, size, gl.FLOAT, false, 0, 0);
           }
           gl.activeTexture(gl.TEXTURE0);
-          gl.bindTexture(gl.TEXTURE_2D, texture(mesh.tex));
+          gl.bindTexture(gl.TEXTURE_2D, mesh.solid ? whiteTex : texture(mesh.tex));
           gl.uniform1i(gl.getUniformLocation(program, 'tex'), 0);
           gl.uniform1f(gl.getUniformLocation(program, 'alpha'), mesh.alpha === undefined ? 1 : mesh.alpha);
           gl.uniform4fv(gl.getUniformLocation(program, 'tint'), mesh.tint || [0, 0, 0, 0]);
+          gl.uniform1f(gl.getUniformLocation(program, 'solid'), mesh.solid ? 1 : 0);
           // flat: hides nothing drawn after it; over: lies over everything drawn before it.
           gl.depthMask(!mesh.flat);
           if (mesh.over) gl.disable(gl.DEPTH_TEST);
@@ -1844,7 +1964,16 @@
           gl.depthMask(true);
         }
       },
-      remove() { canvas.remove(); },
+      remove() {
+        for (const t of textures.values()) gl.deleteTexture(t);
+        gl.deleteTexture(whiteTex);
+        for (const b of Object.values(buffers)) gl.deleteBuffer(b);
+        for (const p of customPrograms.values()) gl.deleteProgram(p);
+        gl.deleteProgram(program);
+        const lose = gl.getExtension('WEBGL_lose_context');
+        if (lose) lose.loseContext();
+        canvas.remove();
+      },
     };
   }
 
@@ -1894,8 +2023,8 @@
 
   const offsets = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1], lu: [-1, -1], ru: [1, -1], ld: [-1, 1], rd: [1, 1] };
 
-  // Easing of PowerPoint's transitions (measured with its videos: Push's edge follows a quadratic ease in and out
-  // within 0.1 %, Cover's and Uncover's steeper ones, Fade a sine).
+  // Easing of PowerPoint's transitions (measured with its videos: Push follows quadInOut within 0.3 px,
+  // orthogonal Cover and Uncover follow steep S-curves, Fade a sine).
   const quadInOut = p => (p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p));
   const powInOut = k => p => (p < 0.5 ? 2 ** (k - 1) * p ** k : 1 - 2 ** (k - 1) * (1 - p) ** k);
   const sineInOut = p => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, p)))) / 2;
@@ -1909,6 +2038,10 @@
     }
     return points[points.length - 1][1];
   };
+  const coverEase = measured([[0, 0], [0.1, 0.005], [0.2, 0.025], [0.267, 0.059], [0.333, 0.122], [0.4, 0.219],
+    [0.467, 0.395], [0.5, 0.500], [0.533, 0.600], [0.6, 0.775], [0.667, 0.892], [0.733, 0.948], [0.8, 0.975], [0.9, 0.996], [1, 1]]);
+  const pullEase = measured([[0, 0], [0.1, 0.008], [0.167, 0.024], [0.233, 0.055], [0.3, 0.103], [0.367, 0.177],
+    [0.433, 0.320], [0.5, 0.500], [0.567, 0.680], [0.633, 0.836], [0.7, 0.916], [0.767, 0.960], [0.833, 0.985], [0.9, 0.997], [1, 1]]);
   // The diagonal Cover and Uncover move otherwise (measured with PowerPoint's video, the share of the way covered):
   // the new slide comes in at once and slows down, the old one leaves within half the time.
   const coverAcross = measured([[0, 0], [0.036, 0.004], [0.069, 0.03], [0.102, 0.075], [0.135, 0.133], [0.168, 0.204], [0.201, 0.282],
@@ -2010,6 +2143,33 @@
         // distance across, those beside them the distance down.
         linear(`M0 0L${W} 0L${cx} ${cy}ZM0 ${H}L${W} ${H}L${cx} ${cy}Z`, [cx, 0, W, 0], 0, 1, 1 / 3, 'reflect');
         linear(`M0 0L0 ${H}L${cx} ${cy}ZM${W} 0L${W} ${H}L${cx} ${cy}Z`, [0, cy, 0, H], 0, 1, 1 / 3, 'reflect');
+        break;
+      }
+      case 'zoom': {
+        // Classic Box Out / Box In (p:zoom; measured to 0.002 on S36/S37): a centered soft-edged rectangle mask
+        // growing linearly from center in the second half (out) or closing linearly from edges in the first half (in).
+        const out = spec.dir !== 'in';
+        const q = out
+          ? (p >= 0.995 ? 2 : Math.min(1.5, Math.max(-0.5, 2.05 * (p - 0.507))))
+          : (p >= 0.52 ? 2 : Math.min(1.5, Math.max(-0.5, 2.05 * (p - 0.015))));
+        const w = 0.095;
+        const rev = (u0, u1) => {
+          const list = [];
+          for (let k = 0; k <= 32; k++) {
+            const o = k / 32, u = u0 + (u1 - u0) * o;
+            const a = out ? smooth((q - u) / w + 0.5) : smooth((q - (1 - u)) / w + 0.5);
+            list.push(`<stop offset="${num(o)}" stop-color="#fff" stop-opacity="${num(a)}"/>`);
+          }
+          return list.join('');
+        };
+        const linZ = (d, [x1, y1, x2, y2]) => {
+          const gid = `tg${id++}`;
+          defs.push(`<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}" spreadMethod="reflect">${rev(0, 1)}</linearGradient>`);
+          parts.push(`<path d="${d}" fill="url(#${gid})" shape-rendering="crispEdges"/>`);
+        };
+        // Top/bottom triangles use vertical distance |dy|/cy; left/right triangles use horizontal distance |dx|/cx.
+        linZ(`M0 0L${W} 0L${cx} ${cy}ZM0 ${H}L${W} ${H}L${cx} ${cy}Z`, [0, cy, 0, H]);
+        linZ(`M0 0L0 ${H}L${cx} ${cy}ZM${W} 0L${W} ${H}L${cx} ${cy}Z`, [cx, 0, W, 0]);
         break;
       }
       case 'wedge': case 'wheel': case 'wheelReverse': {
@@ -2118,13 +2278,13 @@
    * down); the backgrounds crossfade.
    */
   function morphTransition(spec, a, b, reset) {
-    // PowerPoint's morph starts half a frame late (measured: its ease fits from frame 31.4).
-    const curve = p => ease(Math.min(1, Math.max(0, (p - 0.015) / 0.985)), { accel: 0.1, decel: 0.85 });
+    // PowerPoint's morph starts ~0.6 frame late and eases with accel 0.10, decel 0.85 (measured to <1px on S02/S05).
+    const curve = p => ease(Math.min(1, Math.max(0, (p - 0.020) / 0.980)), { accel: 0.1, decel: 0.85 });
     const leave = p => 1 - Math.min(1, Math.max(0, (p - 0.02) / 0.24));
     const arrive = p => { const u = Math.min(1, Math.max(0, (p - 0.43) / 0.52)); return 1 - (1 - u) * (1 - u); };
     const byUnits = spec.option === 'byWord' ? 'w' : spec.option === 'byChar' ? 'c' : null;
     let plan = null;
-    const shapes = slide => [...slide.querySelectorAll(':scope > .sp')];
+    const shapes = slide => [...slide.querySelectorAll(':scope > .sp, :scope > .grp')];
     /** A shape's place: its middle, size and turn on the slide, and the map from its own box to the unit square. */
     const placeOf = el => {
       const m = parseMatrix(el.style.transform);
@@ -2211,11 +2371,11 @@
         return holder;
       });
       a.parentNode.insertBefore(layer, a.parentNode.firstChild);
-      // Outlines turning into others are drawn between the slides' shapes.
+      // Outlines turning into others are drawn on top so they aren't clipped behind stationary lower shapes on slide a.
       const drawing = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       drawing.setAttribute('width', W);
       drawing.setAttribute('height', H);
-      drawing.style.cssText = 'position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:visible';
+      drawing.style.cssText = 'position:absolute;left:0;top:0;z-index:4;pointer-events:none;overflow:visible';
       for (const pair of pairs) if (pair.outline) drawing.appendChild(pair.outline.path);
       a.parentNode.appendChild(drawing);
       plan = { pairs, gone, come, layer, grounds, drawing };
@@ -2298,17 +2458,28 @@
         const q = path.getPointAtLength(length * i / N);
         points.push(apply(place.local, q.x, q.y));
       }
-      return { points, fill: getComputedStyle(path).fill, group: el.querySelector('[data-bg]') || path };
+      return {
+        points,
+        fill: getComputedStyle(path).fill,
+        stroke: getComputedStyle(path).stroke,
+        strokeWidth: parseFloat(getComputedStyle(path).strokeWidth) || 0,
+        group: el.querySelector('[data-bg]') || path,
+      };
     };
     const [from, to] = [sample(pair.x, pair.from), sample(pair.y, pair.to)];
     if (!from || !to) return null;
     // Start to start, as the outlines are drawn (measured: a rectangle from its top left corner turns into a circle
-    // from its left, so that the shape between seems to turn).
-    const best = { points: to.points };
+    // from its left, matching PowerPoint's gentle CCW morph rotation on S05).
+    const bestPts = to.points;
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     const color = c => { const m = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || ''); return m ? [+m[1], +m[2], +m[3]] : null; };
     from.group.style.visibility = to.group.style.visibility = 'hidden';
-    return { path, from: from.points, to: best.points, fills: [color(from.fill), color(to.fill)], fill: to.fill, hidden: [from.group, to.group] };
+    return {
+      path, from: from.points, to: bestPts,
+      fills: [color(from.fill), color(to.fill)], fill: to.fill,
+      strokes: [color(from.stroke), color(to.stroke)], strokeWidths: [from.strokeWidth, to.strokeWidth],
+      hidden: [from.group, to.group],
+    };
   }
 
   /** Draws a morph pair's outline at e: the points mixed and placed in the pair's box of the moment. */
@@ -2326,6 +2497,12 @@
     o.path.setAttribute('d', d);
     const [c0, c1] = o.fills;
     o.path.setAttribute('fill', c0 && c1 ? `rgb(${c0.map((v, i) => Math.round(v + (c1[i] - v) * e)).join(',')})` : o.fill);
+    const [s0, s1] = o.strokes, sw = o.strokeWidths[0] + (o.strokeWidths[1] - o.strokeWidths[0]) * e;
+    if (sw > 0 && (s0 || s1)) {
+      const sc = s0 && s1 ? `rgb(${s0.map((v, i) => Math.round(v + (s1[i] - v) * e)).join(',')})` : (s0 ? `rgb(${s0.join(',')})` : `rgb(${s1.join(',')})`);
+      o.path.setAttribute('stroke', sc);
+      o.path.setAttribute('stroke-width', sw.toFixed(2));
+    }
   }
 
   /**
@@ -2341,12 +2518,13 @@
     const sign = spec.dir === 'r' || spec.dir === 'd' ? -1 : 1;
     const inverted = !!spec.isInverted, content = !!spec.isContent;
     const ext = 72 * Math.PI / 180, eye = 1.493;
+    const dip = inverted && vertical ? 0.512 : 0.704;
     return glTransition(a, b, (scene, p, oldImage, newImage, oldGround, newGround) => {
       const r = ext * sineInOut(p);
       const span = vertical ? H : W;
       const side = inverted ? span * 1.0703 : span;
       const apothem = side / (2 * Math.tan(ext / 2)), radius = side / (2 * Math.sin(ext / 2));
-      const axis = inverted ? apothem * (1 - 0.704 * Math.sin(Math.PI * p) ** 2) : -radius * Math.cos(ext / 2 - r);
+      const axis = inverted ? apothem * (1 - dip * Math.sin(Math.PI * p) ** 2) : -radius * Math.cos(ext / 2 - r);
       const meshes = [];
       if (content) {
         meshes.push({ tex: oldGround, ...quad([0, 0, 0], [W, 0, 0], [W, H, 0], [0, H, 0]), flat: true });
@@ -2377,16 +2555,18 @@
   }
 
   /**
-   * Flip (p14:flip; measured with PowerPoint's video, per-frame poses within 0.5 %): the old slide turns about its
-   * vertical middle, its far side going back first (dir l: the left one), the new slide on its back; the turn
-   * follows a quartic ease centered at 0.465, the slide going back up to 0.44 slide heights at the middle.
+   * Flip (p14:flip; measured frame by frame from S43): the old slide turns about its vertical middle, its far side
+   * going back first (dir l: the left one), the new slide on its back; exact angle and pullback depth curves.
    */
+  const flipAngle = measured([[0, 0], [0.1, 0.0045], [0.233, 0.0432], [0.367, 0.1904], [0.5, 0.6160],
+    [0.633, 0.9083], [0.767, 0.9769], [0.9, 0.9977], [1, 1]]);
+  const flipDepth = measured([[0, 0], [0.1, -0.023], [0.233, -0.121], [0.367, -0.292], [0.5, -0.305],
+    [0.633, -0.189], [0.767, -0.065], [0.9, -0.013], [1, 0]]);
   function flipTransition(spec, a, b, reset) {
     const sign = spec.dir === 'r' ? -1 : 1, eye = 1.493;
-    const quart = powInOut(4);
     return glTransition(a, b, (scene, p, oldImage, newImage) => {
-      const theta = Math.PI * quart(Math.min(1, Math.max(0, (p + 0.033) / 0.984)));
-      const depth = -0.439 * H * Math.max(0, 1 - 2 * Math.abs(p - 0.465)) ** 2.35;
+      const theta = Math.PI * flipAngle(p);
+      const depth = flipDepth(p) * H;
       const [c, sn] = [Math.cos(theta), sign * Math.sin(theta)];
       const corner = (u, v) => [W / 2 + u * c, v, depth + u * sn];
       const back = c < 0;
@@ -2416,23 +2596,90 @@
   }
 
   /**
-   * Switch (p14:switch; poses fitted frame by frame to PowerPoint's video): the old slide moves aside turning away
-   * while the new one waits behind it on the other side, turned toward it; at the middle they change places in depth,
-   * the new one comes forward and straightens, the old one leaves behind it.
+   * Switch (p14:switch; exact 3D elliptical arc poses fitted to 0.00 px on S41): the old slide swings out to the side
+   * and arcs behind the incoming slide, while the new slide swings out from behind on the other side and arcs forward
+   * into place.
    */
   function switchTransition(spec, a, b, reset) {
     const sign = spec.dir === 'r' ? -1 : 1;
     // p: old turn, across, depth | new turn, across, depth (pixels of a 1280-wide slide)
-    const frames = [[0, 0, 0, 0, 60, 900, -900], [0.2, -10, -200, 0, 25, 440, -300], [0.46, -22, -590, -10, 22, 430, -190],
-      [0.53, -20, -480, -150, 20, 590, -95], [0.66, -21, -430, -170, 17, 490, -90], [0.79, -27, -480, -240, 12, 220, -55],
-      [0.92, -35, -1500, -250, 4, 60, 0], [1, -35, -2000, -300, 0, 0, 0]];
+    const frames = [
+      [0, 0, 0, 0, 0, 0, -240],
+      [0.100, -0.9, -64, -9, 1.5, 86, -230],
+      [0.233, -5.2, -266, -33, 6.1, 330, -216],
+      [0.367, -13.1, -495, -38, 10.8, 560, -191],
+      [0.500, -16.2, -632, -74, 13.7, 627, -128],
+      [0.633, -14.7, -560, -165, 11.9, 564, -85],
+      [0.767, -8.4, -330, -185, 6.9, 328, -43],
+      [0.900, -1.5, -90, -232, 1.5, 86, -14],
+      [1, 0, 0, -240, 0, 0, 0],
+    ];
     return glTransition(a, b, (scene, p, oldImage, newImage) => {
       const [t0, x0, z0, t1, x1, z1] = keyframes(frames, p);
       const k = W / 1280;
-      scene.draw([
-        { tex: oldImage, ...standing(sign * t0, sign * x0 * k, z0 * k), shade: 1 - 0.19 * (1 - Math.cos(t0 * Math.PI / 180)) },
-        { tex: newImage, ...standing(sign * t1, sign * x1 * k, z1 * k), shade: 1 - 0.19 * (1 - Math.cos(t1 * Math.PI / 180)) },
-      ], 1.493, [0, 0, 0, 1]);
+      const oldMesh = { tex: oldImage, ...standing(sign * t0, sign * x0 * k, z0 * k), shade: 1 - 0.19 * (1 - Math.cos(t0 * Math.PI / 180)) };
+      const newMesh = { tex: newImage, ...standing(sign * t1, sign * x1 * k, z1 * k), shade: 1 - 0.19 * (1 - Math.cos(t1 * Math.PI / 180)) };
+      scene.draw(p < 0.5 ? [newMesh, oldMesh] : [oldMesh, newMesh], 1.493, [0, 0, 0, 1]);
+    }, reset);
+  }
+
+  /**
+   * Ripple (p14:ripple; WebGL water-wave refraction + surface-normal lighting shader): concentric water waves radiate
+   * from the center or corner, physically bending UVs along radial wave slopes and illuminating crests/troughs while
+   * revealing the new slide across the leading wave front.
+   */
+  function rippleTransition(spec, a, b, reset) {
+    const corner = { ru: [0, 1], lu: [1, 1], ld: [1, 0], rd: [0, 0] }[spec.dir];
+    const [ox, oy] = corner || [0.5, 0.5];
+    const frag = `
+      precision highp float;
+      uniform sampler2D uOld, uNew;
+      uniform vec2 uOrigin, uSize;
+      uniform float uMid, uSoft, uP, uCorner;
+      varying vec2 vUv;
+      void main() {
+        vec2 px = (vUv - uOrigin) * uSize;
+        float r = length(px);
+        vec2 dir = r > 0.5 ? px / r : vec2(0.0);
+        float k = uSize.x / 1280.0;
+        // Blend front: 0 = old, 1 = new across the leading wave crest.
+        float alpha = clamp(0.5 - (r - uMid) / max(1.0, uSoft), 0.0, 1.0);
+        alpha = alpha * alpha * (3.0 - 2.0 * alpha);
+        // Travelling damped water wave packet centered near the leading wave and trailing behind it.
+        float waveLen = (uCorner > 0.5 ? 140.0 : 108.0) * k;
+        float dist = r - uMid;
+        float envFront = exp(-max(0.0, dist) * max(0.0, dist) / (2.0 * (uSoft * 0.42) * (uSoft * 0.42)));
+        float envBack = exp(-max(0.0, -dist) / (waveLen * 0.95));
+        float fade = smoothstep(0.0, 0.08, uP) * (1.0 - smoothstep(0.84, 1.0, uP));
+        float env = envFront * envBack * fade;
+        float phase = 6.2831853 * dist / waveLen;
+        float slope = cos(phase) * env;
+        // Radial refraction offset + balanced water surface shading (bright crest, dark trough).
+        float refractPx = (uCorner > 0.5 ? 11.0 : 9.0) * k * slope;
+        vec2 uvOff = dir * refractPx / uSize;
+        vec4 cOld = texture2D(uOld, clamp(vUv + uvOff * 0.65, 0.001, 0.999));
+        vec4 cNew = texture2D(uNew, clamp(vUv + uvOff, 0.001, 0.999));
+        vec3 rgb = mix(cOld.rgb, cNew.rgb, alpha);
+        float shade = 1.0 + 0.11 * sin(phase + 0.4) * env;
+        gl_FragColor = vec4(clamp(rgb * shade, 0.0, 1.0), 1.0);
+      }`;
+    return glTransition(a, b, (scene, p, oldImage, newImage) => {
+      const k = W / 1280;
+      const [mid, soft] = corner ? [(1440 * p - 163) * k, 294 * k] : [(680 * p - 40) * k, 185 * k];
+      scene.quadShader('ripple', frag, (gl, prog, tex) => {
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tex(oldImage));
+        gl.uniform1i(gl.getUniformLocation(prog, 'uOld'), 0);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, tex(newImage));
+        gl.uniform1i(gl.getUniformLocation(prog, 'uNew'), 1);
+        gl.uniform2f(gl.getUniformLocation(prog, 'uOrigin'), ox, oy);
+        gl.uniform2f(gl.getUniformLocation(prog, 'uSize'), W, H);
+        gl.uniform1f(gl.getUniformLocation(prog, 'uMid'), mid);
+        gl.uniform1f(gl.getUniformLocation(prog, 'uSoft'), soft);
+        gl.uniform1f(gl.getUniformLocation(prog, 'uP'), p);
+        gl.uniform1f(gl.getUniformLocation(prog, 'uCorner'), corner ? 1 : 0);
+      });
     }, reset);
   }
 
@@ -2482,30 +2729,40 @@
    *   forward (1.8 D p²) and fade, while the new one comes from 1.9 D behind at a steady pace until 0.72, fading in.
    * The other backgrounds crossfade along a sine.
    */
+  const panCurve = measured([[0, 0], [0.133, 0.129], [0.267, 0.372], [0.400, 0.605], [0.533, 0.783],
+    [0.667, 0.900], [0.800, 0.967], [0.933, 0.996], [1, 1]]);
+  // Conveyor (measured on S22 against true un-tilted slides to 1.06 px): [p, thetaDeg, backPx, sOldPx, sNewPx] on 1280w.
+  const conveyorPose = [
+    [0, 0, 0, 0, 1445],
+    [0.133, 5.90, -96, 8, 1453],
+    [0.267, 11.35, -162, 30, 1475],
+    [0.400, 14.00, -195, -86, 1359],
+    [0.533, 13.80, -192, -884, 555],
+    [0.667, 15.00, -157, -1417, 44],
+    [0.800, 9.59, -98, -1430, 17],
+    [0.933, 3.69, -35, -1445, 1],
+    [1, 0, 0, -1445, 0],
+  ];
   function contentTransition(type, spec, a, b, reset) {
     const dir = spec.dir || 'l';
     const [vx, vy] = offsets[dir] || offsets.l;
     const k = W / 1280, D = 1.493 * H;
     const clamp = x => Math.min(1, Math.max(0, x));
-    const panEase = p => ease(clamp(p), { accel: 0.12, decel: 0.8 });
     return glTransition(a, b, (scene, p, oldContent, newContent, oldGround, newGround) => {
-      const meshes = grounds(type === 'pan' ? panEase(p) : sineInOut(p), oldGround, newGround);
+      const meshes = grounds(type === 'pan' ? panCurve(p) : sineInOut(p), oldGround, newGround);
       // The content, drawn far to near over the backgrounds: [depth, mesh].
       const content = [];
       if (type === 'pan') {
-        const e = panEase(p);
+        const e = panCurve(p);
         content.push([0, { tex: oldContent, ...flatQuad(1, W / 2 + vx * e * W, H / 2 + vy * e * H) }]);
         content.push([0, { tex: newContent, ...flatQuad(1, W / 2 - vx * (1 - e) * W, H / 2 - vy * (1 - e) * H) }]);
       } else if (type === 'conveyor') {
         const sign = dir === 'r' ? -1 : 1;
-        const tilt = p < 0.66 ? Math.min(1, p / 0.33) : (1 - p) / 0.34;
-        const theta = sign * (p < 0.66 ? Math.min(14.8, 43 * p) : 14.8 * (1 - p) / 0.34);
-        const back = -155 * k * tilt, r = theta * Math.PI / 180;
-        const e = smooth((p - 0.36) / 0.3), span = 1.108 * W;
-        // Along the belt: s across it, the plane turned by theta.
+        const [th, bk, sOld, sNew] = keyframes(conveyorPose, p);
+        const theta = sign * th, back = bk * k, r = theta * Math.PI / 180;
         const onBelt = s => standing(theta, s * Math.cos(r), back + s * Math.sin(r));
-        content.push([back, { tex: oldContent, ...onBelt(-sign * e * span) }]);
-        content.push([back, { tex: newContent, ...onBelt(sign * (1 - e) * span) }]);
+        content.push([back, { tex: oldContent, ...onBelt(sign * sOld * k) }]);
+        content.push([back, { tex: newContent, ...onBelt(sign * sNew * k) }]);
       } else if (type === 'ferris') {
         const sign = dir === 'r' ? -1 : 1;
         if (p < 0.6) {
@@ -2559,48 +2816,59 @@
   }
 
   /**
-   * Doors and Warp (catalog: transition.office2010; from PowerPoint's videos): Doors opens the old slide in two
-   * halves swinging toward the viewer about their outer edges while the new one comes forward from behind; Warp in
-   * lets the old slide sink into black while the new one grows from the middle, Warp out shrinks the old slide into
-   * the middle over the new one.
+   * Doors and Warp (catalog: transition.office2010; measured on S24/S25/S28/S29):
+   * - Doors swings the old slide's two halves OUTWARD toward the viewer (z > 0) about their outer hinges while the
+   *   opaque new slide zooms smoothly from behind them to full screen;
+   * - Warp flies the camera along Z by D * sineInOut(p) (in: old approaches & fades to black while new zooms from -D
+   *   with alpha = sineInOut(p); out: old recedes to -D fading out over new pulling back from +D).
    */
+  const doorAngleVert = measured([[0, 0], [0.133, 0], [0.267, 10.5], [0.400, 23.85], [0.533, 39.83], [0.667, 61], [1, 75]]);
+  const doorAngleHorz = measured([[0, 0], [0.133, 0], [0.267, 10.8], [0.400, 26.37], [0.533, 49.87], [0.667, 73], [1, 85]]);
+  const doorScale = measured([[0, 0.50], [0.133, 0.50], [0.267, 0.538], [0.400, 0.594], [0.533, 0.694], [0.667, 0.884], [0.800, 1.0], [1, 1.0]]);
+  const doorShade = measured([[0, 1], [0.133, 1], [0.267, 0.91], [0.400, 0.74], [0.533, 0.50], [0.667, 0.22], [1, 0.15]]);
   function doorsTransition(type, spec, a, b, reset) {
     return glTransition(a, b, (scene, p, oldImage, newImage) => {
-      const e = sineInOut(p), meshes = [];
+      const meshes = [];
       if (type === 'doors') {
-        // (measured with PowerPoint's video) the doors swing open by 150° p², darkening, while the new slide grows
-        // from half size over them, fading in.
         const vertical = spec.dir === 'vert';
-        const swing = 150 * p * p;
-        for (const half of [0, 1]) {
-          const r = swing * Math.PI / 180 * (half ? 1 : -1);
-          const [c, sn] = [Math.cos(r), Math.abs(Math.sin(r))];
-          const uv = vertical ? [half / 2, 0, (half + 1) / 2, 1] : [0, half / 2, 1, (half + 1) / 2];
-          // Hinged at the outer edge, the inner edge coming toward the viewer.
-          const place = (x, y) => {
-            if (vertical) {
-              const hinge = half ? W : 0, d = x - hinge;
-              return [hinge + d * c * (half ? 1 : 1), y, Math.abs(d) * sn];
-            }
-            const hinge = half ? H : 0, d = y - hinge;
-            return [x, hinge + d * c, Math.abs(d) * sn];
-          };
-          const [x0, y0, x1, y1] = [uv[0] * W, uv[1] * H, uv[2] * W, uv[3] * H];
-          if (Math.cos(r) <= 0.05) continue;
-          meshes.push({ tex: oldImage, ...quad(place(x0, y0), place(x1, y0), place(x1, y1), place(x0, y1), uv), shade: 1 - 0.6 * smooth(p / 0.7) });
+        const swing = (vertical ? doorAngleVert : doorAngleHorz)(p);
+        // New slide sits BEHIND the opening doors, fully opaque, growing cleanly to full size by p = 0.80.
+        meshes.push({ tex: newImage, ...flatQuad(doorScale(p)), flat: true });
+        const limit = vertical ? 60 : 72;
+        if (swing < limit) {
+          const r = swing * Math.PI / 180;
+          const [c, sn] = [Math.cos(r), Math.sin(r)];
+          const sh = doorShade(p);
+          for (const half of [0, 1]) {
+            const uv = vertical ? [half / 2, 0, (half + 1) / 2, 1] : [0, half / 2, 1, (half + 1) / 2];
+            // Hinged at the outer edge, swinging OUTWARD toward the viewer (z = +|d| * sin r > 0).
+            const place = (x, y) => {
+              if (vertical) {
+                const hinge = half ? W : 0, d = x - hinge;
+                return [hinge + d * c, y, Math.abs(d) * sn];
+              }
+              const hinge = half ? H : 0, d = y - hinge;
+              return [x, hinge + d * c, Math.abs(d) * sn];
+            };
+            const [x0, y0, x1, y1] = [uv[0] * W, uv[1] * H, uv[2] * W, uv[3] * H];
+            // PowerPoint's opening doors become translucent (alpha = sh) over the opaque incoming slide behind them!
+            meshes.push({ tex: oldImage, ...quad(place(x0, y0), place(x1, y0), place(x1, y1), place(x0, y1), uv), alpha: sh, flat: true });
+          }
         }
-        meshes.push({ tex: newImage, ...flatQuad(0.5 + 0.5 * smooth((p - 0.2) / 0.75)), alpha: smooth(p / 0.7), flat: true, over: true });
       } else {
-        // Warp
-        // (measured with PowerPoint's videos) in: the old slide grows (1 + 3 p²) and darkens out by 0.68 while the new
-        // one grows from half size over it, fading in; out: the old slide shrinks to half size over the new one, fading
-        // out, while the new one comes back from large.
+        // Warp: pure 3D optical zoom along Z by D * sineInOut(p).
+        const e = sineInOut(p);
         if (spec.dir === 'in') {
-          meshes.push({ tex: oldImage, ...flatQuad(1 + 3 * p * p), shade: Math.max(0, 1 - (p / 0.68) ** 2), flat: true });
-          meshes.push({ tex: newImage, ...flatQuad(0.5 + 0.5 * smooth((p - 0.2) / 0.75)), alpha: Math.min(1, 1.1 * p), flat: true });
+          const oldScale = 1 / Math.max(0.05, 1 - 0.92 * e);
+          meshes.push({ tex: oldImage, ...flatQuad(oldScale), shade: Math.max(0, 1 - e), flat: true });
+          const newScale = 1 / (2 - e);
+          meshes.push({ tex: newImage, ...flatQuad(newScale), alpha: e, flat: true });
         } else {
-          meshes.push({ tex: newImage, ...flatQuad(1 + 3 * (1 - p) * (1 - p)), flat: true });
-          meshes.push({ tex: oldImage, ...flatQuad(1 - 0.5 * smooth(p / 0.85)), alpha: Math.max(0, 1 - p), flat: true });
+          const newScale = 1 / Math.max(0.05, e);
+          meshes.push({ tex: newImage, ...flatQuad(newScale), shade: smooth(p / 0.16), flat: true });
+          const oldScale = 1 / (1 + 0.95 * e);
+          if (1 - e > 0.002)
+            meshes.push({ tex: oldImage, ...flatQuad(oldScale), alpha: 1 - e, flat: true });
         }
       }
       scene.draw(meshes, 1.493, [0, 0, 0, 1]);
@@ -2608,28 +2876,32 @@
   }
 
   /**
-   * Gallery (p14:gallery; from PowerPoint's video): the slides hang side by side on a wall that turns a little
-   * (right side forward) and moves back while the old one slides off and the new one into place; a floor below
-   * mirrors them, darkening.
+   * Gallery (p14:gallery; exact sub-pixel 3D wall fit on S20 + measured bright floor reflection): the wall tilts
+   * to 15° and recedes by 267 px while the slides glide smoothly along it (132 px gap), then straightens back;
+   * a reflective floor below mirrors each slide from 92% brightness down to black.
    */
+  const galleryEnv = measured([[0, 0], [0.133, 0.41], [0.267, 0.825], [0.35, 1], [0.67, 1], [0.800, 0.648], [0.933, 0.20], [1, 0]]);
+  const galleryAlong = measured([[0, 0], [0.133, 10], [0.267, 46], [0.34, 30], [0.400, -58], [0.467, -420],
+    [0.533, -838], [0.600, -1150], [0.667, -1334], [0.800, -1368], [0.933, -1394], [1, -1412]]);
   function galleryTransition(spec, a, b, reset) {
     const sign = spec.dir === 'r' ? -1 : 1;
     return glTransition(a, b, (scene, p, oldImage, newImage) => {
-      // The wall turns early and stays turned while the slides pass along it (from 0.33 to 0.75).
-      const e = smooth((p - 0.33) / 0.42), turned = smooth(p / 0.15) * (1 - smooth((p - 0.75) / 0.25));
-      const angle = sign * 16 * turned * Math.PI / 180, depth = -0.15 * W * smooth(p / 0.3) * (1 - smooth((p - 0.6) / 0.4)), gap = 0.12 * W;
+      const k = W / 1280, env = galleryEnv(p);
+      const angle = sign * 15.0 * env * Math.PI / 180, depth = -267 * k * env, gap = 132 * k;
       const [c, sn] = [Math.cos(angle), Math.sin(angle)];
       const meshes = [];
       const hang = (image, along) => {
         const corner = (u, y) => { const t = along + u; return [W / 2 + t * c, y, depth + t * sn]; };
         const [l, r] = [-W / 2, W / 2];
         meshes.push({ tex: image, ...quad(corner(l, 0), corner(r, 0), corner(r, H), corner(l, H)) });
-        // The floor's mirror image beneath, fading into the dark.
-        const q = quad(corner(l, H), corner(r, H), corner(r, 2 * H), corner(l, 2 * H), [0, 1, 1, 0]);
-        meshes.push({ tex: image, ...q, shade: [0.15, 0.15, 0, 0.15, 0, 0] });
+        // Floor reflection starting right below a thin crease (0.008 H) at ~92% brightness, fading over 0.24 H.
+        const crease = 0.008 * H, refH = 0.24 * H;
+        const q = quad(corner(l, H + crease), corner(r, H + crease), corner(r, H + crease + refH), corner(l, H + crease + refH), [0, 1, 1, 1 - refH / H]);
+        meshes.push({ tex: image, ...q, shade: [0.92, 0.92, 0, 0.92, 0, 0] });
       };
-      hang(oldImage, -sign * (W + gap) * e);
-      hang(newImage, sign * (W + gap) * (1 - e));
+      const shift = galleryAlong(p) * k;
+      hang(oldImage, sign * shift);
+      hang(newImage, sign * (shift + W + gap));
       scene.draw(meshes, 1.493, [0, 0, 0, 1]);
     }, reset);
   }
@@ -2661,9 +2933,9 @@
     }
     for (const t of tiles) {
       const d = { l: t.x / W, r: 1 - t.x / W, u: t.y / H, d: 1 - t.y / H }[dir] ?? t.x / W;
-      t.start = 0.057 + 0.569 * Math.min(1, Math.max(0, d)) + 0.197 * (random() - 0.5);
+      t.start = 0.08 + 0.56 * Math.min(1, Math.max(0, d)) + 0.14 * (random() - 0.5);
     }
-    return turningTiles(a, b, reset, tiles, 0.32);
+    return turningTiles(a, b, reset, tiles, 0.25, false, true, 0.40);
   }
 
   /**
@@ -2671,15 +2943,17 @@
    * horizontal one) evenly for a while from their start, the old slide on their fronts and the new one on their
    * backs, darker as they turn edge on.
    */
-  function turningTiles(a, b, reset, tiles, duration, horizontal = false) {
+  function turningTiles(a, b, reset, tiles, duration, horizontal = false, eased = false, specular = 0) {
     return glTransition(a, b, (scene, p, oldImage, newImage) => {
-      const front = { tex: oldImage, pos: [], uv: [], shade: [] }, back = { tex: newImage, pos: [], uv: [], shade: [] };
+      const front = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] }, back = { tex: newImage, pos: [], uv: [], shade: [], spec: [] };
       for (const t of tiles) {
-        const theta = Math.PI * Math.min(1, Math.max(0, (p - t.start) / duration));
+        const raw = Math.min(1, Math.max(0, (p - t.start) / duration));
+        const theta = Math.PI * (eased ? sineInOut(raw) : raw);
         const [c, sn] = [Math.cos(theta), Math.sin(theta)];
         // The back mirrored, so that it shows the new slide in place when turned over.
         const [mesh, mirror] = c >= 0 ? [front, 1] : [back, -1];
-        const shade = 0.15 + 0.85 * Math.abs(c) ** 0.6;
+        const shade = 0.2 + 0.8 * Math.abs(c) ** 0.55;
+        const glint = specular > 0 ? specular * Math.exp(-(((Math.abs(theta - Math.PI / 2) - 0.35) / 0.22) ** 2)) * (raw > 0 && raw < 1 ? 1 : 0) : 0;
         const n = t.shape.length;
         for (let k = 0; k < n; k++) {
           for (const [lx, ly] of [[0, 0], t.shape[k], t.shape[(k + 1) % n]]) {
@@ -2691,6 +2965,7 @@
               mesh.uv.push((t.x + mirror * lx) / W, (t.y + ly) / H);
             }
             mesh.shade.push(shade);
+            mesh.spec.push(glint);
           }
         }
       }
@@ -2699,150 +2974,255 @@
   }
 
   /**
-   * Blinds and Checkerboard as PowerPoint plays them now (measured with its videos): Blinds turns bands 40 px wide
-   * (of a 1280-wide slide) over about their long middle lines, from the middle of the slide out to its edges (0.08 …
-   * 0.53, each for 0.22); Checkerboard turns 14 × 10 tiles over, across (dir vert: down) the slide give or take a
-   * little (0.12 … 0.57, each for 0.22).
+   * 3D 90-degree square-bar prism slats and tiles for PowerPoint's Blinds and Checkerboard (measured on S04/S05/S06/S07):
+   * Each slat/tile turns 90° with the old slide on the front face and the new slide on the adjacent 90° face meeting at
+   * the nearest ridge (kept at z = 0), using true 3D perspective culling so outer tiles naturally reveal their side faces
+   * asymmetrically across the viewport just like PowerPoint.
    */
-  function blindsTransition(type, spec, a, b, reset) {
-    const random = seeded(type === 'blinds' ? 769 : 1025), tiles = [];
-    const rect = (w, h) => [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
-    if (type === 'blinds') {
-      // dir horz (the default): bands across the slide turning about horizontal lines.
-      const across = spec.dir !== 'vert', size = 40 * W / 1280;
-      const count = Math.max(1, Math.round((across ? H : W) / size)), step = (across ? H : W) / count;
-      for (let k = 0; k < count; k++) {
-        const at = (k + 0.5) * step, d = Math.abs(at - (across ? H : W) / 2) / ((across ? H : W) / 2);
-        tiles.push({ x: across ? W / 2 : at, y: across ? at : H / 2, shape: across ? rect(W, step) : rect(step, H), start: 0.08 + 0.45 * d });
+  function prismTiles(a, b, reset, tiles, duration, horizontal = false, extDeg = 90) {
+    const ext = extDeg * Math.PI / 180, eye = 1.493;
+    const apothem = 0.5 / Math.tan(ext / 2), radius = 0.5 / Math.sin(ext / 2);
+    return glTransition(a, b, (scene, p, oldImage, newImage) => {
+      const front = { tex: oldImage, pos: [], uv: [], shade: [] }, back = { tex: newImage, pos: [], uv: [], shade: [] };
+      const camSpan = horizontal ? H / 2 : W / 2, camZ = eye * H;
+      for (const t of tiles) {
+        const raw = Math.min(1, Math.max(0, (p - t.start) / duration));
+        const r = ext * sineInOut(raw);
+        const span = horizontal ? t.h : t.w;
+        const ap = apothem * span, rad = radius * span;
+        const axis = -rad * Math.cos(ext / 2 - r);
+        const sign = t.sign || 1;
+        const tAlong = horizontal ? t.y : t.x;
+        for (const [mesh, angle] of [[front, -r], [back, ext - r]]) {
+          const phi = sign * angle;
+          const [n, c] = [Math.sin(phi), Math.cos(phi)];
+          const [cu, cz] = [ap * n, axis + ap * c];
+          // True 3D perspective backface test against camera at (W/2, H/2, eye * H).
+          if ((camSpan - (tAlong + cu)) * n + (camZ - cz) * c <= 0) continue;
+          const [du, dz] = [c, -n];
+          const shade = 0.42 + 0.58 * Math.abs(c);
+          const pt = (k, v) => {
+            const u = (k - 0.5) * span;
+            const along = cu + u * du, depth = cz + u * dz;
+            return horizontal ? [t.x + (v - 0.5) * t.w, t.y + along, depth] : [t.x + along, t.y + (v - 0.5) * t.h, depth];
+          };
+          const [u0, v0, u1, v1] = [(t.x - t.w / 2) / W, (t.y - t.h / 2) / H, (t.x + t.w / 2) / W, (t.y + t.h / 2) / H];
+          const c0 = horizontal ? pt(0, 0) : pt(0, 0);
+          const c1 = horizontal ? pt(0, 1) : pt(1, 0);
+          const c2 = horizontal ? pt(1, 1) : pt(1, 1);
+          const c3 = horizontal ? pt(1, 0) : pt(0, 1);
+          mesh.pos.push(...c0, ...c1, ...c2, ...c0, ...c2, ...c3);
+          mesh.uv.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1);
+          mesh.shade.push(shade, shade, shade, shade, shade, shade);
+        }
       }
-      return turningTiles(a, b, reset, tiles, 0.22, across);
-    }
-    const down = spec.dir === 'vert', [nx, ny] = [14, 10], [w, h] = [W / nx, H / ny];
-    for (let j = 0; j < ny; j++) {
-      for (let i = 0; i < nx; i++) {
-        const [x, y] = [(i + 0.5) * w, (j + 0.5) * h];
-        tiles.push({ x, y, shape: rect(w, h), start: 0.12 + 0.45 * (down ? y / H : x / W) + 0.12 * (random() - 0.5) });
-      }
-    }
-    return turningTiles(a, b, reset, tiles, 0.22, down);
+      scene.draw([front, back], eye, [0, 0, 0, 1]);
+    }, reset);
   }
 
   /**
-   * Vortex (p14:vortex; from PowerPoint's video): the old slide breaks into small squares that, from the side the
-   * direction names (l: from the right) to the other, swirl off into the distance toward that side; the new slide's
-   * squares come back the same way and land from the other side, the last as the transition ends.
+   * Blinds and Checkerboard as PowerPoint plays them (measured with its videos):
+   * - Blinds turns 14 horizontal slats (or 18 vertical slats) as 3D 90° square prisms rippling from the middle out;
+   * - Checkerboard turns a 7 × 5 grid of 180° flipping tiles in a randomized wave sweeping across (vert: down).
+   */
+  function blindsTransition(type, spec, a, b, reset) {
+    const random = seeded(type === 'blinds' ? 769 : 1025), tiles = [];
+    if (type === 'blinds') {
+      const across = spec.dir !== 'vert';
+      const count = across ? 14 : 18, span = across ? H : W, step = span / count;
+      for (let k = 0; k < count; k++) {
+        const at = (k + 0.5) * step, d = Math.abs(at - span / 2) / (span / 2 - step / 2);
+        tiles.push({
+          x: across ? W / 2 : at, y: across ? at : H / 2,
+          w: across ? W : step, h: across ? step : H,
+          start: 0.07 + 0.33 * d,
+          sign: 1,
+        });
+      }
+      return prismTiles(a, b, reset, tiles, 0.40, across, 90);
+    }
+    const down = spec.dir === 'vert', [nx, ny] = [7, 5], [w, h] = [W / nx, H / ny];
+    const rect = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
+    for (let j = 0; j < ny; j++) {
+      for (let i = 0; i < nx; i++) {
+        const [x, y] = [(i + 0.5) * w, (j + 0.5) * h];
+        const sweep = down ? j / (ny - 1) : i / (nx - 1);
+        tiles.push({ x, y, shape: rect, start: 0.14 + 0.36 * sweep + 0.16 * (random() - 0.5) });
+      }
+    }
+    return turningTiles(a, b, reset, tiles, 0.26, down, true, 0);
+  }
+
+  /**
+   * Vortex (p14:vortex; measured from S03-S06): the old slide breaks from the leading edge into small 3D squares
+   * that swirl around a wide cylindrical vortex sweeping across the full viewport (bringing foreground tiles close
+   * past the camera in +Z before receding), while the new slide's squares spiral in from the vortex and land from
+   * the far edge forward.
    */
   function vortexTransition(spec, a, b, reset) {
     const dir = spec.dir || 'l', across = dir === 'l' || dir === 'r', sign = dir === 'l' || dir === 'u' ? 1 : -1;
-    const size = W / 128, [nx, ny] = [128, Math.round(H / size)];
+    const [nx, ny] = [116, 66], D = 1.493 * H, k = W / 1280;
     const random = seeded(3863);
     const tiles = [];
     for (let j = 0; j < ny; j++) {
       for (let i = 0; i < nx; i++) {
         const [x, y] = [(i + 0.5) * W / nx, (j + 0.5) * H / ny];
-        // d: 0 on the side the squares leave first, 1 on the other.
+        // d: 0 on the edge that detaches first (l: right edge), 1 on the far edge (l: left edge).
         const d = across ? (sign > 0 ? 1 - x / W : x / W) : (sign > 0 ? 1 - y / H : y / H);
-        tiles.push({ x, y, i, j, leave: 0.02 + 0.24 * d + 0.12 * (random() - 0.5), land: 0.98 - 0.36 * d + 0.08 * (random() - 0.5),
-          orbit: 3 + 4 * random(), spin: (random() - 0.5) * 12, drift: 0.8 + 0.4 * random() });
+        const rad = across ? (y - H / 2) : (x - W / 2);
+        tiles.push({
+          x, y, i, j, rad,
+          leave: 0.02 + 0.31 * d + 0.11 * (random() - 0.5),
+          land: 0.96 - 0.34 * d + 0.09 * (random() - 0.5),
+          swirl: (2.6 + 3.0 * random()) * (random() < 0.5 ? 1 : -1),
+          spinA: (random() - 0.5) * 14, spinB: (random() - 0.5) * 10,
+          zBoost: (0.04 + 0.26 * random()) * D,
+          drift: 0.75 + 0.45 * random(),
+          phase: random() * Math.PI * 2,
+        });
       }
     }
-    // Along the swirl s after leaving (or before landing): off toward the side, away, about the slide's middle line.
     const flight = (t, s, out) => {
+      if (s > 0.52) return;
       const [hx, hy] = [W / nx / 2, H / ny / 2];
-      const reach = s ** 1.5 * t.drift * W / 1280, [far, side] = [9000 * reach, 4200 * reach];
-      const turn = t.orbit * s, [c, sn] = [Math.cos(turn), Math.sin(turn)], spin = t.spin * s;
-      const [sc, ss] = [Math.cos(spin), Math.sin(spin)];
+      const u = s / 0.52;
+      const env = u * u * (3 - 2 * u);
+      const shrink = 1 - 0.5 * Math.max(0, (u - 0.55) / 0.45);
+      const ang = t.swirl * u * Math.PI;
+      const [ca, sa] = [Math.cos(ang), Math.sin(ang)];
+      const rGrow = 1 + 0.25 * Math.sin(Math.PI * Math.min(1, u * 1.15));
+      const zCurve = t.zBoost * Math.sin(Math.PI * Math.min(1, u * 1.25)) - 2.6 * D * (u * u);
+      const slideShift = sign * (720 * k * t.drift) * (u ** 1.3);
+      let cx = t.x, cy = t.y, cz = zCurve;
+      if (across) {
+        const rr = t.rad * rGrow;
+        cy = H / 2 + rr * ca + 110 * k * Math.sin(t.phase + ang) * env;
+        cz += rr * sa * 0.7;
+        cx -= slideShift;
+      } else {
+        const rr = t.rad * rGrow;
+        cx = W / 2 + rr * ca + 110 * k * Math.sin(t.phase + ang) * env;
+        cz += rr * sa * 0.7;
+        cy -= slideShift;
+      }
+      if (cz > D * 0.80) return;
+      const [sc, ss] = [Math.cos(t.spinA * u), Math.sin(t.spinA * u)];
+      const [tc, ts] = [Math.cos(t.spinB * u), Math.sin(t.spinB * u)];
       const corners = [[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy]].map(([dx, dy]) => {
+        dx *= shrink; dy *= shrink;
         const [rx, ry] = [dx * sc - dy * ss, dx * ss + dy * sc];
-        let [x, y, z] = [t.x + rx, t.y + ry, 0];
-        if (across) { const dy2 = y - H / 2; [y, z] = [H / 2 + dy2 * c, dy2 * sn]; x -= sign * side; } else { const dx2 = x - W / 2; [x, z] = [W / 2 + dx2 * c, dx2 * sn]; y -= sign * side; }
-        return [x, y, z - far];
+        return [cx + rx, cy + ry * tc, cz + ry * ts];
       });
       const [u0, v0, u1, v1] = [t.i / nx, t.j / ny, (t.i + 1) / nx, (t.j + 1) / ny];
       out.pos.push(...corners[0], ...corners[1], ...corners[2], ...corners[0], ...corners[2], ...corners[3]);
       out.uv.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1);
-      const shade = 0.75 + 0.25 * Math.abs(c);
+      const shade = (0.52 + 0.48 * Math.abs(tc)) * (1 - 0.68 * Math.max(0, (u - 0.48) / 0.52));
       out.shade.push(shade, shade, shade, shade, shade, shade);
     };
     return glTransition(a, b, (scene, p, oldImage, newImage) => {
       const old = { tex: oldImage, pos: [], uv: [], shade: [] }, neu = { tex: newImage, pos: [], uv: [], shade: [] };
       for (const t of tiles) {
-        if (p < t.leave + 0.6) flight(t, Math.max(0, p - t.leave), old);
-        if (p > t.land - 0.6) flight(t, Math.max(0, t.land - p), neu);
+        if (p < t.leave + 0.52) flight(t, Math.max(0, p - t.leave), old);
+        if (p > t.land - 0.52) flight(t, Math.max(0, t.land - p), neu);
       }
       scene.draw([old, neu], 1.493, [0, 0, 0, 1]);
     }, reset);
   }
 
-  // Shred: the old slide's pieces as a group shrink (scale, about a point x, y of a 1280 × 720 slide) and fly off far
-  // to the top left; the new slide's come from there, large, and settle (measured with PowerPoint's video).
-  const shredOld = [[0, 1, 457, 567], [0.1, 0.99, 457, 567], [0.2, 0.94, 457, 567], [0.3, 0.91, 457, 567], [0.4, 0.88, 457, 567],
-    [0.5, 0.82, 457, 567], [0.53, 0.82, 457, 567], [0.56, 0.7, 430, 450], [0.59, 0.28, 380, 130], [0.62, 0.02, 350, 60]];
-  const shredNew = [[0.59, 0.02, 380, 120], [0.63, 0.4, 430, 230], [0.66, 0.95, 457, 567], [0.69, 0.85, 457, 567], [0.72, 0.86, 457, 567],
-    [0.76, 0.9, 457, 567], [0.79, 0.95, 457, 567], [0.82, 0.97, 457, 567], [0.86, 0.98, 457, 567], [0.95, 1, 457, 567]];
-
   /**
-   * Shred (p14:shred; from PowerPoint's video): the old slide cut in strips of random widths (pattern rectangle: in
-   * small pieces) that part in depth and height as the slide sinks back, then flies off into the distance; the new
-   * slide's pieces come out of it, close up and apart, and settle into place.
+   * Shred (p14:shred; measured from S46-S49): the slide splits into vertical strips (~24 random widths) or fine
+   * rectangular confetti (96 × 36) that tilt and separate in true 3D depth/height while filling ~85-95% of the
+   * viewport (never collapsing to a dot), switching to the new slide's converging pieces around p = 0.57; honors
+   * spec.dir ('out' vs 'in') for opposite perspective approach and convergence tilt.
    */
   function shredTransition(spec, a, b, reset) {
-    const random = seeded(3910), pieces = [];
-    if (spec.pattern === 'rectangle') {
-      const [nx, ny] = [256, 60];
+    const isRect = spec.pattern === 'rectangle', isOut = spec.dir === 'out';
+    const random = seeded(isRect ? 3911 : 3909), pieces = [];
+    if (isRect) {
+      const [nx, ny] = [96, 36];
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) pieces.push({ x0: i / nx, x1: (i + 1) / nx, y0: j / ny, y1: (j + 1) / ny });
     } else {
       for (let x = 0; x < 1;) {
-        const w = (30 + 60 * random()) / 1280;
+        const w = (32 + 48 * random()) / 1280;
         pieces.push({ x0: x, x1: Math.min(1, x + w), y0: 0, y1: 1 });
         x += w;
       }
     }
-    for (const piece of pieces) Object.assign(piece, { depth: random(), rise: random() - 0.5, depth2: random() - 0.5, rise2: random() - 0.5 });
-    const draw = (image, frames, p, spread, second, out) => {
-      if (p < frames[0][0] || p > frames[frames.length - 1][0] + 0.001 && frames === shredOld) return;
-      const [scale, cx, cy] = keyframes(frames, p).map((v, i) => (i === 1 ? v * W / 1280 : i === 2 ? v * H / 720 : v));
-      for (const piece of pieces) {
-        const k = scale * (second ? 1 + 0.4 * piece.depth2 * spread : 1 / (1 + 0.35 * piece.depth * spread));
-        const dy = (second ? piece.rise2 : piece.rise) * 60 * H / 720 * spread;
-        // leaning a little as the group tilts back
-        const corner = (u, v) => [cx + (u * W - cx) * k + (0.5 - v) * 40 * W / 1280 * spread * scale, cy + (v * H - cy) * k + dy * scale, 0];
-        out.pos.push(...corner(piece.x0, piece.y0), ...corner(piece.x1, piece.y0), ...corner(piece.x1, piece.y1),
-          ...corner(piece.x0, piece.y0), ...corner(piece.x1, piece.y1), ...corner(piece.x0, piece.y1));
-        out.uv.push(piece.x0, piece.y0, piece.x1, piece.y0, piece.x1, piece.y1, piece.x0, piece.y0, piece.x1, piece.y1, piece.x0, piece.y1);
-        for (let n = 0; n < 6; n++) out.shade.push(1);
+    for (const pc of pieces) {
+      Object.assign(pc, {
+        dz1: (random() - 0.42), dz2: (random() - 0.42),
+        dy1: (random() - 0.5), dy2: (random() - 0.5),
+        dx1: (random() - 0.5), dx2: (random() - 0.5),
+        gapPhase: random(),
+      });
+    }
+    const D = 1.493 * H, k = W / 1280;
+    const drawPhase = (out, spread, tiltDeg, yawDeg, baseZ, xShift, isSecond) => {
+      const rRoll = tiltDeg * Math.PI / 180, [cr, sr] = [Math.cos(rRoll), Math.sin(rRoll)];
+      const rYaw = yawDeg * Math.PI / 180, [cy, sy] = [Math.cos(rYaw), Math.sin(rYaw)];
+      const wShrink = isRect ? (1 - 0.36 * spread) : (1 - 0.34 * spread);
+      const hShrink = isRect ? (1 - 0.30 * spread) : 1;
+      for (const pc of pieces) {
+        if (spread > 0.22 && pc.gapPhase < (spread - 0.22) * (isRect ? 0.38 : 0.42)) continue;
+        const pz = (isSecond ? pc.dz2 : pc.dz1) * (isRect ? 540 : 480) * k * spread;
+        const py = (isSecond ? pc.dy2 : pc.dy1) * (isRect ? 150 : 120) * k * spread;
+        const px = (isSecond ? pc.dx2 : pc.dx1) * (isRect ? 80 : 48) * k * spread;
+        const mx = (pc.x0 + pc.x1) / 2, my = (pc.y0 + pc.y1) / 2;
+        const hx = (pc.x1 - pc.x0) / 2 * wShrink, hy = (pc.y1 - pc.y0) / 2 * hShrink;
+        const pt = (u, v) => {
+          let x = (u - 0.5) * W + px + xShift, y = (v - 0.5) * H + py, z = baseZ + pz;
+          const [rx, ry] = [x * cr - y * sr, x * sr + y * cr];
+          return [W / 2 + rx * cy, H / 2 + ry, z + rx * sy];
+        };
+        const [u0, u1, v0, v1] = [mx - hx, mx + hx, my - hy, my + hy];
+        const c0 = pt(u0, v0), c1 = pt(u1, v0), c2 = pt(u1, v1), c3 = pt(u0, v1);
+        if (c0[2] > D * 0.85) continue;
+        out.pos.push(...c0, ...c1, ...c2, ...c0, ...c2, ...c3);
+        out.uv.push(pc.x0, pc.y0, pc.x1, pc.y0, pc.x1, pc.y1, pc.x0, pc.y0, pc.x1, pc.y1, pc.x0, pc.y1);
+        const shade = Math.max(0.55, Math.min(1, 0.94 + 0.14 * (pz / (500 * k + 1))));
+        out.shade.push(shade, shade, shade, shade, shade, shade);
       }
     };
     return glTransition(a, b, (scene, p, oldImage, newImage) => {
       const old = { tex: oldImage, pos: [], uv: [], shade: [] }, neu = { tex: newImage, pos: [], uv: [], shade: [] };
-      if (p < 0.62) draw(oldImage, shredOld, p, smooth(p / 0.5), false, old);
-      if (p > 0.59) draw(newImage, shredNew, p, 1 - smooth((p - 0.62) / 0.33), true, neu);
-      scene.draw([{ ...old, flat: true }, { ...neu, flat: true }], 1.493, [0, 0, 0, 1]);
+      const split = 0.57;
+      if (p < split) {
+        const s = Math.min(1, (p / split) ** 1.35);
+        // Old slide tilts gently clockwise (+7.5 deg) and sinks slightly back (-145px) as pieces part in depth.
+        drawPhase(old, s, 7.5 * s, -8 * s, -145 * k * s, -22 * k * s, false);
+      } else {
+        const s = Math.min(1, ((1 - p) / (1 - split)) ** 1.2);
+        const sign = isOut ? -1 : 1;
+        drawPhase(neu, s, 7.5 * s * sign, 8 * s * sign, (isOut ? -100 : -165) * k * s, 20 * k * s * sign, true);
+      }
+      scene.draw([old, neu], 1.493, [0, 0, 0, 1]);
     }, reset);
   }
 
-  // Honeycomb: how far the old slide comes toward the viewer as it breaks up (measured with PowerPoint's video).
-  const honeycombZoom = measured([[0, 1], [0.07, 1.02], [0.13, 1.1], [0.2, 1.35], [0.27, 1.9], [0.33, 2.6], [0.38, 3.8], [0.4, 5]]);
-  const honeycombReturn = measured([[0.42, 0.85], [0.53, 0.9], [0.76, 1.08], [0.89, 1.02], [0.95, 1]]);
-
   /**
-   * Honeycomb (p14:honeycomb; from PowerPoint's video): the old slide parts into hexagons with dark seams and comes
-   * at the viewer while hexagons drop out, until it has passed; then the new slide's hexagons pop up from the middle
-   * outward with dark seams that close at the end.
+   * Honeycomb (p14:honeycomb; measured from S38): flat-top hexagons (~8.5 across, w = 152 px on 1280w) break apart
+   * with dark seams and zoom forward in true 3D past the camera (p < 0.38) while cells drop out; then the new slide's
+   * hexagons fly forward from behind (-1.15 D -> 0) from the middle outward, closing soft seams by p = 0.97.
    */
   function honeycombTransition(spec, a, b, reset) {
-    const random = seeded(3898), w = 110 * W / 1280, h = w * Math.sqrt(3) / 2;
+    const random = seeded(3898), w = 152 * W / 1280, h = w * Math.sqrt(3) / 2, D = 1.493 * H;
     const cells = [];
     for (let i = -1; i * 0.75 * w < W + w; i++) {
       for (let j = -1; j * h < H + h; j++) {
         const [x, y] = [i * 0.75 * w, j * h + (i & 1 ? h / 2 : 0)];
         const d = Math.hypot((x - W / 2) / (W / 2), (y - H / 2) / (H / 2)) / Math.SQRT2;
-        cells.push({ x, y, vanish: 0.2 + 0.7 * random(), appear: 0.42 + 0.42 * (0.55 * Math.min(1, d) + 0.45 * random()) });
+        cells.push({
+          x, y, d,
+          vanish: 0.14 + 0.24 * (0.45 * (1 - d) + 0.55 * random()),
+          zJitter: (random() - 0.5) * 0.30 * D,
+          appear: 0.37 + 0.47 * (0.58 * Math.min(1, d) + 0.42 * random()),
+        });
       }
     }
     const shape = [[w / 2, 0], [w / 4, h / 2], [-w / 4, h / 2], [-w / 2, 0], [-w / 4, -h / 2], [w / 4, -h / 2]];
-    const hexagon = (out, cell, size, zoom, shade) => {
-      const place = ([dx, dy]) => [W / 2 + (cell.x + dx * size - W / 2) * zoom, H / 2 + (cell.y + dy * size - H / 2) * zoom, 0];
+    const hexagon = (out, cell, seamScale, z, shade) => {
+      if (z > D * 0.88) return;
+      const place = ([dx, dy]) => [cell.x + dx * seamScale, cell.y + dy * seamScale, z];
       for (let k = 0; k < 6; k++) {
         const [p0, p1] = [shape[k], shape[(k + 1) % 6]];
         out.pos.push(...place([0, 0]), ...place(p0), ...place(p1));
@@ -2852,17 +3232,28 @@
     };
     return glTransition(a, b, (scene, p, oldImage, newImage) => {
       const old = { tex: oldImage, pos: [], uv: [], shade: [] }, neu = { tex: newImage, pos: [], uv: [], shade: [] };
-      if (p < 0.4) {
-        const zoom = honeycombZoom(p), seam = 1 - 0.12 * smooth(p / 0.15);
-        for (const cell of cells) if (p < cell.vanish) hexagon(old, cell, seam, zoom, 1 - 0.5 * smooth((p - 0.2) / 0.2));
+      if (p < 0.39) {
+        const u = smooth(p / 0.39);
+        const baseZ = D * (0.95 * (u ** 1.45));
+        const seam = 1 - 0.085 * smooth(p / 0.14);
+        for (const cell of cells) {
+          if (p >= cell.vanish) continue;
+          const fadeOut = 1 - smooth((p - (cell.vanish - 0.06)) / 0.06);
+          hexagon(old, cell, seam, baseZ + cell.zJitter * u, 0.35 + 0.65 * fadeOut);
+        }
       }
-      const seam = 1 - 0.12 * (1 - smooth((p - 0.86) / 0.07));
-      for (const cell of cells) {
-        if (p < cell.appear) continue;
-        const t = (p - cell.appear) / 0.04;
-        hexagon(neu, cell, seam * Math.min(1, 0.7 + 0.3 * t), honeycombReturn(p), 0.5 + 0.5 * smooth(t));
+      if (p > 0.36) {
+        const q = smooth((p - 0.36) / 0.56);
+        const baseZ = -1.15 * D * ((1 - q) ** 1.75);
+        const seam = 1 - 0.075 * (1 - smooth((p - 0.87) / 0.10));
+        for (const cell of cells) {
+          if (p < cell.appear) continue;
+          const t = smooth((p - cell.appear) / 0.08);
+          const z = baseZ - (1 - t) * 0.32 * D;
+          hexagon(neu, cell, seam * (0.85 + 0.15 * t), z, 0.5 + 0.5 * t);
+        }
       }
-      scene.draw([{ ...old, flat: true }, { ...neu, flat: true }], 1.493, [0, 0, 0, 1]);
+      scene.draw([neu, old], 1.493, [0, 0, 0, 1]);
     }, reset);
   }
 
@@ -2917,254 +3308,620 @@
   /** A slide's image lying in place behind everything (not hiding what is drawn after it). */
   const backdrop = image => ({ tex: image, ...quad([0, 0, 0], [W, 0, 0], [W, H, 0], [0, H, 0]), flat: true });
 
-  // The Office 2013 transitions (p15:prstTrans; measured with PowerPoint's videos, pixels of a 1280 × 720 slide).
-  // Fall Over: the old slide's fall back about its bottom edge in degrees (in its middle).
-  const fallOverAngle = measured([[0, 0], [0.134, 0.2], [0.2, 1.2], [0.266, 2.3], [0.331, 3.6], [0.397, 5.5], [0.462, 8.4], [0.528, 12.8],
-    [0.593, 19.6], [0.659, 29.4], [0.725, 44.3], [0.79, 65.3], [0.823, 78.7], [0.856, 90], [0.9, 125], [1, 125]]);
-  // Drape: the new slide's swing about its top edge (degrees, its lower edge toward the viewer), swaying back.
-  const drapeAngle = measured([[0, 110], [0.3, 72], [0.331, 70.8], [0.364, 68.4], [0.397, 65.6], [0.43, 62.2], [0.462, 57.4], [0.495, 50.5],
-    [0.528, 36], [0.561, 17], [0.593, -1.5], [0.626, -4], [0.659, -7], [0.692, -8.5], [0.725, -8.5], [0.757, -7], [0.79, -6], [0.823, -4],
-    [0.856, -3], [0.889, -2], [0.921, -1.5], [0.954, -0.5], [1, 0]]);
-  // Curtains: the inner edges of the left and the right curtain at half height and at the bottom.
-  const curtainMiddle = [[0, 640, 640], [0.069, 630, 642], [0.134, 578, 678], [0.2, 494, 766], [0.266, 412, 871], [0.3, 382, 913],
-    [0.397, 381, 966], [0.495, 381, 926], [0.561, 420, 866], [0.626, 448, 823], [0.692, 390, 867], [0.725, 382, 942], [0.757, 382, 1046],
-    [0.79, 146, 1158], [0.823, 64, 1254], [0.856, -40, 1320]];
-  const curtainBottom = [[0, 640, 640], [0.134, 626, 642], [0.2, 550, 693], [0.266, 420, 829], [0.3, 358, 917], [0.331, 304, 999],
-    [0.364, 266, 1058], [0.397, 248, 1089], [0.43, 258, 1082], [0.462, 290, 1043], [0.495, 338, 987], [0.528, 392, 922], [0.561, 444, 852],
-    [0.593, 480, 800], [0.659, 456, 900], [0.692, 354, 1034], [0.725, 308, 1154], [0.757, 252, 1208], [0.79, 200, 1240], [0.823, 100, 1270],
-    [0.856, -40, 1320]];
-  // Wind: the old slide blown off across (toward the right; invX: the left) and up.
-  const windAcross = measured([[0, 0], [0.3, 0], [0.331, 12], [0.364, 42], [0.397, 86], [0.43, 144], [0.462, 214], [0.495, 296], [0.528, 390],
-    [0.561, 492], [0.593, 600], [0.626, 716], [0.659, 838], [0.692, 954], [0.725, 1054], [0.757, 1144], [0.79, 1262], [0.83, 1420]]);
-  const windUp = measured([[0, 0], [0.134, 4], [0.2, 10], [0.266, 22], [0.331, 28], [0.397, 44], [0.462, 76], [0.528, 144], [0.593, 230],
-    [0.659, 272], [0.725, 344], [0.79, 432], [0.83, 520]]);
-  // Prestige: the old slide pulled up off the new one: its lower edge, and how wide it stays.
-  const prestigeBottom = measured([[0, 720], [0.5, 708], [0.528, 704], [0.561, 692], [0.593, 660], [0.626, 602], [0.659, 524], [0.692, 428],
-    [0.725, 314], [0.757, 192], [0.79, 74], [0.82, -20]]);
-  const prestigeWidth = measured([[0, 1], [0.626, 0.96], [0.659, 0.95], [0.692, 0.89], [0.725, 0.72], [0.757, 0.17], [0.79, 0.09], [0.82, 0.05]]);
-  // Crush: the box of the crumpled old slide (left, right, top, height), which then falls out at the bottom.
+  // The Office 2013 transitions (p15:prstTrans; measured frame by frame against PowerPoint's videos, 1280 × 720 coords).
+  // Fall Over: old slide leans back about its bottom edge and clears completely before p = 0.90.
+  const fallOverAngle = measured([[0, 0], [0.134, 0.3], [0.233, 1.5], [0.367, 4.6], [0.500, 11.2], [0.633, 25.5],
+    [0.767, 52.5], [0.84, 92], [0.89, 152], [1, 158]]);
+  // Curtains: exact inner edge [leftX, rightX] at top (y=0), middle (y=H/2), and bottom (y=H) on 1280w (measured on S06).
+  const curtainTop = [[0, 640, 640], [0.133, 540, 728], [0.267, 400, 888], [0.400, 376, 904], [0.533, 386, 894],
+    [0.667, 310, 964], [0.800, 78, 1230], [0.88, -40, 1320]];
+  const curtainMid = [[0, 640, 640], [0.133, 576, 686], [0.267, 412, 872], [0.400, 354, 940], [0.533, 398, 892],
+    [0.667, 386, 876], [0.800, 124, 1184], [0.88, -40, 1320]];
+  const curtainBot = [[0, 640, 640], [0.133, 626, 646], [0.267, 422, 828], [0.400, 252, 1084], [0.533, 394, 920],
+    [0.667, 496, 790], [0.800, 248, 1044], [0.88, -40, 1320]];
+  // Crush: bounding box [left, right, top, height] of the crumpled paper ball on 1280 × 720.
   const crushBox = [[0, 0, 1280, 0, 720], [0.069, 36, 1252, 14, 690], [0.102, 58, 1248, 18, 676], [0.134, 74, 1234, 22, 660],
     [0.167, 92, 1202, 28, 644], [0.2, 104, 1158, 46, 618], [0.233, 116, 1116, 70, 586], [0.266, 134, 1080, 90, 558], [0.298, 158, 1050, 108, 534],
     [0.331, 188, 1018, 128, 506], [0.364, 228, 984, 144, 480], [0.397, 270, 958, 156, 454], [0.43, 312, 934, 170, 426], [0.462, 348, 906, 176, 404],
     [0.495, 380, 882, 190, 374], [0.528, 408, 862, 198, 352], [0.561, 422, 852, 210, 336], [0.593, 426, 850, 214, 332], [0.626, 420, 856, 222, 334],
     [0.659, 418, 860, 238, 336], [0.692, 416, 864, 262, 336], [0.725, 412, 866, 292, 336], [0.757, 410, 866, 330, 336], [0.79, 408, 868, 376, 336],
     [0.823, 406, 870, 424, 336], [0.856, 400, 874, 478, 336], [0.889, 394, 852, 536, 336], [0.921, 400, 810, 592, 336], [0.954, 420, 800, 650, 336],
-    [1, 440, 790, 740, 336]];
-  // Page Curl (single): the old slide pulled off toward the left (invX: the right).
-  const curlAcross = measured([[0, 0], [0.233, 0], [0.266, 3], [0.298, 8], [0.331, 17], [0.364, 32], [0.397, 57], [0.43, 95], [0.462, 155],
-    [0.495, 237], [0.528, 327], [0.561, 409], [0.593, 487], [0.626, 577], [0.659, 685], [0.692, 825], [0.725, 995], [0.757, 1177], [0.79, 1300]]);
-  // Page Curl (double): the turn of the right page (invX: the left one) over the middle, degrees.
-  const pageTurn = measured([[0, 0], [0.1, 0], [0.134, 9], [0.2, 22], [0.266, 33], [0.331, 41], [0.397, 51], [0.462, 66], [0.495, 75.5],
-    [0.528, 86], [0.561, 98.6], [0.593, 113], [0.626, 128], [0.659, 142], [0.692, 156], [0.725, 180]]);
-  // Peel Off: the edge of the uncovered new slide, x + 0.83 y = c, moving from the bottom right corner (invX: left).
+    [1, 440, 790, 760, 336]];
+  // Page Curl (single): horizontal slide of the curling old slide (px of 1280w, measured on S14: 0 -> 56 -> 328 -> 684 -> 1280).
+  const curlAcross = measured([[0, 0], [0.233, 0], [0.267, 4], [0.333, 18], [0.400, 58], [0.467, 165],
+    [0.533, 332], [0.600, 502], [0.667, 686], [0.733, 1020], [0.79, 1320], [1, 1380]]);
+  // Page Curl (double): angle of turning book page spine (degrees, matched to S16/S17 projected edges).
+  const pageTurn = measured([[0, 0], [0.10, 0], [0.133, 14], [0.267, 44], [0.400, 68], [0.533, 98], [0.667, 140], [0.78, 180], [1, 180]]);
+  // Peel Off: diagonal peel line x + 0.83 y = c moving from bottom-right corner (measured on S12).
   const peelEdge = measured([[0, 1900], [0.15, 1878], [0.167, 1853], [0.2, 1797], [0.233, 1749], [0.266, 1693], [0.298, 1637], [0.331, 1581],
     [0.364, 1525], [0.397, 1469], [0.43, 1409], [0.462, 1341], [0.495, 1269], [0.528, 1189], [0.561, 1077], [0.593, 933], [0.626, 789],
     [0.659, 685], [0.692, 597], [0.725, 497], [0.757, 377], [0.79, 257], [0.823, 153], [0.856, 41], [0.889, -80]]);
-  // Airplane and Origami: the middle and the size of the folded old slide as it flies off.
-  // Airplane: the folded dart's nose, left wing tip, keel and right wing tip (x, y each).
-  const airplaneDart = [[0.3, 778, 208, 118, 450, 300, 820, 650, 860], [0.62, 650, 330, 0, 470, 130, 760, 450, 800],
-    [0.79, 562, 386, -80, 500, 60, 800, 380, 830], [0.823, 616, 336, 30, 470, 180, 760, 500, 790], [0.856, 844, 156, 200, 270, 420, 550, 690, 560],
-    [0.889, 1076, 2, 722, 65, 843, 219, 991, 224], [0.93, 1400, -200, 1100, -150, 1180, -40, 1300, -40]];
-  const origamiPath = [[0, 640, 360, 1280, 720], [0.069, 622, 325, 1176, 688], [0.102, 640, 358, 654, 630], [0.134, 649, 375, 664, 498],
-    [0.2, 635, 365, 700, 418], [0.3, 633, 392, 698, 432], [0.4, 618, 427, 748, 348], [0.5, 702, 435, 674, 352], [0.6, 909, 383, 526, 384],
-    [0.7, 1088, 277, 360, 242], [0.79, 1199, 163, 178, 182], [0.856, 1238, 94, 96, 120], [0.9, 1320, 30, 50, 60]];
+  // Wind: leading right edge (for invX=1 blowing left) & vertical lift (measured on S07).
+  const windEdge = measured([[0, 1280], [0.233, 1280], [0.367, 1255], [0.500, 1040], [0.633, 605], [0.767, 135], [0.84, -120], [1, -240]]);
+  const windLift = measured([[0, 0], [0.233, 6], [0.367, 22], [0.500, 82], [0.633, 240], [0.767, 415], [0.85, 560], [1, 640]]);
+
+  /** A flat-shaded mesh helper: computes true 3D face normal lighting per triangle (for crisp crumpled paper & folds). */
+  function pushTri(mesh, a, b, c, uva, uvb, uvc, light = [-0.35, -0.45, 0.82], amb = 0.42, specPow = 0, specAmt = 0) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl; ny /= nl; nz /= nl;
+    if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+    const ndl = Math.max(0, nx * light[0] + ny * light[1] + nz * light[2]);
+    const sh = Math.min(1.06, amb + (1 - amb) * ndl);
+    const sp = specAmt > 0 ? specAmt * (Math.max(0, nz) ** specPow) : 0;
+    mesh.pos.push(...a, ...b, ...c);
+    mesh.uv.push(...uva, ...uvb, ...uvc);
+    mesh.shade.push(sh, sh, sh);
+    if (mesh.spec) mesh.spec.push(sp, sp, sp);
+  }
+
+  /** Soft gradient shadow quad (solid black fading from alpha0 on edge a-d to alpha1 on edge b-c). */
+  function shadowStrip(a, b, c, d, alpha0 = 0.35, alpha1 = 0) {
+    return {
+      solid: true, flat: true, tint: [0, 0, 0, 1], alpha: 1,
+      ...quad(a, b, c, d),
+      shade: [alpha0, alpha1, alpha1, alpha0, alpha1, alpha0],
+    };
+  }
 
   /**
-   * The Office 2013 transitions (p15:prstTrans; from PowerPoint's videos): over the new slide the old one falls
-   * over, opens as curtains, is blown away, pulled off, crumpled, shattered, peeled, turned like a page or folded and
-   * flown off; Drape lets the new slide swing down over the old one. invX mirrors them.
+   * The Office 2013 transitions (p15:prstTrans; full 3D cloth, cylindrical curls, faceted crumple, shattered glass,
+   * and multi-stage 3D paper-folding meshes). invX mirrors them horizontally.
    */
   function presetTransition(spec, a, b, reset) {
     const preset = spec.prst || 'fade', flip = spec.invX ? -1 : 1;
     const [kx, ky] = [W / 1280, H / 720];
     const mirrorX = x => (flip < 0 ? W - x : x);
     const random = seeded(2013);
-    // Fracture: long splinters between cracks from the point of impact to the slide's edges, each broken once along
-    // its length; they part a little, turn about their length and fall.
-    const shards = [];
+
+    // Fracture: jagged spiderweb of ~90 irregular glass shards around impact (0.53 W, 0.56 H) across 3 concentric rings.
+    const shards = [], crackLines = [];
     if (preset === 'fracture') {
-      const [ix, iy] = [0.5 * W, 0.55 * H];
+      const [ix, iy] = [0.53 * W, 0.56 * H];
       const reach = angle => {
         const [c, sn] = [Math.cos(angle), Math.sin(angle)];
         return Math.min(c > 1e-9 ? (W - ix) / c : c < -1e-9 ? -ix / c : Infinity, sn > 1e-9 ? (H - iy) / sn : sn < -1e-9 ? -iy / sn : Infinity);
       };
       const corners = [[W, H], [0, H], [0, 0], [W, 0]].map(([x, y]) => ({ x, y, angle: (Math.atan2(y - iy, x - ix) + 2 * Math.PI) % (2 * Math.PI) }));
-      const rays = [];
-      for (let k = 0; k < 28; k++) rays.push((k + 0.2 + 0.6 * random()) / 28 * 2 * Math.PI);
+      const rays = [], nRays = 32;
+      for (let k = 0; k < nRays; k++) rays.push((k + 0.15 + 0.7 * random()) / nRays * 2 * Math.PI);
       const at = (angle, radius) => [ix + radius * Math.cos(angle), iy + radius * Math.sin(angle)];
-      for (let k = 0; k < rays.length; k++) {
-        const [a0, a1] = [rays[k], k + 1 < rays.length ? rays[k + 1] : rays[0] + 2 * Math.PI];
-        const [b0, b1] = [Math.min(reach(a0), reach(a1)) * (0.3 + 0.4 * random()), Math.min(reach(a0), reach(a1)) * (0.3 + 0.4 * random())];
-        const between = corners.filter(c => { const angle = c.angle < a0 ? c.angle + 2 * Math.PI : c.angle; return angle > a0 && angle < a1; })
+      const maxD = Math.hypot(W, H) * 0.6;
+      for (let k = 0; k < nRays; k++) {
+        const [a0, a1] = [rays[k], k + 1 < nRays ? rays[k + 1] : rays[0] + 2 * Math.PI];
+        const r0 = reach(a0), r1 = reach(a1), rMin = Math.min(r0, r1);
+        crackLines.push({ p0: [ix, iy], p1: at(a0, r0), len: r0 });
+        const f1a = rMin * (0.30 + 0.25 * random()), f1b = rMin * (0.30 + 0.25 * random());
+        const between = corners.filter(c => { const ang = c.angle < a0 ? c.angle + 2 * Math.PI : c.angle; return ang > a0 && ang < a1; })
           .sort((c, d) => ((c.angle - a0 + 4 * Math.PI) % (2 * Math.PI)) - ((d.angle - a0 + 4 * Math.PI) % (2 * Math.PI))).map(c => [c.x, c.y]);
-        for (const pts of [[[ix, iy], at(a0, b0), at(a1, b1)], [at(a0, b0), at(a0, reach(a0)), ...between, at(a1, reach(a1)), at(a1, b1)]]) {
-          const cx = pts.reduce((sum, q) => sum + q[0], 0) / pts.length, cy = pts.reduce((sum, q) => sum + q[1], 0) / pts.length;
+        const rings = [
+          [[ix, iy], at(a0, f1a), at(a1, f1b)],
+          [at(a0, f1a), at(a0, r0), ...between, at(a1, r1), at(a1, f1b)],
+        ];
+        for (const pts of rings) {
+          const cx = pts.reduce((s, q) => s + q[0], 0) / pts.length, cy = pts.reduce((s, q) => s + q[1], 0) / pts.length;
           const d = Math.max(1, Math.hypot(cx - ix, cy - iy)), mid = (a0 + a1) / 2;
-          shards.push({ pts, cx, cy, vx: (cx - ix) / d * (30 + 90 * random()) * kx, vy: (cy - iy) / d * (20 + 60 * random()) * ky,
-            vz: (random() - 0.4) * 300 * kx, spin: (random() < 0.5 ? -1 : 1) * (0.5 + 1.5 * random()), ax: Math.cos(mid), ay: Math.sin(mid) });
+          shards.push({
+            pts, cx, cy,
+            delay: 0.10 + 0.07 * Math.min(1, d / maxD) + 0.025 * random(),
+            vx: (cx - ix) / d * (45 + 125 * random()) * kx,
+            vy: (cy - iy) / d * (25 + 85 * random()) * ky - 35 * ky * random(),
+            vz: (random() - 0.35) * 380 * kx,
+            spin: (random() < 0.5 ? -1 : 1) * (1.1 + 2.2 * random()),
+            ax: Math.cos(mid + (random() - 0.5) * 0.4), ay: Math.sin(mid + (random() - 0.5) * 0.4),
+          });
         }
       }
     }
+
+    // Crush: precomputed faceted crumpled-paper displacement field (sharp angular ridges, not smooth sine waves).
+    const crushGrid = [];
+    if (preset === 'crush') {
+      const [nx, ny] = [20, 12];
+      // 9 random crease planes across the sheet create crisp origami-like crumple valleys/ridges.
+      const creases = Array.from({ length: 10 }, () => {
+        const ang = random() * Math.PI * 2;
+        return { nx: Math.cos(ang), ny: Math.sin(ang), off: (random() - 0.5) * 0.85, amp: (random() < 0.5 ? 1 : -1) * (0.45 + 0.55 * random()) };
+      });
+      for (let j = 0; j <= ny; j++) {
+        for (let i = 0; i <= nx; i++) {
+          const [u, v] = [i / nx, j / ny];
+          const [pu, pv] = [u - 0.5, v - 0.5];
+          let z = 0, dx = 0, dy = 0;
+          for (const cr of creases) {
+            const dist = Math.abs(pu * cr.nx + pv * cr.ny - cr.off);
+            z += cr.amp * Math.max(0, 0.35 - dist);
+          }
+          dx = (random() - 0.5) * 0.045;
+          dy = (random() - 0.5) * 0.055;
+          z += (random() - 0.5) * 0.22;
+          crushGrid.push({ u, v, dx, dy, z });
+        }
+      }
+    }
+
     return glTransition(a, b, (scene, p, oldImage, newImage) => {
       const meshes = [];
       switch (preset) {
         case 'fallOver': {
           meshes.push(backdrop(newImage));
           const middle = fallOverAngle(p);
-          meshes.push(sheetMesh(oldImage, 24, 16, (u, v) => {
-            const theta = Math.min(150, middle * (1 + 0.33 * flip * (1 - 2 * u))) * Math.PI / 180, r = (1 - v) * H;
-            return [u * W, H - r * Math.cos(theta), -r * Math.sin(theta), 0.4 + 0.6 * Math.max(0, Math.cos(theta))];
-          }));
+          if (middle < 145) {
+            const radM = Math.min(89, middle) * Math.PI / 180;
+            const topY = H - H * Math.cos(radM);
+            if (topY > 2 && topY < H) {
+              const shH = 34 * ky * Math.sin(radM);
+              meshes.push(shadowStrip([0, topY, 0], [W, topY, 0], [W, Math.min(H, topY + shH), 0], [0, Math.min(H, topY + shH), 0], 0.24 * Math.sin(radM), 0));
+            }
+            meshes.push(sheetMesh(oldImage, 24, 16, (u, v) => {
+              const theta = Math.min(165, middle * (1 + 0.19 * flip * (1 - 2 * u))) * Math.PI / 180;
+              const r = (1 - v) * H;
+              const bow = 18 * kx * Math.sin(v * Math.PI) * Math.sin(Math.min(Math.PI / 2, theta));
+              return [u * W, H - r * Math.cos(theta), -r * Math.sin(theta) + bow, 0.42 + 0.58 * Math.max(0, Math.cos(theta))];
+            }));
+          }
           break;
         }
         case 'drape': {
           meshes.push(backdrop(oldImage));
-          const angle = drapeAngle(p);
-          meshes.push(sheetMesh(newImage, 24, 16, (u, v) => {
-            const theta = (angle < 0 ? angle * (1 + 0.6 * flip * (1 - 2 * u)) : angle) * Math.PI / 180, r = v * H;
-            return [u * W, r * Math.cos(theta), r * Math.sin(theta), 0.55 + 0.45 * Math.cos(theta)];
-          }));
+          // Phase 1 (p = 0.25..0.56): the full new slide drops down from the top (compressed vertically into the drape
+          // hang with a smooth 3D cylindrical bottom curl + drop shadow, matching S04 f44 showing full content!).
+          // Phase 2 (p >= 0.56): subtle fabric sway settling flat by p = 0.96.
+          const unroll = smooth((p - 0.325) / 0.235);
+          const yDrop = unroll * H;
+          const R = 42 * ky * (1 - smooth((p - 0.48) / 0.08));
+          const sway = p > 0.56 ? Math.sin((p - 0.56) / 0.40 * Math.PI) * (1 - smooth((p - 0.72) / 0.24)) : 0;
+          if (yDrop < H - 2 && yDrop > 1) {
+            const shH = 40 * ky;
+            meshes.push(shadowStrip([0, yDrop, 0], [W, yDrop, 0], [W, Math.min(H, yDrop + shH), 0], [0, Math.min(H, yDrop + shH), 0], 0.36, 0));
+          }
+          if (yDrop > 1) {
+            meshes.push(sheetMesh(newImage, 28, 22, (u, v) => {
+              const edgeWave = (3 * ky * Math.sin(u * Math.PI * 3.5 + p * 8) * (1 - smooth((p - 0.74) / 0.22))) * v;
+              const sidePull = sway * 14 * kx * v * (0.5 - u) * 2;
+              const curlStart = 0.76;
+              if (R > 1 && v > curlStart) {
+                const t = (v - curlStart) / (1 - curlStart);
+                const phi = t * Math.PI * 0.92;
+                const yFlat = curlStart * yDrop;
+                const yRoll = yFlat + (yDrop - yFlat) * Math.sin(phi * 0.55) + R * Math.sin(phi) * 0.55;
+                const zRoll = R * (1 - Math.cos(phi));
+                const sh = phi < Math.PI / 2 ? 0.65 + 0.35 * Math.cos(phi) : 0.60 - 0.16 * Math.cos(phi);
+                return [u * W + sidePull, yRoll + edgeWave, zRoll, sh];
+              }
+              const y0 = v * yDrop;
+              // Swings gently BACK into -z around p = 0.70 (matching PowerPoint S04 f52/f56 edge pullback!).
+              const zSway = -sway * 52 * kx * (v * (0.6 + 0.4 * (flip > 0 ? u : 1 - u)));
+              const sh = 1 - 0.08 * sway * v;
+              return [u * W + sidePull, y0 + edgeWave, zSway, sh];
+            }));
+          }
           break;
         }
         case 'curtains': {
           meshes.push(backdrop(newImage));
-          const [ml, mr] = keyframes(curtainMiddle, p).map(v => v * kx);
-          const [bl, br] = keyframes(curtainBottom, p).map(v => v * kx);
-          const edge = (middle, bottom, v) => middle + (bottom - middle) * (v - 0.5) / (v > 0.5 ? 0.46 : 0.92);
+          const [tl, tr] = keyframes(curtainTop, p).map(v => v * kx);
+          const [ml, mr] = keyframes(curtainMid, p).map(v => v * kx);
+          const [bl, br] = keyframes(curtainBot, p).map(v => v * kx);
+          const edgeAt = (t, m, bt, v) => (1 - v) * (1 - 2 * v) * t + 4 * v * (1 - v) * m + v * (2 * v - 1) * bt;
           for (const side of [0, 1]) {
-            // u across the curtain from its outer edge (left) or its inner edge (right); gathered in folds.
-            meshes.push(sheetMesh(oldImage, 24, 12, (u, v) => {
-              const inner = side ? edge(mr, br, v) : edge(ml, bl, v);
+            const innerAt = v => (side ? edgeAt(tr, mr, br, v) : edgeAt(tl, ml, bl, v));
+            if (side ? innerAt(0.5) >= W + 20 : innerAt(0.5) <= -20) continue;
+            const shW = 26 * kx * (side ? -1 : 1);
+            const [it, ib] = [innerAt(0), innerAt(1)];
+            meshes.push(shadowStrip([it, 0, 0], [it + shW, 0, 0], [ib + shW, H, 0], [ib, H, 0], 0.28, 0));
+            meshes.push(sheetMesh(oldImage, 36, 16, (u, v) => {
+              const inner = innerAt(v);
               const squeeze = Math.min(1, Math.max(0, side ? (inner - W / 2) / (W / 2) : (W / 2 - inner) / (W / 2)));
+              const gather = Math.min(1, squeeze * 1.1 + 0.08 * Math.sin(Math.PI * Math.min(1, p / 0.85)));
               const x = side ? inner + u * (W - inner) : u * inner;
-              return [x, v * H, 40 * kx * squeeze * Math.sin(u * Math.PI * 12), 1 - 0.25 * squeeze * (0.5 - 0.5 * Math.cos(u * Math.PI * 24))];
+              const foldPhase = u * Math.PI * 13 + (side ? 0.6 : 0) + 0.3 * v * Math.sin(p * 7);
+              const z = 42 * kx * gather * Math.sin(foldPhase) * (0.45 + 0.55 * v);
+              const slope = Math.cos(foldPhase);
+              const shade = 1 - gather * (0.24 * (0.5 - 0.5 * Math.sin(foldPhase)) + 0.09 * Math.max(0, -slope));
+              return [x, v * H, z, Math.max(0.52, shade)];
             }, (u, v) => [side ? 0.5 + u / 2 : u / 2, v]));
           }
           break;
         }
         case 'wind': {
           meshes.push(backdrop(newImage));
-          const [dx, dy] = [windAcross(p) * kx, windUp(p) * ky];
-          const amplitude = 30 * kx * Math.min(1, p / 0.4);
-          meshes.push(sheetMesh(oldImage, 24, 14, (u, v) => {
-            const phase = 2 * Math.PI * (1.2 * (flip > 0 ? u : 1 - u) + 0.6 * v - 2.5 * p);
-            return [u * W + flip * dx, v * H - dy * (0.6 + 0.4 * v), amplitude * Math.sin(phase), 0.94 + 0.06 * Math.cos(phase)];
-          }));
+          const lead = windEdge(p) * kx, lift = windLift(p) * ky;
+          if (lead > -100 * kx) {
+            const gust = smooth(p / 0.42);
+            const peel = smooth((p - 0.18) / 0.42);
+            const shX = mirrorX(Math.max(0, Math.min(W, lead)));
+            if (p > 0.22 && p < 0.82) {
+              const wSh = 55 * kx * flip;
+              meshes.push(shadowStrip([shX, 0, 0], [shX - wSh, 0, 0], [shX - wSh, H, 0], [shX, H, 0], 0.22 * (1 - smooth((p - 0.65) / 0.18)), 0));
+            }
+            const cloth = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
+            const [nx, ny] = [32, 18];
+            const pts = [];
+            for (let j = 0; j <= ny; j++) {
+              for (let i = 0; i <= nx; i++) {
+                const [u, v] = [i / nx, j / ny];
+                const s = flip < 0 ? u : 1 - u;
+                const xSpan = Math.max(40 * kx, lead);
+                const curlBack = 72 * kx * peel * (s ** 2.8) * Math.sin(Math.PI * Math.min(1, p / 0.72));
+                const localX = s * xSpan - curlBack;
+                const wave1 = Math.sin(s * 6.2 - p * 15 + v * 2.0);
+                const wave2 = Math.sin(s * 11.5 - p * 21 - v * 3.0) * 0.4;
+                const amp = (22 + 52 * peel) * kx * (0.15 + 0.85 * s);
+                const z = (amp * (wave1 + wave2) + 130 * kx * peel * (s ** 2.2)) * gust;
+                const yBillow = -lift * (0.30 + 0.70 * v) * (0.45 + 0.55 * s) - 26 * ky * gust * (wave1 * 0.5 + 0.5) * s * v;
+                const px = flip < 0 ? localX : W - localX;
+                pts.push([px, v * H + yBillow, z]);
+              }
+            }
+            for (let j = 0; j < ny; j++) {
+              for (let i = 0; i < nx; i++) {
+                const a0 = pts[j * (nx + 1) + i], b0 = pts[j * (nx + 1) + i + 1];
+                const c0 = pts[(j + 1) * (nx + 1) + i + 1], d0 = pts[(j + 1) * (nx + 1) + i];
+                const [u0, v0, u1, v1] = [i / nx, j / ny, (i + 1) / nx, (j + 1) / ny];
+                pushTri(cloth, a0, b0, c0, [u0, v0], [u1, v0], [u1, v1], [-0.3, -0.4, 0.85], 0.68, 10, 0.05);
+                pushTri(cloth, a0, c0, d0, [u0, v0], [u1, v1], [u0, v1], [-0.3, -0.4, 0.85], 0.68, 10, 0.05);
+              }
+            }
+            meshes.push(cloth);
+          }
           break;
         }
         case 'prestige': {
           meshes.push(backdrop(newImage));
-          const bottom = prestigeBottom(p) * ky, width = prestigeWidth(p), center = W * (0.5 + 0.19 * (1 - width));
-          const lifted = 1 - bottom / H;
-          meshes.push(sheetMesh(oldImage, 24, 14, (u, v) => {
-            const gather = 1 - (1 - width) * (0.3 + 0.7 * v);
-            return [center + (u * W - W / 2) * gather, v * bottom, 30 * kx * lifted * Math.sin(u * Math.PI * 10),
-              1 - 0.3 * lifted * (0.5 - 0.5 * Math.cos(u * Math.PI * 20))];
-          }));
+          if (p < 0.82) {
+            // Stays nearly flat until p = 0.54, whips dramatically up-right across 0.54..0.79 (S09 f50 = ~80% height, f54 = tail!).
+            const pull = smooth((p - 0.54) / 0.25);
+            const gather = pull ** 1.55;
+            const apexX = W * (0.5 + 0.20 * flip), apexY = -20 * ky;
+            const cloth = { tex: oldImage, pos: [], uv: [], shade: [] };
+            const [nx, ny] = [28, 16];
+            const pts = [];
+            for (let j = 0; j <= ny; j++) {
+              for (let i = 0; i <= nx; i++) {
+                const [u, v] = [i / nx, j / ny];
+                const diag = 0.68 + 0.32 * (flip > 0 ? (1 - u) : u);
+                const locPull = Math.min(1, pull * (0.72 + 0.45 * diag));
+                const x0 = u * W, y0 = v * H;
+                const pinch = 1 - gather * (0.25 + 0.72 * (1 - v * 0.4));
+                const x = apexX + (x0 - apexX) * pinch + 40 * kx * Math.sin(v * Math.PI * 1.4 - pull * 3.5) * pull * (1 - gather * 0.5);
+                const y = apexY + (y0 - apexY) * Math.max(0.01, 1 - locPull * 1.04) - 28 * ky * Math.sin(u * Math.PI) * pull * v;
+                const z = 48 * kx * pull * Math.sin(u * Math.PI * 6 + v * 2.2) * (0.3 + 0.7 * v);
+                pts.push([x, y, z]);
+              }
+            }
+            for (let j = 0; j < ny; j++) {
+              for (let i = 0; i < nx; i++) {
+                const a0 = pts[j * (nx + 1) + i], b0 = pts[j * (nx + 1) + i + 1];
+                const c0 = pts[(j + 1) * (nx + 1) + i + 1], d0 = pts[(j + 1) * (nx + 1) + i];
+                const [u0, v0, u1, v1] = [i / nx, j / ny, (i + 1) / nx, (j + 1) / ny];
+                pushTri(cloth, a0, b0, c0, [u0, v0], [u1, v0], [u1, v1], [-0.25, -0.45, 0.85], 0.68);
+                pushTri(cloth, a0, c0, d0, [u0, v0], [u1, v1], [u0, v1], [-0.25, -0.45, 0.85], 0.68);
+              }
+            }
+            meshes.push(cloth);
+          }
           break;
         }
         case 'crush': {
           meshes.push(backdrop(newImage));
           const [x0, x1, y0, height] = keyframes(crushBox, p);
           const [l, r, t, h] = [x0 * kx, x1 * kx, y0 * ky, height * ky];
-          const crumple = Math.min(1, p / 0.5);
-          const bump = (u, v, k) => Math.sin(u * 17.3 + k) * Math.cos(v * 13.1 - k) + 0.5 * Math.sin(u * 31.7 + v * 23.3 + 2 * k);
-          meshes.push(sheetMesh(oldImage, 32, 18, (u, v) => {
-            // Rounder as it crumples: the square's corners drawn in toward a disc.
-            const [a1, b1] = [2 * u - 1, 2 * v - 1];
+          const crumple = Math.min(1, p / 0.48);
+          const [nx, ny] = [20, 12];
+          if (crumple > 0.08 && t < H) {
+            const [cx, cy, rx, ry] = [(l + r) / 2 + 10 * kx, t + h / 2 + 14 * ky, (r - l) * 0.45, h * 0.45];
+            const sh = { solid: true, flat: true, tint: [0, 0, 0, 1], alpha: 0.22 * crumple, pos: [], uv: [], shade: [] };
+            for (let k = 0; k < 20; k++) {
+              const a0 = k / 20 * Math.PI * 2, a1 = (k + 1) / 20 * Math.PI * 2;
+              sh.pos.push(cx, cy, 0, cx + rx * Math.cos(a0), cy + ry * Math.sin(a0), 0, cx + rx * Math.cos(a1), cy + ry * Math.sin(a1), 0);
+              sh.uv.push(0, 0, 0, 0, 0, 0);
+              sh.shade.push(1, 0, 0);
+            }
+            meshes.push(sh);
+          }
+          const pts = crushGrid.map(g => {
+            const [a1, b1] = [2 * g.u - 1, 2 * g.v - 1];
             const [ra, rb] = [a1 * Math.sqrt(1 - b1 * b1 / 2), b1 * Math.sqrt(1 - a1 * a1 / 2)];
             const [qa, qb] = [a1 + (ra - a1) * crumple, b1 + (rb - b1) * crumple];
-            const [n1, n2] = [bump(u, v, 0), bump(v, u, 1.7)];
-            return [(l + r) / 2 + qa * (r - l) / 2 + n1 * 18 * kx * crumple, t + h / 2 + qb * h / 2 + n2 * 18 * ky * crumple,
-              60 * kx * crumple * n1, 1 - 0.35 * crumple * (0.5 + 0.5 * n2)];
-          }));
+            const x = (l + r) / 2 + (qa + g.dx * crumple * 1.9) * (r - l) / 2;
+            const y = t + h / 2 + (qb + g.dy * crumple * 1.9) * h / 2;
+            const z = 92 * kx * crumple * (g.z + 0.30 * (1 - qa * qa - qb * qb));
+            return [x, y, z];
+          });
+          const paper = { tex: oldImage, pos: [], uv: [], shade: [] };
+          for (let j = 0; j < ny; j++) {
+            for (let i = 0; i < nx; i++) {
+              const idx = (ii, jj) => jj * (nx + 1) + ii;
+              const p00 = pts[idx(i, j)], p10 = pts[idx(i + 1, j)], p11 = pts[idx(i + 1, j + 1)], p01 = pts[idx(i, j + 1)];
+              const [u0, v0, u1, v1] = [i / nx, j / ny, (i + 1) / nx, (j + 1) / ny];
+              if ((i + j) & 1) {
+                pushTri(paper, p00, p10, p11, [u0, v0], [u1, v0], [u1, v1], [-0.45, -0.55, 0.70], 0.72);
+                pushTri(paper, p00, p11, p01, [u0, v0], [u1, v1], [u0, v1], [-0.45, -0.55, 0.70], 0.72);
+              } else {
+                pushTri(paper, p00, p10, p01, [u0, v0], [u1, v0], [u0, v1], [-0.45, -0.55, 0.70], 0.72);
+                pushTri(paper, p10, p11, p01, [u1, v0], [u1, v1], [u0, v1], [-0.45, -0.55, 0.70], 0.72);
+              }
+            }
+          }
+          meshes.push(paper);
           break;
         }
         case 'fracture': {
           meshes.push(backdrop(newImage));
-          const t = Math.max(0, p - 0.13), fall = 1227 * ky * t * t;
+          const glass = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
           for (const shard of shards) {
+            const t = Math.max(0, p - shard.delay);
+            const fall = 1520 * ky * t * t;
             const turn = shard.spin * t, [c, sn] = [Math.cos(turn), Math.sin(turn)];
-            // Turned about an axis in the slide's plane through the shard's middle, drifting and falling.
             const place = ([x, y]) => {
               const [dx, dy] = [x - shard.cx, y - shard.cy];
               const along = dx * shard.ax + dy * shard.ay, [px, py] = [dx - along * shard.ax, dy - along * shard.ay];
               return [shard.cx + along * shard.ax + px * c + shard.vx * t, shard.cy + along * shard.ay + py * c + shard.vy * t + fall,
                 (shard.ax * py - shard.ay * px) * sn + shard.vz * t];
             };
-            const mesh = { tex: oldImage, pos: [], uv: [], shade: [] };
+            const sh = 0.56 + 0.44 * Math.abs(c);
+            const sp = t > 0 ? 0.20 * Math.exp(-(((Math.abs(c) - 0.55) / 0.16) ** 2)) : 0;
             for (let k = 1; k + 1 < shard.pts.length; k++) {
               for (const q of [shard.pts[0], shard.pts[k], shard.pts[k + 1]]) {
-                mesh.pos.push(...place(q));
-                mesh.uv.push(q[0] / W, q[1] / H);
-                mesh.shade.push(0.55 + 0.45 * Math.abs(c));
+                glass.pos.push(...place(q));
+                glass.uv.push(q[0] / W, q[1] / H);
+                glass.shade.push(sh);
+                glass.spec.push(sp);
               }
             }
-            meshes.push(mesh);
+          }
+          meshes.push(glass);
+          if (p > 0.02 && p < 0.23) {
+            const reachFrac = smooth((p - 0.02) / 0.14);
+            const crackAlpha = (1 - smooth((p - 0.15) / 0.08)) * 0.85;
+            const cracks = { solid: true, flat: true, over: true, tint: [0.96, 0.94, 0.92, 1], alpha: crackAlpha, pos: [], uv: [], shade: [] };
+            for (const cl of crackLines) {
+              const [x0, y0] = cl.p0, [x1, y1] = cl.p1;
+              const [ex, ey] = [x0 + (x1 - x0) * reachFrac, y0 + (y1 - y0) * reachFrac];
+              const l = Math.hypot(ex - x0, ey - y0) || 1;
+              const [nx, ny] = [-(ey - y0) / l * 1.4 * kx, (ex - x0) / l * 1.4 * kx];
+              cracks.pos.push(x0 + nx, y0 + ny, 2, x0 - nx, y0 - ny, 2, ex, ey, 2);
+              cracks.uv.push(0, 0, 0, 0, 0, 0);
+              cracks.shade.push(1, 1, 0.2);
+            }
+            meshes.push(cracks);
           }
           break;
         }
         case 'peelOff': {
           meshes.push(backdrop(newImage));
-          // In the frame where the peel starts at the bottom right: the fold a curl's radius before the uncovered edge,
-          // the sheet beyond it around the curl and back over the slide.
-          const c = peelEdge(p), R = 50, len = Math.hypot(1, 0.83), [nx, ny] = [1 / len, 0.83 / len];
-          meshes.push(sheetMesh(oldImage, 40, 24, (u, v) => {
+          const c = peelEdge(p), R = 32, len = Math.hypot(1, 0.83), [nx, ny] = [1 / len, 0.83 / len];
+          if (c > -40 && c < 1880) {
+            const perpX = -ny, perpY = nx, shW = 24;
+            const [bx, by] = [c / (1 + 0.83 * 0.83), 0.83 * c / (1 + 0.83 * 0.83)];
+            const pA = [bx - perpX * 1600, by - perpY * 1600], pB = [bx + perpX * 1600, by + perpY * 1600];
+            const toS = ([px, py]) => [(flip > 0 ? px : 1280 - px) * kx, py * ky, 0];
+            meshes.push(shadowStrip(toS(pA), toS([pA[0] + nx * shW, pA[1] + ny * shW]), toS([pB[0] + nx * shW, pB[1] + ny * shW]), toS(pB), 0.24, 0));
+          }
+          const peel = sheetMesh(oldImage, 44, 26, (u, v) => {
             const [x, y] = [(flip > 0 ? u : 1 - u) * 1280, v * 720];
             const s = (x + 0.83 * y - c) / len + R;
             if (s <= 0) return [u * W, v * H, 0, 1];
             let along, z, shade;
             if (s <= Math.PI * R) {
               const phi = s / R;
-              [along, z, shade] = [R * Math.sin(phi), R * (1 - Math.cos(phi)), phi < Math.PI / 2 ? 0.55 + 0.45 * Math.cos(phi) : 0.55 - 0.25 * Math.cos(phi)];
+              [along, z, shade] = [R * Math.sin(phi), R * (1 - Math.cos(phi)), phi < Math.PI / 2 ? 0.55 + 0.45 * Math.cos(phi) : 0.65 - 0.20 * Math.cos(phi)];
             } else {
-              [along, z, shade] = [-(s - Math.PI * R), 2 * R, 0.8];
+              [along, z, shade] = [-(s - Math.PI * R), 2 * R, 0.84];
             }
             const [fx, fy] = [x - s * nx + along * nx, y - s * ny + along * ny];
             return [(flip > 0 ? fx : 1280 - fx) * kx, fy * ky, z * kx, shade];
-          }));
+          });
+          meshes.push(peel);
           break;
         }
         case 'pageCurlSingle': {
           meshes.push(backdrop(newImage));
-          const shift = curlAcross(p) * kx, curl = 150 * kx;
-          meshes.push(sheetMesh(oldImage, 16, 1, (u, v) => {
-            const x = u * W - flip * shift;
-            return [x, v * H, 0, 0.75 + 0.25 * Math.min(1, Math.max(0, (flip > 0 ? x : W - x) / curl))];
-          }));
+          // The page slides smoothly across while its trailing ~110 px curls gracefully forward in 3D with highlight & shadow!
+          const shift = curlAcross(p) * kx;
+          if (shift < W + 40 * kx) {
+            const rightX = W - shift;
+            const shA = mirrorX(rightX), shB = mirrorX(rightX + 58 * kx);
+            const curlStrength = smooth(shift / (140 * kx)) * (1 - smooth((shift - (W - 120 * kx)) / (160 * kx)));
+            if (rightX > 0 && rightX < W) {
+              meshes.push(shadowStrip([shA, 0, 0], [shB, 0, 0], [shB, H, 0], [shA, H, 0], 0.30 * Math.max(0.25, curlStrength), 0));
+            }
+            const mesh = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
+            const nx = 40, curlW = 115 * kx, R = 82 * kx;
+            const cols = Array.from({ length: nx + 1 }, (_, i) => {
+              const u = i / nx;
+              // Distance in from the trailing edge (0 at trailing edge, W at leading edge).
+              const xPage = (flip > 0 ? u : 1 - u) * W;
+              const fromTrail = W - xPage;
+              let fx = xPage - shift, fz = 0, sh = 1, sp = 0;
+              if (fromTrail < curlW && curlStrength > 0.01) {
+                const t = 1 - fromTrail / curlW; // 0 = flat, 1 = trailing edge
+                const phi = t * 1.18 * curlStrength;
+                fx = (W - curlW - shift) + (curlW - fromTrail) * Math.cos(phi * 0.45);
+                fz = R * (1 - Math.cos(phi)) * 0.72;
+                sh = 0.70 + 0.30 * Math.cos(phi);
+                sp = 0.14 * Math.exp(-(((t - 0.65) / 0.28) ** 2)) * curlStrength;
+              }
+              return [mirrorX(fx), fz, sh, sp];
+            });
+            for (let i = 0; i < nx; i++) {
+              const [x0, z0, s0, p0] = cols[i], [x1, z1, s1, p1] = cols[i + 1];
+              const [u0, u1] = [i / nx, (i + 1) / nx];
+              mesh.pos.push(x0, 0, z0, x1, 0, z1, x1, H, z1, x0, 0, z0, x1, H, z1, x0, H, z0);
+              mesh.uv.push(u0, 0, u1, 0, u1, 1, u0, 0, u1, 1, u0, 1);
+              mesh.shade.push(s0, s1, s1, s0, s1, s0);
+              mesh.spec.push(p0, p1, p1, p0, p1, p0);
+            }
+            meshes.push(mesh);
+          }
           break;
         }
         case 'pageCurlDouble': {
-          // Beneath: the old slide's half that stays and the new slide's other half; over them the turning page, the
-          // old slide's other half in front and the new slide's first half on its back.
-          const theta = pageTurn(p) * Math.PI / 180, cos = Math.cos(theta), front = cos >= 0;
+          const thetaDeg = pageTurn(p), theta = thetaDeg * Math.PI / 180;
           const half = (image, left) => ({ tex: image, ...quad([left ? 0 : W / 2, 0, 0], [left ? W / 2 : W, 0, 0], [left ? W / 2 : W, H, 0],
             [left ? 0 : W / 2, H, 0], [left ? 0 : 0.5, 0, left ? 0.5 : 1, 1]), flat: true });
           meshes.push(half(oldImage, flip > 0), half(newImage, flip < 0));
-          meshes.push(sheetMesh(front ? oldImage : newImage, 12, 1, (u, v) => [W / 2 + flip * u * W / 2 * cos, v * H, 0, 0.55 + 0.45 * Math.abs(cos)],
-            (u, v) => [front ? 0.5 + flip * u / 2 : 0.5 - flip * u / 2, v]));
+          const spineFade = Math.sin(theta);
+          if (spineFade > 0.02) {
+            const sideSign = theta < Math.PI / 2 ? flip : -flip;
+            const shW = (30 + 110 * Math.abs(Math.cos(theta))) * kx * sideSign;
+            meshes.push(shadowStrip([W / 2, 0, 0], [W / 2 + shW, 0, 0], [W / 2 + shW, H, 0], [W / 2, H, 0], 0.28 * spineFade, 0));
+          }
+          // Flexible 3D curved book page with controlled z-arch (0.34) so projected edges match S16/S17 pixel-exact!
+          const nx = 24, lagMax = 12 * Math.PI / 180 * Math.sin(theta), zScale = 0.34;
+          const frontMesh = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
+          const backMesh = { tex: newImage, pos: [], uv: [], shade: [], spec: [] };
+          const pts = [];
+          let rx = W / 2, rz = 0;
+          const ds = (W / 2) / nx;
+          pts.push([rx, rz, theta]);
+          for (let i = 1; i <= nx; i++) {
+            const u = i / nx;
+            const phi = Math.max(0, Math.min(Math.PI, theta - lagMax * (u ** 1.3)));
+            rx += flip * ds * Math.cos(phi);
+            rz += ds * Math.sin(phi) * zScale;
+            pts.push([rx, rz, phi]);
+          }
+          for (let i = 0; i < nx; i++) {
+            const [x0, z0, phi0] = pts[i], [x1, z1, phi1] = pts[i + 1];
+            const midPhi = (phi0 + phi1) / 2;
+            const isFront = Math.cos(midPhi) >= 0;
+            const mesh = isFront ? frontMesh : backMesh;
+            const [u0, u1] = [i / nx, (i + 1) / nx];
+            const [tu0, tu1] = isFront ? [0.5 + flip * u0 / 2, 0.5 + flip * u1 / 2] : [0.5 - flip * u0 / 2, 0.5 - flip * u1 / 2];
+            const sh = 0.58 + 0.42 * Math.abs(Math.cos(midPhi));
+            const sp = 0.10 * Math.exp(-(((midPhi - Math.PI * 0.42) / 0.32) ** 2));
+            mesh.pos.push(x0, 0, z0, x1, 0, z1, x1, H, z1, x0, 0, z0, x1, H, z1, x0, H, z0);
+            mesh.uv.push(tu0, 0, tu1, 0, tu1, 1, tu0, 0, tu1, 1, tu0, 1);
+            mesh.shade.push(sh, sh, sh, sh, sh, sh);
+            mesh.spec.push(sp, sp, sp, sp, sp, sp);
+          }
+          meshes.push(frontMesh, backMesh);
           break;
         }
         case 'airplane': {
           meshes.push(backdrop(newImage));
-          // From the flat slide to the dart: its top edge to the nose, its bottom edge along the wings and the keel.
-          const [nx, ny, lx, ly, cx, cy, rx, ry] = keyframes(airplaneDart, p).map((v, i) => v * (i % 2 ? ky : kx));
-          const folded = smooth(p / 0.3);
-          meshes.push(sheetMesh(oldImage, 16, 8, (u, v) => {
-            const [bx, by] = u < 0.5 ? [lx + (cx - lx) * u * 2, ly + (cy - ly) * u * 2] : [cx + (rx - cx) * (u - 0.5) * 2, cy + (ry - cy) * (u - 0.5) * 2];
-            const [dx, dy] = [nx + (bx - nx) * v, ny + (by - ny) * v];
-            return [mirrorX(u * W + (dx - u * W) * folded), v * H + (dy - v * H) * folded, 0, 1 - folded * (u < 0.5 ? 0.08 : 0.2)];
-          }, (u, v) => [flip > 0 ? u : 1 - u, v]));
+          // True 3-stage 3D folding Paper Airplane scaled to match PowerPoint's S18/S19 silhouette & trajectory!
+          const plane = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
+          const fold1 = smooth(p / 0.18);
+          if (p < 0.19) {
+            // Stage 1: center triangle + side flaps folding inward along crisp diagonal creases from (0.5 W, 0) to bottom!
+            const gap = 0.12 * W * Math.sin(fold1 * Math.PI);
+            const [xL, xR] = [0.16 * W, 0.84 * W];
+            // Center folded nose triangle
+            pushTri(plane, [W / 2, 0, 10 * kx * fold1], [xL, H, 0], [xR, H, 0], [0.5, 0], [0.16, 1], [0.84, 1], [-0.3, -0.4, 0.85], 0.72);
+            // Left & right side wings lifting & folding inward toward the center crease (revealing crisp diagonal V-gaps!)
+            const ang = fold1 * 88 * Math.PI / 180, [ca, sa] = [Math.cos(ang), Math.sin(ang)];
+            const liftL = (x, y) => [x - gap * (1 - x / (W / 2)) * 0.4, y, (W / 2 - x) * sa * 0.35];
+            const liftR = (x, y) => [x + gap * (1 - (W - x) / (W / 2)) * 0.4, y, (x - W / 2) * sa * 0.35];
+            const bLx = xL - gap, bRx = xR + gap, tLx = W / 2 - gap * 0.8, tRx = W / 2 + gap * 0.8;
+            pushTri(plane, liftL(0, 0), [tLx, 0, 0], liftL(0, H), [0, 0], [0.46, 0], [0, 1], [-0.35, -0.45, 0.82], 0.65);
+            pushTri(plane, [tLx, 0, 0], [bLx, H, 0], liftL(0, H), [0.46, 0], [0.12, 1], [0, 1], [-0.35, -0.45, 0.82], 0.62);
+            pushTri(plane, [tRx, 0, 0], liftR(W, 0), liftR(W, H), [0.54, 0], [1, 0], [1, 1], [-0.35, -0.45, 0.82], 0.65);
+            pushTri(plane, [tRx, 0, 0], liftR(W, H), [bRx, H, 0], [0.54, 0], [1, 1], [0.88, 1], [-0.35, -0.45, 0.82], 0.62);
+          } else if (p < 0.94) {
+            // Stage 2 & 3: Full-size 3D 4-panel paper dart (default flip=+1 flies top-right; invX=1 mirrors to S18 top-left!).
+            const pose = keyframes([
+              [0.19, 610, 405, 50, 1.00, -14, 14, -22],
+              [0.37, 420, 445, 65, 1.00, -24, 20, -26],
+              [0.50, 355, 480, 55, 0.96, -28, 22, -28],
+              [0.63, 290, 515, 45, 0.94, -30, 22, -30],
+              [0.77, 250, 540, 40, 0.92, -30, 20, -28],
+              [0.84, 650, 270, -20, 0.80, -26, 16, -24],
+              [0.90, 1080, 15, -140, 0.58, -22, 12, -20],
+              [0.95, 1440, -260, -320, 0.42, -18, 10, -18],
+            ], p);
+            const [cx, cy, cz, sc, yaw, pitch, roll] = pose;
+            const L = 580 * kx * sc, Ww = 335 * kx * sc, Kh = 135 * kx * sc;
+            const xform = pt => {
+              const q = turn(pt, [0, 0, 0], pitch, yaw, roll);
+              return [mirrorX(cx * kx + q[0]), cy * ky + q[1], cz * kx + q[2]];
+            };
+            const nose = xform([L, 0, 0]);
+            const spineBack = xform([-L * 0.72, 0, 12 * sc]);
+            const keelBack = xform([-L * 0.56, 60 * kx * sc, -Kh]);
+            const wingL = xform([-L * 0.66, -Ww, 36 * kx * sc]);
+            const wingR = xform([-L * 0.60, Ww * 0.85, 46 * kx * sc]);
+            const creaseL = xform([-L * 0.66, -Ww * 0.28, -Kh * 0.18]);
+            const creaseR = xform([-L * 0.62, Ww * 0.25, -Kh * 0.14]);
+            const uMap = ([u, v]) => [flip > 0 ? u : 1 - u, v];
+            pushTri(plane, nose, wingL, creaseL, uMap([0.5, 0]), uMap([0.0, 0.85]), uMap([0.32, 0.95]), [-0.35, -0.5, 0.78], 0.64, 8, 0.08);
+            pushTri(plane, nose, creaseL, keelBack, uMap([0.5, 0]), uMap([0.32, 0.95]), uMap([0.5, 1.0]), [-0.35, -0.5, 0.78], 0.46);
+            pushTri(plane, nose, keelBack, creaseR, uMap([0.5, 0]), uMap([0.5, 1.0]), uMap([0.68, 0.95]), [-0.35, -0.5, 0.78], 0.40);
+            pushTri(plane, nose, creaseR, wingR, uMap([0.5, 0]), uMap([0.68, 0.95]), uMap([1.0, 0.85]), [-0.35, -0.5, 0.78], 0.58, 8, 0.08);
+            pushTri(plane, nose, spineBack, creaseL, uMap([0.5, 0]), uMap([0.5, 0.65]), uMap([0.32, 0.95]), [-0.35, -0.5, 0.78], 0.54);
+            pushTri(plane, nose, creaseR, spineBack, uMap([0.5, 0]), uMap([0.68, 0.95]), uMap([0.5, 0.65]), [-0.35, -0.5, 0.78], 0.54);
+          }
+          meshes.push(plane);
           break;
         }
         case 'origami': {
           meshes.push(backdrop(newImage));
-          const [cx, cy, w, h] = keyframes(origamiPath, p).map((v, i) => v * (i % 2 ? ky : kx));
-          const folded = Math.min(1, p / 0.134);
-          // From the slide's rectangle to a diamond in its box: its corners to the middles of the box's sides.
-          const rect = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]], kite = [[-0.5, 0], [0, -0.5], [0.5, 0], [0, 0.5]];
-          const at = k => [mirrorX(cx + (rect[k][0] + (kite[k][0] - rect[k][0]) * folded) * w), cy + (rect[k][1] + (kite[k][1] - rect[k][1]) * folded) * h, 0];
-          meshes.push({ tex: oldImage, ...quad(at(0), at(1), at(2), at(3), flip > 0 ? [0, 0, 1, 1] : [1, 0, 0, 1]), shade: 1 - 0.15 * folded });
+          // Full-size 3D articulated flapping Origami Bird/Crane matching PowerPoint's S20/S21 wingspan & trajectory!
+          if (p < 0.92) {
+            const bird = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
+            if (p < 0.11) {
+              const f = smooth(p / 0.11);
+              const pts = [
+                [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.5, 0.5], [1, 0.5], [0, 1], [0.5, 1], [1, 1],
+              ].map(([u, v]) => {
+                const dx = (u - 0.5) * W * (1 - 0.45 * f), dy = (v - 0.5) * H * (1 - 0.42 * f);
+                const z = (Math.abs(u - 0.5) + Math.abs(v - 0.5)) * 120 * kx * f;
+                return [mirrorX(W / 2 + dx), H / 2 + dy, z];
+              });
+              const uv9 = [[0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.5, 0.5], [1, 0.5], [0, 1], [0.5, 1], [1, 1]];
+              for (const [i, j, l] of [[0, 1, 4], [0, 4, 3], [1, 2, 4], [2, 5, 4], [3, 4, 6], [4, 7, 6], [4, 5, 8], [4, 8, 7]]) {
+                pushTri(bird, pts[i], pts[j], pts[l], uv9[i], uv9[j], uv9[l], [-0.35, -0.45, 0.82], 0.60);
+              }
+            } else {
+              const pose = keyframes([
+                [0.11, 640, 365, 40, 0.98, -14, 10, -10],
+                [0.25, 620, 385, 50, 1.00, -16, 8, -12],
+                [0.43, 590, 415, 45, 1.02, -14, 12, -10],
+                [0.57, 700, 390, 30, 0.94, -12, 10, -14],
+                [0.70, 990, 240, -30, 0.74, -14, 8, -18],
+                [0.83, 1210, 85, -130, 0.48, -16, 6, -20],
+                [0.92, 1440, -90, -260, 0.30, -18, 6, -20],
+              ], p);
+              const [cx, cy, cz, sc, yaw, pitch, roll] = pose;
+              const flapPhase = (p - 0.11) * Math.PI * 2 * 2.6;
+              const flapAngle = Math.sin(flapPhase) * 34 * Math.PI / 180;
+              const bob = -Math.sin(flapPhase) * 18 * ky * sc;
+              const S = 500 * kx * sc;
+              const xform = pt => {
+                const q = turn(pt, [0, 0, 0], pitch, yaw, roll);
+                return [mirrorX(cx * kx + q[0]), cy * ky + bob + q[1], cz * kx + q[2]];
+              };
+              const chest = xform([S * 0.28, S * 0.06, 0]);
+              const back = xform([0, -S * 0.12, 0]);
+              const belly = xform([-S * 0.04, S * 0.24, 0]);
+              const tailBase = xform([-S * 0.36, S * 0.04, 0]);
+              const tailTip = xform([-S * 0.88, S * 0.16, 0]);
+              const neckTop = xform([S * 0.58, -S * 0.34, 0]);
+              const beakTip = xform([S * 0.82, -S * 0.22, 0]);
+              const wingSpan = S * 0.82;
+              const wY = -S * 0.26 * Math.cos(flapAngle) + S * 0.38 * Math.sin(flapAngle);
+              const wZ = wingSpan * Math.cos(flapAngle * 0.7);
+              const wingNear = xform([-S * 0.06, wY, wZ]);
+              const wingFar = xform([S * 0.02, -S * 0.58 - S * 0.24 * Math.sin(flapAngle), -wZ * 0.85]);
+              const wingNearMid = xform([S * 0.12, S * 0.02, S * 0.14]);
+              const uMap = ([u, v]) => [flip > 0 ? u : 1 - u, v];
+              pushTri(bird, chest, wingFar, back, uMap([0.65, 0.35]), uMap([0.5, 0.0]), uMap([0.45, 0.45]), [-0.3, -0.5, 0.80], 0.46);
+              pushTri(bird, back, wingFar, tailBase, uMap([0.45, 0.45]), uMap([0.5, 0.0]), uMap([0.2, 0.5]), [-0.3, -0.5, 0.80], 0.42);
+              pushTri(bird, chest, back, belly, uMap([0.7, 0.4]), uMap([0.5, 0.35]), uMap([0.5, 0.8]), [-0.3, -0.5, 0.80], 0.56);
+              pushTri(bird, back, tailBase, belly, uMap([0.5, 0.35]), uMap([0.25, 0.55]), uMap([0.5, 0.8]), [-0.3, -0.5, 0.80], 0.52);
+              pushTri(bird, chest, neckTop, back, uMap([0.7, 0.4]), uMap([0.92, 0.15]), uMap([0.55, 0.3]), [-0.3, -0.5, 0.80], 0.62);
+              pushTri(bird, neckTop, beakTip, chest, uMap([0.92, 0.15]), uMap([1.0, 0.25]), uMap([0.78, 0.38]), [-0.3, -0.5, 0.80], 0.58);
+              pushTri(bird, tailBase, tailTip, belly, uMap([0.25, 0.55]), uMap([0.0, 0.72]), uMap([0.42, 0.78]), [-0.3, -0.5, 0.80], 0.54);
+              pushTri(bird, chest, wingNearMid, wingNear, uMap([0.65, 0.4]), uMap([0.55, 0.55]), uMap([0.42, 0.98]), [-0.3, -0.5, 0.80], 0.68, 10, 0.08);
+              pushTri(bird, wingNearMid, tailBase, wingNear, uMap([0.55, 0.55]), uMap([0.22, 0.55]), uMap([0.42, 0.98]), [-0.3, -0.5, 0.80], 0.60, 10, 0.06);
+              pushTri(bird, wingNearMid, back, tailBase, uMap([0.55, 0.55]), uMap([0.48, 0.38]), uMap([0.22, 0.55]), [-0.3, -0.5, 0.80], 0.64);
+            }
+            meshes.push(bird);
+          }
           break;
         }
         default: {
@@ -3219,24 +3976,23 @@
       const svg = transitionMask(type, spec, p);
       Object.assign(b.style, { maskImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, maskSize: '100% 100%', maskRepeat: 'no-repeat' });
     }, end: reset };
-    const clip = (fn) => ({ frame: p => { b.style.zIndex = 2; b.style.clipPath = fn(p); }, end: reset });
     const dir = spec.dir || 'l';
     const vector = offsets[dir] || offsets.l;
-    const poly = pts => `polygon(${pts.map(([x, y]) => `${x * 100}% ${y * 100}%`).join(',')})`;
-    const bandsClip = (count, horizontal, p, random) => {
-      const pts = [];
-      for (let k = 0; k < count; k++) {
-        const order = random ? random[k] : 0;
-        const a0 = k / count, local = random ? Math.min(1, Math.max(0, p * 2 - order)) : p;
-        const b0 = a0 + local / count;
-        if (horizontal) pts.push([0, a0], [1, a0], [1, b0], [0, b0], [0, a0]);
-        else pts.push([a0, 0], [a0, 1], [b0, 1], [b0, 0], [a0, 0]);
-      }
-      return poly(pts);
-    };
-    const three = (fn) => ({ frame: p => fn(p), end: reset, three: true });
+    const randomPool = [
+      { type: 'wipe', dir: 'l' }, { type: 'wipe', dir: 'd' }, { type: 'split', orient: 'horz', dir: 'out' },
+      { type: 'split', orient: 'vert', dir: 'in' }, { type: 'blinds', dir: 'horz' }, { type: 'blinds', dir: 'vert' },
+      { type: 'checker', dir: 'horz' }, { type: 'checker', dir: 'vert' }, { type: 'cover', dir: 'l' },
+      { type: 'pull', dir: 'r' }, { type: 'push', dir: 'u' }, { type: 'strips', dir: 'rd' },
+      { type: 'circle' }, { type: 'diamond' }, { type: 'plus' }, { type: 'wedge' },
+      { type: 'wheel', spokes: 4 }, { type: 'dissolve' }, { type: 'randomBar', dir: 'horz' },
+      { type: 'comb', dir: 'horz' }, { type: 'fade' },
+    ];
     switch (type) {
       case 'none': return null;
+      case 'random': {
+        const picked = randomPool[Math.floor(Math.random() * randomPool.length)];
+        return transitionEffect(picked.type, { ...spec, ...picked }, a, b, cover);
+      }
       case 'cut':
         // Through black: the old slide for the first half, black for the second (measured).
         return spec.thruBlk ? { frame: p => {
@@ -3262,27 +4018,29 @@
       case 'honeycomb':
         return honeycombTransition(spec, a, b, reset);
       case 'wipe': case 'split': case 'strips': case 'circle': case 'diamond': case 'plus': case 'wedge': case 'wheel':
-      case 'wheelReverse': case 'randomBar': case 'dissolve': case 'ripple':
+      case 'wheelReverse': case 'randomBar': case 'dissolve': case 'zoom':
         return masked;
+      case 'ripple':
+        return rippleTransition(spec, a, b, reset);
       case 'pan': case 'conveyor': case 'flythrough':
         return contentTransition(type, spec, a, b, reset);
       case 'warp':
         return doorsTransition('warp', spec, a, b, reset);
       case 'push':
         return { frame: p => {
-          const q = quadInOut(p);
+          const q = quadInOut(Math.min(1, Math.max(0, (p - 0.0006) / 1.0084)));
           a.style.transform = `translate(${vector[0] * q * W}px,${vector[1] * q * H}px)`;
           b.style.transform = `translate(${-vector[0] * (1 - q) * W}px,${-vector[1] * (1 - q) * H}px)`;
         }, end: reset };
       case 'cover':
         return { frame: p => {
-          const q = vector[0] && vector[1] ? coverAcross(p) : powInOut(3.5)(p);
+          const q = vector[0] && vector[1] ? coverAcross(p) : coverEase(p);
           b.style.zIndex = 2;
           b.style.transform = `translate(${-vector[0] * (1 - q) * W}px,${-vector[1] * (1 - q) * H}px)`;
         }, end: reset };
       case 'pull':
         return { frame: p => {
-          const q = vector[0] && vector[1] ? uncoverAcross(p) : powInOut(3)(p);
+          const q = vector[0] && vector[1] ? uncoverAcross(p) : pullEase(p);
           a.style.zIndex = 2;
           a.style.transform = `translate(${vector[0] * q * W}px,${vector[1] * q * H}px)`;
         }, end: reset };
@@ -3306,25 +4064,42 @@
             b.style.zIndex = 2;
           }, end: () => { cover.style.background = '#000'; reset(); } };
         }
-        // Smoothly: the backgrounds crossfade with a sine over the whole time, the old slide's content fades out
-        // before the middle and the new one's in after it, each within 0.3 (measured: only the backgrounds' mixed
-        // color at 0.5).
-        return { frame: p => {
-          b.style.zIndex = 2;
-          b.style.opacity = String(sineInOut(p));
-          const content = (slide, alpha) => slide.querySelectorAll(':scope > :not(.bg)').forEach(e => { e.style.opacity = alpha < 1 ? String(alpha) : ''; });
-          content(a, 1 - sineInOut((p - 0.12) / 0.3));
-          content(b, 1 - sineInOut((1 - p - 0.12) / 0.3));
-        }, end: () => {
-          for (const slide of [a, b]) slide.querySelectorAll(':scope > :not(.bg)').forEach(e => { e.style.opacity = ''; });
-          reset();
-        } };
+        // Smoothly (measured on S34/S35): backgrounds crossfade along a sine over the whole duration, while old content
+        // sweeps out directionally in the first half (dir l: right-to-left; dir r: left-to-right) and new content sweeps
+        // in from the opposite side in the second half. Rendered in WebGL over slide-space UVs so the sweep crosses the
+        // entire slide rather than per-element boxes.
+        const fromRight = dir === 'r' ? 0 : 1;
+        const frag = `
+          precision highp float;
+          uniform sampler2D uOldBg, uNewBg, uOldC, uNewC;
+          uniform float uP, uFromRight;
+          varying vec2 vUv;
+          float sineIO(float t) { t = clamp(t, 0.0, 1.0); return 0.5 - 0.5 * cos(3.14159265 * t); }
+          void main() {
+            vec3 bg = mix(texture2D(uOldBg, vUv).rgb, texture2D(uNewBg, vUv).rgb, sineIO(uP));
+            float uOut = uFromRight > 0.5 ? (1.0 - vUv.x) : vUv.x;
+            float uIn = 1.0 - uOut;
+            float aOld = 1.0 - sineIO((uP - 0.00 - 0.10 * uOut) / 0.40);
+            float aNew = sineIO((uP - 0.515 - 0.10 * uIn) / 0.385);
+            vec4 cOld = texture2D(uOldC, vUv);
+            vec4 cNew = texture2D(uNewC, vUv);
+            vec3 rgb = mix(bg, cOld.rgb, cOld.a * aOld);
+            rgb = mix(rgb, cNew.rgb, cNew.a * aNew);
+            gl_FragColor = vec4(rgb, 1.0);
+          }`;
+        return glTransition(a, b, (scene, p, oldContent, newContent, oldGround, newGround) => {
+          scene.quadShader('revealSmooth', frag, (gl, prog, tex) => {
+            const bind = (u, img, idx) => { gl.activeTexture(gl.TEXTURE0 + idx); gl.bindTexture(gl.TEXTURE_2D, tex(img)); gl.uniform1i(gl.getUniformLocation(prog, u), idx); };
+            bind('uOldBg', oldGround, 0); bind('uNewBg', newGround, 1); bind('uOldC', oldContent, 2); bind('uNewC', newContent, 3);
+            gl.uniform1f(gl.getUniformLocation(prog, 'uP'), p);
+            gl.uniform1f(gl.getUniformLocation(prog, 'uFromRight'), fromRight);
+          });
+        }, reset, ['content', 'background']);
       case 'blinds': case 'checker':
         return blindsTransition(type, spec, a, b, reset);
       case 'comb': {
-        // Bands of the old slide leave by turns to either side, speeding up evenly (4.78 slide heights per p²): seven
-        // rows across, the last one first, each 0.046 later from 0.05; columns down, all at 0.178 (measured with
-        // PowerPoint's video; ten in a 16:9 slide). The new slide lies beneath.
+        // Bands of the old slide leave by turns to either side, speeding up evenly (measured: 2.504 W / p² across for
+        // 7 horizontal rows starting at 0.028 + 0.0478*(6-k); 4.38 H / p² down for 10 vertical columns starting at 0.167).
         const vertical = spec.dir === 'vert', bands = vertical ? Math.max(2, Math.round(W / H * 5.625)) : 7, copies = [];
         return { frame: p => {
           if (!copies.length) {
@@ -3340,42 +4115,40 @@
             a.style.opacity = '0';
           }
           copies.forEach((copy, k) => {
-            const t = Math.max(0, p - (vertical ? 0.178 : 0.05 + 0.046 * (bands - 1 - k)));
-            const shift = Math.min(vertical ? H : W, 4.78 * H * t * t) * (vertical ? (k % 2 ? 1 : -1) : (k % 2 ? -1 : 1));
+            const t = Math.max(0, p - (vertical ? 0.167 : 0.028 + 0.0478 * (bands - 1 - k)));
+            const shift = vertical
+              ? Math.min(H, 4.38 * H * t * t) * (k % 2 ? 1 : -1)
+              : Math.min(W, 2.504 * W * t * t) * (k % 2 ? -1 : 1);
             copy.style.transform = vertical ? `translateY(${shift}px)` : `translateX(${shift}px)`;
           });
         }, end: () => { copies.forEach(c => c.remove()); copies.length = 0; reset(); } };
       }
-      case 'zoom': {
-        // Out: the new slide grows from the middle in the second half; in: the old one shrinks into it in the first
-        // (linear, measured). Its edge is soft, a band 3 % of the slide's height wide on the screen.
-        const out = spec.dir !== 'in';
-        return { frame: p => {
-          const el = out ? b : a;
-          const s = Math.min(1, Math.max(0, out ? (p - 0.493) / 0.482 : 1 - (p - 0.029) / 0.484));
-          el.style.zIndex = 2;
-          el.style.transformOrigin = '50% 50%';
-          el.style.transform = `scale(${s})`;
-          el.style.opacity = s > 0 ? '' : '0';
-          el.style.maskImage = s > 0 && s < 1 ? feather(0.03 * H / Math.max(s, 1e-3)) : '';
-          el.style.maskComposite = 'intersect';
-        }, end: reset };
-      }
       case 'newsflash':
-        // The new slide grows from the middle (scale p) turning 400° anticlockwise into place (measured).
+        // The new slide grows linearly (scale p * 0.99), turns ~396° anticlockwise into place, and fades in over the first 58%
+        // (measured: alpha 0.46 at 0.167, 0.69 at 0.30, 0.85 at 0.433, 0.98 at 0.567, 1.0 by 0.60).
         return { frame: p => {
           b.style.zIndex = 2;
           b.style.transformOrigin = '50% 50%';
-          b.style.opacity = p > 0 ? '' : '0';
-          b.style.transform = `rotate(${40 - 400 * p}deg) scale(${Math.max(p, 1e-4)})`;
+          b.style.opacity = p > 0 ? String(Math.min(1, (p / 0.58) ** 0.62)) : '0';
+          b.style.transform = `rotate(${396 * (1 - p) + 3.5}deg) scale(${Math.max(p < 0.99 ? p * 0.99 : 1, 1e-4)})`;
         }, end: reset };
       case 'vortex':
         return vortexTransition(spec, a, b, reset);
       case 'flash':
-        // White at once; the new slide comes out of it with its colors scaled by a and raised by b, both falling
-        // linearly to plain at 0.894 (measured: R 29 · 2.1 + 90 = 151 at 0.63).
+        // First 12%: old slide rapidly overexposes into pure white; after 12%: new slide emerges from pure white with
+        // linear channel lift & gain decaying to normal by 0.894 (measured on S45: pure white at p = 0.10).
         return { frame: p => {
+          if (p < 0.12) {
+            a.style.zIndex = 2;
+            b.style.opacity = '0';
+            const rise = Math.min(1, p / 0.08), gain = 1 + 6 * rise, lift = 2.2 * rise;
+            const contrast = gain / (gain + 2 * lift), brightness = gain + 2 * lift;
+            a.style.filter = `contrast(${contrast.toFixed(4)}) brightness(${brightness.toFixed(4)})`;
+            return;
+          }
+          a.style.filter = '';
           b.style.zIndex = 2;
+          b.style.opacity = '1';
           const left = Math.max(0, 0.894 - p), gain = 1 + 4.17 * left, lift = 341 * left / 255;
           const contrast = gain / (gain + 2 * lift), brightness = gain + 2 * lift;
           b.style.filter = left > 0 ? `contrast(${contrast.toFixed(4)}) brightness(${brightness.toFixed(4)})` : '';
@@ -3392,31 +4165,6 @@
         return doorsTransition('doors', spec, a, b, reset);
       case 'window': case 'ferris':
         return contentTransition(type, spec, a, b, reset);
-      case 'cube': case 'rotate': case 'box': case 'orbit':
-        return three(p => {
-          const sign = dir === 'r' || dir === 'd' ? -1 : 1;
-          const vertical = dir === 'u' || dir === 'd';
-          const axis = vertical ? 'X' : 'Y';
-          a.style.transformOrigin = b.style.transformOrigin = '50% 50%';
-          if (type === 'doors' || type === 'window') {
-            b.style.transform = `scale(${0.7 + 0.3 * p})`;
-            b.style.opacity = String(p);
-            a.style.zIndex = 2;
-            a.style.opacity = String(1 - p);
-            a.style.transform = `perspective(${W * 2}px) rotate${spec.dir === 'horz' ? 'X' : 'Y'}(${90 * p}deg)`;
-            return;
-          }
-          if (p < 0.5) {
-            a.style.zIndex = 2;
-            a.style.transform = `perspective(${W * 2}px) rotate${axis}(${sign * 180 * p}deg) scale(${1 - 0.2 * Math.sin(p * Math.PI)})`;
-            b.style.opacity = '0';
-          } else {
-            b.style.zIndex = 2;
-            b.style.opacity = '1';
-            a.style.opacity = '0';
-            b.style.transform = `perspective(${W * 2}px) rotate${axis}(${sign * -180 * (1 - p)}deg) scale(${1 - 0.2 * Math.sin(p * Math.PI)})`;
-          }
-        });
       case 'prstTrans':
         return presetTransition(spec, a, b, reset);
       case 'morph':
@@ -3460,11 +4208,15 @@
       overlay.requestFullscreen().then(() => { if (show && show.overlay === overlay) show.fullscreen = true; }).catch(() => {});
     }
     resize();
-    goTo(show.sequence[show.position], { transition: false });
+    const first = show.sequence[show.position];
+    const firstSpec = first !== undefined && info(first).transition;
+    goTo(first, { transition: !!(firstSpec && firstSpec.type && firstSpec.type !== 'none') });
   }
 
   function stop() {
     if (!show) return;
+    if (show.skipTransition) show.skipTransition();
+    if (show.sound) { show.sound.pause(); show.sound = null; }
     stopLaser();
     stopEvents();
     if (show.acrossSlides) { for (const el of show.acrossSlides.keys()) stopMedia(el); show.acrossSlides = null; }
@@ -3536,10 +4288,20 @@
     if (!animated) options.atEnd = true;
     if (options.atEnd) animation.finish(); else animation.render(null, 0);
     const spec = options.zoom ? { type: 'zoomObject', ...options.zoom } : info(index).transition;
-    if (previous && options.transition !== false && spec) {
-      playSound(spec);
-      await transition(spec, previous, slide, show.cover);
+    let backdropSlide = null;
+    if (!previous && options.transition && spec) {
+      backdropSlide = document.createElement('section');
+      backdropSlide.className = 'slide';
+      backdropSlide.style.cssText = `width:${W}px;height:${H}px;background:#000`;
+      show.stage.insertBefore(backdropSlide, slide);
     }
+    const outgoing = previous || backdropSlide;
+    if (outgoing && options.transition !== false && spec) {
+      playSound(spec);
+      await transition(spec, outgoing, slide, show.cover);
+    }
+    if (backdropSlide) backdropSlide.remove();
+    if (!show) return;
     if (previous) { if (show.animation) show.animation.reset(); unmount(previous); }
     show.current = slide;
     show.index = index;
@@ -3648,10 +4410,12 @@
     if (spec && typeof spec.after === 'number' && timings) show.timer = setTimeout(next, spec.after);
   }
 
-  function next() {
-    if (!show || show.busy) return;
+  function next(fromClick = false) {
+    if (!show) return;
+    if (show.busy) { if (show.skipTransition) show.skipTransition(); return; }
     if (show.end.style.display === 'block') { stop(); return; }
     if (show.animation && show.animation.next()) { setTimeout(updatePresenter, 0); return; }
+    if (fromClick && info(show.index).transition && info(show.index).transition.click === false) return;
     const zoom = show.zooms && show.zooms[show.zooms.length - 1];
     if (zoom && zoom.last === show.index) {
       show.zooms.pop();
@@ -3853,7 +4617,7 @@
     if (href) return;   // ordinary links open as usual
     const shape = e.target.closest('[data-id]');
     if (shape && show.animation && show.animation.trigger(shape.getAttribute('data-id'))) return;
-    if (!show.kiosk) next();
+    if (!show.kiosk) next(true);
   });
 
   // Mouse-over actions (a:hlinkHover): run once each time the pointer enters the shape.
@@ -3994,7 +4758,8 @@
       document.body.append(stage, cover);
       const effect = transitionEffect(spec.type || 'none', spec, a, b, cover);
       const duration = Math.max(1, spec.dur || 0);
-      if (effect) (effect.prepare ? effect.prepare() : Promise.resolve()).then(() => effect.frame(Math.min(1, Math.max(0, +transitionAt / duration))));
+      if (effect) (effect.prepare ? effect.prepare() : Promise.resolve()).then(() => { effect.frame(Math.min(1, Math.max(0, +transitionAt / duration))); stage.dataset.ready = '1'; });
+      else stage.dataset.ready = '1';
     }
   }
 
