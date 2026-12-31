@@ -14,7 +14,8 @@ sealed class ObjectStreamWriter
     const int GroupBytes = 1 << 20;
     internal readonly Dictionary<int,(int Container,int Slot)> Locations = [];
 
-    internal ObjectStreamWriter(ObjectPlan plan,CancellationToken token)
+    // Compact, the values are written without a line for each entry.
+    internal ObjectStreamWriter(ObjectPlan plan,CancellationToken token,bool compact = false)
     {
         int initialCount=plan.Added.Count;
         var ids=new List<int>(Members);
@@ -56,7 +57,7 @@ sealed class ObjectStreamWriter
             }
             else if (item is not (object?[] or byte[])) continue;
             values.SetLength(0);
-            new PdfFile.ValueWriter(values).Write(item);
+            new PdfFile.ValueWriter(values,whole:compact).Write(item);
             if (values.Length>=GroupBytes) continue;
             if ((remaining-=values.Length+1)<0) throw new InvalidDataException("Object stream data limit.");
             if (ids.Count==Members || data.Length+values.Length+1>GroupBytes) Flush();

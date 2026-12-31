@@ -431,6 +431,9 @@ sealed class PrintJob(string fileName, string folder, DateTime printed, Culture 
     /// <summary>The number of pages &amp;N says: all the print's, of all its sheets (h-lines' P01).</summary>
     public int Pages { get; set; }
 
+    /// <summary>What takes note of the cells and objects the pages show, for the tags of a PDF, or null.</summary>
+    public SheetTags? Tags { get; init; }
+
     /// <summary>The date as the system writes it short: 21.12.2026 in German, 12/21/2026 in English.</summary>
     public string Date() => Shown(Culture.Words.BuiltIn[14]);
 

@@ -95,6 +95,8 @@ public sealed partial class TableRenderer(SlideContext slide, SvgPaint paint, Te
             var mode = Turned(cell);
             if (centered && mode == null)
                 TextLayout.CenterBlock(layouts[cell], w - marL - marR);
+            if (text.Tagged != null)
+                text.Tagged = cell.Element.Element(Ns.A + "txBody") ?? cell.Element;
             texts.AddRange(mode != null
                 ? text.EmitTurned(layouts[cell], mode, x + marL, y + marT, w - marL - marR, h - marT - marB, tcPr.Str("anchor") ?? "t", centered)
                 : text.Emit(layouts[cell], x + marL, y + marT, h - marT - marB, tcPr.Str("anchor") ?? "t"));

@@ -34,6 +34,9 @@ public sealed record PlacedLine(Line Line, double Left, double Top, double Angle
     /// <summary>A line of a header or footer, whose inline drawings lie behind the body's text (PageRenderer).</summary>
     public bool Story { get; init; }
 
+    /// <summary>A line of a head row that stands on an earlier page already and is repeated on this one.</summary>
+    public bool Repeated { get; init; }
+
     /// <summary>The left inset of the text box the line stands in, which decides where its edge's half dots go (PageRenderer.OnDots).</summary>
     public double? BoxInset { get; init; }
 
@@ -990,6 +993,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             var count = page!.Lines.Count;
             tablePart = tablePart.With(row, rowTop, repeated);
             TableLayout.Draw(row, row.Height, x - box.Left, rowTop, page.Lines, page.Shading, page.Borders, page.Strokes, anchors);
+            if (repeated)
+                Repeat(page, count);
             // The page knows the row as the table's, as it knows the rows of tables in the text (see PlaceRow).
             if (row.Place is { } place)
                 page.TableRows.Add(new PlacedRow(blocks[index].Id, place.Row, [.. place.Lines.Select(l => x - box.Left + l)], rowTop, row.Height, place.Extra, repeated,
@@ -1006,7 +1011,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             // docx/external/libreoffice/extras-ooxmlexport/missing-path, extras-uiwriter/tdf78727).
             foreach (var anchor in anchors)
                 page.Drawings.Add(PlaceAnchor(anchor.Anchor, page, anchor.Cell == null && context.Profile.HonorsLayoutInCell ? anchor.ParagraphTop - textTop : anchor.ParagraphTop,
-                    anchor.LineTop, x - box.Left, page.TextWidth, anchor, anchor.CharacterX));
+                    anchor.LineTop, x - box.Left, page.TextWidth, anchor, anchor.CharacterX) is var drawing && repeated ? drawing with { Tag = Rendering.TagKey.Decoration } : drawing);
             rowTop += row.Height;
             last = row;
             onPage++;
@@ -6276,14 +6281,24 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         TableLayout.Draw(row, row.Height, left, y, page.Lines, page.Shading, page.Borders, page.Strokes, anchors);
         if (!repeated)
             Begin(page, from);
+        else
+            Repeat(page, from);
         if (row.Place is { } place)
             page.TableRows.Add(new PlacedRow(table, place.Row, [.. place.Lines.Select(x => left + x)], y, row.Height, place.Extra, repeated, place.Uprights, place.Over, place.Under));
         foreach (var anchor in anchors)
-            page.Drawings.Add(PlaceAnchor(anchor.Anchor, page, anchor.ParagraphTop, anchor.LineTop, left, page.TextWidth, anchor, anchor.CharacterX));
+            page.Drawings.Add(PlaceAnchor(anchor.Anchor, page, anchor.ParagraphTop, anchor.LineTop, left, page.TextWidth, anchor, anchor.CharacterX) is var drawing && repeated
+                ? drawing with { Tag = Rendering.TagKey.Decoration } : drawing);
         y += row.Height;
         columnEmpty = false;
         sectionShown = true;
         breakPage = false;
+    }
+
+    /// <summary>The lines of a page from one on belong to a head row it repeats.</summary>
+    static void Repeat(PageBox page, int from)
+    {
+        for (var k = from; k < page.Lines.Count; k++)
+            page.Lines[k] = page.Lines[k] with { Repeated = true };
     }
 
     /// <summary>

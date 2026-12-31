@@ -286,6 +286,12 @@ objects and has no model of its own beside them, so everything it does not know 
 - **Checking**: `Validate` and the many classes behind it hold a file against ISO 32000. The [coverage report](pdf-conformance.md)
   tells what they look at. The checks of editing and conversion ask them whether a result has more findings than its source.
 
+- **Tags of exported files**: the scenes of an Office file say for a PDF which paragraph, cell or drawing each of their items
+  belongs to (`TagItem`), and one of `DocumentTags`, `SlideTags` and `SheetTags` knows the structure they are part of. Skia writes
+  marked content only for a structure SkiaSharp cannot give it. So `TagMarks` draws a figure far smaller than a dot wherever one part ends
+  and the next begins, whose corners hold a number; `PageMarks` takes the figures out of the finished programs again and puts the
+  marks in their places; `PageStructure` writes the tree over them.
+
 All work on a file is counted against budgets, because a file can be made to keep a reader busy for ever.
 
 ## Scenes (`Rendering/`)

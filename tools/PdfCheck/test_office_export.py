@@ -50,7 +50,7 @@ class TestOfficeExport(unittest.TestCase):
         result = target.read_bytes()
         self.assertEqual((result.count(b"startxref\n"), result.count(b"%%EOF")), (1, 1))
         reader = pypdf.PdfReader(BytesIO(result), strict=True)
-        self.assertEqual(len(reader.xref[0]) + 1, reader.trailer["/Size"])
+        self.assertEqual(len(reader.xref[0]) + len(reader.xref_objStm) + 1, reader.trailer["/Size"])
         opened = mu.open(stream=result, filetype="pdf")
         self.addCleanup(opened.close)
         self.assertFalse(opened.is_repaired)
@@ -88,7 +88,8 @@ class TestOfficeExport(unittest.TestCase):
             ("footer", WRITTEN[4]), ("plain", WRITTEN[0]), ("one bold big", WRITTEN[1]), ("lines", WRITTEN[2]),
             ("up", WRITTEN[3]), ("mail", WRITTEN[4]), ("share", WRITTEN[5]), ("root", WRITTEN[7]), ("doubled", WRITTEN[8]), ("field", "https://example.com/field"), ("cell", WRITTEN[0])])
         notes = [a.get_object() for a in pypdf.PdfReader(BytesIO(result)).pages[0]["/Annots"]]
-        self.assertEqual([n["/Contents"] for n in notes if "/Contents" in n], ["A tip"])
+        # What says where a link leads: its tip, else its text.
+        self.assertEqual([n["/Contents"] for n in notes][:5], ["footer", "A tip", "one bold big", ("many words " * 8)[:-7], "words " + "many words " * 3 + "many words"])
         # As high as its line, however small its own letters are.
         rect = pdf[0].get_links()[2]["from"]
         self.assertGreater(rect.height, 20)

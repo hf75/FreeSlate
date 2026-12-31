@@ -126,7 +126,7 @@ sealed partial class PagePainter : SheetPainter
         var scene = new PageScene
         {
             Number = number, Paper = paper, Width = page.Sheet.PageWidth * Point, Height = page.Sheet.PageHeight * Point, Glyphs = painter.sheet.Workbook.Glyphs,
-            Fonts = painter.sheet.Workbook.Fonts,
+            Fonts = painter.sheet.Workbook.Fonts, Tagged = job.Tags,
         };
         painter.Draw();
         scene.Items.AddRange(painter.items);
@@ -211,8 +211,10 @@ sealed partial class PagePainter : SheetPainter
         {
             var (x, y) = (print.Left + anchor.ColumnOffset / EmuPerPixel, print.Top + anchor.RowOffset / EmuPerPixel);
             var drawn = drawings.Render(anchor, paint, x * Pt, y * Pt, anchor.Width / EmuPerPixel * Pt, anchor.Height / EmuPerPixel * Pt);
+            var from = items.Count;
             if (drawn.Count > 0)
                 items.Add(new ClipItem(print.Left * Pt, print.Top * Pt, width * Pt, height * Pt, drawn));
+            Met(from, anchor, x, y, anchor.Width / EmuPerPixel, anchor.Height / EmuPerPixel);
         }
         Keep(drawings.Pictures);
     }

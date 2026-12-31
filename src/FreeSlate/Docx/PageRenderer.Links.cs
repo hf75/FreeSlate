@@ -16,7 +16,7 @@ public sealed partial class PageRenderer
     /// <param name="references">Where the notes' marks and the fields of the line's paragraph lead that refer to another place, by their offsets in its text.</param>
     sealed class Leads(Dictionary<int, string>? references, SourceMap? sources)
     {
-        List<(string Target, double From, double To)>? parts;
+        List<(string Target, double From, double To, string Text)>? parts;
 
         /// <summary>Whether nothing but tabs has followed the last part.</summary>
         bool open;
@@ -24,17 +24,35 @@ public sealed partial class PageRenderer
         public void Add(Piece piece, double x)
         {
             if (piece.Link is { Length: > 0 } link)
-                Lead(link, x, x + piece.Width);
+                Lead(link, x, x + piece.Width, piece.Text);
             else if (references == null || sources == null || piece.Start < 0 || piece.IsTab)
                 open &= piece.IsTab;
             else
                 Within(piece, x, piece.Width);
         }
 
+        /// <summary>Where all of a piece leads, or null.</summary>
+        public string? TargetOf(Piece piece)
+        {
+            if (piece.Link is { Length: > 0 } link)
+                return link;
+            if (references == null || sources == null || piece.Start < 0 || piece.Text.Length == 0)
+                return null;
+            var target = At(piece.Start);
+            for (var i = 1; i < piece.Text.Length && target != null; i++)
+            {
+                if (At(piece.Start + i) != target)
+                    return null;
+            }
+            return target;
+
+            string? At(int index) => index < sources.Count ? references.GetValueOrDefault(sources[index]) : null;
+        }
+
         /// <summary>What refers to another place in a piece: a note's mark or a field's result that looks like the text beside it is one piece with it.</summary>
         void Within(Piece piece, double x, double width)
         {
-            var (target, from, at, spaces) = ((string?)null, 0.0, 0.0, 0);
+            var (target, from, at, spaces, begins) = ((string?)null, 0.0, 0.0, 0, 0);
             for (var i = 0; i <= piece.Text.Length; i++)
             {
                 var index = piece.Start + i;
@@ -44,8 +62,8 @@ public sealed partial class PageRenderer
                     if (target == null)
                         open = false;
                     else
-                        Lead(target, x + (piece.RightToLeft ? width - at : from), x + (piece.RightToLeft ? width - from : at));
-                    from = at;
+                        Lead(target, x + (piece.RightToLeft ? width - at : from), x + (piece.RightToLeft ? width - from : at), piece.Text[begins..i]);
+                    (from, begins) = (at, i);
                 }
                 target = next;
                 if (i < piece.Text.Length)
@@ -53,19 +71,26 @@ public sealed partial class PageRenderer
             }
         }
 
-        void Lead(string target, double from, double to)
+        void Lead(string target, double from, double to, string text)
         {
             if (open && parts![^1] is var last && last.Target == target)
-                parts[^1] = (target, Math.Min(last.From, from), Math.Max(last.To, to));
+                parts[^1] = (target, Math.Min(last.From, from), Math.Max(last.To, to), last.Text + text);
             else
-                (parts ??= []).Add((target, from, to));
+                (parts ??= []).Add((target, from, to, text));
             open = true;
         }
 
-        public void Write(List<SceneItem> items, double top, double height, IReadOnlyDictionary<object, string> tips)
+        public void Write(List<SceneItem> items, double top, double height, IReadOnlyDictionary<object, string> tips, LineTags? tags)
         {
-            foreach (var (target, from, to) in parts ?? [])
-                items.Add(new LinkAreaItem(new TextLink(target, null, tips.GetValueOrDefault(target)), from * PxPerPt, top * PxPerPt, (to - from) * PxPerPt, height * PxPerPt));
+            foreach (var (target, from, to, text) in parts ?? [])
+            {
+                var link = Link(target, tips);
+                if (tags != null)
+                    items.Add(new TagItem(tags.KeyOf(link)));
+                items.Add(new LinkAreaItem(link, from * PxPerPt, top * PxPerPt, (to - from) * PxPerPt, height * PxPerPt) { Says = text });
+                if (tags != null)
+                    items.Add(TagItem.End);
+            }
         }
     }
 
@@ -108,7 +133,7 @@ public sealed partial class PageRenderer
     }
 
     /// <summary>The name of the place where a note begins, which no bookmark can have.</summary>
-    static string NotePlace(bool endnote, string id) => $"\0{(endnote ? "endnote" : "footnote")} {id}";
+    internal static string NotePlace(bool endnote, string id) => $"\0{(endnote ? "endnote" : "footnote")} {id}";
 
     /// <summary>
     /// The headings that begin on a page and the places of its notes and of the bookmarks in its text, in tables too. As in Word's PDF

@@ -77,11 +77,11 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             {
                 Number = page.Number, Paper = paper, Width = MarkupWidth(page), Height = page.PaperHeight,
                 Sheet = (page.PaperWidth, scale, (paperHeight * PxPerPt - page.PaperHeight * PxPerPt * scale) / 2), Glyphs = context.Glyphs,
-                Fonts = context.FontLocator, ExactDashes = true,
+                Fonts = context.FontLocator, ExactDashes = true, Tagged = Tagged,
             };
         }
         else
-            scene = new PageScene { Number = page.Number, Paper = paper, Width = page.PaperWidth, Height = page.PaperHeight, Glyphs = context.Glyphs, Fonts = context.FontLocator, ExactDashes = true };
+            scene = new PageScene { Number = page.Number, Paper = paper, Width = page.PaperWidth, Height = page.PaperHeight, Glyphs = context.Glyphs, Fonts = context.FontLocator, ExactDashes = true, Tagged = Tagged };
         paperSize = (page.PaperWidth, page.PaperHeight);
         var items = scene.Items;
         // A page of vertical text is laid out turned a quarter: its body is turned back onto the page, its drawings
@@ -359,7 +359,11 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         if (layout is null || drawing.Part != page.Header && drawing.Part != page.Footer)
             return ShapeOf(drawing, page, scope);
         // Their fields are a header's or footer's, which Word updates when it prints (see FieldEvaluator.Value).
-        return ShapeOf(drawing, page, new BoxScope(scope.Settings with { LinePitch = null, Grid = null, CharacterExtra = 0, GridCell = null, SnapCell = null }, page));
+        var before = decorating;
+        decorating = true;
+        var items = ShapeOf(drawing, page, new BoxScope(scope.Settings with { LinePitch = null, Grid = null, CharacterExtra = 0, GridCell = null, SnapCell = null }, page));
+        decorating = before;
+        return items;
     }
 
     List<SceneItem> ShapeOf(PlacedDrawing drawing, PageBox page, BoxScope scope)
@@ -380,7 +384,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             var (l, t, r, b) = WarpInsets(warped, shape, context.Theme);
             items.AddRange(drawings!.Render(drawing with { Text = null }));
             items.AddRange(drawings.Render(drawings.WordArtText(art, drawing, l, t, r, b)));
-            return items;
+            return Said(drawing with { Text = null }, items);
         }
         // Fitted to its text before the page was drawn (see LayBoxes), an inline drawing laid out at the page's corner
         // fitted where it stands (see Inline); here where the order went astray.
@@ -398,9 +402,9 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         if (drawing.Drawing.Attribute(Vml.RuleBevel) != null)
             AddMarkup(drawn, Bevel(drawing));
         if (drawing.Clip is { } clip)
-            items.Add(new ClipItem(clip.X, clip.Y, clip.Width, clip.Height, drawn));
+            items.AddRange(Said(drawing, [new ClipItem(clip.X, clip.Y, clip.Width, clip.Height, drawn)]));
         else
-            items.AddRange(drawn);
+            items.AddRange(Said(drawing, drawn));
         if (blocks == null)
             return items;
         if (drawing.Text is { Count: > 0 } || shape?.Element(Drawings.Wps + "linkedTxbx") != null)
@@ -1018,6 +1022,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             var contentEnd = placed.Left + ContentEnd(placed.Line, device);
             var places = placed.Line.Paragraph != null && placed.Line.Sources != null ? new Places(placed.Line.Sources, placed.Line.Large) : null;
             var leads = new Leads(placed.Line.Paragraph is { } of ? References(of) : null, placed.Line.Sources);
+            var tags = TagsOf(placed, items, leads);
             foreach (var piece in placed.Line.Pieces)
             {
                 var x = placed.Left + piece.X;
@@ -1031,6 +1036,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 }
                 places?.Add(piece, x, Positions(piece, device));
                 leads.Add(piece, x);
+                tags?.Meet(piece);
                 // Highlight and shading lie behind the text over the line's natural height, as far as the line's
                 // content goes: under tabs, not under the spaces that end the line (measured with docx/local/hlspace:
                 // a paragraph of highlighted or shaded spaces shows none, "Word" and four spaces only the word, a
@@ -1107,6 +1113,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 if (piece.Equation is { } equation)
                 {
                     var (drawn, mathText) = equation.Draw(x, baseline - piece.Style.Raise - piece.Shift, context.Glyphs, asText: true);
+                    tags?.Formula(mathText);
                     items.AddRange(drawn);
                     if (mathText.Length > 0)
                         selection.Add(new HiddenSpanItem(mathText, x, baseline - piece.Style.Raise - piece.Shift, piece.Style.Size, equation.Width));
@@ -1146,7 +1153,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                     {
                         // Its text box's text counts from where it stood before its line moved onto the device and the
                         // PDF's growth moved it (TextBox).
-                        Text = inline.Text, ChildText = inline.ChildText, FittedToText = inline.Grown != null,
+                        Text = inline.Text, ChildText = inline.ChildText, FittedToText = inline.Grown != null, Tag = piece.IsLabel || tags == null ? TagKey.Decoration : null,
                         DeviceShift = placed.InlineOrigin == null ? placed.DeviceShift + x - (placed.Left + piece.X) : 0,
                         Clip = held is var (from, to) && (ix < from - 0.01 || ix + inline.Box.Width > to + 0.01) ? (from, iy + dy - h, Math.Max(0, to - from), 3 * h) : null,
                     });
@@ -1209,7 +1216,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                     if (cached != null)
                     {
                         context.Text3DBudget = budget;
-                        front.AddRange(cached);
+                        front.AddRange(tags == null ? cached : cached.Select(c => c with { Tag = tags.Open }));
                         AddItem(selection, SelectionText(piece, x, textBaseline, device));
                     }
                     else
@@ -1218,7 +1225,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                         if (context.Text3DBudget >= cost)
                         {
                             context.Text3DBudget -= cost;
-                            front.Add(drawings.Text3D(piece.Text, style, x, textBaseline, piece.Width));
+                            front.Add(drawings.Text3D(piece.Text, style, x, textBaseline, piece.Width) with { Tag = tags?.Open });
                             AddItem(selection, SelectionText(piece, x, textBaseline, device));
                         }
                         else if (browser)
@@ -1261,11 +1268,12 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 Underlines(placed.Line, placed.Left, baseline, context.Profile.UnderlinesTrailingSpaces ? double.MaxValue : contentEnd, device, items);
                 OpenLines(placed.Line, placed.Left, baseline, contentEnd, device, items, above: true);
             }
+            tags?.End();
             if (places != null)
                 items.Add(places.Item(placed.Line, baseline - placed.Line.Baseline, placed.Left));
             if (places?.Letters(placed.Line, baseline) is { } letters)
                 items.Add(letters);
-            leads.Write(items, baseline - placed.Line.Baseline, placed.Line.Height, context.LinkTips);
+            leads.Write(items, baseline - placed.Line.Baseline, placed.Line.Height, context.LinkTips, tags);
             if (boxed && placed.Line.Paragraph is { } within)
             {
                 foreach (var name in Bookmarks(placed.Line, within, begun ??= new(ReferenceEqualityComparer.Instance)))

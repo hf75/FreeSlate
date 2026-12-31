@@ -1121,14 +1121,18 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             : new SvgGroupItem($" data-tx=\"\"{whole}{anchorAt}", []);
         var paragraph = -1;
         List<SceneItem> items = [];
+        var tagging = Tagging();
+        RunTags? tags = null;
         foreach (var line in layout.Lines)
         {
             // Every paragraph is a group of its own: animations build text by paragraph (catalog: animation.targets).
             if (line.Paragraph != paragraph)
             {
+                tags?.End();
                 paragraph = line.Paragraph;
                 items = [];
                 block.Items.Add(new SvgGroupItem($" data-p=\"{paragraph}\"", items));
+                tags = tagging(paragraph, items);
             }
             // Hinted text starts its line on the slide's whole pixels, the line's runs moving with it (see HintedShift).
             var lineLeft = left + HintedShift(line, left);
@@ -1159,6 +1163,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 }
                 formatEnd = run.X + run.Width;
                 origins?.Add(formatOrigin);
+                if (run.Style.Inline is not Equations.Equation)
+                    tags?.Meet(run);
                 if (run.Style.Highlight is { } highlight)
                 {
                     items.Add(new ShapeRectItem((lineLeft + run.X) * PxPerPt, (baseline - line.Ascent) * PxPerPt, run.Width * PxPerPt, (line.Ascent + line.Descent) * PxPerPt,
@@ -1182,6 +1188,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 {
                     // An equation: its glyphs and rules, its characters transparent on top for selection.
                     var (drawn, mathText) = equation.Draw(lineLeft + run.X, baseline - run.Lift, slide.Presentation.Glyphs);
+                    tags?.Formula(mathText);
                     items.AddRange(drawn);
                     if (mathText.Length > 0)
                         items.Add(new HiddenSpanItem(mathText, lineLeft + run.X, baseline - run.Lift, run.Style.Size, equation.Width));
@@ -1232,6 +1239,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             if (line.Id is { } id)
                 items.Add(Places(id, line, lineLeft, baseline, origins!, Device));
         }
+        tags?.End();
         return defs.Length > 0 ? [new DefsItem(defs.ToString()), block] : [block];
     }
 
@@ -1772,7 +1780,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         }
         return style.Link is { } link
             ? [new WrappedItem(Links.Open(link), items, "</a>"),
-                new LinkAreaItem(link, x * PxPerPt, (y - style.Size * data.Ascent) * PxPerPt, run.Width * PxPerPt, style.Size * (data.Ascent + data.Descent) * PxPerPt)]
+                new LinkAreaItem(link, x * PxPerPt, (y - style.Size * data.Ascent) * PxPerPt, run.Width * PxPerPt, style.Size * (data.Ascent + data.Descent) * PxPerPt) { Says = text }]
             : items;
 
         // Text reflects line by line about its baseline: the box mirrored about its bottom reaches from the font's

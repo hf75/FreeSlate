@@ -6,7 +6,13 @@ using FreeSlate.Text;
 namespace FreeSlate.Pdf;
 
 /// <summary>An area of an exported page that leads somewhere, in points from the page's top left.</summary>
-readonly record struct PageLink(TextLink Link, double X, double Y, double Width, double Height);
+readonly record struct PageLink(TextLink Link, double X, double Y, double Width, double Height)
+{
+    /// <summary>The part of the document it stands in.</summary>
+    internal TagKey? Key { get; init; }
+    /// <summary>The text that leads there.</summary>
+    internal string? Says { get; init; }
+}
 
 /// <summary>What the items of an exported page have to do with links, where the page shows it, in points from its top left.</summary>
 sealed class PageLeads
@@ -14,6 +20,26 @@ sealed class PageLeads
     internal List<PageLink> Links { get; } = [];
     /// <summary>The places in shapes. Those of the page itself are its scene's.</summary>
     internal List<BookmarkItem> Places { get; } = [];
+    /// <summary>The areas of drawings, by their owners.</summary>
+    internal Dictionary<object,(double X,double Y,double Width,double Height)> Areas { get; } = [];
+
+    readonly Stack<TagKey> open = new();
+    /// <summary>The part of the document that the items which follow belong to.</summary>
+    internal TagKey? Key => open.TryPeek(out var key) ? key : null;
+
+    internal void Meet(TagItem item,(double X,double Y,double Width,double Height)? area)
+    {
+        if (item.Key == null) { open.TryPop(out _); return; }
+        // A link without an owner is one of its own within what stands around it.
+        open.Push(item.Key is { Owner:null, Link:{ } own } ? new(Key?.Owner,item.Key.Part,own) : item.Key);
+        if (area is not { } box || item.Key.Owner is not { } owner) return;
+        if (Areas.TryGetValue(owner,out var known))
+        {
+            double x = Math.Min(box.X,known.X), y = Math.Min(box.Y,known.Y);
+            box = (x,y,Math.Max(box.X+box.Width,known.X+known.Width)-x,Math.Max(box.Y+box.Height,known.Y+known.Height)-y);
+        }
+        Areas[owner] = box;
+    }
 }
 
 sealed partial class PdfFile
@@ -23,10 +49,12 @@ sealed partial class PdfFile
     const int MostLinks = 500_000, MostBookmarks = 100_000;
 
     // Adds to a new file of the graphics backend what the pages have beside
-    // their drawing: links (12.5.6.5) and an outline (12.3.3). The objects of
-    // the backend are copied as they are, except the pages and the catalog.
-    internal static void WriteNavigation(byte[] bytes,IReadOnlyList<PageScene> pages,IReadOnlyList<PageLeads> leads,
-        bool bookmarks,Stream output,CancellationToken token = default)
+    // their drawing: links (12.5.6.5), an outline (12.3.3) and with tags the
+    // structure of the document (14.7). The objects of the backend are copied
+    // as they are, except the pages, their programs and the catalog. Nothing is
+    // written, and false returned, for a document of too many parts for tags.
+    internal static bool WriteNavigation(byte[] bytes,IReadOnlyList<PageScene> pages,IReadOnlyList<PageLeads> leads,
+        bool bookmarks,Stream output,PageTags? tags = null,CancellationToken token = default)
     {
         var file = new PdfFile(bytes,null,null);
         int last = bytes.AsSpan().LastIndexOf("startxref"u8), end = file.lastTableTrailer;
@@ -50,6 +78,9 @@ sealed partial class PdfFile
             return [file.ReferenceTo(nodes[at.Page]),"XYZ",Hundredths(left+Math.Max(0,at.X-3)/unit),Hundredths(top-at.Y/unit),null];
         }
 
+        PageStructure? structure = null;
+        try { if (tags != null) structure = new(file,nodes,pages,leads,tags,added,changed,token); }
+        catch (TooManyPartsException) { return false; }
         int count = 0;
         for (int i = 0; i < nodes.Count; i++)
         {
@@ -72,24 +103,31 @@ sealed partial class PdfFile
                     note["A"] = new Dict { ["Type"] = "Action", ["S"] = "URI", ["URI"] = Encoding.ASCII.GetBytes(address) };
                 else continue;
                 if (area.Link.Tooltip is { Length:>0 } tip) note["Contents"] = TextBytes(Short(tip));
-                notes.Add(added.Add(note));
+                var reference = added.Add(note);
+                structure?.Link(i,area,note,reference);
+                notes.Add(reference);
                 count++;
             }
             if (notes.Count == before) continue;
             var page = ObjectPlan.Copy(nodes[i]);
             page["Annots"] = notes.ToArray();
+            // 14.8.2.4. From link to link in the order of the text, not of the page.
+            if (structure != null) page["Tabs"] = "S";
             changed.Add(file.ReferenceTo(nodes[i]).Id,page);
         }
-        if (bookmarks && Outline(pages,added,Destination) is { } outline)
-        {
-            var catalog = ObjectPlan.Copy(file.Catalog);
-            catalog["Outlines"] = outline;
-            changed.Add(root.Id,catalog);
-        }
-        Splice(file,xref,added,changed,output,token);
+        var catalog = ObjectPlan.Copy(file.Catalog);
+        if (bookmarks && Outline(pages,added,Destination) is { } outline) catalog["Outlines"] = outline;
+        structure?.Write(catalog);
+        if (structure != null || catalog.ContainsKey("Outlines")) changed.Add(root.Id,catalog);
+        Splice(file,xref,added,changed,output,structure != null,token);
+        return true;
     }
 
     static double Hundredths(double value) => Math.Round(value,2);
+
+    // A text of the document in one line, without what a text string cannot hold.
+    static byte[] Words(string text) => TextBytes(Short(string.Join(' ',text.Split(Blanks,StringSplitOptions.RemoveEmptyEntries))));
+    static readonly char[] Blanks = [.. Enumerable.Range(0,33).Select(c => (char)c)];
 
     static string Short(string text)
     {
@@ -110,10 +148,10 @@ sealed partial class PdfFile
             if (open is { } last)
             {
                 double gap = next.X-(last.X+last.Width), low = Math.Max(last.Y+last.Height,next.Y+next.Height), high = Math.Min(last.Y,next.Y);
-                if (last.Link == next.Link && Math.Abs(gap) <= 1 && low-high < 1.5*Math.Max(last.Height,next.Height) &&
+                if (last.Link == next.Link && last.Key == next.Key && Math.Abs(gap) <= 1 && low-high < 1.5*Math.Max(last.Height,next.Height) &&
                     Math.Min(last.Y+last.Height,next.Y+next.Height)-Math.Max(last.Y,next.Y) > 0.5*Math.Min(last.Height,next.Height))
                 {
-                    open = last with { Y = high, Width = next.X+next.Width-last.X, Height = low-high };
+                    open = last with { Y = high, Width = next.X+next.Width-last.X, Height = low-high, Says = last.Says+next.Says };
                     continue;
                 }
                 yield return last;
@@ -242,11 +280,13 @@ sealed partial class PdfFile
         System.Buffers.SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-.");
 
     // 7.5. The body of the backend's file with some objects replaced and
-    // others behind them, a new table and the trailer it had.
-    static void Splice(PdfFile file,int xref,ObjectPlan added,Dictionary<int,Dict> changed,Stream output,CancellationToken token)
+    // others behind them, a new table and the trailer it had. Packed, the new
+    // ones share streams and the table is one (7.5.7 and 7.5.8, version 1.5).
+    static void Splice(PdfFile file,int xref,ObjectPlan added,Dictionary<int,Dict> changed,Stream output,bool packed,CancellationToken token)
     {
         var bytes = file.data;
         var entries = file.index.Where(p => p.Value.Offset >= 0).OrderBy(p => p.Value.Offset).ToArray();
+        var streams = packed ? new ObjectStreamWriter(added,token,compact:true) : null;
         var offsets = new long[added.Size];
         long written = 0;
         using var part = new MemoryStream();
@@ -270,7 +310,9 @@ sealed partial class PdfFile
             Finish(o => ObjectPlan.WriteObject(o,value,whole:true));
         }
         if (entries.Length == 0) throw new InvalidDataException("Empty PDF export.");
-        Write(bytes.AsSpan(0,entries[0].Value.Offset));
+        var header = bytes[..entries[0].Value.Offset];
+        if (packed && header.AsSpan().StartsWith("%PDF-1."u8) && header[7] < '7') header[7] = (byte)'7';
+        Write(header);
         for (int i = 0; i < entries.Length; i++)
         {
             var (id,address) = entries[i];
@@ -281,8 +323,30 @@ sealed partial class PdfFile
             offsets[id] = written;
             Write(bytes.AsSpan(address.Offset,end-address.Offset));
         }
-        for (int i = 0; i < added.Added.Count; i++) Object(added.First+i,added.Added[i]);
+        for (int i = 0; i < added.Added.Count; i++)
+            if (streams?.Locations.ContainsKey(added.First+i) != true) Object(added.First+i,added.Added[i]);
         long table = written, free = 0;
+        if (streams != null)
+        {
+            // The table is the last object and names itself.
+            int size = offsets.Length+1;
+            var rows = new byte[checked(7*size)];
+            for (int id = 0; id < offsets.Length; id++)
+            {
+                var row = rows.AsSpan(7*id,7);
+                if (streams.Locations.TryGetValue(id,out var slot)) ObjectStreamWriter.Record(row,2,slot.Container,slot.Slot);
+                else if (offsets[id] > 0) ObjectStreamWriter.Record(row,1,checked((int)offsets[id]),0);
+                else ObjectStreamWriter.Record(row,0,0,id == 0 ? 65535 : 0);
+            }
+            ObjectStreamWriter.Record(rows.AsSpan(7*(size-1),7),1,checked((int)table),0);
+            var index = ObjectPlan.Copy(file.trailer,"Prev","XRefStm");
+            (index["Type"],index["Size"],index["W"],index["Filter"]) = ("XRef",size,new object[] { 1,4,2 },"FlateDecode");
+            index.Stream = FilterWriter.Encode(rows,[new("FlateDecode")],token);
+            Ascii($"{size-1} 0 obj\n");
+            Finish(o => ObjectPlan.WriteObject(o,index,whole:true));
+            Ascii($"startxref\n{table}\n%%EOF\n");
+            return;
+        }
         for (int id = offsets.Length-1; id >= 0; id--)
             if (offsets[id] == 0) (offsets[id],free) = (-free,id);
         Ascii($"xref\n0 {offsets.Length}\n");

@@ -116,6 +116,9 @@ public sealed record PlacedDrawing(XElement Drawing, string Part, double X, doub
     /// <summary>Whether it does not fit where it is placed and was moved up into the page or the room of the text, as LibreOffice does (Paginator.Unpinned).</summary>
     public bool Lifted { get; init; }
 
+    /// <summary>Which part of the document it belongs to, where that is not the drawing itself: 3D letters are their paragraph's, a bullet decorates (see TagItem).</summary>
+    internal TagKey? Tag { get; init; }
+
     /// <summary>The text box's body properties (insets, vertical anchor) of the shape (wps:bodyPr).</summary>
     public XElement? Body => Drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Drawings.Wps + "wsp")?.Element(Drawings.Wps + "bodyPr");
 }

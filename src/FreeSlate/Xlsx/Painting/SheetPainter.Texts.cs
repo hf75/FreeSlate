@@ -122,7 +122,9 @@ abstract partial class SheetPainter
                 var merged = Merge(i, j);
                 if (merged is { } m && (m.Row != row || m.Column != column || Spreads(m)))
                     continue;
+                var from = items.Count;
                 Cell(i, column, j, merged);
+                Met(from, row, column, beside: false);
             }
             if (Apart)
                 continue;
@@ -138,12 +140,21 @@ abstract partial class SheetPainter
                 else if (cell.Column > columns[^1])
                     right = Math.Min(right, cell.Column);
             }
+            var before = items.Count;
             if (left >= 0)
                 Cell(i, left, -1, null);
+            Met(before, row, left, beside: true);
+            before = items.Count;
             if (right < int.MaxValue)
                 Cell(i, right, -1, null);
+            Met(before, row, right, beside: true);
         }
         Spread();
+    }
+
+    /// <summary>Takes note of what has been drawn for a cell since: its text, or what of it flows in from beside the page.</summary>
+    protected virtual void Met(int from, int row, int column, bool beside)
+    {
     }
 
     /// <summary>
@@ -175,6 +186,7 @@ abstract partial class SheetPainter
                 var drawn = items.GetRange(count, items.Count - count);
                 items.RemoveRange(count, drawn.Count);
                 items.Add(new ClipItem(left * Pt, ys[i] * Pt, (right - left) * Pt, (ys[lastRow + 1] - ys[i]) * Pt, drawn));
+                Met(count, range.Row, range.Column, beside: false);
             }
         }
     }

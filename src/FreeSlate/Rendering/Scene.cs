@@ -63,6 +63,9 @@ public sealed class PageScene
 
     /// <summary>The places of the page links lead to besides the bookmarks among its items: cells of a printed sheet.</summary>
     public List<BookmarkItem> Places { get; } = [];
+
+    /// <summary>What knows the structure of the document the page is one of, whose parts its items name (see TagItem); null where nothing does.</summary>
+    internal ITagSource? Tagged { get; init; }
 }
 
 /// <summary>An entry of a document's outline: its level, from 1, and where it stands on its page, in points from the top left.</summary>
@@ -105,7 +108,11 @@ public abstract record LeadItem : SceneItem;
 /// An area that leads somewhere, in pixels of what it stands in: a line's part with a hyperlink as high as the line, a shape,
 /// a cell. A link with a # in front leads to a place of the document (the name of a BookmarkItem or a PlaceItem, "slide-3").
 /// </summary>
-public sealed record LinkAreaItem(TextLink Link, double X, double Y, double Width, double Height) : LeadItem;
+public sealed record LinkAreaItem(TextLink Link, double X, double Y, double Width, double Height) : LeadItem
+{
+    /// <summary>The text that leads there, which says what the area is for.</summary>
+    internal string? Says { get; init; }
+}
 
 /// <summary>A place links lead to that stands in something of its own, in pixels of it: a bookmark in the text of a shape.</summary>
 public sealed record PlaceItem(string Name, double X, double Y) : LeadItem;

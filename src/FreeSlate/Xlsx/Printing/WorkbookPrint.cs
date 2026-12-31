@@ -24,9 +24,10 @@ static class WorkbookPrint
 
     /// <param name="sheetName">The one sheet to print, hidden or not; all visible sheets when null.</param>
     /// <param name="ignorePrintAreas">Whether sheets print what they hold whatever print areas they set.</param>
-    public static List<PageScene> Scenes(Workbook book, string fileName, string folder, DateTime printed, string? sheetName, bool ignorePrintAreas)
+    /// <param name="tagged">Whether the pages say which cells and objects they draw, for the tags of a PDF (see PageScene.Tagged).</param>
+    public static List<PageScene> Scenes(Workbook book, string fileName, string folder, DateTime printed, string? sheetName, bool ignorePrintAreas, bool tagged = false)
     {
-        var job = new PrintJob(fileName, folder, printed, book.Culture);
+        var job = new PrintJob(fileName, folder, printed, book.Culture) { Tags = tagged ? new SheetTags(book) : null };
         var sheets = Printed(book, sheetName).Select(sheet => new SheetPrint(sheet, ignorePrintAreas)).ToList();
         var number = 1;
         foreach (var sheet in sheets)
@@ -53,6 +54,7 @@ static class WorkbookPrint
                 paper = papers.Count - 1;
             }
             var before = scenes.Count;
+            job.Tags?.Begin(sheet.Sheet);
             foreach (var page in sheet.Pages)
                 scenes.Add(PagePainter.Paint(page, job, scenes.Count + 1, "paper" + paper));
             // The outline of a workbook are its sheets, of more than one of them.

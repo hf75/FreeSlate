@@ -32,7 +32,9 @@ sealed partial class PagePainter
                 continue;
             if (corner.X < xs[0] || corner.X > xs[^1] || corner.Y < ys[0] || corner.Y > ys[^1])
                 corner = (double.NaN, double.NaN);
+            var from = items.Count;
             Note(device.Boxes!, box, At(left, right), top, At(left, right) + right - left, bottom, (flow.X(corner.X), corner.Y), items);
+            MetNote(from, box);
             Keep(SheetNotes.IsDrawn(box.Look) ? device.Boxes!.Pictures : null);
         }
     }
@@ -54,6 +56,7 @@ sealed partial class PagePainter
             if (drawn.Count == 0)
                 continue;
             items.Add(new ClipItem(flow.X(xs[0], xs[^1] - xs[0]) * Pt, ys[0] * Pt, (xs[^1] - xs[0]) * Pt, (ys[^1] - ys[0]) * Pt, drawn));
+            MetNote(items.Count - 1, anchor.Shape);
             any = true;
         }
         if (any)
@@ -95,9 +98,11 @@ sealed partial class PagePainter
         for (var k = 0; k < lines.Count; k++)
         {
             var baseline = print.Top + k * pitch + ascent;
+            var from = items.Count;
             if (lines[k].Label.Length > 0)
                 Written(lines[k].Label, column - NotePages.Blank(print), baseline, atEnd: true);
             Written(lines[k].Text, column, baseline, atEnd: false);
+            MetNote(from, (page, k));
         }
     }
 }

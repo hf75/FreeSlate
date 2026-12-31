@@ -129,7 +129,11 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         foreach (var control in slide.Slide.Root?.Element(Ns.P + "cSld")?.Element(Ns.P + "controls")?.Elements(Ns.P + "control") ?? [])
         {
             if (control.Element(Ns.P + "pic") is { } preview)
+            {
+                var told = Meet(preview, items, isSlide: true);
                 RenderShape(preview, slide.SlidePart, items, Placement.Root, isSlide: true);
+                Said(told, preview, slide.SlidePart, items, isSlide: true);
+            }
             // PowerPoint 2007 kept the control's picture and place in the slide's VML drawing only (catalog: legacy.vml).
             else if (LegacyDrawing.Find(slide.Presentation, slide.SlidePart, control.Str("spid")) is { Box: { } box } legacy)
                 RenderShape(LegacyDrawing.Element(legacy, "0", control.Str("name") ?? "", box), legacy.Part, items, Placement.Root, isSlide: true);
@@ -171,6 +175,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         {
             if (IsHidden(element))
                 continue;   // catalog: shape.accessibility, hidden="1" shapes are not drawn
+            var told = Meet(element, items, isSlide);
             switch (element.Name.LocalName)
             {
                 case "sp" or "cxnSp" or "pic":
@@ -189,6 +194,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
                     RenderContentPart(element, part, items, placement, isSlide);
                     break;
             }
+            Said(told, element, part, items, isSlide);
         }
     }
 
@@ -1007,8 +1013,13 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             foreach (var area in PictureAreas.Of(NonVisual(shape)).Reverse())
             {
                 if ((string?)area.Attribute("off") != "1" && Links.Resolve(area.Element(Ns.A + "hlinkClick"), part, slide.Presentation) is { } target)
-                    canvas.Add(new WrappedItem(Links.Open(target with { Tooltip = (string?)area.Attribute("title") ?? (string?)area.Attribute("descr") ?? target.Tooltip }),
-                        [new ShapePathItem(PictureAreas.Path(area, pw, ph), new NoFill(), null, " fill=\"transparent\"")], "</a>"));
+                {
+                    target = target with { Tooltip = (string?)area.Attribute("title") ?? (string?)area.Attribute("descr") ?? target.Tooltip };
+                    canvas.Add(new WrappedItem(Links.Open(target), [new ShapePathItem(PictureAreas.Path(area, pw, ph), new NoFill(), null, " fill=\"transparent\"")], "</a>"));
+                    // A link of its own beside the picture's.
+                    var (ax, ay, aw, ah) = PictureAreas.Box(area);
+                    textPlaces.AddRange([new TagItem(new TagKey(null, TagPart.Content, target)), new LinkAreaItem(target, ax * pw, ay * ph, aw * pw, ah * ph), TagItem.End]);
+                }
             }
         }
         var over = new StringBuilder();
@@ -1066,7 +1077,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         {
             switch (item)
             {
-                case PlacesItem or LeadItem:
+                case PlacesItem or LeadItem and not TagItem:
                     kept.Add(item);
                     break;
                 case TransformItem transformed when PlacesOf(transformed.Items) is { Count: > 0 } inner:

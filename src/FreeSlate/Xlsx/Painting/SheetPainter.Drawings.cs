@@ -71,11 +71,17 @@ abstract partial class SheetPainter
             if (drawn.Count == 0)
                 continue;
             items.Add(new ClipItem(At(pageLeft, pageRight) * Pt, pageTop * Pt, (pageRight - pageLeft) * Pt, (pageBottom - pageTop) * Pt, drawn));
+            Met(items.Count - 1, anchor, x, top, width, Math.Max(0, bottom - top));
             any = true;
         }
         // Only now all of them have been taken.
         if (any)
             Keep(drawings.Pictures);
+    }
+
+    /// <summary>Takes note of what has been drawn for an object since, and of its place.</summary>
+    protected virtual void Met(int from, SheetDrawings.Anchor anchor, double x, double y, double width, double height)
+    {
     }
 
     /// <summary>

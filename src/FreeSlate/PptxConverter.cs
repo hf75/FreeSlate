@@ -95,7 +95,12 @@ public static class PptxConverter
     /// <param name="shown">The time the slides are shown at, which date and time fields show; now when null.</param>
     /// <exception cref="PasswordException">The presentation needs a password, or the password is wrong.</exception>
     public static List<Rendering.PageScene> ToScenes(string pptxPath, FontLocator? fonts = null, string? password = null, bool embeddedFontsFirst = false,
-        CultureInfo? culture = null, bool hidden = false, Rendering.PixelGrid? pixels = null, DateTime? shown = null)
+        CultureInfo? culture = null, bool hidden = false, Rendering.PixelGrid? pixels = null, DateTime? shown = null) =>
+        ToScenes(pptxPath, fonts, password, embeddedFontsFirst, culture, hidden, pixels, tagged: false, shown);
+
+    /// <param name="tagged">Whether the scenes say which shapes and paragraphs they draw, for the tags of a PDF (see PageScene.Tagged).</param>
+    internal static List<Rendering.PageScene> ToScenes(string pptxPath, FontLocator? fonts, string? password, bool embeddedFontsFirst, CultureInfo? culture, bool hidden,
+        Rendering.PixelGrid? pixels, bool tagged, DateTime? shown = null)
     {
         using var context = new PresentationContext(OpcPackage.Open(pptxPath, password).Holding("presentation"), fonts, embeddedFontsFirst)
         {
@@ -106,14 +111,19 @@ public static class PptxConverter
         var deck = new DeckInfo(context);
         var paint = new SvgPaint();
         var scenes = new List<Rendering.PageScene>();
+        var tags = tagged ? new SlideTags() : null;
         for (var i = 0; i < context.SlideParts.Count; i++)
         {
             var part = context.SlideParts[i];
             if (!hidden && deck.IsHidden(part))
                 continue;
             var slide = new SlideContext(context, part, i + 1);
-            var (width, height, items) = new SlideRenderer(slide, paint).Scene();
-            var scene = new Rendering.PageScene { Number = i + 1, Paper = "", Width = width * 72 / 96, Height = height * 72 / 96, Glyphs = context.Glyphs, Fonts = context.FontLocator };
+            var (width, height, items) = new SlideRenderer(slide, paint) { Tagging = tagged }.Scene();
+            var scene = new Rendering.PageScene
+            {
+                Number = i + 1, Paper = "", Width = width * 72 / 96, Height = height * 72 / 96, Glyphs = context.Glyphs, Fonts = context.FontLocator, Tagged = tags,
+            };
+            tags?.Add(slide, scenes.Count);
             scene.Items.AddRange(items);
             scene.Outline.Add(SlideTitle.Entry(slide));
             scenes.Add(scene);

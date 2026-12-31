@@ -50,11 +50,11 @@ public static class XlsxConverter
         return Scenes(book, xlsxPath, sheet, ignorePrintAreas, printed);
     }
 
-    internal static List<PageScene> Scenes(Workbook book, string path, string? sheet, bool ignorePrintAreas, DateTime? printed)
+    internal static List<PageScene> Scenes(Workbook book, string path, string? sheet, bool ignorePrintAreas, DateTime? printed, bool tagged = false)
     {
         var full = Path.GetFullPath(path);
         return WorkbookPrint.Scenes(book, Path.GetFileName(full), (Path.GetDirectoryName(full) ?? "") + Path.DirectorySeparatorChar, printed ?? DateTime.Now,
-            sheet, ignorePrintAreas);
+            sheet, ignorePrintAreas, tagged);
     }
 
     /// <summary>The HTML document of a workbook's printed pages, one below the other at their size, a single page through #page-N.</summary>

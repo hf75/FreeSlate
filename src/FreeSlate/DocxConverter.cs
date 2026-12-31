@@ -105,14 +105,20 @@ public static class DocxConverter
     public static List<PageScene> ToScenes(string docxPath, FontLocator? fonts = null, string? password = null, CultureInfo? culture = null,
         bool markup = false, DateTime? printed = null)
     {
+        return ToScenes(docxPath, fonts, password, culture, markup, printed, tagged: false);
+    }
+
+    /// <param name="tagged">Whether the pages say which parts of the document they draw (see DocumentTags).</param>
+    internal static List<PageScene> ToScenes(string docxPath, FontLocator? fonts, string? password, CultureInfo? culture, bool markup, DateTime? printed, bool tagged)
+    {
         using var context = new DocumentContext(OpcPackage.Open(docxPath, password).Holding("Word document"), fonts) { Culture = culture ?? CultureInfo.CurrentCulture, Markup = markup, Printed = printed };
-        return [.. new Pages(context, culture, markup).Scenes()];
+        return [.. new Pages(context, culture, markup) { Tagged = tagged }.Scenes()];
     }
 
     /// <summary>The pages a document comes to, for writers that have to say by the page what Word says by the section.</summary>
     internal static List<PageBox> PagesOf(DocumentContext context) => LaidOut(context).Pages;
 
-    static (List<PageBox> Pages, Paginator Paginator, ParagraphLayout Layout, ModelReader Reader) LaidOut(DocumentContext context)
+    static (List<PageBox> Pages, Paginator Paginator, ParagraphLayout Layout, ModelReader Reader, DocumentTags Tags) LaidOut(DocumentContext context)
     {
         var reader = new ModelReader(context);
         var blocks = reader.Body();
@@ -123,7 +129,8 @@ public static class DocxConverter
         var endnotes = endnoteParts.Where(n => n.Key is not ("separator" or "continuationSeparator" or "continuationNotice")).OrderBy(n => reader.EndnoteNumber(n.Key))
             .Where(n => reader.EndnoteNumber(n.Key) > 0).Select(n => (reader.EndnoteSection(n.Key), n.Value)).ToList();
         var paginator = new Paginator(context, layout, reader) { EndnoteContinuation = endnoteParts.GetValueOrDefault("continuationSeparator") };
-        return (paginator.Paginate(blocks, reader.LastSection(), footnotes, endnotes, endnoteParts.GetValueOrDefault("separator")), paginator, layout, reader);
+        return (paginator.Paginate(blocks, reader.LastSection(), footnotes, endnotes, endnoteParts.GetValueOrDefault("separator")), paginator, layout, reader,
+            new DocumentTags(context, blocks, footnotes, endnoteParts));
     }
 
     /// <summary>A document laid out into pages and drawn page by page (see Scenes), with the paper sizes they print on.</summary>
@@ -135,14 +142,17 @@ public static class DocxConverter
         /// <summary>The drawings of the pages, set once they are laid out.</summary>
         public Drawings? Drawings { get; private set; }
 
+        /// <summary>Whether the pages say which parts of the document they draw.</summary>
+        public bool Tagged { get; init; }
+
         public IEnumerable<PageScene> Scenes()
         {
-            var (pages, paginator, layout, reader) = LaidOut(context);
+            var (pages, paginator, layout, reader, tags) = LaidOut(context);
             Drawings = new Drawings(context, culture ?? CultureInfo.CurrentCulture);
             // The markup view's comments; its pages have the pane where the document has balloons.
             var comments = markup ? reader.Comments() : [];
             var pane = markup && (comments.Count > 0 || pages.Any(p => p.Lines.Any(l => l.Line.BlockChange != null || l.Line.Pieces.Any(x => x.Style.Change != null))));
-            var renderer = new PageRenderer(context, Drawings, new TableLayout(context, layout)) { Comments = comments, MarkupPane = pane, Settings = paginator.Settings };
+            var renderer = new PageRenderer(context, Drawings, new TableLayout(context, layout)) { Comments = comments, MarkupPane = pane, Settings = paginator.Settings, Tagged = Tagged ? tags : null };
             // One named @page per paper size: printed, every page keeps its own size and nothing is added around it.
             foreach (var page in pages)
             {

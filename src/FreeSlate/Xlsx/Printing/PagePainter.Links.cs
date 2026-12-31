@@ -23,11 +23,11 @@ sealed partial class PagePainter
                 Cell(link.Range.Row, link.Range.Column, target, link.Tip);
                 continue;
             }
-            Areas(link.Range, null, target, link.Tip);
+            Areas(link.Range, null, target, link.Tip, null);
             foreach (var ((row, column), reach) in reaches!)
             {
                 if (link.Range.Contains(row, column) && Array.BinarySearch(rows, row) is >= 0 and var i)
-                    Add(reach.Left, ys[i], reach.Right, ys[i + 1], target, link.Tip);
+                    Add(reach.Left, ys[i], reach.Right, ys[i + 1], target, link.Tip, null);
             }
         }
         for (var i = 0; i < rows.Length; i++)
@@ -47,9 +47,10 @@ sealed partial class PagePainter
 
         // A cell, a merged one as wide and high as it is, with what its text takes of others.
         void Cell(int row, int column, string target, string? tip) =>
-            Areas(sheet.MergedAt(row, column) ?? new RangeRef(new CellRef(row, column)), reaches!.TryGetValue((row, column), out var reach) ? reach : null, target, tip);
+            Areas(sheet.MergedAt(row, column) ?? new RangeRef(new CellRef(row, column)), reaches!.TryGetValue((row, column), out var reach) ? reach : null, target, tip,
+                new SheetCell(sheet, row, column));
 
-        void Areas(RangeRef range, (double Left, double Right)? reach, string target, string? tip)
+        void Areas(RangeRef range, (double Left, double Right)? reach, string target, string? tip, SheetCell? cell)
         {
             foreach (var (top, bottom) in Runs(rows, range.Row, range.LastRow, ys))
             {
@@ -59,15 +60,19 @@ sealed partial class PagePainter
                     var right = left + to - from;
                     if (reach is { } text)
                         (left, right) = (Math.Min(left, text.Left), Math.Max(right, text.Right));
-                    Add(left, top, right, bottom, target, tip);
+                    Add(left, top, right, bottom, target, tip, cell);
                 }
             }
         }
 
-        void Add(double left, double top, double right, double bottom, string target, string? tip)
+        void Add(double left, double top, double right, double bottom, string target, string? tip, SheetCell? cell)
         {
-            if (right > left && bottom > top)
-                items.Add(new LinkAreaItem(new TextLink(target, null, string.IsNullOrEmpty(tip) ? null : tip), left * Css, top * Css, (right - left) * Css, (bottom - top) * Css));
+            if (right <= left || bottom <= top)
+                return;
+            items.Add(new LinkAreaItem(new TextLink(target, null, string.IsNullOrEmpty(tip) ? null : tip), left * Css, top * Css, (right - left) * Css, (bottom - top) * Css));
+            // What a cell says is the text of its link.
+            if (Tags != null && cell != null)
+                Tell(items.Count - 1, new TagKey(cell));
         }
     }
 

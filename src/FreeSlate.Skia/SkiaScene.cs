@@ -27,6 +27,9 @@ public sealed class SkiaStatistics
     /// <summary>Links and bookmarks a PDF was written without, because it is larger than 512 MiB.</summary>
     public int Links { get; set; }
 
+    /// <summary>PDF files written without tags, for the same reason or because their documents have too many parts.</summary>
+    public int Tags { get; set; }
+
     public void Add(SkiaStatistics other)
     {
         Markup += other.Markup;
@@ -34,6 +37,7 @@ public sealed class SkiaStatistics
         Pictures += other.Pictures;
         Paints += other.Paints;
         Links += other.Links;
+        Tags += other.Tags;
     }
 }
 
@@ -66,14 +70,15 @@ public static partial class SkiaScene
 
     /// <param name="fonts">Into a PDF, the fonts cut down to the glyphs its pages draw (see PdfFonts).</param>
     /// <param name="leads">Takes the areas of the page that lead somewhere, and places in it (see LeadItem).</param>
+    /// <param name="marks">Into a PDF, what says which part of the document each piece of the page belongs to.</param>
     static void Draw(PageScene scene, SKCanvas canvas, SkiaStatistics? statistics, List<(SKRect Area, string Target)>? links, bool vector, PdfFonts? fonts,
-        List<(SKMatrix ToPage, PlacesItem Line)>? places = null, double? pictureScale = null, global::FreeSlate.Pdf.PageLeads? leads = null)
+        List<(SKMatrix ToPage, PlacesItem Line)>? places = null, double? pictureScale = null, global::FreeSlate.Pdf.PageLeads? leads = null, TagMarks? marks = null)
     {
         using var paper = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Fill };
         canvas.DrawRect(0, 0, Px(scene.Width), Px(scene.Height), paper);
         var drawer = new Drawer(canvas, statistics ?? new SkiaStatistics(), glyphs: scene.Glyphs, exactDashes: scene.ExactDashes, links: links,
             pixels: vector ? null : SKMatrix.Identity, subsets: fonts, places: places, shown: pictureScale, located: scene.Fonts,
-            filtered: canvas is not SKNoDrawCanvas && (vector || canvas.Surface != null) ? SKMatrix.Identity : null, leads: leads);
+            filtered: canvas is not SKNoDrawCanvas && (vector || canvas.Surface != null) ? SKMatrix.Identity : null, leads: leads) { Marks = marks };
         try
         {
             drawer.Predefine(scene.Items);
@@ -119,8 +124,10 @@ public static partial class SkiaScene
     /// <param name="navigation">Optional open source of these imported pages. Rebuild local
     /// bookmarks and links for the selected pages, without copying actions or scripts.</param>
     /// <param name="bookmarks">Whether the outline of Office pages (see PageScene.Outline) is written as bookmarks.</param>
+    /// <param name="tagged">Whether the file says what its pages consist of, where that is known, as it is of Office pages: headings,
+    /// paragraphs, lists, tables, pictures with their descriptions and links in their reading order.</param>
     public static void Pdf(IEnumerable<PageScene> scenes, Stream output, SkiaStatistics? statistics = null, SKDocumentPdfMetadata? metadata = null,
-        string? pdfVersion = null, PdfDocument? navigation = null, bool bookmarks = true)
+        string? pdfVersion = null, PdfDocument? navigation = null, bool bookmarks = true, bool tagged = true)
     {
         var pages = scenes as IReadOnlyList<PageScene> ?? scenes.ToList();
         if (pages.Count == 0) throw new ArgumentException("Cannot export a PDF without pages.", nameof(scenes));
@@ -149,6 +156,21 @@ public static partial class SkiaScene
         }
         fonts.Subset();
         var count = leads.Sum(l => l.Links.Count) + (bookmarks ? pages.Sum(p => p.Outline.Count) : 0);
+        if (tagged && !imported && pages.Any(p => p.Tagged != null))
+        {
+            // The tags are made of the complete file. One too large for that, or of more parts than a file can say, is written again without them.
+            using var whole = new HeldStream(output, whole: true);
+            var (marks, met) = (pages.Select(_ => new TagMarks()).ToArray(), new SkiaStatistics());
+            PdfPages(pages, whole, options, imported, pdfVersion, navigation, met, fonts, marks: marks);
+            if (whole.Take() is { } complete
+                && global::FreeSlate.Pdf.PdfFile.WriteNavigation(complete, pages, leads, bookmarks, output, new(marks.Select(m => m.Keys).ToArray(), options.Title)))
+            {
+                statistics?.Add(met);
+                return;
+            }
+            if (statistics != null)
+                statistics.Tags++;
+        }
         if (count == 0)
         {
             PdfPages(pages, output, options, imported, pdfVersion, navigation, statistics, fonts);
@@ -175,9 +197,10 @@ public static partial class SkiaScene
 
     /// <summary>
     /// What is written, held back until it is complete so that something can be added to it. A file too large for that goes on to where it
-    /// is to be written, as it comes.
+    /// is to be written, as it comes, or nowhere where it is of no use as it is.
     /// </summary>
-    sealed class HeldStream(Stream output) : Stream
+    /// <param name="whole">Whether only the complete file is of use.</param>
+    sealed class HeldStream(Stream output, bool whole = false) : Stream
     {
         const int Most = 512 << 20;
 
@@ -199,16 +222,22 @@ public static partial class SkiaScene
         {
             if (held != null && held.Length + buffer.Length > Most)
             {
-                held.WriteTo(output);
+                if (!whole)
+                    held.WriteTo(output);
                 held = null;
             }
-            (held ?? output).Write(buffer);
+            if (held != null || !whole)
+                (held ?? output).Write(buffer);
             written += buffer.Length;
         }
 
         public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
 
-        public override void Flush() => (held ?? output).Flush();
+        public override void Flush()
+        {
+            if (held != null || !whole)
+                (held ?? output).Flush();
+        }
 
         public override bool CanWrite => true;
         public override bool CanRead => false;
@@ -226,7 +255,7 @@ public static partial class SkiaScene
     // text arrives as painted contours and needs no Office font prepass.
     static void PdfPages(IEnumerable<PageScene> pages, Stream output, SKDocumentPdfMetadata options,
         bool imported, string? pdfVersion, PdfDocument? navigation, SkiaStatistics? statistics = null,
-        PdfFonts? fonts = null, CancellationToken token = default, global::FreeSlate.Pdf.Dict? print = null)
+        PdfFonts? fonts = null, CancellationToken token = default, global::FreeSlate.Pdf.Dict? print = null, TagMarks[]? marks = null)
     {
         CheckEmpty(output, imported);
         if (imported)
@@ -246,6 +275,7 @@ public static partial class SkiaScene
         using var stream = new SKManagedWStream(buffer ?? output);
         using var document = SKDocument.CreatePdf(stream, options) ??
             throw new InvalidDataException("Unable to initialize the PDF writer.");
+        var at = 0;
         foreach (var scene in pages)
         {
             token.ThrowIfCancellationRequested();
@@ -268,7 +298,7 @@ public static partial class SkiaScene
             canvas.Scale((float)(1 / (PxPerPt * unit)));
             if (imported && PdfBlendEndpoints.Project(scene,pdfVersion))
                 PdfBlendEndpoints.Draw(scene,canvas,options.RasterDpi,statistics,token);
-            else Draw(scene, canvas, statistics, null, vector: true, fonts);
+            else Draw(scene, canvas, statistics, null, vector: true, fonts, marks: marks?[at++]);
             document.EndPage();
         }
         if (placements is { Count: 0 }) throw new ArgumentException("Cannot export a PDF without pages.", nameof(pages));
@@ -413,6 +443,9 @@ public static partial class SkiaScene
         List<(SKMatrix ToPage, PlacesItem Line)>? places = null, double? shown = null, SKMatrix? filtered = null, Fonts.FontLocator? located = null,
         global::FreeSlate.Pdf.PageLeads? leads = null)
     {
+        /// <summary>Says which part of the document what is drawn on the page itself belongs to, or null; recordings do not.</summary>
+        public TagMarks? Marks { get; init; }
+
         /// <summary>The typeface a font's glyphs are drawn in: into a PDF its subset (see PdfFonts), else its own.</summary>
         SKTypeface? TypefaceFor(FontData font, IEnumerable<uint> drawn, string? text) =>
             Typeface(font) is { } typeface && subsets != null ? subsets.Typeface(typeface, drawn, text) : Typeface(font);
@@ -631,10 +664,21 @@ public static partial class SkiaScene
 
         void Concat(SKMatrix matrix) => canvas.SetMatrix(canvas.TotalMatrix.PreConcat(matrix));
 
+        static (double X, double Y, double Width, double Height) OnPage(SKRect area) =>
+            (area.Left / PxPerPt, area.Top / PxPerPt, area.Width / PxPerPt, area.Height / PxPerPt);
+
         void Draw(SceneItem item)
         {
+            if (Marks != null && item is not (IHoldsItems or LeadItem))
+                Marks.Settle(canvas);
             switch (item)
             {
+                case TagItem tag:
+                    Marks?.Meet(tag);
+                    if (leads != null && page.TryInvert(out var tagToPage))
+                        leads.Meet(tag, tag.Area is var (tagX, tagY, tagWidth, tagHeight)
+                            ? OnPage(tagToPage.PreConcat(canvas.TotalMatrix).MapRect(SKRect.Create((float)tagX, (float)tagY, (float)tagWidth, (float)tagHeight))) : null);
+                    break;
                 case VectorCanvas vectors:
                     VectorDrawing.Draw(canvas, vectors, statistics, links, pixels.HasValue);
                     break;
@@ -772,7 +816,7 @@ public static partial class SkiaScene
                         if (onPage == null)
                             at.Intersect(areaToPage.MapRect(canvas.DeviceClipBounds));
                         if (at.Width >= 1 && at.Height >= 1)
-                            leads.Links.Add(new(area.Link, at.Left / PxPerPt, at.Top / PxPerPt, at.Width / PxPerPt, at.Height / PxPerPt));
+                            leads.Links.Add(new(area.Link, at.Left / PxPerPt, at.Top / PxPerPt, at.Width / PxPerPt, at.Height / PxPerPt) { Key = leads.Key, Says = area.Says });
                     }
                     break;
                 case PlaceItem place:
@@ -1745,7 +1789,7 @@ public static partial class SkiaScene
         /// </summary>
         void Plain(SKPicture picture, List<SceneItem> items)
         {
-            if (links != null || places != null)
+            if (links != null || places != null || Marks != null)
                 Draw(items);
             else
                 canvas.DrawPicture(picture);
@@ -1772,13 +1816,18 @@ public static partial class SkiaScene
                 canvas.DrawPicture(outlined ?? picture);
                 canvas.Restore();
             }
+            Marks?.Settle(canvas);
             Silhouette? Whole(double reach) => Silhouette.Of(picture, OnFiltered, canvas.LocalClipBounds, reach)?.Solid();
             var own = Own(model, model.SoftEdge is { } soft ? Whole(soft.Erode + 3 * soft.Sigma) : null);
             Through(Outer(model, own, model.Glow is { } glow && own == null ? Whole(glow.Dilate + 3 * glow.Sigma) : null));
             if (model.Source)
             {
                 if (own != null)
+                {
+                    Marks?.Enter(items, canvas);
                     Through(own);
+                    Marks?.Leave();
+                }
                 else
                     Plain(picture, items);
             }
@@ -1863,6 +1912,7 @@ public static partial class SkiaScene
         /// </summary>
         void Reflection(ReflectionModel reflection, SKPicture picture)
         {
+            Marks?.Settle(canvas);
             var transform = Matrix(reflection.Transform);
             var bounds = transform.MapRect(picture.CullRect);
             bounds.Inflate((float)(3 * reflection.Sigma + 1), (float)(3 * reflection.Sigma + 1));
@@ -2014,9 +2064,11 @@ public static partial class SkiaScene
             {
                 // A face's light: the group drawn on a layer its color matrix colors.
                 using var light = new SKPaint { ColorFilter = SKColorFilter.CreateColorMatrix([.. matrix.Select(v => (float)v)]) };
+                Marks?.Enter(group.Items, canvas);
                 canvas.SaveLayer(light);
                 Group(group with { ColorMatrix = null });
                 canvas.Restore();
+                Marks?.Leave();
                 return;
             }
             if (group.Transform != null || group.Effects != null)
@@ -2031,17 +2083,21 @@ public static partial class SkiaScene
             // A group of its own, which what blends within it blends with.
             if (group.Attributes.Contains("isolation:isolate", StringComparison.Ordinal))
             {
+                Marks?.Enter(group.Items, canvas);
                 canvas.SaveLayer();
                 Group(group with { Attributes = group.Attributes.Replace("isolation:isolate", "", StringComparison.Ordinal) });
                 canvas.Restore();
+                Marks?.Leave();
                 return;
             }
             if (Opacity.Match(group.Attributes) is { Success: true } match
                 && double.TryParse(match.Groups[1].Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var opacity))
             {
+                Marks?.Enter(group.Items, canvas);
                 canvas.SaveLayer(new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(opacity, 0, 1) * 255)) });
                 Draw(group.Items);
                 canvas.Restore();
+                Marks?.Leave();
                 return;
             }
             Draw(group.Items);

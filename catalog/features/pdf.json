@@ -1963,12 +1963,13 @@
     },
     {
       "id": "output.office",
-      "clause": "12.3, 12.5.6.5",
+      "clause": "12.3, 12.5.6.5, 14.7–14.8",
       "since": "1.4",
       "status": "implemented",
-      "scope": "PDF files made from Word, PowerPoint and Excel files have their links as link annotations and bookmarks for headings, slides or sheets. They are not tagged.",
+      "scope": "PDF files made from Word, PowerPoint and Excel files have their links as link annotations, bookmarks for headings, slides or sheets, and tags: headings, paragraphs, lists, tables with their heads, notes, links, equations, and pictures with their descriptions and areas, in reading order, in the languages of the text. What repeats on every page or only decorates is an artifact. A file in which nothing is missing says that it conforms to PDF/UA-1.",
       "evidence": [
-        "test_office_export.py"
+        "test_office_export.py",
+        "test_office_tags.py"
       ]
     },
     {

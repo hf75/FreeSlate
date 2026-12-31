@@ -287,7 +287,7 @@ using (var pdf = File.Create("report.pdf"))
     PdfExport.FromDocx("report.docx", pdf);
 using (var pdf = File.Create("deck.pdf"))
     PdfExport.FromPptx("deck.pptx", pdf);
-// For archiving: PDF/A-2b (XMP metadata, an sRGB output intent).
+// For archiving: PDF/A-2a (XMP metadata, an sRGB output intent, tags).
 using (var pdf = File.Create("report-archive.pdf"))
     PdfExport.FromDocx("report.docx", pdf, archive: true);
 // A slide or a page as a picture, here at twice its size.
@@ -297,7 +297,9 @@ File.WriteAllBytes("slide-1.png", SkiaScene.Png(PptxConverter.ToScenes("deck.ppt
 `FreeSlate.Skia` draws what the converters lay out (`DocxConverter.ToScenes`, `PptxConverter.ToScenes`: one scene of
 typed items per page or slide) on any Skia canvas (`SkiaScene.Draw`), as PNG (`SkiaScene.Png`) or as PDF
 (`SkiaScene.Pdf`). The links of a document lead on in the PDF, and its headings, slides or sheets become bookmarks. The PDF
-is not tagged, as SkiaSharp hands Skia no structure tree.
+is tagged as Office tags its own: headings, paragraphs, lists, tables with their heads, notes, links, equations and pictures
+with their descriptions, in reading order, for screen readers and for whatever takes texts out of PDF files. Where nothing
+is missing (a title, the language, a description for every picture) it says that it conforms to PDF/UA-1.
 
 ### Changing and saving Word documents
 
