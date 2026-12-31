@@ -82,7 +82,7 @@ static class Openable
 
     /// <summary>
     /// Whether Excel opens a file that leads to an address. The name of a server may hold no blanks, no percent signs and some other signs neither, for pages and for
-    /// files; what stands behind the server's name is not looked at, nor are addresses of other kinds (measured with 320 addresses).
+    /// files; what stands behind the server's name is not looked at, nor are addresses of other kinds (measured with 220 addresses).
     /// </summary>
     public static bool IsAddress(string address) => Server(address, out _, out _) is false;
 

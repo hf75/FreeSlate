@@ -107,6 +107,11 @@ public sealed partial class OdfPlaceSteps : SmallSteps
         DirectionsOnSlides();
         DirectionsOfHolders();
         HeldByPages();
+        Rubies();
+        RoomBetweenScripts();
+        FieldsAmongDirections();
+        DirectionsOfTables();
+        PlacesByALetter();
         LinesOfPictures();
         EditedShapes();
         EditedMargins();

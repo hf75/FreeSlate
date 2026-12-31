@@ -999,6 +999,8 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 if ((piece.Style.Highlight ?? piece.Style.Shading) is { } back && Math.Min(x + piece.Width, contentEnd) - x is var shown && shown > 0)
                     items.Add(new RectItem(x, baseline - placed.Line.Above - placed.Line.RaisedAbove, shown,
                         placed.Line.Above + placed.Line.Below + placed.Line.RaisedAbove + placed.Line.LoweredBelow, back));
+                if (piece.Over != null)
+                    RubyOver(piece, placed.Line, x, baseline - piece.Shift, items);
                 if (piece.IsTab)
                 {
                     if (piece.Leader != null)
@@ -2087,6 +2089,40 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             }
         }
         return BrowserText(new Piece { Text = text, Style = style, X = x, Advances = advances }, x, baseline);
+    }
+
+    /// <summary>The ruby over the letters that begin with a piece of an OpenDocument text's line (see <see cref="Piece.Over"/>).</summary>
+    void RubyOver(Piece piece, Line line, double x, double baseline, List<SceneItem> items)
+    {
+        var ruby = piece.Over!;
+        var last = line.Pieces.Last(p => p.Start >= piece.Start && p.Start < ruby.End);
+        var width = last.X + last.Width - piece.X;
+        if (ruby.Beside is { } room)
+        {
+            // Its letters run down behind the others, Asian ones upright.
+            var (side, top) = (x + width - room, baseline - piece.OverRaise);
+            foreach (var (text, style) in ruby.Texts)
+            {
+                foreach (var part in FreeSlate.Text.Scripts.Upright(char.ConvertToUtf32(text, 0)) ? text.EnumerateRunes().Select(r => r.ToString()) : [text])
+                {
+                    if (part.Length < text.Length || FreeSlate.Text.Scripts.Upright(char.ConvertToUtf32(part, 0)))
+                        AddItem(items, TextAt(part, style, side - style.Metrics.Below, top + style.Metrics.Above));
+                    else if (TextAt(part, style, side, top) is { } turned)
+                        items.Add(new RotatedItem(90, side, top, [turned]));
+                    top += ParagraphLayout.Measure(part, style).Sum();
+                }
+            }
+            return;
+        }
+        // The spaces that end a line are no part of what it stands over there.
+        for (var k = last.Text.Length - 1; k >= 0 && last.Text[k] == ' ' && last.Start + last.Text.Length < ruby.End; k--)
+            width -= last.Advances[k];
+        var (at, gap) = Layout.RubyOver.Spread(ruby.Align, ruby.Texts.Sum(t => t.Text.EnumerateRunes().Count()), width - ruby.Width);
+        foreach (var (text, style) in ruby.Texts)
+        {
+            AddItem(items, TextAt(text, style, x + at, baseline - piece.OverRaise, gap));
+            at += ParagraphLayout.Measure(text, style).Sum() + gap * text.EnumerateRunes().Count();
+        }
     }
 
     /// <summary>

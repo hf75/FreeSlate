@@ -132,11 +132,12 @@ sealed partial class OdfWords
             }
 
             var result = OdfMarks.Hand(table, new XElement(W + "tbl"));
-            // Where nothing is said of it a table runs as the place it stands in does, and its columns as its cells; Word goes by the page.
+            // Where nothing at all is said of it a table runs as the text's common paragraphs do; where they say nothing either, or it is to go by
+            // what holds it, as the place it stands in, and its columns as its cells (measured with 288 tables). Word goes by the page.
             var backwards = look[Style("writing-mode")] is "rl-tb" or "rl" || (look[Style("writing-mode")] == "page" || look[Style("writing-mode")] == null && words.byOffice) && words.backwards;
             if (named)
             {
-                var way = Runs(look) ?? place.Backwards ?? words.backwards;
+                var way = Runs(look) ?? (look[Style("writing-mode")] == null ? Runs(styles.Look("paragraph", "Standard", "paragraph")) : null) ?? place.Backwards ?? words.backwards;
                 var head = rows[0].Row.Elements().FirstOrDefault(c => c.Name.Namespace == OdfNs.Table);
                 backwards = (head != null && StyleOf(head, rows[0].Row, place) is { } celled ? Runs(styles.Look(celled, "table-cell")) : null) ?? way;
                 if (way != (place.Backwards ?? words.backwards))

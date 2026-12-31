@@ -608,9 +608,22 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
     /// How the letters of a paragraph stand: what runs from the right (UAX #9) is written in the font of complex scripts, digits too, but for the letters of
     /// Asia, and so are the blanks and signs that stand behind such letters or before the first of them (measured with LibreOffice).
     /// </summary>
-    internal static char[] Ways(string text, bool backwards)
+    /// <param name="shown">
+    /// What fields show, where it begins and ends: it stands for one sign and is a text of its own, from right to left where the paragraph or its place is.
+    /// </param>
+    internal static char[] Ways(string text, bool backwards, IReadOnlyCollection<KeyValuePair<int, int>>? shown = null)
     {
-        var levels = Bidi.Levels(text, backwards, brackets: true);
+        if (shown is { Count: > 0 })
+        {
+            var signs = text.ToCharArray();
+            foreach (var (from, to) in shown)
+                signs.AsSpan(from..to).Fill('\uFFFC');
+            var around = Ways(new string(signs), backwards);
+            foreach (var (from, to) in shown)
+                Ways(text[from..to], backwards || around[from] == Backward).CopyTo(around, from);
+            return around;
+        }
+        var levels = Bidi.LevelsOfLines(text, backwards, []);
         var ways = new char[text.Length];
         for (var i = 0; i < text.Length;)
         {

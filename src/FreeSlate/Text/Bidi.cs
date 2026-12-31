@@ -221,6 +221,40 @@ public static class Bidi
     }
 
     /// <summary>
+    /// The levels of a paragraph as LibreOffice takes it (measured): what stands behind a line break begins anew, a label is a text of its own, and
+    /// what a field shows stands for one sign without a direction, while the text within it runs by itself.
+    /// </summary>
+    /// <param name="shown">What fields show: where it begins and ends.</param>
+    /// <param name="label">How many of the first letters are a label.</param>
+    internal static byte[] LevelsOfLines(string text, bool rightToLeft, IReadOnlyCollection<KeyValuePair<int, int>> shown, int label = 0)
+    {
+        var plain = text;
+        if (shown.Count > 0)
+        {
+            var signs = text.ToCharArray();
+            foreach (var (from, to) in shown)
+                signs.AsSpan(from..Math.Min(to, text.Length)).Fill('\uFFFC');
+            plain = new string(signs);
+        }
+        var levels = new byte[text.Length];
+        for (int from = 0, to; from < text.Length; from = to)
+        {
+            to = from < label ? Math.Min(label, text.Length) : plain.AsSpan(from).IndexOfAny('\n', '\f', '\v') is >= 0 and var ends ? from + ends + 1 : text.Length;
+            Levels(plain[from..to], rightToLeft, brackets: true).CopyTo(levels, from);
+        }
+        foreach (var (from, to) in shown)
+        {
+            if (to > text.Length || to <= from)
+                continue;
+            var around = levels[from];
+            var within = Levels(text[from..to], around % 2 == 1, brackets: true);
+            for (var i = from; i < to; i++)
+                levels[i] = (byte)(within[i - from] + around - around % 2);
+        }
+        return levels;
+    }
+
+    /// <summary>
     /// Rule N0: the two brackets of a pair take the paragraph's direction where something between them has it, else the other one where all
     /// between them and what stands before them has that.
     /// </summary>

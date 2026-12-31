@@ -305,7 +305,10 @@ sealed partial class OdfWords
             /// <summary>In this engine's own files: whether the letters before the place now stand in a run from right to left; null where there are none yet.</summary>
             bool? turned;
 
-            /// <summary>The script of the letters before the place now; null where there are none yet.</summary>
+            /// <summary>
+            /// The script of the letters before the place now, by which blanks and signs go; null where there are none yet. Tabs and breaks end it
+            /// (measured with LibreOffice).
+            /// </summary>
             string? last;
             bool linked;
 
@@ -529,12 +532,12 @@ sealed partial class OdfWords
                         break;
                     case "tab":
                         Put(new XElement(W + "tab"), tone);
-                        space = false;
+                        (space, last) = (false, last == null ? null : "");
                         break;
                     case "line-break":
                         var clear = (string?)element.Attribute(OdfNs.Loext + "clear");
                         Put(new XElement(W + "br", clear is "left" or "right" or "all" ? [new XAttribute(W + "type", "textWrapping"), new XAttribute(W + "clear", clear)] : []), tone);
-                        space = false;
+                        (space, last) = (false, last == null ? null : "");
                         break;
                     case "a":
                         Link(element, tone);
@@ -571,7 +574,11 @@ sealed partial class OdfWords
                     case "soft-page-break" or "hidden-paragraph" or "script":
                         break;
                     default:
+                        // What it shows does not say how blanks and signs behind it look.
+                        var before = last;
                         Field(element, tone);
+                        if (!words.byOffice && !words.document.Ours)
+                            last = before;
                         break;
                 }
             }
@@ -658,7 +665,7 @@ sealed partial class OdfWords
             IEnumerable<(string Text, string Script, bool Rtl)> Scripts(string value, OdfLook look)
             {
                 var foreign = !words.byOffice && !words.document.Ours;
-                if (!value.AsSpan().ContainsAnyExceptInRange('\0', '\u058F'))
+                if (!value.AsSpan().ContainsAnyExceptInRange('\0', '\u058F') && !(foreign && last == "-asian"))
                 {
                     // Blanks of their own have the letters before them.
                     yield return (value, foreign && string.IsNullOrWhiteSpace(value) ? last ?? "" : "", false);
@@ -854,8 +861,11 @@ sealed partial class OdfWords
                 var look = words.styles.Look("ruby", (string?)element.Attribute(Text("style-name")), "ruby", place.Master);
                 List<XElement> Written(XElement holder, Tone tone)
                 {
-                    var line = new Line(story, place, named, ground) { linked = true, Backwards = Backwards };
+                    // What it stands over are letters of the paragraph like the others.
+                    var line = new Line(story, place, named, ground) { linked = true, Backwards = Backwards, last = holder == below ? last : null };
                     line.Inline(holder, tone);
+                    if (holder == below)
+                        last = line.last;
                     return line.Finish();
                 }
                 var text = Written(above, letters);
@@ -868,8 +878,11 @@ sealed partial class OdfWords
                     properties.Add(Said("sz", Whole(small * 2)));
                     Order(properties, LetterOrder);
                 }
+
+                // Beside the letters it runs down as Word's does; what stands below them only our own layout knows.
+                var beside = look[OdfNs.Loext + "ruby-position"] == "inter-character";
                 Put(new XElement(W + "ruby",
-                    new XElement(W + "rubyPr", Said("rubyAlign", look[Style("ruby-align")] switch { "left" => "left", "right" => "right", "distribute-letter" => "distributeLetter", "distribute-space" => "distributeSpace", _ => "center" }),
+                    new XElement(W + "rubyPr", look[Style("ruby-position")] == "below" && !beside ? new XAttribute(Wml.Own + "below", "1") : null, Said("rubyAlign", beside ? "rightVertical" : look[Style("ruby-align")] switch { "left" => "left", "right" => "right", "distribute-letter" => "distributeLetter", "distribute-space" => "distributeSpace", _ => "center" }),
                         Said("hps", Whole(small * 2)), Said("hpsRaise", words.document.Ours && OdfUnits.Whole((string?)element.Attribute(W + "hpsRaise")) is > 0 and var raised ? Whole(raised) : Whole(Math.Max(2, size * 2 * 0.9))), Said("hpsBaseText", Whole(size * 2)), Said("lid", tone.Look[Style("language-asian")] is { Length: > 0 } language and not "none" ? language + "-" + tone.Look[Style("country-asian")] : "ja-JP")),
                     new XElement(W + "rt", text), new XElement(W + "rubyBase", Written(below, tone))), tone);
                 space = false;

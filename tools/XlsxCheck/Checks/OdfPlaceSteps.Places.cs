@@ -41,6 +41,8 @@ public sealed partial class OdfPlaceSteps
         stops past the indent on the right, TabOverflow=false | aa 56.8 67.9, bb 56.8 95.5, cc 56.8 109.3, dd 186.6 109.3, ee 56.8 123.1
         stops past the indent on the right, TabOverMargin=true | aa 56.8 67.9, bb 283.5 67.9, cc 56.8 81.7, dd 271.5 81.7, ee 56.8 95.5
         stops past the indent on the right, TabOverSpacing=true | aa 56.8 67.9, bb 283.5 67.9, cc 56.8 81.7, dd 271.5 81.7, ee 56.8 95.5
+        stops past the edge of a section with a margin end there | aa 56.8 67.9, bb 385.0 67.9, cc 56.8 81.7, dd 385.0 81.7, ee 56.8 95.5, ff 474.2 95.5
+        stops past the edge of a section with columns end there | aa 56.8 67.9, bb 271.6 67.9, cc 311.9 67.9, dd 526.7 67.9, ee 56.8 81.7, ff 474.2 81.7
         numbers at a stop with a character of its own | aa 56.8 67.9, 12.5 186.6 67.9, 7,25 177.6 81.7, 12x5 186.6 95.5
         words are broken: as usual | aa 56.8 67.9, bb 164.0 123.1, zz 120.4 192.1
         words are broken: words of fourteen letters | aa 56.8 67.9, bb 188.0 136.9, zz 188.0 219.7
@@ -61,6 +63,14 @@ public sealed partial class OdfPlaceSteps
         paragraphs without a style in headers, footers, notes and cells | head 85.2 65.1, foot 56.8 782.6, aa 56.8 83.9, bb 56.8 97.7, note 119.5 764.1
         and in frames | aa 56.8 67.9, bb 226.9 100.0, cc 198.6 114.7
         labels of lists | 1. 70.9 67.9, aa 99.3 67.9, bb 99.3 81.7, cc 88.0 95.5, dd 88.0 109.3
+        lines with a picture as the sign of a list, nothing said | aa 56.8 67.9, bb 99.3 81.7, cc 99.3 102.6, dd 56.8 123.4
+        lines with a picture as the sign of a list, top of the line | aa 56.8 67.9, bb 99.3 81.7, cc 99.3 102.6, dd 56.8 123.4
+        lines with a picture as the sign of a list, middle of the line | aa 56.8 67.9, bb 99.3 81.7, cc 99.3 102.6, dd 56.8 123.4
+        lines with a picture as the sign of a list, middle of the char | aa 56.8 67.9, bb 99.3 85.2, cc 99.3 106.1, dd 56.8 123.4
+        lines with a picture as the sign of a list, bottom of the char | aa 56.8 67.9, bb 99.3 88.8, cc 99.3 109.6, dd 56.8 123.4
+        lines with a picture as the sign of a list, top of the baseline | aa 56.8 67.9, bb 99.3 81.7, cc 99.3 113.8, dd 56.8 145.8
+        lines with a picture as the sign of a list, middle of the baseline | aa 56.8 67.9, bb 99.3 81.7, cc 99.3 103.4, dd 56.8 125.0
+        lines with a picture as the sign of a list, bottom of the baseline | aa 56.8 67.9, bb 99.3 90.9, cc 99.3 113.8, dd 56.8 127.6
         a list without a style has a sign | aa 92.8 67.9, bb 92.8 81.7, cc 110.8 95.5
         labels as large as a single span's letters | 1. 70.9 79.1, aa 99.3 79.1, 2. 70.9 95.5, bb 99.3 95.5
         a list in a frame has numbers of its own | 1. 70.9 67.9, 2. 70.9 109.3, aa 99.3 67.9, bb 326.0 81.7, cc 326.0 95.5, dd 99.3 95.5, ee 99.3 109.3
@@ -521,6 +531,10 @@ public sealed partial class OdfPlaceSteps
         a block of text as wide as its widest line, right | aa 204.0 82.0, bb 204.0 95.8
         a shape that does not say so does not break its lines | aa 85.0 82.0, bb 340.4 82.0
         one that does breaks them, but a rectangle of the old kind never | aa 85.0 82.0, bb 205.9 95.8, cc 85.1 238.0, dd 340.5 238.0
+        turned lines of shapes stand as a block along their direction, on the side the shape says | aa 116.3 141.8, aax 102.5 141.8, bb 201.4 156.6, bbx 187.6 156.6, cc 237.9 195.8, ccx 251.8 195.8, dd 323.0 226.8, ddx 336.8 226.8, ee 413.2 141.8, eex 399.4 141.8
+        a shape itself turns lines with their letters only, its paragraphs those that keep them upright, and nothing turns those of a rectangle | aa 56.7 153.0, aax 56.7 166.8, bb 141.7 153.0, bbx 141.7 166.8, cc 286.4 141.8, ccx 272.6 141.8, dd 311.8 153.0, ddx 311.8 166.8, gg 396.9 153.0, ggx 396.9 166.8
+        turned lines run on too where the shape does not say they break | aa 116.3 141.8, aax 102.5 141.8, bb 152.9 226.8, bbx 166.7 226.8, cc 286.4 141.8, ccx 272.6 141.8
+        those of a frame of the text that run up begin as far down as they are long | aa 116.3 141.9, aax 102.6 141.9, bb 152.9 315.0, bbx 166.8 315.0
         a shape whose style stands on Frame holds a text of the document | aa 113.5 94.3, bb 113.5 135.4
         slides: tab stops from the paragraph's margin, and none at a hanging indent | aa 56.7 73.0, bb 130.4 73.0, cc 155.9 73.0, dd 56.7 93.2
         slides: letters are kerned not | end 56.7 93.2
@@ -528,7 +542,14 @@ public sealed partial class OdfPlaceSteps
         slides: raised letters without a size, and as large as said | aa 56.7 73.0, one 81.7 66.9, bb 104.1 73.0, two 129.1 77.5, cc 153.7 73.0
         slides: text shrinks to its shape in LibreOffice's steps | aa 56.7 64.5, bb 56.7 162.6, cc 56.7 179.2
         slides: signs of lists are not as large as their text | aa 85.0 73.0
+        slides: lines of a shape break unless it says they do not, also those that are turned | aa 56.7 73.0, bb 106.6 93.2, cc 253.0 56.7, dd 232.8 106.7, ee 396.9 73.0, ff 521.8 73.0
+        slides: lines that run down by the paragraphs stand at the height the shape says, and a word at a box turns none | aa 80.7 56.7, aax 60.5 56.7, bb 223.5 78.8, bbx 203.4 78.8, cc 366.4 102.9, ccx 346.2 102.9, dd 396.9 73.0, ddx 396.9 93.2
         drawings: a rectangle does not break its lines, a shape only where it says so | aa 56.7 73.0, bb 471.5 73.0, cc 56.7 243.1, dd 469.5 243.1, ee 56.7 413.2, ff 251.6 433.3
+        slides: shrinking texts with empty paragraphs and lines | aa 28.3 37.6, ab 28.3 115.8, ba 170.1 61.9, bb 170.1 118.3, ca 311.8 41.8, cb 311.8 118.5, da 453.5 32.7, db 453.5 109.2, ea 595.3 32.6, eb 595.3 118.2, fa 28.3 179.4, fb 28.3 254.3, ga 170.1 184.8, gb 170.1 255.7, ha 311.8 199.6, hb 311.8 251.6, ia 453.5 197.2, ib 453.5 261.4
+        slides: list paragraphs without places of their own | bax 175.5 41.1, aay 40.0 72.5, bay 175.5 72.5, abx 326.0 41.1, bbx 461.5 41.1, aby 326.0 72.5, bby 461.5 72.5, bcx 681.1 41.1, acy 546.3 72.5, bcy 681.1 72.5, adx 70.9 239.5, bdx 206.4 239.5, ady 70.9 271.0, bdy 206.4 271.0, aex 283.5 239.5, bex 419.0 239.5, aey 283.5 271.0, bey 419.0 271.0, afx 581.1 239.5, bfx 712.7 239.5, afy 581.1 271.0, bfy 712.7 271.0
+        slides: list paragraphs that hang | bax 189.7 41.1, aay 54.2 72.5, bay 189.7 72.5, abx 340.2 41.1, bbx 475.7 41.1, aby 340.2 72.5, bby 475.7 72.5, bcx 695.2 41.1, acy 560.5 72.5, bcy 695.2 72.5, adx 85.0 239.5, bdx 220.5 239.5, ady 85.0 271.0, bdy 220.5 271.0, aex 297.6 239.5, bex 433.1 239.5, aey 297.6 271.0, bey 433.1 271.0, afx 595.3 239.5, bfx 726.9 239.5, afy 595.3 271.0, bfy 726.9 271.0
+        slides: list paragraphs with an indent | bax 198.2 41.1, aay 62.7 72.5, bay 198.2 72.5, abx 348.7 41.1, bbx 484.2 41.1, aby 348.7 72.5, bby 484.2 72.5, bcx 703.7 41.1, acy 569.0 72.5, bcy 703.7 72.5, adx 93.5 239.5, bdx 229.0 239.5, ady 93.5 271.0, bdy 229.0 271.0, aex 306.1 239.5, bex 441.6 239.5, aey 306.1 271.0, bey 441.6 271.0, afx 603.8 239.5, bfx 735.4 239.5, afy 603.8 271.0, bfy 735.4 271.0
+        slides: list paragraphs that hang over the edge | bax 175.5 41.1, aay 40.0 72.5, bay 175.5 72.5, abx 311.8 41.1, bbx 447.3 41.1, aby 311.8 72.5, bby 447.3 72.5, bcx 681.1 41.1, acy 546.3 72.5, bcy 681.1 72.5, adx 56.7 239.5, bdx 192.2 239.5, ady 56.7 271.0, bdy 192.2 271.0, aex 283.5 239.5, bex 419.0 239.5, aey 283.5 271.0, bey 419.0 271.0, afx 566.9 239.5, bfx 698.5 239.5, afy 566.9 271.0, bfy 698.5 271.0
         presentation: letters of many sizes, at the right edge | x0 330.9 34.7, x1 323.4 45.2, x2 339.8 56.8, x3 319.5 69.9, x4 345.2 86.8, x5 310.2 108.3, x6 384.6 141.5, x7 290.4 184.5
         presentation: letters are kerned where the file has no common style for shapes | end 217.8 48.2
         presentation: and not where it has one, whatever the shape names | end 230.3 44.7
@@ -799,6 +820,77 @@ public sealed partial class OdfPlaceSteps
         drawn frames of a page from right to left that says places count from the left | ab0 481.9 103.5, ab1 382.7 160.2, ab2 0.0 216.9, ab3 70.8 273.6, ab4 411.0 330.3, ab5 255.1 387.0, ab6 28.4 443.7, ab7 70.8 500.4, zz 485.4 67.9
         drawn frames at the edges of their page | ab0 552.7 110.6, ab1 -0.1 195.7, ab2 226.7 14.2, ab3 340.1 836.3, zz 56.8 67.9
         shapes as narrow as their words keep their side | ab0 56.7 67.9, cd0 251.6 67.9, ab1 521.0 110.0, cd1 56.8 110.1, ab2 288.9 152.2, cd2 56.8 152.2, ab3 203.8 194.3, cd3 251.6 194.4
+        rubies over their letters, a wide one | v0 56.8 68.0, x0 56.8 88.7, y0 106.1 88.7, v1 56.8 102.5, x1 56.8 123.2, y1 106.1 123.2, v2 56.8 137.0, x2 56.8 157.7, y2 106.1 157.7, v3 56.8 171.5, x3 56.8 192.2, y3 106.1 192.2, v4 56.8 206.0, x4 56.8 226.7, y4 106.1 226.7, zz 56.8 240.4
+        a ruby over its letters at the left, a wide one | vv 56.8 68.0, xx 56.8 88.7, ab 72.1 88.7, alongerone 72.1 76.2, zz 105.4 88.7
+        a ruby over its letters at the center, a wide one | vv 56.8 68.0, xx 56.8 88.7, ab 80.4 88.7, alongerone 72.1 76.2, zz 105.4 88.7
+        a ruby over its letters at the right, a wide one | vv 56.8 68.0, xx 56.8 88.7, ab 88.8 88.7, alongerone 72.1 76.2, zz 105.4 88.7
+        rubies over their letters, a narrow one | v0 56.8 68.0, x0 56.8 88.7, y0 160.2 88.7, v1 56.8 102.5, x1 56.8 123.2, y1 160.2 123.2, v2 56.8 137.0, x2 56.8 157.7, y2 160.2 157.7, v3 56.8 171.5, x3 56.8 192.2, y3 160.2 192.2, v4 56.8 206.0, x4 56.8 226.7, y4 160.2 226.7, zz 56.8 240.4
+        a ruby over its letters at the left, a narrow one | vv 56.8 68.0, xx 56.8 88.7, aaaa 72.1 88.7, over 72.1 76.2, zz 159.4 88.7
+        a ruby over its letters at the center, a narrow one | vv 56.8 68.0, xx 56.8 88.7, aaaa 72.1 88.7, over 108.3 76.2, zz 159.4 88.7
+        a ruby over its letters at the right, a narrow one | vv 56.8 68.0, xx 56.8 88.7, aaaa 72.1 88.7, over 144.5 76.2, zz 159.4 88.7
+        rubies over their letters, letters of Asia | v0 56.8 68.0, x0 56.8 86.8, y0 114.8 86.8, v1 56.8 100.6, x1 56.8 119.5, y1 114.8 119.5, v2 56.8 133.3, x2 56.8 152.1, y2 114.8 152.1, v3 56.8 165.9, x3 56.8 184.8, y3 114.8 184.8, v4 56.8 198.6, x4 56.8 217.4, y4 114.8 217.4, zz 56.8 231.2
+        a ruby over its letters at the left, letters of Asia | vv 56.8 68.0, xx 56.8 86.8, 漢字名 72.1 86.8, かん 72.1 75.7, zz 114.1 86.8
+        a ruby over its letters at the center, letters of Asia | vv 56.8 68.0, xx 56.8 86.8, 漢字名 72.1 86.8, かん 84.1 75.7, zz 114.1 86.8
+        a ruby over its letters at the right, letters of Asia | vv 56.8 68.0, xx 56.8 86.8, 漢字名 72.1 86.8, かん 96.1 75.7, zz 114.1 86.8
+        rubies under their letters, a wide one | v0 56.8 68.0, x0 56.8 81.8, y0 106.1 81.8, v1 56.8 102.5, x1 56.8 116.3, y1 106.1 116.3, v2 56.8 137.0, x2 56.8 150.8, y2 106.1 150.8, v3 56.8 171.5, x3 56.8 185.3, y3 106.1 185.3, v4 56.8 206.0, x4 56.8 219.8, y4 106.1 219.8, zz 56.8 240.4
+        a ruby under its letters at the left, a wide one | vv 56.8 68.0, xx 56.8 81.8, ab 72.1 81.8, alongerone 72.1 90.0, zz 105.4 81.8
+        a ruby under its letters at the center, a wide one | vv 56.8 68.0, xx 56.8 81.8, ab 80.4 81.8, alongerone 72.1 90.0, zz 105.4 81.8
+        a ruby under its letters at the right, a wide one | vv 56.8 68.0, xx 56.8 81.8, ab 88.8 81.8, alongerone 72.1 90.0, zz 105.4 81.8
+        rubies under their letters, a narrow one | v0 56.8 68.0, x0 56.8 81.8, y0 160.2 81.8, v1 56.8 102.5, x1 56.8 116.3, y1 160.2 116.3, v2 56.8 137.0, x2 56.8 150.8, y2 160.2 150.8, v3 56.8 171.5, x3 56.8 185.3, y3 160.2 185.3, v4 56.8 206.0, x4 56.8 219.8, y4 160.2 219.8, zz 56.8 240.4
+        a ruby under its letters at the left, a narrow one | vv 56.8 68.0, xx 56.8 81.8, aaaa 72.1 81.8, over 72.1 90.0, zz 159.4 81.8
+        a ruby under its letters at the center, a narrow one | vv 56.8 68.0, xx 56.8 81.8, aaaa 72.1 81.8, over 108.3 90.0, zz 159.4 81.8
+        a ruby under its letters at the right, a narrow one | vv 56.8 68.0, xx 56.8 81.8, aaaa 72.1 81.8, over 144.5 90.0, zz 159.4 81.8
+        rubies under their letters, letters of Asia | v0 56.8 68.0, x0 56.8 81.8, y0 114.8 81.8, v1 56.8 100.7, x1 56.8 114.5, y1 114.8 114.5, v2 56.8 133.5, x2 56.8 147.3, y2 114.8 147.3, v3 56.8 166.2, x3 56.8 180.0, y3 114.8 180.0, v4 56.8 199.0, x4 56.8 212.8, y4 114.8 212.8, zz 56.8 231.7
+        a ruby under its letters at the left, letters of Asia | vv 56.8 68.0, xx 56.8 81.8, 漢字名 72.1 81.8, かん 72.1 88.6, zz 114.1 81.8
+        a ruby under its letters at the center, letters of Asia | vv 56.8 68.0, xx 56.8 81.8, 漢字名 72.1 81.8, かん 84.1 88.6, zz 114.1 81.8
+        a ruby under its letters at the right, letters of Asia | vv 56.8 68.0, xx 56.8 81.8, 漢字名 72.1 81.8, かん 96.1 88.6, zz 114.1 81.8
+        rubies somewhere their letters, a wide one | v0 56.8 68.0, x0 56.8 88.7, y0 106.1 88.7, v1 56.8 102.5, x1 56.8 123.2, y1 106.1 123.2, v2 56.8 137.0, x2 56.8 157.7, y2 106.1 157.7, v3 56.8 171.5, x3 56.8 192.2, y3 106.1 192.2, v4 56.8 206.0, x4 56.8 226.7, y4 106.1 226.7, zz 56.8 240.4
+        a ruby somewhere its letters at the left, a wide one | vv 56.8 68.0, xx 56.8 88.7, ab 72.1 88.7, alongerone 72.1 76.2, zz 105.4 88.7
+        a ruby somewhere its letters at the center, a wide one | vv 56.8 68.0, xx 56.8 88.7, ab 80.4 88.7, alongerone 72.1 76.2, zz 105.4 88.7
+        a ruby somewhere its letters at the right, a wide one | vv 56.8 68.0, xx 56.8 88.7, ab 88.8 88.7, alongerone 72.1 76.2, zz 105.4 88.7
+        rubies somewhere their letters, a narrow one | v0 56.8 68.0, x0 56.8 88.7, y0 160.2 88.7, v1 56.8 102.5, x1 56.8 123.2, y1 160.2 123.2, v2 56.8 137.0, x2 56.8 157.7, y2 160.2 157.7, v3 56.8 171.5, x3 56.8 192.2, y3 160.2 192.2, v4 56.8 206.0, x4 56.8 226.7, y4 160.2 226.7, zz 56.8 240.4
+        a ruby somewhere its letters at the left, a narrow one | vv 56.8 68.0, xx 56.8 88.7, aaaa 72.1 88.7, over 72.1 76.2, zz 159.4 88.7
+        a ruby somewhere its letters at the center, a narrow one | vv 56.8 68.0, xx 56.8 88.7, aaaa 72.1 88.7, over 108.3 76.2, zz 159.4 88.7
+        a ruby somewhere its letters at the right, a narrow one | vv 56.8 68.0, xx 56.8 88.7, aaaa 72.1 88.7, over 144.5 76.2, zz 159.4 88.7
+        rubies somewhere their letters, letters of Asia | v0 56.8 68.0, x0 56.8 86.8, y0 114.8 86.8, v1 56.8 100.6, x1 56.8 119.5, y1 114.8 119.5, v2 56.8 133.3, x2 56.8 152.1, y2 114.8 152.1, v3 56.8 165.9, x3 56.8 184.8, y3 114.8 184.8, v4 56.8 198.6, x4 56.8 217.4, y4 114.8 217.4, zz 56.8 231.2
+        a ruby somewhere its letters at the left, letters of Asia | vv 56.8 68.0, xx 56.8 86.8, 漢字名 72.1 86.8, かん 72.1 75.7, zz 114.1 86.8
+        a ruby somewhere its letters at the center, letters of Asia | vv 56.8 68.0, xx 56.8 86.8, 漢字名 72.1 86.8, かん 84.1 75.7, zz 114.1 86.8
+        a ruby somewhere its letters at the right, letters of Asia | vv 56.8 68.0, xx 56.8 86.8, 漢字名 72.1 86.8, かん 96.1 75.7, zz 114.1 86.8
+        a ruby beside its letters | vv 56.8 68.0, xx 56.8 81.8, 漢字名 72.1 81.8, か 107.2 76.6, zz 120.1 81.8, nn 56.8 95.6
+        a ruby that goes to the next line | mm 56.8 68.0, aaaa 56.8 88.7, bbbb 86.8 88.7, over 56.8 76.2, nn 204.2 88.7
+        a ruby over more than a line | vv 56.8 68.0, aa 56.8 88.7, over 56.8 76.2, bb 289.9 102.5, zz 306.7 102.5
+        a ruby of letters of Asia over more than a line | vv 56.8 68.0, かん 56.8 75.7, zz 296.8 99.8
+        room between letters of Asia and others in a paragraph | vv 56.8 67.9, a 78.4 94.5, 字 86.1 94.5, 1 107.7 94.5, 名 116.1 94.5, 交 149.1 94.5, א 170.8 94.5, 仮 186.8 94.5, д 208.4 94.5, 文 216.9 94.5, nn 56.8 110.7
+        room between letters of Asia and others in a paragraph that says none | vv 56.8 67.9, a 74.8 94.5, 字 80.1 94.5, 1 98.1 94.5, 名 104.1 94.5, 交 131.1 94.5, א 149.1 94.5, 仮 165.2 94.5, д 183.2 94.5, 文 189.3 94.5, nn 56.8 110.7
+        room between letters of Asia and others in a paragraph that is justified | vv 56.8 67.9, a 78.4 94.5, 字 86.1 94.5, 1 107.7 94.5, 名 116.1 94.5, 交 149.1 94.5, א 170.8 94.5, 仮 186.8 94.5, д 208.4 94.5, 文 216.9 94.5, nn 56.8 110.7
+        room beside what a field shows | vv 56.8 67.9, 1 74.8 86.0, aa 83.2 86.0, 字 96.2 86.0, bb 141.9 86.0, 名 156.9 86.0, cc 186.3 86.0, nn 56.8 99.8
+        room at the edges of rubies | vv 56.8 67.9, aa 56.8 86.0, cc 87.8 86.0, bb 123.1 86.0, dd 96.4 110.0, ee 131.9 110.0, 文 144.9 110.0, ff 168.4 110.0, nn 56.8 129.8
+        blanks and signs behind tabs, breaks and fields | vv 56.8 67.9, aa 88.2 86.0, bb 59.8 117.8, cc 86.2 135.8, dd 92.1 153.9, ee 87.7 171.9, ff 80.2 190.0, nn 56.8 203.8
+        a field behind letters from right to left in a paragraph | א 56.8 80.7, zz 56.8 96.9
+        a field between letters from right to left in a paragraph | א 100.3 80.7, ב 56.9 80.7, 1 79.8 80.7, zz 56.8 96.9
+        a field among all letters in a paragraph | א 56.8 80.7, ב 141.6 80.7, ג 102.2 80.7, a 93.9 80.7, zz 56.8 96.9
+        a field alone in a paragraph | 1 56.8 67.9, zz 56.8 81.7
+        a field between signs in a paragraph | 1 63.8 67.9, - 56.8 67.9, + 72.8 67.9, zz 56.8 81.7
+        a field before letters from right to left in a paragraph | 1 56.8 80.7, א 71.8 80.7, zz 56.8 96.9
+        a field between letters from left to right in a paragraph | a 56.8 67.9, 1 65.1 67.9, b 74.1 67.9, zz 56.8 81.7
+        a field beside digits in a paragraph | א 144.8 80.7, 23 111.1 80.7, 45 56.8 80.7, zz 56.8 96.9
+        lines of both directions in a paragraph | א 56.8 80.7, 11 56.8 96.9, b 71.3 96.9, 22 56.8 123.5, ב 71.9 123.5, ג 79.8 152.4, zz 56.8 168.6
+        a field behind letters from right to left in a paragraph from right to left | א 522.5 80.7, zz 56.8 96.9
+        a field between letters from right to left in a paragraph from right to left | א 522.5 80.7, ב 479.1 80.7, 1 502.0 80.7, zz 56.8 96.9
+        a field among all letters in a paragraph from right to left | א 522.5 80.7, ב 466.3 80.7, ג 426.9 80.7, a 489.0 80.7, zz 56.8 96.9
+        a field alone in a paragraph from right to left | 1 525.5 80.7, zz 56.8 96.9
+        a field between signs in a paragraph from right to left | 1 509.4 80.7, - 529.9 80.7, + 484.4 80.7, zz 56.8 96.9
+        a field before letters from right to left in a paragraph from right to left | 1 525.5 80.7, א 487.1 80.7, zz 56.8 96.9
+        a field between letters from left to right in a paragraph from right to left | a 508.1 80.7, 1 516.5 80.7, b 532.5 80.7, zz 56.8 96.9
+        a field beside digits in a paragraph from right to left | א 522.5 80.7, 23 488.8 80.7, 45 434.5 80.7, zz 56.8 96.9
+        lines of both directions in a paragraph from right to left | א 522.5 80.7, 11 512.3 109.7, b 498.9 109.7, 22 512.3 138.6, ב 489.6 138.6, ג 475.4 167.6, zz 56.8 183.7
+        tables of a text with the common style from right to left | aa0 229.5 70.8, bb0 59.7 70.8, aa1 59.7 104.1, bb1 173.2 104.1, aa2 59.7 137.4, bb2 173.2 137.4, aa3 229.5 170.7, bb3 59.7 170.7
+        tables of a text with the common style from left to right | aa0 59.7 70.8, bb0 173.2 70.8, aa1 59.7 104.1, bb1 173.2 104.1, aa2 59.7 137.4, bb2 173.2 137.4, aa3 229.5 170.7, bb3 59.7 170.7
+        tables of a text with a common style like the page | aa0 59.7 70.8, bb0 173.2 70.8, aa1 59.7 104.1, bb1 173.2 104.1, aa2 59.7 137.4, bb2 173.2 137.4, aa3 229.5 170.7, bb3 59.7 170.7
+        tables of a text with the default style from right to left | aa0 229.5 70.8, bb0 59.7 70.8, aa1 59.7 104.1, bb1 173.2 104.1, aa2 59.7 137.4, bb2 173.2 137.4, aa3 229.5 170.7, bb3 59.7 170.7
+        tables of a text with no common style | aa0 229.5 70.8, bb0 59.7 70.8, aa1 59.7 104.1, bb1 173.2 104.1, aa2 59.7 137.4, bb2 173.2 137.4, aa3 229.5 170.7, bb3 59.7 170.7
+        places by a letter of frames of a paragraph | ab0 56.7 84.9, ab1 255.1 155.4, ab2 453.5 225.9, ab3 85.1 296.4, zz 56.8 349.9
+        places by a letter of frames of a char | ab0 185.1 84.9, ab1 142.6 155.4, ab2 100.0 225.9, ab3 213.4 296.4, zz 56.8 349.9
         slides: tabs of paragraphs with margins | a0 85.0 41.1, b0 198.4 41.1, a1 85.0 56.8, b1 182.8 56.8, a2 311.8 41.1, b2 453.5 41.1, a3 311.8 56.8, b3 453.5 56.8
         drawings: tabs of paragraphs with margins | a0 85.0 41.1, b0 198.4 41.1, a1 85.0 56.8, b1 182.8 56.8, a2 311.8 41.1, b2 453.5 41.1, a3 311.8 56.8, b3 453.5 56.8
         shapes in texts: tabs of paragraphs with margins | a0 141.8 98.2, b0 226.8 98.2, a1 141.8 114.3, b1 212.8 114.3, a2 368.5 98.2, b2 481.9 98.2, a3 368.5 114.3, b3 481.9 114.3

@@ -1010,10 +1010,34 @@ sealed partial class OdfWords
         static void Turn(List<XElement> content, bool backwards)
         {
             var (text, texts, notes) = (new StringBuilder(), new List<(XElement Run, XElement Text, int At)>(), new List<(XElement Run, int At)>());
+            // What fields show, and where it begins in those that are open; nowhere where their code is still being told.
+            var (shown, open, codes) = (new List<KeyValuePair<int, int>>(), new Stack<int?>(), new List<XElement>());
             foreach (var run in content.SelectMany(e => e.DescendantsAndSelf(W + "r")).Where(r => !r.Ancestors(W + "txbxContent").Any()))
             {
-                foreach (var part in run.Elements().Where(e => e.Name != W + "rPr" && e.Name != W + "fldChar" && e.Name != W + "instrText"))
+                foreach (var part in run.Elements().Where(e => e.Name != W + "rPr"))
                 {
+                    if (part.Name == W + "instrText")
+                    {
+                        codes.Add(run);
+                        continue;
+                    }
+                    if (part.Name == W + "fldChar")
+                    {
+                        var kind = (string?)part.Attribute(W + "fldCharType");
+                        if (kind != "begin" && open.TryPop(out var from) && kind == "end" && from is { } begins && open.Count == 0 && text.Length > begins)
+                        {
+                            shown.Add(new(begins, text.Length));
+                            // What it shows when it is told anew looks as its code does.
+                            notes.AddRange(codes.Select(c => (c, begins)));
+                        }
+                        if (kind is "begin" or "separate")
+                            open.Push(kind == "begin" ? null : text.Length);
+                        if (open.Count == 0)
+                            codes.Clear();
+                        continue;
+                    }
+                    if (open.Contains(null))
+                        continue;
                     if (part.Name == W + "t" || part.Name == W + "delText")
                     {
                         texts.Add((run, part, text.Length));
@@ -1030,7 +1054,7 @@ sealed partial class OdfWords
             var said = text.ToString();
             if (texts.Count == 0 && notes.Count == 0 || !backwards && !Bidi.HasRightToLeft(said))
                 return;
-            var ways = OdfText.Ways(said, backwards);
+            var ways = OdfText.Ways(said, backwards, shown);
             foreach (var (run, _) in notes.Where(n => ways[n.At] == OdfText.Backward))
             {
                 if (run.Element(W + "rPr") is not { } look)

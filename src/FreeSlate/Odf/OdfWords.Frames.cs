@@ -422,6 +422,9 @@ sealed partial class OdfWords
         // Of one that belongs to a page the paragraph is the page there, and the text of the paragraph that of the page (measured: 153 frames).
         string Paged(string from) => anchor != "page" || byOffice || document.Ours ? from : from switch { "paragraph" or "char" or "line" => "page", _ => from.Replace("paragraph-", "page-", StringComparison.Ordinal) };
         var across = Paged(look[Style("horizontal-rel")] ?? (anchor == "page" ? "page" : anchor == "char" && (byOffice || document.Ours) ? "char" : "paragraph"));
+        // One that belongs to a paragraph knows no letter it stands at (measured).
+        if (anchor == "paragraph" && across == "char" && !byOffice && !document.Ours)
+            across = "paragraph";
         var where = look[Style("horizontal-pos")] ?? "from-left";
         // What it is measured from, how far that lies from Word's column or page, and how wide it is. For a frame that a cell keeps in it the
         // cell is the page (measured with LibreOffice).

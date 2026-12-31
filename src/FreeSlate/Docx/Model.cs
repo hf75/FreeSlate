@@ -60,7 +60,11 @@ public sealed record CheckBoxInline(bool Checked, double? Size, RunFormat Format
 /// Ruby (w:ruby, catalog: run.ruby): base text with phonetic text set above it, aligned by w:rubyAlign and raised
 /// w:hpsRaise (here in points) above the base's baseline.
 /// </summary>
-public sealed record RubyInline(List<TextInline> Base, List<TextInline> Ruby, string Align, double Raise, RunFormat Format) : Inline(Format);
+public sealed record RubyInline(List<TextInline> Base, List<TextInline> Ruby, string Align, double Raise, RunFormat Format) : Inline(Format)
+{
+    /// <summary>Whether it stands below the base, as OpenDocument texts can say.</summary>
+    public bool Below { get; init; }
+}
 
 /// <summary>The start or end of an editable range (w:permStart, w:permEnd, catalog: review.permissions).</summary>
 public sealed record PermissionInline(bool Start, RunFormat Format) : Inline(Format);
@@ -2848,7 +2852,7 @@ public sealed partial class ModelReader(DocumentContext context)
                     // The ruby text takes w:hps's size, whatever its runs say (measured with docx/local/rbs-15: hps 16
                     // over runs of 20 pt and hps 40 over runs of 8 pt print 8 and 20 pt; extras-rtfexport/tdf138779).
                     field.Target(content).Add(new RubyInline(Texts(e.Child("rubyBase")), Texts(e.Child("rt"), properties.Child("hps").Number("val") / 2),
-                        properties.Child("rubyAlign").Val() ?? "center", (properties.Child("hpsRaise").Number("val") ?? 0) / 2, format) { Xml = e });
+                        properties.Child("rubyAlign").Val() ?? "center", (properties.Child("hpsRaise").Number("val") ?? 0) / 2, format) { Xml = e, Below = properties?.Attribute(Wml.Own + "below") != null });
                     break;
                 }
                 case "dayShort" or "dayLong" or "monthShort" or "monthLong" or "yearShort" or "yearLong":

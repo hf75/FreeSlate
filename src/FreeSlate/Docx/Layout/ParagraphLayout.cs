@@ -85,6 +85,12 @@ public sealed class Piece
     /// <summary>The ruby the piece stands for (catalog: run.ruby), or null.</summary>
     public RubyInline? Ruby { get; init; }
 
+    /// <summary>The ruby over the letters that begin with the piece, in OpenDocument texts, or null.</summary>
+    public RubyOver? Over { get; init; }
+
+    /// <summary>How far that ruby's letters stand above the piece's, below them where negative, in points.</summary>
+    public double OverRaise { get; set; }
+
     /// <summary>Text set as two lines in one (w:eastAsianLayout w:combine, catalog: run.eastAsian), or null.</summary>
     public TextInline? Combined { get; init; }
 
@@ -708,6 +714,9 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
     /// <summary>The automatic spaces between East Asian and Latin text of the paragraph being laid out, by the character they follow.</summary>
     readonly Dictionary<int, double> autoSpaced = [];
 
+    /// <summary>Whether text gets these spaces, where its paragraph does not turn them off.</summary>
+    bool SpacesAuto => styles.EastAsianDefaults || context.Profile.OpenDocument;
+
     /// <summary>
     /// What justification adds after a piece's character at a boundary between East Asian and Latin text: the
     /// automatic space twice, less the one the text already has (measured with docx/local/cjk-justify-lines and
@@ -715,7 +724,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
     /// one with such a font once more).
     /// </summary>
     double Doubled(Piece piece, int index) =>
-        piece.Start >= 0 && autoSpaced.TryGetValue(piece.Start + index, out var space) ? styles.EastAsianDefaults ? space : 2 * space : 0;
+        piece.Start >= 0 && autoSpaced.TryGetValue(piece.Start + index, out var space) ? SpacesAuto ? space : 2 * space : 0;
 
     /// <summary>
     /// Latin words breaking anywhere (w:wordWrap off; catalog: paragraph.eastAsian): a line may end between any two
@@ -752,7 +761,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
     }
 
     /// <summary>The automatic space the text has after a character (see <see cref="AutoSpace"/>), 0 where none.</summary>
-    double EndSpace(int index) => styles.EastAsianDefaults && autoSpaced.TryGetValue(index, out var space) ? space : 0;
+    double EndSpace(int index) => SpacesAuto && autoSpaced.TryGetValue(index, out var space) ? space : 0;
 
     /// <summary>
     /// A line that ends between East Asian and Latin text drops the automatic space at its end (measured with
@@ -1123,6 +1132,9 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
     /// <summary>Where what fields show and the signs of notes stand in the text being laid out, in OpenDocument texts.</summary>
     readonly List<(int From, int To)> wholes = [];
 
+    /// <summary>Where what fields show ends there, by where it begins.</summary>
+    readonly Dictionary<int, int> shown = [];
+
     /// <summary>The bidirectional levels of the paragraph being laid out per UTF-16 unit, or null for left-to-right text.</summary>
     byte[]? levels;
 
@@ -1347,17 +1359,22 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         laidSources = SourceMap.Of(sources);
         labelTab = paragraph.Label?.Suffix == "tab" ? labelLength : -1;
         legacyLabel = paragraph.Label?.Level.Legacy;
-        levels = BidiLevels(text, charStyles, format.Bidi == true, context.Profile.OpenDocument && paragraph.Label?.Suffix is "tab" or "space" ? labelLength + 1 : labelLength, context.Profile.OpenDocument);
+        levels = BidiLevels(text, charStyles, format.Bidi == true, context.Profile.OpenDocument && paragraph.Label?.Suffix is "tab" or "space" ? labelLength + 1 : labelLength,
+            context.Profile.OpenDocument ? shown : null);
         var advances = Advances(text, charStyles, settings.CharacterExtra + (settings.CharacterExtraEastAsian && snapCell != null ? snapCell.Value - settings.SnapCell!.Value : 0),
-            settings.CharacterExtraEastAsian);
+            settings.CharacterExtraEastAsian, shown);
         SuffixSpace(paragraph, labelLength, advances);
         if (balanced.Count > 0)
             Balance(text, charStyles, advances, balanced);
         if (context.Settings.Child("noPunctuationKerning").OnOff() != true)
             KernPunctuation(text, charStyles, advances);
         autoSpaced.Clear();
-        AutoSpace(text, charStyles, advances, format, autoSpaced, styles.EastAsianDefaults);
+        if (context.Profile.OpenDocument)
+            AutoSpace(text, charStyles, advances, format);
+        else
+            AutoSpace(text, charStyles, advances, format, autoSpaced, styles.EastAsianDefaults);
         BorderRoom(text, charStyles, advances);
+        SpreadUnderRubies(text, advances);
         FitText(text, charStyles, advances);
         VerticalQuotes(text, charStyles, advances);
         // A horizontal rule of a share of the width takes the width it is drawn with (Vml.Rule).
@@ -1425,6 +1442,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             LineBreaker.OpenDocument(text, breaks, labelWhole, Hyphenates(format));
         if (format.WordWrap == false)
             BreakWords(text, breaks, rules);
+        KeepUnderRubies(breaks);
         // Punctuation that may not begin a line may hang past its end instead, where the paragraph lets it
         // (w:overflowPunct, on by default): before Word 2013 always, from then on in justified paragraphs (measured with
         // docx/local/kinsoku-chars12-*, kinsoku-chars14-ja-JP and kinsoku-chars15-*-both, distribute), where the paragraph
@@ -1946,6 +1964,19 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                         kx += advances[k];
                         k++;
                     }
+                    // What a ruby stands over ends between its words there.
+                    if (parted.Count > 0 && k < contentEnd)
+                    {
+                        var place = k;
+                        while (place < contentEnd && Trails(text[place]))
+                            place++;
+                        while (place > i && !parted.Contains(place - 1))
+                            place--;
+                        for (; place > i && k > place; k--)
+                            kx -= advances[k - 1];
+                        for (; place > i && k < place; k++)
+                            kx += advances[k];
+                    }
                     // Spaces after the whole of it stay on the line (lt-11: a shape wider than the room, then a space).
                     end = k == contentEnd ? wordEnd : k;
                     lastFit = k;
@@ -2398,6 +2429,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         objects.Clear();
         boxes.Clear();
         rubies.Clear();
+        over.Clear();
         combined.Clear();
         across.Clear();
         acrossRest.Clear();
@@ -2410,6 +2442,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         changeMarks.Clear();
         ghosts.Clear();
         wholes.Clear();
+        shown.Clear();
         var breakAfterDisplay = false;
         links.Clear();
         notes.Clear();
@@ -2431,7 +2464,11 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 return;
             }
             if (whole && context.Profile.OpenDocument)
+            {
                 wholes.Add((text.Length, text.Length + value.Length));
+                if (!noteMark && value.Length > 0)
+                    shown[text.Length] = text.Length + value.Length;
+            }
             // A list number's spaces keep their width (docx/external/libreoffice/extras-ooxmlexport/chtoutline: "第 1 章"
             // in Cambria's spaces).
             if (context.Profile.BalanceSpaces && !number && value.Contains(' ') && styles.Style(format, WordSlot.EastAsia).Font.Data.EastAsian)
@@ -2624,8 +2661,15 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 }
                 case FieldInline field:
                     whole = true;
+                    var begins = text.Length;
                     foreach (var cached in field.Cached)
                         Add(cached);
+                    // All its parts are one.
+                    if (shown.Keys.Where(k => k >= begins).ToList() is { Count: > 1 } parts)
+                    {
+                        parts.ForEach(p => shown.Remove(p));
+                        shown[begins] = text.Length;
+                    }
                     break;
                 case AnchorInline anchor:
                     if (anchor.Page == null)
@@ -2648,6 +2692,15 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                     text.Append('\uFFFC');
                     list.Add(styles.Style(format, WordSlot.Ascii));
                     sources.Add(source);
+                    break;
+                case RubyInline ruby when context.Profile.OpenDocument:
+                    var letters = text.Length;
+                    whole = true;
+                    foreach (var part in ruby.Base)
+                        AddText(part.Text, part.Format, part.Link);
+                    wholes.RemoveAll(w => w.From >= letters);
+                    shown.Keys.Where(k => k >= letters).ToList().ForEach(k => shown.Remove(k));
+                    PutOver(letters, text.Length, ruby);
                     break;
                 case RubyInline ruby:
                     rubies[text.Length] = ruby;
@@ -3007,6 +3060,32 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
     }
 
     /// <summary>
+    /// The automatic space of OpenDocument texts: a fifth of the size of the letter before it, between letters of China and Japan and the letters or
+    /// numbers of others, but none behind those that run from the right nor at the end of a ruby. What a field shows counts for nothing: the space
+    /// stands behind it, a fifth of the letter there (measured with LibreOffice: 25 texts in six pairs of sizes, spaced and justified, 96 with fields,
+    /// notes, tabs and breaks between them, 135 with rubies, fields and signs).
+    /// </summary>
+    void AutoSpace(string text, List<RunStyle> styles, double[] advances, ParagraphFormat format)
+    {
+        if (format.AutoSpaceDE == false && format.AutoSpaceDN == false)
+            return;
+        static bool Asian(char c) => LineBreaker.IsIdeographic(c) && char.IsLetter(c);
+        static bool Western(char c) => (char.IsLetter(c) || char.IsNumber(c)) && !LineBreaker.IsIdeographic(c) && c is < '\u1100' or > '\u11FF' and < '\u2E80';
+        for (var i = 0; i + 1 < text.Length && i + 1 < styles.Count; i++)
+        {
+            var at = i;
+            while (shown.TryGetValue(i + 1, out var end) && end > i + 1 && end < text.Length && end < styles.Count)
+                i = end - 1;
+            if (i + 1 >= text.Length || over.Any(o => o.Value.End == i + 1))
+                continue;
+            var (a, b) = (text[at], text[i + 1]);
+            var turned = styles[at].RightToLeft || Bidi.Classify(a) is Bidi.Type.R or Bidi.Type.AL;
+            if (Asian(a) && Western(b) || Western(a) && Asian(b) && (!turned || at < i))
+                advances[i] += autoSpaced[i] = styles[at < i && !turned ? i + 1 : i].Size / 5;
+        }
+    }
+
+    /// <summary>
     /// Spaces beside another space or an East Asian character half as wide as their font's size, as Word balances
     /// single and double byte characters (w:balanceSingleByteDoubleByteWidth, catalog: settings.compatibility;
     /// measured with docx/local/c2-bsbdb and c3-bsbdb: Arial, Times New Roman, Courier New and Consolas at 8 to 20 pt,
@@ -3061,14 +3140,16 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         return !RightJoiningOnly(left) && left is not ('\u0621' or '\u0674' or '\u06DD') && right is not ('\u0621' or '\u0674' or '\u06DD');
     }
 
-    static double[] Advances(string text, List<RunStyle> charStyles, double extra = 0, bool eastAsianOnly = false)
+    /// <param name="apart">What fields show, by where it begins: it is not kerned with what stands beside it.</param>
+    static double[] Advances(string text, List<RunStyle> charStyles, double extra = 0, bool eastAsianOnly = false, Dictionary<int, int>? apart = null)
     {
+        var ends = apart is { Count: > 0 } ? apart.SelectMany(a => new[] { a.Key, a.Value }).ToHashSet() : null;
         var advances = new double[text.Length];
         var start = 0;
         for (var i = 1; i <= text.Length; i++)
         {
             if (i < text.Length && charStyles[i].ShapesWith(charStyles[start]) && text[i] is not ('\t' or '\n' or '\f' or '\v')
-                && text[start] is not ('\t' or '\n' or '\f' or '\v'))
+                && text[start] is not ('\t' or '\n' or '\f' or '\v') && ends?.Contains(i) != true)
                 continue;
             if (text[start] is not ('\t' or '\n' or '\f' or '\v'))
             {
@@ -3305,6 +3386,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 || jumps != null && jumps.ContainsKey(i) && i > start
                 || i > pieceStart && (text[i] == '\uFFFC' || text[i - 1] == '\uFFFC')
                 || i > pieceStart && i < end && links.Count > 0 && LinkAt(i) != LinkAt(pieceStart)
+                || i > pieceStart && i < end && over.Count > 0 && (over.ContainsKey(i) || over.Any(o => o.Value.End == i))
                 || i > pieceStart && i < end && levels != null && levels[i] != levels[pieceStart];
             if (!boundary)
                 continue;
@@ -3342,13 +3424,14 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                     JoinsBefore = JoinsAcross(text, pieceStart),
                     JoinsAfter = i > pieceStart && JoinsAcross(text, i),
                     Advances = pieceAdvances,
-                    AutoSpaces = styles.EastAsianDefaults ? AutoSpacesOf(pieceStart, i) : null,
+                    AutoSpaces = SpacesAuto ? AutoSpacesOf(pieceStart, i) : null,
                     Lead = leads.GetValueOrDefault(pieceStart),
                     IsLabel = pieceStart < labelEnd,
                     Drawing = text[pieceStart] == '\uFFFC' && objects.TryGetValue(pieceStart, out var drawing) ? drawing : null,
                     Equation = text[pieceStart] == '\uFFFC' && equations.TryGetValue(pieceStart, out var math) ? math.Equation : null,
                     CheckBox = text[pieceStart] == '\uFFFC' && boxes.TryGetValue(pieceStart, out var box) ? box : null,
                     Ruby = text[pieceStart] == '\uFFFC' && rubies.TryGetValue(pieceStart, out var ruby) ? ruby : null,
+                    Over = over.Count > 0 ? over.GetValueOrDefault(pieceStart) : null,
                     Combined = text[pieceStart] == '\uFFFC' && combined.TryGetValue(pieceStart, out var pair) ? pair : null,
                     Across = text[pieceStart] == '\uFFFC' && across.TryGetValue(pieceStart, out var turned) ? turned : null,
                     AcrossRest = text[pieceStart] == '\uFFFC' ? acrossRest.GetValueOrDefault(pieceStart) : null,
@@ -3450,6 +3533,11 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                     raised = Math.Max(raised, rubyText.Raise + rubyStyle.Metrics.Above);
                     rubyRaised = Math.Max(rubyRaised, rubyText.Raise + rubyStyle.Metrics.Above);
                 }
+            }
+            if (piece.Over is { } stands)
+            {
+                (piece.OverRaise, var over, var under) = RubyRoom(line, piece, stands);
+                (raised, lowered) = (Math.Max(raised, over), Math.Max(lowered, under));
             }
             // A check box form field stands like a character of its size.
             if (piece.CheckBox is { } checkBox)
@@ -4370,11 +4458,12 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
     /// left-to-right paragraph right-to-left runs are embeddings of their own, reversed as a whole ("abc def!" in a
     /// w:rtl run shows "!abc def", measured with docx/local/bidi).
     /// </summary>
-    /// <param name="open">
-    /// Whether it is a text of OpenDocument, where the letters alone say how they run, brackets go in pairs and a label is a text of its own,
-    /// so that "C." before Latin words of a right-to-left paragraph reads ".C" (measured with LibreOffice).
+    /// <param name="shown">
+    /// What fields show, by where it begins, in a text of OpenDocument (else null). There the letters alone say how they run, brackets go in pairs and
+    /// a label is a text of its own, so that "C." before Latin words of a right-to-left paragraph reads ".C"; so is what stands behind a line break;
+    /// and what a field shows takes the place of a sign that has no direction (measured with LibreOffice).
     /// </param>
-    static byte[]? BidiLevels(string text, List<RunStyle> styles, bool rightToLeft, int labelLength = 0, bool open = false)
+    static byte[]? BidiLevels(string text, List<RunStyle> styles, bool rightToLeft, int labelLength = 0, Dictionary<int, int>? shown = null)
     {
         if (!rightToLeft && !styles.Any(s => s.RightToLeft || s.Override == "rtl") && !Bidi.HasRightToLeft(text))
             return null;
@@ -4383,11 +4472,9 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         // fdo43093b: "$" of a run without w:rtl stays after its "M"; extras-ooxmlimport/tdf129659: the period after
         // "Lemberg." in such a run stays at its end); a list number's as the paragraph does (docx/local/rtlnum-e:
         // "a." before Hebrew text in a right-to-left paragraph reads ".a").
-        var apart = open ? labelLength : 0;
-        var levels = Bidi.Levels(text[apart..], rightToLeft, open ? null : i => i < labelLength ? null : i < styles.Count && styles[i].RightToLeft, open);
-        if (apart > 0)
-            levels = [.. Bidi.Levels(text[..apart], rightToLeft, brackets: open), .. levels];
-        if (!rightToLeft)
+        var levels = shown != null ? Bidi.LevelsOfLines(text, rightToLeft, shown, labelLength)
+            : Bidi.Levels(text, rightToLeft, i => i < labelLength ? null : i < styles.Count && styles[i].RightToLeft);
+        if (!rightToLeft && shown == null)
         {
             for (var i = 0; i < text.Length && i < styles.Count;)
             {
@@ -4461,12 +4548,13 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         // rtt-14, rtt-15: "Final " of a left-to-right run ending a line of a centred, right or left aligned right-to-left
         // paragraph stands a space further right than its run alone would put it; docx/external/libreoffice/
         // extras-ooxmlexport/FDO76312): pieces of nothing but them change level, a run that ends with them keeps its
-        // text where it stands without them.
+        // text where it stands without them. Those of a left-to-right run within a w:dir of the same
+        // direction stay behind their word (extras-ooxmlexport/tdf119143).
         var baseLevel = (byte)(rightToLeft ? 1 : 0);
         var trailing = new HashSet<Piece>(ReferenceEqualityComparer.Instance);
         Piece? ending = null;
         var endingWidth = 0.0;
-        for (var k = pieces.Count - 1; k >= 0 && !pieces[k].IsTab; k--)
+        for (var k = pieces.Count - 1; k >= 0 && !pieces[k].IsTab && !(rightToLeft && pieces[k].Style is { LeftToRightEmbedding: true, RightToLeft: false }); k--)
         {
             var piece = pieces[k];
             if (piece.Text.Length == 0)
