@@ -1606,7 +1606,11 @@ public static partial class SkiaScene
         /// Items recorded as a picture in this canvas's coordinates (bounded by what they draw), for drawing them through
         /// an image filter or more than once.
         /// </summary>
-        SKPicture Record(List<SceneItem> items)
+        /// <param name="shaped">
+        /// Whether it only goes through filters, which make pictures of it in a PDF too: large letters are drawn from their outlines then. Set as text they would
+        /// stand at whole dots of the picture, and their shadows up to half a dot beside them.
+        /// </param>
+        SKPicture Record(List<SceneItem> items, bool shaped = false)
         {
             using var recorder = new SKPictureRecorder();
             // With a bounding box hierarchy the picture's bounds shrink to what it draws.
@@ -1614,7 +1618,7 @@ public static partial class SkiaScene
             // The recording starts at this canvas's origin; patterns still align to the page.
             var at = page.TryInvert(out var inverse) ? inverse.PreConcat(canvas.TotalMatrix) : canvas.TotalMatrix;
             var origin = at.TryInvert(out var back) ? back : SKMatrix.Identity;
-            new Drawer(recording, statistics, origin, pictures, glyphs, definitions, exactDashes, pixels: OnPixels, subsets: subsets, shown: shown, filtered: OnFiltered, located: located).Draw(items);
+            new Drawer(recording, statistics, origin, pictures, glyphs, definitions, exactDashes, pixels: OnPixels, subsets: shaped ? null : subsets, shown: shown, filtered: OnFiltered, located: located).Draw(items);
             return recorder.EndRecording();
         }
 
@@ -1653,13 +1657,14 @@ public static partial class SkiaScene
             // outermost of it shows alone too.
             var around = model.Glow is { } round ? (float)(round.Dilate + 3 * round.Sigma) : 0;
             var bounds = SKRect.Inflate(picture.CullRect, around, around);
+            using var outlined = subsets == null ? null : Record(items, shaped: true);
             void Through(SKImageFilter? filter)
             {
                 if (filter == null)
                     return;
                 using var paint = new SKPaint { ImageFilter = filter };
                 canvas.SaveLayer(bounds, paint);
-                canvas.DrawPicture(picture);
+                canvas.DrawPicture(outlined ?? picture);
                 canvas.Restore();
             }
             Silhouette? Whole(double reach) => Silhouette.Of(picture, OnFiltered, canvas.LocalClipBounds, reach)?.Solid();
