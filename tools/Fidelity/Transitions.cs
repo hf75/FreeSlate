@@ -142,7 +142,7 @@ public static class Transitions
                     var ours = Path.Combine(dir, name);
                     var time = ((sample.Frame - sample.Start) * 1000.0 / info.Fps).ToString("0.###", CultureInfo.InvariantCulture);
                     // The slide's size in CSS pixels (96 dpi), scaled down to the reference's.
-                    browser.Screenshot($"{url}?transition={time}&fps={info.Fps}#slide-{sample.Slide}", full, 1280, 720, profile!);
+                    browser.Screenshot($"{url}?transition={time}&fps={info.Fps}#slide-{sample.Slide}", full, 2 * info.Width, 2 * info.Height, profile!);
                     Scale(full, ours, info.Width, info.Height);
                     var (blurredReference, blurredOurs) = (Path.Combine(dir, "ref-" + name), Path.Combine(dir, "blur-" + name));
                     Animations.Blur(Path.Combine(Dir(deck), FrameName(sample.Slide, sample.Frame, reference: true)), blurredReference);

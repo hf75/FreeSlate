@@ -1690,11 +1690,11 @@
       for (const step of this.done) run(step, Infinity, true);
       if (current) run(current, t, false);
       for (const [key, target] of this.timeline.targets) if (target) target.render(states.get(key));
-      // When rendering a deterministic animation frame (?frame=ms), seek embedded videos to match p:cmd playFrom().
+      // A single moment (?frame=ms) shows the videos where their commands have brought them.
       if (!show) this.seekMedia(current, t);
     }
 
-    /** Seeks slide videos for static/frame-captured evaluation (?frame=ms) based on scheduled playFrom/stop commands. */
+    /** Sets the slide's videos to where playFrom and stop have brought them t ms into the running step. */
     seekMedia(current, t) {
       const active = new Map();
       const applyStep = (step, elapsed) => {
@@ -1714,10 +1714,11 @@
       };
       for (const step of this.done) applyStep(step, Infinity);
       if (current) applyStep(current, t);
+      const seen = new Set([...active.keys()].map(spid => mediaOf(this.slide, spid)));
+      this.slide.querySelectorAll('video.playing').forEach(el => { if (!seen.has(el)) stopMedia(el); });
       for (const [spid, offset] of active) {
         const el = mediaOf(this.slide, spid);
         if (!el || el.tagName !== 'VIDEO') continue;
-        el.muted = true;
         el.preload = 'auto';
         el.classList.add('playing');
         const targetSec = trimStart(el) + offset;
@@ -1769,8 +1770,7 @@
       };
       if (!effect || duration === 0 || !outgoing) { finish(); return; }
       if (show) show.skipTransition = finish;
-      // Keep the outgoing slide cleanly on top while async prepare() (e.g. WebGL rasterization) finishes,
-      // preventing the incoming slide from flashing full-screen before frame 0.
+      // The old slide stays on top while the pictures for a 3D transition are being drawn: the new one must not show yet.
       outgoing.style.zIndex = '2';
       incoming.style.zIndex = '1';
       // 3D transitions draw the slides as images first.
@@ -1830,8 +1830,8 @@
 
   /**
    * A WebGL scene over the stage: textured triangles in 3D seen by a camera on the slide's middle axis (eye
-   * distance in slide heights), each vertex with its own diffuse brightness (shade) and specular glint (spec),
-   * each mesh with its own opacity/tint/solid flag. Also supports full-screen custom fragment shaders (e.g. Ripple).
+   * distance in slide heights), each vertex with its own brightness (shade) and gloss (spec), each mesh with its own
+   * opacity and tint, or in one color (solid). A transition can also fill the canvas with a shader of its own.
    */
   function glScene(stage) {
     const canvas = document.createElement('canvas');
@@ -1892,7 +1892,7 @@
       }
       return t;
     };
-    // 1x1 white fallback texture for solid-color shadow/overlay meshes.
+    // One white pixel: the texture of the meshes in one color.
     const whiteTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, whiteTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
@@ -1901,7 +1901,7 @@
       canvas,
       gl,
       texture,
-      /** Draws a full-screen custom fragment shader (e.g. Ripple water refraction) with cached textures. */
+      /** Fills the canvas with a fragment shader kept under a key; bind sets its textures and values. */
       quadShader(key, fragSrc, bind) {
         let p = customPrograms.get(key);
         if (!p) {
@@ -1999,12 +1999,13 @@
    * slides themselves hide; without WebGL the new slide fades in.
    */
   function glTransition(a, b, draw, reset, layers = ['all']) {
-    let scene = null, images = null;
+    let scene = null, images = null, over = false;
     return {
       async prepare() {
         // Per slide: the whole slide, or its content and its background apart (old ones first).
         images = await Promise.all(layers.flatMap(layer => [rasterize(a, layer), rasterize(b, layer)]));
-        if (images.some(image => !image)) return;
+        // Skipped while the slides were being drawn: no scene any more.
+        if (over || images.some(image => !image)) return;
         scene = glScene(a.parentNode);
       },
       frame(p) {
@@ -2013,6 +2014,7 @@
         draw(scene, p, ...images);
       },
       end() {
+        over = true;
         if (scene) scene.remove();
         scene = null;
         a.style.visibility = b.style.visibility = '';
@@ -2023,10 +2025,9 @@
 
   const offsets = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1], lu: [-1, -1], ru: [1, -1], ld: [-1, 1], rd: [1, 1] };
 
-  // Easing of PowerPoint's transitions (measured with its videos: Push follows quadInOut within 0.3 px,
-  // orthogonal Cover and Uncover follow steep S-curves, Fade a sine).
+  // Easing of PowerPoint's transitions (measured with its videos: Push follows quadInOut within 0.3 px, straight
+  // Cover and Uncover are steepest in the middle, Fade is a sine).
   const quadInOut = p => (p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p));
-  const powInOut = k => p => (p < 0.5 ? 2 ** (k - 1) * p ** k : 1 - 2 ** (k - 1) * (1 - p) ** k);
   const sineInOut = p => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, p)))) / 2;
   const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
   /** A curve through measured points [p, value] (straight between them, flat beyond). */
@@ -2146,8 +2147,8 @@
         break;
       }
       case 'zoom': {
-        // Classic Box Out / Box In (p:zoom; measured to 0.002 on S36/S37): a centered soft-edged rectangle mask
-        // growing linearly from center in the second half (out) or closing linearly from edges in the first half (in).
+        // Box (measured): a soft-edged rectangle opens evenly from the middle in the second half (out), or the new slide
+        // closes in evenly from the edges in the first half (in).
         const out = spec.dir !== 'in';
         const q = out
           ? (p >= 0.995 ? 2 : Math.min(1.5, Math.max(-0.5, 2.05 * (p - 0.507))))
@@ -2167,7 +2168,7 @@
           defs.push(`<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}" spreadMethod="reflect">${rev(0, 1)}</linearGradient>`);
           parts.push(`<path d="${d}" fill="url(#${gid})" shape-rendering="crispEdges"/>`);
         };
-        // Top/bottom triangles use vertical distance |dy|/cy; left/right triangles use horizontal distance |dx|/cx.
+        // The triangles above and below the middle go by the height, those beside it by the width.
         linZ(`M0 0L${W} 0L${cx} ${cy}ZM0 ${H}L${W} ${H}L${cx} ${cy}Z`, [0, cy, 0, H]);
         linZ(`M0 0L0 ${H}L${cx} ${cy}ZM${W} 0L${W} ${H}L${cx} ${cy}Z`, [cx, 0, W, 0]);
         break;
@@ -2278,7 +2279,7 @@
    * down); the backgrounds crossfade.
    */
   function morphTransition(spec, a, b, reset) {
-    // PowerPoint's morph starts ~0.6 frame late and eases with accel 0.10, decel 0.85 (measured to <1px on S02/S05).
+    // Morph sets out a little late, speeds up for a tenth of its time and slows down for the rest (measured).
     const curve = p => ease(Math.min(1, Math.max(0, (p - 0.020) / 0.980)), { accel: 0.1, decel: 0.85 });
     const leave = p => 1 - Math.min(1, Math.max(0, (p - 0.02) / 0.24));
     const arrive = p => { const u = Math.min(1, Math.max(0, (p - 0.43) / 0.52)); return 1 - (1 - u) * (1 - u); };
@@ -2371,7 +2372,7 @@
         return holder;
       });
       a.parentNode.insertBefore(layer, a.parentNode.firstChild);
-      // Outlines turning into others are drawn on top so they aren't clipped behind stationary lower shapes on slide a.
+      // Outlines that turn into others are drawn above both slides, where no other shape covers them.
       const drawing = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       drawing.setAttribute('width', W);
       drawing.setAttribute('height', H);
@@ -2469,13 +2470,12 @@
     const [from, to] = [sample(pair.x, pair.from), sample(pair.y, pair.to)];
     if (!from || !to) return null;
     // Start to start, as the outlines are drawn (measured: a rectangle from its top left corner turns into a circle
-    // from its left, matching PowerPoint's gentle CCW morph rotation on S05).
-    const bestPts = to.points;
+    // from its left, so that the outline turns a little on the way).
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     const color = c => { const m = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || ''); return m ? [+m[1], +m[2], +m[3]] : null; };
     from.group.style.visibility = to.group.style.visibility = 'hidden';
     return {
-      path, from: from.points, to: bestPts,
+      path, from: from.points, to: to.points,
       fills: [color(from.fill), color(to.fill)], fill: to.fill,
       strokes: [color(from.stroke), color(to.stroke)], strokeWidths: [from.strokeWidth, to.strokeWidth],
       hidden: [from.group, to.group],
@@ -2555,23 +2555,23 @@
   }
 
   /**
-   * Flip (p14:flip; measured frame by frame from S43): the old slide turns about its vertical middle, its far side
-   * going back first (dir l: the left one), the new slide on its back; exact angle and pullback depth curves.
+   * Flip (p14:flip; measured with PowerPoint's video): the old slide turns about its upright middle line, one side going
+   * back first (dir l: the left one), the new slide on its back; meanwhile it moves away and comes back.
    */
   const flipAngle = measured([[0, 0], [0.1, 0.0045], [0.233, 0.0432], [0.367, 0.1904], [0.5, 0.6160],
     [0.633, 0.9083], [0.767, 0.9769], [0.9, 0.9977], [1, 1]]);
   const flipDepth = measured([[0, 0], [0.1, -0.023], [0.233, -0.121], [0.367, -0.292], [0.5, -0.305],
     [0.633, -0.189], [0.767, -0.065], [0.9, -0.013], [1, 0]]);
   function flipTransition(spec, a, b, reset) {
-    const sign = spec.dir === 'r' ? -1 : 1, eye = 1.493;
+    const sign = spec.dir === 'r' ? -1 : 1;
     return glTransition(a, b, (scene, p, oldImage, newImage) => {
       const theta = Math.PI * flipAngle(p);
-      const depth = flipDepth(p) * H;
+      const depth = flipDepth(p) * W * 9 / 16;
       const [c, sn] = [Math.cos(theta), sign * Math.sin(theta)];
       const corner = (u, v) => [W / 2 + u * c, v, depth + u * sn];
       const back = c < 0;
       const q = quad(corner(-W / 2, 0), corner(W / 2, 0), corner(W / 2, H), corner(-W / 2, H), back ? [1, 0, 0, 1] : [0, 0, 1, 1]);
-      scene.draw([{ tex: back ? newImage : oldImage, ...q, shade: 1 - 0.19 * (1 - Math.abs(c)) }], eye, [0, 0, 0, 1]);
+      scene.draw([{ tex: back ? newImage : oldImage, ...q, shade: 1 - 0.19 * (1 - Math.abs(c)) }], eyeByWidth, [0, 0, 0, 1]);
     }, reset);
   }
 
@@ -2588,6 +2588,10 @@
     return frames[frames.length - 1].slice(1);
   }
 
+  // The eye's distance (in slide heights) for what turns about an upright line: PowerPoint takes 0.84 of the slide's
+  // width, which is the usual 1.493 heights on a 16:9 slide.
+  const eyeByWidth = 0.84 * W / H;
+
   /** A slide's quad turned about its vertical middle (degrees, its right side coming forward), moved by (x, z). */
   function standing(theta, x, z, y = 0, uv) {
     const r = theta * Math.PI / 180, [c, sn] = [Math.cos(r), Math.sin(r)];
@@ -2596,9 +2600,8 @@
   }
 
   /**
-   * Switch (p14:switch; exact 3D elliptical arc poses fitted to 0.00 px on S41): the old slide swings out to the side
-   * and arcs behind the incoming slide, while the new slide swings out from behind on the other side and arcs forward
-   * into place.
+   * Switch (p14:switch; poses measured with PowerPoint's video): the old slide swings out to the side and round behind
+   * the new one, which comes out from behind it on the other side and swings forward into place.
    */
   function switchTransition(spec, a, b, reset) {
     const sign = spec.dir === 'r' ? -1 : 1;
@@ -2619,66 +2622,48 @@
       const k = W / 1280;
       const oldMesh = { tex: oldImage, ...standing(sign * t0, sign * x0 * k, z0 * k), shade: 1 - 0.19 * (1 - Math.cos(t0 * Math.PI / 180)) };
       const newMesh = { tex: newImage, ...standing(sign * t1, sign * x1 * k, z1 * k), shade: 1 - 0.19 * (1 - Math.cos(t1 * Math.PI / 180)) };
-      scene.draw(p < 0.5 ? [newMesh, oldMesh] : [oldMesh, newMesh], 1.493, [0, 0, 0, 1]);
+      scene.draw(p < 0.5 ? [newMesh, oldMesh] : [oldMesh, newMesh], eyeByWidth, [0, 0, 0, 1]);
     }, reset);
   }
 
   /**
-   * Ripple (p14:ripple; WebGL water-wave refraction + surface-normal lighting shader): concentric water waves radiate
-   * from the center or corner, physically bending UVs along radial wave slopes and illuminating crests/troughs while
-   * revealing the new slide across the leading wave front.
+   * Ripple (p14:ripple; measured with color-coded slides in PowerPoint's video): both slides lie on water, seen from
+   * above their middle. The waves run out from the middle, or from the corner opposite to the direction, 480 px (of a
+   * slide 720 px high; from the middle half of that) from crest to crest and calming down to the end. Their sides turned
+   * away are darker; the new slide fades in over the first of them, and behind the slide's edges all is black.
    */
   function rippleTransition(spec, a, b, reset) {
-    const corner = { ru: [0, 1], lu: [1, 1], ld: [1, 0], rd: [0, 0] }[spec.dir];
-    const [ox, oy] = corner || [0.5, 0.5];
+    const from = { ru: [0, 1, 1], lu: [1, 1, 1], ld: [1, 0, 1], rd: [0, 0, 1] }[spec.dir] || [0.5, 0.5, 2];
     const frag = `
       precision highp float;
       uniform sampler2D uOld, uNew;
-      uniform vec2 uOrigin, uSize;
-      uniform float uMid, uSoft, uP, uCorner;
+      uniform vec3 uFrom;
+      uniform float uP, uWidth;
       varying vec2 vUv;
       void main() {
-        vec2 px = (vUv - uOrigin) * uSize;
-        float r = length(px);
-        vec2 dir = r > 0.5 ? px / r : vec2(0.0);
-        float k = uSize.x / 1280.0;
-        // Blend front: 0 = old, 1 = new across the leading wave crest.
-        float alpha = clamp(0.5 - (r - uMid) / max(1.0, uSoft), 0.0, 1.0);
-        alpha = alpha * alpha * (3.0 - 2.0 * alpha);
-        // Travelling damped water wave packet centered near the leading wave and trailing behind it.
-        float waveLen = (uCorner > 0.5 ? 140.0 : 108.0) * k;
-        float dist = r - uMid;
-        float envFront = exp(-max(0.0, dist) * max(0.0, dist) / (2.0 * (uSoft * 0.42) * (uSoft * 0.42)));
-        float envBack = exp(-max(0.0, -dist) / (waveLen * 0.95));
-        float fade = smoothstep(0.0, 0.08, uP) * (1.0 - smoothstep(0.84, 1.0, uP));
-        float env = envFront * envBack * fade;
-        float phase = 6.2831853 * dist / waveLen;
-        float slope = cos(phase) * env;
-        // Radial refraction offset + balanced water surface shading (bright crest, dark trough).
-        float refractPx = (uCorner > 0.5 ? 11.0 : 9.0) * k * slope;
-        vec2 uvOff = dir * refractPx / uSize;
-        vec4 cOld = texture2D(uOld, clamp(vUv + uvOff * 0.65, 0.001, 0.999));
-        vec4 cNew = texture2D(uNew, clamp(vUv + uvOff, 0.001, 0.999));
-        vec3 rgb = mix(cOld.rgb, cNew.rgb, alpha);
-        float shade = 1.0 + 0.11 * sin(phase + 0.4) * env;
-        gl_FragColor = vec4(clamp(rgb * shade, 0.0, 1.0), 1.0);
+        vec2 size = vec2(uWidth, 720.0), seen = (vUv - 0.5) * size, at = seen;
+        float way = 0.0;
+        for (int k = 0; k < 4; k++) {
+          way = length(at - (uFrom.xy - 0.5) * size) * uFrom.z - (1440.0 * uP - 125.0);
+          float near = (1.0 - uP) * (0.007 - 0.048 * sin(6.2831853 * way / 480.0)) * (1.0 - smoothstep(90.0, 140.0, way));
+          at = seen * (1.0 - near);
+        }
+        vec2 uv = at / size + 0.5;
+        vec3 color = mix(texture2D(uOld, uv).rgb, texture2D(uNew, uv).rgb, clamp((108.0 - way) / 315.0, 0.0, 1.0));
+        float dark = way < 120.0 ? 0.305 * (1.0 - uP) * max(0.0, cos(6.2831853 * way / 480.0)) : 0.0;
+        bool outside = any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)));
+        gl_FragColor = vec4(outside ? vec3(0.0) : color * (1.0 - dark), 1.0);
       }`;
     return glTransition(a, b, (scene, p, oldImage, newImage) => {
-      const k = W / 1280;
-      const [mid, soft] = corner ? [(1440 * p - 163) * k, 294 * k] : [(680 * p - 40) * k, 185 * k];
       scene.quadShader('ripple', frag, (gl, prog, tex) => {
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, tex(oldImage));
-        gl.uniform1i(gl.getUniformLocation(prog, 'uOld'), 0);
-        gl.activeTexture(gl.TEXTURE1);
-        gl.bindTexture(gl.TEXTURE_2D, tex(newImage));
-        gl.uniform1i(gl.getUniformLocation(prog, 'uNew'), 1);
-        gl.uniform2f(gl.getUniformLocation(prog, 'uOrigin'), ox, oy);
-        gl.uniform2f(gl.getUniformLocation(prog, 'uSize'), W, H);
-        gl.uniform1f(gl.getUniformLocation(prog, 'uMid'), mid);
-        gl.uniform1f(gl.getUniformLocation(prog, 'uSoft'), soft);
+        [['uOld', oldImage], ['uNew', newImage]].forEach(([name, image], k) => {
+          gl.activeTexture(gl.TEXTURE0 + k);
+          gl.bindTexture(gl.TEXTURE_2D, tex(image));
+          gl.uniform1i(gl.getUniformLocation(prog, name), k);
+        });
+        gl.uniform3f(gl.getUniformLocation(prog, 'uFrom'), ...from);
         gl.uniform1f(gl.getUniformLocation(prog, 'uP'), p);
-        gl.uniform1f(gl.getUniformLocation(prog, 'uCorner'), corner ? 1 : 0);
+        gl.uniform1f(gl.getUniformLocation(prog, 'uWidth'), W / H * 720);
       });
     }, reset);
   }
@@ -2731,7 +2716,8 @@
    */
   const panCurve = measured([[0, 0], [0.133, 0.129], [0.267, 0.372], [0.400, 0.605], [0.533, 0.783],
     [0.667, 0.900], [0.800, 0.967], [0.933, 0.996], [1, 1]]);
-  // Conveyor (measured on S22 against true un-tilted slides to 1.06 px): [p, thetaDeg, backPx, sOldPx, sNewPx] on 1280w.
+  // Conveyor: the belt's tilt (degrees) and depth and the places of the old and the new slide on it (pixels of a slide
+  // 1280 px wide).
   const conveyorPose = [
     [0, 0, 0, 0, 1445],
     [0.133, 5.90, -96, 8, 1453],
@@ -2746,7 +2732,7 @@
   function contentTransition(type, spec, a, b, reset) {
     const dir = spec.dir || 'l';
     const [vx, vy] = offsets[dir] || offsets.l;
-    const k = W / 1280, D = 1.493 * H;
+    const k = type === 'conveyor' ? W / 1280 : H / 720, D = 1.493 * H;
     const clamp = x => Math.min(1, Math.max(0, x));
     return glTransition(a, b, (scene, p, oldContent, newContent, oldGround, newGround) => {
       const meshes = grounds(type === 'pan' ? panCurve(p) : sineInOut(p), oldGround, newGround);
@@ -2816,11 +2802,12 @@
   }
 
   /**
-   * Doors and Warp (catalog: transition.office2010; measured on S24/S25/S28/S29):
-   * - Doors swings the old slide's two halves OUTWARD toward the viewer (z > 0) about their outer hinges while the
-   *   opaque new slide zooms smoothly from behind them to full screen;
-   * - Warp flies the camera along Z by D * sineInOut(p) (in: old approaches & fades to black while new zooms from -D
-   *   with alpha = sineInOut(p); out: old recedes to -D fading out over new pulling back from +D).
+   * Doors and Warp (catalog: transition.office2010; measured with PowerPoint's videos):
+   * - Doors swings the old slide's two halves about their outer edges toward the viewer, more and more transparent,
+   *   while the new slide grows behind them to its full size;
+   * - Warp moves the eye along its axis at a sine's pace (in: the old slide comes near and goes dark, the new one comes
+   *   from as far behind as the eye is before and fades in; out: the old one moves back there and fades out, the new one
+   *   comes from the eye).
    */
   const doorAngleVert = measured([[0, 0], [0.133, 0], [0.267, 10.5], [0.400, 23.85], [0.533, 39.83], [0.667, 61], [1, 75]]);
   const doorAngleHorz = measured([[0, 0], [0.133, 0], [0.267, 10.8], [0.400, 26.37], [0.533, 49.87], [0.667, 73], [1, 85]]);
@@ -2832,7 +2819,6 @@
       if (type === 'doors') {
         const vertical = spec.dir === 'vert';
         const swing = (vertical ? doorAngleVert : doorAngleHorz)(p);
-        // New slide sits BEHIND the opening doors, fully opaque, growing cleanly to full size by p = 0.80.
         meshes.push({ tex: newImage, ...flatQuad(doorScale(p)), flat: true });
         const limit = vertical ? 60 : 72;
         if (swing < limit) {
@@ -2841,7 +2827,6 @@
           const sh = doorShade(p);
           for (const half of [0, 1]) {
             const uv = vertical ? [half / 2, 0, (half + 1) / 2, 1] : [0, half / 2, 1, (half + 1) / 2];
-            // Hinged at the outer edge, swinging OUTWARD toward the viewer (z = +|d| * sin r > 0).
             const place = (x, y) => {
               if (vertical) {
                 const hinge = half ? W : 0, d = x - hinge;
@@ -2851,12 +2836,10 @@
               return [x, hinge + d * c, Math.abs(d) * sn];
             };
             const [x0, y0, x1, y1] = [uv[0] * W, uv[1] * H, uv[2] * W, uv[3] * H];
-            // PowerPoint's opening doors become translucent (alpha = sh) over the opaque incoming slide behind them!
             meshes.push({ tex: oldImage, ...quad(place(x0, y0), place(x1, y0), place(x1, y1), place(x0, y1), uv), alpha: sh, flat: true });
           }
         }
       } else {
-        // Warp: pure 3D optical zoom along Z by D * sineInOut(p).
         const e = sineInOut(p);
         if (spec.dir === 'in') {
           const oldScale = 1 / Math.max(0.05, 1 - 0.92 * e);
@@ -2871,14 +2854,13 @@
             meshes.push({ tex: oldImage, ...flatQuad(oldScale), alpha: 1 - e, flat: true });
         }
       }
-      scene.draw(meshes, 1.493, [0, 0, 0, 1]);
+      scene.draw(meshes, type === 'doors' && spec.dir === 'vert' ? eyeByWidth : 1.493, [0, 0, 0, 1]);
     }, reset);
   }
 
   /**
-   * Gallery (p14:gallery; exact sub-pixel 3D wall fit on S20 + measured bright floor reflection): the wall tilts
-   * to 15° and recedes by 267 px while the slides glide smoothly along it (132 px gap), then straightens back;
-   * a reflective floor below mirrors each slide from 92% brightness down to black.
+   * Gallery (p14:gallery; measured with PowerPoint's video): the slides hang side by side on a wall that tilts by 15° and
+   * moves back, slide along it and come forward again with it; the floor mirrors them, darker the farther down.
    */
   const galleryEnv = measured([[0, 0], [0.133, 0.41], [0.267, 0.825], [0.35, 1], [0.67, 1], [0.800, 0.648], [0.933, 0.20], [1, 0]]);
   const galleryAlong = measured([[0, 0], [0.133, 10], [0.267, 46], [0.34, 30], [0.400, -58], [0.467, -420],
@@ -2894,7 +2876,7 @@
         const corner = (u, y) => { const t = along + u; return [W / 2 + t * c, y, depth + t * sn]; };
         const [l, r] = [-W / 2, W / 2];
         meshes.push({ tex: image, ...quad(corner(l, 0), corner(r, 0), corner(r, H), corner(l, H)) });
-        // Floor reflection starting right below a thin crease (0.008 H) at ~92% brightness, fading over 0.24 H.
+        // The mirror image, a little below the slide's edge.
         const crease = 0.008 * H, refH = 0.24 * H;
         const q = quad(corner(l, H + crease), corner(r, H + crease), corner(r, H + crease + refH), corner(l, H + crease + refH), [0, 1, 1, 1 - refH / H]);
         meshes.push({ tex: image, ...q, shade: [0.92, 0.92, 0, 0.92, 0, 0] });
@@ -2902,7 +2884,7 @@
       const shift = galleryAlong(p) * k;
       hang(oldImage, sign * shift);
       hang(newImage, sign * (shift + W + gap));
-      scene.draw(meshes, 1.493, [0, 0, 0, 1]);
+      scene.draw(meshes, eyeByWidth, [0, 0, 0, 1]);
     }, reset);
   }
 
@@ -2933,15 +2915,15 @@
     }
     for (const t of tiles) {
       const d = { l: t.x / W, r: 1 - t.x / W, u: t.y / H, d: 1 - t.y / H }[dir] ?? t.x / W;
-      t.start = 0.08 + 0.56 * Math.min(1, Math.max(0, d)) + 0.14 * (random() - 0.5);
+      t.start = 0.057 + 0.569 * Math.min(1, Math.max(0, d)) + 0.197 * (random() - 0.5);
     }
-    return turningTiles(a, b, reset, tiles, 0.25, false, true, 0.40);
+    return turningTiles(a, b, reset, tiles, 0.32, false, false, 0.25);
   }
 
   /**
    * Tiles of the slide (polygons about their middles x, y) that turn over about their vertical middle line (or their
    * horizontal one) evenly for a while from their start, the old slide on their fronts and the new one on their
-   * backs, darker as they turn edge on.
+   * backs, darker as they turn edge on and with a glint (specular) before and after.
    */
   function turningTiles(a, b, reset, tiles, duration, horizontal = false, eased = false, specular = 0) {
     return glTransition(a, b, (scene, p, oldImage, newImage) => {
@@ -2974,13 +2956,12 @@
   }
 
   /**
-   * 3D 90-degree square-bar prism slats and tiles for PowerPoint's Blinds and Checkerboard (measured on S04/S05/S06/S07):
-   * Each slat/tile turns 90° with the old slide on the front face and the new slide on the adjacent 90° face meeting at
-   * the nearest ridge (kept at z = 0), using true 3D perspective culling so outer tiles naturally reveal their side faces
-   * asymmetrically across the viewport just like PowerPoint.
+   * Tiles of the slide (rectangles about their middles x, y) as bars that turn by extDeg degrees for a while from their
+   * start, the old slide on the front face and the new one on the face beside it, whose common edge stays in the
+   * slide's plane; faces turned away from the eye are left out.
    */
   function prismTiles(a, b, reset, tiles, duration, horizontal = false, extDeg = 90) {
-    const ext = extDeg * Math.PI / 180, eye = 1.493;
+    const ext = extDeg * Math.PI / 180, eye = horizontal ? 1.493 : eyeByWidth;
     const apothem = 0.5 / Math.tan(ext / 2), radius = 0.5 / Math.sin(ext / 2);
     return glTransition(a, b, (scene, p, oldImage, newImage) => {
       const front = { tex: oldImage, pos: [], uv: [], shade: [] }, back = { tex: newImage, pos: [], uv: [], shade: [] };
@@ -2997,7 +2978,6 @@
           const phi = sign * angle;
           const [n, c] = [Math.sin(phi), Math.cos(phi)];
           const [cu, cz] = [ap * n, axis + ap * c];
-          // True 3D perspective backface test against camera at (W/2, H/2, eye * H).
           if ((camSpan - (tAlong + cu)) * n + (camZ - cz) * c <= 0) continue;
           const [du, dz] = [c, -n];
           const shade = 0.42 + 0.58 * Math.abs(c);
@@ -3007,10 +2987,7 @@
             return horizontal ? [t.x + (v - 0.5) * t.w, t.y + along, depth] : [t.x + along, t.y + (v - 0.5) * t.h, depth];
           };
           const [u0, v0, u1, v1] = [(t.x - t.w / 2) / W, (t.y - t.h / 2) / H, (t.x + t.w / 2) / W, (t.y + t.h / 2) / H];
-          const c0 = horizontal ? pt(0, 0) : pt(0, 0);
-          const c1 = horizontal ? pt(0, 1) : pt(1, 0);
-          const c2 = horizontal ? pt(1, 1) : pt(1, 1);
-          const c3 = horizontal ? pt(1, 0) : pt(0, 1);
+          const [c0, c1, c2, c3] = horizontal ? [pt(0, 0), pt(0, 1), pt(1, 1), pt(1, 0)] : [pt(0, 0), pt(1, 0), pt(1, 1), pt(0, 1)];
           mesh.pos.push(...c0, ...c1, ...c2, ...c0, ...c2, ...c3);
           mesh.uv.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1);
           mesh.shade.push(shade, shade, shade, shade, shade, shade);
@@ -3022,8 +2999,8 @@
 
   /**
    * Blinds and Checkerboard as PowerPoint plays them (measured with its videos):
-   * - Blinds turns 14 horizontal slats (or 18 vertical slats) as 3D 90° square prisms rippling from the middle out;
-   * - Checkerboard turns a 7 × 5 grid of 180° flipping tiles in a randomized wave sweeping across (vert: down).
+   * - Blinds turns 14 level slats (vert: 18 upright ones) like square bars, the middle ones first;
+   * - Checkerboard turns 7 × 5 tiles over, more or less one column (vert: one row) after another.
    */
   function blindsTransition(type, spec, a, b, reset) {
     const random = seeded(type === 'blinds' ? 769 : 1025), tiles = [];
@@ -3054,10 +3031,9 @@
   }
 
   /**
-   * Vortex (p14:vortex; measured from S03-S06): the old slide breaks from the leading edge into small 3D squares
-   * that swirl around a wide cylindrical vortex sweeping across the full viewport (bringing foreground tiles close
-   * past the camera in +Z before receding), while the new slide's squares spiral in from the vortex and land from
-   * the far edge forward.
+   * Vortex (p14:vortex; after PowerPoint's video): the old slide breaks into small squares, from one edge to the other,
+   * that whirl about a line across the slide, some of them close to the eye, and away; the new slide's squares come the
+   * same way back, those at the far edge first.
    */
   function vortexTransition(spec, a, b, reset) {
     const dir = spec.dir || 'l', across = dir === 'l' || dir === 'r', sign = dir === 'l' || dir === 'u' ? 1 : -1;
@@ -3067,7 +3043,7 @@
     for (let j = 0; j < ny; j++) {
       for (let i = 0; i < nx; i++) {
         const [x, y] = [(i + 0.5) * W / nx, (j + 0.5) * H / ny];
-        // d: 0 on the edge that detaches first (l: right edge), 1 on the far edge (l: left edge).
+        // The way from the edge that breaks first (l: the right one), 0 … 1.
         const d = across ? (sign > 0 ? 1 - x / W : x / W) : (sign > 0 ? 1 - y / H : y / H);
         const rad = across ? (y - H / 2) : (x - W / 2);
         tiles.push({
@@ -3129,80 +3105,57 @@
     }, reset);
   }
 
+  // Shred: the old slide's pieces as a group shrink (scale, about a point x, y of a 1280 × 720 slide) and fly off far
+  // to the top left; the new slide's come from there, large, and settle (measured with PowerPoint's video).
+  const shredOld = [[0, 1, 457, 567], [0.1, 0.99, 457, 567], [0.2, 0.94, 457, 567], [0.3, 0.91, 457, 567], [0.4, 0.88, 457, 567],
+    [0.5, 0.82, 457, 567], [0.53, 0.82, 457, 567], [0.56, 0.7, 430, 450], [0.59, 0.28, 380, 130], [0.62, 0.02, 350, 60]];
+  const shredNew = [[0.59, 0.02, 380, 120], [0.63, 0.4, 430, 230], [0.66, 0.95, 457, 567], [0.69, 0.85, 457, 567], [0.72, 0.86, 457, 567],
+    [0.76, 0.9, 457, 567], [0.79, 0.95, 457, 567], [0.82, 0.97, 457, 567], [0.86, 0.98, 457, 567], [0.95, 1, 457, 567]];
+
   /**
-   * Shred (p14:shred; measured from S46-S49): the slide splits into vertical strips (~24 random widths) or fine
-   * rectangular confetti (96 × 36) that tilt and separate in true 3D depth/height while filling ~85-95% of the
-   * viewport (never collapsing to a dot), switching to the new slide's converging pieces around p = 0.57; honors
-   * spec.dir ('out' vs 'in') for opposite perspective approach and convergence tilt.
+   * Shred (p14:shred; from PowerPoint's video): the old slide cut in strips of random widths (pattern rectangle: in
+   * small pieces) that part in depth and height as the slide sinks back, then flies off into the distance; the new
+   * slide's pieces come out of it, close up and apart, and settle into place.
    */
   function shredTransition(spec, a, b, reset) {
-    const isRect = spec.pattern === 'rectangle', isOut = spec.dir === 'out';
-    const random = seeded(isRect ? 3911 : 3909), pieces = [];
-    if (isRect) {
-      const [nx, ny] = [96, 36];
+    const random = seeded(3910), pieces = [];
+    if (spec.pattern === 'rectangle') {
+      const [nx, ny] = [256, 60];
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) pieces.push({ x0: i / nx, x1: (i + 1) / nx, y0: j / ny, y1: (j + 1) / ny });
     } else {
       for (let x = 0; x < 1;) {
-        const w = (32 + 48 * random()) / 1280;
+        const w = (30 + 60 * random()) / 1280;
         pieces.push({ x0: x, x1: Math.min(1, x + w), y0: 0, y1: 1 });
         x += w;
       }
     }
-    for (const pc of pieces) {
-      Object.assign(pc, {
-        dz1: (random() - 0.42), dz2: (random() - 0.42),
-        dy1: (random() - 0.5), dy2: (random() - 0.5),
-        dx1: (random() - 0.5), dx2: (random() - 0.5),
-        gapPhase: random(),
-      });
-    }
-    const D = 1.493 * H, k = W / 1280;
-    const drawPhase = (out, spread, tiltDeg, yawDeg, baseZ, xShift, isSecond) => {
-      const rRoll = tiltDeg * Math.PI / 180, [cr, sr] = [Math.cos(rRoll), Math.sin(rRoll)];
-      const rYaw = yawDeg * Math.PI / 180, [cy, sy] = [Math.cos(rYaw), Math.sin(rYaw)];
-      const wShrink = isRect ? (1 - 0.36 * spread) : (1 - 0.34 * spread);
-      const hShrink = isRect ? (1 - 0.30 * spread) : 1;
-      for (const pc of pieces) {
-        if (spread > 0.22 && pc.gapPhase < (spread - 0.22) * (isRect ? 0.38 : 0.42)) continue;
-        const pz = (isSecond ? pc.dz2 : pc.dz1) * (isRect ? 540 : 480) * k * spread;
-        const py = (isSecond ? pc.dy2 : pc.dy1) * (isRect ? 150 : 120) * k * spread;
-        const px = (isSecond ? pc.dx2 : pc.dx1) * (isRect ? 80 : 48) * k * spread;
-        const mx = (pc.x0 + pc.x1) / 2, my = (pc.y0 + pc.y1) / 2;
-        const hx = (pc.x1 - pc.x0) / 2 * wShrink, hy = (pc.y1 - pc.y0) / 2 * hShrink;
-        const pt = (u, v) => {
-          let x = (u - 0.5) * W + px + xShift, y = (v - 0.5) * H + py, z = baseZ + pz;
-          const [rx, ry] = [x * cr - y * sr, x * sr + y * cr];
-          return [W / 2 + rx * cy, H / 2 + ry, z + rx * sy];
-        };
-        const [u0, u1, v0, v1] = [mx - hx, mx + hx, my - hy, my + hy];
-        const c0 = pt(u0, v0), c1 = pt(u1, v0), c2 = pt(u1, v1), c3 = pt(u0, v1);
-        if (c0[2] > D * 0.85) continue;
-        out.pos.push(...c0, ...c1, ...c2, ...c0, ...c2, ...c3);
-        out.uv.push(pc.x0, pc.y0, pc.x1, pc.y0, pc.x1, pc.y1, pc.x0, pc.y0, pc.x1, pc.y1, pc.x0, pc.y1);
-        const shade = Math.max(0.55, Math.min(1, 0.94 + 0.14 * (pz / (500 * k + 1))));
-        out.shade.push(shade, shade, shade, shade, shade, shade);
+    for (const piece of pieces) Object.assign(piece, { depth: random(), rise: random() - 0.5, depth2: random() - 0.5, rise2: random() - 0.5 });
+    const draw = (image, frames, p, spread, second, out) => {
+      if (p < frames[0][0] || p > frames[frames.length - 1][0] + 0.001 && frames === shredOld) return;
+      const [scale, cx, cy] = keyframes(frames, p).map((v, i) => (i === 1 ? v * W / 1280 : i === 2 ? v * H / 720 : v));
+      for (const piece of pieces) {
+        const k = scale * (second ? 1 + 0.4 * piece.depth2 * spread : 1 / (1 + 0.35 * piece.depth * spread));
+        const dy = (second ? piece.rise2 : piece.rise) * 60 * H / 720 * spread;
+        // leaning a little as the group tilts back
+        const corner = (u, v) => [cx + (u * W - cx) * k + (0.5 - v) * 40 * W / 1280 * spread * scale, cy + (v * H - cy) * k + dy * scale, 0];
+        out.pos.push(...corner(piece.x0, piece.y0), ...corner(piece.x1, piece.y0), ...corner(piece.x1, piece.y1),
+          ...corner(piece.x0, piece.y0), ...corner(piece.x1, piece.y1), ...corner(piece.x0, piece.y1));
+        out.uv.push(piece.x0, piece.y0, piece.x1, piece.y0, piece.x1, piece.y1, piece.x0, piece.y0, piece.x1, piece.y1, piece.x0, piece.y1);
+        for (let n = 0; n < 6; n++) out.shade.push(1);
       }
     };
     return glTransition(a, b, (scene, p, oldImage, newImage) => {
       const old = { tex: oldImage, pos: [], uv: [], shade: [] }, neu = { tex: newImage, pos: [], uv: [], shade: [] };
-      const split = 0.57;
-      if (p < split) {
-        const s = Math.min(1, (p / split) ** 1.35);
-        // Old slide tilts gently clockwise (+7.5 deg) and sinks slightly back (-145px) as pieces part in depth.
-        drawPhase(old, s, 7.5 * s, -8 * s, -145 * k * s, -22 * k * s, false);
-      } else {
-        const s = Math.min(1, ((1 - p) / (1 - split)) ** 1.2);
-        const sign = isOut ? -1 : 1;
-        drawPhase(neu, s, 7.5 * s * sign, 8 * s * sign, (isOut ? -100 : -165) * k * s, 20 * k * s * sign, true);
-      }
-      scene.draw([old, neu], 1.493, [0, 0, 0, 1]);
+      if (p < 0.62) draw(oldImage, shredOld, p, smooth(p / 0.5), false, old);
+      if (p > 0.59) draw(newImage, shredNew, p, 1 - smooth((p - 0.62) / 0.33), true, neu);
+      scene.draw([{ ...old, flat: true }, { ...neu, flat: true }], 1.493, [0, 0, 0, 1]);
     }, reset);
   }
 
   /**
-   * Honeycomb (p14:honeycomb; measured from S38): flat-top hexagons (~8.5 across, w = 152 px on 1280w) break apart
-   * with dark seams and zoom forward in true 3D past the camera (p < 0.38) while cells drop out; then the new slide's
-   * hexagons fly forward from behind (-1.15 D -> 0) from the middle outward, closing soft seams by p = 0.97.
+   * Honeycomb (p14:honeycomb; after PowerPoint's video): the old slide in hexagons (about 8.5 across) with dark seams
+   * between them comes near while one after the other goes; then the new slide's hexagons come forward from behind, the
+   * middle ones first, and the seams close.
    */
   function honeycombTransition(spec, a, b, reset) {
     const random = seeded(3898), w = 152 * W / 1280, h = w * Math.sqrt(3) / 2, D = 1.493 * H;
@@ -3308,18 +3261,18 @@
   /** A slide's image lying in place behind everything (not hiding what is drawn after it). */
   const backdrop = image => ({ tex: image, ...quad([0, 0, 0], [W, 0, 0], [W, H, 0], [0, H, 0]), flat: true });
 
-  // The Office 2013 transitions (p15:prstTrans; measured frame by frame against PowerPoint's videos, 1280 × 720 coords).
-  // Fall Over: old slide leans back about its bottom edge and clears completely before p = 0.90.
+  // The Office 2013 transitions (p15:prstTrans), measured with PowerPoint's videos in pixels of a 1280 × 720 slide.
+  // Fall Over: how far the old slide leans back (degrees).
   const fallOverAngle = measured([[0, 0], [0.134, 0.3], [0.233, 1.4], [0.367, 4.5], [0.500, 11.2], [0.633, 25.5],
     [0.767, 55.8], [0.84, 96], [0.89, 152], [1, 158]]);
-  // Curtains: exact inner edge [leftX, rightX] at top (y=0), middle (y=H/2), and bottom (y=H) on 1280w (measured on S06).
+  // Curtains: the inner edges of the left and the right one at the top, in the middle and at the bottom.
   const curtainTop = [[0, 640, 640], [0.133, 520, 746], [0.267, 398, 888], [0.400, 374, 904], [0.533, 382, 894],
     [0.667, 300, 972], [0.800, 72, 1232], [0.88, -40, 1320]];
   const curtainMid = [[0, 640, 640], [0.133, 578, 676], [0.267, 412, 870], [0.400, 334, 964], [0.533, 398, 896],
     [0.667, 432, 828], [0.800, 135, 1165], [0.88, -40, 1320]];
   const curtainBot = [[0, 640, 640], [0.133, 626, 640], [0.267, 420, 826], [0.400, 246, 1126], [0.533, 392, 922],
     [0.667, 488, 800], [0.800, 215, 1065], [0.88, -40, 1320]];
-  // Crush: bounding box [left, right, top, height] of the crumpled paper ball on 1280 × 720 (aligned to S11 REF shapes).
+  // Crush: the crumpled paper's left and right edge, its top and its height.
   const crushBox = [[0, 0, 1280, 0, 720], [0.069, 24, 1258, 8, 704], [0.102, 34, 1252, 10, 698], [0.134, 40, 1248, 10, 694],
     [0.167, 44, 1246, 10, 690], [0.2, 74, 1196, 34, 646], [0.233, 98, 1146, 58, 608], [0.266, 116, 1098, 76, 574], [0.298, 134, 1068, 90, 550],
     [0.331, 166, 1030, 110, 520], [0.364, 202, 990, 128, 492], [0.397, 242, 956, 142, 464], [0.43, 282, 926, 154, 434], [0.462, 322, 898, 166, 408],
@@ -3327,55 +3280,98 @@
     [0.659, 396, 852, 234, 336], [0.692, 394, 856, 256, 336], [0.725, 392, 858, 284, 336], [0.757, 390, 860, 320, 336], [0.79, 388, 862, 360, 336],
     [0.823, 386, 864, 404, 336], [0.856, 384, 866, 462, 336], [0.889, 384, 846, 526, 336], [0.921, 394, 808, 586, 336], [0.954, 416, 798, 648, 336],
     [1, 440, 790, 760, 336]];
-  // Page Curl (single): horizontal slide of the curling old slide (px of 1280w, measured on S14: 0 -> 58 -> 330 -> 686 -> 1280).
+  // Page Curl (single): how far across the page has gone.
   const curlAcross = measured([[0, 0], [0.233, 0], [0.267, 4], [0.333, 18], [0.400, 52], [0.467, 160],
     [0.533, 324], [0.600, 496], [0.667, 680], [0.733, 1020], [0.79, 1320], [1, 1380]]);
-  // Page Curl (double): sliding + forward-arching 3D page parameters calibrated to S16/S17 exact 1.35x arch magnification!
-  const pageCurlDoubleShift = measured([[0, 0], [0.10, 0], [0.133, 8], [0.267, 98], [0.400, 248], [0.533, 485],
-    [0.667, 1150], [0.76, 1400], [1, 1520]]);
-  const pageCurlDoubleArchZ = measured([[0, 0], [0.10, 0], [0.133, 22], [0.267, 135], [0.400, 270], [0.533, 215],
-    [0.667, 42], [0.76, 0], [1, 0]]);
-  const pageCurlDoubleCurlR = measured([[0, 0], [0.267, 16], [0.400, 18], [0.533, 285], [0.667, 24], [0.76, 0], [1, 0]]);
-  // Peel Off: diagonal peel line x + 0.83 y = c moving from bottom-right corner (measured on S12).
-  const peelEdge = measured([[0, 1900], [0.15, 1878], [0.167, 1853], [0.2, 1797], [0.233, 1749], [0.266, 1693], [0.298, 1637], [0.331, 1581],
-    [0.364, 1525], [0.397, 1469], [0.43, 1409], [0.462, 1341], [0.495, 1272], [0.528, 1192], [0.561, 1080], [0.593, 938], [0.626, 804],
-    [0.659, 708], [0.692, 608], [0.725, 502], [0.757, 382], [0.79, 257], [0.823, 153], [0.856, 41], [0.889, -80]]);
-  // Prestige: exact 2-lobe cloth hem lift fraction across u in [0, 1] measured on S09 f50 (p=0.633).
+  // Page Curl (double): the turning page's slope (degrees) at its hinge in the middle of the slide, at each sixth of
+  // its width and at its free edge.
+  const pageBend = [[0.075, 0, 0, 0, 0, 0, 0, 0], [0.111, 12, 10, 2, -10, -7, -2, 4], [0.156, 26, 22, 7, -14, -16, -9, -2],
+    [0.2, 40, 36, 16, -15, -26, -19, -13], [0.244, 56, 50, 28, -11, -30, -30, -20], [0.289, 72, 66, 41, -4, -30, -34, -33],
+    [0.333, 95, 82, 53, 8, -22, -33, -40], [0.378, 117, 100, 67, 20, -9, -30, -40], [0.422, 136, 116, 83, 35, -1, -17, -30],
+    [0.467, 157, 132, 100, 55, 13, -9, -13], [0.533, 168, 153, 134, 90, 45, 9, -3], [0.578, 172, 162, 147, 115, 63, 32, 11],
+    [0.622, 176, 171, 156, 132, 92, 54, 30], [0.667, 179, 177, 168, 142, 111, 78, 45], [0.711, 180, 180, 178, 159, 127, 97, 80],
+    [0.756, 180, 180, 180, 176, 145, 115, 100], [0.8, 180, 180, 180, 179, 166, 141, 116], [0.844, 180, 180, 180, 180, 176, 161, 151],
+    [0.9, 180, 180, 180, 180, 180, 180, 180]];
+  // Peel Off: where the fold is on the way from the slide's upper left corner to its lower right one, and its radius
+  // (shares of that way), and how bright the sheet is round the fold (by the angle it has turned).
+  const peelFold = [[0.145, 1, 0.012], [0.189, 0.924, 0.024], [0.222, 0.865, 0.043], [0.256, 0.823, 0.05], [0.289, 0.803, 0.05], [0.322, 0.773, 0.05],
+    [0.356, 0.729, 0.057], [0.389, 0.694, 0.062], [0.422, 0.653, 0.069], [0.456, 0.601, 0.082], [0.489, 0.547, 0.096], [0.522, 0.507, 0.103],
+    [0.556, 0.452, 0.118], [0.589, 0.375, 0.14], [0.622, 0.32, 0.143], [0.656, 0.294, 0.122], [0.689, 0.257, 0.108], [0.722, 0.222, 0.096],
+    [0.756, 0.168, 0.096], [0.789, 0.093, 0.112], [0.822, 0.026, 0.12], [0.856, -0.035, 0.1], [0.9, -0.2, 0.1]];
+  const peelShade = measured([[0, 0.97], [0.35, 0.96], [0.7, 0.91], [1.05, 0.83], [1.57, 0.7], [2, 0.69], [2.27, 0.75], [2.62, 0.84], [2.97, 0.9], [3.32, 0.94], [3.75, 0.97]]);
+  // Airplane: how far the cut-off corners have slid away, and the six corners of the folded triangle (x, y and how near:
+  // the nose, the left wing's tip, its fold, the keel, the right wing's fold and tip) with the brightness of its four
+  // faces.
+  const airplaneCorners = measured([[0, 0], [0.011, 2], [0.022, 8], [0.044, 28], [0.067, 62], [0.089, 102], [0.111, 153], [0.133, 208],
+    [0.156, 268], [0.178, 330], [0.2, 391], [0.222, 451], [0.244, 505], [0.267, 560], [0.3, 640]]);
+  const airplaneFolds = [
+    [0.067, 640, 0, 0, 128, 720, 0, 429, 720, 0, 640, 720, 0, 851, 720, 0, 1152, 720, 0, 1, 1, 1, 1],
+    [0.089, 640, 1, 0, 126, 719, -2, 427, 719, -1, 637, 721, 13, 846, 723, -4, 1146, 724, 0, 1, 1, 1, 1],
+    [0.133, 649, 3, -23, 116, 708, -14, 416, 718, -12, 615, 718, 45, 816, 738, -1, 1116, 748, 31, 0.99, 0.99, 0.99, 0.99],
+    [0.178, 665, 14, -62, 92, 681, -6, 393, 712, -4, 583, 717, 83, 770, 757, 8, 1065, 782, 83, 0.99, 0.99, 0.99, 0.99],
+    [0.222, 684, 32, -100, 61, 646, -21, 357, 698, 17, 540, 715, 120, 705, 773, 17, 995, 819, 120, 0.97, 0.98, 0.97, 0.97],
+    [0.267, 708, 62, -147, 25, 599, -28, 313, 679, 24, 487, 712, 140, 622, 777, 30, 903, 849, 160, 0.96, 0.97, 0.94, 0.94],
+    [0.311, 736, 117, -175, -23, 550, -68, 248, 658, -4, 422, 735, 61, 527, 714, 238, 782, 802, 372, 0.94, 0.96, 0.92, 0.91],
+    [0.356, 750, 169, -199, -54, 508, -92, 201, 629, 10, 361, 727, 79, 453, 688, 262, 689, 788, 423, 0.92, 0.94, 0.89, 0.88],
+    [0.4, 751, 214, -213, -77, 482, -98, 166, 611, 21, 314, 727, 89, 389, 666, 273, 611, 767, 454, 0.91, 0.92, 0.87, 0.85],
+    [0.444, 737, 246, -222, -98, 475, -106, 137, 615, 25, 280, 738, 93, 342, 655, 276, 557, 759, 465, 0.9, 0.92, 0.84, 0.84],
+    [0.489, 719, 268, -232, -116, 485, -108, 115, 621, 32, 257, 751, 90, 301, 652, 269, 512, 758, 462, 0.89, 0.92, 0.81, 0.82],
+    [0.578, 681, 306, -248, -154, 501, -108, 70, 640, 42, 216, 773, 82, 228, 656, 252, 435, 772, 448, 0.89, 0.91, 0.78, 0.81],
+    [0.667, 648, 334, -254, -189, 509, -110, 31, 657, 40, 181, 785, 90, 188, 659, 257, 392, 780, 452, 0.88, 0.91, 0.78, 0.8],
+    [0.756, 628, 346, -248, -212, 518, -112, 5, 666, 40, 158, 791, 98, 166, 668, 265, 370, 791, 460, 0.88, 0.91, 0.78, 0.8],
+    [0.8, 628, 350, -248, -212, 518, -106, 8, 664, 46, 158, 792, 100, 165, 667, 268, 370, 789, 461, 0.88, 0.91, 0.78, 0.8],
+    [0.822, 661, 321, -278, -173, 483, -102, 50, 627, 46, 195, 768, 67, 193, 640, 233, 402, 761, 428, 0.87, 0.91, 0.77, 0.79],
+    [0.844, 756, 233, -338, -53, 400, -98, 182, 518, 55, 269, 690, -3, 287, 558, 168, 507, 670, 365, 0.86, 0.89, 0.7, 0.78],
+    [0.856, 832, 163, -366, 38, 334, -94, 274, 447, 57, 341, 616, -36, 367, 489, 141, 586, 593, 346, 0.85, 0.89, 0.6, 0.78],
+    [0.867, 918, 83, -390, 135, 262, -91, 375, 368, 50, 433, 540, -54, 462, 409, 120, 676, 503, 333, 0.84, 0.87, 0.59, 0.77],
+    [0.889, 1131, -104, -453, 352, 97, -124, 603, 180, 3, 660, 347, -113, 686, 216, 64, 887, 297, 288, 0.8, 0.85, 0.59, 0.74],
+    [0.95, 1770, -690, -453, 990, -490, -124, 1240, -405, 3, 1300, -238, -113, 1325, -370, 64, 1525, -290, 288, 0.8, 0.85, 0.59, 0.74]];
+  // Origami: the points of the slide (across, down) where the folds of the paper bird meet (0 and 13 near the middle of the
+  // slide, 1 and 3 the tips of its left wings, 5 the tip of the near wing, 6 the beak, 7 … 12 the bends of wing and neck),
+  // its faces between them with their brightness, and where the points are as it folds and flies off (x, y and how near).
+  const origamiPoints = [[0.505, 0.5], [0.22, 1], [0.53, 0.97], [0.22, 0], [0.57, 0], [0.785, 0.98], [0.775, 0.01], [0.69, 0.49], [0.645, 0.74], [0.675, 0.25], [0.77, 0.45], [0.745, 0.09], [0.7, 0], [0.505, 0.485]];
+  const origamiFaces = [[0, 1, 2, 0.84], [13, 3, 4, 0.86], [0, 8, 2, 0.83], [8, 5, 2, 0.81], [0, 8, 7, 0.85], [8, 5, 7, 0.82], [5, 7, 10, 0.83], [0, 9, 7, 0.87], [9, 7, 10, 0.84], [9, 11, 10, 0.85], [11, 6, 10, 0.86], [0, 9, 4, 0.86], [9, 11, 12, 0.84], [9, 12, 4, 0.84], [11, 6, 12, 0.84]];
+  const origamiFolds = [
+    [0.061, 646, 360, 0, 282, 720, 0, 678, 698, 0, 282, 0, 0, 730, 0, 0, 1005, 706, 0, 992, 7, 0, 883, 353, 0, 826, 533, 0, 864, 180, 0, 986, 324, 0, 954, 65, 0, 896, 0, 0, 646, 349, 0],
+    [0.078, 647, 358, 0, 283, 714, 11, 683, 694, -5, 280, 1, -10, 735, 3, -35, 1002, 703, 59, 990, 4, -19, 885, 356, 9, 821, 532, 6, 867, 184, -6, 986, 323, -6, 956, 66, -17, 898, 6, 0, 642, 346, -73],
+    [0.089, 651, 353, -12, 286, 697, 44, 701, 683, 1, 299, 18, 5, 745, 10, -87, 988, 685, 147, 997, 11, -39, 884, 359, 41, 796, 521, 100, 876, 191, -26, 975, 324, 17, 963, 71, -29, 903, 9, -37, 646, 340, -177],
+    [0.1, 655, 340, 40, 286, 672, 65, 710, 660, 26, 318, 30, -31, 760, 37, -124, 957, 655, 260, 1002, 28, -45, 887, 367, 52, 771, 513, 152, 882, 204, -32, 956, 323, 72, 971, 89, -36, 916, 27, -52, 649, 330, -284],
+    [0.111, 656, 326, 67, 287, 642, 93, 721, 633, 52, 353, 46, -23, 785, 74, -153, 919, 615, 345, 1011, 55, -33, 883, 373, 83, 742, 506, 199, 893, 228, -27, 937, 324, 118, 979, 113, -27, 934, 52, -67, 650, 340, -328],
+    [0.122, 658, 304, 106, 292, 601, 131, 729, 607, 84, 398, 60, -8, 811, 120, -168, 872, 567, 421, 1024, 86, -34, 879, 377, 123, 712, 498, 241, 903, 258, -15, 918, 323, 150, 995, 144, -21, 942, 90, -64, 658, 399, -296],
+    [0.133, 663, 287, 119, 302, 559, 195, 724, 585, 130, 432, 38, -67, 848, 177, -171, 815, 502, 486, 1042, 123, -20, 867, 386, 160, 679, 489, 275, 910, 291, 5, 909, 327, 178, 1005, 183, -12, 964, 125, -54, 657, 490, -164],
+    [0.144, 665, 275, 193, 295, 507, 193, 766, 562, 233, 482, 25, -152, 878, 236, -118, 751, 435, 574, 1051, 183, 42, 850, 395, 230, 650, 474, 339, 897, 321, 70, 878, 338, 247, 990, 224, 47, 992, 191, -25, 631, 518, -170],
+    [0.156, 670, 267, 207, 300, 478, 207, 759, 547, 263, 518, 27, -180, 891, 272, -104, 715, 392, 600, 1055, 214, 54, 838, 393, 267, 627, 468, 356, 893, 338, 89, 868, 353, 253, 995, 248, 60, 1008, 223, -14, 614, 531, -169],
+    [0.189, 674, 263, 225, 308, 455, 224, 751, 532, 300, 548, 31, -181, 899, 299, -78, 697, 357, 639, 1055, 239, 79, 828, 393, 314, 615, 458, 404, 891, 347, 126, 853, 357, 282, 998, 264, 94, 1010, 246, 12, 610, 538, -154],
+    [0.3, 668, 284, 219, 304, 477, 225, 747, 560, 295, 544, 59, -183, 895, 326, -84, 692, 382, 628, 1052, 259, 75, 826, 418, 298, 611, 478, 392, 888, 372, 117, 851, 379, 277, 994, 285, 86, 1009, 267, 6, 608, 566, -153],
+    [0.333, 665, 293, 200, 291, 471, 222, 737, 581, 281, 537, 91, -219, 896, 337, -97, 689, 423, 603, 1052, 264, 68, 829, 436, 271, 605, 487, 364, 892, 383, 104, 854, 391, 271, 993, 289, 78, 1009, 273, -5, 607, 579, -128],
+    [0.356, 664, 299, 159, 281, 457, 235, 700, 608, 206, 531, 126, -298, 902, 345, -132, 697, 491, 541, 1062, 261, 44, 839, 454, 217, 598, 499, 307, 907, 393, 69, 866, 404, 241, 1001, 286, 56, 1013, 277, -30, 614, 588, -150],
+    [0.389, 665, 309, 119, 283, 469, 231, 663, 634, 130, 533, 137, -321, 909, 356, -167, 703, 523, 481, 1074, 265, 14, 846, 472, 173, 597, 517, 260, 919, 405, 35, 875, 417, 203, 1013, 287, 27, 1020, 285, -60, 620, 599, -166],
+    [0.478, 705, 328, 68, 344, 481, 235, 681, 664, 81, 589, 174, -394, 960, 364, -200, 743, 606, 434, 1104, 256, -2, 887, 493, 139, 641, 537, 215, 961, 411, 8, 916, 431, 180, 1041, 279, 9, 1052, 279, -80, 673, 615, -184],
+    [0.544, 797, 321, 18, 453, 483, 241, 798, 642, 37, 685, 162, -438, 1060, 329, -244, 848, 610, 390, 1178, 216, -39, 979, 471, 96, 740, 526, 167, 1052, 379, -36, 990, 407, 130, 1119, 245, -30, 1132, 241, -119, 797, 603, -252],
+    [0.6, 920, 291, -43, 572, 465, 188, 937, 596, -5, 812, 139, -514, 1189, 270, -301, 978, 580, 344, 1274, 158, -86, 1101, 423, 40, 862, 490, 119, 1171, 325, -91, 1100, 361, 76, 1220, 194, -86, 1244, 185, -172, 967, 572, -324],
+    [0.633, 1014, 260, -93, 666, 463, 111, 1067, 555, -42, 903, 104, -552, 1286, 224, -345, 1071, 534, 306, 1339, 105, -135, 1189, 379, 5, 961, 460, 71, 1259, 279, -133, 1179, 319, 32, 1313, 153, -125, 1332, 138, -215, 1093, 538, -408],
+    [0.667, 1135, 215, -197, 769, 448, -17, 1197, 502, -151, 1006, 63, -630, 1411, 163, -445, 1194, 483, 191, 1404, 81, -299, 1314, 328, -91, 1078, 422, -36, 1383, 224, -235, 1302, 267, -83, 1401, 104, -263, 1454, 77, -315, 1240, 483, -494],
+    [0.7, 1227, 168, -227, 875, 411, -61, 1307, 447, -172, 1103, 25, -652, 1500, 95, -468, 1258, 421, 164, 1447, 81, -409, 1396, 268, -118, 1180, 372, -69, 1465, 163, -260, 1322, 236, -157, 1416, 90, -363, 1443, 43, -357, 1368, 428, -537],
+    [0.733, 1337, 111, -294, 978, 359, -123, 1414, 385, -243, 1159, 20, -557, 1599, 22, -531, 1287, 348, 78, 1541, 6, -472, 1486, 197, -182, 1293, 313, -148, 1576, 95, -321, 1416, 201, -260, 1529, 76, -459, 1451, 49, -454, 1539, 311, -722],
+    [0.889, 1812, -137, -530, 1450, 125, -318, 1883, 104, -482, 1487, -43, -315, 2029, -310, -741, 1468, 50, -211, 1879, -198, -856, 1889, -113, -399, 1787, 43, -419, 2036, -211, -528, 1720, 75, -673, 1866, 33, -918, 1395, 33, -815, 2237, -119, -1241]];
+  // The slide's sides turn back (degrees); the middle of its left edge as the paper is drawn together.
+  const origamiSides = measured([[0.058, 0], [0.067, 12], [0.078, 61], [0.086, 90]]);
+  const origamiWaist = [[0.061, 294, 360], [0.078, 292, 355], [0.089, 332, 238], [0.1, 374, 230], [0.111, 424, 238], [0.122, 474, 248], [0.14, 540, 270]];
+  // Wind: the sheet's way across, how much further its lower edge is, its way down, how much further its lower edge is, how
+  // near it is, and the height and the phase of the wave running over it.
+  const windSheet = [[0.06, 0, 0, 0, 0, 0, 0, 1.4], [0.2, 1, 11, -10, 6, -7, 13, 1.43], [0.267, 21, 17, -24, 15, -11, 39, 1.75],
+    [0.333, 65, 22, -44, 33, 0, 73, 2.13], [0.367, 105, 31, -59, 39, -6, 103, 2.08],
+    [0.4, 160, 34, -75, 39, -15, 144, 1.8], [0.433, 223, 39, -90, 27, -21, 190, 1.62],
+    [0.467, 290, 47, -102, -15, -22, 240, 1.09], [0.5, 351, 79, -118, -46, -18, 260, 0.73],
+    [0.533, 431, 154, -139, -38, 17, 186, 0.39], [0.567, 521, 192, -162, -3, 45, 115, 0.17],
+    [0.6, 618, 195, -187, 10, 44, 92, 0.0], [0.667, 859, 159, -256, 5, 18, 140, -0.59],
+    [0.7, 991, 81, -295, 1, 6, 118, -0.99], [0.733, 1081, -33, -316, -60, -35, 70, -2.81],
+    [0.767, 1200, -91, -356, -79, -77, 67, -3.04], [0.83, 1430, -130, -440, -100, -120, 60, -3.3]];
+  // Prestige: how high the cloth's lower edge is lifted from its one end to the other (shares of the slide's height).
   const prestigeHem = measured([[0, 0.44], [0.03, 0.417], [0.125, 0.153], [0.22, 0.217], [0.31, 0.283], [0.41, 0.320],
     [0.50, 0.375], [0.59, 0.278], [0.69, 0.222], [0.78, 0.158], [0.875, 0.089], [0.97, 0.322], [1, 0.36]]);
-  // Wind: leading top edge (for invX=1 blowing left) & calibrated uniform bottom-edge lift (measured on S07).
-  const windEdge = measured([[0, 1280], [0.233, 1280], [0.367, 1265], [0.500, 1005], [0.633, 560], [0.767, 115], [0.83, -120], [1, -240]]);
-  const windLift = measured([[0, 0], [0.233, 16], [0.367, 36], [0.500, 122], [0.633, 265], [0.767, 360], [0.84, 520], [1, 640]]);
-  // Airplane: 3D paper dart keypoints [p, nose(x,y,z), wingTop(x,y,z), crease(x,y,z), keel(x,y,z), wingBot(x,y,z)] on 1280 × 720 (flip=+1).
-  const airplaneRig = [
-    [0.195,  682,  46,  55,  112, 652,  85,  605, 455,  15,  570, 710, -85,  892, 518,  20],
-    [0.233,  688,  76,  60,   80, 628,  90,  608, 466,  15,  558, 695, -90,  872, 532,  20],
-    [0.367,  726, 210,  70,  -12, 498, 105,  534, 500,  15,  274, 718, -85,  708, 582,  25],
-    [0.500,  692, 290,  65,  -25, 462,  95,  475, 535,  15,  142, 718, -80,  534, 664,  25],
-    [0.633,  648, 332,  55,  -25, 474,  85,  415, 550,  15,   46, 718, -75,  466, 664,  20],
-    [0.767,  620, 350,  50,  -30, 482,  80,  385, 556,  15,    2, 718, -70,  438, 662,  20],
-    [0.840,  960, 105, -20,  310, 290,  10,  710, 325, -45,  420, 485,-120,  775, 415, -40],
-    [0.900, 1180,-120, -90,  575,  25, -55,  935,  65,-115,  760, 225,-180, 1030, 130,-110],
-    [0.945, 1680,-360,-200, 1120,-210,-160, 1450,-170,-220, 1280, -30,-280, 1520,-110,-210],
-  ];
-  // Origami: 3D crane joints [p, tail, back, topWing, neck, beak, chest, botWing, belly] (each x,y,z on 1280 × 720, flip=+1).
-  const origamiRig = [
-    [0.155,  228, 476, -20,  556, 288,  15,  560,  80, -55,  876, 282,  15, 1082, 224,  20,  798, 448,  25,  796, 592,  95,  560, 458,  10],
-    [0.233,  224, 480, -20,  556, 294,  15,  560,  88, -55,  874, 294,  15, 1088, 234,  20,  810, 442,  25,  794, 602,  95,  565, 470,  10],
-    [0.300,  222, 504, -20,  554, 316,  15,  558, 106, -50,  870, 310,  15, 1078, 250,  20,  840, 460,  25,  790, 630,  95,  575, 495,  10],
-    [0.367,  180, 482, -20,  534, 332,  15,  552, 186, -30,  854, 338,  15, 1076, 258,  20,  804, 540,  30,  744, 668, 110,  595, 555,  15],
-    [0.433,  184, 472, -20,  554, 342,  15,  572, 256, -15,  856, 358,  15, 1078, 258,  20,  878, 568,  35,  628, 658, 115,  580, 550,  15],
-    [0.500,  296, 512, -20,  610, 366,  15,  618, 232, -35,  900, 344,  15, 1110, 248,  20,  890, 620,  35,  740, 666, 105,  645, 565,  15],
-    [0.567,  476, 534, -25,  728, 366,  10,  702, 192, -55,  994, 304,  10, 1180, 208,  15, 1054, 532,  25, 1034, 694,  90,  810, 540,  10],
-    [0.633,  676, 494, -35,  870, 338,   0,  812, 170, -65, 1110, 246,   0, 1266, 156,   5, 1190, 460,  15, 1240, 562,  75,  960, 480,   0],
-    [0.700,  868, 406, -50, 1008, 276, -15,  930, 156, -80, 1220, 178, -15, 1340, 115, -10, 1240, 340,   0, 1244, 406,  55, 1090, 370, -15],
-    [0.767, 1012, 304, -75, 1114, 190, -40, 1036, 122, -95, 1260, 120, -40, 1380,  65, -35, 1278, 245, -25, 1278, 286,  25, 1170, 260, -40],
-    [0.833, 1136, 230,-100, 1212, 114, -70, 1128,  36,-120, 1320,  45, -70, 1440,   0, -65, 1330, 165, -55, 1320, 206,   0, 1230, 190, -70],
-    [0.895, 1340,  90,-150, 1430, -20,-120, 1350, -90,-160, 1540, -70,-120, 1660,-110,-115, 1540,  40,-105, 1530,  80, -60, 1440,  65,-120],
-  ];
-
-  /** A flat-shaded mesh helper: computes true 3D face normal lighting per triangle (for crisp crumpled paper & folds). */
-  function pushTri(mesh, a, b, c, uva, uvb, uvc, light = [-0.35, -0.45, 0.82], amb = 0.42, specPow = 0, specAmt = 0) {
+  /** Adds a flat triangle to a mesh, as bright as it faces the light (a direction); amb of the light comes from all sides. */
+  function pushTri(mesh, a, b, c, uva, uvb, uvc, light, amb) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
     const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
@@ -3384,15 +3380,29 @@
     if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
     const ndl = Math.max(0, nx * light[0] + ny * light[1] + nz * light[2]);
     const sh = Math.min(1.06, amb + (1 - amb) * ndl);
-    const sp = specAmt > 0 ? specAmt * (Math.max(0, nz) ** specPow) : 0;
     mesh.pos.push(...a, ...b, ...c);
     mesh.uv.push(...uva, ...uvb, ...uvc);
     mesh.shade.push(sh, sh, sh);
-    if (mesh.spec) mesh.spec.push(sp, sp, sp);
   }
 
-  /** Soft gradient shadow quad (solid black fading from alpha0 on edge a-d to alpha1 on edge b-c). */
-  function shadowStrip(a, b, c, d, alpha0 = 0.35, alpha1 = 0) {
+  /** The part of a convex polygon (points x, y) that lies from … to along the direction nx, ny. */
+  function band(points, nx, ny, from, to) {
+    for (const [sign, limit] of [[1, from], [-1, -to]]) {
+      const kept = [];
+      points.forEach(([x1, y1], k) => {
+        const [x0, y0] = points[(k + points.length - 1) % points.length];
+        const [d0, d1] = [sign * (x0 * nx + y0 * ny) - limit, sign * (x1 * nx + y1 * ny) - limit];
+        if (d0 * d1 < 0) { const f = d0 / (d0 - d1); kept.push([x0 + (x1 - x0) * f, y0 + (y1 - y0) * f]); }
+        if (d1 >= 0) kept.push([x1, y1]);
+      });
+      points = kept;
+      if (!points.length) return points;
+    }
+    return points;
+  }
+
+  /** A shadow: a black quad, alpha0 at its edge a – d, alpha1 at its edge b – c. */
+  function shadowStrip(a, b, c, d, alpha0, alpha1) {
     return {
       solid: true, flat: true, tint: [0, 0, 0, 1], alpha: 1,
       ...quad(a, b, c, d),
@@ -3401,8 +3411,8 @@
   }
 
   /**
-   * The Office 2013 transitions (p15:prstTrans; full 3D cloth, cylindrical curls, faceted crumple, shattered glass,
-   * and multi-stage 3D paper-folding meshes). invX mirrors them horizontally.
+   * The Office 2013 transitions (p15:prstTrans; catalog: transition.office2013) as meshes: cloth, curled and crumpled
+   * paper, broken glass, a paper plane and a paper bird. invX mirrors them.
    */
   function presetTransition(spec, a, b, reset) {
     const preset = spec.prst || 'fade', flip = spec.invX ? -1 : 1;
@@ -3410,7 +3420,7 @@
     const mirrorX = x => (flip < 0 ? W - x : x);
     const random = seeded(2013);
 
-    // Fracture: crisp radial spiderweb of 66 irregular glass panes around PowerPoint's impact star (0.41 W, 0.52 H).
+    // Fracture: 66 uneven panes in three rings about the point of impact.
     const shards = [], crackLines = [];
     if (preset === 'fracture') {
       const [ix, iy] = [0.41 * W, 0.52 * H];
@@ -3442,7 +3452,7 @@
           const isInner = rIdx === 0;
           shards.push({
             pts, cx, cy,
-            // Inner ring cracks open early around the impact star (f39/f43); outer rings cascade down through f47/f51/f55.
+            // The inner ring breaks out first; of the outer ones the upper panes fall before the lower ones.
             delay: isInner ? 0.08 + 0.03 * random() : 0.14 + 0.055 * (cy / H) + 0.03 * random(),
             vx: (cx - ix) / d * (isInner ? (75 + 95 * random()) : (18 + 52 * random())) * kx,
             vy: isInner ? ((cy - iy) / d * 75 * ky + 25 * ky * random()) : (Math.max(0, (cy - iy) / d * 24 * ky) + 18 * ky * random()),
@@ -3454,7 +3464,7 @@
       }
     }
 
-    // Crush: precomputed faceted crumpled-paper displacement field (broad crisp paper facets matching S11).
+    // Crush: how far the creases shift the points of the paper.
     const crushGrid = [], [crushNx, crushNy] = [14, 9];
     if (preset === 'crush') {
       const creases = Array.from({ length: 9 }, () => {
@@ -3485,12 +3495,6 @@
           meshes.push(backdrop(newImage));
           const middle = fallOverAngle(p);
           if (middle < 145) {
-            const radM = Math.min(89, middle) * Math.PI / 180;
-            const topY = H - H * Math.cos(radM);
-            if (topY > 2 && topY < H) {
-              const shH = 34 * ky * Math.sin(radM);
-              meshes.push(shadowStrip([0, topY, 0], [W, topY, 0], [W, Math.min(H, topY + shH), 0], [0, Math.min(H, topY + shH), 0], 0.24 * Math.sin(radM), 0));
-            }
             meshes.push(sheetMesh(oldImage, 24, 16, (u, v) => {
               const theta = Math.min(165, middle * (1 + 0.22 * flip * (1 - 2 * u))) * Math.PI / 180;
               const r = (1 - v) * H;
@@ -3502,17 +3506,12 @@
         }
         case 'drape': {
           meshes.push(backdrop(oldImage));
-          // Phase 1 (p = 0.334..0.562): real 3D folded cloth curtain unfolding downward over a plush cylindrical roll (R=98)!
-          // At f44 (p=0.433): yDrop=289, yCrease=191 -> 2*yCrease + pi*R = 690 -> exact inverted lower-slide fold on S04/S05!
-          // Phase 2 (p > 0.567): pure 3D cloth pendulum swing backward (-z, deeper on leading edge) settling flat by p=0.98.
+          // The new slide comes down like a cloth, its lower part still turned up over it round a soft fold; then it
+          // swings back, one side farther than the other, and settles.
           const unroll = smooth((p - 0.334) / 0.228);
           const yDrop = unroll * H;
           const R = 98 * ky * (1 - smooth((p - 0.45) / 0.115));
           const sway = p > 0.567 && p < 0.985 ? Math.sin(Math.pow((p - 0.567) / 0.418, 0.62) * Math.PI) : 0;
-          if (yDrop < H - 2 && yDrop > 1) {
-            const shH = 38 * ky;
-            meshes.push(shadowStrip([0, yDrop, 0], [W, yDrop, 0], [W, Math.min(H, yDrop + shH), 0], [0, Math.min(H, yDrop + shH), 0], 0.30, 0));
-          }
           if (yDrop > 1) {
             const yCrease = yDrop - R;
             meshes.push(sheetMesh(newImage, 28, 48, (u, v) => {
@@ -3548,9 +3547,6 @@
           for (const side of [0, 1]) {
             const innerAt = v => (side ? edgeAt(tr, mr, br, v) : edgeAt(tl, ml, bl, v));
             if (side ? innerAt(0.5) >= W + 20 : innerAt(0.5) <= -20) continue;
-            const shW = 24 * kx * (side ? -1 : 1);
-            const [it, ib] = [innerAt(0), innerAt(1)];
-            meshes.push(shadowStrip([it, 0, 0], [it + shW, 0, 0], [ib + shW, H, 0], [ib, H, 0], 0.24, 0));
             meshes.push(sheetMesh(oldImage, 36, 16, (u, v) => {
               const inner = innerAt(v);
               const squeeze = Math.min(1, Math.max(0, side ? (inner - W / 2) / (W / 2) : (W / 2 - inner) / (W / 2)));
@@ -3567,58 +3563,22 @@
         }
         case 'wind': {
           meshes.push(backdrop(newImage));
-          const lead = windEdge(p) * kx, lift = windLift(p) * ky;
-          if (lead > -100 * kx) {
-            const gust = smooth(p / 0.36);
-            const peel = smooth((p - 0.18) / 0.38);
-            // Bottom-leading corner catches the gust smoothly (f42 gentle, f46 full diagonal sweep, f50 even horizontal lift!).
-            const botLag = (145 * smooth((p - 0.28) / 0.12) + 345 * smooth((p - 0.39) / 0.12)) * kx;
-            const cornerCurlEnv = Math.sin(Math.PI * Math.min(1, Math.max(0, (p - 0.33) / 0.26)));
-            const shX = mirrorX(Math.max(0, Math.min(W, lead)));
-            if (p > 0.22 && p < 0.80) {
-              const wSh = 44 * kx * flip;
-              meshes.push(shadowStrip([shX, 0, 0], [shX - wSh, 0, 0], [shX - wSh, H, 0], [shX, H, 0], 0.15 * (1 - smooth((p - 0.62) / 0.18)), 0));
-            }
-            const cloth = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
-            const [nx, ny] = [34, 20];
-            const pts = [];
-            for (let j = 0; j <= ny; j++) {
-              for (let i = 0; i <= nx; i++) {
-                const [u, v] = [i / nx, j / ny];
-                const s = flip < 0 ? u : 1 - u;
-                const xEdge = lead - botLag * (v ** 2.2);
-                const xShift = W - xEdge;
-                const curlBack = 42 * kx * peel * (s ** 2.3) * (0.25 + 0.75 * v) * cornerCurlEnv;
-                const localX = s * W - xShift * (0.93 + 0.07 * s) - curlBack;
-                // Broad organic S-waves across full height (already rippling gently on f38!) + trailing corner curl.
-                const wave1 = Math.sin(s * 5.6 - p * 14 + v * 2.2);
-                const wave2 = Math.sin(s * 10.5 - p * 20 - v * 2.8) * 0.32;
-                const amp = (20 + 48 * peel) * kx * (0.22 + 0.78 * s);
-                const z = (amp * (wave1 + wave2) + 105 * kx * peel * (s ** 2.0) * (0.35 + 0.65 * v)) * gust;
-                const cornerLift = 125 * ky * cornerCurlEnv * (s ** 2.4) * (v ** 1.6);
-                const yBillow = -lift * (0.14 + 0.86 * (v ** 1.1)) * (0.90 + 0.10 * s) - cornerLift - 16 * ky * gust * wave1 * v;
-                const px = flip < 0 ? localX : W - localX;
-                pts.push([px, v * H + yBillow, z]);
-              }
-            }
-            for (let j = 0; j < ny; j++) {
-              for (let i = 0; i < nx; i++) {
-                const a0 = pts[j * (nx + 1) + i], b0 = pts[j * (nx + 1) + i + 1];
-                const c0 = pts[(j + 1) * (nx + 1) + i + 1], d0 = pts[(j + 1) * (nx + 1) + i];
-                const [u0, v0, u1, v1] = [i / nx, j / ny, (i + 1) / nx, (j + 1) / ny];
-                pushTri(cloth, a0, b0, c0, [u0, v0], [u1, v0], [u1, v1], [-0.22, -0.32, 0.92], 0.80, 10, 0.04);
-                pushTri(cloth, a0, c0, d0, [u0, v0], [u1, v1], [u0, v1], [-0.22, -0.32, 0.92], 0.80, 10, 0.04);
-              }
-            }
-            meshes.push(cloth);
+          // Blown away to the side and up, a wave running over the sheet from its lee side.
+          const [dx, slant, dy, stretch, z0, height, phase] = keyframes(windSheet, p);
+          if (dx < 1400) {
+            meshes.push(sheetMesh(oldImage, 40, 16, (u, v) => {
+              const s = flip > 0 ? u : 1 - u, turn = 2 * Math.PI * (0.8 * s - 0.25 * v) + phase;
+              const shade = 1 - 0.12 * Math.min(1, height / 200) * Math.max(0, Math.cos(turn - 4)) ** 2;
+              return [mirrorX((s * 1280 + dx + slant * (v - 0.5)) * kx), (v * 720 + dy + stretch * (v - 0.5)) * ky, (z0 + height * Math.sin(turn)) * ky, shade];
+            }));
           }
           break;
         }
         case 'prestige': {
           meshes.push(backdrop(newImage));
           if (p < 0.82) {
-            // Flat through f46 (p=0.50), lifts cleanly to S09 f50's exact 2-lobe bottom hem (left trough 610, center crest 450,
-            // right trough 656, curled outer edges 420/488), then whips horizontally into top-right tail (f54: x=[820,1020], y=[0,190]).
+            // The cloth is pulled off by a point of its upper edge: its lower edge lifts in two bows, then it narrows to a
+            // tail that follows.
             const pull = smooth((p - 0.520) / 0.285);
             const gather = smooth((p - 0.648) / 0.158);
             const apexX = W * (0.5 + 0.22 * flip);
@@ -3669,7 +3629,7 @@
             }
             meshes.push(sh);
           }
-          // Angular polygonal crumple perimeter + deep sharp 3D paper facets (replaces smooth oval pillow on f40/f44!).
+          // The sheet's corners are drawn in until it is round.
           const roundAmt = crumple ** 1.65;
           const pts = crushGrid.map(g => {
             const [a1, b1] = [2 * g.u - 1, 2 * g.v - 1];
@@ -3677,14 +3637,14 @@
             const [qa, qb] = [a1 + (ra - a1) * roundAmt, b1 + (rb - b1) * roundAmt];
             const ang = Math.atan2(b1, a1);
             const rEdge = Math.min(1, Math.hypot(a1, b1));
-            // Zero-mean angular crinkle perimeter (adds crisp polygonal paper notches without shrinking ball radius!).
+            // Its outline is dented.
             const edgeJag = 1 + 0.08 * roundAmt * rEdge * Math.sin(ang * 5 + 0.6) * Math.cos(ang * 3 - 0.5);
             const x = (l + r) / 2 + (qa * edgeJag + g.dx * crumple * 1.45) * (r - l) / 2;
             const y = t + h / 2 + (qb * edgeJag + g.dy * crumple * 1.45) * h / 2;
             const z = 96 * kx * crumple * (g.z + 0.28 * (1 - qa * qa - qb * qb));
             return [x, y, z];
           });
-          // Bright crisp white/peach when flat at f36, sharpening into sculpted paper folds from f40 onward!
+          // The more it is crumpled, the more its faces differ in brightness.
           const paperAmb = 0.90 - 0.18 * crumple;
           const paper = { tex: oldImage, pos: [], uv: [], shade: [] };
           for (let j = 0; j < ny; j++) {
@@ -3748,46 +3708,35 @@
         }
         case 'peelOff': {
           meshes.push(backdrop(newImage));
-          const c = peelEdge(p), R = 36, len = Math.hypot(1, 0.83), [nx, ny] = [1 / len, 0.83 / len];
-          if (c > -40 && c < 1880) {
-            const perpX = -ny, perpY = nx, shW = 24;
-            const [bx, by] = [c / (1 + 0.83 * 0.83), 0.83 * c / (1 + 0.83 * 0.83)];
-            const pA = [bx - perpX * 1600, by - perpY * 1600], pB = [bx + perpX * 1600, by + perpY * 1600];
-            const toS = ([px, py]) => [(flip > 0 ? px : 1280 - px) * kx, py * ky, 0];
-            meshes.push(shadowStrip(toS(pA), toS([pA[0] + nx * shW, pA[1] + ny * shW]), toS([pB[0] + nx * shW, pB[1] + ny * shW]), toS(pB), 0.22, 0));
+          // The old slide in strips along its fold: flat before it, then round the fold and back over itself.
+          const [fold, radius] = keyframes(peelFold, p), angle = 43.2 * Math.PI / 180, [nx, ny] = [Math.cos(angle), Math.sin(angle)];
+          const reach = 1280 * nx + 720 * ny, c = fold * reach, R = radius * reach;
+          const sheet = { tex: oldImage, pos: [], uv: [], shade: [] };
+          const place = ([x, y]) => {
+            const s = x * nx + y * ny - c, phi = Math.max(0, s / R);
+            const [along, z] = phi <= Math.PI ? [phi > 0 ? R * Math.sin(phi) : s, R * (1 - Math.cos(phi))] : [Math.PI * R - s, 2 * R];
+            sheet.pos.push(mirrorX((x + (along - s) * nx) * kx), (y + (along - s) * ny) * ky, z * ky);
+            sheet.uv.push(flip > 0 ? x / 1280 : 1 - x / 1280, y / 720);
+            sheet.shade.push(phi > 0 ? peelShade(phi) : 1 - 0.08 * Math.max(0, 1 + s / 160) ** 2);
+          };
+          const cuts = [0];
+          for (let k = -4; k <= 32; k++) cuts.push(k < 0 ? c + 40 * k : c + Math.PI * R * k / 30);
+          cuts.push(reach);
+          for (let k = 1; k < cuts.length; k++) {
+            const [from, to] = [Math.max(0, cuts[k - 1]), Math.min(reach, cuts[k])];
+            if (to <= from) continue;
+            const strip = band([[0, 0], [1280, 0], [1280, 720], [0, 720]], nx, ny, from, to);
+            for (let q = 1; q + 1 < strip.length; q++) { place(strip[0]); place(strip[q]); place(strip[q + 1]); }
           }
-          // Peeled paper coils tightly into a 3D spiral scroll along the peel crease instead of stamping backward across the unpeeled slide.
-          const peel = sheetMesh(oldImage, 44, 26, (u, v) => {
-            const [x, y] = [(flip > 0 ? u : 1 - u) * 1280, v * 720];
-            const s = (x + 0.83 * y - c) / len + R;
-            if (s <= 0) return [u * W, v * H, 0, 1];
-            let along, z, shade;
-            if (s <= Math.PI * R) {
-              const phi = s / R;
-              [along, z, shade] = [R * Math.sin(phi), R * (1 - Math.cos(phi)), phi < Math.PI / 2 ? 0.62 + 0.38 * Math.cos(phi) : 0.68 - 0.16 * Math.cos(phi)];
-            } else {
-              const extra = (s - Math.PI * R) / R;
-              const phi = Math.PI + Math.min(Math.PI * 3.5, extra);
-              const rCoil = R * Math.max(0.24, 1 - 0.10 * extra);
-              [along, z, shade] = [rCoil * Math.sin(phi), R + (R - rCoil * Math.cos(phi)) * 0.72, 0.74 - 0.14 * Math.cos(phi)];
-            }
-            const [fx, fy] = [x - s * nx + along * nx, y - s * ny + along * ny];
-            return [(flip > 0 ? fx : 1280 - fx) * kx, fy * ky, z * kx, shade];
-          });
-          meshes.push(peel);
+          meshes.push(sheet);
           break;
         }
         case 'pageCurlSingle': {
           meshes.push(backdrop(newImage));
-          // The page slides smoothly across while its trailing ~92 px curls forward in 3D with soft highlight & drop shadow.
+          // The page goes across, its last strip curling up toward the viewer.
           const shift = curlAcross(p) * kx;
           if (shift < W + 40 * kx) {
-            const rightX = W - shift;
-            const shA = mirrorX(rightX), shB = mirrorX(rightX + 48 * kx);
             const curlStrength = smooth(shift / (140 * kx)) * (1 - smooth((shift - (W - 120 * kx)) / (160 * kx)));
-            if (rightX > 0 && rightX < W) {
-              meshes.push(shadowStrip([shA, 0, 0], [shB, 0, 0], [shB, H, 0], [shA, H, 0], 0.24 * Math.max(0.25, curlStrength), 0));
-            }
             const mesh = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
             const nx = 40, curlW = 92 * kx, R = 74 * kx;
             const cols = Array.from({ length: nx + 1 }, (_, i) => {
@@ -3818,190 +3767,92 @@
           break;
         }
         case 'pageCurlDouble': {
-          // True arc-length-conserving 3D sliding & arching page curl (S16/S17):
-          // The full-width old page translates across while rising into a generous +270px forward 3D arch (1.35x round
-          // magnification on S16 f43 & S17 f42!) and rolling cleanly around its trailing curl (f47/f46), revealing
-          // newImage underneath with a soft trailing settling wave on f51/f50!
-          const shift = pageCurlDoubleShift(p) * kx;
-          const archZ = pageCurlDoubleArchZ(p) * kx;
-          const curlR = pageCurlDoubleCurlR(p) * kx;
-          const edgeApprox = Math.max(-120 * kx, W - shift - curlR * 0.42);
-          const settle = Math.sin(Math.PI * Math.min(1, Math.max(0, (p - 0.46) / 0.32)));
-          if (settle > 0.02 && edgeApprox > -80 * kx && edgeApprox < W) {
-            const bandW = 260 * kx;
-            meshes.push(sheetMesh(newImage, 36, 12, (u, v) => {
-              const xLoc = (flip > 0 ? u : 1 - u) * W;
-              const dist = xLoc - Math.max(0, edgeApprox);
-              if (dist > 0 && dist < bandW) {
-                const t = dist / bandW;
-                const bow = 1 - 0.25 * ((2 * v - 1) ** 2);
-                const arch = Math.sin(t * Math.PI) * settle * bow;
-                const z = 75 * kx * arch;
-                const sh = 0.86 + 0.14 * Math.cos((t - 0.5) * Math.PI * 0.9) * settle + (1 - settle) * 0.14;
-                return [mirrorX(xLoc), v * H, z, Math.min(1, sh)];
-              }
-              return [u * W, v * H, 0, 1];
-            }));
-            const sh0 = mirrorX(Math.max(0, edgeApprox) + bandW * 0.88), sh1 = mirrorX(Math.max(0, edgeApprox) + bandW * 1.12);
-            meshes.push(shadowStrip([sh0, 0, 0], [sh1, 0, 0], [sh1, H, 0], [sh0, H, 0], 0.14 * settle, 0));
-          } else {
-            meshes.push(backdrop(newImage));
+          // The old slide's half that stays and the new slide's half that comes, over them the turning page: it hangs
+          // in the middle of the slide and bends as it goes over, the old slide in front and the new one on its back.
+          const D = 1.493 * 720, n = 60, bend = keyframes(pageBend, p);
+          const half = (image, left) => ({ tex: image, ...quad([left ? 0 : W / 2, 0, 0], [left ? W / 2 : W, 0, 0], [left ? W / 2 : W, H, 0],
+            [left ? 0 : W / 2, H, 0], [left ? 0 : 0.5, 0, left ? 0.5 : 1, 1]), flat: true });
+          meshes.push(half(oldImage, flip > 0), half(newImage, flip < 0));
+          const page = [oldImage, newImage].map(tex => ({ tex, pos: [], uv: [], shade: [] }));
+          let [x, z, furthest] = [0, 0, 0];
+          for (let i = 0; i < n; i++) {
+            const at = (i + 0.5) / n * (bend.length - 1), k = Math.floor(at);
+            const angle = (bend[k] + (bend[k + 1] - bend[k]) * (at - k)) * Math.PI / 180;
+            const [x1, z1] = [x + 640 / n * Math.cos(angle), z + 640 / n * Math.sin(angle)];
+            // Its back shows where it runs inward as the viewer sees it.
+            const back = x1 * (D - z) < x * (D - z1);
+            const [a0, a1] = [W / 2 + flip * x * kx, W / 2 + flip * x1 * kx], [u0, u1] = [i, i + 1].map(k => 0.5 + (back ? -flip : flip) * k / n / 2);
+            const mesh = page[back ? 1 : 0], shade = 1 - 0.17 * Math.abs(Math.sin(angle)) ** 1.4;
+            const strip = quad([a0, 0, z * ky], [a1, 0, z1 * ky], [a1, H, z1 * ky], [a0, H, z * ky], [u0, 0, u1, 1]);
+            mesh.pos.push(...strip.pos);
+            mesh.uv.push(...strip.uv);
+            for (let q = 0; q < 6; q++) mesh.shade.push(shade);
+            [x, z] = [x1, z1];
+            furthest = Math.min(furthest, x * D / (D - z));
           }
-          if (shift < W + 60 * kx) {
-            const nx = 48, archSpan = 650 * kx, curlLen = curlR * 1.7;
-            const archNorm = Math.min(1, archZ / (240 * kx));
-            // Keep the far half anchored (u=0..0.42 untouched on f39/f43 so S16 white rect & S17 blue rect stay crisp in place!),
-            // then smoothly release the anchor once the curl sweeps past center (shift > 0.45 W) so f51/f50 exit cleanly!
-            const release = smooth((shift / W - 0.42) / 0.36);
-            const cols = Array.from({ length: nx + 1 }, (_, i) => {
-              const frac = i / nx;
-              const x0 = frac * W;
-              const distFromTrail = W - x0;
-              const shiftW = release + (1 - release) * smooth((frac - 0.38) / 0.30);
-              const locShift = shift * shiftW;
-              let x3 = x0 - locShift;
-              let z3 = archZ * Math.sin(Math.min(1, Math.max(0, distFromTrail / archSpan)) * Math.PI) * shiftW;
-              let slope = 1;
-              if (curlLen > 1 && distFromTrail < curlLen) {
-                const t = 1 - distFromTrail / curlLen;
-                const phi = t * 1.35;
-                x3 = (W - curlLen - locShift) + curlLen * (Math.sin(phi) / 1.35);
-                z3 += curlR * (1 - Math.cos(phi)) * 0.45;
-                slope = Math.cos(phi);
-              }
-              const sh = 1 - archNorm * 0.16 * (1 - Math.max(0, slope));
-              const sp = 0.08 * Math.exp(-(((distFromTrail / archSpan - 0.5) / 0.25) ** 2)) * archNorm * shiftW;
-              return [mirrorX(x3), z3, flip > 0 ? frac : 1 - frac, sh, sp];
-            });
-            const leadScreenX = edgeApprox;
-            if (leadScreenX > 2 && leadScreenX < W - 2 && archNorm > 0.05) {
-              const shA = mirrorX(leadScreenX), shB = mirrorX(leadScreenX + 52 * kx);
-              meshes.push(shadowStrip([shA, 0, 0], [shB, 0, 0], [shB, H, 0], [shA, H, 0], 0.22 * archNorm, 0));
-            }
-            const mesh = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
-            for (let i = 0; i < nx; i++) {
-              const [x0, z0, u0, s0, p0] = cols[i], [x1, z1, u1, s1, p1] = cols[i + 1];
-              mesh.pos.push(x0, 0, z0, x1, 0, z1, x1, H, z1, x0, 0, z0, x1, H, z1, x0, H, z0);
-              mesh.uv.push(u0, 0, u1, 0, u1, 1, u0, 0, u1, 1, u0, 1);
-              mesh.shade.push(s0, s1, s1, s0, s1, s0);
-              mesh.spec.push(p0, p1, p1, p0, p1, p0);
-            }
-            meshes.push(mesh);
+          // Its shadow falls on the half it comes down on.
+          if (furthest > -640) {
+            const [s0, s1] = [furthest, Math.max(-640, furthest - 150)].map(s => W / 2 + flip * s * kx);
+            meshes.push(shadowStrip([s0, 0, 0], [s1, 0, 0], [s1, H, 0], [s0, H, 0], 0.13 * Math.min(1, -furthest / 60), 0));
           }
+          meshes.push(...page);
           break;
         }
         case 'airplane': {
           meshes.push(backdrop(newImage));
-          // True 3-stage 3D folding Paper Airplane matched to PowerPoint's S18/S19 Stage 1 V-fold, dart cock-back, and exit!
-          const plane = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
-          const Dcam = 1.493 * H;
-          const unproj = (sx, sy, z) => {
-            const k = (Dcam - z * kx) / Dcam;
-            return [mirrorX(W / 2 + (sx * kx - W / 2) * k), H / 2 + (sy * ky - H / 2) * k, z * kx];
+          // Two cuts from the middle of the upper edge to a tenth from the corners below: the corners slide away to
+          // the sides, the triangle between them folds into four faces (wing, side, side, wing) and flies off.
+          const paper = { tex: oldImage, pos: [], uv: [], shade: [] };
+          const put = (place, [u, v], shade) => {
+            paper.pos.push(mirrorX(place[0] * kx), place[1] * ky, place[2] * ky);
+            paper.uv.push(flip > 0 ? u : 1 - u, v);
+            paper.shade.push(shade);
           };
-          const fold1 = smooth(p / 0.195);
-          if (p < 0.195) {
-            // Stage 1: center nose triangle + side flaps peeling open along crisp diagonal V-creases (matching S18/S19 f34!).
-            const gap = 0.115 * W * Math.sin(fold1 * Math.PI);
-            const [xL, xR] = [0.16 * W, 0.84 * W];
-            pushTri(plane, [W / 2, 0, 12 * kx * fold1], [xL, H, 0], [xR, H, 0], [0.5, 0], [0.16, 1], [0.84, 1], [-0.22, -0.32, 0.92], 0.82);
-            const ang = fold1 * 88 * Math.PI / 180, sa = Math.sin(ang);
-            const liftL = (x, y) => [x - gap * (1 - x / (W / 2)) * 0.38, y, (W / 2 - x) * sa * 0.32];
-            const liftR = (x, y) => [x + gap * (1 - (W - x) / (W / 2)) * 0.38, y, (x - W / 2) * sa * 0.32];
-            const bLx = xL - gap, bRx = xR + gap, tLx = W / 2 - gap * 0.78, tRx = W / 2 + gap * 0.78;
-            pushTri(plane, liftL(0, 0), [tLx, 0, 0], liftL(0, H), [0, 0], [0.46, 0], [0, 1], [-0.22, -0.32, 0.92], 0.78);
-            pushTri(plane, [tLx, 0, 0], [bLx, H, 0], liftL(0, H), [0.46, 0], [0.12, 1], [0, 1], [-0.22, -0.32, 0.92], 0.74);
-            pushTri(plane, [tRx, 0, 0], liftR(W, 0), liftR(W, H), [0.54, 0], [1, 0], [1, 1], [-0.22, -0.32, 0.92], 0.78);
-            pushTri(plane, [tRx, 0, 0], liftR(W, H), [bRx, H, 0], [0.54, 0], [1, 1], [0.88, 1], [-0.22, -0.32, 0.92], 0.74);
-          } else if (p < 0.945) {
-            // Stage 2 & 3: True 3D 6-triangle folded paper dart with crisp keel fold, real 3D normal lighting & f58 top-edge exit!
-            const v = keyframes(airplaneRig, p);
-            const nose = unproj(v[0], v[1], v[2]);
-            const wingTop = unproj(v[3], v[4], v[5]);
-            const creaseTop = unproj(v[6], v[7], v[8]);
-            const keelBack = unproj(v[9], v[10], v[11]);
-            const wingBot = unproj(v[12], v[13], v[14]);
-            const creaseBot = [
-              creaseTop[0] * 0.52 + wingBot[0] * 0.48,
-              creaseTop[1] * 0.52 + wingBot[1] * 0.48,
-              creaseTop[2] * 0.52 + wingBot[2] * 0.48 - 36 * kx,
-            ];
-            const spineInner = [
-              wingTop[0] * 0.52 + keelBack[0] * 0.48,
-              wingTop[1] * 0.52 + keelBack[1] * 0.48,
-              wingTop[2] * 0.52 + keelBack[2] * 0.48 - 22 * kx,
-            ];
-            const uMap = ([u, vv]) => [flip > 0 ? u : 1 - u, vv];
-            // Clean primary-background upper wing + subtle edge accent + crisp white/green inner keel triangle (matching S18/S19!).
-            pushTri(plane, nose, wingTop, creaseTop, uMap([0.48, 0.06]), uMap([0.16, 0.22]), uMap([0.44, 0.48]), [-0.22, -0.32, 0.92], 0.78, 10, 0.06);
-            pushTri(plane, nose, wingTop, spineInner, uMap([0.48, 0.06]), uMap([0.16, 0.22]), uMap([0.36, 0.38]), [-0.22, -0.32, 0.92], 0.74, 8, 0.05);
-            pushTri(plane, nose, spineInner, keelBack, uMap([0.48, 0.06]), uMap([0.36, 0.38]), uMap([0.52, 0.62]), [-0.22, -0.32, 0.92], 0.62);
-            pushTri(plane, nose, creaseTop, keelBack, uMap([0.48, 0.06]), uMap([0.44, 0.48]), uMap([0.52, 0.62]), [-0.22, -0.32, 0.92], 0.58);
-            pushTri(plane, nose, keelBack, creaseBot, uMap([0.62, 0.68]), uMap([0.74, 0.78]), uMap([0.82, 0.76]), [-0.22, -0.32, 0.92], 0.84, 8, 0.06);
-            pushTri(plane, nose, creaseBot, wingBot, uMap([0.52, 0.14]), uMap([0.68, 0.56]), uMap([0.76, 0.68]), [-0.22, -0.32, 0.92], 0.72, 8, 0.05);
+          const away = airplaneCorners(p);
+          if (away < 640) {
+            for (const [side, places] of [[-1, [[0, 0], [0.5, 0], [0.1, 1], [0, 1]]], [1, [[0.5, 0], [1, 0], [1, 1], [0.9, 1]]]]) {
+              for (const k of [0, 1, 2, 0, 2, 3]) put([places[k][0] * 1280 + side * away, places[k][1] * 720, 0], places[k], 1);
+            }
           }
-          meshes.push(plane);
+          if (p < 0.95) {
+            const frame = keyframes(airplaneFolds, p), corner = k => frame.slice(3 * k, 3 * k + 3);
+            const places = [[0.5, 0], [0.1, 1], [0.335, 1], [0.5, 1], [0.665, 1], [0.9, 1]];
+            for (let k = 1; k < 5; k++) for (const q of [0, k, k + 1]) put(corner(q), places[q], frame[17 + k]);
+          }
+          meshes.push(paper);
           break;
         }
         case 'origami': {
           meshes.push(backdrop(newImage));
-          // Full-size 3D articulated flapping Origami Crane matched to PowerPoint's S20/S21 wingspan, wingbeat phase & surge!
-          if (p < 0.895) {
-            const bird = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
-            const Dcam = 1.493 * H;
-            const unproj = (sx, sy, z) => {
-              const k = (Dcam - z * kx) / Dcam;
-              return [mirrorX(W / 2 + (sx * kx - W / 2) * k), H / 2 + (sy * ky - H / 2) * k, z * kx];
-            };
-            if (p < 0.155) {
-              // Stage 1: trapezoidal 3D origami base fold (at p=0.10 matches S21 f34: top x=[340..998], bottom x=[266..1044]).
-              const f = smooth(p / 0.155);
-              const pts = [
-                [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.5, 0.5], [1, 0.5], [0, 1], [0.5, 1], [1, 1],
-              ].map(([u, v]) => {
-                const shrink = (0.72 - 0.16 * v) * f;
-                const dx = (u - 0.5) * W * (1 - shrink), dy = (v - 0.5) * H * (1 - 0.08 * f);
-                const z = (Math.abs(u - 0.5) + Math.abs(v - 0.5)) * 62 * kx * f;
-                return [mirrorX(W / 2 + dx + 34 * kx * f), H / 2 + dy + 10 * ky * f, z];
-              });
-              const uv9 = [[0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.5, 0.5], [1, 0.5], [0, 1], [0.5, 1], [1, 1]];
-              for (const [i, j, l] of [[0, 1, 4], [0, 4, 3], [1, 2, 4], [2, 5, 4], [3, 4, 6], [4, 7, 6], [4, 5, 8], [4, 8, 7]]) {
-                pushTri(bird, pts[i], pts[j], pts[l], uv9[i], uv9[j], uv9[l], [-0.22, -0.32, 0.92], 0.78);
-              }
-            } else {
-              // Stage 2 & 3: 9 crisp 3D origami crane facets with raised center ridge, slow graceful wingbeat & early f48 surge!
-              const v = keyframes(origamiRig, p);
-              const tail = unproj(v[0], v[1], v[2]);
-              const back = unproj(v[3], v[4], v[5]);
-              const topW = unproj(v[6], v[7], v[8]);
-              const neck = unproj(v[9], v[10], v[11]);
-              const beak = unproj(v[12], v[13], v[14]);
-              const chest = unproj(v[15], v[16], v[17]);
-              const botW = unproj(v[18], v[19], v[20]);
-              const belly = unproj(v[21], v[22], v[23]);
-              const midBody = [
-                (back[0] + neck[0] + chest[0] + belly[0]) * 0.25,
-                (back[1] + neck[1] + chest[1] + belly[1]) * 0.25,
-                (back[2] + neck[2] + chest[2] + belly[2]) * 0.25 + 38 * kx,
-              ];
-              const uMap = ([u, vv]) => [flip > 0 ? u : 1 - u, vv];
-              // Upper far wing (deep blue on S20)
-              pushTri(bird, back, topW, neck, uMap([0.46, 0.30]), uMap([0.42, 0.05]), uMap([0.62, 0.26]), [-0.3, -0.5, 0.80], 0.56);
-              // Tail wedge
-              pushTri(bird, tail, back, belly, uMap([0.28, 0.36]), uMap([0.46, 0.30]), uMap([0.52, 0.52]), [-0.3, -0.5, 0.80], 0.62);
-              // Central folded body diamonds
-              pushTri(bird, back, neck, midBody, uMap([0.46, 0.30]), uMap([0.62, 0.26]), uMap([0.56, 0.48]), [-0.3, -0.5, 0.80], 0.68);
-              pushTri(bird, back, midBody, belly, uMap([0.46, 0.30]), uMap([0.56, 0.48]), uMap([0.52, 0.56]), [-0.3, -0.5, 0.80], 0.60);
-              pushTri(bird, neck, chest, midBody, uMap([0.62, 0.26]), uMap([0.74, 0.68]), uMap([0.56, 0.48]), [-0.3, -0.5, 0.80], 0.66);
-              pushTri(bird, belly, midBody, chest, uMap([0.66, 0.76]), uMap([0.64, 0.68]), uMap([0.76, 0.74]), [-0.3, -0.5, 0.80], 0.78);
-              // Head & beak wedge
-              pushTri(bird, neck, beak, chest, uMap([0.62, 0.26]), uMap([0.56, 0.12]), uMap([0.68, 0.44]), [-0.3, -0.5, 0.80], 0.68);
-              // Lower near wing (carries the crisp white paper belly chevron fold on S20!)
-              pushTri(bird, midBody, chest, botW, uMap([0.66, 0.70]), uMap([0.78, 0.76]), uMap([0.70, 0.82]), [-0.3, -0.5, 0.80], 0.76, 10, 0.08);
-              pushTri(bird, belly, midBody, botW, uMap([0.66, 0.76]), uMap([0.64, 0.68]), uMap([0.70, 0.82]), [-0.3, -0.5, 0.80], 0.66, 10, 0.06);
+          const paper = { tex: oldImage, pos: [], uv: [], shade: [] };
+          const put = ([x, y, z], [u, v], shade) => {
+            paper.pos.push(mirrorX(x * kx), y * ky, z * ky);
+            paper.uv.push(flip > 0 ? u : 1 - u, v);
+            paper.shade.push(shade);
+          };
+          const frame = keyframes(origamiFolds, p), corner = k => frame.slice(3 * k, 3 * k + 3);
+          const face = (places, points, shade) => places.forEach((q, k) => put(q, points[k], shade));
+          // First the slide's sides fold back behind it.
+          const back = origamiSides(p) * Math.PI / 180;
+          if (back < Math.PI / 2) {
+            for (const [top, bottom, side] of [[3, 1, 0], [6, 5, 1]]) {
+              const [a0, a1] = [corner(top), corner(bottom)], width = side ? 288 : -288;
+              const out = ([x, y, z]) => [x + width * Math.cos(back), y, z - 288 * Math.sin(back)];
+              const [u, v0, v1] = [origamiPoints[top][0], 0, 1];
+              face([a0, out(a0), out(a1), a0, out(a1), a1], [[u, v0], [side, v0], [side, v1], [u, v0], [side, v1], [u, v1]], 1);
             }
-            meshes.push(bird);
           }
+          // Its left edge is drawn in between the wings, whose joints part only then.
+          if (p < 0.14) {
+            face([corner(0), corner(13), corner(4)], [origamiPoints[0], origamiPoints[13], origamiPoints[4]], 1);
+            const waist = [...keyframes(origamiWaist, p), -20];
+            for (const [k, middle] of [[1, 0], [3, 13]]) face([corner(middle), corner(k), waist], [origamiPoints[middle], origamiPoints[k], [0.23, 0.5]], 1 - 0.1 * smooth((p - 0.09) / 0.06));
+          }
+          const folded = smooth((p - 0.08) / 0.075);
+          for (const [i, j, k, shade] of origamiFaces) {
+            face([corner(i), corner(j), corner(k)], [origamiPoints[i], origamiPoints[j], origamiPoints[k]], 1 - (1 - shade) * folded);
+          }
+          meshes.push(paper);
           break;
         }
         default: {
@@ -4028,17 +3879,6 @@
     }
     filter.firstChild.setAttribute('stdDeviation', `${deviation.toFixed(2)} 0`);
     return 'url(#fs-across-blur)';
-  }
-
-  /** A CSS mask fading a slide's edges over a band (the slide's own pixels) from nothing at the edge. */
-  function feather(band) {
-    const layer = (side, size) => {
-      const f = Math.min(50, band / size * 100);
-      return f >= 50
-        ? `linear-gradient(to ${side},transparent 0%,rgba(0,0,0,${+(50 / f).toFixed(4)}) 50%,transparent 100%)`
-        : `linear-gradient(to ${side},transparent 0%,#000 ${+f.toFixed(3)}%,#000 ${+(100 - f).toFixed(3)}%,transparent 100%)`;
-    };
-    return `${layer('right', W)},${layer('bottom', H)}`;
   }
 
   function transitionEffect(type, spec, a, b, cover) {
@@ -4144,10 +3984,8 @@
             b.style.zIndex = 2;
           }, end: () => { cover.style.background = '#000'; reset(); } };
         }
-        // Smoothly (measured on S34/S35): backgrounds crossfade along a sine over the whole duration, while old content
-        // sweeps out directionally in the first half (dir l: right-to-left; dir r: left-to-right) and new content sweeps
-        // in from the opposite side in the second half. Rendered in WebGL over slide-space UVs so the sweep crosses the
-        // entire slide rather than per-element boxes.
+        // Smoothly (measured): the backgrounds crossfade like a sine; the old content fades out across the slide in the first
+        // half (dir l: its right side first), the new one in from the other side in the second.
         const fromRight = dir === 'r' ? 0 : 1;
         const frag = `
           precision highp float;
@@ -4178,8 +4016,8 @@
       case 'blinds': case 'checker':
         return blindsTransition(type, spec, a, b, reset);
       case 'comb': {
-        // Bands of the old slide leave by turns to either side, speeding up evenly (measured: 2.504 W / p² across for
-        // 7 horizontal rows starting at 0.028 + 0.0478*(6-k); 4.38 H / p² down for 10 vertical columns starting at 0.167).
+        // Bands of the old slide leave by turns to either side, speeding up evenly (measured: 7 rows across by
+        // 4.452 H t², the lowest first, each 0.0478 after the one beneath; the columns, 10 on a 16:9 slide, by 4.38 H t²).
         const vertical = spec.dir === 'vert', bands = vertical ? Math.max(2, Math.round(W / H * 5.625)) : 7, copies = [];
         return { frame: p => {
           if (!copies.length) {
@@ -4198,14 +4036,14 @@
             const t = Math.max(0, p - (vertical ? 0.167 : 0.028 + 0.0478 * (bands - 1 - k)));
             const shift = vertical
               ? Math.min(H, 4.38 * H * t * t) * (k % 2 ? 1 : -1)
-              : Math.min(W, 2.504 * W * t * t) * (k % 2 ? -1 : 1);
+              : Math.min(W, 4.452 * H * t * t) * (k % 2 ? -1 : 1);
             copy.style.transform = vertical ? `translateY(${shift}px)` : `translateX(${shift}px)`;
           });
         }, end: () => { copies.forEach(c => c.remove()); copies.length = 0; reset(); } };
       }
       case 'newsflash':
-        // The new slide grows linearly (scale p * 0.99), turns ~396° anticlockwise into place, and fades in over the first 58%
-        // (measured: alpha 0.46 at 0.167, 0.69 at 0.30, 0.85 at 0.433, 0.98 at 0.567, 1.0 by 0.60).
+        // The new slide grows evenly, turns a little more than once anticlockwise into place and fades in over the first
+        // 0.58 of the time (measured).
         return { frame: p => {
           b.style.zIndex = 2;
           b.style.transformOrigin = '50% 50%';
@@ -4215,8 +4053,8 @@
       case 'vortex':
         return vortexTransition(spec, a, b, reset);
       case 'flash':
-        // First 12%: old slide rapidly overexposes into pure white; after 12%: new slide emerges from pure white with
-        // linear channel lift & gain decaying to normal by 0.894 (measured on S45: pure white at p = 0.10).
+        // The old slide is overexposed to pure white within 0.12 of the time; out of it the new one comes back to its
+        // colors until 0.894 (measured).
         return { frame: p => {
           if (p < 0.12) {
             a.style.zIndex = 2;
@@ -4274,6 +4112,9 @@
 
   function start(fromIndex) {
     if (show) return;
+    // The page may have changed since the last show, and FreeSlate.frame leaves videos in the middle.
+    rasterCache = null;
+    document.querySelectorAll('video.playing').forEach(stopMedia);
     const overlay = document.createElement('div');
     overlay.className = 'fs-show';
     overlay.innerHTML = '<div class="fs-stage"></div><div class="fs-cover"></div><div class="fs-end">End of slide show, click to exit.</div>';
@@ -4347,7 +4188,7 @@
     if (!show || show.busy) return;
     clearTimeout(show.timer);
     show.end.style.display = 'none';
-    const slide = slides[index];
+    const running = show, slide = slides[index];
     const previous = show.current;
     if (previous === slide) return;
     show.busy = true;
@@ -4381,7 +4222,8 @@
       await transition(spec, outgoing, slide, show.cover);
     }
     if (backdropSlide) backdropSlide.remove();
-    if (!show) return;
+    // Stopped meanwhile, and perhaps started anew.
+    if (show !== running) return;
     if (previous) { if (show.animation) show.animation.reset(); unmount(previous); }
     show.current = slide;
     show.index = index;
@@ -4838,8 +4680,7 @@
       document.body.append(stage, cover);
       const effect = transitionEffect(spec.type || 'none', spec, a, b, cover);
       const duration = Math.max(1, spec.dur || 0);
-      if (effect) (effect.prepare ? effect.prepare() : Promise.resolve()).then(() => { effect.frame(Math.min(1, Math.max(0, +transitionAt / duration))); stage.dataset.ready = '1'; });
-      else stage.dataset.ready = '1';
+      if (effect) (effect.prepare ? effect.prepare() : Promise.resolve()).then(() => effect.frame(Math.min(1, Math.max(0, +transitionAt / duration))));
     }
   }
 

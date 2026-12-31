@@ -2110,7 +2110,7 @@ Waterfall, treemap, sunburst, histogram, Pareto, box and whisker, funnel and reg
 
 **Rendering:** Two stacked slide layers with SVG masks, transforms and opacity; WebGL for the 3D ones.
 
-**Office behaviour:** Compared with PowerPoint's videos (tools/Fidelity transitions): 95.2 % over generated/transitions-classic. Masks with the soft edges PowerPoint draws for wipes, splits, strips, shapes and wheels; push, cover, uncover, comb, zoom and newsflash with PowerPoint's easing; blinds and checkerboard turn bands and tiles over in 3D as PowerPoint plays them since 2013; dissolve and random bars use random patterns of their own.
+**Office behaviour:** Compared with PowerPoint's videos (tools/Fidelity transitions): 96.9 % over generated/transitions-classic. Masks with the soft edges PowerPoint draws for wipes, splits, strips, shapes, boxes and wheels; push, cover, uncover, comb and newsflash with PowerPoint's easing; blinds turn their slats like square bars and checkerboard its tiles over in 3D, as PowerPoint plays them since 2013; dissolve and random bars use random patterns of their own.
 
 **Elements (21):** [`p:blinds`](../format/namespaces/p.md#pblinds), [`p:checker`](../format/namespaces/p.md#pchecker), [`p:circle`](../format/namespaces/p.md#pcircle), [`p:comb`](../format/namespaces/p.md#pcomb), [`p:cover`](../format/namespaces/p.md#pcover), [`p:cut`](../format/namespaces/p.md#pcut), [`p:diamond`](../format/namespaces/p.md#pdiamond), [`p:dissolve`](../format/namespaces/p.md#pdissolve), [`p:fade`](../format/namespaces/p.md#pfade), [`p:newsflash`](../format/namespaces/p.md#pnewsflash), [`p:plus`](../format/namespaces/p.md#pplus), [`p:pull`](../format/namespaces/p.md#ppull), [`p:push`](../format/namespaces/p.md#ppush), [`p:random`](../format/namespaces/p.md#prandom), [`p:randomBar`](../format/namespaces/p.md#prandombar), [`p:split`](../format/namespaces/p.md#psplit), [`p:strips`](../format/namespaces/p.md#pstrips), [`p:wedge`](../format/namespaces/p.md#pwedge), [`p:wheel`](../format/namespaces/p.md#pwheel), [`p:wipe`](../format/namespaces/p.md#pwipe), [`p:zoom`](../format/namespaces/p.md#pzoom)
 
@@ -2126,7 +2126,7 @@ Waterfall, treemap, sunburst, histogram, Pareto, box and whisker, funnel and reg
 
 **Rendering:** The slides (or their content and backgrounds apart) rasterized into textures and drawn in a WebGL scene with PowerPoint's camera; particle-like ones (vortex, shred, honeycomb, glitter) as many small tiles.
 
-**Office behaviour:** All of them, compared with PowerPoint's videos: 83.4 % over generated/transitions-2010. Prism, cube, box, orbit, flip, switch, gallery, doors, window, ferris wheel, conveyor, pan, fly through, warp, reveal and flash as WebGL scenes whose poses and timing are fitted frame by frame; ripple as a growing soft circle; glitter, vortex, shred and honeycomb as turning tiles and particles with PowerPoint's timing, their random patterns differing from PowerPoint's. Written as mc:AlternateContent with a p:fade fallback.
+**Office behaviour:** All of them, compared with PowerPoint's videos: 87.7 % over generated/transitions-2010. Prism, cube, box, orbit, flip, switch, gallery, doors, window, ferris wheel, conveyor, pan, fly through, warp, reveal and flash as WebGL scenes whose poses and timing are fitted frame by frame; ripple as waves over both slides, measured with slides whose colors tell the place (99.6 to 99.8 %); glitter, vortex, shred and honeycomb as turning tiles and particles with PowerPoint's timing, their random patterns differing from PowerPoint's. On slides that are not 16:9 the eye's distance and the sizes go by the slide's width or height as in PowerPoint. Written as mc:AlternateContent with a p:fade fallback.
 
 **Elements (19):** [`p14:conveyor`](../format/namespaces/p14.md#p14conveyor), [`p14:doors`](../format/namespaces/p14.md#p14doors), [`p14:ferris`](../format/namespaces/p14.md#p14ferris), [`p14:flash`](../format/namespaces/p14.md#p14flash), [`p14:flip`](../format/namespaces/p14.md#p14flip), [`p14:flythrough`](../format/namespaces/p14.md#p14flythrough), [`p14:gallery`](../format/namespaces/p14.md#p14gallery), [`p14:glitter`](../format/namespaces/p14.md#p14glitter), [`p14:honeycomb`](../format/namespaces/p14.md#p14honeycomb), [`p14:pan`](../format/namespaces/p14.md#p14pan), [`p14:prism`](../format/namespaces/p14.md#p14prism), [`p14:reveal`](../format/namespaces/p14.md#p14reveal), [`p14:ripple`](../format/namespaces/p14.md#p14ripple), [`p14:shred`](../format/namespaces/p14.md#p14shred), [`p14:switch`](../format/namespaces/p14.md#p14switch), [`p14:vortex`](../format/namespaces/p14.md#p14vortex), [`p14:warp`](../format/namespaces/p14.md#p14warp), [`p14:wheelReverse`](../format/namespaces/p14.md#p14wheelreverse), [`p14:window`](../format/namespaces/p14.md#p14window)
 
@@ -2140,7 +2140,7 @@ Waterfall, treemap, sunburst, histogram, Pareto, box and whisker, funnel and reg
 
 **Rendering:** The slides as WebGL meshes deformed per vertex (hinged, curled, gathered, crumpled, shattered, folded).
 
-**Office behaviour:** All presets with invX, compared with PowerPoint's videos: 83.9 % over generated/transitions-2013. Fall over, drape, curtains, wind, prestige, crush, fracture, peel off, page curl (single and double), airplane and origami as meshes bent, folded and moved with keyframes measured from the videos; airplane and origami fold into simplified shapes.
+**Office behaviour:** All presets with invX, compared with PowerPoint's videos: 92.8 % over generated/transitions-2013. Fall over, drape, curtains, wind, prestige, crush, fracture, peel off, page curl (single and double), airplane and origami as meshes bent, folded and moved with keyframes measured from the videos; airplane and origami fold the slide's picture along PowerPoint's own creases. PowerPoint computes them for a 16:9 slide and stretches them to others, and so does the player. The creases of crush and the cracks of fracture are not PowerPoint's.
 
 **Elements (1):** [`p15:prstTrans`](../format/namespaces/p15.md#p15prsttrans)
 
@@ -2154,7 +2154,7 @@ Waterfall, treemap, sunburst, histogram, Pareto, box and whisker, funnel and reg
 
 **Rendering:** Match objects between the two slides (same name, names starting with !!, similar content), then interpolate position, size, rotation, fill and geometry; words or characters for text.
 
-**Office behaviour:** Compared with PowerPoint's video: 96.8 % over generated/transitions-morph (objects, words, characters, !! names). Shapes paired by name move, grow and turn at PowerPoint's ease, the old one fading out over the new one; text by words or characters moves unit by unit. Written as mc:AlternateContent with p:fade in mc:Fallback.
+**Office behaviour:** Compared with PowerPoint's video: 97.4 % over generated/transitions-morph (objects, words, characters, !! names). Shapes paired by name move, grow and turn at PowerPoint's ease, the old one fading out over the new one; text by words or characters moves unit by unit. Written as mc:AlternateContent with p:fade in mc:Fallback.
 
 **Elements (1):** [`p159:morph`](../format/namespaces/p159.md#p159morph)
 
