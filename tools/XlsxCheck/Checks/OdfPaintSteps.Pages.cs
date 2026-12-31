@@ -108,6 +108,10 @@ public sealed partial class OdfPaintSteps
         var shapes = Line("a", 8) + Line("b", 22) + Line("c", 36, 10, 26) + "<d:ellipse {a} d:style-name=\"d\" v:x=\"50mm\" v:y=\"34mm\" v:width=\"30mm\" v:height=\"30mm\" d:kind=\"arc\" d:start-angle=\"0\" d:end-angle=\"180\"/>";
         Everywhere("The ends of lines", shapes, automatic, common, "20,10.5 21,11.5 12,10 40,8 40,9.2 84,8 93,8 95,8 88,10 11,16.5 11.5,27.5 13,17 50,23.5 87.6,22 86,23.5 89.8,23 14,37 18,38 18,36 24,37 50,47 53,44 47,44 79,44 77,41 80.5,41 65,34", "0000ff 0000ff ffffff 0000ff ffffff 0000ff 0000ff 0000ff 0000ff 0000ff 0000ff ffffff 0000ff 0000ff 0000ff ffffff 0000ff 0000ff 0000ff ffffff 0000ff ffffff ffffff 0000ff 0000ff ffffff 0000ff", "0000ff 0000ff ffffff 0000ff ffffff 0000ff 0000ff 0000ff 0000ff 0000ff 0000ff ffffff 0000ff 0000ff ffffff ffffff 0000ff 0000ff 0000ff ffffff 0000ff ffffff ffffff 0000ff 0000ff ffffff 0000ff", copied: 70,
             inBook: "0000ff ffffff ffffff 0000ff ffffff 0000ff 0000ff 0000ff ffffff 0000ff bfbfff c7c7ff ffffff 0000ff ffffff 0000ff ffffff 3030ff 0000ff ffffff ffffff 0000ff ffffff ffffff ffffff 0000ff ffffff");
+        // An outline within the outline of an end is a hole, whichever way it runs.
+        const string rings = "<d:marker d:name=\"Ring\" v:viewBox=\"0 0 100 100\" v:d=\"M0 0h100v100h-100zM30 30h40v40h-40z\"/>";
+        Everywhere("Ends with a hole", Line("e", 20, 10, 50) + Line("f", 44, 10, 50), Shape("e", Stroke(1) + Marker("end", "Ring", 12, true)) + Shape("f", Stroke(1) + Marker("end", "Ring", 12)), rings, "30,20 45,20 50,20 55,20 50,15 50,25 58,20 39,44 44,44 49,44 44,39 44,49 52,44",
+            "0000ff 0000ff ffffff 0000ff 0000ff 0000ff ffffff 0000ff ffffff 0000ff 0000ff 0000ff ffffff", inBook: "ffffff ffffff 0000ff afafff 0000ff 0000ff 0000ff ffffff 0000ff aaaaff 0000ff ffffff 0000ff");
     }
 
     /// <summary>Shadows by what a file says of them, and where it says no more than that there is one.</summary>
