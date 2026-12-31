@@ -134,11 +134,16 @@ PowerPoint and Word save the drawing of every SmartArt diagram (`dsp:drawing`), 
 other shapes. For diagrams without a saved drawing (PowerPoint 2007 and other producers), FreeSlate runs its own SmartArt
 engine: the data model (`DataModel`), the layout definition instantiated for it (`LayoutTree`), constraints and rules
 (`Constraints`), the layout algorithms (`Engine`: linear, snake, cycle, hierarchy, pyramid, connectors), text fitting
-(`Fitting`) and the shapes as Office saves them (`Output`, `Styling`, `TextBody`). `Library` loads Word/PowerPoint's 159
-built-in layout definitions, 38 theme color definitions and 14 QuickStyles from `Resources/smartArtDefs.bin`, and
-`Output.BuildDrawing` lays out a diagram with the document's theme and fonts to produce Word's enriched `data1.xml`
-(`pres` points, `presOf`/`presParOf` connections, `dsp:dataModelExt`) and `drawing1.xml` (`dsp:drawing` with theme format
-scheme fill, line and effect styles materialized into `dsp:spPr`).
+(`Fitting`) and the shapes as Office saves them (`Output`, `Styling`, `TextBody`).
+
+New diagrams get definitions of our own: `Library` loads 159 layouts, 38 color schemes and 14 QuickStyles from
+`Resources/smartArtDefs.bin`. Each has the short name and the meaning of one of Office's, so an id of Office's finds it,
+and PowerPoint and Word lay them out and edit them like their own. `tools/SmartArtForma` makes them; its README holds the
+rules Office keeps for definitions it did not write itself, which it otherwise passes over without a word. A diagram read
+from a file brings its own definitions and never needs these. `Output.BuildDrawing` lays out a diagram with the
+document's theme and fonts to produce Word's enriched `data1.xml` (`pres` points, `presOf`/`presParOf` connections,
+`dsp:dataModelExt`) and `drawing1.xml` (`dsp:drawing` with theme format scheme fill, line and effect styles materialized
+into `dsp:spPr`).
 
 ## The player (`Resources/player.js`)
 
@@ -637,13 +642,14 @@ data in an embedded workbook, `Charts`: Word's classic types as c:chartSpace, in
 axis, with trendlines, error bars and a data table; all eight Office 2016 types — waterfall, funnel, treemap, sunburst,
 histogram, Pareto, box and whisker, and region map (with built-in offline world geography in `WorldMap`) — as cx:chartSpace
 behind markup compatibility with full option parity and lossless round-trip, plus a chart style and colour style of our own
-beside it, without which Word does not open the document) and of SmartArt (```smartart layout=cycle colors=accent1 style=simple1 with its points as "- " lines: Word's own built-in
-layout definition (all 159 layouts from `Pptx.SmartArt.Library` via 38 common short aliases or directly by Word layout
-name), theme colour definition (all 38 Office schemes defaulting to `accent1_2`, plus fixed sRGB hue overrides on the
-`accent1_2` template), QuickStyle (all 14 styles `simple1..5` and `3d1..9`), a Word-compatible data model with
-presentation points (`pres`, `presOf`, `presParOf`, `dsp:dataModelExt`, including `[assistant]` `type="asst"` points in org charts) and a precomputed `drawing1.xml` (`dsp:drawing`)
-laid out with the document's theme, colour mapping and fonts via `WordDocument.LayoutSmartArt`, so generated SmartArts
-render and edit identically in Word and round-trip losslessly through `SmartArts.Block`, `SmartArts`), formulas in LaTeX ($…$, $$…$$, made Office Math and read back so, `Formulas`), links
+beside it, without which Word does not open the document) and of SmartArt (```smartart layout=cycle colors=accent1 style=simple1 with its points as "- " lines: one of
+the 159 layouts of `Pptx.SmartArt.Library` by a common short alias or by the name of Word's layout of that meaning, one of
+the 38 color schemes (`accent1_2` where none is named) or a fixed hue put into that scheme under an id of its own, a
+QuickStyle (`simple1..5`, `3d1..9`), a data model with presentation points (`pres`, `presOf`, `presParOf`,
+`dsp:dataModelExt`, including `[assistant]` `type="asst"` points in org charts), the numbers of the numbered layouts
+written into the transitions behind the points as Word does, and the `drawing1.xml` (`dsp:drawing`)
+laid out with the document's theme, colour mapping and fonts via `WordDocument.LayoutSmartArt`, so that Word shows and
+edits it like a SmartArt of its own; read back losslessly through `SmartArts.Block`, `SmartArts`), formulas in LaTeX ($…$, $$…$$, made Office Math and read back so, `Formulas`), links
 ([text](address) as HYPERLINK fields, in the tones' link style), fields ({page}, {pages}, {date}), "::: columns 2 line" to
 ":::", footnotes and endnotes (a note's text beginning "(endnote)"), a table of contents ("{contents Title}": Word's TOC field over
 the headings of levels 1 to 3 in the styles toc 1 to 3, made once the write is in, each entry linked to a _Toc bookmark round its

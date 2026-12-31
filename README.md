@@ -636,6 +636,7 @@ More in [docs/fidelity.md](docs/fidelity.md).
 | `tools/XlsxCheck/` | asks Excel what it calculates, shows and does, and holds the engine against its answers |
 | `tools/PdfCheck/`, `tools/PdfViewerCheck/` | checks of everything the engine does with PDF files, and of the viewer's PDF part |
 | `tools/PdfScriptCheck/`, `tools/PdfScriptWorker/`, `src/FreeSlate.Pdf.Scripting/` | an optional, isolated [test host for scripts in PDF files](docs/pdf-script-adapter.md) |
+| `tools/SmartArtForma/` | makes the engine's own SmartArt definitions: 159 layouts, 38 color schemes and 14 styles (Python) |
 | `tools/SmartArtDecks/` | scripts that build SmartArt probe decks through PowerPoint |
 | `catalog/format/` | format catalog: every element, attribute and type of PPTX, DOCX, XLSX and OpenDocument, linked to the specification |
 | `catalog/features/` | feature catalog: curated features with priority, difficulty, strategy, status and the measured behavior of Office |

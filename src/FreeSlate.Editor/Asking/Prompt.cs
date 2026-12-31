@@ -136,7 +136,7 @@ static class Prompt
             (exponential, logarithmic, polynomial, power, average; or by series: "Sales:linear"); errors=yes; table=yes (a data
             table under it); colors=blue (green, orange, violet, rose, teal, gray: shades of one hue); width, height, align, float,
             caption, alt as a graphic's.
-        - SmartArt Word can edit (Word's own built-in layouts, theme colours, QuickStyles and precomputed drawing): a fenced block
+        - SmartArt Word can edit (layouts named and used like Word's own, in the theme's colours, with QuickStyles): a fenced block
           ```smartart layout=cycle colors=accent1 style=simple1 with its points inside as "- " lines, "  - " for a point's subpoints
           (they stand in its shape or under its heading, round it in a radial, the level below it in org and tree; in org charts,
           "  - [assistant] …" adds a Word assistant node branching off the connector).
@@ -147,12 +147,12 @@ static class Prompt
             gears (meshed gears), opposing (two opposing arrows), matrix (4 quadrants; titledmatrix for centre + 4 quadrants),
             pyramid (levels from top), inverted (inverted pyramid), org (organization chart), tree (left-to-right hierarchy),
             horizontal (multi-level horizontal hierarchy), hexagons, trapezoids, table (header + columns), vchevrons, arrowprocess,
-            upward, continuouscycle, segments, pie, linearvenn, funnel, converging, diverging, plusminus, balance — or any of Word's
-            159 built-in layout names directly (e.g. vList2, process1, cycle2, orgChart1, hierarchy1, venn1, matrix1, pyramid1,
+            upward, continuouscycle, segments, pie, linearvenn, funnel, converging, diverging, plusminus, balance — or directly any
+            of the 159 names Word's layouts have (e.g. vList2, process1, cycle2, orgChart1, hierarchy1, venn1, matrix1, pyramid1,
             chevron1, hProcess11, StepUpProcess, AlternatingHexagons, OpposingIdeas, HorizontalActionList, CircleAccentTimeline).
-          - colors: omit for Word's theme default (accent1_2); accent1..accent6, colorful (colorful1..5), any of Word's 38 colour
+          - colors: omit for the theme's first accent (accent1_2); accent1..accent6, colorful (colorful1..5), any of the 38 colour
             schemes (accent0_1..3, accent1_1..5 .. accent6_1..5), or a fixed hue (blue, green, orange, violet, rose, teal, gray).
-          - style: omit for Word's default simple1 (flat); outline (simple2), subtle (simple3), moderate (simple4), intense (simple5),
+          - style: omit for simple1 (flat); outline (simple2), subtle (simple3), moderate (simple4), intense (simple5),
             or 3D styles polished (3d1), inset (3d2), cartoon (3d3), powder (3d4), brick (3d5), flatscene (3d6), metallic (3d7),
             sunset (3d8), birdseye (3d9). Points of a few words each; width, height, align, float, caption, alt as a graphic's.
         - Formulas in LaTeX: $…$ among the text, $$…$$ on a line of its own (centred): fractions, roots, powers and indices, sums,

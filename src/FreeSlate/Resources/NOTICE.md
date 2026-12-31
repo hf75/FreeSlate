@@ -18,11 +18,12 @@ supplemented with the missing frame hairlines for `pushPinNote1`.
 style names translated to English). Files from other producers may name a built-in style without defining it; the
 renderer then takes its definition from here.
 
-`smartArtDefs.bin` holds the 159 built-in SmartArt layout definitions (`dgm:layoutDef`), 38 theme color definitions
-(`dgm:colorsDef`) and 14 QuickStyles (`dgm:styleDef`) as Word and PowerPoint write them into `diagrams/layout*.xml`,
-`diagrams/colors*.xml` and `diagrams/quickStyle*.xml` of documents that use them (compressed with raw Deflate, loaded
-lazily by `Pptx/SmartArt/Library.cs`). SmartArt generation embeds these definitions verbatim along with a precomputed
-`dsp:drawing` part and presentation points so generated SmartArt diagrams are identical to Word's.
+`smartArtDefs.bin` is ours: 159 SmartArt layouts (`dgm:layoutDef`), 38 color schemes (`dgm:colorsDef`) and 14 QuickStyles
+(`dgm:styleDef`) for diagrams made with FreeSlate, written by `tools/SmartArtForma` (compressed with raw Deflate, loaded
+lazily by `Pptx/SmartArt/Library.cs`). Taken from Office are facts only: the short names its own definitions have, their
+order and categories, and what each layout says ("steps in a row", "a circle within a circle"), so that the same points
+suit both. The definitions, their shapes, sizes, colors, titles and descriptions are our own; no text of Microsoft's
+definitions is among them.
 
 `excelLibrary.txt`, `officeLibrary.txt` and `projectLibrary.txt` list what the object libraries of Excel, of Office and of
 VBA's editor have, so that macros written for them are understood: the names of types, members, parameters and constants, their

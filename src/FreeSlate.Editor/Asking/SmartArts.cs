@@ -11,19 +11,21 @@ namespace FreeSlate.Editor.Asking;
 
 /// <summary>
 /// SmartArt as the notation writes it (see Prompt): a fenced block ```smartart layout=cycle colors=accent1 style=simple1
-/// holding its points as "- " lines, two spaces deeper for a point's subpoints. As Word keeps one: Word's own built-in
-/// layout definition (all 159 layouts via <see cref="SmartArtLib"/>), theme color definition (all 38 schemes plus explicit
-/// hue overrides), QuickStyle (all 14 styles), a data model with Word's presentation points (pres, presOf, presParOf) and
-/// dsp:dataModelExt link, and a precomputed dsp:drawing part (drawing1.xml) laid out with the document's theme and fonts.
-/// Word opens and edits it identically to a native SmartArt. Read back losslessly as the block it was written as (see Block).
+/// holding its points as "- " lines, two spaces deeper for a point's subpoints. Kept as Word keeps one, in definitions of
+/// our own: one of 159 layouts (see <see cref="SmartArtLib"/>, named as Word names its layouts of the same meaning), 38
+/// color schemes (or a fixed hue) and 14 QuickStyles, a data model with presentation points (pres, presOf, presParOf) and
+/// the dsp:dataModelExt link, and the drawing (drawing1.xml) laid out with the document's theme and fonts. Word opens and
+/// edits it like a SmartArt of its own. Read back losslessly as the block it was written as (see Block).
 /// </summary>
 static class SmartArts
 {
     const double EmuPerPoint = 12700;
     const string LegacyUrn = "urn:freeslate.app/smartart/";
+    const string HueUrn = "urn:freeslate.app/forma/colors/";
     const string DrawingKey = "__dgm_drawing__";
     static readonly XNamespace Dgm = "http://schemas.openxmlformats.org/drawingml/2006/diagram";
     static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main";
+    static readonly XNamespace Numbering = "http://schemas.microsoft.com/office/drawing/2016/11/diagram";
 
     static readonly Dictionary<string, string> DefaultColorMap = new(StringComparer.Ordinal)
     {
@@ -32,7 +34,7 @@ static class SmartArts
         ["accent5"] = "accent5", ["accent6"] = "accent6", ["hlink"] = "hlink", ["folHlink"] = "folHlink",
     };
 
-    /// <summary>Short aliases mapped to Word's built-in layout short names (all 159 Word names are also accepted directly).</summary>
+    /// <summary>Short aliases of layouts by their names (all 159 names are also accepted directly).</summary>
     static readonly Dictionary<string, string> LayoutAliases = new(StringComparer.OrdinalIgnoreCase)
     {
         ["list"] = "vList2",
@@ -163,7 +165,7 @@ static class SmartArts
         "equation", "target", "gears", "opposing", "matrix", "titledmatrix", "pyramid", "inverted", "org", "tree", "hexagons", "trapezoids", "table", "vchevrons", "arrowprocess",
         "upward", "continuouscycle", "segments", "pie", "linearvenn", "funnel", "converging", "diverging", "plusminus", "horizontal", "balance"];
 
-    /// <summary>Short aliases for Word's theme color schemes.</summary>
+    /// <summary>Short aliases of the color schemes.</summary>
     static readonly Dictionary<string, string> ColorAliases = new(StringComparer.OrdinalIgnoreCase)
     {
         ["default"] = "accent1_2",
@@ -179,7 +181,7 @@ static class SmartArts
         ["colorful"] = "colorful1",
     };
 
-    /// <summary>Fixed sRGB hue overrides applied to Word's accent1_2 color definition template.</summary>
+    /// <summary>Fixed hues (sRGB), which take the place of the theme's first accent in the color scheme accent1_2.</summary>
     static readonly Dictionary<string, string> Hues = new(StringComparer.OrdinalIgnoreCase)
     {
         ["blue"] = "2F6DB5",
@@ -192,7 +194,7 @@ static class SmartArts
         ["grey"] = "6B7280",
     };
 
-    /// <summary>Friendly aliases for Word's 14 QuickStyles.</summary>
+    /// <summary>Friendly aliases of the 14 QuickStyles.</summary>
     static readonly Dictionary<string, string> StyleAliases = new(StringComparer.OrdinalIgnoreCase)
     {
         ["default"] = "simple1",
@@ -220,7 +222,7 @@ static class SmartArts
         public string Plain => string.Concat(Pieces.OfType<Notation.Run>().Select(r => r.Text));
     }
 
-    /// <summary>Resolves a layout name or alias to Word's built-in definition, or null.</summary>
+    /// <summary>Resolves a layout name or alias to its definition, or null.</summary>
     static SmartArtLib.Definition? ResolveLayout(string raw)
     {
         var key = raw.Trim();
@@ -229,31 +231,38 @@ static class SmartArts
         return SmartArtLib.Layout(key);
     }
 
-    /// <summary>Resolves a color name (38 Word theme schemes, shortcut alias, or fixed hue) to a definition and XML bytes.</summary>
-    static (SmartArtLib.Definition Def, byte[] XmlBytes, XElement Xml)? ResolveColors(string? raw)
+    /// <summary>Resolves a color name (one of the 38 schemes, an alias, or a fixed hue) to its definition, or null.</summary>
+    static SmartArtLib.Definition? ResolveColors(string? raw)
     {
         var key = string.IsNullOrWhiteSpace(raw) ? "accent1_2" : raw.Trim();
         if (ColorAliases.TryGetValue(key, out var mapped))
             key = mapped;
-        if (SmartArtLib.Colors(key) is { } builtIn)
-            return (builtIn, builtIn.Xml, builtIn.Parse());
-        if (Hues.TryGetValue(key, out var hex) && SmartArtLib.Colors("accent1_2") is { } template)
-        {
-            var xml = HueColors(template.Parse(), hex);
-            return (template, Bytes(xml), xml);
-        }
-        return null;
+        return SmartArtLib.Colors(key) ?? (Hues.TryGetValue(key, out var hex) ? HueColors(key.ToLowerInvariant(), hex) : null);
     }
 
-    /// <summary>Substitutes accent1 inside Word's accent1_2 color definition with a fixed sRGB hue, keeping all transforms and style labels.</summary>
-    static XElement HueColors(XElement colorsDef, string hex)
+    /// <summary>
+    /// The color scheme accent1_2 with a fixed hue for the theme's accent, under a name of its own: Office takes schemes of
+    /// one id for the same. The faces take the hue as it is, where the scheme's are a quarter darker than the accent, and
+    /// the other shades follow them.
+    /// </summary>
+    static SmartArtLib.Definition? HueColors(string hue, string hex)
     {
-        foreach (var color in colorsDef.Descendants(A + "schemeClr").Where(e => (string?)e.Attribute("val") == "accent1").ToList())
-            color.ReplaceWith(new XElement(A + "srgbClr", new XAttribute("val", hex), color.Elements().Select(e => new XElement(e))));
-        return colorsDef;
+        if (SmartArtLib.Colors("accent1_2") is not { } template)
+            return null;
+        var colors = template.Parse();
+        colors.SetAttributeValue("uniqueId", HueUrn + hue);
+        foreach (var color in colors.Descendants(A + "schemeClr").Where(e => (string?)e.Attribute("val") == "accent1").ToList())
+        {
+            var changes = color.Elements().Select(e => new XElement(e)).ToList();
+            if (!changes.Any(e => e.Name == A + "lumOff") && changes.Find(e => e.Name == A + "lumMod") is { } shade && (int?)shade.Attribute("val") is { } value)
+                shade.SetAttributeValue("val", value * 4 / 3);
+            changes.RemoveAll(e => e.Name == A + "lumMod" && (int?)e.Attribute("val") == 100000);
+            color.ReplaceWith(new XElement(A + "srgbClr", new XAttribute("val", hex), changes));
+        }
+        return new(hue, HueUrn + hue, template.Category, Bytes(colors));
     }
 
-    /// <summary>Resolves a QuickStyle name or alias (14 Word styles) to Word's built-in definition, or null.</summary>
+    /// <summary>Resolves a QuickStyle name or alias to its definition, or null.</summary>
     static SmartArtLib.Definition? ResolveStyle(string? raw)
     {
         var key = string.IsNullOrWhiteSpace(raw) ? "simple1" : raw.Trim();
@@ -268,9 +277,9 @@ static class SmartArts
         var settings = block.Settings;
         var layoutSetting = settings.GetValueOrDefault("layout") ?? settings.GetValueOrDefault("type") ?? "list";
         if (ResolveLayout(layoutSetting) is not { } layout)
-            return new("", [], [], Problem: $"layout={layoutSetting} is none of Word's SmartArt layouts (common: {string.Join(", ", Layouts)}).");
+            return new("", [], [], Problem: $"layout={layoutSetting} is none of the SmartArt layouts (common: {string.Join(", ", Layouts)}).");
         var colorSetting = settings.GetValueOrDefault("colors") ?? settings.GetValueOrDefault("color");
-        if (ResolveColors(colorSetting) is not var (colorsDef, colorsBytes, colorsXml))
+        if (ResolveColors(colorSetting) is not { } colorsDef)
             return new("", [], [], Problem: $"colors={colorSetting} is not a recognized SmartArt color scheme (e.g. accent1..accent6, colorful, accent1_1..accent6_5, colorful1..5, or blue/green/orange/violet/rose/teal/gray).");
         var styleSetting = settings.GetValueOrDefault("style") ?? settings.GetValueOrDefault("quickstyle");
         if (ResolveStyle(styleSetting) is not { } style)
@@ -280,9 +289,9 @@ static class SmartArts
         if (items.Count == 0)
             return new("", [], [], Problem: "A smartart block holds its points as lines \"- point\", two spaces deeper for subpoints (\"  - subpoint\").");
 
-        // Layouts whose Word definition expects a single root point with satellites/children under it: fold flat top-level
-        // lists so both nested ("- Center\n  - A\n  - B") and flat ("- Center\n- A\n- B") notation work cleanly.
-        if (items.Count > 1 && IsSingleRoot(layout.Name) && (IsRadial(layout.Name) || items[0].Children.Count == 0))
+        // Layouts of one point with the others under it: flat lists ("- Center\n- A\n- B") are taken like nested ones
+        // ("- Center\n  - A\n  - B"), those of the table of levels where its first point has none under it.
+        if (items.Count > 1 && (SingleRoot.Contains(layout.Name) || layout.Name == "hierarchy4" && items[0].Children.Count == 0))
         {
             var root = items[0];
             root.Children.AddRange(items.Skip(1));
@@ -294,9 +303,8 @@ static class SmartArts
         var (cx, cy) = ((long)Math.Round(width * EmuPerPoint), (long)Math.Round(height * EmuPerPoint));
         var alt = settings.GetValueOrDefault("alt") ?? settings.GetValueOrDefault("description") ?? string.Join(", ", items.Select(i => i.Plain));
 
-        var rawData = DataModel(layout, colorsDef, style, items);
-        var layoutXml = layout.Parse();
-        var styleXml = style.Parse();
+        var (layoutXml, colorsXml, styleXml) = (layout.Parse(), colorsDef.Parse(), style.Parse());
+        var rawData = DataModel(layout, colorsDef, style, items, Numbers(layoutXml));
         var drawingToken = "{" + DrawingKey + "}";
         var (enrichedData, drawingXml) = place.SmartArtLayout != null
             ? place.SmartArtLayout(layoutXml, rawData, colorsXml, styleXml, width, height, drawingToken)
@@ -319,26 +327,18 @@ static class SmartArts
             },
             new("layout", "/word/diagrams/layout1.xml", Types + "diagramLayout+xml", Relationships + "diagramLayout", layout.Xml),
             new("style", "/word/diagrams/quickStyle1.xml", Types + "diagramStyle+xml", Relationships + "diagramQuickStyle", style.Xml),
-            new("colors", "/word/diagrams/colors1.xml", Types + "diagramColors+xml", Relationships + "diagramColors", colorsBytes),
+            new("colors", "/word/diagrams/colors1.xml", Types + "diagramColors+xml", Relationships + "diagramColors", colorsDef.Xml),
             new(DrawingKey, "/word/diagrams/drawing1.xml", "application/vnd.ms-office.drawingml.diagramDrawing+xml",
                 "http://schemas.microsoft.com/office/2007/relationships/diagramDrawing", Bytes(drawingXml)),
         ];
         return Markup.Placed(run, parts, settings, place);
     }
 
-    static bool IsRadial(string shortName) =>
-        shortName.Equals("radial1", StringComparison.OrdinalIgnoreCase)
-        || shortName.Equals("radial2", StringComparison.OrdinalIgnoreCase)
-        || shortName.Equals("radial3", StringComparison.OrdinalIgnoreCase)
-        || shortName.Equals("radial4", StringComparison.OrdinalIgnoreCase)
-        || shortName.Equals("radial5", StringComparison.OrdinalIgnoreCase)
-        || shortName.Equals("radial6", StringComparison.OrdinalIgnoreCase)
-        || shortName.Equals("RadialCluster", StringComparison.OrdinalIgnoreCase);
-
-    static bool IsSingleRoot(string shortName) =>
-        IsRadial(shortName)
-        || shortName.Equals("hierarchy4", StringComparison.OrdinalIgnoreCase)
-        || shortName.Equals("matrix1", StringComparison.OrdinalIgnoreCase);
+    /// <summary>Layouts that show one top point only, the others under it.</summary>
+    static readonly HashSet<string> SingleRoot = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "CircleRelationship", "hList3", "matrix1", "radial1", "radial3", "radial4", "radial5", "radial6", "RadialCluster",
+    };
 
     static string Escape(string text) => SecurityElement.Escape(text) ?? "";
 
@@ -384,8 +384,8 @@ static class SmartArts
     }
 
     /// <summary>
-    /// The diagram's default height for its width when the block gives none: tailored to the Word layout's geometry so
-    /// shapes keep natural proportions and legible text sizes.
+    /// The diagram's default height for its width when the block gives none: by the layout's geometry, so that shapes keep
+    /// natural proportions and texts a legible size.
     /// </summary>
     static double Height(SmartArtLib.Definition layout, List<Item> items, double width)
     {
@@ -538,17 +538,31 @@ static class SmartArts
         Math.Max(1, (int)Math.Ceiling(item.Plain.Length * 6.4 / Math.Max(40, width - 40))) + item.Children.Sum(c => Lines(c, width));
 
     /// <summary>
-    /// Word-compatible semantic data model: the document point naming Word's layout, QuickStyle and color definition URIs,
-    /// a point for each item with clean theme-inheriting text runs, and parent/sibling transitions and parOf connections.
+    /// The numbers a layout has Office write behind its top points, into the transitions' texts ([MS-ODRAWXML] 2.28), by a
+    /// point's place among them; null where it numbers none.
+    /// </summary>
+    static Func<int, string>? Numbers(XElement layout)
+    {
+        var level = layout.Descendants(Numbering + "autoBuNodeInfo").FirstOrDefault(i => (int?)i.Attribute("lvl") == 1 && (string?)i.Attribute("ptType") == "sibTrans");
+        if (level?.Element(Numbering + "buPr") is not { } number)
+            return null;
+        var format = (string?)number.Attribute("leadZeros") is "1" or "true" ? "00" : "0";
+        return place => (string?)number.Attribute("prefix") + (place + 1).ToString(format, CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// The data model as Word keeps it: the document point naming the layout, QuickStyle and color definition by their ids,
+    /// a point for each item with runs that take the theme's font, and parent and sibling transitions with parOf connections.
     /// Presentation points (pres, presOf, presParOf) and dsp:dataModelExt are appended by <see cref="SmartArtOutput.BuildDrawing"/>.
     /// </summary>
-    static XElement DataModel(SmartArtLib.Definition layout, SmartArtLib.Definition colors, SmartArtLib.Definition style, List<Item> items)
+    static XElement DataModel(SmartArtLib.Definition layout, SmartArtLib.Definition colors, SmartArtLib.Definition style, List<Item> items, Func<int, string>? numbers)
     {
         static string Id() => "{" + Guid.NewGuid().ToString("D").ToUpperInvariant() + "}";
         var language = CultureInfo.CurrentCulture.Name is { Length: > 0 } name ? name : "en-US";
         var points = new XElement(Dgm + "ptLst");
         var connections = new XElement(Dgm + "cxnLst");
-        XElement Empty() => new(Dgm + "t", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), new XElement(A + "p", new XElement(A + "endParaRPr", new XAttribute("lang", language))));
+        XElement Text(XElement paragraph) => new(Dgm + "t", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), paragraph);
+        XElement Empty() => Text(new XElement(A + "p", new XElement(A + "endParaRPr", new XAttribute("lang", language))));
         var document = Id();
         points.Add(new XElement(Dgm + "pt", new XAttribute("modelId", document), new XAttribute("type", "doc"),
             new XElement(Dgm + "prSet",
@@ -563,12 +577,13 @@ static class SmartArts
             var point = new XElement(Dgm + "pt", new XAttribute("modelId", node));
             if (item.Assistant)
                 point.Add(new XAttribute("type", "asst"));
-            point.Add(new XElement(Dgm + "prSet", new XAttribute("phldrT", "[Text]")), new XElement(Dgm + "spPr"),
-                new XElement(Dgm + "t", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), Paragraph(item.Pieces, language)));
+            point.Add(new XElement(Dgm + "prSet", new XAttribute("phldrT", "[Text]")), new XElement(Dgm + "spPr"), Text(Paragraph(item.Pieces, language)));
             points.Add(point);
-            foreach (var (type, id) in new[] { ("parTrans", before), ("sibTrans", after) })
+            var number = parent == document ? numbers?.Invoke(order) : null;
+            foreach (var (type, id, text) in new[] { ("parTrans", before, null), ("sibTrans", after, number) })
                 points.Add(new XElement(Dgm + "pt", new XAttribute("modelId", id), new XAttribute("type", type), new XAttribute("cxnId", connection),
-                    new XElement(Dgm + "prSet"), new XElement(Dgm + "spPr"), Empty()));
+                    new XElement(Dgm + "prSet"), new XElement(Dgm + "spPr"),
+                    text == null ? Empty() : Text(new XElement(A + "p", new XElement(A + "r", new XElement(A + "rPr", new XAttribute("lang", language)), new XElement(A + "t", text))))));
             connections.Add(new XElement(Dgm + "cxn", new XAttribute("modelId", connection), new XAttribute("srcId", parent), new XAttribute("destId", node),
                 new XAttribute("srcOrd", order), new XAttribute("destOrd", 0), new XAttribute("parTransId", before), new XAttribute("sibTransId", after)));
             for (var k = 0; k < item.Children.Count; k++)
@@ -601,8 +616,8 @@ static class SmartArts
     }
 
     /// <summary>
-    /// A SmartArt read back as the notation writes it (see Of): preserves Word's exact layout name (all 159 built-ins),
-    /// color scheme (all 38), QuickStyle (all 14), size, and semantic points in order; null where the data model does not read.
+    /// A SmartArt read back as the notation writes it (see Of), our own or one of Word's: the name of its layout, color
+    /// scheme and QuickStyle, its size and its points in order; null where the data model does not read.
     /// </summary>
     public static string? Block(byte[] data, byte[]? layout, DrawingFormatting? drawing)
     {
@@ -632,6 +647,8 @@ static class SmartArts
         var colorsId = (string?)prSet?.Attribute("csTypeId") ?? "";
         if (SmartArtLib.Colors(colorsId) is { } colorDef && !colorDef.Name.Equals("accent1_2", StringComparison.OrdinalIgnoreCase))
             settings.Add("colors=" + colorDef.Name);
+        else if (Hues.ContainsKey(colorsId[(colorsId.LastIndexOf('/') + 1)..]))
+            settings.Add("colors=" + colorsId[(colorsId.LastIndexOf('/') + 1)..]);
         else if (colorsId.StartsWith(LegacyUrn + "colors/", StringComparison.Ordinal) && colorsId[(LegacyUrn.Length + 7)..] is { Length: > 0 } legacyColors)
             settings.Add("colors=" + legacyColors);
         var styleId = (string?)prSet?.Attribute("qsTypeId") ?? "";
