@@ -78,6 +78,17 @@ public sealed partial class OdfWrittenSteps
         a box higher than its text -> x=100pt y=30pt width=120pt | min-height=13.7988pt
         a box wider than its turned text -> x=100pt y=30pt width=14.1739pt height=90pt | 
         a box that does not break its text -> x=456.2476pt y=30pt | min-height=13.7988pt min-width=25.6524pt
+        a text box with a shadow -> x=148.5pt y=10.5pt width=130.071pt height=70.071pt shadow=0pt 0pt 7.071pt 7.004pt |  | border=3pt solid #c00000 shadow=visible shadow=#808080 7.071pt 7.071pt margin-left=9pt margin-top=0pt margin-right=8.933pt margin-bottom=0pt
+        a text box with a shadow up and left -> x=142.929pt y=4.929pt width=127.071pt height=67.071pt shadow=7.071pt 7.071pt 0pt 0pt |  | stroke=none border=none shadow=visible shadow=#808080 -7.071pt -7.071pt margin-left=0pt margin-top=0pt margin-right=0pt margin-bottom=0pt
+        a text box with a shadow at the right -> x=351.8961pt y=8.5pt width=130.071pt height=70.071pt shadow=0pt 0pt 7.004pt 7.004pt |  | border=3pt solid #c00000 shadow=visible shadow=#808080 7.071pt 7.071pt margin-left=0pt margin-top=0pt margin-right=0pt margin-bottom=0pt
+        a text box with a shadow in the line -> width=127.071pt height=67.071pt shadow=0pt 0pt 7.071pt 7.071pt |  | stroke=none border=none shadow=visible shadow=#808080 7.071pt 7.071pt margin-left=0pt margin-top=0pt margin-right=0pt margin-bottom=0pt
+        a shape with a line and a shadow ->  | x=150pt y=12pt width=120pt height=60pt shadow=0pt 0pt 7.071pt 7.004pt | stroke=solid stroke-width=3pt shadow=visible margin-left=9pt margin-top=0pt margin-right=8.933pt margin-bottom=0pt
+        a shape with a soft shadow ->  | x=150pt y=12pt width=120pt height=60pt shadow=4pt 8pt 12pt 8pt | stroke=none shadow=visible margin-left=0pt margin-top=0pt margin-right=0pt margin-bottom=0pt
+        a picture with a line -> x=150pt y=12pt width=120pt height=60pt |  | stroke=solid stroke-width=3pt shadow=hidden margin-left=0pt margin-top=0pt margin-right=0pt margin-bottom=0pt
+        a picture with a line and a shadow -> x=150pt y=12pt width=120pt height=60pt shadow=0pt 0pt 7.071pt 7.071pt |  | stroke=solid stroke-width=3pt shadow=visible margin-left=0pt margin-top=0pt margin-right=0pt margin-bottom=0pt
+        a picture with a line at the right -> x=358.9pt y=10pt width=120pt height=60pt |  | stroke=solid stroke-width=3pt shadow=hidden margin-left=0pt margin-top=0pt margin-right=3pt margin-bottom=0pt
+        a picture with a line in the line -> width=120pt height=60pt |  | stroke=solid stroke-width=3pt shadow=hidden margin-left=3pt margin-top=3pt margin-right=3pt margin-bottom=3pt
+        a picture with a line at the right of an older document -> x=358.9pt y=13pt width=120pt height=60pt |  | stroke=solid stroke-width=3pt shadow=hidden margin-left=0pt margin-top=0pt margin-right=3pt margin-bottom=0pt
         a paragraph that begins a page by a break of its own, mode 14 ->  | break-before=page margin-top=20pt br=first
         a paragraph that begins a page by a break that ends the one before, mode 14 ->  | break-before=page margin-top=0pt before=400 br=last
         a paragraph that begins a page by a break before it, mode 14 ->  | break-before=page margin-top=20pt

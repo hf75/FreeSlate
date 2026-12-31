@@ -62,7 +62,8 @@ sealed partial class OdfWords
         /// The widths of columns that are said as shares or not at all, as LibreOffice reads them (measured). A share is 23 at least, and one that
         /// says nothing has that. In a table as wide as its place, or as a part of it, columns said as lengths have a share by the narrowest of them. In one
         /// of a width of its own they are as wide as they say, and each other column takes its share of what the ones before it have left
-        /// only, the last all of it.
+        /// only, the last all of it; where all are said as lengths that make more than the table, be it a twentieth of a point, each has 23 of those
+        /// and its share of the rest.
         /// </summary>
         static List<double> Shared(List<(double? Width, double? Share)> columns, double width, bool own)
         {
@@ -76,6 +77,11 @@ sealed partial class OdfWords
             var sum = columns.Where(c => !Fixed(c)).Sum(Part);
             var rest = Math.Max(1, width - columns.Where(Fixed).Sum(c => c.Width!.Value));
             var last = columns.FindLastIndex(c => !Fixed(c));
+            if (last < 0)
+            {
+                var (whole, all) = (Math.Round(width * 20), columns.Sum(c => Math.Round(c.Width!.Value * 20)));
+                return columns.Select(c => all > whole && whole > 23 * columns.Count ? 23 + Math.Round(c.Width!.Value * 20) * (whole - 23 * columns.Count) / all : c.Width!.Value).ToList();
+            }
             var result = new List<double>();
             for (var i = 0; i < columns.Count; i++)
             {
@@ -118,7 +124,8 @@ sealed partial class OdfWords
                 columns.Add((null, null));
             while (!named && columns.Count < Math.Min(most, 200))
                 columns.Add((null, null));
-            var shares = named && columns.Any(c => c.Share != null || c.Width is not > 0) ? Shared(columns, width, align != "margins" && look[Style("rel-width")] == null && said is > 1)
+            var alone = align != "margins" && look[Style("rel-width")] == null && said is > 1;
+            var shares = named && (alone || columns.Any(c => c.Share != null || c.Width is not > 0)) ? Shared(columns, width, alone)
                 : columns.All(c => c.Share is > 0) && !words.byOffice ? columns.Select(c => c.Share!.Value).ToList() : columns.All(c => c.Width is > 0) ? columns.Select(c => c.Width!.Value).ToList() : columns.Select(c => c.Width ?? width / columns.Count).ToList();
             var sum = Math.Max(1e-6, shares.Sum());
             if (words.byOffice && columns.All(c => c.Width is > 0) || said == null && align != "margins" && columns.All(c => c.Width is > 0))

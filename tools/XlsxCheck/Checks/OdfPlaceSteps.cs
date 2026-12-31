@@ -78,6 +78,12 @@ public sealed partial class OdfPlaceSteps : SmallSteps
         NotesInColumns();
         LevelColumns();
         ColumnsUnsaid();
+        ColumnsTooWide();
+        ShadowsOfFrames();
+        ShadowsOfShapes();
+        EndsOfCells();
+        LabelsAndTheirRoom();
+        BreaksWithoutColumns();
         Unsaid();
         ShapesOfTexts();
         Slides();

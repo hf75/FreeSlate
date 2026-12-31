@@ -538,6 +538,51 @@ public sealed partial class OdfPlaceSteps
         columns that say no width: five in a table of a share of the page | co0 56.8 67.9, co1 114.6 67.9, co2 172.4 67.9, co3 230.2 67.9, co4 288.0 67.9
         columns that say no width: one centimetre and two in a table of a share of the page | co0 56.8 67.9, co1 153.1 67.9, co2 249.5 67.9
         columns that say no width: two and one centimetre in a table of a share of the page | co0 56.8 67.9, co1 153.1 67.9, co2 249.5 67.9
+        columns of 16 cm in a table at the left: just as wide | co0 56.8 67.9, co1 79.5 67.9, co2 110.7 67.9, co3 167.4 67.9, co4 255.2 67.9
+        columns of 16 cm in a table at the left: a hair less | co0 56.8 67.9, co1 80.3 67.9, co2 112.3 67.9, co3 169.4 67.9, co4 257.2 67.9
+        columns of 16 cm in a table at the left: less | co0 56.8 67.9, co1 78.9 67.9, co2 108.9 67.9, co3 162.4 67.9, co4 244.8 67.9
+        columns of 16 cm in a table at the left: more | co0 56.8 67.9, co1 80.6 67.9, co2 113.3 67.9, co3 172.9 67.9, co4 265.0 67.9
+        columns of 16 cm in a table in the middle: just as wide | co0 70.9 67.9, co1 93.7 67.9, co2 124.8 67.9, co3 181.6 67.9, co4 269.4 67.9
+        columns of 16 cm in a table in the middle: a hair less | co0 71.0 67.9, co1 94.6 67.9, co2 126.5 67.9, co3 183.6 67.9, co4 271.5 67.9
+        columns of 16 cm in a table in the middle: less | co0 85.2 67.9, co1 107.2 67.9, co2 137.2 67.9, co3 190.8 67.9, co4 273.1 67.9
+        columns of 16 cm in a table in the middle: more | co0 59.7 67.9, co1 83.4 67.9, co2 116.2 67.9, co3 175.7 67.9, co4 267.9 67.9
+        columns of 16 cm in a table from margin to margin: just as wide | co0 56.8 67.9, co1 80.9 67.9, co2 114.1 67.9, co3 174.3 67.9, co4 267.6 67.9
+        columns of 16 cm in a table from margin to margin: a hair less | co0 56.8 67.9, co1 80.9 67.9, co2 114.1 67.9, co3 174.3 67.9, co4 267.6 67.9
+        columns of 16 cm in a table from margin to margin: less | co0 56.8 67.9, co1 80.9 67.9, co2 114.1 67.9, co3 174.3 67.9, co4 267.6 67.9
+        columns of 16 cm in a table from margin to margin: more | co0 56.8 67.9, co1 80.9 67.9, co2 114.1 67.9, co3 174.3 67.9, co4 267.6 67.9
+        words of a frame whose shadow falls right and down | ff 146.4 100.8, hh 200.4 142.2, bb 500.0 192.1, zz 56.8 205.9
+        words of a frame whose shadow falls left and down | ff 154.9 100.8, hh 208.9 142.2, bb 500.0 192.1, zz 56.8 205.9
+        words of a frame whose shadow falls right and up | ff 146.4 109.3, hh 200.4 150.7, bb 500.0 192.1, zz 56.8 205.9
+        words of a frame whose shadow falls left and up | ff 154.9 109.3, hh 208.9 150.7, bb 500.0 192.1, zz 56.8 205.9
+        words of a frame whose shadow falls down | ff 146.4 100.8, hh 200.4 142.2, bb 500.0 192.1, zz 56.8 205.9
+        a frame as high as its words, its shadow 0.4cm 0.4cm | ff 226.9 67.9, hh 280.9 109.3, bb 56.8 134.5, zz 56.8 148.3
+        a frame in the line, its shadow 0.4cm 0.4cm | aa 56.8 141.8, ff 70.4 67.9, hh 124.4 109.3, bb 215.2 141.8, zz 56.8 155.6
+        a frame at the right, its shadow 0.4cm 0.4cm | ff 397.0 67.9, hh 451.0 109.3, bb 459.8 192.1, zz 56.8 205.9
+        a frame as high as its words, its shadow -0.4cm -0.4cm | ff 238.2 79.3, hh 292.2 120.7, bb 56.8 134.5, zz 56.8 148.3
+        a frame in the line, its shadow -0.4cm -0.4cm | aa 56.8 141.8, ff 81.8 79.3, hh 135.8 120.7, bb 215.2 141.8, zz 56.8 155.6
+        a frame at the right, its shadow -0.4cm -0.4cm | ff 408.3 79.3, hh 462.3 120.7, bb 459.8 192.1, zz 56.8 205.9
+        text round a shape whose shadow falls right and down | bb 177.7 205.9, zz 56.8 219.7
+        text round a drawn picture whose shadow falls right and down | bb 177.7 205.9, zz 56.8 219.7
+        text round a shape whose shadow falls left and up | bb 500.0 205.9, zz 56.8 219.7
+        text round a drawn picture whose shadow falls left and up | bb 500.0 205.9, zz 56.8 219.7
+        text round a shape whose shadow falls soft all round | bb 218.0 219.7, zz 56.8 233.5
+        text round a drawn picture whose shadow falls soft all round | bb 218.0 219.7, zz 56.8 233.5
+        text round a shape whose shadow falls not seen | bb 500.0 192.1, zz 56.8 205.9
+        text round a drawn picture whose shadow falls not seen | bb 500.0 192.1, zz 56.8 205.9
+        text round a drawn picture with a line | bb 500.0 205.9, zz 56.8 219.7
+        text round a drawn picture with the border of a frame | bb 500.0 192.1, zz 56.8 205.9
+        text round a picture of the text with the line of a shape | bb 500.0 192.1, zz 56.8 205.9
+        text round a picture of the text with a border | bb 500.0 192.1, zz 56.8 205.9
+        text round a shape with a line and a shadow | bb 218.0 219.7, zz 56.8 233.5
+        empty ends of cells in a text that came from Word | r1 59.7 111.8, r2 59.7 158.6, r3 59.7 232.9, r4 59.7 327.7, r5 59.7 374.4, r6 59.7 428.2, r7 59.7 475.0, r8 59.7 535.5, zz 56.8 552.6
+        empty ends of cells in any other | r1 59.7 125.6, r2 59.7 186.1, r3 59.7 260.4, r4 59.7 355.2, r5 59.7 450.6, r6 59.7 504.4, r7 59.7 593.2, r8 59.7 653.7, zz 56.8 670.9
+        empty ends of cells in a text that says no settings | r1 59.7 111.8, r2 59.7 158.6, r3 59.7 232.9, r4 59.7 327.7, r5 59.7 374.4, r6 59.7 428.2, r7 59.7 475.0, r8 59.7 535.5, zz 56.8 552.6
+        labels that show nothing, with what follows them: true | aa 113.5 67.9, bb 88.2 81.7, cc 85.2 95.5, dd 198.6 109.3, ee 113.5 123.1, zz 56.8 136.9
+        labels that show nothing, with what follows them: false | aa 85.2 67.9, bb 85.2 81.7, cc 85.2 95.5, dd 141.9 109.3, ee 113.5 123.1, zz 56.8 136.9
+        labels longer than their line, kept whole: true | Part 453.6 67.9, uu 453.6 81.7, Sect 439.5 95.5, aaa 425.3 123.1, xx 56.8 150.7, yy 141.9 164.5, zz 56.8 178.3
+        labels longer than their line, kept whole: false | Part 453.6 67.9, uu 453.6 95.5, Sect 439.5 109.3, aaa 425.3 136.9, xx 56.8 164.5, yy 141.9 178.3, zz 56.8 192.1
+        a break of columns where there are none, as one of pages: true | aa 56.8 67.9, 2:bb 56.8 67.9, 2:cc 56.8 81.7, 2:dd 56.8 95.5
+        a break of columns where there are none, as one of pages: false | aa 56.8 67.9, bb 56.8 81.7, cc 56.8 95.5, dd 56.8 109.3
         a note without a body | aa 56.8 67.9, bb 73.9 67.9, two 65.8 782.6
         a note with an empty body | aa 56.8 67.9, bb 73.9 67.9, two 65.8 782.6
         a note with an empty paragraph | aa 56.8 67.9, bb 73.9 67.9, two 65.8 782.6

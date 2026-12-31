@@ -586,6 +586,15 @@ sealed partial class OdfPresentation
         bool Says(string name) => style != null && styles.Chain(style).Any(s => s.Element.Element(OdfNs.Style + "graphic-properties")?.Attribute(OdfNs.Draw + name) != null);
         if (!Says("fill"))
             look = look.Without(OdfNs.Draw + "fill", OdfNs.Draw + "fill-color");
+        if (!document.ByOffice && !document.Ours && shape.Parent?.Name != OdfNs.Draw + "g" && shape.Elements().All(e => e.Name != OdfNs.Draw + "object" && e.Name != OdfNs.Draw + "object-ole"))
+        {
+            // The text's own frames and pictures have borders and a shadow within their size, and nothing of what is said of shapes; a picture whose style stands on none is
+            // drawn, and has only that (measured with LibreOffice).
+            if (OwnFrame(shape, master))
+                return look.Without(OdfNs.Draw + "stroke", OdfNs.Draw + "shadow", OdfNs.Loext + "glow-radius", OdfNs.Loext + "softedge-radius");
+            if (shape.Element(OdfNs.Draw + "image") != null)
+                look = look.Without([OdfNs.Style + "shadow", .. new[] { "left", "top", "right", "bottom" }.SelectMany(s => new[] { OdfNs.Fo + ("border-" + s), OdfNs.Fo + ("padding-" + s) })]);
+        }
         return Says("stroke") ? look : look.Without(OdfNs.Draw + "stroke");
     }
 

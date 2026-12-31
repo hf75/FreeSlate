@@ -1563,7 +1563,10 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             // The room those take at the beginning of the line, in a first one behind its label.
             var lead = lines.Count < capital.Lines ? capital.Width - (first ? 0 : capital.Spaced) : 0;
             var numbered = first && labelWhole > 0;
-            var startX = first ? left + firstLine - labelShift : lead > 0 ? opening : left;
+            // Where a label of an OpenDocument text goes on in further lines, those and the one the text begins on begin where the first does
+            // (measured with LibreOffice).
+            var leading = !first && lineStart <= labelWhole && labelWhole > 0 && context.Profile.OpenDocument;
+            var startX = first ? left + firstLine - labelShift : lead > 0 ? opening : leading ? left + firstLine : left;
             if (!numbered)
                 startX += lead;
             var limit = width - right;
@@ -1699,6 +1702,12 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                     opening = x - aside;
                     jumps[i] = x += lead;
                 }
+                // A label that may not be divided stands on its first line as long as it is, and the text begins on the next one.
+                if (numbered && i == lineStart && labelLength > 0 && context.Profile.LabelsWhole && advances.Take(labelLength).Sum() is var wide && wide > Fit() - x + 0.005)
+                {
+                    (end, lastFit, x) = (labelWhole, labelWhole, x + wide);
+                    break;
+                }
                 var c = text[i];
                 // A line break beside a floating object goes on in the line's next segment, on the object's other side (measured
                 // with probes: "Line 7" and a break left of a picture, "Line 8 of" right of it on the same line, "the paragraph"
@@ -1785,6 +1794,13 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                     }
                     if (extended && !open && !context.Profile.TabStopsPastEdge && (stop?.Position ?? to) > ownLimit + 0.005)
                         (overTabs ??= []).Add(i);
+                    // The tab behind a label that finds no stop before the end of its line fills that, and the text begins on the next one (measured
+                    // with LibreOffice).
+                    if (open && !settings.Drawn && i == labelTab && to > limit - 0.005)
+                    {
+                        (end, lastFit) = (i + 1, i + 1);
+                        break;
+                    }
                     if (to > limit + 0.005)
                     {
                         // A tab whose stop lies past the right margin starts the next line; at a line's start it fills
@@ -1818,7 +1834,8 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 {
                     w += advances[wordEnd];
                     wordEnd++;
-                    if (breaks[wordEnd - 1])
+                    // A label right before the text is a part of its own in OpenDocument texts: what follows may be divided where it stands.
+                    if (breaks[wordEnd - 1] || wordEnd == labelLength && context.Profile.OpenDocument)
                         break;
                 }
                 var contentEnd = wordEnd;
@@ -1941,7 +1958,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 }
                 // Spaces alone before it do too: they stay on a line of their own (measured with docx/local/spic-*: a
                 // space or two before a picture as wide as the column or a word wider than it; pandoc/image).
-                if (!fits && breakAt > lineStart && breakAt > labelWhole)
+                if (!fits && breakAt > lineStart && (breakAt > labelWhole || i < labelLength && context.Profile.OpenDocument))
                 {
                     // Automatic hyphenation (measured with docx/local/hyph-a to -d and hyph-fit): the word that does not
                     // fit breaks at its last place where its part and a hyphen fit; justified lines may squeeze their
@@ -2035,7 +2052,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             var line = BuildLine(text, charStyles, advances, lineStart, end, startX, format, tabLeft, first ? firstLine : 0, mark, labelEnd, limit, jumps);
             if (line.Pieces.Count > 0 && Shared(text, charStyles, end) != null)
                 line.Pieces[^1].GoesOn = true;
-            if (lead > 0 && !numbered)
+            if (lead > 0 && !numbered || leading)
                 line.Start = startX;
             else if (lead > 0 && jumps.Count == 1)
                 line.Jumped = false;

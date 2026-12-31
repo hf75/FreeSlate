@@ -3177,8 +3177,9 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 // A cell's empty last paragraph after a nested table takes no room, whatever its spacing and mark
                 // (measured with docx/local/nestedend-12, -14 and -15); a text box's does (docx/local/tbxtbl-a, -b: a
                 // table and an empty paragraph make a box as high as a table and a line, its space after included;
-                // docx/external/powertools/WC/WC050-Table-in-Text-Box).
-                case ParagraphBlock last when scope.OfCell && b == blocks.Count - 1 && b > 0 && blocks[b - 1] is TableBlock && !last.Shows:
+                // docx/external/powertools/WC/WC050-Table-in-Text-Box). In OpenDocument texts one with a bookmark does too (measured with LibreOffice).
+                case ParagraphBlock last when scope.OfCell && b == blocks.Count - 1 && b > 0 && blocks[b - 1] is TableBlock && !last.Shows
+                    && (!context.Profile.KeepsCellEnds && !(context.Profile.OpenDocument && last.Content.Any(i => i is BookmarkInline)) || last.Format is { LineRule: "exact", Line: <= 20 }):
                     break;
                 case ParagraphBlock paragraph:
                 {

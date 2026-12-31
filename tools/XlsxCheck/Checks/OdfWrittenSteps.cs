@@ -57,6 +57,7 @@ public sealed partial class OdfWrittenSteps : SmallSteps
         Compatibility();
         Drawings();
         FittedBoxes();
+        Shadows();
         PageBeginnings();
         Styles();
         CellsOfSlides();

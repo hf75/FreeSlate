@@ -51,17 +51,31 @@ public sealed partial class OdfWrittenSteps
         Says("a floating table before a table", last.Said("text:p", "w:holder!"), last.Said("draw:frame", "svg:x", "svg:y"));
     }
 
-    /// <summary>A shape beside or in the text: where it stands and what it says, its size in points.</summary>
-    static string Shape(double wide, double high, string place, string words, string body = "", string anchor = "", string wrap = "<wp:wrapSquare wrapText=\"bothSides\"/>", string turned = "", string effect = "")
+    /// <summary>What is drawn beside or in the text: its size in points, where it stands and what it shows.</summary>
+    static string Drawing(double wide, double high, string place, string shown, string anchor = "", string wrap = "<wp:wrapSquare wrapText=\"bothSides\"/>", string effect = "")
     {
-        static int Emu(double points) => (int)(points * 12700);
         var inline = place.Length == 0;
-        var inside = $"<wp:extent cx=\"{Emu(wide)}\" cy=\"{Emu(high)}\"/>{(effect.Length > 0 ? $"<wp:effectExtent {effect}/>" : "")}{(inline ? "" : wrap)}<wp:docPr id=\"1\" name=\"s\"/><a:graphic><a:graphicData uri=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\">"
-            + $"<wps:wsp><wps:cNvSpPr/><wps:spPr><a:xfrm {turned}><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{Emu(wide)}\" cy=\"{Emu(high)}\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></wps:spPr>"
-            + (words.Length == 0 ? "" : $"<wps:txbx><w:txbxContent>{words}</w:txbxContent></wps:txbx>") + $"<wps:bodyPr lIns=\"0\" tIns=\"0\" rIns=\"0\" bIns=\"0\" {(body.StartsWith('<') ? "" : body[..(body.IndexOf('<') is >= 0 and var k ? k : body.Length)])}>{(body.IndexOf('<') is >= 0 and var i ? body[i..] : "")}</wps:bodyPr></wps:wsp></a:graphicData></a:graphic>";
+        var inside = $"<wp:extent cx=\"{Emu(wide)}\" cy=\"{Emu(high)}\"/>{(effect.Length > 0 ? $"<wp:effectExtent {effect}/>" : "")}{(inline ? "" : wrap)}<wp:docPr id=\"1\" name=\"s\"/><a:graphic>{shown}</a:graphic>";
         return "<w:r><w:drawing>" + (inline ? $"<wp:inline>{inside}</wp:inline>"
             : $"<wp:anchor simplePos=\"0\" relativeHeight=\"2\" behindDoc=\"0\" locked=\"0\" {(anchor.Contains("layoutInCell", StringComparison.Ordinal) ? "" : "layoutInCell=\"1\" ")}allowOverlap=\"1\" {anchor}><wp:simplePos x=\"0\" y=\"0\"/>{place}{inside}</wp:anchor>") + "</w:drawing></w:r>";
     }
+
+    static int Emu(double points) => (int)(points * 12700);
+
+    /// <summary>A rectangle of a size with its line and effects, in DrawingML's words.</summary>
+    static string Rectangle(double wide, double high, string looks, string turned = "") =>
+        $"<a:xfrm {turned}><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{Emu(wide)}\" cy=\"{Emu(high)}\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>{looks}";
+
+    /// <summary>A shape beside or in the text: where it stands and what it says, its size in points.</summary>
+    static string Shape(double wide, double high, string place, string words, string body = "", string anchor = "", string wrap = "<wp:wrapSquare wrapText=\"bothSides\"/>", string turned = "", string effect = "", string looks = "") =>
+        Drawing(wide, high, place, "<a:graphicData uri=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\">"
+            + $"<wps:wsp><wps:cNvSpPr/><wps:spPr>{Rectangle(wide, high, looks, turned)}</wps:spPr>"
+            + (words.Length == 0 ? "" : $"<wps:txbx><w:txbxContent>{words}</w:txbxContent></wps:txbx>") + $"<wps:bodyPr lIns=\"0\" tIns=\"0\" rIns=\"0\" bIns=\"0\" {(body.StartsWith('<') ? "" : body[..(body.IndexOf('<') is >= 0 and var k ? k : body.Length)])}>{(body.IndexOf('<') is >= 0 and var i ? body[i..] : "")}</wps:bodyPr></wps:wsp></a:graphicData>", anchor, wrap, effect);
+
+    /// <summary>A picture beside or in the text with its line and effects.</summary>
+    static string Picture(double wide, double high, string place, string looks = "", string effect = "") =>
+        Drawing(wide, high, place, "<a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/picture\"><pic:pic><pic:nvPicPr><pic:cNvPr id=\"1\" name=\"p\"/><pic:cNvPicPr/></pic:nvPicPr>"
+            + $"<pic:blipFill><a:blip r:embed=\"dot\"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr>{Rectangle(wide, high, looks)}</pic:spPr></pic:pic></a:graphicData>", effect: effect);
 
     static string At(string across, double x, string down, double y) =>
         FormattableString.Invariant($"<wp:positionH relativeFrom=\"{across}\"><wp:posOffset>{x * 12700:0}</wp:posOffset></wp:positionH><wp:positionV relativeFrom=\"{down}\"><wp:posOffset>{y * 12700:0}</wp:posOffset></wp:positionV>");
@@ -110,6 +124,38 @@ public sealed partial class OdfWrittenSteps
         {
             var made = Text(what, Word(Around(Shape(120, 90, place, P("aa bb"), body) + R("cc " + string.Join(' ', Enumerable.Repeat("mm", 90))))));
             Says(what, made.Said("draw:frame", "svg:x", "svg:y", "svg:width", "svg:height"), made.Said("draw:text-box", "fo:min-height", "fo:min-width"));
+        }
+    }
+
+    /// <summary>
+    /// Lines and shadows: LibreOffice takes the shadow of a text box out of the box, which is written larger by it, so that the words keep their place; pictures and
+    /// shapes are drawn ones there and keep their size.
+    /// </summary>
+    void Shadows()
+    {
+        const string line = "<a:ln w=\"38100\"><a:solidFill><a:srgbClr val=\"C00000\"/></a:solidFill></a:ln>";
+        static string Cast(double far, int angle, double soft = 0) => FormattableString.Invariant($"<a:effectLst><a:outerShdw dist=\"{far * 12700:0}\" dir=\"{angle * 60000}\" blurRad=\"{soft * 12700:0}\"><a:srgbClr val=\"808080\"/></a:outerShdw></a:effectLst>");
+        const string right = "<wp:positionH relativeFrom=\"column\"><wp:align>right</wp:align></wp:positionH><wp:positionV relativeFrom=\"paragraph\"><wp:posOffset>127000</wp:posOffset></wp:positionV>";
+        var (beside, around) = (At("column", 150, "paragraph", 12), R("cc " + string.Join(' ', Enumerable.Repeat("mm", 120))));
+        foreach (var (what, drawn) in new[]
+        {
+            ("a text box with a shadow", Shape(120, 60, beside, P("aa bb"), looks: line + Cast(10, 45), anchor: "distL=\"114300\" distR=\"114300\"", effect: "l=\"19050\" t=\"19050\" r=\"108000\" b=\"108000\"")),
+            ("a text box with a shadow up and left", Shape(120, 60, beside, P("aa bb"), looks: Cast(10, 225), effect: "l=\"89800\" t=\"89800\" r=\"0\" b=\"0\"")),
+            ("a text box with a shadow at the right", Shape(120, 60, right, P("aa bb"), looks: line + Cast(10, 45), effect: "l=\"19050\" t=\"19050\" r=\"108000\" b=\"108000\"")),
+            ("a text box with a shadow in the line", Shape(120, 60, "", P("aa bb"), looks: Cast(10, 45), effect: "l=\"0\" t=\"0\" r=\"89800\" b=\"89800\"")),
+            ("a shape with a line and a shadow", Shape(120, 60, beside, "", looks: line + Cast(10, 45), anchor: "distL=\"114300\" distR=\"114300\"", effect: "l=\"19050\" t=\"19050\" r=\"108000\" b=\"108000\"")),
+            ("a shape with a soft shadow", Shape(120, 60, beside, "", looks: Cast(4, 0, 8), effect: "l=\"50800\" t=\"101600\" r=\"152400\" b=\"101600\"")),
+            ("a picture with a line", Picture(120, 60, beside, line, "l=\"38100\" t=\"38100\" r=\"38100\" b=\"38100\"")),
+            ("a picture with a line and a shadow", Picture(120, 60, beside, line + Cast(10, 45), "l=\"38100\" t=\"38100\" r=\"127900\" b=\"127900\"")),
+            ("a picture with a line at the right", Picture(120, 60, right, line, "l=\"38100\" t=\"38100\" r=\"38100\" b=\"38100\"")),
+            ("a picture with a line in the line", Picture(120, 60, "", line, "l=\"38100\" t=\"38100\" r=\"38100\" b=\"38100\"")),
+            // Before Word 2013 it stands lower by its line than its offset says.
+            ("a picture with a line at the right of an older document", Picture(120, 60, right, line, "l=\"38100\" t=\"38100\" r=\"38100\" b=\"38100\"")),
+        })
+        {
+            var made = Text(what, Word(P("zz") + Around(drawn + around) + P("dd"), mode: what.EndsWith("older document", StringComparison.Ordinal) ? 14 : 15));
+            Says(what, made.Said("draw:frame", "svg:x", "svg:y", "svg:width", "svg:height", "w:shadow"), made.Said("draw:custom-shape", "svg:x", "svg:y", "svg:width", "svg:height", "w:shadow"),
+                made.Said("style:graphic-properties", "draw:stroke", "svg:stroke-width", "fo:border", "draw:shadow", "style:shadow", "fo:margin-left!", "fo:margin-top", "fo:margin-right", "fo:margin-bottom"));
         }
     }
 }

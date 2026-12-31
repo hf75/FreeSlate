@@ -769,7 +769,9 @@ sealed partial class OdfWords
             if (!place.Flows || place.Unseen)
                 return false;
             var stands = any ? shown : goes;
-            var before = breaks == "page" || look[Fo("break-before")] is "page" or "even-page" or "odd-page" or "left" or "right" or "auto-page";
+            // A break of columns is one of pages in texts that came from Word where there are no columns (measured with LibreOffice).
+            var before = breaks == "page" || look[Fo("break-before")] is "page" or "even-page" or "odd-page" or "left" or "right" or "auto-page"
+                || look[Fo("break-before")] == "column" && !words.byOffice && !words.document.Ours && words.document.Setting("TreatSingleColumnBreakAsPageBreak") == "true" && !Columned(place);
             var master = styles.Chain(style).Select(s => s.Attribute(Style("master-page-name"))).FirstOrDefault(m => m != null);
             var now = words.sections[^1].Master;
             if (master is { Length: > 0 } && styles.MasterPage(master) is { } next)

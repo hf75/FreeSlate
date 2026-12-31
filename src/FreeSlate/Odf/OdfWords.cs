@@ -541,6 +541,8 @@ sealed partial class OdfWords
                         rules.Add("cellsDropExtra");
                     if (!SpacesStart)
                         rules.Add("cellsBeginBare");
+                    if (document.Setting("CollapseEmptyCellPara") != "true")
+                        rules.Add("cellsKeepEnds");
                 }
                 if (document.Setting("JustifyLinesWithShrinking") == "true")
                     rules.Add("shrink");
@@ -564,6 +566,8 @@ sealed partial class OdfWords
                     rules.Add("tabsReach");
                 else if (document.Setting("TabOverflow") == "true" || !document.Configured)
                     rules.Add("tabsFill");
+                if (document.Setting("UnbreakableNumberings") == "true")
+                    rules.Add("labelsWhole");
                 if (document.Setting("MsWordCompTrailingBlanks") == "true")
                     rules.Add("blanksHang");
                 if (document.Setting("TabAtLeftIndentForParagraphsInList") != "true")

@@ -293,6 +293,18 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     public bool TabsFillLines => Says("tabsFill");
 
     /// <summary>
+    /// Whether the empty paragraph a cell of an OpenDocument text ends with behind a table within it is as high as any other
+    /// (CollapseEmptyCellPara), unless it is only there because Word needs one; else it takes no room, as in Word.
+    /// </summary>
+    public bool KeepsCellEnds => Says("cellsKeepEnds");
+
+    /// <summary>
+    /// Whether the labels of lists in an OpenDocument text stay on one line, however long they are (UnbreakableNumberings); else they go on in
+    /// the next line where their own ends.
+    /// </summary>
+    public bool LabelsWhole => Says("labelsWhole");
+
+    /// <summary>
     /// Whether spaces at the end of a paragraph or before a line break count where lines are centered or right aligned: in OpenDocument
     /// texts that do not say MsWordCompTrailingBlanks.
     /// </summary>

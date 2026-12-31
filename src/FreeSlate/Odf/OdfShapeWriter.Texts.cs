@@ -29,13 +29,17 @@ sealed partial class OdfShapeWriter
     /// <summary>What the outermost element of a shape in a text says of where it stands, until that element is written; a group is asked with the box round all that is in it.</summary>
     Func<(double Left, double Top, double Right, double Bottom)?, IEnumerable<XAttribute>>? standing;
 
+    /// <summary>Whether the picture that is written is one of the text itself, as the file of another program has it.</summary>
+    bool owned;
+
     /// <summary>A shape that stands in or beside a text, with the link round it that a click on it follows; null for one that shows nothing.</summary>
     /// <param name="stands">What its style says of where it stands: for a group by the box round all its shapes, which is all the room it has, in points.</param>
-    public XElement? InText(XElement shape, Sheet page, Func<(double Left, double Top, double Right, double Bottom)?, IEnumerable<XAttribute>> stands)
+    /// <param name="own">Whether it is a picture of the text itself and no drawn one.</param>
+    public XElement? InText(XElement shape, Sheet page, Func<(double Left, double Top, double Right, double Bottom)?, IEnumerable<XAttribute>> stands, bool own)
     {
-        standing = stands;
+        (standing, owned) = (stands, own);
         var made = Shapes([shape], page);
-        standing = null;
+        (standing, owned) = (null, false);
         return made.Count > 0 ? made[0] : null;
     }
 
@@ -100,6 +104,13 @@ sealed partial class OdfShapeWriter
         return result;
     }
 
+    /// <summary>How far the shadow of something drawn reaches for other programs, by what is written of it; null for none.</summary>
+    public static (double Left, double Top, double Right, double Bottom)? Reach(ShapeLook look, Sheet page)
+    {
+        var said = OdfPaintWriter.Effects(look.Effects, page.Slide.Colors, look.Turn, look.Mirrored).ToList();
+        return OdfPaint.Reach(n => said.FirstOrDefault(a => a.Name == n)?.Value);
+    }
+
     /// <summary>What a shape comes to on its page, in the box it is given there.</summary>
     public static ShapeLook? LookOf(XElement shape, Sheet page) => page.Renderer.Look(shape, page.Part, SlideRenderer.OnPage, page.Held);
 
@@ -142,12 +153,45 @@ sealed partial class OdfShapeWriter
         return ([Border($"{size} {kind} {color.ToHex()}")], width);
     }
 
-    /// <summary>The shadow a frame has in a text, by the one its shape throws; null for none.</summary>
-    static XAttribute? Thrown(List<XAttribute> effects)
+    /// <summary>The shadow a frame has in a text, by the one its shape throws, and what it takes of the frame at each side; null for none.</summary>
+    static XAttribute? Thrown(List<XAttribute> effects, out (double Left, double Top, double Right, double Bottom) room)
     {
+        room = default;
         string? Said(string name) => effects.FirstOrDefault(a => a.Name == Draw(name))?.Value;
-        return Said("shadow") == "visible" && Said("shadow-offset-x") is { } across && Said("shadow-offset-y") is { } down ? new XAttribute(OdfNs.Style + "shadow", $"{Said("shadow-color") ?? "#808080"} {across} {down}") : null;
+        if (Said("shadow") != "visible" || Said("shadow-offset-x") is not { } across || Said("shadow-offset-y") is not { } down)
+            return null;
+        // It lies within the size of a frame there, as wide as the mean of both its distances (see OdfWords.Shade).
+        var (x, y) = (OdfUnits.Points(across) ?? 0, OdfUnits.Points(down) ?? 0);
+        var far = (Math.Abs(x) + Math.Abs(y)) / 2;
+        room = (x < 0 ? far : 0, y < 0 ? far : 0, x < 0 ? 0 : far, y < 0 ? 0 : far);
+        return new XAttribute(OdfNs.Style + "shadow", $"{Said("shadow-color") ?? "#808080"} {across} {down}");
     }
+
+    /// <summary>What stands in a frame's style of its place, without what the frame itself takes for its shadow: the text beside it no longer has to keep that from it.</summary>
+    /// <param name="spared">What was taken of the margins, for the frame to say (see <see cref="OdfWords"/>); null for a frame without a shadow.</param>
+    static List<XAttribute> Less(IEnumerable<XAttribute> stands, (double Left, double Top, double Right, double Bottom) shade, out XAttribute? spared)
+    {
+        spared = null;
+        var said = stands.ToList();
+        if (shade == default)
+            return said;
+        var taken = new double[4];
+        var (sides, wanted) = (new[] { "left", "top", "right", "bottom" }, new[] { shade.Left, shade.Top, shade.Right, shade.Bottom });
+        for (var i = 0; i < said.Count; i++)
+        {
+            var side = said[i].Name.Namespace == OdfNs.Fo && said[i].Name.LocalName.StartsWith("margin-", StringComparison.Ordinal) ? Array.IndexOf(sides, said[i].Name.LocalName[7..]) : -1;
+            if (side < 0)
+                continue;
+            var room = OdfUnits.Points(said[i].Value) ?? 0;
+            taken[side] = Math.Clamp(wanted[side], 0, Math.Max(0, room));
+            said[i] = new XAttribute(said[i].Name, Length(room - taken[side]));
+        }
+        spared = Spared(taken[0], taken[1], taken[2], taken[3]);
+        return said;
+    }
+
+    /// <summary>What a frame or shape says of the room round it that is not said among its margins, as its shadow takes it for other programs.</summary>
+    public static XAttribute Spared(double left, double top, double right, double bottom) => new(Docx.Wml.W + "shadow", string.Join(' ', ((double[])[left, top, right, bottom]).Select(OdfUnits.PointText)));
 
     /// <summary>
     /// The way the lines of a shape run, in its own properties. Only one word says it there: of two for the same thing LibreOffice takes either, as it happens, in a style
@@ -187,18 +231,20 @@ sealed partial class OdfShapeWriter
         var sides = Sides(words.Attribute("vert"), apart: true);
         XAttribute Room(string side, string name) => new(OdfNs.Fo + ("padding-" + side), Length(Math.Max(0, Inset(words, name) + more)));
         var effects = OdfPaintWriter.Effects(look.Effects, colors, 0, false).ToList();
+        var shadow = Thrown(effects, out var shade);
         var count = int.TryParse(words.Attribute("numCol"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var said) ? said : 1;
         var properties = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(look.Fill, width, height),
             look.Fill switch { SolidFill { Color: var color } when color.A > 0.995 => new XAttribute(OdfNs.Fo + "background-color", color.ToHex()), NoFill => new XAttribute(OdfNs.Fo + "background-color", "transparent"), _ => null },
             // The border is all the line a frame has: Word takes none for no border either.
-            thick > 0 ? null : new XAttribute(Draw("stroke"), "none"), line, Room("left", sides.Left), Room("right", sides.Right), Room("top", sides.Top), Room("bottom", sides.Bottom), effects, Thrown(effects) ?? new XAttribute(OdfNs.Style + "shadow", "none"),
-            new XAttribute(Draw("textarea-vertical-align"), words.Attribute("anchor") switch { "ctr" => "middle", "b" => "bottom", _ => "top" }), Rest(words), upright, Decorative(shape), stands(half),
+            thick > 0 ? null : new XAttribute(Draw("stroke"), "none"), line, Room("left", sides.Left), Room("right", sides.Right), Room("top", sides.Top), Room("bottom", sides.Bottom), effects, shadow ?? new XAttribute(OdfNs.Style + "shadow", "none"),
+            new XAttribute(Draw("textarea-vertical-align"), words.Attribute("anchor") switch { "ctr" => "middle", "b" => "bottom", _ => "top" }), Rest(words), upright, Decorative(shape), Less(stands(half), shade, out var spared),
             count > 1 ? new XElement(OdfNs.Style + "columns", new XAttribute(OdfNs.Fo + "column-count", count), new XAttribute(OdfNs.Fo + "column-gap", Length(words.Inset("spcCol", 0)))) : null);
-        return Named(new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", Real, properties)), single ? null : new XAttribute(Svg("width"), Length(width + thick)),
-            grows ? null : new XAttribute(Svg("height"), Length(height + thick)), new XAttribute(Svg("x"), Length(x - half)), new XAttribute(Svg("y"), Length(y - half)),
-            new XElement(Draw("text-box"), next != null ? new XAttribute(Draw("chain-next-name"), next) : null, single ? new XAttribute(OdfNs.Fo + "min-width", Length(width + thick)) : null,
+        var (wide, high) = (Length(width + thick + shade.Left + shade.Right), Length(height + thick + shade.Top + shade.Bottom));
+        return Named(new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", Real, properties)), single ? null : new XAttribute(Svg("width"), wide),
+            grows ? null : new XAttribute(Svg("height"), high), new XAttribute(Svg("x"), Length(x - half - shade.Left)), new XAttribute(Svg("y"), Length(y - half - shade.Top)), spared,
+            new XElement(Draw("text-box"), next != null ? new XAttribute(Draw("chain-next-name"), next) : null, single ? new XAttribute(OdfNs.Fo + "min-width", wide) : null,
                 // Word's box shrinks to its text as well: others know a least height only, so that is said besides.
-                grows ? new XAttribute(OdfNs.Fo + "min-height", Length(height + thick)) : null, grows ? new XAttribute(Docx.Wml.W + "hRule", "auto") : null, content)), shape, first: false);
+                grows ? new XAttribute(OdfNs.Fo + "min-height", high) : null, grows ? new XAttribute(Docx.Wml.W + "hRule", "auto") : null, content)), shape, first: false);
     });
 
     /// <summary>What of the room at the bottom of a shape is the one below its last paragraph, as the paragraph's own words say it too.</summary>

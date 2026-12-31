@@ -217,7 +217,11 @@ sealed partial class OdtWriter
             var alone = shape.Name.LocalName is "sp" or "cxnSp" or "pic";
             var look = alone ? OdfShapeWriter.LookOf(shape, sheet) : null;
             var turn = look?.Turn ?? (Number(shape.Element(Ns.P + "grpSpPr")?.Element(Ns.A + "xfrm"), "rot") ?? 0) / 60000;
-            var half = look?.Outline is { Visible: true } edge ? edge.WidthEmu / OdfUnits.EmuPerPoint / 2 : 0;
+            // In LibreOffice the text keeps from half the line round a shape and from all the line round a picture that is drawn, and from the shadows of both (measured).
+            var owned = (string?)drawing.Attribute(Wml.Own + "owned") == "1";
+            var half = look?.Outline is { Visible: true } edge ? edge.WidthEmu / OdfUnits.EmuPerPoint / (shape.Name.LocalName == "pic" && !owned ? 1 : 2) : 0;
+            var cast = look?.Effects != null && !owned && shape.Annotation<OdfShapeWriter.Told>() == null ? OdfShapeWriter.Reach(look, sheet) : null;
+            XAttribute? spared = null;
             var bounds = new OdfPlace(0, 0, width, height, turn).Bounds;
             var (over, beneath) = inline && Drawings.InlineSwapped(drawing) ? ((width - height) / 2, (height - width) / 2) : (0, 0);
             var reach = (Left: Math.Max(0, over - bounds.Left), Top: Math.Max(0, beneath - bounds.Top), Right: Math.Max(0, bounds.Right - width + over), Bottom: Math.Max(0, bounds.Bottom - height + beneath));
@@ -235,7 +239,7 @@ sealed partial class OdtWriter
                 {
                     var (keep, effect) = (DrawingBox.Outward(box.Distance), DrawingBox.Outward(box.Effect));
                     var (left, top, right, bottom) = (keep.Left + effect.Left - half + past.Left, keep.Top + effect.Top - half + past.Top, keep.Right + effect.Right - half + past.Right, keep.Bottom + effect.Bottom - half + past.Bottom);
-                    return Beside(stands, box, drawing, turn == 0 && alone && around == null, inside, (left, top, right, bottom));
+                    return Beside(stands, box, drawing, turn == 0 && alone && around == null, inside, (left, top, right, bottom), cast, ref spared);
                 }
                 // In its line it takes its box, standing on the line.
                 var (whole, tall) = Drawings.Box(drawing);
@@ -258,7 +262,7 @@ sealed partial class OdtWriter
                 if (made != null && SlideRenderer.Identity(shape)?.Element(Ns.A + "hlinkClick") is { } link && sheet.Leads!(link) is { } to)
                     made = new XElement(Draw("a"), new XAttribute(OdfNs.XLink + "type", "simple"), new XAttribute(OdfNs.XLink + "href", to), made);
             }
-            var held = shape.Name.LocalName == "pic" && look != null && OdfShapeWriter.Framing(look.Outline) is var (_, thick) ? thick / 2 : 0;
+            var held = shape.Name.LocalName == "pic" && owned && look != null && OdfShapeWriter.Framing(look.Outline) is var (_, thick) ? thick / 2 : 0;
             // What of the shape its words do not take at its left and right, in points.
             var (before, behind) = look is { Drawn: var drawn } ? (drawn.TextLeft * 0.75, width - drawn.TextRight * 0.75) : (0, 0);
             shapes.Adrift = alone && turn == 0 && stands?.Aligned switch { null => 0, "left" or "inside" => before, "right" or "outside" => behind, _ => Math.Abs(before - behind) } > 1;
@@ -266,7 +270,7 @@ sealed partial class OdtWriter
             // shapes (measured). So its room is one of its shapes, though not seen, as LibreOffice itself has it for a canvas.
             var (offset, roomy) = (Drawings.EffectOffset(drawing), Drawings.Box(drawing));
             var sunk = inline && !alone && !writer.marking && offset.Top + OdfShapeWriter.Top(shape, sheet) > 2;
-            made ??= shapes.InText(shape, sheet, around => Stands(held, sunk ? (-offset.Left, -offset.Top, roomy.Width - offset.Left, roomy.Height - offset.Top) : around));
+            made ??= shapes.InText(shape, sheet, around => Stands(held, sunk ? (-offset.Left, -offset.Top, roomy.Width - offset.Left, roomy.Height - offset.Top) : around), owned && shape.Name.LocalName == "pic");
             shapes.Adrift = false;
             if (made == null)
                 return null;
@@ -278,6 +282,8 @@ sealed partial class OdtWriter
                 lowest.AddBeforeSelf(new XElement(Draw("rect"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", new XElement(Style("graphic-properties"), new XAttribute(Draw("fill"), "none"), new XAttribute(Draw("stroke"), "none")))),
                     new XAttribute(Svg("x"), Points(-offset.Left)), new XAttribute(Svg("y"), Points(-offset.Top)), new XAttribute(Svg("width"), Points(roomy.Width)), new XAttribute(Svg("height"), Points(roomy.Height)), new XAttribute(Wml.Own + "extent", "1")));
             writer.Hand(drawing, frame);
+            if (spared != null)
+                frame.Add(spared);
             if (inline)
             {
                 frame.SetAttributeValue(Text("anchor-type"), "as-char");
@@ -382,7 +388,9 @@ sealed partial class OdtWriter
         /// <param name="straight">Whether it is one shape that is not turned: only such a one can be said to be aligned.</param>
         /// <param name="inside">How far it reaches beyond its box: a frame holds its line.</param>
         /// <param name="room">How far the text keeps from it.</param>
-        IEnumerable<XAttribute> Beside(Standing at, DrawingBox box, XElement drawing, bool straight, double inside, (double Left, double Top, double Right, double Bottom) room)
+        /// <param name="cast">How far its shadow reaches, which other programs have the text keep from too.</param>
+        /// <param name="spared">What is not said of its room for that.</param>
+        IEnumerable<XAttribute> Beside(Standing at, DrawingBox box, XElement drawing, bool straight, double inside, (double Left, double Top, double Right, double Bottom) room, (double Left, double Top, double Right, double Bottom)? cast, ref XAttribute? spared)
         {
             var effect = DrawingBox.Outward(box.Effect);
             var (width, height) = (at.Width + 2 * inside, at.Height + 2 * inside);
@@ -411,6 +419,14 @@ sealed partial class OdtWriter
                 };
                 if (Math.Abs(y + inside - at.Y) < 0.05)
                     (down, room) = (word, taken);
+            }
+            if (cast is var (west, north, east, south) && box.Wraps)
+            {
+                // The sides one is aligned by keep what they say: that is where it stands.
+                var free = (Left: across is "from-left" or "right" or "outside", Top: down is "from-top" or "bottom", Right: across is "from-left" or "left" or "inside", Bottom: down is "from-top" or "top");
+                (west, north, east, south) = (free.Left ? Math.Min(west, room.Left) : 0, free.Top ? Math.Min(north, room.Top) : 0, free.Right ? Math.Min(east, room.Right) : 0, free.Bottom ? Math.Min(south, room.Bottom) : 0);
+                room = (room.Left - west, room.Top - north, room.Right - east, room.Bottom - south);
+                spared = OdfShapeWriter.Spared(west, north, east, south);
             }
             var celled = Kind == FlowKind.Cell && !Outside(drawing) && !new DrawingBox(drawing).LeavesCell;
             return

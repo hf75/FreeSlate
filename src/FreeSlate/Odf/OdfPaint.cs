@@ -437,6 +437,19 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
         return effects.HasElements ? effects : null;
     }
 
+    /// <summary>
+    /// How far the shadow of what is drawn in a text reaches beyond it at each side, by what is said of it; null for none. The text round it keeps from that as it does from
+    /// the line, however large the shadow is said to be (measured with LibreOffice).
+    /// </summary>
+    public static (double Left, double Top, double Right, double Bottom)? Reach(Func<XName, string?> said)
+    {
+        if (said(Draw("shadow")) != "visible" || said(Draw("shadow-opacity")) is { } clear && OdfUnits.Percent(clear) <= 0)
+            return null;
+        double Far(XName name) => OdfUnits.Points(said(name)) ?? 0;
+        var (x, y, soft) = (Far(Draw("shadow-offset-x")), Far(Draw("shadow-offset-y")), Far(OdfNs.Loext + "shadow-blur"));
+        return (Math.Max(0, soft - x), Math.Max(0, soft - y), Math.Max(0, soft + x), Math.Max(0, soft + y));
+    }
+
     /// <summary>What a picture's look changes in it, as the elements within DrawingML's blip.</summary>
     public static IEnumerable<XElement> Tones(OdfLook look)
     {
@@ -468,6 +481,11 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
         var sides = clip[5..].TrimEnd(')', ' ').Split([',', ' '], StringSplitOptions.RemoveEmptyEntries).Select(s => s == "auto" ? 0 : OdfUnits.Points(s) ?? 0).ToArray();
         if (sides.Length != 4 || sides.All(s => Math.Abs(s) < 0.05))
             return null;
+        // Where two sides cut off more than there is, LibreOffice shows what lies between what the one leaves and what the other takes, counted from the first (measured).
+        if (sides[1] + sides[3] >= width)
+            (sides[1], sides[3]) = (width - sides[1], width - sides[3]);
+        if (sides[0] + sides[2] >= height)
+            (sides[0], sides[2]) = (height - sides[0], height - sides[2]);
         XAttribute? Side(string name, double share) => Math.Abs(share) > 0.00005 ? new XAttribute(name, Thousandths(Math.Clamp(share, -10, 0.999))) : null;
         return new XElement(A + "srcRect", Side("l", sides[3] / width), Side("t", sides[0] / height), Side("r", sides[1] / width), Side("b", sides[2] / height));
     }

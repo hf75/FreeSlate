@@ -602,15 +602,26 @@ sealed partial class OdfShapeWriter
             pictures.AddRange(new[] { drawing, bytes }.OfType<byte[]>().DistinctBy(b => b.Length));
         var properties = Pictured(look, shown, tones ?? [], colors, effects, shape);
         var box = look.Box;
-        if (standing != null && Framing(look.Outline) is var (line, thick))
+        XAttribute? parent = null, spared = null;
+        if (owned && standing != null && Framing(look.Outline) is var (line, thick))
         {
-            // In a text the line round a picture is its frame's, which holds it.
+            // The line round a picture of the text itself is its frame's, which holds it, and so is its shadow. What other programs draw in a text has neither: Word's pictures, which
+            // stand where they are said to only as such, have those of a shape.
+            parent = new XAttribute(OdfNs.Style + "parent-style-name", "Graphics");
             properties.Attributes().Where(a => a.Name == Draw("stroke") || a.Name.Namespace == OdfNs.Svg && a.Name.LocalName.StartsWith("stroke", StringComparison.Ordinal)).Remove();
-            properties.Add(thick > 0 ? null : new XAttribute(Draw("stroke"), "none"), line, Thrown(effects));
+            properties.Add(thick > 0 ? null : new XAttribute(Draw("stroke"), "none"), line, Thrown(effects, out var shade));
             var more = thick * OdfUnits.EmuPerPoint;
             box = (box.X - more / 2, box.Y - more / 2, box.W + more, box.H + more);
+            if (shade != default && look.Turn == 0)
+            {
+                const double Emu = OdfUnits.EmuPerPoint;
+                box = (box.X - shade.Left * Emu, box.Y - shade.Top * Emu, box.W + (shade.Left + shade.Right) * Emu, box.H + (shade.Top + shade.Bottom) * Emu);
+                var stands = standing;
+                standing = around => Less(stands(around), shade, out spared);
+            }
         }
-        return Named(new XElement(Draw("frame"), Styled(named, empty: false, properties), Place(box, look.Turn), media,
+        var styled = Styled(named, empty: false, parent, properties).ToList();
+        return Named(new XElement(Draw("frame"), styled, Place(box, look.Turn), spared, media,
             pictures.Select(p => new XElement(Draw("image"), OdfOutput.Link(output.Picture(p))))), named, first: false,
             OdfAreas.Write(SlideRenderer.Identity(shape), pictures.Count > 0 && OdfPictures.Size(pictures[0]) is { Width: > 0, Height: > 0 } own ? own : (width, height), link => sheet.Leads != null ? sheet.Leads(link) : Address(link)));
     }
