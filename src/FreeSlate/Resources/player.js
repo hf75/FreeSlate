@@ -3310,35 +3310,63 @@
 
   // The Office 2013 transitions (p15:prstTrans; measured frame by frame against PowerPoint's videos, 1280 × 720 coords).
   // Fall Over: old slide leans back about its bottom edge and clears completely before p = 0.90.
-  const fallOverAngle = measured([[0, 0], [0.134, 0.3], [0.233, 1.5], [0.367, 4.6], [0.500, 11.2], [0.633, 25.5],
-    [0.767, 52.5], [0.84, 92], [0.89, 152], [1, 158]]);
+  const fallOverAngle = measured([[0, 0], [0.134, 0.3], [0.233, 1.4], [0.367, 4.3], [0.500, 10.5], [0.633, 24.0],
+    [0.767, 53.8], [0.84, 94], [0.89, 152], [1, 158]]);
   // Curtains: exact inner edge [leftX, rightX] at top (y=0), middle (y=H/2), and bottom (y=H) on 1280w (measured on S06).
-  const curtainTop = [[0, 640, 640], [0.133, 540, 728], [0.267, 400, 888], [0.400, 376, 904], [0.533, 386, 894],
-    [0.667, 310, 964], [0.800, 78, 1230], [0.88, -40, 1320]];
-  const curtainMid = [[0, 640, 640], [0.133, 576, 686], [0.267, 412, 872], [0.400, 354, 940], [0.533, 398, 892],
-    [0.667, 386, 876], [0.800, 124, 1184], [0.88, -40, 1320]];
-  const curtainBot = [[0, 640, 640], [0.133, 626, 646], [0.267, 422, 828], [0.400, 252, 1084], [0.533, 394, 920],
-    [0.667, 496, 790], [0.800, 248, 1044], [0.88, -40, 1320]];
+  const curtainTop = [[0, 640, 640], [0.133, 520, 746], [0.267, 398, 888], [0.400, 374, 904], [0.533, 382, 894],
+    [0.667, 300, 972], [0.800, 72, 1232], [0.88, -40, 1320]];
+  const curtainMid = [[0, 640, 640], [0.133, 578, 676], [0.267, 412, 870], [0.400, 334, 964], [0.533, 398, 896],
+    [0.667, 432, 828], [0.800, 135, 1165], [0.88, -40, 1320]];
+  const curtainBot = [[0, 640, 640], [0.133, 626, 640], [0.267, 420, 826], [0.400, 246, 1126], [0.533, 392, 922],
+    [0.667, 488, 800], [0.800, 215, 1065], [0.88, -40, 1320]];
   // Crush: bounding box [left, right, top, height] of the crumpled paper ball on 1280 × 720.
-  const crushBox = [[0, 0, 1280, 0, 720], [0.069, 36, 1252, 14, 690], [0.102, 58, 1248, 18, 676], [0.134, 74, 1234, 22, 660],
-    [0.167, 92, 1202, 28, 644], [0.2, 104, 1158, 46, 618], [0.233, 116, 1116, 70, 586], [0.266, 134, 1080, 90, 558], [0.298, 158, 1050, 108, 534],
+  const crushBox = [[0, 0, 1280, 0, 720], [0.069, 28, 1256, 12, 696], [0.102, 42, 1248, 14, 686], [0.134, 52, 1242, 16, 676],
+    [0.167, 62, 1232, 20, 666], [0.2, 86, 1184, 42, 630], [0.233, 110, 1130, 66, 594], [0.266, 134, 1080, 90, 558], [0.298, 158, 1050, 108, 534],
     [0.331, 188, 1018, 128, 506], [0.364, 228, 984, 144, 480], [0.397, 270, 958, 156, 454], [0.43, 312, 934, 170, 426], [0.462, 348, 906, 176, 404],
     [0.495, 380, 882, 190, 374], [0.528, 408, 862, 198, 352], [0.561, 422, 852, 210, 336], [0.593, 426, 850, 214, 332], [0.626, 420, 856, 222, 334],
     [0.659, 418, 860, 238, 336], [0.692, 416, 864, 262, 336], [0.725, 412, 866, 292, 336], [0.757, 410, 866, 330, 336], [0.79, 408, 868, 376, 336],
     [0.823, 406, 870, 424, 336], [0.856, 400, 874, 478, 336], [0.889, 394, 852, 536, 336], [0.921, 400, 810, 592, 336], [0.954, 420, 800, 650, 336],
     [1, 440, 790, 760, 336]];
-  // Page Curl (single): horizontal slide of the curling old slide (px of 1280w, measured on S14: 0 -> 56 -> 328 -> 684 -> 1280).
-  const curlAcross = measured([[0, 0], [0.233, 0], [0.267, 4], [0.333, 18], [0.400, 58], [0.467, 165],
-    [0.533, 332], [0.600, 502], [0.667, 686], [0.733, 1020], [0.79, 1320], [1, 1380]]);
-  // Page Curl (double): angle of turning book page spine (degrees, matched to S16/S17 projected edges).
-  const pageTurn = measured([[0, 0], [0.10, 0], [0.133, 14], [0.267, 44], [0.400, 68], [0.533, 98], [0.667, 140], [0.78, 180], [1, 180]]);
+  // Page Curl (single): horizontal slide of the curling old slide (px of 1280w, measured on S14: 0 -> 58 -> 330 -> 686 -> 1280).
+  const curlAcross = measured([[0, 0], [0.233, 0], [0.267, 4], [0.333, 18], [0.400, 52], [0.467, 160],
+    [0.533, 324], [0.600, 496], [0.667, 680], [0.733, 1020], [0.79, 1320], [1, 1380]]);
+  // Page Curl (double): full-width 3D turning page right-edge position on 1280w (measured on S16: 1272 -> 1172 -> 1036 -> 668 -> 130 -> 0).
+  const pageCurlDoubleEdge = measured([[0, 1280], [0.10, 1280], [0.133, 1272], [0.267, 1172], [0.400, 1036], [0.533, 668],
+    [0.667, 130], [0.76, -120], [1, -240]]);
   // Peel Off: diagonal peel line x + 0.83 y = c moving from bottom-right corner (measured on S12).
   const peelEdge = measured([[0, 1900], [0.15, 1878], [0.167, 1853], [0.2, 1797], [0.233, 1749], [0.266, 1693], [0.298, 1637], [0.331, 1581],
-    [0.364, 1525], [0.397, 1469], [0.43, 1409], [0.462, 1341], [0.495, 1269], [0.528, 1189], [0.561, 1077], [0.593, 933], [0.626, 789],
-    [0.659, 685], [0.692, 597], [0.725, 497], [0.757, 377], [0.79, 257], [0.823, 153], [0.856, 41], [0.889, -80]]);
-  // Wind: leading right edge (for invX=1 blowing left) & vertical lift (measured on S07).
-  const windEdge = measured([[0, 1280], [0.233, 1280], [0.367, 1255], [0.500, 1040], [0.633, 605], [0.767, 135], [0.84, -120], [1, -240]]);
-  const windLift = measured([[0, 0], [0.233, 6], [0.367, 22], [0.500, 82], [0.633, 240], [0.767, 415], [0.85, 560], [1, 640]]);
+    [0.364, 1525], [0.397, 1469], [0.43, 1409], [0.462, 1341], [0.495, 1272], [0.528, 1192], [0.561, 1080], [0.593, 938], [0.626, 804],
+    [0.659, 708], [0.692, 608], [0.725, 502], [0.757, 382], [0.79, 257], [0.823, 153], [0.856, 41], [0.889, -80]]);
+  // Wind: leading top edge (for invX=1 blowing left) & bottom-edge billow lift (measured on S07).
+  const windEdge = measured([[0, 1280], [0.233, 1280], [0.367, 1252], [0.500, 1010], [0.633, 560], [0.767, 115], [0.83, -120], [1, -240]]);
+  const windLift = measured([[0, 0], [0.233, 18], [0.367, 56], [0.500, 210], [0.633, 270], [0.767, 360], [0.84, 520], [1, 640]]);
+  // Airplane: 3D paper dart keypoints [p, nose(x,y,z), wingTop(x,y,z), crease(x,y,z), keel(x,y,z), wingBot(x,y,z)] on 1280 × 720 (flip=+1).
+  const airplaneRig = [
+    [0.195,  682,  46,  55,  112, 652,  85,  605, 455,  15,  570, 710, -85,  892, 518,  20],
+    [0.233,  688,  76,  60,   80, 628,  90,  608, 466,  15,  558, 695, -90,  872, 532,  20],
+    [0.367,  726, 210,  70,  -12, 498, 105,  534, 500,  15,  274, 718, -85,  708, 582,  25],
+    [0.500,  692, 290,  65,  -25, 462,  95,  475, 535,  15,  142, 718, -80,  534, 664,  25],
+    [0.633,  648, 332,  55,  -25, 474,  85,  415, 550,  15,   46, 718, -75,  466, 664,  20],
+    [0.767,  620, 350,  50,  -30, 482,  80,  385, 556,  15,    2, 718, -70,  438, 662,  20],
+    [0.840,  960, 105, -20,  310, 290,  10,  710, 325, -45,  420, 485,-120,  775, 415, -40],
+    [0.900, 1180,-120, -90,  575,  25, -55,  935,  65,-115,  760, 225,-180, 1030, 130,-110],
+    [0.945, 1680,-360,-200, 1120,-210,-160, 1450,-170,-220, 1280, -30,-280, 1520,-110,-210],
+  ];
+  // Origami: 3D crane joints [p, tail, back, topWing, neck, beak, chest, botWing, belly] (each x,y,z on 1280 × 720, flip=+1).
+  const origamiRig = [
+    [0.155,  228, 476, -20,  556, 288,  15,  560,  80, -55,  876, 282,  15, 1082, 224,  20,  798, 448,  25,  796, 592,  95,  560, 458,  10],
+    [0.233,  224, 480, -20,  556, 294,  15,  560,  88, -55,  874, 294,  15, 1088, 234,  20,  810, 442,  25,  794, 602,  95,  565, 470,  10],
+    [0.300,  222, 504, -20,  554, 316,  15,  558, 106, -50,  870, 310,  15, 1078, 250,  20,  840, 460,  25,  790, 630,  95,  575, 495,  10],
+    [0.367,  180, 482, -20,  534, 332,  15,  552, 186, -30,  854, 338,  15, 1076, 258,  20,  804, 540,  30,  744, 668, 110,  595, 555,  15],
+    [0.433,  184, 472, -20,  554, 342,  15,  572, 256, -15,  856, 358,  15, 1078, 258,  20,  878, 568,  35,  628, 658, 115,  580, 550,  15],
+    [0.500,  296, 512, -20,  610, 366,  15,  618, 232, -35,  900, 344,  15, 1110, 248,  20,  890, 620,  35,  740, 666, 105,  645, 565,  15],
+    [0.567,  476, 534, -25,  728, 366,  10,  702, 192, -55,  994, 304,  10, 1180, 208,  15, 1054, 532,  25, 1034, 694,  90,  810, 540,  10],
+    [0.633,  676, 494, -35,  870, 338,   0,  812, 170, -65, 1110, 246,   0, 1266, 156,   5, 1190, 460,  15, 1240, 562,  75,  960, 480,   0],
+    [0.700,  868, 406, -50, 1008, 276, -15,  930, 156, -80, 1220, 178, -15, 1340, 115, -10, 1240, 340,   0, 1244, 406,  55, 1090, 370, -15],
+    [0.767, 1012, 304, -75, 1114, 190, -40, 1036, 122, -95, 1260, 120, -40, 1380,  65, -35, 1278, 245, -25, 1278, 286,  25, 1170, 260, -40],
+    [0.833, 1136, 230,-100, 1212, 114, -70, 1128,  36,-120, 1320,  45, -70, 1440,   0, -65, 1330, 165, -55, 1320, 206,   0, 1230, 190, -70],
+    [0.895, 1340,  90,-150, 1430, -20,-120, 1350, -90,-160, 1540, -70,-120, 1660,-110,-115, 1540,  40,-105, 1530,  80, -60, 1440,  65,-120],
+  ];
 
   /** A flat-shaded mesh helper: computes true 3D face normal lighting per triangle (for crisp crumpled paper & folds). */
   function pushTri(mesh, a, b, c, uva, uvb, uvc, light = [-0.35, -0.45, 0.82], amb = 0.42, specPow = 0, specAmt = 0) {
@@ -3376,7 +3404,7 @@
     const mirrorX = x => (flip < 0 ? W - x : x);
     const random = seeded(2013);
 
-    // Fracture: jagged spiderweb of ~90 irregular glass shards around impact (0.53 W, 0.56 H) across 3 concentric rings.
+    // Fracture: crisp radial spiderweb of 66 irregular glass panes around impact (0.53 W, 0.56 H) across 3 concentric rings.
     const shards = [], crackLines = [];
     if (preset === 'fracture') {
       const [ix, iy] = [0.53 * W, 0.56 * H];
@@ -3385,58 +3413,60 @@
         return Math.min(c > 1e-9 ? (W - ix) / c : c < -1e-9 ? -ix / c : Infinity, sn > 1e-9 ? (H - iy) / sn : sn < -1e-9 ? -iy / sn : Infinity);
       };
       const corners = [[W, H], [0, H], [0, 0], [W, 0]].map(([x, y]) => ({ x, y, angle: (Math.atan2(y - iy, x - ix) + 2 * Math.PI) % (2 * Math.PI) }));
-      const rays = [], nRays = 32;
-      for (let k = 0; k < nRays; k++) rays.push((k + 0.15 + 0.7 * random()) / nRays * 2 * Math.PI);
+      const rays = [], nRays = 22;
+      for (let k = 0; k < nRays; k++) rays.push((k + 0.18 + 0.64 * random()) / nRays * 2 * Math.PI);
       const at = (angle, radius) => [ix + radius * Math.cos(angle), iy + radius * Math.sin(angle)];
-      const maxD = Math.hypot(W, H) * 0.6;
       for (let k = 0; k < nRays; k++) {
         const [a0, a1] = [rays[k], k + 1 < nRays ? rays[k + 1] : rays[0] + 2 * Math.PI];
         const r0 = reach(a0), r1 = reach(a1), rMin = Math.min(r0, r1);
         crackLines.push({ p0: [ix, iy], p1: at(a0, r0), len: r0 });
-        const f1a = rMin * (0.30 + 0.25 * random()), f1b = rMin * (0.30 + 0.25 * random());
+        const f1a = rMin * (0.24 + 0.14 * random()), f1b = rMin * (0.24 + 0.14 * random());
+        const f2a = rMin * (0.56 + 0.18 * random()), f2b = rMin * (0.56 + 0.18 * random());
         const between = corners.filter(c => { const ang = c.angle < a0 ? c.angle + 2 * Math.PI : c.angle; return ang > a0 && ang < a1; })
           .sort((c, d) => ((c.angle - a0 + 4 * Math.PI) % (2 * Math.PI)) - ((d.angle - a0 + 4 * Math.PI) % (2 * Math.PI))).map(c => [c.x, c.y]);
         const rings = [
           [[ix, iy], at(a0, f1a), at(a1, f1b)],
-          [at(a0, f1a), at(a0, r0), ...between, at(a1, r1), at(a1, f1b)],
+          [at(a0, f1a), at(a0, f2a), at(a1, f2b), at(a1, f1b)],
+          [at(a0, f2a), at(a0, r0), ...between, at(a1, r1), at(a1, f2b)],
         ];
-        for (const pts of rings) {
+        for (let rIdx = 0; rIdx < rings.length; rIdx++) {
+          const pts = rings[rIdx];
           const cx = pts.reduce((s, q) => s + q[0], 0) / pts.length, cy = pts.reduce((s, q) => s + q[1], 0) / pts.length;
           const d = Math.max(1, Math.hypot(cx - ix, cy - iy)), mid = (a0 + a1) / 2;
+          const isInner = rIdx === 0;
           shards.push({
             pts, cx, cy,
-            delay: 0.10 + 0.07 * Math.min(1, d / maxD) + 0.025 * random(),
-            vx: (cx - ix) / d * (45 + 125 * random()) * kx,
-            vy: (cy - iy) / d * (25 + 85 * random()) * ky - 35 * ky * random(),
-            vz: (random() - 0.35) * 380 * kx,
-            spin: (random() < 0.5 ? -1 : 1) * (1.1 + 2.2 * random()),
+            // Inner ring cracks open early around the impact star (f39/f43); outer rings cascade down through f47/f51/f55.
+            delay: isInner ? 0.08 + 0.03 * random() : 0.14 + 0.055 * (cy / H) + 0.03 * random(),
+            vx: (cx - ix) / d * (isInner ? (75 + 95 * random()) : (18 + 52 * random())) * kx,
+            vy: isInner ? ((cy - iy) / d * 75 * ky + 25 * ky * random()) : (Math.max(0, (cy - iy) / d * 24 * ky) + 18 * ky * random()),
+            vz: (random() - 0.35) * 220 * kx,
+            spin: (random() < 0.5 ? -1 : 1) * (0.65 + 1.15 * random()),
             ax: Math.cos(mid + (random() - 0.5) * 0.4), ay: Math.sin(mid + (random() - 0.5) * 0.4),
           });
         }
       }
     }
 
-    // Crush: precomputed faceted crumpled-paper displacement field (sharp angular ridges, not smooth sine waves).
-    const crushGrid = [];
+    // Crush: precomputed faceted crumpled-paper displacement field (broad crisp paper facets matching S11).
+    const crushGrid = [], [crushNx, crushNy] = [14, 9];
     if (preset === 'crush') {
-      const [nx, ny] = [20, 12];
-      // 9 random crease planes across the sheet create crisp origami-like crumple valleys/ridges.
-      const creases = Array.from({ length: 10 }, () => {
+      const creases = Array.from({ length: 9 }, () => {
         const ang = random() * Math.PI * 2;
-        return { nx: Math.cos(ang), ny: Math.sin(ang), off: (random() - 0.5) * 0.85, amp: (random() < 0.5 ? 1 : -1) * (0.45 + 0.55 * random()) };
+        return { nx: Math.cos(ang), ny: Math.sin(ang), off: (random() - 0.5) * 0.80, amp: (random() < 0.5 ? 1 : -1) * (0.42 + 0.48 * random()) };
       });
-      for (let j = 0; j <= ny; j++) {
-        for (let i = 0; i <= nx; i++) {
-          const [u, v] = [i / nx, j / ny];
+      for (let j = 0; j <= crushNy; j++) {
+        for (let i = 0; i <= crushNx; i++) {
+          const [u, v] = [i / crushNx, j / crushNy];
           const [pu, pv] = [u - 0.5, v - 0.5];
-          let z = 0, dx = 0, dy = 0;
+          let z = 0;
           for (const cr of creases) {
             const dist = Math.abs(pu * cr.nx + pv * cr.ny - cr.off);
-            z += cr.amp * Math.max(0, 0.35 - dist);
+            z += cr.amp * Math.max(0, 0.34 - dist);
           }
-          dx = (random() - 0.5) * 0.045;
-          dy = (random() - 0.5) * 0.055;
-          z += (random() - 0.5) * 0.22;
+          const dx = (random() - 0.5) * 0.036;
+          const dy = (random() - 0.5) * 0.042;
+          z += (random() - 0.5) * 0.16;
           crushGrid.push({ u, v, dx, dy, z });
         }
       }
@@ -3466,36 +3496,39 @@
         }
         case 'drape': {
           meshes.push(backdrop(oldImage));
-          // Phase 1 (p = 0.25..0.56): the full new slide drops down from the top (compressed vertically into the drape
-          // hang with a smooth 3D cylindrical bottom curl + drop shadow, matching S04 f44 showing full content!).
-          // Phase 2 (p >= 0.56): subtle fabric sway settling flat by p = 0.96.
-          const unroll = smooth((p - 0.325) / 0.235);
+          // Phase 1 (p = 0.345..0.563): real 3D folded cloth curtain unfolding downward over a plush cylindrical roll (R=92)!
+          // At f44 (yDrop~286), yCrease = yDrop - R ~ 194 so 2*yCrease + pi*R ~ 677 -> lower slide folds cleanly over y=0..286!
+          // Phase 2 (p > 0.567): pure 3D cloth pendulum swing backward (-z, deeper on leading edge) settling flat by p=0.98.
+          const unroll = smooth((p - 0.342) / 0.222);
           const yDrop = unroll * H;
-          const R = 42 * ky * (1 - smooth((p - 0.48) / 0.08));
-          const sway = p > 0.56 ? Math.sin((p - 0.56) / 0.40 * Math.PI) * (1 - smooth((p - 0.72) / 0.24)) : 0;
+          const R = 92 * ky * (1 - smooth((p - 0.45) / 0.115));
+          const sway = p > 0.567 && p < 0.985 ? Math.sin(Math.pow((p - 0.567) / 0.418, 0.62) * Math.PI) : 0;
           if (yDrop < H - 2 && yDrop > 1) {
-            const shH = 40 * ky;
-            meshes.push(shadowStrip([0, yDrop, 0], [W, yDrop, 0], [W, Math.min(H, yDrop + shH), 0], [0, Math.min(H, yDrop + shH), 0], 0.36, 0));
+            const shH = 38 * ky;
+            meshes.push(shadowStrip([0, yDrop, 0], [W, yDrop, 0], [W, Math.min(H, yDrop + shH), 0], [0, Math.min(H, yDrop + shH), 0], 0.32, 0));
           }
           if (yDrop > 1) {
-            meshes.push(sheetMesh(newImage, 28, 22, (u, v) => {
-              const edgeWave = (3 * ky * Math.sin(u * Math.PI * 3.5 + p * 8) * (1 - smooth((p - 0.74) / 0.22))) * v;
-              const sidePull = sway * 14 * kx * v * (0.5 - u) * 2;
-              const curlStart = 0.76;
-              if (R > 1 && v > curlStart) {
-                const t = (v - curlStart) / (1 - curlStart);
-                const phi = t * Math.PI * 0.92;
-                const yFlat = curlStart * yDrop;
-                const yRoll = yFlat + (yDrop - yFlat) * Math.sin(phi * 0.55) + R * Math.sin(phi) * 0.55;
-                const zRoll = R * (1 - Math.cos(phi));
-                const sh = phi < Math.PI / 2 ? 0.65 + 0.35 * Math.cos(phi) : 0.60 - 0.16 * Math.cos(phi);
-                return [u * W + sidePull, yRoll + edgeWave, zRoll, sh];
+            const yCrease = yDrop - R;
+            meshes.push(sheetMesh(newImage, 28, 48, (u, v) => {
+              const edgeWave = (2.5 * ky * Math.sin(u * Math.PI * 3.5 + p * 8) * (1 - smooth((p - 0.78) / 0.20))) * v;
+              const yOrig = v * H;
+              if (R > 1 && yOrig > yCrease) {
+                const s = yOrig - yCrease;
+                if (s <= Math.PI * R) {
+                  const phi = s / R;
+                  const yRoll = yCrease + R * Math.sin(phi);
+                  const zRoll = R * (1 - Math.cos(phi)) * 0.55;
+                  const sh = phi < Math.PI / 2 ? 0.68 + 0.32 * Math.cos(phi) : 0.76 - 0.16 * Math.cos(phi);
+                  return [u * W, yRoll + edgeWave, zRoll, sh];
+                }
+                const backDist = s - Math.PI * R;
+                const yBack = yCrease - backDist;
+                return [u * W, yBack + edgeWave, R * 1.10, 0.98];
               }
-              const y0 = v * yDrop;
-              // Swings gently BACK into -z around p = 0.70 (matching PowerPoint S04 f52/f56 edge pullback!).
-              const zSway = -sway * 52 * kx * (v * (0.6 + 0.4 * (flip > 0 ? u : 1 - u)));
-              const sh = 1 - 0.08 * sway * v;
-              return [u * W + sidePull, y0 + edgeWave, zSway, sh];
+              const sideW = flip > 0 ? (1 - u) : u;
+              const zSway = -sway * (60 + 78 * sideW) * kx * (v ** 0.9);
+              const sh = 1 - 0.04 * sway * v;
+              return [u * W, yOrig + edgeWave, zSway, sh];
             }));
           }
           break;
@@ -3509,19 +3542,19 @@
           for (const side of [0, 1]) {
             const innerAt = v => (side ? edgeAt(tr, mr, br, v) : edgeAt(tl, ml, bl, v));
             if (side ? innerAt(0.5) >= W + 20 : innerAt(0.5) <= -20) continue;
-            const shW = 26 * kx * (side ? -1 : 1);
+            const shW = 24 * kx * (side ? -1 : 1);
             const [it, ib] = [innerAt(0), innerAt(1)];
-            meshes.push(shadowStrip([it, 0, 0], [it + shW, 0, 0], [ib + shW, H, 0], [ib, H, 0], 0.28, 0));
+            meshes.push(shadowStrip([it, 0, 0], [it + shW, 0, 0], [ib + shW, H, 0], [ib, H, 0], 0.24, 0));
             meshes.push(sheetMesh(oldImage, 36, 16, (u, v) => {
               const inner = innerAt(v);
               const squeeze = Math.min(1, Math.max(0, side ? (inner - W / 2) / (W / 2) : (W / 2 - inner) / (W / 2)));
-              const gather = Math.min(1, squeeze * 1.1 + 0.08 * Math.sin(Math.PI * Math.min(1, p / 0.85)));
+              const gather = Math.min(1, squeeze * 1.05 + 0.07 * Math.sin(Math.PI * Math.min(1, p / 0.85)));
               const x = side ? inner + u * (W - inner) : u * inner;
               const foldPhase = u * Math.PI * 13 + (side ? 0.6 : 0) + 0.3 * v * Math.sin(p * 7);
-              const z = 42 * kx * gather * Math.sin(foldPhase) * (0.45 + 0.55 * v);
+              const z = 40 * kx * gather * Math.sin(foldPhase) * (0.45 + 0.55 * v);
               const slope = Math.cos(foldPhase);
-              const shade = 1 - gather * (0.24 * (0.5 - 0.5 * Math.sin(foldPhase)) + 0.09 * Math.max(0, -slope));
-              return [x, v * H, z, Math.max(0.52, shade)];
+              const shade = 1 - gather * (0.18 * (0.5 - 0.5 * Math.sin(foldPhase)) + 0.07 * Math.max(0, -slope));
+              return [x, v * H, z, Math.max(0.62, shade)];
             }, (u, v) => [side ? 0.5 + u / 2 : u / 2, v]));
           }
           break;
@@ -3530,12 +3563,14 @@
           meshes.push(backdrop(newImage));
           const lead = windEdge(p) * kx, lift = windLift(p) * ky;
           if (lead > -100 * kx) {
-            const gust = smooth(p / 0.42);
-            const peel = smooth((p - 0.18) / 0.42);
+            const gust = smooth(p / 0.38);
+            const peel = smooth((p - 0.16) / 0.40);
+            // Bottom-leading corner catches the wind first and flies diagonally up-and-off-screen at FULL horizontal scale!
+            const botLag = (240 * smooth((p - 0.24) / 0.14) + 335 * smooth((p - 0.38) / 0.14)) * kx;
             const shX = mirrorX(Math.max(0, Math.min(W, lead)));
-            if (p > 0.22 && p < 0.82) {
-              const wSh = 55 * kx * flip;
-              meshes.push(shadowStrip([shX, 0, 0], [shX - wSh, 0, 0], [shX - wSh, H, 0], [shX, H, 0], 0.22 * (1 - smooth((p - 0.65) / 0.18)), 0));
+            if (p > 0.22 && p < 0.80) {
+              const wSh = 46 * kx * flip;
+              meshes.push(shadowStrip([shX, 0, 0], [shX - wSh, 0, 0], [shX - wSh, H, 0], [shX, H, 0], 0.16 * (1 - smooth((p - 0.62) / 0.18)), 0));
             }
             const cloth = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
             const [nx, ny] = [32, 18];
@@ -3544,14 +3579,16 @@
               for (let i = 0; i <= nx; i++) {
                 const [u, v] = [i / nx, j / ny];
                 const s = flip < 0 ? u : 1 - u;
-                const xSpan = Math.max(40 * kx, lead);
-                const curlBack = 72 * kx * peel * (s ** 2.8) * Math.sin(Math.PI * Math.min(1, p / 0.72));
-                const localX = s * xSpan - curlBack;
-                const wave1 = Math.sin(s * 6.2 - p * 15 + v * 2.0);
-                const wave2 = Math.sin(s * 11.5 - p * 21 - v * 3.0) * 0.4;
-                const amp = (22 + 52 * peel) * kx * (0.15 + 0.85 * s);
-                const z = (amp * (wave1 + wave2) + 130 * kx * peel * (s ** 2.2)) * gust;
-                const yBillow = -lift * (0.30 + 0.70 * v) * (0.45 + 0.55 * s) - 26 * ky * gust * (wave1 * 0.5 + 0.5) * s * v;
+                // Cloth translates/blows off-screen at full scale (W - lead), with crisp diagonal bottom-corner curl!
+                const xEdge = lead - botLag * (v ** 2.35);
+                const xShift = W - xEdge;
+                const curlBack = 54 * kx * peel * (s ** 2.5) * (0.25 + 0.75 * v) * Math.sin(Math.PI * Math.min(1, p / 0.74));
+                const localX = s * W - xShift * (0.86 + 0.14 * s) - curlBack;
+                const wave1 = Math.sin(s * 6.5 - p * 15 + v * 2.4);
+                const wave2 = Math.sin(s * 12.0 - p * 22 - v * 3.0) * 0.32;
+                const amp = (22 + 50 * peel) * kx * (0.18 + 0.82 * s);
+                const z = (amp * (wave1 + wave2) + 110 * kx * peel * (s ** 2.0) * (0.4 + 0.6 * v)) * gust;
+                const yBillow = -lift * (0.12 + 0.88 * (v ** 1.2)) * (0.55 + 0.45 * s) - 20 * ky * gust * (wave1 * 0.5 + 0.5) * (0.3 + 0.7 * s) * v;
                 const px = flip < 0 ? localX : W - localX;
                 pts.push([px, v * H + yBillow, z]);
               }
@@ -3561,8 +3598,8 @@
                 const a0 = pts[j * (nx + 1) + i], b0 = pts[j * (nx + 1) + i + 1];
                 const c0 = pts[(j + 1) * (nx + 1) + i + 1], d0 = pts[(j + 1) * (nx + 1) + i];
                 const [u0, v0, u1, v1] = [i / nx, j / ny, (i + 1) / nx, (j + 1) / ny];
-                pushTri(cloth, a0, b0, c0, [u0, v0], [u1, v0], [u1, v1], [-0.3, -0.4, 0.85], 0.68, 10, 0.05);
-                pushTri(cloth, a0, c0, d0, [u0, v0], [u1, v1], [u0, v1], [-0.3, -0.4, 0.85], 0.68, 10, 0.05);
+                pushTri(cloth, a0, b0, c0, [u0, v0], [u1, v0], [u1, v1], [-0.22, -0.32, 0.92], 0.80, 10, 0.04);
+                pushTri(cloth, a0, c0, d0, [u0, v0], [u1, v1], [u0, v1], [-0.22, -0.32, 0.92], 0.80, 10, 0.04);
               }
             }
             meshes.push(cloth);
@@ -3572,23 +3609,26 @@
         case 'prestige': {
           meshes.push(backdrop(newImage));
           if (p < 0.82) {
-            // Stays nearly flat until p = 0.54, whips dramatically up-right across 0.54..0.79 (S09 f50 = ~80% height, f54 = tail!).
-            const pull = smooth((p - 0.54) / 0.25);
-            const gather = pull ** 1.55;
-            const apexX = W * (0.5 + 0.20 * flip), apexY = -20 * ky;
+            // Flat through f46 (p=0.50), lifts upward at full vertical scale on f50 (p=0.633: left/center green triangle lifted
+            // high to y_bot~450 while right blue rect lobe hangs low to y_bot~640), then whips into top-right tail on f54!
+            const pull = smooth((p - 0.520) / 0.285);
+            const gather = smooth((p - 0.648) / 0.158);
+            const apexX = W * (0.5 + 0.22 * flip);
             const cloth = { tex: oldImage, pos: [], uv: [], shade: [] };
             const [nx, ny] = [28, 16];
             const pts = [];
             for (let j = 0; j <= ny; j++) {
               for (let i = 0; i <= nx; i++) {
                 const [u, v] = [i / nx, j / ny];
-                const diag = 0.68 + 0.32 * (flip > 0 ? (1 - u) : u);
-                const locPull = Math.min(1, pull * (0.72 + 0.45 * diag));
                 const x0 = u * W, y0 = v * H;
-                const pinch = 1 - gather * (0.25 + 0.72 * (1 - v * 0.4));
-                const x = apexX + (x0 - apexX) * pinch + 40 * kx * Math.sin(v * Math.PI * 1.4 - pull * 3.5) * pull * (1 - gather * 0.5);
-                const y = apexY + (y0 - apexY) * Math.max(0.01, 1 - locPull * 1.04) - 28 * ky * Math.sin(u * Math.PI) * pull * v;
-                const z = 48 * kx * pull * Math.sin(u * Math.PI * 6 + v * 2.2) * (0.3 + 0.7 * v);
+                const s = flip > 0 ? u : 1 - u; // 0 = left (green tri), 1 = right (blue rect)
+                // Left & center lift strongly (~260px at f50), right lobe hangs lower (~80px lift), right edge curls back up!
+                const hemShape = 0.84 - 0.46 * s + 0.30 * Math.sin(s * Math.PI * 1.4) + 0.24 * ((2 * s - 1) ** 4);
+                const liftPx = H * (pull * 1.12 * hemShape + gather * 0.72) * (0.85 + 0.15 * v);
+                const pinch = 1 - gather * (0.86 - 0.10 * v);
+                const x = apexX + (x0 - apexX) * pinch + 20 * kx * Math.sin(v * Math.PI * 1.6 - pull * 3.2) * gather;
+                const y = y0 - liftPx;
+                const z = 44 * kx * pull * Math.sin(u * Math.PI * 4.5 + v * 2.0) * (0.3 + 0.7 * v);
                 pts.push([x, y, z]);
               }
             }
@@ -3597,8 +3637,8 @@
                 const a0 = pts[j * (nx + 1) + i], b0 = pts[j * (nx + 1) + i + 1];
                 const c0 = pts[(j + 1) * (nx + 1) + i + 1], d0 = pts[(j + 1) * (nx + 1) + i];
                 const [u0, v0, u1, v1] = [i / nx, j / ny, (i + 1) / nx, (j + 1) / ny];
-                pushTri(cloth, a0, b0, c0, [u0, v0], [u1, v0], [u1, v1], [-0.25, -0.45, 0.85], 0.68);
-                pushTri(cloth, a0, c0, d0, [u0, v0], [u1, v1], [u0, v1], [-0.25, -0.45, 0.85], 0.68);
+                pushTri(cloth, a0, b0, c0, [u0, v0], [u1, v0], [u1, v1], [-0.22, -0.32, 0.92], 0.84);
+                pushTri(cloth, a0, c0, d0, [u0, v0], [u1, v1], [u0, v1], [-0.22, -0.32, 0.92], 0.84);
               }
             }
             meshes.push(cloth);
@@ -3609,11 +3649,11 @@
           meshes.push(backdrop(newImage));
           const [x0, x1, y0, height] = keyframes(crushBox, p);
           const [l, r, t, h] = [x0 * kx, x1 * kx, y0 * ky, height * ky];
-          const crumple = Math.min(1, p / 0.48);
-          const [nx, ny] = [20, 12];
+          const crumple = smooth((p - 0.06) / 0.48);
+          const [nx, ny] = [crushNx, crushNy];
           if (crumple > 0.08 && t < H) {
             const [cx, cy, rx, ry] = [(l + r) / 2 + 10 * kx, t + h / 2 + 14 * ky, (r - l) * 0.45, h * 0.45];
-            const sh = { solid: true, flat: true, tint: [0, 0, 0, 1], alpha: 0.22 * crumple, pos: [], uv: [], shade: [] };
+            const sh = { solid: true, flat: true, tint: [0, 0, 0, 1], alpha: 0.18 * crumple, pos: [], uv: [], shade: [] };
             for (let k = 0; k < 20; k++) {
               const a0 = k / 20 * Math.PI * 2, a1 = (k + 1) / 20 * Math.PI * 2;
               sh.pos.push(cx, cy, 0, cx + rx * Math.cos(a0), cy + ry * Math.sin(a0), 0, cx + rx * Math.cos(a1), cy + ry * Math.sin(a1), 0);
@@ -3622,15 +3662,18 @@
             }
             meshes.push(sh);
           }
+          const roundAmt = crumple ** 1.65;
           const pts = crushGrid.map(g => {
             const [a1, b1] = [2 * g.u - 1, 2 * g.v - 1];
             const [ra, rb] = [a1 * Math.sqrt(1 - b1 * b1 / 2), b1 * Math.sqrt(1 - a1 * a1 / 2)];
-            const [qa, qb] = [a1 + (ra - a1) * crumple, b1 + (rb - b1) * crumple];
-            const x = (l + r) / 2 + (qa + g.dx * crumple * 1.9) * (r - l) / 2;
-            const y = t + h / 2 + (qb + g.dy * crumple * 1.9) * h / 2;
-            const z = 92 * kx * crumple * (g.z + 0.30 * (1 - qa * qa - qb * qb));
+            const [qa, qb] = [a1 + (ra - a1) * roundAmt, b1 + (rb - b1) * roundAmt];
+            const x = (l + r) / 2 + (qa + g.dx * crumple * 1.25) * (r - l) / 2;
+            const y = t + h / 2 + (qb + g.dy * crumple * 1.25) * h / 2;
+            const z = 82 * kx * crumple * (g.z + 0.28 * (1 - qa * qa - qb * qb));
             return [x, y, z];
           });
+          // Front-facing light & dynamic ambient keep flat/lightly-crumpled paper bright white/peach at f36/f40!
+          const paperAmb = 0.90 - 0.13 * crumple;
           const paper = { tex: oldImage, pos: [], uv: [], shade: [] };
           for (let j = 0; j < ny; j++) {
             for (let i = 0; i < nx; i++) {
@@ -3638,11 +3681,11 @@
               const p00 = pts[idx(i, j)], p10 = pts[idx(i + 1, j)], p11 = pts[idx(i + 1, j + 1)], p01 = pts[idx(i, j + 1)];
               const [u0, v0, u1, v1] = [i / nx, j / ny, (i + 1) / nx, (j + 1) / ny];
               if ((i + j) & 1) {
-                pushTri(paper, p00, p10, p11, [u0, v0], [u1, v0], [u1, v1], [-0.45, -0.55, 0.70], 0.72);
-                pushTri(paper, p00, p11, p01, [u0, v0], [u1, v1], [u0, v1], [-0.45, -0.55, 0.70], 0.72);
+                pushTri(paper, p00, p10, p11, [u0, v0], [u1, v0], [u1, v1], [-0.22, -0.32, 0.92], paperAmb);
+                pushTri(paper, p00, p11, p01, [u0, v0], [u1, v1], [u0, v1], [-0.22, -0.32, 0.92], paperAmb);
               } else {
-                pushTri(paper, p00, p10, p01, [u0, v0], [u1, v0], [u0, v1], [-0.45, -0.55, 0.70], 0.72);
-                pushTri(paper, p10, p11, p01, [u1, v0], [u1, v1], [u0, v1], [-0.45, -0.55, 0.70], 0.72);
+                pushTri(paper, p00, p10, p01, [u0, v0], [u1, v0], [u0, v1], [-0.22, -0.32, 0.92], paperAmb);
+                pushTri(paper, p10, p11, p01, [u1, v0], [u1, v1], [u0, v1], [-0.22, -0.32, 0.92], paperAmb);
               }
             }
           }
@@ -3654,7 +3697,7 @@
           const glass = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
           for (const shard of shards) {
             const t = Math.max(0, p - shard.delay);
-            const fall = 1520 * ky * t * t;
+            const fall = 1620 * ky * t * t;
             const turn = shard.spin * t, [c, sn] = [Math.cos(turn), Math.sin(turn)];
             const place = ([x, y]) => {
               const [dx, dy] = [x - shard.cx, y - shard.cy];
@@ -3662,8 +3705,8 @@
               return [shard.cx + along * shard.ax + px * c + shard.vx * t, shard.cy + along * shard.ay + py * c + shard.vy * t + fall,
                 (shard.ax * py - shard.ay * px) * sn + shard.vz * t];
             };
-            const sh = 0.56 + 0.44 * Math.abs(c);
-            const sp = t > 0 ? 0.20 * Math.exp(-(((Math.abs(c) - 0.55) / 0.16) ** 2)) : 0;
+            const sh = 0.68 + 0.32 * Math.abs(c);
+            const sp = t > 0 ? 0.16 * Math.exp(-(((Math.abs(c) - 0.55) / 0.16) ** 2)) : 0;
             for (let k = 1; k + 1 < shard.pts.length; k++) {
               for (const q of [shard.pts[0], shard.pts[k], shard.pts[k + 1]]) {
                 glass.pos.push(...place(q));
@@ -3674,9 +3717,9 @@
             }
           }
           meshes.push(glass);
-          if (p > 0.02 && p < 0.23) {
-            const reachFrac = smooth((p - 0.02) / 0.14);
-            const crackAlpha = (1 - smooth((p - 0.15) / 0.08)) * 0.85;
+          if (p > 0.02 && p < 0.22) {
+            const reachFrac = smooth((p - 0.02) / 0.13);
+            const crackAlpha = (1 - smooth((p - 0.14) / 0.08)) * 0.85;
             const cracks = { solid: true, flat: true, over: true, tint: [0.96, 0.94, 0.92, 1], alpha: crackAlpha, pos: [], uv: [], shade: [] };
             for (const cl of crackLines) {
               const [x0, y0] = cl.p0, [x1, y1] = cl.p1;
@@ -3693,14 +3736,15 @@
         }
         case 'peelOff': {
           meshes.push(backdrop(newImage));
-          const c = peelEdge(p), R = 32, len = Math.hypot(1, 0.83), [nx, ny] = [1 / len, 0.83 / len];
+          const c = peelEdge(p), R = 36, len = Math.hypot(1, 0.83), [nx, ny] = [1 / len, 0.83 / len];
           if (c > -40 && c < 1880) {
             const perpX = -ny, perpY = nx, shW = 24;
             const [bx, by] = [c / (1 + 0.83 * 0.83), 0.83 * c / (1 + 0.83 * 0.83)];
             const pA = [bx - perpX * 1600, by - perpY * 1600], pB = [bx + perpX * 1600, by + perpY * 1600];
             const toS = ([px, py]) => [(flip > 0 ? px : 1280 - px) * kx, py * ky, 0];
-            meshes.push(shadowStrip(toS(pA), toS([pA[0] + nx * shW, pA[1] + ny * shW]), toS([pB[0] + nx * shW, pB[1] + ny * shW]), toS(pB), 0.24, 0));
+            meshes.push(shadowStrip(toS(pA), toS([pA[0] + nx * shW, pA[1] + ny * shW]), toS([pB[0] + nx * shW, pB[1] + ny * shW]), toS(pB), 0.22, 0));
           }
+          // Peeled paper coils tightly into a 3D spiral scroll along the peel crease instead of stamping backward across the unpeeled slide.
           const peel = sheetMesh(oldImage, 44, 26, (u, v) => {
             const [x, y] = [(flip > 0 ? u : 1 - u) * 1280, v * 720];
             const s = (x + 0.83 * y - c) / len + R;
@@ -3708,9 +3752,12 @@
             let along, z, shade;
             if (s <= Math.PI * R) {
               const phi = s / R;
-              [along, z, shade] = [R * Math.sin(phi), R * (1 - Math.cos(phi)), phi < Math.PI / 2 ? 0.55 + 0.45 * Math.cos(phi) : 0.65 - 0.20 * Math.cos(phi)];
+              [along, z, shade] = [R * Math.sin(phi), R * (1 - Math.cos(phi)), phi < Math.PI / 2 ? 0.62 + 0.38 * Math.cos(phi) : 0.68 - 0.16 * Math.cos(phi)];
             } else {
-              [along, z, shade] = [-(s - Math.PI * R), 2 * R, 0.84];
+              const extra = (s - Math.PI * R) / R;
+              const phi = Math.PI + Math.min(Math.PI * 3.5, extra);
+              const rCoil = R * Math.max(0.24, 1 - 0.10 * extra);
+              [along, z, shade] = [rCoil * Math.sin(phi), R + (R - rCoil * Math.cos(phi)) * 0.72, 0.74 - 0.14 * Math.cos(phi)];
             }
             const [fx, fy] = [x - s * nx + along * nx, y - s * ny + along * ny];
             return [(flip > 0 ? fx : 1280 - fx) * kx, fy * ky, z * kx, shade];
@@ -3720,30 +3767,29 @@
         }
         case 'pageCurlSingle': {
           meshes.push(backdrop(newImage));
-          // The page slides smoothly across while its trailing ~110 px curls gracefully forward in 3D with highlight & shadow!
+          // The page slides smoothly across while its trailing ~92 px curls forward in 3D with soft highlight & drop shadow.
           const shift = curlAcross(p) * kx;
           if (shift < W + 40 * kx) {
             const rightX = W - shift;
-            const shA = mirrorX(rightX), shB = mirrorX(rightX + 58 * kx);
+            const shA = mirrorX(rightX), shB = mirrorX(rightX + 48 * kx);
             const curlStrength = smooth(shift / (140 * kx)) * (1 - smooth((shift - (W - 120 * kx)) / (160 * kx)));
             if (rightX > 0 && rightX < W) {
-              meshes.push(shadowStrip([shA, 0, 0], [shB, 0, 0], [shB, H, 0], [shA, H, 0], 0.30 * Math.max(0.25, curlStrength), 0));
+              meshes.push(shadowStrip([shA, 0, 0], [shB, 0, 0], [shB, H, 0], [shA, H, 0], 0.24 * Math.max(0.25, curlStrength), 0));
             }
             const mesh = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
-            const nx = 40, curlW = 115 * kx, R = 82 * kx;
+            const nx = 40, curlW = 92 * kx, R = 74 * kx;
             const cols = Array.from({ length: nx + 1 }, (_, i) => {
               const u = i / nx;
-              // Distance in from the trailing edge (0 at trailing edge, W at leading edge).
               const xPage = (flip > 0 ? u : 1 - u) * W;
               const fromTrail = W - xPage;
               let fx = xPage - shift, fz = 0, sh = 1, sp = 0;
               if (fromTrail < curlW && curlStrength > 0.01) {
-                const t = 1 - fromTrail / curlW; // 0 = flat, 1 = trailing edge
-                const phi = t * 1.18 * curlStrength;
-                fx = (W - curlW - shift) + (curlW - fromTrail) * Math.cos(phi * 0.45);
-                fz = R * (1 - Math.cos(phi)) * 0.72;
-                sh = 0.70 + 0.30 * Math.cos(phi);
-                sp = 0.14 * Math.exp(-(((t - 0.65) / 0.28) ** 2)) * curlStrength;
+                const t = 1 - fromTrail / curlW;
+                const phi = t * 0.92 * curlStrength;
+                fx = (W - curlW - shift) + (curlW - fromTrail) * Math.cos(phi * 0.40);
+                fz = R * (1 - Math.cos(phi)) * 0.65;
+                sh = 0.80 + 0.20 * Math.cos(phi);
+                sp = 0.10 * Math.exp(-(((t - 0.65) / 0.28) ** 2)) * curlStrength;
               }
               return [mirrorX(fx), fz, sh, sp];
             });
@@ -3760,165 +3806,175 @@
           break;
         }
         case 'pageCurlDouble': {
-          const thetaDeg = pageTurn(p), theta = thetaDeg * Math.PI / 180;
-          const half = (image, left) => ({ tex: image, ...quad([left ? 0 : W / 2, 0, 0], [left ? W / 2 : W, 0, 0], [left ? W / 2 : W, H, 0],
-            [left ? 0 : W / 2, H, 0], [left ? 0 : 0.5, 0, left ? 0.5 : 1, 1]), flat: true });
-          meshes.push(half(oldImage, flip > 0), half(newImage, flip < 0));
-          const spineFade = Math.sin(theta);
-          if (spineFade > 0.02) {
-            const sideSign = theta < Math.PI / 2 ? flip : -flip;
-            const shW = (30 + 110 * Math.abs(Math.cos(theta))) * kx * sideSign;
-            meshes.push(shadowStrip([W / 2, 0, 0], [W / 2 + shW, 0, 0], [W / 2 + shW, H, 0], [W / 2, H, 0], 0.28 * spineFade, 0));
+          // Full-width double-sided 3D page curl (S16/S17): oldImage curls across W -> 0 with proportional 3D forward +Z arch
+          // (keeping yellow circle round & magnified on S16 f43, completely unshaded on flat f34/f35!), revealing newImage
+          // underneath with a soft trailing settling curl on f51/f50!
+          const edgeX = pageCurlDoubleEdge(p) * kx;
+          const settle = Math.sin(Math.PI * Math.min(1, Math.max(0, (p - 0.45) / 0.33)));
+          if (settle > 0.02 && edgeX > -80 * kx && edgeX < W) {
+            const bandW = 260 * kx;
+            meshes.push(sheetMesh(newImage, 36, 12, (u, v) => {
+              const xLoc = (flip > 0 ? u : 1 - u) * W;
+              const dist = xLoc - Math.max(0, edgeX);
+              if (dist > 0 && dist < bandW) {
+                const t = dist / bandW;
+                const bow = 1 - 0.25 * ((2 * v - 1) ** 2);
+                const arch = Math.sin(t * Math.PI) * settle * bow;
+                const z = 75 * kx * arch;
+                const sh = 0.86 + 0.14 * Math.cos((t - 0.5) * Math.PI * 0.9) * settle + (1 - settle) * 0.14;
+                return [mirrorX(xLoc), v * H, z, Math.min(1, sh)];
+              }
+              return [u * W, v * H, 0, 1];
+            }));
+            const sh0 = mirrorX(Math.max(0, edgeX) + bandW * 0.88), sh1 = mirrorX(Math.max(0, edgeX) + bandW * 1.12);
+            meshes.push(shadowStrip([sh0, 0, 0], [sh1, 0, 0], [sh1, H, 0], [sh0, H, 0], 0.15 * settle, 0));
+          } else {
+            meshes.push(backdrop(newImage));
           }
-          // Flexible 3D curved book page with controlled z-arch (0.34) so projected edges match S16/S17 pixel-exact!
-          const nx = 24, lagMax = 12 * Math.PI / 180 * Math.sin(theta), zScale = 0.34;
-          const frontMesh = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
-          const backMesh = { tex: newImage, pos: [], uv: [], shade: [], spec: [] };
-          const pts = [];
-          let rx = W / 2, rz = 0;
-          const ds = (W / 2) / nx;
-          pts.push([rx, rz, theta]);
-          for (let i = 1; i <= nx; i++) {
-            const u = i / nx;
-            const phi = Math.max(0, Math.min(Math.PI, theta - lagMax * (u ** 1.3)));
-            rx += flip * ds * Math.cos(phi);
-            rz += ds * Math.sin(phi) * zScale;
-            pts.push([rx, rz, phi]);
+          if (edgeX > 2) {
+            const archEnv = Math.sin(Math.PI * Math.min(1, Math.max(0, (W - edgeX) / (W * 0.92))));
+            const curlFade = smooth((W - edgeX) / (90 * kx)) * smooth(edgeX / (120 * kx));
+            const shA = mirrorX(edgeX), shB = mirrorX(edgeX + 50 * kx);
+            if (edgeX < W - 2) {
+              meshes.push(shadowStrip([shA, 0, 0], [shB, 0, 0], [shB, H, 0], [shA, H, 0], 0.24 * Math.max(0.20, curlFade), 0));
+            }
+            // Genuine 3D forward arch: anchored far portion stays 1:1 un-squished (u = x/W!), while only the curling
+            // outer zone arches toward +Z and wraps cleanly to edgeX (preserving left white rect on S16 & right blue rect on S17!).
+            const nx = 44, archSpan = Math.min(edgeX, 540 * kx), xHinge = Math.max(0, edgeX - archSpan);
+            const peakZ = 165 * kx * archEnv;
+            const mesh = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
+            const cols = Array.from({ length: nx + 1 }, (_, i) => {
+              const frac = i / nx;
+              const xFlat = frac * edgeX;
+              const inArch = archSpan > 1 ? Math.max(0, (xFlat - xHinge) / archSpan) : 0;
+              const z = peakZ * Math.sin(inArch * Math.PI);
+              // Flat anchored side (xFlat <= xHinge) uses exact 1:1 UVs (xFlat/W); curling arch maps [xHinge/W .. 1.0]!
+              const uHinge = xHinge / W;
+              const uSrc = inArch <= 0 ? xFlat / W : uHinge + (1 - uHinge) * inArch;
+              const slope = inArch > 0 ? Math.cos(inArch * Math.PI * 0.85) : 1;
+              const sh = 1 - archEnv * 0.22 * (1 - Math.max(0, slope));
+              const sp = 0.08 * Math.exp(-(((inArch - 0.45) / 0.25) ** 2)) * archEnv;
+              return [mirrorX(xFlat), z, flip > 0 ? uSrc : 1 - uSrc, sh, sp];
+            });
+            for (let i = 0; i < nx; i++) {
+              const [x0, z0, u0, s0, p0] = cols[i], [x1, z1, u1, s1, p1] = cols[i + 1];
+              mesh.pos.push(x0, 0, z0, x1, 0, z1, x1, H, z1, x0, 0, z0, x1, H, z1, x0, H, z0);
+              mesh.uv.push(u0, 0, u1, 0, u1, 1, u0, 0, u1, 1, u0, 1);
+              mesh.shade.push(s0, s1, s1, s0, s1, s0);
+              mesh.spec.push(p0, p1, p1, p0, p1, p0);
+            }
+            meshes.push(mesh);
           }
-          for (let i = 0; i < nx; i++) {
-            const [x0, z0, phi0] = pts[i], [x1, z1, phi1] = pts[i + 1];
-            const midPhi = (phi0 + phi1) / 2;
-            const isFront = Math.cos(midPhi) >= 0;
-            const mesh = isFront ? frontMesh : backMesh;
-            const [u0, u1] = [i / nx, (i + 1) / nx];
-            const [tu0, tu1] = isFront ? [0.5 + flip * u0 / 2, 0.5 + flip * u1 / 2] : [0.5 - flip * u0 / 2, 0.5 - flip * u1 / 2];
-            const sh = 0.58 + 0.42 * Math.abs(Math.cos(midPhi));
-            const sp = 0.10 * Math.exp(-(((midPhi - Math.PI * 0.42) / 0.32) ** 2));
-            mesh.pos.push(x0, 0, z0, x1, 0, z1, x1, H, z1, x0, 0, z0, x1, H, z1, x0, H, z0);
-            mesh.uv.push(tu0, 0, tu1, 0, tu1, 1, tu0, 0, tu1, 1, tu0, 1);
-            mesh.shade.push(sh, sh, sh, sh, sh, sh);
-            mesh.spec.push(sp, sp, sp, sp, sp, sp);
-          }
-          meshes.push(frontMesh, backMesh);
           break;
         }
         case 'airplane': {
           meshes.push(backdrop(newImage));
-          // True 3-stage 3D folding Paper Airplane scaled to match PowerPoint's S18/S19 silhouette & trajectory!
+          // True 3-stage 3D folding Paper Airplane matched to PowerPoint's S18/S19 Stage 1 V-fold, dart cock-back, and exit!
           const plane = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
-          const fold1 = smooth(p / 0.18);
-          if (p < 0.19) {
-            // Stage 1: center triangle + side flaps folding inward along crisp diagonal creases from (0.5 W, 0) to bottom!
-            const gap = 0.12 * W * Math.sin(fold1 * Math.PI);
+          const Dcam = 1.493 * H;
+          const unproj = (sx, sy, z) => {
+            const k = (Dcam - z * kx) / Dcam;
+            return [mirrorX(W / 2 + (sx * kx - W / 2) * k), H / 2 + (sy * ky - H / 2) * k, z * kx];
+          };
+          const fold1 = smooth(p / 0.195);
+          if (p < 0.195) {
+            // Stage 1: center nose triangle + side flaps peeling open along crisp diagonal V-creases (matching S18/S19 f34!).
+            const gap = 0.115 * W * Math.sin(fold1 * Math.PI);
             const [xL, xR] = [0.16 * W, 0.84 * W];
-            // Center folded nose triangle
-            pushTri(plane, [W / 2, 0, 10 * kx * fold1], [xL, H, 0], [xR, H, 0], [0.5, 0], [0.16, 1], [0.84, 1], [-0.3, -0.4, 0.85], 0.72);
-            // Left & right side wings lifting & folding inward toward the center crease (revealing crisp diagonal V-gaps!)
-            const ang = fold1 * 88 * Math.PI / 180, [ca, sa] = [Math.cos(ang), Math.sin(ang)];
-            const liftL = (x, y) => [x - gap * (1 - x / (W / 2)) * 0.4, y, (W / 2 - x) * sa * 0.35];
-            const liftR = (x, y) => [x + gap * (1 - (W - x) / (W / 2)) * 0.4, y, (x - W / 2) * sa * 0.35];
-            const bLx = xL - gap, bRx = xR + gap, tLx = W / 2 - gap * 0.8, tRx = W / 2 + gap * 0.8;
-            pushTri(plane, liftL(0, 0), [tLx, 0, 0], liftL(0, H), [0, 0], [0.46, 0], [0, 1], [-0.35, -0.45, 0.82], 0.65);
-            pushTri(plane, [tLx, 0, 0], [bLx, H, 0], liftL(0, H), [0.46, 0], [0.12, 1], [0, 1], [-0.35, -0.45, 0.82], 0.62);
-            pushTri(plane, [tRx, 0, 0], liftR(W, 0), liftR(W, H), [0.54, 0], [1, 0], [1, 1], [-0.35, -0.45, 0.82], 0.65);
-            pushTri(plane, [tRx, 0, 0], liftR(W, H), [bRx, H, 0], [0.54, 0], [1, 1], [0.88, 1], [-0.35, -0.45, 0.82], 0.62);
-          } else if (p < 0.94) {
-            // Stage 2 & 3: Full-size 3D 4-panel paper dart (default flip=+1 flies top-right; invX=1 mirrors to S18 top-left!).
-            const pose = keyframes([
-              [0.19, 610, 405, 50, 1.00, -14, 14, -22],
-              [0.37, 420, 445, 65, 1.00, -24, 20, -26],
-              [0.50, 355, 480, 55, 0.96, -28, 22, -28],
-              [0.63, 290, 515, 45, 0.94, -30, 22, -30],
-              [0.77, 250, 540, 40, 0.92, -30, 20, -28],
-              [0.84, 650, 270, -20, 0.80, -26, 16, -24],
-              [0.90, 1080, 15, -140, 0.58, -22, 12, -20],
-              [0.95, 1440, -260, -320, 0.42, -18, 10, -18],
-            ], p);
-            const [cx, cy, cz, sc, yaw, pitch, roll] = pose;
-            const L = 580 * kx * sc, Ww = 335 * kx * sc, Kh = 135 * kx * sc;
-            const xform = pt => {
-              const q = turn(pt, [0, 0, 0], pitch, yaw, roll);
-              return [mirrorX(cx * kx + q[0]), cy * ky + q[1], cz * kx + q[2]];
-            };
-            const nose = xform([L, 0, 0]);
-            const spineBack = xform([-L * 0.72, 0, 12 * sc]);
-            const keelBack = xform([-L * 0.56, 60 * kx * sc, -Kh]);
-            const wingL = xform([-L * 0.66, -Ww, 36 * kx * sc]);
-            const wingR = xform([-L * 0.60, Ww * 0.85, 46 * kx * sc]);
-            const creaseL = xform([-L * 0.66, -Ww * 0.28, -Kh * 0.18]);
-            const creaseR = xform([-L * 0.62, Ww * 0.25, -Kh * 0.14]);
-            const uMap = ([u, v]) => [flip > 0 ? u : 1 - u, v];
-            pushTri(plane, nose, wingL, creaseL, uMap([0.5, 0]), uMap([0.0, 0.85]), uMap([0.32, 0.95]), [-0.35, -0.5, 0.78], 0.64, 8, 0.08);
-            pushTri(plane, nose, creaseL, keelBack, uMap([0.5, 0]), uMap([0.32, 0.95]), uMap([0.5, 1.0]), [-0.35, -0.5, 0.78], 0.46);
-            pushTri(plane, nose, keelBack, creaseR, uMap([0.5, 0]), uMap([0.5, 1.0]), uMap([0.68, 0.95]), [-0.35, -0.5, 0.78], 0.40);
-            pushTri(plane, nose, creaseR, wingR, uMap([0.5, 0]), uMap([0.68, 0.95]), uMap([1.0, 0.85]), [-0.35, -0.5, 0.78], 0.58, 8, 0.08);
-            pushTri(plane, nose, spineBack, creaseL, uMap([0.5, 0]), uMap([0.5, 0.65]), uMap([0.32, 0.95]), [-0.35, -0.5, 0.78], 0.54);
-            pushTri(plane, nose, creaseR, spineBack, uMap([0.5, 0]), uMap([0.68, 0.95]), uMap([0.5, 0.65]), [-0.35, -0.5, 0.78], 0.54);
+            pushTri(plane, [W / 2, 0, 12 * kx * fold1], [xL, H, 0], [xR, H, 0], [0.5, 0], [0.16, 1], [0.84, 1], [-0.22, -0.32, 0.92], 0.82);
+            const ang = fold1 * 88 * Math.PI / 180, sa = Math.sin(ang);
+            const liftL = (x, y) => [x - gap * (1 - x / (W / 2)) * 0.38, y, (W / 2 - x) * sa * 0.32];
+            const liftR = (x, y) => [x + gap * (1 - (W - x) / (W / 2)) * 0.38, y, (x - W / 2) * sa * 0.32];
+            const bLx = xL - gap, bRx = xR + gap, tLx = W / 2 - gap * 0.78, tRx = W / 2 + gap * 0.78;
+            pushTri(plane, liftL(0, 0), [tLx, 0, 0], liftL(0, H), [0, 0], [0.46, 0], [0, 1], [-0.22, -0.32, 0.92], 0.78);
+            pushTri(plane, [tLx, 0, 0], [bLx, H, 0], liftL(0, H), [0.46, 0], [0.12, 1], [0, 1], [-0.22, -0.32, 0.92], 0.74);
+            pushTri(plane, [tRx, 0, 0], liftR(W, 0), liftR(W, H), [0.54, 0], [1, 0], [1, 1], [-0.22, -0.32, 0.92], 0.78);
+            pushTri(plane, [tRx, 0, 0], liftR(W, H), [bRx, H, 0], [0.54, 0], [1, 1], [0.88, 1], [-0.22, -0.32, 0.92], 0.74);
+          } else if (p < 0.945) {
+            // Stage 2 & 3: True 3D 6-triangle folded paper dart with crisp keel fold, real 3D normal lighting & f58 top-edge exit!
+            const v = keyframes(airplaneRig, p);
+            const nose = unproj(v[0], v[1], v[2]);
+            const wingTop = unproj(v[3], v[4], v[5]);
+            const creaseTop = unproj(v[6], v[7], v[8]);
+            const keelBack = unproj(v[9], v[10], v[11]);
+            const wingBot = unproj(v[12], v[13], v[14]);
+            const creaseBot = [
+              creaseTop[0] * 0.52 + wingBot[0] * 0.48,
+              creaseTop[1] * 0.52 + wingBot[1] * 0.48,
+              creaseTop[2] * 0.52 + wingBot[2] * 0.48 - 36 * kx,
+            ];
+            const spineInner = [
+              wingTop[0] * 0.52 + keelBack[0] * 0.48,
+              wingTop[1] * 0.52 + keelBack[1] * 0.48,
+              wingTop[2] * 0.52 + keelBack[2] * 0.48 - 22 * kx,
+            ];
+            const uMap = ([u, vv]) => [flip > 0 ? u : 1 - u, vv];
+            // Clean primary-background upper wing + subtle edge accent + crisp white/green inner keel triangle (matching S18/S19!).
+            pushTri(plane, nose, wingTop, creaseTop, uMap([0.48, 0.06]), uMap([0.16, 0.22]), uMap([0.44, 0.48]), [-0.22, -0.32, 0.92], 0.78, 10, 0.06);
+            pushTri(plane, nose, wingTop, spineInner, uMap([0.48, 0.06]), uMap([0.16, 0.22]), uMap([0.36, 0.38]), [-0.22, -0.32, 0.92], 0.74, 8, 0.05);
+            pushTri(plane, nose, spineInner, keelBack, uMap([0.48, 0.06]), uMap([0.36, 0.38]), uMap([0.52, 0.62]), [-0.22, -0.32, 0.92], 0.62);
+            pushTri(plane, nose, creaseTop, keelBack, uMap([0.48, 0.06]), uMap([0.44, 0.48]), uMap([0.52, 0.62]), [-0.22, -0.32, 0.92], 0.58);
+            pushTri(plane, nose, keelBack, creaseBot, uMap([0.62, 0.68]), uMap([0.74, 0.78]), uMap([0.82, 0.76]), [-0.22, -0.32, 0.92], 0.84, 8, 0.06);
+            pushTri(plane, nose, creaseBot, wingBot, uMap([0.52, 0.14]), uMap([0.68, 0.56]), uMap([0.76, 0.68]), [-0.22, -0.32, 0.92], 0.72, 8, 0.05);
           }
           meshes.push(plane);
           break;
         }
         case 'origami': {
           meshes.push(backdrop(newImage));
-          // Full-size 3D articulated flapping Origami Bird/Crane matching PowerPoint's S20/S21 wingspan & trajectory!
-          if (p < 0.92) {
+          // Full-size 3D articulated flapping Origami Crane matched to PowerPoint's S20/S21 wingspan, wingbeat phase & surge!
+          if (p < 0.895) {
             const bird = { tex: oldImage, pos: [], uv: [], shade: [], spec: [] };
-            if (p < 0.11) {
-              const f = smooth(p / 0.11);
+            const Dcam = 1.493 * H;
+            const unproj = (sx, sy, z) => {
+              const k = (Dcam - z * kx) / Dcam;
+              return [mirrorX(W / 2 + (sx * kx - W / 2) * k), H / 2 + (sy * ky - H / 2) * k, z * kx];
+            };
+            if (p < 0.155) {
+              // Stage 1: folding origami square base (at p=0.10 matches S21 f34: x=[264..1048], y=[30..718]).
+              const f = smooth(p / 0.155);
               const pts = [
                 [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.5, 0.5], [1, 0.5], [0, 1], [0.5, 1], [1, 1],
               ].map(([u, v]) => {
-                const dx = (u - 0.5) * W * (1 - 0.45 * f), dy = (v - 0.5) * H * (1 - 0.42 * f);
-                const z = (Math.abs(u - 0.5) + Math.abs(v - 0.5)) * 120 * kx * f;
+                const dx = (u - 0.5) * W * (1 - 0.52 * f), dy = (v - 0.5) * H * (1 - 0.14 * f);
+                const z = (Math.abs(u - 0.5) + Math.abs(v - 0.5)) * 130 * kx * f;
                 return [mirrorX(W / 2 + dx), H / 2 + dy, z];
               });
               const uv9 = [[0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.5, 0.5], [1, 0.5], [0, 1], [0.5, 1], [1, 1]];
               for (const [i, j, l] of [[0, 1, 4], [0, 4, 3], [1, 2, 4], [2, 5, 4], [3, 4, 6], [4, 7, 6], [4, 5, 8], [4, 8, 7]]) {
-                pushTri(bird, pts[i], pts[j], pts[l], uv9[i], uv9[j], uv9[l], [-0.35, -0.45, 0.82], 0.60);
+                pushTri(bird, pts[i], pts[j], pts[l], uv9[i], uv9[j], uv9[l], [-0.35, -0.45, 0.82], 0.66);
               }
             } else {
-              const pose = keyframes([
-                [0.11, 640, 365, 40, 0.98, -14, 10, -10],
-                [0.25, 620, 385, 50, 1.00, -16, 8, -12],
-                [0.43, 590, 415, 45, 1.02, -14, 12, -10],
-                [0.57, 700, 390, 30, 0.94, -12, 10, -14],
-                [0.70, 990, 240, -30, 0.74, -14, 8, -18],
-                [0.83, 1210, 85, -130, 0.48, -16, 6, -20],
-                [0.92, 1440, -90, -260, 0.30, -18, 6, -20],
-              ], p);
-              const [cx, cy, cz, sc, yaw, pitch, roll] = pose;
-              const flapPhase = (p - 0.11) * Math.PI * 2 * 2.6;
-              const flapAngle = Math.sin(flapPhase) * 34 * Math.PI / 180;
-              const bob = -Math.sin(flapPhase) * 18 * ky * sc;
-              const S = 500 * kx * sc;
-              const xform = pt => {
-                const q = turn(pt, [0, 0, 0], pitch, yaw, roll);
-                return [mirrorX(cx * kx + q[0]), cy * ky + bob + q[1], cz * kx + q[2]];
-              };
-              const chest = xform([S * 0.28, S * 0.06, 0]);
-              const back = xform([0, -S * 0.12, 0]);
-              const belly = xform([-S * 0.04, S * 0.24, 0]);
-              const tailBase = xform([-S * 0.36, S * 0.04, 0]);
-              const tailTip = xform([-S * 0.88, S * 0.16, 0]);
-              const neckTop = xform([S * 0.58, -S * 0.34, 0]);
-              const beakTip = xform([S * 0.82, -S * 0.22, 0]);
-              const wingSpan = S * 0.82;
-              const wY = -S * 0.26 * Math.cos(flapAngle) + S * 0.38 * Math.sin(flapAngle);
-              const wZ = wingSpan * Math.cos(flapAngle * 0.7);
-              const wingNear = xform([-S * 0.06, wY, wZ]);
-              const wingFar = xform([S * 0.02, -S * 0.58 - S * 0.24 * Math.sin(flapAngle), -wZ * 0.85]);
-              const wingNearMid = xform([S * 0.12, S * 0.02, S * 0.14]);
-              const uMap = ([u, v]) => [flip > 0 ? u : 1 - u, v];
-              pushTri(bird, chest, wingFar, back, uMap([0.65, 0.35]), uMap([0.5, 0.0]), uMap([0.45, 0.45]), [-0.3, -0.5, 0.80], 0.46);
-              pushTri(bird, back, wingFar, tailBase, uMap([0.45, 0.45]), uMap([0.5, 0.0]), uMap([0.2, 0.5]), [-0.3, -0.5, 0.80], 0.42);
-              pushTri(bird, chest, back, belly, uMap([0.7, 0.4]), uMap([0.5, 0.35]), uMap([0.5, 0.8]), [-0.3, -0.5, 0.80], 0.56);
-              pushTri(bird, back, tailBase, belly, uMap([0.5, 0.35]), uMap([0.25, 0.55]), uMap([0.5, 0.8]), [-0.3, -0.5, 0.80], 0.52);
-              pushTri(bird, chest, neckTop, back, uMap([0.7, 0.4]), uMap([0.92, 0.15]), uMap([0.55, 0.3]), [-0.3, -0.5, 0.80], 0.62);
-              pushTri(bird, neckTop, beakTip, chest, uMap([0.92, 0.15]), uMap([1.0, 0.25]), uMap([0.78, 0.38]), [-0.3, -0.5, 0.80], 0.58);
-              pushTri(bird, tailBase, tailTip, belly, uMap([0.25, 0.55]), uMap([0.0, 0.72]), uMap([0.42, 0.78]), [-0.3, -0.5, 0.80], 0.54);
-              pushTri(bird, chest, wingNearMid, wingNear, uMap([0.65, 0.4]), uMap([0.55, 0.55]), uMap([0.42, 0.98]), [-0.3, -0.5, 0.80], 0.68, 10, 0.08);
-              pushTri(bird, wingNearMid, tailBase, wingNear, uMap([0.55, 0.55]), uMap([0.22, 0.55]), uMap([0.42, 0.98]), [-0.3, -0.5, 0.80], 0.60, 10, 0.06);
-              pushTri(bird, wingNearMid, back, tailBase, uMap([0.55, 0.55]), uMap([0.48, 0.38]), uMap([0.22, 0.55]), [-0.3, -0.5, 0.80], 0.64);
+              // Stage 2 & 3: 9 crisp 3D origami crane facets with raised center ridge, slow graceful wingbeat & early f48 surge!
+              const v = keyframes(origamiRig, p);
+              const tail = unproj(v[0], v[1], v[2]);
+              const back = unproj(v[3], v[4], v[5]);
+              const topW = unproj(v[6], v[7], v[8]);
+              const neck = unproj(v[9], v[10], v[11]);
+              const beak = unproj(v[12], v[13], v[14]);
+              const chest = unproj(v[15], v[16], v[17]);
+              const botW = unproj(v[18], v[19], v[20]);
+              const belly = unproj(v[21], v[22], v[23]);
+              const midBody = [
+                (back[0] + neck[0] + chest[0] + belly[0]) * 0.25,
+                (back[1] + neck[1] + chest[1] + belly[1]) * 0.25,
+                (back[2] + neck[2] + chest[2] + belly[2]) * 0.25 + 38 * kx,
+              ];
+              const uMap = ([u, vv]) => [flip > 0 ? u : 1 - u, vv];
+              // Upper far wing (deep blue on S20)
+              pushTri(bird, back, topW, neck, uMap([0.46, 0.30]), uMap([0.42, 0.05]), uMap([0.62, 0.26]), [-0.3, -0.5, 0.80], 0.56);
+              // Tail wedge
+              pushTri(bird, tail, back, belly, uMap([0.28, 0.36]), uMap([0.46, 0.30]), uMap([0.52, 0.52]), [-0.3, -0.5, 0.80], 0.62);
+              // Central folded body diamonds
+              pushTri(bird, back, neck, midBody, uMap([0.46, 0.30]), uMap([0.62, 0.26]), uMap([0.56, 0.48]), [-0.3, -0.5, 0.80], 0.68);
+              pushTri(bird, back, midBody, belly, uMap([0.46, 0.30]), uMap([0.56, 0.48]), uMap([0.52, 0.56]), [-0.3, -0.5, 0.80], 0.60);
+              pushTri(bird, neck, chest, midBody, uMap([0.62, 0.26]), uMap([0.74, 0.68]), uMap([0.56, 0.48]), [-0.3, -0.5, 0.80], 0.66);
+              pushTri(bird, belly, midBody, chest, uMap([0.66, 0.76]), uMap([0.64, 0.68]), uMap([0.76, 0.74]), [-0.3, -0.5, 0.80], 0.78);
+              // Head & beak wedge
+              pushTri(bird, neck, beak, chest, uMap([0.62, 0.26]), uMap([0.56, 0.12]), uMap([0.68, 0.44]), [-0.3, -0.5, 0.80], 0.68);
+              // Lower near wing (carries the crisp white paper belly chevron fold on S20!)
+              pushTri(bird, midBody, chest, botW, uMap([0.66, 0.70]), uMap([0.78, 0.76]), uMap([0.70, 0.82]), [-0.3, -0.5, 0.80], 0.76, 10, 0.08);
+              pushTri(bird, belly, midBody, botW, uMap([0.66, 0.76]), uMap([0.64, 0.68]), uMap([0.70, 0.82]), [-0.3, -0.5, 0.80], 0.66, 10, 0.06);
             }
             meshes.push(bird);
           }
