@@ -85,6 +85,9 @@ A cell gives a `CellValue`: a number, a text, a logical value, an error or nothi
 server keep the values the file has, those of cubes ask the workbook's data model. `book.WorksheetFunctions` lists them
 with their parameters, for a dialog.
 
+What no cell of Excel can hold, none holds here: a text or a note ends after 32,767 characters, and what is no number becomes
+`#NUM!`. A formula of more than 8,192 characters throws a `FormatException`, a name Excel would not take an `ArgumentException`.
+
 Formulas are given without the prefixes files have before newer functions and the names of `LET`; a table or a function may
 stand by its name alone. `Evaluate` takes them the same way.
 
@@ -570,6 +573,11 @@ using (var saved = Workbook.Open("sales.xlsb", password: "wide open"))
 using (var saved = Workbook.Open("sales.xls"))
     Console.WriteLine($"{saved.Format}: {saved.Sheets[0].Formula("E1")} is {saved.Sheets[0]["E1"].Number}");   // Excel97: =SUMPRODUCT(B2:B4,C2:C4) is 123.75
 ```
+
+For a single odd thing, such as a font without a name, a text that is too long or a link to a file with brackets in its name, Excel
+refuses a whole workbook. Files of other programs hold such things, and so do Excel's own older ones. Saving in another format puts
+them right with as little change as it takes: the text is cut, the sign becomes `_`, the font gets the name of the usual one. The
+macro sheets of Excel 4 become plain sheets in an `.xlsx`, as when Excel saves them.
 
 A workbook is also published: `ToWebPage` gives all of it as one web page, `Publish` notes which part (a sheet, a range, a
 chart) goes to which file and is written anew with each saving. `SaveThemeScheme` and `ApplyThemeScheme` carry the colors,

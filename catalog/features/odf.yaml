@@ -342,9 +342,9 @@ areas:
           upright in a turned shape; tables, pictures, lists and fields in boxes and in drawn shapes of texts.
         office: >-
           LibreOffice shows tables, pictures, lists and fields only in shapes whose words are a frame of the text, and those
-          never turn with the shape; it counts the insets of turned text from the text, Office from the page. Of 197 Word
-          documents with text in shapes 81 % of the words stand in LibreOffice's print of the file made of them where Word's has
-          them, to 2 points.
+          never turn with the shape; it counts the insets of turned text from the text, Office from the page. Of the words of 159
+          Word documents with text in shapes that print with the same fonts, 83 % stand in LibreOffice's print of the file made of
+          them where Word's has them, to 2 points.
 
       - id: drawing.pictures
         title: Pictures
@@ -812,8 +812,9 @@ areas:
           with borders, fills and turned text, protection with what it allows and its password.
         office: >-
           Of 6.6 million cells of 1,049 spreadsheets 4.2 million come out as Excel reads them in every respect. Nearly all others
-          differ in the font, in which files of other programs are read as LibreOffice shows them, or in the alignment; the values of
-          1,900 cells differ. Excel opens no spreadsheet of which a sheet or the structure has a password, whoever wrote it.
+          differ in the font, in which files of other programs are read as LibreOffice shows them, or in the alignment. The values of
+          2,200 cells differ, and of 15,300 the blanks at the end of a text, which LibreOffice keeps and Excel drops. Excel opens no
+          spreadsheet of which a sheet or the structure has a password, whoever wrote it.
 
       - id: sheet.formulas
         title: Formulas and how they are worked out
