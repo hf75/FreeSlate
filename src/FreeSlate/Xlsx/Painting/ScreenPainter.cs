@@ -262,23 +262,41 @@ sealed partial class ScreenPainter : SheetPainter
 
     protected override int GradientRise => 0;
 
-    protected override int SparklineFoot => 1;
+    /// <summary>
+    /// The rectangle's height with the grid line below it is halved to whole pixels, and as far as the top lies above that middle the bottom lies below it: a row of
+    /// 53 pixels shows columns from its 4th to its 48th, one of 20 from the 4th to the 16th (n-sparks, d-sparks). The room is a trifle less than that: what lies between
+    /// two pixels goes to the one nearer to the middle, and the lowest value of all lies in the pixel above the bottom.
+    /// </summary>
+    protected override (double Top, double Middle, double Bottom) SparklineRoom(double top, double bottom, double margin)
+    {
+        const double Less = 0.001;
+        var half = Math.Floor((bottom - top + 1) / 2);
+        var reach = Math.Max(0, half - Math.Round(margin) - Less);
+        return (top + half - reach, top + half, top + half + reach);
+    }
 
-    protected override double SparklineRise => 0.5;
+    protected override double SparklineEdge(double place) => Math.Floor(place + 0.5);
 
-    protected override double SparklineEdge(double place) => Math.Round(place);
+    protected override double SparklineMark(double place) => Math.Floor(place);
 
-    /// <summary>About the pixel line next to its place (n-sparks, d-sparks: 1, 1, 2 and 3 pixels high at 75, 100, 130 and 200 percent).</summary>
-    protected override (double From, double High) SparklineAxis(double at, double thick) =>
-        Math.Max(1, Math.Round(thick)) is var high ? (Math.Round(at) - Math.Floor(high / 2), high) : default;
+    protected override double SparklineFall => 0.125;
+
+    /// <summary>1, 2, 2 and 4 pixels at 75, 100, 130 and 200 percent for lines of up to a point, 5, 6, 8 and 13 for one of 6 points (d-sparkmarks).</summary>
+    protected override double SparklineReach(double radius) => Math.Max(1, Math.Floor(radius + 0.1));
+
+    protected override double SparklinePen(double width) => Math.Max(1, Math.Round(width));
+
+    /// <summary>A line of an odd width runs through the middle of the pixel its place lies in, one of an even width between two of them (n-sparks, d-sparkmarks).</summary>
+    protected override double SparklineStroke(double place, double width) =>
+        width % 2 == 1 ? Math.Floor(place) + 0.5 : Math.Ceiling(place - 0.5 - 1e-6);
 
     /// <summary>Where patterns and dashes are laid from: the window's corner, but that of the pane for what lies over its cells.</summary>
     (int X, int Y) corner;
 
     protected override (int X, int Y) CellsAt => corner;
 
-    /// <summary>The way slicers and timelines run: that of the columns, but as all objects they stand a pixel further left (l-slicers turned round).</summary>
-    public static SheetFlow PanelsOf(SheetFlow flow) => flow with { Width = flow.Width - 2 };
+    /// <summary>The way slicers and timelines run: that of the columns, but as all objects they stand a pixel further left (l-slicers turned round), timelines half as far (r-timelines).</summary>
+    public static SheetFlow PanelsOf(SheetFlow flow, bool timeline = false) => flow with { Width = flow.Width - (timeline ? 1 : 2) };
 
     /// <summary>A tile so that the pattern laid with it begins at the corner.</summary>
     byte[] FromCorner(byte[] tile)

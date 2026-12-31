@@ -27,7 +27,7 @@ public sealed partial class SheetWindow
     }
 
     /// <summary>A place of the window as slicers and timelines are laid out: as if their sheet ran from left to right.</summary>
-    double LaidOut(double x) => Current.Flow is { FromRight: true } flow ? Math.BitDecrement(ScreenPainter.PanelsOf(flow).X(x)) : x;
+    double LaidOut(double x, bool timeline = false) => Current.Flow is { FromRight: true } flow ? Math.BitDecrement(ScreenPainter.PanelsOf(flow, timeline).X(x)) : x;
 
     /// <summary>The slicer or the timeline that lies over the other objects at a place, given as it is drawn; null for none. Its parts are laid out (<see cref="LaidOut"/>).</summary>
     SlicerPanel? PanelAt(double x, double y)
@@ -61,7 +61,7 @@ public sealed partial class SheetWindow
     {
         if (PanelAt(x, y) is not { } panel)
             return hit;
-        x = LaidOut(x);
+        x = LaidOut(x, panel.Timeline != null);
         if (panel is { Slicer: { } slicer, Buttons: { } buttons })
         {
             return buttons.HasHeader && SlicerLayout.IsOver(buttons.Several, x, y) ? hit with { Part = WindowPart.SeveralButton }
@@ -110,7 +110,7 @@ public sealed partial class SheetWindow
         set
         {
             var had = slicers.Pointer.Index;
-            slicers.Pointer = value is var (x, y) && PanelAt(x, y) is { Drawing: var drawing } ? (drawing.Index, LaidOut(x), y) : (-1, 0, 0);
+            slicers.Pointer = value is var (x, y) && PanelAt(x, y) is { Drawing: var drawing, Timeline: var timeline } ? (drawing.Index, LaidOut(x, timeline != null), y) : (-1, 0, 0);
             PointerShows = had >= 0 || slicers.Pointer.Index >= 0;
         }
     }
@@ -135,7 +135,7 @@ public sealed partial class SheetWindow
     /// </summary>
     /// <inheritdoc cref="Click"/>
     public bool Drag(double fromX, double fromY, double toX, double toY, bool control = false, bool shift = false) => PanelAt(fromX, fromY) is { Answers: true } panel
-        && (panel is { Slicer: { } slicer, Buttons: { } buttons } ? Drag(slicer, buttons, LaidOut(fromX), fromY, LaidOut(toX), toY, control, shift) : Drag(panel.Timeline!, panel.Tiles!, LaidOut(fromX), fromY, LaidOut(toX), toY));
+        && (panel is { Slicer: { } slicer, Buttons: { } buttons } ? Drag(slicer, buttons, LaidOut(fromX), fromY, LaidOut(toX), toY, control, shift) : Drag(panel.Timeline!, panel.Tiles!, LaidOut(fromX, true), fromY, LaidOut(toX, true), toY));
 
     /// <summary>Scrolls the slicer at a place as the wheel of the mouse does: by three rows of items a notch, down or, negative, up.</summary>
     /// <returns>False where no slicer with a scroll bar is at the place: the wheel scrolls the cells there.</returns>

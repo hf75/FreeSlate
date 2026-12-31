@@ -16,9 +16,9 @@ sealed partial class ScreenPainter
         foreach (var box in boxes.Boxes)
         {
             var (lines, at) = box.Shown && rows.Lines.Length > 0 ? RowsFor(device, rows, ys, box.Cell.Row) : ([], []);
-            // As the objects, they begin a pixel left of and above what their anchors say, on the lines before their cells.
+            // As the objects, they begin a pixel left of and above what their anchors say, on the lines before their cells; from right to left they stand a pixel right of where a mirror shows them (n-notes).
             if (box.Shown && Place(device, box, lines, at, columns.Lines, xs, 0) is var (left, top, right, bottom, corner))
-                yield return (box, flow.X(left, right - left) - 1, top - 1, flow.X(right, left - right) - 1, bottom - 1, (flow.X(corner.X) - 1, corner.Y - 1));
+                yield return (box, flow.X(left, right - left) - flow.Step, top - 1, flow.X(right, left - right) - flow.Step, bottom - 1, (flow.X(corner.X) - flow.Step, corner.Y - 1));
         }
     }
 
@@ -67,7 +67,7 @@ sealed partial class ScreenPainter
             if (top < at.CellsTop + 1)
                 (top, bottom) = (at.CellsTop + 1, bottom + at.CellsTop + 1 - top);
             var flow = at.Flow;
-            return (flow.X(left, right - left) - 1, top - 1, flow.X(right, left - right) - 1, bottom - 1, (flow.X(to) - 1, above - 1));
+            return (flow.X(left, right - left) - flow.Step, top - 1, flow.X(right, left - right) - flow.Step, bottom - 1, (flow.X(to) - flow.Step, above - 1));
         }
         return null;
     }

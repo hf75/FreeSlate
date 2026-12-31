@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using FreeSlate.Skia;
 using SkiaSharp;
 using XlsxCheck.Excel;
 using XlsxCheck.Print;
@@ -15,9 +16,10 @@ namespace XlsxCheck.View;
 [SupportedOSPlatform("windows")]
 public static class ViewReference
 {
-    public static int Run(List<string> names, bool redo)
+    /// <param name="unpainted">Whether only the pictures are taken again in which the window had not drawn its cells.</param>
+    public static int Run(List<string> names, bool redo, bool unpainted = false)
     {
-        var work = names.Where(n => PrintReference.Skipped(n) == null && (redo || ViewCheck.Info(n) is not { } info || info.Hash != PrintReference.Hash(Repo.File(n)))).ToList();
+        var work = names.Where(n => PrintReference.Skipped(n) == null && (unpainted ? Unpainted(n).Count > 0 : redo || ViewCheck.Info(n) is not { } info || info.Hash != PrintReference.Hash(Repo.File(n)))).ToList();
         if (work.Count == 0)
         {
             Console.WriteLine("view-reference: nothing to do");
@@ -39,7 +41,7 @@ public static class ViewReference
             {
                 try
                 {
-                    var made = excel.Step(() => Shoot(excel, name));
+                    var made = excel.Step(() => Shoot(excel, name, unpainted ? Unpainted(name) : null));
                     Console.WriteLine($"  {name}: {made} pictures");
                 }
                 catch (Exception e) when (e is COMException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
@@ -57,12 +59,38 @@ public static class ViewReference
         return failed > 0 ? 1 : 0;
     }
 
-    static int Shoot(ExcelSession excel, string name)
+    /// <summary>The pictures there are of a workbook that show nothing but the ground under the cells, unless that is what the engine shows, too.</summary>
+    static HashSet<(int Sheet, int Zoom)> Unpainted(string name)
+    {
+        var found = new HashSet<(int, int)>();
+        if (ViewCheck.Info(name) == null)
+            return found;
+        using var ours = FreeSlate.Workbook.Open(Repo.File(name), Repo.Password(name));
+        for (var s = 1; s <= ours.Sheets.Count; s++)
+            foreach (var zoom in ViewCheck.Zooms)
+            {
+                if (!File.Exists(ViewCheck.PictureOf(name, s, zoom)))
+                    continue;
+                using var picture = SKBitmap.Decode(ViewCheck.PictureOf(name, s, zoom));
+                if (Painted(picture))
+                    continue;
+                using var same = SKBitmap.Decode(SkiaScene.Png(new FreeSlate.Xlsx.SheetWindow(ours.Sheets[s - 1], ViewCheck.Width, ViewCheck.Height) { Zoom = zoom }.Paint(), 1));
+                if (Painted(same))
+                    found.Add((s, zoom));
+            }
+        return found;
+    }
+
+    /// <param name="only">The pictures to take, all others staying as they are; null for all of them.</param>
+    static int Shoot(ExcelSession excel, string name, HashSet<(int Sheet, int Zoom)>? only)
     {
         var folder = ViewCheck.Folder(name);
         Directory.CreateDirectory(folder);
-        foreach (var old in Directory.GetFiles(folder, "*.png"))
-            File.Delete(old);
+        if (only == null)
+        {
+            foreach (var old in Directory.GetFiles(folder, "*.png"))
+                File.Delete(old);
+        }
         var app = excel.Application;
         dynamic book = excel.Open(Repo.File(name), Repo.Password(name));
         // The own workbooks were not written by Excel, which strikes their values out until it has calculated them itself.
@@ -84,11 +112,13 @@ public static class ViewReference
             for (var s = 1; s <= (int)book.Worksheets.Count; s++)
             {
                 dynamic sheet = book.Worksheets[s];
-                if ((int)sheet.Visible != -1)
+                if ((int)sheet.Visible != -1 || only?.Any(p => p.Sheet == s) == false)
                     continue;
                 sheet.Activate();
                 foreach (var zoom in ViewCheck.Zooms)
                 {
+                    if (only?.Contains((s, zoom)) == false)
+                        continue;
                     window.Zoom = zoom;
                     if (!(bool)window.FreezePanes && !(bool)window.Split)
                     {
@@ -163,13 +193,14 @@ public static class ViewReference
 
     /// <summary>
     /// Whether the window has drawn its cells: now and then (6 of 1,000 pictures) only the ground Windows lays under them is there,
-    /// a pale gradient without anything white.
+    /// a pale gradient with hardly anything white.
     /// </summary>
     static bool Painted(SKBitmap picture)
     {
+        var white = 0;
         for (var y = 0; y < picture.Height; y += 3)
             for (var x = 0; x < picture.Width; x += 5)
-                if (picture.GetPixel(x, y) is { Red: 255, Green: 255, Blue: 255 })
+                if (picture.GetPixel(x, y) is { Red: 255, Green: 255, Blue: 255 } && ++white > 200)
                     return true;
         return false;
     }

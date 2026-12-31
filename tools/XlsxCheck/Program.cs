@@ -138,7 +138,7 @@ switch (command)
     case "print":
         return XlsxCheck.Print.PrintCheck.Run(Repo.Selected(filters.Count > 0 ? filters : [XlsxCheck.Print.PrintCheck.Probes]), rest.Contains("--list"), rest.Contains("--keep"));
     case "view-reference" when OperatingSystem.IsWindows():
-        return XlsxCheck.View.ViewReference.Run(Repo.Selected(filters.Count > 0 ? filters : [.. XlsxCheck.View.ViewCheck.Probes]), rest.Contains("--redo"));
+        return XlsxCheck.View.ViewReference.Run(Repo.Selected(filters.Count > 0 ? filters : [.. XlsxCheck.View.ViewCheck.Probes]), rest.Contains("--redo"), rest.Contains("--unpainted"));
     case "view":
         return XlsxCheck.View.ViewCheck.Run(Repo.Selected(filters.Count > 0 ? filters : [.. XlsxCheck.View.ViewCheck.Probes]), rest.Contains("--list"), rest.Contains("--keep"));
     case "pivottruth" when OperatingSystem.IsWindows():
@@ -230,7 +230,8 @@ switch (command)
                                sizes and pixels (Fidelity's score at 144 dpi); --list names the pages below 0.98, --keep
                                keeps the page images; tools/XlsxCheck/Print/regression.tsv holds the numbers to keep
               view-reference [filter…]  take pictures of the sheets in Excel's window (beside the screens), at 100, 75,
-                               130 and 200 percent (artifacts/xlsx/<name>/view); --redo takes them again
+                               130 and 200 percent (artifacts/xlsx/<name>/view); --redo takes them again, --unpainted those
+                               in which the window had not drawn its cells
               view [filter…]   paint each sheet's window with the engine and hold it against Excel's pictures: what lies on
                                other pixels; --list names the places, --keep keeps our pictures next to Excel's
               xls [filter…]    open each .xls Excel made (xlstruth) and the projects' .xls files with the engine and hold

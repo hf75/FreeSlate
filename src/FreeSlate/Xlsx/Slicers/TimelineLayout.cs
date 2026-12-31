@@ -41,6 +41,9 @@ sealed class TimelineLayout
     public double ContentLeft { get; }
     public double ContentRight { get; }
 
+    /// <summary>A pixel by which the tiles reach further right on a screen, and all between the sides from right to left, where the margins are no whole pixels (measured at 130 percent).</summary>
+    public int Beside => !paper && 8 * unit % 1 > 1e-6 ? 1 : 0;
+
     /// <summary>The room of the tiles and their labels.</summary>
     public double TilesLeft { get; }
     public double TilesRight { get; }
@@ -104,9 +107,14 @@ sealed class TimelineLayout
         else
         {
             // It is as large as a slicer in its place, but begins at the pixel nearest to its corner.
-            var (across, down) = (new ScreenPlaces(unit, cells.X), new ScreenPlaces(unit, cells.Y));
-            (Left, Top) = (Math.Round(left, MidpointRounding.AwayFromZero), Math.Round(top, MidpointRounding.AwayFromZero));
-            (Right, Bottom) = (Left + across.End(across.Of(right)) - across.First(across.Of(left)), Top + down.End(down.Of(bottom)) - down.First(down.Of(top)));
+            // From right to left, where it is laid out turned round, that corner is the one at its end, and what lies on a pixel of the sheet at 130 percent
+            // is counted to the one before it: the zoom is a little less than that as a number of 32 bits (r-timelines).
+            var around = device.Sheet.View.RightToLeft;
+            var (across, down) = (new ScreenPlaces(around ? (float)unit : unit, cells.X), new ScreenPlaces(unit, cells.Y));
+            var wide = across.End(across.Of(right)) - across.First(across.Of(left));
+            Left = around ? Math.Ceiling(right - 0.5) - wide : Math.Round(left, MidpointRounding.AwayFromZero);
+            Top = Math.Round(top, MidpointRounding.AwayFromZero);
+            (Right, Bottom) = (Left + wide, Top + down.End(down.Of(bottom)) - down.First(down.Of(top)));
         }
         var margin = paper ? 8 * unit : Math.Round(8 * unit);
         (ContentLeft, ContentRight) = (Left + margin, Math.Max(Left + margin, Right - margin));
@@ -273,7 +281,7 @@ sealed class TimelineLayout
         {
             if (ButtonsBeside || InSight >= Days || Way < 1)
                 return null;
-            var length = paper ? Math.Max(16 * unit, InSight * Way / Days) : Math.Max(16, Math.Floor(InSight * Way / Days));
+            var length = paper ? Math.Max(16 * unit, InSight * Way / Days) : Math.Max(Math.Round(16 * unit), Math.Floor(InSight * Way / Days));
             var last = ContentRight - ButtonWidth - 2 * (paper ? unit : 1);
             var start = Math.Max(WayStart, Math.Min(InBar(Scrolled), last - length));
             return paper ? (start, start + length) : (Math.Round(start), Math.Round(start) + length);

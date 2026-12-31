@@ -379,11 +379,14 @@ abstract partial class SheetPainter
     void TimelinePanel(Timeline timeline, TimelineLayout layout, bool handles)
     {
         var cache = timeline.Cache;
-        // Turned round it stands a pixel further right than other objects, its level's name 4 pixels further from its sign.
+        // Turned round it stands a pixel further right than other objects. On paper its level's name is 4 pixels further from its sign.
         var turned = flow;
-        if (flow.FromRight && !device.OnPaper)
+        var around = flow.FromRight && !device.OnPaper;
+        if (around)
             flow = flow with { Width = flow.Width + 1 };
-        var beside = !flow.FromRight ? 0 : device.OnPaper ? 4 * layout.Unit : Math.Round(4 * layout.Unit);
+        var beside = flow.FromRight ? 4 * layout.Unit : 0;
+        // In a window from right to left the caption and the period end a pixel before the margin; the parts of it are such that every text comes out as measured.
+        double? ends = around ? flow.X(layout.ContentLeft) - 2.3 : null;
         var (style, words) = (SlicerFormats.StyleOf(timeline, styles), TimelineWords.For(sheet.Workbook.Culture));
         var (whole, header) = (TimePart(style, SlicerStylePart.Whole), TimePart(style, SlicerStylePart.Header));
         var frame = Framed(whole.Border) ? whole.Border : new CellBorder();
@@ -404,9 +407,12 @@ abstract partial class SheetPainter
         {
             if (style[SlicerStylePart.Header]?.Fill != null)
                 Painted(header.Fill, layout.Left + line, layout.Top + line, layout.Right, layout.HeaderLine - half + 2 * line);
-            Wide(Trimmed(Lined(timeline.Caption), header.Font, layout.CaptionRight - layout.ContentLeft), header.Font, layout.ContentLeft, layout.CaptionBaseline);
-            // The line is the frame's: one of the header's own does not show.
-            Side(EdgeOf(frame.Bottom), true, layout.HeaderLine - half, layout.ContentLeft - (device.OnPaper ? 0 : 1), layout.ContentRight);
+            Wide(Trimmed(Lined(timeline.Caption), header.Font, layout.CaptionRight - layout.ContentLeft), header.Font, layout.ContentLeft, layout.CaptionBaseline, ends);
+            // The line is the frame's: one of the header's own does not show. From right to left it is not turned round: it keeps a pixel more at its right (r-timelines).
+            if (around)
+                Side(EdgeOf(frame.Bottom), true, layout.HeaderLine, layout.ContentLeft + 1 - layout.Beside, layout.ContentRight + 2 - layout.Beside);
+            else
+                Side(EdgeOf(frame.Bottom), true, layout.HeaderLine - half, layout.ContentLeft - (device.OnPaper ? 0 : 1), layout.ContentRight);
             if (!device.OnPaper)
                 ClearFunnel(layout.Clear, cache.IsFiltered);
         }
@@ -415,11 +421,11 @@ abstract partial class SheetPainter
         if (timeline.ShowSelectionLabel)
         {
             var font = TimePart(style, SlicerStylePart.SelectionLabel).Font;
-            Wide(Trimmed(cache.PeriodName(words, timeline.SelectionLevel), font, (timeline.ShowTimeLevel ? levelStart - beside - 4 * layout.Unit : layout.ContentRight) - layout.ContentLeft), font, layout.ContentLeft, layout.LabelBaseline);
+            Wide(Trimmed(cache.PeriodName(words, timeline.SelectionLevel), font, (timeline.ShowTimeLevel ? levelStart - beside - 4 * layout.Unit : layout.ContentRight) - layout.ContentLeft), font, layout.ContentLeft, layout.LabelBaseline, ends);
         }
         if (timeline.ShowTimeLevel)
         {
-            Wide(level, levelFont, levelStart - beside, layout.LevelBaseline);
+            Wide(level, levelFont, levelStart - beside, layout.LevelBaseline, around ? flow.X(layout.Right, 1) + Math.Round(31.4 * layout.Unit) + WidthOf(level, levelFont) : null);
             var (left, right, top, bottom) = layout.LevelSign;
             items.Add(new PathsItem([new PathItem(Path(0, 0, 1, true, (flow.X(left), top), (flow.X(right), top), (flow.X((left + right) / 2), bottom)), LevelSign, null, 0)]));
         }
@@ -464,23 +470,26 @@ abstract partial class SheetPainter
         var tiles = layout.Tiles().Select(t => (t.Start, From: (t.Start - layout.First).TotalDays, To: (t.End - layout.First).TotalDays, Label: words.Tile(t.Start, layout.Level))).ToList();
         var had = items;
         items = [];
+        // In a window from right to left the gaps are at the right of the tiles too, and all stands a pixel left of where it is turned to (r-timelines).
+        var around = flow.FromRight && !device.OnPaper;
         var others = TimeTile(style, SlicerStylePart.UnselectedTimeBlock);
         foreach (var tile in tiles)
-            Tile(others, layout.At(tile.From), layout.At(tile.To) - layout.Gap);
+            Tile(others, layout.At(tile.From), layout.At(tile.To), layout.Gap);
 
         // The chosen part: a band in the color of its gaps, over it its tiles, of the first and the last as much as is chosen.
         if (Shown(cache, layout) is var (from, to))
         {
             (from, to) = (Math.Max(from, 0), Math.Min(to, layout.Days));
             if (to > from)
-                Tile(TimeTile(style, SlicerStylePart.SelectedTimeBlockSpace), layout.At(from), layout.At(to));
+                Tile(TimeTile(style, SlicerStylePart.SelectedTimeBlockSpace), layout.At(from), layout.At(to), around ? layout.Gap : 0);
             var chosen = TimeTile(style, SlicerStylePart.SelectedTimeBlock);
             foreach (var tile in tiles.Where(t => t.To > from && t.From < to))
-                Tile(chosen, layout.At(Math.Max(tile.From, from)), tile.To <= to ? layout.At(tile.To) - layout.Gap : layout.At(to));
+                Tile(chosen, layout.At(Math.Max(tile.From, from)), layout.At(Math.Min(tile.To, to)), tile.To <= to ? layout.Gap : 0);
         }
 
         // The labels begin a pixel after their tile's side and end two before that of the next one; that of the years, or
-        // whatever the tiles belong to, stands over the first of it that is in sight as a whole.
+        // whatever the tiles belong to, stands over the first of it that is in sight as a whole. In a window from right to left those of the
+        // tiles end two and a half pixels before their tile does at every zoom, the others a little beside where it begins (r-timelines).
         string? group = null;
         for (var i = 0; i < tiles.Count; i++)
         {
@@ -501,19 +510,30 @@ abstract partial class SheetPainter
             {
                 var own = items;
                 items = [];
-                // From right to left the names of the tiles end 5 pixels before their side, more or less.
-                Wide(Trimmed(text, font, end - left - 3 * layout.Unit), font, left + (flow.FromRight && baseline == layout.LowerBaseline ? 5 : 1) * layout.Unit, baseline);
+                var below = baseline == layout.LowerBaseline;
+                // On paper from right to left the names of the tiles end 5 pixels before their side, more or less.
+                Wide(Trimmed(text, font, end - left - 3 * layout.Unit), font, left + (flow.FromRight && below ? 5 : 1) * layout.Unit, baseline,
+                    !around ? null : flow.X(left) - 1 - (below ? layout.Gap + 2.5 : 2.1 - 1.5 * layout.Unit));
                 var label = items;
                 items = own;
-                Cut(left, baseline - 2 * SizeOf(font), whole ? layout.TilesRight : Math.Min(end, layout.TilesRight - 2 * layout.Unit), baseline + SizeOf(font), label);
+                if (around)
+                    Cut(Math.Max(left - layout.Unit, layout.TilesLeft + 1 + 2 * layout.Unit), baseline - 2 * SizeOf(font), Math.Min(end, layout.TilesRight) + 1, baseline + SizeOf(font), label);
+                else
+                    Cut(left, baseline - 2 * SizeOf(font), whole ? layout.TilesRight : Math.Min(end, layout.TilesRight - 2 * layout.Unit), baseline + SizeOf(font), label);
             }
         }
         var drawn = items;
         items = had;
-        Cut(layout.TilesLeft, layout.Top, layout.TilesRight, layout.TilesBottom, drawn);
+        if (device.OnPaper)
+            Cut(layout.TilesLeft, layout.Top, layout.TilesRight, layout.TilesBottom, drawn);
+        else if (around)
+            Cut(layout.TilesLeft + 1 - layout.Beside, layout.Top, layout.TilesRight + 1, layout.TilesBottom, drawn);
+        else
+            Cut(layout.TilesLeft, layout.Top, layout.TilesRight + layout.Beside, layout.TilesBottom, drawn);
 
-        void Tile((CellFill Fill, CellBorder Border) format, double left, double right)
+        void Tile((CellFill Fill, CellBorder Border) format, double left, double right, double gap)
         {
+            (left, right) = around ? (left + gap + 1, right + 1) : (left, right - gap);
             Blended(format.Fill, left, layout.TilesTop, right, layout.TilesBottom);
             if (right - left >= 1)
                 Frame(format.Border, left, layout.TilesTop, right, layout.TilesBottom, cut: false);
@@ -587,7 +607,8 @@ abstract partial class SheetPainter
     /// the second word of "The days of the orders" 24 pixels after the first at 11 points and 100 percent, where the letters
     /// take 26. Where the size itself is whole, as at 75 percent, they begin where the letters end.
     /// </summary>
-    void Wide(string text, CellFont font, double from, double baseline)
+    /// <param name="ends">Where the text ends in the window, by the widths of its font: it begins at the pixel next to that; null for a place from which it runs with the columns.</param>
+    void Wide(string text, CellFont font, double from, double baseline, double? ends = null)
     {
         if (text.Length == 0)
             return;
@@ -610,7 +631,8 @@ abstract partial class SheetPainter
                 positions[++i] = at * Pt;
         }
         positions[text.Length] = at * Pt;
-        items.Add(new TextItem(text, flow.X(from, at) * Pt, positions, baseline * Pt, data, pixels * Pt, color) { Bold = font.Bold, Italic = font.Italic, Width = at * Pt, Features = Plain });
+        var x = ends is { } end ? Math.Round(end - WidthOf(text, font)) : flow.X(from, at);
+        items.Add(new TextItem(text, x * Pt, positions, baseline * Pt, data, pixels * Pt, color) { Bold = font.Bold, Italic = font.Italic, Width = at * Pt, Features = Plain });
     }
 
     /// <summary>The grips at both ends of the period, by which it is made longer or shorter: shown while the mouse is over the timeline.</summary>
