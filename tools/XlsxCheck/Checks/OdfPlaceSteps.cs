@@ -126,6 +126,10 @@ public sealed partial class OdfPlaceSteps : SmallSteps
         FramesThatStay();
         FramesThatStayInCells();
         FramesAboveTheirText();
+        CutLines();
+        SpacesAtLineEnds();
+        NotPrinted();
+        HeadsWithin();
         LinesOfPictures();
         EditedShapes();
         EditedMargins();
@@ -142,7 +146,7 @@ public sealed partial class OdfPlaceSteps : SmallSteps
 
     /// <summary>
     /// Compares the places of words in the engine's drawing of a file with those measured: words of the first page, or of the one that
-    /// stands before them ("2:word"), and those with a star with their color too.
+    /// stands before them ("2:word"), and those with a star with their color too; a word behind an exclamation mark must stand on none.
     /// </summary>
     /// <param name="packed">Whether it is written as a package, not as one flat file.</param>
     void Stand(string what, string words, string file, bool packed = false)
@@ -174,6 +178,11 @@ public sealed partial class OdfPlaceSteps : SmallSteps
         var got = new List<string>();
         foreach (var said in measured.Split(", "))
         {
+            if (said[0] == '!')
+            {
+                got.Add(pieces.Any(p => Regex.IsMatch(p.Text, @"(?<!\w)" + Regex.Escape(said[1..]) + @"(?!\w)")) ? said[1..] + " seen" : said);
+                continue;
+            }
             var parts = said.Split(' ');
             var (page, word) = parts[0].Split(':') is [var number, var later] ? (int.Parse(number, CultureInfo.InvariantCulture), later) : (1, parts[0]);
             word = word.TrimEnd('*');

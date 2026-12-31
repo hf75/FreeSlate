@@ -106,6 +106,7 @@ public sealed partial class WordLabelSteps : SmallSteps
         {
             copied = by;
             Drawn(folder);
+            LowRows(folder);
         }
         copied = false;
         Copies(folder);

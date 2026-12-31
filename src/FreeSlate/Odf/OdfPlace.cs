@@ -44,6 +44,16 @@ readonly record struct OdfPlace(double X, double Y, double Width, double Height,
 
     public (double X, double Y) Middle => (X + Width / 2, Y + Height / 2);
 
+    /// <summary>The turn about the middle of the box, as draw:transform says it beside svg:x and svg:y; null for none.</summary>
+    public string? Turning
+    {
+        get
+        {
+            var (x, y) = Middle;
+            return Turn == 0 ? null : $"translate({OdfUnits.PointText(-x)} {OdfUnits.PointText(-y)}) rotate({OdfUnits.Text(-Turn * Math.PI / 180, 8)}) translate({OdfUnits.PointText(x)} {OdfUnits.PointText(y)})";
+        }
+    }
+
     /// <summary>The box around the turned shape.</summary>
     public (double Left, double Top, double Right, double Bottom) Bounds
     {

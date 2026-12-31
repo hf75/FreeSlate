@@ -126,6 +126,67 @@ public abstract class PaintSteps : SmallSteps
         Is(what, colors, same ? colors : all);
     }
 
+    /// <summary>
+    /// The colors met on ways over each page ("50,0 50,80", more of them behind semicolons), and from where to where each goes, in millimeters from the
+    /// beginning of its way ("ff0000 10-11.5, 0000ff 20-21|…" page by page); what is white is not told.
+    /// </summary>
+    protected void Striped(string what, string kind, byte[] file, string ways, string wanted)
+    {
+        if (Asked(kind, file, what, "stripes", ways, wanted))
+            return;
+        var got = string.Join('|', Pages(kind, file).Select(page => Stripes(page, ways)));
+        static List<(string Color, double From, double To)[]> Read(string text) => [.. text.Split('|', ';').Select(some => some.Split(", ", StringSplitOptions.RemoveEmptyEntries).Select(s => s.Split(' ', '-'))
+            .Select(s => (s[0], double.Parse(s[1], CultureInfo.InvariantCulture), double.Parse(s[2], CultureInfo.InvariantCulture))).ToArray())];
+        static bool Alike(string a, string b) => new[] { 0, 2, 4 }.All(k => Math.Abs(Convert.ToInt32(a.Substring(k, 2), 16) - Convert.ToInt32(b.Substring(k, 2), 16)) <= 12);
+        // Two grounds of one color beside each other are one stripe.
+        static (string Color, double From, double To)[] Joined((string Color, double From, double To)[] stripes)
+        {
+            var joined = new List<(string Color, double From, double To)>();
+            foreach (var s in stripes)
+            {
+                if (joined.Count > 0 && Alike(joined[^1].Color, s.Color) && s.From - joined[^1].To < 0.05)
+                    joined[^1] = joined[^1] with { To = s.To };
+                else
+                    joined.Add(s);
+            }
+            return [.. joined];
+        }
+        List<(string Color, double From, double To)[]> a = [.. Read(got).Select(Joined)], b = [.. Read(wanted).Select(Joined)];
+        var same = got.Count(c => c == '|') == wanted.Count(c => c == '|') && a.Count == b.Count
+            && a.Zip(b).All(p => p.First.Length == p.Second.Length && p.First.Zip(p.Second).All(q => Alike(q.First.Color, q.Second.Color) && Math.Abs(q.First.From - q.Second.From) < 0.16 && Math.Abs(q.First.To - q.Second.To) < 0.16));
+        Is(what, wanted, same ? wanted : got);
+    }
+
+    static string Stripes(PageScene page, string ways)
+    {
+        const double dots = 600;
+        using var picture = Drawn(page, dots);
+        return string.Join(';', ways.Split(';').Select(way =>
+        {
+            var ends = way.Split(' ', ',').Select(v => double.Parse(v, CultureInfo.InvariantCulture) / 25.4 * dots).ToArray();
+            var length = (int)Math.Sqrt(Math.Pow(ends[2] - ends[0], 2) + Math.Pow(ends[3] - ends[1], 2));
+            var colors = Enumerable.Range(0, length + 1).Select(i => picture.GetPixel((int)(ends[0] + (ends[2] - ends[0]) * i / length), (int)(ends[1] + (ends[3] - ends[1]) * i / length)))
+                .Select(c => c.Alpha < 128 ? new SKColor(255, 255, 255) : c).ToList();
+            static bool Alike(SKColor a, SKColor b) => Math.Abs(a.Red - b.Red) + Math.Abs(a.Green - b.Green) + Math.Abs(a.Blue - b.Blue) < 12;
+            // Three dots of one color begin a stripe; those of two colors mixed lie half in each.
+            var told = new List<(SKColor Color, double From, double To)>();
+            for (var i = 0; i + 2 < colors.Count; i++)
+            {
+                if (!Alike(colors[i], colors[i + 1]) || !Alike(colors[i], colors[i + 2]))
+                    continue;
+                var begun = i;
+                while (i + 1 < colors.Count && Alike(colors[begun], colors[i + 1]))
+                    i++;
+                var from = told.Count == 0 ? 0 : (told[^1].To + begun) / 2;
+                if (told.Count > 0)
+                    told[^1] = told[^1] with { To = from };
+                told.Add((colors[begun], from, i + 1));
+            }
+            return string.Join(", ", told.Where(t => t.Color.Red + t.Color.Green + t.Color.Blue < 750)
+                .Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.Color.Red:x2}{t.Color.Green:x2}{t.Color.Blue:x2} {t.From / dots * 25.4:0.##}-{t.To / dots * 25.4:0.##}")));
+        }));
+    }
+
     /// <summary>The middles of the dark lines met on the way from one place to another, in points from its beginning.</summary>
     static List<double> Met(PageScene page, string way)
     {

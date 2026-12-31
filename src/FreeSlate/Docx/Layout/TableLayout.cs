@@ -10,6 +10,10 @@ public sealed record FillRect(double X, double Y, double Width, double Height, R
 
     /// <summary>How much of it at the top and at the bottom only joins it to the one above and below; less than nothing at the top where its ground reaches higher.</summary>
     internal (double Above, double Below) Joint { get; init; }
+
+    /// <summary>How far a line reaches at most beyond the sides of the cell it stands in, in an OpenDocument text: lines of nested tables lie on the cell's edge
+    /// with their middle, lines of paragraphs go on beside it (measured with LibreOffice); 0 for grounds.</summary>
+    internal double Reach { get; init; }
 }
 
 /// <summary>A stroked line on a page (dotted and dashed borders, diagonal cell borders) with an SVG dash pattern.</summary>
@@ -112,6 +116,9 @@ public sealed class CellPart
     /// <summary>The rows the cell spans from this one down (w:vMerge), 1 where it ends here.</summary>
     public int Span { get; init; } = 1;
 
+    /// <summary>Whether its cell goes on in the rows below, to which other lines of it went (RowBox.Overflow): what reaches past this row is seen there.</summary>
+    public bool GoesOn { get; init; }
+
     /// <summary>
     /// For a cell merged down over rows whose layout their height gives (turned text, or text aligned to their middle or
     /// bottom): the rows it spans and the part laid out again for another height of them, as where a page or column
@@ -125,7 +132,7 @@ public sealed class CellPart
     /// <summary>The part as it stands, its content no longer lowered by an alignment.</summary>
     public CellPart Settled()
     {
-        var settled = new CellPart { ContentTop = ContentTop, BottomMargin = BottomMargin, Diagonals = Diagonals, Carried = Carried, Span = Span };
+        var settled = new CellPart { ContentTop = ContentTop, BottomMargin = BottomMargin, Diagonals = Diagonals, Carried = Carried, Span = Span, GoesOn = GoesOn };
         settled.Lines.AddRange(Lines);
         settled.Fills.AddRange(Fills);
         settled.Strokes.AddRange(Strokes);
@@ -141,7 +148,7 @@ public sealed class CellPart
     {
         var moved = new CellPart
         {
-            ContentTop = ContentTop + dy, BottomMargin = BottomMargin, Diagonals = Diagonals, Align = Align, Lowered = Lowered, Carried = Carried, Span = Span,
+            ContentTop = ContentTop + dy, BottomMargin = BottomMargin, Diagonals = Diagonals, Align = Align, Lowered = Lowered, Carried = Carried, Span = Span, GoesOn = GoesOn,
             Along = Along is { } along ? (along.Rows, height => along.Part(height).Lower(dy)) : null, Cuts = cuts ?? Cuts,
         };
         moved.Lines.AddRange(Lines.Select(l => l with { Top = l.Top + dy }));
@@ -192,7 +199,7 @@ public sealed class CellPart
         }
         var part = new CellPart
         {
-            ContentTop = ContentTop, BottomMargin = BottomMargin, Diagonals = Diagonals, Align = Align, Lowered = Lowered, Carried = Carried, Span = Span, Along = Along, Cuts = Cuts,
+            ContentTop = ContentTop, BottomMargin = BottomMargin, Diagonals = Diagonals, Align = Align, Lowered = Lowered, Carried = Carried, Span = Span, GoesOn = GoesOn, Along = Along, Cuts = Cuts,
         };
         part.Lines.AddRange(lines);
         part.Fills.AddRange(fills);
@@ -212,8 +219,8 @@ public sealed class CellPart
         // Content cut in two goes on at the top of the continuation, whatever the cell's alignment (measured with
         // docx/local/vs-7 to vs-10: the second of two centered or bottom-aligned lines; docx/external/poi/bug65649);
         // content that stands whole in one part aligns there (vs-1 to vs-6).
-        var headPart = new CellPart { ContentTop = ContentTop, BottomMargin = BottomMargin, Diagonals = Diagonals, Align = Align, Lowered = Lowered, Carried = Carried, Span = Span };
-        var tailPart = new CellPart { ContentTop = ContentTop, BottomMargin = BottomMargin, Diagonals = Diagonals, Align = cut ? null : Align, Carried = Carried, Span = Span, Cuts = cuts };
+        var headPart = new CellPart { ContentTop = ContentTop, BottomMargin = BottomMargin, Diagonals = Diagonals, Align = Align, Lowered = Lowered, Carried = Carried, Span = Span, GoesOn = GoesOn };
+        var tailPart = new CellPart { ContentTop = ContentTop, BottomMargin = BottomMargin, Diagonals = Diagonals, Align = cut ? null : Align, Carried = Carried, Span = Span, GoesOn = GoesOn, Cuts = cuts };
         foreach (var line in Lines)
         {
             if (restTop == null || line.Top < restTop)
@@ -285,7 +292,7 @@ public sealed class CellPart
     /// <summary>The part moved down by <paramref name="dy"/> points.</summary>
     public CellPart Shifted(double dy)
     {
-        var moved = new CellPart { ContentTop = ContentTop, BottomMargin = BottomMargin, Diagonals = Diagonals, Align = Align, Lowered = Lowered + dy, Carried = Carried, Span = Span, Cuts = Cuts };
+        var moved = new CellPart { ContentTop = ContentTop, BottomMargin = BottomMargin, Diagonals = Diagonals, Align = Align, Lowered = Lowered + dy, Carried = Carried, Span = Span, GoesOn = GoesOn, Cuts = Cuts };
         moved.Lines.AddRange(Lines.Select(l => l with { Top = l.Top + dy }));
         moved.Fills.AddRange(Fills.Select(f => f with { Y = f.Y + dy }));
         moved.Strokes.AddRange(Strokes.Select(s => s.Offset(0, dy)));
@@ -295,10 +302,55 @@ public sealed class CellPart
 }
 
 /// <summary>
-/// A laid-out table row: its height and, relative to the row's top left (the table's origin), its cells' content,
-/// the shading and vertical lines that run through it, the lines at its top and the lines below it where the table
-/// ends or breaks after it.
+/// What the cells of a row of an OpenDocument text's table show where a page or column begins or ends at it (measured with LibreOffice: tables of 1
+/// to 24 rows, with rows of one line to thirty lines and lines of half a point to six points in all places). Where the cells' lines are common, at
+/// the top of a page a cell that says no line above itself has the one it says below itself there, too, or, under header rows that are repeated,
+/// the one these say below themselves; a cell that says neither has a line of the table: at the end of its first part the one above the
+/// table's first row, at the beginning of the part that holds its last row the one below this row, of the cell with the same number or the
+/// last one, with its middle on the edge. Where each cell has its own lines, a cell that is alone in its row has the line above the
+/// first cell of the table at the beginning of every part and the one below the last row's first cell at the end of every part, unless it says a line itself: one
+/// at its other edge counts, too, but where the row is alone in the part. None of these lines takes room; a cut through a row leaves
+/// some for the lines below the row and below the table.
 /// </summary>
+/// <param name="Heads">The lines between repeated header rows and the row.</param>
+/// <param name="Above">The table's lines above the row where it begins a part.</param>
+/// <param name="Below">Those below the row where it ends a part.</param>
+/// <param name="CutRoom">What a cut through the row leaves for the lines below it; null for the room of the row's own.</param>
+internal sealed record RowEdges((List<FillRect> Borders, List<Stroke> Strokes)? Heads, (List<FillRect> Borders, List<Stroke> Strokes) Above, (List<FillRect> Borders, List<Stroke> Strokes) Below, double? CutRoom)
+{
+    /// <summary>What the rest of the table's first row shows above itself where a page or column goes on in it.</summary>
+    public (List<FillRect> Borders, List<Stroke> Strokes)? Rest { get; init; }
+
+    /// <summary>Whether the cells have their own lines, so that every part of the table shows those lent to it.</summary>
+    public bool Each { get; init; }
+
+    /// <summary>Whether the row shows the table's lines above resp. below itself only where it is alone in its part.</summary>
+    public (bool Above, bool Below) Lone { get; init; }
+}
+
+/// <summary>A part of a table on a page, in a column or before a cut, for the lines of the table's first and last row it shows (see RowEdges).</summary>
+/// <param name="First">Whether it is the table's first one.</param>
+/// <param name="Row">The row it begins with, unless that is a repeated header row.</param>
+/// <param name="Top">Where that row begins.</param>
+/// <param name="Rows">How many rows it holds.</param>
+internal sealed record TablePart(bool First, RowBox? Row = null, double Top = 0, int Rows = 0)
+{
+    /// <summary>The part with one more row.</summary>
+    public TablePart With(RowBox row, double top, bool repeated = false) => Rows == 0 && !repeated ? this with { Row = row, Top = top, Rows = 1 } : this with { Rows = Rows + 1 };
+
+    /// <summary>The lines it shows of the table's first and last row where it ends with <paramref name="last"/>, and where they stand.</summary>
+    /// <param name="ending">The table's last row.</param>
+    /// <param name="bottom">Where the part's last row ends.</param>
+    /// <param name="cut">Whether the table goes on after the part.</param>
+    public IEnumerable<((List<FillRect> Borders, List<Stroke> Strokes) Lines, double Y)> Lent(RowBox last, RowBox ending, double bottom, bool cut)
+    {
+        if (!First && Row?.Edges is { } upper && (upper.Each ? !upper.Lone.Above || Rows == 1 : last.Place?.Row == ending.Place?.Row))
+            yield return (upper.Above, Top);
+        if (cut && last.Edges is { } lower && (lower.Each ? !lower.Lone.Below || Rows == 1 : First))
+            yield return (lower.Below, bottom);
+    }
+}
+
 /// <summary>
 /// Where a laid-out row stands in its table, for an editor that changes the table by its rows, cells and lines: its row of the
 /// table's model (hidden rows counted), where the grid's lines stand, from the left of the column the table is laid out in, points
@@ -308,6 +360,11 @@ public sealed class CellPart
 /// </summary>
 public sealed record RowPlace(int Row, double[] Lines, double Extra, bool[] Uprights, bool[] Over, bool[] Under);
 
+/// <summary>
+/// A laid-out table row: its height and, relative to the row's top left (the table's origin), its cells' content,
+/// the shading and vertical lines that run through it, the lines at its top and the lines below it where the table
+/// ends or breaks after it.
+/// </summary>
 public sealed class RowBox
 {
     public double Height { get; set; }
@@ -377,7 +434,7 @@ public sealed class RowBox
         {
             Height = Height + delta, Header = Header, CantSplit = CantSplit, Exact = Exact, Least = Least, Open = Open, AnchorsReach = AnchorsReach, TopWidth = PageTopWidth, BottomBorderWidth = BottomBorderWidth,
             PageTopBorders = PageTopBorders, PageTopStrokes = PageTopStrokes, PageTopWidth = PageTopWidth, Place = Place, GridTop = GridTop,
-            PageBottomBorders = PageBottomBorders, PageBottomStrokes = PageBottomStrokes, PageBottomWidth = PageBottomWidth,
+            PageBottomBorders = PageBottomBorders, PageBottomStrokes = PageBottomStrokes, PageBottomWidth = PageBottomWidth, Edges = Edges,
         };
         copy.Shading.AddRange(Shading);
         copy.Verticals.AddRange(Verticals);
@@ -436,6 +493,26 @@ public sealed class RowBox
     /// <summary>The lines that close the row's table where it is cut after the row (see PageBottomBorders), and their height.</summary>
     public (List<FillRect> Borders, List<Stroke> Strokes, double Width) CutBottom =>
         PageBottomBorders != null ? (PageBottomBorders, PageBottomStrokes ?? [], PageBottomWidth) : (BottomBorders, BottomStrokes, BottomBorderWidth);
+
+    /// <summary>What else a row of an OpenDocument text shows where a page or column begins or ends at it; null for the rows of Word's documents.</summary>
+    internal RowEdges? Edges { get; set; }
+
+    /// <summary>The room a cut through the row leaves for the lines below its part before the cut.</summary>
+    public double CutRoom => Edges?.CutRoom ?? BottomBorderWidth;
+
+    /// <summary>The row where it goes on below the header rows its table repeats on a page or in a column.</summary>
+    public RowBox UnderHeads()
+    {
+        if (Edges is not { Heads: var (borders, strokes) })
+            return this;
+        var copy = Copy(Height);
+        copy.TopBorders.Clear();
+        copy.TopStrokes.Clear();
+        copy.TopBorders.AddRange(borders);
+        copy.TopStrokes.AddRange(strokes);
+        copy.Cells.AddRange(Cells);
+        return copy;
+    }
 
     /// <summary>Lines and fills of rows laid out with cell spacing: each cell's own frame, through the row.</summary>
     public List<FillRect> Frames { get; } = [];
@@ -509,6 +586,8 @@ public sealed class RowBox
             return null;
         var head = Copy(available);
         var tail = Copy(0);
+        if (Edges?.Rest is var (restBorders, restStrokes))
+            (tail.PageTopBorders, tail.PageTopStrokes, tail.PageTopWidth) = (restBorders, restStrokes, TopWidth);
         var any = false;
         var continues = false;
         var tailHeight = TopWidth;
@@ -730,7 +809,7 @@ public sealed class RowBox
                     cut = first;
             }
             var limit = lines[cut].Top;
-            var stay = new CellPart { ContentTop = cell.ContentTop, BottomMargin = cell.BottomMargin, Diagonals = cell.Diagonals, Align = cell.Align, Lowered = cell.Lowered, Carried = cell.Carried };
+            var stay = new CellPart { ContentTop = cell.ContentTop, BottomMargin = cell.BottomMargin, Diagonals = cell.Diagonals, Align = cell.Align, Lowered = cell.Lowered, Carried = cell.Carried, GoesOn = true };
             var go = new CellPart { ContentTop = cell.ContentTop, BottomMargin = cell.BottomMargin, Lowered = cell.Lowered, Carried = true, Span = cell.Span - 1 };
             for (var k = 0; k < lines.Count; k++)
                 (k >= cut ? go : stay).Lines.Add(lines[k] with { Top = lines[k].Top - (k >= cut ? Height : 0) });
@@ -819,7 +898,7 @@ public sealed class RowBox
         {
             Height = height, Header = Header, CantSplit = CantSplit, Exact = Exact, Least = Least, Open = Open, AnchorsReach = AnchorsReach, TopWidth = TopWidth, BottomBorderWidth = BottomBorderWidth,
             PageTopBorders = PageTopBorders, PageTopStrokes = PageTopStrokes, PageTopWidth = PageTopWidth, Place = Place, GridTop = GridTop,
-            PageBottomBorders = PageBottomBorders, PageBottomStrokes = PageBottomStrokes, PageBottomWidth = PageBottomWidth,
+            PageBottomBorders = PageBottomBorders, PageBottomStrokes = PageBottomStrokes, PageBottomWidth = PageBottomWidth, Edges = Edges,
         };
         copy.Shading.AddRange(Shading);
         copy.Verticals.AddRange(Verticals);
@@ -1037,7 +1116,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         var rows = table.Rows.Where(r => !r.Format.Hidden).ToList();
         var columns = ColumnsOf(table, rows);
         return (rows.Count > 0 ? rows[0].Format.CellSpacing ?? table.Format.CellSpacing : table.Format.CellSpacing) is { } spacing
-            ? SpacedGrid(scope, table, rows, columns, available, spacing, null) : Grid(scope, table, rows, columns, Meeting(table.Format, rows, columns).Vertical, available, null);
+            ? SpacedGrid(scope, table, rows, columns, available, spacing, null) : Grid(scope, table, rows, columns, Meeting(table.Format, rows, columns, context.Profile.OpenDocument).Vertical, available, null);
     }
 
     static int ColumnsOf(TableModel table, List<RowModel> rows) =>
@@ -1056,7 +1135,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         var neighbors = context.Profile.OpenDocument ? [] : Neighbors(rows, before);
         var columns = ColumnsOf(table, rows);
 
-        var (at, origin, span, horizontal, inMargin, vertical) = Meeting(format, rows, columns);
+        var (at, origin, span, horizontal, inMargin, vertical) = Meeting(format, rows, columns, context.Profile.OpenDocument);
         CellModel? Owner(CellModel? cell) => cell != null && origin.TryGetValue(cell, out var o) ? o.Cell : cell;
 
         // Cell spacing, even of nothing, keeps the table's frame and the cells' borders apart (measured with
@@ -1412,7 +1491,9 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     foreach (var fill in laidOut.Fills)
                     {
                         var (fx, fy) = (textFrom + fill.X, top + laidOut.Lowering(fill, lowered) + fill.Y);
-                        var (l, t, rgt, b) = (Math.Max(fx, insideLeft), Math.Max(fy, topWidths[cellRow]), Math.Min(fx + fill.Width, insideRight), Math.Min(fy + fill.Height, topWidths[cellRow] + total));
+                        var beyond = context.Profile.OpenDocument ? fill.Reach : 0;
+                        var (over, under) = beyond > fill.Height * 2 ? (0, 0) : (beyond, rows[cellRow].Format.HeightRule == "exact" ? 0 : beyond);
+                        var (l, t, rgt, b) = (Math.Max(fx, insideLeft - beyond), Math.Max(fy, topWidths[cellRow] - over), Math.Min(fx + fill.Width, insideRight + beyond), Math.Min(fy + fill.Height, topWidths[cellRow] + total + under));
                         if (rgt > l + 0.001 && b > t + 0.001)
                             part.Fills.Add(fill with { X = l, Y = t, Width = rgt - l, Height = b - t });
                     }
@@ -1466,7 +1547,9 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             }
             // Lines at the row's top, from the outer edge of the vertical line at their start to that at their end; where
             // the row begins a part of the table on a page, the table's top line (RowBox.AtPageTop).
-            if (!apart && (r > 0 || joined is { Count: > 0 }))
+            if (context.Profile.OpenDocument)
+                Edges(rowBox, r);
+            else if (!apart && (r > 0 || joined is { Count: > 0 }))
             {
                 (rowBox.PageTopBorders, rowBox.PageTopStrokes) = ([], []);
                 // A cell merged down from the row above has its own top line there, not that of the cell it goes on
@@ -1495,7 +1578,8 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     var (left, width) = Range(from, to);
                     Horizontal(line, left, width, 0, rowBox.TopBorders, rowBox.TopStrokes);
                 }
-                if (horizontal[r + 1, k] is { Visible: true } below)
+                // The line only the row below brings goes along with it over a page in an OpenDocument text.
+                if ((context.Profile.OpenDocument && !apart && r + 1 < rows.Count ? at[r, k]?.CellBorders.Bottom : horizontal[r + 1, k]) is { Visible: true } below)
                 {
                     var (from, to) = Span(k, r);
                     var (left, width) = Range(from, to);
@@ -1505,7 +1589,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             }
             // Where a page, a column or the end of a linked text box cuts the table after the row (or in it), the table's
             // bottom line closes the part, a cell's own bottom line over it (RowBox.PageBottomBorders).
-            if (!apart && r + 1 < rows.Count)
+            if (!apart && r + 1 < rows.Count && !context.Profile.OpenDocument)
             {
                 (rowBox.PageBottomBorders, rowBox.PageBottomStrokes) = ([], []);
                 for (var k = 0; k < columns; k++)
@@ -1568,6 +1652,73 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             }
         }
         return box;
+
+        // The lines of an OpenDocument text's row where a page or column begins or ends at it (see RowEdges).
+        void Edges(RowBox rowBox, int r)
+        {
+            // The cells of a row with the columns they take.
+            List<(CellModel Cell, int From, int To)> Across(int row)
+            {
+                var result = new List<(CellModel, int, int)>();
+                for (var k = 0; k < columns; k++)
+                {
+                    if (at[row, k] is not { } cell)
+                        continue;
+                    if (result.Count > 0 && result[^1] is var (last, from, _) && last == cell)
+                        result[^1] = (last, from, k);
+                    else
+                        result.Add((cell, k, k));
+                }
+                return result;
+            }
+            static BorderLine? Shown(BorderLine? line) => line is { Visible: true } ? line : null;
+            (List<FillRect> Borders, List<Stroke> Strokes) heads = ([], []), above = ([], []), below = ([], []), top = ([], []), bottom = ([], []);
+            void Add((List<FillRect> Borders, List<Stroke> Strokes) to, BorderLine? line, (CellModel Cell, int From, int To) cell, double y = 0)
+            {
+                if (Shown(line) is not { } shown)
+                    return;
+                var (from, width) = apart ? Range(x[cell.From] + shift, x[cell.To + 1] + shift) : Range(Span(cell.From, r).From, Span(cell.To, r).To);
+                Horizontal(shown, from, width, y, to.Borders, to.Strokes);
+            }
+            var cells = Across(r);
+            var (first, end) = (Across(0), Across(rows.Count - 1));
+            if (apart)
+            {
+                if (cells is not [var alone] || Owner(alone.Cell) is not { } owner || first.Count == 0 || end.Count == 0)
+                    return;
+                var (upper, lower) = (Shown(owner.CellBorders.Top), Shown(owner.CellBorders.Bottom));
+                if (upper == null)
+                    Add(above, first[0].Cell.CellBorders.Top, alone);
+                if (lower == null)
+                    Add(below, end[0].Cell.CellBorders.Bottom, alone, -Width(end[0].Cell.CellBorders.Bottom));
+                rowBox.Edges = new RowEdges(null, above, below, null) { Each = true, Lone = (lower != null, upper != null) };
+                return;
+            }
+            var head = 0;
+            while (head < rows.Count && rows[head].Format.Header)
+                head++;
+            for (var i = 0; i < cells.Count; i++)
+            {
+                var (cell, from, _) = cells[i];
+                var (over, under) = (Shown(cell.CellBorders.Top), Shown(cell.CellBorders.Bottom));
+                Add(top, over ?? (origin.ContainsKey(cell) ? null : under), cells[i]);
+                Add(bottom, under, cells[i]);
+                if (head > 0 && r >= head)
+                    Add(heads, BorderLine.Joint(at[head - 1, from]?.CellBorders.Bottom, over), cells[i]);
+                if (over != null || under != null || origin.ContainsKey(cell))
+                    continue;
+                if (first.Count > 0 && Shown(first[Math.Min(i, first.Count - 1)].Cell.CellBorders.Top) is { } upper)
+                    Add(below, upper, cells[i], -upper.Total / 2);
+                if (end.Count > 0 && Shown(end[Math.Min(i, end.Count - 1)].Cell.CellBorders.Bottom) is { } lower)
+                    Add(above, lower, cells[i], -lower.Total / 2);
+            }
+            double Lowest(IEnumerable<(CellModel Cell, int, int)> row) => row.Select(c => Width(c.Cell.CellBorders.Bottom)).DefaultIfEmpty().Max();
+            if (r > 0)
+                (rowBox.PageTopBorders, rowBox.PageTopStrokes, rowBox.PageTopWidth) = (top.Borders, top.Strokes, rowBox.TopWidth);
+            if (r + 1 < rows.Count)
+                (rowBox.PageBottomBorders, rowBox.PageBottomStrokes, rowBox.PageBottomWidth) = (bottom.Borders, bottom.Strokes, Lowest(cells));
+            rowBox.Edges = new RowEdges(heads, above, below, Math.Max(Lowest(cells), Lowest(end))) { Rest = r == 0 ? top : null };
+        }
 
         // A horizontal line's extent over grid column k: over the vertical lines at its ends.
         (double From, double To) Span(int k, int r)
@@ -1928,7 +2079,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             if (Dash(line) is { } dash)
                 strokes.Add(new Stroke(left, y + offset + thickness / 2, left + width, y + offset + thickness / 2, thickness, color, dash));
             else
-                rects.Add(new FillRect(left, y + offset, width, thickness, color));
+                rects.Add(new FillRect(left, y + offset, width, thickness, color) { Reach = 1.5 * thickness });
         }
     }
 
@@ -1936,8 +2087,9 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     /// How a table's cells stand on its grid: which cell has each place, where a vertical merge begins and how many rows it spans, and the
     /// lines where cells meet, with those that lie in the margin of the row below.
     /// </summary>
+    /// <param name="open">Whether the table is one of an OpenDocument text (see BorderLine.Joint).</param>
     internal static (CellModel?[,] At, Dictionary<CellModel, (int Row, CellModel Cell)> Origin, Dictionary<CellModel, int> Span, BorderLine?[,] Horizontal, bool[,] InMargin, BorderLine?[,] Vertical)
-        Meeting(TableFormat format, List<RowModel> rows, int columns)
+        Meeting(TableFormat format, List<RowModel> rows, int columns, bool open)
     {
         // Every cell's place in the grid and the rows a vertical merge spans.
         var at = new CellModel?[rows.Count, columns];
@@ -1998,7 +2150,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 // A merge's bottom line is its last row's cell's (docx/external/libreoffice/extras-ooxmlexport/
                 // tdf132898_missingBorder: a bottom border set on the last cell of a vertical merge alone).
                 var last = r > 0 ? at[r - 1, k] ?? above : above;
-                horizontal[r, k] = Edge(last?.CellBorders.Bottom, below?.CellBorders.Top, tableLine, above != null && below != null, aboveLine);
+                horizontal[r, k] = Edge(last?.CellBorders.Bottom, below?.CellBorders.Top, tableLine, above != null && below != null, aboveLine, open);
                 inMargin[r, k] = above != null && below != null && below.CellBorders.Top == null && tableLine is not { Visible: true };
             }
         }
@@ -2015,7 +2167,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     : TableBorder(rows[r], format, b => b.InsideV);
                 // Each row of a vertical merge takes its side lines from its own cell (tdf132898_extraBorder: a 5 pt right
                 // border set on the merge's continuing cells drawn beside them).
-                vertical[r, k] = Edge(left?.CellBorders.Right, right?.CellBorders.Left, tableLine, left != null && right != null);
+                vertical[r, k] = Edge(left?.CellBorders.Right, right?.CellBorders.Left, tableLine, left != null && right != null, open: open);
             }
         }
         return (at, origin, span, horizontal, inMargin, vertical);
@@ -2028,12 +2180,13 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     /// color (MS-OI29500 17.4.66), a table's thick inside line over a cell's own thin one too. At the table's edge,
     /// where one cell meets none, its own border wins over the table's.
     /// </summary>
-    static BorderLine? Edge(BorderLine? a, BorderLine? b, BorderLine? table, bool inside, BorderLine? tableOfA = null)
+    static BorderLine? Edge(BorderLine? a, BorderLine? b, BorderLine? table, bool inside, BorderLine? tableOfA = null, bool open = false)
     {
         if (!inside)
             return a != null || b != null ? BorderLine.Resolve(a, b) : table;
         static BorderLine? Side(BorderLine? own, BorderLine? table) => (own ?? table) is { Visible: true } line ? line : null;
-        return BorderLine.Resolve(Side(a, tableOfA ?? table), Side(b, table));
+        var (first, second) = (Side(a, tableOfA ?? table), Side(b, table));
+        return open ? BorderLine.Joint(first, second) : BorderLine.Resolve(first, second);
     }
 
     /// <summary>A table border of a row: the row's exceptions over the table's.</summary>
@@ -3491,6 +3644,10 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             // cut it (RowBox.Resumed).
             var from = 0;
             RowBox? resumed = null;
+            var part = new TablePart(resume == null);
+            // In an OpenDocument text the header rows of a nested table are repeated, too (measured with LibreOffice), but not where the row below them
+            // found no room there before.
+            var headers = context.Profile.OpenDocument ? box.Rows.TakeWhile(h => h.Header).ToList() : [];
             if (resume != null && resume.Row < box.Rows.Count)
             {
                 from = resume.Row;
@@ -3517,7 +3674,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 while (cuts != null && cutAt < cuts.Count && cuts[cutAt].Table == b + 1 && top + row.Height + row.BottomBorderWidth > cuts[cutAt].Room + 0.01)
                 {
                     var room = cuts[cutAt++].Room;
-                    var (available, force) = (room - top - row.BottomBorderWidth, top <= partTop + 0.01);
+                    var (available, force) = (room - top - row.CutRoom, top <= partTop + 0.01);
                     // Where the table goes on after the cut: the row cut in two, or moved whole as it stood.
                     var goesOn = made.Count == 0 ? new TableResume(r, true, []) : new TableResume(r, started, made);
                     if (row.Split(available, force: force) is { } parts)
@@ -3526,6 +3683,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                         var drawn = lines.Count;
                         Draw(parts.Head, parts.Head.Height, left, top, lines, fills, fills, strokes, anchors);
                         Unit(drawn, parts.Head, top, b);
+                        part = part.With(parts.Head, top);
                         top += parts.Head.Height;
                         placed = parts.Head;
                         row = parts.Tail.AtPageTop();
@@ -3535,21 +3693,40 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     if (placed != null)
                     {
                         Close(placed, left, top, cut: true);
+                        Lend(part.Lent(placed, box.Rows[^1], top, cut: true), left);
                         top += placed.CutBottom.Width;
+                        part = new TablePart(false);
                     }
                     boundaries.Add(new CellBoundary(lines.Count, fills.Count, strokes.Count, anchors.Count, top, goesOn));
                     tableTop = partTop = top;
+                    var bare = placed is { Header: true };
                     placed = null;
+                    if (headers.Count > 0 && !row.Header && !part.First && !bare)
+                    {
+                        foreach (var header in headers)
+                        {
+                            var above = lines.Count;
+                            Draw(header, header.Height, left, top, lines, fills, fills, strokes, anchors);
+                            Unit(above, header, top, b);
+                            part = part.With(header, top, repeated: true);
+                            top += header.Height;
+                            placed = header;
+                        }
+                        partTop = top;
+                        row = row.UnderHeads();
+                    }
                     (started, made) = (goesOn.Started || goesOn.Cuts.Count == 0, goesOn.Cuts);
                 }
                 var at = lines.Count;
                 Draw(row, row.Height, left, top, lines, fills, fills, strokes, anchors);
                 Unit(at, row, top, b);
+                part = part.With(row, top);
                 top += row.Height;
                 placed = row;
             }
             if (placed != null)
             {
+                Lend(part.Lent(placed, box.Rows[^1], top, cut: false), left);
                 Close(placed, left, top);
                 top += placed.BottomBorderWidth;
             }
@@ -3562,6 +3739,15 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             var (borders, lineStrokes, _) = cut ? row.CutBottom : (row.BottomBorders, row.BottomStrokes, row.BottomBorderWidth);
             fills.AddRange(borders.Select(f => f with { X = left + f.X, Y = top + f.Y }));
             strokes.AddRange(lineStrokes.Select(s => s.Offset(left, top)));
+        }
+
+        void Lend(IEnumerable<((List<FillRect> Borders, List<Stroke> Strokes) Lines, double Y)> lent, double left)
+        {
+            foreach (var ((borders, lineStrokes), lentAt) in lent)
+            {
+                fills.AddRange(borders.Select(f => f with { X = left + f.X, Y = lentAt + f.Y }));
+                strokes.AddRange(lineStrokes.Select(s => s.Offset(left, lentAt)));
+            }
         }
 
         // The lines of a nested table's row go with what of the row has to stand together.
@@ -3594,7 +3780,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             if (stripe.Dash != null)
                 strokes.Add(new Stroke(left + stripe.X + stripe.Width / 2, top, left + stripe.X + stripe.Width / 2, top + height, stripe.Width, stripe.Color, stripe.Dash));
             else
-                borders.Add(new FillRect(left + stripe.X, top, stripe.Width, height, stripe.Color));
+                borders.Add(new FillRect(left + stripe.X, top, stripe.Width, height, stripe.Color) { Reach = 1.5 * stripe.Width });
         }
         foreach (var cell in row.Cells)
         {
@@ -3608,11 +3794,16 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             // tdf170381-split-float-table-in-normal-table: an empty centered row of a nested table that goes on on the
             // next page goes there whole, its top line too).
             foreach (var line in cell.Lines)
+            {
+                // LibreOffice cuts at the cell's lower distance already.
+                var end = row.Open != null ? row.Height - cell.BottomMargin : row.Height;
+                var room = row.Exact && cell is { Span: <= 1, GoesOn: false } && line.Angle == 0 && line.Top + line.Line.Height > end + 0.01 ? end - line.Top : double.MaxValue;
                 lines.Add(line with
                 {
                     Left = left + line.Left, Top = top + line.Top, Carry = cell.ContentTop + cell.Lowered + line.Carry,
-                    CarryBelow = cell.BottomMargin + row.BottomBorderWidth + line.CarryBelow,
+                    CarryBelow = cell.BottomMargin + row.BottomBorderWidth + line.CarryBelow, Shown = room < (line.Shown ?? double.MaxValue) ? room : line.Shown,
                 });
+            }
             foreach (var fill in cell.Fills)
                 borders.Add(fill with { X = left + fill.X, Y = top + fill.Y });
             strokes.AddRange(cell.Strokes.Select(s => s.Offset(left, top)));

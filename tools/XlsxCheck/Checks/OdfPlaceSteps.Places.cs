@@ -1073,6 +1073,27 @@ public sealed partial class OdfPlaceSteps
         a frame below the beginning of a frame's text | l1 56.8 81.7, fra 56.8 101.5, wrd 56.8 141.5, ca2 56.8 175.3, n1 56.8 222.7
         a picture below the beginning of a frame's text | l1 56.8 81.7, wrd 56.8 149.5, ca2 56.8 183.3, n1 56.8 222.7
         a picture below the beginning of the text of a frame in the line | l1 56.8 81.7, wrd 56.8 149.5, ca2 56.8 183.3, n1 56.8 208.9
+        a low row holds its first line | aa 56.8 67.9, a0 59.7 85.1, !a1, !a4, r0 144.7 85.1, zz 56.8 96.4
+        a row lower than the distances of its cells | aa 56.8 67.9, !a0, !a4, !r0, zz 56.8 86.5
+        a row of an exact height, its cells aligned to the top | aa 56.8 67.9, a0 59.7 85.1, a1 59.7 98.9, !a3, !a4, r0 144.7 85.1, zz 56.8 113.4
+        a row of an exact height, its cells aligned to the middle | aa 56.8 67.9, a0 59.7 85.1, a1 59.7 98.9, !a3, !a4, r0 144.7 90.7, zz 56.8 113.4
+        a row of an exact height, its cells aligned to the bottom | aa 56.8 67.9, a0 59.7 85.1, a1 59.7 98.9, !a3, !a4, r0 144.7 96.3, zz 56.8 113.4
+        one paragraph in a row of an exact height | aa 56.8 67.9, b1 59.7 85.1, b7 74.7 98.9, !b19, r0 144.7 85.1, n1 59.7 116.3, zz 56.8 136.1
+        a cell over two rows of an exact height | aa 56.8 67.9, a0 59.7 85.1, a2 59.7 112.7, !a4, r0 144.7 85.1, r1 144.7 107.8, zz 56.8 130.4
+        a cell over a low and a higher row | aa 56.8 67.9, a0 59.7 85.1, a4 59.7 140.3, r0 144.7 85.1, r1 144.7 102.1, zz 56.8 167.3
+        a table in a row of an exact height | aa 56.8 67.9, a0 59.7 85.1, a1 59.7 98.9, !a3, r0 144.7 85.1, zz 56.8 113.4
+        spaces that end lines | a0 512.5 67.9, b0 526.8 81.7, c0 524.5 95.5, d0 511.8 109.3, e0 527.5 123.1, f0 528.8 136.9, g0 526.8 150.7, h0 449.4 178.3, i0 529.4 178.3, j0 529.4 205.9, k0 526.7 219.7, a1 284.6 233.5, b1 291.8 247.3, c1 290.6 261.1, d1 284.2 274.9, e1 292.1 288.7, f1 292.8 302.5, g1 291.8 316.3, h1 273.2 343.9, i1 353.2 343.9, j1 313.2 371.5, k1 321.2 385.3
+        spaces that end lines and hang as Word's do | a0 527.5 67.9, b0 526.8 81.7, c0 527.5 95.5, d0 526.8 109.3, e0 527.5 123.1, f0 528.8 136.9, g0 526.8 150.7, h0 449.4 178.3, i0 529.4 178.3, j0 529.4 205.9, k0 526.7 219.7, a1 292.1 233.5, b1 291.8 247.3, c1 292.1 261.1, d1 291.8 274.9, e1 292.1 288.7, f1 292.8 302.5, g1 291.8 316.3, h1 273.2 343.9, i1 353.2 343.9, j1 313.2 371.5, k1 321.2 385.3
+        spaces that end spread lines | a0 56.8 67.9, b0 526.7 67.9, c0 56.8 81.7, d0 526.7 81.7, e0 56.8 95.5, f0 528.7 95.5
+        a frame that is not to be printed | aa 56.8 67.9, bb 56.8 121.7, cc 56.8 154.3, dd 124.2 154.3, !fra, !frb
+        a frame that is to be printed | aa 56.8 67.9, bb 56.8 121.7, cc 56.8 154.3, dd 124.2 154.3, fra 56.8 81.7, !frb
+        a control that is not to be printed | aa 56.8 67.9, bb 56.8 81.7, !lab
+        a control that is to be printed | aa 56.8 67.9, bb 56.8 81.7, lab 198.5 107.5
+        the head of a table in a cell | x2 56.8 95.5, h0 56.8 109.3, a0 56.8 123.1, a11 56.8 274.9, 2:h0 56.8 67.9, 2:a12 56.8 81.7, 2:a19 56.8 178.3, 2:zz 56.8 192.1
+        two heads of a table in a cell | x2 56.8 95.5, h0 56.8 109.3, h1 56.8 123.1, a0 56.8 136.9, 2:h0 56.8 67.9, 2:h1 56.8 81.7, 2:a11 56.8 95.5, 3:h0 56.8 67.9, 3:h1 56.8 81.7, 3:a25 56.8 95.5, 3:a29 56.8 150.7
+        the heads of a table and of one within it | x2 56.8 95.5, k0 56.8 109.3, h0 56.8 123.1, a0 56.8 136.9, 2:k0 56.8 67.9, 2:h0 56.8 81.7, 2:a11 56.8 95.5
+        a table in a cell that begins with its head at the end of a page | x13 56.8 247.3, h0 56.8 261.1, a0 56.8 274.9, 2:h0 56.8 67.9, 2:a1 56.8 81.7
+        a table in a cell below lines of the cell | x2 56.8 95.5, a0 56.8 109.3, a4 56.8 164.5, h0 56.8 178.3, 2:h0 56.8 67.9
         slides: tabs of paragraphs with margins | a0 85.0 41.1, b0 198.4 41.1, a1 85.0 56.8, b1 182.8 56.8, a2 311.8 41.1, b2 453.5 41.1, a3 311.8 56.8, b3 453.5 56.8
         drawings: tabs of paragraphs with margins | a0 85.0 41.1, b0 198.4 41.1, a1 85.0 56.8, b1 182.8 56.8, a2 311.8 41.1, b2 453.5 41.1, a3 311.8 56.8, b3 453.5 56.8
         shapes in texts: tabs of paragraphs with margins | a0 141.8 98.2, b0 226.8 98.2, a1 141.8 114.3, b1 212.8 114.3, a2 368.5 98.2, b2 481.9 98.2, a3 368.5 114.3, b3 481.9 114.3

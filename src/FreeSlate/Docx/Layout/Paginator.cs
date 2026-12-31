@@ -49,6 +49,13 @@ public sealed record PlacedLine(Line Line, double Left, double Top, double Angle
     /// <summary>The space after the line's paragraph where the line ends it, in table cells (RowBox.Split).</summary>
     public double After { get; init; }
 
+    /// <summary>
+    /// How much of the line shows, down from its top, where the row it stands in ends above its bottom: rows of exact height show nothing below
+    /// themselves (measured with Word in modes 12 and 15 and with LibreOffice: rows of 6 to 57 points with one to five lines of 12 and 24 points,
+    /// the letters of the last one cut at the row's end); nothing where it is 0 or less; null for all of it.
+    /// </summary>
+    public double? Shown { get; init; }
+
     /// <summary>Whether the line is an empty paragraph's that only ends its section (w:sectPr), which aligning the page's text leaves out.</summary>
     public bool SectionMark { get; init; }
 
@@ -946,6 +953,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // Where the part on the page began among the page's lines, fills, strokes and drawings, which move with it where
         // it moves off a drawing of the footer (see Close).
         var partFrom = PartFrom();
+        var tablePart = new TablePart(true);
         (int Lines, int Shading, int Borders, int Strokes, int Drawings, int Rows, int Bookmarks) PartFrom() =>
             (page!.Lines.Count, page.Shading.Count, page.Borders.Count, page.Strokes.Count, page.Drawings.Count, page.TableRows.Count, page.Bookmarks.Count);
         var onPage = 0;
@@ -957,6 +965,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             // extras-ooxmlexport/fdo68607: a text box with the title above the table).
             var anchors = new List<CellAnchor>();
             var count = page!.Lines.Count;
+            tablePart = tablePart.With(row, rowTop, repeated);
             TableLayout.Draw(row, row.Height, x - box.Left, rowTop, page.Lines, page.Shading, page.Borders, page.Strokes, anchors);
             // The page knows the row as the table's, as it knows the rows of tables in the text (see PlaceRow).
             if (row.Place is { } place)
@@ -1018,7 +1027,10 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     page.Bookmarks[k] = page.Bookmarks[k] with { Y = page.Bookmarks[k].Y - lift };
                 rowTop -= lift;
                 partTop -= lift;
+                tablePart = tablePart with { Top = tablePart.Top - lift };
             }
+            Lend(tablePart.Lent(row, box.Rows[^1], rowTop, cut), x - box.Left);
+            tablePart = new TablePart(false);
             foreach (var fill in bottomBorders)
                 page!.Borders.Add(fill with { X = x - box.Left + fill.X, Y = rowTop + fill.Y });
             page!.Strokes.AddRange(bottomStrokes.Select(s => s.Offset(x - box.Left, rowTop)));
@@ -1080,7 +1092,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 // floattable-rowsplit, floattable-table-row-keep).
                 while (breaks && (rowTop + row.Height + row.BottomBorderWidth > Limit() + 0.01 || movesWhole))
                 {
-                    if (!movesWhole && Limit() - rowTop > row.TopWidth + 1 && row.Split(Limit() - rowTop - row.BottomBorderWidth, onPage == 0) is { } parts)
+                    if (!movesWhole && Limit() - rowTop > row.TopWidth + 1 && row.Split(Limit() - rowTop - row.CutRoom, onPage == 0) is { } parts)
                     {
                         Draw(parts.Head);
                         row = parts.Tail;
@@ -1099,7 +1111,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     // docx/external/libreoffice/core-layout/floattable-in-text-section: rows of at least 283.5 pt on a body
                     // of 166 pt, mode 15, each on a page of its own, cut at the margin).
                     else if (onPage == 0 && (split || rowTop <= page!.BodyTop + 0.01) && !row.Exact && row.Height + row.BottomBorderWidth > Bottom - page.BodyTop + 0.01
-                        && Limit() - rowTop > row.TopWidth + 1 && row.Split(Limit() - rowTop - row.BottomBorderWidth, force: true, dropRest: true) is { } cut)
+                        && Limit() - rowTop > row.TopWidth + 1 && row.Split(Limit() - rowTop - row.CutRoom, force: true, dropRest: true) is { } cut)
                     {
                         row = cut.Head;
                         break;
@@ -1155,7 +1167,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     Draw(header, repeated: true);
                 onPage = 0;
             }
-            return row.Header || headers.Count == 0 ? row.AtPageTop() : row;
+            return row.Header || headers.Count == 0 ? row.AtPageTop() : row.UnderHeads();
         }
         Rows(0, null);
         frameStack = tableFrame != null && !split && !waited ? (tableFrame, page!, top + height, index + 1) : null;
@@ -1867,11 +1879,13 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     /// previous table holds too; whether its header rows were left off the page; where its part on the page begins; the
     /// row placed last, which closes that part where the table breaks again; whether a break follows the table.
     /// </summary>
-    internal sealed record TableRun(int Row, TableBox Box, bool Omitted, double TableTop, RowBox? Last, bool BreakAfter)
+    /// <param name="Part">Its part on the page.</param>
+    internal sealed record TableRun(int Row, TableBox Box, bool Omitted, double TableTop, RowBox? Last, bool BreakAfter, TablePart Part)
     {
         /// <summary>Whether another placing stands as this one does (the table's box compared with the flow).</summary>
         public bool Holds(TableRun other) =>
-            Row == other.Row && Omitted == other.Omitted && TableTop == other.TableTop && BreakAfter == other.BreakAfter && LayoutValues.Same(Last, other.Last);
+            Row == other.Row && Omitted == other.Omitted && TableTop == other.TableTop && BreakAfter == other.BreakAfter && LayoutValues.Same(Last, other.Last)
+            && Part.First == other.Part.First && Part.Rows == other.Part.Rows && Part.Top == other.Part.Top && LayoutValues.Same(Part.Row?.Edges, other.Part.Row?.Edges);
     }
 
     /// <summary>
@@ -5093,6 +5107,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         var omitted = resume?.Omitted ?? false;
         var last = resume?.Last;
         var tableTop = resume?.TableTop ?? y;
+        var tablePart = resume?.Part ?? new TablePart(true);
         // The table's alternative text, for the part of it on each page.
         var alternative = string.Join(": ", new[] { table.Table.Format.Caption, table.Table.Format.Description }.Where(t => !string.IsNullOrWhiteSpace(t)));
         void Describe()
@@ -5106,7 +5121,11 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         {
             var before = box;
             if (last != null)
+            {
+                Lend(tablePart.Lent(last, box.Rows[^1], y, cut: true), left);
                 Below(last, left, cut: true);
+                tablePart = new TablePart(false);
+            }
             overfull |= Levelled && last != null && Undivided(table.Table);
             Describe();
             // A table that moves whole leaves no frame behind (docx/external/poi/bib-chernigovka.netdo.ru_download_docs_17459: a
@@ -5147,7 +5166,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         (RowBox Head, RowBox Tail)? Split(RowBox row, double top, bool force = false)
         {
             (RowBox Head, RowBox Tail)? Cut(double end) => end - top > row.TopWidth + 1
-                ? row.Split(end - top - row.BottomBorderWidth, force, page: context.Profile.OpenDocument ? PageHeight : double.MaxValue, level: Levelled) : null;
+                ? row.Split(end - top - row.CutRoom, force, page: context.Profile.OpenDocument ? PageHeight : double.MaxValue, level: Levelled) : null;
             var end = Math.Min(Bottom, partEnd ?? double.MaxValue);
             var parts = Cut(end);
             if (!context.Profile.OpenDocument || parts is not { } whole || footnotes == null || whole.Head.Lines.All(l => l.Line.Notes is not { Count: > 0 }))
@@ -5172,7 +5191,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             foreach (var (line, margin) in whole.Head.Cells.SelectMany(c => c.Lines.Where(l => l.Line.Notes is { Count: > 0 }).Select(l => (Line: l, c.BottomMargin))).OrderBy(l => l.Line.Top))
             {
                 var letters = top + line.Top + line.Line.FitHeight;
-                var below = letters + margin + row.BottomBorderWidth;
+                var below = letters + margin + row.CutRoom;
                 if (below > end + 0.01)
                     break;
                 var own = line.Line.Notes!.Where(id => footnotes.ContainsKey(id) && !pageNotes.Contains(id) && !notes.Contains(id)).Distinct().ToList();
@@ -5187,6 +5206,9 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             }
             return Cut(end) ?? (force ? parts : null);
         }
+        // In an OpenDocument text a row that finds room itself, but not with the line below the table, is divided where it can be (measured with
+        // LibreOffice: rows of four lines with lines of 1 to 6 points below the table's last row; rows of one line stay).
+        bool Parts(RowBox row, double top) => row.CutRoom > row.BottomBorderWidth + 0.01 && top + row.Height + row.CutRoom > Bottom + 0.01 && Split(row, top) != null;
         bool Takes(RowBox row, double top) => Fits(row, top) || Split(row, top) != null;
         // The header rows of OpenDocument texts stand on every page of their table: a row that has no room below them there and cannot be
         // divided runs over the page's end (measured with LibreOffice).
@@ -5281,7 +5303,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             // stands as the run before stood (see Relayout).
             if (keeps && r > 0 && checkpoints != null && page!.Number != checkpointPage && floatingRests.Count == 0 && mergedDown.Count == 0)
             {
-                var here = new TableRun(r, box, omitted, tableTop, last, breakAfter);
+                var here = new TableRun(r, box, omitted, tableTop, last, breakAfter, tablePart);
                 if (stops != null && stops.TryGetValue((sectionIndex, index, r), out var stop) && stop.Id == table.Id && stop.Table is { } then
                     && then.Holds(here) && SameFlow(stop))
                 {
@@ -5304,7 +5326,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             var moves = r > 0 && last != null && !columnEmpty && !Follows(table.Table) && RowKept(table.Table, r) && !RowKept(table.Table, r - 1)
                         && ChainBreaks(blocks, index, null, width, y, fromRow: r);
             row = Around(row);
-            while (moves || !Fits(row, y))
+            while (moves || !Fits(row, y) || Parts(row, y))
             {
                 // A row stays where it fits itself and its last note shows a line at least, as a line of text does (see SplitNotes; measured
                 // with own probes: rows with notes of 300 and 420 words in modes 14 and 15).
@@ -5321,6 +5343,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 if (!moves && Split(row, y, force: columnEmpty || Tall(row)) is { } parts)
                 {
                     overfull |= Levelled && (row.CantSplit && !Tall(row) || y + parts.Head.Height > Bottom + 0.01);
+                    tablePart = tablePart.With(parts.Head, y);
                     PlaceRow(parts.Head, left, table.Id);
                     AddNotes(NotesOf(parts.Head));
                     notesYield |= context.Profile.OpenDocument && NotesYield;
@@ -5345,6 +5368,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 {
                     foreach (var header in headers)
                     {
+                        tablePart = tablePart.With(header, y, repeated: true);
                         PlaceRow(header, left, table.Id, repeated: true);
                         last = header;
                     }
@@ -5355,6 +5379,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     row = row.Lowered(grid.Next(y - page!.BodyTop + row.Cells.Min(c => c.ContentTop)));
                 if (row.Header || omitted || headers.Count == 0)
                     row = row.AtPageTop();
+                else
+                    row = row.UnderHeads();
                 moves = false;
                 row = Around(row);
             }
@@ -5378,6 +5404,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     row = row.With(cell, along.Part(reach - y - row.TopWidth));
             }
             var began = columnEmpty;
+            tablePart = tablePart.With(row, y);
             PlaceRow(row, left, table.Id);
             if (noteSplit)
                 bodyEnd = y;
@@ -5396,6 +5423,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             Begin(page, from);
         }
         mergedDown.Clear();
+        if (last != null)
+            Lend(tablePart.Lent(last, box.Rows[^1], y, cut: false), left);
         // A table that another table follows directly continues in it: Word joins them, one line between (measured
         // with docx/local/tbl-geom); a floating table after it or before it joins nothing (docx/external/libreoffice/
         // extras-layout/floattable-not-wrapped-by-table: the bottom line before a floating table drawn).
@@ -6088,7 +6117,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     var (offset, thickness, color) = strokes[i];
                     var stroke = bottomLine ? strokes.Count - 1 - i : i;
                     var (from, to) = (left + Inside(Left, stroke, strokes.Count, false), right - Inside(Right, stroke, strokes.Count, true));
-                    lines.Add(new FillRect(from, y + offset, to - from, thickness, color));
+                    lines.Add(new FillRect(from, y + offset, to - from, thickness, color) { Reach = double.MaxValue });
                 }
             }
             void Down(BorderLine line, double x, bool rightLine = false)
@@ -6099,7 +6128,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     var (offset, thickness, color) = strokes[i];
                     var stroke = rightLine ? strokes.Count - 1 - i : i;
                     var (from, to) = (boxTop + Inside(top ? Top : null, stroke, strokes.Count, false), boxBottom - Inside(bottom ? Bottom : null, stroke, strokes.Count, true));
-                    lines.Add(new FillRect(x + offset, from, thickness, to - from, color));
+                    lines.Add(new FillRect(x + offset, from, thickness, to - from, color) { Reach = double.MaxValue });
                 }
             }
             // How far inside the box's edge a line's stroke, counted from outside, begins where another line crosses it.
@@ -6236,6 +6265,16 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         foreach (var fill in borders)
             page!.Borders.Add(fill with { X = left + fill.X, Y = y + fill.Y });
         page!.Strokes.AddRange(strokes.Select(s => s.Offset(left, y)));
+    }
+
+    /// <summary>Draws the lines a part of a table has of the table's first and last row (see TablePart).</summary>
+    void Lend(IEnumerable<((List<FillRect> Borders, List<Stroke> Strokes) Lines, double Y)> lent, double left)
+    {
+        foreach (var ((borders, strokes), top) in lent)
+        {
+            page!.Borders.AddRange(borders.Select(f => f with { X = left + f.X, Y = top + f.Y }));
+            page.Strokes.AddRange(strokes.Select(s => s.Offset(left, top)));
+        }
     }
 
     /// <summary>
@@ -8014,7 +8053,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     if (y + row.Height + row.BottomBorderWidth > Bottom + 0.01 && Follows(table.Table) && (r > 0 || k == index))
                         return false;
                     if (y + row.Height + row.BottomBorderWidth > Bottom + 0.01)
-                        return kept && !Follows(table.Table) || Bottom - y <= row.TopWidth + 1 || row.Split(Bottom - y - row.BottomBorderWidth) == null ? !gives : false;
+                        return kept && !Follows(table.Table) || Bottom - y <= row.TopWidth + 1 || row.Split(Bottom - y - row.CutRoom) == null ? !gives : false;
                     y += row.Height;
                     if (!kept && (r == box.Rows.Count - 1 || !Follows(table.Table) && !Undivided(table.Table)))
                         return false;

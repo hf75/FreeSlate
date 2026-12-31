@@ -67,7 +67,7 @@ sealed partial class OdtWriter
             if (Kind is not (FlowKind.Body or FlowKind.Header or FlowKind.Cell))
                 format.Floating = null;
             var columns = Math.Max(model.Grid.Count, rows.Max(r => r.Cells.Max(c => c.Column + c.Format.GridSpan) + r.Format.GridAfter));
-            var (at, origin, span, horizontal, inMargin, vertical) = TableLayout.Meeting(format, rows, columns);
+            var (at, origin, span, horizontal, inMargin, vertical) = TableLayout.Meeting(format, rows, columns, writer.context.Profile.OpenDocument);
             // Where a table fits itself to its text the widths stored in it may be none; they come out as the layout finds them.
             var laid = writer.Tables.Widths(format.Layout == "fixed" ? model : writer.Measured.Table(tbl).Table, Width, Kind == FlowKind.Cell);
             var grid = laid.Length == columns && laid.Sum() > 1 ? [.. laid.Select(w => Math.Max(0.05, w))] : TableLayout.Columns(model, rows, columns, Width);

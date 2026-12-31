@@ -869,7 +869,7 @@ sealed partial class OdfWords
     OdfPlace Sized(XElement frame, OdfLook look, OdfPlace at, Place place)
     {
         var (across, down) = ((string?)frame.Attribute(Style("rel-width")), (string?)frame.Attribute(Style("rel-height")));
-        if (across == null && down == null || at.Turn != 0)
+        if (across == null && down == null)
             return at;
         var page = PageOf(sections.Count > 0 ? sections[^1].Master : null);
         double? Share(string? said, bool wide) => OdfUnits.IsPercent(said) && OdfUnits.Percent(said) is > 0 and var share
@@ -961,7 +961,7 @@ sealed partial class OdfWords
             frame = inner;
         }
         var look = Backed(shapes.Look(frame, place.Master), frame, place.Master);
-        var at = Sized(frame, look, OdfPlace.Of(frame), place);
+        var at = Sized(frame, look, PlaceOf(frame, place.Master), place);
         anchor = (string?)frame.Attribute(Text("anchor-type")) ?? (Unsaid(frame, place) ? "as-char" : null) ?? look[Text("anchor-type")] ?? anchor ?? (place.Framed > 0 && frame.Attribute(OdfNs.Svg + "x") == null ? "as-char" : "paragraph");
         // It stands on a page or at a paragraph that runs from the right or from the left, and so do its words where nothing is said of them (measured with LibreOffice).
         if (!byOffice && !document.Ours)
@@ -980,6 +980,9 @@ sealed partial class OdfWords
         {
             var said = shapes.Named(frame, place.Part, place.Master, usual, click, Leads);
             var result = new XElement(Wp + "docPr", said.Attributes(), said.Elements());
+            // What is not to be printed is seen on a screen, but not on pages.
+            if (!byOffice && (look[Style("print-content")] == "false" || (string?)shapes.FormOf(frame)?.Attribute(OdfNs.Form + "printable") == "false"))
+                result.SetAttributeValue(Docx.Wml.Own + "unprinted", 1);
             drawings++;
             return result;
         }
@@ -1080,13 +1083,15 @@ sealed partial class OdfWords
                 ? (new XElement(Mc + "AlternateContent", new XElement(Mc + "Choice", new XAttribute(XNamespace.Xmlns + "am3d", Pptx.Model3D.Am3d.NamespaceName), new XAttribute("Requires", "am3d"), first), new XElement(Mc + "Fallback", second)), up) : null;
         }
 
-        // A size that is said as a share of what stands around it is told the reader of shapes as a length.
+        // Where it stands otherwise than its own words say (a size as a share of what stands around it, a turn about its middle), the reader of shapes is told so.
         var told = frame;
         if (at != OdfPlace.Of(frame))
         {
             told = new XElement(frame);
             told.SetAttributeValue(OdfNs.Svg + "width", OdfUnits.PointText(at.Width));
             told.SetAttributeValue(OdfNs.Svg + "height", OdfUnits.PointText(at.Height));
+            if (owned && frame.Attribute(OdfNs.Draw + "transform") != null)
+                told.SetAttributeValue(OdfNs.Draw + "transform", at.Turning);
         }
         foreach (var shape in shapes.Shapes(told, place.Part, place.Master, null))
         {
@@ -1156,6 +1161,19 @@ sealed partial class OdfWords
             stretch.ReplaceNodes(new XElement(A + "fillRect", new XAttribute("l", Share(pads[0], width)), new XAttribute("t", Share(pads[1], height)), new XAttribute("r", Share(pads[2], width)), new XAttribute("b", Share(pads[3], height))));
         }
         return (half, at with { X = at.X + half, Y = at.Y + half, Width = width, Height = height });
+    }
+
+    /// <summary>
+    /// Where a frame stands. Of what moves and turns one of the text's own LibreOffice takes the turn alone, about the middle of the box that
+    /// svg:x, svg:y and its size say, also where the size is a share (measured with pictures at a paragraph, in eight turns and four sizes).
+    /// </summary>
+    OdfPlace PlaceOf(XElement frame, bool master)
+    {
+        var at = OdfPlace.Of(frame);
+        if (byOffice || document.Ours || frame.Attribute(OdfNs.Draw + "transform") == null || !shapes.OwnFrame(frame, master))
+            return at;
+        double Length(string name) => OdfUnits.Points((string?)frame.Attribute(OdfNs.Svg + name)) ?? 0;
+        return new OdfPlace(Length("x"), Length("y"), Length("width"), Length("height"), at.Turn);
     }
 
     /// <summary>A formula in the line, its letters as large as the frame shows them.</summary>

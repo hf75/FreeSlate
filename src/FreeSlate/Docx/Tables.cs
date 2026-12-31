@@ -235,6 +235,34 @@ public sealed record BorderLine(string Style, double Width, RgbColor Color, doub
             return Second(a.Color) < Second(b.Color) ? a : b;
         return a.Color.G <= b.Color.G ? a : b;
     }
+
+    /// <summary>
+    /// The border shown where two cells of an OpenDocument text's table meet: the wider one, of two as wide the one of two strokes, of two such
+    /// the one with the smaller gap, else the one of the lower or right cell (measured with LibreOffice: solid, dotted, dashed, double and carved
+    /// lines of 1 to 3.5 points beside and above each other, in both orders).
+    /// </summary>
+    public static BorderLine? Joint(BorderLine? a, BorderLine? b)
+    {
+        if (a is not { Visible: true } || b is not { Visible: true })
+            return b is { Visible: true } ? b : a is { Visible: true } ? a : null;
+        var (first, second) = (a.Parts, b.Parts);
+        if (Math.Abs(first.Width - second.Width) > 0.01)
+            return first.Width > second.Width ? a : b;
+        return second.Gap is { } gap && !(first.Gap < gap - 0.01) || first.Gap == null ? b : a;
+    }
+
+    /// <summary>The whole width a line of an OpenDocument text says, its strokes and what lies between them each in whole twips, and that gap; null for one of a single stroke.</summary>
+    (double Width, double? Gap) Parts
+    {
+        get
+        {
+            // Lengths are read in hundredths of a millimeter first.
+            static double Twips(double points) => Math.Round(Math.Round(points * 2540 / 72) * 1440 / 2540);
+            if (Style is "threeDEmboss" or "threeDEngrave")
+                return (Twips(Width), Twips(Width) / 2);
+            return Strokes is var (inner, gap, outer) ? (Twips(inner) + Twips(gap) + Twips(outer), Twips(gap)) : (Twips(Total), Style == "double" ? Twips(Width) : null);
+        }
+    }
 }
 
 /// <summary>The borders of a table, a row exception or a cell: four sides, the inside lines and the diagonals.</summary>

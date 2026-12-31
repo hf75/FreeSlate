@@ -30,6 +30,11 @@ public sealed partial class OdfPaintSteps : PaintSteps
         Sheets();
         Conditions();
         Letters();
+        TablesOverPages();
+        BeyondCells();
+        SpacesAtLineEnds();
+        GroundsOfLetters();
+        SharesOfTurned();
     }
 
     const string Open = "urn:oasis:names:tc:opendocument:xmlns:", Newest = "LibreOffice/26.8.4.2$Windows_X86_64 LibreOffice_project/a", Link = "xlink:type=\"simple\" xlink:show=\"embed\" xlink:actuate=\"onLoad\"";

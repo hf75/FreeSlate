@@ -40,6 +40,9 @@ public sealed class Piece
     /// </summary>
     public double[]? AutoSpaces { get; init; }
 
+    /// <summary>How far the lines under, through and above the piece go on behind it (see <see cref="Line.ShowsSpaces"/>).</summary>
+    internal double Trail { get; set; }
+
     /// <summary>Extra width justification gives each of the first <see cref="JustifiedSpaces"/> spaces of the piece.</summary>
     public double SpaceExtra { get; set; }
     public int JustifiedSpaces { get; set; }
@@ -145,6 +148,7 @@ public sealed class Line
         public (bool Center, double Left, double Right, double Width)? Alignment;
         public (string Justification, double Left, double Right, double Width)? Mirrored;
         public (string Justification, double Start, double End, double Width)? Room;
+        public (double Share, bool Exact)? Closer;
         public List<string>? Notes;
         public List<AnchorInline>? Anchors;
         public Dictionary<AnchorInline, double>? AnchorX;
@@ -169,6 +173,12 @@ public sealed class Line
 
     /// <summary>Whether that hyphen is automatic hyphenation's (w:autoHyphenation), not a soft hyphen.</summary>
     public bool AutoHyphenated { get; set; }
+
+    /// <summary>In an OpenDocument text what a spacing below the letters' own height leaves of it, and whether the line has an exact height; null where it keeps all.</summary>
+    internal (double Share, bool Exact)? Closer { get => rare?.Closer; set { if (rare != null || value != null) Rarely.Closer = value; } }
+
+    /// <summary>Whether the spaces that end the line count like letters, those of them without a width left out (see ParagraphLayout.CutSpaces).</summary>
+    internal bool ShowsSpaces { get; set; }
 
     /// <summary>The width of punctuation that hangs past the line's end (paragraph.eastAsian), which alignment leaves out.</summary>
     public double Hanging { get => rare?.Hanging ?? 0; set { if (rare != null || !IsZero(value)) Rarely.Hanging = value; } }
@@ -2154,8 +2164,17 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         var characters = format.Justification is "distribute" or "thaiDistribute"
             ? hasEastAsian || styles.EastAsianDefaults ? Spread.All : Spread.None
             : styles.EastAsianDefaults ? Spread.EastAsian : Spread.None;
+        var trails = new List<(Piece Piece, double Limit)>();
         foreach (var line in lines)
         {
+            if (context.Profile.OpenDocument && !settings.Drawn && !settings.Unaligned)
+            {
+                var within = line.Limit ?? (settings.AlignIn is { } inside && Math.Abs(width - inside.Laid) < 1e-6 ? inside.Area : width) - right;
+                var justified = format.Justification is "both" or "distribute";
+                var spread = justified && (!line.Last || format.Justification == "distribute") && (expandBreaks || line.EndBreak != "line");
+                if (CutSpaces(line, within, justified && line.Last, spread) is { } trailed)
+                    trails.Add((trailed, within));
+            }
             // Lines broken around floating objects align in their room; a line in several segments aligns each of them
             // in its own, justified ones all but the paragraph's last (measured with docx/local/jf-*: justified lines
             // beside a frame and beside rectangles wrapped square or tight end each segment at its room's end, centred
@@ -2186,7 +2205,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                     segmentEnd -= Behind(part);
                     Align(part, format, segmentEnd, segmentStart, expandBreaks, Doubled, characters, segmentEnd, context.Profile.IdeographicTrails,
                         context.Profile.DistributedSpaceShare, phased: context.Profile.PhasedDistribution,
-                        lowKashidaStretches: context.Profile.LowKashidaStretchesShaped);
+                        lowKashidaStretches: context.Profile.LowKashidaStretchesShaped, wordsApart: context.Profile.OpenDocument);
                 }
                 continue;
             }
@@ -2205,7 +2224,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             Align(line, format, (line.Limit ?? alignEnd) - behind, line.Start ?? left + (line.First ? firstLine - labelShift : 0), expandBreaks, Doubled, characters, alignEnd - behind,
                 context.Profile.IdeographicTrails, context.Profile.DistributedSpaceShare, snapCell, context.Profile.PhasedDistribution,
                 context.Profile.LowKashidaStretchesShaped, settings.Drawn ? format.Justification != "center" || line.EndBreak == "line" : context.Profile.CountsTrailingSpaces, looseEnd: !context.Profile.OpenDocument,
-                countTabs: context.Profile.OpenDocument, spreadTrailing: settings.Drawn && context.Profile.OpenDocument);
+                countTabs: context.Profile.OpenDocument, spreadTrailing: settings.Drawn && context.Profile.OpenDocument, wordsApart: context.Profile.OpenDocument);
             // Horizontal rules take their share of the column's width, aligned in the paragraph's text area.
             foreach (var piece in line.Pieces.Where(p => p.Drawing?.Drawing.Attribute(Vml.Rule) != null))
             {
@@ -2220,6 +2239,12 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                     _ => left,
                 };
             }
+        }
+        // The space under which a line's lines go on finds room where the line stands now, or shows nothing.
+        foreach (var (piece, within) in trails)
+        {
+            if (levels != null || format.Bidi == true || piece.X + piece.Width + piece.Trail > within + 0.01)
+                piece.Trail = 0;
         }
         // Right-to-left paragraphs and runs: the lines, laid out from the start edge, read in visual order.
         if (levels != null || format.Bidi == true)
@@ -3351,6 +3376,76 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
     static double Slant(RunStyle style) => style.Italic ? Math.Floor((style.Metrics.Above + style.Metrics.Below) * 20 / 12 + 1e-6) / 20 : 0;
 
     /// <summary>
+    /// Leaves out the spaces that end a line of an OpenDocument text where they are not shown (measured with LibreOffice: one to 300 spaces, alone, behind
+    /// words and in runs of several looks, in lines of each alignment). At the end of a paragraph and before a break they stay as they are where they
+    /// all find room. Else, and wherever a line goes on in the next one, the run that ends it, or the first that finds no room, keeps one of two or
+    /// more where it is nothing but spaces, and its line goes on under one more if that finds room too. Where the file says that they hang as Word's do
+    /// (MsWordCompTrailingBlanks), no more shows of them, and at the end of a paragraph or before a break only one in a line of nothing else; so it is
+    /// before the break of a line that is spread, too.
+    /// </summary>
+    /// <param name="stays">Whether they stay though the file says that they hang: at the end of a justified paragraph.</param>
+    /// <param name="spread">Whether the line is spread though it ends.</param>
+    /// <returns>The piece whose lines go on under such a space, if one's do.</returns>
+    Piece? CutSpaces(Line line, double limit, bool stays, bool spread)
+    {
+        line.ShowsSpaces = true;
+        var pieces = line.Pieces;
+        static bool Letters(Piece piece) => !piece.IsTab && piece.Drawing == null && piece.Text.Length > 0;
+        static int Ending(Piece piece) => piece.Text.Length - piece.Text.TrimEnd(' ').Length;
+        var first = pieces.Count;
+        while (first > 0 && Letters(pieces[first - 1]) && Ending(pieces[first - 1]) > 0)
+        {
+            if (Ending(pieces[--first]) < pieces[first].Text.Length)
+                break;
+        }
+        if (first == pieces.Count)
+            return null;
+        bool Fits(double end) => end <= limit + 0.01;
+        var hang = !context.Profile.CountsTrailingSpaces;
+        var ends = line.Last || line.EndBreak != null;
+        if (ends && !spread && (!hang || stays) && Fits(pieces[^1].X + pieces[^1].Width))
+            return null;
+        // Where the first of the runs from a piece on begins, and whether letters stand before its spaces.
+        var from = first;
+        var worded = Ending(pieces[first]) < pieces[first].Text.Length || first > 0 && Letters(pieces[first - 1]);
+        var whole = ends && (spread || hang && !stays);
+        if (!whole)
+        {
+            int Next(int at)
+            {
+                var next = at + 1;
+                while (next < pieces.Count && pieces[next].Style == pieces[at].Style)
+                    next++;
+                return next;
+            }
+            for (var next = Next(first); next < pieces.Count && Fits(pieces[next - 1].X + pieces[next - 1].Width); next = Next(from))
+                from = next;
+            worded = from == first && worded && (Ending(pieces[first]) < pieces[first].Text.Length || pieces[first - 1].Style == pieces[first].Style);
+        }
+        var count = pieces.Skip(from).TakeWhile(p => whole || p.Style == pieces[from].Style).Sum(Ending);
+        var start = pieces[from].X + pieces[from].Width;
+        for (var k = pieces[from].Text.Length - Ending(pieces[from]); k < pieces[from].Text.Length; k++)
+            start -= pieces[from].Advances[k];
+        var one = pieces[from].Advances[pieces[from].Text.Length - Ending(pieces[from])];
+        var kept = !worded && (whole || count > 1) && (whole || Fits(start + one)) ? 1 : 0;
+        var last = worded && Ending(pieces[from]) == pieces[from].Text.Length ? pieces[from - 1] : pieces[from];
+        if (!hang && !whole && (worded || kept > 0))
+            last.Trail = one;
+        // The one of a line of nothing else is spread with its line.
+        else if (spread && kept > 0)
+            last.Trail = Math.Max(0, limit - start - one);
+        var x = pieces[from].X;
+        for (var p = from; p < pieces.Count; p++)
+        {
+            for (var k = pieces[p].Text.Length - Ending(pieces[p]) + (p == from ? kept : 0); k < pieces[p].Text.Length; k++)
+                pieces[p].Advances[k] = 0;
+            pieces[p].X = x;
+            x += pieces[p].Width;
+        }
+        return last.Trail > 0 ? last : null;
+    }
+
+    /// <summary>
     /// The same behind a line, whose spaces at its end do not count where it goes on; those at the end of the paragraph and before a break are
     /// letters like others. Drawn shapes keep none.
     /// </summary>
@@ -4044,6 +4139,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                         line.Height = natural;
                     else
                     {
+                        line.Closer = (share, false);
                         line.Height = begins ? Math.Floor(natural * share * 20 + 0.001) / 20 : natural - Math.Floor(spreading * (1 - share) * 20 + 0.001) / 20;
                         line.Baseline = open.FirstLinesStayWhole ? line.Height - line.Below : Math.Floor(line.Height * 16 + 1e-6) / 20;
                     }
@@ -4052,6 +4148,8 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                     break;
                 }
                 case "exact":
+                    if (open != null && !drawn)
+                        line.Closer = (1, true);
                     line.Height = value / 20;
                     line.Baseline = drawn ? line.Height - line.Below : fromTop ? Math.Min(line.Above, line.Height) : 0.8 * line.Height;
                     continue;
@@ -4699,10 +4797,11 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
     /// <param name="looseEnd">Whether what letters are set apart counts behind the last one of a line too.</param>
     /// <param name="countTabs">Whether tabs at the end of a centered or right aligned line belong to what is aligned.</param>
     /// <param name="spreadTrailing">Whether the spaces before a line break take their share of what a justified line is spread by.</param>
+    /// <param name="wordsApart">Whether distributed lines spread between their words whatever their letters are.</param>
     static void Align(Line line, ParagraphFormat format, double limit, double startX, bool expandBreaks, Func<Piece, int, double>? doubled = null,
         Spread spread = Spread.None, double? edge = null, bool ideographicTrails = false, double spaceShare = 0.45, double? snapCell = null, bool phased = false,
         bool lowKashidaStretches = true, bool countSpaces = false, bool looseEnd = true, bool countTabs = false,
-        bool spreadTrailing = false)
+        bool spreadTrailing = false, bool wordsApart = false)
     {
         var content = line.Pieces.Where(p => !p.IsTab).ToList();
         if (content.Count == 0)
@@ -4723,7 +4822,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             if (piece.IsTab || piece.Drawing != null)
                 break;
             var (count, plain) = (0, 0);
-            for (var k = piece.Text.Length - 1; k >= 0 && (piece.Text[k] == ' ' || ideographicTrails && piece.Text[k] == (char)0x3000); k--, count++)
+            for (var k = piece.Text.Length - 1; k >= 0 && (piece.Text[k] == ' ' && !(line.ShowsSpaces && piece.Advances[k] != 0) || ideographicTrails && piece.Text[k] == (char)0x3000); k--, count++)
             {
                 trailing += piece.Advances[k];
                 plain += piece.Text[k] == ' ' ? 1 : 0;
@@ -4825,8 +4924,9 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         // ligatures, which keeps it together as justified text where it has spaces (measured with docx/local/dst-*,
         // dst2-*, dst3-two, dst4-*: every line of the paragraph, full or not, each space 0.44 of its width more than a
         // letter in mode 15, dst6-*: 0.6 in modes 11 to 14; dst5-kern, dst5-lig and docx/generated/paragraph-alignment:
-        // spaces only; docx/external/libreoffice/extras-ooxmlexport/para-adjust-distribute).
-        var everyCharacter = jc is "distribute" or "thaiDistribute" && (lineSpaces <= 0 || !movable.Any(p => p.Text.Length > 0 && Shaped(p.Style)));
+        // spaces only; docx/external/libreoffice/extras-ooxmlexport/para-adjust-distribute). Those of OpenDocument texts
+        // spread between their words whatever their letters are (measured with LibreOffice).
+        var everyCharacter = jc is "distribute" or "thaiDistribute" && (lineSpaces <= 0 || !wordsApart && !movable.Any(p => p.Text.Length > 0 && Shaped(p.Style)));
         // A line of nothing but inline objects spreads between them where lines spread around East Asian text (measured
         // with docx/local/ojx-ea, ojx-lat: five rectangles 13.2 pt apart with SimSun as the document's East Asian font,
         // none without; beside Latin text objects take nothing; tika/testWPSAttachment: OLE icons 85.69 pt apart).

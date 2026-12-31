@@ -347,6 +347,9 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
     /// </summary>
     List<SceneItem> Drawing(PlacedDrawing drawing, PageBox page, BoxScope? outer = null)
     {
+        // What an OpenDocument text says is not to be printed keeps its room on the page and is not seen there.
+        if (drawing.Drawing.Element(Drawings.Wp + "docPr")?.Attribute(Wml.Own + "unprinted") != null)
+            return [];
         var scope = outer ?? new BoxScope(Settings, null);
         // The text boxes of headers and footers keep off the body's grid, as their stories do (measured with docx/local/
         // gbx-*: a footer box's line at its top inset and ascent, at its left inset, under pitches of 18 pt of type
@@ -952,6 +955,20 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
     {
         foreach (var line in lines)
         {
+            // What its row cuts off does not show; an editor still finds the places of its characters.
+            if (line.Shown is { } shownOf)
+            {
+                var (drawn, chosen, shapes) = (new List<SceneItem>(), new List<SceneItem>(), new List<PlacedDrawing>());
+                Lines([line with { Shown = null }], drawn, chosen, shapes, onPage);
+                scene.AddRange(drawn.Where(i => i is PlacesItem));
+                if (shownOf <= 0)
+                    continue;
+                var area = (X: line.Left - paperSize.Width, Y: line.Top - paperSize.Height, Width: 3 * paperSize.Width, Height: paperSize.Height + shownOf);
+                scene.Add(new ClipItem(area.X, area.Y, area.Width, area.Height, [.. drawn.Where(i => i is not PlacesItem)]));
+                selection.AddRange(chosen);
+                front.AddRange(shapes.Select(s => s.Clip == null ? s with { Clip = area } : s));
+                continue;
+            }
             var grows = onPage && line.Angle == 0;
             // A turned frame's lines stand on Word's device as a turned text box's (measured with LibreOffice's
             // extras-ooxmlexport/tdf154703_framePrTextDirection: a tbRl frame's line from the right edge's dot before it,
@@ -1014,10 +1031,14 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 // a paragraph of highlighted or shaded spaces shows none, "Word" and four spaces only the word, a
                 // tab after it all of it; docx/external/powertools/RA001-Tracked-Revisions-01), with what raised and
                 // lowered text adds to it (docx/external/libreoffice/extras-ooxmlexport/tdf140572_docDefault_superscript:
-                // text raised 9 pt shaded from 9 pt above the ascent).
-                if ((piece.Style.Highlight ?? piece.Style.Shading) is { } back && Math.Min(x + piece.Width, contentEnd) - x is var shown && shown > 0)
-                    items.Add(new RectItem(x, baseline - placed.Line.Above - placed.Line.RaisedAbove, shown,
-                        placed.Line.Above + placed.Line.Below + placed.Line.RaisedAbove + placed.Line.LoweredBelow, back));
+                // text raised 9 pt shaded from 9 pt above the ascent). In OpenDocument texts they are as high as their own letters
+                // (Ground) and lie behind those spaces too that show (ParagraphLayout.CutSpaces).
+                if ((piece.Style.Highlight ?? piece.Style.Shading) is { } back && Math.Min(x + piece.Width, placed.Line.ShowsSpaces ? double.MaxValue : contentEnd) - x is var shown && shown > 0)
+                {
+                    var (above, below) = context.Profile.OpenDocument ? Ground(piece, placed.Line)
+                        : (placed.Line.Above + placed.Line.RaisedAbove, placed.Line.Below + placed.Line.LoweredBelow);
+                    items.Add(new RectItem(x, baseline - above, shown, above + below, back));
+                }
                 if (piece.Over != null)
                     RubyOver(piece, placed.Line, x, baseline - piece.Shift, items);
                 if (piece.IsTab)
@@ -1222,7 +1243,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             // w:ulTrailSpace underlines the spaces that end the line too (docx/external/libreoffice/extras-cjk/
             // UnderlineTrailingSpace: 70 and 80 underlined spaces drawn in mode 15).
             if (context.Profile.OpenDocument)
-                OpenLines(placed.Line, placed.Left, baseline, placed.Line.Pieces.Any(p => p.SpaceExtra != 0) ? contentEnd : double.MaxValue, device, items);
+                OpenLines(placed.Line, placed.Left, baseline, !placed.Line.ShowsSpaces && placed.Line.Pieces.Any(p => p.SpaceExtra != 0) ? contentEnd : double.MaxValue, device, items);
             else
             {
                 Underlines(placed.Line, placed.Left, baseline, context.Profile.UnderlinesTrailingSpaces ? double.MaxValue : contentEnd, device, items);

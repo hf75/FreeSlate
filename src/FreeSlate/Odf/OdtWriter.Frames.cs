@@ -292,6 +292,13 @@ sealed partial class OdtWriter
                 frame.SetAttributeValue(Svg("y"), raised.At == null && raised.Points != 0 ? Points(-raised.Points - (OdfUnits.Points((string?)frame.Attribute(Svg("height"))) ?? height)) : null);
                 return made;
             }
+            // Of what moves and turns one of the text's own LibreOffice takes the turn alone (see OdfWords.PlaceOf).
+            if (owned && shape.Name.LocalName == "pic" && OdfPlace.Of(frame) is { Turn: not 0 } at)
+            {
+                frame.SetAttributeValue(Svg("x"), Points(at.X));
+                frame.SetAttributeValue(Svg("y"), Points(at.Y));
+                frame.SetAttributeValue(Draw("transform"), at.Turning);
+            }
             frame.SetAttributeValue(Text("anchor-type"), "char");
             frame.SetAttributeValue(Draw("z-index"), pile.GetValueOrDefault((Part == writer.context.MainPart, writer.context.StackingOrder(drawing))));
             if (box.Polygon is { } outline)
@@ -436,6 +443,7 @@ sealed partial class OdtWriter
                 new(Style("number-wrapped-paragraphs"), "no-limit"), new(Style("wrap-contour"), tight ? "true" : "false"), .. tight ? new XAttribute[] { new(Style("wrap-contour-mode"), box.Wrap!.Name.LocalName == "wrapThrough" ? "full" : "outside") } : [],
                 new(Style("run-through"), (string?)drawing.Attribute("behindDoc") is "1" or "true" ? "background" : "foreground"), new(Style("flow-with-text"), celled ? "true" : "false"),
                 new(Loext("allow-overlap"), (string?)drawing.Attribute("allowOverlap") is "0" or "false" ? "false" : "true"),
+                new(Style("print-content"), drawing.Element(Docx.Drawings.Wp + "docPr")?.Attribute(Docx.Wml.Own + "unprinted") != null ? "false" : "true"),
             ];
         }
 

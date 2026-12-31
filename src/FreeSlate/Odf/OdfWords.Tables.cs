@@ -408,7 +408,7 @@ sealed partial class OdfWords
                         var over = above.GetValueOrDefault(c);
                         line = Math.Max(line, Math.Max(over.Width, lines?.Top ?? 0));
                         if (first || own != null)
-                            counted = Math.Max(counted, FreeSlate.Docx.BorderLine.Resolve(over.Line, own)?.Total ?? 0);
+                            counted = Math.Max(counted, (words.byOffice || words.document.Ours ? FreeSlate.Docx.BorderLine.Resolve(over.Line, own) : FreeSlate.Docx.BorderLine.Joint(over.Line, own))?.Total ?? 0);
                     }
                     column += span;
                 }

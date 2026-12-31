@@ -9,6 +9,38 @@ namespace FreeSlate.Docx;
 public sealed partial class PageRenderer
 {
     /// <summary>
+    /// How far the ground behind a run reaches above and below its line's base: as far as letters of its font and size in a line of their own, raised ones as far
+    /// as those they stand among too, with the room of a box round them; by the line's share less in closer lines, and not beyond one of an exact height, which a
+    /// run alone in its line fills (measured with LibreOffice: letters of 10, 20 and 30 points and raised ones side by side and alone in lines of eight kinds of spacing).
+    /// </summary>
+    static (double Above, double Below) Ground(Piece piece, Line line)
+    {
+        var style = piece.Style;
+        var (above, below) = style.Metrics;
+        if (style.ScriptBase is { } size)
+        {
+            var (high, deep) = WordFonts.LineMetrics(style.Font.Data, size, style.LineHeights);
+            (above, below) = (Math.Max(high, above + style.Raise), Math.Max(deep, below - style.Raise));
+        }
+        if (style.Border is { } around)
+        {
+            var rooms = PageBorders.Rooms(around);
+            (above, below) = (above + rooms.Top, below + rooms.Bottom);
+        }
+        // Spaces that are left out at a line's end stand by themselves behind its last run.
+        var alone = line.Pieces.Count == 1 && (piece.Text.Length == 0 || piece.Text[^1] != ' ' || string.IsNullOrWhiteSpace(piece.Text) && piece.Advances[^1] > 0);
+        (above, below) = line.Closer switch
+        {
+            null => (above, below),
+            (_, true) when alone => (line.Baseline, line.Height - line.Baseline),
+            (_, true) => (Math.Min(above + piece.Shift, line.Baseline) - piece.Shift, Math.Min(below - piece.Shift, line.Height - line.Baseline) + piece.Shift),
+            // One alone in its line gives way with it once more.
+            (var share, _) => (above * share * (alone ? share : 1), below * share * (alone ? share : 1)),
+        };
+        return (above + piece.Shift, below - piece.Shift);
+    }
+
+    /// <summary>
     /// All of a line's: neighbors with the same line under them share one, as high as their sizes are on the average of their widths, by the font of the first;
     /// raised letters beside others are underlined with them, lowered ones by themselves. The lines through and above letters are those of each piece. Tabs and the
     /// spaces that end a line have them too, but for the spaces that end a justified one.
@@ -32,7 +64,7 @@ public sealed partial class PageRenderer
             return Enumerable.Range(first, last - first + 1).Max(i => pieces[i].Style.Size);
         }
         static double Lift(Piece piece) => piece.Style.Raise + piece.Shift;
-        (double From, double To) Reach(Piece piece) => (left + piece.X, Math.Min(left + piece.X + piece.Width, contentEnd));
+        (double From, double To) Reach(Piece piece) => (left + piece.X, Math.Min(left + piece.X + piece.Width + piece.Trail, contentEnd));
 
         for (var i = 0; i < pieces.Count && !above; i++)
         {
