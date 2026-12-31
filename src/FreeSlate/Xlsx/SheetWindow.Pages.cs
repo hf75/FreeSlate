@@ -63,7 +63,7 @@ public sealed partial class SheetWindow
             {
                 var lines = PageLayout.Lines(print, strip.Lines, ofRows).ToArray();
                 var at = new int[lines.Length + 1];
-                at[0] = strip.Start + PageLayout.Inside(print, unit, white, strip.Lines, ofRows, Sizes(ofRows));
+                at[0] = strip.Start + PageLayout.Inside(device, unit, white, strip.Lines, ofRows);
                 for (var i = 0; i < lines.Length; i++)
                     at[i + 1] = at[i] + Sizes(ofRows)(lines[i]);
                 if (at[^1] > start && at[0] < end)
@@ -81,7 +81,7 @@ public sealed partial class SheetWindow
                 if (line <= span.First)
                     return place;
                 if (line <= span.Last)
-                    return place + PageLayout.Before(white) + PageLayout.Inside(print, unit, white, span, ofRows, Sizes(ofRows)) + PageLayout.Lines(print, span, ofRows).TakeWhile(l => l < line).Sum(l => (long)Sizes(ofRows)(l));
+                    return place + PageLayout.Before(white) + PageLayout.Inside(device, unit, white, span, ofRows) + PageLayout.Lines(print, span, ofRows).TakeWhile(l => l < line).Sum(l => (long)Sizes(ofRows)(l));
                 place += PageLayout.Size(print, unit, white, span, ofRows, Sizes(ofRows)) + PageLayout.Between(white);
             }
             return place;

@@ -457,8 +457,9 @@ sealed partial class WindowPainter
                     Rect(from, cellsTop - 2, to - from, 2, colors.Selection);
             }
         }
-        // The corner's triangle, four pixels from the lines beside it and from the window's edge.
-        var (x, y, high) = at.Pages == null ? (cellsLeft - 4, cellsTop - 4, at.HeadingHeight - 8.15) : (Math.Floor(cellsLeft / 2.0) + 1, top - 9, at.View.Ruler ? Math.Min(at.HeadingHeight - 8.15, 14.85) : 0);
+        // The corner's triangle, four pixels from the lines beside it and from the window's edge; in the page layout, with a ruler or without one, where it stands beside
+        // headings that keep eleven pixels from the window's edges (n-layout at four zooms).
+        var (x, y, high) = at.Pages == null ? (cellsLeft - 4, cellsTop - 4, at.HeadingHeight - 8.15) : (at.HeadingWidth + PageLayout.Aside - 4, at.HeadingHeight + PageLayout.Aside - 4, at.HeadingHeight - 8.15);
         if (high > 0)
         {
             var color = selection.Any(r => r.IsWholeColumns && r.IsWholeRows) ? Rgb(colors.Selection) : Between(Rgb(colors.Heading), Rgb(colors.HeadingLine), 0.63);

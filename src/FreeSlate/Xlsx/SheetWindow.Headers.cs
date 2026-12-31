@@ -76,7 +76,7 @@ public sealed partial class SheetWindow
                     var text = footer ? headers.Footer : headers.Header;
                     var mirrored = HeaderFooter.Mirrored(print, text.ToString());
                     // The window's rows are a little higher than the printer's: those of a full page reach over its margin.
-                    var cells = down.Start + PageLayout.Inside(print, pages.Unit, true, down.Lines, true, at.Device.RowHeight) + PageLayout.Lines(print, down.Lines, true).Sum(at.Device.RowHeight);
+                    var cells = down.Start + PageLayout.Inside(at.Device, pages.Unit, true, down.Lines, true) + PageLayout.Lines(print, down.Lines, true).Sum(at.Device.RowHeight);
                     var (begin, end) = footer
                         ? (Math.Max(down.Start + (print.PageHeight - print.Bottom) * pages.Unit, cells), down.Start + (print.PageHeight - Paper.InchPixels(print.Settings.Footer)) * pages.Unit)
                         : (down.Start + Paper.InchPixels(print.Settings.Header) * pages.Unit, down.Start + print.Top * pages.Unit);

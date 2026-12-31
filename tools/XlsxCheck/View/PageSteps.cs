@@ -84,6 +84,19 @@ sealed class PageSteps : SmallSteps
             var first = window.Bounds(new RangeRef(0, 2, 0, 2))!.Value;
             Is($"the header above the cells{side}", WindowPart.PageHeader, window.HitTest(first.X + 5, first.Y - 40).Part);
         }
+        // Headings that print take the room on the page that those of the window take at its zoom (n-layout).
+        sheet.View = sheet.View with { RightToLeft = false };
+        foreach (var (zoom, wide, high) in new[] { (75, 23, 15), (100, 26, 20), (130, 37, 25), (200, 54, 38) })
+        {
+            sheet.View = sheet.View with { Zoom = zoom };
+            WindowRect At(bool headings)
+            {
+                sheet.PageSetup = sheet.PageSetup with { Headings = headings };
+                return new SheetWindow(sheet, 1000, 1400).Bounds(new RangeRef(0, 0, 0, 0))!.Value;
+            }
+            var (without, with) = (At(false), At(true));
+            Is($"the room of headings that print at {zoom} percent", (wide, high), (with.X - without.X, with.Y - without.Y));
+        }
     }
 
     void Notes()

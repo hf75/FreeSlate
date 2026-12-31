@@ -53,19 +53,24 @@ sealed class PageLayout
     public static int Size(SheetPrint print, double unit, bool white, Span lines, bool rows, Func<int, int> size) =>
         white ? (int)Math.Round((rows ? print.PageHeight : print.PageWidth) * unit) : Lines(print, lines, rows).Sum(size) + BareAround;
 
-    /// <summary>How far into a page its cells begin: behind the margin and, where headings print, their room; centered where the sheet prints so.</summary>
-    public static int Inside(SheetPrint print, double unit, bool white, Span lines, bool rows, Func<int, int> size)
+    /// <summary>
+    /// How far into a page its cells begin: behind the margin and, where headings print, as much room as those of the window take at the zoom; centered where the sheet prints so, in
+    /// what the margins leave of the paper, each of them in whole pixels (n-layout at four zooms).
+    /// </summary>
+    public static int Inside(ScreenDevice device, double unit, bool white, Span lines, bool rows)
     {
         if (!white)
             return BareBefore;
-        var (before, after, whole, headings, centered) = rows
-            ? (print.Top, print.Bottom, print.PageHeight, print.HeadingHeight, print.Settings.CenterVertically)
-            : (print.FromRight ? print.Right : print.Left, print.FromRight ? print.Left : print.Right, print.PageWidth, print.HeadingWidth, print.Settings.CenterHorizontally);
-        var inside = (int)Math.Round((before + headings) * unit);
+        var print = device.Paper!;
+        var (before, after, whole, centered) = rows
+            ? (print.Top, print.Bottom, print.PageHeight, print.Settings.CenterVertically)
+            : (print.FromRight ? print.Right : print.Left, print.FromRight ? print.Left : print.Right, print.PageWidth, print.Settings.CenterHorizontally);
+        int Pixels(double paper) => (int)Math.Round(paper * unit);
+        var inside = Pixels(before) + (!print.Settings.Headings ? 0 : rows ? device.HeadingHeight : device.HeadingWidth(Math.Max(0, print.LastUsed.Row)));
         if (!centered)
             return inside;
-        var taken = Lines(print, lines, rows).Sum(size);
-        return inside + Math.Max(0, (int)Math.Floor(((whole - before - after - headings) * unit - taken) / 2));
+        var taken = Lines(print, lines, rows).Sum(rows ? device.RowHeight : device.ColumnWidth);
+        return inside + Math.Max(0, (Pixels(whole) - inside - Pixels(after) - taken) / 2);
     }
 
     /// <summary>The rows or columns on a page, the titles it repeats before the others.</summary>
