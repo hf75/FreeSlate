@@ -216,7 +216,27 @@ public sealed partial class PresentationDocument
         {
             var named = Root(part).DescendantsAndSelf().Attributes().Where(a => a.Name.Namespace == Ns.R).Select(a => a.Value).ToHashSet();
             foreach (var id in ids.Distinct().Where(id => !named.Contains(id)).ToList())
+            {
+                // The shapes of a SmartArt diagram are named by its data, not by its frame.
+                if (Relationship(part, id) is { External: false } link && link.Is("diagramData") && Shapes(link.Target) is { } shapes && !named.Contains(shapes.Value))
+                    Unrelate(part, shapes.Value);
                 Unrelate(part, id);
+            }
+        }
+
+        /// <summary>The attribute by which the data of a SmartArt diagram names its shapes among the relationships of its slide; null where it names none.</summary>
+        public XAttribute? Shapes(string data)
+        {
+            if (!Exists(data))
+                return null;
+            try
+            {
+                return DiagramDesk.Naming(Root(data));
+            }
+            catch (System.Xml.XmlException)
+            {
+                return null;
+            }
         }
 
         /// <summary>The relationships an element and what is in it name.</summary>

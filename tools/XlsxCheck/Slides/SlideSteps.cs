@@ -39,6 +39,12 @@ public sealed partial class SlideSteps : SmallSteps
             ("pictures", Pictures),
             ("media", Media),
             ("tables", Tables),
+            ("charts", Charts),
+            ("charts-bare", ChartsBare),
+            ("charts-kinds", ChartsOfAllKinds),
+            ("charts-theirs", ChartsTheirs),
+            ("diagrams", Diagrams),
+            ("diagrams-theirs", DiagramsTheirs),
         ];
         foreach (var (name, steps) in all.Where(a => Only.Count == 0 || Only.Any(o => a.Name.StartsWith(o, StringComparison.Ordinal))))
         {

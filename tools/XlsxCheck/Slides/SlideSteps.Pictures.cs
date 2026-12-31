@@ -106,6 +106,14 @@ public sealed partial class SlideSteps
         Does("a picture that fills its place", deck, () => deck.Placeholder(deck.Slides[5], PlaceholderKind.Picture)!.SetPicture(Fields(200, 500)), d => deck.Objects(d.Slides[5]).Single(s => s.Kind == SlideShapeKind.Picture) is var s ? $"{Place(s)} {N(s.Crop.Top)}" : "", "408.13,77.75 486x383.75 0.34");
         Asks("Slides[6].Shapes[2].PictureFormat.CropTop", 128.28);
         Refused<InvalidOperationException>("a picture in the place of a title", () => deck.Placeholder(deck.Slides[5], PlaceholderKind.Title)!.SetPicture(plain));
+        // Two slides name their pictures by the same number; the copy shows what it was made of.
+        using (var two = PresentationDocument.Open(Corpus("text-basic")))
+        {
+            var (a, b) = (two.AddSlide(1, two.Layouts[6].Part), two.AddSlide(2, two.Layouts[6].Part));
+            two.AddPicture(a, plain);
+            var other = two.AddPicture(b, Sign);
+            Is("a copy beside another picture", "True", (other.CopyTo(a).Picture?.AsSpan().SequenceEqual(Sign) ?? false).ToString());
+        }
         Keep("pictures", deck);
     }
 

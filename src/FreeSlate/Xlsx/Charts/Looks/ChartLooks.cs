@@ -43,7 +43,7 @@ public sealed partial class Chart
     LookSource? Source(int? style = null, int? scheme = null)
     {
         var (had, colors) = LookPart.Of(Sheet.Workbook, Part);
-        return (style ?? had) is { } number && (number == 0 || LookTable.Has(number)) ? new LookSource(Sheet.Workbook.DrawingColors.Theme, number, scheme ?? colors ?? LookColors.Usual, new LookPlaces(Root)) : null;
+        return (style ?? had) is { } number && (number == 0 || LookTable.Has(number)) ? new LookSource(Sheet.Workbook.DrawingColors.Theme, number, scheme ?? colors ?? LookColors.Usual, new LookPlaces(Root)) { Host = Sheet.Workbook.Host } : null;
     }
 
     /// <summary>The looks to give to what a change adds to the chart, and to series whose colors depend on how many there are; null for a chart without a style.</summary>

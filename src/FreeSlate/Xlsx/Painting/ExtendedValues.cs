@@ -26,6 +26,12 @@ static class ExtendedValues
             if (ExtendedXml.FormatOf(format, sheet.Workbook.Culture) is { } code)
                 format.SetAttributeValue("formatCode", code);
         }
+        Points(root, sheet);
+    }
+
+    /// <summary>Writes the values of the cells into the data of a chart, as a chart outside of a workbook keeps them.</summary>
+    internal static void Points(XElement root, Worksheet sheet)
+    {
         foreach (var dimension in root.Descendants(Cx + "data").Elements().Where(e => e.Name.LocalName is "strDim" or "numDim").ToList())
         {
             if (dimension.Element(Cx + "f") is not { } formula || ExtendedNames.Resolve(sheet.Workbook, formula.Value) is not { } reference || ChartCells.Of(sheet, reference) is not { } cells)

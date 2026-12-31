@@ -76,6 +76,9 @@ sealed class LookSource(Theme theme, int style, int scheme, LookPlaces places)
 
     public LookPlaces Places => places;
 
+    /// <summary>What is told of the slide the chart is on, whose letters are larger; null for a chart on a sheet.</summary>
+    public ChartHost? Host { get; init; }
+
     /// <summary>The pieces that belong to a series or a point, whose color they take.</summary>
     public static bool IsPlaced(string piece) => piece.StartsWith("dataPoint", StringComparison.Ordinal) || piece is "trendline" or "trendlineLabel" or "dataLabel";
 
@@ -134,6 +137,8 @@ sealed class LookSource(Theme theme, int style, int scheme, LookPlaces places)
         // Where nothing parts the bands of a surface, nothing is said of the line.
         if (piece == "dataPoint3D" && LookPlaces.GroupOf(element)?.Name.LocalName is "surfaceChart" or "surface3DChart" && made.Element(A + "ln") is { } line && line.Element(A + "noFill") != null)
             line.RemoveNodes();
+        if (Host != null && piece == "chartArea")
+            ChartHost.Clear(made, said, style);
         return made;
     }
 
@@ -167,7 +172,7 @@ sealed class LookSource(Theme theme, int style, int scheme, LookPlaces places)
         // Those of the first Excel to have styles are set closer from 12 points on; those of the next say nothing of it.
         if (style >= 366)
             letters.SetAttributeValue("kern", null);
-        return (Colored(letters, ColorOf(piece, element, true))!, upright, clipped);
+        return (Colored(ChartHost.Sized(Host, letters), ColorOf(piece, element, true))!, upright, clipped);
     }
 
     /// <summary>The sign at the points of a series: its name, null for the one Excel chooses, and its size.</summary>

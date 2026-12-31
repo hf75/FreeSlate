@@ -97,6 +97,8 @@ public sealed partial class PresentationDocument
                     SlideWords.Free(each, from.ChainOf(fromSlide, shape), from.UsualOf(fromSlide, shape));
             }
         }
+        // An element with a parent would be copied once more on its way into the slide, and the copy keep the names of what it shows.
+        copy.Remove();
         Lay(root, copy);
         Linked(edit, from, source, target, copy);
         var result = new SlideShape(this, slide, ids[(string?)shape.Elements().First().Elements().First(e => e.Name.LocalName == "cNvPr").Attribute("id") ?? ""]);
@@ -160,6 +162,16 @@ public sealed partial class PresentationDocument
         // Marked while others were still to come, whose names may be the same.
         foreach (var attribute in copy.DescendantsAndSelf().Attributes().Where(a => a.Name.Namespace == Ns.R && a.Value.StartsWith(Relinked.Mark, StringComparison.Ordinal)).ToList())
             attribute.Value = attribute.Value[Relinked.Mark.Length..];
+        // A diagram has shapes of its own, which its data names by a relationship of the slide.
+        foreach (var names in copy.DescendantsAndSelf(XName.Get("relIds", DiagramUri)))
+        {
+            if (edit.Relationship(target, (string?)names.Attribute(Ns.R + "dm")) is not { External: false } data || edit.Shapes(data.Target) is not { } shapes)
+                continue;
+            if (Of(source).FirstOrDefault(r => r.Id == shapes.Value) is { External: false } link && (same ? edit.Exists(link.Target) : from.package.Exists(link.Target)))
+                shapes.Value = edit.Relate(target, link.Type, Part(link.Target));
+            else
+                shapes.Remove();
+        }
     }
 
     /// <summary>How a relationship is marked that a copy has already.</summary>

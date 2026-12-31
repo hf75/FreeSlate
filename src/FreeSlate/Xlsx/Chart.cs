@@ -112,7 +112,7 @@ public sealed partial class Chart
     /// <summary>A piece from its markup, with the looks new ones have in this chart.</summary>
     internal XElement Made(string markup)
     {
-        var made = ChartMarkup.Parse(markup);
+        var made = ChartHost.Sized(Sheet.Workbook.Host, ChartMarkup.Parse(markup));
         if (IsPlain)
             return ChartMarkup.Plainly(made);
         // Pieces of a chart with a style get its looks when the change is done.

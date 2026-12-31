@@ -68,6 +68,7 @@ public sealed partial class Worksheet
     /// <summary>Refuses a change to an object where the sheet and its objects are protected.</summary>
     internal void Drawable()
     {
+        Workbook.Host?.Check();
         if (Canvas is { } canvas)
         {
             canvas.Chart.Sheet.Drawable();

@@ -103,7 +103,7 @@ static class LookPart
     /// <summary>Gives a chart the parts of a style and of colors in the place of those it has; null takes them away.</summary>
     public static void Give(Workbook book, string chart, int? style, int? colors)
     {
-        Put(style?.ToString(CultureInfo.InvariantCulture), ExtendedMarkup.StyleRelationship, "/xl/charts/style", ExtendedMarkup.StyleContentType, () => Style(style!.Value));
+        Put(style?.ToString(CultureInfo.InvariantCulture), ExtendedMarkup.StyleRelationship, "/xl/charts/style", ExtendedMarkup.StyleContentType, () => ChartHost.Part(book.Host, Style(style!.Value), style.Value));
         Put(colors?.ToString(CultureInfo.InvariantCulture), ExtendedMarkup.ColorsRelationship, "/xl/charts/colors", ExtendedMarkup.ColorsContentType, () => LookColors.Part(colors!.Value));
 
         void Put(string? number, string type, string prefix, string content, Func<string> make)

@@ -123,6 +123,8 @@ sealed class SlideTruth : ICheckCommand
     {
         (string a, string b) => a == b,
         (string, _) or (_, string) or (null, _) or (_, null) => wanted == null && got == null,
+        // Charts answer true and false where the rest of PowerPoint says -1 and 0.
+        (_, bool yes) => yes == (Convert.ToDouble(wanted, CultureInfo.InvariantCulture) != 0),
         // PowerPoint keeps places as float numbers of points.
         _ => Math.Abs(Convert.ToDouble(wanted, CultureInfo.InvariantCulture) - Convert.ToDouble(got, CultureInfo.InvariantCulture)) < 0.02,
     };

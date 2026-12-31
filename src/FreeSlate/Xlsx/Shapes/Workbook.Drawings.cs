@@ -25,11 +25,16 @@ public sealed partial class Workbook : IDrawingHome
 
     (byte[]? Bytes, ColorContext Colors)? drawingColors;
 
+    /// <summary>What the workbook is told where it works on a chart of a slide; null for a workbook of its own.</summary>
+    internal Xlsx.Charts.ChartHost? Host { get; set; }
+
     /// <summary>The colors, fonts and lists of looks of the workbook's theme, as drawings name them; read anew when the theme's part is another.</summary>
     internal ColorContext DrawingColors
     {
         get
         {
+            if (Host is { } host)
+                return host.Colors;
             var name = ThemePart;
             var bytes = name == null ? null : Package.ReadBytes(name, keep: true);
             if (drawingColors is not { } known || known.Bytes != bytes)
@@ -43,7 +48,7 @@ public sealed partial class Workbook : IDrawingHome
 
     ColorContext IDrawingHome.DrawingColors => DrawingColors;
 
-    uint? IDrawingHome.Seen(StyleColor color) => Styles.Resolve(color);
+    uint? IDrawingHome.Seen(StyleColor color) => Host != null ? Host.Seen(color) : Styles.Resolve(color);
 
     byte[]? IDrawingHome.PictureOf(string part, string relationship) =>
         Package.Relationship(part, relationship) is { External: false } link && Package.Exists(link.Target) ? Package.ReadBytes(link.Target) : null;
