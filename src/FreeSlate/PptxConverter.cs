@@ -109,9 +109,11 @@ public static class PptxConverter
             var part = context.SlideParts[i];
             if (!hidden && deck.IsHidden(part))
                 continue;
-            var (width, height, items) = new SlideRenderer(new SlideContext(context, part, i + 1), paint).Scene();
+            var slide = new SlideContext(context, part, i + 1);
+            var (width, height, items) = new SlideRenderer(slide, paint).Scene();
             var scene = new Rendering.PageScene { Number = i + 1, Paper = "", Width = width * 72 / 96, Height = height * 72 / 96, Glyphs = context.Glyphs, Fonts = context.FontLocator };
             scene.Items.AddRange(items);
+            scene.Outline.Add(SlideTitle.Entry(slide));
             scenes.Add(scene);
         }
         // The scenes keep their pictures (see Rendering.Pictures), which the context kept.

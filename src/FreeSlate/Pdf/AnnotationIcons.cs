@@ -9,7 +9,7 @@ sealed partial class Interpreter
 {
     const string ParagraphMark = "M8 2V7C1 7 1 16 8 16H15V14H13V2H11V14H10V2Z";
 
-    static string StampLabel(string name) => name switch
+    internal static string StampLabel(string name) => name switch
     {
         "AsIs" => "AS IS",
         "NotApproved" => "NOT APPROVED",

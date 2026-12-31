@@ -196,6 +196,17 @@ public sealed partial class PdfDocument
         ConfigureLayers();
     }
 
+    /// <summary>Shows the same layers as the document of which this one is a copy.</summary>
+    void ShowLayersOf(PdfDocument source)
+    {
+        for (int i = 0; i < Math.Min(layerObjects.Count, source.layerObjects.Count); i++)
+        {
+            SetVisible(viewHidden, layerObjects[i], !source.viewHidden.Contains(source.layerObjects[i]));
+            SetVisible(hidden, layerObjects[i], !source.hidden.Contains(source.layerObjects[i]));
+        }
+        (activeLayerUsage, viewZoom) = (source.activeLayerUsage, source.viewZoom);
+    }
+
     static void SetVisible(HashSet<Dict> off, Dict group, bool visible)
     {
         if (visible) off.Remove(group);

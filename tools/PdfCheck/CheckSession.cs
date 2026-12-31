@@ -19,11 +19,14 @@ static class CheckSession
         if (job is not [_,_,..] || job.Any(x=>x==null) || job.Length>128 ||
             !Path.IsPathFullyQualified(job[1]) || !File.Exists(job[1])) return false;
         if (job is ["validate" or "requirements" or "history",_] or ["history",_,"--validate"]) return true;
+        if (job[0] is "items" or "comments" or "links" or "bookmarks" or "controls" or "settings")
+            return job.Skip(2).All(value=>int.TryParse(value,out int page) && page>0);
+        if (job[0]=="versions") return job.Length is 3 or 4 && Path.IsPathFullyQualified(job[2]) && File.Exists(job[2]);
         // The replay host only records requests. The two-document target
         // option and the rasterizing transition command stay out of process.
         if (job is ["replay",_,_,_,..]) return job.All(value=>!value.StartsWith("--",StringComparison.Ordinal));
         if (job is ["check-page",_,var number]) return int.TryParse(number,out int n) && n>0;
-        if (job is ["structure-layout" or "check-revision",_,var layout])
+        if (job is ["structure-layout" or "check-revision" or "check-full-copy" or "check-edit" or "check-word" or "check-workbook",_,var layout])
             return Path.IsPathFullyQualified(layout) && File.Exists(layout) &&
                 string.Equals(Path.GetExtension(layout),".json",StringComparison.OrdinalIgnoreCase);
         if (job[0]!="inspect") return false;
@@ -73,6 +76,26 @@ static class CheckSession
                 {
                     page=new();
                     job=["amend",job[1],"-",job[2]];
+                }
+                else if (job[0]=="check-full-copy")
+                {
+                    page=new();
+                    job=["full-copy",job[1],"-",job[2]];
+                }
+                else if (job[0]=="check-edit")
+                {
+                    page=new();
+                    job=["edit",job[1],"-",job[2]];
+                }
+                else if (job[0]=="check-word")
+                {
+                    page=new();
+                    job=["word",job[1],"-",job[2]];
+                }
+                else if (job[0]=="check-workbook")
+                {
+                    page=new();
+                    job=["workbook",job[1],"-",job[2]];
                 }
                 Console.SetOut(output);
                 Console.SetError(error);

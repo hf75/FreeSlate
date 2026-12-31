@@ -158,6 +158,10 @@ public sealed partial class PdfDocument
     static bool CanFill(PdfFormField field) => (field.Flags & 1) == 0 &&
         (field.Type is "Tx" or "Ch" || field.Type == "Btn" && (field.Flags & 65536) == 0);
 
+    // Whoever makes a form gives values to all of its fields.
+    bool authoring;
+    bool MayFill(PdfFormField field) => CanFill(authoring ? field with { Flags = field.Flags & ~1 } : field);
+
     FieldBinding Binding(string name)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -209,7 +213,7 @@ public sealed partial class PdfDocument
         if (!AccessRights.CanFillForms) throw new UnauthorizedAccessException("PDF permissions prohibit form filling.");
         ArgumentNullException.ThrowIfNull(values);
         var (field, _, widgets, states) = Binding(name);
-        if (!CanFill(field) && !(calculated && field.Type is "Tx" or "Ch")) throw new InvalidOperationException("PDF field is read-only or cannot be filled.");
+        if (!MayFill(field) && !(calculated && field.Type is "Tx" or "Ch")) throw new InvalidOperationException("PDF field is read-only or cannot be filled.");
         if (!SignatureRestrictions.CanChangeField(name))
             throw new UnauthorizedAccessException("A PDF signature locks this form field.");
         int flags = field.Flags;

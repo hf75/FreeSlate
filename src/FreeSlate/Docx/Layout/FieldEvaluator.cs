@@ -1305,7 +1305,7 @@ public sealed partial class FieldEvaluator
     }
 
     /// <summary>The words of a field instruction, quotes removed from quoted ones.</summary>
-    static List<string> Words(string instruction)
+    internal static List<string> Words(string instruction)
     {
         var words = new List<string>();
         var sb = new StringBuilder();

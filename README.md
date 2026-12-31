@@ -1,7 +1,7 @@
 # FreeSlate
 
 **An engine for Office files, to build your own programs on.** FreeSlate is a .NET library that reads, lays out, draws,
-calculates, changes and saves the files of PowerPoint, Word, Excel and LibreOffice (OpenDocument), and reads PDF. It is
+calculates, changes and saves the files of PowerPoint, Word, Excel and LibreOffice (OpenDocument), and PDF files. It is
 written in C# for .NET 10, runs on Windows, Linux and macOS without Office, and is free under the [MIT License](LICENSE).
 
 It is not an office suite. There is no program here like Word, Excel or PowerPoint that you install and work in; FreeSlate
@@ -18,6 +18,8 @@ look and the commands you want, and the engine does what has to be done with the
   carries out what is typed and chosen as Office does, undoes and redoes it, and draws what has changed.
 - **A viewer**, on the desktop or in the browser: pages, sheets, slides with their slide show.
 - **A converter or a service** that makes HTML, pictures or PDF files, with no Office on the server.
+- **A PDF program**, to arrange pages, change what stands on them, comment, fill in, sign and black out, or to turn PDF files
+  into Word documents and workbooks.
 - **A program without any window**, which fills in templates and forms, builds workbooks and calculates them, runs macros
   and queries without Excel, or goes through tracked changes.
 
@@ -42,7 +44,9 @@ Three small [sample programs](#sample-programs) in the repository show the engin
 - **OpenDocument files**, which LibreOffice writes (texts `.odt`, spreadsheets `.ods`, presentations `.odp`, drawings `.odg`,
   databases `.odb` and the rest of the family), open and save through the same calls and can do the same. Opening one
   format and saving the other converts between them.
-- **PDF files** are read, as pages to show, as HTML and as text, and their forms can be filled in.
+- **PDF files** are shown as pages, HTML and text, changed and saved: their pages, the text and the pictures on them, comments,
+  links, bookmarks and forms. They can be joined and split, blacked out, compared and signed, scans become searchable, and
+  Word documents and workbooks can be made of them.
 
 The goal is fidelity, not approximation: every rule the engine follows was measured against PowerPoint, Word and
 Excel. The test suite renders each slide with PowerPoint and each page with Word, renders them with FreeSlate and
@@ -77,7 +81,7 @@ The arrows in the workbook differ on purpose: FreeSlate draws icons of its own i
 | Fidelity, OpenDocument files | held against LibreOffice's print of files of LibreOffice, Apache Tika, pandoc, the ODF Toolkit and others: 4,265 of 4,309 files have as many pages; **89 %** of the words of 1,984 texts, presentations and drawings that print with the same fonts in both, and **94 %** of those of 1,262 spreadsheets, stand within two points of their place there |
 | Fidelity, formulas | Excel's answers were given alike, the last digits aside, to 116,650 of 116,896 questions about functions, operators and conversions, and to 102,515 of the 102,516 cases of the public [spreadsheet benchmark](https://github.com/GRID-is/spreadsheet-benchmark) (commit 7b6278e, run by ourselves; 102,281 at the first run, before the differences were looked into) |
 | Fidelity, macros and models | Excel's answers were given alike to 80,146 of 81,423 questions about VBA, its dialogs, Excel's objects and its macros of old, to 13,476 of 13,645 about the query language M and to 13,496 of 13,544 about DAX |
-| PDF | Import, search, layer controls, form filling and static export. See [measurements and limitations](docs/pdf.md) and the [feature catalog](catalog/features/pdf.json). |
+| PDF | Reading, drawing, checking and signing; [editing](docs/pdf-editing.md) of pages, text, pictures, comments, links and forms, blacking out, text recognition, comparison; [conversion to Word and Excel](docs/pdf-conversion.md). See [measurements and limitations](docs/pdf.md) and the [feature catalog](catalog/features/pdf.json) |
 
 The score of a slide or page is the share of its content pixels that match the Office rendering within a small
 tolerance (see [Measuring fidelity](docs/fidelity.md)). Decks of other projects include deliberately broken and exotic
@@ -158,12 +162,21 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
 - **Reading**: pages as vector scenes, as self-contained HTML and as text with the place of every glyph, outlines,
   optional layers, form fields, metadata and the revisions saved in a file, by a parser and an interpreter of
   FreeSlate's own.
-- **Writing**: form values, notes, page rotation and boxes, metadata, layers, portfolios and signatures as a new revision,
-  which keeps every byte of the file; and static copies of all or some pages in PDF 1.7 or 2.0, drawings without selectable
-  text, with their bookmarks and the links within the document or a password where wanted.
-- **Not there yet**: changing what stands on a page, adding, removing and joining pages.
-- **More**: the [guide](docs/pdf.md), and the [ISO 32000 coverage report](docs/pdf-conformance.md), which lists the
-  implemented checks, the test evidence and the remaining gaps.
+- **Changes**: pages inserted, deleted, moved, turned, cropped, joined and split; text and pictures on the page; watermarks,
+  headers, page and Bates numbers; comments of every kind with answers; links and bookmarks; form fields, new ones and their
+  values; properties and attachments, each step with undo and redo.
+- **Protection**: content blacked out so that nothing of it is left, hidden data found and removed, passwords, certificates and
+  signatures.
+- **Whole files**: made smaller, repaired, two versions compared, fields and comments made a part of the page. A file is written
+  anew, or gets the changes as a new revision, which keeps every byte of it.
+- **Scans**: their text is recognized on the computer itself, so that it can be searched and copied (languages with Latin letters;
+  networks for others can be loaded).
+- **Conversion**: Word documents with paragraphs, lists, tables, columns and footnotes, and workbooks with numbers, formats and
+  merged cells.
+- **Not there yet**: text that flows from page to page, tags for documents without them, conversion to PDF/A and to PowerPoint.
+- **More**: the guides to [editing](docs/pdf-editing.md), [conversion](docs/pdf-conversion.md) and [everything else](docs/pdf.md),
+  and the [ISO 32000 coverage report](docs/pdf-conformance.md), which lists the implemented checks, the test evidence and the
+  remaining gaps.
 
 ### OpenDocument files
 
@@ -283,7 +296,8 @@ File.WriteAllBytes("slide-1.png", SkiaScene.Png(PptxConverter.ToScenes("deck.ppt
 
 `FreeSlate.Skia` draws what the converters lay out (`DocxConverter.ToScenes`, `PptxConverter.ToScenes`: one scene of
 typed items per page or slide) on any Skia canvas (`SkiaScene.Draw`), as PNG (`SkiaScene.Png`) or as PDF
-(`SkiaScene.Pdf`). The PDF is not tagged, as SkiaSharp hands Skia no structure tree, and has no links or bookmarks yet.
+(`SkiaScene.Pdf`). The links of a document lead on in the PDF, and its headings, slides or sheets become bookmarks. The PDF
+is not tagged, as SkiaSharp hands Skia no structure tree.
 
 ### Changing and saving Word documents
 
@@ -462,7 +476,7 @@ PptxConverter.ToFile("deck.odp", "deck-odp.html");          // the converters an
 [OpenDocument files](docs/opendocument.md) goes through the kinds of files, passwords, signatures and databases, and tells what is
 lost between the formats.
 
-### Reading PDF files
+### PDF files
 
 ```csharp
 using FreeSlate;
@@ -474,9 +488,21 @@ var sheetOne = input.ReadPage(1);
 Console.WriteLine(sheetOne.Text);
 File.WriteAllBytes("first.png", SkiaScene.Png(sheetOne.Scene));
 PdfConverter.ToFile("input.pdf", "input.html");                   // all pages in one self-contained HTML document
+using (var converted = input.ToWord())                            // or ToWorkbook()
+    converted.Save("input.docx");
+
+using var edit = PdfEditSession.Open("input.pdf");
+edit.RotatePages([1], 90);
+edit.ReplaceText("2025", "2026");                                 // on all pages; the lines are broken anew
+edit.MarkText("deadline");                                        // highlighted
+edit.RedactText(PdfTextPatterns.EmailAddress);                    // taken out of the file, not only covered
+edit.AddHeaderFooter(new() { FooterCenter = "{page} / {pages}" });
+edit.Undo();
+edit.Save("output.pdf");
 ```
 
-[PDF in FreeSlate](docs/pdf.md) goes on from there to forms, signatures, attachments and static copies.
+[Editing PDF files](docs/pdf-editing.md) has all the calls, [From PDF to Word and Excel](docs/pdf-conversion.md) tells what becomes
+of a page, and [PDF in FreeSlate](docs/pdf.md) goes on to signatures, attachments, checks and static copies.
 
 ### Building a text editor
 
@@ -563,14 +589,16 @@ the scenes, one as HTML with SVG, the other with Skia as pictures and PDF.
   it lays out and draws again only what the change moved, also in documents of thousands of pages.
 - **Workbooks** are held rather than converted: cells, formulas and what depends on what, so that a change calculates only
   what it reaches. Windows and printed pages are drawn from them; VBA, M and DAX run in interpreters of their own.
-- **PDF files** go through a parser and an interpreter of their own into the same scenes.
+- **PDF files** go through a parser and an interpreter of their own into the same scenes. Changes are made to the objects of the
+  file itself, so that text stays text.
 
 Everything is implemented in this repository, from the decoders of Embedded OpenType, JPEG XR and TIFF to the EMF
 player, the chart engine, the SmartArt layout engine and the glTF renderer. The engine uses
 [HarfBuzzSharp](https://github.com/mono/SkiaSharp) for text shaping,
 [Bouncy Castle](https://www.nuget.org/packages/BouncyCastle.Cryptography/2.7.0) for PDF signature algorithms and
 [ZXing.Net](https://www.nuget.org/packages/ZXing.Net/0.16.11) for XFA barcode encoding.
-Some barcode tables use data from [Zint](src/FreeSlate/Pdf/Zint-NOTICE.txt).
+Some barcode tables use data from [Zint](src/FreeSlate/Pdf/Zint-NOTICE.txt). The text in scans is recognized with two networks
+of [PaddleOCR](src/FreeSlate.Ocr/Models/PaddleOCR-NOTICE.txt), which the engine computes itself.
 The edition checker uses a [derived Arlington PDF object model](src/FreeSlate/Pdf/Arlington-NOTICE.txt)
 and an offline snapshot of the [Adobe PDF names list](https://github.com/adobe/pdf-names-list).
 
@@ -598,6 +626,7 @@ More in [docs/fidelity.md](docs/fidelity.md).
 | `FreeSlate.slnx` | the solution: the engine, the Skia backend and the sample programs |
 | `src/FreeSlate/` | the engine: reads, lays out, calculates, draws, changes and saves files |
 | `src/FreeSlate.Skia/` | the Skia backend: pages, slides and sheets drawn from their scenes, PNG and PDF |
+| `src/FreeSlate.Ocr/` | recognizes the text in scanned PDF pages; a program needs it only for that |
 | `src/FreeSlate.Presenter/` | sample: the presenter (Avalonia) |
 | `src/FreeSlate.Viewer/` | sample: the viewer for Word documents, presentations, OpenDocument and PDF files (Avalonia) |
 | `src/FreeSlate.Editor/` | sample: the writing experiment (Avalonia); in `Fonts/` the metric twins of Office's fonts, for any program |
@@ -605,7 +634,7 @@ More in [docs/fidelity.md](docs/fidelity.md).
 | `tools/Fidelity/` | builds the test decks through PowerPoint, renders references, measures fidelity |
 | `tools/SpecTools/` | downloads the specifications, builds the format catalog, checks the feature catalog |
 | `tools/XlsxCheck/` | asks Excel what it calculates, shows and does, and holds the engine against its answers |
-| `tools/PdfCheck/`, `tools/PdfViewerCheck/` | checks of the PDF reader and of the viewer's PDF part |
+| `tools/PdfCheck/`, `tools/PdfViewerCheck/` | checks of everything the engine does with PDF files, and of the viewer's PDF part |
 | `tools/PdfScriptCheck/`, `tools/PdfScriptWorker/`, `src/FreeSlate.Pdf.Scripting/` | an optional, isolated [test host for scripts in PDF files](docs/pdf-script-adapter.md) |
 | `tools/SmartArtDecks/` | scripts that build SmartArt probe decks through PowerPoint |
 | `catalog/format/` | format catalog: every element, attribute and type of PPTX, DOCX, XLSX and OpenDocument, linked to the specification |

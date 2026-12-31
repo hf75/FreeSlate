@@ -202,7 +202,7 @@ namespace FreeSlate.Pdf
                 promoted["ModDate"] = Encoding.ASCII.GetBytes(date);
                 plan.NewInfo = plan.Add(promoted);
             }
-            bool infoUpdated = plan.NewInfo != null;
+            bool infoUpdated = plan.NewInfo != null || Info?.Number is int own && plan.Redefined.Keys.Any(r => r.Id == own);
             if (touchInfo && Info?.Number is int infoObject && plan.Changed.TryGetValue(infoObject, out var updated))
             {
                 updated["ModDate"] = Encoding.ASCII.GetBytes(date);
@@ -258,6 +258,12 @@ namespace FreeSlate.Pdf
                 NewDefinition(r,items);
             }
             foreach (var (r,note) in plan.Reused) NewDefinition(r,note);
+            foreach (var (r,value) in plan.Redefined)
+            {
+                if (!index.TryGetValue(r.Id,out var prior) || prior.Offset < 0 || prior.Generation != r.Generation)
+                    throw new InvalidDataException("No current object to replace.");
+                NewDefinition(r,value);
+            }
             foreach (object? item in plan.Added)
             {
                 int id = size++;

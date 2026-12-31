@@ -32,8 +32,9 @@ public sealed partial class PdfDocument
         var targets = new HashSet<Reference>();
         byte[] date=InfoStamp(utc);
         int budget=32000000, remaining=500000;
+        var created=new List<(int,Reference,Reference?)>();
         if (additions.Count!=0)
-            AddNotes(plan,additions,utc,token,edition,lists,ProtectedHistory ? new() : file.ReusableNoteNumbers(additions.Count,token));
+            AddNotes(plan,additions,utc,token,edition,lists,ProtectedHistory ? new() : file.ReusableNoteNumbers(additions.Count,token),created);
         foreach (var group in changes.GroupBy(c=>c.Page))
         {
             token.ThrowIfCancellationRequested();
@@ -178,6 +179,7 @@ public sealed partial class PdfDocument
             for (int i=0;i<entries.Length;i++)
                 if (entries[i] is Dict { Stream:null } inline) entries[i]=plan.Add(inline);
         }
+        TagAnnotations(plan,created,removed);
         file.SaveNoteLists(plan,lists,removed,token);
         foreach (var page in lists.Keys)
         {

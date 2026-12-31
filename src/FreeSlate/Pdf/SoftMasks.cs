@@ -153,7 +153,8 @@ sealed partial class Interpreter
             }
             else if (GroupTrace != null)
                 SelectGroupSpace(form,local,null,true,"SoftMask");
-            Form(new State(s.Ctm, s.Mask), form, resources, maskSource: true);
+            Form(new State(s.Ctm, s.Mask) { ClipBox = s.ClipBox }, form, resources, maskSource: true);
+            if (Trace != null) return;
             if (blending?.Native is { } luminosity)
                 s.Mask = RasterGroup(s.Mask,luminosity,Matrix.Identity,[],null,true);
             else if (blending?.Luminance is { } y)

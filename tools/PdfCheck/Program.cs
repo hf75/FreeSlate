@@ -22,6 +22,10 @@ if (args.Length == 0)
         PdfCheck scan directory [--draw]    unique documents as JSON lines
         PdfCheck amend file.pdf new-output.pdf edit.json    append one combined revision
         PdfCheck amend-contract file.pdf    staged write and session checks
+        PdfCheck office-pdf file.docx new.pdf [--archive] [--without-bookmarks] [--hidden]    a Word, PowerPoint or Excel file as PDF
+        PdfCheck office-pdf-each list.txt directory    the same for many, one path per line
+        PdfCheck full-copy file.pdf new.pdf [options.json]    write the document completely anew
+        PdfCheck full-copy-each list.txt directory [options.json]    the same for many, source and name per line
         PdfCheck raster-pages new.pdf [--pdf20] [--object-streams]    scan pages as JSON on stdin
         PdfCheck static-copy file.pdf new.pdf [--pdf20] [--navigation] [--pages 2,1] [--protect | --recipients]
         PdfCheck redact-copy file.pdf new.pdf [--pdf20] [--dpi 144] [--overlays]
@@ -1132,10 +1136,12 @@ if (args[0]=="extension-order")
         return 2;
     }
 }
-if (args[0] is "file-specs" or "file-path" or "coordinates" or "transparency" or "fragment" or "text-areas")
+if (args[0] is "file-specs" or "file-path" or "coordinates" or "transparency" or "fragment" or "text-areas" or "text-select")
 {
     try
     {
+        if (args[0] == "text-select")
+            return args.Length == 4 && int.TryParse(args[2],out int selected) ? SelectionCheck.Run(OpenPdf(args[1]),selected,args[3]) : 2;
         if (args[0] == "text-areas")
         {
             if (args.Length != 5 || !int.TryParse(args[2],out int pageIndex) ||
@@ -1278,6 +1284,45 @@ if (args[0] == "edit-metadata" && args.Length == 4)
         return 0;
     }
     catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 2; }
+}
+if (args[0] == "office-pdf" && args.Length is >= 3 and <= 6) return OfficeCheck.Run(args);
+if (args[0] == "office-pdf-each" && args.Length == 3) return OfficeCheck.Each(args[1],args[2]);
+if (args[0] == "full-copy-contract" && args.Length == 2) return EditCheck.CopyContract(args[1]);
+if (args[0] == "comments" && args.Length == 2) return CommentCheck.List(OpenPdf(args[1]));
+if (args[0] == "links" && args.Length == 2) return LinkCheck.List(OpenPdf(args[1]));
+if (args[0] == "settings" && args.Length == 2) return SettingCheck.List(OpenPdf(args[1]));
+if (args[0] == "items" && args.Length >= 2) return ItemCheck.List(OpenPdf(args[1]),args[2..]);
+if (args[0] == "pictures" && args.Length == 4) return ItemCheck.Pictures(OpenPdf(args[1]),int.Parse(args[2]),args[3]);
+if (args[0] == "content-contract" && args.Length == 2) return ItemCheck.Contract(args[1]);
+if (args[0] == "versions" && args.Length is 3 or 4) return CompareCheck.Compare(OpenPdf(args[1]),OpenPdf(args[2]),args.ElementAtOrDefault(3));
+if (args[0] == "word-round" && args.Length is 3 or 4) return ConvertCheck.Round(args[1],args[2],args.ElementAtOrDefault(3));
+if (args[0] == "word-same" && args.Length == 3) return ConvertCheck.Same(args[1],args[2]);
+if (args[0] == "workbook-round" && args.Length is 3 or 4) return ConvertCheck.Workbooks(args[1],args[2],args.ElementAtOrDefault(3));
+if (args[0] == "looks" && args.Length is 6 or 7) return CompareCheck.Looks(OpenPdf(args[1]),int.Parse(args[2]),OpenPdf(args[3]),int.Parse(args[4]),args[5],args.ElementAtOrDefault(6));
+if (args[0] == "scans" && args.Length == 2) return ReadingCheck.Scans(OpenPdf(args[1]));
+if (args[0] == "scan" && args.Length is >= 4 and <= 6) return ReadingCheck.Scan(args);
+if (args[0] == "ocr" && args.Length >= 2) return ReadingCheck.Text(args);
+if (args[0] == "paragraphs" && args.Length is >= 2 and <= 4) return ItemCheck.Paragraphs(args);
+if (args[0] == "paragraph-check" && args.Length is 2 or 3) return ItemCheck.Compare(args);
+if (args[0] == "bookmarks" && args.Length == 2) return LinkCheck.Bookmarks(OpenPdf(args[1]));
+if (args[0] == "controls" && args.Length == 2) return ControlCheck.List(OpenPdf(args[1]));
+if (args[0] == "edit-contract" && args.Length == 2) return EditCheck.EditContract(args[1]);
+if (args[0] == "full-copy-each" && args.Length is 3 or 4) return EditCheck.Each(args[1],args[2],args.ElementAtOrDefault(3));
+if (args[0] == "edit-each" && args.Length == 4) return EditCheck.EditEach(args[1],args[2],args[3]);
+if (args[0] is "full-copy" or "word" or "workbook" && args.Length is 3 or 4 || args[0] == "edit" && args.Length == 4)
+{
+    try
+    {
+        return args[0] == "edit" ? EditCheck.Edit(args[1],args[2],args[3],snapshot) :
+            args[0] is "word" or "workbook" ? ConvertCheck.Convert(args[1],args[2],args.ElementAtOrDefault(3),snapshot,args[0] == "workbook") :
+            EditCheck.FullCopy(args[1],args[2],args.ElementAtOrDefault(3),snapshot);
+    }
+    catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or
+        NotSupportedException or ArgumentException or CryptographicException or JsonException or InvalidOperationException)
+    {
+        Console.Error.WriteLine($"{ex.GetType().Name}: {ex.Message}");
+        return 2;
+    }
 }
 if (args[0] == "amend" && args.Length == 4 || args[0] == "amend-contract" && args.Length == 2)
 {

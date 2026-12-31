@@ -9,6 +9,8 @@ sealed partial class Interpreter
     readonly Dictionary<(Dict? Stream,int Id),(MarkedText Normal,MarkedText Expanded)> alternateSpans = [];
     readonly List<(Dict? Stream,int Id)> spanKeys = [];
     int patternDepth;
+    /// <summary>The text so far, in the order in which it is drawn.</summary>
+    internal string TextSoFar => text.ToString();
     string? spanLanguage;
     bool structuralRun;
     bool? markedDocument;
@@ -20,22 +22,24 @@ sealed partial class Interpreter
         new(visible,reverse,tag,properties,text.Position,(semantic ?? text).Position,
             (expanded ?? semantic ?? text).Position,spanKeys.Count,structureScope,spanLanguage,TextAreas?.Count ?? 0,structuralRun);
 
-    void AddText(string value,bool line)
+    void AddText(string value,bool line,bool gap = false)
     {
         // 14.8.2.5 (1.7) and 14.8.2.6.2 (2.0). Inside a tagged item
         // physical line advances do not supply a word boundary. Preserve
         // authored separators, including hard/soft hyphens and explicit
         // line breaks. The physical view and its glyph offsets stay intact.
         bool logicalLine=line;
-        if (line && structuralRun && (markedDocument ??=
+        gap = gap && !line && text.Joins(value);
+        bool logicalGap=gap;
+        if ((line || gap) && structuralRun && (markedDocument ??=
             file.Resolve(file.Dictionary(file.Catalog.Get("MarkInfo"))?.Get("Marked")) is true))
         {
             semantic ??= text.Clone();
-            logicalLine=false;
+            logicalLine=logicalGap=false;
         }
-        text.Add(value,line,language:spanLanguage);
-        semantic?.Add(value,logicalLine,language:spanLanguage);
-        expanded?.Add(value,logicalLine,language:spanLanguage);
+        text.Add(value,line,language:spanLanguage,gap:gap);
+        semantic?.Add(value,logicalLine,language:spanLanguage,gap:logicalGap);
+        expanded?.Add(value,logicalLine,language:spanLanguage,gap:logicalGap);
     }
 
     // Only the character codes inside each show string are in reverse
@@ -103,6 +107,7 @@ sealed partial class Interpreter
             }
         }
         if (!numbered) return;
+        TextAreas?.Enclose(owner,(int)id,span.Cells);
         var raw = text.Capture(span.Start,ref captured);
         if (owner == null) marked[(int)id] = raw.Value;
         else formText[(owner,(int)id)] = raw.Value;

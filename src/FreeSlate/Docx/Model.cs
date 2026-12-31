@@ -2299,6 +2299,8 @@ public sealed partial class ModelReader(DocumentContext context)
                     var target = e.Attr(Wml.R + "id") is { } rid && context.Package.Relationship(currentPart, rid) is { External: true } rel ? rel.Target : null;
                     if (e.Attr("anchor") is { } bookmark)
                         target = (target ?? "") + "#" + bookmark;
+                    if (target != null && e.Attr("tooltip") is { Length: > 0 } tip)
+                        context.LinkTips.Add(target = new string(target.AsSpan()), tip);
                     var saved = (link, tocLink);
                     link = target ?? link;
                     tocLink |= openFields.Any(f => f.InResult && FieldInline.TypeOf(f.Instruction.ToString()) == "TOC");
@@ -2902,7 +2904,7 @@ public sealed partial class ModelReader(DocumentContext context)
                             if (context.Profile.TurnedDrawingsSwapSides && Drawings.TurnedAcross(d))
                                 d.SetAttributeValue(Drawings.SwappedTurn, "1");
                             if (d.Name == Drawings.Wp + "inline")
-                                field.Target(content).Add(new DrawingInline(d, currentPart, format) { Text = text, ChildText = children, InField = InField, Xml = e });
+                                field.Target(content).Add(new DrawingInline(d, currentPart, format) { Link = field.Link ?? link, Text = text, ChildText = children, InField = InField, Xml = e });
                             // A hidden floating drawing (wp:docPr hidden) is gone, the text not wrapping around it either
                             // (docx/external/libreoffice/extras-ooxmlexport/tdf162527_hidden_image, tdf169802_hidden_shape:
                             // a picture and a rectangle wrapped tight, eleven full lines).
@@ -2920,7 +2922,7 @@ public sealed partial class ModelReader(DocumentContext context)
                         var text = TextBox(d);
                         var children = ChildTextBoxes(d);
                         if (d.Name == Drawings.Wp + "inline")
-                            field.Target(content).Add(new DrawingInline(d, currentPart, format) { Text = text, ChildText = children, InField = InField || e.Name.LocalName == "object", Xml = e });
+                            field.Target(content).Add(new DrawingInline(d, currentPart, format) { Link = field.Link ?? link, Text = text, ChildText = children, InField = InField || e.Name.LocalName == "object", Xml = e });
                         else
                             field.Target(content).Add(new AnchorInline(d, currentPart, format) { Text = text, ChildText = children, Xml = e });
                     }
@@ -2945,7 +2947,7 @@ public sealed partial class ModelReader(DocumentContext context)
                         var symbol = format.Clone();
                         symbol.Ascii = symbol.HAnsi = e.Attr("font") ?? symbol.Ascii;
                         symbol.AsciiTheme = symbol.HAnsiTheme = null;
-                        field.Target(content).Add(new TextInline(char.ConvertFromUtf32(value), symbol) { Xml = e });
+                        field.Target(content).Add(new TextInline(char.ConvertFromUtf32(value), symbol) { Link = field.Link ?? link, Xml = e });
                     }
                     break;
                 // A run in a run counts as a run of its own (docx/external/libreoffice/writerfilter-ooxml/nested-runs:

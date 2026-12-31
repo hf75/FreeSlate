@@ -4,6 +4,7 @@
   </Project>
   <Project Path="src/FreeSlate.Editor.Desktop/FreeSlate.Editor.Desktop.csproj" />
   <Project Path="src/FreeSlate.Editor/FreeSlate.Editor.csproj" />
+  <Project Path="src/FreeSlate.Ocr/FreeSlate.Ocr.csproj" />
   <Project Path="src/FreeSlate.Presenter/FreeSlate.Presenter.csproj" />
   <Project Path="src/FreeSlate.Skia/FreeSlate.Skia.csproj" />
   <Project Path="src/FreeSlate.Viewer/FreeSlate.Viewer.csproj" />

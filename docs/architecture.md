@@ -2,8 +2,8 @@
 
 FreeSlate turns a presentation or a Word document into one HTML document, draws it as images or PDF, and changes it for the
 programs built on it. This page follows a presentation through the engine and describes the parts it meets on the way, then
-a Word document, a workbook, the scenes all are drawn from, editing and large documents. Class and file names refer to
-`src/FreeSlate/`.
+a Word document, a workbook, a PDF file, the scenes all are drawn from, editing and large documents. Class and file names
+refer to `src/FreeSlate/`.
 
 ## Output
 
@@ -246,6 +246,34 @@ A workbook is not converted but held: `Workbook` and `Xlsx/Worksheet` are what a
 
 Functions a program registers (`Workbook.RegisterFunction`) calculate like Excel's own. What the engine knows nothing of is
 kept: `ReadPart` and `WritePart` reach every part of a file.
+
+## PDF files (`PdfDocument`, `PdfEditSession`, `Pdf/`)
+
+A PDF file is a set of numbered objects: dictionaries, streams and the references between them. The engine works on these
+objects and has no model of its own beside them, so everything it does not know stays as it is.
+
+- **Reading**: `PdfFile` finds the objects, also in damaged and encrypted files, and decodes their streams. `Interpreter` carries out
+  the programs that draw a page and makes a scene of them. For everything that wants to know more than how a page looks it keeps
+  a record, `ContentTrace`: which operator draws which letter, picture or path, where it ends up on the page, what hides it, and
+  which tags it belongs to.
+- **Text**: `PageReading` makes words, lines and paragraphs of the letters in that record, from their places, the lines and boxes
+  between them, and the tags. Selecting (`PdfPageText`), changing, comparing and converting text all start there.
+- **Changes**: `PdfEditSession` holds a document and its earlier states. A step describes in an `ObjectPlan` which objects are new,
+  changed or gone; the plan becomes a revision behind the bytes there are, and those are read again. So every state is a real
+  file, undoing means reading fewer bytes, and what a step has made has been read once before anybody sees it.
+  `ContentEditor` and `ProgramEdit` replace single operators in the programs of a page and leave everything between them,
+  `ParagraphSetting` breaks changed paragraphs into lines, `Typesetter` sets and embeds new letters.
+- **Saving**: `WholeFile` writes all objects that can be reached into a new file. `PdfFile.RevisionUpdate` appends what has changed.
+- **Conversion**: `Flow/FlowDocument` turns pages into a text that goes on from one to the next, with styles, lists, tables, columns,
+  headers and notes, and `WordWriter` writes it. `Cells/CellPages` puts the pages of a sheet on one grid, whose edges `EdgeFinder`
+  finds: as few as possible, but so that no text is divided and all lines and colors are met. `CellNumbers` looks for the format in
+  which a number shows exactly the signs of the page, and `WorkbookWriter` fills the workbook.
+- **Text recognition** (`src/FreeSlate.Ocr`): `TextFinder` looks for lines in the picture of a page and `LineReader` reads them,
+  both with networks that `Network` computes from their ONNX files. The engine itself only knows `IPdfTextRecognizer`.
+- **Checking**: `Validate` and the many classes behind it hold a file against ISO 32000. The [coverage report](pdf-conformance.md)
+  tells what they look at. The checks of editing and conversion ask them whether a result has more findings than its source.
+
+All work on a file is counted against budgets, because a file can be made to keep a reader busy for ever.
 
 ## Scenes (`Rendering/`)
 

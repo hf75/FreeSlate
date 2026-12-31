@@ -136,8 +136,8 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         // (scratch/triage/2026-10-14_agents/misc: docx/external/openxml-sdk/complex0, 2010: a header's picture
         // 546.75 pt wide over the body's lines).
         var storyInline = new List<PlacedDrawing>();
-        Lines(page.Lines.Where(l => l.Story), body, selection, storyInline, onPage: true);
-        Lines(page.Lines.Where(l => !l.Story), body, selection, inline, onPage: true);
+        Lines(page.Lines.Where(l => l.Story), body, selection, storyInline, onPage: true, boxed: false);
+        Lines(page.Lines.Where(l => !l.Story), body, selection, inline, onPage: true, boxed: false);
         if (drawings != null && storyInline.Count > 0)
             items.InsertRange(canvasAt, (!turned ? storyInline : storyInline.Select(d => Upright(d, page.PaperWidth))).SelectMany(d => Drawing(d, page)).ToList());
         front.AddRange(!turned ? inline : inline.Select(d => Upright(d, page.PaperWidth)));
@@ -175,6 +175,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         }
         foreach (var (name, x, y) in page.Bookmarks)
             items.Add(new BookmarkItem(name, x, y));
+        Navigation(page, scene);
         if (defs.Length > 0)
             items.Add(new WrappedItem("<svg width=\"0\" height=\"0\" style=\"position:absolute\">", [new DefsItem(defs.ToString())], "</svg>"));
         // (The pictures its items name live as long as the scene, see PageScene.Keeps.)
@@ -951,8 +952,10 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
     /// <summary>The gray of the brackets of editable ranges.</summary>
     static readonly Drawing.RgbColor BracketGray = new(127 / 255.0, 127 / 255.0, 127 / 255.0);
 
-    void Lines(IEnumerable<PlacedLine> lines, List<SceneItem> scene, List<SceneItem> selection, List<PlacedDrawing> front, bool onPage = false)
+    /// <param name="boxed">Whether the lines are not the page's own, whose places Navigation gives it.</param>
+    void Lines(IEnumerable<PlacedLine> lines, List<SceneItem> scene, List<SceneItem> selection, List<PlacedDrawing> front, bool onPage = false, bool boxed = true)
     {
+        HashSet<ParagraphBlock>? begun = null;
         foreach (var line in lines)
         {
             // What its row cuts off does not show; an editor still finds the places of its characters.
@@ -1014,6 +1017,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             RunBorders(placed.Line, placed.Left, baseline, items);
             var contentEnd = placed.Left + ContentEnd(placed.Line, device);
             var places = placed.Line.Paragraph != null && placed.Line.Sources != null ? new Places(placed.Line.Sources, placed.Line.Large) : null;
+            var leads = new Leads(placed.Line.Paragraph is { } of ? References(of) : null, placed.Line.Sources);
             foreach (var piece in placed.Line.Pieces)
             {
                 var x = placed.Left + piece.X;
@@ -1026,6 +1030,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                     x += down ? Grow(placed.Top + along, paperSize.Height) : -Grow(placed.Top - along, paperSize.Height);
                 }
                 places?.Add(piece, x, Positions(piece, device));
+                leads.Add(piece, x);
                 // Highlight and shading lie behind the text over the line's natural height, as far as the line's
                 // content goes: under tabs, not under the spaces that end the line (measured with docx/local/hlspace:
                 // a paragraph of highlighted or shaded spaces shows none, "Word" and four spaces only the word, a
@@ -1253,6 +1258,12 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 items.Add(places.Item(placed.Line, baseline - placed.Line.Baseline, placed.Left));
             if (places?.Letters(placed.Line, baseline) is { } letters)
                 items.Add(letters);
+            leads.Write(items, baseline - placed.Line.Baseline, placed.Line.Height, context.LinkTips);
+            if (boxed && placed.Line.Paragraph is { } within)
+            {
+                foreach (var name in Bookmarks(placed.Line, within, begun ??= new(ReferenceEqualityComparer.Instance)))
+                    items.Add(new PlaceItem(name, placed.Left * PxPerPt, (baseline - placed.Line.Baseline) * PxPerPt));
+            }
         }
     }
 

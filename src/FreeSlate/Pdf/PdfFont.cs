@@ -22,6 +22,7 @@ sealed partial class PdfFont : IDisposable
     readonly double missing, defaultY, defaultAdvance;
     readonly bool composite, embedded, symbolic, customMap;
     readonly bool directTrueType;
+    readonly Dictionary<int,string>? toldNames;
     readonly bool legacyLatin;
     readonly PdfFile? validating, checkingSimple;
     bool notedMissingWidth;
@@ -37,11 +38,14 @@ sealed partial class PdfFont : IDisposable
     Dictionary<string, uint>? postNames;
     int mappings;
     bool mapVertical, identity;
+    readonly bool sloped;
     public readonly bool Vertical;
     public readonly PdfType3? Type3;
     public readonly string Name;
     internal readonly Dict Definition;
     public readonly PdfFontCharacteristics Characteristics;
+    // How far the letters reach above and below the line, in ems. What a font says about itself is often out of proportion.
+    internal readonly (double Above,double Below) Reach;
 
     public PdfFont(PdfFile file, Dict font, bool checkMapsOnly = false, bool glyphsOnly = false, bool progressive = false,
         bool appearanceDefault = false)
@@ -60,6 +64,10 @@ sealed partial class PdfFont : IDisposable
             checkingSimple = file;
         var descriptor = file.FontDetails(metrics,out _);
         Characteristics=CharacterProperties.Read(file,descriptor,Name);
+        // Some programs forget the flag for it.
+        sloped = file.Num(descriptor?.Get("ItalicAngle")) is not 0 and > -60 and < 60 || Name.Contains("Italic",StringComparison.OrdinalIgnoreCase) || Name.Contains("Oblique",StringComparison.OrdinalIgnoreCase);
+        double above = file.Num(descriptor?.Get("Ascent"))/1000, below = -Math.Abs(file.Num(descriptor?.Get("Descent")))/1000;
+        Reach = (above > 0 ? Math.Clamp(above,.6,1.1) : .8,below < 0 ? Math.Clamp(below,-.35,-.1) : -.2);
         var enc = file.Dictionary(font.Get("Encoding"));
         customMap = composite && enc?.Stream != null;
         encoding = file.Name(font.Get("Encoding"), file.Name(enc?.Get("BaseEncoding")));
@@ -207,6 +215,8 @@ sealed partial class PdfFont : IDisposable
                         directTrueType = symbolic || file.Resolve(font.Get("Encoding")) == null;
                         if (directTrueType)
                         {
+                            // 9.10.2. The names still tell the characters.
+                            toldNames = differences.Select(d => (d.Key,Text:PdfFontTables.Unicode(d.Value))).Where(d => d.Text.Length != 0).ToDictionary(d => d.Key,d => d.Text);
                             differences.Clear();
                             names = PdfFontTables.Encoding(Name+"Encoding");
                         }
@@ -878,6 +888,7 @@ sealed partial class PdfFont : IDisposable
         {
             text = LatinText(code,scalar);
             source = !composite && !directTrueType ? PdfUnicodeSource.GlyphName : PdfUnicodeSource.Recovery;
+            if (toldNames != null && toldNames.TryGetValue(code,out var name)) (text,source) = (name,PdfUnicodeSource.GlyphName);
         }
         if (text.Length == 0) source = PdfUnicodeSource.Unresolved;
         if (Type3 != null)
@@ -889,12 +900,14 @@ sealed partial class PdfFont : IDisposable
                 source,(uint)code,length);
         }
         uint glyph = SelectGlyph(code,cid,proc,scalar,text);
-        if ((text.Length == 0 || directTrueType && source == PdfUnicodeSource.Recovery) &&
+        bool unknown = text.AsSpan().IndexOfAnyExcept('\0') < 0;
+        if ((unknown || directTrueType && source == PdfUnicodeSource.Recovery) &&
             embedded && glyph != 0 && face != null &&
             (reverseGlyphs ??= PdfTrueType.ReverseMap(face)).TryGetValue(glyph, out int unicodeValue))
         {
             text = char.ConvertFromUtf32(unicodeValue);
             source = PdfUnicodeSource.EmbeddedMap;
+            unknown = false;
         }
         FontData? drawing = face;
         Variant? variant = null;
@@ -936,6 +949,7 @@ sealed partial class PdfFont : IDisposable
             int standard = embedded ? -1 : PdfFontTables.StandardWidth(Name,proc);
             width = standard >= 0 ? standard : outline?.Width ?? (variant?.Advance ?? drawing?.GlyphAdvance(glyph) ?? 0)*1000/em;
         }
+        if (unknown && Origin(glyph,width) is { } origin) (text,source) = (origin,PdfUnicodeSource.Recovery);
         // Preserve the character code, Unicode, glyph ID and text matrix. Only
         // change substitute ink, and never fit a MissingWidth overflow code.
         FreeSlate.Html.Matrix? fit = null;
@@ -971,8 +985,8 @@ sealed partial class PdfFont : IDisposable
 
     internal double PairAdjustment(uint left,uint right) => face?.LegacyKerning(left,right) ?? 0;
 
-    /// <summary>A glyph for a Unicode form value, which is not an encoded PDF string.</summary>
-    public Letter FromUnicode(Rune rune,bool editing=false)
+    // The codes for characters, at least the ones that the font has for this one.
+    Dictionary<string, byte[]> Codes(Rune rune)
     {
         if (reverseCodes == null)
         {
@@ -1001,7 +1015,14 @@ sealed partial class PdfFont : IDisposable
             else if (encoding.Contains("-UTF32-", StringComparison.Ordinal))
                 reverseCodes.TryAdd(value, new UTF32Encoding(true,false).GetBytes(value));
         }
-        if (reverseCodes.TryGetValue(value, out var encoded))
+        return reverseCodes;
+    }
+
+    /// <summary>A glyph for a Unicode form value, which is not an encoded PDF string.</summary>
+    public Letter FromUnicode(Rune rune,bool editing=false)
+    {
+        string value = rune.ToString();
+        if (Codes(rune).TryGetValue(value, out var encoded))
         {
             int position = 0;
             return Next(encoded, ref position,editing ? value : null);

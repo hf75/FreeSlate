@@ -52,9 +52,14 @@ static class WorkbookPrint
                 papers.Add((sheet.PageWidth, sheet.PageHeight));
                 paper = papers.Count - 1;
             }
+            var before = scenes.Count;
             foreach (var page in sheet.Pages)
                 scenes.Add(PagePainter.Paint(page, job, scenes.Count + 1, "paper" + paper));
+            // The outline of a workbook are its sheets, of more than one of them.
+            if (sheets.Count(s => s.Pages.Count > 0) > 1 && scenes.Count > before)
+                scenes[before].Outline.Add(new OutlineEntry(sheet.Sheet.Name, 1, 0, 0));
         }
+        LinkPlaces.Settle([.. sheets.SelectMany(s => s.Pages)], scenes, job);
         return scenes;
     }
 }

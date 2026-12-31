@@ -82,9 +82,22 @@ public sealed partial class PdfDocument
 
     byte[] IncrementalSuffix(PdfRevisionEdit edit,CancellationToken token)
     {
+        var utc = DateTime.UtcNow;
+        var plan = file.CreatePlan();
+        if (Changes(plan,edit,utc,token) is not { } made) return [];
+        if (edit.LegacyIndirectPrevious) RequireDocumentChange();
+        var xmp = made.Protected ? null : UpdatePacketDates(utc,plan,made.Metadata,made.Version);
+        if (edit.Associations is { } associations) BuildAssociationChanges(plan,associations,utc,token,ref xmp);
+        token.ThrowIfCancellationRequested();
+        return file.RevisionUpdate(utc,xmp,plan,touchInfo:!made.Protected,token:token,targetVersion:made.Version,compressObjects:edit.CompressObjects,
+            legacyIndirectPrevious:edit.LegacyIndirectPrevious);
+    }
+
+    // Everything but the properties, the dates and associated files, which come last. Null if there is nothing to do.
+    (PdfMetadataEdit? Metadata,string Version,bool Protected)? Changes(ObjectPlan plan,PdfRevisionEdit edit,DateTime utc,CancellationToken token)
+    {
         ObjectDisposedException.ThrowIf(disposed,this);
         token.ThrowIfCancellationRequested();
-        var utc = DateTime.UtcNow;
         string target = edit.TargetVersion ?? Version;
         bool declaration = target != Version || edit.ExtensionUpdates is { Count:>0 };
         if (edit.Collection is { } collection && !collection.BelongsTo(this))
@@ -112,8 +125,7 @@ public sealed partial class PdfDocument
         bool references = edit.ReferencePages is { Count:>0 };
         bool structure = edit.Structure?.Any(item => item == null || !item.Empty) == true;
         bool captures = edit.Captures is { Count:>0 };
-        if (edit.Associations==null && edit.Parts==null && edit.OpiEdit==null && edit.TrapDrawing==null && edit.ArtworkPoster==null && !captures && !structure && !references && !declaration && edit.Requirements == null && metadata == null && !fields && !layers && !portfolio && !comments && edit.Pages is not { Count:>0 }) return [];
-        var plan = file.CreatePlan();
+        if (edit.Associations==null && edit.Parts==null && edit.OpiEdit==null && edit.TrapDrawing==null && edit.ArtworkPoster==null && !captures && !structure && !references && !declaration && edit.Requirements == null && metadata == null && !fields && !layers && !portfolio && !comments && edit.Pages is not { Count:>0 }) return null;
         if (declaration) DeclareVersion(plan,target,edit.ExtensionUpdates,token);
         if (edit.Requirements is { } requirements) BuildRequirements(plan,requirements,target,token);
         if (edit.Pages is { Count:>0 } pageEdits) BuildPageChanges(plan,pageEdits,utc,token,target);
@@ -143,16 +155,10 @@ public sealed partial class PdfDocument
             BuildFormChanges(plan);
             if (HasXfa) BuildXfaChanges(plan);
         }
-        if (metadata == null && edit.Associations==null && plan.Empty) return [];
-        if (edit.LegacyIndirectPrevious) RequireDocumentChange();
+        if (metadata == null && edit.Associations==null && plan.Empty) return null;
         // Signed form and annotation changes have their own permission model. Do not
         // change unrelated document identifiers or timestamps in the body.
-        bool protect = (fields || comments) && ProtectedHistory;
-        var xmp = protect ? null : UpdatePacketDates(utc,plan,metadata,target);
-        if (edit.Associations is { } associations) BuildAssociationChanges(plan,associations,utc,token,ref xmp);
-        token.ThrowIfCancellationRequested();
-        return file.RevisionUpdate(utc,xmp,plan,touchInfo:!protect,token:token,targetVersion:target,compressObjects:edit.CompressObjects,
-            legacyIndirectPrevious:edit.LegacyIndirectPrevious);
+        return (metadata,target,(fields || comments) && ProtectedHistory);
     }
 
     void BuildPageChanges(ObjectPlan plan,IReadOnlyList<PdfPageEdit> edits,DateTime utc,CancellationToken token,string target)
@@ -160,7 +166,7 @@ public sealed partial class PdfDocument
         if (!AccessRights.CanAssemble) throw new UnauthorizedAccessException("PDF permissions prohibit page assembly.");
         if (HasXfa) throw new NotSupportedException("Cannot replace page geometry in an XFA document.");
         _ = DisplayFields;
-        if (ProtectedHistory || ((int)file.Num(file.Dictionary(file.Catalog.Get("AcroForm"))?.Get("SigFlags")) & 1) != 0)
+        if (ProtectedHistory || UnknownSignatures)
             throw new NotSupportedException("Cannot replace page geometry in a signed PDF.");
         if (edits.Count > pages.Count) throw new ArgumentException("Too many page changes.",nameof(edits));
         var seen = new HashSet<int>();

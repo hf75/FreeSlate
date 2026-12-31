@@ -64,9 +64,10 @@ class TestDeprecationWriter(unittest.TestCase):
         for replacement in (b"/AuthEvent /DocOpen\n/Length 31", b"/AuthEvent /DocOpen\n          "):
             self.assertEqual(len(replacement), len(original))
             ordinary, strict = self.compare(data.replace(original, replacement), "copy", "ExampleOwner")
-            for actual in (ordinary, strict):
-                self.assertEqual((actual["status"], actual["Length"]), ("InvalidDataException", 0), actual)
-                self.assertIn("CryptFilterLength", actual["Message"])
+            # The fault was there before. Only the strict policy asks for a file without any.
+            self.assertEqual(ordinary["status"], "written", ordinary)
+            self.assertEqual((strict["status"], strict["Length"]), ("InvalidDataException", 0), strict)
+            self.assertIn("CryptFilterLength", strict["Message"])
 
     def test_deprecation_writer_obsolete_encryption_length(self):
         data = access.encrypted(mu.PDF_ENCRYPT_AES_256, mu.PDF_PERM_ACCESSIBILITY, example(b"2.0"))

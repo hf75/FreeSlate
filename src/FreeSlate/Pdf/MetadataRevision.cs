@@ -13,6 +13,21 @@ public sealed record PdfMetadataEdit
 {
     public IReadOnlyDictionary<string,string>? Titles { get; init; }
     public IReadOnlyDictionary<string,string>? Descriptions { get; init; }
+
+    /// <summary>The title in the default language, the short form of <see cref="Titles"/> with x-default.</summary>
+    public string? Title
+    {
+        get => Titles?.GetValueOrDefault("x-default");
+        init => Titles = value == null ? null : new Dictionary<string,string> { ["x-default"] = value };
+    }
+
+    /// <summary>What the document is about, the short form of <see cref="Descriptions"/> with x-default.</summary>
+    public string? Subject
+    {
+        get => Descriptions?.GetValueOrDefault("x-default");
+        init => Descriptions = value == null ? null : new Dictionary<string,string> { ["x-default"] = value };
+    }
+
     public IReadOnlyList<string>? Authors { get; init; }
     public string? Creator { get; init; }
     public string? Producer { get; init; }
@@ -37,15 +52,20 @@ public sealed partial class PdfDocument
     {
         if (!AccessRights.CanModify) throw new UnauthorizedAccessException("PDF permissions prohibit document changes.");
         _ = DisplayFields;
-        if (ProtectedHistory || ((int)file.Num(file.Dictionary(file.Catalog.Get("AcroForm"))?.Get("SigFlags")) & 1) != 0)
+        if (ProtectedHistory || UnknownSignatures)
             throw new UnauthorizedAccessException("Cannot authorize an unrestricted document change to a signed revision.");
     }
+
+    // Table 225. A form that says there are signatures means the fields for them, whether they have been used or not.
+    // Where there is no such field, or a signature is somewhere else, nobody can tell what was signed.
+    bool UnknownSignatures => ((int)file.Num(file.Dictionary(file.Catalog.Get("AcroForm"))?.Get("SigFlags")) & 1) != 0 &&
+        (!bindings.Values.Any(b => b?.Field.Type == "Sig") || signatures.Count != 0 || (rangeInSource ??= ContainsRange(file.Source.Span)));
 
     static string XmpStamp(DateTime utc) => utc.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
     static byte[] InfoStamp(DateTime utc) =>
         Encoding.ASCII.GetBytes(utc.ToString("'D:'yyyyMMddHHmmss'Z'", CultureInfo.InvariantCulture));
 
-    byte[]? UpdatePacketDates(DateTime utc, ObjectPlan plan, PdfMetadataEdit? edit = null, string? targetVersion = null)
+    byte[]? UpdatePacketDates(DateTime utc, ObjectPlan plan, PdfMetadataEdit? edit = null, string? targetVersion = null, bool renew = false)
     {
         string target = targetVersion ?? Version;
         object? original = file.Resolve(file.Catalog.Get("Metadata"));
@@ -53,7 +73,7 @@ public sealed partial class PdfDocument
         if (original != null && (original is not Dict { Number: not null, Stream: not null } d ||
             file.Resolve(d.Get("F")) != null || file.Name(d.Get("Type")) != "Metadata" || file.Name(d.Get("Subtype")) != "XML"))
             throw new InvalidDataException("Expected a local XML metadata stream.");
-        var edited = new XmpUpdate(original == null ? null : LoadPacket(DocumentPacket, default));
+        var edited = new XmpUpdate(original == null || renew ? null : LoadPacket(DocumentPacket, default));
         // A 1.7 writer may be changing the page or form only. Do not silently
         // change which pre-existing source is authoritative, or copy private
         // Info strings to a cleartext metadata stream on an encrypted input.
@@ -221,8 +241,34 @@ public sealed partial class PdfDocument
                 var value = Underlying(e);
                 if (value.Element(Rdf + kind) is { } list && !value.Elements().Skip(1).Any() &&
                     list.Elements().All(x => x.Name == Rdf + "li")) return list;
+                // Many programs take another kind of list.
+                if (value.Elements().ToArray() is [var other] && other.Name.Namespace == Rdf && other.Name.LocalName is "Alt" or "Bag" or "Seq" &&
+                    other.Elements().All(x => x.Name == Rdf + "li"))
+                {
+                    other.Name = Rdf + kind;
+                    if (kind == "Alt") Spoken(other);
+                    return other;
+                }
             }
-            throw new InvalidDataException("Unexpected XMP container type.");
+            // Others write a value alone.
+            string? alone = name.Namespace != Dc ? null : owner is XAttribute a ? a.Value : owner is XElement plain && !Underlying(plain).HasElements ? Underlying(plain).Value : null;
+            if (alone == null) throw new InvalidDataException("Unexpected XMP container type.");
+            if (owner is XAttribute old) old.Remove();
+            else ((XElement)owner).Remove();
+            var only = new XElement(Rdf + kind);
+            if (!string.IsNullOrWhiteSpace(alone)) only.Add(new XElement(Rdf + "li", alone));
+            if (kind == "Alt") Spoken(only);
+            Add(name).Add(only);
+            return only;
+        }
+
+        // Every alternative has a language. Without any, the first one is the usual one.
+        static void Spoken(XElement alternatives)
+        {
+            var items = alternatives.Elements().ToArray();
+            if (items.Any(i => (Underlying(i).Attribute(Language) ?? i.Attribute(Language)) != null)) return;
+            foreach (var item in items.Skip(1)) item.Remove();
+            items.FirstOrDefault()?.SetAttributeValue(Language, "x-default");
         }
 
         public string? Localized(string name, IReadOnlyDictionary<string,string>? updates)

@@ -24,12 +24,16 @@ public sealed class SkiaStatistics
     /// <summary>Paints drawn in one color: gradients and outlines of text.</summary>
     public int Paints { get; set; }
 
+    /// <summary>Links and bookmarks a PDF was written without, because it is larger than 512 MiB.</summary>
+    public int Links { get; set; }
+
     public void Add(SkiaStatistics other)
     {
         Markup += other.Markup;
         Effects += other.Effects;
         Pictures += other.Pictures;
         Paints += other.Paints;
+        Links += other.Links;
     }
 }
 
@@ -61,14 +65,15 @@ public static partial class SkiaScene
         Draw(scene, canvas, statistics, links, vector, null, places, vector ? null : pictureScale);
 
     /// <param name="fonts">Into a PDF, the fonts cut down to the glyphs its pages draw (see PdfFonts).</param>
+    /// <param name="leads">Takes the areas of the page that lead somewhere, and places in it (see LeadItem).</param>
     static void Draw(PageScene scene, SKCanvas canvas, SkiaStatistics? statistics, List<(SKRect Area, string Target)>? links, bool vector, PdfFonts? fonts,
-        List<(SKMatrix ToPage, PlacesItem Line)>? places = null, double? pictureScale = null)
+        List<(SKMatrix ToPage, PlacesItem Line)>? places = null, double? pictureScale = null, global::FreeSlate.Pdf.PageLeads? leads = null)
     {
         using var paper = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Fill };
         canvas.DrawRect(0, 0, Px(scene.Width), Px(scene.Height), paper);
         var drawer = new Drawer(canvas, statistics ?? new SkiaStatistics(), glyphs: scene.Glyphs, exactDashes: scene.ExactDashes, links: links,
             pixels: vector ? null : SKMatrix.Identity, subsets: fonts, places: places, shown: pictureScale, located: scene.Fonts,
-            filtered: canvas is not SKNoDrawCanvas && (vector || canvas.Surface != null) ? SKMatrix.Identity : null);
+            filtered: canvas is not SKNoDrawCanvas && (vector || canvas.Surface != null) ? SKMatrix.Identity : null, leads: leads);
         try
         {
             drawer.Predefine(scene.Items);
@@ -104,7 +109,7 @@ public static partial class SkiaScene
 
     /// <summary>
     /// Pages as a PDF document (catalog: engine.output): every page of its size, its text in the fonts it is set in
-    /// (their subsets embedded), the rest as vectors and pictures.
+    /// (their subsets embedded), the rest as vectors and pictures; its links, and its headings, slides or sheets as bookmarks.
     /// </summary>
     /// <param name="metadata">The document's title, author and other properties. The default producer is FreeSlate.
     /// For imported static pages, supply XML-compatible text and times with a known kind. Timestamps are
@@ -113,8 +118,9 @@ public static partial class SkiaScene
     /// Leave unset for Office documents and for the backend's PDF/A path.</param>
     /// <param name="navigation">Optional open source of these imported pages. Rebuild local
     /// bookmarks and links for the selected pages, without copying actions or scripts.</param>
+    /// <param name="bookmarks">Whether the outline of Office pages (see PageScene.Outline) is written as bookmarks.</param>
     public static void Pdf(IEnumerable<PageScene> scenes, Stream output, SkiaStatistics? statistics = null, SKDocumentPdfMetadata? metadata = null,
-        string? pdfVersion = null, PdfDocument? navigation = null)
+        string? pdfVersion = null, PdfDocument? navigation = null, bool bookmarks = true)
     {
         var pages = scenes as IReadOnlyList<PageScene> ?? scenes.ToList();
         if (pages.Count == 0) throw new ArgumentException("Cannot export a PDF without pages.", nameof(scenes));
@@ -134,13 +140,86 @@ public static partial class SkiaScene
         // The glyphs each font draws, gathered by drawing the pages on no canvas first; the fonts then cut down to them,
         // which Skia's PDF embeds whole (it subsets none, and embeds a collection's every face).
         using var fonts = new PdfFonts();
-        foreach (var scene in pages)
+        var leads = pages.Select(_ => new global::FreeSlate.Pdf.PageLeads()).ToArray();
+        for (var i = 0; i < pages.Count; i++)
         {
+            var scene = pages[i];
             using var none = new SKNoDrawCanvas(Math.Max(1, (int)Math.Ceiling(Px(scene.Width))), Math.Max(1, (int)Math.Ceiling(Px(scene.Height))));
-            Draw(scene, none, new SkiaStatistics(), null, vector: true, fonts);
+            Draw(scene, none, new SkiaStatistics(), null, vector: true, fonts, leads: leads[i]);
         }
         fonts.Subset();
-        PdfPages(pages, output, options, imported, pdfVersion, navigation, statistics, fonts);
+        var count = leads.Sum(l => l.Links.Count) + (bookmarks ? pages.Sum(p => p.Outline.Count) : 0);
+        if (count == 0)
+        {
+            PdfPages(pages, output, options, imported, pdfVersion, navigation, statistics, fonts);
+            return;
+        }
+        // Skia writes neither an outline nor what a link is described by: both are added to the file it has written.
+        CheckEmpty(output, imported);
+        using var held = new HeldStream(output);
+        PdfPages(pages, held, options, imported, pdfVersion, navigation, statistics, fonts);
+        if (held.Take() is { } bytes)
+            global::FreeSlate.Pdf.PdfFile.WriteNavigation(bytes, pages, leads, bookmarks, output);
+        else if (statistics != null)
+            statistics.Links += count;
+    }
+
+    static void CheckEmpty(Stream output, bool imported)
+    {
+        if (!imported)
+            return;
+        ArgumentNullException.ThrowIfNull(output);
+        if (!output.CanWrite || output.CanSeek && (output.Length != 0 || output.Position != 0))
+            throw new ArgumentException("Expected an empty writable PDF destination.", nameof(output));
+    }
+
+    /// <summary>
+    /// What is written, held back until it is complete so that something can be added to it. A file too large for that goes on to where it
+    /// is to be written, as it comes.
+    /// </summary>
+    sealed class HeldStream(Stream output) : Stream
+    {
+        const int Most = 512 << 20;
+
+        MemoryStream? held = new();
+        long written;
+
+        /// <summary>The complete file, or null where it has been written already.</summary>
+        public byte[]? Take()
+        {
+            if (held == null)
+                return null;
+            held.Capacity = (int)held.Length;
+            var bytes = held.GetBuffer();
+            held = null;
+            return bytes;
+        }
+
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            if (held != null && held.Length + buffer.Length > Most)
+            {
+                held.WriteTo(output);
+                held = null;
+            }
+            (held ?? output).Write(buffer);
+            written += buffer.Length;
+        }
+
+        public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
+
+        public override void Flush() => (held ?? output).Flush();
+
+        public override bool CanWrite => true;
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override long Length => written;
+
+        // Skia asks how much it has written, also of a stream that cannot tell.
+        public override long Position { get => written; set => throw new NotSupportedException(); }
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
     }
 
     // Only the compact page placements survive the draw loop. Imported
@@ -149,13 +228,9 @@ public static partial class SkiaScene
         bool imported, string? pdfVersion, PdfDocument? navigation, SkiaStatistics? statistics = null,
         PdfFonts? fonts = null, CancellationToken token = default, global::FreeSlate.Pdf.Dict? print = null)
     {
+        CheckEmpty(output, imported);
         if (imported)
-        {
-            ArgumentNullException.ThrowIfNull(output);
-            if (!output.CanWrite || output.CanSeek && (output.Length != 0 || output.Position != 0))
-                throw new ArgumentException("Expected an empty writable PDF destination.",nameof(output));
             navigation?.CheckExtraction();
-        }
         byte[]? properties = null;
         if (pdfVersion != null)
         {
@@ -331,10 +406,12 @@ public static partial class SkiaScene
     /// <param name="filtered">The matrix under which what the canvas draws lands on the pixels image filters work in (in a
     /// PDF those of its pictures; a recording's, its parent's), or null for a recording that is drawn later at any size.</param>
     /// <param name="located">Where the fonts are that markup names (see PageScene.Fonts).</param>
+    /// <param name="leads">Takes the areas of the page that lead somewhere and the places in it, in recordings too; null where nobody asks.</param>
     sealed class Drawer(SKCanvas canvas, SkiaStatistics statistics, SKMatrix? onPage = null, Dictionary<string, Drawer.Decoded>? cache = null,
         GlyphCache? glyphs = null, Dictionary<string, System.Xml.Linq.XElement>? defined = null, bool exactDashes = false,
         List<(SKRect Area, string Target)>? links = null, SKMatrix? pixels = null, PdfFonts? subsets = null,
-        List<(SKMatrix ToPage, PlacesItem Line)>? places = null, double? shown = null, SKMatrix? filtered = null, Fonts.FontLocator? located = null)
+        List<(SKMatrix ToPage, PlacesItem Line)>? places = null, double? shown = null, SKMatrix? filtered = null, Fonts.FontLocator? located = null,
+        global::FreeSlate.Pdf.PageLeads? leads = null)
     {
         /// <summary>The typeface a font's glyphs are drawn in: into a PDF its subset (see PdfFonts), else its own.</summary>
         SKTypeface? TypefaceFor(FontData font, IEnumerable<uint> drawn, string? text) =>
@@ -643,6 +720,8 @@ public static partial class SkiaScene
                         using var shape = SKPath.ParseSvgPathData(path.Data);
                         if (shape == null)
                             continue;
+                        if (path.EvenOdd)
+                            shape.FillType = SKPathFillType.EvenOdd;
                         // A motif's tint, drawn see-through as a whole (its fill and its stroke together, as SVG's opacity).
                         if (path.Opacity < 1)
                         {
@@ -659,6 +738,8 @@ public static partial class SkiaScene
                             using var pen = Pen(stroke, (float)path.StrokeWidth);
                             if (path.Round)
                                 (pen.StrokeJoin, pen.StrokeCap) = (SKStrokeJoin.Round, SKStrokeCap.Round);
+                            using var dashes = path.Dashes.Length > 0 && path.Dashes.Length % 2 == 0 ? SKPathEffect.CreateDash(Array.ConvertAll(path.Dashes, d => (float)d), 0) : null;
+                            pen.PathEffect = dashes;
                             canvas.DrawPath(shape, pen);
                         }
                         if (path.Opacity < 1)
@@ -682,6 +763,24 @@ public static partial class SkiaScene
                 case PlacesItem line:
                     if (places != null && page.TryInvert(out var linesToPage))
                         places.Add((linesToPage.PreConcat(canvas.TotalMatrix), line));
+                    break;
+                case LinkAreaItem area:
+                    if (leads != null && page.TryInvert(out var areaToPage))
+                    {
+                        var at = areaToPage.PreConcat(canvas.TotalMatrix).MapRect(SKRect.Create((float)area.X, (float)area.Y, (float)area.Width, (float)area.Height));
+                        // What the page or a cell cuts off leads nowhere.
+                        if (onPage == null)
+                            at.Intersect(areaToPage.MapRect(canvas.DeviceClipBounds));
+                        if (at.Width >= 1 && at.Height >= 1)
+                            leads.Links.Add(new(area.Link, at.Left / PxPerPt, at.Top / PxPerPt, at.Width / PxPerPt, at.Height / PxPerPt));
+                    }
+                    break;
+                case PlaceItem place:
+                    if (leads != null && page.TryInvert(out var placeToPage))
+                    {
+                        var at = placeToPage.PreConcat(canvas.TotalMatrix).MapPoint((float)place.X, (float)place.Y);
+                        leads.Places.Add(new(place.Name, at.X / PxPerPt, at.Y / PxPerPt));
+                    }
                     break;
                 case TextItem text:
                     Text(text);
@@ -762,7 +861,7 @@ public static partial class SkiaScene
                     break;
                 case MirroredBoxItem mirrored:
                 {
-                    using var picture = Record(mirrored.Items);
+                    using var picture = Record(mirrored.Items, leading: false);
                     Reflection(mirrored.Reflection, picture);
                     break;
                 }
@@ -978,9 +1077,10 @@ public static partial class SkiaScene
         {
             var font = text.Font;
             var glyphs = font.GlyphsWithFeatures(text.Text, text.Features, text.RightToLeft, text.Language);
-            // Signs that only say where lines may end are no glyphs: fonts show them as an empty space, which readers of a PDF would take for one.
-            if (text.Text.AsSpan().ContainsAny('\u200B', '\u2060', '\uFEFF'))
-                glyphs = Array.FindAll(glyphs, g => g.Advance != 0 || text.Text[Math.Min(g.Cluster, text.Text.Length - 1)] is not ('\u200B' or '\u2060' or '\uFEFF'));
+            // Signs that only say where lines may end, and soft hyphens within a line, are no glyphs: fonts show them as a space without width, which
+            // readers of a PDF would take for one, so that words fall apart for whoever reads or searches it.
+            if (text.Text.AsSpan().ContainsAny("\u00AD\u200B\u2060\uFEFF"))
+                glyphs = Array.FindAll(glyphs, g => g.Advance != 0 || text.Text[Math.Min(g.Cluster, text.Text.Length - 1)] is not ('\u00AD' or '\u200B' or '\u2060' or '\uFEFF'));
             if (glyphs.Length == 0)
                 return;
             // The glyphs' places before the run's scale (w:w) applies about its start: the positions hold the scale
@@ -1610,7 +1710,8 @@ public static partial class SkiaScene
         /// Whether it only goes through filters, which make pictures of it in a PDF too: large letters are drawn from their outlines then. Set as text they would
         /// stand at whole dots of the picture, and their shadows up to half a dot beside them.
         /// </param>
-        SKPicture Record(List<SceneItem> items, bool shaped = false)
+        /// <param name="leading">Whether links lead on where the items stand: not where they are only drawn elsewhere, or once more.</param>
+        SKPicture Record(List<SceneItem> items, bool shaped = false, bool leading = true)
         {
             using var recorder = new SKPictureRecorder();
             // With a bounding box hierarchy the picture's bounds shrink to what it draws.
@@ -1618,7 +1719,8 @@ public static partial class SkiaScene
             // The recording starts at this canvas's origin; patterns still align to the page.
             var at = page.TryInvert(out var inverse) ? inverse.PreConcat(canvas.TotalMatrix) : canvas.TotalMatrix;
             var origin = at.TryInvert(out var back) ? back : SKMatrix.Identity;
-            new Drawer(recording, statistics, origin, pictures, glyphs, definitions, exactDashes, pixels: OnPixels, subsets: shaped ? null : subsets, shown: shown, filtered: OnFiltered, located: located).Draw(items);
+            new Drawer(recording, statistics, origin, pictures, glyphs, definitions, exactDashes, pixels: OnPixels, subsets: shaped ? null : subsets, shown: shown, filtered: OnFiltered, located: located,
+                leads: leading ? leads : null).Draw(items);
             return recorder.EndRecording();
         }
 
@@ -1657,7 +1759,7 @@ public static partial class SkiaScene
             // outermost of it shows alone too.
             var around = model.Glow is { } round ? (float)(round.Dilate + 3 * round.Sigma) : 0;
             var bounds = SKRect.Inflate(picture.CullRect, around, around);
-            using var outlined = subsets == null ? null : Record(items, shaped: true);
+            using var outlined = subsets == null ? null : Record(items, shaped: true, leading: false);
             void Through(SKImageFilter? filter)
             {
                 if (filter == null)

@@ -260,10 +260,10 @@ internal sealed partial class Dct(byte[] data, int width, int height, int colorT
             c.Stride = columns * c.H * side;
             int length = checked(c.Stride * rows * c.V * side * bytes);
             int samples = length / bytes;
-            storage += length + (progressive ? 2L * samples : 0);
+            storage += length + (progressive || keep ? 2L * samples : 0);
             if (storage > 384L * 1024 * 1024) throw new NotSupportedException("JPEG working memory limit.");
             c.Plane = new byte[length];
-            if (progressive) c.Coefficients = new short[samples];
+            if (progressive || keep) c.Coefficients = new short[samples];
         }
     }
 

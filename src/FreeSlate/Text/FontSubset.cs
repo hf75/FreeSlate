@@ -64,7 +64,9 @@ public static class FontSubset
     /// default instance, which varies no more. Null where HarfBuzz cannot cut it down (a format it does not subset).
     /// </summary>
     /// <param name="signs">For a font of signs, which has codes of its own from U+F020 on, the characters that some of these are besides.</param>
-    public static byte[]? Subset(byte[] data, int index, IEnumerable<uint> glyphs, IEnumerable<uint> characters, IReadOnlyDictionary<char, char>? signs = null) => Cut(Mapped(data, index, signs), index, (input, face) =>
+    /// <param name="axes">The values of a variable font's axes at which its glyphs are drawn, the others at their default.</param>
+    public static byte[]? Subset(byte[] data, int index, IEnumerable<uint> glyphs, IEnumerable<uint> characters, IReadOnlyDictionary<char, char>? signs = null,
+        IEnumerable<(string Axis, float Value)>? axes = null) => Cut(Mapped(data, index, signs), index, (input, face) =>
     {
         var glyphSet = hb_subset_input_glyph_set(input);
         hb_set_add(glyphSet, 0);
@@ -74,7 +76,7 @@ public static class FontSubset
         foreach (var character in characters)
             hb_set_add(characterSet, character);
         hb_subset_input_set_flags(input, RetainGids | NotdefOutline);
-        _ = hb_subset_input_pin_all_axes_to_default(input, face);
+        Settle(input, face, axes ?? []);
     });
 
     /// <summary>
@@ -164,10 +166,19 @@ public static class FontSubset
     public static byte[]? Instance(byte[] data, int index, IEnumerable<(string Axis, float Value)> axes) => Cut(data, index, (input, face) =>
     {
         hb_subset_input_keep_everything(input);
+        Settle(input, face, axes);
+    });
+
+    /// <summary>The font becomes one instance and varies no more.</summary>
+    static void Settle(IntPtr input, IntPtr face, IEnumerable<(string Axis, float Value)> axes)
+    {
         _ = hb_subset_input_pin_all_axes_to_default(input, face);
         foreach (var (axis, value) in axes)
-            _ = hb_subset_input_pin_axis_location(input, face, (uint)(axis[0] << 24 | axis[1] << 16 | axis[2] << 8 | axis[3]), value);
-    });
+        {
+            if (axis.Length == 4)
+                _ = hb_subset_input_pin_axis_location(input, face, (uint)(axis[0] << 24 | axis[1] << 16 | axis[2] << 8 | axis[3]), value);
+        }
+    }
 
     /// <summary>A font as HarfBuzz reads it, in native memory of its own, which goes with it (see FontData.NativeBlob).</summary>
     static HarfBuzzSharp.Face Face(byte[] data, int index)

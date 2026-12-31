@@ -45,7 +45,9 @@ through COM, as the fidelity tool renders its references, and Windows rasterizes
 For PDF files, *PDF-Optionen* holds the outlines, layers and values of form fields, and Ctrl+F searches the text. Under
 *Dokument* a saved revision can be checked or saved as an exact copy (earlier versions can expose deleted data), and *PDF
 prüfen* runs diagnostics. Static copies are saved as PDF 1.7 or 2.0, *mit Lesezeichen und internen Links* with their local
-navigation rebuilt.
+navigation rebuilt. It can also write notes and changed form values into a new revision, apply redaction marks to a copy made of
+pictures, open portfolios and play the media of a document. What programs can do beyond that, from moving pages to changing the
+text on them, is shown in [Editing PDF files](pdf-editing.md).
 
 ## Writing experiment
 

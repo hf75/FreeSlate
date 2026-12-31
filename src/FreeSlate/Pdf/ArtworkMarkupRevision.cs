@@ -111,7 +111,10 @@ public sealed partial class PdfDocument
         }
         if (projection) SetProjectionComment(plan, context, edit, address, note, removed);
         if (arrayChange)
+        {
+            TagAnnotations(plan, edit.Delete ? [] : [(numbers[page], address, null)], removed);
             file.SaveNoteLists(plan, new() { [page] = entries.ToArray() }, removed, token);
+        }
         if (page.Get("LastModified") != null || page.Get("PieceInfo") != null)
         {
             if (ProtectedHistory) throw new NotSupportedException("A timestamp would change a signed page.");

@@ -499,6 +499,8 @@ sealed partial class SheetDrawings
         {
             var drawn = Renderer(paint);
             Live(shape);
+            if (paper)
+                Printing.LinkPlaces.Name(shape, sheet, source ?? part);
             var items = drawn.RenderItems(shape, source ?? part);
             // The charts and the ink among them are drawn in grays; what black shapes and gray pictures are drawn in stays.
             if (black)

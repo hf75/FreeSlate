@@ -22,7 +22,8 @@ sealed partial class PdfFile
     public Dict? Info => Dictionary(trailer.Get("Info"));
     public string Version { get; }
     public const int Limit = 128 * 1024 * 1024;
-    long remaining = 512L * 1024 * 1024;
+    const long Budget = 512L * 1024 * 1024;
+    long remaining = Budget;
     internal bool DecodeBudgetExceeded => remaining < 0;
 
     public void Charge(int bytes)
@@ -35,7 +36,7 @@ sealed partial class PdfFile
     int FileLength => ranges?.Length ?? data.Length;
     public PdfFile(byte[] source, string? password, System.Security.Cryptography.X509Certificates.X509Certificate2? certificate,
         int? firstIndex = null, PdfDiagnostics? diagnostics = null, LinearizedInput? ranges = null, bool verifyPriorMacs = true,
-        Dictionary<Reference,ExternalInput>? external = null, PdfPrivateSecurityHandler? handler=null)
+        Dictionary<Reference,ExternalInput>? external = null, PdfPrivateSecurityHandler? handler=null, Security? authorized = null)
     {
         this.diagnostics = diagnostics;
         this.external = external;
@@ -66,7 +67,19 @@ sealed partial class PdfFile
         // protection parameters are available. Do not retain credentials on
         // the document. Share the authorized handler with the ordinary reader.
         Security? bootstrap = null;
-        Security? Protection() => bootstrap ??= OpenProtection(password,certificate,handler);
+        Security? Protection()
+        {
+            if (bootstrap != null || authorized == null) return bootstrap ??= OpenProtection(password,certificate,handler);
+            if (trailer.Get("Encrypt") is not { } settings) return null;
+            // 7.6.2. Nothing in the encryption dictionary is encrypted. Read it before the other objects are taken for that.
+            Load(settings,0);
+            return bootstrap = authorized.For(this);
+        }
+        void Load(object? value,int depth)
+        {
+            if (depth > 16) throw new InvalidDataException("Invalid PDF encryption dictionary.");
+            foreach (var item in Resolve(value) switch { object?[] items => items, Dict { Stream:null } dict => [..dict.Values], _ => [] }) Load(item,depth+1);
+        }
         try
         {
             if (last < 0) throw new InvalidDataException("Missing startxref.");

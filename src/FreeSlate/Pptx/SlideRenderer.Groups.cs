@@ -139,7 +139,7 @@ public sealed partial class SlideRenderer
     /// <summary>A text's items without what is not to be seen: the text to select over letters drawn as outlines, and its places.</summary>
     static List<SceneItem> Shown(List<SceneItem> items)
     {
-        items.RemoveAll(i => i is SvgTextItem { Hidden: true } or HiddenSpanItem or HiddenTextItem or PlacesItem);
+        items.RemoveAll(i => i is SvgTextItem { Hidden: true } or HiddenSpanItem or HiddenTextItem or PlacesItem or LeadItem);
         foreach (var holder in items.OfType<IHoldsItems>())
             Shown(holder.Items);
         return items;

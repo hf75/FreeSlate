@@ -70,7 +70,7 @@ class Session:
                 if min(sizes) < 0 or sum(sizes) > 80 * 1024 * 1024:
                     raise ValueError("Invalid probe page size")
                 result.page = tuple(receive(size) for size in sizes)
-            if args[0] == "check-revision" and code == 0:
+            if args[0] in ("check-revision", "check-full-copy", "check-edit", "check-word", "check-workbook") and code == 0:
                 size, = _SIZE.unpack(receive(_SIZE.size))
                 if not 0 < size <= 16 * 1024 * 1024:
                     raise ValueError("Invalid probe revision size")
@@ -125,6 +125,9 @@ def probe(check, verb, source, *extra, timeout):
     cmd = [*check, verb, source, *extra]
     simple = ((verb in ("validate", "requirements") and not extra) or
               (verb == "history" and extra in ((), ("--validate",))) or
+              (verb in ("items", "comments", "links", "bookmarks", "controls", "settings") and len(extra) <= 126 and
+               all(str(x).isdecimal() for x in extra)) or
+              (verb == "versions" and len(extra) in (1, 2) and Path(extra[0]).is_absolute() and Path(extra[0]).is_file() and not (len(extra) == 2 and Path(extra[1]).is_file())) or
               (verb == "replay" and 2 <= len(extra) <= 126 and
                all(not str(x).startswith("--") for x in extra)) or
               (verb == "inspect" and len(extra) <= 126 and
@@ -141,10 +144,10 @@ def probe(check, verb, source, *extra, timeout):
     return subprocess.run(cmd, capture_output=True, timeout=timeout)
 
 
-def revision(check, source, changes, *, timeout):
+def revision(check, source, changes, *, timeout, verb="check-revision"):
     """Build a candidate in memory. Publication and error cases use the separate CLI."""
     if (Path(changes).suffix.lower() == ".json" and _enabled(source) and _enabled(changes)):
-        result = _cached(check, [*check, "check-revision", source, changes], timeout)
+        result = _cached(check, [*check, verb, source, changes], timeout)
         if result.returncode == 0:
             return result
     return None

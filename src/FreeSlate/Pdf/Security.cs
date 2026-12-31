@@ -7,8 +7,8 @@ namespace FreeSlate.Pdf;
 sealed partial class Security
 {
     static readonly byte[] Padding = Convert.FromHexString("28BF4E5E4E758A4164004E56FFFA01082E2E00B6D0683E802F0CA9FE6453697A");
-    readonly PdfFile file;
-    readonly Dict encryption;
+    PdfFile file;
+    Dict encryption;
     readonly byte[] key = [];
     readonly record struct Crypt(string Method, byte[]? Key = null, bool Authorized = true,
         RecipientSet? Deferred = null, int? RawGrant = null, string? PrivateName = null);
@@ -98,7 +98,13 @@ sealed partial class Security
         try
         {
             key = LegacyKey(revision,size,padded,owner,permissionBits,id,metadata);
-            if (Matches(key)) return;
+            if (Matches(key))
+            {
+                // Algorithm 3 stores the user password in place of a missing
+                // owner password. Whoever knows the only one has all rights.
+                ownerAuthorized = password.Length != 0 && OwnerRecovers(LegacyOwner(revision,size,padded,owner,true));
+                return;
+            }
             CryptographicOperations.ZeroMemory(key);
             var recovered = LegacyOwner(revision,size,padded,owner,true);
             try { key = LegacyKey(revision,size,recovered,owner,permissionBits,id,metadata); }
@@ -111,9 +117,25 @@ sealed partial class Security
             ownerAuthorized = true;
         }
         finally { CryptographicOperations.ZeroMemory(padded); }
+
+        bool OwnerRecovers(byte[] recovered)
+        {
+            try { return CryptographicOperations.FixedTimeEquals(recovered,padded); }
+            finally { CryptographicOperations.ZeroMemory(recovered); }
+        }
     }
 
     static PdfPasswordException BadPassword() => new();
+
+    // The same authorization for another state of the document, e.g. after an
+    // update or in a complete copy. No password has to be kept for that.
+    internal Security For(PdfFile other,Dict? settings = null)
+    {
+        var copy = (Security)MemberwiseClone();
+        copy.file = other;
+        if (settings != null) copy.encryption = settings;
+        return copy;
+    }
 
     // Tables 20-22 and 25. Check declared fields even when only one credential
     // is supplied, so a malformed unused key is still reported by validation.

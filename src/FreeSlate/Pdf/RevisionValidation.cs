@@ -191,9 +191,7 @@ sealed partial class PdfFile
                 // Keep historical page, catalog and annotation semantics in the
                 // per-prefix report. A later update may legitimately repair them.
                 // Trailer syntax includes the developer-key prohibition in E.1.
-                if (result.Issues.Any(i=>i.Severity=="Error" && (i.Clause=="7" ||
-                    i.Clause.StartsWith("7.2",StringComparison.Ordinal) || i.Clause.StartsWith("7.3",StringComparison.Ordinal) ||
-                    i.Clause.StartsWith("7.5",StringComparison.Ordinal) || i.Code is "FileIdMismatch" or "DeveloperTrailerKey")))
+                if (result.Issues.Any(PriorFindings.ConcernsPriorFile))
                     outer.Add("7.5.6","PriorFileSyntax",$"File structure violation in revision {save.Number}.",
                         offset:save.CrossReferenceOffset);
                 if (!record.Completed)

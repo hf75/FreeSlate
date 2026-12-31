@@ -49,8 +49,15 @@ public static class Links
             return new TextLink($"#slide-{(index + 1).ToString(CultureInfo.InvariantCulture)}", $"slide:{index + 1}", tooltip);
         if (rel.External && action is "" or "ppaction://hlinkfile")
             return new TextLink(rel.Target, null, tooltip);
+        // A bookmark of a Word file, which Word has as a target within the file ("#name").
+        if (!rel.External && context is { Word: true, Excel: false } && rel.Target.IndexOf('#') is >= 0 and var place)
+            return new TextLink(rel.Target[place..], null, tooltip);
         return null;   // programs, macros, OLE verbs and media actions are not run
     }
+
+    /// <summary>The link of an object of a sheet to a place in its workbook, as SheetDrawings has named it; null for any other.</summary>
+    public static TextLink? Place(XElement? hlink) =>
+        (string?)hlink?.Attribute(Opc.MarkupCompatibility.Annotation + "place") is { } name ? new TextLink("#" + name, null, hlink.Str("tooltip")) : null;
 
     /// <summary>The opening tag of an SVG link.</summary>
     public static string Open(TextLink link)
@@ -59,7 +66,7 @@ public static class Links
         if (link.Href != null)
         {
             tag += $" href=\"{WebUtility.HtmlEncode(link.Href)}\"";
-            if (link.Action == null) tag += " target=\"_blank\" rel=\"noopener\"";
+            if (link.Action == null && !link.Href.StartsWith('#')) tag += " target=\"_blank\" rel=\"noopener\"";
         }
         if (link.Action != null) tag += $" data-action=\"{WebUtility.HtmlEncode(link.Action)}\"";
         if (link.Zoom != null) tag += $" data-zoom=\"{WebUtility.HtmlEncode(link.Zoom)}\"";

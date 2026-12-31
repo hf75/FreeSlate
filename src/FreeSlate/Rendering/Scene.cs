@@ -54,7 +54,19 @@ public sealed class PageScene
     public bool Drawn { get; init; } = true;
 
     public List<SceneItem> Items { get; } = [];
+
+    /// <summary>
+    /// The entries of the document's outline that stand on the page, in reading order: a text's headings, a slide's title,
+    /// the name of a sheet on its first page. A PDF shows them as its bookmarks.
+    /// </summary>
+    public List<OutlineEntry> Outline { get; } = [];
+
+    /// <summary>The places of the page links lead to besides the bookmarks among its items: cells of a printed sheet.</summary>
+    public List<BookmarkItem> Places { get; } = [];
 }
+
+/// <summary>An entry of a document's outline: its level, from 1, and where it stands on its page, in points from the top left.</summary>
+public sealed record OutlineEntry(string Title, int Level, double X, double Y);
 
 /// <summary>Something drawn on a page.</summary>
 public abstract record SceneItem;
@@ -85,6 +97,18 @@ public sealed record RotatedItem(double Angle, double PivotX, double PivotY, Lis
 
 /// <summary>Items that link to a target (a hyperlink's text).</summary>
 public sealed record LinkItem(string Target, List<SceneItem> Items) : SceneItem, IHoldsItems;
+
+/// <summary>What draws nothing: it is for backends that keep links apart from what is drawn, as a PDF does.</summary>
+public abstract record LeadItem : SceneItem;
+
+/// <summary>
+/// An area that leads somewhere, in pixels of what it stands in: a line's part with a hyperlink as high as the line, a shape,
+/// a cell. A link with a # in front leads to a place of the document (the name of a BookmarkItem or a PlaceItem, "slide-3").
+/// </summary>
+public sealed record LinkAreaItem(TextLink Link, double X, double Y, double Width, double Height) : LeadItem;
+
+/// <summary>A place links lead to that stands in something of its own, in pixels of it: a bookmark in the text of a shape.</summary>
+public sealed record PlaceItem(string Name, double X, double Y) : LeadItem;
 
 /// <summary>A check box form field's square from its top left, crossed when checked, in 0.48 pt black lines.</summary>
 public sealed record CheckBoxItem(double X, double Y, double Side, double Bottom, bool Checked) : SceneItem;
@@ -364,6 +388,12 @@ public sealed record PathItem(string Data, RgbColor? Fill, RgbColor? Stroke, dou
 
     /// <summary>Whether its strokes join and end round (an art border's drawn motifs) rather than mitred and cut.</summary>
     public bool Round { get; init; }
+
+    /// <summary>Whether figures within others are holes whatever their direction is (a drawing taken from a PDF page).</summary>
+    public bool EvenOdd { get; init; }
+
+    /// <summary>The lengths of its strokes' dashes and of the gaps between them, in points; empty for unbroken ones.</summary>
+    public double[] Dashes { get; init; } = [];
 }
 
 /// <summary>Paths in points drawn together (the shapes of a basic art border).</summary>

@@ -42,7 +42,7 @@ def aes_stream(key, data):
     return iv + cipher(key, pad.update(data) + pad.finalize(), modes.CBC(iv))
 
 
-def legacy(user, owner, entries=b""):
+def legacy(user, owner, entries=b"", identifier=b"test-security-id"):
     # Standard handler revision 4 with AESV2. The supplied bytes are PDFDocEncoding.
     pad = bytes.fromhex("28bf4e5e4e758a4164004e56fffa01082e2e00b6d0683e802f0ca9fe6453697a")
     md5 = lambda data: hashlib.md5(data).digest()
@@ -60,8 +60,8 @@ def legacy(user, owner, entries=b""):
 
     padded = (user + pad)[:32]
     o = transform(digest((owner + pad)[:32]), padded)
-    file_key = digest(padded + o + struct.pack("<i", -4) + b"test-security-id")
-    u = transform(file_key, md5(pad + b"test-security-id")) + bytes(16)
+    file_key = digest(padded + o + struct.pack("<i", -4) + identifier)
+    u = transform(file_key, md5(pad + identifier)) + bytes(16)
     d = (b"<< /Filter /Standard /V 4 /R 4 /Length 128 /P -4 /U %s /O %s /StmF /StdCF /StrF /StdCF "
          b"/CF << /StdCF << /CFM /AESV2 /Length 16 /AuthEvent /DocOpen >> >> >>" % (string(u), string(o)))
     key = md5(file_key + b"\x04\x00\x00\x00\x00sAlT")

@@ -38,7 +38,8 @@ public sealed class MetafileWriter
     MetafileWriter() => output = new BinaryWriter(bytes, Encoding.Unicode);
 
     /// <summary>The items as a metafile of a size in points.</summary>
-    public static byte[] Write(IEnumerable<SceneItem> items, double width, double height)
+    /// <param name="word">Whether it is for a Word document. Word shows a pixel more than the frame says (see <see cref="EmfPlayer"/>).</param>
+    public static byte[] Write(IEnumerable<SceneItem> items, double width, double height, bool word = false)
     {
         var (wide, high) = (Math.Max(1, (int)Math.Round(width * Css)), Math.Max(1, (int)Math.Round(height * Css)));
         var writer = new MetafileWriter();
@@ -54,21 +55,21 @@ public sealed class MetafileWriter
         writer.Record(22, 24);                     // SETTEXTALIGN: from the left, on the baseline
         writer.Draw(items, Matrix.Identity);
         writer.Record(14, 0, 16, 20);              // EOF
-        return writer.Finished(wide, high);
+        return word ? writer.Finished(wide, high, Math.Max(1, width * Css - 1), Math.Max(1, height * Css - 1)) : writer.Finished(wide, high, wide, high);
     }
 
-    byte[] Finished(int wide, int high)
+    byte[] Finished(int wide, int high, double right, double bottom)
     {
         output.Flush();
         var size = (int)bytes.Length;
         bytes.Position = 0;
-        foreach (var value in (int[])[1, 108, 0, 0, wide - 1, high - 1, 0, 0, Hundredths(wide), Hundredths(high), 0x464D4520, 0x10000, size, records, objects.Count + 1, 0, 0, 0,
+        foreach (var value in (int[])[1, 108, 0, 0, wide - 1, high - 1, 0, 0, Hundredths(right), Hundredths(bottom), 0x464D4520, 0x10000, size, records, objects.Count + 1, 0, 0, 0,
             Device.Width, Device.Height, Device.Wide, Device.High, 0, 0, 0, Device.Wide * 1000, Device.High * 1000])
             output.Write(value);
         output.Flush();
         return bytes.ToArray();
 
-        static int Hundredths(int pixels) => (int)Math.Round(pixels * 2540 / 96.0);
+        static int Hundredths(double pixels) => (int)Math.Round(pixels * 2540 / 96.0);
     }
 
     // ---------------------------------------------------------------- records
@@ -475,9 +476,16 @@ public sealed class MetafileWriter
                     {
                         var outline = PathData.Read(path.Data, points);
                         if (path.Fill is { } fill)
+                        {
+                            if (path.EvenOdd)
+                                Record(19, 1);   // SETPOLYFILLMODE: every second figure is a hole
                             Area(outline, fill.WithAlpha(fill.A * path.Opacity));
+                            if (path.EvenOdd)
+                                Record(19, 2);
+                        }
                         if (path.Stroke is { } stroke)
-                            Line(outline, path.StrokeWidth * scale, stroke.WithAlpha(stroke.A * path.Opacity), path.Round ? "rnd" : "flat", path.Round ? "round" : "miter");
+                            Line(outline, path.StrokeWidth * scale, stroke.WithAlpha(stroke.A * path.Opacity), path.Round ? "rnd" : "flat", path.Round ? "round" : "miter",
+                                path.Dashes.Length == 0 || path.StrokeWidth <= 0 ? null : Array.ConvertAll(path.Dashes, d => d / path.StrokeWidth));
                     }
                     break;
                 case ClipItem clip:

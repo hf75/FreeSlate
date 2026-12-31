@@ -70,6 +70,7 @@ sealed partial class Interpreter
         if (file.Array(gs.Get("Font")) is [var font, var size] && file.Dictionary(font) is { } d)
         {
             s.Font = Font(d);
+            s.FontSetter = null;
             s.Size = file.Num(size);
         }
         s.FillAlpha = Math.Clamp(file.Num(gs.Get("ca"), s.FillAlpha), 0, 1);
@@ -156,7 +157,9 @@ sealed partial class Interpreter
                     Output = members = [], InTransparencyGroup = true, FillAlpha = 1, StrokeAlpha = 1, Blend = "normal",
                     Mask = null, MaskTransfer = null, Knockout = file.Resolve(group?.Get("K")) is true,
                     SuppressTransfer = s.SuppressTransfer || s.FillAlpha != 1 || s.Mask != null || s.Blend != "normal",
-                    Backdrop = isolated ? null : Before(s)
+                    Backdrop = isolated ? null : Before(s),
+                    Veiled = s.Veiled || s.FillAlpha != 1 || s.Mask != null || s.Blend != "normal" || file.Resolve(group?.Get("K")) is true,
+                    Fade = s.Fade * s.FillAlpha
                 };
             }
             if (file.Rectangle(d.Get("BBox")) is [var x, var y, var r, var t])
@@ -165,9 +168,16 @@ sealed partial class Interpreter
                 if ((x == r || y == t) && file.Num(d.Get("PatternType")) == 1)
                     clip = clip with { PatternBoundary = (x,y,r-x,t-y) };
                 child = Clip(child, [clip]);
+                if (Trace != null)
+                {
+                    var bounds = ContentTrace.Mapped(child.Ctm, (x, y, r, t));
+                    child.ClipBox = ContentTrace.Common(child.ClipBox, bounds);
+                    child.ClipExact &= ContentTrace.Upright(child.Ctm);
+                    child.Cuts = new(Trace.Current!, -1, bounds, ContentTrace.Upright(child.Ctm), child.Cuts);
+                }
             }
             Execute(file.Decode(d), child, local, d, kind: maskSource ? "SoftMask" : kind, brush: brush);
-            if (members != null)
+            if (members != null && Trace == null)
             {
                 if (child.Knockout) members = KnockOut(members);
                 members = ConvertMembers(members,blending,parent,child.Ctm,file.Rectangle(d.Get("BBox")),s);

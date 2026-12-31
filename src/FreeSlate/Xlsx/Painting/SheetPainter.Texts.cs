@@ -92,6 +92,12 @@ abstract partial class SheetPainter
 
     protected virtual int Padding(FontWidths own) => Inset + (own.DigitWidth + 3) / 4;
 
+    /// <summary>
+    /// How far the texts reach that are wider than their cells, from their left to their right end or where they are cut, by the row and the
+    /// column of their cells; null where nobody asks.
+    /// </summary>
+    protected Dictionary<(int Row, int Column), (double Left, double Right)>? reaches;
+
     /// <summary>The baselines' distances from the bottoms of the page's rows, as far as they are known.</summary>
     readonly Dictionary<int, int> rowGaps = [];
 
@@ -584,6 +590,8 @@ abstract partial class SheetPainter
         (clipLeft, clipRight) = (Math.Max(clipLeft, partLeft), Math.Min(clipRight, partRight));
         if (clipRight <= clipLeft)
             return;
+        if (reaches != null && (x < cellLeft || x + width > cellRight))
+            reaches[(row, column)] = (Math.Max(clipLeft, Math.Min(cellLeft, x)), Math.Min(clipRight, Math.Max(cellRight, x + width)));
         // A text in runs stands as a line of one that wraps does. In merged cells the baseline is that of the first row, but
         // no lower than the text's own font has it.
         var line = rich || guides != null ? device.LineOf(laid.Select(l => l.Run.Font)) : default;

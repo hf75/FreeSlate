@@ -414,6 +414,12 @@ public sealed class DocumentContext : IDisposable
     public HashSet<string> UsedFonts { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
+    /// The texts shown when the pointer rests on the document's hyperlinks (w:tooltip), by the target of each: by the string itself, which
+    /// the text of the hyperlink has as its link, as others may lead to the same place without one.
+    /// </summary>
+    public Dictionary<object, string> LinkTips { get; } = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>
     /// A part of the document as XML, read once, its elements with where they were read (see OpcPackage.ReadXml), markup
     /// compatibility resolved and theme shading applied.
     /// </summary>

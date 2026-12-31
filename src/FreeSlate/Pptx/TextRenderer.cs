@@ -1078,7 +1078,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                         : ((lineLeft + run.X) * PxPerPt, (baseline - line.Ascent) * PxPerPt, run.Width * PxPerPt, line.Ascent * PxPerPt);
                     if (SvgEffects.Shadow(runEffects, Colors, bw, bh, defs, scale: effectScale.Outer) is { } copy)
                         items.Add(new TransformItem(Matrix.Translate(bx, by), [new FilterItem(copy.Filter, copy.Model, [new TransformItem(copy.Transform,
-                            [new TransformItem(Matrix.Translate(-bx, -by), Text(run, lineLeft + run.X, shifted, Casting(filter), lineLeft + formatOrigin, box, defs))
+                            [new TransformItem(Matrix.Translate(-bx, -by), [.. Text(run, lineLeft + run.X, shifted, Casting(filter), lineLeft + formatOrigin, box, defs).Where(i => i is not LinkAreaItem)])
                                 { Css = $"translate({Units.Css(-bx)} {Units.Css(-by)})" }])])]) { Css = $"translate({Units.Css(bx)} {Units.Css(by)})" });
                 }
                 var drawnRun = Text(run, lineLeft + run.X, shifted, filter, lineLeft + formatOrigin, box, defs, effectSize: effectSize);
@@ -1626,7 +1626,10 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                                   + (hover.Href != null ? $" data-hover-href=\"{WebUtility.HtmlEncode(hover.Href)}\"" : "");
             items = [new SvgGroupItem(hoverAttributes, items)];
         }
-        return style.Link is { } link ? [new WrappedItem(Links.Open(link), items, "</a>")] : items;
+        return style.Link is { } link
+            ? [new WrappedItem(Links.Open(link), items, "</a>"),
+                new LinkAreaItem(link, x * PxPerPt, (y - style.Size * data.Ascent) * PxPerPt, run.Width * PxPerPt, style.Size * (data.Ascent + data.Descent) * PxPerPt)]
+            : items;
 
         // Text reflects line by line about its baseline: the box mirrored about its bottom reaches from the font's
         // ascent down to half the reflection's distance below the baseline, sized with the line's largest font, and
