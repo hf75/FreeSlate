@@ -153,6 +153,9 @@ public sealed partial class PresentationDocument
     internal ObjectFrame FrameOf(uint slide, XElement shape)
     {
         var frame = Read(Transform(SlideOf(slide), shape));
+        // A table is as large as its columns and rows, whatever its frame says.
+        if (shape.Name.LocalName == "graphicFrame" && shape.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Ns.A + "tbl") is { } table && SizesOf(slide, table) is var (columns, _, rows))
+            frame = frame with { Width = Math.Round(columns.Sum() * Units.EmuPerPoint), Height = Math.Round(rows.Sum() * Units.EmuPerPoint) };
         for (var group = GroupOf(shape); group != null; group = GroupOf(group))
             frame = GroupFrame(group).Out(group, frame);
         return frame;

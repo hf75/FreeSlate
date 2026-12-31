@@ -443,6 +443,12 @@ public sealed partial class PresentationDocument : IEditableDocument
             throw new ArgumentOutOfRangeException(nameof(width), "A shape is placed at a point and is at least empty.");
         var s = SlideOf(slide);
         var read = ShapeOf(s, shape);
+        if (KindOf(read) == SlideShapeKind.Table)
+        {
+            // A table's columns and rows go with its frame.
+            new SlideShape(this, slide, shape).Place(x, y, width, height);
+            return;
+        }
         if (Transform(s, read)?.Element(Ns.A + "ext") is { } size && width > 0 && height > 0 && (size.Long("cx") != Emu(width) || size.Long("cy") != Emu(height)) && Standing(s, shape) != null)
         {
             // A 3D model goes with its frame.

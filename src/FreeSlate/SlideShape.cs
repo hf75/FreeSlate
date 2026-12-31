@@ -220,7 +220,11 @@ public sealed partial class SlideShape : IEquatable<SlideShape>
 
     internal void Put(ObjectFrame frame, bool sized) => deck.Edited(edit =>
     {
+        // A table is as large as its columns and rows, which grow with it.
+        if (sized)
+            Table?.Resize(frame.Width / Units.EmuPerPoint, frame.Height / Units.EmuPerPoint);
         deck.PutFrame(Slide, Element, frame);
+        Table?.Settle();
         if (sized)
             deck.Fit(edit, Slide, Element);
     });
