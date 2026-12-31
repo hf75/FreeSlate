@@ -445,8 +445,10 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
     {
         if (said(Draw("shadow")) != "visible" || said(Draw("shadow-opacity")) is { } clear && OdfUnits.Percent(clear) <= 0)
             return null;
-        double Far(XName name) => OdfUnits.Points(said(name)) ?? 0;
-        var (x, y, soft) = (Far(Draw("shadow-offset-x")), Far(Draw("shadow-offset-y")), Far(OdfNs.Loext + "shadow-blur"));
+        double Far(XName name, double otherwise) => OdfUnits.Points(said(name)) ?? otherwise;
+        // One that does not say how far it lies lies three millimeters away (see Effects).
+        const double usual = 3 / 25.4 * 72;
+        var (x, y, soft) = (Far(Draw("shadow-offset-x"), usual), Far(Draw("shadow-offset-y"), usual), Far(OdfNs.Loext + "shadow-blur", 0));
         return (Math.Max(0, soft - x), Math.Max(0, soft - y), Math.Max(0, soft + x), Math.Max(0, soft + y));
     }
 

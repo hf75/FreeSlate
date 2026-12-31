@@ -44,7 +44,8 @@ public sealed partial class OdfPlaceSteps
     /// <summary>What is drawn in a text throws its shadow beyond its box, and the text keeps from that; of a picture's line it keeps the whole.</summary>
     void ShadowsOfShapes()
     {
-        foreach (var (what, looks) in new[] { ("right and down", Cast("0.5cm", "0.5cm")), ("left and up", Cast("-0.5cm", "-0.3cm")), ("soft all round", Cast("0cm", "0cm", "loext:shadow-blur=\"0.4cm\"")), ("not seen", Cast("0.5cm", "0.5cm").Replace("100%", "0%")) })
+        foreach (var (what, looks) in new[] { ("right and down", Cast("0.5cm", "0.5cm")), ("left and up", Cast("-0.5cm", "-0.3cm")), ("soft all round", Cast("0cm", "0cm", "loext:shadow-blur=\"0.4cm\"")), ("not seen", Cast("0.5cm", "0.5cm").Replace("100%", "0%")),
+            ("somewhere", "draw:shadow=\"visible\""), ("somewhere and softly", "draw:shadow=\"visible\" loext:shadow-blur=\"0.4cm\"") })
         {
             Stand("text round a shape whose shadow falls " + what, "bb, zz", Text(Round(Custom("S", InText, "")), Shape("S", $"{Around} draw:stroke=\"none\" {looks}")));
             Stand("text round a drawn picture whose shadow falls " + what, "bb, zz", Text(Round($"<draw:frame draw:style-name=\"S\" {InText}>{Dot}</draw:frame>"), Shape("S", $"{Around} draw:stroke=\"none\" {looks}")));

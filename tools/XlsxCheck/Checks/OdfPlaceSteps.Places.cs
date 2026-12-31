@@ -569,6 +569,10 @@ public sealed partial class OdfPlaceSteps
         text round a drawn picture whose shadow falls soft all round | bb 218.0 219.7, zz 56.8 233.5
         text round a shape whose shadow falls not seen | bb 500.0 192.1, zz 56.8 205.9
         text round a drawn picture whose shadow falls not seen | bb 500.0 192.1, zz 56.8 205.9
+        text round a shape whose shadow falls somewhere | bb 500.0 192.1, zz 56.8 205.9
+        text round a drawn picture whose shadow falls somewhere | bb 500.0 192.1, zz 56.8 205.9
+        text round a shape whose shadow falls somewhere and softly | bb 218.0 219.7, zz 56.8 233.5
+        text round a drawn picture whose shadow falls somewhere and softly | bb 218.0 219.7, zz 56.8 233.5
         text round a drawn picture with a line | bb 500.0 205.9, zz 56.8 219.7
         text round a drawn picture with the border of a frame | bb 500.0 192.1, zz 56.8 205.9
         text round a picture of the text with the line of a shape | bb 500.0 192.1, zz 56.8 205.9
