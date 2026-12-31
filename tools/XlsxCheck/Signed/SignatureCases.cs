@@ -81,6 +81,22 @@ static class SignatureCases
             Edit(OpcPackage.ContentTypesPart, "<Default Extension=\"xml\"", "<Default Extension=\"png\" ContentType=\"image/png\"/><Default Extension=\"vml\" ContentType=\"application/vnd.openxmlformats-officedocument.vmlDrawing\"/><Default Extension=\"xml\""));
     }
 
+    /// <summary>A signed workbook given a relationship of a type afterwards, from its theme: to a part of a kind, or to somewhere outside.</summary>
+    public static byte[] Linked(string type, string kind, bool external)
+    {
+        const string part = "/extra/item.xml", none = "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"></Relationships>";
+        var link = $"<Relationship Id=\"rIdExtra\" Type=\"{type}\" Target=\"{(external ? "http://example.com/x\" TargetMode=\"External" : part)}\"/></Relationships>";
+        List<(string, Func<byte[]?, byte[]?>)> changes = [(OpcPackage.RelationshipsPart(Theme), _ => Encoding.UTF8.GetBytes(none.Replace("</Relationships>", link, StringComparison.Ordinal)))];
+        if (!external)
+        {
+            changes.Add((part, _ => Encoding.UTF8.GetBytes("<extra xmlns=\"urn:example\"/>")));
+            changes.Add(Edit(OpcPackage.ContentTypesPart, "</Types>", $"<Override PartName=\"{part}\" ContentType=\"{kind}\"/></Types>"));
+        }
+        return SigningKit.Change(linkable ??= Signed(), [.. changes]);
+    }
+
+    static byte[]? linkable;
+
     public static readonly (string Name, Func<byte[]> File)[] All =
     [
         ("plain", () => Signed()),

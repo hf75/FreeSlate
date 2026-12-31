@@ -211,6 +211,12 @@ static partial class PackageSignatures
             if (transforms.Find(t => t["Algorithm"] == RelationshipTransform) is { } selected)
             {
                 var (ids, types) = Named(selected);
+                // One that names none is an error to Office, and no way to say that none of them is signed.
+                if (ids.Count + types.Count == 0)
+                {
+                    changed.Add($"{name} is signed, but none of its relationships is.");
+                    return;
+                }
                 links[name] = link => ids.Contains(link.Id) || types.Contains(link.Type);
             }
             else if (name.EndsWith(".rels", StringComparison.OrdinalIgnoreCase))
@@ -286,10 +292,9 @@ static partial class PackageSignatures
                 transform.Children("RelationshipsGroupReference", Digital).Select(r => r["SourceType"]).ToHashSet(StringComparer.Ordinal));
 
         /// <summary>
-        /// Whether all is signed that Excel wants signed (questions/signatures.tsv and signatures-links.tsv): from the package on
-        /// every relationship of a kind Office knows, with the part it leads to. The properties of the document and its picture
-        /// may stay unsigned, and so may data of its own (customXml), the history of a shared workbook and what Office does not
-        /// know.
+        /// Whether all is signed that Office wants signed: from the package on every relationship that counts (see
+        /// <see cref="SignedKinds"/>), with the part it leads to. What is behind one that does not count may be anything, and so
+        /// may parts nothing leads to (measured in all three programs).
         /// </summary>
         void Coverage()
         {
@@ -300,7 +305,7 @@ static partial class PackageSignatures
             {
                 foreach (var link in package.Relationships(source))
                 {
-                    if (!Needed(link))
+                    if (!SignedKinds.Counts(package, link))
                         continue;
                     if (!links.TryGetValue(OpcPackage.RelationshipsPart(source), out var named) || !named(link))
                         changed.Add($"The relationship {link.Id} of {source} is not signed.");
@@ -313,33 +318,6 @@ static partial class PackageSignatures
                 }
             }
         }
-
-        static bool Needed(Relationship link)
-        {
-            foreach (var standard in (ReadOnlySpan<string>)["http://schemas.openxmlformats.org/officeDocument/2006/relationships/", "http://purl.oclc.org/ooxml/officeDocument/relationships/"])
-            {
-                if (link.Type.StartsWith(standard, StringComparison.Ordinal))
-                    return Kinds.Contains(link.Type[standard.Length..]);
-            }
-            return link.Type.StartsWith("http://schemas.microsoft.com/office/", StringComparison.Ordinal);
-        }
-
-        /// <summary>
-        /// The kinds of relationships of ECMA-376 Part 1 (11.3, 12.3, 13.3, 14.2 and 15.2) and of Office beside it, without those
-        /// that may stay unsigned. One of the standard's namespace that nobody defined may be added to a signed workbook (measured:
-        /// officeDocument/2006/relationships/somethingElse); of Microsoft's own every one counts, those of later versions too.
-        /// </summary>
-        static readonly HashSet<string> Kinds =
-        [
-            "aFChunk", "attachedTemplate", "audio", "calcChain", "chart", "chartUserShapes", "chartsheet", "commentAuthors", "comments", "connections",
-            "control", "ctrlProp", "customProperty", "customXmlProps", "diagramColors", "diagramData", "diagramLayout", "diagramQuickStyle", "dialogsheet",
-            "drawing", "endnotes", "externalLink", "externalLinkPath", "font", "fontTable", "footer", "footnotes", "frame", "glossaryDocument", "handoutMaster",
-            "header", "htmlPubSaveAs", "hyperlink", "image", "mailMergeHeaderSource", "mailMergeRecipientData", "mailMergeSource", "notesMaster", "notesSlide",
-            "numbering", "officeDocument", "oleObject", "package", "pivotCacheDefinition", "pivotCacheRecords", "pivotTable", "powerPivotData", "presProps",
-            "printerSettings", "queryTable", "recipientData", "revisionLog", "settings", "sharedStrings", "sheetMetadata", "slide", "slideLayout", "slideMaster",
-            "slideUpdateInfo", "slideUpdateUrl", "styles", "subDocument", "table", "tableSingleCells", "tableStyles", "tags", "theme", "themeOverride", "transform",
-            "video", "viewProps", "vmlDrawing", "volatileDependencies", "webSettings", "worksheet", "xmlMaps",
-        ];
 
         /// <summary>What Office's own object says, and the time in that of the package.</summary>
         protected override Words Own(List<SignedElement> said)

@@ -28,7 +28,7 @@ sealed class SignatureTruth : ICheckCommand
     {
         if (!OperatingSystem.IsWindows())
             return 1;
-        return words is ["links"] ? Links(options.Contains("--verbose")) : words is ["projects", ..] ? Projects(words.Count > 1 ? int.Parse(words[1], CultureInfo.InvariantCulture) : 200) : Ask(words, options.Contains("--verbose"));
+        return words is ["files", { } where] ? Files(where, options.Contains("--verbose")) : words is ["kinds"] ? Kinds() : words is ["links"] ? Links(options.Contains("--verbose")) : words is ["projects", ..] ? Projects(words.Count > 1 ? int.Parse(words[1], CultureInfo.InvariantCulture) : 200) : Ask(words, options.Contains("--verbose"));
     }
 
     /// <summary>
@@ -119,6 +119,95 @@ sealed class SignatureTruth : ICheckCommand
             catch (COMException) { excel = null; }
             return null;
         }
+    }
+
+    /// <summary>Asks Excel about the workbooks of a folder, whoever signed them; the answers stand beside it in a file of its name.</summary>
+    [SupportedOSPlatform("windows")]
+    static int Files(string folder, bool verbose)
+    {
+        var waiting = new Queue<string>(Directory.EnumerateFiles(folder).Order(StringComparer.Ordinal));
+        var lines = new List<string>();
+        while (waiting.Count > 0)
+        {
+            using var turn = new ExcelTurn();
+            turn.WaitOne();
+            ExcelSession? excel = null;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                while (clock.Elapsed < TimeSpan.FromSeconds(140) && waiting.TryDequeue(out var path))
+                    lines.AddRange(Asked(ref excel, Path.GetFileName(path), path, verbose));
+                if (waiting.Count == 0)
+                    lines.Add($"# Excel {excel?.Version}");
+            }
+            finally
+            {
+                excel?.Dispose();
+                turn.Release();
+            }
+        }
+        File.WriteAllLines(Path.TrimEndingDirectorySeparator(folder) + ".tsv", lines, new UTF8Encoding(false));
+        Console.WriteLine($"{lines.Count} answers");
+        return 0;
+    }
+
+    /// <summary>The lines Excel gives a file, or one that says why it does not open it.</summary>
+    [SupportedOSPlatform("windows")]
+    static List<string> Asked(ref ExcelSession? excel, string name, string path, bool verbose)
+    {
+        excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(1) };
+        var session = excel;
+        try
+        {
+            return session.Step(() => Read(session, name, path, verbose));
+        }
+        catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidOperationException or IOException)
+        {
+            try
+            {
+                if (session.Broken)
+                    excel = null;
+                else
+                    session.CloseAll();
+            }
+            catch (COMException)
+            {
+                // Excel is gone: the next question starts another one.
+                excel = null;
+            }
+            return [$"{name}\tnot opened\t{e.Message.ReplaceLineEndings(" ")}"];
+        }
+    }
+
+    public static string KindsPath => System.IO.Path.Combine(Repo.Corpus, "questions", "signatures-kinds.tsv");
+
+    /// <summary>The types of relationships asked about, each with the kind of part it led to, whether that was outside the file, and Office's verdict.</summary>
+    public static IEnumerable<(string Type, string Kind, bool External, string Verdict)> KindsAnswered() =>
+        File.ReadLines(KindsPath).Where(l => l.Length > 0 && l[0] != '#').Select(l => l.Split('\t')).Select(f => (f[0], f[1], f[2] == "outside", f[3]));
+
+    /// <summary>
+    /// Asks Excel again which relationships may be put into a signed workbook. What stands there was answered by Word, PowerPoint
+    /// and Excel, which agreed about every type; one that keeps Excel from opening the workbook stays as it is.
+    /// </summary>
+    [SupportedOSPlatform("windows")]
+    static int Kinds()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "freeslate-kinds-" + Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
+        Directory.CreateDirectory(folder);
+        var asked = KindsAnswered().ToList();
+        for (var i = 0; i < asked.Count; i++)
+            File.WriteAllBytes(Path.Combine(folder, $"{i:0000}.xlsx"), SignatureCases.Linked(asked[i].Type, asked[i].Kind, asked[i].External));
+        Files(folder, false);
+        var said = File.ReadLines(folder + ".tsv").Where(l => l[0] != '#').Select(l => l.Split('\t')).ToDictionary(f => int.Parse(f[0][..4], CultureInfo.InvariantCulture), f => f[1]);
+        var lines = asked.Select((a, i) => $"{a.Type}\t{a.Kind}\t{(a.External ? "outside" : "part")}\t{(said.GetValueOrDefault(i) is "valid" or "error" ? said[i] : a.Verdict)}").ToList();
+        for (var i = 0; i < asked.Count; i++)
+        {
+            if (said.GetValueOrDefault(i) != asked[i].Verdict)
+                Console.WriteLine($"  {asked[i].Type} {asked[i].Kind}: {asked[i].Verdict} was said, now {said.GetValueOrDefault(i)}");
+        }
+        File.WriteAllLines(KindsPath, [.. File.ReadLines(KindsPath).Where(l => l.StartsWith('#')), .. lines], new UTF8Encoding(false));
+        try { Directory.Delete(folder, true); File.Delete(folder + ".tsv"); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        return 0;
     }
 
     public static string LinksPath => System.IO.Path.Combine(Repo.Corpus, "questions", "signatures-links.tsv");
@@ -241,27 +330,7 @@ sealed class SignatureTruth : ICheckCommand
             {
                 var path = Path.Combine(folder, name + ".xlsx");
                 File.WriteAllBytes(path, file);
-                excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(1) };
-                try
-                {
-                    lines.AddRange(excel.Step(() => Read(excel, name, path, verbose)));
-                }
-                catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidOperationException or IOException)
-                {
-                    lines.Add($"{name}\tnot opened\t{e.Message.ReplaceLineEndings(" ")}");
-                    try
-                    {
-                        if (excel.Broken)
-                            excel = null;
-                        else
-                            excel.CloseAll();
-                    }
-                    catch (COMException)
-                    {
-                        // Excel is gone: the next question starts another one.
-                        excel = null;
-                    }
-                }
+                lines.AddRange(Asked(ref excel, name, path, verbose));
             }
             if (words.Count == 0)
                 File.WriteAllLines(PathOf, [$"# Excel {excel?.Version}", .. lines], new UTF8Encoding(false));

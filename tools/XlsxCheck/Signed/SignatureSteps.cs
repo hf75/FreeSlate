@@ -20,6 +20,7 @@ sealed class SignatureSteps : SmallSteps
     public override void Run(string folder)
     {
         AsExcel();
+        Kinds();
         Said();
         Trust();
         Saving(folder);
@@ -52,7 +53,7 @@ sealed class SignatureSteps : SmallSteps
                 var said = signature.State switch
                 {
                     SignatureState.Unreadable => "modified error",
-                    SignatureState.Changed when signature.Findings.Any(f => f.EndsWith("is not signed.", StringComparison.Ordinal)) => "error untrusted",
+                    SignatureState.Changed when signature.Findings.Any(f => f.EndsWith("is not signed.", StringComparison.Ordinal) || f.EndsWith("none of its relationships is.", StringComparison.Ordinal)) => "error untrusted",
                     SignatureState.Changed => "modified untrusted",
                     _ => "valid untrusted",
                 };
@@ -66,6 +67,13 @@ sealed class SignatureSteps : SmallSteps
                     Is($"{name}: time", At(7).Contains("expired", StringComparison.Ordinal), signature.State == SignatureState.Expired);
             }
         }
+    }
+
+    /// <summary>Which relationships may be put into a signed file without its signature noticing: as Word, PowerPoint and Excel have it.</summary>
+    void Kinds()
+    {
+        foreach (var (type, kind, external, verdict) in SignatureTruth.KindsAnswered())
+            Is($"a link of {type} to {(external ? "somewhere else" : kind)}", verdict, Read(SignatureCases.Linked(type, kind, external))[0].Holds ? "valid" : "error");
     }
 
     void Said()

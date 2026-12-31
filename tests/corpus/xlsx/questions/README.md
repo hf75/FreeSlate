@@ -367,8 +367,11 @@ public interface, and `GETPIVOTDATA`.
 something of its own: another hash or kind of key, a part changed, added or left out, a certificate that has run out. A line is
 a signature: the case, the verdicts on the content and on the certificate, who signed, who gave the certificate, the text on the
 line, the comment. `signatures-links.tsv` holds which relationships have to be signed: the type, the part that has one, the
-verdict with it signed and with it left out. `XlsxCheck signatures-truth [case…]` and `XlsxCheck signatures-truth links` ask
-Excel; `XlsxCheck small signatures` holds the engine against the answers.
+verdict with it signed and with it left out. `signatures-kinds.tsv` holds which relationships may be put into a file that is
+signed already: the type, the content type of the part it leads to, and `error` for one that has to be signed. Word, PowerPoint
+and Excel (16.0.20625) were asked about each of them and had the same answer every time. `XlsxCheck signatures-truth [case…]`,
+`XlsxCheck signatures-truth links` and `XlsxCheck signatures-truth kinds` ask Excel, `XlsxCheck signatures-truth files <folder>`
+about workbooks signed elsewhere; `XlsxCheck small signatures` holds the engine against the answers.
 
 ## The history of a shared workbook
 
