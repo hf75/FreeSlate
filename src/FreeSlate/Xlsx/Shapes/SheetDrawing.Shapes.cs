@@ -287,20 +287,27 @@ public sealed partial class SheetDrawing
     /// <param name="made">The shape.</param>
     /// <param name="book">The workbook.</param>
     /// <param name="isLine">Whether it is an arc, a bracket or an open outline, which look as lines do (measured).</param>
-    internal static XElement Dressed(XElement made, Workbook book, bool isLine = false)
+    internal static XElement Dressed(XElement made, Workbook book, bool isLine = false) => Dressed(made, book.ObjectDefault, isLine);
+
+    /// <summary>The same for a shape of a sheet or a slide by what the theme says (see <see cref="Workbook.ObjectDefault"/>).</summary>
+    internal static XElement Dressed(XElement made, Func<string, XElement?> looks, bool isLine)
     {
-        var isBox = made.Elements().FirstOrDefault()?.Element(Xdr + "cNvSpPr") is { } box && SheetSections.Flag(box, "txBox", false);
-        if (book.ObjectDefault(isLine || made.Name.LocalName == "cxnSp" ? "lnDef" : isBox ? "txDef" : "spDef") is not { } look || made.Element(Xdr + "spPr") is not { } own)
-            return made;
+        var own = made.Name.Namespace;
+        var isBox = made.Elements().FirstOrDefault()?.Element(own + "cNvSpPr") is { } box && SheetSections.Flag(box, "txBox", false);
+        return looks(isLine || made.Name.LocalName == "cxnSp" ? "lnDef" : isBox ? "txDef" : "spDef") is { } look && made.Element(own + "spPr") is { } properties ? Dressed(made, properties, look, own) : made;
+    }
+
+    static XElement Dressed(XElement made, XElement own, XElement look, XNamespace ns)
+    {
         own.Elements().Where(ShapeModel.IsLook).Remove();
         foreach (var part in look.Element(A + "spPr")?.Elements().Where(e => ShapeModel.IsLook(e) && e.Name.LocalName != "blipFill") ?? [])
             Dml.Put(own, new XElement(part), Dml.ShapeOrder);
         if (look.Element(A + "style") is { } style)
         {
-            made.Element(Xdr + "style")?.Remove();
-            own.AddAfterSelf(new XElement(Xdr + "style", style.Elements()));
+            made.Element(ns + "style")?.Remove();
+            own.AddAfterSelf(new XElement(ns + "style", style.Elements()));
         }
-        if (made.Element(Xdr + "txBody") is not { } words || words.Element(A + "p") is not { } paragraph)
+        if (made.Element(ns + "txBody") is not { } words || words.Element(A + "p") is not { } paragraph)
             return made;
         if (look.Element(A + "bodyPr") is { HasAttributes: true } frame && words.Element(A + "bodyPr") is { } had)
         {
@@ -400,61 +407,14 @@ public sealed partial class SheetDrawing
     /// </summary>
     internal void Lead((double X, double Y) from, (double X, double Y) to, int way, int arrival) => Change(() =>
     {
-        // How far it goes out before it turns.
-        const double Out = 18;
         if (Transform is not { } transform || Geometry is not { } geometry)
             return;
-        // Seen in the turned box, where the way out is to the right.
-        var turned = way * Math.PI / 2;
-        var (dx, dy) = (to.X - from.X, to.Y - from.Y);
-        var (along, across) = (dx * Math.Cos(turned) + dy * Math.Sin(turned), dy * Math.Cos(turned) - dx * Math.Sin(turned));
-        var bends = (string?)geometry.Attribute("prst") is { } name && name.StartsWith("curved", StringComparison.Ordinal) ? "curvedConnector" : "bentConnector";
-        var parts = new List<double>();
-        var apart = (arrival - way + 4) % 4;
-        double Part(double distance, double whole) => Math.Abs(whole) < 1e-6 ? 0.5 : distance / whole;
-        if (apart is 1 or 3)
-        {
-            // The end is reached from above or below.
-            var side = apart == 1 ? 1 : -1;
-            if (along > 0 && side * across < 0)
-                bends += "2";
-            else
-            {
-                bends += "4";
-                parts.Add(along > 0 ? 0.5 : Part(Out, along));
-                parts.Add(Part(across + side * Out, across));
-            }
-        }
-        else if (apart == 0)
-        {
-            bends += "3";
-            parts.Add(Part(Math.Max(0, along) + Out, along));
-        }
-        else if (along > 0)
-        {
-            bends += "3";
-            parts.Add(0.5);
-        }
-        else
-        {
-            bends += "5";
-            parts.AddRange([Part(Out, along), 0.5, Part(along - Out, along)]);
-        }
-        geometry.SetAttributeValue("prst", bends);
-        geometry.Element(A + "avLst")?.Remove();
-        geometry.AddFirst(new XElement(A + "avLst", parts.Select((part, i) =>
-            new XElement(A + "gd", new XAttribute("name", $"adj{i + 1}"), new XAttribute("fmla", "val " + ((long)Math.Round(Math.Clamp(part, -1e4, 1e4) * 100000)).ToString(CultureInfo.InvariantCulture))))));
-
-        var (width, height) = (Math.Abs(along), Math.Abs(across));
-        var middle = ((from.X + to.X) / 2, (from.Y + to.Y) / 2);
-        var (flipsAcross, flipsDown) = (along < 0, across < 0);
-        // A turned box is always written mirrored, where need be turned the other way about (measured).
-        if (way != 0 && !flipsAcross)
-            (way, flipsAcross, flipsDown) = ((way + 2) % 4, true, !flipsDown);
+        var (preset, parts, frame) = ConnectorPath.Of(from, to, way, arrival, (string?)geometry.Attribute("prst") is { } name && name.StartsWith("curved", StringComparison.Ordinal));
+        ConnectorPath.Write(geometry, preset, parts);
         transform.SetAttributeValue("rot", null);
-        transform.SetAttributeValue("flipH", flipsAcross ? "1" : null);
-        transform.SetAttributeValue("flipV", flipsDown ? "1" : null);
-        Move(At(middle.Item1 - width / 2), At(middle.Item2 - height / 2), Whole(width), Whole(height), way * 90);
+        transform.SetAttributeValue("flipH", frame.Across ? "1" : null);
+        transform.SetAttributeValue("flipV", frame.Down ? "1" : null);
+        Move(At(frame.X), At(frame.Y), Whole(frame.Width), Whole(frame.Height), frame.Turn);
     });
 
     /// <summary>Draws a line or connector from one place to another, in points.</summary>

@@ -80,16 +80,19 @@ static class Dml
 /// Where the fill, the line and the effects of something drawn are said: the properties of a shape, of a piece of a chart or of letters. What these leave out the style beside them gives, by places in the
 /// theme's lists (20.1.4.2). Reading goes through both; a change writes out what the style gave before it changes it, as Excel does.
 /// </summary>
-/// <param name="book">The workbook, whose theme gives the colors.</param>
+/// <param name="home">The workbook or the slide, whose theme gives the colors.</param>
 /// <param name="properties">The properties as they are now; null where nothing is said.</param>
 /// <param name="made">The properties, made where there are none; called within a change.</param>
 /// <param name="change">Does a change, so that it is saved and can be undone.</param>
 /// <param name="order">The order of the properties' children.</param>
-class FormatPlace(Workbook book, Func<XElement?> properties, Func<XElement> made, Action<Action> change, string[] order)
+class FormatPlace(IDrawingHome home, Func<XElement?> properties, Func<XElement> made, Action<Action> change, string[] order)
 {
     static readonly XNamespace A = Dml.A;
 
-    public Workbook Book => book;
+    public IDrawingHome Home => home;
+
+    /// <summary>The workbook of what is drawn on a sheet.</summary>
+    public Workbook Book => (Workbook)home;
 
     public XElement? Properties => properties();
 
@@ -99,8 +102,8 @@ class FormatPlace(Workbook book, Func<XElement?> properties, Func<XElement> made
 
     public void Change(Action action) => change(action);
 
-    /// <summary>The colors of the workbook's theme.</summary>
-    public ColorContext Colors => book.DrawingColors;
+    /// <summary>The colors of the theme.</summary>
+    public ColorContext Colors => home.DrawingColors;
 
     /// <summary>A reference of the style beside the properties: lnRef, fillRef, effectRef, fontRef.</summary>
     public virtual XElement? Reference(string name) => null;
@@ -143,9 +146,9 @@ class FormatPlace(Workbook book, Func<XElement?> properties, Func<XElement> made
         && Colors.Theme.EffectStyles[index - 1].Element(A + "effectLst") is { HasElements: true } entry ? Applied(entry, Dml.Color(reference)) : null;
 }
 
-/// <summary>The properties of a shape, a picture or a line on a sheet, with the style beside them.</summary>
-class ShapePlace(Workbook book, string? part, Func<XElement> shape, Action<Action> change)
-    : FormatPlace(book, () => Child(shape(), "spPr"), () => Child(shape(), "spPr") ?? throw new InvalidOperationException("This object has no look of its own."), change, Dml.ShapeOrder)
+/// <summary>The properties of a shape, a picture or a line on a sheet or a slide, with the style beside them.</summary>
+class ShapePlace(IDrawingHome home, string? part, Func<XElement> shape, Action<Action> change)
+    : FormatPlace(home, () => Child(shape(), "spPr"), () => Child(shape(), "spPr") ?? throw new InvalidOperationException("This object has no look of its own."), change, Dml.ShapeOrder)
 {
     static XElement? Child(XElement shape, string name) => shape.Elements().FirstOrDefault(e => e.Name.LocalName == name || name == "spPr" && e.Name.LocalName == "grpSpPr");
 

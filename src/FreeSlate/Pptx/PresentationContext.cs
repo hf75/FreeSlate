@@ -10,7 +10,8 @@ namespace FreeSlate.Pptx;
 public sealed class PresentationContext : IDisposable
 {
     readonly Dictionary<string, XDocument> documents = new(StringComparer.OrdinalIgnoreCase);
-    readonly Dictionary<string, Theme> themes = new(StringComparer.OrdinalIgnoreCase);
+    Dictionary<string, Theme> themes = new(StringComparer.OrdinalIgnoreCase);
+    HashSet<string> themeParts = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, string?> images = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Metafiles (image keys) without brushes on the slide's pixels, which look the same wherever they lie.</summary>
@@ -32,14 +33,21 @@ public sealed class PresentationContext : IDisposable
         var instead = standIns ?? StandIns(root);
         Fonts = instead == null && ReferenceEquals(FontLocator, FontLocator.Default) ? FontResolver.Default : new FontResolver(FontLocator, instead: instead);
 
-        var size = root.Element(Ns.P + "sldSz");
+        ReadSize();
+        ownTextStyle = root.Element(Ns.P + "defaultTextStyle");
+        OpenDocument = Own(root)?.Str("lines") == "own";
+        ReadSlides();
+    }
+
+    void ReadSize()
+    {
+        if (!Package.Exists(PresentationPart))
+            return;
+        var size = Presentation.Root!.Element(Ns.P + "sldSz");
         // Pages of OpenDocument smaller than the inch PowerPoint takes at least, or larger than its fifty-six, say so in the engine's own words.
         SlideWidth = (long?)size?.Attribute(Docx.Wml.Own + "cx") ?? size.Long("cx") ?? 12192000;
         SlideHeight = (long?)size?.Attribute(Docx.Wml.Own + "cy") ?? size.Long("cy") ?? 6858000;
         Drawing = size?.Attribute(Docx.Wml.Own + "drawing") != null;
-        ownTextStyle = root.Element(Ns.P + "defaultTextStyle");
-        OpenDocument = Own(root)?.Str("lines") == "own";
-        ReadSlides();
     }
 
     /// <summary>The extension of a presentation made of OpenDocument that names the fonts its programs take in place of missing ones.</summary>
@@ -114,8 +122,8 @@ public sealed class PresentationContext : IDisposable
     public string PresentationPart { get; }
     /// <summary>The presentation part (presentation.xml) as it reads now.</summary>
     public XDocument Presentation => Load(PresentationPart);
-    public long SlideWidth { get; }
-    public long SlideHeight { get; }
+    public long SlideWidth { get; private set; }
+    public long SlideHeight { get; private set; }
     public XElement? DefaultTextStyle => ownTextStyle ?? (Excel ? BuiltInTextStyles.OfExcel : BuiltInTextStyles.OfPowerPoint);
 
     readonly XElement? ownTextStyle;
@@ -309,8 +317,17 @@ public sealed class PresentationContext : IDisposable
     /// <summary>The part an element was read from, by which its relationships count; null for one of no part read here.</summary>
     public string? Holder(XElement element) => element.Document is { } document ? documents.FirstOrDefault(d => ReferenceEquals(d.Value, document)).Key : null;
 
-    /// <summary>Forgets a part read before, which the next Load reads anew from the package (after it was given new bytes).</summary>
-    public void Changed(string part) => documents.Remove(part);
+    /// <summary>Forgets a part read before, which the next Load reads anew from the package (after it was given new bytes), and what was made of it: themes and pictures.</summary>
+    public void Changed(string part)
+    {
+        documents.Remove(part);
+        foreach (var made in images.Keys.Where(k => k.StartsWith(part, StringComparison.OrdinalIgnoreCase) && (k.Length == part.Length || k[part.Length] is '@' or '#')).ToList())
+            images.Remove(made);
+        if (themeParts.Contains(part) || part.EndsWith(".rels", StringComparison.OrdinalIgnoreCase))
+            (themes, themeParts) = (new(StringComparer.OrdinalIgnoreCase), new(StringComparer.OrdinalIgnoreCase));
+        if (string.Equals(part, PresentationPart, StringComparison.OrdinalIgnoreCase))
+            ReadSize();
+    }
 
     public Theme ThemeOf(string masterPart)
     {
@@ -319,6 +336,8 @@ public sealed class PresentationContext : IDisposable
             var themePart = Package.FirstRelationship(masterPart, "theme")?.Target;
             theme = Theme.Load(themePart != null && Package.Exists(themePart) ? Load(themePart) : null, themePart);
             themes[masterPart] = theme;
+            if (themePart != null)
+                themeParts.Add(themePart);
         }
         return theme;
     }

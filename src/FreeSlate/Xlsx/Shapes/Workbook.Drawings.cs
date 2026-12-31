@@ -1,9 +1,11 @@
 using System.Xml.Linq;
 using FreeSlate.Drawing;
+using FreeSlate.Xlsx.Shapes;
+using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate;
 
-public sealed partial class Workbook
+public sealed partial class Workbook : IDrawingHome
 {
     static readonly XNamespace ThemeNamespace = "http://schemas.openxmlformats.org/drawingml/2006/main";
 
@@ -38,4 +40,13 @@ public sealed partial class Workbook
             return known.Colors;
         }
     }
+
+    ColorContext IDrawingHome.DrawingColors => DrawingColors;
+
+    uint? IDrawingHome.Seen(StyleColor color) => Styles.Resolve(color);
+
+    byte[]? IDrawingHome.PictureOf(string part, string relationship) =>
+        Package.Relationship(part, relationship) is { External: false } link && Package.Exists(link.Target) ? Package.ReadBytes(link.Target) : null;
+
+    string IDrawingHome.AddPicture(string part, byte[] picture) => Xlsx.Drawings.DrawingMarkup.AddPicture(Package, part, picture);
 }

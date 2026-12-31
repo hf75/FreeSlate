@@ -90,13 +90,7 @@ public static class MarkupCompatibility
                 alternate.ReplaceWith(style);
                 continue;
             }
-            var chosen = alternate.Elements(Mc + "Choice").FirstOrDefault(IsSupported)
-                         ?? alternate.Elements(Mc + "Choice").FirstOrDefault(IsSlideShow)
-                         ?? alternate.Elements(Mc + "Choice").FirstOrDefault(IsEquation)
-                         ?? (chartEx ? alternate.Elements(Mc + "Choice").FirstOrDefault(IsChartEx) : null)
-                         ?? alternate.Element(Mc + "Fallback")
-                         ?? alternate.Elements(Mc + "Choice").FirstOrDefault(IsChartEx)
-                         ?? alternate.Elements(Mc + "Choice").FirstOrDefault(IsWordInk);
+            var chosen = Chosen(alternate, chartEx);
             if (chosen == null)
             {
                 alternate.Remove();
@@ -113,6 +107,19 @@ public static class MarkupCompatibility
             alternate.ReplaceWith(content);
         }
     }
+
+    /// <summary>The alternative of an mc:AlternateContent that counts (see Process); null where none does.</summary>
+    internal static XElement? Chosen(XElement alternate, bool chartEx) => alternate.Elements(Mc + "Choice").FirstOrDefault(IsSupported)
+        ?? alternate.Elements(Mc + "Choice").FirstOrDefault(IsSlideShow)
+        ?? alternate.Elements(Mc + "Choice").FirstOrDefault(IsEquation)
+        ?? (chartEx ? alternate.Elements(Mc + "Choice").FirstOrDefault(IsChartEx) : null)
+        ?? alternate.Element(Mc + "Fallback")
+        ?? alternate.Elements(Mc + "Choice").FirstOrDefault(IsChartEx)
+        ?? alternate.Elements(Mc + "Choice").FirstOrDefault(IsWordInk);
+
+    /// <summary>The children of an element that count: those of the alternatives chosen in the place of these (see Process), the tree left as it is.</summary>
+    internal static IEnumerable<XElement> Shown(XElement parent) =>
+        parent.Elements().SelectMany(e => e.Name != Mc + "AlternateContent" ? [e] : Chosen(e, chartEx: true) is { } chosen ? Shown(chosen) : []);
 
     /// <summary>
     /// Zoom objects (catalog: interactivity.zoom; slide, section and summary zooms of PowerPoint 2016) fall back to

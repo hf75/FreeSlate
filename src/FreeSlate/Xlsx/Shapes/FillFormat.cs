@@ -187,7 +187,7 @@ sealed class FillFormat(FormatPlace place)
         {
             XNamespace r = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
             Write(new XElement(A + "blipFill", new XAttribute("dpi", "0"), new XAttribute("rotWithShape", "1"),
-                new XElement(A + "blip", new XAttribute(XNamespace.Xmlns + "r", r.NamespaceName), new XAttribute(r + "embed", DrawingMarkup.AddPicture(place.Book.Package, part, picture))), new XElement(A + "srcRect"),
+                new XElement(A + "blip", new XAttribute(XNamespace.Xmlns + "r", r.NamespaceName), new XAttribute(r + "embed", place.Home.AddPicture(part, picture))), new XElement(A + "srcRect"),
                 tiled ? new XElement(A + "tile", new XAttribute("tx", "0"), new XAttribute("ty", "0"), new XAttribute("sx", "100000"), new XAttribute("sy", "100000"), new XAttribute("flip", "none"), new XAttribute("algn", "tl"))
                     : new XElement(A + "stretch", new XElement(A + "fillRect"))));
         });

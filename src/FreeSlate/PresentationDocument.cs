@@ -25,7 +25,11 @@ public enum PresentationFormat
 /// A slide of a presentation document: its id in the presentation (p:sldId/@id, which it keeps when slides move), its
 /// part, whether the slide show leaves it out, and its text bodies in the order of its XML.
 /// </summary>
-public sealed record DeckSlide(uint Id, string Part, bool Hidden, IReadOnlyList<DeckText> Bodies);
+public sealed record DeckSlide(uint Id, string Part, bool Hidden, IReadOnlyList<DeckText> Bodies)
+{
+    /// <summary>The id, as the members of <see cref="PresentationDocument"/> that take a slide want it.</summary>
+    public static implicit operator uint(DeckSlide slide) => slide.Id;
+}
 
 /// <summary>
 /// A shape at the top of a slide's tree as the presentation reads now: its id on the slide (p:cNvPr/@id), its name, its
@@ -489,7 +493,7 @@ public sealed partial class PresentationDocument : IEditableDocument
     /// text's lines, "\n", a line break "\v"), as high as its text as PowerPoint makes a box that resizes to its text
     /// (see Refit); returns its id on the slide.
     /// </summary>
-    public uint AddTextBox(uint slide, double x, double y, double width, double height, string text)
+    public SlideShape AddTextBox(uint slide, double x, double y, double width, double height, string text)
     {
         if (!(width >= 0 && height >= 0 && double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(width) && double.IsFinite(height)))
             throw new ArgumentOutOfRangeException(nameof(width), "A shape is placed at a point and is at least empty.");
@@ -520,7 +524,7 @@ public sealed partial class PresentationDocument : IEditableDocument
         lists.Add([.. text.Split('\n').Select(_ => ++lastId)]);
         Commit(s, raw, [(at, at, PartText.Xml(box))], lists);
         Refit(s, id);
-        return id;
+        return new SlideShape(this, slide, id);
     }
 
     /// <summary>Undoes the last change not undone; false where there is none.</summary>
@@ -961,7 +965,7 @@ public sealed partial class PresentationDocument : IEditableDocument
     /// </summary>
     static IEnumerable<(uint Shape, (int Row, int Column)? Cell, XElement Body)> Bodies(XElement? tree)
     {
-        foreach (var element in tree?.Elements() ?? [])
+        foreach (var element in tree == null ? [] : MarkupCompatibility.Shown(tree))
         {
             switch (element.Name.LocalName)
             {
@@ -991,14 +995,14 @@ public sealed partial class PresentationDocument : IEditableDocument
     }
 
     /// <summary>A shape's id on its slide (p:cNvPr/@id), 0 where it has none.</summary>
-    static uint ShapeId(XElement shape) =>
+    internal static uint ShapeId(XElement shape) =>
         uint.TryParse(Shape(shape).Str("id"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) ? id : 0;
 
     /// <summary>A shape's non-visual properties (p:cNvPr): its id, name, description.</summary>
     static XElement? Shape(XElement shape) =>
         shape.Elements().FirstOrDefault(e => e.Name.LocalName.StartsWith("nv", StringComparison.Ordinal))?.Element(Ns.P + "cNvPr");
 
-    static bool IsShape(XElement element) => element.Name.Namespace == Ns.P && element.Name.LocalName is "sp" or "pic" or "cxnSp" or "graphicFrame" or "grpSp" or "contentPart";
+    internal static bool IsShape(XElement element) => element.Name.Namespace == Ns.P && element.Name.LocalName is "sp" or "pic" or "cxnSp" or "graphicFrame" or "grpSp" or "contentPart";
 
     static long Emu(double points) => (long)Math.Round(points * Units.EmuPerPoint);
 

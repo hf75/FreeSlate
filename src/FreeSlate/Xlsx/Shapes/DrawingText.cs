@@ -7,12 +7,12 @@ namespace FreeSlate.Xlsx.Shapes;
 /// The text of something drawn: of a shape, a chart's title, a label (ECMA-376 Part 1, 21.1.2). It is one row of characters, counted from 0, in which each paragraph but the last ends with a
 /// line feed; a break within a paragraph is a vertical tab, as macros see it (measured: questions/vba/vbaexcel3/04-texts, Breaks).
 /// </summary>
-/// <param name="book">The workbook, whose theme gives fonts and colors.</param>
+/// <param name="home">The workbook or the slide, whose theme gives fonts and colors.</param>
 /// <param name="body">The element that holds the paragraphs; null where there is no text yet.</param>
 /// <param name="made">The same, made where there is none; called within a change.</param>
 /// <param name="change">Does a change, so that it is saved and can be undone.</param>
 /// <param name="letters">The reference of the style that gives the letters' font and color; null where there is none.</param>
-sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> made, Action<Action> change, Func<XElement?>? letters = null)
+sealed class DrawingText(IDrawingHome home, Func<XElement?> body, Func<XElement> made, Action<Action> change, Func<XElement?>? letters = null)
 {
     static readonly XNamespace A = Dml.A;
 
@@ -40,7 +40,10 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
     /// <summary>Writes out a text a chart makes up of itself, before some of its letters are changed.</summary>
     public Action? WriteOut { get; init; }
 
-    public Workbook Book => book;
+    public IDrawingHome Home => home;
+
+    /// <summary>The workbook of a text on a sheet.</summary>
+    public Workbook Book => (Workbook)home;
 
     public XElement? Body => body();
 
@@ -452,7 +455,7 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
 /// <param name="text">The text.</param>
 /// <param name="piece">What the letters are in: a run, or the paragraph where it has none.</param>
 /// <param name="usual">Whether it is said for a whole paragraph, whose letters take it over.</param>
-sealed class LetterPlace(DrawingText text, XElement piece, bool usual = false) : FormatPlace(text.Book, () => usual ? piece.Element(Dml.A + "pPr")?.Element(Dml.A + "defRPr") : DrawingText.Look(piece),
+sealed class LetterPlace(DrawingText text, XElement piece, bool usual = false) : FormatPlace(text.Home, () => usual ? piece.Element(Dml.A + "pPr")?.Element(Dml.A + "defRPr") : DrawingText.Look(piece),
     () => usual ? DrawingText.MadeUsual(piece) : DrawingText.MadeLook(piece), usual || text.Charted ? text.Change : change => text.Change(() =>
     {
         change();

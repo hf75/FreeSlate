@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using FreeSlate.Opc;
 
 namespace FreeSlate.Xlsx.Shapes;
 
@@ -80,7 +81,8 @@ static class ShapeStyles
         if (made.Line != null)
             Dml.Put(properties, made.Line, Dml.ShapeOrder);
         Child(shape, "style")?.Remove();
-        properties.AddAfterSelf(made.Style);
+        // On a slide it is named in the slide's namespace.
+        properties.AddAfterSelf(shape.Name.Namespace == Ns.P ? new XElement(Ns.P + "style", made.Style.Elements()) : made.Style);
         return true;
     }
 

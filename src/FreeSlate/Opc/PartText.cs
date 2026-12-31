@@ -165,8 +165,38 @@ public sealed class PartText
 
     static void Write(StringBuilder s, XElement element)
     {
-        var name = Qualified(element, element.Name, attribute: false);
-        s.Append('<').Append(name);
+        s.Append(Tag(element));
+        if (element.IsEmpty)
+            return;
+        foreach (var node in element.Nodes())
+            Write(s, node);
+        s.Append("</").Append(NameOf(element)).Append('>');
+    }
+
+    /// <summary>A node written as Xml writes those within an element.</summary>
+    internal static void Write(StringBuilder s, XNode node)
+    {
+        switch (node)
+        {
+            case XElement child:
+                Write(s, child);
+                break;
+            case XCData data:
+                s.Append("<![CDATA[").Append(data.Value).Append("]]>");
+                break;
+            case XText text:
+                Escape(s, text.Value, attribute: false);
+                break;
+            default:
+                s.Append(node.ToString(SaveOptions.DisableFormatting));
+                break;
+        }
+    }
+
+    /// <summary>An element's start tag, or its whole tag where it is empty.</summary>
+    internal static string Tag(XElement element)
+    {
+        var s = new StringBuilder("<").Append(NameOf(element));
         foreach (var attribute in element.Attributes())
         {
             s.Append(' ');
@@ -178,32 +208,11 @@ public sealed class PartText
             Escape(s, attribute.Value, attribute: true);
             s.Append('"');
         }
-        if (element.IsEmpty)
-        {
-            s.Append("/>");
-            return;
-        }
-        s.Append('>');
-        foreach (var node in element.Nodes())
-        {
-            switch (node)
-            {
-                case XElement child:
-                    Write(s, child);
-                    break;
-                case XCData data:
-                    s.Append("<![CDATA[").Append(data.Value).Append("]]>");
-                    break;
-                case XText text:
-                    Escape(s, text.Value, attribute: false);
-                    break;
-                default:
-                    s.Append(node.ToString(SaveOptions.DisableFormatting));
-                    break;
-            }
-        }
-        s.Append("</").Append(name).Append('>');
+        return s.Append(element.IsEmpty ? "/>" : ">").ToString();
     }
+
+    /// <summary>An element's name with the prefix of its scope.</summary>
+    internal static string NameOf(XElement element) => Qualified(element, element.Name, attribute: false);
 
     static string Qualified(XElement scope, XName name, bool attribute)
     {

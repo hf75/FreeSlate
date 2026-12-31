@@ -488,7 +488,7 @@ public sealed class OpcPackage : IDisposable
     }
 
     /// <summary>The relationships a part's relationships part lists, their targets resolved against the part's folder.</summary>
-    static List<Relationship> Parsed(string partName, XDocument rels)
+    internal static List<Relationship> Parsed(string partName, XDocument rels)
     {
         var list = new List<Relationship>();
         var directory = partName == "/" ? "/" : partName[..(partName.LastIndexOf('/') + 1)];

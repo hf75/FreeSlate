@@ -23,7 +23,7 @@ public sealed partial class PresentationDocument
     /// <param name="width">How wide its frame is; without it as PowerPoint makes it, or as goes with the height given.</param>
     /// <param name="pose">How it stands (see <see cref="ModelConverter.Pose"/>); without it seen from the front.</param>
     /// <exception cref="ArgumentException">The bytes are no model file, or have nothing to see.</exception>
-    public uint AddModel(uint slide, byte[] model, double? x = null, double? y = null, double? width = null, double? height = null, ModelPose? pose = null)
+    public SlideShape AddModel(uint slide, byte[] model, double? x = null, double? y = null, double? width = null, double? height = null, ModelPose? pose = null)
     {
         var s = SlideOf(slide);
         // PowerPoint's own size: the room a new model may fill is four ninths of the slide's width.
@@ -58,7 +58,7 @@ public sealed partial class PresentationDocument
             changes.Add(Playing(raw, id, length));
         parts[s.Part] = raw.Text.Spliced(changes);
         Commit(parts, new Dictionary<string, List<List<int>>> { [s.Part] = Lists(s) });
-        return id;
+        return new SlideShape(this, slide, id);
     }
 
     /// <summary>How a 3D model on a slide stands; null for a shape that is none.</summary>

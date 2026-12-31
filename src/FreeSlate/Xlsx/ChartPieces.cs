@@ -81,7 +81,7 @@ public sealed class ChartWall
 public sealed partial class Chart
 {
     /// <summary>The part the pictures of fills belong to.</summary>
-    internal (Workbook, string) Home() => (Sheet.Workbook, Part);
+    internal (Shapes.IDrawingHome, string) Home() => (Sheet.Workbook, Part);
 
     // --- The table of values --------------------------------------------------------------------------------------------
 

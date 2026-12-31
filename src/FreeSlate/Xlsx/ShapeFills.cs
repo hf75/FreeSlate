@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx.Drawings;
+using FreeSlate.Xlsx.Shapes;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -45,7 +46,7 @@ public sealed partial class ShapeLook
     ];
 
     /// <summary>The part the look stands in, whose relationships name the pictures of fills.</summary>
-    internal Func<(Workbook Book, string Part)>? Home { get; init; }
+    internal Func<(IDrawingHome Book, string Part)>? Home { get; init; }
 
     /// <summary>The pattern the object is filled with; null for another fill, or for none.</summary>
     public PatternFill? Pattern
@@ -60,7 +61,7 @@ public sealed partial class ShapeLook
         set => change(() =>
         {
             // A pattern without colors is one of the color the object had, on white.
-            var had = Fill is { } color && Home?.Invoke().Book.Styles.Resolve(color) is { } seen ? StyleColor.FromRgb(seen) : StyleColor.FromTheme(1);
+            var had = Fill is { } color && Home?.Invoke().Book.Seen(color) is { } seen ? StyleColor.FromRgb(seen) : StyleColor.FromTheme(1);
             Set(Made, value is not { } pattern ? null : new XElement(A + "pattFill", new XAttribute("prst", Patterns[(int)pattern.Pattern]),
                 new XElement(A + "fgClr", ShapeColors.Color(pattern.Foreground ?? had)), new XElement(A + "bgClr", ShapeColors.Color(pattern.Background ?? StyleColor.FromRgb(0xFFFFFF)))), Order);
         });
@@ -103,8 +104,7 @@ public sealed partial class ShapeLook
     /// <summary>The picture the object is filled with, as its file; null for another fill, or for none.</summary>
     public byte[]? Picture
     {
-        get => Home?.Invoke() is var (book, part) && book.Package is var package && FillOf(Properties) is { Name.LocalName: "blipFill" } fill && (string?)fill.Element(A + "blip")?.Attribute(R + "embed") is { } id
-               && package.Relationship(part, id) is { External: false } relationship && package.Exists(relationship.Target) ? package.ReadBytes(relationship.Target) : null;
+        get => Home?.Invoke() is var (book, part) && FillOf(Properties) is { Name.LocalName: "blipFill" } fill && (string?)fill.Element(A + "blip")?.Attribute(R + "embed") is { } id ? book.PictureOf(part, id) : null;
     }
 
     static readonly XNamespace R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -124,7 +124,7 @@ public sealed partial class ShapeLook
         change(() =>
         {
             var (book, part) = Home();
-            var id = DrawingMarkup.AddPicture(book.Package, part, picture);
+            var id = book.AddPicture(part, picture);
             Set(Made, new XElement(A + "blipFill", new XElement(A + "blip", new XAttribute(XNamespace.Xmlns + "r", R.NamespaceName), new XAttribute(R + "embed", id)), new XElement(A + "stretch", new XElement(A + "fillRect"))), Order);
             Laid(layout, unit);
         });

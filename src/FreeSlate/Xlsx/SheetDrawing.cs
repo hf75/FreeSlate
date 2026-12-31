@@ -850,7 +850,7 @@ public sealed partial class SheetDrawing
         {
             if (!HasLook)
                 throw new InvalidOperationException("The look of a chart is that of its area.");
-            return new ShapeLook(() => Shape, "spPr", Change, 12700, ["nvSpPr", "nvPicPr", "nvCxnSpPr", "blipFill", "spPr"]);
+            return new ShapeLook(() => Shape, "spPr", Change, 12700, ["nvSpPr", "nvPicPr", "nvCxnSpPr", "blipFill", "spPr"]) { Home = () => (Home.Workbook, part) };
         }
     }
 
