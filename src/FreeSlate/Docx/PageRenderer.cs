@@ -1120,6 +1120,8 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 // picture 9 pt). A frame in an older mode draws them at its corner (PlacedLine.InlineOrigin).
                 if (piece.Drawing is { } inline)
                 {
+                    if (!context.Profile.OpenDocument)
+                        x += piece.Lead;
                     var (dx, dy) = Drawings.EffectOffset(inline.Drawing);
                     var kind = inline.Drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Elements().FirstOrDefault()?.Name;
                     var shape = kind == Drawings.Wps + "wsp" || kind == Drawings.Wpg + "wgp";
@@ -2030,7 +2032,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
     /// its lines and space outside the text from its start to its end and the font's height above and below the
     /// baseline (measured with docx/local/underlines and ulsizes: Arial 10 to 24 pt, within 0.1 pt).
     /// </summary>
-    static void RunBorders(Line line, double left, double baseline, List<SceneItem> items)
+    void RunBorders(Line line, double left, double baseline, List<SceneItem> items)
     {
         var pieces = line.Pieces;
         for (var i = 0; i < pieces.Count; i++)
@@ -2041,8 +2043,11 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             while (j + 1 < pieces.Count && Equals(pieces[j + 1].Style.Border, border))
                 j++;
             var box = pieces.GetRange(i, j - i + 1);
-            var at = baseline - box[0].Style.Raise - box[0].Shift;
-            var (above, below) = (box.Max(p => p.Style.Metrics.Above), box.Max(p => p.Style.Metrics.Below));
+            // A drawing's box goes round it as it stands (measured; see ParagraphLayout.Around).
+            var drawings = !context.Profile.OpenDocument;
+            var at = baseline - (drawings && box[0].Drawing != null ? box[0].Lift : box[0].Style.Raise + box[0].Shift);
+            var (above, below) = (box.Max(p => drawings && p.Drawing is { } drawing ? drawing.Box.Height : p.Style.Metrics.Above),
+                box.Max(p => drawings && p.Drawing != null ? 0 : p.Style.Metrics.Below));
             if (border.Box is { } own)
             {
                 // The spaces at a line's end are not in the box where it goes on.

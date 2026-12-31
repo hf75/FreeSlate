@@ -1965,6 +1965,19 @@ public sealed partial class ModelReader(DocumentContext context)
         }
     }
 
+    /// <summary>Whether a paragraph stands in a table's cell that goes on with the one above it (w:vMerge).</summary>
+    static bool InMergedCell(XElement p)
+    {
+        for (var e = p.Parent; e != null; e = e.Parent)
+        {
+            if (e.Name == Wml.W + "tc")
+                return e.Child("tcPr")?.Child("vMerge") is { } merge && merge.Val() != "restart";
+            if (e.Name == Wml.W + "txbxContent" || e.Name == Wml.W + "body")
+                return false;
+        }
+        return false;
+    }
+
     ParagraphBlock ReadParagraph(XElement p, bool number)
     {
         var pPr = p.Child("pPr");
@@ -1990,8 +2003,12 @@ public sealed partial class ModelReader(DocumentContext context)
         ListLabel? label = null;
         // A paragraph of nothing but a section break takes no number and counts for none (measured with
         // docx/local/sn-1 to sn-6: items 1, 2, an empty numbered section end, then 3; in modes 14 and 15;
-        // docx/external/libreoffice/extras-ooxmlexport/tdf170602_exportContext).
-        if (pPr.Child("sectPr") != null && !p.Elements().Where(e => e.Name != Wml.W + "pPr").SelectMany(e => e.DescendantsAndSelf())
+        // docx/external/libreoffice/extras-ooxmlexport/tdf170602_exportContext). Neither does an empty one in a cell merged
+        // with the one above it, whose others count although they do not show (measured in modes 14 and 15: cells with one
+        // or two empty paragraphs, bookmarks in them, beside text, spaces or breaks, which count; docx/external/libreoffice/
+        // extras-ooxmlexport/tdf147646_mergedCellNumbering).
+        if ((pPr.Child("sectPr") != null || !context.Profile.OpenDocument && format.NumberingId != null && InMergedCell(p))
+            && !p.Elements().Where(e => e.Name != Wml.W + "pPr").SelectMany(e => e.DescendantsAndSelf())
                 .Any(e => e.Name.LocalName is "t" or "tab" or "br" or "cr" or "drawing" or "pict" or "object" or "sym" or "ptab" or "fldChar" or "fldSimple" or "noBreakHyphen" or "softHyphen"))
             number = false;
         if ((number ? Ask(new ListStep(format.NumberingId, format.NumberingLevel ?? 0, mark.Language)) as (string Text, NumberingLevel Level, string Own)? : null) is { } next)

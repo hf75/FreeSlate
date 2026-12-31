@@ -95,12 +95,15 @@ public sealed record BorderLine(string Style, double Width, RgbColor Color, doub
         if (e == null)
             return null;
         var style = e.Val() ?? "none";
-        // w:sz is in eighths of a point (2 … 96), 0 as thin as 1 (docx/local/bsz-para, bsz-cell: paragraph and cell
-        // lines of sizes 0 and 1 both 0.12 pt; docx/external/libreoffice/extras-ooxmlexport/tdf57589_hashColor); art
-        // borders measure in points, not used by tables.
-        var width = Math.Max(1, e.Number("sz") ?? 4) / 8;
+        // w:sz is in eighths of a point (2 … 96), 0 and none said as thin as 1 (docx/local/bsz-para, bsz-cell: paragraph
+        // and cell lines of sizes 0 and 1 both 0.12 pt; docx/external/libreoffice/extras-ooxmlexport/tdf57589_hashColor;
+        // without a size measured for lines of tables, paragraphs and letters, a double one no wider); art borders
+        // measure in points, not used by tables.
+        var width = Math.Max(1, e.Number("sz") ?? 0) / 8;
         if (style is "nil" or "none")
             width = 0;
+        else if (style is "double" or "triple" && e.Number("sz") == null && e.Attribute(Wml.Own + "lines") == null)
+            style = "single";
         var given = Wml.HexColor(e.Attr("color"));
         // Named colors as for shading (docx/external/libreoffice/extras-ooxmlexport/tdf132898_extraBorder: darkblue).
         var named = Shading.Value(given);

@@ -2873,8 +2873,10 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // docx/local/td-1: a paragraph below a table on the right and beside one moved below it stands right of the
         // second as soon as the first ends), beside one wrapped along its polygon a line further down (ub-1 to ub-5,
         // ub-7: below a shape wrapped through or tight the first line stands on the paragraph's line pitch, square
-        // right at its bottom, ub-6).
-        var nextBottom = double.MaxValue;
+        // right at its bottom, ub-6), also where one without polygon ends sooner (measured with LibreOffice's
+        // extras-ooxmlexport/tdf38575_fullWidthLine: the header's picture, wrapped through, reaches into the column and a
+        // floating table takes the rest; the lines after it stand on the pitch of those before, wherever the table ends).
+        var (nextBottom, lineDown) = (double.MaxValue, false);
         var (beside, tight) = (false, true);
         double? dropCap = null, over = null;
         // The object furthest to the right, and whether another one with text at both sides reaches into it.
@@ -2895,7 +2897,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             var reach = e.ReachesText ? Math.Min(height, slot.TextBottom) : height;
             if (top >= e.Bottom - 0.01 || top + reach <= e.Top + 0.01 || e.Right < columnLeft - 0.01 || e.Left > columnLeft + columnWidth + 0.01)
                 continue;
-            nextBottom = Math.Min(nextBottom, e.Polygon != null ? slot.Offset + slot.Height : e.Bottom - paragraphTop);
+            nextBottom = Math.Min(nextBottom, e.Bottom - paragraphTop);
+            lineDown |= e.Polygon != null;
             var (l, r) = (e.Left - columnLeft, e.Right - columnLeft);
             // A wrap polygon keeps free what of it lies beside the line's text.
             if (e.Polygon != null)
@@ -2970,7 +2973,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // LibreOffice goes below the one furthest to the right where they leave nothing at all, also when another one ends before
         // it (measured, but not for objects over each other that both have text at either side).
         if (skipTo == 0 && nextBottom < double.MaxValue)
-            skipTo = last is { Shared: false } final && segments.TrueForAll(s => s.End - s.Start < 0.1) ? final.Bottom : nextBottom;
+            skipTo = last is { Shared: false } final && segments.TrueForAll(s => s.End - s.Start < 0.1) ? final.Bottom : lineDown ? slot.Offset + slot.Height : nextBottom;
         return new LineRoom(segments, skipTo) { Tight = beside && tight, DropCap = dropCap, Over = over };
     }
 

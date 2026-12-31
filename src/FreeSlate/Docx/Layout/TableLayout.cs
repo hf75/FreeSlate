@@ -1135,7 +1135,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         var neighbors = context.Profile.OpenDocument ? [] : Neighbors(rows, before);
         var columns = ColumnsOf(table, rows);
 
-        var (at, origin, span, horizontal, inMargin, vertical) = Meeting(format, rows, columns, context.Profile.OpenDocument);
+        var (at, origin, span, horizontal, covered, inMargin, vertical) = Meeting(format, rows, columns, context.Profile.OpenDocument);
         CellModel? Owner(CellModel? cell) => cell != null && origin.TryGetValue(cell, out var o) ? o.Cell : cell;
 
         // Cell spacing, even of nothing, keeps the table's frame and the cells' borders apart (measured with
@@ -1148,7 +1148,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         if (spacingSet != null && !apart)
             return Spaced(scope, table, rows, columns, at, available, spacing, fields, neighbors, origin, span);
         if (apart)
-            (horizontal, inMargin, vertical) = (new BorderLine?[rows.Count + 1, columns], new bool[rows.Count + 1, columns], new BorderLine?[rows.Count, columns + 1]);
+            (horizontal, covered, inMargin, vertical) = (new BorderLine?[rows.Count + 1, columns], new BorderLine?[rows.Count + 1, columns], new bool[rows.Count + 1, columns], new BorderLine?[rows.Count, columns + 1]);
         (double Top, double Left, double Bottom, double Right) Own(CellModel cell) => !apart ? default
             : (Width(cell.CellBorders.Top), Width(cell.CellBorders.Left), Width(cell.CellBorders.Bottom), Width(cell.CellBorders.Right));
 
@@ -1241,7 +1241,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             for (var k = 0; k < columns; k++)
             {
                 var width = Width(horizontal[r, k]);
-                topWidths[r] = Math.Max(topWidths[r], inMargin[r, k] ? Math.Max(0, width - rowEdges[r].Top) : width);
+                topWidths[r] = Math.Max(topWidths[r], inMargin[r, k] ? Math.Max(0, width - rowEdges[r].Top) : Math.Max(width, Width(covered[r, k])));
             }
         }
         var laid = new Dictionary<CellModel, CellContent>();
@@ -2085,10 +2085,10 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
 
     /// <summary>
     /// How a table's cells stand on its grid: which cell has each place, where a vertical merge begins and how many rows it spans, and the
-    /// lines where cells meet, with those that lie in the margin of the row below.
+    /// lines where cells meet, with those that lie in the margin of the row below and those cells merged vertically cover.
     /// </summary>
     /// <param name="open">Whether the table is one of an OpenDocument text (see BorderLine.Joint).</param>
-    internal static (CellModel?[,] At, Dictionary<CellModel, (int Row, CellModel Cell)> Origin, Dictionary<CellModel, int> Span, BorderLine?[,] Horizontal, bool[,] InMargin, BorderLine?[,] Vertical)
+    internal static (CellModel?[,] At, Dictionary<CellModel, (int Row, CellModel Cell)> Origin, Dictionary<CellModel, int> Span, BorderLine?[,] Horizontal, BorderLine?[,] Covered, bool[,] InMargin, BorderLine?[,] Vertical)
         Meeting(TableFormat format, List<RowModel> rows, int columns, bool open)
     {
         // Every cell's place in the grid and the rows a vertical merge spans.
@@ -2120,6 +2120,10 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         // Borders: for each row boundary (0 … rows) and grid column the horizontal line, for each row and grid line
         // the vertical one; a cell's own border wins over the table's, two cells' borders are resolved by weight.
         var horizontal = new BorderLine?[rows.Count + 1, columns];
+        // The lines cells merged vertically would have between their rows: not drawn, but the row below stands as far down
+        // as if they were (measured with a 2.25 pt bottom or top border of a merge's inner cells and an inside line of the
+        // table that thick: the row below 1.75 pt lower than below lines of 0.5 pt, in modes 14 and 15).
+        var covered = new BorderLine?[rows.Count + 1, columns];
         // Where the line at a row's top lies in the row's top margin, taking room only as far as it is wider: where
         // only the cell above brings it with its bottom border, the row's own cells and the table bringing none
         // (measured with docx/local/cellhlines, cellhlines2: rows of cells with bottom borders alone are their content
@@ -2135,7 +2139,12 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 var below = r < rows.Count ? Owner(at[r, k]) : null;
                 // Inside a vertical merge there is no line, nor where no cell is (rows that skip grid columns).
                 if (above == below)
+                {
+                    if (above != null && !open)
+                        covered[r, k] = Edge(at[r - 1, k]?.CellBorders.Bottom, at[r, k]?.CellBorders.Top, TableBorder(rows[r], format, b => b.InsideH), true,
+                            TableBorder(rows[r - 1], format, b => b.InsideH));
                     continue;
+                }
                 // The table's top and bottom lines at its first row's top and its last row's bottom only; between rows the
                 // inside line, also where a cell has none above or below it (w:gridBefore, w:gridAfter; measured with
                 // docx/local/gaf-1: 0.5 pt inside lines below and above the cells a row leaves out, 3 pt outer lines;
@@ -2170,7 +2179,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 vertical[r, k] = Edge(left?.CellBorders.Right, right?.CellBorders.Left, tableLine, left != null && right != null, open: open);
             }
         }
-        return (at, origin, span, horizontal, inMargin, vertical);
+        return (at, origin, span, horizontal, covered, inMargin, vertical);
     }
 
     /// <summary>

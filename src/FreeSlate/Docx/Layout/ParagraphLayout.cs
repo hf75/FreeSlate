@@ -914,8 +914,8 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         return result;
     }
 
-    /// <summary>The room run borders take before the first character of their boxes, by its place in the text.</summary>
-    readonly Dictionary<int, double> leads = [];
+    /// <summary>The room run borders take before the first character of their boxes, by its place in the text, and behind the last.</summary>
+    readonly Dictionary<int, double> leads = [], trails = [];
 
     /// <summary>
     /// Run borders (w:bdr, catalog: run.decoration) take room in the line: their lines and space before the first and
@@ -926,6 +926,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
     void BorderRoom(string text, List<RunStyle> charStyles, double[] advances)
     {
         leads.Clear();
+        trails.Clear();
         for (var i = 0; i < text.Length; i++)
         {
             if (charStyles[i].Border is not { } border || i > 0 && Equals(charStyles[i - 1].Border, border) && text[i - 1] is not ('\n' or '\f' or '\v'))
@@ -935,11 +936,18 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 end++;
             var rooms = PageBorders.Rooms(border);
             leads[i] = rooms.Left;
+            trails[end] = rooms.Right;
             advances[i] += rooms.Left;
             advances[end] += rooms.Right;
             i = end;
         }
     }
+
+    /// <summary>
+    /// What the box around a drawing in the text takes at its two sides, as around letters (measured: pictures of 60 by 40 pt with boxes
+    /// of 0.5 to 3 pt, alone and beside text; docx/external/poi/bug59058).
+    /// </summary>
+    double Around(int index) => context.Profile.OpenDocument ? 0 : leads.GetValueOrDefault(index) + trails.GetValueOrDefault(index);
 
     /// <summary>
     /// The box of an OpenDocument text that the letters before and behind a place share. Where a line ends there it needs the room of the
@@ -1408,7 +1416,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         VerticalQuotes(text, charStyles, advances);
         // A horizontal rule of a share of the width takes the width it is drawn with (Vml.Rule).
         foreach (var (index, drawing) in objects)
-            advances[index] = RuleShare(drawing) is > 0 and var share ? share * (settings.ColumnWidth?.Invoke() ?? width - (format.Left ?? 0) - (format.Right ?? 0)) : drawing.Box.Width;
+            advances[index] = RuleShare(drawing) is > 0 and var share ? share * (settings.ColumnWidth?.Invoke() ?? width - (format.Left ?? 0) - (format.Right ?? 0)) : drawing.Box.Width + Around(index);
         foreach (var (index, (equation, _)) in equations)
             advances[index] = equation.Width;
         foreach (var (index, box) in boxes)
@@ -2360,7 +2368,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         if (pictures)
         {
             foreach (var (index, drawing) in objects)
-                advances[index] = RuleShare(drawing) > 0 ? 0 : drawing.Box.Width;
+                advances[index] = RuleShare(drawing) > 0 ? 0 : drawing.Box.Width + Around(index);
             foreach (var (index, box) in boxes)
                 advances[index] = BoxMetrics(box) is var (a, b) ? a + b : 0;
         }
@@ -3748,9 +3756,13 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 var drawingLift = context.Profile.NoSpaceRaiseLower ? 0
                     : onlyDrawings && format.LineRule != "exact" ? Math.Max(0, piece.Style.Raise) : piece.Style.Raise;
                 piece.Lift = drawingLift;
-                above = Math.Max(above, drawing.Box.Height + Math.Min(0, drawingLift));
-                raised = Math.Max(raised, drawing.Box.Height + drawingLift);
-                lowered = Math.Max(lowered, -drawingLift);
+                // A box around it stands above and below it.
+                var framed = piece.Style.Border is { } frame ? PageBorders.Room(frame) : 0;
+                above = Math.Max(above, drawing.Box.Height + framed + Math.Min(0, drawingLift));
+                raised = Math.Max(raised, drawing.Box.Height + framed + drawingLift);
+                if (framed > 0)
+                    below = Math.Max(below, framed - Math.Max(0, drawingLift));
+                lowered = Math.Max(lowered, framed - drawingLift);
                 drawings = true;
                 pictures = true;
                 continue;
