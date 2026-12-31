@@ -100,7 +100,7 @@ public static class ViewReference
                     for (var waited = 0; ; waited++)
                     {
                         using var part = Cells(handle, (bool)sheet.DisplayRightToLeft, () => window.RangeSelection.Select());
-                        if (corners.Count > 0 && waited < 30 && !ViewCheck.Checked(part, corners))
+                        if (waited < 30 && (corners.Count > 0 && !ViewCheck.Checked(part, corners) || waited < 10 && !Painted(part)))
                         {
                             Thread.Sleep(250);
                             continue;
@@ -159,6 +159,19 @@ public static class ViewReference
         var cut = SKRectI.Create(left - all.Left, area.Top - all.Top, ViewCheck.Width, ViewCheck.Height);
         using var part = new SKBitmap();
         return picture.ExtractSubset(part, cut) ? part.Copy() : throw new InvalidOperationException("Excel's window is too small.");
+    }
+
+    /// <summary>
+    /// Whether the window has drawn its cells: now and then (6 of 1,000 pictures) only the ground Windows lays under them is there,
+    /// a pale gradient without anything white.
+    /// </summary>
+    static bool Painted(SKBitmap picture)
+    {
+        for (var y = 0; y < picture.Height; y += 3)
+            for (var x = 0; x < picture.Width; x += 5)
+                if (picture.GetPixel(x, y) is { Red: 255, Green: 255, Blue: 255 })
+                    return true;
+        return false;
     }
 
     static SKBitmap Picture(IntPtr window, int width, int height)

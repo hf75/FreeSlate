@@ -459,22 +459,19 @@ sealed partial class ScreenPainter : SheetPainter
 
     protected override (double Top, double Bottom) TurnedRoom(double rowTop, double rowBottom, int padding, double sin)
     {
-        var margin = Math.Floor(padding * sin + 0.5);
+        var margin = Math.Floor(padding * sin + 0.5 + 1e-9);
         return (rowTop + margin, rowBottom - margin);
     }
 
     /// <summary>
-    /// Windows draws slanted letters from the middle of a pixel, and their lines so much lower than the printer's (the
-    /// middle of the ink of four fonts at 18 angles and four zooms, on the average; what is left is half a pixel).
+    /// Windows counts the places of slanted letters in sixteenths of a pixel and sets each of them on a whole one (1,400 letters of
+    /// two fonts at 18 angles): with half a sixteenth more they are rounded as it does. A backend that draws on just these pixels
+    /// rounds them, see PageScene.Pixel.
     /// </summary>
-    protected override (double X, double Y) TurnedBy(int degrees)
-    {
-        if (Math.Abs(degrees) == 90)
-            return (0, 0);
-        const double lower = 0.65;
-        var (sin, cos) = Math.SinCos(degrees * Math.PI / 180);
-        return (0.5 + lower * sin, 0.5 + lower * cos);
-    }
+    protected override (double X, double Y) TurnedBy(int degrees) => Math.Abs(degrees) == 90 ? (0, 0) : (1 / 32.0, 1 / 32.0);
+
+    /// <summary>The ascent Windows takes for slanted letters on the screen is a pixel more than on paper (five fonts at eight sizes).</summary>
+    protected override int TurnedAscent(Laid laid, int degrees) => base.TurnedAscent(laid, degrees) + (Math.Abs(degrees) == 90 ? 0 : 1);
 
     protected override int AcrossMore => 0;
 

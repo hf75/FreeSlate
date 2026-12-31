@@ -38,6 +38,12 @@ public sealed class PageScene
     /// </summary>
     public FontLocator? Fonts { get; init; }
 
+    /// <summary>
+    /// The picture of a screen: the points in one of its pixels, of which the places and sizes of its texts are whole numbers.
+    /// Where a backend draws on just these pixels it hints their letters and sets them on whole ones, as Windows does. Null for a page.
+    /// </summary>
+    public double? Pixel { get; init; }
+
     /// <summary>What keeps the pictures the scene's items name (see Pictures) where the package they come from is closed.</summary>
     public object? Keeps { get; set; }
 

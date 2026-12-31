@@ -22,6 +22,9 @@ public static class ViewCheck
 
     public const int Width = 1200, Height = 700;
 
+    /// <summary>How wide the part of Excel's window that shows the sheet was when its pictures were taken (see ViewReference).</summary>
+    const int Whole = 1484;
+
     const int TileWidth = 64, TileHeight = 20, Reach = 3;
 
     public sealed record Reference(string Hash, string Excel, string Culture);
@@ -56,7 +59,7 @@ public static class ViewCheck
                     // Excel looks for errors in its spare time: a picture taken before that has no green corners.
                     using (var picture = SKBitmap.Decode(file))
                         book.BackgroundChecking = Checked(picture, Corners(window));
-                    var png = SkiaScene.Png(window.Paint());
+                    var png = Picture(book.Sheets[s - 1], zoom);
                     if (keep)
                         File.WriteAllBytes(Path.ChangeExtension(file, ".ours.png"), png);
                     var (count, fits, off) = Compare(Gray(File.ReadAllBytes(file)), Gray(png));
@@ -87,6 +90,21 @@ public static class ViewCheck
         Console.WriteLine($"view: {results.Count} workbooks, {right} of {all} tiles as Excel's ({100.0 * right / Math.Max(1, all):0.0} %); {places - missed} of {places} places found again");
         Baseline.Update("view", results);
         return missed > 0 ? 1 : 0;
+    }
+
+    /// <summary>
+    /// A sheet's window as a picture. Those of Excel's sheets from right to left are the right part of a wider window: what begins at
+    /// the window's left end, as the picture behind the cells does, begins further left there.
+    /// </summary>
+    internal static byte[] Picture(Worksheet sheet, int zoom)
+    {
+        if (!sheet.View.RightToLeft)
+            return SkiaScene.Png(new SheetWindow(sheet, Width, Height) { Zoom = zoom }.Paint());
+        using var whole = SKBitmap.Decode(SkiaScene.Png(new SheetWindow(sheet, Whole, Height) { Zoom = zoom }.Paint()));
+        using var part = new SKBitmap();
+        whole.ExtractSubset(part, SKRectI.Create(Whole - Width, 0, Width, Height));
+        using var png = part.Encode(SKEncodedImageFormat.Png, 100);
+        return png.ToArray();
     }
 
     /// <summary>

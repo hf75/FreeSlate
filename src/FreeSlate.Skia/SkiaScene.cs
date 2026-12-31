@@ -78,7 +78,7 @@ public static partial class SkiaScene
         canvas.DrawRect(0, 0, Px(scene.Width), Px(scene.Height), paper);
         var drawer = new Drawer(canvas, statistics ?? new SkiaStatistics(), glyphs: scene.Glyphs, exactDashes: scene.ExactDashes, links: links,
             pixels: vector ? null : SKMatrix.Identity, subsets: fonts, places: places, shown: pictureScale, located: scene.Fonts,
-            filtered: canvas is not SKNoDrawCanvas && (vector || canvas.Surface != null) ? SKMatrix.Identity : null, leads: leads) { Marks = marks };
+            filtered: canvas is not SKNoDrawCanvas && (vector || canvas.Surface != null) ? SKMatrix.Identity : null, leads: leads, pixel: vector ? null : scene.Pixel) { Marks = marks };
         try
         {
             drawer.Predefine(scene.Items);
@@ -441,7 +441,7 @@ public static partial class SkiaScene
         GlyphCache? glyphs = null, Dictionary<string, System.Xml.Linq.XElement>? defined = null, bool exactDashes = false,
         List<(SKRect Area, string Target)>? links = null, SKMatrix? pixels = null, PdfFonts? subsets = null,
         List<(SKMatrix ToPage, PlacesItem Line)>? places = null, double? shown = null, SKMatrix? filtered = null, Fonts.FontLocator? located = null,
-        global::FreeSlate.Pdf.PageLeads? leads = null)
+        global::FreeSlate.Pdf.PageLeads? leads = null, double? pixel = null)
     {
         /// <summary>Says which part of the document what is drawn on the page itself belongs to, or null; recordings do not.</summary>
         public TagMarks? Marks { get; init; }
@@ -1114,6 +1114,45 @@ public static partial class SkiaScene
             new() { Color = SkiaScene.Color(color), Style = SKPaintStyle.Stroke, StrokeWidth = width, IsAntialias = true };
 
         /// <summary>
+        /// Whether letters of a size are drawn on just the pixels their scene was made for (see PageScene.Pixel), so many of them
+        /// high and neither larger nor smaller, so that they belong on whole ones, and whether Windows hints them there: those that
+        /// lie and those of a quarter turn. (Of 59 workbooks at four zooms 25,500 of 269,000 tiles were off Excel's pixels without,
+        /// 21,900 with lying letters hinted.)
+        /// </summary>
+        (bool Whole, bool Hinted) OnScreen(double size)
+        {
+            if (pixel is not { } point || OnPixels is not { } to || Math.Abs(size / point - Math.Round(size / point)) > 1e-3)
+                return default;
+            var unit = PxPerPt * point;
+            var (a, b, c, d) = (to.ScaleX * unit, to.SkewY * unit, to.SkewX * unit, to.ScaleY * unit);
+            if (Math.Abs(a * a + b * b - 1) > 1e-3 || Math.Abs(c * c + d * d - 1) > 1e-3 || Math.Abs(a * c + b * d) > 1e-3)
+                return default;
+            return (true, Math.Abs(b) < 1e-6 && Math.Abs(c) < 1e-6 || Math.Abs(a) < 1e-6 && Math.Abs(d) < 1e-6);
+        }
+
+        /// <summary>
+        /// By how much a slanted letter stands beside its place on the screen: Windows' ClearType rounds the pixel its picture begins
+        /// at where it should cut it off, so that a letter whose left edge lies in the right half of a pixel comes to stand a whole one
+        /// further right (measured with 11 letters of three fonts at 17 angles and 10 sizes: from 0.42 to 0.92 of a pixel; nine letters
+        /// of ten follow it, fewer of fonts whose slanted letters it hints).
+        /// </summary>
+        SKPoint Aside(SKFont face, uint glyph)
+        {
+            if (OnPixels is not { } to || glyph > ushort.MaxValue || face.GetGlyphPath((ushort)glyph) is not { } path)
+                return default;
+            using (path)
+            {
+                var left = double.PositiveInfinity;
+                foreach (var point in path.Points)
+                    left = Math.Min(left, point.X * to.ScaleX + point.Y * to.SkewX);
+                if (left - Math.Floor(left) is not (>= 0.42 and < 0.92))
+                    return default;
+                var turn = to.ScaleX * to.ScaleY - to.SkewX * to.SkewY;
+                return new SKPoint(to.ScaleY / turn, -to.SkewY / turn);
+            }
+        }
+
+        /// <summary>
         /// Text the HTML gives the browser: shaped with its features, every cluster at its place on the baseline, the
         /// glyphs of a cluster after each other; right-to-left text from its right end, its spaces wider by WordSpacing.
         /// </summary>
@@ -1180,13 +1219,17 @@ public static partial class SkiaScene
             using var bold = fill != null && stroke != null && stroke != outlined && text.StrokedBold ? Bolded(fill, stroke) : null;
             if (TypefaceFor(font, glyphs.Select(g => g.Id), text.Text) is { } typeface)
             {
+                var (whole, hinted) = OnScreen(text.Size);
                 using var face = new SKFont(typeface, Px(text.Size), (float)text.Scale)
                 {
-                    Subpixel = true, LinearMetrics = true, Hinting = SKFontHinting.None, Edging = SKFontEdging.Antialias,
+                    Subpixel = !whole, LinearMetrics = true, Hinting = hinted ? SKFontHinting.Normal : SKFontHinting.None, Edging = SKFontEdging.Antialias,
                     SkewX = text.Leaned ? -(float)TextItem.Lean : 0,
                 };
-                using var blob = Letters(face, text.Text, glyphs.Length, i => (glyphs[i].Id, glyphs[i].Cluster,
-                    new SKPoint(Px(text.X + places[i] * text.Scale), Px(text.Y - glyphs[i].OffsetY * text.Size))));
+                using var blob = Letters(face, text.Text, glyphs.Length, i =>
+                {
+                    var at = new SKPoint(Px(text.X + places[i] * text.Scale), Px(text.Y - glyphs[i].OffsetY * text.Size));
+                    return (glyphs[i].Id, glyphs[i].Cluster, whole && !hinted ? at + Aside(face, glyphs[i].Id) : at);
+                });
                 if (blob == null)
                     return;
                 if (bold != null)

@@ -51,9 +51,10 @@ abstract partial class SheetPainter
         var ascent = laid.Max(l => Vertical(l.Run.Font).Ascent);
         var height = ascent + laid.Max(l => Vertical(l.Run.Font).Descent);
         var line = laid.Max(l => device.LineHeight(l.Run.Font));
-        // Where a zoom makes the line higher than its font's, the font's stands in the middle of it.
+        // Where a zoom makes the line higher or lower than its font's, the font's stands in the middle of it.
         var more = line - laid.Max(l => device.ZoomedLine(l.Run.Font));
-        var (over, under) = (more / 2, more - more / 2);
+        var over = (int)Math.Floor(more / 2.0);
+        var under = more - over;
         var (rises, quarter) = (degrees > 0, Math.Abs(degrees) == 90);
         var (cos, sin) = (quarter ? 0 : Math.Cos(degrees * Math.PI / 180), Math.Abs(Math.Sin(degrees * Math.PI / 180)));
         // What the cell leaves the boxes between top and bottom.
