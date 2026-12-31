@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using FreeSlate.Text;
 
 namespace FreeSlate.Pptx.SmartArt;
 
@@ -10,6 +11,9 @@ namespace FreeSlate.Pptx.SmartArt;
 public sealed class Pins
 {
     readonly Dictionary<(LayoutNode Node, string Type), double> values = [];
+
+    /// <summary>Lays a text body out in a width (points); null where the diagram is laid out without its texts.</summary>
+    public Func<XElement, double, LaidOutText>? Measure { get; init; }
 
     /// <summary>The height a node had when its text was first fitted (points), the unit of its growth steps.</summary>
     public Dictionary<LayoutNode, double> StartHeight { get; } = [];
@@ -66,9 +70,11 @@ public static class Constraints
         if (!string.IsNullOrEmpty(name))
             candidates = candidates.Where(n => n.Name == name);
         if (!string.IsNullOrEmpty(ptType) && ptType != "all")
-            // A node that shows a node's text counts as one (measured: PlusandMinus' two texts, nodes of the diagram's own
-            // point showing its nodes, at the 65 its root gives its descendant nodes).
-            candidates = candidates.Where(n => DataModel.Matches(n.Point, ptType) || ptType == "node" && n.Text.Any(p => p.IsNode));
+            // A node that shows points counts by them, not by the point it stands at (measured: PlusandMinus' two texts,
+            // nodes of the diagram's own point showing its nodes, at the 65 its root gives its descendant nodes; an
+            // organization chart's field at a node showing the transition behind it, at the size given to transitions and
+            // not as large as the names).
+            candidates = candidates.Where(n => n.Text.Count > 0 ? n.Text.Any(p => DataModel.Matches(p, ptType)) : DataModel.Matches(n.Point, ptType));
         return candidates.ToList();
     }
 
@@ -82,6 +88,7 @@ public static class Constraints
         foreach (var node in nodes)
         {
             node.FromAncestors.Clear();
+            node.Bounded = default;
             for (var ancestor = node.Parent; ancestor != null; ancestor = ancestor.Parent)
             {
                 // Only constraints that give a value (not those that make values equal or give 0 where none is set).
@@ -143,6 +150,7 @@ public static class Constraints
     /// </summary>
     public static void EvaluateList(LayoutNode node, Pins? pins)
     {
+        FindBounded(node, pins);
         for (var pass = 0; pass < 2; pass++)
         {
             foreach (var constraint in node.Constraints.Where(c => !Bound(c) || !Own(c)))
@@ -166,6 +174,52 @@ public static class Constraints
                 Apply(node, constraint, pins, node);
             if (Snapshot(node).SequenceEqual(before))
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Whether a bound of a composite's list on the sizes of its children holds for one of them only: a lower bound, and an
+    /// upper one of a height by a width or of a width by a height. The first child that such a bound changes has all of its
+    /// bounds, the others none (measured: three children in every order of the list; at most 0.1 of the composite's height
+    /// for a height holds for all of them, 0.2 of its width for the first).
+    /// </summary>
+    static bool Single(LayoutNode owner, XElement constraint) =>
+        owner.AlgorithmType == "composite" && Bound(constraint) && (string?)constraint.Attribute("for") == "ch"
+        && (string?)constraint.Attribute("refFor") is null or "" or "self"
+        && ((string?)constraint.Attribute("type"), (string?)constraint.Attribute("refType"), (string?)constraint.Attribute("op")) is
+            ("w" or "h", "w" or "h", "gte") or ("w", "h", "lte") or ("h", "w", "lte");
+
+    /// <summary>Finds the child of a composite that has the bounds for one child only (see Single), by the sizes the rest of the list gives.</summary>
+    static void FindBounded(LayoutNode node, Pins? pins)
+    {
+        var single = node.Constraints.Where(c => Single(node, c)).ToList();
+        if (single.Count == 0)
+            return;
+        foreach (var constraint in node.Constraints.Where(c => !Own(c) && !Bound(c)))
+            Apply(node, constraint, pins, node);
+        node.Bounded = (true, node.Children.FirstOrDefault(child => single.Any(c =>
+            Targets(node, "ch", (string?)c.Attribute("forName"), (string?)c.Attribute("ptType")).Contains(child)
+            && Get(child, (string?)c.Attribute("type") ?? "") is { } value && Get(node, (string?)c.Attribute("refType") ?? "") is { } reference
+            && (Number(c, "fact") ?? 1) * reference is var bound && ((string?)c.Attribute("op") == "gte" ? value < bound - 1e-9 : value > bound + 1e-9))));
+    }
+
+    /// <summary>
+    /// Applies the ancestors' constraints that give a node's descendants a value by the node's own size once more, now
+    /// that it has its box: they mean the size it is laid out with, not the one its line had to shrink (measured with
+    /// columns of boxes 0.28 of the column's width high, set by the diagram's list, three columns sharing its width).
+    /// </summary>
+    public static void EvaluateFollowers(LayoutNode node, Pins? pins)
+    {
+        if (node.Children.Count == 0)
+            return;
+        for (var ancestor = node.Parent; ancestor != null; ancestor = ancestor.Parent)
+        {
+            foreach (var constraint in ancestor.Constraints)
+            {
+                if ((string?)constraint.Attribute("refForName") == node.Name && (string?)constraint.Attribute("for") == "des"
+                    && (string?)constraint.Attribute("refType") is "w" or "h" && !Bound(constraint))
+                    Apply(ancestor, constraint, pins, ancestor, node);
+            }
         }
     }
 
@@ -221,7 +275,8 @@ public static class Constraints
         }
     }
 
-    static void Apply(LayoutNode owner, XElement constraint, Pins? pins, LayoutNode? keep)
+    /// <param name="within">Only this node's descendants are given the value, by its size.</param>
+    static void Apply(LayoutNode owner, XElement constraint, Pins? pins, LayoutNode? keep, LayoutNode? within = null)
     {
         var type = (string?)constraint.Attribute("type") ?? "";
         if (type is "" or "none")
@@ -232,6 +287,10 @@ public static class Constraints
         // in them sp apart).
         if (type == "sp" && (string?)constraint.Attribute("for") == "des" && constraint.Attribute("forName") == null)
             targets = targets.Where(n => n.Point != owner.Point).ToList();
+        if (within != null)
+            targets = targets.Intersect(within.Descendants()).ToList();
+        if (owner.Bounded.Known && Single(owner, constraint))
+            targets = targets.Where(n => n == owner.Bounded.Child).ToList();
         if (targets.Count == 0)
             return;
         var op = (string?)constraint.Attribute("op") ?? "none";
@@ -246,6 +305,13 @@ public static class Constraints
         // Nor does a bound with a negative factor (measured: list1's negative spaces keep −0.41 of the font size
         // rather than −0.82 of the title's height that their paired bounds would make of them).
         if (op is "lte" or "gte" && fact < 0)
+            return;
+        // Nor does a composite's bound on where a child stands, or on its size by that of another child (measured: a top at
+        // most 0.4 of the composite's width, a height at most 0.6 of the first child's width).
+        if (op is "lte" or "gte" && (string?)constraint.Attribute("for") == "ch" && owner.AlgorithmType == "composite"
+            && (type is "l" or "t" or "r" or "b" or "ctrX" or "ctrY"
+                || type is "w" or "h" && refType is "w" or "h" && (string?)constraint.Attribute("refFor") == "ch"
+                    && (string?)constraint.Attribute("refForName") is { Length: > 0 } other && other != (string?)constraint.Attribute("forName")))
             return;
 
         foreach (var target in targets)
@@ -267,7 +333,7 @@ public static class Constraints
                 var references = Targets(owner, (string?)constraint.Attribute("refFor"), (string?)constraint.Attribute("refForName"), (string?)constraint.Attribute("refPtType"));
                 // A reference among the targets' peers refers to the same data point where there is one (the node's own
                 // value for each of several instances), else to the first.
-                var reference = references.FirstOrDefault(r => r.Point == target.Point) ?? references.FirstOrDefault();
+                var reference = within ?? references.FirstOrDefault(r => r.Point == target.Point) ?? references.FirstOrDefault();
                 referenceNode = reference;
                 value = reference != null && Referenced(reference, refType, owner) is { } referenced ? referenced * fact : null;
                 // A box sized from the font size of a node whose text has a size of its own keeps the size the
@@ -313,6 +379,10 @@ public static class Constraints
             }
             if (value is not { } v || double.IsNaN(v))
                 continue;
+            // A font size that is a share of another is a whole one (measured: subpoints at 0.78 of texts at 0.85 of titles
+            // of 37 points in 24 points, 0.78 of 31, not of 31.45; at 0.8 of titles of 42 points they need the room of 27).
+            if (type is "primFontSz" or "secFontSz" && refType is "primFontSz" or "secFontSz" && double.IsFinite(v))
+                v = Math.Round(v, MidpointRounding.AwayFromZero);
             // Font sizes only shrink: a bound between two nodes' sizes lowers the larger (measured: VerticalAccentList's
             // texts, parent >= child, both at the parent's fitted size).
             if (op == "gte" && type is "primFontSz" or "secFontSz"

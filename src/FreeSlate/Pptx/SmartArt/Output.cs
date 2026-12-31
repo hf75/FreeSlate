@@ -75,7 +75,9 @@ public static class Output
         {
             if (merged.Contains(node))
                 continue;
-            if (!Visible(node) && !(Hidden(node) && node.Text.Count > 0))
+            // Without geometry only the nodes laying out text are drawn, not those naming a point for a connector
+            // (measured: an organization chart's connector boxes).
+            if (!Visible(node) && !(Hidden(node) && node.Text.Count > 0 && node.AlgorithmType == "tx"))
                 continue;
             var label = labels[node];
             var textNode = textNodes[node];
@@ -261,6 +263,8 @@ public static class Output
                 spPr.Add(ReplacePlaceholderColor(theme.BackgroundFillStyles[idx - 1001], color));
             else if (idx >= 1 && idx <= theme.FillStyles.Count)
                 spPr.Add(ReplacePlaceholderColor(theme.FillStyles[idx - 1], color));
+            // Gradients keep their direction where a diagram's shapes are turned (measured in PowerPoint's drawings).
+            spPr.Element(A + "gradFill")?.SetAttributeValue("rotWithShape", "0");
         }
 
         if (style.Element(A + "lnRef") is { } lnRef)
@@ -273,7 +277,7 @@ public static class Output
                 if (idx == 0)
                     spPr.Add(new XElement(A + "ln", new XElement(A + "noFill")));
                 else if (idx >= 1 && idx <= theme.LineStyles.Count)
-                    spPr.Add(ReplacePlaceholderColor(theme.LineStyles[idx - 1], color));
+                    spPr.Add(ThemeLine(theme.LineStyles[idx - 1], color));
             }
             else if (!existing.Elements().Any(IsFill))
             {
@@ -281,7 +285,7 @@ public static class Output
                     existing.AddFirst(new XElement(A + "noFill"));
                 else if (idx >= 1 && idx <= theme.LineStyles.Count)
                 {
-                    var resolved = ReplacePlaceholderColor(theme.LineStyles[idx - 1], color);
+                    var resolved = ThemeLine(theme.LineStyles[idx - 1], color);
                     foreach (var attr in resolved.Attributes())
                     {
                         if (existing.Attribute(attr.Name) == null)
@@ -303,15 +307,30 @@ public static class Output
             var effRef = style.Element(A + "effectRef");
             var idx = int.TryParse((string?)effRef?.Attribute("idx"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var i) ? i : 0;
             var color = effRef?.Elements().FirstOrDefault();
-            XElement? effect = idx >= 1 && idx <= theme.EffectStyles.Count
-                ? theme.EffectStyles[idx - 1].Element(A + "effectLst") ?? theme.EffectStyles[idx - 1].Element(A + "effectDag")
-                : null;
+            var effects = idx >= 1 && idx <= theme.EffectStyles.Count ? theme.EffectStyles[idx - 1] : null;
+            var effect = effects?.Element(A + "effectLst") ?? effects?.Element(A + "effectDag");
             spPr.Add(effect != null ? ReplacePlaceholderColor(effect, color) : new XElement(A + "effectLst"));
+            // The effect style's relief, where the label brings none of its own.
+            foreach (var name in new[] { A + "scene3d", A + "sp3d" })
+            {
+                if (spPr.Element(name) == null && !spPr.Elements(A + "noFill").Any() && effects?.Element(name) is { } relief)
+                    spPr.Add(ReplacePlaceholderColor(relief, color));
+            }
         }
 
         // Enforce ECMA-376 CT_ShapeProperties child order.
         var sorted = spPr.Elements().OrderBy(SpPrOrder).ToList();
         spPr.ReplaceNodes(sorted);
+    }
+
+    /// <summary>A theme's line in a color: of the theme's line only what is not its color (measured: Office 2007's thin
+    /// line is darker than its color, a diagram's is not).</summary>
+    static XElement ThemeLine(XElement line, XElement? color)
+    {
+        var result = ReplacePlaceholderColor(line, color);
+        if (color != null && line.Element(A + "solidFill")?.Element(A + "schemeClr") is { } own && (string?)own.Attribute("val") == "phClr")
+            result.Element(A + "solidFill")!.ReplaceNodes(new XElement(color));
+        return result;
     }
 
     static XElement ReplacePlaceholderColor(XElement element, XElement? color)
@@ -425,22 +444,34 @@ public static class Output
         return false;
     }
 
-    /// <summary>The nodes in drawing order: a node before its children, children moved by their zOrderOff.</summary>
-    static IEnumerable<LayoutNode> Ordered(LayoutNode node)
+    /// <summary>
+    /// The nodes in drawing order: a node before its children. A child with a zOrderOff is then moved by so many nodes:
+    /// down through everything drawn so far, up to the end of its group at most (measured: hierarchy5's background
+    /// rectangles under all its lines and boxes). With chOrder t the first node lies on top.
+    /// </summary>
+    static List<LayoutNode> Ordered(LayoutNode root)
     {
-        yield return node;
-        var children = node.Children
-            .Select((child, index) =>
-            {
-                var offset = int.TryParse((string?)child.Shape?.Attribute("zOrderOff"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var z) ? z : 0;
-                return (Key: index + offset + 0.5 * Math.Sign(offset), Child: child);
-            })
-            .OrderBy(c => c.Key)
-            .Select(c => c.Child);
-        foreach (var child in children)
+        var order = new List<LayoutNode>();
+        Add(root);
+        if ((string?)root.Definition.Attribute("chOrder") == "t")
+            order.Reverse();
+        return order;
+
+        static int Offset(LayoutNode node) =>
+            int.TryParse((string?)node.Shape?.Attribute("zOrderOff"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var z) ? z : 0;
+
+        void Add(LayoutNode node)
         {
-            foreach (var n in Ordered(child))
-                yield return n;
+            order.Add(node);
+            foreach (var child in node.Children)
+                Add(child);
+            var moved = node.Children.Select((child, index) => (Child: child, Offset: Offset(child), Place: index + (long)Offset(child))).ToList();
+            foreach (var (child, offset, _) in moved.Where(m => m.Offset < 0).Concat(moved.Where(m => m.Offset > 0).OrderBy(m => m.Place)))
+            {
+                var at = order.IndexOf(child);
+                order.RemoveAt(at);
+                order.Insert((int)Math.Clamp(at + (long)offset, 0, order.Count), child);
+            }
         }
     }
 
@@ -550,9 +581,12 @@ public static class Output
         // gives (h/(2 sin), h/(2 cos)) when h <= w sin(2θ) (measured: balance1's 4° beam, 414.1 × 29.0 in 460 × 57.8),
         // symmetrically when w <= h sin(2θ), else the exact rectangle whose turned AABB is (w, h) (gear1's third gear
         // at 15°, arrow3's divider at 5°, DescendingProcess's arrow at 73.27°); at 45° it keeps its proportions.
+        // A line without height or width has no turn (measured: a level line turned by 90°).
+        if (w <= 0 || h <= 0)
+            turn = 0;
         var radians = turn * Math.PI / 180;
         var (cos, sin) = (Math.Abs(Math.Cos(radians)), Math.Abs(Math.Sin(radians)));
-        if (sin > 1e-9 && w > 0 && h > 0)
+        if (sin > 1e-9)
         {
             var determinant = cos * cos - sin * sin;
             var sin2 = 2 * sin * cos;
@@ -592,6 +626,14 @@ public static class Output
         {
             adjust = [new XElement(A + "gd", new XAttribute("name", "adj"), new XAttribute("fmla", "val " + ((long)Math.Round(pyramid * 100000)).ToString(CultureInfo.InvariantCulture)))];
             text = w - 2 * pyramid * Math.Min(w, h) < 0.01 * w ? (0, 0, w, h) : (0.175 * w, 0, 0.825 * w, h);
+        }
+        // The notes beside it are slanted along it, their text beside the slant.
+        if (type == "nonIsoscelesTrapezoid" && node.Values.TryGetValue("pyraNoteLeft", out var fromLeft) && node.Values.TryGetValue("pyraNoteRight", out var fromRight))
+        {
+            XElement Inset(string name, double inset) => new(A + "gd", new XAttribute("name", name),
+                new XAttribute("fmla", "val " + ((long)Math.Round(inset / Math.Max(1e-9, Math.Min(w, h)) * 100000)).ToString(CultureInfo.InvariantCulture)));
+            adjust = [Inset("adj1", fromLeft), Inset("adj2", fromRight)];
+            text = (fromLeft, 0, w - fromRight, h);
         }
         return new Geometry(type, adjust, x, y, w, h, turn + node.Rotation, false, false, false) { Text = text };
     }

@@ -92,7 +92,60 @@ static class Fitting
                 }
             }
         }
+        changed |= Tie(root, pins);
         changed |= Equalize(root, pins);
+        return changed;
+    }
+
+    /// <summary>
+    /// Nodes an equ constraint ties to another's font size share the size both ways: the one referred to takes the smaller
+    /// size its follower needs (measured: titles of a row, each equal to the first one's, all at the longest's 50).
+    /// </summary>
+    static bool Tie(LayoutNode root, Pins pins)
+    {
+        var changed = false;
+        // Until none moves any more: what the second follower takes from the one referred to concerns the first as well.
+        for (var round = 0; round < 8 && TieOnce(root, pins); round++)
+            changed = true;
+        return changed;
+    }
+
+    static bool TieOnce(LayoutNode root, Pins pins)
+    {
+        var changed = false;
+        foreach (var owner in root.Descendants().Prepend(root))
+        {
+            foreach (var constraint in owner.Constraints)
+            {
+                if ((string?)constraint.Attribute("type") != "primFontSz" || (string?)constraint.Attribute("op") != "equ" || (string?)constraint.Attribute("refType") != "primFontSz")
+                    continue;
+                var fact = double.TryParse((string?)constraint.Attribute("fact"), NumberStyles.Float, CultureInfo.InvariantCulture, out var f) && f > 0 ? f : 1;
+                List<LayoutNode> Texts(string relation, string name, string point) =>
+                    Constraints.Targets(owner, (string?)constraint.Attribute(relation), (string?)constraint.Attribute(name), (string?)constraint.Attribute(point))
+                        .Where(n => n.Text.Count > 0 && n.AlgorithmType == "tx" && !pins.TryGet(n, ExplicitFont, out _)).ToList();
+                var followers = Texts("for", "forName", "ptType");
+                if (followers.Count == 0)
+                    continue;
+                var needed = followers.Min(Font);
+                var size = Math.Round(needed / fact, MidpointRounding.AwayFromZero);
+                var references = Texts("refFor", "refForName", "refPtType");
+                // Not where the follower's size is what the other's gives, rounded (31 of 37 at 0.85).
+                foreach (var reference in references.Where(n => Font(n) > size + 1e-6 && Math.Round(Font(n) * fact, MidpointRounding.AwayFromZero) > needed + 1e-6))
+                {
+                    PinFont(reference, size, pins);
+                    changed = true;
+                }
+                // A follower that settled on a size of its own before comes down with the others.
+                if (references.Count == 0)
+                    continue;
+                var shared = Math.Round(references.Min(Font) * fact, MidpointRounding.AwayFromZero);
+                foreach (var follower in followers.Where(n => Font(n) > shared + 1e-6))
+                {
+                    PinFont(follower, shared, pins);
+                    changed = true;
+                }
+            }
+        }
         return changed;
     }
 
@@ -160,7 +213,7 @@ static class Fitting
     }
 
     /// <summary>Whether the node's text fits its box at its current font size, the height it needs (points), and whether any word overflows horizontally.</summary>
-    static (bool Fits, double Needed, bool Overflow) Check(LayoutNode node, Func<XElement, double, LaidOutText> measure)
+    internal static (bool Fits, double Needed, bool Overflow) Check(LayoutNode node, Func<XElement, double, LaidOutText> measure)
     {
         var primary = Font(node);
         var body = TextBody.Build(node, primary, SecondaryFont(node));
@@ -181,17 +234,19 @@ static class Fitting
     }
 
     /// <summary>
-    /// The height SmartArt gives the text (points): every line its font's height (ascent and descent of the line's
-    /// largest run) times its paragraph's line spacing (lnSpc, 90 % in most layouts), and between paragraphs the
-    /// previous one's space after (spcAft, a share of its font's height); the text lies within the geometry's text
-    /// rectangle and the margins (measured: vList2 grown for 1 to 4 paragraphs at 42 to 65 pt, the font sizes process3
-    /// and hProcess3 keep).
+    /// The height SmartArt gives the text (points): every line as high as its font's lines are (the line's highest run)
+    /// times its paragraph's line spacing (lnSpc, 90 % in most layouts), and between paragraphs the previous one's space
+    /// after (spcAft, a share of its font's height); the text lies within the geometry's text rectangle and the margins
+    /// (measured: vList2 grown for 1 to 4 paragraphs at 42 to 65 pt, the font sizes process3 and hProcess3 keep). Below its
+    /// baseline the last line takes what it does at single spacing, a quarter of its height at most, while closer lines
+    /// leave no more than that quarter of theirs (measured in 28 fonts with one and two lines at 100, 90, 80 and 70 %,
+    /// within 0.0005 em: at 90 % 0.007 em more in Aptos, 0.025 of the line in Courier New, nothing in Calibri and Arial).
     /// </summary>
     static double TextHeight(LaidOutText layout, XElement body)
     {
         var paragraphs = body.Elements(A + "p").ToList();
-        static double FontHeight(LaidOutLine line) =>
-            line.Runs.Count > 0 ? line.Runs.Max(r => (r.Style.Font.Data.Ascent + r.Style.Font.Data.Descent) * r.Style.Size) : 0;
+        static (double Height, double Below) Font(LaidOutLine line) => line.Runs
+            .Select(r => Docx.Layout.WordFonts.LineMetrics(r.Style.Font.Data, r.Style.Size)).Select(m => (m.Above + m.Below, m.Below)).DefaultIfEmpty().Max();
         double total = 0;
         var previous = -1;
         for (var i = 0; i < layout.Lines.Count; i++)
@@ -199,11 +254,17 @@ static class Fitting
             var line = layout.Lines[i];
             var paragraph = line.Paragraph >= 0 && line.Paragraph < paragraphs.Count ? paragraphs[line.Paragraph] : null;
             var spacing = paragraph?.Element(A + "pPr")?.Element(A + "lnSpc");
-            total += spacing?.Element(A + "spcPts")?.Attribute("val") is { } points
-                ? (long)points / 100.0
-                : FontHeight(line) * ((spacing?.Element(A + "spcPct")?.Attribute("val") is { } share ? (long)share : 100000) / 100000.0);
+            if (spacing?.Element(A + "spcPts")?.Attribute("val") is { } points)
+                total += (long)points / 100.0;
+            else
+            {
+                var ((height, below), share) = (Font(line), (spacing?.Element(A + "spcPct")?.Attribute("val") is { } given ? (long)given : 100000) / 100000.0);
+                total += height * share;
+                if (i == layout.Lines.Count - 1)
+                    total += Math.Max(0, Math.Min(below, height / 4) - height * share / 4);
+            }
             if (i > 0 && line.Paragraph != previous && previous >= 0 && previous < paragraphs.Count)
-                total += SpaceAfter(paragraphs[previous]) * FontHeight(layout.Lines[i - 1]);
+                total += SpaceAfter(paragraphs[previous]) * Font(layout.Lines[i - 1]).Height;
             previous = line.Paragraph;
         }
         return total;
@@ -395,8 +456,8 @@ static class Fitting
                 var (_, needed, overflow) = Check(node, measure);
                 if (overflow)
                     continue;
-                // The node grows in steps of a sixteenth of its height until the text fits (measured: 21/16, 39/16 …), as
-                // far as the rule and its parent's room allow.
+                // The node grows until the text fits, in the steps of Growth (measured: 21/16, 39/16 …), as far as the rule
+                // and its parent's room allow.
                 var limit = Number(rule, "val") is { } v ? v : Number(rule, "fact") is { } f ? f * startHeight : startHeight;
                 limit = Math.Min(limit, Room(node));
                 if (Constraints.UpperBound(node, "h") is { } upper)
@@ -405,7 +466,7 @@ static class Fitting
                 // text rectangle is smaller by its corners).
                 var wanted = HeightFor(node, needed / Engine.PtPerMm);
                 if (startHeight > 0)
-                    wanted = Math.Ceiling(wanted / startHeight * 16 - 1e-9) / 16 * startHeight;
+                    wanted = Math.Max(wanted, Growth(wanted / startHeight) * startHeight);
                 var height = wanted;
                 if (wanted > limit + 1e-6)
                     height = startHeight > 0 ? Math.Floor(limit / startHeight * 16 + 1e-9) / 16 * startHeight : limit;
@@ -433,8 +494,92 @@ static class Fitting
         return changed;
     }
 
+    /// <summary>
+    /// Gives the texts on a line that may grow without bound (their own first rule, h to INF) the height their words need
+    /// at the font size and width they have now, where a rule of the line lowers their font size as long as its children do
+    /// not fit it: size and height are found together, the largest size at which the line holds its grown texts (measured:
+    /// vList2 with one to eight subpoints under each of its three titles, 53, 41, 29 and 18 points).
+    /// </summary>
+    public static void Grow(LayoutNode line, Pins pins)
+    {
+        if (pins.Measure is not { } measure || !line.Rules.Any(r => (string?)r.Attribute("type") == "primFontSz"))
+            return;
+        static bool Unbounded(LayoutNode node) =>
+            node.Rules.FirstOrDefault(r => (string?)r.Attribute("for") is null or "" or "self") is { } first
+            && (string?)first.Attribute("type") == "h" && (string?)first.Attribute("val") == "INF";
+        bool Mine(LayoutNode node)
+        {
+            var ancestor = node.Parent;
+            while (ancestor != null && ancestor.AlgorithmType is not ("lin" or "snake"))
+                ancestor = ancestor.Parent;
+            return ancestor == line;
+        }
+        var texts = line.Descendants().Where(n => n.AlgorithmType == "tx" && n.Text.Count > 0 && Unbounded(n) && Mine(n)).ToList();
+        if (texts.Count == 0)
+            return;
+        void Evaluate()
+        {
+            Constraints.EvaluateList(line, pins);
+            // Twice: what stands below a text whose own bound lowers its height moves up with it.
+            for (var pass = 0; pass < 2; pass++)
+            {
+                foreach (var child in line.Children)
+                {
+                    Constraints.EvaluateOwn(child, pins);
+                    Engine.Refresh(child, pins);
+                }
+            }
+        }
+        foreach (var text in texts)
+            pins.Remove(text, "h");
+        Evaluate();
+        var heights = new Dictionary<LayoutNode, double>();
+        foreach (var text in texts)
+        {
+            if (!(text.Values.TryGetValue("w", out var width) && double.IsFinite(width) && width > 0 && text.Values.TryGetValue("h", out var height) && double.IsFinite(height) && height > 0))
+                continue;
+            (text.W, text.H) = (width, height);
+            var (fits, needed, _) = Check(text, measure);
+            if (!fits && double.IsFinite(needed))
+                height *= Growth(HeightFor(text, needed / Engine.PtPerMm) / height);
+            heights[text] = Constraints.UpperBound(text, "h") is { } upper ? Math.Min(height, Math.Max(upper, text.H)) : height;
+        }
+        // Heights an equ constraint makes equal are all the largest one's.
+        for (var owner = line; owner != null; owner = owner.Parent)
+        {
+            foreach (var constraint in owner.Constraints)
+            {
+                if ((string?)constraint.Attribute("type") != "h" || (string?)constraint.Attribute("op") != "equ" || constraint.Attribute("val") != null || (string?)constraint.Attribute("refType") is { Length: > 0 } and not "none")
+                    continue;
+                var group = Constraints.Targets(owner, (string?)constraint.Attribute("for"), (string?)constraint.Attribute("forName"), (string?)constraint.Attribute("ptType")).Where(heights.ContainsKey).ToList();
+                foreach (var text in group)
+                    heights[text] = group.Max(n => heights[n]);
+            }
+        }
+        // Only a height that grew is held: what refers to another's height goes by the one its constraints give (measured:
+        // process3's title shapes, 1.2 of the font size, beside titles their own bound keeps lower).
+        var grown = heights.Where(e => e.Value > e.Key.Values["h"] + 1e-6).ToList();
+        foreach (var (text, height) in grown)
+            pins.Set(text, "h", height);
+        if (grown.Count > 0)
+            Evaluate();
+    }
+
+    /// <summary>
+    /// The share of its height a box grows to where its words need <paramref name="needed"/> of it: doubled until they fit,
+    /// then the last step halved five times (measured: 33/32, 38/32 and 55/32 below twice the height, 35/16 and 49/16 below
+    /// four times, 33/8 and 61/8 below eight times).
+    /// </summary>
+    static double Growth(double needed)
+    {
+        if (needed <= 1)
+            return 1;
+        var step = Math.Pow(2, Math.Floor(Math.Log2(needed))) / 32;
+        return Math.Ceiling(needed / step - 1e-9) * step;
+    }
+
     /// <summary>The node height whose geometry's text rectangle is <paramref name="area"/> high (mm).</summary>
-    static double HeightFor(LayoutNode node, double area)
+    internal static double HeightFor(LayoutNode node, double area)
     {
         var height = node.H;
         var saved = node.H;
@@ -450,7 +595,7 @@ static class Fitting
         return height;
     }
 
-    /// <summary>Makes sizes equal (the largest) where an equ constraint without a value asks for it.</summary>
+    /// <summary>Makes sizes equal (the largest) where an equ constraint without a value, or one by a font size, asks for it.</summary>
     static bool Equalize(LayoutNode root, Pins pins)
     {
         var changed = false;
@@ -458,7 +603,7 @@ static class Fitting
         {
             foreach (var constraint in node.Constraints)
             {
-                if ((string?)constraint.Attribute("op") != "equ" || constraint.Attribute("val") != null || constraint.Attribute("refType") != null)
+                if ((string?)constraint.Attribute("op") != "equ" || constraint.Attribute("val") != null || (string?)constraint.Attribute("refType") is { Length: > 0 } and not ("none" or "primFontSz"))
                     continue;
                 var type = (string?)constraint.Attribute("type");
                 if (type is not ("h" or "w"))
@@ -466,10 +611,22 @@ static class Fitting
                 var targets = Constraints.Targets(node, (string?)constraint.Attribute("for"), (string?)constraint.Attribute("forName"), (string?)constraint.Attribute("ptType"));
                 // Only the shapes are made equal, not the nodes that arrange them (measured: hierarchy4's boxes, equal
                 // by ptType node, while their columns stay as high as they are).
-                targets = targets.Where(t => t.Children.Count == 0 && (t.AlgorithmType == "tx" || (string?)t.Shape?.Attribute("type") is { } shape && shape != "none")).ToList();
+                var parts = targets.Where(t => t.Children.Count == 0).ToList();
+                double Size(LayoutNode n) => type == "h" ? n.H : n.W;
+                // Equal by their constraints, but one stands on a line that had to shrink: the others shrink with it
+                // (measured: columns of boxes with six, two and no boxes below their heads, all as high as the longest
+                // column leaves them).
+                if (parts.Count > 1 && Size(parts[0]) / Math.Max(parts[0].Scale, 1e-9) is var full && parts.All(t => Math.Abs(Size(t) / Math.Max(t.Scale, 1e-9) - full) < 1e-6)
+                    && parts.MinBy(t => Math.Abs(Size(t))) is { } least && Size(least) is not 0 and var shrunk && parts.Any(t => Math.Abs(Size(t) - shrunk) > 1e-6))
+                {
+                    foreach (var target in parts)
+                        pins.Set(target, type, shrunk);
+                    changed = true;
+                    continue;
+                }
+                targets = parts.Where(t => t.AlgorithmType == "tx" || (string?)t.Shape?.Attribute("type") is { } shape && shape != "none").ToList();
                 if (targets.Count < 2)
                     continue;
-                double Size(LayoutNode n) => type == "h" ? n.H : n.W;
                 var largest = targets.Max(Size);
                 foreach (var target in targets)
                 {

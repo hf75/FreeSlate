@@ -28,11 +28,11 @@ public static class Engine
     {
         var root = new LayoutTree(layoutDef, model).Root;
         var (w, h) = (width / PtPerMm, height / PtPerMm);
-        var pins = new Pins();
+        var pins = new Pins { Measure = measure };
         Run(root, w, h, pins);
         if (measure != null)
         {
-            for (var round = 0; round < 8 && Fitting.Fit(root, measure, pins); round++)
+            for (var round = 0; round < 32 && Fitting.Fit(root, measure, pins); round++)
                 Run(root, w, h, pins);
         }
         Reconnect(root, pins);
@@ -109,6 +109,7 @@ public static class Engine
         node.Placed = true;
         node.Values["w"] = w;
         node.Values["h"] = h;
+        Constraints.EvaluateFollowers(node, pins);
         Constraints.EvaluateList(node, pins);
         foreach (var child in node.Children)
             Constraints.EvaluateOwn(child, pins);
@@ -285,6 +286,12 @@ public static class Engine
             {
                 var (cx, cy, cw, ch) = KeepRatioBounds(node, child, ChildRect(child, pw, ph));
                 var e = child.Children.Count > 0 ? Extent(child, pins) : (0, 0, cw, ch);
+                // A tree fits its box, as it will be placed in it.
+                if (IsHierarchy(child) && cw > 0 && ch > 0 && e.W > 0 && e.H > 0)
+                {
+                    var fit = Math.Min(1, Math.Min(cw / e.W, ch / e.H));
+                    e = ((cw - e.W * fit) / 2, (ch - e.H * fit) / 2, e.W * fit, e.H * fit);
+                }
                 // A lin child without a size of its own takes the composite's box and shrinks its children into it
                 // (measured: lProcess2's inner lists, as high as their composites, their items shrunk to fit).
                 if (child.AlgorithmType == "lin")
@@ -318,9 +325,7 @@ public static class Engine
         if (node.AlgorithmType == "lin" && children.Count > 0 && (w == null || h == null || growsW || growsH))
         {
             var horizontal = (node.Param("linDir") ?? "fromL") is "fromL" or "fromR";
-            // The children the line places, connectors given a size among them (measured: lProcess1's arrows between
-            // its boxes take room in its columns).
-            children = node.Children.Where(c => c.AlgorithmType != "conn" || Constraints.Get(c, "w") != null).ToList();
+            children = Placed(node, horizontal);
             var extents = children.Select(c => Extent(c, pins)).ToList();
             var along = Reach(children, extents.Select(e => horizontal ? e.W : e.H).ToList(), Value(node, "sp"));
             var across = extents.Max(e => horizontal ? e.H : e.W);
@@ -372,8 +377,10 @@ public static class Engine
         foreach (var n in node.Descendants().Prepend(node))
         {
             // Leaves count drawn or not (measured: AlternatingCircleProcess's anchors, invisible and as high as their
-            // items, keep the items' circles level).
-            if ((string?)n.Shape?.Attribute("type") is null or "none" && (n == node || n.Children.Count > 0) || InConnector(n, node))
+            // items, keep the items' circles level), but not a line or a tree that has nothing to arrange (measured: the
+            // names beside a tree over bands, where there are none, the tree in the middle of the diagram).
+            if ((string?)n.Shape?.Attribute("type") is null or "none" && (n == node || n.Children.Count > 0 || n.AlgorithmType is "lin" or "snake" or "cycle" or "hierChild" or "hierRoot")
+                || InConnector(n, node))
                 continue;
             minX = Math.Min(minX, Math.Min(n.X, n.X + n.W));
             minY = Math.Min(minY, Math.Min(n.Y, n.Y + n.H));
@@ -458,14 +465,7 @@ public static class Engine
             n.W *= factor;
             n.H *= factor;
             n.Scale *= factor;
-            for (var i = 1; i <= 4; i++)
-            {
-                foreach (var key in new[] { $"elbowX{i}", $"elbowY{i}" })
-                {
-                    if (n.Values.TryGetValue(key, out var v))
-                        n.Values[key] = v * factor;
-                }
-            }
+            ScaleElbow(n, factor);
         }
     }
 
@@ -536,11 +536,11 @@ public static class Engine
     /// </summary>
     static void Linear(LayoutNode node, Pins pins)
     {
-        var children = node.Children.Where(c => c.AlgorithmType != "conn" || Constraints.Get(c, "w") != null).ToList();
-        if (children.Count == 0)
-            return;
         var direction = node.Param("linDir") ?? "fromL";
         var horizontal = direction is "fromL" or "fromR";
+        var children = Placed(node, horizontal);
+        if (children.Count == 0)
+            return;
         var (boxAlong, boxAcross) = horizontal ? (node.W, node.H) : (node.H, node.W);
         var ruled = new Dictionary<LayoutNode, double?>();
         // The children's subtrees evaluated for the sizes this node's box gives them before they are measured (measured:
@@ -581,6 +581,17 @@ public static class Engine
             // length (a height that follows the width follows it), all shrinking further only where they stick out
             // (measured: VerticalActionList's rows keep the full width while their heights shrink).
             var shrink = along > boxAlong && along > 0 ? boxAlong / along : 1;
+            // A composite takes across what its children need at the length the line leaves it, not at the one it asked for
+            // (measured: chevrons as high as 0.4 of their unit's width over texts half as high as the diagram, three units
+            // sharing its width).
+            if (shrink < 1)
+            {
+                for (var i = 0; i < children.Count; i++)
+                {
+                    if (AtLength(children[i], horizontal ? "w" : "h", shrink, pins) is { } settled)
+                        extents[i] = horizontal ? (settled.X / shrink, settled.Y, settled.W / shrink, settled.H) : (settled.X, settled.Y / shrink, settled.W, settled.H / shrink);
+                }
+            }
             var sizes = new List<(double Along, double Across)>();
             for (var i = 0; i < children.Count; i++)
             {
@@ -697,6 +708,39 @@ public static class Engine
     }
 
     /// <summary>
+    /// The room a composite with a size of its own both ways takes once its line has shrunk it, its children evaluated for
+    /// that length; null for any other node, and where the children along the line do not simply shrink with it.
+    /// </summary>
+    static (double X, double Y, double W, double H)? AtLength(LayoutNode node, string along, double shrink, Pins pins)
+    {
+        if (node.AlgorithmType != "composite" || node.Param("ar") != null || Finite(node, "w") is not { } || Finite(node, "h") is not { } || Finite(node, along) is not { } whole)
+            return null;
+        void Set(double length)
+        {
+            node.Values[along] = length;
+            Constraints.EvaluateList(node, pins);
+            foreach (var child in node.Children)
+            {
+                Constraints.EvaluateOwn(child, pins);
+                Refresh(child, pins);
+            }
+        }
+        var before = Extent(node, pins);
+        Set(whole * shrink);
+        var after = Extent(node, pins);
+        Set(whole);
+        var (had, has) = along == "w" ? (before.W, after.W) : (before.H, after.H);
+        return Math.Abs(has - had * shrink) < 1e-6 * Math.Max(had, 1) ? after : null;
+    }
+
+    /// <summary>
+    /// The children a line places: the connectors only where they are given a size, which then takes room between the
+    /// others (measured: lProcess1's arrows in its columns; lines given a length along a column alone).
+    /// </summary>
+    static List<LayoutNode> Placed(LayoutNode node, bool horizontal) =>
+        node.Children.Where(c => c.AlgorithmType != "conn" || Constraints.Get(c, "w") != null || !horizontal && Constraints.Get(c, "h") != null).ToList();
+
+    /// <summary>
     /// Whether sp separates two neighbors on a line: not where a transition's node (a spacer) is one of them (measured:
     /// TextCardSideLineWideImage's cards, 0.12 of their height apart by spacers and sp alike, apart by that once).
     /// </summary>
@@ -727,10 +771,8 @@ public static class Engine
         return (w, h);
     }
 
-    static bool Flag(string name) => Environment.GetEnvironmentVariable(name) == "1";
-
     /// <summary>Evaluates the lists under a node again for its values (as its layout would, without placing it).</summary>
-    static void Refresh(LayoutNode node, Pins? pins)
+    public static void Refresh(LayoutNode node, Pins? pins)
     {
         if (node.Children.Count == 0)
             return;
@@ -757,6 +799,7 @@ public static class Engine
     static List<(double X, double Y, double W, double H)> ApplyRules(LayoutNode node, List<LayoutNode> children, bool horizontal, double box, double across, Pins pins, Dictionary<LayoutNode, double?> ruled)
     {
         var type = horizontal ? "w" : "h";
+        Fitting.Grow(node, pins);
         var extents = children.Select(c => Extent(c, pins)).ToList();
         double Left() => box - Reach(children, extents.Select(e => horizontal ? e.W : e.H).ToList(), Value(node, "sp"));
         bool Fits() => Left() >= -1e-9;
@@ -818,6 +861,7 @@ public static class Engine
                             Refresh(child, pins);
                         }
                     }
+                    Fitting.Grow(node, pins);
                     extents = children.Select(c => Extent(c, pins)).ToList();
                 }
                 var (low, high) = (smallest, largest);
@@ -863,6 +907,7 @@ public static class Engine
                     Constraints.EvaluateOwn(child, pins);
                     Refresh(child, pins);
                 }
+                Fitting.Grow(node, pins);
                 extents = children.Select(c => Extent(c, pins)).ToList();
             }
             Set(0);
@@ -1237,10 +1282,13 @@ public static class Engine
                 minY = Math.Min(minY, py - e.H / 2);
                 maxY = Math.Max(maxY, py + e.H / 2);
             }
-            // Curved connectors run along the circle where the span runs; their arcs (0.65 of their thickness beyond
-            // it, 0.3 without arrowheads) take room too (measured: cycle1's around the circle; VerticalCurvedList's
-            // along a quarter of it, as far as its points).
-            var arcs = node.Children.Where(c => c.AlgorithmType == "conn" && c.Param("connRout") is "curve" or "longCurve" && c.Param("dim") != "1D").ToList();
+            // Curved connectors run along the circle where the span runs; in a ring with a diameter of its own their arcs
+            // (0.65 of their thickness beyond it, 0.3 without arrowheads) take room too (measured: cycle1's around the
+            // circle; VerticalCurvedList's along a quarter of it, as far as its points); not one from a point round to
+            // itself (cycle3's), which is smaller.
+            var arcs = Finite(node, "diam") is > 0
+                ? node.Children.Where(c => c.AlgorithmType == "conn" && c.Param("connRout") is "curve" or "longCurve" && c.Param("dim") != "1D" && !Loops(c)).ToList()
+                : [];
             if (arcs.Count > 0 && radius > 0)
             {
                 var reach = radius + arcs.Max(c => (ArcHeads(c) ? 0.65 : 0.3) * Value(c, "h"));
@@ -1322,7 +1370,10 @@ public static class Engine
     /// The pyramid algorithm: the children as levels of equal height, the first at the top, as wide as their place in a
     /// triangle filling the node (linDir fromB: widening downwards; fromT: narrowing, the shapes turned upside down);
     /// the level shape (pyraLvlNode) a trapezoid whose sides continue the triangle's (adj = half a level's widening over
-    /// its height; measured with pyramid1 and pyramid3 at 1 to 5 levels, exact).
+    /// its height; measured with pyramid1 and pyramid3 at 1 to 5 levels, exact). With a share for notes (pyraAcctRatio)
+    /// the triangle takes the rest of the width at one side, and a level's notes (pyraAcctBkgdNode, pyraAcctTxNode) reach
+    /// from its narrower edge to the other side, their edge along the triangle's, their text beside the level's wider
+    /// edge (measured with subpoints at 2 to 4 levels, exact).
     /// </summary>
     static void Pyramid(LayoutNode node, Pins pins)
     {
@@ -1332,20 +1383,35 @@ public static class Engine
             return;
         var downwards = (node.Param("linDir") ?? "fromB") == "fromT";
         var levelName = node.Param("pyraLvlNode");
+        string?[] noteNames = [node.Param("pyraAcctBkgdNode"), node.Param("pyraAcctTxNode")];
+        var before = node.Param("pyraAcctPos") == "bef";
+        var triangle = node.W * (1 - Math.Clamp(Value(node, "pyraAcctRatio"), 0, 1));
+        var middle = node.X + (before ? node.W - triangle / 2 : triangle / 2);
         var height = node.H / n;
-        var step = node.W / n;
+        var step = triangle / n;
         for (var i = 0; i < n; i++)
         {
             var width = step * (downwards ? n - i : i + 1);
-            var (x, y) = (node.X + (node.W - width) / 2, node.Y + i * height);
+            var (x, y) = (middle - width / 2, node.Y + i * height);
             var level = levels[i];
             var shape = levelName != null ? level.Descendants().FirstOrDefault(d => d.Name == levelName) : null;
-            Place(level, x, y, width, height, pins);
+            var notes = level.Descendants().Where(d => d.Name != null && noteNames.Contains(d.Name)).ToList();
             if (level.AlgorithmType == "composite" && shape != null)
             {
-                // The composite's children take the level's box (their placeholders are the algorithm's to set).
-                foreach (var child in level.Children)
-                    Place(child, x, y, child == shape ? width : 0, child == shape ? height : 0, pins);
+                // The composite's children refer to the level's box (their placeholders are the algorithm's to set).
+                foreach (var (type, value) in new[] { ("w", width), ("h", height), ("ctrX", width / 2), ("ctrY", height / 2) })
+                    pins.Set(shape, type, value);
+            }
+            Place(level, x, y, width, height, pins);
+            var narrow = width / 2 - step / 2;
+            foreach (var note in notes)
+            {
+                var (from, to) = before ? (node.X, middle - narrow) : (middle + narrow, node.X + node.W);
+                Place(note, from, y, to - from, height, pins);
+                // The edge along the triangle is slanted: in from the outer corner at its wider end (shapes unturned).
+                (note.Values["pyraNoteLeft"], note.Values["pyraNoteRight"]) = before == downwards ? (0.0, step / 2) : (step / 2, 0.0);
+                if (!downwards)
+                    note.Rotation = 180;
             }
             var target = shape ?? level;
             target.Values["pyraAdj"] = step / 2 / Math.Max(1e-9, Math.Min(width, height));
@@ -1382,14 +1448,7 @@ public static class Engine
             n.W *= factor;
             n.H *= factor;
             n.Scale *= factor;
-            for (var i = 1; i <= 4; i++)
-            {
-                foreach (var key in new[] { $"elbowX{i}", $"elbowY{i}" })
-                {
-                    if (n.Values.TryGetValue(key, out var v))
-                        n.Values[key] = v * factor;
-                }
-            }
+            ScaleElbow(n, factor);
         }
         // Values that follow the shapes' sizes follow them as drawn (measured: NameandTitleOrganizationalChart's names,
         // their bottom margin 0.4 of their height as drawn).
@@ -1440,7 +1499,8 @@ public static class Engine
         (node.X, node.Y) = (0, 0);
         var own = node.Children.FirstOrDefault(c => !IsHierarchy(c) && c.AlgorithmType != "conn");
         var rows = node.Children.Where(c => c.AlgorithmType == "hierChild").ToList();
-        var assistants = rows.FirstOrDefault(r => r.Children.Any(c => c.Point.Type == "asst"));
+        // A row of assistants alone, beside one for the others (a tree without such a row takes them as any other point).
+        var assistants = rows.Count > 1 ? rows.FirstOrDefault(r => r.Children.Count > 0 && r.Children.All(c => c.Point.Type is "asst" or "parTrans")) : null;
         var sp = Value(node, "sp");
         var align = node.Param("hierAlign") ?? "tCtr";
         var horizontal = align is "lCtrCh" or "rCtrCh" or "lT" or "lB" or "rT" or "rB";
@@ -1455,18 +1515,17 @@ public static class Engine
         if (assistants != null && assistants.Children.Count > 0)
         {
             var a = ArrangeRow(assistants, pins);
-            // Half the assistants' sibSp beside the line from the shape to its children (measured: orgChart1's left of
-            // the line down; HorizontalOrganizationChart's above the line across, in a column of their own sp from the
-            // shape and from the children).
-            var gap = Value(assistants, "sibSp", sp);
+            // The pairs on both sides of the line from the shape to its children (measured: orgChart1's left and right of
+            // the line down; HorizontalOrganizationChart's above and below the line across, sp from the shape and from
+            // the children).
             if (horizontal)
             {
-                Translate(assistants, align.StartsWith('l') ? next - a.X : next - (a.X + a.W), centerY - gap / 2 - (a.Y + a.H));
+                Translate(assistants, align.StartsWith('l') ? next - a.X : next - (a.X + a.W), centerY);
                 next = align.StartsWith('l') ? next + a.W + sp : next - a.W - sp;
             }
             else
             {
-                Translate(assistants, centerX - gap / 2 - (a.X + a.W), next - a.Y);
+                Translate(assistants, centerX, next - a.Y);
                 next += a.H + sp;
             }
         }
@@ -1475,6 +1534,13 @@ public static class Engine
             var r = ArrangeRow(row, pins);
             if (r.W <= 0 && r.H <= 0)
                 continue;
+            if (row.Param("secLinDir") != null)
+            {
+                // Pairs on both sides of the line, which runs through 0.
+                Translate(row, !horizontal ? centerX : align.StartsWith('l') ? next - r.X : next - (r.X + r.W), horizontal ? centerY : next - r.Y);
+                next = !horizontal ? next + r.H + sp : align.StartsWith('l') ? next + r.W + sp : next - r.W - sp;
+                continue;
+            }
             var heads = row.Children.Where(c => c.AlgorithmType != "conn").Select(Head).Where(h => h != null).ToList();
             if (horizontal)
             {
@@ -1532,6 +1598,30 @@ public static class Engine
         var gap = Value(node, "sibSp");
         var alignment = node.Param("chAlign") ?? (horizontal ? "t" : "l");
         var boxes = children.Select(c => Arrange(c, pins)).ToList();
+        if (node.Param("secLinDir") is { } second)
+        {
+            // Pairs on both sides of a line through 0, the one before it and the one behind it, each half of secSibSp away
+            // and the pairs sibSp apart; the subtrees of a side begin at the same place (chAlign), those of a pair too
+            // (measured: orgChart1's assistants and points that hang on both sides, two to five of different heights).
+            var half = Value(node, "secSibSp") / 2;
+            var first = Enumerable.Range(0, 2).Select(side => boxes.Where((_, i) => i % 2 == side).Select(b => horizontal ? b.W : b.H).DefaultIfEmpty().Max()).ToList();
+            var along = 0.0;
+            for (var i = 0; i < children.Count; i += 2)
+            {
+                var deep = 0.0;
+                foreach (var j in new[] { i, i + 1 }.Where(j => j < children.Count))
+                {
+                    var (b, before) = (boxes[j], j % 2 == 0 != direction is "fromR" or "fromB");
+                    var (size, room) = (horizontal ? b.W : b.H, first[j % 2]);
+                    var at = (before ? -half - room : half) + (alignment is "r" or "b" ? room - size : alignment is "ctr" or "mid" ? (room - size) / 2 : 0);
+                    var back = second is "fromB" or "fromR" ? -along - (horizontal ? b.H : b.W) : along;
+                    Translate(children[j], (horizontal ? at : back) - b.X, (horizontal ? back : at) - b.Y);
+                    deep = Math.Max(deep, horizontal ? b.H : b.W);
+                }
+                along += deep + gap;
+            }
+            return Bounds(node);
+        }
         var across = boxes.Max(b => horizontal ? b.H : b.W);
         var order = direction is "fromR" or "fromB" ? Enumerable.Range(0, children.Count).Reverse() : Enumerable.Range(0, children.Count);
         // Each subtree as close to the ones before as their shapes allow where they lie side by side, sibSp apart
@@ -1628,9 +1718,7 @@ public static class Engine
         // A name the transition's own nodes do not hold names the one node of that name in the diagram, unless that
         // is the other end (measured: gear1's arrows between two points of the same gear).
         LayoutNode? Unique(string? name) => name != null && all.Where(n => n.Name == name).ToList() is [var only] ? only : null;
-        static string? FirstPt(string? points) => points?.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(p => p is not ("auto" or "radial"));
-        var selfLoop = connector.Param("connRout") == "longCurve" && FirstPt(connector.Param("begPts")) is { } bp && FirstPt(connector.Param("endPts")) is { } ep && bp != ep
-            && connector.Constraints.Any(c => (string?)c.Attribute("type") == "diam");
+        var selfLoop = Loops(connector);
         if (end != null && end.Name != connector.Param("dstNode") && Unique(connector.Param("dstNode")) is { } namedEnd && (namedEnd != start || selfLoop))
             end = namedEnd;
         if (start != null && start.Name != connector.Param("srcNode") && Unique(connector.Param("srcNode")) is { } namedStart && namedStart != end)
@@ -1649,6 +1737,15 @@ public static class Engine
         var at = parent.Children.IndexOf(connector);
         return (parent.Children.Take(at).LastOrDefault(c => !IsTransition(c) && c.AlgorithmType != "conn"),
                 parent.Children.Skip(at + 1).FirstOrDefault(c => !IsTransition(c) && c.AlgorithmType != "conn"));
+    }
+
+    /// <summary>Whether a connector runs from a node the long way round back to it (cycle3's one arrow, from its first point's
+    /// right to its left).</summary>
+    static bool Loops(LayoutNode connector)
+    {
+        static string? First(string? points) => points?.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(p => p is not ("auto" or "radial"));
+        return connector.Param("connRout") == "longCurve" && First(connector.Param("begPts")) is { } from && First(connector.Param("endPts")) is { } to && from != to
+            && connector.Constraints.Any(c => (string?)c.Attribute("type") == "diam");
     }
 
     static bool Draws(LayoutNode node) => (string?)node.Shape?.Attribute("type") is { } type && type != "none";
@@ -1846,6 +1943,34 @@ public static class Engine
         _ => (node.X + node.W / 2, node.Y + node.H / 2),
     };
 
+    /// <summary>The width of the box of an elbow line that runs straight (millimeters): 7.2 points.</summary>
+    const double Thin = 2.54;
+
+    /// <summary>Scales the points of an elbow line with its box, which stays 7.2 points wide where the line runs straight.</summary>
+    static void ScaleElbow(LayoutNode node, double factor)
+    {
+        if (!node.Values.ContainsKey("elbowX4"))
+            return;
+        for (var i = 1; i <= 4; i++)
+        {
+            node.Values[$"elbowX{i}"] *= factor;
+            node.Values[$"elbowY{i}"] *= factor;
+        }
+        double Spread(string axis) => Enumerable.Range(1, 4).Max(i => node.Values[axis + i]) - Enumerable.Range(1, 4).Min(i => node.Values[axis + i]);
+        if (Spread("elbowX") < 1e-6)
+        {
+            (node.X, node.W) = (node.X + node.W / 2 - Thin / 2, Thin);
+            for (var i = 1; i <= 4; i++)
+                node.Values[$"elbowX{i}"] = Thin / 2;
+        }
+        else if (Spread("elbowY") < 1e-6)
+        {
+            (node.Y, node.H) = (node.Y + node.H / 2 - Thin / 2, Thin);
+            for (var i = 1; i <= 4; i++)
+                node.Values[$"elbowY{i}"] = Thin / 2;
+        }
+    }
+
     /// <summary>
     /// A bent connector (connRout bend): from one of the first node's begPts points to one of the second's endPts points
     /// (the nearest pair; by default the facing sides' centers), leaving and arriving straight: across bendDist before
@@ -1891,7 +2016,6 @@ public static class Engine
         points.Add(b);
         var (minX, minY) = (points.Min(p => p.X), points.Min(p => p.Y));
         var (w, h) = (points.Max(p => p.X) - minX, points.Max(p => p.Y) - minY);
-        const double Thin = 2.54;   // 7.2 pt
         if (w < 1e-6)
             (minX, w) = (minX - Thin / 2, Thin);
         if (h < 1e-6)
@@ -2034,15 +2158,17 @@ public static class Engine
                     var own = connector.Constraints.LastOrDefault(c => (string?)c.Attribute("type") == name);
                     if (own != null && Number((string?)own.Attribute("fact")) is { } f)
                         return Math.Abs(f) * cycleDiam;
-                    var parentRule = ring.Constraints.LastOrDefault(c => (string?)c.Attribute("type") == name && (string?)c.Attribute("ptType") == "sibTrans");
+                    var parentRule = ring.Constraints.LastOrDefault(c => (string?)c.Attribute("type") == name && ((string?)c.Attribute("ptType") == "sibTrans" || (string?)c.Attribute("forName") == connector.Name));
                     if (parentRule != null && Number((string?)parentRule.Attribute("fact")) is { } pf)
                         return Math.Abs(pf) * cycleDiam;
                     return fallback;
                 }
                 var stemThick = RatioOfDiam("stemThick", 0.065 * cycleDiam);
                 var headLen = RatioOfDiam("wArH", 0.05 * cycleDiam);
-                var wing = stemThick * 1.04;
-                var reach = connector.Param("dim") == "1D" ? r : r + wing;
+                // Its head reaches hArH less half the stem to either side, and the circle of the ends runs halfway between
+                // the head's and the stem's edges (measured with stems of 0.05 to 0.065 of the ring), as an arc's does.
+                var wing = Math.Max(RatioOfDiam("hArH", 0.1 * cycleDiam) - stemThick / 2, stemThick / 2);
+                var reach = connector.Param("dim") == "1D" ? r : r + (wing + stemThick) / 2;
                 PlaceConnector(connector, center.X - reach, center.Y - reach, 2 * reach, 2 * reach, pins);
                 connector.Rotation = 0;
                 (connector.Values["arcX"], connector.Values["arcY"], connector.Values["arcR"], connector.Values["arcDir"]) = (center.X, center.Y, r, way);

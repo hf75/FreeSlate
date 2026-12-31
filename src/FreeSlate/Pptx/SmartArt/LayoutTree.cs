@@ -65,6 +65,12 @@ public sealed class LayoutNode(XElement definition, DataPoint point, LayoutNode?
     /// <summary>Whether the layout has given the node its box in this run (references to it then see that size).</summary>
     public bool Placed { get; set; }
 
+    /// <summary>
+    /// The one child of a composite whose sizes the bounds of its list lower or raise that hold for a single child only
+    /// (see Constraints.Single); Known once the composite has its box.
+    /// </summary>
+    internal (bool Known, LayoutNode? Child) Bounded { get; set; }
+
     /// <summary>Notes of the layout for diagnostics (text fitting).</summary>
     public string Note { get; set; } = "";
 
@@ -203,10 +209,7 @@ public sealed class LayoutTree
     /// point types, from st (1-based, negative from the end) cnt points (0 for all) every step-th; sibling
     /// transitions after the last node are left out unless hideLastTrans is false.
     /// </summary>
-    public IEnumerable<DataPoint> Select(XElement element, DataPoint point) => SelectFrom(element, point).Select(p => p.Point);
-
-    /// <summary>The selected points with the point the last axis started from.</summary>
-    List<(DataPoint Base, DataPoint Point)> SelectFrom(XElement element, DataPoint point)
+    public List<DataPoint> Select(XElement element, DataPoint point)
     {
         var axes = List(element, "axis", "none");
         var types = List(element, "ptType", "all");
@@ -214,7 +217,7 @@ public sealed class LayoutTree
         var counts = List(element, "cnt", "0");
         var steps = List(element, "step", "1");
         var hide = List(element, "hideLastTrans", "true");
-        List<(DataPoint Base, DataPoint Point)> current = [(point, point)];
+        List<DataPoint> current = [point];
         for (var i = 0; i < axes.Count; i++)
         {
             var type = types.Count > i ? types[i] : types[^1];
@@ -224,11 +227,11 @@ public sealed class LayoutTree
             var hideLast = (hide.Count > i ? hide[i] : hide[^1]) is not ("false" or "0");
             current = current.SelectMany(p =>
             {
-                var selected = model.Axis(p.Point, axes[i]).Where(q => DataModel.Matches(q, type)).ToList();
+                var selected = model.Axis(p, axes[i]).Where(q => DataModel.Matches(q, type)).ToList();
                 // Only a walk over siblings leaves the last transition out; a point selects itself.
                 if (hideLast && axes[i] != "self")
                     selected.RemoveAll(q => q.Type == "sibTrans" && IsLastTransition(q));
-                return Range(selected, start, count, step).Select(q => (p.Point, q));
+                return Range(selected, start, count, step);
             }).ToList();
         }
         return current;
@@ -265,7 +268,7 @@ public sealed class LayoutTree
         switch (func)
         {
             case "cnt":
-                actual = Select(condition, point).Count().ToString(CultureInfo.InvariantCulture);
+                actual = Select(condition, point).Count.ToString(CultureInfo.InvariantCulture);
                 break;
             case "pos" or "revPos" or "posEven" or "posOdd":
             {
@@ -289,10 +292,10 @@ public sealed class LayoutTree
                 break;
             case "maxDepth":
             {
-                // The deepest of the selected points, counted from the point the last axis started from (the root for
-                // "root des", the current point for "des").
-                var selected = SelectFrom(condition, point).Where(p => p.Point.IsNode).ToList();
-                var depth = selected.Count == 0 ? 0 : selected.Max(p => DataModel.Depth(p.Point) - DataModel.Depth(p.Base));
+                // How many levels the selected points lie on, and 1 where there are none (measured with the paths des, ch
+                // des, ch desOrSelf and ch of points with and without points below them).
+                var levels = Select(condition, point).Where(p => p.IsNode).Select(DataModel.Depth).ToList();
+                var depth = levels.Count == 0 ? 1 : levels.Max() - levels.Min() + 1;
                 actual = depth.ToString(CultureInfo.InvariantCulture);
                 break;
             }
