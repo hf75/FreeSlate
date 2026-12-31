@@ -8,10 +8,11 @@ import importlib, pathlib, struct, sys, zlib
 import xml.etree.ElementTree as ET
 from kit import A, Book, D, Scope
 from registry import RECIPES
-import catalog, lint, palettes, styles
+import catalog, lint, office, palettes, styles
 
 URN = "urn:freeslate.app/forma/"
 MODULES = "processes,timelines,lists,cards,circles,relations,trees,pictures"
+LIMITS = catalog.limits()
 NUMBERS = "{http://schemas.microsoft.com/office/drawing/2016/11/diagram}"
 for prefix, name in (("dgm", D), ("a", A), ("dgm1611", NUMBERS)):
     ET.register_namespace(prefix, name[1:-1])
@@ -29,9 +30,9 @@ def model(parent, name, tree):
         for order, under in enumerate(branch):
             count += 1
             me = str(count)
-            ET.SubElement(ET.SubElement(points, D + "pt", modelId=me), D + "prSet", phldr="1")
+            ET.SubElement(ET.SubElement(points, D + "pt", modelId=me, **({"type": "asst"} if under == "aide" else {})), D + "prSet", phldr="1")
             ET.SubElement(links, D + "cxn", modelId=str(1000 + count), srcId=parent, destId=me, srcOrd=str(order), destOrd="0")
-            add(me, under)
+            add(me, [] if under == "aide" else under)
     add("0", tree)
     ET.SubElement(data, D + "bg"); ET.SubElement(data, D + "whole")
 
@@ -41,6 +42,35 @@ def numbers(root, leading):
     extension = ET.SubElement(ET.SubElement(root, D + "extLst"), A + "ext", uri="{4F341089-5ED1-44EC-B178-C955D00A3D55}")
     level = ET.SubElement(ET.SubElement(extension, NUMBERS + "autoBuNodeInfoLst"), NUMBERS + "autoBuNodeInfo", lvl="1", ptType="sibTrans")
     ET.SubElement(ET.SubElement(level, NUMBERS + "buPr", prefix="", leadZeros=str(int(leading))), A + "buAutoNum", type="arabicPlain")
+
+
+def limits(root, levels):
+    """Tells Office how many points go below each: in the variables of the diagram and of the nodes that show a point."""
+    def tell(node, level):
+        most, wished = levels[min(level, 2)] if min(level, 2) < len(levels) else (None, None)
+        if most is None and wished is None:
+            return
+        listing = node.find(D + "varLst")
+        if listing is None:
+            listing = ET.SubElement(node, D + "varLst")
+        at = int(listing.find(D + "orgChart") is not None)
+        for name, value in (("chPref", wished), ("chMax", most)):
+            if value is not None:
+                listing.insert(at, ET.Element(D + name, val=str(value)))
+
+    def visit(element, node, level, kind):
+        for child in element:
+            if child.tag == D + "layoutNode":
+                visit(child, child, level, kind)
+            elif child.tag == D + "forEach" and child.get("axis"):
+                steps = child.get("axis").split()
+                visit(child, node, level + steps.count("ch") - steps.count("par"), child.get("ptType", "all").split()[-1])
+            else:
+                if child.tag == D + "presOf" and (child.get("axis") or "").split()[:1] == ["self"] and level > 0 and kind in ("node", "nonAsst", "asst") and node not in told:
+                    told.append(node); tell(node, level)
+                visit(child, node, level, kind)
+    top, told = root.find(D + "layoutNode"), []
+    tell(top, 0); visit(top, top, 0, "doc")
 
 
 def layout(key):
@@ -55,6 +85,8 @@ def layout(key):
     for name in ("sampData", "styleData", "clrData"):
         model(root, name, tree)
     RECIPES[key](Scope(Book(), root).node("diagram"))
+    if key in LIMITS:
+        limits(root, LIMITS[key])
     if key in catalog.NUMBERED:
         numbers(root, key in catalog.LEADING)
     return root
@@ -70,14 +102,16 @@ def definitions(modules=MODULES):
 
 
 def packed(made):
-    """The container Pptx/SmartArt/Library.cs reads: for every definition its key, id and category and its XML."""
+    """The container Pptx/SmartArt/Library.cs reads: in the order of Office's lists for every definition its key, its id, the
+    one of Office's, its category and its XML."""
     raw = bytearray(struct.pack("<3H", *map(len, made.values())))
-    for key, root in (entry for kind in made.values() for entry in kind.items()):
-        xml = ET.tostring(root, encoding="UTF-8", xml_declaration=True)
-        fields = [v.encode() for v in (key, root.get("uniqueId"), root.find(f"{D}catLst/{D}cat").get("type"))]
-        raw += bytes(map(len, fields)) + b"".join(fields) + struct.pack("<I", len(xml)) + xml
+    for (kind, roots), order in zip(made.items(), (office.LAYOUTS, office.COLORS, office.STYLES)):
+        for key, root in sorted(roots.items(), key=lambda entry: order.index(entry[0])):
+            xml = ET.tostring(root, encoding="UTF-8", xml_declaration=True)
+            fields = [v.encode() for v in (key, root.get("uniqueId"), office.id_of(kind, key), root.find(f"{D}catLst/{D}cat").get("type"))]
+            raw += bytes(map(len, fields)) + b"".join(fields) + struct.pack("<I", len(xml)) + xml
     deflate = zlib.compressobj(9, zlib.DEFLATED, -15)
-    return struct.pack("<4sHI", b"FSSA", 1, len(raw)) + deflate.compress(bytes(raw)) + deflate.flush()
+    return struct.pack("<4sHI", b"FSSA", 2, len(raw)) + deflate.compress(bytes(raw)) + deflate.flush()
 
 
 if __name__ == "__main__":

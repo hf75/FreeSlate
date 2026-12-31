@@ -2748,7 +2748,9 @@ areas:
           without geometry only where they lay out text (text nodes' text and
           txFillClrLst/txPr taken by shapes showing the same data, styles and colors by label); a data point's own formatting (dgm:pt/dgm:spPr) colors the
           shape showing its text, unless that shape hides its geometry, before the shape's presentation
-          point's (LibreOffice's smartart-cycle-matrix: 75.3 to 98.7 %); bulleted text hangs by 4.5 pt per
+          point's (LibreOffice's smartart-cycle-matrix: 75.3 to 98.7 %); a shape's own text stands as
+          parTxLTRAlign says, but as shpTxLTRAlignCh does, at the left by default, where text of its descendants
+          stands below it (13,112 paragraphs, all as PowerPoint's); bulleted text hangs by 4.5 pt per
           size class (4.5 pt below 12 pt, 9 below 16, 13.5 below 20, 18 below 28, then 22.5; measured on
           PowerPoint's drawings of one diagram at 22 sizes). Measured against PowerPoint's drawings of the 159
           layouts: 1358 of 1455 shapes within 1 %, 149 diagrams exact (balance1 at 0.0 % and cycle3 at 0.1 %;

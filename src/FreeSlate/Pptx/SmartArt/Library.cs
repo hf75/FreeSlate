@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text;
+using System.Xml;
 using System.Xml.Linq;
 
 namespace FreeSlate.Pptx.SmartArt;
@@ -12,108 +13,97 @@ namespace FreeSlate.Pptx.SmartArt;
 /// </summary>
 public static class Library
 {
-    /// <summary>One definition: its short name, its uniqueId, its category (of a layout) and its raw UTF-8 XML.</summary>
-    public sealed record Definition(string Name, string UniqueId, string Category, byte[] Xml)
+    /// <summary>One definition: its short name, its uniqueId, the id Office's definition of the same meaning has, its category and its raw UTF-8 XML.</summary>
+    public sealed record Definition(string Name, string UniqueId, string OfficeId, string Category, byte[] Xml)
     {
         /// <summary>Parses a fresh <see cref="XElement"/> copy of the XML definition.</summary>
         public XElement Parse() => XElement.Parse(Encoding.UTF8.GetString(Xml).TrimStart('\uFEFF'));
+
+        /// <summary>What it is called in a language (de-DE); in English where it has no name in that one.</summary>
+        public string Title(string language) => Said("title", language);
+
+        /// <summary>What it is good for; of colors and QuickStyles their English name.</summary>
+        public string Description(string language) => Said("desc", language) is { Length: > 0 } said ? said : Said("title", "en");
+
+        /// <summary>Reads the names at the beginning of the definition, not all of it.</summary>
+        string Said(string name, string language)
+        {
+            string? english = null, first = null;
+            using var reader = XmlReader.Create(new MemoryStream(Xml));
+            while (reader.Read() && reader is not { NodeType: XmlNodeType.Element, LocalName: "catLst" or "layoutNode" or "styleLbl" })
+            {
+                if (reader.NodeType != XmlNodeType.Element || reader.LocalName != name)
+                    continue;
+                var (said, of) = (reader.GetAttribute("val") ?? "", reader.GetAttribute("lang") ?? "");
+                if (of.Length >= 2 && language.StartsWith(of[..2], StringComparison.OrdinalIgnoreCase))
+                    return said;
+                first ??= said;
+                if (of.StartsWith("en", StringComparison.OrdinalIgnoreCase))
+                    english = said;
+            }
+            return english ?? first ?? "";
+        }
     }
 
-    sealed class Pack(
-        Dictionary<string, Definition> layouts,
-        Dictionary<string, Definition> colors,
-        Dictionary<string, Definition> styles,
-        IReadOnlyList<string> layoutNames,
-        IReadOnlyList<string> colorNames,
-        IReadOnlyList<string> styleNames)
-    {
-        public Dictionary<string, Definition> Layouts { get; } = layouts;
-        public Dictionary<string, Definition> Colors { get; } = colors;
-        public Dictionary<string, Definition> Styles { get; } = styles;
-        public IReadOnlyList<string> LayoutNames { get; } = layoutNames;
-        public IReadOnlyList<string> ColorNames { get; } = colorNames;
-        public IReadOnlyList<string> StyleNames { get; } = styleNames;
-    }
+    /// <summary>The definitions of one kind by their short names, and these in the order of Office's list.</summary>
+    sealed record Shelf(Dictionary<string, Definition> ByName, IReadOnlyList<string> Names);
 
-    static readonly Lazy<Pack> pack = new(Load);
+    static readonly Lazy<Shelf[]> shelves = new(Load);
 
-    /// <summary>Short names of all 159 layouts.</summary>
-    public static IReadOnlyList<string> LayoutNames => pack.Value.LayoutNames;
+    /// <summary>Short names of all 159 layouts, in the order Office's list has them.</summary>
+    public static IReadOnlyList<string> LayoutNames => shelves.Value[0].Names;
 
-    /// <summary>Short names of all 38 color schemes.</summary>
-    public static IReadOnlyList<string> ColorNames => pack.Value.ColorNames;
+    /// <summary>Short names of all 38 color schemes, in the order Office's list has them.</summary>
+    public static IReadOnlyList<string> ColorNames => shelves.Value[1].Names;
 
-    /// <summary>Short names of all 14 QuickStyles.</summary>
-    public static IReadOnlyList<string> StyleNames => pack.Value.StyleNames;
+    /// <summary>Short names of all 14 QuickStyles, in the order Office's list has them.</summary>
+    public static IReadOnlyList<string> StyleNames => shelves.Value[2].Names;
 
     /// <summary>Finds a layout by its short name (e.g. "process1", "vList2") or a uniqueId that ends with it, Office's or ours (case-insensitive).</summary>
-    public static Definition? Layout(string name) => Lookup(pack.Value.Layouts, name);
+    public static Definition? Layout(string name) => Lookup(shelves.Value[0], name);
 
     /// <summary>Finds a color scheme by its short name (e.g. "accent1_2", "colorful2") or a uniqueId that ends with it (case-insensitive).</summary>
-    public static Definition? Colors(string name) => Lookup(pack.Value.Colors, name);
+    public static Definition? Colors(string name) => Lookup(shelves.Value[1], name);
 
     /// <summary>Finds a QuickStyle by its short name (e.g. "simple1", "3d1") or a uniqueId that ends with it (case-insensitive).</summary>
-    public static Definition? Style(string name) => Lookup(pack.Value.Styles, name);
+    public static Definition? Style(string name) => Lookup(shelves.Value[2], name);
 
-    static Definition? Lookup(Dictionary<string, Definition> map, string name)
+    static Definition? Lookup(Shelf shelf, string name)
     {
         if (string.IsNullOrWhiteSpace(name))
             return null;
-        if (map.TryGetValue(name, out var found))
+        if (shelf.ByName.TryGetValue(name, out var found))
             return found;
         var slash = name.LastIndexOf('/');
-        return slash >= 0 && map.TryGetValue(name[(slash + 1)..], out found) ? found : null;
+        return slash >= 0 && shelf.ByName.TryGetValue(name[(slash + 1)..], out found) ? found : null;
     }
 
-    static Pack Load()
+    static Shelf[] Load()
     {
-        var layouts = new Dictionary<string, Definition>(StringComparer.OrdinalIgnoreCase);
-        var colors = new Dictionary<string, Definition>(StringComparer.OrdinalIgnoreCase);
-        var styles = new Dictionary<string, Definition>(StringComparer.OrdinalIgnoreCase);
-        var layoutNames = new List<string>();
-        var colorNames = new List<string>();
-        var styleNames = new List<string>();
-
+        Shelf[] none = [new([], []), new([], []), new([], [])];
         using var stream = typeof(Library).Assembly.GetManifestResourceStream("smartArtDefs.bin");
         if (stream == null)
-            return new Pack(layouts, colors, styles, layoutNames, colorNames, styleNames);
-
+            return none;
         using var header = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
-        var magic = header.ReadBytes(4);
-        if (magic.Length != 4 || magic[0] != 'F' || magic[1] != 'S' || magic[2] != 'S' || magic[3] != 'A')
-            return new Pack(layouts, colors, styles, layoutNames, colorNames, styleNames);
-        var version = header.ReadUInt16();
-        if (version != 1)
-            return new Pack(layouts, colors, styles, layoutNames, colorNames, styleNames);
+        if (!header.ReadBytes(4).AsSpan().SequenceEqual("FSSA"u8) || header.ReadUInt16() != 2)
+            return none;
         _ = header.ReadUInt32(); // uncompressed length
+        using var reader = new BinaryReader(new DeflateStream(stream, CompressionMode.Decompress));
+        int[] counts = [reader.ReadUInt16(), reader.ReadUInt16(), reader.ReadUInt16()];
+        return [.. counts.Select(count => Read(reader, count))];
+    }
 
-        using var deflate = new DeflateStream(stream, CompressionMode.Decompress, leaveOpen: false);
-        using var reader = new BinaryReader(deflate, Encoding.UTF8, leaveOpen: false);
-        var layoutCount = reader.ReadUInt16();
-        var colorCount = reader.ReadUInt16();
-        var styleCount = reader.ReadUInt16();
-
-        static void ReadGroup(BinaryReader r, int count, Dictionary<string, Definition> dict, List<string> names)
+    static Shelf Read(BinaryReader reader, int count)
+    {
+        var shelf = new Dictionary<string, Definition>(StringComparer.OrdinalIgnoreCase);
+        var names = new List<string>();
+        for (var i = 0; i < count; i++)
         {
-            for (var i = 0; i < count; i++)
-            {
-                var shortLen = r.ReadByte();
-                var uidLen = r.ReadByte();
-                var catLen = r.ReadByte();
-                var shortName = Encoding.UTF8.GetString(r.ReadBytes(shortLen));
-                var uid = Encoding.UTF8.GetString(r.ReadBytes(uidLen));
-                var cat = Encoding.UTF8.GetString(r.ReadBytes(catLen));
-                var xmlLen = r.ReadInt32();
-                var xml = r.ReadBytes(xmlLen);
-                var def = new Definition(shortName, uid, cat, xml);
-                dict[shortName] = def;
-                names.Add(shortName);
-            }
+            var lengths = reader.ReadBytes(4);
+            var fields = lengths.Select(length => Encoding.UTF8.GetString(reader.ReadBytes(length))).ToArray();
+            shelf[fields[0]] = new Definition(fields[0], fields[1], fields[2], fields[3], reader.ReadBytes(reader.ReadInt32()));
+            names.Add(fields[0]);
         }
-
-        ReadGroup(reader, layoutCount, layouts, layoutNames);
-        ReadGroup(reader, colorCount, colors, colorNames);
-        ReadGroup(reader, styleCount, styles, styleNames);
-        return new Pack(layouts, colors, styles, layoutNames, colorNames, styleNames);
+        return new Shelf(shelf, names);
     }
 }

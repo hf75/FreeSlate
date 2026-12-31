@@ -44,7 +44,65 @@ public static class Engine
             && Union(drawn, root.Children.Where(c => c.AlgorithmType == "conn" && c.W + c.H > 0).Select(c => (c.X, c.Y, c.W, c.H))) is var all
             && all.W <= w + 1e-6 && all.H <= h + 1e-6)
             Translate(root, (w - drawn.W) / 2 - drawn.X, (h - drawn.H) / 2 - drawn.Y);
+        Move(root, w, h, pins);
         return root;
+    }
+
+    /// <summary>
+    /// Moves the shapes somebody moved by hand from where the layout puts them, by parts of the size it gives them, or of the
+    /// room between them and their neighbor in a line (custLinFactNeighborX, custLinFactNeighborY), but not out of the
+    /// diagram, with those that go with them; their connectors join them there. The points of a circle move only on it and
+    /// from its middle (custRadScaleInc, custRadScaleRad; measured with Excel, five layouts and circles of three to five).
+    /// </summary>
+    static void Move(LayoutNode root, double w, double h, Pins pins)
+    {
+        var moves = new List<(LayoutNode Node, double X, double Y)>();
+        foreach (var node in root.Descendants().Where(n => n.With == null && n.Changes is { Moves: true }))
+        {
+            var (change, parent) = (node.Changes!, node.Parent!);
+            if (parent.AlgorithmType == "cycle")
+            {
+                if (!node.Values.TryGetValue("ringX", out var ringX) || !node.Values.TryGetValue("ringY", out var ringY))
+                    continue;
+                var turn = change.Around * node.Values["ringStep"] / 2 * Math.PI / 180;
+                var (toX, toY) = (change.Radius * (ringX * Math.Cos(turn) - ringY * Math.Sin(turn)), change.Radius * (ringX * Math.Sin(turn) + ringY * Math.Cos(turn)));
+                Add(toX - ringX, toY - ringY);
+                continue;
+            }
+            var (width, height) = (node.W / (node.FactorX > 0 ? node.FactorX : 1), node.H / (node.FactorY > 0 ? node.FactorY : 1));
+            var across = (parent.Param("linDir") ?? "fromL") is "fromL" or "fromR";
+            var line = parent.AlgorithmType == "lin" ? parent.Children.Where(c => !IsTransition(c) && c.AlgorithmType != "conn").ToList() : [];
+            var at = line.IndexOf(node);
+            var beside = at < 0 ? null : line.ElementAtOrDefault(at + 1) ?? line.ElementAtOrDefault(at - 1);
+            double Room(bool x) => beside == null ? x ? width : height
+                : x ? Math.Max(beside.X - node.X - node.W, node.X - beside.X - beside.W) : Math.Max(beside.Y - node.Y - node.H, node.Y - beside.Y - beside.H);
+            Add(change.MoveX * width + change.BesideX * (across ? Room(true) : width), change.MoveY * height + change.BesideY * (across ? height : Room(false)));
+
+            void Add(double dx, double dy) =>
+                moves.Add((node, Math.Clamp(node.X + dx, Math.Min(0, node.X), Math.Max(w - node.W, node.X)) - node.X,
+                    Math.Clamp(node.Y + dy, Math.Min(0, node.Y), Math.Max(h - node.H, node.Y)) - node.Y));
+        }
+        if (moves.Count == 0)
+            return;
+        var moved = new HashSet<LayoutNode>();
+        foreach (var (node, dx, dy) in moves)
+        {
+            foreach (var one in node.Parent!.Descendants().Where(n => n.With == node).Prepend(node))
+            {
+                Translate(one, dx, dy);
+                moved.UnionWith(one.Descendants().Prepend(one));
+            }
+        }
+        foreach (var connector in root.Descendants().Where(n => n.AlgorithmType == "conn").ToList())
+        {
+            var (start, end) = Ends(connector);
+            if ((start == null || !moved.Contains(start)) && (end == null || !moved.Contains(end)))
+                continue;
+            // The distance of a bend is one of the hierarchy, which has been scaled since.
+            if (Finite(connector, "bendDist") is { } bend)
+                connector.Values["bendDist"] = bend * connector.Scale;
+            Connector(connector, pins);
+        }
     }
 
     /// <summary>
@@ -164,7 +222,8 @@ public static class Engine
     /// reaches from the given edge, else the parent's size; measured: PictureLineup's captions, from half their
     /// composite's height down to its bottom), each value moved by its offset (wOff, bOff …, measured: chevron2's
     /// descriptions as wide as the row less its title, wOff −1 title width, and ending half a title width above its
-    /// bottom, bOff).
+    /// bottom, bOff). One scaled by hand keeps the middle of the box it would have, and one that goes with it moves as far
+    /// as its corner does (measured: the invisible box an organization chart's lines start from, in the corner of its text's).
     /// </summary>
     static (double X, double Y, double W, double H) ChildRect(LayoutNode child, double parentW, double parentH)
     {
@@ -174,11 +233,18 @@ public static class Engine
                 : null;
         var (l, r, ctrX, w) = (Raw("l"), Raw("r"), Raw("ctrX"), Raw("w"));
         var (t, b, ctrY, h) = (Raw("t"), Raw("b"), Raw("ctrY"), Raw("h"));
+        var (fx, fy) = (child.FactorX, child.FactorY);
+        (w, h) = (fx > 0 ? w / fx : w, fy > 0 ? h / fy : h);
         var cw = w ?? (l is { } left ? (r is { } right ? right - left : parentW > 0 ? parentW - left : 0) : r is { } r0 && parentW > 0 ? r0 : parentW);
         var ch = h ?? (t is { } top ? (b is { } bottom ? bottom - top : parentH > 0 ? parentH - top : 0) : b is { } b0 && parentH > 0 ? b0 : parentH);
         var cx = l ?? (ctrX is { } cX ? cX - cw / 2 : r is { } rr ? rr - cw : 0);
         var cy = t ?? (ctrY is { } cY ? cY - ch / 2 : b is { } bb ? bb - ch : 0);
-        return (cx, cy, cw, ch);
+        if (child.With is { } leader && leader.Parent == child.Parent && fx > 0 && fy > 0 && (fx != 1 || fy != 1))
+        {
+            var lead = ChildRect(leader, parentW, parentH);
+            return (cx + lead.W * (1 / fx - 1) / 2, cy + lead.H * (1 / fy - 1) / 2, cw * fx, ch * fy);
+        }
+        return (cx + (cw - cw * fx) / 2, cy + (ch - ch * fy) / 2, cw * fx, ch * fy);
     }
 
     /// <summary>The composite algorithm: the children where their values put them in the node's box.</summary>
@@ -209,6 +275,10 @@ public static class Engine
             }
             var (cx, cy, cw, ch) = KeepRatioBounds(node, child, ChildRect(child, node.W, node.H));
             Place(child, node.X + cx, node.Y + cy, cw, ch, pins);
+            // A composite in it whose place nothing gives keeps its shapes where they were in the middle, somebody having
+            // made one larger or smaller (measured: balance1's two titles).
+            if (child.AlgorithmType == "composite" && !new[] { "l", "r", "ctrX" }.Any(child.Values.ContainsKey) && Changed(child) is var changed)
+                Translate(child, child.X + child.W / 2 - changed.X - changed.W / 2, 0);
         }
     }
 
@@ -481,10 +551,13 @@ public static class Engine
                 || (string?)constraint.Attribute("refType") != along || constraint.Attribute("refFor") != null)
                 continue;
             var fact = double.TryParse((string?)constraint.Attribute("fact"), NumberStyles.Float, CultureInfo.InvariantCulture, out var f) && double.IsFinite(f) ? f : 1;
-            return length * fact;
+            return length * fact * Uneven(child, across, along);
         }
         return null;
     }
+
+    /// <summary>How much more somebody scaled a node one way than the other.</summary>
+    static double Uneven(LayoutNode node, string across, string along) => node.Factor(along) is > 0 and var other ? node.Factor(across) / other : 1;
 
     /// <summary>
     /// A child's value of a type that its parent's list takes from a sibling already placed, from the sibling as placed
@@ -495,14 +568,15 @@ public static class Engine
         foreach (var constraint in node.Constraints)
         {
             if ((string?)constraint.Attribute("type") != type || (string?)constraint.Attribute("refFor") != "ch"
-                || (string?)constraint.Attribute("refType") is not ("w" or "h") and var refType
+                || (string?)constraint.Attribute("refType") is not ("w" or "h")
                 || !Constraints.Targets(node, (string?)constraint.Attribute("for"), (string?)constraint.Attribute("forName"), (string?)constraint.Attribute("ptType")).Contains(child))
                 continue;
             var reference = Constraints.Targets(node, "ch", (string?)constraint.Attribute("refForName"), (string?)constraint.Attribute("refPtType")).FirstOrDefault(r => r.Placed && r != child);
             if (reference == null)
                 continue;
             var fact = Number((string?)constraint.Attribute("fact")) is { } f && double.IsFinite(f) ? f : 1;
-            return ((string?)constraint.Attribute("refType") == "w" ? reference.W : reference.H) * fact;
+            var (length, theirs) = (string?)constraint.Attribute("refType") == "w" ? (reference.W, reference.FactorX) : (reference.H, reference.FactorY);
+            return length / (theirs > 0 ? theirs : 1) * fact * child.Factor(type);
         }
         return null;
     }
@@ -516,7 +590,7 @@ public static class Engine
                 || (string?)constraint.Attribute("type") != across || (string?)constraint.Attribute("refType") != along || constraint.Attribute("refFor") != null)
                 continue;
             var fact = Number((string?)constraint.Attribute("fact")) is { } f && double.IsFinite(f) ? f : 1;
-            return length * fact;
+            return length * fact * Uneven(child, across, along);
         }
         return null;
     }
@@ -613,7 +687,9 @@ public static class Engine
             // along (measured: hProcess10's pictures and texts, w 0.86 of their composite, leaving the arrows between
             // them their full share).
             var widest = sizes.Select((z, i) => shrink < 1 && children[i].AlgorithmType == "composite"
-                && Finite(children[i], horizontal ? "h" : "w") == null ? z.Across * shrink : z.Across).Max();
+                && Finite(children[i], horizontal ? "h" : "w") == null ? z.Across * shrink : z.Across / Taller(children[i])).Max();
+            // One made larger by hand may stick out (measured: hList3's columns, one 1.1 of the others' height).
+            double Taller(LayoutNode child) => Math.Max(1, child.Factor(horizontal ? "h" : "w"));
             var more = widest > boxAcross && widest > 0 ? boxAcross / widest : 1;
             // Children sticking out across only lose what sticks out (measured: hierarchy4's column, three rows high in a
             // one-row-high diagram, keeps its full width while its rows shrink to fit it), unless their size across
@@ -624,7 +700,7 @@ public static class Engine
                 var (alongType, acrossType) = horizontal ? ("w", "h") : ("h", "w");
                 var clamp = children[i].AlgorithmType is "lin" or "snake" || Derived(children[i], acrossType, alongType, sizes[i].Along) == null;
                 var (length, cross) = clamp
-                    ? (sizes[i].Along, Math.Min(sizes[i].Across, boxAcross))
+                    ? (sizes[i].Along, Math.Min(sizes[i].Across, boxAcross * Taller(children[i])))
                     : (sizes[i].Along * more, sizes[i].Across * more);
                 var e = extents[i];
                 var (w, h) = horizontal ? (length, cross) : (cross, length);
@@ -946,6 +1022,7 @@ public static class Engine
         List<(double X, double Y, double W, double H)> extents = [];
         double cw = 0, ch = 0, gap = 0, lineGap = 0;
         var best = (Factor: 0.0, Count: 1);
+        var uneven = cells.Any(c => c.Descendants().Prepend(c).Any(n => n.FactorX != 1 || n.FactorY != 1));
         // The cells' size and spacing from their current values, and the arrangement that makes them largest.
         bool Measure()
         {
@@ -958,6 +1035,11 @@ public static class Engine
             gap = spacers.Count > 0 ? spacers.Max(e => columns ? e.H : e.W) : lineGap;
             best = (0.0, 1);
             var fixedCount = SnakeBreak(node, n);
+            if (uneven)
+            {
+                best.Factor = FlowFactor(node, extents, fixedCount, gap, lineGap, columns);
+                return best.Factor > 0;
+            }
             for (var count = fixedCount > 0 ? Math.Min(fixedCount, n) : 1; count <= (fixedCount > 0 ? Math.Min(fixedCount, n) : n); count++)
             {
                 var (_, gw, gh) = SnakeArrange(node, extents, count, gap, lineGap, columns);
@@ -978,7 +1060,7 @@ public static class Engine
         // Connectors between the cells shrink with them.
         foreach (var connector in node.Children.Where(c => c.AlgorithmType == "conn"))
             connector.Scale = k;
-        SnakeGrid(node, cells, extents, k, best.Count, columns, cw, ch, gap, lineGap, pins);
+        SnakeGrid(node, cells, extents, k, uneven ? 0 : best.Count, columns, cw, ch, gap, lineGap, pins);
         foreach (var ((child, type), before) in ruled)
         {
             if (before is { } value)
@@ -992,7 +1074,8 @@ public static class Engine
     /// Places a snake's cells scaled by <paramref name="k"/> in a grid: as many per line as the breakpoint or the room
     /// allow, the spacing evaluated again for the placed cells (measured: PictureAccentBlocks' rows 0.113 of the placed
     /// cells' width apart), the grid aligned in the node (horzAlign, vertAlign; centered) and each line in the grid
-    /// (horzAlign), the lines growing from the corner grDir names.
+    /// (horzAlign), the lines growing from the corner grDir names. Without a <paramref name="count"/> the cells are of
+    /// different sizes (see <see cref="Flow"/>).
     /// </summary>
     static void SnakeGrid(LayoutNode node, List<LayoutNode> cells, List<(double X, double Y, double W, double H)> extents, double k, int count,
         bool columns, double cw, double ch, double gap, double lineGap, Pins pins)
@@ -1016,7 +1099,7 @@ public static class Engine
                 sgap = slineGap;
         }
         var scaled = extents.Select(e => (e.X * k, e.Y * k, e.W * k, e.H * k)).ToList();
-        var (boxes, w, h) = SnakeArrange(node, scaled, perLine, sgap, slineGap, columns);
+        var (boxes, w, h) = count == 0 ? Flow(node, scaled, fixedCount, (columns ? node.H : node.W) * (1 + 1e-9), sgap, slineGap, columns) : SnakeArrange(node, scaled, perLine, sgap, slineGap, columns);
         var (gx, gy) = (Align(node.Param("horzAlign"), node.W, w), Align(node.Param("vertAlign"), node.H, h));
         for (var i = 0; i < n; i++)
         {
@@ -1024,6 +1107,75 @@ public static class Engine
             var b = Bounds(cell);
             Translate(cell, node.X + gx + boxes[i].X + e.Item1 + (e.Item3 - b.W) / 2 - b.X, node.Y + gy + boxes[i].Y + e.Item2 + (e.Item4 - b.H) / 2 - b.Y);
         }
+    }
+
+    /// <summary>
+    /// Arranges the cells of a snake where somebody made some larger or smaller than the others: each as long as it is, a
+    /// line as high as its highest, its cells in its middle, broken where the room ends or after a fixed number (measured: of
+    /// three boxes the first one half as wide again and alone in its line, the other two below it).
+    /// </summary>
+    static (List<(double X, double Y)> Boxes, double W, double H) Flow(LayoutNode node, List<(double X, double Y, double W, double H)> extents, int perLine, double room, double gap, double lineGap, bool columns)
+    {
+        double Along(int i) => columns ? extents[i].H : extents[i].W;
+        double Across(int i) => columns ? extents[i].W : extents[i].H;
+        var lines = new List<List<int>>();
+        var length = 0.0;
+        for (var i = 0; i < extents.Count; i++)
+        {
+            if (lines.Count == 0 || (perLine > 0 ? lines[^1].Count >= perLine : length + gap + Along(i) > room))
+            {
+                lines.Add([]);
+                length = -gap;
+            }
+            lines[^1].Add(i);
+            length += gap + Along(i);
+        }
+        var lengths = lines.Select(line => line.Sum(Along) + (line.Count - 1) * gap).ToList();
+        var (whole, deep) = (lengths.Max(), lines.Sum(line => line.Max(Across)) + (lines.Count - 1) * lineGap);
+        var (centered, grow) = (node.Param("off") == "ctr", node.Param("grDir") ?? "tL");
+        var boxes = new (double X, double Y)[extents.Count];
+        var across = 0.0;
+        for (var k = 0; k < lines.Count; k++)
+        {
+            var reversed = node.Param("contDir") == "revDir" && k % 2 == 1;
+            var at = centered ? Align(columns ? node.Param("vertAlign") : node.Param("horzAlign"), whole, lengths[k]) : reversed ? whole - lengths[k] : 0;
+            var height = lines[k].Max(Across);
+            foreach (var i in reversed ? Enumerable.Reverse(lines[k]) : lines[k])
+            {
+                var beside = across + (height - Across(i)) / 2;
+                var (x, y) = columns ? (beside, at) : (at, beside);
+                if (grow is "tR" or "bR")
+                    x = (columns ? deep : whole) - x - extents[i].W;
+                if (grow is "bL" or "bR")
+                    y = (columns ? whole : deep) - y - extents[i].H;
+                boxes[i] = (x - extents[i].X, y - extents[i].Y);
+                at += Along(i) + gap;
+            }
+            across += height + lineGap;
+        }
+        return ([.. boxes], columns ? deep : whole, columns ? whole : deep);
+    }
+
+    /// <summary>The largest factor, up to 1, at which the cells of different sizes find room in their node (see <see cref="Flow"/>).</summary>
+    static double FlowFactor(LayoutNode node, List<(double X, double Y, double W, double H)> extents, int perLine, double gap, double lineGap, bool columns)
+    {
+        bool Fits(double factor)
+        {
+            var (_, w, h) = Flow(node, extents, perLine, (columns ? node.H : node.W) / factor, gap, lineGap, columns);
+            return w * factor <= node.W * (1 + 1e-9) && h * factor <= node.H * (1 + 1e-9);
+        }
+        if (Fits(1))
+            return 1;
+        var (low, high) = (0.0, 1.0);
+        for (var i = 0; i < 40; i++)
+        {
+            var middle = (low + high) / 2;
+            if (Fits(middle))
+                low = middle;
+            else
+                high = middle;
+        }
+        return low;
     }
 
     /// <summary>
@@ -1133,8 +1285,8 @@ public static class Engine
             var fact = Number((string?)constraint.Attribute("fact")) is { } f && double.IsFinite(f) ? f : 1;
             return (string?)constraint.Attribute("refType") switch
             {
-                "w" => reference.W * fact,
-                "h" => reference.H * fact,
+                "w" => reference.W / (reference.FactorX > 0 ? reference.FactorX : 1) * fact,
+                "h" => reference.H / (reference.FactorY > 0 ? reference.FactorY : 1) * fact,
                 _ => null,
             };
         }
@@ -1209,6 +1361,9 @@ public static class Engine
         var alongPath = node.Param("rotPath") == "alongPath";
         static (double X, double Y) On(double degrees) => (Math.Sin(degrees * Math.PI / 180), -Math.Cos(degrees * Math.PI / 180));
         Dictionary<LayoutNode, (double X, double Y, double W, double H)> extents = [];
+        // Shapes made larger or smaller by hand keep their places on the circle, which is as large as without that: only the
+        // whole is centered by what they are now (measured with cycle2, one circle of three from 0.5 to 1.5 of its size).
+        Dictionary<LayoutNode, (double X, double Y, double W, double H)> drawn = [];
         var places = new Dictionary<LayoutNode, (double X, double Y, double Angle)>();
         double radius = 0, minX = 0, minY = 0, bw = 0, bh = 0, factor = 1;
         double? spread = null;
@@ -1224,7 +1379,8 @@ public static class Engine
         // The arrangement from the cells' current values, and the factor that fits it to the node.
         double Measure()
         {
-            extents = cells.ToDictionary(c => c, c => Extent(c, pins));
+            drawn = cells.ToDictionary(c => c, c => Extent(c, pins));
+            extents = drawn.ToDictionary(e => e.Key, e => e.Key.Children.Count == 0 && e.Key.FactorX > 0 && e.Key.FactorY > 0 ? e.Value with { W = e.Value.W / e.Key.FactorX, H = e.Value.H / e.Key.FactorY } : e.Value);
             // The circle as small as keeps each two neighbors' outlines sibSp apart along the line between their
             // centers (measured: cycle7's boxes, half as high as wide, 0.65 of their width apart; cycle5's with its
             // spacers; cycle2's circles), each next but one at least touching (arrow5's and arrow1's arrows, up to 0.9 of
@@ -1340,12 +1496,19 @@ public static class Engine
             }
             factor = Math.Min(factor, 1);
         }
+        if (cells.Any(c => drawn[c] != extents[c]))
+        {
+            (minX, minY) = (places.Min(p => p.Value.X - drawn[p.Key].W / 2), places.Min(p => p.Value.Y - drawn[p.Key].H / 2));
+            (bw, bh) = (places.Max(p => p.Value.X + drawn[p.Key].W / 2) - minX, places.Max(p => p.Value.Y + drawn[p.Key].H / 2) - minY);
+        }
         var (ox, oy) = (node.X + (node.W - bw * factor) / 2 - minX * factor, node.Y + (node.H - bh * factor) / 2 - minY * factor);
         foreach (var (cell, (px, py, angle)) in places)
         {
-            PlaceScaled(cell, extents[cell], factor, pins);
+            PlaceScaled(cell, drawn[cell], factor, pins);
             var b = Bounds(cell);
             Translate(cell, ox + px * factor - (b.X + b.W / 2), oy + py * factor - (b.Y + b.H / 2));
+            if (cell.Changes is { Moves: true } && cell != center)
+                (cell.Values["ringX"], cell.Values["ringY"], cell.Values["ringStep"]) = (px * factor, py * factor, step);
             if (alongPath && cell != center)
                 cell.Rotation = angle;
         }
@@ -1508,7 +1671,7 @@ public static class Engine
             Arrange(own, pins);
         // Rows line up with the root's own box (a composite's, not the union of its shapes) and hang sp beyond its shapes
         // (measured: CirclePictureHierarchy's rows sp below the pictures, inside their composites).
-        (double X, double Y, double W, double H) shape = own != null ? (own.X, own.Y, own.W, own.H) : (0, 0, 0, 0);
+        (double X, double Y, double W, double H) shape = own != null ? Changed(own) : (0, 0, 0, 0);
         var drawn = own != null ? Bounds(own) : shape;
         var (centerX, centerY) = (shape.X + shape.W / 2, shape.Y + shape.H / 2);
         var next = horizontal ? (align.StartsWith('l') ? drawn.X + drawn.W + sp : drawn.X - sp) : drawn.Y + drawn.H + sp;
@@ -1566,6 +1729,25 @@ public static class Engine
             }
         }
         return Bounds(node);
+    }
+
+    /// <summary>
+    /// A node's box, its sides as far out or in as those of its shapes that somebody made larger or smaller (measured: points
+    /// hanging below one of orgChart1's boxes a quarter of its width from its left as it is drawn).
+    /// </summary>
+    static (double X, double Y, double W, double H) Changed(LayoutNode node)
+    {
+        var shapes = node.Descendants().Where(n => Draws(n) && (string?)n.Shape!.Attribute("hideGeom") is not ("1" or "true") && !InConnector(n, node)).ToList();
+        if (shapes.All(n => n.FactorX == 1 && n.FactorY == 1))
+            return (node.X, node.Y, node.W, node.H);
+        (double X, double Y, double W, double H) Given(LayoutNode n)
+        {
+            var (w, h) = (n.W / (n.FactorX > 0 ? n.FactorX : 1), n.H / (n.FactorY > 0 ? n.FactorY : 1));
+            return (n.X + (n.W - w) / 2, n.Y + (n.H - h) / 2, w, h);
+        }
+        var given = Union(Given(shapes[0]), shapes.Select(Given));
+        var now = Union((shapes[0].X, shapes[0].Y, shapes[0].W, shapes[0].H), shapes.Select(n => (n.X, n.Y, n.W, n.H)));
+        return (node.X + now.X - given.X, node.Y + now.Y - given.Y, node.W + now.W - given.W, node.H + now.H - given.H);
     }
 
     /// <summary>The own box of a hierarchy subtree's root (its composite), over which a parent centers.</summary>

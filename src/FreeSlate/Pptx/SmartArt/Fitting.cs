@@ -45,12 +45,14 @@ static class Fitting
         }
         foreach (var group in nodes.GroupBy(n => n.Name))
         {
-            var smallest = group.Min(Font);
+            var least = group.MinBy(Font)!;
             foreach (var node in group)
             {
-                if (Font(node) > smallest + 1e-6)
+                if (Font(node) > Font(least) + 1e-6)
                 {
-                    PinFont(node, smallest, pins);
+                    if (Held(least, pins))
+                        Hold(node, pins);
+                    PinFont(node, Font(least), pins);
                     changed = true;
                 }
             }
@@ -66,15 +68,19 @@ static class Fitting
                     if (fontType is not ("primFontSz" or "secFontSz") || (string?)constraint.Attribute("op") != "equ"
                         || (string?)constraint.Attribute("refType") is { Length: > 0 } and not "none")
                         continue;
+                    // Not those whose text has a size of its own (measured: Excel's block list, two texts at 38 beside one of 17).
                     var group = Constraints.Targets(owner, (string?)constraint.Attribute("for"), (string?)constraint.Attribute("forName"), (string?)constraint.Attribute("ptType"))
-                        .Where(n => n.Text.Count > 0 && n.AlgorithmType == "tx").ToList();
+                        .Where(n => n.Text.Count > 0 && n.AlgorithmType == "tx" && !pins.TryGet(n, ExplicitFont, out _)).ToList();
                     if (group.Count < 2)
                         continue;
                     if (fontType == "primFontSz")
                     {
-                        var smallest = group.Min(Font);
+                        var least = group.MinBy(Font)!;
+                        var smallest = Font(least);
                         foreach (var node in group.Where(n => Font(n) > smallest + 1e-6))
                         {
+                            if (Held(least, pins))
+                                Hold(node, pins);
                             PinFont(node, smallest, pins);
                             changed = true;
                         }
@@ -191,6 +197,19 @@ static class Fitting
     /// </summary>
     public const string ExplicitFont = "primFontSz.explicit", BaseFont = "primFontSz.base";
 
+    /// <summary>
+    /// Keeps the sizes that refer to a node's font size as they are while its text takes a smaller one: that of a shape
+    /// somebody scaled by hand is fitted to it only once the layout stands, and so are those equal to it (measured: vList2's
+    /// titles as high as 49 points make them, their texts at the 45 that one made smaller holds).
+    /// </summary>
+    static void Hold(LayoutNode node, Pins pins)
+    {
+        if (!pins.TryGet(node, BaseFont, out _))
+            pins.Set(node, BaseFont, Font(node));
+    }
+
+    static bool Held(LayoutNode node, Pins pins) => pins.TryGet(node, BaseFont, out _) && !pins.TryGet(node, ExplicitFont, out _);
+
     static void PinFont(LayoutNode node, double size, Pins pins)
     {
         var old = Font(node);
@@ -223,6 +242,9 @@ static class Fitting
         // A text node without a box of its own fits its text in the shape showing it (measured: pyramid1's levels; a
         // text node with a box fits in it, process3's titles in theirs below their shapes).
         var (areaWidth, areaHeight) = Output.TextArea(node.W * node.H <= 1e-9 && Output.ShownBy(node) is { } shown ? shown : node);
+        // Text that somebody made run up or down has the shape's height for its lines and the width for their number.
+        if (TextBody.Turned(node))
+            ((areaWidth, areaHeight), (l, r), (t, b)) = ((areaHeight, areaWidth), (t, b), (l, r));
         var width = areaWidth * Engine.PtPerMm - l - r;
         if (width <= 0)
             return (false, double.PositiveInfinity, true);
@@ -282,7 +304,7 @@ static class Fitting
         for (var i = 0; i + 1 < layout.Lines.Count; i++)
         {
             var (line, next) = (layout.Lines[i], layout.Lines[i + 1]);
-            if (line.Paragraph != next.Paragraph || line.Runs.Count == 0 || next.Runs.Count == 0)
+            if (line.Paragraph != next.Paragraph || line.Runs.Count == 0 || next.Runs.Count == 0 || line.Break >= 0)
                 continue;
             var end = line.Runs[^1].Text;
             var start = next.Runs[0].Text;
@@ -402,6 +424,8 @@ static class Fitting
                 var (low, high) = ((int)Math.Ceiling(limit), (int)Math.Floor(Font(node)));
                 if (high < low)
                     continue;
+                if (node.FactorX != 1 || node.FactorY != 1)
+                    Hold(node, pins);
                 SetFont(node, low);
                 if (!Check(node, measure).Fits)
                 {
@@ -451,6 +475,10 @@ static class Fitting
             }
             if (type is "h")
             {
+                // One scaled by hand grows as it would without that and lowers its font size for the rest (measured: one of
+                // vList2's three titles made smaller, all as high as 49 points make them, their texts at the 45 it holds).
+                if (node.FactorX != 1 || node.FactorY != 1)
+                    continue;
                 // Growing height cannot resolve a word wider than the shape (measured: Word's process1 keeps h=49.5 pt
                 // and lowers font size to 16 pt instead of bloating h when a word overflows horizontally at 18 pt).
                 var (_, needed, overflow) = Check(node, measure);
@@ -514,7 +542,7 @@ static class Fitting
                 ancestor = ancestor.Parent;
             return ancestor == line;
         }
-        var texts = line.Descendants().Where(n => n.AlgorithmType == "tx" && n.Text.Count > 0 && Unbounded(n) && Mine(n)).ToList();
+        var texts = line.Descendants().Where(n => n.AlgorithmType == "tx" && n.Text.Count > 0 && Unbounded(n) && Mine(n) && !Held(n, pins)).ToList();
         if (texts.Count == 0)
             return;
         void Evaluate()
@@ -538,11 +566,12 @@ static class Fitting
         {
             if (!(text.Values.TryGetValue("w", out var width) && double.IsFinite(width) && width > 0 && text.Values.TryGetValue("h", out var height) && double.IsFinite(height) && height > 0))
                 continue;
-            (text.W, text.H) = (width, height);
+            height /= Changed(text, "h");
+            (text.W, text.H) = (width / Changed(text, "w"), height);
             var (fits, needed, _) = Check(text, measure);
             if (!fits && double.IsFinite(needed))
                 height *= Growth(HeightFor(text, needed / Engine.PtPerMm) / height);
-            heights[text] = Constraints.UpperBound(text, "h") is { } upper ? Math.Min(height, Math.Max(upper, text.H)) : height;
+            heights[text] = Constraints.UpperBound(text, "h") is { } upper ? Math.Min(height, Math.Max(upper / Changed(text, "h"), text.H)) : height;
         }
         // Heights an equ constraint makes equal are all the largest one's.
         for (var owner = line; owner != null; owner = owner.Parent)
@@ -558,7 +587,7 @@ static class Fitting
         }
         // Only a height that grew is held: what refers to another's height goes by the one its constraints give (measured:
         // process3's title shapes, 1.2 of the font size, beside titles their own bound keeps lower).
-        var grown = heights.Where(e => e.Value > e.Key.Values["h"] + 1e-6).ToList();
+        var grown = heights.Select(e => KeyValuePair.Create(e.Key, e.Value * Changed(e.Key, "h"))).Where(e => e.Value > e.Key.Values["h"] + 1e-6).ToList();
         foreach (var (text, height) in grown)
             pins.Set(text, "h", height);
         if (grown.Count > 0)
@@ -595,6 +624,9 @@ static class Fitting
         return height;
     }
 
+    /// <summary>The factor somebody changed a node's width or height by; 1 for one made nothing.</summary>
+    static double Changed(LayoutNode node, string type) => node.Factor(type) is > 0 and var factor ? factor : 1;
+
     /// <summary>Makes sizes equal (the largest) where an equ constraint without a value, or one by a font size, asks for it.</summary>
     static bool Equalize(LayoutNode root, Pins pins)
     {
@@ -612,7 +644,8 @@ static class Fitting
                 // Only the shapes are made equal, not the nodes that arrange them (measured: hierarchy4's boxes, equal
                 // by ptType node, while their columns stay as high as they are).
                 var parts = targets.Where(t => t.Children.Count == 0).ToList();
-                double Size(LayoutNode n) => type == "h" ? n.H : n.W;
+                // Those somebody made larger or smaller are so beside the others.
+                double Size(LayoutNode n) => (type == "h" ? n.H : n.W) / Changed(n, type);
                 // Equal by their constraints, but one stands on a line that had to shrink: the others shrink with it
                 // (measured: columns of boxes with six, two and no boxes below their heads, all as high as the longest
                 // column leaves them).
@@ -620,7 +653,7 @@ static class Fitting
                     && parts.MinBy(t => Math.Abs(Size(t))) is { } least && Size(least) is not 0 and var shrunk && parts.Any(t => Math.Abs(Size(t) - shrunk) > 1e-6))
                 {
                     foreach (var target in parts)
-                        pins.Set(target, type, shrunk);
+                        pins.Set(target, type, shrunk * Changed(target, type));
                     changed = true;
                     continue;
                 }
@@ -632,7 +665,7 @@ static class Fitting
                 {
                     if (Size(target) < largest - 1e-6)
                     {
-                        pins.Set(target, type, largest / Math.Max(target.Scale, 1e-9));
+                        pins.Set(target, type, largest * Changed(target, type) / Math.Max(target.Scale, 1e-9));
                         changed = true;
                     }
                 }

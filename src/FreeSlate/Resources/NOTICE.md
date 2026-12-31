@@ -20,10 +20,10 @@ renderer then takes its definition from here.
 
 `smartArtDefs.bin` is ours: 159 SmartArt layouts (`dgm:layoutDef`), 38 color schemes (`dgm:colorsDef`) and 14 QuickStyles
 (`dgm:styleDef`) for diagrams made with FreeSlate, written by `tools/SmartArtForma` (compressed with raw Deflate, loaded
-lazily by `Pptx/SmartArt/Library.cs`). Taken from Office are facts only: the short names its own definitions have, their
-order and categories, and what each layout says ("steps in a row", "a circle within a circle"), so that the same points
-suit both. The definitions, their shapes, sizes, colors, titles and descriptions are our own; no text of Microsoft's
-definitions is among them.
+lazily by `Pptx/SmartArt/Library.cs`). Taken from Office are facts only: the short names and ids its own definitions have,
+their order and categories, what each layout says ("steps in a row", "a circle within a circle"), and with how many points
+it begins and how many it takes, so that the same points suit both. The definitions, their shapes, sizes, colors, titles
+and descriptions are our own; no text of Microsoft's definitions is among them.
 
 `excelLibrary.txt`, `officeLibrary.txt` and `projectLibrary.txt` list what the object libraries of Excel, of Office and of
 VBA's editor have, so that macros written for them are understood: the names of types, members, parameters and constants, their

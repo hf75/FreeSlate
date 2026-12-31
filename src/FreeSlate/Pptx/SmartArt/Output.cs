@@ -52,6 +52,7 @@ public static class Output
     public static XElement Shapes(LayoutNode root, Styling styling, XElement? listStyle) =>
         Shapes(root, styling, listStyle, modelIds: null);
 
+    /// <param name="modelIds">The ids of the presentation points made anew for the nodes; null for those saved.</param>
     static XElement Shapes(LayoutNode root, Styling styling, XElement? listStyle, Dictionary<LayoutNode, string>? modelIds)
     {
         var all = root.Descendants().Prepend(root).ToList();
@@ -65,7 +66,7 @@ public static class Output
                 merged.Add(textNode);
         }
         var labels = all.ToDictionary(n => n, Label);
-        var indices = StyleIndices(all, labels);
+        var indices = StyleIndices(all, labels, modelIds == null);
 
         var tree = new XElement(P + "spTree",
             new XElement(P + "nvGrpSpPr", new XElement(P + "cNvPr", new XAttribute("id", 0), new XAttribute("name", "")), new XElement(P + "cNvGrpSpPr"), new XElement(P + "nvPr")),
@@ -95,7 +96,8 @@ public static class Output
     /// Lays out a SmartArt diagram and produces Word's pair of parts (catalog: smartart.layout, smartart.drawing):
     /// the data model enriched with presentation points (pres, presOf, presParOf) and a dsp:dataModelExt link to the
     /// drawing, and the saved dsp:drawing shape tree with fill, line and effect properties resolved from the theme's
-    /// format scheme.
+    /// format scheme. Presentation points that were there are made anew, too: those of the same points and nodes keep
+    /// their ids and what somebody set of them by hand, the others go.
     /// </summary>
     public static (XElement DataModel, XElement Drawing) BuildDrawing(
         XElement layoutDef,
@@ -109,7 +111,14 @@ public static class Output
         string drawingRelId)
     {
         var enriched = new XElement(dataModel);
-        var ptLst = enriched.Element(D + "ptLst") ?? throw new ArgumentException("The data model has no ptLst.", nameof(dataModel));
+        return (enriched, Arrange(layoutDef, enriched, colorsDef, styleDef, widthPt, heightPt, colors, measure, drawingRelId));
+    }
+
+    /// <summary>The same with the data model enriched in place: its points stay the elements they are. Gives the drawing.</summary>
+    internal static XElement Arrange(XElement layoutDef, XElement enriched, XElement? colorsDef, XElement? styleDef, double widthPt, double heightPt, Drawing.ColorContext colors,
+        Func<XElement, double, LaidOutText>? measure, string drawingRelId)
+    {
+        var ptLst = enriched.Element(D + "ptLst") ?? throw new ArgumentException("The data model has no ptLst.", nameof(enriched));
         var cxnLst = enriched.Element(D + "cxnLst");
         if (cxnLst == null)
         {
@@ -121,9 +130,16 @@ public static class Output
         var root = Engine.Layout(layoutDef, model, widthPt, heightPt, measure);
         var all = root.Descendants().Prepend(root).ToList();
         var labels = all.ToDictionary(n => n, Label);
-        var indices = StyleIndices(all, labels);
-        static string NewGuid() => "{" + Guid.NewGuid().ToString("D").ToUpperInvariant() + "}";
-        var presIds = all.ToDictionary(n => n, _ => NewGuid());
+        var indices = StyleIndices(all, labels, false);
+        var presIds = all.ToDictionary(n => n, n => n.Saved?.Id is { Length: > 0 } had ? had : PointTree.NewId());
+
+        ptLst.Elements(D + "pt").Where(p => (string?)p.Attribute("type") == "pres").Remove();
+        var linked = new Dictionary<(string Type, string Source, string Target), string>();
+        foreach (var link in cxnLst.Elements(D + "cxn").Where(c => (string?)c.Attribute("type") is "presOf" or "presParOf").ToList())
+        {
+            linked.TryAdd(((string)link.Attribute("type")!, (string?)link.Attribute("srcId") ?? "", (string?)link.Attribute("destId") ?? ""), (string?)link.Attribute("modelId") ?? PointTree.NewId());
+            link.Remove();
+        }
 
         // Presentation points (type="pres"), matching Word's data*.xml schema.
         foreach (var node in all)
@@ -143,6 +159,8 @@ public static class Output
             {
                 prSet.Add(new XAttribute("presStyleCnt", 0));
             }
+            var set = node.Saved?.Element;
+            prSet.Add(node.Saved?.PropertySet?.Attributes().Where(a => a.Name.LocalName.StartsWith("cust", StringComparison.Ordinal)).Select(a => new XAttribute(a)));
             if (node.Variables.Count > 0)
             {
                 var vars = new XElement(D + "presLayoutVars");
@@ -158,72 +176,58 @@ public static class Output
                 if (vars.HasElements)
                     prSet.Add(vars);
             }
+            if (node.Saved?.PropertySet?.Element(D + "style") is { } ownStyle)
+                prSet.Add(new XElement(ownStyle));
             ptLst.Add(new XElement(D + "pt",
                 new XAttribute("modelId", presIds[node]),
                 new XAttribute("type", "pres"),
                 prSet,
-                new XElement(D + "spPr")));
+                set?.Element(D + "spPr") is { } look ? new XElement(look) : new XElement(D + "spPr"),
+                set?.Element(D + "extLst") is { } more ? new XElement(more) : null));
         }
 
         var layoutId = (string?)layoutDef.Attribute("uniqueId") ?? "";
-        var presOfOrd = new Dictionary<string, int>(StringComparer.Ordinal);
-        void AddPresOf(string srcId, string destId)
-        {
-            var ord = presOfOrd.GetValueOrDefault(srcId);
-            presOfOrd[srcId] = ord + 1;
-            cxnLst.Add(new XElement(D + "cxn",
-                new XAttribute("modelId", NewGuid()),
-                new XAttribute("type", "presOf"),
-                new XAttribute("srcId", srcId),
-                new XAttribute("destId", destId),
-                new XAttribute("srcOrd", ord),
-                new XAttribute("destOrd", 0),
-                new XAttribute("presId", layoutId)));
-        }
+        void Link(string type, string source, string target, int from, int to) => cxnLst.Add(new XElement(D + "cxn",
+            new XAttribute("modelId", linked.GetValueOrDefault((type, source, target)) ?? PointTree.NewId()),
+            new XAttribute("type", type),
+            new XAttribute("srcId", source),
+            new XAttribute("destId", target),
+            new XAttribute("srcOrd", from),
+            new XAttribute("destOrd", to),
+            new XAttribute("presId", layoutId)));
+        // A point counts where it is shown, a node the points it shows (measured).
+        var shown = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var node in all)
         {
-            if (node == root)
+            var place = 0;
+            foreach (var point in node == root && node.Text.Count == 0 ? [node.Point] : node == root || node.PresOf != null ? node.Text : [])
             {
-                if (node.Text.Count > 0)
-                {
-                    foreach (var dp in node.Text)
-                        AddPresOf(dp.Id, presIds[node]);
-                }
-                else
-                    AddPresOf(node.Point.Id, presIds[node]);
-            }
-            else if (node.PresOf != null)
-            {
-                foreach (var dp in node.Text)
-                    AddPresOf(dp.Id, presIds[node]);
+                var times = shown.GetValueOrDefault(point.Id);
+                shown[point.Id] = times + 1;
+                Link("presOf", point.Id, presIds[node], times, place++);
             }
         }
         foreach (var node in all)
         {
             for (var k = 0; k < node.Children.Count; k++)
-            {
-                cxnLst.Add(new XElement(D + "cxn",
-                    new XAttribute("modelId", NewGuid()),
-                    new XAttribute("type", "presParOf"),
-                    new XAttribute("srcId", presIds[node]),
-                    new XAttribute("destId", presIds[node.Children[k]]),
-                    new XAttribute("srcOrd", k),
-                    new XAttribute("destOrd", 0),
-                    new XAttribute("presId", layoutId)));
-            }
+                Link("presParOf", presIds[node], presIds[node.Children[k]], k, 0);
         }
 
-        enriched.Element(D + "extLst")?.Remove();
+        // Extensions of others stay.
+        var extensions = enriched.Element(D + "extLst");
+        extensions?.Remove();
+        extensions ??= new XElement(D + "extLst");
+        extensions.Elements(A + "ext").Where(e => (string?)e.Attribute("uri") == Dsp.NamespaceName).Remove();
         if (enriched.Element(D + "bg") == null)
-            enriched.Add(new XElement(D + "bg"));
+            cxnLst.AddAfterSelf(new XElement(D + "bg"));
         if (enriched.Element(D + "whole") == null)
-            enriched.Add(new XElement(D + "whole"));
-        enriched.Add(new XElement(D + "extLst",
-            new XElement(A + "ext", new XAttribute("uri", Dsp.NamespaceName),
-                new XElement(Dsp + "dataModelExt",
-                    new XAttribute(XNamespace.Xmlns + "dsp", Dsp.NamespaceName),
-                    new XAttribute("relId", drawingRelId),
-                    new XAttribute("minVer", D.NamespaceName)))));
+            enriched.Element(D + "bg")!.AddAfterSelf(new XElement(D + "whole"));
+        extensions.Add(new XElement(A + "ext", new XAttribute("uri", Dsp.NamespaceName),
+            new XElement(Dsp + "dataModelExt",
+                new XAttribute(XNamespace.Xmlns + "dsp", Dsp.NamespaceName),
+                new XAttribute("relId", drawingRelId),
+                new XAttribute("minVer", D.NamespaceName))));
+        enriched.Add(extensions);
 
         var styling = new Styling(colorsDef, styleDef, colors);
         var listStyle = Styling.ListStyle(layoutDef);
@@ -237,7 +241,7 @@ public static class Output
             new XAttribute(XNamespace.Xmlns + "dsp", Dsp.NamespaceName),
             new XAttribute(XNamespace.Xmlns + "a", A.NamespaceName),
             ToDiagramElement(spTree));
-        return (enriched, drawing);
+        return drawing;
     }
 
     /// <summary>
@@ -515,10 +519,10 @@ public static class Output
     }
 
     /// <summary>
-    /// Each node's index among the nodes of its style label and their count: the saved presentation point's, else
-    /// counted in tree order, nodes showing the same data points sharing an index (measured).
+    /// Each node's index among the nodes of its style label and their count: the saved presentation point's where it is
+    /// to hold, else counted in tree order, nodes showing the same data points sharing an index (measured).
     /// </summary>
-    static Dictionary<LayoutNode, (int Index, int Count)> StyleIndices(List<LayoutNode> all, Dictionary<LayoutNode, string> labels)
+    static Dictionary<LayoutNode, (int Index, int Count)> StyleIndices(List<LayoutNode> all, Dictionary<LayoutNode, string> labels, bool saved)
     {
         var result = new Dictionary<LayoutNode, (int, int)>();
         // Only nodes of a shape type count: a node with an empty shape (the diagram's root, a space) takes no colour (measured:
@@ -540,7 +544,7 @@ public static class Output
             }
             foreach (var node in group)
             {
-                if (node.Saved is { } saved && int.TryParse(saved.Prop("presStyleIdx"), out var i) && int.TryParse(saved.Prop("presStyleCnt"), out var c) && c > 0)
+                if (saved && node.Saved is { } known && int.TryParse(known.Prop("presStyleIdx"), out var i) && int.TryParse(known.Prop("presStyleCnt"), out var c) && c > 0)
                     result[node] = (i, c);
                 else
                     result[node] = (keyOf[node], keys.Count);
@@ -741,9 +745,15 @@ public static class Output
         var geometry = GeometryOf(node);
         if (geometry == null)
             return null;
+        // What somebody turned or flipped by hand takes its text along; a flip turns the other way (measured in Excel's drawings).
+        var hand = node.Changes;
+        var turned = geometry.Rotation + (hand == null ? 0 : hand.FlipX != hand.FlipY ? -hand.Turn : hand.Turn);
+        if (hand != null)
+            turned = (turned % 360 + 360) % 360;
         var spPr = new XElement(P + "spPr",
             new XElement(A + "xfrm",
-                Math.Abs(geometry.Rotation) > 1e-9 ? new XAttribute("rot", Angle(geometry.Rotation)) : null,
+                Math.Abs(turned) > 1e-9 ? new XAttribute("rot", Angle(turned)) : null,
+                hand is { FlipX: true } ? new XAttribute("flipH", 1) : null, hand is { FlipY: true } ? new XAttribute("flipV", 1) : null,
                 new XElement(A + "off", new XAttribute("x", Emu(geometry.X)), new XAttribute("y", Emu(geometry.Y))),
                 new XElement(A + "ext", new XAttribute("cx", Emu(Math.Max(0, geometry.W))), new XAttribute("cy", Emu(Math.Max(0, geometry.H))))));
         if (geometry.Line && (Connector(node) ?? node).Values.ContainsKey("elbowX4"))
@@ -819,9 +829,15 @@ public static class Output
         }
 
         var style = Style(label, index, textLabel, textIndex, styling, geometry.Line);
+        // A style of its own that somebody gave a point or a shape takes the place of its label's (measured).
+        if (((hidden ? null : node.Text.FirstOrDefault()?.PropertySet?.Element(D + "style")) ?? node.Saved?.PropertySet?.Element(D + "style")) is { } chosen)
+            style.ReplaceNodes(style.Elements().Select(e => chosen.Element(e.Name) is { } given ? new XElement(given) : e).ToList());
+        var named = new XElement(P + "cNvPr", new XAttribute("id", 0), new XAttribute("name", ""));
+        if (node.Text.FirstOrDefault() is { } worded && Described(worded.Element) is { } said)
+            named.Add(said.Attributes().Where(a => a.Name.LocalName is "descr" or "title").Select(a => new XAttribute(a)));
         var shape = new XElement(P + "sp",
             new XAttribute("modelId", modelId ?? node.Saved?.Id ?? "{generated-" + number.ToString(CultureInfo.InvariantCulture) + "}"),
-            new XElement(P + "nvSpPr", new XElement(P + "cNvPr", new XAttribute("id", 0), new XAttribute("name", "")), new XElement(P + "cNvSpPr"), new XElement(P + "nvPr")),
+            new XElement(P + "nvSpPr", named, new XElement(P + "cNvSpPr"), new XElement(P + "nvPr")),
             spPr, style);
 
         if (textNode != null)
@@ -843,6 +859,12 @@ public static class Output
         }
         return shape;
     }
+
+    /// <summary>What a point says to those who do not see its shape (dgm14:cNvPr, descr and title); null for nothing.</summary>
+    internal static XElement? Described(XElement point) =>
+        point.Element(D + "extLst")?.Elements(A + "ext").FirstOrDefault(e => string.Equals((string?)e.Attribute("uri"), DescribedUri, StringComparison.OrdinalIgnoreCase))?.Elements().FirstOrDefault(e => e.Name.LocalName == "cNvPr");
+
+    internal const string DescribedUri = "{E40237B7-FDA0-4F09-8148-C483321AD2D9}";
 
     /// <summary>
     /// The text rectangle (p:txXfrm, EMU): the text node's geometry's text rectangle turned with its shape about its

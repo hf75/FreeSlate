@@ -42,8 +42,11 @@ public sealed class DataModel
     public Dictionary<string, DataPoint> Points { get; } = new(StringComparer.Ordinal);
     public DataPoint Document { get; }
 
-    /// <summary>Saved presentation points by (associated data point id, layout node name).</summary>
-    public Dictionary<(string Assoc, string Name), DataPoint> Presentations { get; } = [];
+    /// <summary>Saved presentation points by (associated data point id, layout node name), in the order they are drawn in.</summary>
+    public Dictionary<(string Assoc, string Name), List<DataPoint>> Presentations { get; } = [];
+
+    /// <summary>The saved presentation point another one hangs on, by their ids.</summary>
+    internal Dictionary<string, string> PresentedIn { get; } = new(StringComparer.Ordinal);
 
     public XElement Element { get; }
 
@@ -61,6 +64,8 @@ public sealed class DataModel
         foreach (var cxn in dataModel.Element(Dgm + "cxnLst")?.Elements(Dgm + "cxn") ?? [])
         {
             var type = (string?)cxn.Attribute("type") ?? "parOf";
+            if (type == "presParOf")
+                PresentedIn.TryAdd((string?)cxn.Attribute("destId") ?? "", (string?)cxn.Attribute("srcId") ?? "");
             if (type != "parOf")
                 continue;
             if (!Points.TryGetValue((string?)cxn.Attribute("srcId") ?? "", out var parent) || !Points.TryGetValue((string?)cxn.Attribute("destId") ?? "", out var child))
@@ -91,8 +96,11 @@ public sealed class DataModel
         }
         foreach (var point in Points.Values.Where(p => p.Type == "pres"))
         {
-            if (point.Prop("presAssocID") is { } assoc && point.Prop("presName") is { } name)
-                Presentations.TryAdd((assoc, name), point);
+            if (point.Prop("presAssocID") is not { } assoc || point.Prop("presName") is not { } name)
+                continue;
+            if (!Presentations.TryGetValue((assoc, name), out var same))
+                Presentations[(assoc, name)] = same = [];
+            same.Add(point);
         }
     }
 

@@ -16,7 +16,8 @@ It takes Python 3.12 or newer and no packages. Where `lint.py` finds a fault, no
 
 | File | Content |
 |---|---|
-| `catalog.py` | what every layout says: short name, sample, titles and descriptions in German and English, category, whether it numbers its points |
+| `catalog.py` | what every layout says: short name, sample, titles and descriptions in German and English, category, whether it numbers its points, how many it takes on each level |
+| `office.py` | what Office calls the definitions of the same meaning: its ids, and the order of its lists, in which the engine gives ours |
 | `processes.py`, `timelines.py`, `lists.py`, `cards.py`, `circles.py`, `relations.py`, `trees.py`, `pictures.py` | the recipes, one function a layout |
 | `flows.py` | rows, columns, grids, rings and fixed arrangements; arrows, lines and arcs between their units |
 | `kit.py` | layout nodes, loops, choices, sizes and texts; it keeps the rules below, so that a recipe cannot break them |

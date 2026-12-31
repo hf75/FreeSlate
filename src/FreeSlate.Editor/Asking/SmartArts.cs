@@ -259,7 +259,7 @@ static class SmartArts
             changes.RemoveAll(e => e.Name == A + "lumMod" && (int?)e.Attribute("val") == 100000);
             color.ReplaceWith(new XElement(A + "srgbClr", new XAttribute("val", hex), changes));
         }
-        return new(hue, HueUrn + hue, template.Category, Bytes(colors));
+        return new(hue, HueUrn + hue, HueUrn + hue, template.Category, Bytes(colors));
     }
 
     /// <summary>Resolves a QuickStyle name or alias to its definition, or null.</summary>

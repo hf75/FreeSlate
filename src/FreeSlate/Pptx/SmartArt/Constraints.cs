@@ -336,11 +336,15 @@ public static class Constraints
                 var reference = within ?? references.FirstOrDefault(r => r.Point == target.Point) ?? references.FirstOrDefault();
                 referenceNode = reference;
                 value = reference != null && Referenced(reference, refType, owner) is { } referenced ? referenced * fact : null;
+                // The size of a shape changed by hand is so much larger or smaller than what the layout makes it: others that
+                // refer to it take what it was without that.
+                if (reference != null && refType is "w" or "h" && (reference == target ? type is "w" or "h" : reference != owner))
+                    value /= reference.Factor(refType) is > 0 and var theirs ? theirs : 1;
                 // A box sized from the font size of a node whose text has a size of its own keeps the size the
                 // constraints gave that node (measured: hList1's descriptions, 1.22 of their titles' 65 high below
                 // titles of 18 pt; LibreOffice's fill-color-list). Fitted sizes count (sa_all's hList1 and process3).
                 if (Box.Contains(type) && refType == "primFontSz" && reference != null
-                    && pins != null && pins.TryGet(reference, Fitting.ExplicitFont, out _) && pins.TryGet(reference, Fitting.BaseFont, out var unfitted))
+                    && pins != null && pins.TryGet(reference, Fitting.BaseFont, out var unfitted))
                     value = unfitted * fact;
                 // A font size nothing sets is the default one (measured: VerticalAccentList's titles, at least their
                 // descriptions' size, both shrunk to the titles' 28).
@@ -391,6 +395,8 @@ public static class Constraints
                 referenceNode.Values[type] = own / fact;
                 continue;
             }
+            if (type is "w" or "h")
+                v *= target.Factor(type);
             switch (op)
             {
                 // A bound on a value the others derive (w from l and r) holds it only where they break it (measured:
@@ -574,15 +580,17 @@ public static class Constraints
         if (reference.Placed && reference != owner && reference.Parent is { } parent
             && Get(reference, type) is null && type is "l" or "t" or "r" or "b" or "ctrX" or "ctrY")
         {
-            var (x, y) = (reference.X - parent.X, reference.Y - parent.Y);
+            // Of a shape changed by hand the box the layout gave it, about the same middle.
+            var (w, h) = (reference.W / (reference.FactorX > 0 ? reference.FactorX : 1), reference.H / (reference.FactorY > 0 ? reference.FactorY : 1));
+            var (x, y) = (reference.X - parent.X + (reference.W - w) / 2, reference.Y - parent.Y + (reference.H - h) / 2);
             return type switch
             {
                 "l" => x,
                 "t" => y,
-                "r" => x + reference.W,
-                "b" => y + reference.H,
-                "ctrX" => x + reference.W / 2,
-                _ => y + reference.H / 2,
+                "r" => x + w,
+                "b" => y + h,
+                "ctrX" => x + w / 2,
+                _ => y + h / 2,
             };
         }
         return Get(reference, type);
@@ -633,7 +641,7 @@ public static class Constraints
         var v = node.Values;
         // Derived from the values as moved by their offsets (measured: AccentedPicture's maxNode, l = r of the picture
         // moved by lOff, as wide as from there to r).
-        double? Has(string key) => v.TryGetValue(key, out var x) ? x + (v.TryGetValue(key + "Off", out var o) && double.IsFinite(o) ? o : 0) : null;
+        double? Has(string key) => v.TryGetValue(key, out var x) ? (node.Factor(key) is > 0 and var factor ? x / factor : x) + (v.TryGetValue(key + "Off", out var o) && double.IsFinite(o) ? o : 0) : null;
         return type switch
         {
             "r" when Has("l") is { } l && Has("w") is { } w => l + w,

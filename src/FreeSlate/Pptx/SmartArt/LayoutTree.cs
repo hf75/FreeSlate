@@ -34,6 +34,21 @@ public sealed class LayoutNode(XElement definition, DataPoint point, LayoutNode?
     /// <summary>The presentation point PowerPoint saved for this node, if any.</summary>
     public DataPoint? Saved { get; set; }
 
+    /// <summary>
+    /// What somebody changed by hand of the node's shape, or of that of the node it goes with (moveWith; measured: the box
+    /// behind the text of hierarchy1 grows, turns and moves with it); null for nothing.
+    /// </summary>
+    internal UserChanges? Changes { get; set; }
+
+    /// <summary>The node whose changes by hand are this one's, too.</summary>
+    internal LayoutNode? With { get; set; }
+
+    /// <summary>How much larger than the layout makes them a change by hand leaves the node's width and height.</summary>
+    internal double FactorX => Changes?.ScaleX ?? 1;
+    internal double FactorY => Changes?.ScaleY ?? 1;
+
+    internal double Factor(string type) => type switch { "w" => FactorX, "h" => FactorY, _ => 1 };
+
     /// <summary>The algorithm's type: composite unless given.</summary>
     public string AlgorithmType => (string?)Algorithm?.Attribute("type") ?? "composite";
 
@@ -94,6 +109,32 @@ public sealed class LayoutNode(XElement definition, DataPoint point, LayoutNode?
 }
 
 /// <summary>
+/// What somebody changed by hand of a shape of a diagram, as its presentation point keeps it (dgm:prSet, cust…): factors
+/// of its size, how far it was moved in parts of its size and of the room beside it, or on a circle by the factor of its
+/// distance from the middle and in parts of half the way to its neighbor, its turn in degrees and its flips.
+/// </summary>
+sealed record UserChanges(double ScaleX, double ScaleY, double MoveX, double MoveY, double BesideX, double BesideY, double Radius, double Around, double Turn, bool FlipX, bool FlipY)
+{
+    static readonly UserChanges None = new(1, 1, 0, 0, 0, 0, 1, 0, 0, false, false);
+
+    public static UserChanges? Of(XElement? prSet)
+    {
+        if (prSet == null || !prSet.Attributes().Any(a => a.Name.LocalName.StartsWith("cust", StringComparison.Ordinal) && a.Name.LocalName != "custT"))
+            return null;
+        double Part(string name, double otherwise) => (string?)prSet.Attribute(name) is not { } text ? otherwise
+            : text.EndsWith('%') ? double.TryParse(text[..^1], NumberStyles.Float, CultureInfo.InvariantCulture, out var percent) ? percent / 100 : otherwise
+            : double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var part) ? part / 100000 : otherwise;
+        bool Flag(string name) => (string?)prSet.Attribute(name) is "1" or "true";
+        var changes = new UserChanges(Math.Max(0, Part("custScaleX", 1)), Math.Max(0, Part("custScaleY", 1)), Part("custLinFactX", 0), Part("custLinFactY", 0),
+            Part("custLinFactNeighborX", 0), Part("custLinFactNeighborY", 0), Part("custRadScaleRad", 1), Part("custRadScaleInc", 0),
+            double.TryParse((string?)prSet.Attribute("custAng"), NumberStyles.Float, CultureInfo.InvariantCulture, out var angle) ? angle / 60000 : 0, Flag("custFlipHor"), Flag("custFlipVert"));
+        return changes == None ? null : changes;
+    }
+
+    public bool Moves => MoveX != 0 || MoveY != 0 || BesideX != 0 || BesideY != 0 || Radius != 1 || Around != 0;
+}
+
+/// <summary>
 /// Instantiates a layout definition (dgm:layoutDef, catalog: smartart.layout) for a data model: from the root layout
 /// node with the document point, every element is processed for the current data point: layoutNode creates a child
 /// instance, forEach repeats its content for the points it selects along its axis, choose takes the first if whose
@@ -120,12 +161,30 @@ public sealed class LayoutTree
         Root = new LayoutNode(root, model.Document, null);
         Attach(Root);
         Process(root.Elements(), Root, model.Document);
+        foreach (var node in Root.Descendants())
+            node.Changes = UserChanges.Of(node.Saved?.PropertySet);
+        foreach (var node in Root.Descendants().Where(n => n.Changes == null && (string?)n.Definition.Attribute("moveWith") is { Length: > 0 }))
+        {
+            var name = (string)node.Definition.Attribute("moveWith")!;
+            node.With = node.Parent!.Descendants().FirstOrDefault(n => n.Name == name);
+            node.Changes = node.With?.Changes;
+        }
     }
 
+    readonly HashSet<DataPoint> attached = [];
+
+    /// <summary>
+    /// Finds the presentation point saved for a node: the first of its point and name that no other node has, one that hangs
+    /// on that of the node's parent before others.
+    /// </summary>
     void Attach(LayoutNode node)
     {
-        if (model.Presentations.TryGetValue((node.Point.Id, node.Name), out var saved))
-            node.Saved = saved;
+        if (!model.Presentations.TryGetValue((node.Point.Id, node.Name), out var saved))
+            return;
+        var parent = node.Parent?.Saved?.Id;
+        node.Saved = saved.FirstOrDefault(p => !attached.Contains(p) && parent != null && model.PresentedIn.GetValueOrDefault(p.Id) == parent) ?? saved.FirstOrDefault(p => !attached.Contains(p));
+        if (node.Saved != null)
+            attached.Add(node.Saved);
     }
 
     void Process(IEnumerable<XElement> items, LayoutNode owner, DataPoint point)

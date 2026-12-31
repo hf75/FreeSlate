@@ -22,7 +22,7 @@ def by_depth(scope):
 
 def tree(s, **more):
     """What a diagram of levels keeps: its direction, and that its branches appear one after another."""
-    s.vars(**more, chPref=1, dir=None, animOne="branch", animLvl="lvl", resizeHandles=None)
+    s.vars(**more, dir=None, animOne="branch", animLvl="lvl", resizeHandles=None)
     s.shape().shows()
 
 
