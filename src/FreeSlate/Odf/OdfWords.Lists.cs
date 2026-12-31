@@ -488,7 +488,7 @@ sealed partial class OdfWords
     bool Owns(OdfStyle? style, string property)
     {
         bool InList(OdfStyle step) => step.Attribute(Style("list-style-name")) is { Length: > 0 } || (byOffice || document.Ours ? Outlined(step) : Heads(step)) is <= 9;
-        static bool Says(OdfStyle step, string property) => step.Element.Element(Style("paragraph-properties")) is { } said && (said.Attribute(Fo(property)) != null || property.StartsWith("margin", StringComparison.Ordinal) && said.Attribute(Fo("margin")) != null);
+        static bool Says(OdfStyle step, string property) => step.Element.Element(Style("paragraph-properties")) is { } said && (said.Attribute(Fo(property)) != null || said.Attribute(OdfNs.Loext + property) != null || property.StartsWith("margin", StringComparison.Ordinal) && said.Attribute(Fo("margin")) != null);
         var chain = styles.Chain(style).ToList();
         // A list the text itself puts the paragraph in stands over all but what the paragraph says for itself.
         if (!chain.Any(InList))

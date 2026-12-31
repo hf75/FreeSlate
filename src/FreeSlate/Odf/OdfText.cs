@@ -1108,7 +1108,8 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             string? running = null;
             foreach (var rune in value.EnumerateRunes())
             {
-                var script = Script(rune);
+                // In files of Office and of this engine digits and signs have the language and looks of the letters before them.
+                var script = !text.foreign && rune.Value < 0x80 && !Rune.IsLetter(rune) ? null : Script(rune);
                 if (script != null && script != running)
                 {
                     if (running != null && Said(script) != Said(running))

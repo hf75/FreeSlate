@@ -154,8 +154,11 @@ sealed partial class OdtWriter
             }
             return true;
         }
-        bool Follows() => (Beside(true).FirstOrDefault() is { } last ? turned(last) : backwards) == turns;
-        if (own == null && (string.IsNullOrWhiteSpace(text) ? Follows() : Told("", "")) && Told(before, "") && Told("", after) && Told(before, after))
+        bool Follows() => (Beside(true).FirstOrDefault() is { } behind ? turned(behind) : backwards) == turns;
+        // Blanks behind other blanks or at the paragraph's beginning are elements of their own in the file: these run with what stands before them.
+        var blank = string.IsNullOrWhiteSpace(text);
+        var apart = blank || text[0] == ' ' && (text[1] == ' ' || Beside(true).FirstOrDefault() is not { } last || Words(last).EndsWith(' '));
+        if (own == null && (!apart || Follows()) && (blank || Told("", "")) && Told(before, "") && Told("", after) && Told(before, after))
             return said;
         var name = own ?? (turns ? "1" : "0");
         if (!directions.TryGetValue((said, name), out var result))

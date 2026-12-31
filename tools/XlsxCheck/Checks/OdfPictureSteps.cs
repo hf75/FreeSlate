@@ -19,6 +19,8 @@ public sealed partial class OdfPictureSteps : SmallSteps
     {
         at = folder;
         Areas();
+        Outlined();
+        Bitmaps();
     }
 
     const string Names = "xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:style=\"urn:oasis:names:tc:opendocument:xmlns:style:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" "
@@ -47,6 +49,16 @@ public sealed partial class OdfPictureSteps : SmallSteps
     [GeneratedRegex("href=\"(?:http://example.com/)?([^\"]*)\"|data-action=\"([^\"]*)\"")]
     private static partial Regex Link();
 
+    /// <summary>A picture drawn as a page's own.</summary>
+    [GeneratedRegex("data:image/svg[^;]*;base64,([^\"]*)\"")]
+    private static partial Regex Inner();
+
+    [GeneratedRegex("(?<= d=\")[^\"]*")]
+    private static partial Regex Outline();
+
+    [GeneratedRegex("<image width=\"([^\"]*)\" height=\"([^\"]*)\" transform=\"matrix\\(([^ ,]*)[ ,]+([^ ,]*)[ ,]+([^ ,]*)[ ,]+([^ ,]*)[ ,]+([^ ,]*)[ ,]+([^ ,)]*)\\)")]
+    private static partial Regex Bitmap();
+
     [GeneratedRegex("(?<=<title>)[^<]*")]
     private static partial Regex Title();
 
@@ -56,6 +68,125 @@ public sealed partial class OdfPictureSteps : SmallSteps
     /// <summary>Half an ellipse: what counts for its box is how far it reaches up and down at its middle.</summary>
     [GeneratedRegex(@"A([0-9.]+) ([0-9.]+) 0 1 1 [-0-9.]+ [-0-9.]+")]
     private static partial Regex Arc();
+
+    static void Block(BinaryWriter to, int version, Action<BinaryWriter> content)
+    {
+        using var inner = new MemoryStream();
+        using (var writer = new BinaryWriter(inner, Encoding.ASCII, leaveOpen: true))
+            content(writer);
+        to.Write((ushort)version);
+        to.Write((uint)inner.Length);
+        to.Write(inner.ToArray());
+    }
+
+    static void Numbers(BinaryWriter to, params int[] numbers)
+    {
+        foreach (var number in numbers)
+            to.Write(number);
+    }
+
+    /// <summary>
+    /// What a page shows of a picture 40 mm wide and high in LibreOffice's own metafile: commands of a number and what they say.
+    /// </summary>
+    string Played(string name, params (int Type, Action<BinaryWriter> Says)[] commands)
+    {
+        using var made = new MemoryStream();
+        using (var file = new BinaryWriter(made, Encoding.ASCII, leaveOpen: true))
+        {
+            file.Write("VCLMTF"u8);
+            Block(file, 1, head =>
+            {
+                head.Write(0u);
+                Block(head, 1, map =>
+                {
+                    map.Write((ushort)0);
+                    Numbers(map, 0, 0, 1, 1, 1, 1);
+                    map.Write(true);
+                });
+                Numbers(head, 4000, 4000, commands.Length);
+            });
+            foreach (var (type, says) in commands)
+            {
+                file.Write((ushort)type);
+                Block(file, 1, says);
+            }
+        }
+        var path = Path.Combine(at, name + ".fodg");
+        System.IO.File.WriteAllBytes(path, File("graphics", "<office:drawing><draw:page draw:name=\"One\" draw:master-page-name=\"Standard\"><draw:frame draw:style-name=\"fr\" svg:x=\"3cm\" svg:y=\"4cm\" svg:width=\"4cm\" svg:height=\"4cm\"><draw:image><office:binary-data>"
+            + $"{Convert.ToBase64String(made.ToArray())}</office:binary-data></draw:image></draw:frame></draw:page></office:drawing>", "<style:style style:name=\"fr\" style:family=\"graphic\"><style:graphic-properties draw:stroke=\"none\" draw:fill=\"none\"/></style:style>"));
+        return Encoding.UTF8.GetString(Convert.FromBase64String(Inner().Match(PptxConverter.ToHtml(path)).Groups[1].Value));
+    }
+
+    /// <summary>
+    /// A picture in LibreOffice's own metafile whose clipping region is an outline: of the gray square 40 mm wide only the triangle of the
+    /// region shows, whether the outline stands just so behind the region's bands or in a block of its own.
+    /// </summary>
+    void Outlined()
+    {
+        static void Triangle(BinaryWriter to, bool flags)
+        {
+            to.Write((ushort)1);
+            to.Write((ushort)3);
+            Numbers(to, 0, 0, 4000, 0, 0, 4000);
+            if (flags)
+                to.Write(false);
+        }
+        foreach (var (what, block) in new[] { ("just so", false), ("in a block of its own", true) })
+        {
+            var drawn = Played("outlined", (132, line => { line.Write(0u); line.Write(false); }), (133, fill => { fill.Write(0x808080u); fill.Write(true); }), (128, clip =>
+            {
+                Block(clip, 2, region =>
+                {
+                    region.Write((ushort)1);
+                    region.Write((ushort)3);
+                    region.Write((ushort)0);
+                    Numbers(region, 0, 3999);
+                    region.Write((ushort)1);
+                    Numbers(region, 0, 3999);
+                    region.Write((ushort)2);
+                    region.Write(true);
+                    if (block)
+                        Block(region, 1, to => Triangle(to, flags: true));
+                    else
+                        Triangle(region, flags: false);
+                });
+                clip.Write(true);
+            }), (103, square => Numbers(square, 0, 0, 3999, 3999)));
+            Is($"An outlined region of a metafile, {what}", "M0 0L151 0L0 151Z around M0 0L150.962 0L150.962 150.962L0 150.962Z", string.Join(" around ", Outline().Matches(drawn).Select(m => m.Value)));
+        }
+    }
+
+    /// <summary>Bitmaps within a metafile of LibreOffice, with a mask and without: 5 mm wide, 10 mm from its left and 20 mm from its upper edge.</summary>
+    void Bitmaps()
+    {
+        static void Squares(BinaryWriter to, params byte[] grays)
+        {
+            to.Write("BM"u8);
+            Numbers(to, 70, 0, 54, 40, 2, 2, 24 << 16 | 1, 0, 16, 0, 0, 0, 0);
+            for (var y = 1; y >= 0; y--)
+            {
+                foreach (var gray in new[] { grays[y * 2], grays[y * 2 + 1] })
+                    to.Write([gray, gray, gray]);
+                to.Write((ushort)0);
+            }
+        }
+        foreach (var masked in new[] { false, true })
+        {
+            var drawn = Played("bitmap", (masked ? 120 : 117, to =>
+            {
+                Squares(to, 10, 80, 150, 220);
+                if (masked)
+                {
+                    Numbers(to, 0x25091962, unchecked((int)0xACB20201));
+                    to.Write((byte)2);
+                    Squares(to, 0, 255, 0, 0);
+                }
+                Numbers(to, 1000, 2000, 500, 500);
+            }));
+            var said = Bitmap().Match(drawn).Groups.Values.Skip(1).Select(g => double.Parse(g.Value, CultureInfo.InvariantCulture)).ToArray();
+            Is("A bitmap of a metafile" + (masked ? " with a mask" : ""), "19 19 at 38 76", $"{said[0] * said[2]:0} {said[1] * said[5]:0} at {said[6]:0} {said[7]:0}");
+        }
+    }
 
     /// <summary>Areas of a picture that lead somewhere.</summary>
     void Areas()

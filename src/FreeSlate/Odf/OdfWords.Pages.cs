@@ -346,11 +346,27 @@ sealed partial class OdfWords
 
     string? PageUsage(XElement? master) => (string?)master?.Attribute(Style("page-layout-name")) is { } name && styles.PageLayouts.TryGetValue(name, out var layout) ? (string?)layout.Attribute(Style("page-usage")) : null;
 
-    /// <summary>The lines and characters Asian text is set on; Word's plain one where there are none.</summary>
-    static XElement Grid(OdfLook look)
+    /// <summary>
+    /// The lines and characters Asian text is set on; Word's plain one where there are none. Beside it stands what other programs make of their own
+    /// (see <see cref="Docx.Layout.TextGrid"/>): the room for ruby, and the lines of a page unless it takes as many as it has room for.
+    /// </summary>
+    XElement Grid(OdfLook look)
     {
-        var height = (OdfUnits.Points(look[Style("layout-grid-base-height")]) ?? 0) + (OdfUnits.Points(look[Style("layout-grid-ruby-height")]) ?? 0);
-        return look[Style("layout-grid-mode")] switch
+        var foreign = document.Ours ? look[W + "grid"] == "open" : !byOffice;
+        var ruby = OdfUnits.Points(look[Style("layout-grid-ruby-height")]) ?? (foreign ? 10 : 0);
+        var height = (OdfUnits.Points(look[Style("layout-grid-base-height")]) ?? (foreign ? 20 : 0)) + ruby;
+        var grid = Made();
+        if (foreign && height > 0 && grid.Attribute(W + "type") != null)
+        {
+            grid.SetAttributeValue(Docx.Wml.Own + "ruby", Twips(ruby));
+            if (look[Style("layout-grid-ruby-below")] == "true")
+                grid.SetAttributeValue(Docx.Wml.Own + "below", 1);
+            if (document.Setting("MsWordCompGridMetrics") != "true")
+                grid.SetAttributeValue(Docx.Wml.Own + "rows", OdfUnits.Whole(look[Style("layout-grid-lines")]) is > 0 and var rows ? rows : 20);
+        }
+        return grid;
+
+        XElement Made() => look[Style("layout-grid-mode")] switch
         {
             "line" when height > 0 => new XElement(W + "docGrid", new XAttribute(W + "type", "lines"), new XAttribute(W + "linePitch", Twips(height))),
             "both" when height > 0 => new XElement(W + "docGrid", new XAttribute(W + "type", look[Style("layout-grid-snap-to")] == "true" ? "snapToChars" : "linesAndChars"), new XAttribute(W + "linePitch", Twips(height)),

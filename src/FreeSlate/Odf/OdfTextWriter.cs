@@ -48,7 +48,7 @@ sealed class OdfTextWriter(OdfOutput output)
         }
         all["ea1JpnChsDbPeriod"] = ("一, 二, 三, ...", "", "．");
         all["arabicDbPlain"] = ("１, ２, ３, ...", "", "");
-        all["arabicDbPeriod"] = ("⒈, ⒉, ⒊, ...", "", "");
+        all["arabicDbPeriod"] = ("１, ２, ３, ...", "", "．");
         all["arabic1Minus"] = ("أ, ب, ت, ...", "", "-");
         all["arabic2Minus"] = ("ا, ب, ج, ...", "", "-");
         all["hebrew2Minus"] = ("א, ב, ג, ...", "", "-");

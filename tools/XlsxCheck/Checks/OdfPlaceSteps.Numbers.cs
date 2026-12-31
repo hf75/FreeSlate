@@ -87,6 +87,18 @@ public sealed partial class OdfPlaceSteps
     static string Beside(string name, string place, string wrap, string width, string from = "top", string more = "") =>
         Shape(name, $"fo:margin=\"0cm\" {Bare} style:wrap=\"{wrap}\" style:vertical-pos=\"{from}\" style:vertical-rel=\"paragraph\" style:horizontal-pos=\"{place}\" style:horizontal-rel=\"paragraph\" {more}", "Frame");
 
+    /// <summary>Indents that newer files of LibreOffice say in letters: of the size of the paragraph's own, or of its East Asian ones.</summary>
+    void IndentsInLetters()
+    {
+        var long1 = " " + Words("mmmm", 40);
+        Stand("indents in letters", "aa, bb, cc, dd, ee, ff, gg, hh, end", Text(P("aa", "First") + P("bb", "Larger") + P("cc" + long1, "Sides") + P("dd", "Asian") + P("ee", "Unsaid") + P("ff", "Both") + P("gg", "Hanging") + P("hh", "Length") + P("end"),
+            Para("First", "loext:text-indent=\"2em\"") + Para("Larger", "", "fo:font-size=\"20pt\"", "Two") + Para("Sides", "loext:margin-left=\"2em\" loext:margin-right=\"6em\"") + Para("Asian", "loext:text-indent=\"2ic\"", "style:font-size-asian=\"30pt\"")
+            + Para("Unsaid", "loext:text-indent=\"2ic\"") + Para("Both", "loext:text-indent=\"2em\" fo:text-indent=\"1cm\"") + Para("Hanging", "fo:margin-left=\"3cm\" loext:text-indent=\"-2em\"") + Para("Length", "loext:text-indent=\"0.5in\"", parent: "Two"),
+            Para("Two", "loext:text-indent=\"2em\"")));
+        Stand("the indents of list items in letters", "1., aa, 2., bb", Text(Items("Num", P("aa", "First"), P("bb", "Side")),
+            Para("First", "loext:text-indent=\"3em\"") + Para("Side", "loext:margin-left=\"5em\"") + ListStyle("Num", Level(1, "text:list-level-position-and-space-mode=\"label-alignment\"", Aligned("2cm", "-1cm", "listtab", "2cm")))));
+    }
+
     /// <summary>Indents of paragraphs and list items beside a frame at their left, and lines that find no room beside two.</summary>
     void IndentsBesideFrames()
     {

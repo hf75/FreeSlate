@@ -336,18 +336,22 @@ sealed partial class OdtWriter
         var size = styles.Run(styles.DefaultParagraphStyle, null, null).Size ?? 10;
         // Where only lines are counted the whole of one is there for the letters, in whose middle they stand in Word and in LibreOffice (measured); where
         // letters are counted too, Word reads how far they stand from each other from the height that is left without the room for signs above them.
-        var letter = grid.Attr("type") == "lines" ? pitch : Math.Min(size, pitch);
+        // The grid of a text of another program is written as it was, with a word this engine reads it by again.
+        var ruby = grid.OwnNumber("ruby") / 20;
+        var letter = ruby != null ? pitch - ruby.Value : grid.Attr("type") == "lines" ? pitch : Math.Min(size, pitch);
         yield return new XAttribute(Style("layout-grid-mode"), grid.Attr("type") == "lines" ? "line" : "both");
         yield return new XAttribute(Style("layout-grid-standard-mode"), "false");
         yield return new XAttribute(Style("layout-grid-base-height"), Points(letter));
         yield return new XAttribute(Style("layout-grid-ruby-height"), Points(pitch - letter));
-        yield return new XAttribute(Style("layout-grid-lines"), Math.Max(1, (int)((section.PageHeight - section.Top - section.Bottom) / pitch)));
+        yield return new XAttribute(Style("layout-grid-lines"), (int?)grid.OwnNumber("rows") ?? Math.Max(1, (int)((section.PageHeight - section.Top - section.Bottom) / pitch)));
         yield return new XAttribute(Style("layout-grid-snap-to"), grid.Attr("type") == "snapToChars" ? "true" : "false");
         yield return new XAttribute(Style("layout-grid-base-width"), Points(size + (grid.Number("charSpace") ?? 0) / 4096));
-        yield return new XAttribute(Style("layout-grid-ruby-below"), "false");
+        yield return new XAttribute(Style("layout-grid-ruby-below"), grid.OwnNumber("below") == 1 ? "true" : "false");
         yield return new XAttribute(Style("layout-grid-print"), "false");
         yield return new XAttribute(Style("layout-grid-display"), "false");
         yield return new XAttribute(Style("layout-grid-color"), "#c0c0c0");
+        if (ruby != null)
+            yield return new XAttribute(W + "grid", "open");
     }
 
     /// <summary>The line above the footnotes: two inches long, in a line of its own of the text.</summary>

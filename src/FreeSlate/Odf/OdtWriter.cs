@@ -99,7 +99,7 @@ sealed partial class OdtWriter
             "ApplyParagraphMarkFormatToNumbering", "ApplyParagraphMarkFormatToEmptyLineAtEndOfParagraph", "AutoFirstLineIndentDisregardLineSpace", "BackgroundParaOverDrawings", "ClippedPictures", "CollapseEmptyCellPara",
             "ConsiderTextWrapOnObjPos", "ContinuousEndnotes", "DisableOffPagePositioning", "DoNotMirrorRtlDrawObjs", "DropCapPunctuation", "EmptyDbFieldHidesPara", "FootnoteInColumnToPageEnd",
             "FrameAutowidthWithMorePara", "HeaderSpacingBelowLastPara",
-            "IgnoreHiddenCharsForLineCalculation", "IgnoreTabsAndBlanksForLineCalculation", "MathBaselineAlignment", "MsWordCompGridMetrics", "MsWordCompTrailingBlanks",
+            "IgnoreHiddenCharsForLineCalculation", "IgnoreTabsAndBlanksForLineCalculation", "MathBaselineAlignment", "MsWordCompTrailingBlanks",
             "NoClippingWithWrapPolygon", "NoNumberingShowFollowBy", "PaintHellOverHeaderFooter", "PropLineSpacingShrinksFirstLine", "SurroundTextWrapSmall",
             "TabAtLeftIndentForParagraphsInList", "TabOverSpacing", "TabOverflow", "TableRowKeep",
             "TreatSingleColumnBreakAsPageBreak", "UnbreakableNumberings",
@@ -116,7 +116,9 @@ sealed partial class OdtWriter
             ("NoGapAfterNoteNumber", hanging.Tabbed <= hanging.Bare),
             // What Word does since its version of 2013, and did before.
             ("JustifyLinesWithShrinking", modern), ("AddFrameOffsets", !modern), ("HiddenParagraphMarkPerLineProperties", !modern), ("MsWordCompMinLineHeightByFly", !modern), ("TabOverMargin", !modern),
-            ("AddExternalLeading", !context.Compat("noLeading")), ("AdjustTableLineHeightsToGridHeight", context.Compat("adjustLineHeightInTable")),
+            ("AddExternalLeading", !context.Compat("noLeading")), ("AdjustTableLineHeightsToGridHeight", profile.OpenDocument ? !profile.CellsOffGrid : context.Compat("adjustLineHeightInTable")),
+            // Whether pages have as many lines of a text grid as they have room for, from their top on.
+            ("MsWordCompGridMetrics", Sections.All(s => s.Element.Child("docGrid").OwnNumber("rows") == null)),
             ("BalanceSpacesAndIdeographicSpaces", context.Compat("balanceSingleByteDoubleByteWidth")), ("MsWordUlTrailSpace", context.Compat("ulTrailSpace"))]);
         return new XElement(OdfNs.Office + "settings", new XElement(OdfNs.Config + "config-item-set", new XAttribute(OdfNs.Config + "name", "ooo:configuration-settings"),
             items.OrderBy(i => i.Name, StringComparer.Ordinal).Select(i => Item(i.Name, i.Value)),

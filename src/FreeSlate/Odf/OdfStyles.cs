@@ -57,6 +57,9 @@ sealed class OdfLook
     static readonly string[] Scripts = ["", "-asian", "-complex"];
     static readonly (XName Share, XName Distance)[] Shares = [(Ns.A + "spcBef", OdfNs.Fo + "margin-top"), (Ns.A + "spcAft", OdfNs.Fo + "margin-bottom")];
 
+    /// <summary>The indents that newer files of LibreOffice say in letters, by names of its own (see <see cref="InLetters"/>).</summary>
+    internal static readonly string[] Lettered = ["margin-left", "margin-right", "text-indent"];
+
     /// <summary>What may be said as a share of what the style below has.</summary>
     internal static readonly HashSet<XName> Relative =
     [
@@ -128,8 +131,38 @@ sealed class OdfLook
                 if (!attribute.IsNamespaceDeclaration && Sides.Any(s => attribute.Name.Namespace == s.Namespace && attribute.Name.LocalName.StartsWith(s.LocalName + "-", StringComparison.Ordinal)))
                     result.values[attribute.Name] = Resolved(attribute.Name, attribute.Value);
             }
+            // An indent said in letters and one said as a length put an end to each other; of both in one element the length counts (measured).
+            foreach (var indent in Lettered)
+            {
+                if (element.Attribute(OdfNs.Fo + indent) != null || element.Attribute(Sides[0]) != null && indent != "text-indent")
+                    result.values.Remove(OdfNs.Loext + indent);
+                else if (element.Attribute(OdfNs.Loext + indent) != null)
+                    result.values.Remove(OdfNs.Fo + indent);
+            }
             foreach (var child in element.Elements())
                 result.children[child.Name] = child;
+        }
+        return result ?? this;
+    }
+
+    /// <summary>
+    /// The look of a paragraph with the indents it says in letters as lengths: an "em" is the size of the paragraph's own letters, an "ic" that
+    /// of its East Asian ones (measured with LibreOffice, which counts with a span's letters where it covers the whole paragraph, and in drawn
+    /// shapes with the height of the font instead of its size; neither is followed here).
+    /// </summary>
+    public OdfLook InLetters(OdfLook text)
+    {
+        OdfLook? result = null;
+        foreach (var indent in Lettered)
+        {
+            if (this[OdfNs.Loext + indent] is not { } said)
+                continue;
+            double? Letters(string unit, XName size, double usual) =>
+                said.EndsWith(unit, StringComparison.Ordinal) && OdfUnits.Number(said[..^unit.Length]) is { } count ? count * (OdfUnits.Points(text[size]) ?? usual) : null;
+            result ??= Copy();
+            result.values.Remove(OdfNs.Loext + indent);
+            if ((Letters("em", OdfNs.Fo + "font-size", 12) ?? Letters("ic", OdfNs.Style + "font-size-asian", 10.5) ?? OdfUnits.Points(said)) is { } length)
+                result.values[OdfNs.Fo + indent] = OdfUnits.PointText(length);
         }
         return result ?? this;
     }

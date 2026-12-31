@@ -658,7 +658,9 @@ sealed partial class OdfWords
         var (height, least) = (p[Fo("line-height")], OdfUnits.Points(p[Style("line-height-at-least")]));
         var lead = height == null || height == "normal" ? OdfUnits.Points(p[Style("line-spacing")]) ?? 0 : 0;
         var (line, rule) = OdfUnits.Percent(height) is { } share ? (share * 240, "auto") : OdfUnits.Points(height) is > 0 and var exact ? (exact * 20, "exact") : least is > 0 ? (least.Value * 20, "atLeast")
-            : lead > 0 ? (240 * (1 + lead / (1.17 * (OdfUnits.Points(t[Fo("font-size")]) ?? 12))), "auto") : (240, "auto");
+            : lead > 0 ? (240 * (1 + lead / (1.17 * (OdfUnits.Points(t[Fo("font-size")]) ?? 12))), "auto")
+            // At least nothing is single spacing but on a text grid.
+            : least == 0 && height == null && !byOffice && !document.Ours ? (1, "atLeast") : (240, "auto");
         if (!byOffice && !document.Ours)
         {
             // What Word has no words for (see Wml.Own).

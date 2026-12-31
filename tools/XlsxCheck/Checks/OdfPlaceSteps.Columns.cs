@@ -36,6 +36,53 @@ public sealed partial class OdfPlaceSteps
         Stand("a long note goes on below the next column", "l0, one, l44, zwei, l70, three", Text(Noted(120, (1, "one"), (44, "zwei " + Words("mmmm", 60)), (70, "three")), settings: across, layout: columns));
     }
 
+    /// <summary>
+    /// Tables and frames in the columns of a section that end level: rows are shared out, cut where they may be, head rows stand in each column again,
+    /// and frames keep their paragraphs. Only where the parts can be equally high: else LibreOffice leaves all of it in the first column.
+    /// </summary>
+    void LevelColumns()
+    {
+        static string Rows(char name, int count, int lines = 1, string style = "") => string.Concat(Enumerable.Range(0, count).Select(i => $"<table:table-row{style}>" + string.Concat(new[] { "", "r" }.Select(end =>
+            "<table:table-cell table:style-name=\"C\">" + P(string.Join(Break, Enumerable.Range(0, end.Length > 0 ? 1 : lines).Select(l => $"{name}{i}{(l == 0 ? "" : "abcdefgh"[l].ToString())}{end}"))) + "</table:table-cell>")) + "</table:table-row>"));
+        static string Table(string rows, string head = "") => "<table:table table:name=\"t\" table:style-name=\"T\"><table:table-column table:number-columns-repeated=\"2\"/>"
+            + (head.Length > 0 ? $"<table:table-header-rows>{head}</table:table-header-rows>" : "") + rows + "</table:table>";
+        static string Section(string body, string before = "", bool level = true) => Text((before.Length > 0 ? before : P("top")) + Columned(body, level) + P("after"), ColumnStyles
+            + "<style:style style:name=\"T\" style:family=\"table\"><style:table-properties style:width=\"8cm\" table:align=\"margins\"/></style:style>"
+            + "<style:style style:name=\"C\" style:family=\"table-cell\"><style:table-cell-properties fo:padding=\"0.1cm\" fo:border=\"0.5pt solid #000000\"/></style:style>"
+            + "<style:style style:name=\"K\" style:family=\"table-row\"><style:table-row-properties fo:keep-together=\"always\"/></style:style>"
+            + Shape("fr", "style:wrap=\"none\" " + AtParagraph, "Frame") + Shape("beside", "style:wrap=\"parallel\" " + AtParagraph, "Frame"), Shape("Frame", ""));
+        const string kept = " table:style-name=\"K\"";
+        Stand("rows in level columns", "a0, a1, a2, a3r, after", Section(Table(Rows('a', 4, 3))));
+        Stand("rows cut between level columns", "a0, a1, a1b, a1c, a2, after", Section(Table(Rows('a', 3, 3))));
+        Stand("rows that may not be cut between level columns", "a0, a1, a2, after", Section(Table(Rows('a', 3, 3, kept))));
+        Stand("a row cut between level columns", "a0, a0d, a0e, a0h, after", Section(Table(Rows('a', 1, 8))));
+        Stand("words and a row that may not be cut", "w0, a0, a0h, x0, x2, after", Section(Many('w', 3) + Table(Rows('a', 1, 8, kept)) + Many('x', 3)));
+        Stand("head rows in level columns", "a0, a2, a3, a5, after", Section(Table(Rows('a', 6), Rows('h', 1))));
+        Stand("two tables in level columns", "a0, a2, w0, w1, b0, b2, after", Section(Table(Rows('a', 3)) + Many('w', 2) + Table(Rows('b', 3))));
+        Stand("rows in columns that need not end level", "a0, a4, after", Section(Table(Rows('a', 5)), level: false));
+        Stand("rows on two pages with level columns", "v0, a0, 2:a19, 2:a20, 2:a23, 2:x0, 2:x3, 2:after", Section(Many('v', 4) + Table(Rows('a', 24)) + Many('x', 4), Many('p', 40)));
+        Stand("a frame beside lines in level columns", "w0, ff, anchor, x0, x3, after", Section(Many('w', 3) + P(High(57, "ff", 0, "beside", width: "3cm") + "anchor") + Many('x', 4)));
+        Stand("a frame at the beginning of level columns", "ff, anchor, x0, x5, after", Section(P(High(57, "ff", width: "4cm") + "anchor") + Many('x', 6)));
+        Stand("frames in level columns on two pages", "v0, ff, anchor, x0, 2:x11, 2:gg, 2:other, 2:z0, 2:z8, 2:after",
+            Section(Many('v', 10) + P(High(57, "ff", width: "4cm") + "anchor") + Many('x', 12) + P(High(57, "gg", width: "4cm") + "other") + Many('z', 9), Many('p', 40)));
+    }
+
+    /// <summary>Columns of tables that say no width at all: each takes its share of what the ones before it have left.</summary>
+    void ColumnsUnsaid()
+    {
+        foreach (var (what, looks) in new[]
+        {
+            ("a width of its own", "style:width=\"12cm\" table:align=\"left\""), ("the width of the page", "table:align=\"margins\""), ("a share of the page", "style:rel-width=\"60%\" style:width=\"10cm\" table:align=\"left\""),
+        })
+        {
+            foreach (var (columns, name) in new[] { ("nnn", "three"), ("nnnnn", "five"), ("onn", "one centimetre and two"), ("nno", "two and one centimetre") })
+                Stand($"columns that say no width: {name} in a table of {what}", string.Join(", ", columns.Select((_, i) => "co" + i)), Text(
+                    $"<table:table table:name=\"t\" table:style-name=\"T\">{string.Concat(columns.Select(c => $"<table:table-column{(c == 'o' ? " table:style-name=\"O\"" : "")}/>"))}<table:table-row>"
+                    + string.Concat(columns.Select((_, i) => $"<table:table-cell>{P("co" + i)}</table:table-cell>")) + "</table:table-row></table:table>" + P("zz"),
+                    $"<style:style style:name=\"T\" style:family=\"table\"><style:table-properties {looks}/></style:style><style:style style:name=\"O\" style:family=\"table-column\"><style:table-column-properties style:column-width=\"1cm\"/></style:style>"));
+        }
+    }
+
     /// <summary>Notes that hold nothing, tables that do not say what columns they have, frames that do not say what holds them.</summary>
     void Unsaid()
     {

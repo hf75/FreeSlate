@@ -336,7 +336,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         if (layout is null || drawing.Part != page.Header && drawing.Part != page.Footer)
             return ShapeOf(drawing, page, scope);
         // Their fields are a header's or footer's, which Word updates when it prints (see FieldEvaluator.Value).
-        return ShapeOf(drawing, page, new BoxScope(scope.Settings with { LinePitch = null, CharacterExtra = 0, GridCell = null, SnapCell = null }, page));
+        return ShapeOf(drawing, page, new BoxScope(scope.Settings with { LinePitch = null, Grid = null, CharacterExtra = 0, GridCell = null, SnapCell = null }, page));
     }
 
     List<SceneItem> ShapeOf(PlacedDrawing drawing, PageBox page, BoxScope scope)
@@ -472,7 +472,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             return;
         var scope = outer ?? new BoxScope(Settings, null);
         if (layout is not null && (drawing.Part == page.Header || drawing.Part == page.Footer))
-            scope = new BoxScope(scope.Settings with { LinePitch = null, CharacterExtra = 0, GridCell = null, SnapCell = null }, page);
+            scope = new BoxScope(scope.Settings with { LinePitch = null, Grid = null, CharacterExtra = 0, GridCell = null, SnapCell = null }, page);
         var record = new LaidDrawing(drawing);
         laid.Enqueue(record);
         if (shape != null && drawing.Text is { Count: > 0 } words && Warped(drawing.Body) is { } warped && WordArt(words, warped) != null)

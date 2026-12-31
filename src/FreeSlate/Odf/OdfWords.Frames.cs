@@ -50,6 +50,9 @@ sealed partial class OdfWords
         /// <summary>The side it stands at ("l" or "r"), which a drawn shape keeps where its words make it wider or narrower (measured with LibreOffice); null where it does so round its middle.</summary>
         public string? Held { get; init; }
 
+        /// <summary>Whether it is anchored to a letter, with which it goes to another page, and not to its paragraph (measured with LibreOffice).</summary>
+        public bool Letter { get; init; }
+
         /// <summary>Whether it only keeps the text of a first page off its margin, for programs that do not read what the header says.</summary>
         public bool Margin { get; init; }
     }
@@ -126,7 +129,7 @@ sealed partial class OdfWords
         XElement Position(string name, string from, double offset, string? aligned) => new(Wp + name, new XAttribute("relativeFrom", from), name == "positionV" ? at.Above is { } above ? new XAttribute(Docx.Wml.Own + "above", Twips(above)) : null : at.Held != null ? new XAttribute(Docx.Wml.Own + "held", at.Held) : null, aligned != null ? new XElement(Wp + "align", aligned) : new XElement(Wp + "posOffset", Math.Clamp(OdfUnits.Emu(offset), int.MinValue, int.MaxValue)));
         long Room(double points) => Math.Max(0, OdfUnits.Emu(points));
         return Drawing(graphic, new XElement(Wp + "anchor", new XAttribute("distT", Room(at.Room.Top)), new XAttribute("distB", Room(at.Room.Bottom)), new XAttribute("distL", Room(at.Room.Left)), new XAttribute("distR", Room(at.Room.Right)),
-            new XAttribute("simplePos", 0), new XAttribute("relativeHeight", at.Order), new XAttribute("behindDoc", at.Behind ? 1 : 0), new XAttribute("locked", 0), new XAttribute("layoutInCell", at.Cell ? 1 : 0), new XAttribute("allowOverlap", at.Overlaps ? 1 : 0), at.Stays != null ? new XAttribute(Docx.Wml.Own + "stays", at.Stays) : null,
+            new XAttribute("simplePos", 0), new XAttribute("relativeHeight", at.Order), new XAttribute("behindDoc", at.Behind ? 1 : 0), new XAttribute("locked", 0), new XAttribute("layoutInCell", at.Cell ? 1 : 0), new XAttribute("allowOverlap", at.Overlaps ? 1 : 0), at.Stays != null ? new XAttribute(Docx.Wml.Own + "stays", at.Stays) : null, at.Letter ? new XAttribute(Docx.Wml.Own + "letter", 1) : null,
             at.Page is { } page ? new XAttribute(Docx.Wml.Own + "page", page) : null, at.Tables != null ? new XAttribute(Docx.Wml.Own + "tables", at.Tables) : null, at.Margin ? new XAttribute(Docx.Wml.Own + "margin", 1) : null,
             new XElement(Wp + "simplePos", new XAttribute("x", 0), new XAttribute("y", 0)), Position("positionH", at.FromAcross, at.Across, at.AlignedAcross), Position("positionV", at.FromDown, at.Down, at.AlignedDown),
             Extent(width, height), Around(around), at.Wrap ?? new XElement(Wp + "wrapNone"), named, new XElement(Wp + "cNvGraphicFramePr"), graphic));
@@ -544,7 +547,7 @@ sealed partial class OdfWords
                     || wrap == "run-through" && document.Setting("DisableOffPagePositioning") == "true" ? "free"
                 : look[Style("flow-with-text")] == "true" ? "text" : "page",
             Tables = tables, Page = byOffice || document.Ours || !OfPage(frame) ? null : Math.Max(1, OdfUnits.Whole((string?)frame.Attribute(Text("anchor-page-number"))) ?? 1),
-            Overlaps = look[OdfNs.Loext + "allow-overlap"] != "false",
+            Overlaps = look[OdfNs.Loext + "allow-overlap"] != "false", Letter = !byOffice && !document.Ours && anchor == "char",
             Above = !byOffice && !document.Ours && down is "paragraph-content" or "frame-content" ? inset.Before : null,
             Held = byOffice || document.Ours || own ? null : where switch { "left" or "inside" => "l", "right" or "outside" => "r", _ => null },
             Cell = !place.Celled || (byOffice || document.Ours ? look[Style("flow-with-text")] != "false" || from is not ("page" or "margin") : look[Style("flow-with-text")] == "true"),
@@ -1205,9 +1208,10 @@ sealed partial class OdfWords
                 var (where, from) = (look[Style("horizontal-pos")] ?? "from-left", look[Style("horizontal-rel")] ?? "paragraph");
                 var own = from is "paragraph-content" or "frame-content";
                 double Said(string name) => OdfUnits.Points((string?)frame.Attribute(OdfNs.Svg + name)) ?? 0;
-                // Where it says how far below it stands, its own distance above lies within that.
-                var before = Heads.Count > 0 ? 0 : (look[Style("vertical-rel")] == "paragraph-content" ? Inset.Before : 0)
-                    + (look[Style("vertical-pos")] is null or "from-top" ? Math.Max(0, Said("y") - (words.byOffice || words.document.Ours ? 0 : OdfUnits.Points(look[Fo("margin-top")]) ?? 0)) : 0);
+                // Where it says how far below it stands, its own distance above lies within that; one that stands higher than its
+                // paragraph's text reaches into the distance above that.
+                var before = Heads.Count > 0 ? 0 : Math.Max(0, (look[Style("vertical-rel")] == "paragraph-content" ? Inset.Before : 0)
+                    + (look[Style("vertical-pos")] is null or "from-top" ? Said("y") - (words.byOffice || words.document.Ours ? 0 : OdfUnits.Points(look[Fo("margin-top")]) ?? 0) : 0));
                 var left = (own ? Inset.Left : 0) + (where is "center" or "right" or "outside" or "left" or "inside" ? 0 : Said("x"));
                 var properties = new XElement(W + "pPr", new XElement(W + "keepNext"), new XElement(W + "spacing", new XAttribute(W + "before", Twips(before)), new XAttribute(W + "after", 0), new XAttribute(W + "line", 240), new XAttribute(W + "lineRule", "auto")),
                     new XElement(W + "ind", new XAttribute(W + "left", Twips(left)), new XAttribute(W + "right", Twips(own ? Inset.Right : 0)), new XAttribute(W + "firstLine", 0)),

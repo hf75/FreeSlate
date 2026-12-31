@@ -239,11 +239,19 @@ static class SvmConverter
                 }
                 if (version >= 2 && At < end && Byte() != 0)
                 {
-                    var (_, inner) = Block();
+                    // Outlines, in a block of their own that ends with the region, or just so.
                     result.Clear();
-                    for (var count = UInt16(); count > 0; count--)
-                        result.Add(Bent());
-                    At = inner;
+                    var start = At;
+                    if (Block() is var (_, inner) && inner <= end && inner >= end - 2 && inner > start + 6)
+                    {
+                        for (var count = UInt16(); count > 0; count--)
+                            result.Add(Bent());
+                    }
+                    else
+                    {
+                        At = start;
+                        result.AddRange(Several());
+                    }
                 }
             }
             At = end;
@@ -1127,7 +1135,7 @@ static class SvmConverter
             var top = height - source.Y - part.Y;   // counted from below
             output.Write(114);    // ALPHABLEND
             output.Write(108 + 40 + width * height * 4);
-            foreach (var value in (int[])[0, 0, -1, -1, Unit(from.X), Unit(from.Y), Unit(to.X), Unit(to.Y), 0x01FF0000, (int)source.X, (int)Math.Max(0, top)])
+            foreach (var value in (int[])[0, 0, -1, -1, Unit(from.X), Unit(from.Y), Unit(to.X) - Unit(from.X), Unit(to.Y) - Unit(from.Y), 0x01FF0000, (int)source.X, (int)Math.Max(0, top)])
                 output.Write(value);
             foreach (var value in (float[])[1, 0, 0, 1, 0, 0])
                 output.Write(value);

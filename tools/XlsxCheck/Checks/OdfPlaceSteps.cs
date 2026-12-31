@@ -72,9 +72,12 @@ public sealed partial class OdfPlaceSteps : SmallSteps
         HeadingNumbers();
         NoteSigns();
         IndentsBesideFrames();
+        IndentsInLetters();
         EmptyFrames();
         TablesInColumns();
         NotesInColumns();
+        LevelColumns();
+        ColumnsUnsaid();
         Unsaid();
         ShapesOfTexts();
         Slides();
@@ -112,6 +115,10 @@ public sealed partial class OdfPlaceSteps : SmallSteps
         FieldsAmongDirections();
         DirectionsOfTables();
         PlacesByALetter();
+        TextGrids();
+        FramesThatStay();
+        FramesThatStayInCells();
+        FramesAboveTheirText();
         LinesOfPictures();
         EditedShapes();
         EditedMargins();

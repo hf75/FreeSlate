@@ -94,6 +94,12 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     /// </summary>
     public bool LabelsKeepSides => Says("labelsKeepSides");
 
+    /// <summary>
+    /// Whether the lines of table cells are as high as their letters where the page has a text grid; the first of each paragraph stands on it all the same
+    /// (measured with LibreOffice, a text's AdjustTableLineHeightsToGridHeight).
+    /// </summary>
+    public bool CellsOffGrid => Says("cellsOffGrid");
+
     /// <summary>Whether a first line that goes below a drawing has its paragraph's space before there once more.</summary>
     public bool PushedKeepsSpace => Says("pushedKeeps");
 

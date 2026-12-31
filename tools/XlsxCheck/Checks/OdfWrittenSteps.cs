@@ -61,6 +61,8 @@ public sealed partial class OdfWrittenSteps : SmallSteps
         Styles();
         CellsOfSlides();
         DatesOfSlides();
+        DigitsOfSlides();
+        NumbersOfSlides();
         TextsOfSlides();
     }
 

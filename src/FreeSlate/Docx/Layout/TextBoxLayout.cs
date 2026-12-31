@@ -226,7 +226,7 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         if (drawing.FittedToText || Drawings.OnItsSide(shape, body))
             return drawing;
         // As the box lays its text out (see TextBox): its whole width, not whole cells of the character grid.
-        return FitToTextIn(drawing, text, body, shape, fields, blocks, settings with { GridCell = null, Drawn = Whole(body) }, theme) with { FittedToText = true };
+        return FitToTextIn(drawing, text, body, shape, fields, blocks, settings with { GridCell = null, Grid = null, Drawn = Whole(body) }, theme) with { FittedToText = true };
     }
 
     static PlacedDrawing FitToTextIn(PlacedDrawing drawing, List<Block> text, XElement body, XElement? shape, PageFields fields, TableLayout blocks,
@@ -427,7 +427,7 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         {
             // Vertical text has vertical lines; eaVert, mongolianVert and the WordArt kinds set East Asian characters
             // upright (measured with docx/local/vertical6).
-            settings = outer with { Vertical = vert != null, TurnEastAsian = vert is "eaVert" or "mongolianVert" or "wordArtVert" or "wordArtVertRtl" };
+            settings = outer with { Grid = null, Vertical = vert != null, TurnEastAsian = vert is "eaVert" or "mongolianVert" or "wordArtVert" or "wordArtVertRtl" };
             // A text box's lines keep its whole width before Word 2013 too, which the body's shrink to whole cells of the
             // character grid (measured with docx/local/gbx-both-14: right aligned text ends at the right inset of a box
             // 185.6 pt wide under cells of 20.265 pt, as in gbx-both-15).

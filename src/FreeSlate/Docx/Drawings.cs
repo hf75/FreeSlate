@@ -109,6 +109,9 @@ public sealed record PlacedDrawing(XElement Drawing, string Part, double X, doub
     /// <summary>Whether the bottom margin moved the drawing up, as Word 2013 holds one that text goes around (Paginator.Unpinned).</summary>
     public bool HeldUp { get; init; }
 
+    /// <summary>Whether it does not fit where it is placed and was moved up into the page or the room of the text, as LibreOffice does (Paginator.Unpinned).</summary>
+    public bool Lifted { get; init; }
+
     /// <summary>The text box's body properties (insets, vertical anchor) of the shape (wps:bodyPr).</summary>
     public XElement? Body => Drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Drawings.Wps + "wsp")?.Element(Drawings.Wps + "bodyPr");
 }

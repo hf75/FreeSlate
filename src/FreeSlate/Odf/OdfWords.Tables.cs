@@ -59,8 +59,8 @@ sealed partial class OdfWords
         }
 
         /// <summary>
-        /// The widths of columns that are said as shares, as LibreOffice reads them (measured). A share is 23 at least, and one that says nothing
-        /// has that. In a table as wide as its place, or as a part of it, columns said as lengths have a share by the narrowest of them. In one
+        /// The widths of columns that are said as shares or not at all, as LibreOffice reads them (measured). A share is 23 at least, and one that
+        /// says nothing has that. In a table as wide as its place, or as a part of it, columns said as lengths have a share by the narrowest of them. In one
         /// of a width of its own they are as wide as they say, and each other column takes its share of what the ones before it have left
         /// only, the last all of it.
         /// </summary>
@@ -118,7 +118,7 @@ sealed partial class OdfWords
                 columns.Add((null, null));
             while (!named && columns.Count < Math.Min(most, 200))
                 columns.Add((null, null));
-            var shares = !words.byOffice && !words.document.Ours && columns.Any(c => c.Share != null) ? Shared(columns, width, align != "margins" && look[Style("rel-width")] == null && said is > 1)
+            var shares = named && columns.Any(c => c.Share != null || c.Width is not > 0) ? Shared(columns, width, align != "margins" && look[Style("rel-width")] == null && said is > 1)
                 : columns.All(c => c.Share is > 0) && !words.byOffice ? columns.Select(c => c.Share!.Value).ToList() : columns.All(c => c.Width is > 0) ? columns.Select(c => c.Width!.Value).ToList() : columns.Select(c => c.Width ?? width / columns.Count).ToList();
             var sum = Math.Max(1e-6, shares.Sum());
             if (words.byOffice && columns.All(c => c.Width is > 0) || said == null && align != "margins" && columns.All(c => c.Width is > 0))

@@ -70,6 +70,25 @@ public sealed partial class OdfWrittenSteps
         Says("forms of dates", made.Forms("number:date-style"), made.Forms("number:time-style"));
     }
 
+    /// <summary>On which side digits stand behind Arabic letters goes by the language of their run, which the file keeps.</summary>
+    void DigitsOfSlides()
+    {
+        static string Run(string text, string language) => $"<a:r><a:rPr lang=\"{language}\" sz=\"1800\"/><a:t>{text}</a:t></a:r>";
+        foreach (var (what, looks) in new[] { ("", "rtl=\"1\""), (" in a line from left to right", "") })
+            Slide("digits behind Arabic letters" + what, Box(50, 50, 400, 100, $"<a:p><a:pPr {looks}/>{Run("\u0645\u0631\u062D\u0628\u0627 2024 ", "ar-AE")}{Run("Point ", "de-DE")}{Run("\u0645\u0631 12", "ar-AE")}</a:p>"));
+    }
+
+    /// <summary>Numbers as wide as Asian letters: LibreOffice knows them without a sign behind them, which is said apart.</summary>
+    void NumbersOfSlides()
+    {
+        foreach (var (what, kind) in new[] { ("full-width numbers", "arabicDbPlain"), ("full-width numbers with a period", "arabicDbPeriod") })
+        {
+            var looks = $"<a:pPr marL=\"342900\" indent=\"-342900\"><a:buAutoNum type=\"{kind}\"/></a:pPr>";
+            var made = Slide(what, Box(50, 50, 400, 100, string.Concat(new[] { "one", "two" }.Select(t => $"<a:p>{looks}<a:r><a:rPr lang=\"en-US\" sz=\"1800\"/><a:t>{t}</a:t></a:r></a:p>"))));
+            Says(what, made.Said("text:list-level-style-number", "style:num-format", "style:num-suffix"));
+        }
+    }
+
     /// <summary>Text that has shrunk, that may but has not yet, and distances that are shares of the letters' size.</summary>
     void TextsOfSlides()
     {

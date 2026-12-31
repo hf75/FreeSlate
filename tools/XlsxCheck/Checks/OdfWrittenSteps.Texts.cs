@@ -107,6 +107,8 @@ public sealed partial class OdfWrittenSteps
             var made = Text("digits and signs in runs from right to left" + what, Word(Around(R("aa ", fonts) + R("\u05D0\u05D1 12, (34) \u05D2 ", right) + R("bb 56 ", fonts) + R("78 - ", right) + R("cc", fonts), looks) + P("zz")));
             Says("digits and signs in runs from right to left" + what, made.Said("style:text-properties", "w:rtl!"));
             Text("blanks in a row and alone in runs from right to left" + what, Word(Around(R("aa", fonts) + R("   ", right) + R("bb  cc", fonts) + R("  \u05D0   \u05D1  ", right) + R(" dd ", fonts) + R("\u05D2", right) + R(" ", right) + R("ee", fonts), looks) + P("zz")));
+            // The second blank becomes an element of its own, which runs with the letters before it unless it says otherwise.
+            Text("blanks of both ways beside each other" + what, Word(Around(R("aa ", fonts) + R("-", right) + R(" ", right) + R(" bb", fonts) + R(" ", fonts) + R(" ", right) + R("cc", fonts), looks) + P("zz")));
             Text("words and signs that Word sets from left to right" + what, Word(Around(R("\u05D0\u05D1 ", right) + R("12. ", fonts) + R("(aa) ", fonts) + R("\u05D2 ", right) + R("...", fonts) + R("\u05D3", right), looks) + P("zz")));
             Text("digits of Arabic and Hebrew runs" + what, Word(string.Concat(new[] { "ar-SA", "he-IL", "fa-IR" }.Select(l => Around(R("\u05D0 12 \u05D1 34", right + $"<w:lang w:bidi=\"{l}\"/>") + R(" aa", fonts), looks))) + P("zz")));
         }

@@ -479,6 +479,8 @@ public sealed partial class OdfPlaceSteps
         a line without room beside frames of 3 and 3 cm | aa 56.8 166.8, bb 258.3 208.2, after 56.8 222.0
         a line without room between frames that touch, 3 and 3 cm | aa 56.8 166.8, bb 258.3 208.2, after 56.8 222.0
         a line without room beside a frame that begins lower | aa 283.5 81.7, bb 218.0 228.4, after 56.8 242.2
+        indents in letters | aa 80.8 67.9, bb 96.8 89.2, cc 80.8 104.7, dd 116.8 173.7, ee 77.8 187.5, ff 85.2 201.3, gg 117.8 215.1, hh 92.8 228.9, end 56.8 242.7
+        the indents of list items in letters | 1. 149.5 67.9, aa 170.2 67.9, 2. 88.4 81.7, bb 113.5 81.7
         a picture without an address, paragraph | anchor 56.8 81.7, after 56.8 95.5
         a frame that holds nothing, paragraph | anchor 56.8 81.7, after 56.8 95.5
         a picture that is not there, paragraph | before 56.8 67.9, anchor 56.8 138.4, after 56.8 152.2
@@ -512,6 +514,30 @@ public sealed partial class OdfPlaceSteps
         a section on two pages, the notes of both columns below both | before 56.8 67.9, l0 56.8 81.7, l40 56.8 633.7, l70 304.9 385.3, one 65.8 755.0, two 65.8 768.8, three 65.8 782.6, 2:four 65.8 782.6, 2:l119 304.9 219.7, 2:after 56.8 233.5
         notes on pages with columns | l0 56.8 67.9, one 65.8 768.8, l40 56.8 619.9, two 65.8 782.6, l70 304.9 343.9, three 313.9 782.6
         a long note goes on below the next column | l0 56.8 67.9, one 65.8 699.8, l44 56.8 675.1, zwei 65.8 713.6, l70 304.9 412.9, three 313.9 782.6
+        rows in level columns | a0 59.7 85.1, a1 59.7 132.7, a2 307.7 85.1, a3r 424.6 132.7, after 56.8 177.4
+        rows cut between level columns | a0 59.7 85.1, a1 59.7 132.7, a1b 59.7 146.5, a1c 307.7 85.1, a2 307.7 105.1, after 56.8 163.6
+        rows that may not be cut between level columns | a0 59.7 85.1, a1 59.7 132.7, a2 307.7 85.1, after 56.8 177.4
+        a row cut between level columns | a0 59.7 85.1, a0d 59.7 126.5, a0e 307.7 85.1, a0h 307.7 126.5, after 56.8 143.6
+        words and a row that may not be cut | w0 56.8 81.7, a0 59.7 126.5, a0h 59.7 223.1, x0 304.9 81.7, x2 304.9 109.3, after 56.8 240.2
+        head rows in level columns | a0 59.7 105.1, a2 59.7 145.1, a3 307.7 105.1, a5 307.7 145.1, after 56.8 162.2
+        two tables in level columns | a0 59.7 85.1, a2 59.7 125.1, w0 56.8 142.2, w1 304.9 81.7, b0 307.7 98.9, b2 307.7 138.9, after 56.8 156.0
+        rows in columns that need not end level | a0 59.7 85.1, a4 59.7 165.1, after 56.8 182.2
+        rows on two pages with level columns | v0 56.8 619.9, a0 59.7 678.5, 2:a19 59.7 171.3, 2:a20 307.7 71.3, 2:a23 307.7 131.3, 2:x0 304.9 148.4, 2:x3 304.9 189.8, 2:after 56.8 203.6
+        a frame beside lines in level columns | w0 56.8 81.7, ff 56.8 123.1, anchor 141.9 123.1, x0 304.9 81.7, x3 304.9 123.1, after 141.9 136.9
+        a frame at the beginning of level columns | ff 56.8 81.7, anchor 56.8 138.7, x0 304.9 81.7, x5 304.9 150.7, after 56.8 164.5
+        frames in level columns on two pages | v0 56.8 619.9, ff 304.9 619.9, anchor 304.9 676.9, x0 304.9 690.7, 2:x11 56.8 123.1, 2:gg 56.8 136.9, 2:other 304.9 67.9, 2:z0 304.9 81.7, 2:z8 304.9 192.1, 2:after 56.8 205.9
+        columns that say no width: three in a table of a width of its own | co0 56.8 67.9, co1 170.1 67.9, co2 245.8 67.9
+        columns that say no width: five in a table of a width of its own | co0 56.8 67.9, co1 124.8 67.9, co2 179.2 67.9, co3 222.8 67.9, co4 257.5 67.9
+        columns that say no width: one centimetre and two in a table of a width of its own | co0 56.8 67.9, co1 85.2 67.9, co2 241.1 67.9
+        columns that say no width: two and one centimetre in a table of a width of its own | co0 56.8 67.9, co1 212.7 67.9, co2 368.6 67.9
+        columns that say no width: three in a table of the width of the page | co0 56.8 67.9, co1 217.4 67.9, co2 378.0 67.9
+        columns that say no width: five in a table of the width of the page | co0 56.8 67.9, co1 153.1 67.9, co2 249.5 67.9, co3 345.9 67.9, co4 442.2 67.9
+        columns that say no width: one centimetre and two in a table of the width of the page | co0 56.8 67.9, co1 217.4 67.9, co2 378.0 67.9
+        columns that say no width: two and one centimetre in a table of the width of the page | co0 56.8 67.9, co1 217.4 67.9, co2 378.0 67.9
+        columns that say no width: three in a table of a share of the page | co0 56.8 67.9, co1 153.1 67.9, co2 249.5 67.9
+        columns that say no width: five in a table of a share of the page | co0 56.8 67.9, co1 114.6 67.9, co2 172.4 67.9, co3 230.2 67.9, co4 288.0 67.9
+        columns that say no width: one centimetre and two in a table of a share of the page | co0 56.8 67.9, co1 153.1 67.9, co2 249.5 67.9
+        columns that say no width: two and one centimetre in a table of a share of the page | co0 56.8 67.9, co1 153.1 67.9, co2 249.5 67.9
         a note without a body | aa 56.8 67.9, bb 73.9 67.9, two 65.8 782.6
         a note with an empty body | aa 56.8 67.9, bb 73.9 67.9, two 65.8 782.6
         a note with an empty paragraph | aa 56.8 67.9, bb 73.9 67.9, two 65.8 782.6
@@ -891,6 +917,101 @@ public sealed partial class OdfPlaceSteps
         tables of a text with no common style | aa0 229.5 70.8, bb0 59.7 70.8, aa1 59.7 104.1, bb1 173.2 104.1, aa2 59.7 137.4, bb2 173.2 137.4, aa3 229.5 170.7, bb3 59.7 170.7
         places by a letter of frames of a paragraph | ab0 56.7 84.9, ab1 255.1 155.4, ab2 453.5 225.9, ab3 85.1 296.4, zz 56.8 349.9
         places by a letter of frames of a char | ab0 185.1 84.9, ab1 142.6 155.4, ab2 100.0 225.9, ab3 213.4 296.4, zz 56.8 349.9
+        lines on a text grid, big | aa 56.8 85.3, bb 56.8 119.6, cc 143.4 209.6, dd 56.8 239.6, ee 56.8 265.3
+        with the room for ruby below, big | aa 56.8 75.3, bb 56.8 109.6, cc 143.4 199.6, dd 56.8 229.6, ee 56.8 255.3
+        lines on a text grid, huge | aa 56.8 85.3, bb 56.8 143.2, cc 403.2 503.2, dd 56.8 563.2, ee 56.8 595.3
+        with the room for ruby below, huge | aa 56.8 75.3, bb 56.8 133.2, cc 403.2 493.2, dd 56.8 553.2, ee 56.8 585.3
+        lines on a text grid, wide | aa 56.8 85.3, bb 56.8 115.3, cc 338.2 160.3, dd 56.8 205.3, ee 56.8 265.3
+        with the room for ruby below, wide | aa 56.8 75.3, bb 56.8 105.3, cc 338.2 150.3, dd 56.8 195.3, ee 56.8 255.3
+        lines on a text grid, close | aa 56.8 85.3, bb 56.8 115.3, cc 338.2 145.3, dd 56.8 175.3, ee 56.8 205.3
+        with the room for ruby below, close | aa 56.8 75.3, bb 56.8 105.3, cc 338.2 135.3, dd 56.8 165.3, ee 56.8 195.3
+        lines on a text grid, exact | aa 56.8 85.3, bb 56.8 112.8, cc 338.2 137.8, dd 56.8 172.8, ee 56.8 205.3
+        with the room for ruby below, exact | aa 56.8 75.3, bb 56.8 102.8, cc 338.2 127.8, dd 56.8 162.8, ee 56.8 195.3
+        lines on a text grid, least | aa 56.8 85.3, bb 56.8 122.8, cc 338.2 167.8, dd 56.8 212.8, ee 56.8 265.3
+        with the room for ruby below, least | aa 56.8 75.3, bb 56.8 112.8, cc 338.2 157.8, dd 56.8 202.8, ee 56.8 255.3
+        lines on a text grid, nothing | aa 56.8 85.3, bb 56.8 112.2, cc 338.2 136.0, dd 56.8 172.2, ee 56.8 205.3
+        with the room for ruby below, nothing | aa 56.8 75.3, bb 56.8 102.2, cc 338.2 126.0, dd 56.8 162.2, ee 56.8 195.3
+        lines on a text grid, off | aa 56.8 85.3, bb 56.8 102.2, cc 338.2 116.0, dd 56.8 129.8, ee 56.8 175.3
+        with the room for ruby below, off | aa 56.8 75.3, bb 56.8 102.2, cc 338.2 116.0, dd 56.8 129.8, ee 56.8 165.3
+        lines on a text grid, apart | aa 56.8 85.3, bb 56.8 145.3, cc 338.2 175.3, dd 56.8 235.3, ee 56.8 295.3
+        with the room for ruby below, apart | aa 56.8 75.3, bb 56.8 135.3, cc 338.2 165.3, dd 56.8 225.3, ee 56.8 285.3
+        letters of two sizes in a line of a text grid | aa 56.8 85.3, bb 70.4 89.6, cc 97.4 85.3, dd 56.8 115.3
+        the distance above what begins a page with a text grid | aa 56.8 85.3, 2:bb 56.8 115.3, 2:cc 56.8 145.3
+        a page has no more lines than its text grid | a0 56.8 295.3, a9 56.8 565.3, 2:a10 56.8 295.3, 3:a20 56.8 295.3, 3:a24 56.8 415.3
+        nor below notes, where it begins at the top | a0 56.8 81.0, a9 56.8 351.0, 2:a10 56.8 81.0, 2:a19 56.8 351.0
+        but in texts that go by Word | a0 56.8 81.0, a10 56.8 381.0, a20 56.8 681.0, a23 56.8 771.0, 2:a24 56.8 81.0
+        between a header and a footer | head 56.8 67.9, a0 56.8 295.3, a9 56.8 565.3, foot 56.8 782.6, 2:a10 56.8 295.3
+        a text grid that says no heights | a0 56.8 145.3, a9 56.8 415.3, a19 56.8 715.3, 2:a20 56.8 145.3
+        lines of a text grid beside a frame | ff 56.8 76.2, aa 198.6 85.3, bb 198.6 115.3, cc 56.8 145.3
+        lines of a text grid below a frame | ff 56.8 76.2, aa 56.8 145.3, bb 56.8 175.3, cc 56.8 205.3
+        objects in lines of a text grid | aa 56.8 85.3, bb 101.8 85.3, cc 88.2 130.3, dd 56.8 175.3
+        a table on a text grid | aa 56.8 85.3, c0 60.8 149.6, d0 301.7 145.3, e0 301.7 175.3, c1 60.8 239.6, e1 301.7 265.3, bb 56.8 325.3
+        a table over pages with a text grid | aa 56.8 85.3, c0 60.8 145.3, e0 301.7 175.3, c3 60.8 415.3, 2:c13 60.8 655.3, 2:e13 301.7 685.3, 2:bb 56.8 745.3
+        a table on a text grid with lines as high as their letters | aa 56.8 85.3, c0 60.8 148.4, d0 301.7 137.2, e0 301.7 167.2, c1 60.8 208.4, e1 301.7 227.2, bb 56.8 265.3
+        a table over pages with a text grid with lines as high as their letters | aa 56.8 85.3, c0 60.8 137.2, e0 301.7 167.2, c3 60.8 317.2, 2:c13 60.8 227.2, 2:e13 301.7 257.2, 2:bb 56.8 295.3
+        a frame that leaves room for its text | l9 56.8 192.1, fra 56.8 205.9, wrd 56.8 275.9, 2:n1 56.8 67.9
+        a frame that leaves no room for its text | l9 56.8 192.1, fra 56.8 205.9, 2:wrd 56.8 67.9, 2:n1 56.8 81.7
+        a frame too high for the rest of the page | l9 56.8 192.1, 2:fra 56.8 67.9, 2:wrd 56.8 159.9, 2:n1 56.8 173.7
+        a frame whose margin finds no room | l9 56.8 192.1, 2:fra 56.8 67.9, 2:wrd 56.8 159.9, 2:n1 56.8 173.7
+        a frame below the beginning of its paragraph | l9 56.8 192.1, fra 56.8 215.9, 2:wrd 56.8 67.9, 2:n1 56.8 81.7
+        a frame below the first line of its paragraph | l9 56.8 192.1, wrd 56.8 205.9, fra 56.8 219.9, 2:n1 56.8 67.9
+        a frame that text could stand beside, but as wide as the text | l9 56.8 192.1, fra 56.8 205.9, 2:wrd 56.8 67.9, 2:n1 56.8 81.7
+        two frames, the second beyond the page's end | l9 56.8 192.1, fra 56.8 205.9, frb 56.8 255.9, 2:wrd 56.8 67.9, 2:n1 56.8 81.7
+        a frame that text runs through stays beside it | l9 56.8 192.1, fra 56.8 205.9, 2:wrd 56.8 67.9, 2:n1 56.8 81.7
+        a frame at an empty paragraph | l9 56.8 192.1, fra 56.8 205.9, 2:n1 56.8 67.9, 2:n2 56.8 81.7
+        a frame at an empty paragraph with distances | l9 56.8 192.1, fra 56.8 205.9, 2:n1 56.8 67.9, 2:n2 56.8 81.7
+        a frame at a paragraph with distances | l9 56.8 192.1, fra 56.8 205.9, 2:wrd 56.8 67.9, 2:n1 56.8 101.7
+        a frame at a list item | l9 56.8 192.1, fra 56.8 205.9, 2:1 68.2 67.9, 2:wrd 85.2 67.9, 2:n1 56.8 81.7
+        a frame at a paragraph with lines around it | l9 56.8 192.1, fra 56.8 205.9, 2:wrd 59.8 70.9, 2:n1 56.8 87.7
+        a frame at a letter | l9 56.8 192.1, 2:fra 56.8 67.9, 2:wrd 56.8 149.9, 2:n1 56.8 163.7
+        a frame at a letter of an empty paragraph | l9 56.8 192.1, fra 56.8 205.9, 2:n1 56.8 67.9
+        the next paragraph's frame | l9 56.8 192.1, fra 56.8 205.9, 2:n0 56.8 67.9, 2:frb 56.8 81.7, 2:n1 56.8 125.5
+        a frame above several lines | l9 56.8 192.1, fra 56.8 205.9, 2:wrd 56.8 67.9, 2:x3 56.8 109.3, 2:n1 56.8 123.1
+        a frame between the lines | l9 56.8 192.1, wrd 56.8 205.9, fra 56.8 219.9, 2:x1 56.8 67.9, 2:x3 56.8 95.5
+        a frame between lines that keep two together | l9 56.8 192.1, 2:wrd 56.8 67.9, 2:fra 56.8 81.9, 2:x1 56.8 149.9, 2:x3 56.8 177.5
+        a frame with room for one line that does not stand alone | l9 56.8 192.1, fra 56.8 205.9, 2:wrd 56.8 67.9, 2:x3 56.8 109.3
+        a frame at lines that stay together | l9 56.8 192.1, 2:fra 56.8 67.9, 2:wrd 56.8 127.9, 2:x3 56.8 169.3
+        a picture and what is kept with it | l9 56.8 192.1, 2:fra 56.8 67.9, 2:wrd 56.8 149.9, 2:cap 56.8 163.7
+        a picture alone and what is kept with it | l9 56.8 192.1, 2:fra 56.8 67.9, 2:cap 56.8 163.7, 2:n1 56.8 177.5
+        a picture alone whose own line has room and what is kept with it | l9 56.8 192.1, 2:fra 56.8 67.9, 2:cap 56.8 151.7, 2:n1 56.8 165.5
+        a heading before a frame and its text | l9 56.8 192.1, 2:hea 56.8 67.9, 2:fra 56.8 81.7, 2:wrd 56.8 151.7
+        a heading before a frame alone | l9 56.8 192.1, hea 56.8 205.9, fra 56.8 219.7, 2:n1 56.8 67.9
+        a frame as high as the page | fra 56.8 67.9, 2:wrd 56.8 67.9, 2:n1 56.8 81.7
+        a frame as high as the page at lines that stay together | fra 56.8 67.9, 2:wrd 56.8 67.9, 2:x3 56.8 109.3, 2:n1 56.8 123.1
+        a frame as high as the page on a page that begins with it | l2 56.8 95.5, 2:fra 56.8 67.9, 3:wrd 56.8 67.9, 3:n1 56.8 81.7
+        a frame in a column | l9 56.8 192.1, fra 56.8 205.9, wrd 311.9 205.9, n0 311.9 219.7
+        empty lines beside a frame as wide as the text | fra 56.8 95.5, wrb 56.8 196.9, n1 56.8 210.7
+        empty lines beside a frame a twip narrower than the text | fra 56.8 95.5, wrb 56.8 155.5, n1 56.8 169.3
+        a frame and its text in a cell | l9 56.8 192.1, fra 56.8 205.9, 2:wrd 56.8 67.9, 2:n1 56.8 81.7
+        a frame alone in a cell | l9 56.8 192.1, 2:fra 56.8 67.9, 2:n1 56.8 163.7
+        a frame alone in a cell beside a longer one | l9 56.8 192.1, fra 56.8 205.9, ca0 297.7 205.9, 2:ca9 297.7 109.3, 2:n1 56.8 123.1
+        a frame too high for the page and its text in a cell | l9 56.8 192.1, fra 56.8 205.9, 2:wrd 56.8 67.9, 2:n1 56.8 81.7
+        a frame too high for the page alone in a cell beside a longer one | l9 56.8 192.1, 2:fra 56.8 67.9, 2:ca0 297.7 67.9, 2:ca9 297.7 192.1
+        a frame in a cell of a row that may not split | l9 56.8 192.1, 2:fra 56.8 67.9, 2:wrd 56.8 149.9, 2:n1 56.8 163.7
+        a frame at a letter in a cell | l9 56.8 192.1, hea 56.8 205.9, 2:fra 56.8 67.9, 2:wrd 56.8 135.9
+        a frame behind other text of a cell | l9 56.8 192.1, hea 56.8 205.9, fra 56.8 219.7, 2:wrd 56.8 67.9
+        a frame too high behind other text of a cell | l9 56.8 192.1, hea 56.8 205.9, 2:fra 56.8 67.9, 2:wrd 56.8 147.9
+        cells with a frame on a new page | l9 56.8 192.1, ca1 56.8 219.7, 2:fra 56.8 67.9, 2:ca2 56.8 147.7, 2:frb 56.8 161.5, 2:n1 56.8 205.3
+        a frame and its text in a cell, kept within it | l9 56.8 192.1, fra 56.8 205.9, 2:wrd 56.8 67.9, 2:n1 56.8 81.7
+        a frame alone in a cell, kept within it | l9 56.8 192.1, 2:fra 56.8 67.9, 2:n1 56.8 163.7
+        a frame alone in a cell beside a longer one, kept within it | l9 56.8 192.1, fra 56.8 205.9, ca0 297.7 205.9, 2:ca9 297.7 109.3, 2:n1 56.8 123.1
+        a frame too high for the page and its text in a cell, kept within it | l9 56.8 192.1, 2:fra 56.8 67.9, 2:wrd 56.8 159.9, 2:n1 56.8 173.7
+        a frame too high for the page alone in a cell beside a longer one, kept within it | l9 56.8 192.1, fra 56.8 205.9, ca0 297.7 205.9, 2:ca9 297.7 109.3
+        a frame in a cell of a row that may not split, kept within it | l9 56.8 192.1, 2:fra 56.8 67.9, 2:wrd 56.8 149.9, 2:n1 56.8 163.7
+        a frame at a letter in a cell, kept within it | l9 56.8 192.1, hea 56.8 205.9, 2:fra 56.8 67.9, 2:wrd 56.8 135.9
+        a frame behind other text of a cell, kept within it | l9 56.8 192.1, hea 56.8 205.9, fra 56.8 219.7, 2:wrd 56.8 67.9
+        a frame too high behind other text of a cell, kept within it | l9 56.8 192.1, hea 56.8 205.9, 2:fra 56.8 67.9, 2:wrd 56.8 147.9
+        cells with a frame on a new page, kept within it | l9 56.8 192.1, ca1 56.8 219.7, 2:fra 56.8 67.9, 2:ca2 56.8 147.7, 2:frb 56.8 161.5, 2:n1 56.8 205.3
+        a frame above the beginning of a cell | l1 56.8 81.7, fra 56.8 89.5, wrd 56.8 129.5, ca2 56.8 163.3, n1 56.8 177.1
+        a picture above the beginning of a cell | l1 56.8 81.7, wrd 56.8 137.5, ca2 56.8 171.3, n1 56.8 185.1
+        a frame above the beginning of a frame's text | l1 56.8 81.7, fra 56.8 89.5, wrd 56.8 129.5, ca2 56.8 163.3, n1 56.8 222.7
+        a picture above the beginning of a frame's text | l1 56.8 81.7, wrd 56.8 137.5, ca2 56.8 171.3, n1 56.8 222.7
+        a picture above the beginning of the text of a frame in the line | l1 56.8 81.7, wrd 56.8 137.5, ca2 56.8 171.3, n1 56.8 208.9
+        a frame below the beginning of a cell | l1 56.8 81.7, fra 56.8 101.5, wrd 56.8 141.5, ca2 56.8 175.3, n1 56.8 189.1
+        a picture below the beginning of a cell | l1 56.8 81.7, wrd 56.8 149.5, ca2 56.8 183.3, n1 56.8 197.1
+        a frame below the beginning of a frame's text | l1 56.8 81.7, fra 56.8 101.5, wrd 56.8 141.5, ca2 56.8 175.3, n1 56.8 222.7
+        a picture below the beginning of a frame's text | l1 56.8 81.7, wrd 56.8 149.5, ca2 56.8 183.3, n1 56.8 222.7
+        a picture below the beginning of the text of a frame in the line | l1 56.8 81.7, wrd 56.8 149.5, ca2 56.8 183.3, n1 56.8 208.9
         slides: tabs of paragraphs with margins | a0 85.0 41.1, b0 198.4 41.1, a1 85.0 56.8, b1 182.8 56.8, a2 311.8 41.1, b2 453.5 41.1, a3 311.8 56.8, b3 453.5 56.8
         drawings: tabs of paragraphs with margins | a0 85.0 41.1, b0 198.4 41.1, a1 85.0 56.8, b1 182.8 56.8, a2 311.8 41.1, b2 453.5 41.1, a3 311.8 56.8, b3 453.5 56.8
         shapes in texts: tabs of paragraphs with margins | a0 141.8 98.2, b0 226.8 98.2, a1 141.8 114.3, b1 212.8 114.3, a2 368.5 98.2, b2 481.9 98.2, a3 368.5 114.3, b3 481.9 114.3

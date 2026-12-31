@@ -51,6 +51,11 @@ public sealed partial class OdfWrittenSteps
         }
 
         // Lines on a grid.
+        // The text grid of another program, as a document read from OpenDocument has it.
+        var open = Text("lines on the grid of another program", Word(Lines("a", 13) + Table(High(0, "atLeast", Cell(P("bb") + P("cc")))) + Section(behind: "<w:docGrid xmlns:fs=\"urn:freeslate:layout\" w:type=\"lines\" w:linePitch=\"600\" fs:ruby=\"240\" fs:rows=\"10\" fs:below=\"1\"/>"),
+            settings: "<w:compat><w:compatSetting w:name=\"compatibilityMode\" w:uri=\"http://schemas.microsoft.com/office/word\" w:val=\"15\"/><w:compatSetting w:name=\"openDocument\" w:uri=\"http://schemas.microsoft.com/office/word\" w:val=\"1\"/></w:compat>"));
+        Says("the grid of another program", open.Said("style:page-layout-properties", "style:layout-grid-mode", "style:layout-grid-base-height", "style:layout-grid-ruby-height", "style:layout-grid-lines", "style:layout-grid-ruby-below"),
+            open.Setting("MsWordCompGridMetrics"), open.Setting("AdjustTableLineHeightsToGridHeight"));
         var grid = Text("lines on a grid", Word(Lines("a", 6) + Section(behind: "<w:docGrid w:type=\"lines\" w:linePitch=\"400\"/>")));
         Says("lines on a grid", grid.Said("style:page-layout-properties", "style:layout-grid-mode", "style:layout-grid-base-height", "style:layout-grid-ruby-height"));
     }
@@ -194,5 +199,11 @@ public sealed partial class OdfWrittenSteps
         made = Text("an index in columns", Word(P("zz") + Ends("", Section(), "") + Around($"<w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText xml:space=\"preserve\"> INDEX \\c \"2\" </w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r>") 
             + Ends("", Section(GoesOn)) + P("aa, 1") + P("bb, 2") + Ends("cc, 3", Section(GoesOn, "<w:cols w:num=\"2\" w:space=\"720\"/>")) + Around("<w:r><w:fldChar w:fldCharType=\"end\"/></w:r>") + P("yy") + Section(GoesOn)));
         Says("an index in columns", made.Said("text:alphabetical-index", "text:name"), made.Said("text:p", "="));
+
+        // Word shares the rows of a table out too (its print of LibreOffice's extras-layout/fdo43573-2-min).
+        Text("a table in columns that end level", Word(P("top") + Ends("", Section()) + Table(string.Concat(Enumerable.Range(1, 6).Select(i => Row(Cell(P("a" + i)))))) + Ends("", Section(GoesOn, "<w:cols w:num=\"2\" w:space=\"720\"/>")) + P("after") + Section(GoesOn)));
+        var words = Words(DocxConverter.ToScenes(Path.Combine(at, $"{number}.docx")), 1).ToDictionary(w => w.Word);
+        Is("a table in columns that end level, its rows and what follows", (true, true, true),
+            (words["a6"].X > words["a1"].X + 100, words["a6"].Y < words["a1"].Y + 60, words["after"].Y > words["a6"].Y + 10 && words["after"].X < words["a6"].X));
     }
 }

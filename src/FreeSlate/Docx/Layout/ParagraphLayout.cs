@@ -431,6 +431,22 @@ public sealed class SourceMap : IReadOnlyList<int>
 }
 
 /// <summary>
+/// The text grid of an OpenDocument page (style:layout-grid-mode) as LibreOffice sets text on it (measured): how far its lines are apart and how much of
+/// each is kept for ruby.
+/// </summary>
+/// <param name="Pitch">From one line to the next, in points.</param>
+/// <param name="Ruby">The room for ruby within that.</param>
+/// <param name="Below">Whether this room lies below the letters.</param>
+public sealed record TextGrid(double Pitch, double Ruby, bool Below)
+{
+    /// <summary>Whether lines are only as high as their letters, while each paragraph begins on the grid (see LayoutProfile.CellsOffGrid).</summary>
+    public bool Loose { get; init; }
+
+    /// <summary>How far it is from a place, counted from the first line of the grid, to where a line of it begins.</summary>
+    public double Next(double top) => Math.Max(0, Math.Ceiling((top - 0.02) / Pitch) * Pitch - top);
+}
+
+/// <summary>
 /// The room a line has between floating objects (catalog: engine.floats): its segments from the column's left edge, and
 /// how far down (from the paragraph's first line) the line moves where they cannot take it.
 /// </summary>
@@ -501,6 +517,9 @@ public sealed record TextSettings
     /// of paragraphs that snap to the grid take whole units of; null without a line grid (catalog: section.docGrid).
     /// </summary>
     public double? LinePitch { get; init; }
+
+    /// <summary>The text grid of an OpenDocument page, in place of the line pitch; null without one and where text keeps off it.</summary>
+    public TextGrid? Grid { get; init; }
 
     /// <summary>
     /// What the section's character grid (w:docGrid type linesAndChars or snapToChars, w:charSpace in 4096ths of a point)
@@ -1530,6 +1549,8 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         var first = lineStart == 0;
         var offset = 0.0;            // the line's top below the paragraph's first line top
         var estimate = (mark.Metrics.Above + mark.Metrics.Below) * (format.LineRule is null or "auto" ? (format.Line ?? 240) / 240 : 1);
+        if (GridOf(format) is { Loose: false } lineGrid && format.LineRule != "exact")
+            estimate = Math.Ceiling((mark.Metrics.Above + mark.Metrics.Below) / lineGrid.Pitch - 1e-6) * lineGrid.Pitch;
         var textBand = (Top: 0.0, Bottom: mark.Metrics.Above + mark.Metrics.Below);
         string? clear = null;     // the w:clear of the break that ended the line before
         var remeasured = false;   // whether the line is laid out again with its own height (see below)
@@ -1620,6 +1641,9 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                     // docx/local/fsb-*: 14 pt below a floating table anchored to the page or the text, in modes 14
                     // and 15; docx/external/powertools/RP/RP051).
                     skip = r.SkipTo - offset + (first ? settings.PushedSpace : 0);
+                    // On a text grid it goes down by whole lines, an exact one by its own height (measured with LibreOffice).
+                    if (GridOf(format) is { Loose: false } rows && (format.LineRule == "exact" && format.Line is > 0 and var exact ? exact / 20 : rows.Pitch) is var step)
+                        skip = Math.Ceiling(skip / step - 1e-4) * step;
                 }
                 if (segments.Count > 0)
                 {
@@ -2039,7 +2063,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             if (room != null)
             {
                 // The line's height decides where the next one stands beside the objects.
-                Space([line], format, Pitch(format), context.Profile.ExactFromTop, context.Profile.OpenDocument ? context.Profile : null, first, settings.Drawn, paragraph.Opens);
+                Space([line], format, Pitch(format), context.Profile.ExactFromTop, context.Profile.OpenDocument ? context.Profile : null, first, settings.Drawn, paragraph.Opens, GridOf(format));
                 // A line moved below objects for the height its paragraph mark gives stands where it fits with its own
                 // (docx/external/libreoffice/uitest/tdf124675: a line just above a floating table, its mark taller).
                 if (skip > 0.01 && !remeasured && line.Height < estimate - 0.01
@@ -2233,7 +2257,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 (line.AnchorX ??= new(ReferenceEqualityComparer.Instance))[anchor] = CharacterX(line, context.Profile.OpenDocument ? index : index - 1);
             }
         }
-        Space(lines, format, Pitch(format), context.Profile.ExactFromTop, context.Profile.OpenDocument ? context.Profile : null, from == 0, settings.Drawn, paragraph.Opens);
+        Space(lines, format, Pitch(format), context.Profile.ExactFromTop, context.Profile.OpenDocument ? context.Profile : null, from == 0, settings.Drawn, paragraph.Opens, GridOf(format));
         if (format.Tabs?.Where(t => t.Align == "bar").Select(t => t.Position).ToList() is { Count: > 0 } bars)
         {
             foreach (var line in lines)
@@ -3814,6 +3838,17 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         line.Above = above;
         line.Below = below;
         line.LargestNatural = largest;
+        // On a text grid letters of every size stand in the middle of the line by themselves, objects with the line as a whole (measured with LibreOffice).
+        if (GridOf(format) != null && line.Pieces.Count > 1)
+        {
+            foreach (var piece in line.Pieces)
+            {
+                if (piece.IsTab || piece.Drawing != null || piece.Equation != null || piece.Across != null)
+                    continue;
+                var (a, b) = piece.Style.ScriptBase is { } size ? WordFonts.LineMetrics(piece.Style.Font.Data, size, piece.Style.LineHeights) : Metrics(piece.Style, settings.Vertical);
+                piece.Shift += above - a - (above + below - a - b) / 2;
+            }
+        }
         // Characters of different sizes align their tops, centers or bottoms instead of their baselines
         // (w:textAlignment, catalog: paragraph.eastAsian), by their fonts' win ascents and descents (measured with
         // docx/local/ec-none: 12 and 24 pt MS Mincho beside 12 pt Arial).
@@ -3909,6 +3944,9 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
     /// <summary>The line pitch a paragraph's lines snap to: the section's, unless the paragraph does not snap (w:snapToGrid).</summary>
     double? Pitch(ParagraphFormat format) => format.SnapToGrid == false ? null : settings.LinePitch;
 
+    /// <summary>The text grid the paragraph's lines stand on; null where there is none or the paragraph does not (style:snap-to-layout-grid).</summary>
+    TextGrid? GridOf(ParagraphFormat format) => format.SnapToGrid == false ? null : settings.Grid;
+
     /// <param name="pitch">
     /// The document grid's line pitch (measured with docx/local/docgrid: 18 and 15 pt grids, Arial 10 to 30 pt): a
     /// line of auto spacing takes as many whole pitches as its natural height needs, times its spacing factor up to
@@ -3926,7 +3964,8 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
     /// <param name="first">Whether the first of the lines begins its paragraph.</param>
     /// <param name="drawn">Whether they stand in a drawn shape of an OpenDocument text (see TextSettings.Drawn).</param>
     /// <param name="opens">Whether their paragraph begins the text of that shape.</param>
-    static void Space(List<Line> lines, ParagraphFormat format, double? pitch = null, bool fromTop = false, LayoutProfile? open = null, bool first = true, bool drawn = false, bool opens = false)
+    /// <param name="rows">The text grid they stand on, null without one.</param>
+    static void Space(List<Line> lines, ParagraphFormat format, double? pitch = null, bool fromTop = false, LayoutProfile? open = null, bool first = true, bool drawn = false, bool opens = false, TextGrid? rows = null)
     {
         var rule = format.LineRule ?? "auto";
         var value = format.Line ?? 240;
@@ -3935,6 +3974,24 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             var natural = line.Above + line.Below;
             switch (rule)
             {
+                // Measured with LibreOffice (letters of 12, 24 and 48 pt on grids of 20 to 90 pt, shares from 80 to 200 %, exact and least heights): as many
+                // lines of the grid as the letters need, exact ones as high as said; the letters stand in the middle of what the room for ruby leaves
+                // of the height. A share above 100 % makes all lines so much higher but the paragraph's last, which takes its letters' share; one below
+                // changes nothing. Lines at least nothing high are as high as their letters and the room for ruby.
+                case "auto" or "exact" or "atLeast" when rows != null:
+                {
+                    var whole = natural + line.RaisedAbove + line.LoweredBelow;
+                    var height = rows.Loose ? whole : rule == "atLeast" && value <= 1 ? whole + rows.Ruby : Math.Max(1, Math.Ceiling(whole / rows.Pitch - 1e-6)) * rows.Pitch;
+                    height = rule switch { "exact" => value / 20, "atLeast" => Math.Max(height, value / 20), _ => height };
+                    line.Baseline = (rows.Below ? 0 : rows.Ruby) + (height - rows.Ruby - whole) / 2 + line.Above + line.RaisedAbove;
+                    line.Overhang = line.LeadAbove = 0;
+                    if (rule == "auto" && value > 240 && line.Last)
+                        height += line.Overhang = line.LargestNatural * (value / 240 - 1);
+                    else if (rule == "auto" && value > 240)
+                        height *= value / 240;
+                    line.Height = height;
+                    continue;
+                }
                 // Measured with LibreOffice (three fonts of 12 and 20 pt at ten shares, with and without the setting; the share is one of
                 // the letters' height, objects of the line keep theirs but in a first line that gives way): heights in whole
                 // twips, what is taken away and what is added cut to them, of a first line that gives way what is left; no line gives way by more than half; one that does stands
@@ -4011,7 +4068,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         }
         // What the spacing of an OpenDocument text adds between two lines goes by the lower one, what it adds below the last line by that
         // (measured with LibreOffice: lines of 12, 20 and 30 pt letters and objects of 0.3 to 2 cm below each other, at 150 and 200 %).
-        if (open == null || drawn || rule != "auto" || pitch is > 0 || value <= 240 || format.Leading > 0)
+        if (open == null || drawn || rule != "auto" || pitch is > 0 || rows != null || value <= 240 || format.Leading > 0)
             return;
         for (var n = 0; n + 1 < lines.Count; n++)
         {

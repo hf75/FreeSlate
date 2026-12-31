@@ -45,6 +45,7 @@ public sealed partial class OdfWrittenSteps
         an empty end of a section with a ground -> ==aa; ==; ==bb
         a page break that ends a section, mode 14 -> break-before=auto
         a page break that ends a section, mode 15 -> break-before=page; break-before=auto
+        the grid of another program -> layout-grid-mode=line layout-grid-base-height=18pt layout-grid-ruby-height=12pt layout-grid-lines=10 layout-grid-ruby-below=true | false | true
         lines on a grid -> layout-grid-mode=line layout-grid-base-height=20pt layout-grid-ruby-height=0pt
         a table with thick lines around it on two pages -> tblBorders=top=single,24,auto left=single,24,auto bottom=single,24,auto right=single,24,auto insideH=single,4,auto insideV=single,4,auto | nil=top
         lines between paragraphs, bb -> pBdr=between=double,6,5,FF0000 join-border=false border-top=1pt solid #000000 border-bottom=1pt solid #000000
@@ -101,6 +102,8 @@ public sealed partial class OdfWrittenSteps
         words of the cell ff -> rotation-angle=90 | padding-left=3.6pt padding-top=7.2pt padding-right=3.6pt padding-bottom=7.2pt textarea-vertical-align=bottom textarea-horizontal-align=right | font-independent-line-spacing=true
         dates and times -> data-style-name=N1 type=datetime1; data-style-name=N2 type=datetime2; data-style-name=N3 type=datetime3; data-style-name=N3 type=datetime4; data-style-name=N4 type=datetime5; data-style-name=N3 type=datetime6; data-style-name=N4 type=datetime7; data-style-name=N1 type=datetime8; data-style-name=N1 type=datetime9; data-style-name=MN1 type=datetimeFigureOut | data-style-name=N5 type=datetime10; data-style-name=N6 type=datetime11; data-style-name=N7 type=datetime12; data-style-name=N8 type=datetime13
         forms of dates -> day+.month+.year+; day-of-week+, day. month+* year+; day. month+* year+; day. month* year+ | hours:minutes; hours:minutes:seconds; hours:minutesam-pm; hours:minutes:secondsam-pm
+        full-width numbers -> num-format=１, ２, ３, ...
+        full-width numbers with a period -> num-format=１, ２, ３, ... num-suffix=．
         text that has shrunk -> shrink-to-fit=true | lnSpcReduction=20000 | spcBef=50% spcAft=20% margin-top=10.8pt margin-bottom=4.32pt
         text that may shrink but has not -> shrink-to-fit=false | normAutofit=1 | spcBef=50% spcAft=20% margin-top=10.8pt margin-bottom=4.32pt
         text that may shrink and need not -> shrink-to-fit=true |  | spcBef=50% spcAft=20% margin-top=10.8pt margin-bottom=4.32pt

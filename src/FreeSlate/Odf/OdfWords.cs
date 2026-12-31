@@ -259,7 +259,7 @@ sealed partial class OdfWords
         {
             var (p, t) = style != null ? (styles.Look(style, "paragraph"), styles.Look(style, "text")) : (styles.DefaultLook("paragraph", "paragraph"), styles.DefaultLook("paragraph", "text"));
             var name = Sole(style != null ? Called(style, Outlined(style) is <= 9 and var level ? level : null, Usual) : "Normal");
-            return new Named { Id = Id(name), Name = name, Source = style, Paragraph = p, Text = t, Lines = Paragraph(p, t), Letters = Letters(t), Outline = Outlined(style) ?? OdfBuiltInStyles.LevelOf(style) };
+            return new Named { Id = Id(name), Name = name, Source = style, Paragraph = p, Text = t, Lines = Paragraph(p.InLetters(t), t), Letters = Letters(t), Outline = Outlined(style) ?? OdfBuiltInStyles.LevelOf(style) };
         }
         // The style of paragraphs that name none goes first: no other may take its name.
         var usual = styles.Find("paragraph", "Standard") is { Automatic: false } known ? known : null;
@@ -550,6 +550,8 @@ sealed partial class OdfWords
                     rules.Add("pushedKeeps");
                 if (document.Setting("TableRowKeep") == "true")
                     rules.Add("rowsKeep");
+                if (document.Setting("AdjustTableLineHeightsToGridHeight") == "false")
+                    rules.Add("cellsOffGrid");
                 if (document.Setting("UseFormerObjectPositioning") == "true")
                     rules.Add("fromBefore");
                 if (CapitalsReach)

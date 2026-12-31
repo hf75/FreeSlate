@@ -45,14 +45,16 @@ sealed partial class OdfWords
         {
             foreach (var step in styles.Chain(style).Reverse())
                 (lines, letters) = (styles.Over(lines, step, "paragraph"), styles.Over(letters, step, "text"));
-            return (lines, letters);
+            return (lines.InLetters(letters), letters);
         }
         if (style == null)
-            return (standard.Paragraph, standard.Text);
+            return (standard.Paragraph.InLetters(standard.Text), standard.Text);
         // A style of its own that names none it is built on is built on the standard one; so it is where the file has none of that name (measured with LibreOffice).
         if (style.Automatic && (style.Parent == null || !byOffice && !document.Ours && styles.Find("paragraph", style.Parent) is not { Automatic: false }))
-            return (styles.Over(standard.Paragraph, style, "paragraph"), styles.Over(standard.Text, style, "text"));
-        return (styles.Look(style, "paragraph"), styles.Look(style, "text"));
+            (lines, letters) = (styles.Over(standard.Paragraph, style, "paragraph"), styles.Over(standard.Text, style, "text"));
+        else
+            (lines, letters) = (styles.Look(style, "paragraph"), styles.Look(style, "text"));
+        return (lines.InLetters(letters), letters);
     }
 
     Named NamedOf(OdfStyle? style) => styles.Chain(style).FirstOrDefault(s => !s.Automatic) is { } common && paragraphs.TryGetValue(common.Name, out var named) ? named : standard;
