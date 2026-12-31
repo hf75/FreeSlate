@@ -190,6 +190,44 @@ sealed partial class OdfWords
         }
     }
 
+    /// <summary>Whether a picture stands behind a paragraph that is shown once and so gives it no color.</summary>
+    bool Once(OdfLook look) => !byOffice && !document.Ours && (look[OdfNs.Draw + "fill"] is { } kind ? kind == "bitmap" && look[Style("repeat")] == "no-repeat"
+        : (string?)look.Child(Style("background-image"))?.Attribute(Style("repeat")) == "no-repeat");
+
+    /// <summary>
+    /// The shading of a paragraph: the color its ground comes to, all Word has, and in the engine's own words what it is really filled with where that is a
+    /// gradient, a hatch or a picture (see <see cref="Docx.Shading.Ground"/>).
+    /// </summary>
+    XElement Grounded(OdfLook look)
+    {
+        var mean = Ground(look);
+        // What is seen through lets the white of the page into the color the letters go by (measured with LibreOffice).
+        if (mean != null && !byOffice && !document.Ours && look[OdfNs.Draw + "fill"] is "solid" or "gradient" && OdfUnits.Percent(look[OdfNs.Draw + "opacity"]) is >= 0 and < 1 and var seen)
+        {
+            mean = string.Concat(new[] { 0, 2, 4 }.Select(at => int.Parse(mean.AsSpan(at, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture))
+                .Select(part => ((int)Math.Round(part * seen + 255 * (1 - seen))).ToString("X2", CultureInfo.InvariantCulture)));
+        }
+        var shading = Shading(mean ?? "auto");
+        if (byOffice || document.Ours || !(look[OdfNs.Draw + "fill"] is "gradient" or "hatch" or "bitmap" || look[OdfNs.Draw + "fill"] == null && look.Child(Style("background-image")) is { HasAttributes: true }))
+            return shading;
+        // Its size is not known yet: nothing it is made of goes by that but the place of a picture that is shown once.
+        const double Size = 1000;
+        var fill = Backing(look, Size, Size, new OdfPaint(document, bytes => parts.Picture(Main, OdfPictures.Shown(bytes))));
+        if (fill.Name.LocalName is not ("gradFill" or "pattFill" or "blipFill"))
+            return shading;
+        var ground = new XElement(Docx.Wml.Own + "ground", fill);
+        if (fill.Element(A + "stretch")?.Element(A + "fillRect") is { HasAttributes: true } once)
+        {
+            double Share(string side) => OdfUnits.Number((string?)once.Attribute(side)) / 100000 ?? 0;
+            var (left, top, right, bottom) = (Share("l"), Share("t"), Share("r"), Share("b"));
+            static double Side(double near, double far) => Math.Abs(near + far) < 1e-6 ? 0.5 : Math.Round(near / (near + far), 3);
+            ground.SetAttributeValue(Docx.Wml.Own + "once", string.Join(' ', new[] { (1 - left - right) * Size, (1 - top - bottom) * Size, Side(left, right), Side(top, bottom) }.Select(v => Exact(v))));
+            once.RemoveAttributes();
+        }
+        shading.Add(ground);
+        return shading;
+    }
+
     readonly Dictionary<string, string?> tones = [];
 
     /// <summary>The color a picture has on the whole: Word has no pictures behind paragraphs, cells and sections.</summary>
@@ -572,7 +610,7 @@ sealed partial class OdfWords
     static bool Lined(OdfLook p) => EdgeOf(p, "left") != null || EdgeOf(p, "right") != null || EdgeOf(p, "top") != null || EdgeOf(p, "bottom") != null;
 
     /// <summary>Whether a paragraph stands in a box: lines, a ground, a shadow or only room around it.</summary>
-    bool Boxed(OdfLook p) => Lined(p) || Ground(p) != null || Cast(p) != null || !byOffice && !document.Ours && !linesOutside && (Padding(p, "left") > 0 || Padding(p, "right") > 0);
+    bool Boxed(OdfLook p) => Lined(p) || Ground(p) != null || Once(p) || Cast(p) != null || !byOffice && !document.Ours && !linesOutside && (Padding(p, "left") > 0 || Padding(p, "right") > 0);
 
     static XElement Indent(Edges indents) => new(W + "ind", new XAttribute(W + "left", Twips(indents.Left)), new XAttribute(W + "right", Twips(indents.Right)),
         indents.First < 0 ? new XAttribute(W + "hanging", Twips(-indents.First)) : new XAttribute(W + "firstLine", Twips(indents.First)),
@@ -616,7 +654,7 @@ sealed partial class OdfWords
         if (!byOffice && between == null && p[Style("join-border")] == "false" && Lined(p))
             borders.SetAttributeValue(Docx.Wml.Own + "alone", 1);
         result.Add(borders);
-        result.Add(Shading(Ground(p) ?? "auto"));
+        result.Add(Grounded(p));
 
         var edges = indents ?? Indents(p);
         var stops = edges.Stops ?? (tabsFromIndent ? edges.Left : 0);

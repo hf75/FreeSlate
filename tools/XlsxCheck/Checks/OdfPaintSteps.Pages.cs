@@ -67,6 +67,38 @@ public sealed partial class OdfPaintSteps
                 drawing == null ? "" : "d:style-name=\"dp\""), "3,3 97,77 33,26 74,54", wanted);
     }
 
+    /// <summary>What paragraphs are filled with: each its own box, and how the spaces between joined ones look.</summary>
+    void Paragraphs()
+    {
+        const string page = "f:page-width=\"10cm\" f:page-height=\"8cm\" f:margin=\"5mm\"", even = "d:start-intensity=\"100%\" d:end-intensity=\"100%\" d:border=\"0%\"", box = "f:line-height=\"8mm\" f:margin-bottom=\"4mm\"";
+        static string Styled(string name, string parent, string? filling, string lines) =>
+            $"<s:style s:name=\"{name}\" s:family=\"paragraph\" s:parent-style-name=\"{parent}\">{(filling == null ? "" : $"<loext:graphic-properties {filling}/>")}<s:paragraph-properties {lines}/></s:style>";
+        static byte[] Text(string automatic, string common, params string[] styles) => Whole("text", $"<o:text>{string.Concat(styles.Select(s => $"<x:p x:style-name=\"{s}\"/>"))}</o:text>", automatic, common, "", Newest, page);
+        var common = Gradient("G", "linear", even + " d:angle=\"0deg\"") + Gradient("H", "linear", even + " d:angle=\"90deg\"") + Gradient("R", "radial", even + " d:cx=\"50%\" d:cy=\"50%\"")
+            + $"<d:fill-image d:name=\"F\"><o:binary-data>{Convert.ToBase64String(Quarters())}</o:binary-data></d:fill-image>";
+        const string mean = "f:background-color=\"#808000\"", picture = "d:fill=\"bitmap\" d:fill-image-name=\"F\" ";
+        // One alone, then two that are joined, with four millimeters between and lines and spaces around them.
+        foreach (var (what, filling, wanted) in new[] { ("a gradient downwards", "d:fill=\"gradient\" d:fill-gradient-name=\"G\"", "21dc00 9f5f00 e31b00 9f5f00 9f5f00 9f5f00 9f5f00 e31b00 ffffff 2dd000 619c00 ac5100 00ff00 00ff00 25d900 4faf00 9c6100 ec1100 ec1100 ffffff"), ("a gradient sideways", "d:fill=\"gradient\" d:fill-gradient-name=\"H\"", "07f700 07f700 07f700 46b900 7a8500 857a00 b94600 f70700 ffffff 7a8500 07f700 7a8500 07f700 f70700 07f700 7a8500 7a8500 857a00 f70700 ffffff"),
+            ("a gradient about its middle", "d:fill=\"gradient\" d:fill-gradient-name=\"R\"", "0fee00 10ed00 0fee00 8f7000 f30b00 f30b00 8f7000 0fef00 ffffff ea1400 12ed00 f10e00 0ef000 0ef000 11ed00 ee0f00 f20c00 df1f00 0fef00 ffffff"), ("a gradient seen through", "d:fill=\"gradient\" d:fill-gradient-name=\"G\" d:opacity=\"40%\"", "a6f199 d9bf99 f4a499 d9bf99 d9bf99 d9bf99 d9bf99 f4a499 ffffff abec99 c0d799 deb999 99ff99 99ff99 a8f099 b9df99 d7c099 f7a099 f7a099 ffffff"),
+            ("a picture as wide", picture + "s:repeat=\"stretch\"", "fe0000 0000fe 0000fe 0000fe 0000fe ffff00 ffff00 ffff00 ffffff fe0000 fe0000 0000fe ffffff ffffff fe0000 fe0000 0000fe ffff00 ffff00 ffffff"), ("a picture once", picture + "s:repeat=\"no-repeat\" d:fill-image-width=\"2cm\" d:fill-image-height=\"6mm\"", "ffffff ffffff ffffff ffffff 0000fe ffff00 ffffff ffffff ffffff ffffff ffffff 0000fe ffffff ffffff ffffff fe0000 0000fe ffffff ffffff ffffff"),
+            ("a picture again and again", picture + "s:repeat=\"repeat\" d:fill-image-width=\"2cm\" d:fill-image-height=\"1cm\" d:fill-image-ref-point=\"top-left\"", "fe0000 any 0000fe any any any any 0000fe ffffff fe0000 fe0000 0000fe 0000fe 0000fe fe0000 fe0000 0000fe fe0000 fe0000 ffffff") })
+        {
+            var file = Text(Styled("a", "Standard", filling, $"{mean} {box}") + Styled("b", "Standard", filling, $"{mean} {box} f:padding=\"2mm\" f:border=\"0.5mm solid #0000ff\"") + Styled("c", "Standard", null, box), common, "a", "c", "b", "b");
+            const string places = "8,6 8,10 8,12 30,10 48,10 52,10 70,10 92,12 8,16 48,31 8,33 48,36 8,40 92,40 8,43 48,45 48,49 52,53 92,53 48,57";
+            Shows("Paragraphs filled with " + what, "fodt", file, places, wanted);
+            Shows("Paragraphs filled with " + what + ", saved as .docx", "docx", Saved("fodt", file, true), places, wanted);
+        }
+
+        // What puts an end to a filling said below, and paragraphs of drawn shapes, which have neither grounds nor boxes.
+        const string gradient = "d:fill=\"gradient\" d:fill-gradient-name=\"H\"", yellow = "f:background-color=\"#ffff00\"", none = "f:background-color=\"transparent\"", low = "f:line-height=\"6mm\"";
+        var under = common + Styled("g", "Standard", gradient, mean);
+        var over = Styled("a", "g", null, low) + Styled("b", "g", null, $"{yellow} {low}") + Styled("c", "g", null, $"{none} {low}") + Styled("d", "g", "d:fill=\"none\"", $"{none} {low}") + Styled("e", "Standard", gradient, low)
+            + Styled("f", "Standard", "d:fill=\"none\"", $"{yellow} {low}") + Styled("h", "Standard", "d:fill=\"solid\" d:fill-color=\"#00ffff\"", $"{yellow} {low}") + Styled("i", "Standard", "d:fill=\"solid\" d:fill-color=\"#0000ff\" d:opacity=\"30%\"", $"f:background-color=\"#0000ff\" {low}");
+        Shows("Fillings of paragraphs over those of the styles below", "fodt", Text(over, under, "a", "b", "c", "d", "e", "f", "h", "i"), "8,8 92,8 50,14 8,20 92,20 50,26 8,32 92,32 50,38 50,44 50,50", "07f700 f70700 ffff00 07f700 f70700 ffffff 07f700 f70700 ffff00 00ffff b3b3ff");
+        var boxed = Styled("y", "Standard", null, $"{yellow} {low}") + Styled("z", "Standard", null, $"{low} f:border=\"1mm solid #0000ff\" f:padding=\"2mm\"") + Shape("r", "d:stroke=\"none\" d:fill=\"solid\" d:fill-color=\"#00ff00\" d:textarea-vertical-align=\"top\"");
+        Shows("Paragraphs of a drawn shape", "fodt", Flat("fodt", Rect("r", 10, 10, 60, 40, "<x:p x:style-name=\"y\"/><x:p x:style-name=\"z\"/>"), boxed), "12,14 40,14 40,20 14,26 40,30", "00ff00 00ff00 00ff00 00ff00 00ff00");
+    }
+
     /// <summary>What goes by the program that wrote a file: the usual colors of shapes, angles without a unit, the side lines begin at.</summary>
     void Programs()
     {

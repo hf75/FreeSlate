@@ -67,6 +67,10 @@ sealed class OdfLook
         OdfNs.Fo + "margin-left", OdfNs.Fo + "margin-right", OdfNs.Fo + "margin-top", OdfNs.Fo + "margin-bottom", OdfNs.Fo + "text-indent",
     ];
 
+    /// <summary>Whether a property of a shape tells what it is filled with.</summary>
+    internal static bool OfFilling(XName name) => name == OdfNs.Style + "repeat" || name.Namespace == OdfNs.Draw
+        && (name.LocalName.StartsWith("fill", StringComparison.Ordinal) || name.LocalName.StartsWith("opacity", StringComparison.Ordinal) || name.LocalName == "tile-repeat-offset");
+
     /// <summary>The look without one of its properties.</summary>
     public OdfLook Without(XName name)
     {
@@ -530,7 +534,16 @@ sealed class OdfStyles
             said = new XElement(said!);
             said.Attribute(OdfNs.Style + "writing-mode")!.Remove();
         }
-        return look.With(said, kind == "graphic" ? style.Element.Element(OdfNs.Loext + "graphic-properties") : null);
+        var result = look.With(said, kind == "graphic" ? style.Element.Element(OdfNs.Loext + "graphic-properties") : null);
+        if (kind != "paragraph" || style.Family != "paragraph")
+            return result;
+        // What newer files fill a paragraph with is said as that of a shape, beside the color older programs show instead. A color or a picture alone
+        // puts an end to it, also beside the word that there is no filling; "transparent" does not (measured with LibreOffice).
+        var filling = style.Element.Element(OdfNs.Loext + "graphic-properties") ?? style.Element.Element(OdfNs.Style + "graphic-properties");
+        var plain = OdfUnits.Color((string?)said?.Attribute(OdfNs.Fo + "background-color")) != null || said?.Element(OdfNs.Style + "background-image")?.HasAttributes == true;
+        if ((string?)filling?.Attribute(OdfNs.Draw + "fill") is { } filled && !(filled == "none" && plain))
+            return result.With(new XElement(filling.Name, filling.Attributes().Where(a => OdfLook.OfFilling(a.Name))));
+        return !plain || result[OdfNs.Draw + "fill"] == null ? result : result.Without(OdfNs.Draw + "fill");
     }
 
     /// <summary>A style and its parents laid over another look, the default style of the family left out: how a span lies over its paragraph.</summary>

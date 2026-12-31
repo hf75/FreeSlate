@@ -21,6 +21,7 @@ public sealed partial class OdfPaintSteps : PaintSteps
         Hatches();
         Pictures();
         Grounds();
+        Paragraphs();
         Programs();
         Leaning();
         Ends();

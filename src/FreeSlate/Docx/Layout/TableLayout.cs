@@ -3,7 +3,14 @@ using FreeSlate.Drawing;
 namespace FreeSlate.Docx.Layout;
 
 /// <summary>A filled rectangle on a page: a border line or shading, in points from the page's top left.</summary>
-public sealed record FillRect(double X, double Y, double Width, double Height, RgbColor Color);
+public sealed record FillRect(double X, double Y, double Width, double Height, RgbColor Color)
+{
+    /// <summary>What it is filled with instead of its color (see <see cref="Shading.Ground"/>).</summary>
+    internal System.Xml.Linq.XElement? Ground { get; init; }
+
+    /// <summary>How much of it at the top and at the bottom only joins it to the one above and below; less than nothing at the top where its ground reaches higher.</summary>
+    internal (double Above, double Below) Joint { get; init; }
+}
 
 /// <summary>A stroked line on a page (dotted and dashed borders, diagonal cell borders) with an SVG dash pattern.</summary>
 public sealed record Stroke(double X1, double Y1, double X2, double Y2, double Width, RgbColor Color, string? Dash = null)
@@ -3282,7 +3289,8 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                             y += BorderLine.Room(frame.Bottom);
                         // What the spacing of the last line adds below its letters lies below the box in an OpenDocument text (measured with LibreOffice).
                         var (drawnFrom, boxBottom) = (fills.Count, y + (nextContinues || frame.OpenBelow ? after : 0) - (context.Profile.OpenDocument && !nextContinues && lines.Count > firstLine ? lines[^1].Line.Overhang : 0));
-                        frame.Draw(fills, fills, 0, width, boxTop, boxBottom, top: !continues, bottom: !nextContinues, between: betweenAt);
+                        frame.Draw(fills, fills, 0, width, boxTop, boxBottom, top: !continues, bottom: !nextContinues, between: betweenAt,
+                            joint: (continues && lines.Count > firstLine ? lines[firstLine].Top - boxTop - BorderLine.Room(frame.Top) : 0, nextContinues ? after : 0));
                         if (context.Profile.OpenDocument)
                         {
                             var boxing = new Boxing(frame, width, boxBottom - boxTop, !continues, !nextContinues, betweenAt - boxTop);

@@ -336,6 +336,16 @@ public readonly record struct TableWidth(double Value, string Type)
 /// <summary>Cell shading (w:shd): the fill, a pattern in its color over it.</summary>
 public static class Shading
 {
+    /// <summary>
+    /// What a paragraph of an OpenDocument text is really filled with where that is more than a color: an element that holds a gradient, a pattern or a picture
+    /// of DrawingML. Word has only colors there, so it stands in the engine's own words within the shading (urn:freeslate:layout). A picture that is shown once
+    /// says its width and height in points and where in the paragraph it stands, across and down, as shares (once).
+    /// </summary>
+    internal static XElement? Ground(XElement? shd) => shd?.Element(Wml.Own + "ground");
+
+    /// <summary>The color letters without one of their own go by: none before patterns and pictures (measured with LibreOffice).</summary>
+    internal static RgbColor? Behind(XElement? shd) => Ground(shd)?.Elements().First().Name.LocalName is "pattFill" or "blipFill" ? null : Color(shd);
+
     /// <summary>The color a shading paints, or null where it paints nothing.</summary>
     public static RgbColor? Color(XElement? shd) => shd == null ? null : Color(shd.Val(), shd.Attr("color"), shd.Attr("fill"));
 

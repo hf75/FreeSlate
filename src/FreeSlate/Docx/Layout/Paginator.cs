@@ -4113,7 +4113,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                         y += BorderLine.Room(frame.Bottom);
                     frame.Draw(box.Shading, box.Borders, left, width, boxTop, y + (nextContinues || frame.OpenBelow ? OwnAfter(paragraph) : 0)
                             - (context.Profile.OpenDocument && !nextContinues && laid.Count > 0 ? laid[^1].Overhang : 0),
-                        top: !continues, bottom: !nextContinues, between: betweenAt);
+                        top: !continues, bottom: !nextContinues, between: betweenAt, joint: (continues && laid.Count > 0 ? linesTop - boxTop - BorderLine.Room(frame.Top) : 0, nextContinues ? OwnAfter(paragraph) : 0));
                     if (!nextContinues)
                         y += frame.BottomShadow;
                 }
@@ -5902,6 +5902,10 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     {
         public BorderLine? Top, Left, Bottom, Right, Between;
         public RgbColor? Fill;
+
+        /// <summary>What it is filled with instead of its color (see <see cref="Shading.Ground"/>).</summary>
+        XElement? ground;
+
         XElement? borders;
         double indentLeft, indentRight;
 
@@ -5923,7 +5927,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         public static Frame? Read(ParagraphFormat format, bool openDocument)
         {
             var fill = Shading.Color(format.Shading);
-            if (format.Borders == null && fill == null)
+            var ground = openDocument ? Shading.Ground(format.Shading) : null;
+            if (format.Borders == null && fill == null && ground == null)
                 return null;
             var b = format.Borders;
             var frame = new Frame
@@ -5934,6 +5939,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 Right = BorderLine.Read(b.Child("right") ?? b.Child("end")),
                 Between = BorderLine.Read(b.Child("between")),
                 Fill = fill,
+                ground = ground,
                 borders = b,
                 // From a hanging first line's start (measured with docx/local/pbh-*: hanging 360 to 1080 twips with and
                 // without a number, borders and shading alone, in modes 14 and 15; paragraphs of the same left indent
@@ -5952,7 +5958,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 frame.borders.SetAttributeValue(Wml.Own + "alone", null);
             }
             return frame.Top is { Visible: true } || frame.Left is { Visible: true } || frame.Bottom is { Visible: true }
-                || frame.Right is { Visible: true } || frame.Between is { Visible: true } || fill != null || frame.cast != null
+                || frame.Right is { Visible: true } || frame.Between is { Visible: true } || fill != null || ground != null || frame.cast != null
                 || openDocument && (frame.Top?.Kept > 0 || frame.Left?.Kept > 0 || frame.Bottom?.Kept > 0 || frame.Right?.Kept > 0) ? frame : null;
         }
 
@@ -6007,8 +6013,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         /// combinations of lines, spaces of 0 to 31 pt, lines of 0.5 to 6 pt, indented and hanging paragraphs).
         /// </summary>
         public void Draw(PageBox page, double columnLeft, double columnWidth, ParagraphFormat format, double boxTop, double boxBottom, bool top, bool bottom, double? between,
-            IReadOnlyList<(double Top, double Bottom, List<(double Start, double End)> Segments)>? cuts = null) =>
-            Draw(page.Shading, page.Borders, columnLeft, columnWidth, boxTop, boxBottom, top, bottom, between, cuts);
+            IReadOnlyList<(double Top, double Bottom, List<(double Start, double End)> Segments)>? cuts = null, (double Above, double Below) joint = default) =>
+            Draw(page.Shading, page.Borders, columnLeft, columnWidth, boxTop, boxBottom, top, bottom, between, cuts, joint);
 
         /// <summary>The shading alone, as a paragraph without borders has it: 1.4 pt left and 1.55 pt right of the text.</summary>
         public void DrawBare(PageBox page, double columnLeft, double columnWidth, double top, double bottom)
@@ -6024,15 +6030,21 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         /// paragraph beside a rectangle wrapped square, or behind the text tight, shaded left and right of it line by
         /// line; docx/external/libreoffice/extras-ooxmlimport/tdf60351).
         /// </param>
+        /// <param name="joint">How much of the box joins it to that of the paragraph above and below: the spaces between them.</param>
         public void Draw(List<FillRect> shadings, List<FillRect> lines, double columnLeft, double columnWidth, double boxTop, double boxBottom, bool top, bool bottom, double? between,
-            IReadOnlyList<(double Top, double Bottom, List<(double Start, double End)> Segments)>? cuts = null)
+            IReadOnlyList<(double Top, double Bottom, List<(double Start, double End)> Segments)>? cuts = null, (double Above, double Below) joint = default)
         {
             var (near, far) = exact ? (0, 0) : (1.4, 1.55);
             var innerLeft = columnLeft + indentLeft - near - (Left is { Visible: true } il ? il.Space : Left?.Kept ?? 0);
             var innerRight = columnLeft + columnWidth - indentRight + far + (Right is { Visible: true } ir ? ir.Space : Right?.Kept ?? 0);
             var left = innerLeft - (Left is { Visible: true } l ? l.Total : 0);
             var right = innerRight + (Right is { Visible: true } r ? r.Total : 0);
-            if (Fill is { } fill)
+            if (ground != null)
+            {
+                if (boxBottom > boxTop + 0.01)
+                    shadings.Add(new FillRect(left, boxTop, right - left, boxBottom - boxTop, Fill ?? RgbColor.White) { Ground = ground, Joint = joint });
+            }
+            else if (Fill is { } fill)
             {
                 var (fillLeft, fillRight) = (exact ? left : Right is { Visible: true } ? innerLeft : columnLeft + indentLeft - near, exact ? right : innerRight);
                 // Between the top and the bottom line, which leave their strokes' gaps unshaded (measured with
@@ -6854,12 +6866,16 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             {
                 var drawn = (partPage.Shading.Count, partPage.Borders.Count);
                 frame.Draw(partPage, partLeft + Mirror(format), partWidth, format, partTop, partBottoms[^1] + (parted != null ? BorderLine.Room(frame.Bottom) : 0),
-                    top: parted != null ? partOpens : partFirst && !continues, bottom: parted != null, between: partFirst ? betweenLine : null, cuts: cutsPage == partPage ? cuts : null);
+                    top: parted != null ? partOpens : partFirst && !continues, bottom: parted != null, between: partFirst ? betweenLine : null, cuts: cutsPage == partPage ? cuts : null, joint: (JointAbove(), 0));
                 NoteBox(drawn, 0, 0, bottom: false);
                 partFirst = false;
             }
             partBottoms.Clear();
         }
+        // What of the box's part in hand stands above its first line only to join it to the box above, without the room its own top line would take: that counts, also
+        // where it reaches into the part of the one above (measured with LibreOffice).
+        double JointAbove() => continues && !partOpens && partFirst && partBottoms.Count > 0 && partPage == page && flow.Count >= partBottoms.Count && flow[^partBottoms.Count] is { } line && line.Paragraph == paragraphNumber
+            && line.Index < page!.Lines.Count ? page.Lines[line.Index].Top - partTop - BorderLine.Room(frame?.Top) : 0;
         // What a part of the box took and drew, kept with its last line for balancing the section's columns (Balance).
         void NoteBox((int Shading, int Borders) drawn, double below, double reach, bool bottom)
         {
@@ -6921,7 +6937,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             // What the spacing of the last line adds below its letters lies below the box in an OpenDocument text (measured with LibreOffice).
             reach += y - ended - (parted != null && !nextContinues && lines.Count > 0 && here > 0 ? lines[^1].Overhang : 0);
             frame.Draw(page, left + Mirror(format), width, format, partTop, ended + reach, top: parted != null ? partOpens : partFirst && !continues, bottom: !nextContinues,
-                between: partFirst ? betweenLine : null, cuts: cutsPage == page ? cuts : null);
+                between: partFirst ? betweenLine : null, cuts: cutsPage == page ? cuts : null, joint: (JointAbove(), nextContinues ? reach : 0));
             openBox = parted != null && nextContinues ? new OpenBox(pages.Count - 1, paragraph, left + Mirror(format), width, partTop, partBottoms.Count > 0 ? partBottoms[^1] : ended, partOpens, partFirst ? betweenLine : null,
                 drawn.Item1, page.Shading.Count - drawn.Item1, drawn.Item2, page.Borders.Count - drawn.Item2) : null;
             if (!nextContinues)

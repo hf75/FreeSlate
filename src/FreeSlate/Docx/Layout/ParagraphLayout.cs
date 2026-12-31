@@ -2848,7 +2848,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             foreach (var deleted in paragraph.Deleted ?? [])
                 AddText(text.Length > 0 ? " " + deleted.Text : deleted.Text, deleted.Format);
         }
-        var behind = Shading.Color(paragraph.Format.Shading) ?? settings.Background;
+        var behind = Shading.Behind(paragraph.Format.Shading) ?? settings.Background;
         for (var k = 0; k < list.Count; k++)
         {
             if (!list[k].AutoColor)

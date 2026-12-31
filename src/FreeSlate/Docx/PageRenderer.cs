@@ -126,7 +126,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         // Lines between columns, 0.75 pt wide (measured: 0.72 to 0.84 pt as Word's 600 dpi device rounds them).
         foreach (var (x, top, bottom) in page.ColumnLines)
             body.Add(new RuleItem(x - 0.375, top, 0.75, bottom - top));
-        Fills(page.Shading.Concat(page.Borders), page.Strokes, body);
+        Shades(page.Shading.Concat(page.Borders), page.Strokes, body);
         var svg = new StringBuilder();
         var commentAnchors = CommentRanges(page, svg);
         AddMarkup(body, svg.ToString());
@@ -153,7 +153,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         {
             body.AddRange(selection);
             selection.Clear();
-            Fills(page.Upright!.Shading.Concat(page.Upright.Borders), page.Upright.Strokes, canvas.Items);
+            Shades(page.Upright!.Shading.Concat(page.Upright.Borders), page.Upright.Strokes, canvas.Items);
             Lines(page.Upright.Lines, canvas.Items, selection, front);
         }
         if (page.Border is { Front: true } border)
@@ -255,6 +255,25 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 { Opacity = shape.Opacity, Round = shape.Round }).ToList()));
         if (border.Tiles.Count > 0)
             items.Add(new TilesItem(border.Tiles));
+    }
+
+    /// <summary>Fills, then strokes, where boxes of paragraphs may be filled with more than a color (see <see cref="Shading.Ground"/>).</summary>
+    void Shades(IEnumerable<FillRect> fills, IEnumerable<Stroke> strokes, List<SceneItem> items)
+    {
+        FillRect? above = null;
+        foreach (var fill in fills)
+        {
+            if (fill.Ground is { } ground && drawings != null)
+            {
+                // The space between two joined boxes is filled by the lower one (measured with LibreOffice).
+                var gap = above is { Joint.Below: var space } && Math.Abs(above.Y + above.Height - fill.Y) < 0.05 && Math.Abs(above.X - fill.X) < 0.05 ? space : 0;
+                items.AddRange(drawings.Ground(ground, fill.X, fill.Y - gap, fill.Width, fill.Height + gap - fill.Joint.Below, fill.Joint.Above + gap));
+                above = fill;
+            }
+            else
+                items.Add(new RectItem(fill.X, fill.Y, fill.Width, fill.Height, fill.Color));
+        }
+        Fills([], strokes, items);
     }
 
     /// <summary>Fills, then strokes.</summary>
@@ -746,7 +765,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 drawn.Add(FillBitmap(placed, x, y + t, w, h - t - b));
                 placed.Clear();
             }
-            Fills(placed, strokes.Select(s => s.Offset(left, top)), drawn);
+            Shades(placed, strokes.Select(s => s.Offset(left, top)), drawn);
             // An unturned box's lines stand on Word's device as the body's do (docx/external/libreoffice/
             // extras-ooxmlexport/tdf103573: Word's text box glyphs on whole dots with the PDF writer's adjustments), an
             // inline box's counted from where it stood before its line moved onto the device, edge and inset rounded

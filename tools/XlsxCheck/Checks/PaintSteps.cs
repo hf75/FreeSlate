@@ -48,7 +48,7 @@ public abstract class PaintSteps : SmallSteps
     static bool IsText(string kind) => kind is "fodt" or "odt" or "docx";
 
     /// <summary>A file saved in the format of Office or in OpenDocument's.</summary>
-    static byte[] Saved(string kind, byte[] file, bool office)
+    protected static byte[] Saved(string kind, byte[] file, bool office)
     {
         if (IsBook(kind))
         {

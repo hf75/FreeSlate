@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Html;
 using FreeSlate.Pptx;
@@ -284,12 +285,58 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
                 return Page(defs.ToString(), tilePaint);
             }
         }
-        if (Vml.BackgroundFill(context.Background, Colors) is not { } fill)
-            return [];
+        return Vml.BackgroundFill(context.Background, Colors) is { } fill ? Filled("Background", fill, 0, 0, width, height) : [];
+    }
+
+    /// <summary>
+    /// What a paragraph's box is filled with (see <see cref="Shading.Ground"/>), whose height counts without what joins it to the box above. In that LibreOffice shows a gradient that runs
+    /// down in the color it has above, others and patterns and pictures laid side by side go on, and pictures shown once end (measured with nine kinds of grounds).
+    /// </summary>
+    /// <param name="joint">How much of the box at its top joins it to the one above; less than nothing where its ground reaches higher.</param>
+    internal List<SceneItem> Ground(XElement ground, double x, double y, double width, double height, double joint)
+    {
+        var fill = ground.Elements().First();
+        if (joint < 0)
+            (y, height, joint) = (y + joint, height - joint, 0);
+        var above = Math.Min(joint, height);
+        var (top, own) = (y + above, height - above);
+        List<SceneItem> Of(XElement what, double from, double high) => high > 0.01 && width > 0.01 ? Filled("Ground", what, x, from, width, high) : [];
+        if (fill.Element(Ns.A + "tile") is { } tile)
+        {
+            fill = new XElement(fill);
+            var down = ((string?)tile.Attribute("algn") ?? "tl") switch { ['t', ..] => above, ['b', ..] => 0, _ => above / 2 };
+            fill.Element(Ns.A + "tile")!.SetAttributeValue("ty", (long)Math.Round((Told(tile.Attribute("ty")) + down * EmuPerPoint)));
+            return Of(fill, y, height);
+        }
+        if (fill.Name == Ns.A + "pattFill")
+            return Of(fill, y, height);
+        if (((string?)ground.Attribute(Wml.Own + "once"))?.Split(' ').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray() is [var wide, var high, var across, var along])
+        {
+            fill = new XElement(fill);
+            var (left, before) = ((width - wide) * across, (own - high) * along);
+            fill.Element(Ns.A + "stretch")?.Element(Ns.A + "fillRect")?.ReplaceAttributes(new[] { ("l", left / width), ("t", before / own), ("r", (width - left - wide) / width), ("b", (own - before - high) / own) }
+                .Select(side => new XAttribute(side.Item1, (long)Math.Round(side.Item2 * 100000))));
+        }
+        var items = Of(fill, top, own);
+        if (fill.Name == Ns.A + "gradFill" && above > 0.01)
+        {
+            var turn = Told(fill.Element(Ns.A + "lin")?.Attribute("ang")) / 60000 % 360;
+            var stops = fill.Element(Ns.A + "gsLst")!.Elements().OrderBy(s => Told(s.Attribute("pos"))).ToList();
+            var beside = fill.Element(Ns.A + "lin") == null || turn % 180 == 0 ? fill : new XElement(Ns.A + "solidFill", (turn < 180 ? stops[0] : stops[^1]).Elements());
+            items = [.. Of(beside, y, above), .. items];
+        }
+        return items;
+
+        static double Told(XAttribute? value) => double.TryParse(value?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : 0;
+    }
+
+    /// <summary>A rectangle of the page, in points, filled with something.</summary>
+    List<SceneItem> Filled(string name, XElement fill, double x, double y, double width, double height)
+    {
         var (cx, cy) = ((long)Math.Round(width * EmuPerPoint), (long)Math.Round(height * EmuPerPoint));
         var drawing = new XElement(Wp + "anchor",
             new XElement(Wp + "extent", new XAttribute("cx", cx), new XAttribute("cy", cy)),
-            new XElement(Wp + "docPr", new XAttribute("id", 0), new XAttribute("name", "Background")),
+            new XElement(Wp + "docPr", new XAttribute("id", 0), new XAttribute("name", name)),
             new XElement(Ns.A + "graphic", new XElement(Ns.A + "graphicData", new XAttribute("uri", Wps.NamespaceName),
                 new XElement(Wps + "wsp", new XElement(Wps + "cNvSpPr"),
                     new XElement(Wps + "spPr",
@@ -297,7 +344,7 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
                         new XElement(Ns.A + "prstGeom", new XAttribute("prst", "rect"), new XElement(Ns.A + "avLst")),
                         fill, new XElement(Ns.A + "ln", new XElement(Ns.A + "noFill"))),
                     new XElement(Wps + "bodyPr")))));
-        return Render(new PlacedDrawing(drawing, context.MainPart, 0, 0, width, height));
+        return Render(new PlacedDrawing(drawing, context.MainPart, x, y, width, height));
     }
 
     /// <summary>The fonts the drawings' text uses.</summary>

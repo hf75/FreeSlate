@@ -94,12 +94,18 @@ sealed partial class OdfWords
     /// <summary>What a paragraph's own style says without the common one it stands on, which counts for nothing in drawn shapes (measured with LibreOffice); null for a common one.</summary>
     OdfStyle? Bare(OdfStyle? style)
     {
-        if (style is not { Automatic: true, Parent: not null })
-            return style is { Automatic: true } ? style : null;
+        if (style is not { Automatic: true })
+            return null;
         if (!bare.TryGetValue(style, out var made))
         {
             var element = new XElement(style.Element);
             element.SetAttributeValue(Style("parent-style-name"), null);
+            // Boxes, grounds and shadows of paragraphs are unknown there; what such a style says of a filling is the shape's.
+            element.Elements().Where(e => e.Name.LocalName == "graphic-properties").Remove();
+            var lines = element.Element(Style("paragraph-properties"));
+            lines?.Attributes().Where(a => a.Name == Fo("background-color") || a.Name == Style("shadow")
+                || a.Name.LocalName.StartsWith("border", StringComparison.Ordinal) || a.Name.LocalName.StartsWith("padding", StringComparison.Ordinal)).Remove();
+            lines?.Elements(Style("background-image")).Remove();
             bare[style] = made = new OdfStyle(style.Name, style.Family, element, style.Automatic, style.Master);
         }
         return made;
