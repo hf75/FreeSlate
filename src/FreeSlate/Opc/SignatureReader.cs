@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 
 namespace FreeSlate.Opc;
 
@@ -52,9 +53,26 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
         Info(root, certificate, key);
         var state = unknown.Count > 0 ? SignatureState.Unreadable : changed.Count > 0 ? SignatureState.Changed : SignatureState.Valid;
         var findings = new List<string>([.. unknown, .. changed]);
+        var stamp = Stamp(root);
         if (state == SignatureState.Valid)
-            state = key != null ? key.Vouched(findings) : Vouched(certificate!, others, findings);
-        return Told(certificate, key, state, findings);
+            state = key != null ? key.Vouched(findings) : Vouched(certificate!, others, stamp, findings);
+        return Told(certificate, key, state, findings, stamp);
+    }
+
+    /// <summary>The stamp of an authority for the time the signature was there at, which stands beside what was signed (XAdES-T); null where there is none that holds.</summary>
+    static TimeStampToken? Stamp(SignedElement root)
+    {
+        if (root.Child("SignatureValue") is not { } value)
+            return null;
+        foreach (var stamp in root.All().Where(e => e.Name == "SignatureTimeStamp" && e.Space.StartsWith("http://uri.etsi.org/", StringComparison.Ordinal)).Take(5))
+        {
+            var form = stamp.Child("CanonicalizationMethod", Dsig);
+            if (form != null && !CanonicalXml.Knows(form["Algorithm"]) || Bytes(stamp.Elements.FirstOrDefault(e => e.Name == "EncapsulatedTimeStamp")?.Text) is not { } token)
+                continue;
+            if (TimeStampToken.Read(token, CanonicalXml.Of(value, form?["Algorithm"] ?? CanonicalXml.Inclusive, Listed(form))) is { } held)
+                return held;
+        }
+        return null;
     }
 
     /// <summary>What a signature says of the OpenPGP key it was made with; null for one made with a certificate, as those in files of Office are.</summary>
@@ -172,9 +190,14 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
             return null;
         }
         var bytes = transforms.Count == 0 ? CanonicalXml.Of(element) : CanonicalXml.Of(element, transforms[0]["Algorithm"]!, Listed(transforms[0]));
-        if (!SignerCertificate.Hash(hash, bytes).AsSpan().SequenceEqual(digest))
+        if (!Is(bytes) && !Is(OneSign(bytes)))
             changed.Add($"The object {uri[1..]} of the signature was changed.");
         return element;
+
+        bool Is(byte[] form) => SignerCertificate.Hash(hash, form).AsSpan().SequenceEqual(digest);
+
+        // Office takes every end of a line for one sign, a carriage return too that is written as such, which the canonical form keeps (measured).
+        static byte[] OneSign(byte[] form) => Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(form).Replace("&#xD;\n", "\n", StringComparison.Ordinal).Replace("&#xD;", "\n", StringComparison.Ordinal));
     }
 
     /// <summary>Holds a part of the file against its digest.</summary>
@@ -184,9 +207,12 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
     /// What is to be said of the signer: the certificate has to be good at the time, and one the host trusts has to have given
     /// it, itself or through others that it gave theirs.
     /// </summary>
-    SignatureState Vouched(SignerCertificate signer, List<SignerCertificate> others, List<string> findings)
+    SignatureState Vouched(SignerCertificate signer, List<SignerCertificate> others, TimeStampToken? stamp, List<string> findings)
     {
         var time = Trust.Time ?? DateTimeOffset.UtcNow;
+        // Where a trusted authority saw the signature earlier, it is enough that the certificate was good then.
+        if (stamp != null && stamp.Time < time && stamp.IsMeant && stamp.Service.Covers(time) && Chained(stamp.Service, stamp.Others, time))
+            time = stamp.Time;
         if (!signer.Covers(time))
         {
             var end = time < signer.NotBefore ? signer.NotBefore : signer.NotAfter;
@@ -200,6 +226,15 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
             findings.Add("The certificate is not meant for signing.");
             return SignatureState.Untrusted;
         }
+        if (Chained(signer, others, time))
+            return SignatureState.Valid;
+        findings.Add("Nobody who is trusted gave the certificate.");
+        return SignatureState.Untrusted;
+    }
+
+    /// <summary>Whether one the host trusts gave a certificate, itself or through others that it gave theirs.</summary>
+    bool Chained(SignerCertificate signer, IReadOnlyList<SignerCertificate> others, DateTimeOffset time)
+    {
         var issuers = Trust.Roots.Concat(Trust.Others).Concat(others).ToList();
         var waiting = new Stack<(SignerCertificate Certificate, int Between)>();
         var seen = new HashSet<SignerCertificate>();
@@ -207,7 +242,7 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
         while (!signer.Unknown && waiting.TryPop(out var at))
         {
             if (Trust.Roots.Any(r => r.Same(at.Certificate)))
-                return SignatureState.Valid;
+                return true;
             foreach (var issuer in issuers)
             {
                 // A file could bring certificates enough to keep a machine busy.
@@ -217,12 +252,11 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
                 waiting.Push((issuer, at.Between + 1));
             }
         }
-        findings.Add("Nobody who is trusted gave the certificate.");
-        return SignatureState.Untrusted;
+        return false;
     }
 
     /// <summary>What the signer said in the words of the kind of file, beside those of XAdES.</summary>
-    protected readonly record struct Words(string? Time = null, string? Comment = null, string? Text = null, byte[]? Picture = null, string? Line = null);
+    protected readonly record struct Words(string? Time = null, string? Comment = null, string? Text = null, byte[]? Picture = null, string? Line = null, IEnumerable<string?>? Address = null);
 
     /// <param name="said">The elements of the signed objects.</param>
     protected abstract Words Own(List<SignedElement> said);
@@ -231,7 +265,7 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
     protected virtual SignatureScope Scope => SignatureScope.Document;
 
     /// <summary>What the signed objects tell of the signing.</summary>
-    PackageSignature Told(SignerCertificate? certificate, KeySignature? key, SignatureState state, List<string> findings)
+    PackageSignature Told(SignerCertificate? certificate, KeySignature? key, SignatureState state, List<string> findings, TimeStampToken? stamp)
     {
         var said = objects.SelectMany(o => o.All()).ToList();
         var own = Own(said);
@@ -250,7 +284,8 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
             },
             CommitmentText = Filled(commitment?.Child("Description")?.Text) ?? identifier,
             Role = Filled(Said("ClaimedRole")),
-            Place = Filled(string.Join(", ", place?.Elements.Select(e => e.Text.Trim()).Where(t => t.Length > 0) ?? [])),
+            Place = Filled(string.Join(", ", (own.Address ?? []).Concat(place?.Elements.Select(e => e.Text) ?? []).Select(t => t?.Trim()).Where(t => !string.IsNullOrEmpty(t)))),
+            Stamped = stamp?.Time, StampedBy = stamp?.Service,
         };
 
         // The elements of XAdES have the namespace of its version, those of the kind of file its own.

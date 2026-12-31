@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.XPath;
+using FreeSlate.Opc;
 
 namespace FreeSlate.Docx;
 
@@ -13,12 +14,31 @@ namespace FreeSlate.Docx;
 /// w:dateFormat and w:lid, a control bound to the core properties; a node that does not exist keeps the stored text).
 /// A picture control (w:picture) binds its picture, not text: it keeps the picture it stores
 /// (docx/external/libreoffice/extras-ooxmlexport/sdt-picture-databinding: a node of base64 data, the stored picture
-/// the same).
+/// the same). A control of formatted text (w15:dataBinding) has a sum over its data beside the binding, and keeps what
+/// the document stored as long as the sum is right (see IsCurrent).
 /// </summary>
-public sealed class DataBinding(DocumentContext context)
+public sealed class DataBinding
 {
-    /// <summary>The data store items by their ids: the custom XML parts and the package's properties.</summary>
-    Dictionary<string, XDocument>? items;
+    readonly OpcPackage package;
+    readonly string main;
+    readonly Func<string, XDocument> load;
+
+    public DataBinding(DocumentContext context) : this(context.Package, context.MainPart, context.Load) { }
+
+    /// <summary>The data of a package whose document is not read otherwise.</summary>
+    /// <param name="load">Gives a part as XML.</param>
+    internal DataBinding(OpcPackage package, string main, Func<string, XDocument> load) => (this.package, this.main, this.load) = (package, main, load);
+
+    /// <summary>The data store items by their ids: the custom XML parts and the package's properties, with the parts they are.</summary>
+    Dictionary<string, (string? Part, XDocument Data)>? items;
+
+    static readonly XNamespace W15 = "http://schemas.microsoft.com/office/word/2012/wordml";
+
+    /// <summary>
+    /// The sum over the data of a control with formatted text (w16sdtdh:storeItemChecksum, [MS-DOCX] 5.7): the four bytes of the sum of
+    /// [MS-OSHARED] 2.4.3 over the bytes of the data's part, as base64 (found out with documents Word made).
+    /// </summary>
+    internal static readonly XName Sum = XName.Get("storeItemChecksum", "http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash");
 
     /// <summary>What a plain text control bound to an empty node shows, in the paragraph style's format (see Text).</summary>
     public const string Empty = "     ";
@@ -28,26 +48,14 @@ public sealed class DataBinding(DocumentContext context)
     /// <summary>The text a bound content control shows, or null where it is not bound or its node does not exist.</summary>
     public string? Text(XElement sdtPr)
     {
-        var binding = sdtPr.Child("dataBinding");
-        if (binding?.Attr("xpath") is not { Length: > 0 } xpath || sdtPr.Child("picture") != null)
+        var value = Value(sdtPr);
+        // Formatted text is kept in the data as a document of its own, and as the document stored it.
+        var formatted = IsFormatted(sdtPr);
+        if (value != null && formatted && (IsCurrent(sdtPr) || value.Contains("<pkg:package", StringComparison.Ordinal)))
             return null;
-        // A binding without a data store item takes the first custom XML part, in the order the document's
-        // relationships list them, in which the node exists (Word's PDF of docx/external/libreoffice/extras-ooxmlexport/
-        // tdf147724: "HERUNTERLADEN" from item2, listed before item1, whose node says "ABC"); one naming an item that is
-        // not there keeps the stored text.
-        var store = binding.Attr("storeItemID");
-        IEnumerable<XDocument> documents = string.IsNullOrWhiteSpace(store) ? Items().Values
-            : Items().GetValueOrDefault(store.Trim().ToUpperInvariant()) is { } named ? [named] : [];
-        string? value = null;
-        foreach (var document in documents)
-        {
-            value = Evaluate(document, xpath, binding.Attr("prefixMappings"));
-            if (value != null)
-                break;
-        }
         // An empty node leaves a control showing its placeholder as it is (measured with docx/local/bindempty: the
         // placeholder text stays, without w:showingPlcHdr the control is empty; docx/external/poi/60316).
-        if (value == null || value.Length == 0 && sdtPr.Child("showingPlcHdr") != null)
+        if (value == null || value.Length == 0 && sdtPr.ShowsPlaceholder())
             return null;
         // One with a placeholder of the glossary shows that placeholder's text (Word's PDF of docx/external/libreoffice/
         // extras-ooxmlexport/fdo67013: a header's control bound to an empty title, its own text "Sample Doc 002",
@@ -57,8 +65,8 @@ public sealed class DataBinding(DocumentContext context)
             return placeholder;
         // A plain text control left empty shows five spaces (Word's PDF of docx/local/bindempty: "Empty without
         // placeholder:" and seven spaces to the line's end; docx/external/libreoffice/extras-ooxmlexport/sdt-2-run: an
-        // empty subject 12.6 pt of Calibri 11 before "third").
-        if (value.Length == 0 && sdtPr.Child("text") != null)
+        // empty subject 12.6 pt of Calibri 11 before "third"), and so does one of formatted text.
+        if (value.Length == 0 && (formatted || sdtPr.Child("text") != null))
             return Empty;
         // Line feeds break the line in a plain text control of several lines (w:text w:multiLine), elsewhere they are
         // dropped, no space in their place (docx/external/libreoffice/extras-ooxmlexport/tdf81507: a description of
@@ -66,8 +74,9 @@ public sealed class DataBinding(DocumentContext context)
         value = sdtPr.Child("text")?.Attr("multiLine") is "1" or "true" or "on"
             ? value.Replace("\r\n", "\n").Replace('\r', '\n')
             : value.Replace("\r", "").Replace("\n", "");
-        // A date shows in the control's format and language; list controls their entry's display text.
-        if (sdtPr.Child("date") is { } date)
+        // A date shows in the control's format and language, but one whose data are its text as they say it (documents Word made with
+        // w:storeMappedDataAs text); list controls their entry's display text.
+        if (sdtPr.Child("date") is { } date && date.Child("storeMappedDataAs").Val() != "text")
         {
             if (!DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var when))
                 return value;
@@ -87,18 +96,65 @@ public sealed class DataBinding(DocumentContext context)
         return value;
     }
 
+    /// <summary>What the node says a control is bound to; null where it is not bound, or to a node that does not exist.</summary>
+    internal string? Value(XElement sdtPr) => Bound(sdtPr)?.Value;
+
+    /// <summary>Whether a control holds formatted text that its data have too: bound by w15:dataBinding, and none that repeats what is in it.</summary>
+    internal static bool IsFormatted(XElement sdtPr) => sdtPr.Child("dataBinding") == null && sdtPr.Element(W15 + "dataBinding") != null && sdtPr.Element(W15 + "repeatingSection") == null;
+
+    /// <summary>The binding of a control with formatted text.</summary>
+    internal static XElement? Formatted(XElement sdtPr) => IsFormatted(sdtPr) ? sdtPr.Element(W15 + "dataBinding") : null;
+
     /// <summary>
-    /// The value of the node an XPath finds in a data store item, or null. A prefix the mappings do not declare names the
+    /// Whether what the document stored for a control with formatted text is still what its data say: the sum beside the binding is right
+    /// for them. Else Word reads them again, also where the texts are the same (Word 365 with documents of a control each: no sum, a wrong
+    /// one, a right one with another text, which it keeps).
+    /// </summary>
+    internal bool IsCurrent(XElement sdtPr) => SumOf(sdtPr) is { } sum && (string?)Formatted(sdtPr)?.Attribute(Sum) == sum;
+
+    /// <summary>The sum over the data a control is bound to, as a document says it; null without data of a part.</summary>
+    internal string? SumOf(XElement sdtPr)
+    {
+        if (Bound(sdtPr) is not { Part: { } part })
+            return null;
+        Span<byte> sum = stackalloc byte[4];
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(sum, Xlsx.Xls.ChartSums.Sum(package.ReadBytes(part)));
+        return Convert.ToBase64String(sum);
+    }
+
+    /// <summary>The value of the node a control is bound to, and the part it is in.</summary>
+    (string Value, string? Part)? Bound(XElement sdtPr)
+    {
+        var binding = sdtPr.Child("dataBinding") ?? Formatted(sdtPr);
+        if (binding?.Attr("xpath") is not { Length: > 0 } xpath || sdtPr.Child("picture") != null)
+            return null;
+        // A binding without a data store item takes the first custom XML part, in the order the document's
+        // relationships list them, in which the node exists (Word's PDF of docx/external/libreoffice/extras-ooxmlexport/
+        // tdf147724: "HERUNTERLADEN" from item2, listed before item1, whose node says "ABC"); so does one naming an item
+        // that is not there (Word 365 with a document of one control: it shows the data and writes the id of their item).
+        var store = binding.Attr("storeItemID");
+        var all = Items();
+        IEnumerable<(string? Part, XDocument Data)> sources = !string.IsNullOrWhiteSpace(store) && all.TryGetValue(store.Trim().ToUpperInvariant(), out var named) ? [named] : all.Values;
+        foreach (var (part, data) in sources)
+        {
+            if (Evaluate(data, xpath, binding.Attr("prefixMappings")) is { } value)
+                return (value, part);
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// The value of the node an XPath finds in a data store item, or null. Without w:prefixMappings a prefix names the
     /// item's namespaces in their order, ns0 its root's, as Word writes them (Word's PDF of docx/external/libreoffice/
-    /// extras-ooxmlexport/tdf151912: /ns0:BlogPostInfo/ns0:PostTitle without w:prefixMappings finds the title in a
-    /// part whose root has a default namespace).
+    /// extras-ooxmlexport/tdf151912: /ns0:BlogPostInfo/ns0:PostTitle finds the title in a part whose root has a default
+    /// namespace); with one, also an empty one, a prefix it does not declare finds nothing (Word 365).
     /// </summary>
     static string? Evaluate(XDocument document, string xpath, string? mappings)
     {
         var namespaces = new XmlNamespaceManager(new NameTable());
         foreach (Match m in Prefix.Matches(mappings ?? ""))
             namespaces.AddNamespace(m.Groups[1].Value, m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Value);
-        var uris = document.Root?.DescendantsAndSelf().Select(e => e.Name.NamespaceName).Where(u => u.Length > 0).Distinct().ToList() ?? [];
+        var uris = mappings == null ? document.Root?.DescendantsAndSelf().Select(e => e.Name.NamespaceName).Where(u => u.Length > 0).Distinct().ToList() ?? [] : [];
         foreach (Match m in Undeclared.Matches(xpath))
         {
             var prefix = m.Groups[1].Value;
@@ -132,10 +188,9 @@ public sealed class DataBinding(DocumentContext context)
         if (placeholders != null)
             return placeholders;
         placeholders = new Dictionary<string, string>(StringComparer.Ordinal);
-        var package = context.Package;
-        if (package.FirstRelationship(context.MainPart, "glossaryDocument")?.Target is not { } glossary || !package.Exists(glossary))
+        if (package.FirstRelationship(main, "glossaryDocument")?.Target is not { } glossary || !package.Exists(glossary))
             return placeholders;
-        foreach (var part in context.Load(glossary).Descendants(Wml.W + "docPart"))
+        foreach (var part in load(glossary).Descendants(Wml.W + "docPart"))
         {
             if (part.Child("docPartPr")?.Child("name").Val() is { Length: > 0 } name)
                 placeholders.TryAdd(name, string.Concat(part.Child("docPartBody")?.Descendants(Wml.W + "t").Select(t => t.Value) ?? []));
@@ -143,33 +198,32 @@ public sealed class DataBinding(DocumentContext context)
         return placeholders;
     }
 
-    Dictionary<string, XDocument> Items()
+    Dictionary<string, (string? Part, XDocument Data)> Items()
     {
         if (items != null)
             return items;
-        items = new Dictionary<string, XDocument>(StringComparer.Ordinal);
-        var package = context.Package;
-        foreach (var rel in package.Relationships(context.MainPart).Where(r => r.Is("customXml") && !r.External && package.Exists(r.Target)))
+        items = new Dictionary<string, (string?, XDocument)>(StringComparer.Ordinal);
+        foreach (var rel in package.Relationships(main).Where(r => r.Is("customXml") && !r.External && package.Exists(r.Target)))
         {
             var props = package.FirstRelationship(rel.Target, "customXmlProps")?.Target;
             if (props == null || !package.Exists(props))
                 continue;
-            var id = context.Load(props).Root?.Attributes().FirstOrDefault(a => a.Name.LocalName == "itemID")?.Value;
+            var id = load(props).Root?.Attributes().FirstOrDefault(a => a.Name.LocalName == "itemID")?.Value;
             if (id != null)
-                items.TryAdd(id.Trim().ToUpperInvariant(), context.Load(rel.Target));
+                items.TryAdd(id.Trim().ToUpperInvariant(), (rel.Target, load(rel.Target)));
         }
         // The package's core and extended properties have ids of their own.
         foreach (var (id, type) in new[] { ("{6C3C8BC8-F283-45AE-878A-BAB7291924A1}", "core-properties"), ("{6668398D-A668-4E3E-A5EB-62B293D839F1}", "extended-properties") })
         {
             if (package.FirstRelationship("/", type)?.Target is { } part && package.Exists(part))
-                items.TryAdd(id, context.Load(part));
+                items.TryAdd(id, (part, load(part)));
         }
         // Word supplies the cover page properties where the package has none, their values empty (docx/external/
         // libreoffice/extras-ooxmlexport/sdt-header: a date control bound to PublishDate in a header's cell shows
         // nothing, not its stored "February 28, 2013"; dkvert, wpg-nested: controls showing their placeholder keep it).
         XNamespace cover = "http://schemas.microsoft.com/office/2006/coverPageProps";
-        items.TryAdd("{55AF091B-3C7A-41E3-B477-F2FDAA23CFDA}", new XDocument(new XElement(cover + "CoverPageProperties",
-            new[] { "PublishDate", "Abstract", "CompanyAddress", "CompanyPhone", "CompanyFax", "CompanyEmail" }.Select(n => new XElement(cover + n)))));
+        items.TryAdd("{55AF091B-3C7A-41E3-B477-F2FDAA23CFDA}", (null, new XDocument(new XElement(cover + "CoverPageProperties",
+            new[] { "PublishDate", "Abstract", "CompanyAddress", "CompanyPhone", "CompanyFax", "CompanyEmail" }.Select(n => new XElement(cover + n))))));
         return items;
     }
 }

@@ -71,6 +71,9 @@ public sealed class OpcPackage : IDisposable
     /// <summary>Whether the package had a part when it was opened.</summary>
     internal bool Had(string partName) => entries.ContainsKey(partName);
 
+    /// <summary>The name of a part as the archive writes it, percent signs and all, which is its address.</summary>
+    internal string Address(string partName) => entries.TryGetValue(partName, out var entry) && !replaced.ContainsKey(partName) ? "/" + entry.FullName.Replace('\\', '/') : Uri.EscapeDataString(partName).Replace("%2F", "/");
+
     /// <summary>Whether the archive has two entries of one name: another program may read the other one.</summary>
     internal bool Ambiguous => zip.Entries.Count != entries.Count;
 
@@ -329,6 +332,7 @@ public sealed class OpcPackage : IDisposable
                 }
             }
         }
+        given = Typed(given);
         var records = ZipStore.Records(source);
         var entryList = zip.Entries;
         var added = given.Keys.Count(name => !entries.ContainsKey(name));
@@ -370,6 +374,25 @@ public sealed class OpcPackage : IDisposable
             writer.Add(entryName, flags, time, date, bytes);
         }
         writer.Finish();
+    }
+
+    /// <summary>
+    /// The parts a save writes anew, with a type for those of relationships that are new: a package that gives each of its own a type by
+    /// itself, as LibreOffice once wrote them, has none for others, and Excel opens no file with a part without one (measured).
+    /// </summary>
+    Dictionary<string, byte[]> Typed(Dictionary<string, byte[]> given)
+    {
+        const string links = "application/vnd.openxmlformats-package.relationships+xml";
+        var added = given.Keys.Where(n => n.EndsWith(".rels", StringComparison.OrdinalIgnoreCase) && !entries.ContainsKey(n)).ToList();
+        if (added.Count == 0 || (given.GetValueOrDefault(ContentTypesPart) ?? Original(ContentTypesPart)) is not { } bytes)
+            return given;
+        using var stream = new MemoryStream(bytes, false);
+        var types = BoundedXml.Load(stream);
+        var named = types.Root!.Elements().Where(e => e.Name.LocalName == "Override").Select(e => (string?)e.Attribute("PartName")).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (added.TrueForAll(named.Contains) || types.Root.Elements().Any(e => e.Name.LocalName == "Default" && string.Equals((string?)e.Attribute("Extension"), "rels", StringComparison.OrdinalIgnoreCase)))
+            return given;
+        types.Root.AddFirst(new XElement(types.Root.Name.Namespace + "Default", new XAttribute("Extension", "rels"), new XAttribute("ContentType", links)));
+        return new Dictionary<string, byte[]>(given, StringComparer.OrdinalIgnoreCase) { [ContentTypesPart] = Xlsx.PackageParts.Bytes(types) };
     }
 
     /// <summary>Save through ZipArchive, every entry unpacked and deflated again: for packages ZipStore does not copy (ZIP64).</summary>

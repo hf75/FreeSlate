@@ -11,7 +11,7 @@ namespace XlsxCheck.Signed;
 /// The digital signatures of files: that the engine judges the signed workbooks Excel was asked about as Excel does
 /// (questions/signatures.tsv), who is trusted, what saving does to signatures, and damaged and hostile ones.
 /// </summary>
-sealed class SignatureSteps : SmallSteps
+sealed partial class SignatureSteps : SmallSteps
 {
     public override string Name => "signatures";
 
@@ -23,6 +23,7 @@ sealed class SignatureSteps : SmallSteps
         Kinds();
         Said();
         Trust();
+        Making();
         Saving(folder);
         Hostile();
         Forms();
@@ -101,7 +102,6 @@ sealed class SignatureSteps : SmallSteps
 
     void Trust()
     {
-        static SignerCertificate Of(X509Certificate2 certificate) => new(certificate.RawData);
         static DateTime Day(int year) => new(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
         foreach (var (key, hash) in new[] { ("rsa", "sha256"), ("rsa", "sha512"), ("p256", "sha256"), ("p384", "sha384"), ("p521", "sha512") })
@@ -178,8 +178,6 @@ sealed class SignatureSteps : SmallSteps
             using var again = WordDocument.Open(buffer.ToArray());
             Is("a document keeps its signature", "True Untrusted", $"{document.IsSigned} {string.Join(' ', again.VerifySignatures().Select(s => s.State))}");
         }
-
-        static string States(byte[] file) => string.Join(' ', Read(file).Select(s => s.State));
     }
 
     /// <summary>Files made to mislead or to keep a reader busy: judged at once, and never as good.</summary>

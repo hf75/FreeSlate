@@ -120,8 +120,9 @@ namespace FreeSlate
         }
 
         /// <summary>
-        /// Saves the workbook as a file of the kind its name says, encrypted and signed: only files of OpenDocument are signed
-        /// (.ods, .ots, .odb) or encrypted for the holders of OpenPGP keys (.ods, .ots), not those that are one XML document (.fods).
+        /// Saves the workbook as a file of the kind its name says, encrypted and signed. Signed are those of Excel 2007 and later
+        /// (.xlsx, .xlsm, .xlsb, templates and add-ins) and of OpenDocument (.ods, .ots, .odb), not those of Excel 97 to 2003 nor
+        /// those that are one XML document (.fods); encrypted for the holders of OpenPGP keys are .ods and .ots alone.
         /// </summary>
         /// <exception cref="NotSupportedException">The name says a kind of file that is not signed, or one a workbook cannot be saved as (see <see cref="Save(string, string?)"/>).</exception>
         /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none; or a recipient's key encrypts nothing, or is no longer good.</exception>
@@ -129,7 +130,7 @@ namespace FreeSlate
         {
             ArgumentNullException.ThrowIfNull(path);
             var ending = Path.GetExtension(path).ToLowerInvariant();
-            File.WriteAllBytes(path, Odf.OdfWriter.Of(ending) is { } kind ? Odf.OdfSigner.Secured(security, kind.Flat, (Foreign, Package.Signed), password => FileOf(ending, password)) : FileOf(ending, Odf.OdfSigner.Alone(security)));
+            File.WriteAllBytes(path, Odf.OdfWriter.Of(ending) is { } kind ? Odf.OdfSigner.Secured(security, kind.Flat, (Foreign, Package.Signed), password => FileOf(ending, password)) : PackageSigner.Secured(security, password => FileOf(ending, password)));
             Saved = true;
         }
 
@@ -171,11 +172,11 @@ namespace FreeSlate
             _ => throw new ArgumentOutOfRangeException(nameof(format)),
         };
 
-        /// <summary>The workbook as the bytes of a file of a kind, encrypted and signed; only OpenDocument is signed or encrypted for the holders of OpenPGP keys.</summary>
-        /// <exception cref="NotSupportedException">A file of Excel's is to be signed, or encrypted for such ones, or a database encrypted.</exception>
+        /// <summary>The workbook as the bytes of a file of a kind, encrypted and signed; only OpenDocument is encrypted for the holders of OpenPGP keys.</summary>
+        /// <exception cref="NotSupportedException">A file of Excel 97 to 2003 is to be signed, one of Excel's encrypted for such ones, or a database encrypted.</exception>
         /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none; or a recipient's key encrypts nothing, or is no longer good.</exception>
         public byte[] ToArray(WorkbookFormat format, OpenDocumentSecurity security) =>
-            format is WorkbookFormat.OpenDocument or WorkbookFormat.Database ? Odf.OdfSigner.Secured(security, false, (Foreign, Package.Signed), password => ToArray(format, password)) : ToArray(format, Odf.OdfSigner.Alone(security));
+            format is WorkbookFormat.OpenDocument or WorkbookFormat.Database ? Odf.OdfSigner.Secured(security, false, (Foreign, Package.Signed), password => ToArray(format, password)) : PackageSigner.Secured(security, password => ToArray(format, password));
 
         static byte[] Encrypted(byte[] file, string? password) => string.IsNullOrEmpty(password) ? file : OfficeCrypto.Encrypt(file, password);
 

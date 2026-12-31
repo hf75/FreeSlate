@@ -14,9 +14,10 @@ static partial class PackageSignatures
 {
     const string Digital = "http://schemas.openxmlformats.org/package/2006/digital-signature";
     const string Office = "http://schemas.microsoft.com/office/2006/digsig";
-    const string RelationshipTransform = "http://schemas.openxmlformats.org/package/2006/RelationshipTransform";
+    internal const string RelationshipTransform = "http://schemas.openxmlformats.org/package/2006/RelationshipTransform";
     const string Links = "http://schemas.openxmlformats.org/package/2006/relationships";
-    const string Origin = Links + "/digital-signature/origin", Signature = Links + "/digital-signature/signature", Certificates = Links + "/digital-signature/certificate";
+    internal const string Origin = Links + "/digital-signature/origin", Signature = Links + "/digital-signature/signature";
+    const string Certificates = Links + "/digital-signature/certificate";
 
     /// <summary>The parts of the signatures the package had when it was opened, in the order of their relationships.</summary>
     static List<string> Parts(OpcPackage opened)
@@ -79,20 +80,45 @@ static partial class PackageSignatures
     {
         foreach (var origin in package.Relationships("/").Where(r => r.Type == Origin && !r.External).ToList())
         {
-            foreach (var signature in package.Relationships(origin.Target).ToList())
-            {
-                if (signature.External)
-                    continue;
-                foreach (var certificate in package.Relationships(signature.Target).Where(r => !r.External).ToList())
-                    Xlsx.PackageParts.Remove(package, parts, signature.Target, certificate);
-                if (package.Exists(OpcPackage.RelationshipsPart(signature.Target)))
-                    parts[OpcPackage.RelationshipsPart(signature.Target)] = null;
-                Xlsx.PackageParts.Remove(package, parts, origin.Target, signature);
-            }
+            foreach (var signature in package.Relationships(origin.Target).Where(r => !r.External).ToList())
+                Remove(package, parts, origin.Target, signature);
             if (package.Exists(OpcPackage.RelationshipsPart(origin.Target)))
                 parts[OpcPackage.RelationshipsPart(origin.Target)] = null;
             Xlsx.PackageParts.Remove(package, parts, "/", origin);
         }
+    }
+
+    /// <summary>Takes one signature off, with the certificates it keeps in parts of their own.</summary>
+    static void Remove(OpcPackage package, Dictionary<string, byte[]?> parts, string origin, Relationship signature)
+    {
+        foreach (var certificate in package.Relationships(signature.Target).Where(r => !r.External).ToList())
+            Xlsx.PackageParts.Remove(package, parts, signature.Target, certificate);
+        if (package.Exists(OpcPackage.RelationshipsPart(signature.Target)))
+            parts[OpcPackage.RelationshipsPart(signature.Target)] = null;
+        Xlsx.PackageParts.Remove(package, parts, origin, signature);
+    }
+
+    /// <summary>What a file is saved with to be without its signatures, or without the one that is a part; null where it has none.</summary>
+    /// <exception cref="ArgumentException">The part is no signature of the file.</exception>
+    public static Dictionary<string, byte[]?>? Without(OpcPackage package, string? part)
+    {
+        var all = Parts(package);
+        var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
+        if (part != null && !all.Contains(part, StringComparer.OrdinalIgnoreCase))
+            throw new ArgumentException("The file has no such signature.", nameof(part));
+        if (part == null || all.Count == 1)
+        {
+            if (!package.Relationships("/").Any(r => r.Type == Origin && !r.External))
+                return null;
+            Remove(package, parts);
+            return parts;
+        }
+        foreach (var origin in package.Relationships("/").Where(r => r.Type == Origin && !r.External))
+        {
+            foreach (var signature in package.Relationships(origin.Target).Where(r => !r.External && string.Equals(r.Target, part, StringComparison.OrdinalIgnoreCase)))
+                Remove(package, parts, origin.Target, signature);
+        }
+        return parts;
     }
 
     /// <summary>
@@ -137,6 +163,28 @@ static partial class PackageSignatures
         return Parts(opened).ConvertAll(part => new Reader(opened, part, trust ?? new SignatureTrust(), tries, digests).Judge());
     }
 
+    /// <summary>
+    /// Some of the relationships of a part as they are signed (ISO/IEC 29500-2, relationships transform): in the order of their names;
+    /// each says where its target is even where that is the package. Everything else of the part does not count: it may be changed.
+    /// </summary>
+    internal static SignedMarkup Selected(SignedMarkup part, Func<SignedElement, bool> chosen)
+    {
+        var text = new StringBuilder($"<Relationships xmlns=\"{Links}\">");
+        foreach (var link in part.Root.Children("Relationship", Links).Where(chosen).OrderBy(r => r["Id"], StringComparer.Ordinal))
+        {
+            text.Append("<Relationship");
+            foreach (var (_, name, space, value) in link.Attributes)
+            {
+                if (space.Length == 0)
+                    text.Append(' ').Append(name).Append("=\"").Append(System.Security.SecurityElement.Escape(value)!.Replace("\t", "&#9;", StringComparison.Ordinal).Replace("\n", "&#10;", StringComparison.Ordinal).Replace("\r", "&#13;", StringComparison.Ordinal)).Append('"');
+            }
+            if (link["TargetMode"] == null)
+                text.Append(" TargetMode=\"Internal\"");
+            text.Append("/>");
+        }
+        return SignedMarkup.Read(Encoding.UTF8.GetBytes(text.Append("</Relationships>").ToString()));
+    }
+
     /// <summary>Reads one signature.</summary>
     sealed class Reader(OpcPackage package, string part, SignatureTrust trust, SignatureTries tries, Dictionary<(string Part, string How, string Hash), byte[]> digests) : SignatureReader(trust, tries)
     {
@@ -177,6 +225,8 @@ static partial class PackageSignatures
                     Check(reference);
             }
             Coverage();
+            if (Docx.BoundTexts.Stale(package) is { } story)
+                changed.Add($"Word fills a content control of {story} anew from the data it is bound to, which are not signed.");
             if (package.Ambiguous)
                 changed.Add("The file has two parts of one name: another program may read the other one.");
         }
@@ -264,27 +314,11 @@ static partial class PackageSignatures
             }
         }
 
-        /// <summary>
-        /// The relationships a signature names, by their names or their types, in the order of their names; each says where its
-        /// target is even where that is the package. Everything else of the part does not count: it may be changed.
-        /// </summary>
+        /// <summary>The relationships a signature names, by their names or their types.</summary>
         static SignedMarkup Selected(SignedMarkup part, SignedElement transform)
         {
             var (ids, types) = Named(transform);
-            var text = new StringBuilder($"<Relationships xmlns=\"{Links}\">");
-            foreach (var link in part.Root.Children("Relationship", Links).Where(r => ids.Contains(r["Id"]) || types.Contains(r["Type"])).OrderBy(r => r["Id"], StringComparer.Ordinal))
-            {
-                text.Append("<Relationship");
-                foreach (var (_, name, space, value) in link.Attributes)
-                {
-                    if (space.Length == 0)
-                        text.Append(' ').Append(name).Append("=\"").Append(System.Security.SecurityElement.Escape(value)!.Replace("\t", "&#9;", StringComparison.Ordinal).Replace("\n", "&#10;", StringComparison.Ordinal).Replace("\r", "&#13;", StringComparison.Ordinal)).Append('"');
-                }
-                if (link["TargetMode"] == null)
-                    text.Append(" TargetMode=\"Internal\"");
-                text.Append("/>");
-            }
-            return SignedMarkup.Read(Encoding.UTF8.GetBytes(text.Append("</Relationships>").ToString()));
+            return PackageSignatures.Selected(part, r => ids.Contains(r["Id"]) || types.Contains(r["Type"]));
         }
 
         static (HashSet<string?> Ids, HashSet<string?> Types) Named(SignedElement transform) =>
@@ -311,10 +345,15 @@ static partial class PackageSignatures
                         changed.Add($"The relationship {link.Id} of {source} is not signed.");
                     if (link.External || !seen.Add(link.Target))
                         continue;
+                    // An error to Office too, whatever is signed: also the link from a shape to a cell, which Excel writes this way ("#Sheet2!A1").
+                    if (!package.Exists(link.Target))
+                    {
+                        changed.Add($"The relationship {link.Id} of {source} leads to {link.Target}, which the file does not have.");
+                        continue;
+                    }
                     if (!parts.Contains(link.Target))
                         changed.Add($"{link.Target} is not signed.");
-                    if (package.Exists(link.Target))
-                        waiting.Enqueue(link.Target);
+                    waiting.Enqueue(link.Target);
                 }
             }
         }
@@ -322,7 +361,8 @@ static partial class PackageSignatures
         /// <summary>What Office's own object says, and the time in that of the package.</summary>
         protected override Words Own(List<SignedElement> said)
         {
-            return new Words(said.FirstOrDefault(e => e.Name == "SignatureTime" && e.Space == Digital)?.Child("Value")?.Text, Known("SignatureComments"), Known("SignatureText"), Bytes(Known("SignatureImage")), Known("SetupID"));
+            return new Words(said.FirstOrDefault(e => e.Name == "SignatureTime" && e.Space == Digital)?.Child("Value")?.Text, Known("SignatureComments"), Known("SignatureText"), Bytes(Known("SignatureImage")), Known("SetupID"),
+                [Known("Address1"), Known("Address2")]);
 
             string? Known(string name) => said.FirstOrDefault(e => e.Name == name && e.Space == Office)?.Text;
         }

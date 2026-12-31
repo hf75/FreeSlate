@@ -31,7 +31,8 @@ static class ChartSums
         return steps;
     }
 
-    static uint Sum(ReadOnlySpan<byte> bytes)
+    /// <summary>The sum of [MS-OSHARED] 2.4.3 (MsoCrc32Compute) over some bytes.</summary>
+    public static uint Sum(ReadOnlySpan<byte> bytes)
     {
         var sum = 0u;
         foreach (var b in bytes)

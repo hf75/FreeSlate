@@ -33,10 +33,11 @@ public sealed partial class VbaProject
         var project = Read(package.ReadBytes(part));
         project.signed = [.. from link in package.Relationships(part) where !link.External && package.Exists(link.Target) && KindOf(link) != null select (KindOf(link)!.Value, package.ReadBytes(link.Target))];
         return project;
-
-        static VbaSignatureKind? KindOf(Relationship link) => link.Is("vbaProjectSignature") ? VbaSignatureKind.Legacy : link.Is("vbaProjectSignatureAgile") ? VbaSignatureKind.Agile
-            : link.Is("vbaProjectSignatureV3") ? VbaSignatureKind.V3 : null;
     }
+
+    /// <summary>The kind of signature a relationship of a project's part leads to; null for one to something else.</summary>
+    internal static VbaSignatureKind? KindOf(Relationship link) => link.Is("vbaProjectSignature") ? VbaSignatureKind.Legacy : link.Is("vbaProjectSignatureAgile") ? VbaSignatureKind.Agile
+        : link.Is("vbaProjectSignatureV3") ? VbaSignatureKind.V3 : null;
 
     /// <summary>What Excel calls the part of a signature, and the type of the relationship that leads to it from the project's.</summary>
     internal static (string Name, string Relationship) PartOf(VbaSignatureKind kind)

@@ -1,0 +1,61 @@
+using System.Formats.Asn1;
+using FreeSlate.Vba.Storage;
+
+namespace FreeSlate.Opc;
+
+/// <summary>What an authority for time stamps said of a signature (RFC 3161): when it saw it, and who it is.</summary>
+/// <param name="Service">The certificate of the authority.</param>
+/// <param name="Others">The certificates that came along.</param>
+sealed record TimeStampToken(DateTimeOffset Time, SignerCertificate Service, IReadOnlyList<SignerCertificate> Others)
+{
+    /// <summary>The purpose a certificate has to be given for to vouch for times.</summary>
+    const string Purpose = "1.3.6.1.5.5.7.3.8";
+
+    /// <summary>More bytes than a stamp with a chain of certificates has.</summary>
+    const int Largest = 1 << 20;
+
+    /// <summary>Whether the authority's certificate was given for time stamps.</summary>
+    public bool IsMeant => Service.Purposes?.Contains(Purpose) == true;
+
+    /// <summary>The token out of the answer of an authority, which says in front of it whether it was granted; the token itself where only that is given. Null for something else.</summary>
+    public static byte[]? Of(byte[]? answer)
+    {
+        try
+        {
+            var all = new AsnReader(answer, AsnEncodingRules.BER);
+            var one = all.PeekEncodedValue().ToArray();
+            var inner = all.ReadSequence();
+            if (inner.PeekTag().HasSameClassAndValue(Asn1Tag.ObjectIdentifier))
+                return one;
+            inner.ReadSequence();
+            return inner.HasData ? inner.ReadEncodedValue().ToArray() : null;
+        }
+        catch (AsnContentException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Reads a token that is to be about some bytes; null where it is about others, or does not hold.</summary>
+    public static TimeStampToken? Read(byte[] token, byte[] bytes)
+    {
+        if (token.Length > Largest)
+            return null;
+        try
+        {
+            if (SignedMessage.Stamped(token, bytes) is not var (time, service, all))
+                return null;
+            var others = new List<SignerCertificate>();
+            foreach (var one in all)
+            {
+                try { others.Add(new SignerCertificate(one.Bytes.Span)); }
+                catch (InvalidDataException) { }
+            }
+            return new TimeStampToken(time, new SignerCertificate(service.Bytes.Span), others);
+        }
+        catch (Exception e) when (e is AsnContentException or InvalidDataException or ArgumentException or OverflowException)
+        {
+            return null;
+        }
+    }
+}

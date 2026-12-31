@@ -154,23 +154,29 @@ sealed class SignedMessage
                 return TimeOf(new AsnReader(time, AsnEncodingRules.BER));
         }
         else if (signer.Attribute(Stamp, later: true) is { } token)
-        {
-            // The newer kind (RFC 3161): a message of its own, which says what it saw by its digest.
-            var message = Read(token);
-            if (message.ContentType != StampInfo || message.signer is not { } part || (message.Of(part) ?? Of(part)) is not { } service || Problem(part, service, StampInfo, message.Content) != null)
-                return null;
-            var info = new AsnReader(message.Content, AsnEncodingRules.BER).ReadSequence();
-            info.ReadInteger();
-            info.ReadObjectIdentifier();
-            var seen = info.ReadSequence();
-            var hash = Hash(seen.ReadSequence().ReadObjectIdentifier());
-            if (hash != null && seen.ReadOctetString().AsSpan().SequenceEqual(Digest(hash, signer.Value)))
-            {
-                info.ReadInteger();
-                return TimeOf(info);
-            }
-        }
+            return Stamped(token, signer.Value, this)?.Time;
         return null;
+    }
+
+    /// <summary>
+    /// When a service for time stamps saw bytes, as a message of its own says (RFC 3161), which names them by their digest; with it the certificate of the service and all
+    /// that came along. Null for a message that does not hold, or is about something else.
+    /// </summary>
+    /// <param name="around">A message whose certificates count too.</param>
+    public static (DateTimeOffset Time, Certificate Service, IReadOnlyList<Certificate> All)? Stamped(ReadOnlyMemory<byte> token, byte[] seen, SignedMessage? around = null)
+    {
+        var message = Read(token);
+        if (message.ContentType != StampInfo || message.signer is not { } part || (message.Of(part) ?? around?.Of(part)) is not { } service || Problem(part, service, StampInfo, message.Content) != null)
+            return null;
+        var info = new AsnReader(message.Content, AsnEncodingRules.BER).ReadSequence();
+        info.ReadInteger();
+        info.ReadObjectIdentifier();
+        var what = info.ReadSequence();
+        var hash = Hash(what.ReadSequence().ReadObjectIdentifier());
+        if (hash == null || !what.ReadOctetString().AsSpan().SequenceEqual(Digest(hash, seen)))
+            return null;
+        info.ReadInteger();
+        return (TimeOf(info), service, message.certificates);
     }
 
     static DateTimeOffset TimeOf(AsnReader reader) => reader.PeekTag().HasSameClassAndValue(Asn1Tag.UtcTime) ? reader.ReadUtcTime() : reader.ReadGeneralizedTime();
@@ -180,6 +186,12 @@ sealed class SignedMessage
     [
         ("1.2.840.113549.2.5", "MD5"), ("1.3.14.3.2.26", "SHA1"), ("2.16.840.1.101.3.4.2.1", "SHA256"), ("2.16.840.1.101.3.4.2.2", "SHA384"), ("2.16.840.1.101.3.4.2.3", "SHA512"),
     ];
+
+    /// <summary>The number that stands for a digest.</summary>
+    public static string Number(string hash) => Array.Find(digests, d => d.Name == hash).Id;
+
+    /// <summary>Who gave a certificate and under which number, which is how a message names it.</summary>
+    public static (ReadOnlyMemory<byte> Issuer, ReadOnlyMemory<byte> Number) Named(ReadOnlyMemory<byte> certificate) => new Certificate(certificate) is var read ? (read.Issuer, read.Number) : default;
 
     /// <summary>The name of a digest its number stands for; null for one that is not known.</summary>
     public static string? Hash(string id) => Array.Find(digests, d => d.Id == id).Name;

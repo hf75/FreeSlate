@@ -443,7 +443,8 @@ public sealed partial class OdfSignatureSteps : SmallSteps
     {
         using var document = WordDocument.Open(Plain());
         var security = new OpenDocumentSecurity { Signers = [new DocumentSigner(Ann)] };
-        Refused<NotSupportedException>("a file of Office", () => document.ToArray(WordFormat.OpenXml, security));
+        using (var office = WordDocument.Open(document.ToArray(WordFormat.OpenXml, security)))
+            Is("a file of Office is signed as Office does it", (true, true), (office.IsSigned, office.VerifySignatures().Single().Holds));
         Refused<NotSupportedException>("one XML document", () => document.Save("a.fodt", security));
         Is("nothing was written of it", false, File.Exists("a.fodt"));
         Refused<InvalidOperationException>("macros where there are none", () => document.ToArray(WordFormat.OpenDocument, new OpenDocumentSecurity { Signers = [new DocumentSigner(Ann) { Scope = SignatureScope.Macros }] }));

@@ -123,6 +123,13 @@ public sealed class PackageSignature
     /// <summary>When the signer's machine said it was. No service vouches for it.</summary>
     public DateTimeOffset? Time { get; init; }
 
+    /// <summary>
+    /// When an authority for time stamps saw the signature, and its certificate; null where none did, or its stamp is one of something
+    /// else. Where the host trusts the authority too, a certificate that has run out since counts as it did then.
+    /// </summary>
+    public DateTimeOffset? Stamped { get; init; }
+    public SignerCertificate? StampedBy { get; init; }
+
     /// <summary>What the signer wrote as the purpose of signing.</summary>
     public string? Comment { get; init; }
 
@@ -134,7 +141,7 @@ public sealed class PackageSignature
     /// <summary>The part the signer has in the matter, as the signer put it ("Chair").</summary>
     public string? Role { get; init; }
 
-    /// <summary>Where it was signed: town, state, postal code and country, as far as said.</summary>
+    /// <summary>Where it was signed: address, town, state, postal code and country, as far as said.</summary>
     public string? Place { get; init; }
 
     /// <summary>The signature line this signs, named by <see cref="SignatureLine.Id"/>; null for a signature that shows nowhere.</summary>

@@ -31,7 +31,7 @@ public sealed class PasswordException(string message, bool wrongPassword = false
 public static class OfficeCrypto
 {
     /// <summary>The password Office uses for documents protected without one.</summary>
-    const string DefaultPassword = "VelvetSweatshop";
+    internal const string DefaultPassword = "VelvetSweatshop";
 
     static readonly byte[] VerifierInputBlock = [0xfe, 0xa7, 0xd2, 0x76, 0x3b, 0x4b, 0x9e, 0x79];
     static readonly byte[] VerifierValueBlock = [0xd7, 0xaa, 0x0f, 0x6d, 0x30, 0x61, 0x34, 0x4e];

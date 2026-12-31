@@ -73,7 +73,7 @@ static class SigningKit
         if ((usage ?? (authority ? X509KeyUsageFlags.KeyCertSign | X509KeyUsageFlags.CrlSign : null)) is { } flags)
             request.CertificateExtensions.Add(new X509KeyUsageExtension(flags, true));
         if (purpose != null)
-            request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([new Oid(purpose)], false));
+            request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([new Oid(purpose)], purpose == StampKit.Purpose));
         if (issuer == null)
             return request.CreateSelfSigned(start, end);
         var generator = issuer.GetRSAPrivateKey() is { } own ? X509SignatureGenerator.CreateForRSA(own, RSASignaturePadding.Pkcs1) : X509SignatureGenerator.CreateForECDsa(issuer.GetECDsaPrivateKey()!);

@@ -100,5 +100,8 @@ public static class Wml
             _ => true,
         };
 
+    /// <summary>Whether a content control (its w:sdtPr) shows its placeholder: a w:showingPlcHdr that says "0" does not (Word 365).</summary>
+    internal static bool ShowsPlaceholder(this XElement? sdtPr) => sdtPr.Child("showingPlcHdr").OnOff() == true;
+
     public static XElement? Child(this XElement? element, string name) => element?.Element(W + name);
 }

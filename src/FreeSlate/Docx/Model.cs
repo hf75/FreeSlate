@@ -661,7 +661,7 @@ public sealed partial class ModelReader(DocumentContext context)
     /// </summary>
     internal XElement Shown(XElement sdt, XElement content, bool block)
     {
-        if (sdt.Child("sdtPr") is not { } properties || properties.Child("showingPlcHdr") == null
+        if (sdt.Child("sdtPr") is not { } properties || !properties.ShowsPlaceholder()
             || properties.Child("placeholder").Child("docPart").Attr("val") is not { } part)
             return content;
         if (currentPart != context.MainPart)
@@ -1758,7 +1758,7 @@ public sealed partial class ModelReader(DocumentContext context)
                     else
                     {
                         ReadBlocks(Shown(e, content, block: true), blocks, ref pending);
-                        if (e.Child("sdtPr").Child("showingPlcHdr") != null)
+                        if (e.Child("sdtPr").ShowsPlaceholder())
                         {
                             for (var k = start; k < blocks.Count; k++)
                             {
@@ -2451,7 +2451,7 @@ public sealed partial class ModelReader(DocumentContext context)
                                 return context.Styles.Run(paragraphStyle, own.Style, own, tableRun);
                             }
                             var format = bound == DataBinding.Empty ? plainFormat
-                                : sdtPr.Child("showingPlcHdr") != null ? ControlFormat()
+                                : sdtPr.ShowsPlaceholder() ? ControlFormat()
                                 : inner.FirstOrDefault(i => i is TextInline)?.Format ?? plainFormat;
                             field.Target(content).Add(new TextInline(bound, format) { Xml = e });
                         }
@@ -2459,7 +2459,7 @@ public sealed partial class ModelReader(DocumentContext context)
                         {
                             var from = content.Count;
                             ReadInlines(Shown(e, sdtContent, block: false), paragraphStyle, content, field);
-                            if (e.Child("sdtPr").Child("showingPlcHdr") != null)
+                            if (e.Child("sdtPr").ShowsPlaceholder())
                                 Placeholders(content, from, e);
                         }
                     }

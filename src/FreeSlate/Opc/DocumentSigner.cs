@@ -4,11 +4,11 @@ using System.Security.Cryptography.X509Certificates;
 namespace FreeSlate.Opc;
 
 /// <summary>
-/// Who signs a file of OpenDocument when it is saved, with what key, and what is said with it (see
-/// <see cref="OpenDocumentSecurity.Signers"/>). Nothing is looked for in the computer's stores of certificates or in key rings or asked
-/// of anybody: the caller brings the key.
+/// Who signs a file when it is saved (see <see cref="OpenDocumentSecurity.Signers"/>), one of OpenDocument or of Office, or as it is
+/// (<see cref="OfficeSignatures.Sign(byte[], DocumentSigner[])"/>), with what key, and what is said with it. Nothing is looked for in the
+/// computer's stores of certificates or in key rings or asked of anybody: the caller brings the key.
 /// </summary>
-public sealed class DocumentSigner
+public sealed partial class DocumentSigner
 {
     readonly Func<byte[], byte[]>? sign;
     readonly OpenPgpPart? part;
@@ -54,8 +54,8 @@ public sealed class DocumentSigner
     }
 
     /// <summary>
-    /// Signs with an OpenPGP key, as LibreOffice does with those GnuPG has. The public part of the key goes into the file; who is to trust
-    /// it has to know it from somewhere else.
+    /// Signs a file of OpenDocument with an OpenPGP key, as LibreOffice does with those GnuPG has; Office's are signed with certificates alone.
+    /// The public part of the key goes into the file; who is to trust it has to know it from somewhere else.
     /// </summary>
     /// <param name="key">The key with its secret part, opened with its passphrase (see <see cref="OpenPgpKey.Open(string, string?)"/>).</param>
     /// <exception cref="ArgumentException">None of the key's secret parts signs, or it is no longer good.</exception>
@@ -103,7 +103,10 @@ public sealed class DocumentSigner
     }
 }
 
-/// <summary>How a file of OpenDocument is protected when it is saved: what it is encrypted with, or for whom, and who signs it.</summary>
+/// <summary>
+/// How a file is protected when it is saved: what it is encrypted with, or for whom, and who signs it. A password and signers there are
+/// for files of OpenDocument and of Office, recipients for those of OpenDocument alone.
+/// </summary>
 public readonly record struct OpenDocumentSecurity
 {
     /// <summary>A password the file is encrypted with; it is asked for on opening. Null or empty for none.</summary>
@@ -120,4 +123,7 @@ public readonly record struct OpenDocumentSecurity
     /// nothing was changed since; of a changed one they go, except those of its macros while these are unchanged.
     /// </summary>
     public IReadOnlyList<DocumentSigner>? Signers { get; init; }
+
+    /// <summary>Whether nothing is asked for.</summary>
+    internal bool IsNone => string.IsNullOrEmpty(Password) && Recipients is not { Count: > 0 } && Signers is not { Count: > 0 };
 }

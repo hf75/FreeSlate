@@ -1,0 +1,319 @@
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using FreeSlate;
+using FreeSlate.Opc;
+using FreeSlate.Xlsx;
+
+namespace XlsxCheck.Signed;
+
+// The signatures the engine makes. That Word, PowerPoint and Excel call them valid was asked on the machine (some 1,700 real files and one of each kind
+// here); the steps hold what was learned from that: what is signed, what a file gets before, and what cannot be signed.
+sealed partial class SignatureSteps
+{
+    static SignerCertificate Of(X509Certificate2 certificate) => new(certificate.RawData);
+
+    static string States(byte[] file, SignatureTrust? trust = null, string? password = null) => string.Join(' ', OfficeSignatures.Verify(file, trust, password).Select(s => s.State));
+
+    static byte[] Bytes(byte[] file, string part)
+    {
+        using var package = OpcPackage.Open(file);
+        return package.ReadBytes(part);
+    }
+
+    static string Text(byte[] file, string part) => Encoding.UTF8.GetString(Bytes(file, part));
+
+    static byte[] Document()
+    {
+        using var document = WordDocument.New("Calibri");
+        return document.ToArray(WordFormat.OpenXml);
+    }
+
+    static byte[] Deck() => File.ReadAllBytes(Path.Combine(Repo.Root, "tests", "corpus", "pptx", "generated", "text-basic.pptx"));
+
+    /// <summary>A file as one of another kind: a template, or one with macros.</summary>
+    static byte[] As(byte[] file, string from, string to) => SigningKit.Change(file, SigningKit.Text(OpcPackage.ContentTypesPart, text => text.Contains(from, StringComparison.Ordinal) ? text.Replace(from, to, StringComparison.Ordinal)
+        : throw new InvalidOperationException("no " + from)));
+
+    void Making()
+    {
+        const string word = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml", sheet = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml",
+            show = "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml";
+        byte[] binary;
+        using (var book = Workbook.Open(SignatureCases.Plain()))
+            binary = book.ToArray(WorkbookFormat.Binary);
+        (string Kind, byte[] File, string Main)[] kinds =
+        [
+            (".docx", Document(), "/word/document.xml"),
+            (".docm", As(Document(), word, "application/vnd.ms-word.document.macroEnabled.main+xml"), "/word/document.xml"),
+            (".dotx", As(Document(), word, "application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml"), "/word/document.xml"),
+            (".xlsx", SignatureCases.Plain(), Sheet),
+            (".xlsm", As(SignatureCases.Plain(), sheet, "application/vnd.ms-excel.sheet.macroEnabled.main+xml"), Sheet),
+            (".xltx", As(SignatureCases.Plain(), sheet, "application/vnd.openxmlformats-officedocument.spreadsheetml.template.main+xml"), Sheet),
+            (".xlsb", binary, "/xl/worksheets/sheet1.bin"),
+            (".pptx", Deck(), "/ppt/slides/slide1.xml"),
+            (".pptm", As(Deck(), show, "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml"), "/ppt/slides/slide1.xml"),
+            (".potx", As(Deck(), show, "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml"), "/ppt/slides/slide1.xml"),
+            (".ppsx", As(Deck(), show, "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml"), "/ppt/slides/slide1.xml"),
+        ];
+        var ann = new DocumentSigner(SignatureCases.Ann);
+        var trust = new SignatureTrust { Roots = [ann.Certificate!] };
+        foreach (var (kind, file, main) in kinds)
+        {
+            var signed = OfficeSignatures.Sign(file, ann);
+            Is($"{kind}: signed", "Valid", States(signed, trust));
+            var signature = OfficeSignatures.Verify(signed)[0];
+            Is($"{kind}: what it covers", true, signature.SignedParts.Contains(main) && signature.SignedParts.Contains("/_rels/.rels") && !signature.SignedParts.Any(p => p.StartsWith("/docProps", StringComparison.Ordinal)));
+            Is($"{kind}: what else is in the file", "", Differing(file, signed));
+            Is($"{kind}: changed", SignatureState.Changed, OfficeSignatures.Verify(SigningKit.Change(signed, (main, b => [.. b!, (byte)' '])))[0].State);
+            Is($"{kind}: signed by another as well", "Valid Untrusted", States(OfficeSignatures.Sign(signed, new DocumentSigner(SigningKit.Certificate("CN=Ben Example"))), trust));
+            var bare = OfficeSignatures.Remove(signed);
+            Is($"{kind}: taken off", " ", States(bare) + " " + Differing(file, bare));
+            using var package = OpcPackage.Open(bare);
+            Is($"{kind}: and nothing left", false, package.PartNames.Any(n => n.Contains("signature", StringComparison.OrdinalIgnoreCase)) || Text(bare, OpcPackage.ContentTypesPart).Contains("digital-signature", StringComparison.Ordinal)
+                || Text(bare, "/_rels/.rels").Contains("digital-signature", StringComparison.Ordinal));
+        }
+        Is("one that has none", true, ReferenceEquals(kinds[0].File, OfficeSignatures.Remove(kinds[0].File)));
+
+        // The document classes sign when they save.
+        var security = new OpenDocumentSecurity { Signers = [ann] };
+        using (var book = Workbook.Open(SignatureCases.Plain()))
+        {
+            Is("a workbook saved signed", "Valid", States(book.ToArray(WorkbookFormat.OpenXml, security), trust));
+            Is("a binary one", "Valid", States(book.ToArray(WorkbookFormat.Binary, security), trust));
+            Refused<NotSupportedException>("one of Excel 97", () => book.ToArray(WorkbookFormat.Excel97, security));
+        }
+        using (var document = WordDocument.Open(Document()))
+        {
+            var signed = document.ToArray(WordFormat.OpenXml, security);
+            using var again = WordDocument.Open(signed);
+            Is("a document saved signed", "True Valid", $"{again.IsSigned} {again.VerifySignatures(trust).Single().State}");
+        }
+        using (var deck = PresentationDocument.Open(Deck()))
+        {
+            using var again = PresentationDocument.Open(deck.ToArray(PresentationFormat.OpenXml, security));
+            Is("a presentation saved signed", "True Valid", $"{again.IsSigned} {again.VerifySignatures(trust).Single().State}");
+        }
+
+        Keys();
+        Words();
+        Stamps();
+        Ready();
+        Refusals();
+    }
+
+    /// <summary>The parts two files have differently, but for what a signature needs: its own, the relationship to it and their types.</summary>
+    static string Differing(byte[] one, byte[] other)
+    {
+        using var first = OpcPackage.Open(one);
+        using var second = OpcPackage.Open(other);
+        static bool Own(string name) => name.StartsWith("/_xmlsignatures/", StringComparison.Ordinal) || name is "/_rels/.rels" or OpcPackage.ContentTypesPart;
+        return string.Join(' ', first.PartNames.Union(second.PartNames).Where(n => !Own(n) && !(first.Exists(n) && second.Exists(n) && first.ReadBytes(n).AsSpan().SequenceEqual(second.ReadBytes(n)))));
+    }
+
+    /// <summary>Every kind of key, with authorities in between, and one that somebody else keeps.</summary>
+    void Keys()
+    {
+        foreach (var key in new[] { "rsa", "p256", "p384", "p521" })
+        {
+            var root = SigningKit.Certificate("CN=Root", key, authority: true);
+            var middle = SigningKit.Certificate("CN=Middle", key, root, authority: true);
+            var signer = SigningKit.Certificate("CN=Ann", key, middle);
+            var trust = new SignatureTrust { Roots = [Of(root)] };
+            Is($"{key}: with the authority between", "Valid", States(OfficeSignatures.Sign(SignatureCases.Plain(), new DocumentSigner(signer) { Authorities = [Of(middle)] }), trust));
+            Is($"{key}: without it", "Untrusted", States(OfficeSignatures.Sign(SignatureCases.Plain(), new DocumentSigner(signer)), trust));
+        }
+        using var away = SignatureCases.Ann.GetRSAPrivateKey()!;
+        Is("a key kept elsewhere", "Untrusted", States(OfficeSignatures.Sign(SignatureCases.Plain(), new DocumentSigner(Of(SignatureCases.Ann), b => away.SignData(b, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)))));
+        using var wrong = RSA.Create(2048);
+        Refused<CryptographicException>("one of another certificate", () => OfficeSignatures.Sign(SignatureCases.Plain(), new DocumentSigner(Of(SignatureCases.Ann), b => wrong.SignData(b, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))));
+    }
+
+    /// <summary>What a signer says, read back.</summary>
+    void Words()
+    {
+        var picture = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
+        var line = Guid.Parse("{8C0D5F3E-1A2B-4C3D-9E8F-001122334455}");
+        PackageSignature By(DocumentSigner signer) => OfficeSignatures.Verify(OfficeSignatures.Sign(SignatureCases.Plain(), signer))[0];
+        var said = By(new DocumentSigner(SignatureCases.Ann)
+        {
+            Comment = "Read & <approved>\r\non the second day\t\u00FC", Commitment = SignatureCommitment.Approved, Role = "Chair", Time = new DateTimeOffset(2026, 3, 4, 5, 6, 7, TimeSpan.FromHours(2)),
+            Place = new SigningPlace { Address = "1 High Street", Address2 = "Back door", City = "Town", State = "Region", PostalCode = "12345", Country = "Land" }, Line = line, Text = "Ann E.", Picture = picture,
+        });
+        // Office reads a carriage return in what is signed as a change of it, however it is written: the ends of lines are single signs.
+        Is("a comment of two lines", "Read & <approved>\non the second day\t\u00FC", said.Comment);
+        Is("a commitment", "Approved, Approved this document", $"{said.Commitment}, {said.CommitmentText}");
+        Is("a title", "Chair", said.Role);
+        Is("the time", new DateTimeOffset(2026, 3, 4, 3, 6, 7, TimeSpan.Zero), said.Time!.Value);
+        foreach (var word in new[] { "1 High Street", "Back door", "Town", "Region", "12345", "Land" })
+            Is($"the place: {word}", true, said.Place?.Contains(word, StringComparison.Ordinal));
+        Is("a line", $"{line} Ann E.", $"{said.Line} {said.Text}");
+        Is("a picture on it", true, said.Picture.Span.SequenceEqual(picture));
+        var silent = By(new DocumentSigner(SignatureCases.Ann));
+        Is("nothing said", "  None    0", $"{silent.Comment} {silent.Role} {silent.Commitment} {silent.Place} {silent.Line} {silent.Text} {silent.Picture.Length}");
+        foreach (var commitment in new[] { SignatureCommitment.Created, SignatureCommitment.CreatedAndApproved })
+            Is($"commitment: {commitment}", commitment, By(new DocumentSigner(SignatureCases.Ann) { Commitment = commitment }).Commitment);
+        Is("the longest comment", 255, By(new DocumentSigner(SignatureCases.Ann) { Comment = new string('x', 255) }).Comment!.Length);
+        // Longer ones, which the schema of [MS-OFFCRYPTO] has no room for, end Word, Excel and PowerPoint when they open the file.
+        Refused<InvalidOperationException>("a longer one", () => By(new DocumentSigner(SignatureCases.Ann) { Comment = new string('x', 256) }));
+        Refused<InvalidOperationException>("a longer name on a line than there is room for", () => By(new DocumentSigner(SignatureCases.Ann) { Text = new string('x', 101) }));
+        Refused<InvalidOperationException>("a commitment of other words", () => By(new DocumentSigner(SignatureCases.Ann) { Commitment = SignatureCommitment.Other }));
+    }
+
+    /// <summary>Time stamps of an authority: held against the signature, and good for a certificate that has run out since.</summary>
+    void Stamps()
+    {
+        static DateTime Day(int year) => new(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var (clock, old) = (StampKit.Certificate(), SigningKit.Certificate("CN=Ann Example", from: Day(2020), to: Day(2022)));
+        byte[] Signed(DateTime at, bool alone = false) => OfficeSignatures.Sign(SignatureCases.Plain(), new DocumentSigner(old) { Time = at, TimeStamp = b => new StampKit(clock, at).Stamp(b, alone) });
+        var signature = OfficeSignatures.Verify(Signed(Day(2021)))[0];
+        Is("a stamp", $"{new DateTimeOffset(Day(2021)):O} Clock Example", $"{signature.Stamped:O} {signature.StampedBy?.Name}");
+        Is("a token without the answer around it", true, OfficeSignatures.Verify(Signed(Day(2021), true))[0].Stamped != null);
+        var both = new SignatureTrust { Roots = [Of(old), Of(clock)] };
+        Is("a certificate that has run out", "Expired", States(Signed(Day(2021)), new SignatureTrust { Roots = [Of(old)] }));
+        Is("but was good when a trusted authority saw it", "Valid", States(Signed(Day(2021)), both));
+        Is("and not when it had run out by then", "Expired", States(Signed(Day(2023)), both));
+        Refused<CryptographicException>("a stamp of something else", () => OfficeSignatures.Sign(SignatureCases.Plain(), new DocumentSigner(old) { TimeStamp = _ => new StampKit(clock, Day(2021)).Stamp([1, 2, 3]) }));
+        Refused<CryptographicException>("no stamp", () => OfficeSignatures.Sign(SignatureCases.Plain(), new DocumentSigner(old) { TimeStamp = _ => [1, 2, 3] }));
+    }
+
+    /// <summary>What a file gets before its first signature, since Office would change it on opening and call the signature broken (measured).</summary>
+    void Ready()
+    {
+        var ann = new DocumentSigner(SignatureCases.Ann);
+        const string show = "/ppt/_rels/presentation.xml.rels", links = "/xl/worksheets/_rels/sheet1.xml.rels", office = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
+
+        // PowerPoint shows no signature of a presentation without the properties of its view.
+        var blind = SigningKit.Change(Deck(), SigningKit.Text(show, t => Regex.Replace(t, "<Relationship [^>]*relationships/viewProps\"[^>]*/>", "")), ("/ppt/viewProps.xml", _ => null),
+            SigningKit.Text(OpcPackage.ContentTypesPart, t => Regex.Replace(t, "<Override [^>]*viewProps\\+xml\"[^>]*/>", "")));
+        var signed = OfficeSignatures.Sign(blind, ann);
+        Is("a presentation without a view", "/ppt/_rels/presentation.xml.rels /ppt/viewProps.xml Untrusted", $"{Differing(blind, signed)} {States(signed)}");
+        Is("which signed again stays as it is", "", Differing(signed, OfficeSignatures.Sign(signed, new DocumentSigner(SigningKit.Certificate("CN=Ben Example")))));
+
+        // A link to a place in the file: Office looks for a part of that name.
+        var placed = SigningKit.Change(SignatureCases.Plain(), (links, _ => Encoding.UTF8.GetBytes("<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+            + $"<Relationship Id=\"rId1\" Type=\"{office}hyperlink\" Target=\"#More!A1\"/></Relationships>")));
+        Is("a link to a place", SignatureState.Changed, Read(SigningKit.Sign(placed, new Signing { Signer = SignatureCases.Ann }))[0].State);
+        signed = OfficeSignatures.Sign(placed, ann);
+        Is("which is written as others write it", "Untrusted True", $"{States(signed)} {Text(signed, links).Contains("TargetMode=\"External\"", StringComparison.Ordinal)}");
+
+        // A relationship to a part that is not there: gone where nothing names it, else there is nothing to sign.
+        const string book = "/xl/_rels/workbook.xml.rels";
+        byte[] Astray(string type, string id) => SigningKit.Change(SignatureCases.Plain(), SigningKit.Text(book, t => t.Replace("</Relationships>", $"<Relationship Id=\"{id}\" Type=\"{office}{type}\" Target=\"gone.xml\"/></Relationships>", StringComparison.Ordinal)));
+        signed = OfficeSignatures.Sign(Astray("calcChain", "rIdGone"), ann);
+        Is("a chain of formulas that is not there", "Untrusted False", $"{States(signed)} {Text(signed, book).Contains("rIdGone", StringComparison.Ordinal)}");
+        Refused<InvalidOperationException>("a sheet that is not there", () => OfficeSignatures.Sign(SigningKit.Change(SignatureCases.Plain(), ("/xl/worksheets/sheet2.xml", _ => null)), ann));
+
+        // Old files of LibreOffice give each part of relationships its type by itself: a new one needs one too.
+        var typed = SigningKit.Change(SignatureCases.Plain(), SigningKit.Text(OpcPackage.ContentTypesPart, t => Regex.Replace(t, "<Default [^>]*Extension=\"rels\"[^>]*/>", "")
+            .Replace("</Types>", "<Override PartName=\"/_rels/.rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Override PartName=\"/xl/_rels/workbook.xml.rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/></Types>", StringComparison.Ordinal)));
+        Is("the types of relationships one by one", false, Text(typed, OpcPackage.ContentTypesPart).Contains("Extension=\"rels\"", StringComparison.Ordinal));
+        signed = OfficeSignatures.Sign(typed, ann);
+        Is("get one for the new", "Untrusted True", $"{States(signed)} {Text(signed, OpcPackage.ContentTypesPart).Contains("Extension=\"rels\"", StringComparison.Ordinal)}");
+
+        Controls();
+    }
+
+    /// <summary>
+    /// Content controls and the data they are bound to: Word fills them anew where they do not fit, and calls the signature broken. The verdicts are those
+    /// of Word 365 for documents of one control each.
+    /// </summary>
+    void Controls()
+    {
+        const string bound = "<w:dataBinding w:prefixMappings=\"xmlns:p='urn:probe'\" w:xpath=\"/p:root[1]/p:name[1]\" w:storeItemID=\"{11111111-2222-3333-4444-555555555555}\"/>";
+        var rich = bound.Replace("<w:", "<w15:", StringComparison.Ordinal);
+        string Summed(string sum) => rich.Replace("/>", $" w16sdtdh:storeItemChecksum=\"{sum}\"/>", StringComparison.Ordinal);
+        (string Name, string Properties, string Said, string Data, bool Broken, string Shown)[] cases =
+        [
+            ("the text of the data", bound + "<w:text/>", "Value", "Value", false, "Value"),
+            ("another text", bound + "<w:text/>", "Other", "Value", true, "Value"),
+            ("a text with a mark that says it is no placeholder", "<w:showingPlcHdr w:val=\"0\"/>" + bound + "<w:text/>", "Other", "Value", true, "Value"),
+            ("a placeholder although there are data", "<w:showingPlcHdr/>" + bound + "<w:text/>", "Click here", "Value", true, "Value"),
+            ("a placeholder without data", "<w:showingPlcHdr/>" + bound + "<w:text/>", "Click here", "", false, "Click here"),
+            ("a text without data", bound + "<w:text/>", "Other", "", true, "     "),
+            ("another item's id", bound.Replace("11111111", "99999999", StringComparison.Ordinal) + "<w:text/>", "Other", "Value", true, "Value"),
+            ("no item's id", bound.Replace(" w:storeItemID=\"{11111111-2222-3333-4444-555555555555}\"", "", StringComparison.Ordinal) + "<w:text/>", "Other", "Value", true, "Value"),
+            ("a node that is not there", bound.Replace("p:name", "p:none", StringComparison.Ordinal) + "<w:text/>", "Other", "Value", false, "Other"),
+            ("a prefix nobody declares", bound.Replace("/p:root[1]/p:name[1]", "/ns0:root[1]/ns0:name[1]", StringComparison.Ordinal) + "<w:text/>", "Other", "Value", false, "Other"),
+            ("prefixes by number where none is declared", bound.Replace("/p:root[1]/p:name[1]", "/ns0:root[1]/ns0:name[1]", StringComparison.Ordinal).Replace("w:prefixMappings=\"xmlns:p='urn:probe'\" ", "", StringComparison.Ordinal) + "<w:text/>", "Other", "Value", true, "Value"),
+            ("a check box", bound + "<w14:checkbox><w14:checked w14:val=\"0\"/></w14:checkbox>", "\u2610", "true", false, "\u2610"),
+            ("an entry of a list", bound + "<w:dropDownList w:lastValue=\"b\"><w:listItem w:displayText=\"Alpha\" w:value=\"a\"/><w:listItem w:displayText=\"Beta\" w:value=\"b\"/></w:dropDownList>", "Beta", "b", false, "Beta"),
+            ("another entry", bound + "<w:dropDownList w:lastValue=\"b\"><w:listItem w:displayText=\"Alpha\" w:value=\"a\"/><w:listItem w:displayText=\"Beta\" w:value=\"b\"/></w:dropDownList>", "Beta", "a", true, "Alpha"),
+            ("a day", bound + Date("dateTime"), "05.03.2024", "2024-03-05", false, "05.03.2024"),
+            ("another day", bound + Date("dateTime"), "05.03.2024", "2025-04-06", true, "06.04.2025"),
+            ("a day whose data are its text", bound + Date("text"), "2024-03-05", "2024-03-05", false, "2024-03-05"),
+            ("formatted text with the sum of its data", Summed("1qERNA=="), "Value", "Value", false, "Value"),
+            ("formatted text of its own with that sum", Summed("1qERNA=="), "Other", "Value", false, "Other"),
+            ("formatted text with another sum", Summed("AAAAAA=="), "Value", "Value", true, "Value"),
+            ("formatted text without a sum", rich, "Value", "Value", true, "Value"),
+            ("other formatted text without a sum", rich, "Other", "Value", true, "Value"),
+            ("a section that repeats", rich + "<w15:repeatingSection/>", "Other", "Value", false, "Other"),
+        ];
+        foreach (var (name, properties, said, data, broken, shown) in cases)
+        {
+            var file = Bound(properties, said, data);
+            var judged = OfficeSignatures.Verify(SigningKit.Sign(file, new Signing { Signer = SignatureCases.Ann }))[0];
+            Is($"control with {name}", broken ? SignatureState.Changed : SignatureState.Untrusted, judged.State);
+            var signed = OfficeSignatures.Sign(file, new DocumentSigner(SignatureCases.Ann));
+            Is($"control with {name}: signed", "Untrusted " + shown, $"{States(signed)} {Shown(signed)}");
+            Is($"control with {name}: left alone where it fits", !broken, Differing(file, signed).Length == 0);
+        }
+        var changed = SigningKit.Change(OfficeSignatures.Sign(Bound(bound + "<w:text/>", "Value", "Value"), new DocumentSigner(SignatureCases.Ann)), SigningKit.Text("/customXml/item1.xml", t => t.Replace("Value", "Other", StringComparison.Ordinal)));
+        Is("the data changed later, which nobody signed", "Changed", States(changed));
+
+        static string Date(string kept) => $"<w:date w:fullDate=\"2024-03-05T00:00:00Z\"><w:dateFormat w:val=\"dd.MM.yyyy\"/><w:lid w:val=\"de-DE\"/><w:storeMappedDataAs w:val=\"{kept}\"/><w:calendar w:val=\"gregorian\"/></w:date>";
+
+        static string Shown(byte[] file) => string.Concat(XDocument.Parse(Text(file, "/word/document.xml")).Descendants().Where(e => e.Name.LocalName == "sdtContent").Descendants().Where(e => e.Name.LocalName == "t").Select(e => e.Value));
+    }
+
+    /// <summary>A document of one content control, with data of its own beside it.</summary>
+    static byte[] Bound(string properties, string said, string data)
+    {
+        const string head = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>", office = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", types = "http://schemas.openxmlformats.org/package/2006/content-types",
+            links = "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">";
+        return SigningKit.Pack(new Dictionary<string, byte[]>
+        {
+            [OpcPackage.ContentTypesPart] = Utf8($"{head}<Types xmlns=\"{types}\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/>"
+                + "<Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/>"
+                + "<Override PartName=\"/customXml/itemProps1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.customXmlProperties+xml\"/></Types>"),
+            ["/_rels/.rels"] = Utf8($"{head}{links}<Relationship Id=\"rId1\" Type=\"{office}/officeDocument\" Target=\"word/document.xml\"/></Relationships>"),
+            ["/word/document.xml"] = Utf8($"{head}<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\" xmlns:w15=\"http://schemas.microsoft.com/office/word/2012/wordml\" "
+                + "xmlns:w16sdtdh=\"http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash\" xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" mc:Ignorable=\"w14 w15 w16sdtdh\"><w:body><w:p><w:r><w:t xml:space=\"preserve\">Before </w:t></w:r>"
+                + $"<w:sdt><w:sdtPr>{properties}</w:sdtPr><w:sdtContent><w:r><w:t xml:space=\"preserve\">{said}</w:t></w:r></w:sdtContent></w:sdt></w:p></w:body></w:document>"),
+            ["/word/_rels/document.xml.rels"] = Utf8($"{head}{links}<Relationship Id=\"rId1\" Type=\"{office}/customXml\" Target=\"../customXml/item1.xml\"/></Relationships>"),
+            ["/customXml/item1.xml"] = Utf8($"{head}<root xmlns=\"urn:probe\"><name>{data}</name></root>"),
+            ["/customXml/itemProps1.xml"] = Utf8($"{head}<ds:datastoreItem ds:itemID=\"{{11111111-2222-3333-4444-555555555555}}\" xmlns:ds=\"http://schemas.openxmlformats.org/officeDocument/2006/customXml\"/>"),
+            ["/customXml/_rels/item1.xml.rels"] = Utf8($"{head}{links}<Relationship Id=\"rId1\" Type=\"{office}/customXmlProps\" Target=\"itemProps1.xml\"/></Relationships>"),
+        });
+
+        static byte[] Utf8(string text) => Encoding.UTF8.GetBytes(text);
+    }
+
+    /// <summary>What is not signed, each with its reason, and files that are encrypted.</summary>
+    void Refusals()
+    {
+        var ann = new DocumentSigner(SignatureCases.Ann);
+        var plain = SignatureCases.Plain();
+        var locked = OfficeCrypto.Encrypt(plain, "secret");
+        Refused<PasswordException>("an encrypted file without its password", () => OfficeSignatures.Sign(locked, ann));
+        var signed = OfficeSignatures.Sign(locked, "secret", ann);
+        Is("with it", "True Untrusted", $"{OpcPackage.IsEncrypted(signed)} {States(signed, password: "secret")}");
+        Is("and taken off", "True ", $"{OpcPackage.IsEncrypted(OfficeSignatures.Remove(signed, "secret"))} {States(OfficeSignatures.Remove(signed, "secret"), password: "secret")}");
+        Is("one with none is given back", true, ReferenceEquals(locked, OfficeSignatures.Remove(locked, "secret")));
+
+        var twice = OfficeSignatures.Sign(plain, ann, new DocumentSigner(SigningKit.Certificate("CN=Ben Example")) { Comment = "second" });
+        Is("two signers at once", "Ann Example, Ben Example", string.Join(", ", OfficeSignatures.Verify(twice).Select(s => s.Signer)));
+        var one = OfficeSignatures.Remove(twice, OfficeSignatures.Verify(twice)[0]);
+        Is("one of two taken off", "Ben Example Untrusted", $"{OfficeSignatures.Verify(one).Single().Signer} {States(one)}");
+        Refused<ArgumentException>("one that is not there", () => OfficeSignatures.Remove(one, OfficeSignatures.Verify(twice)[0]));
+        Is("nobody signs", true, ReferenceEquals(plain, OfficeSignatures.Sign(plain)));
+
+        Refused<InvalidOperationException>("macros where there are none", () => OfficeSignatures.Sign(plain, new DocumentSigner(SignatureCases.Ann) { Scope = SignatureScope.Macros }));
+        Refused<NotSupportedException>("a file of OpenDocument", () => { using var document = WordDocument.New("Calibri"); OfficeSignatures.Sign(document.ToArray(WordFormat.OpenDocument), ann); });
+        Refused<NotSupportedException>("an old workbook", () => { using var book = Workbook.Open(plain); OfficeSignatures.Sign(book.ToArray(WorkbookFormat.Excel97), ann); });
+        Refused<NotSupportedException>("something else", () => OfficeSignatures.Sign([1, 2, 3], ann));
+        Refused<InvalidDataException>("an archive that is damaged", () => OfficeSignatures.Sign(plain[..(plain.Length / 2)], ann));
+    }
+}

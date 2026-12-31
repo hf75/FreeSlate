@@ -1776,8 +1776,8 @@ public sealed partial class WordDocument : IEditableDocument
     public void Save(string target, string? password) => Save(target, new OpenDocumentSecurity { Password = password });
 
     /// <summary>
-    /// Saves the document as a file of the kind its name says, encrypted and signed: only files of OpenDocument are signed or encrypted for
-    /// the holders of OpenPGP keys, not those that are one XML document (.fodt).
+    /// Saves the document as a file of the kind its name says, encrypted and signed; a file of OpenDocument that is one XML document
+    /// (.fodt) is neither, and only those of OpenDocument are encrypted for the holders of OpenPGP keys.
     /// </summary>
     /// <exception cref="NotSupportedException">The name says a kind of file that is not signed, or one the document cannot be saved as (see <see cref="Save(string, string?)"/>).</exception>
     /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none; or a recipient's key encrypts nothing, or is no longer good.</exception>
@@ -1788,7 +1788,7 @@ public sealed partial class WordDocument : IEditableDocument
         Directory.CreateDirectory(directory);
         var temporary = Path.Combine(directory, $"~{Path.GetFileName(target)}.{Guid.NewGuid():N}.tmp");
         var other = Odf.OdfWriter.Of(Path.GetExtension(target)) is { } kind ? Odf.OdfSigner.Secured(security, kind.Flat, (package.Foreign, package.Signed), password => Written(kind.Kind, kind.Template, kind.Flat, password))
-            : string.IsNullOrEmpty(Odf.OdfSigner.Alone(security)) ? null : ToArray(WordFormat.OpenXml, security.Password);
+            : security.IsNone ? null : ToArray(WordFormat.OpenXml, security);
         using (var stream = File.Create(temporary))
         {
             if (other != null)
@@ -1818,11 +1818,11 @@ public sealed partial class WordDocument : IEditableDocument
         }
     }
 
-    /// <summary>The document as the bytes of a file of a kind, encrypted and signed; only OpenDocument is signed or encrypted for the holders of OpenPGP keys.</summary>
-    /// <exception cref="NotSupportedException">A file of Office Open XML is to be signed, or encrypted for such ones.</exception>
+    /// <summary>The document as the bytes of a file of a kind, encrypted and signed; only OpenDocument is encrypted for the holders of OpenPGP keys.</summary>
+    /// <exception cref="NotSupportedException">A file of Office Open XML is to be encrypted for such ones.</exception>
     /// <exception cref="InvalidOperationException">The macros are to be signed, and the file has none; or a recipient's key encrypts nothing, or is no longer good.</exception>
     public byte[] ToArray(WordFormat format, OpenDocumentSecurity security) =>
-        format == WordFormat.OpenDocument ? Odf.OdfSigner.Secured(security, false, (package.Foreign, package.Signed), password => ToArray(format, password)) : ToArray(format, Odf.OdfSigner.Alone(security));
+        format == WordFormat.OpenDocument ? Odf.OdfSigner.Secured(security, false, (package.Foreign, package.Signed), password => ToArray(format, password)) : PackageSigner.Secured(security, password => ToArray(format, password));
 
     /// <summary>The document as it reads now in OpenDocument.</summary>
     byte[] Written(Odf.OdfKind kind, bool template, bool flat, string? password)

@@ -31,6 +31,8 @@ static class OdfSigner
     public static byte[] Secured(OpenDocumentSecurity security, bool flat, (byte[]? File, OdfSigned? Signed) opened, Func<string?, byte[]> write)
     {
         var signers = security.Signers is { Count: > 0 } all ? all : [];
+        if (signers.Any(s => s.IsOfOffice))
+            throw new NotSupportedException("A signature on a file of OpenDocument has a comment and a time; a commitment, a role, a place, a signature line and a time stamp only those of Office's files have.");
         if (security.Recipients is { Count: > 0 } recipients)
             return For(recipients, security.Password, signers, flat, opened, write);
         if (signers.Count == 0)
@@ -66,12 +68,6 @@ static class OdfSigner
         // Nobody but the recipients opens it again: what is enciphered as a whole has to be signed before.
         return signers.Count > 0 && made.Exists(OdfPackage.WholeName) ? OdfCrypto.Whole(Sign(package.Again(new Dictionary<string, byte[]?>(), []), signers), package.MediaType ?? "", package.Named, closed) : Sign(file, signers);
     }
-
-    /// <summary>The password of a file of another kind, which has that alone.</summary>
-    /// <exception cref="NotSupportedException">The file is to be signed, or encrypted for the holders of keys.</exception>
-    public static string? Alone(OpenDocumentSecurity security) => security.Signers is { Count: > 0 }
-        ? throw new NotSupportedException("Only files of OpenDocument are signed (.odt, .ods, .odp and the like); Office signs its own.")
-        : security.Recipients is { Count: > 0 } ? throw new NotSupportedException("Only files of OpenDocument are encrypted for the holders of OpenPGP keys (.odt, .ods, .odp and the like).") : security.Password;
 
     /// <summary>A file with signatures put to those it has.</summary>
     /// <exception cref="InvalidOperationException">The macros are to be signed of a file that has none.</exception>
@@ -229,5 +225,6 @@ static class OdfSigner
         static string NewId() => "ID_" + Guid.NewGuid().ToString("N");
     }
 
-    static string Escaped(string text) => SecurityElement.Escape(string.Concat(text.Where(c => System.Xml.XmlConvert.IsXmlChar(c) || char.IsSurrogate(c)))).Replace("\r", "&#xD;", StringComparison.Ordinal);
+    /// <summary>Text for the content of an element or an attribute; what XML has no signs for is left out.</summary>
+    internal static string Escaped(string text) => SecurityElement.Escape(string.Concat(text.Where(c => System.Xml.XmlConvert.IsXmlChar(c) || char.IsSurrogate(c)))).Replace("\r", "&#xD;", StringComparison.Ordinal);
 }
