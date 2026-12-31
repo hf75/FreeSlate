@@ -13,7 +13,7 @@ static class OfficeCheck
     {
         switch (Path.GetExtension(path).ToLowerInvariant())
         {
-            case ".pptx" or ".pptm" or ".ppsx" or ".odp": PdfExport.FromPptx(path,output,hidden:hidden,archive:archive,bookmarks:bookmarks); break;
+            case ".pptx" or ".pptm" or ".ppsx" or ".odp" or ".odg": PdfExport.FromPptx(path,output,hidden:hidden,archive:archive,bookmarks:bookmarks); break;
             case ".xlsx" or ".xlsm" or ".ods": PdfExport.FromXlsx(path,output,printed:Printed,archive:archive,bookmarks:bookmarks); break;
             default: PdfExport.FromDocx(path,output,archive:archive,bookmarks:bookmarks); break;
         }

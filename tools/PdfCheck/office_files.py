@@ -148,6 +148,25 @@ def book(sheets, addresses=(), names=()):
     return package("xl/workbook.xml", parts, links)
 
 
+def open_document(kind, body, styles="", pictures=()):
+    """A file of OpenDocument: text, graphics or presentation, with the content of its body, its automatic styles and pictures (name, PNG)."""
+    names = " ".join(f'xmlns:{p}="urn:oasis:names:tc:opendocument:xmlns:{n}:1.0"' for p, n in (
+        ("office", "office"), ("text", "text"), ("draw", "drawing"), ("style", "style"), ("presentation", "presentation"), ("table", "table"), ("manifest", "manifest")))
+    names += ' xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink"'
+    word = {"graphics": "drawing"}.get(kind, kind)
+    result = BytesIO()
+    with zipfile.ZipFile(result, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("mimetype", f"application/vnd.oasis.opendocument.{kind}", zipfile.ZIP_STORED)
+        archive.writestr("content.xml", f'{HEAD}<office:document-content {names} office:version="1.3"><office:automatic-styles>{styles}</office:automatic-styles>'
+                         f'<office:body><office:{word}>{body}</office:{word}></office:body></office:document-content>')
+        for name, data in pictures:
+            archive.writestr(name, data)
+        listed = "".join(f'<manifest:file-entry manifest:full-path="{n}" manifest:media-type="{t}"/>' for n, t in (
+            ("/", f"application/vnd.oasis.opendocument.{kind}"), ("content.xml", "text/xml"), *((n, "image/png") for n, _ in pictures)))
+        archive.writestr("META-INF/manifest.xml", f'{HEAD}<manifest:manifest {names} manifest:version="1.3">{listed}</manifest:manifest>')
+    return result.getvalue()
+
+
 def rows(cells):
     """The sheetData of cells {"B2": "text" or ("formula", "the text it gave")}."""
     lines = {}

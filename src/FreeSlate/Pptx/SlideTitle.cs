@@ -7,9 +7,9 @@ namespace FreeSlate.Pptx;
 /// <summary>What a slide is called in the outline of a PDF: by its title, as in PowerPoint's.</summary>
 static class SlideTitle
 {
-    /// <summary>The slide's entry in the outline: the text of its title in one line, else its number.</summary>
+    /// <summary>The slide's entry in the outline: the text of its title in one line, else its number; that of a drawing's page by its number.</summary>
     public static OutlineEntry Entry(SlideContext slide) =>
-        new(Of(slide.Slide) is { Length: > 0 } title ? title : $"Slide {slide.Number}", 1, 0, 0);
+        new(Of(slide.Slide) is { Length: > 0 } title ? title : $"{(slide.Presentation.Drawing ? "Page" : "Slide")} {slide.Number}", 1, 0, 0);
 
     /// <summary>The text of a slide's title placeholder in one line; empty for a slide without one.</summary>
     static string Of(XDocument slide)

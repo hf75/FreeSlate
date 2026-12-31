@@ -7,7 +7,7 @@ import pymupdf as mu
 import pypdf
 
 import test_pdf as core
-from office_files import book, deck, field, note, paragraph, rows, run, shape, word
+from office_files import book, deck, field, note, open_document, paragraph, rows, run, shape, word
 
 ADDRESSES = ("https://example.com/a?b=1&amp;c=2", "https://b\u00fccher.example/gr\u00f6\u00dfe b%20c%zz#\u00fc", "C:\\Files\\a b.txt", "..\\up\\x.docx",
              "mailto:someone@example.com", "\\\\server\\share\\x.txt", "javascript:alert(1)", "http://example.com?q=1", "file:///C:\\\\a\\\\b.txt")
@@ -258,6 +258,29 @@ class TestOfficeExport(unittest.TestCase):
                  '<rowBreaks count="1" manualBreakCount="1"><brk id="40" max="16383" man="1"/></rowBreaks>')
         _, pdf = self.export(book([("Only", sheet)], ADDRESSES, names=[("_xlnm.Print_Titles", 0, "Only!$1:$1")]), "xlsx")
         self.assertEqual([self.links(p) for p in pdf], [[("title", WRITTEN[0])], [("title", WRITTEN[0]), ("sixty", 1)]])
+
+    def test_areas_of_pictures(self):
+        """The parts of a picture that lead somewhere, in the order of the file: of two that overlap the first counts, so it lies on top."""
+        picture = mu.Pixmap(mu.csRGB, mu.IRect(0, 0, 40, 20))
+        picture.clear_with(200)
+        # The areas are measured on the picture in its own size.
+        picture.set_dpi(10, 10)
+        address = lambda number: f'xlink:type="simple" xlink:href="https://example.com/{number}"'
+        areas = (f'<draw:area-rectangle {address(1)} svg:x="0cm" svg:y="0cm" svg:width="2cm" svg:height="2cm"/><draw:area-circle {address(2)} svg:cx="5cm" svg:cy="2cm" svg:r="1cm"/>'
+                 f'<draw:area-polygon {address(3)} svg:x="7cm" svg:y="1cm" svg:width="2cm" svg:height="3cm" svg:viewBox="0 0 200 300" draw:points="0,0 200,0 100,300"/>')
+        framed = lambda more: (f'<draw:frame {more} svg:width="10.16cm" svg:height="5.08cm"><draw:image xlink:href="Pictures/a.png" xlink:type="simple"/><draw:image-map>{areas}</draw:image-map></draw:frame>')
+        # The boxes of the areas in the picture, in centimeters.
+        boxes = {1: (0, 0, 2, 2), 2: (4, 1, 6, 3), 3: (7, 1, 9, 4)}
+        page = lambda content: f'<draw:page draw:name="own name">{content}</draw:page>'
+        for kind, extension, body in (("graphics", "odg", page(framed('svg:x="1cm" svg:y="2cm"')) + page("")), ("presentation", "odp", page(framed('svg:x="1cm" svg:y="2cm"'))),
+                                      ("text", "odt", f'<text:p>{framed("text:anchor-type=" + chr(34) + "as-char" + chr(34))}</text:p>')):
+            with self.subTest(kind):
+                _, pdf = self.export(open_document(kind, body, pictures=[("Pictures/a.png", picture.tobytes("png"))]), extension)
+                left, top = pdf[0].get_image_info()[0]["bbox"][:2]
+                found = {int(k["uri"][-1]): [round((v - o) / 72 * 2.54, 1) for v, o in zip(k["from"], (left, top, left, top))] for k in pdf[0].get_links()}
+                self.assertEqual(found, {k: list(map(float, v)) for k, v in boxes.items()})
+                if kind != "text":
+                    self.assertEqual([e[1] for e in pdf.get_toc()], ["Page 1", "Page 2"] if kind == "graphics" else ["Slide 1"])
 
     def test_archive(self):
         body = heading("One", 1) + paragraph(link(run("web"), 0, tip="A tip")) + paragraph(link(run("inside"), place="there")) + paragraph(mark("there", run("Goal"), 1))

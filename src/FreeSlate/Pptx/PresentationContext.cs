@@ -36,6 +36,7 @@ public sealed class PresentationContext : IDisposable
         // Pages of OpenDocument smaller than the inch PowerPoint takes at least, or larger than its fifty-six, say so in the engine's own words.
         SlideWidth = (long?)size?.Attribute(Docx.Wml.Own + "cx") ?? size.Long("cx") ?? 12192000;
         SlideHeight = (long?)size?.Attribute(Docx.Wml.Own + "cy") ?? size.Long("cy") ?? 6858000;
+        Drawing = size?.Attribute(Docx.Wml.Own + "drawing") != null;
         ownTextStyle = root.Element(Ns.P + "defaultTextStyle");
         OpenDocument = Own(root)?.Str("lines") == "own";
         ReadSlides();
@@ -48,6 +49,9 @@ public sealed class PresentationContext : IDisposable
 
     /// <summary>Whether the presentation, or the workbook whose drawings these are, is one of OpenDocument, whose lines are as high as LibreOffice makes them (see Text.TextStyle.OpenDocument).</summary>
     public bool OpenDocument { get; init; }
+
+    /// <summary>Whether it is a drawing of OpenDocument, which has pages, not slides.</summary>
+    public bool Drawing { get; }
 
     /// <summary>
     /// Whether lines without a width are as thin as the device draws any (see <see cref="Outline.Hair"/>), as LibreOffice draws them: in presentations

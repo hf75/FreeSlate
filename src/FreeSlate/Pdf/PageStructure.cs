@@ -99,6 +99,22 @@ sealed partial class PdfFile
         }
         int count;
 
+        // Whether some of what it holds is text, also in the forms that are drawn.
+        bool Speaks(TagNode node,int depth) => node.Kids.Any(k => k is TagContent piece ? marks[piece.Page].Speaks(piece.Number,name => Written(nodes[piece.Page],name,0))
+            : k is TagNode next && depth < MostDepth && Speaks(next,depth+1));
+
+        readonly Dictionary<Dict,bool> written = new(ReferenceEqualityComparer.Instance);
+
+        bool Written(Dict owner,string name,int depth)
+        {
+            if (file.Dictionary(file.Dictionary(file.Dictionary(owner.Get("Resources"))?.Get("XObject"))?.Get(name)) is not { Stream:not null } form || file.Name(form.Get("Subtype")) != "Form") return false;
+            if (written.TryGetValue(form,out bool known)) return known;
+            written[form] = false;
+            var program = Encoding.Latin1.GetString(file.Decode(form));
+            return written[form] = program.StartsWith("BT\n",StringComparison.Ordinal) || program.Contains("\nBT\n",StringComparison.Ordinal) ||
+                depth < 20 && file.Dictionary(file.Dictionary(form.Get("Resources"))?.Get("XObject")) is { } inner && inner.Keys.Any(k => program.Contains("/"+k+" Do",StringComparison.Ordinal) && Written(form,k,depth+1));
+        }
+
         static bool Drawn(TagNode node,int depth) =>
             node.Kids.Any(k => k is TagContent || k is TagNode next && depth < MostDepth && Drawn(next,depth+1));
 
@@ -133,7 +149,8 @@ sealed partial class PdfFile
             var values = element.Values;
             if (node.Alternative is { Length:>0 } alternative) values["Alt"] = Words(alternative);
             else if (node.Role is "Figure" or "Formula") gaps = true;
-            if (node.Actual is { Length:>0 } actual) values["ActualText"] = Words(actual);
+            // 14.9.4. Letters that are there as text speak for themselves.
+            if (node.Actual is { Length:>0 } actual && !Speaks(node,0)) values["ActualText"] = Words(actual);
             if (node.Language is { Length:>0 } own && own != language) values["Lang"] = Words(own);
             if (node.Title is { Length:>0 } title) values["T"] = Words(title);
             if (node.Role == "Note")

@@ -29,9 +29,23 @@ sealed class PageMarks
 
     readonly List<Edit> edits = [];
     readonly List<TagKey> contents = [];
+    // What each drawing is made with: text, a form or a picture by its name, or anything else.
+    readonly List<string?> means = [];
+    const string Texts = "";
+    readonly List<(int First,int Last)> pieces = [];
 
     /// <summary>The parts of the document the pieces of the page belong to, by the numbers of the pieces.</summary>
     internal IReadOnlyList<TagKey> Contents => contents;
+
+    /// <summary>Whether a piece has text in it.</summary>
+    /// <param name="form">Whether a form or a picture of the page has some.</param>
+    internal bool Speaks(int piece,Func<string,bool> form)
+    {
+        var (first,last) = pieces[piece];
+        for (int i = first; i <= last; i++)
+            if (means[i] is { } name && (name == Texts || form(name))) return true;
+        return false;
+    }
 
     /// <param name="program">The page's program, each operator at the end of a line as the backend writes it.</param>
     /// <param name="keys">The parts of the document by the numbers in the figures. The first stands for what comes before any figure.</param>
@@ -60,6 +74,7 @@ sealed class PageMarks
                     if (Text(program,from,end).SequenceEqual("ET"u8)) break;
                 }
                 Paint(program,end);
+                means.Add(Texts);
                 continue;
             }
             if (text.EndsWith(" m"u8) && Figure(program,at,out int number,out int behind))
@@ -75,6 +90,7 @@ sealed class PageMarks
             {
                 case Kind.Paint:
                     Paint(program,end);
+                    means.Add(text.EndsWith(" Do"u8) && text[0] == '/' ? Encoding.Latin1.GetString(text[1..^3]) : null);
                     break;
                 case Kind.Restore:
                     // What has been set since the state was saved is gone without a use.
@@ -155,7 +171,11 @@ sealed class PageMarks
             }
             bool content = paints[first].Owner != null;
             edits.Add(new(gaps[first].Entering(depth),0,content ? contents.Count : Decoration));
-            if (content) contents.Add(paints[first]);
+            if (content)
+            {
+                contents.Add(paints[first]);
+                pieces.Add((first,last));
+            }
             edits.Add(new(gaps[last+1].Leaving(depth),0,Ending));
             first = last+1;
         }
