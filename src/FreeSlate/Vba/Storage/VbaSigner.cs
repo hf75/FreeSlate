@@ -9,7 +9,7 @@ namespace FreeSlate.Vba.Storage;
 /// <summary>
 /// Signs the macros of a workbook, a document or a deck ([MS-OVBA] 2.4, [MS-OSHARED] 2.3.2), and takes their signatures away. A project has one
 /// signer, whose signature is there three times: for all versions of Office, for those since 2013, and for those since 2021, each covering more of
-/// it. The form is that of the add-ins Microsoft signed itself.
+/// it. The form is that of the add-ins Microsoft signed itself. When it was signed is said by a service for time stamps alone: a time the signer gives has no place in it.
 /// </summary>
 static class VbaSigner
 {
@@ -18,7 +18,7 @@ static class VbaSigner
     const string Kinds = "application/vnd.ms-office.";
 
     /// <summary>The purpose a certificate that has any has to be given for ([MS-OSHARED] 2.3.2.4.6.1): signing programs.</summary>
-    const string OfPrograms = "1.3.6.1.5.5.7.3.3";
+    internal const string OfPrograms = "1.3.6.1.5.5.7.3.3";
 
     static readonly Asn1Tag Zero = new(TagClass.ContextSpecific, 0), One = new(TagClass.ContextSpecific, 1);
 
@@ -164,13 +164,14 @@ static class VbaSigner
         }
         return writer.Encode();
 
-        // Without a digest of the compiled code, as the specification has it: nobody compiles it here.
+        // Without a digest of the compiled code, as the specification has it: nobody compiles it here. Its place has to be said all the same, the one where it would
+        // stand: Word calls a signature manipulated that says zero, as the specification wants it (measured), and asks for the source alone.
         byte[] Later()
         {
             var name = Encoding.ASCII.GetBytes(SignedMessage.Number(hash) + "\0");
             var bytes = new byte[24 + name.Length + digest.Length];
             var at = 0;
-            foreach (var number in new[] { name.Length, 0, digest.Length, 24, 0, 24 + name.Length })
+            foreach (var number in new[] { name.Length, 0, digest.Length, 24, 24 + name.Length, 24 + name.Length })
             {
                 BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(at), number);
                 at += 4;

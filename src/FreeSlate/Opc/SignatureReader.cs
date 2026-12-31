@@ -55,7 +55,7 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
         var findings = new List<string>([.. unknown, .. changed]);
         var stamp = Stamp(root);
         if (state == SignatureState.Valid)
-            state = key != null ? key.Vouched(findings) : Vouched(certificate!, others, stamp, findings);
+            state = key != null ? key.Vouched(findings) : new SignatureVoucher(Trust, Tries).Of(certificate!, others, stamp, findings);
         return Told(certificate, key, state, findings, stamp);
     }
 
@@ -202,58 +202,6 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
 
     /// <summary>Holds a part of the file against its digest.</summary>
     protected abstract void Check(string uri, string hash, byte[] digest, List<SignedElement> transforms);
-
-    /// <summary>
-    /// What is to be said of the signer: the certificate has to be good at the time, and one the host trusts has to have given
-    /// it, itself or through others that it gave theirs.
-    /// </summary>
-    SignatureState Vouched(SignerCertificate signer, List<SignerCertificate> others, TimeStampToken? stamp, List<string> findings)
-    {
-        var time = Trust.Time ?? DateTimeOffset.UtcNow;
-        // Where a trusted authority saw the signature earlier, it is enough that the certificate was good then.
-        if (stamp != null && stamp.Time < time && stamp.IsMeant && stamp.Service.Covers(time) && Chained(stamp.Service, stamp.Others, time))
-            time = stamp.Time;
-        if (!signer.Covers(time))
-        {
-            var end = time < signer.NotBefore ? signer.NotBefore : signer.NotAfter;
-            findings.Add($"The certificate {(time < signer.NotBefore ? "is not good before" : "was good until")} {end.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.");
-            return SignatureState.Expired;
-        }
-        // A key for something else says nothing about who agreed (RFC 5280, 4.2.1.3: digitalSignature or nonRepudiation). What
-        // Excel makes of one that a trusted authority gave could not be measured.
-        if (signer.Usage is { } usage && (usage & 0xC0) == 0)
-        {
-            findings.Add("The certificate is not meant for signing.");
-            return SignatureState.Untrusted;
-        }
-        if (Chained(signer, others, time))
-            return SignatureState.Valid;
-        findings.Add("Nobody who is trusted gave the certificate.");
-        return SignatureState.Untrusted;
-    }
-
-    /// <summary>Whether one the host trusts gave a certificate, itself or through others that it gave theirs.</summary>
-    bool Chained(SignerCertificate signer, IReadOnlyList<SignerCertificate> others, DateTimeOffset time)
-    {
-        var issuers = Trust.Roots.Concat(Trust.Others).Concat(others).ToList();
-        var waiting = new Stack<(SignerCertificate Certificate, int Between)>();
-        var seen = new HashSet<SignerCertificate>();
-        waiting.Push((signer, 0));
-        while (!signer.Unknown && waiting.TryPop(out var at))
-        {
-            if (Trust.Roots.Any(r => r.Same(at.Certificate)))
-                return true;
-            foreach (var issuer in issuers)
-            {
-                // A file could bring certificates enough to keep a machine busy.
-                if (at.Between > 8 || seen.Contains(issuer) || !issuer.Names(at.Certificate) || issuer.Unknown || !issuer.Covers(time) || !Tries.Take() || !issuer.Gave(at.Certificate, at.Between))
-                    continue;
-                seen.Add(issuer);
-                waiting.Push((issuer, at.Between + 1));
-            }
-        }
-        return false;
-    }
 
     /// <summary>What the signer said in the words of the kind of file, beside those of XAdES.</summary>
     protected readonly record struct Words(string? Time = null, string? Comment = null, string? Text = null, byte[]? Picture = null, string? Line = null, IEnumerable<string?>? Address = null);

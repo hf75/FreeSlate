@@ -21,7 +21,7 @@ public enum VbaSignatureKind
 
 /// <summary>
 /// A signature of a project: who vouches for its macros, and whether they are still those that were signed. Whether the one who signed can be trusted is for
-/// the host to say: it has the <see cref="Certificate"/> and knows the authorities.
+/// the host to say, which knows the authorities (<see cref="Judge"/>).
 /// </summary>
 public sealed class VbaSignature
 {
@@ -30,7 +30,14 @@ public sealed class VbaSignature
 
     const string Indirect = "1.3.6.1.4.1.311.2.1.4", First = "1.3.6.1.4.1.311.2.1.29", Second = "1.3.6.1.4.1.311.2.1.31";
 
+    /// <summary>Certificates that came along with the signature, and a service's word that it was there at a time.</summary>
+    readonly IReadOnlyList<SignerCertificate> others = [];
+    readonly TimeStampToken? stamp;
+
     readonly List<string> findings = [];
+
+    /// <summary>Whether the signature cannot be judged: it is damaged, or made in a way that is not known.</summary>
+    bool unread;
 
     internal VbaSignature(VbaSignatureKind kind, byte[] bytes, CompoundStorage project)
     {
@@ -39,12 +46,17 @@ public sealed class VbaSignature
         {
             var message = SignedMessage.Read(Message(bytes));
             var judged = message.Judge(findings);
-            (Certificate, Signer, Time) = (judged == null ? null : Read(judged.Bytes), judged?.Name, message.Stamped());
+            unread = judged == null || findings.Contains(SignedMessage.Strange);
+            (Certificate, Signer) = (judged == null ? null : Read(judged.Bytes), judged?.Name);
+            if (message.Stamped() is var (time, service, all))
+                (Time, stamp) = (time, Read(service.Bytes) is { } known ? new TimeStampToken(time, known, TimeStampToken.Readable(all)) : null);
+            others = TimeStampToken.Readable(message.All);
             Compare(message, project);
         }
         catch (Exception e) when (e is AsnContentException or InvalidDataException or ArgumentException or OverflowException)
         {
             findings.Add("The signature is damaged.");
+            unread = true;
         }
     }
 
@@ -64,6 +76,14 @@ public sealed class VbaSignature
 
     /// <summary>When a service for time stamps saw the signature; null where none did.</summary>
     public DateTimeOffset? Time { get; }
+
+    /// <summary>
+    /// What is to be said of the signature with those the host trusts, as Office judges it ([MS-OSHARED] 2.3.2.4.6): the certificate has to be given for signing programs, by
+    /// one who is trusted or through others, and good now, or when a trusted service for time stamps saw the signature.
+    /// </summary>
+    /// <param name="trust">Whom to trust; without it no signature is better than <see cref="SignatureState.Untrusted"/>.</param>
+    public SignatureState Judge(SignatureTrust? trust = null) => unread || Holds && Certificate == null ? SignatureState.Unreadable
+        : !Holds ? SignatureState.Changed : new SignatureVoucher(trust ?? new SignatureTrust(), new SignatureTries()).Of(Certificate!, others, stamp, [], VbaSigner.OfPrograms);
 
     public override string ToString() => $"{Kind}: {Signer}{(Holds ? "" : ", " + findings[0])}";
 
@@ -103,7 +123,8 @@ public sealed class VbaSignature
         if (message.ContentType != Indirect)
             throw new InvalidDataException("The signature signs something else than a project.");
         var content = new AsnReader(message.Content, AsnEncodingRules.BER);
-        var type = content.ReadSequence().ReadObjectIdentifier();
+        var about = content.ReadSequence();
+        var type = about.ReadObjectIdentifier();
         var info = content.ReadSequence();
         var hash = SignedMessage.Hash(info.ReadSequence().ReadObjectIdentifier());
         var digest = info.ReadOctetString();
@@ -113,33 +134,44 @@ public sealed class VbaSignature
             case First:
                 hash = "MD5";
                 break;
-            case Second:
-                (hash, digest) = Later(digest);
+            case Second when Later(about, digest) is var (name, source):
+                (hash, digest) = (SignedMessage.Hash(name), source);
                 break;
+            case Second:
+                findings.Add("The digest of the macros does not stand in the form Office wants it in.");
+                return;
             default:
                 throw new InvalidDataException("The signature signs something else than a project.");
         }
         if (hash == null)
-            findings.Add("The signature is made in a way that is not known.");
+        {
+            findings.Add(SignedMessage.Strange);
+            unread = true;
+        }
         else if (!SignedMessage.Digest(hash, VbaDigest.Covered(Kind, project)).AsSpan().SequenceEqual(digest))
             findings.Add("The macros were changed after they were signed.");
     }
 
     /// <summary>
     /// The digest of the later kinds, which stands in a structure of its own: six numbers (the sizes of the name of the method, of the digest of compiled code and of that of
-    /// the source, and where each is), then these. The specification says that this is ASN.1; what Office signs has plain numbers. The compiled code is no matter here: nobody runs it.
+    /// the source, and where each is), then these. The specification says that this is ASN.1; what Office signs has plain numbers. The compiled code is no matter here: nobody runs it,
+    /// and Word takes any digest of it, also none. But it calls macros manipulated where the form says another version or stands in a tag, where the name does not end with its
+    /// only zero, and where the three do not stand in this order: also where the place of a digest that is not there is zero, as the specification wants it (28 documents asked).
     /// </summary>
-    static (string? Hash, byte[] Digest) Later(byte[] data)
+    /// <param name="about">Reads what follows the number of the kind: which form the structure has.</param>
+    /// <returns>Null for a structure Word does not take.</returns>
+    static (string Name, byte[] Digest)? Later(AsnReader about, byte[] data)
     {
-        if (data.Length < 24)
-            throw new InvalidDataException("The digest is cut short.");
-        var name = Encoding.ASCII.GetString(Piece(0, 12)).TrimEnd('\0');
-        return (SignedMessage.Hash(name), Piece(8, 20));
+        if (!about.HasData || !about.PeekTag().HasSameClassAndValue(Asn1Tag.PrimitiveOctetString) || about.ReadOctetString() is not { Length: >= 12 } form || Number(form, 4) != 1 || Number(form, 8) != 1 || data.Length < 24)
+            return null;
+        var (method, compiled, source) = (Piece(0), Piece(4), Piece(8));
+        if (method.End > compiled.Start || compiled.End > source.Start || source.End > data.Length)
+            return null;
+        var name = Encoding.ASCII.GetString(data, (int)method.Start, (int)(method.End - method.Start));
+        return name.IndexOf('\0', StringComparison.Ordinal) is var end && end >= 0 && end == name.Length - 1 ? (name[..end], data[(int)source.Start..(int)source.End]) : null;
 
-        byte[] Piece(int size, int place)
-        {
-            var (length, start) = (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(size)), BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(place)));
-            return start <= data.Length && length <= data.Length - start ? data[(int)start..(int)(start + length)] : throw new InvalidDataException("The digest leads out of its place.");
-        }
+        static long Number(byte[] bytes, int at) => BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(at));
+
+        (long Start, long End) Piece(int size) => Number(data, size + 12) is var start ? (start, start + Number(data, size)) : default;
     }
 }

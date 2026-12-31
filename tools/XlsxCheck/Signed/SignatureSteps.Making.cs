@@ -102,6 +102,7 @@ sealed partial class SignatureSteps
         Stamps();
         Ready();
         Refusals();
+        Macros();
     }
 
     /// <summary>The parts two files have differently, but for what a signature needs: its own, the relationship to it and their types.</summary>

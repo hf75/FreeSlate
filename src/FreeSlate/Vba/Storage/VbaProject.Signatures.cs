@@ -14,7 +14,8 @@ public sealed partial class VbaProject
 
     /// <summary>
     /// The signatures of the project: one for all versions of Office, and those for newer ones that cover more of it. They are for the project as it was signed:
-    /// once something in it is changed there are none, and it is saved without them, as Office does where it cannot sign it anew.
+    /// once something in it is changed there are none, and it is saved without them, as Office does where it cannot sign it anew. All of them have to hold: Word
+    /// calls the macros manipulated as soon as one does not, also an older one beside a newer that does (measured).
     /// </summary>
     public IReadOnlyList<VbaSignature> Signatures => signed.Count == 0 || IsChanged ? [] : signatures ??= [.. signed.Select(s => new VbaSignature(s.Kind, s.Bytes, origin!.Storage))];
 

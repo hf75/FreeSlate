@@ -30,6 +30,16 @@ sealed record ProjectSigner(X509Certificate2 Signer)
     /// <summary>The key that signs, where it is another than the one of the signer's certificate.</summary>
     public RSA? Key { get; init; }
 
+    /// <summary>The digest of the compiled code in the structure of the later kinds; without one its place is said all the same, as Word wants it.</summary>
+    public byte[] Compiled { get; init; } = [];
+
+    /// <summary>What happens to that structure, and to what says which form it has, before they are signed.</summary>
+    public Func<byte[], byte[]> Numbers { get; init; } = static b => b;
+    public byte[] Form { get; init; } = [12, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+
+    /// <summary>Whether that form stands in a tag of its own, as the specification has it and Office does not.</summary>
+    public bool Tagged { get; init; }
+
     /// <summary>What happens to the bytes that are digested, to sign something else.</summary>
     public Func<byte[], byte[]> Before { get; init; } = static b => b;
 
@@ -68,7 +78,7 @@ sealed record ProjectSigner(X509Certificate2 Signer)
     byte[] InNumbers(byte[] covered)
     {
         var (name, digest) = (Encoding.ASCII.GetBytes(Id(Hash) + "\0"), Hashed(Hash, covered));
-        return Content("1.3.6.1.4.1.311.2.1.31", Bytes(12, 1, 1), [.. Bytes(name.Length, 0, digest.Length, 24, 0, 24 + name.Length), .. name, .. digest]);
+        return Content("1.3.6.1.4.1.311.2.1.31", Form, Numbers([.. Bytes(name.Length, Compiled.Length, digest.Length, 24, 24 + name.Length, 24 + name.Length + Compiled.Length), .. name, .. Compiled, .. digest]));
         static byte[] Bytes(params int[] numbers) => [.. numbers.SelectMany(BitConverter.GetBytes)];
     }
 
@@ -81,7 +91,12 @@ sealed record ProjectSigner(X509Certificate2 Signer)
             using (writer.PushSequence())
             {
                 writer.WriteObjectIdentifier(type);
-                using (writer.PushSequence(Tagged(0)))
+                if (Tagged)
+                {
+                    using (writer.PushSequence(Tag(0)))
+                        writer.WriteOctetString(about);
+                }
+                else
                     writer.WriteOctetString(about);
             }
             using (writer.PushSequence())
@@ -93,7 +108,7 @@ sealed record ProjectSigner(X509Certificate2 Signer)
         return writer.Encode();
     }
 
-    static Asn1Tag Tagged(int number) => new(TagClass.ContextSpecific, number, true);
+    static Asn1Tag Tag(int number) => new(TagClass.ContextSpecific, number, true);
 
     static string Id(HashAlgorithmName hash) => hash.Name switch { "MD5" => "1.2.840.113549.2.5", "SHA1" => "1.3.14.3.2.26", "SHA384" => "2.16.840.1.101.3.4.2.2", "SHA512" => "2.16.840.1.101.3.4.2.3", _ => "2.16.840.1.101.3.4.2.1" };
 
@@ -117,7 +132,7 @@ sealed record ProjectSigner(X509Certificate2 Signer)
         using (writer.PushSequence())
         {
             writer.WriteObjectIdentifier("1.2.840.113549.1.7.2");
-            using (writer.PushSequence(Tagged(0)))
+            using (writer.PushSequence(Tag(0)))
             using (writer.PushSequence())
             {
                 writer.WriteInteger(1);
@@ -126,10 +141,10 @@ sealed record ProjectSigner(X509Certificate2 Signer)
                 using (writer.PushSequence())
                 {
                     writer.WriteObjectIdentifier(type);
-                    using (writer.PushSequence(Tagged(0)))
+                    using (writer.PushSequence(Tag(0)))
                         content(writer);
                 }
-                using (writer.PushSetOf(Tagged(0)))
+                using (writer.PushSetOf(Tag(0)))
                 {
                     writer.WriteEncodedValue(signer.RawData);
                     if (service != null && !Token)
@@ -182,7 +197,7 @@ sealed record ProjectSigner(X509Certificate2 Signer)
             writer.WriteOctetString(value);
             if (service == null)
                 return;
-            using (writer.PushSetOf(Tagged(1)))
+            using (writer.PushSetOf(Tag(1)))
             {
                 if (Token)
                     Attribute(writer, "1.3.6.1.4.1.311.3.3.1", w => w.WriteEncodedValue(Seen(value, service)));

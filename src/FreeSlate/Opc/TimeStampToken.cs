@@ -43,19 +43,23 @@ sealed record TimeStampToken(DateTimeOffset Time, SignerCertificate Service, IRe
             return null;
         try
         {
-            if (SignedMessage.Stamped(token, bytes) is not var (time, service, all))
-                return null;
-            var others = new List<SignerCertificate>();
-            foreach (var one in all)
-            {
-                try { others.Add(new SignerCertificate(one.Bytes.Span)); }
-                catch (InvalidDataException) { }
-            }
-            return new TimeStampToken(time, new SignerCertificate(service.Bytes.Span), others);
+            return SignedMessage.Stamped(token, bytes) is var (time, service, all) ? new TimeStampToken(time, new SignerCertificate(service.Bytes.Span), Readable(all)) : null;
         }
         catch (Exception e) when (e is AsnContentException or InvalidDataException or ArgumentException or OverflowException)
         {
             return null;
         }
+    }
+
+    /// <summary>The certificates of a message, without those that say what nobody understands.</summary>
+    internal static List<SignerCertificate> Readable(IReadOnlyList<SignedMessage.Certificate> all)
+    {
+        var read = new List<SignerCertificate>();
+        foreach (var one in all)
+        {
+            try { read.Add(new SignerCertificate(one.Bytes.Span)); }
+            catch (InvalidDataException) { }
+        }
+        return read;
     }
 }

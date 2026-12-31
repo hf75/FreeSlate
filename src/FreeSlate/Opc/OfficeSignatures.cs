@@ -1,3 +1,5 @@
+using FreeSlate.Vba;
+
 namespace FreeSlate.Opc;
 
 /// <summary>
@@ -65,6 +67,19 @@ public static class OfficeSignatures
         ArgumentNullException.ThrowIfNull(file);
         using var package = OpcPackage.Open(file, password);
         return PackageSignatures.Read(package, trust);
+    }
+
+    /// <summary>
+    /// The signatures of the macros of a file (.xlsm, .docm, .pptm and the like), one of each generation there is, held against them. They are
+    /// apart from those of the document: neither covers the other. An empty list where the file has no macros, or nobody signed them.
+    /// </summary>
+    /// <exception cref="PasswordException">The file is encrypted, and the password does not open it.</exception>
+    /// <exception cref="InvalidDataException">The bytes are no file of Office, or the macros are damaged.</exception>
+    public static IReadOnlyList<VbaSignature> VerifyMacros(byte[] file, string? password = null)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        using var package = OpcPackage.Open(file, password);
+        return VbaProject.Read(package)?.Signatures ?? [];
     }
 
     /// <summary>What becomes of a file, which is taken out of its encryption for that and put back.</summary>

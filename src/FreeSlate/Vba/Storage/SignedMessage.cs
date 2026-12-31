@@ -18,6 +18,9 @@ sealed class SignedMessage
     const string Data = "1.2.840.113549.1.7.1", Signed = "1.2.840.113549.1.7.2", OfType = "1.2.840.113549.1.9.3", OfDigest = "1.2.840.113549.1.9.4", OfTime = "1.2.840.113549.1.9.5",
         Counter = "1.2.840.113549.1.9.6", Stamp = "1.3.6.1.4.1.311.3.3.1", StampInfo = "1.2.840.113549.1.9.16.1.4";
 
+    /// <summary>What is said of a signature that nobody here can judge.</summary>
+    internal const string Strange = "The signature is made in a way that is not known.";
+
     /// <summary>More certificates than a chain and that of a time stamp have.</summary>
     const int Most = 50;
 
@@ -128,7 +131,7 @@ sealed class SignedMessage
     static string? Problem(Part part, Certificate certificate, string type, ReadOnlyMemory<byte> content)
     {
         if (part.Hash == null || !certificate.Knows(part.Method))
-            return "The signature is made in a way that is not known.";
+            return Strange;
         var signed = content.ToArray();
         if (part.Attributes is { } attributes)
         {
@@ -142,8 +145,14 @@ sealed class SignedMessage
         return certificate.Verifies(part.Hash, signed, part.Value) ? null : "The signature was not made with the certificate it has, or it was changed.";
     }
 
-    /// <summary>When a service for time stamps saw the signature: it signed the signature again, together with the time. Null where there is no stamp, or none that holds.</summary>
-    public DateTimeOffset? Stamped()
+    /// <summary>The certificates that came along.</summary>
+    public IReadOnlyList<Certificate> All => certificates;
+
+    /// <summary>
+    /// When a service for time stamps saw the signature: it signed the signature again, together with the time; with its certificate and those that came along. Null where there
+    /// is no stamp, or none that holds.
+    /// </summary>
+    public (DateTimeOffset Time, Certificate Service, IReadOnlyList<Certificate> All)? Stamped()
     {
         if (signer == null)
             return null;
@@ -151,10 +160,10 @@ sealed class SignedMessage
         {
             var part = Part.Read(new AsnReader(counter, AsnEncodingRules.BER));
             if (Of(part) is { } service && Problem(part, service, Data, signer.Value) == null && part.Attribute(OfTime) is { } time)
-                return TimeOf(new AsnReader(time, AsnEncodingRules.BER));
+                return (TimeOf(new AsnReader(time, AsnEncodingRules.BER)), service, certificates);
         }
         else if (signer.Attribute(Stamp, later: true) is { } token)
-            return Stamped(token, signer.Value, this)?.Time;
+            return Stamped(token, signer.Value, this);
         return null;
     }
 
