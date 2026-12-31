@@ -3838,21 +3838,27 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         line.Above = above;
         line.Below = below;
         line.LargestNatural = largest;
-        // On a text grid letters of every size stand in the middle of the line by themselves, objects with the line as a whole (measured with LibreOffice).
-        if (GridOf(format) != null && line.Pieces.Count > 1)
+        // Where the letters of a line align their tops, middles or bottoms, each piece stands so by the height a line of its own would have, a ruby
+        // with it; on vertical pages and on a text grid they align their middles unless the paragraph says something else (measured with LibreOffice).
+        var aligned = !open ? null : format.TextAlignment is "top" or "center" or "bottom" ? format.TextAlignment
+            : (settings.Vertical || GridOf(format) != null) && format.TextAlignment != "baseline" ? "center" : null;
+        if (aligned != null && line.Pieces.Count > 1)
         {
+            var (high, deep) = (Math.Max(above, raised), Math.Max(below, lowered));
             foreach (var piece in line.Pieces)
             {
                 if (piece.IsTab || piece.Drawing != null || piece.Equation != null || piece.Across != null)
                     continue;
                 var (a, b) = piece.Style.ScriptBase is { } size ? WordFonts.LineMetrics(piece.Style.Font.Data, size, piece.Style.LineHeights) : Metrics(piece.Style, settings.Vertical);
-                piece.Shift += above - a - (above + below - a - b) / 2;
+                if (piece.Over is { } stands && RubyRoom(line, piece, stands) is var (_, over, under))
+                    (a, b) = (Math.Max(a, over), Math.Max(b, under));
+                piece.Shift += aligned switch { "top" => high - a, "bottom" => b - deep, _ => high - a - (high + deep - a - b) / 2 };
             }
         }
         // Characters of different sizes align their tops, centers or bottoms instead of their baselines
         // (w:textAlignment, catalog: paragraph.eastAsian), by their fonts' win ascents and descents (measured with
         // docx/local/ec-none: 12 and 24 pt MS Mincho beside 12 pt Arial).
-        if (format.TextAlignment is "top" or "center" or "bottom" && line.Pieces.Count(p => !p.IsTab) > 1)
+        if (!open && format.TextAlignment is "top" or "center" or "bottom" && line.Pieces.Count(p => !p.IsTab) > 1)
         {
             static (double Ascent, double Descent) Win(Piece p) => (p.Style.Font.Data.WinAscent * p.Style.Size, p.Style.Font.Data.WinDescent * p.Style.Size);
             var shown = line.Pieces.Where(p => !p.IsTab && p.Drawing == null && p.Equation == null && p.CheckBox == null).ToList();
@@ -3872,7 +3878,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 }
             }
         }
-        if (format.TextAlignment == "top")
+        if (!open && format.TextAlignment == "top")
         {
             var shown = line.Pieces.Where(p => !p.IsTab && p.Drawing == null && p.Equation == null && p.CheckBox == null && p.Across == null).ToList();
             // Lowered text aligned by its top goes down only as far as it reaches past its line gap (see TopLift).

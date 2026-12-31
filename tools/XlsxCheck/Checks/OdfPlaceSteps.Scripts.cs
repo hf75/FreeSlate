@@ -65,6 +65,26 @@ public sealed partial class OdfPlaceSteps
         }
     }
 
+    /// <summary>Letters of several sizes and rubies in a line align as their paragraph says, on vertical pages their middles where it says nothing.</summary>
+    void LettersAlignedInLines()
+    {
+        static string Size(int points) => Span("s" + points, $"fo:font-size=\"{points}pt\"");
+        static string Ruby(string side, string letters, string ruby) =>
+            $"<text:ruby text:style-name=\"{side}\"><text:ruby-base>{letters}</text:ruby-base><text:ruby-text text:style-name=\"s6\">{ruby}</text:ruby-text></text:ruby>";
+        var body = P("aa " + S("bb", "s24") + " " + S("cc", "s8")) + P($"dd {Ruby("above", "ee", "up")} ff") + P($"gg {Ruby("below", S("hh", "s8"), "down")} {S("ii", "s24")}")
+            + P($"jj {S("kk", "lift")} ll") + P("nn");
+        var looks = Size(8) + Size(24) + Span("lift", "style:text-position=\"33% 58%\"")
+            + string.Concat(new[] { "above", "below" }.Select(side => $"<style:style style:name=\"{side}\" style:family=\"ruby\"><style:ruby-properties style:ruby-align=\"left\" style:ruby-position=\"{side}\"/></style:style>"))
+            + "<style:page-layout style:name=\"down\"><style:page-layout-properties fo:page-width=\"21cm\" fo:page-height=\"29.7cm\" fo:margin=\"2cm\" style:writing-mode=\"tb-rl\"/></style:page-layout>";
+        foreach (var align in new[] { "", "auto", "baseline", "top", "middle", "bottom" })
+        {
+            var standard = $"<style:style style:name=\"Standard\" style:family=\"paragraph\"><style:paragraph-properties{(align.Length > 0 ? $" style:vertical-align=\"{align}\"" : "")}/></style:style>";
+            var said = align.Length > 0 ? "aligned " + align : "of a paragraph that says no alignment";
+            Stand("letters of several sizes " + said, "aa, bb, cc, dd, ee, ff, gg, hh, ii, jj, ll, nn", Text(body, looks, Size(6), standard: standard));
+            Stand($"letters of several sizes {said} on a vertical page", "aa, bb, cc, dd, ee, ff, gg, hh, ii, jj, ll, nn", Text(body, looks, Size(6), standard: standard, masters: Masters(Master("Standard", "down"))));
+        }
+    }
+
     /// <summary>A table that says nothing of its direction runs as the common paragraph style "Standard" says, one that says "page" as what it stands in.</summary>
     void DirectionsOfTables()
     {

@@ -113,6 +113,7 @@ public sealed partial class OdfPlaceSteps : SmallSteps
         Rubies();
         RoomBetweenScripts();
         FieldsAmongDirections();
+        LettersAlignedInLines();
         DirectionsOfTables();
         PlacesByALetter();
         TextGrids();
@@ -257,6 +258,7 @@ public sealed partial class OdfPlaceSteps : SmallSteps
         BoxItem { Transform: { } given } => given,
         TransformItem changed => changed.Transform,
         SvgGroupItem { Transform: { } flipped } => flipped,
+        TurnedItem down => Matrix.Translate(down.Width, 0).Then(Matrix.Rotate(90)),
         AcrossItem across => Matrix.Translate(across.X, across.Y).Then(Matrix.Rotate(-90)),
         RotatedItem t => Matrix.Translate(t.PivotX, t.PivotY).Then(Matrix.Rotate(t.Angle)).Then(Matrix.Translate(-t.PivotX, -t.PivotY)),
         _ => Matrix.Identity,
