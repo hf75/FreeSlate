@@ -4743,7 +4743,10 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 continue;
             }
             var spaces = piece.Text.Length - piece.Text.TrimEnd(' ').Length;
-            if (spaces > 0 && piece.Level % 2 != baseLevel && piece.Advances.Length == piece.Text.Length)
+            // Within left-to-right text set into a right-to-left paragraph as a whole (w:dir), whose own right-to-left words stand a level higher,
+            // they stay behind their run (measured with docx/external/libreoffice/extras-ooxmlexport/tdf119143).
+            var set = !labelApart && rightToLeft && pieces.Take(k).Reverse().TakeWhile(p => p.Level >= 2 && !p.IsTab).Any(p => p.Level > 2);
+            if (spaces > 0 && piece.Level % 2 != baseLevel && piece.Advances.Length == piece.Text.Length && !set)
                 (ending, endingWidth) = (piece, piece.Advances.Skip(piece.Advances.Length - spaces).Sum());
             break;
         }

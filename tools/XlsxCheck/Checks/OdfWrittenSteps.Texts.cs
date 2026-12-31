@@ -1,3 +1,5 @@
+using FreeSlate;
+
 namespace XlsxCheck.Checks;
 
 /// <summary>Notes, numbers, lists and the ends of paragraphs in <see cref="OdfWrittenSteps"/>.</summary>
@@ -112,5 +114,11 @@ public sealed partial class OdfWrittenSteps
             Text("words and signs that Word sets from left to right" + what, Word(Around(R("\u05D0\u05D1 ", right) + R("12. ", fonts) + R("(aa) ", fonts) + R("\u05D2 ", right) + R("...", fonts) + R("\u05D3", right), looks) + P("zz")));
             Text("digits of Arabic and Hebrew runs" + what, Word(string.Concat(new[] { "ar-SA", "he-IL", "fa-IR" }.Select(l => Around(R("\u05D0 12 \u05D1 34", right + $"<w:lang w:bidi=\"{l}\"/>") + R(" aa", fonts), looks))) + P("zz")));
         }
+        // In Word documents too: words set from left to right as a whole into a paragraph from right to left keep the space behind them where a line ends (measured with Word).
+        var file = Path.Combine(at, $"{++number}.docx");
+        System.IO.File.WriteAllBytes(file, Word(Around(R("\u05D0\u05D1\u05D2 ", right) + "<w:dir w:val=\"ltr\">" + R("\u05D3\u05D4", right) + R("aaaa ", fonts) + R(new string('b', 60), fonts) + "</w:dir>", "<w:bidi/>")));
+        var pieces = OdfPlaceSteps.Pieces(DocxConverter.ToScenes(file), 1).ToList();
+        double Left(string letters) => pieces.First(q => q.Text.Contains(letters)) is var piece ? piece.At(piece.Text.IndexOf(letters, StringComparison.Ordinal)).X : 0;
+        Is("a line that ends within words set from left to right", "41.6", FormattableString.Invariant($"{Left("\u05D2") - Left("aaaa"):0.0}"));
     }
 }

@@ -628,9 +628,11 @@ public sealed partial class OdfPlaceSteps
         presentation: letters of many sizes, at the right edge | x0 330.9 34.7, x1 323.4 45.2, x2 339.8 56.8, x3 319.5 69.9, x4 345.2 86.8, x5 310.2 108.3, x6 384.6 141.5, x7 290.4 184.5
         presentation: letters are kerned where the file has no common style for shapes | end 217.8 48.2
         presentation: and not where it has one, whatever the shape names | end 230.3 44.7
+        presentation: small capitals, raised and lowered letters | AAAA 28.4 50.1, BB1 84.9 50.1, CCC 49.7 76.8, dd 28.3 95.4, ee 28.3 125.0, ff 28.4 159.7, gg 28.3 181.0, HHH 28.3 198.3, ii 28.3 227.9
         graphics: letters of many sizes, at the right edge | x0 330.9 34.7, x1 323.4 45.2, x2 339.8 56.8, x3 319.5 69.9, x4 345.2 86.8, x5 310.2 108.3, x6 384.6 141.5, x7 290.4 184.5
         graphics: letters are kerned where the file has no common style for shapes | end 217.8 48.2
         graphics: and not where it has one, whatever the shape names | end 230.3 44.7
+        graphics: small capitals, raised and lowered letters | AAAA 28.4 50.1, BB1 84.9 50.1, CCC 49.7 76.8, dd 28.3 95.4, ee 28.3 125.0, ff 28.4 159.7, gg 28.3 181.0, HHH 28.3 198.3, ii 28.3 227.9
         presentation: a style that is not there is the usual one | aa 85.0 87.2, bb 85.0 107.3, cc 425.2 87.2, dd 490.1 127.5
         presentation: a file without the usual style has LibreOffice's own | aa* 63.8 76.6 FFFFFF, bb* 63.8 96.7 FFFFFF, cc* 403.9 76.6 FFFFFF, dd* 468.9 116.9 FFFFFF
         presentation: a shape breaks its lines where nothing says otherwise | aa 56.7 73.0, bb 56.7 93.2, cc 396.9 73.0, dd 591.7 93.2

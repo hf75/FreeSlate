@@ -114,6 +114,11 @@ public sealed partial class OdfPlaceSteps
             var drawn = Drawing(TextBox("s", "svg:x=\"1cm\" svg:y=\"1cm\" svg:width=\"26cm\" svg:height=\"2cm\"", P("AVAVAVAV AVAVAVAV end")), Shape("s", look, "standard"), kind: kind);
             Stand($"{kind}: letters are kerned where the file has no common style for shapes", "end", drawn.Replace("style:name=\"standard\"", "style:name=\"other\""));
             Stand($"{kind}: and not where it has one, whatever the shape names", "end", drawn.Replace("style:parent-style-name=\"standard\"", "style:parent-style-name=\"other\""));
+            // Small capitals are four fifths as large, digits and signs too, in lines as high as before; so are lines of nothing but raised or lowered letters.
+            Stand($"{kind}: small capitals, raised and lowered letters", "AAAA, BB1, CCC, dd, ee, ff, gg, HHH, ii", Drawing(
+                TextBox("s", "svg:x=\"1cm\" svg:y=\"1cm\" svg:width=\"26cm\" svg:height=\"19cm\"", P(S("aaaa bb1", "Small")) + P(S("X ccc", "Small")) + P(S("dd", "Raised")) + P("ee") + P(S("ff", "Lowered")) + P("gg") + P(S("hhh", "Both")) + P("ii")),
+                Shape("s", look, "standard") + Span("Small", "fo:font-variant=\"small-caps\" fo:font-size=\"24pt\"") + Span("Raised", "style:text-position=\"super 58%\" fo:font-size=\"24pt\"")
+                + Span("Lowered", "style:text-position=\"sub 66%\" fo:font-size=\"32pt\"") + Span("Both", "fo:font-variant=\"small-caps\" style:text-position=\"super 58%\" fo:font-size=\"24pt\""), kind: kind));
         }
     }
 }

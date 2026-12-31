@@ -1860,6 +1860,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var items = new List<SceneItem>();
         if (run.Width <= 0 || run.Text == "\t")
             return items;
+        // Lines under and through small capitals lie where those of the letters around them do.
+        var size = style.SmallCapitals ? style.Size / 0.8 : style.Size;
         if (style.Underline is { } underline && !(underline == "words" && string.IsNullOrWhiteSpace(run.Text)))
         {
             var (middle, thick) = OpenRules.Under(data, underline.StartsWith("wavy", StringComparison.Ordinal));
@@ -1870,12 +1872,12 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 "dbl" => "double", "heavy" => "thick", "dashHeavy" => "dashedHeavy", "dotDashHeavy" => "dashDotHeavy", "dotDotDashHeavy" => "dashDotDotHeavy",
                 "wavy" => "wave", "wavyDbl" => "wavyDouble", _ => underline,
             };
-            Rule(kind, y - middle * style.Size, thick * style.Size, style.UnderlineColor ?? style.Color, fill, style.UnderlineColor is { } waved ? waved.ToHex() : "currentColor");
+            Rule(kind, y - middle * size, thick * size, style.UnderlineColor ?? style.Color, fill, style.UnderlineColor is { } waved ? waved.ToHex() : "currentColor");
         }
         if (style.Strike is { } strike)
         {
             var (middle, thick) = OpenRules.Through(data);
-            Rule(strike == "dblStrike" ? "double" : "single", y - middle * style.Size, thick * style.Size, style.Color, "", "currentColor");
+            Rule(strike == "dblStrike" ? "double" : "single", y - middle * size, thick * size, style.Color, "", "currentColor");
         }
         return items;
 
@@ -2083,9 +2085,12 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                             {
                                 if (line.Length == 0)
                                     continue;
-                                var style = Style(rPr, sources, level, fontScale, line, slot, script);
-                                runs.Add(new TextRun(line, line == "\n" ? style with { BreakInText = true } : style) { Source = field ? at : at + inRun, Atomic = field, Field = unit });
-                                inRun += line.Length;
+                                foreach (var (letters, small) in line != "\n" && RunAttr(rPr, sources, level, "cap") == "small" ? SmallCapitals(line, slot) : [(line, false)])
+                                {
+                                    var style = Style(rPr, sources, level, fontScale, letters, slot, script, small: small);
+                                    runs.Add(new TextRun(letters, letters == "\n" ? style with { BreakInText = true } : style) { Source = field ? at : at + inRun, Atomic = field, Field = unit });
+                                    inRun += letters.Length;
+                                }
                             }
                         }
                     }
@@ -2397,8 +2402,24 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         return Math.Floor(whole * more * scale * less + 0.5);
     }
 
+    /// <summary>
+    /// A text in small capitals cut into what stands in its own size and what is drawn as smaller capitals: letters that have a capital; in the files of other programs all but
+    /// capitals and the letters of the complex font, signs and digits too (measured with LibreOffice: letters of seven scripts, digits, signs and blanks).
+    /// </summary>
+    IEnumerable<(string Text, bool Small)> SmallCapitals(string text, FontSlot slot)
+    {
+        bool Small(char c) => OpenDocument ? slot != FontSlot.Complex && !char.IsUpper(c) : char.ToUpperInvariant(c) != c;
+        for (int start = 0, end; start < text.Length; start = end)
+        {
+            var small = Small(text[start]);
+            for (end = start + 1; end < text.Length && Small(text[end]) == small;)
+                end++;
+            yield return (text[start..end], small);
+        }
+    }
+
     TextStyle Style(XElement? rPr, List<Source> sources, int level, double fontScale, string? text,
-        FontSlot slot = FontSlot.Latin, string? script = null, string? symbolFont = null)
+        FontSlot slot = FontSlot.Latin, string? script = null, string? symbolFont = null, bool small = false)
     {
         string? R(string name) => RunAttr(rPr, sources, level, name);
         var size = double.TryParse(R("sz"), out var sz) ? sz / 100 : 18;
@@ -2481,9 +2502,11 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         // Those that reach as high as the letters around them, or as deep, do so in whole hundredths of the size (measured with LibreOffice).
         if (baseline != 0 && OpenDocument && R(RaisedEvenly) == "1" && resolved.Data is { Ascent: var above, Descent: var below } && above + below > 0)
             baseline = Math.Truncate(100 * (baseline > 0 ? above : -below) / (above + below) * (1 - drawn / size)) / 100;
+        // Small capitals are four fifths as large, in lines as high as before; raised and lowered ones by whole percents (measured with LibreOffice: three fonts in ten sizes).
+        var shown = !small ? drawn : OpenDocument && baseline != 0 ? size * Math.Truncate(80 * drawn / size + 1e-6) / 100 : drawn * 0.8;
         return new TextStyle(
             resolved,
-            drawn,
+            shown,
             color,
             bold,
             italic,
@@ -2491,9 +2514,9 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             int.TryParse(R("spc"), out var spc) ? spc / 100.0 : 0,
             underline,
             R("strike") is "sngStrike" or "dblStrike" ? R("strike") : null,
-            baseline * size / drawn,
+            baseline * size / shown,
             RunElement(rPr, sources, level, "highlight") is { } h ? Colors.ResolveChild(h) : null,
-            R("cap") == "all",
+            small || R("cap") == "all",
             RunElement(rPr, sources, level, "effectLst"),
             link,
             paint,
@@ -2515,7 +2538,10 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             OpenDocument = OpenDocument,
             Raster = Raster,
             Even = even,
-            Breadth = charted ? ChartPixels ? TextStyle.PixelBreadth(drawn) : 1 : !OpenDocument ? 1 : fitting && fontScale == 1 ? TextStyle.FittedBreadth(resolved, size, Raster) : TextStyle.WholeBreadth(drawn, Raster),
+            SmallCapitals = small,
+            // Lines of nothing but raised or lowered letters are as high as those of others in files of other programs (measured with LibreOffice).
+            LineSize = OpenDocument && (small || baseline != 0) ? size : small ? drawn : null,
+            Breadth = charted ? ChartPixels ? TextStyle.PixelBreadth(shown) : 1 : !OpenDocument ? 1 : fitting && fontScale == 1 ? TextStyle.FittedBreadth(resolved, size, Raster) : TextStyle.WholeBreadth(shown, Raster),
         };
     }
 

@@ -75,6 +75,12 @@ public sealed record TextStyle(
     /// </summary>
     public bool OpenDocument { get; init; }
 
+    /// <summary>Whether its letters are small capitals: capitals of four fifths of the size the text has.</summary>
+    public bool SmallCapitals { get; init; }
+
+    /// <summary>The size its lines go by where its letters are drawn smaller than that: small capitals, and raised and lowered letters in the shapes of an OpenDocument file; null where that is their own.</summary>
+    public double? LineSize { get; init; }
+
     /// <summary>
     /// How many dots an inch has that the letters and lines of an OpenDocument file's shape are measured in: 600 on slides and in drawings, 8640 on sheets (measured with LibreOffice: three
     /// fonts in seventeen sizes there, all to the hundredth of a millimeter).
@@ -485,7 +491,7 @@ public static class TextLayout
         for (var p = 0; p < paragraphs.Count; p++)
         {
             var paragraph = paragraphs[p];
-            var firstSize = paragraph.Runs.FirstOrDefault(r => r.Text != "\n")?.Style.Size ?? paragraph.EndStyle.Size;
+            var firstSize = paragraph.Runs.FirstOrDefault(r => r.Text != "\n")?.Style is { } firstStyle ? firstStyle.LineSize ?? firstStyle.Size : paragraph.EndStyle.Size;
             var (natural, open) = (paragraph.EndStyle.Natural, paragraph.EndStyle.OpenDocument);
             var lines = natural ? BreakLines(paragraph, width, wrap, trailingSpaces).ToList() : BreakLines(paragraph, width, wrap, trailingSpaces);
             if (filled)
@@ -518,7 +524,7 @@ public static class TextLayout
         if (style.OpenDocument && Single(style) is var (up, down))
             return OpenMetrics(up, down, spacing);
         if (!style.Natural)
-            return Metrics(1.2 * style.Size, style.Font.Data.AscentRatio, spacing, false);
+            return Metrics(1.2 * (style.LineSize ?? style.Size), style.Font.Data.AscentRatio, spacing, false);
         var (above, below) = Single(style);
         return Metrics(above + below, above / (above + below), spacing, true);
     }
@@ -538,19 +544,20 @@ public static class TextLayout
     /// <summary>What a run takes above and below its baseline at single spacing.</summary>
     static (double Above, double Below) Single(TextStyle style)
     {
+        var size = style.LineSize ?? style.Size;
         if (style.Even)
-            return (style.Size, 0.2 * style.Size);
+            return (size, 0.2 * size);
         if (style.OpenDocument)
-            return Docx.Layout.WordFonts.OpenMetrics(style.Font.Data, style.Size, style.Raster, false, 2540);
+            return Docx.Layout.WordFonts.OpenMetrics(style.Font.Data, size, style.Raster, false, 2540);
         if (style.Natural)
         {
             // The gap between lines, the letters above and below their line each in units of 1/14400 inch (measured in TextRange2.BoundHeight: six lines of Arial at 12 points are 82.83 high, of Times New Roman 82.8).
             var font = style.Font.Data;
-            var (whole, down) = Docx.Layout.WordFonts.LineMetrics(font, style.Size);
-            var gap = Math.Max(0, font.Typo is { Use: true } typo ? typo.LineGap * style.Size : whole - Docx.Layout.WordFonts.LineMetrics(font, style.Size, Docx.Layout.LineHeights.NoLeading).Above);
+            var (whole, down) = Docx.Layout.WordFonts.LineMetrics(font, size);
+            var gap = Math.Max(0, font.Typo is { Use: true } typo ? typo.LineGap * size : whole - Docx.Layout.WordFonts.LineMetrics(font, size, Docx.Layout.LineHeights.NoLeading).Above);
             return (TextStyle.Units(gap) + TextStyle.Units(whole - gap), TextStyle.Units(down));
         }
-        var (single, ratio) = (1.2 * style.Size, style.Font.Data.AscentRatio);
+        var (single, ratio) = (1.2 * size, style.Font.Data.AscentRatio);
         return (single * ratio, single * (1 - ratio));
     }
 
@@ -592,7 +599,7 @@ public static class TextLayout
         }
         // Where lines are as high as their fonts say, that is all of them together.
         var natural = styles[0].Natural;
-        return Metrics(natural ? above + below : 1.2 * styles.Max(s => s.Size), above / (above + below), spacing, natural);
+        return Metrics(natural ? above + below : 1.2 * styles.Max(s => s.LineSize ?? s.Size), above / (above + below), spacing, natural);
     }
 
     /// <summary>Ascent and descent of a line that is <paramref name="single"/> high at single spacing, where its baseline divides it at <paramref name="ratio"/>.</summary>
