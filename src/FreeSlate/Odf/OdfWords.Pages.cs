@@ -495,13 +495,16 @@ sealed partial class OdfWords
         if (shift > 0.1 && source != null)
             Distance(content, kind != "header", shift);
         if (room > 0.1)
-            content[0].Add(new XElement(W + "r", Filler(kind, master)));
+            First().Add(new XElement(W + "r", Filler(kind, master)));
         if (painted != null)
+            First().Add(painted(part));
+        // The paragraph that holds what belongs to all of the page: a table takes none of it.
+        XElement First()
         {
             var first = content.FirstOrDefault(c => c.Name == W + "p");
             if (first == null)
                 content.Insert(0, first = Tiny());
-            first.Add(painted(part));
+            return first;
         }
         // Where the footer's text begins: at the top of its room, which it makes higher where it needs more, into the distance to the text
         // where that gives way (see StoryOf).

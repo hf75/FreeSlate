@@ -33,7 +33,8 @@ sealed partial class OdtWriter
     /// <summary>The picture a drawing shows; null for one that is none.</summary>
     byte[]? PictureOf(XElement drawn, string? part)
     {
-        var id = (string?)drawn.DescendantsAndSelf(Vml.V + "imagedata").FirstOrDefault()?.Attribute(Ns.R + "id") ?? (string?)drawn.DescendantsAndSelf(Ns.A + "blip").FirstOrDefault()?.Attribute(Ns.R + "embed");
+        var id = (string?)drawn.DescendantsAndSelf(Vml.V + "imagedata").FirstOrDefault()?.Attribute(Ns.R + "id") ?? (string?)drawn.DescendantsAndSelf(Ns.A + "blip").FirstOrDefault()?.Attribute(Ns.R + "embed")
+                 ?? (string?)drawn.DescendantsAndSelf(Ns.Asvg + "svgBlip").FirstOrDefault()?.Attribute(Ns.R + "embed");
         return part != null && id is { Length: > 0 } && context.Package.Relationship(part, id) is { External: false } to && context.Package.Exists(to.Target) ? context.Package.ReadBytes(to.Target) : null;
     }
 

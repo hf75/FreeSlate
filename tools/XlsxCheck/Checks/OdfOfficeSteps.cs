@@ -9,7 +9,7 @@ namespace XlsxCheck.Checks;
 /// Documents of Word and presentations of PowerPoint saved as OpenDocument and opened again: what Office has otherwise than the programs of
 /// OpenDocument stands where it stood.
 /// </summary>
-public sealed class OdfOfficeSteps : SmallSteps
+public sealed partial class OdfOfficeSteps : SmallSteps
 {
     public override string Name => "odfoffice";
 
@@ -22,6 +22,7 @@ public sealed class OdfOfficeSteps : SmallSteps
         Letters();
         Notes();
         Numbers();
+        Opens();
     }
 
     /// <summary>The pieces of text with their places, on pages and on slides.</summary>

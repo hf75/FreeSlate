@@ -789,6 +789,7 @@ sealed partial class OdfPresentation
                 new XElement(A + "chOff", new XAttribute("x", 0), new XAttribute("y", 0)), new XElement(A + "chExt", new XAttribute("cx", 0), new XAttribute("cy", 0)))), shapes);
         Join(tree);
         SetAside(tree);
+        OdfPlace.Hold(tree);
         return tree;
     }
 

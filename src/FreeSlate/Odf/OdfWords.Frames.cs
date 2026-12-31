@@ -152,6 +152,7 @@ sealed partial class OdfWords
     static XElement Drawing(XElement graphic, XElement place)
     {
         var drawing = new XElement(W + "drawing", place);
+        OdfPlace.Hold(drawing);
         var needs = (string?)graphic.Element(A + "graphicData")!.Attribute("uri") switch { ShapeUri => "wps", GroupUri => "wpg", _ => null };
         return needs == null ? drawing : new XElement(Mc + "AlternateContent", new XElement(Mc + "Choice", new XAttribute("Requires", needs), drawing));
     }

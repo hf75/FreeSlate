@@ -33,7 +33,7 @@ public sealed class PresentationContext : IDisposable
         Fonts = instead == null && ReferenceEquals(FontLocator, FontLocator.Default) ? FontResolver.Default : new FontResolver(FontLocator, instead: instead);
 
         var size = root.Element(Ns.P + "sldSz");
-        // Pages of OpenDocument smaller than the inch Office takes at least say so in the engine's own words.
+        // Pages of OpenDocument smaller than the inch PowerPoint takes at least, or larger than its fifty-six, say so in the engine's own words.
         SlideWidth = (long?)size?.Attribute(Docx.Wml.Own + "cx") ?? size.Long("cx") ?? 12192000;
         SlideHeight = (long?)size?.Attribute(Docx.Wml.Own + "cy") ?? size.Long("cy") ?? 6858000;
         ownTextStyle = root.Element(Ns.P + "defaultTextStyle");

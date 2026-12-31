@@ -224,6 +224,12 @@ sealed partial class OdfWords
             ground.SetAttributeValue(Docx.Wml.Own + "once", string.Join(' ', new[] { (1 - left - right) * Size, (1 - top - bottom) * Size, Side(left, right), Side(top, bottom) }.Select(v => Exact(v))));
             once.RemoveAttributes();
         }
+        // Word looks for the pictures parts name even where it leaves out what names them, and opens no document where one is not found.
+        foreach (var named in ground.Descendants().Attributes(R + "embed").ToList())
+        {
+            named.Parent!.SetAttributeValue(Docx.Wml.Own + "embed", named.Value);
+            named.Remove();
+        }
         shading.Add(ground);
         return shading;
     }

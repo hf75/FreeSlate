@@ -68,7 +68,7 @@ public sealed partial class OdfPaintSteps : PaintSteps
         return Whole(type, body, automatic, common, page, generator, size);
     }
 
-    static byte[] Whole(string type, string body, string automatic = "", string common = "", string page = "", string generator = Newest, string size = "f:page-width=\"10cm\" f:page-height=\"8cm\" f:margin=\"0cm\"", string master = "") => Encoding.UTF8.GetBytes(Written(
+    internal static byte[] Whole(string type, string body, string automatic = "", string common = "", string page = "", string generator = Newest, string size = "f:page-width=\"10cm\" f:page-height=\"8cm\" f:margin=\"0cm\"", string master = "") => Encoding.UTF8.GetBytes(Written(
         $"<?xml version=\"1.0\" encoding=\"UTF-8\"?><o:document {Names} o:version=\"1.3\" o:mimetype=\"application/vnd.oasis.opendocument.{type}\"><o:meta><m:generator>{generator}</m:generator></o:meta>"
         + $"<o:font-face-decls><s:font-face s:name=\"S\" v:font-family=\"Arial\" s:font-family-generic=\"swiss\"/></o:font-face-decls><o:styles>{common}<s:style s:name=\"Standard\" s:family=\"paragraph\" s:class=\"text\"/></o:styles>"
         + $"<o:automatic-styles>{automatic}<s:style s:name=\"all\" s:family=\"table-column\"><s:table-column-properties s:column-width=\"99mm\"/></s:style><s:style s:name=\"high\" s:family=\"table-row\"><s:table-row-properties s:row-height=\"78mm\" s:use-optimal-row-height=\"false\"/></s:style><s:style s:name=\"ta\" s:family=\"table\" s:master-page-name=\"Standard\"><s:table-properties t:display=\"true\"/></s:style><s:page-layout s:name=\"PM\"><s:page-layout-properties {size} {page}/></s:page-layout></o:automatic-styles>"

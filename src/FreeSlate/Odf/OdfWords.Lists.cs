@@ -234,9 +234,9 @@ sealed partial class OdfWords
                 break;
             case "list-level-style-image":
                 (format, text) = ("bullet", "");
-                if (document.Bytes(element) is { } bytes && parts.Picture(Lists, OdfPictures.Shown(bytes)) is { } id)
+                if (document.Bytes(element) is { } bytes && OdfPictures.Shown(bytes) is var shown && parts.Picture(Lists, shown) is { } id)
                 {
-                    picture = PictureBullet(id, level);
+                    picture = PictureBullet(id, level, OfficeParts.Kind(shown).Ending == "svg");
                     // Word sets the picture as high as the label's letters, less two points.
                     (size, scale, sized) = (((level.Height ?? 12) + 1.97) / 0.996, 1, true);
                     look = look.With(new XElement(Style("text-properties"), new XAttribute(Fo("font-size"), OdfUnits.PointText(size))));
@@ -359,7 +359,7 @@ sealed partial class OdfWords
 
     const string Lists = "/word/numbering.xml";
 
-    string PictureBullet(string relation, ListLevel level)
+    string PictureBullet(string relation, ListLevel level, bool vector)
     {
         var id = pictureBullets.Count.ToString(CultureInfo.InvariantCulture);
         var said = level.Element.Element(Style("list-level-properties"));
@@ -368,9 +368,23 @@ sealed partial class OdfWords
         var (at, of) = ((string?)said?.Attribute(Style("vertical-pos")), (string?)said?.Attribute(Style("vertical-rel")));
         var side = at is "top" ? "Top" : at is "bottom" ? "Bottom" : "Middle";
         var stands = of == "char" && at != null ? side.ToLowerInvariant() : of == "baseline" && at != null ? "base" + side : "line" + side;
+        var told = byOffice || document.Ours ? null : new XAttribute(Docx.Wml.Own + "at", stands);
+        // Word opens no document in which the older form of a picture is a drawing (SVG).
+        if (vector)
+        {
+            var (number, name, across, high) = (1025 + pictureBullets.Count, "Bullet " + (pictureBullets.Count + 1).ToString(CultureInfo.InvariantCulture), OdfUnits.Emu(width), OdfUnits.Emu(level.Height ?? 12));
+            pictureBullets.Add(new XElement(W + "numPicBullet", new XAttribute(W + "numPicBulletId", id), new XElement(W + "drawing", new XElement(Wp + "inline", ((string[])["distT", "distB", "distL", "distR"]).Select(d => new XAttribute(d, 0)), told,
+                new XElement(Wp + "extent", new XAttribute("cx", across), new XAttribute("cy", high)), new XElement(Wp + "docPr", new XAttribute("id", number), new XAttribute("name", name)), new XElement(Wp + "cNvGraphicFramePr"),
+                new XElement(A + "graphic", new XElement(A + "graphicData", new XAttribute("uri", Pic.NamespaceName), new XElement(Pic + "pic",
+                    new XElement(Pic + "nvPicPr", new XElement(Pic + "cNvPr", new XAttribute("id", number), new XAttribute("name", name)), new XElement(Pic + "cNvPicPr")),
+                    new XElement(Pic + "blipFill", new XElement(A + "blip", OdfPictures.Vector(relation)), new XElement(A + "stretch", new XElement(A + "fillRect"))),
+                    new XElement(Pic + "spPr", new XElement(A + "xfrm", new XElement(A + "off", new XAttribute("x", 0), new XAttribute("y", 0)), new XElement(A + "ext", new XAttribute("cx", across), new XAttribute("cy", high))),
+                        new XElement(A + "prstGeom", new XAttribute("prst", "rect"), new XElement(A + "avLst"))))))))));
+            return id;
+        }
         pictureBullets.Add(new XElement(W + "numPicBullet", new XAttribute(W + "numPicBulletId", id), new XElement(W + "pict",
             new XElement(Vml.V + "shape", new XAttribute("id", "_x0000_i" + (1025 + pictureBullets.Count).ToString(CultureInfo.InvariantCulture)), new XAttribute("style", $"width:{OdfUnits.PointText(width)};height:{OdfUnits.PointText(level.Height ?? 12)}"),
-                new XAttribute(Vml.O + "bullet", "t"), byOffice || document.Ours ? null : new XAttribute(Docx.Wml.Own + "at", stands), new XElement(Vml.V + "imagedata", new XAttribute(R + "id", relation), new XAttribute(Vml.O + "title", ""))))));
+                new XAttribute(Vml.O + "bullet", "t"), told, new XElement(Vml.V + "imagedata", new XAttribute(R + "id", relation), new XAttribute(Vml.O + "title", ""))))));
         return id;
     }
 

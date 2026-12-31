@@ -976,8 +976,10 @@ sealed partial class OdfPresentation
         var href = (string?)plugin.Attribute(OdfNs.XLink + "href") ?? "";
         var ending = Path.GetExtension(href).TrimStart('.').ToLowerInvariant();
         var sound = type.StartsWith("audio/", StringComparison.Ordinal) || ending is "mp3" or "wav" or "ogg" or "wma" or "m4a" or "aac" or "flac" or "mid" or "au" or "aiff";
+        // A solid is no film: PowerPoint opens no deck that calls one that. Its picture stands for it.
+        var solid = type.StartsWith("model/", StringComparison.Ordinal) || ending is "json" or "gltf" or "glb" or "dae" or "kmz";
         XElement? media = null;
-        if (document.Bytes(plugin) is { } bytes)
+        if (!solid && document.Bytes(plugin) is { } bytes)
         {
             if (!type.Contains('/', StringComparison.Ordinal) || type.StartsWith("application/", StringComparison.Ordinal))
                 type = (sound ? "audio/" : "video/") + (ending switch { "mp3" => "mpeg", "avi" => "avi", "wmv" => "x-ms-wmv", "mov" => "quicktime", "" => "mp4", _ => ending });
@@ -988,7 +990,7 @@ sealed partial class OdfPresentation
             media = new XElement(P + "media", new XElement(A + (sound ? "audioFile" : "videoFile"), new XAttribute(R + "link", link)),
                 new XElement(P + "extLst", new XElement(P + "ext", new XAttribute("uri", "{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}"), new XElement(p14 + "media", new XAttribute(XNamespace.Xmlns + "p14", p14.NamespaceName), new XAttribute(R + "embed", embed)))));
         }
-        else if (Uri.TryCreate(href, UriKind.Absolute, out _))
+        else if (!solid && Uri.TryCreate(href, UriKind.Absolute, out _))
             media = new XElement(P + "media", new XElement(A + (sound ? "audioFile" : "videoFile"), new XAttribute(R + "link", parts.Relate(sheet.Part, sound ? "audio" : "video", href, external: true))));
         var picture = Picture(frame, sheet, click ?? (media != null ? new XElement(A + "hlinkClick", new XAttribute(R + "id", ""), new XAttribute("action", "ppaction://media")) : null), held, media)
             ?? Boxed(new XElement(frame.Name, frame.Attributes()), sheet, click, null);

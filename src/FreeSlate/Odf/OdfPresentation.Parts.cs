@@ -103,10 +103,11 @@ sealed partial class OdfPresentation
         if (slides.Count > 0)
             root.Add(ordered);
         var notes = PageSize(styles.MasterPages[0].Element(OdfNs.Presentation + "notes")) ?? (540, 720);
-        // Office takes slides from one to fifty-six inches: a larger drawing is not cut for that, and a smaller one says its size in the engine's own words.
+        // PowerPoint opens slides from one to fifty-six inches alone: a larger or smaller drawing says its size in the engine's own words.
         const long Inch = 914400;
+        static long Taken(long size) => Math.Clamp(size, Inch, 56 * Inch);
         var (cx, cy) = (OdfUnits.Emu(width), OdfUnits.Emu(height));
-        root.Add(new XElement(P + "sldSz", new XAttribute("cx", Math.Max(cx, Inch)), new XAttribute("cy", Math.Max(cy, Inch)), cx < Inch ? new XAttribute(Docx.Wml.Own + "cx", cx) : null, cy < Inch ? new XAttribute(Docx.Wml.Own + "cy", cy) : null), new XElement(P + "notesSz", new XAttribute("cx", OdfUnits.Emu(notes.Width)), new XAttribute("cy", OdfUnits.Emu(notes.Height))));
+        root.Add(new XElement(P + "sldSz", new XAttribute("cx", Taken(cx)), new XAttribute("cy", Taken(cy)), cx != Taken(cx) ? new XAttribute(Docx.Wml.Own + "cx", cx) : null, cy != Taken(cy) ? new XAttribute(Docx.Wml.Own + "cy", cy) : null), new XElement(P + "notesSz", new XAttribute("cx", OdfUnits.Emu(notes.Width)), new XAttribute("cy", OdfUnits.Emu(notes.Height))));
         AddFonts(root);
         var settings = document.Body.Element(OdfNs.Presentation + "settings");
         var shows = settings?.Elements(OdfNs.Presentation + "show").ToList() ?? [];

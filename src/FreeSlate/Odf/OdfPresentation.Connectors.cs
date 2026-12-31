@@ -54,7 +54,8 @@ sealed partial class OdfPresentation
 
     /// <summary>
     /// Says where on their shapes the connectors of a page hold on, and leads those whose way the file does not tell: from
-    /// shape to shape as PowerPoint leads them, and with one end free in three straight pieces.
+    /// shape to shape as PowerPoint leads them, and with one end free in three straight pieces. PowerPoint opens no deck with a
+    /// connector whose way is none of its own: such a one is a line that holds on to nothing.
     /// </summary>
     static void Join(XElement tree)
     {
@@ -100,6 +101,13 @@ sealed partial class OdfPresentation
                 geometry.SetAttributeValue("prst", bent.Replace("bentConnector", "curvedConnector", StringComparison.Ordinal));
             properties.Element(A + "xfrm")?.ReplaceWith(stands.Transform());
             properties.Elements().FirstOrDefault(e => e.Name.LocalName is "prstGeom" or "custGeom")?.ReplaceWith(geometry);
+        }
+        foreach (var connector in tree.Descendants(P + "cxnSp").Where(c => c.Element(P + "spPr")?.Element(A + "custGeom") != null).ToList())
+        {
+            connector.Name = P + "sp";
+            if (connector.Element(P + "nvCxnSpPr") is { } said)
+                said.Name = P + "nvSpPr";
+            connector.Descendants(P + "cNvCxnSpPr").FirstOrDefault()?.ReplaceWith(new XElement(P + "cNvSpPr"));
         }
     }
 

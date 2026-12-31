@@ -296,6 +296,12 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
     internal List<SceneItem> Ground(XElement ground, double x, double y, double width, double height, double joint)
     {
         var fill = ground.Elements().First();
+        if (fill.Descendants().Any(e => e.Attribute(Wml.Own + "embed") != null))
+        {
+            fill = new XElement(fill);
+            foreach (var named in fill.Descendants().Attributes(Wml.Own + "embed").ToList())
+                named.Parent!.SetAttributeValue(Wml.R + "embed", named.Value);
+        }
         if (joint < 0)
             (y, height, joint) = (y + joint, height - joint, 0);
         var above = Math.Min(joint, height);

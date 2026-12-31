@@ -76,6 +76,29 @@ readonly record struct OdfPlace(double X, double Y, double Width, double Height,
             new XElement(a + "off", new XAttribute("x", OdfUnits.Emu(X)), new XAttribute("y", OdfUnits.Emu(Y))),
             new XElement(a + "ext", new XAttribute("cx", Math.Max(0, OdfUnits.Emu(Width))), new XAttribute("cy", Math.Max(0, OdfUnits.Emu(Height)))));
     }
+
+    /// <summary>
+    /// Brings places and sizes 32 bits do not hold back to the last ones they do, 59 meters away: Word and PowerPoint open no file with
+    /// a larger number there (measured). On sheets they may be larger, for rows go farther down than that.
+    /// </summary>
+    public static void Hold(XElement drawn)
+    {
+        foreach (var element in drawn.Descendants())
+        {
+            if (element.Name.LocalName is "posOffset" or "off" or "ext" or "chOff" or "chExt" or "extent" or "effectExtent")
+            {
+                foreach (var side in element.Attributes().Where(a => a.Value.Length > 9))
+                {
+                    if (Near(side.Value) is { } near)
+                        side.Value = near;
+                }
+                if (!element.HasElements && element.Value.Length > 9 && Near(element.Value) is { } offset)
+                    element.Value = offset;
+            }
+        }
+        static string? Near(string value) => long.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number) && number != Math.Clamp(number, int.MinValue, int.MaxValue)
+            ? Math.Clamp(number, int.MinValue, int.MaxValue).ToString(CultureInfo.InvariantCulture) : null;
+    }
 }
 
 /// <summary>A transformation of the page, y downwards: x' = A x + C y + E, y' = B x + D y + F.</summary>

@@ -69,6 +69,9 @@ sealed class OfficeParts
     /// <summary>What a part names by its relationships.</summary>
     public IReadOnlyList<(string Id, string Type, string Target, bool External)> Related(string from) => relations.TryGetValue(from, out var list) ? list : [];
 
+    /// <summary>The names of the parts, in the order they were added.</summary>
+    public IReadOnlyList<string> Names => order;
+
     /// <summary>The content type and the bytes of a part that was added.</summary>
     public (string Type, byte[] Bytes) Part(string name) => (parts[name].Type, parts[name].Bytes());
 

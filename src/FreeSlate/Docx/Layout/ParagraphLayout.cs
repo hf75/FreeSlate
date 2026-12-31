@@ -3054,21 +3054,21 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             return null;
         XNamespace v = "urn:schemas-microsoft-com:vml";
         var embed = picture.Descendants(v + "imagedata").Select(i => (string?)i.Attribute(Wml.R + "id")).FirstOrDefault(r => r != null)
-                    ?? picture.Descendants(FreeSlate.Ns.A + "blip").Select(b => (string?)b.Attribute(Wml.R + "embed")).FirstOrDefault(r => r != null);
+                    ?? picture.Descendants(FreeSlate.Ns.A + "blip").Select(b => (string?)b.Attribute(Wml.R + "embed") ?? (string?)b.Descendants(FreeSlate.Ns.Asvg + "svgBlip").FirstOrDefault()?.Attribute(Wml.R + "embed")).FirstOrDefault(r => r != null);
         // A picture bullet without a picture takes its place and shows nothing (LibreOffice's
         // extras-ooxmlexport/lvlPicBulletId: a v:shape without v:imagedata, no bullet character drawn).
         if (embed == null && !picture.Descendants(v + "shape").Any())
             return null;
         // The picture's aspect ratio from its VML style or its extent.
         var (aspect, height) = (1.0, 0.0);
-        var stands = (string?)picture.Descendants(v + "shape").FirstOrDefault()?.Attribute(Wml.Own + "at");
+        var stands = (string?)(picture.Descendants(v + "shape").FirstOrDefault() ?? picture.Descendants(Drawings.Wp + "inline").FirstOrDefault())?.Attribute(Wml.Own + "at");
         if (picture.Descendants(v + "shape").FirstOrDefault()?.Attribute("style")?.Value is { } style
             && Vml.StyleLength(style, "width") is { } sw && Vml.StyleLength(style, "height") is { } sh && sh > 0)
             (aspect, height) = (sw / sh, stands != null ? sh : 0);
         else if (picture.Descendants(Drawings.Wp + "extent").FirstOrDefault() is { } extent
             && double.TryParse((string?)extent.Attribute("cx"), System.Globalization.CultureInfo.InvariantCulture, out var cx)
             && double.TryParse((string?)extent.Attribute("cy"), System.Globalization.CultureInfo.InvariantCulture, out var cy) && cy > 0)
-            aspect = cx / cy;
+            (aspect, height) = (cx / cy, stands != null ? cy / 12700 : 0);
         if (height <= 0)
             height = Math.Max(1, 0.996 * styles.Style(label.Format, WordSlot.Ascii).Size - 1.97);
         var (w, h) = ((long)Math.Round(height * aspect * 12700), (long)Math.Round(height * 12700));

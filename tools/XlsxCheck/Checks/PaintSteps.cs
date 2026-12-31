@@ -31,7 +31,7 @@ public abstract class PaintSteps : SmallSteps
     }
 
     /// <summary>A picture of two by two squares, red and green above blue and yellow, with sixteen dots each.</summary>
-    protected static byte[] Quarters()
+    protected internal static byte[] Quarters()
     {
         using var bitmap = new SKBitmap(32, 32);
         for (var y = 0; y < 32; y++)

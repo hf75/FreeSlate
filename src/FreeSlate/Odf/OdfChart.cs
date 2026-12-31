@@ -107,8 +107,8 @@ sealed class OdfChart
         made.Shapes(parts, folder, space);
         if (sheets != null)
             return parts.Relate(from, "chart", part);
-        var book = $"{folder}/embeddings/Microsoft_Excel_Worksheet{(number == 1 ? "" : (number - 1).ToString(CultureInfo.InvariantCulture))}.xlsx";
-        parts.Add(book, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", made.grid.Book());
+        // A part of its own: PowerPoint opens no deck in which a chart and an object share one.
+        var book = parts.Embedded(made.grid.Book(), "Microsoft_Excel_Worksheet.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         var data = new XElement(C + "externalData", new XAttribute(R + "id", parts.Relate(part, "package", book)), Value("autoUpdate", 0));
         if (space.Element(C + "userShapes") is { } drawn)
             drawn.AddBeforeSelf(data);

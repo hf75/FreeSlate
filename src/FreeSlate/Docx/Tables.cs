@@ -367,7 +367,8 @@ public static class Shading
     /// <summary>
     /// What a paragraph of an OpenDocument text is really filled with where that is more than a color: an element that holds a gradient, a pattern or a picture
     /// of DrawingML. Word has only colors there, so it stands in the engine's own words within the shading (urn:freeslate:layout). A picture that is shown once
-    /// says its width and height in points and where in the paragraph it stands, across and down, as shares (once).
+    /// says its width and height in points and where in the paragraph it stands, across and down, as shares (once). The pictures are those of the document's
+    /// main part, wherever the paragraph stands, and named in the engine's own words too (embed).
     /// </summary>
     internal static XElement? Ground(XElement? shd) => shd?.Element(Wml.Own + "ground");
 

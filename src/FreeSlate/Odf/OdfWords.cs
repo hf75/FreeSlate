@@ -134,6 +134,7 @@ sealed partial class OdfWords
         parts.Add("/word/theme/theme1.xml", "application/vnd.openxmlformats-officedocument.theme+xml", Theme());
         AddSettings();
         AddSources();
+        SpareStyles();
         OdfProperties.Add(document, parts, "Pages", null);
         return parts.ToArray();
     }
@@ -342,8 +343,49 @@ sealed partial class OdfWords
             // What it says itself, not what its parent says for it: said twice, a property would be turned off again.
             root.Add(Defined("character", style, parent, null, Letters(styles.Over(OdfLook.Empty, style.Source!, "text", withParents: false), partial: true)));
         }
-        parts.Relate(Main, "styles", "/word/styles.xml");
-        parts.Add("/word/styles.xml", Kind + "styles+xml", root);
+        parts.Relate(Main, "styles", StyleSheet);
+        parts.Add(StyleSheet, Kind + "styles+xml", root);
+        defined = root;
+    }
+
+    const string StyleSheet = "/word/styles.xml";
+    XElement? defined;
+
+    /// <summary>Word opens no document with more styles (measured with texts of 2,000 to 4,100).</summary>
+    const int MostStyles = 4091;
+
+    /// <summary>Leaves out styles where there are more than Word takes: the last ones of those that nothing is in and no other style in use stands on.</summary>
+    void SpareStyles()
+    {
+        var all = defined!.Elements(W + "style").ToList();
+        var over = all.Count - MostStyles;
+        if (over <= 0)
+            return;
+        var known = all.GroupBy(s => (string)s.Attribute(W + "styleId")!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        void Use(string? id)
+        {
+            for (; id != null && used.Add(id) && known.TryGetValue(id, out var style); id = (string?)style.Element(W + "basedOn")?.Attribute(W + "val"))
+                Use((string?)style.Element(W + "link")?.Attribute(W + "val"));
+        }
+        foreach (var style in all.Where(s => s.Attribute(W + "default") != null))
+            Use((string?)style.Attribute(W + "styleId"));
+        foreach (var part in parts.Names.Where(n => n != StyleSheet && n.StartsWith("/word/", StringComparison.Ordinal) && n.EndsWith(".xml", StringComparison.Ordinal)))
+        {
+            using var held = new MemoryStream(parts.Part(part).Bytes);
+            foreach (var mark in XElement.Load(held).Descendants().Where(e => e.Name.Namespace == W && e.Name.LocalName is "pStyle" or "rStyle" or "tblStyle"))
+                Use((string?)mark.Attribute(W + "val"));
+        }
+        for (var i = all.Count - 1; i >= 0 && over > 0; i--)
+        {
+            if (used.Contains((string)all[i].Attribute(W + "styleId")!))
+                continue;
+            all[i].Remove();
+            known.Remove((string)all[i].Attribute(W + "styleId")!);
+            over--;
+        }
+        foreach (var other in defined.Elements(W + "style").SelectMany(s => s.Elements()).Where(e => e.Name.LocalName is "basedOn" or "next" or "link" && !known.ContainsKey((string)e.Attribute(W + "val")!)).ToList())
+            other.Remove();
     }
 
     // What the document as a whole says.
