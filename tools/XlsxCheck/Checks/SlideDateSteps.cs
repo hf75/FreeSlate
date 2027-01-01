@@ -30,6 +30,25 @@ public sealed class SlideDateSteps : SmallSteps
         Is("another language", "Friday, January 1, 2027", SlideDates.Text("datetime2", "qq-QQ", When, system));
         Is("a day in French", "samedi 2 janvier 2027", SlideDates.Text("datetime2", "fr-FR", When.AddDays(1), system));
         Is("an afternoon", "3:05:09 PM", SlideDates.Text("datetime13", "en-US", new DateTime(2026, 11, 5, 15, 5, 9), system));
+        // What else stands behind "datetime" is a picture of a date; "x" where PowerPoint leaves the saved text (1 January 2027, 9:50:20).
+        foreach (var (picture, shown) in new[]
+        {
+            ("d", "1"), ("dd", "01"), ("ddd", "Fri"), ("dddd", "Friday"), ("ddddd", "Friday1"), ("M", "1"), ("MM", "01"), ("MMM", "Jan"), ("MMMMM", "January1"), ("mmm", "5050"),
+            ("y", "27"), ("yyy", "x"), ("yyyy", "2027"), ("yyyyy", "202727"), ("h", "9"), ("hh:mm:ss", "09:50:20"), ("sss", "2020"), ("h AM/PM", "9 AM"), ("h:mm am/pm", "9:50 AM"),
+            ("a/p", "AM"), ("tt", "tt"), ("d. MMMM yyyy", "1. January 2027"), ("dddd, MMMM dd, yyyy", "Friday, January 01, 2027"), ("'Week of' d MMM", "Week of 1 Jan"),
+            ("d' of 'MMMM", "1 of January"), ("\"x\"d", "\"x\"1"), ("\\d d", "\\1 1"), ("DDDD", "Friday"), ("YY", "27"), ("SS", "20"), ("[h]:mm", "[9]:50"), ("[$-407]dddd", "[$-407]Friday"),
+            ("''", "x"), ("'", "x"), ("d''d", "11"), ("d'd", "x"), ("'a''b'", "ab"), ("yyyy'年'M'月'd'日'", "2027年1月1日"), ("yyyy年M月d日", "2027年1月1日"), ("EEEE", "x"), ("b", "x"),
+            ("0", "0"), ("01", "01"), ("14", "14"), ("+1", "+1"), ("1.5", "1.5"), ("1a", "1a"), ("'17'", "17"), ("'''1''7'", "17"), ("'Jan'yy", "Jan27"),
+        })
+            Is($"datetime{picture}", shown, SlideDates.Text("datetime" + picture, "en-US", new DateTime(2027, 1, 1, 9, 50, 20), system) ?? "x");
+        // In languages of East Asia PowerPoint is not set up for, a picture has the names of the system's.
+        foreach (var (language, picture, shown) in new[]
+        {
+            ("de-DE", "dddd, d MMMM yyyy", "Freitag, 1 Januar 2027"), ("fr-FR", "dddd, d MMMM yyyy", "vendredi, 1er janvier 2027"), ("fr-FR", "'x'd. MMMM", "x1. janvier"),
+            ("es-ES", "ddd d MMM yy", "vi. 1 ene. 27"), ("ru-RU", "d MMMM", "1 января"), ("ru-RU", "MMMM", "январь"), ("pl-PL", "ddd d MMM yy", "pt. 1 sty 27"), ("pl-PL", "MMMM", "styczeń"),
+            ("pl-PL", "h:mm am/pm", "9:50 AM"), ("tr-TR", "h:mm am/pm", "9:50 ÖÖ"), ("ja-JP", "dddd, d MMMM yyyy", "Freitag, 1 Januar 2027"), ("zh-CN", "ddd d MMM yy", "Fr 1 Jan 27"),
+        })
+            Is($"datetime{picture} in {language}", shown, SlideDates.Text("datetime" + picture, language, new DateTime(2027, 1, 1, 9, 50, 20), system) ?? "x");
         foreach (var line in Months.Split('\n', StringSplitOptions.RemoveEmptyEntries))
         {
             var texts = line.TrimEnd('\r').Split('|');

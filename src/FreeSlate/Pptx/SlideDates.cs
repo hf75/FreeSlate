@@ -8,7 +8,8 @@ namespace FreeSlate.Pptx;
 /// The date and time fields of slides (catalog: text.fields) as PowerPoint writes them in the language of their text. datetime1 to
 /// datetime13 name the entries of its list of formats in that language: most languages have one and the same list, filled with the patterns
 /// Windows has for the region, the others one of their own, and where a language has fewer entries the field keeps its saved text. Measured
-/// with PowerPoint 365 under German regional settings, whose saved files hold what it shows: all kinds in 79 languages.
+/// with PowerPoint 365 under German regional settings, whose saved files hold what it shows: all kinds in 79 languages. What else stands
+/// behind "datetime" is a picture of a date as Word's fields have them: datetime'Jan'yy, as some add-ins write it.
 /// </summary>
 static partial class SlideDates
 {
@@ -61,6 +62,10 @@ static partial class SlideDates
             + "8:{G०}dd/MM/yy|9:dddd, d MMMM yyyy|10:d-MMMM-yyyy|11:{G०}MMMM-yy|12:{G०}dd/MM/yy h:mm|13:{G०}h:mm:ss tt",
     };
 
+    /// <summary>The entry of the list a type of a date names ("datetime5"), 0 for the short date; null where a picture of its own stands there.</summary>
+    public static int? Listed(string type) => type["datetime".Length..] is var entry && entry is "" or "FigureOut" or "1" ? 0
+        : int.TryParse(entry, NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number is > 1 and <= 13 && entry[0] != '0' ? number : null;
+
     /// <summary>What a field of a type ("datetime5") shows in a language at a time; null where it keeps its saved text.</summary>
     public static string? Text(string type, string? language, DateTime time, CultureInfo system)
     {
@@ -68,12 +73,63 @@ static partial class SlideDates
             (names, language) = (OfficeDates.Of("en-US")!, "en-US");
         // A language without a region is that of the region its patterns are from; what the list does not know, such as the date of an
         // outline's page, shows the short date.
-        var kind = int.TryParse(type["datetime".Length..], NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number is > 1 and <= 13 ? number : 0;
+        var (kind, pictured) = (Listed(type) ?? 0, Listed(type) == null);
         var plain = language!.Split('-', '_')[0];
         var pattern = Entry(language, kind) ?? Entry(plain is "no" ? "nb" : plain, kind) ?? Common(kind, names);
         if (pattern.StartsWith("{S}", StringComparison.Ordinal))
             (names, pattern) = (OfficeDates.Of(system.Name) ?? system.DateTimeFormat, Common(kind, OfficeDates.Of(system.Name) ?? system.DateTimeFormat));
+        if (pictured)
+            pattern = Picture(type["datetime".Length..]) ?? "";
         return pattern.Length == 0 ? null : Write(pattern, names, language, time);
+    }
+
+    /// <summary>
+    /// The pattern of a picture: D, Y and S say what d, y and s do, a letter repeated more often than it has forms begins anew, and what has no
+    /// meaning is shown, quotes and backslashes too; 'words' stand between apostrophes. Null where the saved text stays: a word without an end,
+    /// three letters for a year, and the letters for the years, months, days and hours of East Asia (measured with PowerPoint on 130 pictures).
+    /// </summary>
+    static string? Picture(string picture)
+    {
+        var pattern = new StringBuilder();
+        for (var i = 0; i < picture.Length; i++)
+        {
+            var c = picture[i];
+            if (c == '\'')
+            {
+                if (picture.IndexOf('\'', i + 1) is var end && end < 0)
+                    return null;
+                pattern.Append(picture, i, end - i + 1);
+                i = end;
+                continue;
+            }
+            if (picture.AsSpan(i).StartsWith("am/pm", StringComparison.OrdinalIgnoreCase) || picture.AsSpan(i).StartsWith("a/p", StringComparison.Ordinal))
+            {
+                i += picture[i + 1] == '/' ? 2 : 4;
+                pattern.Append("tt");
+                continue;
+            }
+            var (letter, most) = c switch
+            {
+                'd' or 'D' => ('d', 4), 'M' => ('M', 4), 'y' or 'Y' => ('y', 4), 'h' or 'H' or 'm' => (c, 2), 's' or 'S' => ('s', 2), _ => (default(char), 1),
+            };
+            if (letter == 0)
+            {
+                if (c is 'A' or 'b' or 'B' or 'e' or 'E' or 'g' or 'G' or 'n' or 'N' or 'O' or 'r' or 'R' || picture.AsSpan(i).StartsWith("aa", StringComparison.Ordinal))
+                    return null;
+                (c == ' ' ? pattern : pattern.Append('\\')).Append(c);
+                continue;
+            }
+            var count = 1;
+            while (count < most && i + 1 < picture.Length && (picture[i + 1] == c || letter is 'd' or 'y' or 's' && char.ToLowerInvariant(picture[i + 1]) == letter))
+                (count, i) = (count + 1, i + 1);
+            if (letter == 'y' && count == 3)
+                return null;
+            pattern.Append(letter, letter == 'y' && count == 1 ? 2 : count);
+            // One more of the same letter is a part of its own.
+            if (i + 1 < picture.Length && char.ToLowerInvariant(picture[i + 1]) == char.ToLowerInvariant(c))
+                pattern.Append("''");
+        }
+        return pattern.ToString() is var written && written.Replace("''", "", StringComparison.Ordinal).Length == 0 ? null : written;
     }
 
     static string? Entry(string language, int kind) => Own.TryGetValue(language, out var list)

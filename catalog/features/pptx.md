@@ -1494,7 +1494,7 @@ effectLst on runs (shadow, glow, reflection, soft edges).
 
 `text.fields` · P1 · difficulty 2 · done
 
-**Rendering:** slidenum and datetime1–13 are computed when rendering; other field types keep their stored text. The numbers of date fields name the entries of PowerPoint's list of formats in the language of the text: most languages share one list filled with Windows' patterns of the region, 18 have their own, four go by another calendar (measured with all kinds in 79 languages). ToHtml and ToScenes take the time the slides are shown at.
+**Rendering:** slidenum and datetime1–13 are computed when rendering; what else follows datetime is a picture of a date (datetime'Jan'yy, as some add-ins write it); other field types keep their stored text. The numbers of date fields name the entries of PowerPoint's list of formats in the language of the text: most languages share one list filled with Windows' patterns of the region, 18 have their own, four go by another calendar (measured with all kinds in 79 languages and 130 pictures; those with letters for the years, months and days of East Asia keep the stored text). ToHtml and ToScenes take the time the slides are shown at.
 
 **Elements (1):** [`a:fld`](../format/namespaces/a.md#afld)
 

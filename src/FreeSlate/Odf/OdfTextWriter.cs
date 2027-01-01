@@ -448,7 +448,8 @@ sealed class OdfTextWriter(OdfOutput output)
         var type = field.Str("type") ?? "";
         if (type == "slidenum")
             return new XElement(Text("page-number"), shown);
-        if (!type.StartsWith("datetime", StringComparison.Ordinal))
+        // OpenDocument's programs show none of the pictures of dates PowerPoint takes: what one shows today is text.
+        if (!type.StartsWith("datetime", StringComparison.Ordinal) || SlideDates.Listed(type) == null)
             return null;
         var time = type is "datetime10" or "datetime11" or "datetime12" or "datetime13";
         return new XElement(Text(time ? "time" : "date"), new XAttribute(Text("fixed"), "false"), new XAttribute(Style("data-style-name"), output.Styles.Data(Date(type, field.Element(Ns.A + "rPr").Str("lang")))),
