@@ -162,7 +162,7 @@ class TestOfficeExport(unittest.TestCase):
             [1, "One", 1], [2, "First part", 1], [3, "Deep", 1], [2, "Second part", 1], [3, "Level alone", 2], [1, "Two", 2], [2, "tab break", 2],
             [1, "\u00c4\u20ac\u4e2d\U0001f600", 2]])
         top = pypdf.PdfReader(BytesIO(result)).trailer["/Root"]["/Outlines"]
-        self.assertEqual((top["/Count"], top["/First"]["/Count"], top["/First"]["/First"]["/Count"], "/Count" in top["/Last"]), (3, -2, -1, False))
+        self.assertEqual(("/Count" in top, top["/First"]["/Count"], top["/First"]["/First"]["/Count"], "/Count" in top["/Last"]), (False, -2, -1, False))
         for level, title, number, place in pdf.get_toc(simple=False):
             where = next(w[1] for w in pdf[number - 1].get_text("words") if title.startswith(w[4].replace("\u00ad", "")))
             self.assertLess(abs(place["to"].y - where), 4, title)

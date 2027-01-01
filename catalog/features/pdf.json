@@ -1973,6 +1973,16 @@
       ]
     },
     {
+      "id": "output.tags",
+      "clause": "14.6–14.9",
+      "since": "1.4",
+      "status": "implemented",
+      "scope": "Give a document without tags the elements that its pages show: headings with their levels, paragraphs, lists, tables with heads and cells over several rows or columns, captions, notes behind their signs, tables of contents, formulas, links, fields, comments and pictures with their areas, in reading order and over the ends of pages. Forms that several elements share get numbers of their own, strings are parted where elements meet, and numbers of a structure that is gone are taken out. Headers, footers and decoration become artifacts. The structure is concluded from the looks, so the file does not say that it conforms to PDF/UA.",
+      "evidence": [
+        "test_adding_tags.py"
+      ]
+    },
+    {
       "id": "output.word",
       "clause": "8–9, 14.7–14.8",
       "since": "1.0",

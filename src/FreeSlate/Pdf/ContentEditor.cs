@@ -447,9 +447,13 @@ sealed class ContentEditor
         Reference => false, Dict d => d.Stream == null && d.Values.All(Direct), object?[] items => items.All(Direct), _ => true
     };
 
+    /// <summary>What holds the programs that have been changed: the page, a form, or the copy of a form that is drawn elsewhere as well.</summary>
+    internal IReadOnlyDictionary<ContentTrace.Run,Reference> Written { get; private set; } = new Dictionary<ContentTrace.Run,Reference>();
+
     internal void Write()
     {
         var changed = new Dictionary<ContentTrace.Run,Reference>();
+        Written = changed;
         var written = new Dictionary<ContentTrace.Run,List<ContentOperation>>();
         // From the inside to the outside: a program that calls a copy is changed by that itself.
         for (int i = Trace.Runs.Count-1; i >= 0; i--)

@@ -10,10 +10,14 @@ sealed partial class FlowDocument
         for (int i = 0; i < above.Columns.Length; i++)
             if (Math.Abs(above.Columns[i]-below.Columns[i]) > 2) return null;
         int heads = 0;
-        while (heads < Math.Min(3,Math.Min(above.Heights.Count,below.Heights.Count)-1) && Row(above,heads) is { Length:>0 } own && own == Row(below,heads) && Math.Abs(above.Heights[heads]-below.Heights[heads]) < 2) heads++;
+        while (heads < Math.Min(3,Math.Min(above.Heights.Count,below.Heights.Count)-1) && Row(above,heads) is var own && own.AsSpan().Trim('\t').Length != 0 && own == Row(below,heads) && Math.Abs(above.Heights[heads]-below.Heights[heads]) < 2) heads++;
         return above.Heads != 0 && heads != above.Heads ? 0 : heads;
 
-        static string Row(FlowTable table,int row) => string.Join('\t',table.Cells.Where(c => c.Row == row && c.LastRow == row).Select(c => string.Join('\n',Within(c.Items).Select(p => p.Text))));
+        static string Row(FlowTable table,int row) => string.Join('\t',table.Cells.Where(c => c.Row == row && c.LastRow == row).Select(c => string.Join('\n',Within(c.Items).Select(p => p.Text).Concat(Shown(c.Items)))));
+
+        // Pictures and drawings are the same if they look alike and say the same.
+        static IEnumerable<string> Shown(List<FlowItem> items) =>
+            items.SelectMany(i => i.Figures.Prepend(i as FlowFigure)).Where(f => f is { Empty:false }).Select(f => string.Join('\n',f!.Marks.Select(Motif).Concat(f.Texts.Select(t => t.Text))));
     }
 
     // Joins them, if they are one table. The room is what is left at the end of the first page.
@@ -43,7 +47,12 @@ sealed partial class FlowDocument
         }
         foreach (var cell in below.Cells)
         {
-            if (cell.Row < heads) continue;
+            if (cell.Row < heads)
+            {
+                above.Again.AddRange(cell.Items);
+                continue;
+            }
+            cell.Sheet ??= below.Sheet;
             var before = cell.Row == heads ? Above(above,last,cell) : null;
             (cell.Row,cell.LastRow) = (cell.Row+first,cell.LastRow+first);
             if (before != null && cell.Row == last)
@@ -73,6 +82,7 @@ sealed partial class FlowDocument
             else if (before != null && cell.Items.Count == 0 && cell.LastRow > cell.Row && before.Items.Count != 0) (before.LastRow,before.Bottom) = (cell.LastRow,cell.Bottom);
             else above.Cells.Add(cell);
         }
+        above.Again.AddRange(below.Again);
         (above.LastSheet,above.LastColumn,above.End) = (below.LastSheet,below.LastColumn,below.End ?? below.Box.T);
         return true;
     }

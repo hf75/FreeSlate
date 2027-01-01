@@ -52,7 +52,7 @@ sealed partial class FlowText : FlowBlock
     readonly Dictionary<Line,double> held = [];
     /// <summary>The words of a single letter of which one can see whether the space behind them holds them together with the next word.</summary>
     internal readonly List<(char Letter,bool Held)> Short = [];
-    /// <summary>Where each letter stands in its text, on a page with comments.</summary>
+    /// <summary>Where each letter stands in its text, on a page with comments or if it is asked for.</summary>
     internal readonly List<(Letter Letter,int Start,int End)> Places = [];
     /// <summary>The signs that lead to notes, and those with which the notes begin.</summary>
     internal readonly List<(int Start,int End,FlowNote Note,bool Own)> Notes = [];
@@ -172,7 +172,11 @@ sealed partial class FlowText : FlowBlock
             var (below,through) = sheet.Reading.Lined(letter);
             // A space behind small raised letters belongs to the text if it is as large as that.
             open = letter.Blank && open != null ? open with { Below = below, Through = through, Target = sheet.Target(letter), Script = letter.Size > .85*letter.Line.Size ? 0 : open.Script } : Seen(letter);
-            if (sheet.Remarks.Count == 0) Add(own,open);
+            if (sheet.Remarks.Count == 0)
+            {
+                if (letters.Placed) Places.Add((letter,said.Length,said.Length+own.Length));
+                Add(own,open);
+            }
             else
             {
                 var (x,y) = letter.Line.At((letter.From+letter.To)/2,letter.Line.Level+.3*letter.Line.Size);
@@ -393,7 +397,7 @@ sealed partial class FlowText : FlowBlock
     }
 
     // XML 1.0, 2.2. Some signs must not stand in a document.
-    static string Clean(string text)
+    internal static string Clean(string text)
     {
         // Signs for several letters that are drawn as one, and parts of Chinese letters that some programs name instead of letters with the same look.
         if (text.AsSpan().ContainsAnyInRange('\ufb00','\ufb06') || text.AsSpan().ContainsAnyInRange('\u2e80','\u2fd5'))

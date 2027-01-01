@@ -21,6 +21,8 @@ sealed partial class FlowFonts(FontLocator locator)
     internal bool Whole { get; init; }
     /// <summary>Whether the clip path of a text is the cell in which its lines have been divided.</summary>
     internal bool Framed { get; init; }
+    /// <summary>Whether the texts keep where each of their letters stands.</summary>
+    internal bool Placed { get; init; }
 
     /// <summary>Families that this computer does not have, and what takes their place.</summary>
     internal Dictionary<string,(string Instead,bool Serif,bool Even)> Missing { get; } = new(StringComparer.OrdinalIgnoreCase);

@@ -23,6 +23,7 @@ each goes on with the `session` of the ones before.
 - [Smaller files](#smaller-files)
 - [Properties, opening and attachments](#properties-opening-and-attachments)
 - [Text in scans](#text-in-scans)
+- [Tags](#tags)
 - [Two versions compared](#two-versions-compared)
 - [What a file allows](#what-a-file-allows)
 - [How it is checked](#how-it-is-checked)
@@ -219,7 +220,7 @@ session.AddLink(1, new PdfLink([new PdfViewBox(72, 700, 120, 14)], new PdfWebTar
 
 session.AddBookmark(new PdfBookmark("Annex", 4, 0));                 // page 4, on the first level
 session.AddBookmark(new PdfBookmark("Prices", 5, 1));                // below it
-session.BookmarkHeadings();                                          // one for each heading of a tagged document
+session.BookmarkHeadings();                                          // one for each heading of a document with tags
 ```
 
 A target is a page or a place on it, an address, another file, or a command of the reader such as printing. Targets that run
@@ -344,6 +345,30 @@ It is made for print. Handwriting is not its aim, a dash is read as a hyphen, an
 straightened. Pages whose letters are drawings need `Picture = scan.Document.DrawScan` from `FreeSlate.Skia`, which draws
 them first.
 
+## Tags
+
+```csharp
+var tags = session.AddTags(new()
+{
+    Language = "en-GB",                                              // without it the letters and the words decide
+    Describe = picture => Ask(picture.Page, picture.Area)            // what a picture shows, or null
+});
+Console.WriteLine($"{tags.Headings} headings, {tags.Tables} tables, {tags.Undescribed.Count} pictures without a description");
+```
+
+Tags say what a document consists of, in the order in which it is read: headings, paragraphs, lists, tables and their heads,
+captions, notes, formulas, links, fields and pictures. Programs that read it aloud or show it on a small screen go by them, and
+so does this engine when it copies text, makes bookmarks or converts a file to Word.
+
+`AddTags` gives them to a document that has none. It concludes from the looks what everything is, by the rules of the
+[conversion to Word](pdf-conversion.md): size, weight and numbers make a heading, signs and numbers a list, lines, colors and
+columns a table. A table or a paragraph that goes on on the next page stays one. Headers, footers and what only decorates a page
+are marked as such and not read aloud. Every page looks and says what it did before.
+
+Looks do not tell everything. Somebody who knows the document has to say what its pictures show (`Undescribed` names the pages
+and the places of those without words) and should go through the rest once, so the file does not claim to conform to PDF/UA.
+A document that has tags keeps them, and `AddTags` refuses it.
+
 ## Two versions compared
 
 ```csharp
@@ -418,5 +443,5 @@ python -m unittest test_page_editing test_text_editing test_content_editing test
 - `FindText`, `MarkText` and `PageText` read Hebrew and Arabic in the order in which the page draws them if it was not
   written in the order of reading. `ReplaceText` does not have this limit.
 - Layers can be switched, but not renamed, deleted or merged into the page.
-- Documents are not tagged automatically, and not converted to PDF/A.
+- Documents are not converted to PDF/A.
 - Scripts are never run.

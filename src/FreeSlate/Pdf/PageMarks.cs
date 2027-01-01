@@ -66,12 +66,20 @@ sealed class PageMarks
             var text = Text(program,at,end);
             if (text.SequenceEqual("BT"u8))
             {
-                // A text is one drawing.
+                // A text is one drawing, unless all of its letters have been left out because nobody would see them.
+                bool shown = false;
                 while (end < program.Length)
                 {
                     int from = end;
                     end = Next(program,from);
-                    if (Text(program,from,end).SequenceEqual("ET"u8)) break;
+                    var part = Text(program,from,end);
+                    if (part.SequenceEqual("ET"u8)) break;
+                    shown |= part.EndsWith("Tj"u8) || part.EndsWith("TJ"u8);
+                }
+                if (!shown)
+                {
+                    lines.Add(new(at,end,Kind.Other));
+                    continue;
                 }
                 Paint(program,end);
                 means.Add(Texts);

@@ -1,5 +1,6 @@
 """The tags of PDF files made from Word, PowerPoint and Excel files."""
 from io import BytesIO
+import json
 import re
 import subprocess
 import unittest
@@ -66,6 +67,9 @@ class TestOfficeTags(unittest.TestCase):
         opened = mu.open(stream=result, filetype="pdf")
         self.addCleanup(opened.close)
         self.assertFalse(opened.is_repaired)
+        found = {i["Code"] for i in json.loads(core.probe("validate", target, timeout=30).stdout)["Issues"]}
+        # Tables do not say where they stand, as in the files of Word.
+        self.assertEqual({c for c in found if c.startswith(("structure.", "content.", "Outline"))} - {"structure.singlePageBounds"}, set())
         return result, *structure(result)
 
     def test_text(self):

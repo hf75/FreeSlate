@@ -15,6 +15,8 @@ sealed class FlowCell(int row,int column,int lastRow,int lastColumn)
     internal int Row = row, LastRow = lastRow;
     internal readonly int Column = column, LastColumn = lastColumn;
     internal FlowRoom Room;
+    /// <summary>The page it is on, if that is not the first one of its table.</summary>
+    internal FlowSheet? Sheet;
     internal readonly List<FlowDocument.Thing> Things = [];
     internal List<FlowItem> Items = [];
     internal uint? Ground;
@@ -39,6 +41,8 @@ sealed class FlowTable(FlowSheet sheet,double[] columns,double[] rows) : FlowIte
     internal readonly List<FlowCell> Cells = [];
     /// <summary>How many of the first rows stand on each page again.</summary>
     internal int Heads;
+    /// <summary>What stands in these rows on the other pages.</summary>
+    internal readonly List<FlowItem> Again = [];
     /// <summary>Where it ends on its last page.</summary>
     internal double? End;
     /// <summary>How far the texts are from the sides of their cells.</summary>

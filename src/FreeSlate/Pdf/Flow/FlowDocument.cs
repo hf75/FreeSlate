@@ -43,9 +43,10 @@ sealed partial class FlowDocument
 
     /// <param name="comments">Whether the comments of the document come along.</param>
     /// <param name="keeps">Whether everything keeps its place on its page. If nothing is said that is so for slides.</param>
-    internal FlowDocument(PdfDocument document,IEnumerable<int> pages,bool comments,bool? keeps,CancellationToken token)
+    /// <param name="placed">Whether the texts keep where each of their letters stands.</param>
+    internal FlowDocument(PdfDocument document,IEnumerable<int> pages,bool comments,bool? keeps,CancellationToken token,bool placed = false)
     {
-        (Document,this.token,Letters) = (document,token,new(Fonts.FontLocator.Default));
+        (Document,this.token,Letters) = (document,token,new(Fonts.FontLocator.Default) { Placed = placed });
         Sheets = [.. pages.Select(p => document.ReadForFlow(p,Letters,comments,token))];
         Fixed = keeps ?? Presented(document,Sheets);
         FindKerning();

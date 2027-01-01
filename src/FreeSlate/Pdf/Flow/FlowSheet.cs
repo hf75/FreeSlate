@@ -35,7 +35,7 @@ namespace FreeSlate
                 var reading = ReadLines(reader,page,token,cells:cells);
                 var formulas = FlowFormulas.Find(reading,reader.Trace!.Runs.Where(r => !PageSight.Apart(r)).SelectMany(r => r.Marks).OfType<ContentTrace.PathMark>().Where(m => !m.Hidden && !m.Unpainted && m.Look?.Blank != true),page.Width,page.Height,token);
                 if (formulas.Count != 0) reading = ReadLines(reader,page,token,insets:formulas,cells:cells);
-                var result = new FlowSheet(this,number,page.Width,page.Height,label,reading) { Tiles = reader.Trace!.Repeated };
+                var result = new FlowSheet(this,number,page.Width,page.Height,label,reading) { Trace = reader.Trace!,Tiles = reader.Trace!.Repeated };
                 result.Read(ReadItems(number,page,reader,reading,token).Entries,links,remarks,letters,Paginated,token);
                 return result;
             }
@@ -76,6 +76,7 @@ namespace FreeSlate.Pdf
         internal bool Used;
         /// <summary>The text that it shows, if the page gives one for it.</summary>
         internal string? Says;
+        internal List<PageReading.Paragraph>? Words;
     }
 
     /// <summary>A line straight across the page or down it.</summary>
@@ -117,6 +118,8 @@ namespace FreeSlate.Pdf
         internal readonly List<FlowRule> Rules = [];
         internal readonly List<FlowSurface> Surfaces = [];
         internal readonly List<FlowMark> Pictures = [], Shapes = [];
+        /// <summary>The programs of the page and what they draw, followed by the looks of its fields.</summary>
+        internal ContentTrace Trace { get; init; } = null!;
         /// <summary>The patterns that repeat themselves. What others show is there as a mark of its own.</summary>
         internal IReadOnlySet<Dict> Tiles { get; init; } = new HashSet<Dict>();
         /// <summary>The same page for finding headers and footers.</summary>
@@ -285,6 +288,7 @@ namespace FreeSlate.Pdf
                 if (told is { } before && before.Last is var from && Math.Sqrt(Math.Pow(from.X+from.DirX*from.Advance-first.X,2)+Math.Pow(from.Y+from.DirY*from.Advance-first.Y,2)) < .22*first.Size) (mark,own) = (before.Mark,before.Mark.Says+own);
                 else if (mark.Says != null) own = mark.Says+" "+own;
                 mark.Says = own;
+                (mark.Words ??= []).Add(paragraph);
                 told = (mark,last);
             }
         }

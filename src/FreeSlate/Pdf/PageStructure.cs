@@ -15,6 +15,35 @@ sealed class TooManyPartsException() : InvalidOperationException("Too many parts
 
 sealed partial class PdfFile
 {
+    // The tag at a piece of a page itself is the element's, or that of a stretch
+    // of text where the element is no kind of text.
+    internal static string MarkedRole(string role) => role is "LBody" or "TD" or "TH" or "Sect" or "Document" or "Note" or "TOCI" ? "Span" : role;
+
+    // 14.8.5. What an element says about itself besides its role.
+    /// <param name="area">Where a drawing or a table is on its page: left, bottom, right and top.</param>
+    internal static object? Attributes(TagNode node,double[]? area)
+    {
+        var attributes = new List<object>();
+        if (node.Numbering is { } numbering) attributes.Add(new Dict { ["O"] = "List", ["ListNumbering"] = numbering });
+        if (node.ColumnSpan > 1 || node.RowSpan > 1 || node.Scope != null)
+        {
+            var cell = new Dict { ["O"] = "Table" };
+            if (node.Scope != null) cell["Scope"] = node.Scope;
+            if (node.ColumnSpan > 1) cell["ColSpan"] = node.ColumnSpan;
+            if (node.RowSpan > 1) cell["RowSpan"] = node.RowSpan;
+            attributes.Add(cell);
+        }
+        if (node.Summary is { Length:>0 } summary) attributes.Add(new Dict { ["O"] = "Table", ["Summary"] = Words(summary) });
+        if (area is [var left,var bottom,var right,var top])
+        {
+            var layout = new Dict { ["O"] = "Layout", ["BBox"] = new object[] { left,bottom,right,top } };
+            // 14.8.5.4.6. A drawing that stands between lines says how high it is.
+            if (node.Role != "Table") (layout["Placement"],layout["Width"],layout["Height"]) = ("Block",Math.Round(right-left,2),Math.Round(top-bottom,2));
+            attributes.Add(layout);
+        }
+        return attributes.Count switch { 0 => null, 1 => attributes[0], _ => attributes.ToArray() };
+    }
+
     // 14.7 and 14.8. The structure of an exported document: what its pages have
     // drawn is marked, and the elements hold the marks in reading order. The
     // file says that it is accessible (ISO 14289-1) where all of it is known.
@@ -82,7 +111,7 @@ sealed partial class PdfFile
             document = Create("Document",null);
             foreach (var (source,drawn) in sources)
             {
-                language ??= source.Language is { Length:>0 } own ? own : null;
+                language ??= Tongue(source.Language);
                 foreach (var node in source.Structure(drawn)) Take(node,document,0);
                 // Nothing that a page says gets lost, though nobody has said where it belongs.
                 foreach (var (owner,pieces) in drawn.Rest()) Take(new TagNode("P") { Owner = owner }.With(TagNode.Pieces(pieces)),document,0);
@@ -133,16 +162,16 @@ sealed partial class PdfFile
                 {
                     element.Kids.Add(piece);
                     element.Page ??= piece.Page;
-                    (roles[piece.Page][piece.Number],holders[piece.Page][piece.Number]) = (Marked(element.Role),element.Id);
+                    (roles[piece.Page][piece.Number],holders[piece.Page][piece.Number]) = (MarkedRole(element.Role),element.Id);
                     if (piece.Key.Link == null) continue;
                     if (!links.TryGetValue((piece.Page,piece.Key),out var known)) links.Add((piece.Page,piece.Key),known = []);
                     known.Add(element);
                 }
         }
 
-        // The tag at the piece itself is the element's, or that of a stretch of
-        // text where the element is no kind of text.
-        static string Marked(string role) => role is "LBody" or "TD" or "TH" or "Sect" or "Document" or "Note" or "TOCI" ? "Span" : role;
+        // 14.9.2. Word has names of its own for some languages: es-ES_tradnl.
+        static string? Tongue(string? name) =>
+            name is not { Length:>0 } ? null : PdfLanguage.Valid(name) ? name : name.Split('_')[0] is var known && PdfLanguage.Valid(known) ? known : null;
 
         void Describe(TagNode node,Element element)
         {
@@ -151,7 +180,7 @@ sealed partial class PdfFile
             else if (node.Role is "Figure" or "Formula") gaps = true;
             // 14.9.4. Letters that are there as text speak for themselves.
             if (node.Actual is { Length:>0 } actual && !Speaks(node,0)) values["ActualText"] = Words(actual);
-            if (node.Language is { Length:>0 } own && own != language) values["Lang"] = Words(own);
+            if (Tongue(node.Language) is { } own && own != language) values["Lang"] = Words(own);
             if (node.Title is { Length:>0 } title) values["T"] = Words(title);
             if (node.Role == "Note")
             {
@@ -168,24 +197,11 @@ sealed partial class PdfFile
                 if (level > heading+1) gaps = true;
                 heading = level;
             }
-            var attributes = new List<object>();
-            if (node.Numbering is { } numbering) attributes.Add(new Dict { ["O"] = "List", ["ListNumbering"] = numbering });
-            if (node.ColumnSpan > 1 || node.RowSpan > 1 || node.Scope != null)
-            {
-                var cell = new Dict { ["O"] = "Table" };
-                if (node.Scope != null) cell["Scope"] = node.Scope;
-                if (node.ColumnSpan > 1) cell["ColSpan"] = node.ColumnSpan;
-                if (node.RowSpan > 1) cell["RowSpan"] = node.RowSpan;
-                attributes.Add(cell);
-            }
-            if (node.Summary is { Length:>0 } summary) attributes.Add(new Dict { ["O"] = "Table", ["Summary"] = Words(summary) });
-            if (node.Role is "Figure" or "Formula" && node.Owner is { } owner && Area(owner) is { } box)
-                attributes.Add(new Dict { ["O"] = "Layout", ["Placement"] = "Block", ["BBox"] = box });
-            if (attributes.Count > 0) values["A"] = attributes.Count == 1 ? attributes[0] : attributes.ToArray();
+            if (Attributes(node,node.Role is "Figure" or "Formula" && node.Owner is { } owner ? Area(owner) : null) is { } attributes) values["A"] = attributes;
         }
 
         // 14.8.5.4.3. Where a drawing is on the page that shows it.
-        object[]? Area(object owner)
+        double[]? Area(object owner)
         {
             for (int i = 0; i < leads.Count; i++)
                 if (leads[i].Areas.TryGetValue(owner,out var area))

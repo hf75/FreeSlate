@@ -173,7 +173,7 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
   networks for others can be loaded).
 - **Conversion**: Word documents with paragraphs, lists, tables, columns and footnotes, and workbooks with numbers, formats and
   merged cells.
-- **Not there yet**: text that flows from page to page, tags for documents without them, conversion to PDF/A and to PowerPoint.
+- **Not there yet**: text that flows from page to page, conversion to PDF/A and to PowerPoint.
 - **More**: the guides to [editing](docs/pdf-editing.md), [conversion](docs/pdf-conversion.md) and [everything else](docs/pdf.md),
   and the [ISO 32000 coverage report](docs/pdf-conformance.md), which lists the implemented checks, the test evidence and the
   remaining gaps.

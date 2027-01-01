@@ -89,8 +89,11 @@ sealed class DocumentTags : ITagSource
 
             void Add(string role)
             {
-                if (shown)
-                    flow.Add(new TagNode(role) { Language = LanguageOf(paragraph) }.With(label, said));
+                if (!shown)
+                    return;
+                var node = new TagNode(role is "Caption" or "BlockQuote" ? "P" : role) { Language = LanguageOf(paragraph) }.With(label, said);
+                // ISO 32000-1, 14.8.4.2: these hold elements, no text of their own.
+                flow.Add(node.Role == role ? node : new TagNode(role).With(node));
             }
         }
     }

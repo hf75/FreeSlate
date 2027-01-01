@@ -67,38 +67,67 @@ def decoder(font):
     return lambda raw: "".join(said.get(int.from_bytes(raw[i:i + width], "big"), "" if width == 2 else chr(raw[i])) for i in range(0, len(raw), width))
 
 
-def marked(page, reader):
-    """The texts of a page's marked content by its numbers; everything that draws is marked, and nothing twice."""
-    texts, stack, depth, font, fonts, spaced = defaultdict(str), [], 0, None, {}, False
-    resources = page["/Resources"].get_object()
-    if page.get("/Contents") is None:
+def spoken(form, reader):
+    """All that a form shows, whatever its marks say."""
+    text, font, resources = "", None, form["/Resources"].get_object() if "/Resources" in form else {}
+    for operands, operator in ContentStream(form, reader).operations:
+        if operator == b"Tf":
+            font = decoder(resources["/Font"].get_object()[operands[0]].get_object())
+        elif operator in (b"Tj", b"TJ"):
+            text += "".join(font(part.original_bytes) for part in (operands[0] if operator == b"TJ" else operands) if not isinstance(part, (int, float)))
+        elif operator == b"Do" and resources["/XObject"].get_object()[operands[0]].get_object()["/Subtype"] == "/Form":
+            text += spoken(resources["/XObject"].get_object()[operands[0]].get_object(), reader)
+    return text
+
+
+def marked(page, reader, forms=None):
+    """The texts of the marked content of a page, or of a form that has some of its own, by its numbers; everything that draws is marked,
+    and nothing twice. The forms are those that the page draws, by the numbers of their objects."""
+    texts, stack, depth, font, fonts = defaultdict(str), [], 0, None, {}
+    resources = page["/Resources"].get_object() if "/Resources" in page else {}
+    content = page if hasattr(page, "get_data") else page.get("/Contents")
+    if content is None:
         return texts
-    for operands, operator in ContentStream(page["/Contents"], reader).operations:
-        inside = [m for _, m, _ in stack if m is not None]
+    for operands, operator in ContentStream(content, reader).operations:
+        inside = [m for _, m, _, _ in stack if m is not None]
         if operator in (b"BDC", b"BMC"):
             given = operands[1] if operator == b"BDC" else {}
-            given = given if isinstance(given, DictionaryObject) or given == {} else resources["/Properties"].get_object()[given].get_object()
+            # Some programs name properties that are nowhere.
+            given = given if isinstance(given, DictionaryObject) or given == {} else resources.get("/Properties", DictionaryObject()).get_object().get(given, DictionaryObject()).get_object()
             number = given.get("/MCID")
             if number is not None:
                 assert not inside, "marked content within marked content"
                 assert number not in texts, "a number of marked content twice"
                 texts[number] = ""
             else:
-                assert operands[0] != "/Artifact" or not stack, "an artifact within content"
-            stack.append((operands[0], number, depth))
-            if operands[0] == "/Span" and "/ActualText" in given and inside:
-                texts[inside[-1]] += str(given["/ActualText"])
-                spaced = True
+                assert operands[0] != "/Artifact" or not inside, "an artifact within content"
+            stack.append((operands[0], number, depth, operands[0] == "/Span" and "/ActualText" in given))
+            if stack[-1][3] and (inside or number is not None):
+                texts[number if number is not None else inside[-1]] += str(given["/ActualText"])
         elif operator == b"EMC":
-            assert stack.pop()[2] == depth, "a mark that crosses the graphics state"
-            spaced = spaced and any(tag == "/Span" for tag, _, _ in stack)
+            _, number, begun, _ = stack.pop()
+            assert number is None or begun == depth, "a mark that crosses the graphics state"
         elif operator in (b"q", b"Q"):
             depth += 1 if operator == b"q" else -1
         elif operator == b"Tf":
             font = operands[0]
         elif operator in DRAWS:
-            assert stack, f"{operator} that no mark says anything of"
-            if operator in (b"Tj", b"TJ") and inside and not spaced:
+            drawn = resources["/XObject"].get_object()[operands[0]].get_object() if operator == b"Do" else {}
+            if "/StructParents" in drawn:
+                assert not inside and not any(tag == "/Artifact" for tag, *_ in stack), "a form with content of its own within content"
+                key = drawn.indirect_reference.idnum
+                assert forms is not None and key not in forms, "a form with content of its own drawn twice"
+                forms[key] = None
+                forms[key] = marked(drawn, reader, forms)
+                continue
+            if drawn.get("/Subtype") == "/Form" and not inside and not any(tag == "/Artifact" for tag, *_ in stack):
+                # Everything in it belongs to the forms that it draws.
+                assert not marked(drawn, reader, forms), "content of a form that no element knows"
+                continue
+            assert any(number is not None or tag == "/Artifact" for tag, number, *_ in stack), f"{operator} that no mark says anything of"
+            if drawn.get("/Subtype") == "/Form" and inside:
+                texts[inside[-1]] += spoken(drawn, reader)
+            if operator in (b"Tj", b"TJ") and inside and not any(said for *_, said in stack):
                 if font not in fonts:
                     fonts[font] = decoder(resources["/Font"].get_object()[font].get_object())
                 for part in operands[0] if operator == b"TJ" else [operands[0]]:
@@ -121,9 +150,11 @@ def structure(data):
         given = node.get("/Nums", ())
         parents.update((int(given[i]), given[i + 1]) for i in range(0, len(given), 2))
 
-    numbers(top["/ParentTree"])
+    if "/ParentTree" in top:
+        numbers(top["/ParentTree"])
     pages = {p.indirect_reference.idnum: i for i, p in enumerate(reader.pages)}
-    texts, used, annotated, names = [marked(p, reader) for p in reader.pages], set(), set(), set()
+    forms, used, annotated, names = {}, set(), set(), set()
+    texts = [marked(p, reader, forms) for p in reader.pages]
 
     def owner(key, index=None):
         found = parents[int(key)]
@@ -144,7 +175,13 @@ def structure(data):
         kids = kids.get_object() if isinstance(kids, IndirectObject) and isinstance(kids.get_object(), ArrayObject) else kids
         for kid in kids if isinstance(kids, ArrayObject) else [kids]:
             said = kid.get_object() if isinstance(kid, IndirectObject) else kid
-            if isinstance(said, int) or said.get("/Type") == "/MCR":
+            if not isinstance(said, int) and "/Stm" in said:
+                at, number = said.raw_get("/Stm").idnum, int(said["/MCID"])
+                assert ("form", at, number) not in used, "content twice"
+                used.add(("form", at, number))
+                assert owner(said["/Stm"]["/StructParents"], number) == reference.idnum, "content of another element"
+                made.kids.append(forms[at][number])
+            elif isinstance(said, int) or said.get("/Type") == "/MCR":
                 at, number = (page, int(said)) if isinstance(said, int) else (said.raw_get("/Pg").idnum, int(said["/MCID"]))
                 assert (at, number) not in used, "content twice"
                 used.add((at, number))
@@ -152,7 +189,7 @@ def structure(data):
                 made.kids.append(texts[pages[at]][number])
             elif said.get("/Type") == "/OBJR":
                 note = said["/Obj"]
-                assert owner(note["/StructParent"]) == reference.idnum and note["/Contents"], "a link without its element or its words"
+                assert owner(note["/StructParent"]) == reference.idnum and (note["/Subtype"] != "/Link" or note["/Contents"]), "a link without its element or its words"
                 annotated.add(said.raw_get("/Obj").idnum)
                 made.links += 1
             else:
@@ -163,11 +200,12 @@ def structure(data):
     first = first.get_object()[0] if isinstance(first.get_object(), ArrayObject) else first
     document = read(first, None, None, None)
     assert document.role == "Document"
-    assert used == {(p.indirect_reference.idnum, n) for p, t in zip(reader.pages, texts) for n in t}, "content without an element"
-    assert annotated == {a.idnum for p in reader.pages for a in p.get("/Annots", ())}, "an annotation without an element"
+    assert used == {(p.indirect_reference.idnum, n) for p, t in zip(reader.pages, texts) for n in t} | {("form", f, n) for f, t in forms.items() for n in t}, "content without an element"
+    unseen = {"/Popup", "/PrinterMark", "/TrapNet", "/Watermark"}
+    assert annotated == {a.idnum for p in reader.pages for a in p.get("/Annots", ()) if a.get_object().get("/Subtype") not in unseen}, "an annotation without an element"
     assert all(p.get("/Tabs") == "/S" for p in reader.pages if "/Annots" in p), "another order of the tabulator"
     for table in document.find("Table"):
-        rows = table.find("TR")
+        rows = [row for part in table.kids for row in ([part] if part.role == "TR" else part.kids) if row.role == "TR"]
         taken = defaultdict(int)
         for y, row in enumerate(rows):
             x = 0

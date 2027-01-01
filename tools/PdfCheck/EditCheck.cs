@@ -314,7 +314,7 @@ internal static class EditCheck
             case "same": Same(session,step.Text,step.Most == 0 ? int.MaxValue : (int)step.Most); break;
             default:
                 if (!CommentCheck.Apply(session,step) && !LinkCheck.Apply(session,step) && !ControlCheck.Apply(session,step) && !SettingCheck.Apply(session,step) &&
-                    !ItemCheck.Apply(session,step) && !ReadingCheck.Apply(session,step) && !CompareCheck.Apply(session,step)) throw new InvalidDataException("Unknown step "+step.Do);
+                    !ItemCheck.Apply(session,step) && !ReadingCheck.Apply(session,step) && !CompareCheck.Apply(session,step) && !TagCheck.Apply(session,step)) throw new InvalidDataException("Unknown step "+step.Do);
                 break;
         }
         return session;

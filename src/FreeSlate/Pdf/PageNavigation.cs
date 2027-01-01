@@ -230,8 +230,11 @@ sealed partial class PdfFile
             }
         foreach (var owner in all)
             if (owner.Kids.Count > 0)
-                (owner.Item["First"],owner.Item["Last"],owner.Item["Count"]) =
-                    (owner.Kids[0].Id,owner.Kids[^1].Id,owner == all[0] ? owner.Kids.Count : -owner.Kids.Count);
+            {
+                (owner.Item["First"],owner.Item["Last"]) = (owner.Kids[0].Id,owner.Kids[^1].Id);
+                // Table 150. The outline as a whole counts only what stands below open entries.
+                if (owner != all[0]) owner.Item["Count"] = -owner.Kids.Count;
+            }
         return all[0].Id;
     }
 

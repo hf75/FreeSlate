@@ -117,7 +117,7 @@ sealed partial class FlowDocument
     // Titles and headings: as tags or bookmarks say, otherwise as their looks tell.
     void Headings(FlowPassage[] body)
     {
-        var levels = Tagged() ?? Marked() ?? Listed() ?? Seen();
+        var levels = Tagged() ?? Further(Marked() ?? Listed()) ?? Seen();
         // The largest text on the first page is what the document is called, if there is no other like it.
         if (!levels.ContainsValue(0) && body.Where(p => p.Sheet == Sheets[0] && Said(p) && p.Look.Size > 1.2*Normal.Look.Size).MaxBy(p => p.Look.Size) is { } title && !levels.ContainsKey(title) && title.Main.Rows < 5 &&
             !body.Any(p => p != title && p.Look.Size > .95*title.Look.Size && Said(p))) levels[title] = 0;
@@ -167,6 +167,25 @@ sealed partial class FlowDocument
             return found;
         }
 
+        // Bookmarks and tables of contents often leave some out. What looks like a heading and has the number 9.2.1 is one if others have such numbers.
+        Dictionary<FlowPassage,int>? Further(Dictionary<FlowPassage,int>? found)
+        {
+            if (found == null) return null;
+            var numbers = found.Where(f => Number(f.Key) != null).ToDictionary(f => f.Key,f => Number(f.Key)!);
+            if (numbers.Count < 2 || !numbers.Values.Any(n => n.Contains('.'))) return found;
+            // Entries that all begin at the same place tell their levels by their numbers.
+            if (found.Values.Distinct().Count() == 1)
+                foreach (var (passage,number) in numbers) found[passage] = Math.Min(9,1+number.Count('.'));
+            int above = numbers.GroupBy(n => found[n.Key]-n.Value.Count('.')).MaxBy(g => g.Count())!.Key;
+            var (known,looks) = (numbers.Values.Select(n => n.Split('.')[0]).ToHashSet(),numbers.Where(n => !n.Value.Contains('.')).Select(n => n.Key.Look).ToHashSet());
+            foreach (var passage in Seen().Keys)
+                // The number of a chapter alone could be that of a list.
+                if (!found.ContainsKey(passage) && Number(passage) is { } number && (number.Contains('.') || known.Contains(number) || looks.Contains(passage.Look))) found[passage] = Math.Clamp(above+number.Count('.'),1,9);
+            return found;
+
+            static string? Number(FlowPassage passage) => Numbering().Match(passage.Text+" ") is { Success:true } match ? match.Groups[1].Value : null;
+        }
+
         // Short paragraphs with larger or bolder letters than the text that follows them.
         Dictionary<FlowPassage,int> Seen()
         {
@@ -199,17 +218,17 @@ sealed partial class FlowDocument
                 foreach (var (passage,_) in own) found[passage] = level;
             }
             return found;
+        }
 
-            bool Heads(FlowPassage passage)
-            {
-                if (passage.Frame != null || !passage.Main.Flat || passage.Pieces.Count > 2 || passage.Main.Rows > 3 || passage.Stops.Any(s => s.Leader != null)) return false;
-                string text = passage.Text.Trim();
-                if (text.Length is 0 or > 200 || !Said(passage) || Caption().IsMatch(text)) return false;
-                bool larger = passage.Look.Size > 1.08*Normal.Look.Size, bold = passage.Look.Bold && passage.Look.Size > .93*Normal.Look.Size;
-                if (!larger && !bold || text[^1] is '.' or ',' or ';' && !larger || text[^1] == ':' && !larger) return false;
-                // All of it looks like that, not only most of it.
-                return passage.Pieces.SelectMany(p => p.Text.Runs).All(r => r.Look.Bold == passage.Look.Bold && r.Look.Size >= .7*passage.Look.Size);
-            }
+        bool Heads(FlowPassage passage)
+        {
+            if (passage.Frame != null || !passage.Main.Flat || passage.Pieces.Count > 2 || passage.Main.Rows > 3 || passage.Stops.Any(s => s.Leader != null)) return false;
+            string text = passage.Text.Trim();
+            if (text.Length is 0 or > 200 || !Said(passage) || Caption().IsMatch(text)) return false;
+            bool larger = passage.Look.Size > 1.08*Normal.Look.Size, bold = passage.Look.Bold && passage.Look.Size > .93*Normal.Look.Size;
+            if (!larger && !bold || text[^1] is '.' or ',' or ';' && !larger || text[^1] == ':' && !larger) return false;
+            // All of it looks like that, not only most of it.
+            return passage.Pieces.SelectMany(p => p.Text.Runs).All(r => r.Look.Bold == passage.Look.Bold && r.Look.Size >= .7*passage.Look.Size);
         }
 
         static bool Said(FlowPassage passage) => passage.Text.Any(char.IsLetter);
