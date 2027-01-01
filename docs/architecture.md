@@ -674,16 +674,16 @@ goes to Claude in a notation of its own (`Reading`, `Notation`): each paragraph 
 the meanings ({Term|…} for those Markdown lacks; numbered points by the numbers they show, "1." and "  a)", a list written after
 text starting at its first number or going on in the list before where that number follows its last), GitHub's tables with what the ring gives tables besides (a line
 "{table look=book head=none float=right across=yes}" before one, "{fill=yellow valign=middle turn=up}" at a cell's start, "<"
-and "^" for cells merged with the one before or above, see `TableWords`), fenced blocks of a vector picture (```svg), of
-WordArt (```wordart: Word's 15 built-in gallery styles with theme-aware `w14:schemeClr` fills/gradients, all 41 OOXML text warp presets, outlines, glows, soft/hard/perspective shadows, reflections, 3D bevels/extrusions/materials via `w14:scene3d`/`w14:props3d` and 3D text camera tilts on `wps:bodyPr/a:scene3d`, read back losslessly through `WordArts.Block`, `WordArts`), of a box (```box: Word's text box with paragraphs of the notation inside, a fill, a line, as high as its
-text, see WordDocument.FitTextBox), of a shape (```shape: any of DrawingML's 187 preset shapes or a short name for one, with
+and "^" for cells merged with the one before or above, see `TableWords`), fenced blocks of a vector picture (`` ```svg ``), of
+WordArt (`` ```wordart ``: Word's 15 built-in gallery styles with theme-aware `w14:schemeClr` fills/gradients, all 41 OOXML text warp presets, outlines, glows, soft/hard/perspective shadows, reflections, 3D bevels/extrusions/materials via `w14:scene3d`/`w14:props3d` and 3D text camera tilts on `wps:bodyPr/a:scene3d`, read back losslessly through `WordArts.Block`, `WordArts`), of a box (`` ```box ``: Word's text box with paragraphs of the notation inside, a fill, a line, as high as its
+text, see WordDocument.FitTextBox), of a shape (`` ```shape ``: any of DrawingML's 187 preset shapes or a short name for one, with
 text inside, filled, outlined, turned, mirrored, with a shadow; lines with arrowheads; read back as the block, a rectangle
-growing with its text as a box), of a chart (```chart: a GitHub table of categories and series made a chart part with its
+growing with its text as a box), of a chart (`` ```chart ``: a GitHub table of categories and series made a chart part with its
 data in an embedded workbook, `Charts`: Word's classic types as c:chartSpace, in 3D, stacked, combined with lines and a second
 axis, with trendlines, error bars and a data table; all eight Office 2016 types — waterfall, funnel, treemap, sunburst,
 histogram, Pareto, box and whisker, and region map (with built-in offline world geography in `WorldMap`) — as cx:chartSpace
 behind markup compatibility with full option parity and lossless round-trip, plus a chart style and colour style of our own
-beside it, without which Word does not open the document) and of SmartArt (```smartart layout=cycle colors=accent1 style=simple1 with its points as "- " lines: one of
+beside it, without which Word does not open the document) and of SmartArt (`` ```smartart layout=cycle colors=accent1 style=simple1 `` with its points as "- " lines: one of
 the 159 layouts of `Pptx.SmartArt.Library` by a common short alias or by the name of Word's layout of that meaning, one of
 the 38 color schemes (`accent1_2` where none is named) or a fixed hue put into that scheme under an id of its own, a
 QuickStyle (`simple1..5`, `3d1..9`), a data model with presentation points (`pres`, `presOf`, `presParOf`,
@@ -709,7 +709,7 @@ break taken away by a write giving its section's properties to the one written i
 that line after the paragraph that ends the section, but where the columns' marks or a table's pages across say it, each section
 after a break told as "Page from ¶12:", `Reading.Sections`), "\columnbreak", columns of widths of their own ("::: columns 2
 widths=2:1 space=1cm"), citations and
-bibliographies as Word's References tab makes them (a ```bibtex block's entries the document's sources in Word's kinds, its style=…
+bibliographies as Word's References tab makes them (a `` ```bibtex `` block's entries the document's sources in Word's kinds, its style=…
 Word's citation style; "[@key]", "[see @key, p. 33; -@other]" Pandoc's citations as CITATION fields in w:citation controls;
 "{bibliography}" Word's bibliography building block of all the sources; the citations' and bibliographies' text set as the style
 formats them once the write is in; read back as written, the bibliography as one line and the sources after the document, `Citing`;
@@ -723,9 +723,9 @@ baseline, as Word computes them; read back as one line with both paragraphs' ids
 Insert Table of Authorities make one ("{authority Cases: long citation | short}" a TA field, "{authority short}" a later mention, read
 back at the end of the paragraph; "{authorities}" a TOA field for each category with authorities, TOA \h \c "1" \p, the fields back to
 back, headings in the style toa heading, entries in table of authorities with a tab and dots to the pages, "passim" from five on, as
-Word's own update of them by COM gives them; read back as one line, `Authorities`), a signature line (```signature signer="…" title="…"
-email="…": VML with Word's o:signatureline and a picture of the line, `Signatures`), groups of shapes (````group holding ```shape and
-```box blocks at their places: wpg:wgp, its shapes in its own space, read back as the block) and boxes whose text flows on (link=next:
+Word's own update of them by COM gives them; read back as one line, `Authorities`), a signature line (`` ```signature signer="…" title="…"
+email="…" ``: VML with Word's o:signatureline and a picture of the line, `Signatures`), groups of shapes (`` ````group `` holding `` ```shape `` and
+`` ```box `` blocks at their places: wpg:wgp, its shapes in its own space, read back as the block) and boxes whose text flows on (link=next:
 wps:txbx id and wps:linkedTxbx, in the body or in a group, `Groups`), a cover page ("{cover style=band title=… …}": a building block of
 Word's gallery Cover Pages at the document's start, in place of the cover it has, in one of FreeSlate's own designs, band, bar, frame
 or plain, in the tone's colours, its fields content controls named and bound to the document's properties as Word's are, which take
