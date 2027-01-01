@@ -1,3 +1,5 @@
+using System.IO.Compression;
+using System.Xml.Linq;
 using FreeSlate;
 
 namespace XlsxCheck.Checks;
@@ -94,6 +96,26 @@ public sealed partial class OdfWrittenSteps
         {
             var made = Text(what, Word(P("aa") + paragraph + P("cc"), parts: ("numbering", Lists(Level("decimal", "%1.")))));
             Says(what, made.Said("text:p", "loext:marker-style-name", "="), made.Said("style:text-properties", "fo:font-size"));
+        }
+    }
+
+    /// <summary>
+    /// Lines around letters, of which Word has more kinds than OpenDocument has words for: LibreOffice reads the one that is most like it, and here the line is what it was.
+    /// </summary>
+    void LinesAroundLetters()
+    {
+        foreach (var kind in new[] { "single", "dashed", "double", "wave", "dashDotStroked", "thinThickSmallGap" })
+        {
+            var what = $"letters in lines of the kind {kind}";
+            var made = Text(what, Word(Around(R("aa ") + R("bb", $"<w:bdr w:val=\"{kind}\" w:sz=\"12\" w:space=\"1\" w:color=\"FF0000\"/>") + R(" cc"))));
+            Is(what + ", the same at all sides", "", made.Said("style:text-properties", "loext:border-top!"));
+            using var text = WordDocument.Open(Path.Combine(at, $"{number}.odt"));
+            var word = Path.Combine(at, $"{number}-word.docx");
+            text.Save(word);
+            using var package = ZipFile.OpenRead(word);
+            using var stream = package.GetEntry("word/document.xml")!.Open();
+            var line = XDocument.Load(stream).Descendants(Prefixes["w"] + "bdr").First();
+            Is(what + ", in Word again", $"{kind} 12", $"{(string?)line.Attribute(Prefixes["w"] + "val")} {(string?)line.Attribute(Prefixes["w"] + "sz")}");
         }
     }
 

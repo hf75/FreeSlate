@@ -47,6 +47,7 @@ public sealed partial class OdfWrittenSteps : SmallSteps
         NumbersOfLists();
         CountedFields();
         ParagraphEnds();
+        LinesAroundLetters();
         RunsFromTheRight();
         FramedParagraphs();
         FloatingTables();

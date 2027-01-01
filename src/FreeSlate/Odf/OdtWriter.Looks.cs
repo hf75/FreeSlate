@@ -78,10 +78,10 @@ sealed partial class OdtWriter
         if (format.Border is { Box: { } box } boxed && (boxed.Visible || box.Shadow != null || box.Lines is not (null, null, null, null)))
         {
             said.Say("border", [.. Edges(side => side switch { "left" => box.Lines.Left, "top" => box.Lines.Top, "right" => box.Lines.Right, _ => box.Lines.Bottom }, "")
-                .Select(a => new XAttribute(Loext(a.Name.LocalName), a.Value)), new XAttribute(Loext("shadow"), box.Shadow is { } cast ? $"{Hex(cast.Color)} {Points(cast.X)} {Points(cast.Y)}" : "none")]);
+                .Select(OfLetters), new XAttribute(Loext("shadow"), box.Shadow is { } cast ? $"{Hex(cast.Color)} {Points(cast.X)} {Points(cast.Y)}" : "none")]);
         }
         else if (format.Border is { Visible: true } border)
-            said.Say("border", [.. Edges(_ => border, "").Select(a => new XAttribute(Loext(a.Name.LocalName), a.Value)), border.Shadow ? new XAttribute(Loext("shadow"), $"#000000 {Points(border.Total)} {Points(border.Total)}") : null]);
+            said.Say("border", [.. Edges(_ => border, "").Select(OfLetters), border.Shadow ? new XAttribute(Loext("shadow"), $"#000000 {Points(border.Total)} {Points(border.Total)}") : null]);
         else
             said.Say("border", new XAttribute(Loext("border"), "none"), new XAttribute(Loext("shadow"), "none"));
         var ground = WordFonts.Highlight(format.Highlight) ?? Shading.Color(format.ShadingPattern, format.ShadingColor, format.ShadingFill);
@@ -335,6 +335,9 @@ sealed partial class OdtWriter
     }
 
     static readonly string[] Sides = ["top", "left", "bottom", "right"];
+
+    /// <summary>What is said of the lines around letters, in the words LibreOffice has for it; what this engine keeps of Word's lines stays as it is.</summary>
+    static XAttribute OfLetters(XAttribute said) => said.Name.Namespace == W ? said : new(Loext(said.Name.LocalName), said.Value);
 
     /// <summary>The lines of the four sides and the distances of the text to them: once for all where they are alike.</summary>
     static List<XAttribute> Edges(Func<string, BorderLine?> line, string whose, bool cell = false, Func<string, double>? padding = null)

@@ -153,12 +153,13 @@ sealed partial class OdfWords
         return result;
     }
 
-    static Edge? EdgeOf(OdfLook look, string side)
-    {
-        var edge = Edge.Of(look[Fo("border-" + side)], look[Style("border-line-width-" + side)]);
-        return edge is { } line && look[W + ("border-" + side)]?.Split('|', 2) is [var own, var said] && said == look[Fo("border-" + side)] && own.Split(' ') is [var kind, var size] && kind.All(char.IsAsciiLetterOrDigit) && size.All(char.IsAsciiDigit)
+    static Edge? EdgeOf(OdfLook look, string side) =>
+        Kept(Edge.Of(look[Fo("border-" + side)], look[Style("border-line-width-" + side)]), look[Fo("border-" + side)], look[W + ("border-" + side)]);
+
+    /// <summary>A line with the kind and width it had in Word, which this engine wrote beside it, as long as the file still says the line it wrote.</summary>
+    static Edge? Kept(Edge? edge, string? said, string? kept) =>
+        edge is { } line && kept?.Split('|', 2) is [var own, var was] && was == said && own.Split(' ') is [var kind, var size] && kind.All(char.IsAsciiLetterOrDigit) && size.All(char.IsAsciiDigit)
             ? line with { Own = (kind, size) } : edge;
-    }
 
     static double Padding(OdfLook look, string side) => Math.Max(0, OdfUnits.Points(look[Fo("padding-" + side)]) ?? 0);
 
@@ -429,7 +430,7 @@ sealed partial class OdfWords
             result.Add(LetterBox(t));
         else if (border != null || !partial)
         {
-            result.Add(Edge.Of(border) is { } edge ? edge.Word("bdr", OdfUnits.Points(t[OdfNs.Loext + "padding-left"] ?? t[Fo("padding-left")]) ?? 0, (t[OdfNs.Loext + "shadow"] ?? "none") != "none")
+            result.Add(Kept(Edge.Of(border), border, t[W + "border-top"]) is { } edge ? edge.Word("bdr", OdfUnits.Points(t[OdfNs.Loext + "padding-left"] ?? t[Fo("padding-left")]) ?? 0, (t[OdfNs.Loext + "shadow"] ?? "none") != "none")
                 : new XElement(W + "bdr", Val("none"), new XAttribute(W + "sz", 0), new XAttribute(W + "space", 0), new XAttribute(W + "color", "auto")));
         }
         if (Says(Fo("background-color")))
