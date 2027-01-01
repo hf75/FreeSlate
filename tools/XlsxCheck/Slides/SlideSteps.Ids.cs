@@ -110,5 +110,25 @@ public sealed partial class SlideSteps
         Asks("Slides[1].Shapes[\"Signature\"].Left", 252.28);
         Asks("Slides[1].Shapes[\"Signature\"].AlternativeText", "My name");
         Keep("ink", inked);
+
+        // ---- A package that says of each part of relationships alone what it is, as older LibreOffice writes them: PowerPoint refuses it with one that is not said.
+        byte[] singly;
+        using (var made = PresentationDocument.New())
+        {
+            var parts = Entries(made, "").Where(n => n.EndsWith(".rels", StringComparison.Ordinal)).ToList();
+            singly = Rewritten(made.ToArray(), "[Content_Types].xml", types => Regex.Replace(types, "<Default Extension=\"rels\"[^>]*/>", "").Replace("</Types>",
+                string.Concat(parts.Select(n => $"<Override PartName=\"/{n}\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>")) + "</Types>"));
+        }
+        foreach (var (name, change) in new (string, Action<PresentationDocument>)[]
+        {
+            ("slide", d => d.AddSlide(1, "Blank")), ("copy", d => d.DuplicateSlide(d.Slides[0].Id)),
+            ("chart", d => d.AddChart(d.Slides[0].Id, FreeSlate.Xlsx.ChartKind.Column, new object?[,] { { null, "a" }, { "b", 1 } })),
+        })
+        {
+            using var alone = PresentationDocument.Open(singly);
+            Does($"a {name} where the types are said one by one", alone, () => change(alone),
+                d => N(Regex.Matches(Encoding.UTF8.GetString(Entry(d.ToArray(), "[Content_Types].xml")), "Extension=\"rels\"").Count), "1");
+            Keep("types-" + name, alone);
+        }
     }
 }

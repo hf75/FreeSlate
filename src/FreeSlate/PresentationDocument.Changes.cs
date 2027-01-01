@@ -362,9 +362,12 @@ public sealed partial class PresentationDocument
         {
             var gone = result.Where(p => p.Value == null).Select(p => p.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var come = types.Where(t => result.GetValueOrDefault(t.Key) != null).ToList();
-            if (gone.Count == 0 && come.Count == 0)
+            var related = result.Any(p => p.Value != null && p.Key.EndsWith(".rels", StringComparison.OrdinalIgnoreCase));
+            if (gone.Count == 0 && come.Count == 0 && !related)
                 return;
             var root = Root(OpcPackage.ContentTypesPart);
+            if (related && SlideList.Related(root) is { } relationships)
+                root.AddFirst(relationships);
             root.Elements(Ct + "Override").Where(o => gone.Contains((string?)o.Attribute("PartName") ?? "")).Remove();
             foreach (var (part, type) in come)
             {

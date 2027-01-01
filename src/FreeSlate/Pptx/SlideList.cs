@@ -71,12 +71,28 @@ static class SlideList
         return Edited(bytes, root => root.Elements(ns + "Relationship").Where(r => removed.Contains((string?)r.Attribute("Id") ?? "")), made);
     }
 
+    /// <summary>
+    /// The type of all parts of relationships said once, where the content types say that of each alone as older LibreOffice
+    /// writes them: PowerPoint refuses files that leave out that of a new one. Null where it is said.
+    /// </summary>
+    public static XElement? Related(XElement root)
+    {
+        XNamespace ns = ContentTypesNs;
+        return root.Elements(ns + "Default").Any(d => string.Equals((string?)d.Attribute("Extension"), "rels", StringComparison.OrdinalIgnoreCase)) ? null
+            : new XElement(ns + "Default", new XAttribute("Extension", "rels"), new XAttribute("ContentType", "application/vnd.openxmlformats-package.relationships+xml"));
+    }
+
     /// <summary>The content types with overrides added for new parts (each its name and type) and those of parts taken away removed.</summary>
     public static byte[] ContentTypes(byte[] bytes, IEnumerable<(string Part, string Type)> added, ISet<string> removed)
     {
         XNamespace ns = ContentTypesNs;
         var made = added.Select(o => new XElement(ns + "Override", new XAttribute("PartName", o.Part), new XAttribute("ContentType", o.Type))).ToList();
-        return Edited(bytes, root => root.Elements(ns + "Override").Where(o => removed.Contains((string?)o.Attribute("PartName") ?? "")), made);
+        return Edited(bytes, root =>
+        {
+            if (made.Count > 0 && Related(root) is { } related)
+                made.Add(related);
+            return root.Elements(ns + "Override").Where(o => removed.Contains((string?)o.Attribute("PartName") ?? ""));
+        }, made);
     }
 
     /// <summary>
