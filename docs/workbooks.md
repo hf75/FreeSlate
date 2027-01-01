@@ -627,7 +627,8 @@ Python in cells and the functions of macros are in [macros, queries, data models
 Everything is measured against Excel itself, on workbooks made for the purpose and on over 4,000 test files of other
 projects (LibreOffice, Apache POI, ClosedXML, IronCalc, PhpSpreadsheet and others) in all formats: what the functions
 give, what cells show, what editing does to a workbook, how windows and pages look, whether Excel opens what the engine
-writes. `tools/XlsxCheck` holds the checks,
+writes. Of the small tiles 60 workbooks were cut into, in windows at 75, 100, 130 and 200 percent, 97.8 % lie on the pixels
+Excel puts them on or are as bright as Excel's within a level of 255 (96.9 % without the latter). `tools/XlsxCheck` holds the checks,
 [tests/corpus/xlsx/questions](../tests/corpus/xlsx/questions/README.md) the questions put to Excel and its answers. The
 [feature catalog](../catalog/features/xlsx.md) says for every feature what is there and what is not.
 
@@ -647,6 +648,8 @@ What a file has of all this is kept in it, unless something else is said.
 - Cells: data types have one icon for all kinds, and the card of their fields is the program's to show. Before 1960 and
   after 2050 Excel's moon calendars are half a month off the moon; the engine shows the true days, from 1901 to 2101. What
   the Excel of Japan, China, Taiwan and Korea makes of "2026年1月2日" and "R8.1.2" is taken from the specification, not measured.
+- The window: texts of less than 8 points, for which Excel takes a bitmap font of Windows, have the letters of their own font.
+  Turned texts, the sides of some columns, surfaces and shapes, and the icons of data types may stand a pixel or two off.
 - Charts: maps whose borders are not in the file; pictures of cells inside a chart. Labels of the
   newer kinds have no texts, places and sizes of their own, as in Excel. `.ods` files show the newer kinds as pictures.
   Excel may show shapes inside a chart of an `.xls` file up to 5 points off.
