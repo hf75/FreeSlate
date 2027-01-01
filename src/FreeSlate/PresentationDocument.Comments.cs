@@ -255,7 +255,14 @@ public sealed partial class PresentationDocument
                 if (list == null)
                     first.Element(P188 + "txBody")!.AddBeforeSelf(list = new XElement(P188 + "replyLst"));
                 var id = NewId();
-                list.Add(new XElement(P188 + "reply", new XAttribute("id", id), new XAttribute("authorId", by.Str("id")!), new XAttribute("created", Stamp(DateTime.UtcNow)), CommentText(text)));
+                // PowerPoint shows answers in the order of their times, and two of one moment in any.
+                var now = DateTime.UtcNow;
+                foreach (var other in list.Elements(P188 + "reply"))
+                {
+                    if (DateTime.TryParse(other.Str("created"), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var had) && had < now.AddDays(1) && had.AddMilliseconds(1) > now)
+                        now = had.AddMilliseconds(1);
+                }
+                list.Add(new XElement(P188 + "reply", new XAttribute("id", id), new XAttribute("authorId", by.Str("id")!), new XAttribute("created", Stamp(now)), CommentText(text)));
                 return id;
             }
             var root = said;

@@ -191,6 +191,8 @@ sealed partial class SlideTiming
             else
                 timing.AddFirst(list);
         }
+        // What was said of the build an effect had before it became another goes: PowerPoint refuses a list that names one twice.
+        list.Elements().Where(e => (e.Long("spid"), e.Long("grpId") ?? 0) == (id, number)).Remove();
         if (list.Elements().LastOrDefault(e => (e.Long("spid") ?? 0, e.Long("grpId") ?? 0).CompareTo((id, number)) < 0) is { } before)
             before.AddAfterSelf(entry);
         else

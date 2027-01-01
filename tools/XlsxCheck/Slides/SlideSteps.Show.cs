@@ -433,8 +433,9 @@ public sealed partial class SlideSteps
         Asks($"{Of(3)}.Paragraph", 4);
         Asks($"{Of(4)}.EffectInformation.AnimateBackground", -1);
         Asks($"{Of(5)}.Paragraph", 1);
-        Asks($"Slides[{base0 - 3}].TimeLine.MainSequence.Count", 1);
-        Asks($"Slides[{base0 - 3}].TimeLine.MainSequence[1].EffectType", 31);
+        Asks($"Slides[{base0 - 6}].TimeLine.MainSequence.Count", 1);
+        Asks($"Slides[{base0 - 6}].TimeLine.MainSequence[1].EffectType", 31);
+        Asks($"Slides[{base0 - 3}].TimeLine.InteractiveSequences.Count", 1);
         // Films and sounds, and a copy for another presentation.
         var media = deck.AddSlide(deck.Slides.Count, blank);
         var (sound, button) = (deck.AddAudio(media, Wave(), 100, 100), deck.AddShape(media, "rect", 300, 100, 200, 60, "halt"));

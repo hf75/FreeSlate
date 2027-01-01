@@ -157,7 +157,9 @@ public sealed partial class PresentationDocument
         /// <summary>The name a picture's (or another medium's) part has already, or gets.</summary>
         public string Medium(byte[] bytes, string extension, string type, string stem = "image")
         {
-            bool IsIt(string name) => name.StartsWith("/ppt/media/", StringComparison.OrdinalIgnoreCase) && Path.GetExtension(name).Equals(extension, StringComparison.OrdinalIgnoreCase) && Exists(name) && Bytes(name).AsSpan().SequenceEqual(bytes);
+            // The sounds of effects (audio1.wav) and those that lie on slides (media1.wav) never share a part: PowerPoint refuses the file then.
+            bool IsIt(string name) => name.StartsWith("/ppt/media/", StringComparison.OrdinalIgnoreCase) && Path.GetExtension(name).Equals(extension, StringComparison.OrdinalIgnoreCase)
+                && (extension != ".wav" || Path.GetFileName(name).StartsWith(stem, StringComparison.OrdinalIgnoreCase)) && Exists(name) && Bytes(name).AsSpan().SequenceEqual(bytes);
             return parts.Keys.Concat(package.PartNames).FirstOrDefault(IsIt) ?? Add($"/ppt/media/{stem}1{extension}", type, bytes);
         }
 
