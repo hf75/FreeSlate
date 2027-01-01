@@ -1540,9 +1540,10 @@ public sealed partial class ModelReader(DocumentContext context)
             for (var k = i; k < j; k++)
             {
                 if (list[k].Name == Wml.W + "p")
-                    parts.AddRange(list[k].Elements().Where(x => x.Name != Wml.W + "pPr").Select(x => new XElement(x)));
+                    parts.AddRange(list[k].Elements().Where(x => x.Name != Wml.W + "pPr").Select(CopyOf.Make));
             }
             var joined = new XElement(Wml.W + "p", last.Attributes(), parts);
+            CopyOf.Join(joined, list.Skip(i).Take(j - i).Where(x => x.Name == Wml.W + "p"));
             if (sectionOf.TryGetValue(last, out var lastSection))
                 sectionOf[joined] = lastSection;
             yield return joined;
@@ -1960,6 +1961,8 @@ public sealed partial class ModelReader(DocumentContext context)
         try
         {
             var paragraph = ReadParagraph(p, number);
+            if (CopyOf.Parts(p) is { } parts)
+                paragraph = paragraph with { Parts = parts };
             runsOn = paragraph.MarkFormat.Vanish == true
                 || p.Child("pPr")?.Child("rPr") is { } markRun && (markRun.Child("del") ?? markRun.Child("moveFrom")) != null ? taken : null;
             return paragraph;

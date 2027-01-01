@@ -39,7 +39,7 @@ sealed class Stretch
 
     /// <summary>The element a read element of the stretch is in its XML, or null where it was made after reading or read elsewhere.</summary>
     public XElement? Find(XElement? read) =>
-        read != null && where(read) is var at and >= 0 && starts.TryGetValue(at, out var found) && found.Name.LocalName == read.Name.LocalName ? found : null;
+        read != null && where(CopyOf.Source(read)) is var at and >= 0 && starts.TryGetValue(at, out var found) && found.Name.LocalName == read.Name.LocalName ? found : null;
 
     /// <summary>Another text of the stretch's own parsed within the tags around it.</summary>
     public XDocument Parsed(string own) => BoundedXml.Parse(Text.Text[..head] + own + Text.Text[^tail..]);
@@ -1284,6 +1284,15 @@ static partial class TextEdits
         while (beside.Parent is { Name.LocalName: "sdtContent", Parent: { } control } && TextAlone(control)
             && !(before ? beside.ElementsBeforeSelf() : beside.ElementsAfterSelf()).Any(static e => e.Name.LocalName is "p" or "tbl" or "sdt"))
             beside = control;
+        // One around a cell goes into the cell, around the paragraph it held alone, and the other one stands beside it (measured in the same way, with every kind of control).
+        if (beside.Parent is { Name.LocalName: "tc", Parent: { Name.LocalName: "sdtContent", Parent: { Name.LocalName: "sdt" } around } content } cell
+            && content.Elements().Count() == 1 && cell.Elements().Count(static e => !e.Name.LocalName.EndsWith("Pr", StringComparison.Ordinal)) == 1)
+        {
+            var within = new XElement(around.Name, around.Attributes(), around.Elements().Where(e => e != content), new XElement(content.Name, content.Attributes(), beside));
+            var made = new XElement(cell.Name, cell.Attributes(), cell.Elements().Where(e => e != beside), before ? [.. markup, within] : new[] { within }.Concat(markup));
+            around.AddBeforeSelf(made);
+            return stretch.Written([(around, [made])]);
+        }
         if (before)
             beside.AddBeforeSelf(markup);
         else

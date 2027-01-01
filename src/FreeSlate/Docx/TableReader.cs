@@ -331,7 +331,7 @@ public sealed partial class ModelReader
     /// <summary>A copy of a cell whose first paragraph holds a text instead of its runs (see Cells), in a font of its own where one is given.</summary>
     static XElement Bound(XElement tc, string text, string? font)
     {
-        var copy = new XElement(tc);
+        var copy = CopyOf.Make(tc);
         if (copy.Elements(Wml.W + "p").FirstOrDefault() is { } p)
         {
             var rPr = p.Descendants(Wml.W + "r").FirstOrDefault()?.Element(Wml.W + "rPr");

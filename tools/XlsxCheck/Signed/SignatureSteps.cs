@@ -345,6 +345,38 @@ sealed partial class SignatureSteps : SmallSteps
             Is($"a paragraph beside one in a control {kind}", wanted, $"{beside} {split}");
         }
 
+        // One around a cell goes into the cell, whatever kind it is, where a paragraph is put beside the one it holds, also where that shows the data it is bound to.
+        const string bound = "<w:dataBinding w:prefixMappings=\"xmlns:p='urn:probe'\" w:xpath=\"/p:root[1]/p:name[1]\" w:storeItemID=\"{11111111-2222-3333-4444-555555555555}\"/>";
+        static string Shape(XElement e) => e.Name.LocalName == "t" ? e.Value : string.Concat(e.Elements().Where(c => !c.Name.LocalName.EndsWith("Pr", StringComparison.Ordinal) && c.Name.LocalName is not ("tblGrid" or "fldChar" or "instrText"))
+            .Select(c => c.Name.LocalName switch { "tc" or "p" or "sdt" => $"{c.Name.LocalName}({Shape(c)})", _ => Shape(c) }));
+        foreach (var kind in new[] { "<w:text/>", "<w:date/>", "", bound + "<w:text/>" })
+        {
+            var held = SigningKit.Change(Bound("<w:text/>", "Value", "Value"), SigningKit.Text("/word/document.xml", x => x.Replace("<w:body>",
+                $"<w:body><w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w=\"2400\"/></w:tblGrid><w:tr><w:sdt><w:sdtPr>{kind}</w:sdtPr><w:sdtContent><w:tc><w:tcPr/><w:p><w:r><w:t>stored</w:t></w:r></w:p></w:tc></w:sdtContent></w:sdt></w:tr></w:tbl>",
+                StringComparison.Ordinal)));
+            foreach (var before in new[] { true, false })
+            {
+                using var document = WordDocument.Open(held);
+                document.InsertBlocks(document.Beginning!.Value, "<w:p><w:r><w:t>new</w:t></w:r></w:p>", before);
+                Is($"a paragraph {(before ? "before" : "behind")} one in a cell in a control {kind}", before ? "tc(p(new)sdt(p(stored)))" : "tc(sdt(p(stored))p(new))",
+                    Shape(XDocument.Parse(Text(document.ToArray(), "/word/document.xml")).Root!.Elements().First().Elements().First()));
+                Is("undone", true, document.Undo() && Alike(held, document.ToArray()));
+            }
+        }
+        // A field that begins in one paragraph and ends in the next, which the engine shows as one: what is put before it or behind it leaves both as they are.
+        const string begins = "<w:p><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText> IF </w:instrText></w:r></w:p>",
+            ends = "<w:p><w:r><w:instrText>1 = 1 yes no </w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>yes</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r></w:p>";
+        foreach (var (what, wanted, change) in new (string, string, Action<WordDocument>)[]
+        {
+            ("text", "p(New )p(yes)", d => d.Insert(d.Beginning!.Value, 0, "New ")), ("a paragraph before", "p(new)p()p(yes)", d => d.InsertBlocks(d.Beginning!.Value, "<w:p><w:r><w:t>new</w:t></w:r></w:p>", before: true)),
+            ("a paragraph behind", "p()p(yes)p(new)", d => d.InsertBlocks(d.Beginning!.Value, "<w:p><w:r><w:t>new</w:t></w:r></w:p>")),
+        })
+        {
+            using var document = WordDocument.Open(SigningKit.Change(Document(), SigningKit.Text("/word/document.xml", x => x.Replace("<w:body>", "<w:body>" + begins + ends, StringComparison.Ordinal))));
+            change(document);
+            Is($"{what} and a field over two paragraphs", wanted, Shape(XDocument.Parse(Text(document.ToArray(), "/word/document.xml")).Root!.Elements().First())[..wanted.Length]);
+        }
+
         // An archive with two parts of one name: the engine reads the last, another program perhaps the first.
         using var buffer = new MemoryStream();
         buffer.Write(plain);
