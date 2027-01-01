@@ -35,17 +35,24 @@ public enum SlideLinkKind
 /// What a click does, or the pointer moved over it (catalog: text.hyperlinks, drawing.actions): SlideLink.To("https://example.com"), SlideLink.ToSlide(slide), SlideLink.Next. Given to an object by
 /// <see cref="SlideShape.Link"/>, to a text by <see cref="PresentationDocument.SetLink"/>.
 /// </summary>
-/// <param name="Target">The address, the file, the macro's name or the number of the custom show; null for the others.</param>
+/// <param name="Target">The address, the file, the name of the macro or of the custom show; null for the others.</param>
 /// <param name="Slide">The id of the slide it goes to; null for the others.</param>
 /// <param name="Tip">What shows while the pointer rests on it; null for the address.</param>
 /// <param name="Highlights">Whether the object seems to be pressed when it is clicked.</param>
 public sealed record SlideLink(SlideLinkKind Kind, string? Target = null, uint? Slide = null, string? Tip = null, bool Highlights = false)
 {
+    /// <summary>Whether the show goes on with this slide when the custom show a link starts is over; otherwise it ends with it.</summary>
+    public bool Returns { get; init; }
+
     /// <summary>A page of the web, a mail (mailto:…) or a file.</summary>
     public static SlideLink To(string address, string? tip = null) => new(SlideLinkKind.Address, address, null, tip);
 
     /// <summary>A slide of the presentation by its id.</summary>
     public static SlideLink ToSlide(uint slide, string? tip = null) => new(SlideLinkKind.Slide, null, slide, tip);
+
+    /// <summary>A custom show of the presentation by its name (see <see cref="PresentationDocument.CustomShows"/>).</summary>
+    /// <param name="returns">Whether the show goes on with this slide after it.</param>
+    public static SlideLink ToShow(string name, bool returns = false, string? tip = null) => new(SlideLinkKind.CustomShow, name, null, tip) { Returns = returns };
 
     public static SlideLink Next { get; } = new(SlideLinkKind.NextSlide);
     public static SlideLink Previous { get; } = new(SlideLinkKind.PreviousSlide);
@@ -66,11 +73,14 @@ public sealed record SlideLink(SlideLinkKind Kind, string? Target = null, uint? 
             return null;
         var (action, tip) = (link.Str("action") ?? "", link.Str("tooltip"));
         var highlights = link.Bool("highlightClick") == true;
-        string? Query(string name) => action.Contains('?') ? action[(action.IndexOf('?') + 1)..].Split('&').Select(p => p.Split('=', 2)).FirstOrDefault(p => p.Length == 2 && p[0] == name)?[1] : null;
+        string? Query(string name) => Asked(action, name);
+        // What PowerPoint leaves of a link whose custom show was deleted.
+        if (action.Equals("ppaction://noaction", StringComparison.OrdinalIgnoreCase))
+            return null;
         if (action.StartsWith(Jump, StringComparison.OrdinalIgnoreCase))
             return Jumps.FirstOrDefault(j => j.Word == action[Jump.Length..].ToLowerInvariant()) is { Word: not null } jump ? new SlideLink(jump.Kind, null, null, tip, highlights) : new SlideLink(SlideLinkKind.Other, action, null, tip, highlights);
-        if (action.StartsWith("ppaction://customshow", StringComparison.OrdinalIgnoreCase))
-            return new SlideLink(SlideLinkKind.CustomShow, Query("id"), null, tip, highlights);
+        if (ShowNumber(link) is { } number)
+            return new SlideLink(SlideLinkKind.CustomShow, deck.ShowOfNumber(number) ?? number, null, tip, highlights) { Returns = ComesBack(link) };
         if (action.StartsWith("ppaction://macro", StringComparison.OrdinalIgnoreCase))
             return new SlideLink(SlideLinkKind.Macro, Query("name"), null, tip, highlights);
         var target = deck.TargetOf(part, (string?)link.Attribute(Ns.R + "id"));
@@ -81,6 +91,19 @@ public sealed record SlideLink(SlideLinkKind Kind, string? Target = null, uint? 
         return new SlideLink(action.StartsWith("ppaction://hlinkpres", StringComparison.OrdinalIgnoreCase) ? SlideLinkKind.Presentation : action.StartsWith("ppaction://program", StringComparison.OrdinalIgnoreCase) ? SlideLinkKind.Program : SlideLinkKind.Address,
             target.Target, null, tip, highlights);
     }
+
+    /// <summary>What an action says under a name (ppaction://macro?name=…).</summary>
+    static string? Asked(string action, string name) => action.Contains('?') ? action[(action.IndexOf('?') + 1)..].Split('&').Select(p => p.Split('=', 2)).FirstOrDefault(p => p.Length == 2 && p[0] == name)?[1] : null;
+
+    /// <summary>The number of the custom show a link starts; null for other links.</summary>
+    internal static string? ShowNumber(XElement link) => link.Str("action") is { } action && action.StartsWith(ShowAction, StringComparison.OrdinalIgnoreCase) ? Asked(action, "id") ?? "" : null;
+
+    /// <summary>Whether a link to a custom show comes back from it.</summary>
+    internal static bool ComesBack(XElement link) => Asked(link.Str("action") ?? "", "return") == "true";
+
+    internal static string StartOf(string number, bool returns) => $"{ShowAction}?id={number}{(returns ? "&return=true" : "")}";
+
+    const string ShowAction = "ppaction://customshow";
 
     /// <summary>The element that says it (measured of PowerPoint, which writes these actions).</summary>
     internal XElement Write(string name, PresentationDocument deck, PresentationDocument.Edit edit, string part)
@@ -93,7 +116,7 @@ public sealed record SlideLink(SlideLinkKind Kind, string? Target = null, uint? 
             SlideLinkKind.Presentation => (edit.Relate(part, "hyperlink", Address(), external: true), "ppaction://hlinkpres?slideindex=1&slidetitle="),
             SlideLinkKind.Program => (edit.Relate(part, "hyperlink", Address(), external: true), "ppaction://program"),
             SlideLinkKind.Macro => ("", "ppaction://macro?name=" + Address()),
-            SlideLinkKind.CustomShow => ("", "ppaction://customshow?id=" + (uint.TryParse(Target, NumberStyles.None, CultureInfo.InvariantCulture, out var show) ? show.ToString(CultureInfo.InvariantCulture) : throw new ArgumentException("A custom show is named by its number.")) + "&return=true"),
+            SlideLinkKind.CustomShow => ("", StartOf(deck.NumberOfShow(Target ?? throw new ArgumentException("A link to a custom show needs its name.")), Returns)),
             SlideLinkKind.Other => throw new ArgumentException("What the engine does not know it does not write."),
             _ => ("", Jump + Jumps.First(j => j.Kind == Kind).Word),
         };

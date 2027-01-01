@@ -128,7 +128,9 @@ public sealed partial class PresentationDocument
     {
         var same = from == edit.Document;
         var carrier = new Carrier(edit, from);
-        foreach (var id in Edit.Named(copy))
+        edit.Document.Restart(from, copy);
+        // Jumps within the show name nothing ("").
+        foreach (var id in Edit.Named(copy).Where(id => id.Length > 0))
         {
             var link = carrier.Of(source).FirstOrDefault(r => r.Id == id);
             var kind = link?.Type[(link.Type.LastIndexOf('/') + 1)..];

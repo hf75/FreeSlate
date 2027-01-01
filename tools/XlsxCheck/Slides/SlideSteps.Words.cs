@@ -163,6 +163,9 @@ public sealed partial class SlideSteps
         Asks("""Slides[2].Shapes["TextBox 12"].TextFrame.TextRange.Characters(6,4).ActionSettings[1].Hyperlink.TextToDisplay""", "here");
         Asks("Slides[2].Hyperlinks.Count", 12);
         Keep("links", deck);
+        Does("a copy of a shape with two jumps and a pressed one", deck, () => deck.Together(() => { deck.Objects(slide)[2].CopyTo(slide); deck.Objects(slide)[9].CopyTo(deck.Slides[2]); }),
+            d => $"{Link(d.Objects(d.Slides[1])[^1].Link, d)} {Link(d.Objects(d.Slides[1])[^1].HoverLink, d)} {Link(d.Objects(d.Slides[2])[^1].Link, d)}", "NextSlide LastSlide NextSlide pressed");
+        deck.Undo();
         Does("the words without it", deck, () => deck.SetLink(paragraph, 0, 18, null), Words, "none none none none none");
         Does("the slide of a link taken away", deck, () => deck.DeleteSlide(deck.Slides[3]), d => Link(d.Objects(d.Slides[1])[1].Link, d) + " " + d.Slides.Count, "none 5");
         Refused<InvalidOperationException>("a group with a link", () => deck.Group(slide, deck.Objects(slide)[0], deck.Objects(slide)[1]).Link = SlideLink.Next);

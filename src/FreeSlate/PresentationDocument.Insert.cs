@@ -165,6 +165,7 @@ public sealed partial class PresentationDocument
                     else
                         carrier.Relate(part, link);
                 }
+                deck.Restart(from, slide);
                 // Zooms of slides that stayed behind show their picture.
                 foreach (var zoom in Zooms(slide).Where(z => z.Long("sldId") is { } shown && !made.Any(m => m.Id == shown)).ToList())
                 {

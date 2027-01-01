@@ -56,6 +56,7 @@ public sealed partial class SlideSteps : SmallSteps
             ("notes", Notes),
             ("comments", Comments),
             ("links", Links),
+            ("shows", CustomShowsAndSettings),
             ("finding", Finding),
             ("properties", Properties),
             ("transitions", Transitions),
