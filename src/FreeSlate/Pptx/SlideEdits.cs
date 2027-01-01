@@ -412,14 +412,36 @@ static class SlideEdits
         {
             properties.Elements().Where(e => Fills.Contains(e.Name.LocalName)).Remove();
             if (color != "auto")
-                Place(properties, new XElement(Ns.A + "solidFill", new XElement(Ns.A + "srgbClr", new XAttribute("val", Rgb(color)))), RunOrder);
+                Place(properties, new XElement(Ns.A + "solidFill", OfTheme(color) ?? new XElement(Ns.A + "srgbClr", new XAttribute("val", Rgb(color)))), RunOrder);
         }
+        if (format.Strike is { } strike)
+            properties.SetAttributeValue("strike", strike ? "sngStrike" : "noStrike");
+        if (format.VerticalAlign is { } align)
+            properties.SetAttributeValue("baseline", align switch { "superscript" => "30000", "subscript" => "-25000", "baseline" => "0", _ => throw new ArgumentException($"No place of letters is called {align}.", nameof(format)) });
+        if (format.Capitals is { } capitals)
+            properties.SetAttributeValue("cap", capitals is "all" or "small" or "none" ? capitals : throw new ArgumentException($"No capitals are called {capitals}.", nameof(format)));
+        if (format.Spacing is { } spacing)
+            properties.SetAttributeValue("spc", Whole(spacing * 100, -400000, 400000, nameof(format.Spacing)));
         if (format.Highlight is { } highlight)
         {
             properties.Element(Ns.A + "highlight")?.Remove();
             if (highlight != "none")
                 Place(properties, new XElement(Ns.A + "highlight", new XElement(Ns.A + "srgbClr", new XAttribute("val", Highlights.GetValueOrDefault(highlight) ?? Rgb(highlight)))), RunOrder);
         }
+    }
+
+    /// <summary>A color of the theme by its name, as "accent1", lighter or darker by percent, as "accent1+40" and "accent1-25", the way PowerPoint writes them (measured); null for what names none.</summary>
+    static XElement? OfTheme(string color)
+    {
+        var sign = color.IndexOfAny(['+', '-']);
+        var name = sign < 0 ? color : color[..sign];
+        if (name is not ("tx1" or "bg1" or "tx2" or "bg2" or "accent1" or "accent2" or "accent3" or "accent4" or "accent5" or "accent6" or "hlink" or "folHlink"))
+            return null;
+        var part = 0;
+        if (sign >= 0 && (!int.TryParse(color.AsSpan(sign + 1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out part) || part is < 1 or > 99))
+            throw new ArgumentException($"{color} is no color of a theme: its name, lighter (+) or darker (-) by 1 to 99 percent.", nameof(color));
+        XElement Part(string what, int percent) => new(Ns.A + what, new XAttribute("val", percent * 1000));
+        return new XElement(Ns.A + "schemeClr", new XAttribute("val", name), part == 0 ? null : Part("lumMod", 100 - part), part > 0 && color[sign] == '+' ? Part("lumOff", part) : null);
     }
 
     /// <summary>A color as RRGGBB, upper case.</summary>

@@ -117,10 +117,12 @@ public sealed partial class PresentationDocument
         // At the end stand the letters before it; an empty paragraph has its mark alone.
         var letters = length == 0 ? look.End : look.Run(SlideEdits.LettersAt(element, Math.Min(offset, length - 1)));
         static string Hex(Drawing.RgbColor color) => color.ToHex().TrimStart('#').ToUpperInvariant();
+        double Number(string name) => double.TryParse(letters.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : 0;
         return new TextFormatting
         {
             Bold = letters.Flag("b"), Italic = letters.Flag("i"), Underline = letters.Underline ?? "none", Size = letters.Size, Font = letters.Family(FontSlot.Latin), Color = Hex(letters.Color),
-            Highlight = letters.Highlight is { } highlight ? Hex(highlight) : "none",
+            Highlight = letters.Highlight is { } highlight ? Hex(highlight) : "none", Strike = letters.Attribute("strike") is "sngStrike" or "dblStrike",
+            VerticalAlign = Number("baseline") switch { > 0 => "superscript", < 0 => "subscript", _ => "baseline" }, Capitals = letters.Attribute("cap") ?? "none", Spacing = Number("spc") / 100,
         };
     }
 

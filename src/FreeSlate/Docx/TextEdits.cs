@@ -2875,6 +2875,38 @@ static partial class TextEdits
             Set("color", color, "themeColor", "themeTint", "themeShade");
         if (format.Highlight is { } highlight)
             Set("highlight", highlight);
+        // What the styles do not give goes when it is taken away, what they give is written as none (measured in Word 365 by COM:
+        // StrikeThrough, Superscript, AllCaps and Spacing set and taken back on plain text and on a character style that has them).
+        if (format.Strike is { } strike)
+        {
+            Toggle("strike", strike, styled?.Strike ?? false);
+            Toggle("dstrike", false, styled?.DoubleStrike ?? false);
+        }
+        if (format.Capitals is { } capitals)
+        {
+            if (capitals is not ("all" or "small" or "none"))
+                throw new ArgumentException($"No capitals are called {capitals}.", nameof(format));
+            Toggle("caps", capitals == "all", styled?.Caps ?? false);
+            Toggle("smallCaps", capitals == "small", styled?.SmallCaps ?? false);
+        }
+        if (format.VerticalAlign is { } align)
+        {
+            if (align is not ("superscript" or "subscript" or "baseline"))
+                throw new ArgumentException($"No place of letters is called {align}.", nameof(format));
+            if (align == (styled?.VerticalAlign ?? "baseline"))
+                properties.Element(w + "vertAlign")?.Remove();
+            else
+                Set("vertAlign", align);
+        }
+        if (format.Spacing is { } spacing)
+        {
+            if (spacing is not (>= -1584 and <= 1584))
+                throw new ArgumentOutOfRangeException(nameof(format), spacing, "Letters stand at most 1584 points apart.");
+            if (spacing == (styled?.Spacing ?? 0))
+                properties.Element(w + "spacing")?.Remove();
+            else
+                Set("spacing", Twips(spacing));
+        }
         if (format.Style is { Length: 0 })
             properties.Element(w + "rStyle")?.Remove();
         else if (format.Style is { } style)

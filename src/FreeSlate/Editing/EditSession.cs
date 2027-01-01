@@ -910,6 +910,10 @@ public sealed partial class EditSession(IEditableDocument document)
         Font = over.Font ?? format.Font,
         Color = over.Color ?? format.Color,
         Highlight = over.Highlight ?? format.Highlight,
+        Strike = over.Strike ?? format.Strike,
+        VerticalAlign = over.VerticalAlign ?? format.VerticalAlign,
+        Capitals = over.Capitals ?? format.Capitals,
+        Spacing = over.Spacing ?? format.Spacing,
         Style = over.Style ?? format.Style,
     };
 

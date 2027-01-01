@@ -1,10 +1,11 @@
+using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Xlsx.Styles;
 
 namespace XlsxCheck.Slides;
 
 // Bullets, numbers, levels of the outline, and the looks of letters and paragraphs as they are read.
-sealed partial class SlideSteps
+public sealed partial class SlideSteps
 {
     static string Told(SlideBullet b) => b.Kind switch
     {
@@ -75,6 +76,18 @@ sealed partial class SlideSteps
         Is("the form of a paragraph", "left 18 -18 before 10 after 0 lines 0.9", Form(deck.FormatOf(first)));
         Does("another form", deck, () => deck.Format(first, new ParagraphFormatting { Alignment = "center", Before = 3, After = 6, Lines = 1.5 }), d => Form(d.FormatOf(d.Shape(listed, place.Id)!.Paragraphs[0])), "center 18 -18 before 3 after 6 lines 1.5");
 
+        // What PowerPoint's letters have beside those.
+        string More(TextFormatting f) => $"{(f.Strike == true ? "struck " : "")}{f.VerticalAlign} {f.Capitals} {N(f.Spacing!.Value)} {f.Color}";
+        string At(PresentationDocument d, int paragraph) => More(d.FormatAt(d.Shape(listed, place.Id)!.Paragraphs[paragraph], 0));
+        Does("struck through", deck, () => deck.Format(place.Paragraphs[1], 0, 3, new TextFormatting { Strike = true, Capitals = "small" }), d => At(d, 1), "struck baseline small 0 000000");
+        Does("raised and apart", deck, () => deck.Format(place.Paragraphs[2], 0, 2, new TextFormatting { VerticalAlign = "superscript", Spacing = 3, Capitals = "all" }), d => At(d, 2), "superscript all 3 000000");
+        Does("lowered", deck, () => deck.Format(place.Paragraphs[3], 0, 2, new TextFormatting { VerticalAlign = "subscript", Color = "accent2" }), d => At(d, 3), "subscript none 0 E97132");
+        Does("lighter", deck, () => deck.Format(place.Paragraphs[4], 0, 2, new TextFormatting { Color = "accent1+40" }), d => At(d, 4), "baseline none 0 46B1E1");
+        Does("darker", deck, () => deck.Format(place.Paragraphs[4], 2, 2, new TextFormatting { Color = "accent1-25" }), d => More(d.FormatAt(d.Shape(listed, place.Id)!.Paragraphs[4], 2)), "baseline none 0 104862");
+        Refused<ArgumentException>("a color of no name", () => deck.Format(first, 0, 1, new TextFormatting { Color = "accent9" }));
+        Refused<ArgumentException>("a part of no number", () => deck.Format(first, 0, 1, new TextFormatting { Color = "accent1+140" }));
+        Refused<ArgumentException>("capitals of no name", () => deck.Format(first, 0, 1, new TextFormatting { Capitals = "huge" }));
+
         // A table's cell.
         var table = deck.AddTable(slide, 2, 2, 40, 300, 400);
         table.Table![0, 0].Text = "a\nb";
@@ -99,6 +112,47 @@ sealed partial class SlideSteps
         Asks($"{In(4)}.IndentLevel", 2);
         Asks($"{In(5)}.ParagraphFormat.Bullet.Font.Color.ObjectThemeColor", 6);
         Asks($"{In(1)}.ParagraphFormat.SpaceAfter", 6);
+        string Two(int p, int from, int length) => $"Slides[{deck.Slides.Count}].Shapes.Placeholders[2].TextFrame2.TextRange.Paragraphs({p}).Characters({from}, {length}).Font";
+        Asks($"{Two(2, 1, 3)}.Strike", 1);
+        Asks($"{Two(2, 1, 3)}.Smallcaps", -1);
+        Asks($"{Two(3, 1, 2)}.Superscript", -1);
+        Asks($"{Two(3, 1, 2)}.Allcaps", -1);
+        Asks($"{Two(3, 1, 2)}.Spacing", 3);
+        Asks($"{Two(4, 1, 2)}.Subscript", -1);
+        Asks($"{Two(4, 1, 2)}.Fill.ForeColor.ObjectThemeColor", 6);
+        Asks($"{Two(5, 1, 2)}.Fill.ForeColor.Brightness", 0.4);
+        Asks($"{Two(5, 3, 2)}.Fill.ForeColor.Brightness", -0.25);
+        Asks($"{Two(5, 1, 2)}.Fill.ForeColor.RGB", 0xE1B146);
         Keep("bullets", deck);
+    }
+
+    /// <summary>The same looks of letters in a text document, as Word 365 writes them: what the styles do not give goes when it is taken away.</summary>
+    void WordLetters()
+    {
+        var deck = WordDocument.New("Calibri");
+        var paragraph = deck.Beginning!.Value;
+        deck.Insert(paragraph, 0, "struck raised capitals");
+        string Xml()
+        {
+            using var saved = new System.IO.Compression.ZipArchive(new MemoryStream(deck.ToArray()));
+            using var reader = new StreamReader(saved.GetEntry("word/document.xml")!.Open());
+            return string.Join(" | ", XDocument.Parse(reader.ReadToEnd()).Descendants().Where(e => e.Name.LocalName == "r").Select(r =>
+                string.Concat(r.Elements().Where(e => e.Name.LocalName == "rPr").Elements().Select(e => e.Name.LocalName + (e.Attributes().FirstOrDefault(a => a.Name.LocalName == "val") is { } v ? "=" + v.Value : "") + " ")) + "'" + r.Value + "'"));
+        }
+        void Gives(string what, int offset, int length, TextFormatting format, string wanted)
+        {
+            var before = Xml();
+            deck.Format(paragraph, offset, length, format);
+            Is($"Word: {what}", wanted, Xml());
+            deck.Undo();
+            Is($"Word: {what}, undone", before, Xml());
+            deck.Redo();
+            Is($"Word: {what}, done again", wanted, Xml());
+        }
+        Gives("struck through", 0, 6, new TextFormatting { Strike = true }, "strike 'struck' | ' raised capitals'");
+        Gives("raised", 7, 6, new TextFormatting { VerticalAlign = "superscript", Spacing = 3 }, "strike 'struck' | ' ' | spacing=60 vertAlign=superscript 'raised' | ' capitals'");
+        Gives("small capitals", 14, 8, new TextFormatting { Capitals = "small" }, "strike 'struck' | ' ' | spacing=60 vertAlign=superscript 'raised' | ' ' | smallCaps 'capitals'");
+        Gives("all capitals", 14, 8, new TextFormatting { Capitals = "all" }, "strike 'struck' | ' ' | spacing=60 vertAlign=superscript 'raised' | ' ' | caps 'capitals'");
+        Gives("none of it", 0, 22, new TextFormatting { Strike = false, VerticalAlign = "baseline", Capitals = "none", Spacing = 0 }, "'struck' | ' ' | 'raised' | ' ' | 'capitals'");
     }
 }

@@ -30,7 +30,11 @@ public sealed record TextFormatting
     /// </summary>
     public string? Font { get; init; }
 
-    /// <summary>The color as RRGGBB, or auto (w:color, a theme color taken away; a:rPr's fill, auto: none of its own).</summary>
+    /// <summary>
+    /// The color as RRGGBB, or auto (w:color, a theme color taken away; a:rPr's fill, auto: none of its own); on a slide also
+    /// a color of the theme by its name (tx1, bg1, tx2, bg2, accent1 to accent6, hlink, folHlink), lighter or darker by a part:
+    /// accent1+40 and accent1-25 are "40% lighter" and "25% darker".
+    /// </summary>
     public string? Color { get; init; }
 
     /// <summary>
@@ -38,6 +42,18 @@ public sealed record TextFormatting
     /// on a slide in the color of that name, or as RRGGBB (a:highlight).
     /// </summary>
     public string? Highlight { get; init; }
+
+    /// <summary>Struck through with one line (w:strike, a double one taken away; a:rPr strike).</summary>
+    public bool? Strike { get; init; }
+
+    /// <summary>Letters raised or lowered and smaller, by Word's names (w:vertAlign): superscript, subscript, or baseline for neither (a:rPr baseline, 30 % and -25 % as PowerPoint's buttons give them).</summary>
+    public string? VerticalAlign { get; init; }
+
+    /// <summary>Small letters shown as capitals: all (w:caps; a:rPr cap), small for small capitals (w:smallCaps), or none.</summary>
+    public string? Capitals { get; init; }
+
+    /// <summary>The space added between the letters in points, less than 0 to bring them closer (w:spacing; a:rPr spc).</summary>
+    public double? Spacing { get; init; }
 
     /// <summary>
     /// The character style by its id (w:rStyle), "" for none: what the text means, where the style says how it looks
