@@ -578,45 +578,56 @@ public sealed class SvgDrawing
             var layer2 = false;
             if (layer)
                 canvas.SaveLayer(new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(style.Opacity, 0, 1) * 255)), BlendMode = style.Blend });
-            // A filter of one color matrix (a 3D face's light): the element drawn on a layer bounded tightly to its
-            // ink (recording into an R-tree picture avoids allocating a full-page offscreen bitmap for every 3D glyph
-            // or shape); other filters the element is drawn through as an image filter graph.
+            // A filter of one color matrix (a 3D face's light) or an image filter graph: a group drawn on a layer bounded
+            // tightly to its ink (recording into an R-tree picture avoids allocating a full-page offscreen bitmap for
+            // every 3D glyph or shape) and, a graph's, cut at the filter's region: a flood has no end of its own, and in a
+            // PDF every letter with a shadow took a layer as large as the page at the resolution of its pictures.
             var mask = style.Mask is { } maskReference && Reference(maskReference) is { Name.LocalName: "mask" } masking ? masking : null;
             if (style.Filter is { } filterReference && Reference(filterReference) is { Name.LocalName: "filter" } filter)
             {
-                if (filter.Elements().ToList() is [{ Name.LocalName: "feColorMatrix" } colorMatrix] && ColorMatrix(colorMatrix) is { } matrix)
+                var matrix = filter.Elements().ToList() is [{ Name.LocalName: "feColorMatrix" } only] ? ColorMatrix(only) : null;
+                using var paint = matrix != null ? new SKPaint { ColorFilter = SKColorFilter.CreateColorMatrix(matrix) }
+                    : Graph(filter, mask == null ? Silhouetted(element, filter, canvas, style) : null) is { } graph ? new SKPaint { ImageFilter = graph } : null;
+                if (paint != null && mask == null && name is "g" or "a" or "switch")
                 {
-                    if (mask == null && name is "g" or "a" or "switch")
+                    using var ink = Recorded(element, canvas, style);
+                    if (!ink.CullRect.IsEmpty)
                     {
-                        using var pic = Recorded(element, canvas, style);
-                        if (!pic.CullRect.IsEmpty)
-                        {
-                            var bounds = pic.CullRect;
-                            bounds.Inflate(2, 2);
-                            using var filterPaint = new SKPaint { ColorFilter = SKColorFilter.CreateColorMatrix(matrix) };
-                            canvas.SaveLayer(bounds, filterPaint);
-                            canvas.DrawPicture(pic);
-                            canvas.Restore();
-                        }
-                        if (layer)
-                            canvas.Restore();
+                        var bounds = ink.CullRect;
+                        if (matrix == null)
+                            canvas.ClipRect(Region(filter, "filterUnits", bounds));
+                        bounds.Inflate(2, 2);
+                        canvas.SaveLayer(bounds, paint);
+                        canvas.DrawPicture(ink);
                         canvas.Restore();
-                        return;
                     }
-                    using var paint = new SKPaint { ColorFilter = SKColorFilter.CreateColorMatrix(matrix) };
-                    canvas.SaveLayer(paint);
-                    layer2 = true;
+                    if (layer)
+                        canvas.Restore();
+                    canvas.Restore();
+                    return;
                 }
-                else if (Graph(filter, mask == null ? Silhouetted(element, filter, canvas, style) : null) is { } graph)
+                if (paint != null)
                 {
-                    using var paint = new SKPaint { ImageFilter = graph };
                     canvas.SaveLayer(paint);
                     layer2 = true;
                 }
             }
             // A mask: the element drawn on a layer of its own, which the mask's luminance, or what it covers, then cuts.
+            // Where the mask says its region, in a picture of that size: for what is drawn around it (a shadow's layer)
+            // the cutting would reach without end.
+            var (onto, placed) = (canvas, (outer, filtered));
+            SKPictureRecorder? bounded = null;
             if (mask != null)
+            {
+                if (mask.Attribute("maskUnits")?.Value == "userSpaceOnUse" && mask.Attribute("width") != null && mask.Attribute("height") != null)
+                {
+                    var region = Region(mask, "maskUnits", default);
+                    (outer, filtered) = (outer?.PreConcat(canvas.TotalMatrix), filtered?.PreConcat(canvas.TotalMatrix));
+                    canvas = (bounded = new SKPictureRecorder()).BeginRecording(region);
+                    canvas.ClipRect(region);
+                }
                 canvas.SaveLayer();
+            }
             switch (name)
             {
                 case "g" or "a" or "switch":
@@ -663,12 +674,36 @@ public sealed class SvgDrawing
                     canvas.Restore();
                 }
                 canvas.Restore();
+                if (bounded != null)
+                {
+                    (canvas, (outer, filtered)) = (onto, placed);
+                    using (bounded)
+                    using (var drawn = bounded.EndRecording())
+                        canvas.DrawPicture(drawn);
+                }
             }
             if (layer2)
                 canvas.Restore();
             if (layer)
                 canvas.Restore();
             canvas.Restore();
+        }
+
+        /// <summary>
+        /// Where the result of a filter or a mask is shown (its x, y, width and height): in the element's own units, or in parts of its box, a tenth beyond it all
+        /// around where nothing is said.
+        /// </summary>
+        static SKRect Region(XElement server, string units, SKRect box)
+        {
+            var own = server.Attribute(units)?.Value == "userSpaceOnUse";
+            float Part(string name, double without, float size) =>
+                server.Attribute(name)?.Value is not { Length: > 0 } value ? (float)without * size
+                : value.EndsWith('%') ? (float)(Number(value[..^1], 0) / 100) * size
+                : own ? (float)Length(value, 0) : (float)Number(value, 0) * size;
+            var (x, y) = (Part("x", -0.1, box.Width), Part("y", -0.1, box.Height));
+            return own && server.Attribute("width") != null && server.Attribute("height") != null
+                ? SKRect.Create(x, y, Part("width", 1.2, box.Width), Part("height", 1.2, box.Height))
+                : SKRect.Create(box.Left + x, box.Top + y, Part("width", 1.2, box.Width), Part("height", 1.2, box.Height));
         }
 
         /// <summary>What a group draws, recorded in the coordinates the canvas has now.</summary>
