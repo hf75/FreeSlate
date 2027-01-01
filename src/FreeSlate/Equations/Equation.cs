@@ -15,6 +15,7 @@ public sealed class Equation(MathItem item, double? width = null) : IInlineObjec
     public string? Align { get; init; }
     public double Trailing { get; init; }
     public bool Ends { get; init; }
+    public object? Whole { get; init; }
     public double Ascent => item.Ascent;
     public double Descent => item.Descent;
 

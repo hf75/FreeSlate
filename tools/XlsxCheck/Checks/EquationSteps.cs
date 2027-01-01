@@ -39,6 +39,15 @@ public sealed class EquationSteps : SmallSteps
             var same = rows.Count == lines.Count && rows.Zip(lines).All(l => l.First.Text == l.Second[2] && Math.Abs(l.First.Places[0] - Number(l.Second[0])) < 0.5 && Math.Abs(l.First.Y - Number(l.Second[1])) < 0.6);
             Is(asked, "", same ? "" : string.Join(" / ", rows.Select(l => string.Create(CultureInfo.InvariantCulture, $"{l.Places[0]:0.#} {l.Y:0.#} {l.Text}"))));
         }
+        foreach (var line in Beside.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r')))
+        {
+            var (asked, wanted) = line.Split(" = ") is [var left, var right] ? (left.Split(' ', 3), right.Split(' ').Select(Number).ToArray()) : default;
+            var pages = Slides(folder, Mixed(int.Parse(asked[0], CultureInfo.InvariantCulture), int.Parse(asked[1], CultureInfo.InvariantCulture), asked[2]), 300);
+            var rows = OdfPlaceSteps.Pieces(pages, 72.0 / 96).SelectMany(t => t.Text.Select((c, i) => (Letter: c, Y: t.At(i).Y - 20))).Where(l => l.Letter is 'H' or 'M')
+                .Select(l => Math.Round(l.Y, 2)).Order().Aggregate(new List<double>(), (all, y) => all.Count > 0 && y - all[^1] < 1 ? all : [.. all, y]);
+            // A twentieth of the equation's size: a raised fraction reaches 0.9 pt higher in PowerPoint at 28 pt.
+            Is(string.Join(' ', asked), "", rows.Count == wanted.Length && rows.Zip(wanted).All(y => Math.Abs(y.First - y.Second) < Number(asked[1]) / 20) ? "" : string.Join(' ', rows.Select(y => y.ToString("0.#", CultureInfo.InvariantCulture))));
+        }
         // The baseline of a line of Courier New, 18 pt, at so many hundredths of single spacing.
         foreach (var (percent, baseline) in new[] { (70, 11.05), (90, 14.29), (100, 15.85), (105, 16.93), (110, 17.53), (120, 19.09), (135, 21.61), (150, 24.01), (170, 27.25) })
         {
@@ -72,6 +81,25 @@ public sealed class EquationSteps : SmallSteps
             equation = $"<m:oMathPara><m:oMathParaPr><m:jc m:val=\"{align}\"/></m:oMathParaPr>{equation}</m:oMathPara>";
         string Run(string run) => run.Length == 0 ? "" : $"<a:r><a:rPr lang=\"en-US\" sz=\"{size}00\"><a:latin typeface=\"Calibri\"/></a:rPr><a:t>{run}</a:t></a:r>";
         return $"<a:p>{Run(before)}<a14:m xmlns:a14=\"http://schemas.microsoft.com/office/drawing/2010/main\" {M}>{equation}</a14:m>{Run(after)}<a:endParaRPr lang=\"en-US\" sz=\"{size}00\"><a:latin typeface=\"Calibri\"/></a:endParaRPr></a:p>";
+    }
+
+    /// <summary>A paragraph of the letter H with equations between, as <see cref="Beside"/> writes them, and one of an M of 12 pt after it.</summary>
+    static string Mixed(int text, int size, string what)
+    {
+        var look = $"<a:rPr lang=\"en-US\" sz=\"{size}00\" i=\"1\"><a:latin typeface=\"Cambria Math\"/></a:rPr>";
+        string Of(string letter) => $"<m:r>{look}<m:t>{letter}</m:t></m:r>";
+        var control = $"<m:ctrlPr>{look}</m:ctrlPr>";
+        var fraction = $"<m:f><m:fPr>{control}</m:fPr><m:num>{Of("a")}</m:num><m:den>{Of("b")}</m:den></m:f>";
+        string Piece(string piece) => piece switch
+        {
+            "f" => fraction,
+            "u" => $"<m:sSup><m:sSupPr>{control}</m:sSupPr><m:e>{Of("x")}</m:e><m:sup>{fraction}</m:sup></m:sSup>",
+            "d" => $"<m:sSub><m:sSubPr>{control}</m:sSubPr><m:e>{Of("x")}</m:e><m:sub>{fraction}</m:sub></m:sSub>",
+            _ => Of(piece),
+        };
+        string Run(string run, int of) => $"<a:r><a:rPr lang=\"en-US\" sz=\"{of}00\"><a:latin typeface=\"Calibri\"/></a:rPr><a:t>{run}</a:t></a:r>";
+        var equations = what.Split(" H ").Select(e => $"<a14:m xmlns:a14=\"http://schemas.microsoft.com/office/drawing/2010/main\" {M}><m:oMath>{string.Join(Of("+"), e.Split('+').Select(Piece))}</m:oMath></a14:m>");
+        return $"<a:p>{Run("H ", text)}{string.Join(Run(" H ", text), equations)}{Run(" H", text)}</a:p><a:p>{Run("M", 12)}</a:p>";
     }
 
     static List<PageScene> Slides(string folder, string paragraphs, double width = 260) =>
@@ -755,6 +783,36 @@ public sealed class EquationSteps : SmallSteps
         ,. = 0 4.1 | 0 7.5
         a. . = 0 11.6 15.7 | 0 11.7 19.1
         a, , = 0 11.6 15.7 | 0 11.7 19.1
+        """;
+
+    /// <summary>
+    /// Text with equations in it on slides, 300 pt wide: the size of the text and of the equations, what these are made of, x or f (a over b), u (x
+    /// raised to that fraction) and d (x lowered to it), " H " standing for text between two equations, and how far below the top of the text
+    /// PowerPoint puts the baselines of its lines and of a line of 12 pt after it. The pieces of one equation in a line count as one for its height.
+    /// </summary>
+    const string Beside = """
+        24 20 u = 25.9 43.1
+        24 20 d = 20.4 45
+        24 20 u+d = 27.5 53.4
+        24 20 f+u = 27.5 48.9
+        24 20 u H d = 22 45
+        24 20 x = 22.5 40.1
+        20 20 u+d = 27.5 53.5
+        12 20 u+d = 27.5 53.4
+        12 20 f+u = 27.5 48.9
+        12 20 u H d = 22 45
+        40 20 u+d = 34.5 59.4
+        40 20 f+u = 37.5 59.4
+        18 28 u+d = 38.4 70.2
+        18 28 f+u = 38.4 63.9
+        18 28 u H d = 30.8 58.5
+        20 20 u+x+x+x+x+x+x+x+x+x+x+x = 26.8 50.7 67.1
+        20 20 x+x+x+x+x+x+x+x+x+x+x+u = 18.9 50.8 67.1
+        20 20 u+x+x+x+x+x+x+x+x+x+x+d = 26.8 50.9 77
+        20 20 d+x+x+x+x+x+x+x+x+x+x+u = 19 60.6 77
+        20 20 f+u+x+x+x+x+x+x+x+x+x+x = 27.5 56.5 72.9
+        20 20 x+x+x+x+x+x+x+x+x+x+f+u = 18.9 51.6 72.9
+        20 20 u+x+x+x H d+x+x+x+x = 22 52.6 69.1
         """;
 
     /// <summary>

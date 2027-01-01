@@ -276,7 +276,7 @@ public sealed class MathLayout
                 continue;
             var right = i + 1 < atoms.Count ? row.Children[i + 1].X : row.Width;
             piece.Width = right - left;
-            pieces.Add(new Equation(Finished(piece, false, size)) { Size = size, Trailing = i + 1 < atoms.Count ? right - x - item.Width : 0, Ends = atoms[i].Class != AtomClass.Slash });
+            pieces.Add(new Equation(Finished(piece, false, size)) { Size = size, Trailing = i + 1 < atoms.Count ? right - x - item.Width : 0, Ends = atoms[i].Class != AtomClass.Slash, Whole = row });
             (piece, left) = (new ListItem(), right);
         }
         return pieces.Count > 0 ? pieces : [new Equation(Finished(row, false, size)) { Size = size }];

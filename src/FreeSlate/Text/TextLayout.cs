@@ -161,6 +161,9 @@ public interface IInlineObject
 
     /// <summary>Whether a line may end between it and another such object behind it; otherwise only where both together are longer than a line.</summary>
     bool Ends => false;
+
+    /// <summary>What it is a piece of, the same for all its pieces: those in one line take as much room as all of them together. Null: of nothing.</summary>
+    object? Whole => null;
 }
 
 /// <summary>A hyperlink of a run: a URL or slide anchor, a slide show action and a tooltip.</summary>
@@ -633,14 +636,21 @@ public static class TextLayout
     /// Ascent and descent of a line with equations in it: as high as the highest of them and of the text beside them, the break that ends the line or
     /// the paragraph's mark among that, its baseline dividing it as what they all take above and below theirs does. A line of an equation alone that
     /// is not the paragraph's last is thus only as high as that, 1.17 times its size and not 1.2 times (measured in PowerPoint's PDF: equations of 10
-    /// to 66 pt, alone and among text, fractions, scripts and integrals, at 50 to 300 % and exactly 15 to 60 pt, all within 0.1 pt).
+    /// to 66 pt, alone and among text, fractions, scripts and integrals, at 50 to 300 % and exactly 15 to 60 pt, all within 0.1 pt). The pieces of one
+    /// equation count as one that reaches as high as the highest and as low as the lowest of them, two equations with text between them by themselves
+    /// (measured likewise: a raised fraction and a lowered one in one equation and in two, beside text of 10 to 40 pt).
     /// </summary>
     static (double Ascent, double Descent) ObjectMetrics(List<TextStyle> styles, LineSpacing spacing)
     {
         var (single, above, below) = (0.0, 0.0, 0.0);
-        foreach (var style in styles)
+        foreach (var part in styles.GroupBy(style => style.Inline is { } inline ? inline.Whole ?? inline : (object)style))
         {
-            var (a, b) = style.Inline is { } inline ? (inline.Ascent, inline.Descent) : Single(style);
+            var (a, b) = (0.0, 0.0);
+            foreach (var style in part)
+            {
+                var (up, down) = style.Inline is { } inline ? (inline.Ascent, inline.Descent) : Single(style);
+                (a, b) = (Math.Max(a, up), Math.Max(b, down));
+            }
             (single, above, below) = (Math.Max(single, a + b), Math.Max(above, a), Math.Max(below, b));
         }
         return Metrics(single, above / (above + below), spacing, styles[0].Natural);
