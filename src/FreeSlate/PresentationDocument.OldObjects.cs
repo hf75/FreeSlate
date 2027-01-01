@@ -20,7 +20,9 @@ public sealed partial class PresentationDocument
     {
         if (!package.Exists(part) || !package.Relationships(part).Any(r => r.Is("vmlDrawing") && !r.External))
             return;
-        static string Place(XElement ole) => string.Join(' ', ole.Ancestors(Ns.P + "graphicFrame").FirstOrDefault()?.Element(Ns.P + "xfrm")?.Elements().Attributes().Select(a => a.Value) ?? []);
+        // Where it stands: what its own frame says and the groups round it.
+        static string Place(XElement ole) => string.Join(' ', ole.Ancestors().Select(a => a.Name.LocalName == "graphicFrame" ? a.Element(Ns.P + "xfrm") : a.Name.LocalName == "grpSp" ? a.Element(Ns.P + "grpSpPr")?.Element(Ns.A + "xfrm") : null)
+            .OfType<XElement>().SelectMany(x => x.DescendantsAndSelf().Attributes()).Select(a => a.Name.LocalName + a.Value));
         var stand = Olds(now).ToLookup(o => o.Str("spid")!, StringComparer.Ordinal);
         foreach (var had in Olds(package.ReadXml(part).Root).DistinctBy(o => o.Str("spid")))
         {

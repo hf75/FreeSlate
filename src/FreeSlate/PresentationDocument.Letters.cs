@@ -33,10 +33,14 @@ public sealed partial class PresentationDocument
         XElement? now = null;
         return new ShapeLook(() => now ?? first(), () => now ?? throw new InvalidOperationException("Nothing is being changed."), change => Edited(edit => each(edit, letters =>
         {
-            var outer = now;
+            var (outer, filled) = (now, Fill(letters));
             now = letters;
             try { change(); }
             finally { now = outer; }
+            if (Fill(letters) is var fill && !XNode.DeepEquals(filled, fill))
+                SlideEdits.Colored(letters, fill != null);
+
+            static XElement? Fill(XElement letters) => letters.Elements().Where(e => e.Name.LocalName is "noFill" or "solidFill" or "gradFill" or "blipFill" or "pattFill" or "grpFill").Select(e => new XElement(e)).FirstOrDefault();
         }))) { Home = () => (new SlideHome(this, slide), PartOf(slide)), Below = () => (true, false) };
     }
 

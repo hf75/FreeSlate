@@ -205,7 +205,7 @@ public sealed partial class PresentationDocument
         var had = look.Label;
         // Where the text begins that has no bullet.
         var (left, indent) = (look.Length("marL"), look.Length("indent"));
-        var start = had != null ? left + indent : left;
+        var start = Math.Max(0, had != null ? left + indent : left);
         var was = had == null ? null : Said(look, part);
         properties.Elements().Where(e => e.Name.LocalName.StartsWith("bu", StringComparison.Ordinal)).Remove();
         if (wanted == null)

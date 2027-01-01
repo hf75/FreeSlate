@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using FreeSlate;
+using FreeSlate.Xlsx.Styles;
 
 namespace XlsxCheck.Slides;
 
@@ -97,6 +98,19 @@ public sealed partial class SlideSteps
         Asks(shape + ".ParagraphFormat.LineRuleWithin", 0);
         Does("no tab stops again", deck, () => deck.Format(tabs.Paragraphs[0], new ParagraphFormatting { Tabs = [], Lines = 1 }), d => Form(d, 0), "1 0  72");
         deck.Undo();
+
+        // ---- The color of links: that of the theme, unless the letters get one.
+        var linked = deck.AddTextBox(body, 40, 420, 500, 40, "one link, two links");
+        deck.SetLink(linked.Paragraphs[0], 4, 4, SlideLink.To("https://example.com/one"));
+        deck.SetLink(linked.Paragraphs[0], 14, 5, SlideLink.To("https://example.com/two"));
+        string Own(PresentationDocument d) => string.Join(' ', Regex.Matches(Encoding.UTF8.GetString(Entry(d.ToArray(), d.Slides[1].Part.TrimStart('/'))), "<a:hlinkClick.*?(?:/a:hlinkClick>|</a:rPr>)", RegexOptions.Singleline).TakeLast(2).Select(m => m.Value.Contains("hlinkClr", StringComparison.Ordinal)));
+        Is("links are of the theme's color", "False False", Own(deck));
+        Does("a link gets a color", deck, () => deck.Format(linked.Paragraphs[0], 4, 4, new TextFormatting { Color = "C00000" }), Own, "True False");
+        Does("the letters of another are filled", deck, () => deck.LetterLook(linked.Paragraphs[0], 14, 5).Fill = StyleColor.FromRgb(0x00B050), Own, "True True");
+        Does("the first is of the theme's again", deck, () => deck.Format(linked.Paragraphs[0], 4, 4, new TextFormatting { Color = "auto" }), Own, "False True");
+        Does("so is the second with its formats cleared", deck, () => deck.ClearFormat(linked.Paragraphs[0], 14, 5), Own, "False False");
+        deck.Undo();
+        Asks($"Slides[2].Shapes[\"{linked.Name}\"].TextFrame.TextRange.Characters(15,5).Font.Color.RGB", 0x50B000);
         Keep("wording", deck);
     }
 }

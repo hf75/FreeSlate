@@ -6,6 +6,7 @@ using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Drawings;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Painting;
+using FreeSlate.Xlsx.Shapes;
 
 namespace FreeSlate.Pptx;
 
@@ -92,6 +93,123 @@ sealed class ChartDesk : SheetDesk
         var sheet = book.Sheets[0];
         var range = fill(sheet);
         return new ChartDesk(book, _ => sheet.AddChart(kind, range, 0, 0, width, height, byRows).Drawing);
+    }
+
+    /// <summary>Takes a chart of an open workbook, which stays as it is.</summary>
+    /// <param name="chart">The chart.</param>
+    /// <param name="whole">Whether the workbook comes along as it is, or only the cells the chart shows.</param>
+    /// <param name="host">What the workbook is told of the slide.</param>
+    public static ChartDesk Take(Chart chart, bool whole, ChartHost host)
+    {
+        var (from, sheet) = (chart.Drawing.Sheet.Workbook, chart.Drawing.Sheet);
+        var place = sheet.Charts.TakeWhile(c => c.Part != chart.Part).Count();
+        var book = Workbook.Open(from.ToArray(WorkbookFormat.OpenXml));
+        var taken = book.Sheet(sheet.Name)?.Charts.ElementAtOrDefault(place) ?? throw new InvalidOperationException("The chart is no longer on its sheet.");
+        var root = book.Parts.Read(taken.Part).Root!;
+        Mend(root);
+        // How a sheet is printed is nothing to a slide, whose colors count.
+        root.Elements().Where(e => e.Name.LocalName is "printSettings" or "clrMapOvr").Remove();
+        // A chart that says nothing of its area is white with a line round it on a sheet and has neither on a slide, but for the styles from 33 on (see ChartRenderer.LegacyChartArea): it says so then.
+        var style = root.Descendants(C + "style").FirstOrDefault()?.Int("val") ?? 2;
+        if (taken.Extended || style < 33)
+        {
+            var area = root.Element(root.Name.Namespace + "spPr");
+            if (area == null)
+                ChartXml.Put(root, area = new XElement(root.Name.Namespace + "spPr"), taken.Extended ? ExtendedXml.Space : ChartXml.Space);
+            XElement Shade(string color, params (string Name, int Value)[] changes) => new(Ns.A + "solidFill", new XElement(Ns.A + "schemeClr", new XAttribute("val", color), changes.Select(c => new XElement(Ns.A + c.Name, new XAttribute("val", c.Value)))));
+            if (!area.Elements().Any(e => e.Name.LocalName is "noFill" or "solidFill" or "gradFill" or "blipFill" or "pattFill" or "grpFill"))
+                Dml.Put(area, Shade("bg1"), Dml.ShapeOrder);
+            if (area.Element(Ns.A + "ln") == null)
+                Dml.Put(area, new XElement(Ns.A + "ln", new XAttribute("w", 9525), taken.Extended ? Shade("tx1", ("lumMod", 15000), ("lumOff", 85000)) : Shade("tx1", ("tint", 75000))), Dml.ShapeOrder);
+        }
+        book.Parts.Write(taken.Part, root.Document!);
+        book.Host = host;
+        return new ChartDesk(book, _ => taken.Drawing) { alone = !whole };
+    }
+
+    /// <summary>
+    /// Puts the pieces of a chart in the order the format asks for, and takes away or writes what it cannot do without: some programs write charts less strictly, and PowerPoint refuses a presentation with one of these
+    /// (measured with two of 380 charts out of the workbooks of other programs).
+    /// </summary>
+    static void Mend(XElement space)
+    {
+        foreach (var element in space.DescendantsAndSelf().Where(e => e.Name.Namespace == C).ToList())
+        {
+            if (element.Name.LocalName == "ser")
+            {
+                element.Elements().Where(e => e.Name.LocalName is "cat" or "val" or "xVal" or "yVal" or "bubbleSize" && e.Name.Namespace == C && !e.HasElements).Remove();
+                foreach (var name in new[] { "order", "idx" })
+                {
+                    if (element.Element(C + name) == null)
+                        element.AddFirst(new XElement(C + name, new XAttribute("val", element.ElementsBeforeSelf(element.Name).Count())));
+                }
+            }
+            var order = element.Name.LocalName switch
+            {
+                "chartSpace" => ChartXml.Space, "chart" => ChartXml.Body, "title" => ChartXml.Title, "legend" => ChartXml.Legend, "catAx" or "valAx" or "dateAx" or "serAx" => ChartXml.Axis, "scaling" => ChartXml.Scaling,
+                "ser" => ChartXml.Series, "dPt" => ChartXml.Point, "dLbls" => ChartXml.Labels, "marker" when element.HasElements => ChartXml.Marker, var name when ChartXml.Groups.Contains(name) => ChartXml.Group, _ => null,
+            };
+            var pieces = element.Elements().ToList();
+            var ranks = order == null ? [] : pieces.Select(p => Array.IndexOf(order, p.Name.LocalName)).ToList();
+            if (ranks.Contains(-1) || ranks.Zip(ranks.Skip(1)).All(p => p.First <= p.Second))
+                continue;
+            element.Nodes().Remove();
+            element.Add(pieces.Zip(ranks).OrderBy(p => p.Second).Select(p => p.First));
+        }
+    }
+
+    /// <summary>Whether only the cells the chart shows go along with it, and nothing else of their workbook.</summary>
+    bool alone;
+
+    /// <summary>A workbook of the cells a chart names and no others, as values in their places; formulas that name them by a name of the workbook say their places then, and a chart of a pivot table is a plain one.</summary>
+    byte[] Shown(XElement root)
+    {
+        const int Most = 1 << 18;
+        var (made, first, written) = (Workbook.Create(), true, 0);
+        root.Elements(C + "pivotSource").Remove();
+        root.Descendants(C + "pivotFmts").Remove();
+        foreach (var formula in root.Descendants().Where(e => e.Name.LocalName is "f" or "nf" && (e.Name.Namespace == C || e.Name.Namespace == Cx)).ToList())
+        {
+            var text = formula.Value.Trim().TrimStart('=');
+            var said = ChartValues.SheetOf(text);
+            if (!RangeRef.TryParse(said.Address, out _) && ChartValues.Named(Book, (said.Sheet == null ? null : Book.Sheet(said.Sheet)) ?? Chart.Sheet, said.Address) is { } named)
+                formula.Value = text = named.TrimStart('=');
+            foreach (var area in ChartValues.Split(text.Trim('(', ')')))
+            {
+                var (name, address) = ChartValues.SheetOf(area);
+                if (!RangeRef.TryParse(address, out var range) || (name == null ? Chart.Sheet : Book.Sheet(name)) is not { } source)
+                    continue;
+                if (first || made.Sheet(source.Name) is not { } target)
+                {
+                    if (first)
+                        made.RenameSheet(target = made.Sheets[0], source.Name);
+                    else
+                        target = made.AddSheet(source.Name);
+                    first = false;
+                }
+                var used = source.UsedRange;
+                for (var row = range.Row; row <= Math.Min(range.LastRow, used?.LastRow ?? -1); row++)
+                {
+                    if (source.IsRowHidden(row))
+                        target.HideRows(row, row);
+                    for (var column = range.Column; column <= Math.Min(range.LastColumn, used?.LastColumn ?? -1); column++)
+                    {
+                        if (source[row, column] is { IsEmpty: false } value && written++ < Most)
+                        {
+                            target[row, column] = value;
+                            if (source.Style(row, column).NumberFormatCode is { Length: > 0 } format && !format.Equals("General", StringComparison.OrdinalIgnoreCase))
+                                target.Format(new RangeRef(row, column, row, column), new Xlsx.Styles.FormatChange { NumberFormat = format });
+                        }
+                    }
+                }
+                for (var column = range.Column; column <= Math.Min(range.LastColumn, used?.LastColumn ?? -1); column++)
+                {
+                    if (source.IsColumnHidden(column))
+                        target.HideColumns(column, column);
+                }
+            }
+        }
+        return made.ToArray(WorkbookFormat.OpenXml);
     }
 
     static XDocument Read(byte[] bytes)
@@ -241,6 +359,7 @@ sealed class ChartDesk : SheetDesk
                 ChartXml.Put(root, said, ChartXml.Space);
             }
         }
+        var shown = alone ? Shown(root) : null;
         var bytes = PackageParts.Bytes(document);
         var known = Known(mine);
         string part;
@@ -257,7 +376,7 @@ sealed class ChartDesk : SheetDesk
         // The workbook keeps its part, unless another chart has the same one.
         if (data != null && cells)
         {
-            var workbook = Emptied();
+            var workbook = shown ?? Emptied();
             var shared = place != null && edit.Document.IsShared(edit, place.Target, chart!);
             var into = place != null && !shared && edit.Exists(place.Target) ? place.Target : null;
             if (into != null)

@@ -302,6 +302,20 @@ sealed class TableGrid
     /// <exception cref="InvalidOperationException">A merged cell reaches out of the rectangle.</exception>
     public void Merge(int row, int column, int down, int across)
     {
+        Join(row, column, down, across);
+        Collapse();
+    }
+
+    /// <summary>Merges several rectangles, whose places are those before the first is merged.</summary>
+    public void Merge(IEnumerable<GridCell> several)
+    {
+        foreach (var one in several)
+            Join(one.Row, one.Column, one.Rows, one.Columns);
+        Collapse();
+    }
+
+    void Join(int row, int column, int down, int across)
+    {
         var whole = new GridCell(row, column, down, across);
         if (row < 0 || column < 0 || down < 1 || across < 1 || whole.Bottom > Rows || whole.Right > Columns)
             throw new ArgumentOutOfRangeException(nameof(row), $"The table has {Rows} rows and {Columns} columns.");
@@ -330,7 +344,6 @@ sealed class TableGrid
         }
         merged.RemoveAll(whole.Holds);
         merged.Add(whole);
-        Collapse();
 
         void Edge(GridCell at, string side)
         {

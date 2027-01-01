@@ -90,15 +90,21 @@ public sealed partial class ShapeLook
         {
             if (value is { Stops.Count: < 2 } || value?.Stops.Any(s => !(s.Position is >= 0 and <= 1)) == true)
                 throw new ArgumentException("A gradient has two colors at least, at places from 0 to 1.", nameof(value));
-            static string Part(double share, double whole) => ((long)Math.Round(share * whole)).ToString(CultureInfo.InvariantCulture);
-            change(() => Set(Made, value is not { } gradient ? null : new XElement(A + "gradFill", new XAttribute("flip", "none"), new XAttribute("rotWithShape", "1"),
-                new XElement(A + "gsLst", gradient.Stops.OrderBy(s => s.Position).Select(s => new XElement(A + "gs", new XAttribute("pos", Part(s.Position, 100000)), ShapeColors.Color(s.Color)))),
-                gradient.Path
-                    ? new XElement(A + "path", new XAttribute("path", "rect"), new XElement(A + "fillToRect", new XAttribute("l", Part(gradient.Left, 100000)), new XAttribute("t", Part(gradient.Top, 100000)),
-                        new XAttribute("r", Part(gradient.Right, 100000)), new XAttribute("b", Part(gradient.Bottom, 100000))))
-                    : new XElement(A + "lin", new XAttribute("ang", Part((gradient.Degree % 360 + 360) % 360, 60000)), new XAttribute("scaled", "1")),
-                new XElement(A + "tileRect")), pieces));
+            change(() => Set(Made, value == null ? null : Markup(value), pieces));
         }
+    }
+
+    /// <summary>A gradient as an element.</summary>
+    internal static XElement Markup(GradientFill gradient)
+    {
+        static string Part(double share, double whole) => ((long)Math.Round(share * whole)).ToString(CultureInfo.InvariantCulture);
+        return new XElement(A + "gradFill", new XAttribute("flip", "none"), new XAttribute("rotWithShape", "1"),
+            new XElement(A + "gsLst", gradient.Stops.OrderBy(s => s.Position).Select(s => new XElement(A + "gs", new XAttribute("pos", Part(s.Position, 100000)), ShapeColors.Color(s.Color)))),
+            gradient.Path
+                ? new XElement(A + "path", new XAttribute("path", "rect"), new XElement(A + "fillToRect", new XAttribute("l", Part(gradient.Left, 100000)), new XAttribute("t", Part(gradient.Top, 100000)),
+                    new XAttribute("r", Part(gradient.Right, 100000)), new XAttribute("b", Part(gradient.Bottom, 100000))))
+                : new XElement(A + "lin", new XAttribute("ang", Part((gradient.Degree % 360 + 360) % 360, 60000)), new XAttribute("scaled", "1")),
+            new XElement(A + "tileRect"));
     }
 
     /// <summary>The picture the object is filled with, as its file; null for another fill, or for none.</summary>

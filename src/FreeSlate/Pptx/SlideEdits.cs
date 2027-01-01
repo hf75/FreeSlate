@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using FreeSlate.Opc;
+using FreeSlate.Xlsx.Shapes;
 
 namespace FreeSlate.Pptx;
 
@@ -323,6 +324,18 @@ static class SlideEdits
         }
     }
 
+    /// <summary>
+    /// Has the letters of a link show a color of their own, or that of the theme's links again (catalog: interactivity.hyperlinks). PowerPoint says so whenever letters with a link get a color (measured); that they lose
+    /// it with the color is a choice.
+    /// </summary>
+    public static void Colored(XElement properties, bool own)
+    {
+        if (properties.Element(Ns.A + "hlinkClick") is { } link)
+            Dml.Extend(link, "{A12FA001-AC4F-418D-AE19-62706E023703}", own ? new XElement(LinkColor + "hlinkClr", new XAttribute(XNamespace.Xmlns + "ahyp", LinkColor.NamespaceName), new XAttribute("val", "tx")) : null, ["snd", "extLst"]);
+    }
+
+    static readonly XNamespace LinkColor = "http://schemas.microsoft.com/office/drawing/2018/hyperlinkcolor";
+
     /// <summary>What the properties of letters say that is no format of theirs, and stays where their formats are cleared.</summary>
     static readonly HashSet<string> Kept = ["lang", "altLang", "noProof", "bmk", "dirty", "err", "smtClean", "smtId", "kumimoji", "hlinkClick", "hlinkMouseOver", "extLst"];
 
@@ -333,6 +346,7 @@ static class SlideEdits
         {
             letters.Attributes().Where(a => !a.IsNamespaceDeclaration && !Kept.Contains(a.Name.LocalName)).Remove();
             letters.Elements().Where(e => !Kept.Contains(e.Name.LocalName)).Remove();
+            Colored(letters, false);
         }
 
         Letters(paragraph, offset, length, Bare);
@@ -456,6 +470,9 @@ static class SlideEdits
     /// <summary>Gives the letters of a level of the texts of a layout or a master (a:defRPr) a look.</summary>
     internal static void Look(XElement letters, TextFormatting format) => Apply(letters, format, "");
 
+    /// <summary>Gives the properties of letters (a:rPr, a:endParaRPr) a format.</summary>
+    public static void Give(XElement properties, TextFormatting format) => Apply(properties, format, "");
+
     /// <summary>Character formatting set in a run's, field's, break's or mark's properties (see TextFormatting).</summary>
     static void Apply(XElement properties, TextFormatting format, string text)
     {
@@ -484,6 +501,7 @@ static class SlideEdits
             properties.Elements().Where(e => Fills.Contains(e.Name.LocalName)).Remove();
             if (color != "auto")
                 Place(properties, new XElement(Ns.A + "solidFill", OfTheme(color) ?? new XElement(Ns.A + "srgbClr", new XAttribute("val", Rgb(color)))), RunOrder);
+            Colored(properties, color != "auto");
         }
         if (format.Strike is { } strike)
             properties.SetAttributeValue("strike", strike ? "sngStrike" : "noStrike");

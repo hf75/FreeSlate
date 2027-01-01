@@ -179,6 +179,13 @@ public sealed class SlideTable
         return this[row, column];
     }
 
+    /// <summary>Merges the cells of several rectangles, whose places are those before the first is merged.</summary>
+    internal void Merge(IReadOnlyList<GridCell> several)
+    {
+        if (several.Count > 0)
+            Reshape(g => g.Merge(several));
+    }
+
     /// <summary>Splits a cell, a merged one too, into so many rows and columns of the same size; its text stays in the first. The other cells beside, above and beneath reach over the new lines.</summary>
     public void Split(int row, int column, int rows, int columns) => Reshape(g => g.Split(row, column, rows, columns, [.. RowHeights]));
 
@@ -426,6 +433,19 @@ public sealed class SlideCell : IEquatable<SlideCell>
     public void Format(ParagraphFormatting format) => Texts(p => SlideEdits.Format(p, format));
 
     void Texts(Action<XElement> change) => Change(cell => Body(cell).Elements(A + "p").ToList().ForEach(change), true);
+
+    /// <summary>Has all of the cell's text lead somewhere, in the color it has.</summary>
+    internal void Lead(SlideLink link) => Shape.Document.Edited(edit => Texts(p =>
+    {
+        if (SlideText.Of(p).Length is > 0 and var length)
+        {
+            SlideEdits.Letters(p, 0, length, letters =>
+            {
+                Dml.Put(letters, link.Write("hlinkClick", Shape.Document, edit, Shape.Document.PartOf(Shape.Slide)), Dml.LetterOrder);
+                SlideEdits.Colored(letters, true);
+            });
+        }
+    }));
 
     // ---- Its room
 

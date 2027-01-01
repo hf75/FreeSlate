@@ -278,6 +278,26 @@ A chart keeps its data in a workbook inside the presentation, which the engine m
 `Chart` and `SmartArt` give outside of it is a copy to read from. Both are the objects of
 [sheets](workbooks.md#tables-pivot-tables-charts).
 
+Cells and charts of a [workbook](workbooks.md) that is there already are put on slides as they are:
+
+```csharp
+using var book = Workbook.Create();
+var berths = book.Sheets[0];
+foreach (var (row, (ship, count)) in new[] { ("Albatross", 420), ("Heron", 180), ("Petrel", 96) }.Index())
+    (berths[row + 1, 0], berths[row + 1, 1]) = (ship, count);
+(berths["A1"], berths["B1"]) = ("Ship", "Berths");
+berths.Format("A1:B1", new FormatChange { Bold = true, Fill = new CellFill { Pattern = FillPattern.Solid, Foreground = StyleColor.FromTheme(5, 0.8) } });
+var beds = deck.AddSlide(6, "Title Only");
+deck.Placeholder(beds, PlaceholderKind.Title)!.Text = "Berths";
+deck.AddTable(beds, berths, "A1:B4", left: 60, top: 150, width: 300);
+var bars = deck.AddChart(beds, berths.AddChart(ChartKind.Bar, "A1:B4", 200, 10, 400, 260), left: 420, top: 150);
+Console.WriteLine($"{bars.Chart!.Kind} of {bars.Chart.Sheet["B2"]}, {bars.Chart.Sheet["B3"]} and {bars.Chart.Sheet["B4"]}");   // Bar of 420, 180 and 96
+```
+
+The table shows what the cells show, in their letters, fills, borders and alignments, and knows nothing of the workbook
+afterwards. A chart brings the cells it shows along, as values; with `wholeWorkbook: true` it brings the whole workbook, which
+everybody who has the presentation can then read.
+
 ## Backgrounds, footers, sections, sizes
 
 ```csharp
@@ -293,7 +313,7 @@ deck.MoveSection(facts, 0);                                         // with its 
 deck.MoveSection(facts, 1);
 deck.FirstSlideNumber = 1;                                          // the number the first slide shows
 deck.SetSlideSize(720, 540, SlideFit.EnsureFit);                    // 4:3: everything smaller, as in PowerPoint
-Console.WriteLine($"{deck.Sections.Count} sections, {deck.Sections[1].Slides.Count} slides in {deck.Sections[1].Name}");   // 2 sections, 2 slides in Facts
+Console.WriteLine($"{deck.Sections.Count} sections, {deck.Sections[1].Slides.Count} slides in {deck.Sections[1].Name}");   // 2 sections, 3 slides in Facts
 deck.Undo();
 Console.WriteLine(deck.SlideSize);                                  // (960, 540)
 ```
@@ -436,7 +456,8 @@ The [feature catalog](../catalog/features/pptx.md) says for every feature how it
 
 What a file has of all this is kept in it, unless something else is said.
 
-- Files: `.ppt` of PowerPoint 97 to 2003, running the macros of a presentation, signing.
+- Files: `.ppt` of PowerPoint 97 to 2003, running the macros of a presentation, signing. Presentations saved as "Strict Open
+  XML" are shown, not changed.
 - No masters are made from nothing: they come with a theme, a template or another presentation. The masters of notes and
   handouts are not changed.
 - Effects of the parts of charts and diagrams are played, not made.

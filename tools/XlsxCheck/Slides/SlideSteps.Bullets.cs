@@ -123,6 +123,11 @@ public sealed partial class SlideSteps
         Asks($"{Two(5, 1, 2)}.Fill.ForeColor.Brightness", 0.4);
         Asks($"{Two(5, 3, 2)}.Fill.ForeColor.Brightness", -0.25);
         Asks($"{Two(5, 1, 2)}.Fill.ForeColor.RGB", 0xE1B146);
+        // A text that began left of its box begins at its edge without the bullet: PowerPoint refuses a file with a margin less than none.
+        var outside = deck.AddTextBox(deck.Slides[0].Id, 500, 20, 200, 30, "left of its box").Paragraphs[0];
+        deck.SetBullet(outside, SlideBullet.Of());
+        deck.Format(outside, new ParagraphFormatting { Left = 0, FirstLine = -20 });
+        Does("a bullet left of the box goes", deck, () => deck.SetBullet(outside, SlideBullet.None), d => d.Shapes(d.Slides[0].Id)[^1].Name is var last && d.FormatOf(d.Shape(d.Slides[0].Id, last)!.Paragraphs[0]) is var f ? $"{N(f.Left ?? 0)} {N(f.FirstLine ?? 0)}" : "", "0 0");
         Keep("bullets", deck);
     }
 
