@@ -313,6 +313,9 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         if (camera != null)
             fill = fill switch { GradientFill gradient => gradient with { Lit = !slide.Presentation.Word }, Drawing.PictureFill picture => picture with { Direct = true }, _ => fill };
         var shape3d = camera != null ? Shape3D(chain, style) : null;
+        // A flat shape that stands before its plane or behind it is no flat one for a perspective camera, which draws it larger or smaller.
+        if (camera != null && shape3d.Long("z") is { } offset)
+            camera = camera with { Offset = Units.ToPx(offset) };
         // How opaque a fill is that lets something through. A clear material has an opacity of its own instead; only the shadow is as
         // weak then as the fill would make it (measured).
         var share = camera != null ? Fill.Share(fill) : null;
@@ -564,8 +567,6 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         // A 3D camera (catalog: effect.scene3d) turns the drawn shape about its center: the outer div keeps the
         // shape's unturned box (the player animates it) and holds the extruded body, an inner div projects the
         // front face with the camera.
-        if (camera != null && shape3d.Long("z") is { } offset)
-            camera = camera with { Offset = Units.ToPx(offset) };
         var (bottomWidth, bottomHeight, bottomProfile) = Bevel3D(shape3d?.Element(Ns.A + "bevelB"), pw, ph);
         var depth = Units.ToPx(shape3d.Long("extrusionH") ?? 0);
         var lighting = Lighting.For(scene3d, shape3d, flat: depth <= 0.01 && !beveled && bottomWidth <= 0 && contourWidth <= 0.01);

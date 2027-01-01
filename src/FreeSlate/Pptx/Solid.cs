@@ -317,10 +317,10 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
         {
             var inner = Inside(outlines, lineWidth);
             // A translucent back shows the line's band only (even-odd), not the fill over the line; the fill lies over
-            // the band from wherever the back is seen (both sorted by the depth of the band's center).
+            // the band from wherever the back is seen (both sorted by the depth of the band's center, in thousandths of a pixel).
             var depth = Depth(outlines, z);
             Area(lighting.Opacity != null || color.A < 1 || lineColor.A < 1 ? [.. outlines, .. inner] : outlines, z, lineColor, depth);
-            Area(inner, z, color, depth + 1e-6);
+            Area(inner, z, color, depth + 0.002);
         }
         else
         {

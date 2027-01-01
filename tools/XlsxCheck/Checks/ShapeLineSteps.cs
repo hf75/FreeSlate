@@ -6,6 +6,8 @@ using FreeSlate;
 using FreeSlate.Drawing;
 using FreeSlate.Pptx;
 using FreeSlate.Rendering;
+using FreeSlate.Skia;
+using SkiaSharp;
 
 namespace XlsxCheck.Checks;
 
@@ -39,6 +41,14 @@ public sealed partial class ShapeLineSteps : SmallSteps
         // The bar of a callout is a line there and back: closed, with round ends.
         Is("the bar of a callout", "MLZ", string.Concat(Lines(Shape("accentCallout1", Line("")))[0].Data.Where(char.IsAsciiLetterUpper)));
 
+        // A flat shape 120 pt before its plane and 150 pt behind it is larger and smaller in perspective. The back of a body shows its fill within its
+        // line, whatever their colors.
+        string Body(string camera, string body, string line = "") =>
+            Shape("rect", line).Replace("</p:spPr>", $"<a:scene3d>{camera}<a:lightRig rig=\"threePt\" dir=\"t\"/></a:scene3d>{body}</p:spPr>", StringComparison.Ordinal);
+        Is("a shape before its plane", true, Measures(107.8, 80.9, Body("<a:camera prst=\"perspectiveFront\"/>", "<a:sp3d z=\"1524000\"/>")));
+        Is("a shape behind its plane", true, Measures(84.4, 63.3, Body("<a:camera prst=\"perspectiveFront\"/>", "<a:sp3d z=\"-1905000\"/>")));
+        var behind = Pixels(Body("<a:camera prst=\"orthographicFront\"><a:rot lat=\"1200000\" lon=\"12600000\" rev=\"0\"/></a:camera>", "<a:sp3d extrusionH=\"381000\"/>", Line("")));
+        Is("the back of a body with a line", true, behind.Count(p => p.Color.Blue > p.Color.Red) > 3500 && behind.Count(p => p.Color.Red > p.Color.Blue + 40) > 1500);
         // The backs of boxes under the old perspective cameras, and a front turned by 20 degrees: their right and top edges from the
         // middle, in points, as PowerPoint draws them.
         Is("a box of 300 points, 288 deep", "178 -178", Edges("legacyPerspectiveTopRight", 300, 0, -288));
@@ -145,6 +155,18 @@ public sealed partial class ShapeLineSteps : SmallSteps
     }
 
     static IEnumerable<SceneItem> All(IEnumerable<SceneItem> items) => items.SelectMany(i => i is IHoldsItems holder ? All(holder.Items) : [i]);
+
+    /// <summary>The pixels that are not white where a shape lies on its slide, beside what the slide's design has at its edge.</summary>
+    static List<(int X, int Y, SKColor Color)> Pixels(string shape) => Of(shape, file =>
+    {
+        using var picture = SKBitmap.Decode(SkiaScene.Png(PptxConverter.ToScenes(file)[0]));
+        return Enumerable.Range(60, 160).SelectMany(y => Enumerable.Range(60, 180).Select(x => (X: x, Y: y, Color: picture.GetPixel(x, y))))
+            .Where(p => p.Color.Red < 200 || p.Color.Green < 200 || p.Color.Blue < 200).ToList();
+    });
+
+    /// <summary>Whether a shape is so many pixels wide and high on its slide, the smoothed ones at its edges aside.</summary>
+    static bool Measures(double width, double height, string shape) =>
+        Pixels(shape) is { Count: > 0 } seen && Math.Abs(seen.Max(p => p.X) - seen.Min(p => p.X) + 1 - width) < 1.5 && Math.Abs(seen.Max(p => p.Y) - seen.Min(p => p.Y) + 1 - height) < 1.5;
 
     static List<ShapePathItem> Lines(string shape) => [.. Drawn(shape).OfType<ShapePathItem>().Where(p => p.Outline is { Visible: true })];
 
