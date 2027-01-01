@@ -577,11 +577,14 @@ sealed partial class Dialog
         }
         for (var c = At(x, y); c != null; c = c.Holder)
         {
-            if (c.Rows != null && c.Edit == null || c.Edit is { IsMultiLine: true } || c.View is { ScrollHeight: > 0, ScrollBars: 2 or 3 })
+            if (Scrolls(c))
             {
                 await ScrollAsync(c, false, lines, false);
                 return;
             }
         }
     }
+
+    /// <summary>Whether the wheel has something to scroll in a control itself.</summary>
+    internal static bool Scrolls(FormControl c) => c.Rows != null && c.Edit == null || c.Edit is { IsMultiLine: true } || c.View is { ScrollHeight: > 0, ScrollBars: 2 or 3 };
 }

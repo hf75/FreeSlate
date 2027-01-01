@@ -219,6 +219,67 @@ public sealed partial class ActiveXSteps
         Is("all undone", "True Entry 2  Some text 0 0", string.Join(' ', new[] { "CheckBox1", "ComboBox1", "ListBox1", "TextBox1", "ScrollBar1", "SpinButton1" }.Select(n => Value(sheet, n))));
     }
 
+    /// <summary>The wheel over lists and texts, and the other buttons of the mouse.</summary>
+    void Turned()
+    {
+        var workbook = SheetFormSteps.Make();
+        var (book, sheet) = (workbook.Book, workbook.Book.Sheets[0]);
+        book.Macros![sheet.CodeName!]!.Code += """
+
+            Private Sub Go_MouseDown(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
+                Range("K1").Value = Range("K1").Value & "down" & Button & " "
+            End Sub
+            Private Sub Go_MouseUp(ByVal Button As Integer, ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
+                Range("K1").Value = Range("K1").Value & "up" & Button & " "
+            End Sub
+            """.ReplaceLineEndings("\r\n");
+        for (var i = 0; i < 40; i++)
+            (sheet[i, 51], sheet[i, 52]) = ($"Row {i + 1}.", $"Other {i + 1}.");
+        var (list, text) = (sheet.AddActiveX(VbaControlKind.ListBox, 300, 6, name: "Entries"), sheet.AddActiveX(VbaControlKind.TextBox, 300, 200, name: "Lines"));
+        list.InputRange = "AZ1:AZ40";
+        text["MultiLine"] = true;
+        text.Value = string.Join("\r\n", Enumerable.Range(1, 30).Select(i => $"Line {i}"));
+        var plain = sheet.AddControl(ControlKind.ListBox, 500, 6, 80, 60);
+        plain.InputRange = "BA1:BA40";
+        var user = new User(sheet);
+        var window = user.Window;
+        bool Turn(string name, int notches) => user.At(name, 20, 8) is var (x, y) && window.Wheel(x, y, notches);
+
+        string Seen(params string[] words) => string.Join(' ', words.Where(w => user.Sees().Contains(w, StringComparison.Ordinal)));
+        Is("the wheel over it", true, Turn("Entries", 1));
+        Is("goes three rows on", "Row 4. Other 1.", Seen("Row 1.", "Row 3.", "Row 4.", "Other 1."));
+        Is("and no row is chosen", "", $"{SheetFormSteps.Control(sheet, "Entries").Value}");
+        Turn("Entries", 100);
+        Is("to its last row", "Row 40.", Seen("Row 1.", "Row 4.", "Row 40."));
+        Turn("Entries", -100);
+        Is("and back", "Row 1. Row 3.", Seen("Row 1.", "Row 3.", "Row 40."));
+        Is("over a text of several lines", (true, "Line 7"), (Turn("Lines", 2), Seen("Line 6", "Line 7")));
+        Is("over a button it is the cells'", false, Turn("Go", 1));
+        Is("and over a list of a form, as in Excel", false, Turn(plain.Drawing.Name, 1));
+        Is("and beside them", false, window.Wheel(1500, 900, 1));
+
+        var choice = sheet.Drawings.First(d => d.Name == "Choice");
+        user.Click("Choice", choice.Width * 4 / 3 - 8, 8);
+        Is("a dropped list has the wheel, wherever the mouse is", true, window.Wheel(1500, 900, 1));
+        Is("and is open still", "Choice", window.HitTest(user.At("Choice", 12, choice.Height * 4 / 3 + 8).X, user.At("Choice", 12, choice.Height * 4 / 3 + 8).Y).Drawing?.Name);
+        window.Leave();
+
+        var steps = book.History.Steps.Count;
+        bool Right(string name, double x, double y)
+        {
+            var (across, down) = user.At(name, x, y);
+            var taken = window.Press(across, down, button: FormMouseButton.Right);
+            window.Release(across, down);
+            return taken;
+        }
+        Is("the right button on a control at work is heard", (true, "down2 up2 ", "Go"), (Right("Go", 20, 10), sheet["K1"].ToString(), window.Focus?.Name));
+        Is("and is no click", "", sheet["D1"].ToString());
+        Is("on a check box it turns nothing", (true, "FALSE"), (Right("Yes", 8, 9), sheet["F1"].ToString() is "" ? "FALSE" : sheet["F1"].ToString()));
+        Is("on the control of a form it is the program's, which chooses it", (false, 0), (Right(plain.Drawing.Name, 20, 8), plain.Value));
+        window.DesignMode = true;
+        Is("and so it is where controls are objects", false, Right("Go", 20, 10));
+    }
+
     /// <summary>In other sizes, on a sheet that is protected, and when the cells change.</summary>
     void Bound()
     {

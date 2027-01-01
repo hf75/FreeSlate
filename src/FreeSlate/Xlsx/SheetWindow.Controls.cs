@@ -1,4 +1,5 @@
 using FreeSlate.Rendering;
+using FreeSlate.Vba;
 using FreeSlate.Xlsx.Painting;
 
 namespace FreeSlate.Xlsx;
@@ -138,20 +139,34 @@ public sealed partial class SheetWindow
     // ---------------------------------------------------------------- the button of the mouse
 
     /// <summary>
-    /// The left button of the mouse goes down at a place. What a form control does then it does: an arrow steps, an entry
+    /// A button of the mouse goes down at a place. What a form control does then it does: an arrow steps, an entry
     /// is chosen, a drop-down list opens; a button is drawn pressed. An ActiveX control gets the keys (<see cref="Key"/>) and
     /// does what one of a dialog does; the macros that hear it run where an application allows them. An object that calls a macro or leads somewhere waits
     /// for the button to go up (<see cref="Release"/>). True where such an object took the press; anywhere else it is the
     /// program's, to choose cells or an object. A program begins a step of the workbook's History before it, and shows
     /// the picture anew after it.
     /// </summary>
+    /// <remarks>
+    /// The right button and the one in the middle work no form control: they choose it as they do a shape, whose menu the program shows, and no macro is called, so the press is
+    /// the program's. An ActiveX control that runs takes them, its macros hear MouseDown and MouseUp with the button's number, and no menu of the sheet comes up over it.
+    /// What the other buttons do over a form control is known from use, not measured: the menu would have come up on the screen.
+    /// </remarks>
     /// <param name="extend">Whether the Shift key is held: a list in which several entries can be chosen takes all from the last one clicked to this.</param>
     /// <param name="toggle">Whether the Ctrl key is held: such a list takes the entry in or out and leaves the others.</param>
     /// <param name="twice">Whether it is the second press of a double click, which chooses a word in the text of an ActiveX control.</param>
+    /// <param name="button">The button.</param>
     /// <exception cref="InvalidOperationException">The control's cell is locked on a protected sheet.</exception>
-    public bool Press(double x, double y, bool extend = false, bool toggle = false, bool twice = false)
+    public bool Press(double x, double y, bool extend = false, bool toggle = false, bool twice = false, FormMouseButton button = FormMouseButton.Left)
     {
         (held, mouseX, mouseY) = (null, x, y);
+        var left = button == FormMouseButton.Left;
+        if (OpenList != null && !left)
+        {
+            // Over the open list the other buttons do nothing; beside it they close it.
+            if (OpenAt(x, y) != null)
+                return true;
+            CloseList();
+        }
         if (OpenList is { } list)
         {
             if (OpenAt(x, y) is not { } inside)
@@ -167,12 +182,12 @@ public sealed partial class SheetWindow
                 Turn();
             return true;
         }
-        if (PressDropped(x, y, Held(extend, toggle)))
+        if (PressDropped(x, y, Held(extend, toggle), button))
             return true;
         var hit = HitTest(x, y);
-        if (PressActiveX(hit, x, y, Held(extend, toggle), twice))
+        if (PressActiveX(hit, x, y, Held(extend, toggle), twice, button))
             return true;
-        if (hit.Drawing is not { } drawing)
+        if (!left || hit.Drawing is not { } drawing)
             return false;
         if ((hit.Member ?? drawing).Control is not { Kind: not (ControlKind.Label or ControlKind.GroupBox) } control)
         {
@@ -350,6 +365,18 @@ public sealed partial class SheetWindow
         else
             list.FirstEntry = first;
         return true;
+    }
+
+    /// <summary>The wheel turns while a drop-down list is open, whose entries go by three lines a notch, as in every list of Windows (not measured of Excel's); null where none is open.</summary>
+    bool? WheelOpenList(double x, double y, int notches)
+    {
+        if (OpenList is not { } list)
+            return null;
+        var changed = Scroll(list, true, (int)Math.Clamp(openFirst + 3L * notches, 1, Math.Max(1, list.Items.Count - Shows(list, true) + 1)));
+        // The entry that comes to lie under the mouse is marked.
+        if (changed && OpenAt(x, y) is { Entry: > 0 and var entry })
+            openMarked = entry;
+        return changed;
     }
 
     /// <summary>The place in the window of a control or of its open list.</summary>

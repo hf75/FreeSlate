@@ -137,10 +137,15 @@ public sealed partial class SheetWindow
     public bool Drag(double fromX, double fromY, double toX, double toY, bool control = false, bool shift = false) => PanelAt(fromX, fromY) is { Answers: true } panel
         && (panel is { Slicer: { } slicer, Buttons: { } buttons } ? Drag(slicer, buttons, LaidOut(fromX), fromY, LaidOut(toX), toY, control, shift) : Drag(panel.Timeline!, panel.Tiles!, LaidOut(fromX, true), fromY, LaidOut(toX, true), toY));
 
-    /// <summary>Scrolls the slicer at a place as the wheel of the mouse does: by three rows of items a notch, down or, negative, up.</summary>
-    /// <returns>False where no slicer with a scroll bar is at the place: the wheel scrolls the cells there.</returns>
+    /// <summary>
+    /// Scrolls what lies at a place as the wheel of the mouse does, three lines a notch, down or, negative, up: the items of a slicer, the list that is open, the entries of an
+    /// ActiveX list and a text of several lines in one. Over a form control the wheel scrolls the cells, as in Excel.
+    /// </summary>
+    /// <returns>False where nothing of that is at the place: the wheel scrolls the cells there.</returns>
     public bool Wheel(double x, double y, int notches)
     {
+        if (WheelOpenList(x, y, notches) != null || WheelActiveX(x, y, notches) != null)
+            return true;
         if (PanelAt(x, y) is not { Answers: true, Slicer: { } slicer, Buttons: { HasBar: true } layout })
             return false;
         slicers.Scroll(slicer, (int)Math.Clamp(layout.FirstRow + 3L * notches, 0, layout.LastFirstRow));

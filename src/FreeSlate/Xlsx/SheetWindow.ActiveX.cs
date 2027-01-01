@@ -13,7 +13,7 @@ namespace FreeSlate.Xlsx;
 public sealed partial class SheetWindow
 {
     /// <summary>What the mouse button holds: a control, its place in the window, and the pixels of the controls' own that stands for.</summary>
-    readonly record struct Grasp(SheetForm Form, FormControl Control, WindowRect Place, FormArea Area)
+    readonly record struct Grasp(SheetForm Form, FormControl Control, WindowRect Place, FormArea Area, FormMouseButton Button = FormMouseButton.Left)
     {
         /// <summary>A place of the window in the controls' own pixels, also beside the control.</summary>
         public (int X, int Y) At(double x, double y) =>
@@ -90,21 +90,21 @@ public sealed partial class SheetWindow
 
     static FormModifiers Held(bool shift, bool ctrl, bool alt = false) => (shift ? FormModifiers.Shift : 0) | (ctrl ? FormModifiers.Control : 0) | (alt ? FormModifiers.Alt : 0);
 
-    /// <summary>The button of the mouse goes down over the dropped list of a combo box; false beside it.</summary>
-    bool PressDropped(double x, double y, FormModifiers keys)
+    /// <summary>A button of the mouse goes down over the dropped list of a combo box; false beside it.</summary>
+    bool PressDropped(double x, double y, FormModifiers keys, FormMouseButton button)
     {
         grasped = null;
         if (DroppedList is not { } list || !list.Place.Contains(x, y))
             return false;
         Writable(list.Control);
-        grasped = list;
+        grasped = list with { Button = button };
         var (across, down) = list.At(x, y);
-        Work(list.Form, d => d.PressAsync(across, down, FormMouseButton.Left, keys, 1));
+        Work(list.Form, d => d.PressAsync(across, down, button, keys, 1));
         return true;
     }
 
     /// <summary>The button goes down over a control, which gets the keys; beside all of them the one that has them loses them, and the press is the program's.</summary>
-    bool PressActiveX(WindowHit hit, double x, double y, FormModifiers keys, bool twice)
+    bool PressActiveX(WindowHit hit, double x, double y, FormModifiers keys, bool twice, FormMouseButton button)
     {
         if (DesignMode || hit.Part != WindowPart.Drawing || (hit.Member ?? hit.Drawing) is not { ActiveX: { } active } drawing || Form is not { } form || form.Of(drawing) is not { } control || Bounds(drawing) is not { } place)
         {
@@ -113,13 +113,13 @@ public sealed partial class SheetWindow
         }
         if (!active.Enabled)
             return true;
-        // A text can be gone to and copied where it cannot be changed.
-        if (control.Edit == null)
+        // A text can be gone to and copied where it cannot be changed, and only the left button changes anything.
+        if (control.Edit == null && button == FormMouseButton.Left)
             Writable(control);
-        var hold = new Grasp(form, control, place, FormSizes.InWindow(control));
+        var hold = new Grasp(form, control, place, FormSizes.InWindow(control), button);
         (grasped, var (across, down)) = (hold, hold.At(x, y));
         worked.Add(drawing.Kept!.Id);
-        Work(form, d => d.PressAsync(across, down, FormMouseButton.Left, keys, twice ? 2 : 1));
+        Work(form, d => d.PressAsync(across, down, button, keys, twice ? 2 : 1));
         return true;
     }
 
@@ -153,8 +153,30 @@ public sealed partial class SheetWindow
             return false;
         grasped = null;
         var (across, down) = hold.At(x, y);
-        Work(hold.Form, d => d.ReleaseAsync(across, down, FormMouseButton.Left, FormModifiers.None));
+        Work(hold.Form, d => d.ReleaseAsync(across, down, hold.Button, FormModifiers.None));
         return true;
+    }
+
+    /// <summary>
+    /// The wheel turns over the dropped list of a combo box, or over a list or a text of several lines, which scroll by three lines a notch as those of dialogs do here. Null where
+    /// no control has anything to scroll.
+    /// </summary>
+    bool? WheelActiveX(double x, double y, int notches)
+    {
+        var lines = 3 * Math.Clamp(notches, -10_000, 10_000);
+        if (DroppedList is { } list)
+            return Work(list.Form, d => d.WheelAsync(list.Area.X, list.Area.Y, lines));
+        if (DesignMode || !HasActiveX(Current) || HitTest(x, y) is not { Part: WindowPart.Drawing } hit || (hit.Member ?? hit.Drawing) is not { ActiveX.Enabled: true } drawing
+            || Form is not { } form || form.Of(drawing) is not { } control || Bounds(drawing) is not { } place)
+            return null;
+        var holder = control;
+        while (holder != null && !Dialog.Scrolls(holder))
+            holder = holder.Holder;
+        if (holder == null)
+            return null;
+        worked.Add(drawing.Kept!.Id);
+        var (across, down) = new Grasp(form, control, place, FormSizes.InWindow(control)).At(x, y);
+        return Work(form, d => d.WheelAsync(across, down, lines));
     }
 
     // ---------------------------------------------------------------- the keys

@@ -83,6 +83,8 @@ public sealed class ControlSteps : SmallSteps
         Is("over the cells", 1, window.HitTest(left + 500, top + 50).Entry);
         window.Move(left + 500, top + 50 + 26);
         Is("the entry under the mouse", 3, window.MarkedEntry);
+        Is("the other buttons do nothing over it", (true, drop.Id), (window.Press(left + 500, top + 50 + 26, button: FreeSlate.Vba.FormMouseButton.Right), window.OpenList?.Id ?? 0));
+        window.Release(left + 500, top + 50 + 26);
         Is("its picture", true, window.Paint().Items.Count > 0);
         Click(500, 50 + 26);
         Is("is chosen and closes it", (3, true, "3"), (drop.Value, window.OpenList == null, sheet.Text(3, 0)));
