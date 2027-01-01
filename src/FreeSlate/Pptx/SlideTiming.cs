@@ -16,13 +16,12 @@ sealed partial class SlideTiming
     public SlideTiming(XElement slide)
     {
         this.slide = slide;
+        Alone();
         last = slide.Descendants(P + "cTn").Select(e => e.Long("id") ?? 0).DefaultIfEmpty(0).Max();
     }
 
     /// <summary>The next number of a time node.</summary>
     XAttribute Id() => new("id", (++last).ToString(CultureInfo.InvariantCulture));
-
-    static XElement? Element(XElement slide) => slide.Element(P + "timing");
 
     /// <summary>The nodes under the tree's root: the main sequence first, then what goes on beside it.</summary>
     XElement Top
@@ -101,6 +100,7 @@ sealed partial class SlideTiming
         var node = new XElement(P + "cMediaNode", new XAttribute("vol", 80000), new XElement(P + "cTn", Id(), new XAttribute("fill", "hold"), new XAttribute("display", 0), Begins(After("indefinite")),
             video ? null : new XElement(P + "endCondLst", On("onStopAudio", new XElement(P + "tgtEl", new XElement(P + "sldTgt"))))), Shape(shape));
         top.Add(new XElement(P + (video ? "video" : "audio"), node));
+        Finish();
     }
 
     /// <summary>The node that says how a film or a sound plays; null where the slide has none for it.</summary>

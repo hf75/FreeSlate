@@ -22,8 +22,8 @@ public sealed partial class SlideSteps : SmallSteps
     /// <summary>The presentations made, for PowerPoint.</summary>
     public List<SlideDeck> Decks { get; } = [];
 
-    /// <summary>Which steps to take, by the beginning of their names; none for all.</summary>
-    public IReadOnlyList<string> Only { get; init; } = [];
+    /// <summary>Which steps to take, by the beginning of their names; none for all. While one works on some, the environment variable SLIDE_STEPS names them.</summary>
+    public IReadOnlyList<string> Only { get; init; } = (Environment.GetEnvironmentVariable("SLIDE_STEPS") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
     static string Corpus(string name) => Path.Combine(Repo.Root, "tests", "corpus", "pptx", "generated", name + ".pptx");
 
@@ -56,6 +56,9 @@ public sealed partial class SlideSteps : SmallSteps
             ("links", Links),
             ("finding", Finding),
             ("properties", Properties),
+            ("transitions", Transitions),
+            ("effects", Animations),
+            ("effects-theirs", EffectsTheirs),
         ];
         foreach (var (name, steps) in all.Where(a => Only.Count == 0 || Only.Any(o => a.Name.StartsWith(o, StringComparison.Ordinal))))
         {

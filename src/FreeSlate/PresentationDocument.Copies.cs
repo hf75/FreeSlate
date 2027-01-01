@@ -104,8 +104,19 @@ public sealed partial class PresentationDocument
         var result = new SlideShape(this, slide, ids[(string?)shape.Elements().First().Elements().First(e => e.Name.LocalName == "cNvPr").Attribute("id") ?? ""]);
         if (!stays || x != null || y != null || Transform(from.SlideOf(fromSlide), shape)?.Parent?.Parent == shape)
             PutFrame(slide, result.Element, frame with { X = x ?? frame.X, Y = y ?? frame.Y });
+        Animated(edit, from, fromSlide, slide, ids);
         return result;
     });
+
+    /// <summary>Gives copies of shapes the effects of these (see SlideTiming.Copies).</summary>
+    /// <param name="ids">The ids the shapes have, and those of their copies.</param>
+    internal void Animated(Edit edit, PresentationDocument from, uint fromSlide, uint slide, IReadOnlyDictionary<string, uint> ids)
+    {
+        var source = from.RootOf(from.PartOf(fromSlide));
+        if (!source.Descendants(Ns.P + "spTgt").Any(t => ids.ContainsKey((string?)t.Attribute("spid") ?? "")))
+            return;
+        Timed(slide, (_, timing) => timing.Copies(source, ids, copy => Linked(edit, from, from.PartOf(fromSlide), PartOf(slide), copy)).Count);
+    }
 
     /// <summary>Whether a slide's layout has a place for a placeholder that no other takes yet.</summary>
     bool Takes(uint slide, XElement root, XElement ph) =>

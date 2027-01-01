@@ -202,5 +202,6 @@ sealed partial class SlideTiming
         else if (node != null)
             effects.Insert(0, Call(shape, false, seconds, node));
         Lay(main, effects);
+        Finish();
     }
 }

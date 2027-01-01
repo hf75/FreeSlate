@@ -328,6 +328,12 @@ static class SlideEdits
                 "justLow" or "thaiDist" => alignment,
                 _ => throw new ArgumentException($"No alignment is called {alignment}.", nameof(format)),
             });
+        if (format.ListLevel is { } level)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(level, nameof(format));
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(level, 8, nameof(format));
+            pPr.SetAttributeValue("lvl", level == 0 ? null : level);
+        }
         if (format.Left is { } left)
             pPr.SetAttributeValue("marL", Emu(left, 0, nameof(format.Left)));
         if (format.Right is { } right)

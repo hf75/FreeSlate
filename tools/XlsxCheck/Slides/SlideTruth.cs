@@ -153,7 +153,7 @@ sealed class SlideTruth : ICheckCommand
                     at = Call(at!, "Item", item);
             }
         }
-        catch (Exception e) when (Inner(e) is COMException or MissingMethodException or ArgumentException)
+        catch (Exception e) when (Inner(e) is COMException or MissingMethodException or ArgumentException or TargetParameterCountException or InvalidCastException or NullReferenceException)
         {
             return $"refused: {Inner(e).Message}";
         }

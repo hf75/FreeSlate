@@ -79,7 +79,8 @@ public sealed record ParagraphFormatting
 
     /// <summary>
     /// The list the paragraph is numbered in, by its numbering instance's id (w:numPr w:numId; see WordDocument.AddList), "" for none of
-    /// its own (its style's list then numbering it, where the style has one), and its level in it, from 0 (w:ilvl); Word documents only.
+    /// its own (its style's list then numbering it, where the style has one; Word documents only), and its level in it, from 0 (w:ilvl);
+    /// on a slide the level of the outline it has without a list too, from 0 to 8 (a:pPr lvl).
     /// </summary>
     public string? List { get; init; }
     public int? ListLevel { get; init; }
