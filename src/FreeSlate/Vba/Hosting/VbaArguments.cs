@@ -36,6 +36,12 @@ public readonly struct VbaArguments
     /// <summary>Whether an argument was given, or the signature names a value for it.</summary>
     public bool Has(int index) => (uint)index < (uint)Count && !this[index].IsMissing;
 
+    /// <summary>
+    /// Whether an argument was left out between others in a call that names none of them. Visual Basic gives an object of Office the value its library names for the
+    /// parameter then, and nothing where the call names its arguments (measured with BorderAround: "1, 2, , 255" has the automatic color, "1, 2, Color:=255" is red).
+    /// </summary>
+    internal bool IsSkipped(int index) => (uint)index < (uint)Count && this[index].IsSkipped;
+
     /// <summary>Gives the variable that was given for a ByRef parameter a value; nothing happens where the argument was no variable.</summary>
     public void Set(int index, VbaValue value)
     {

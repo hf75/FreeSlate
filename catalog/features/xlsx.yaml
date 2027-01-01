@@ -1092,6 +1092,10 @@ areas:
           the page, the heavier of two neighbours' borders winning, lines meeting at corners as Excel joins them,
           merged ranges by their outer edges, diagonals clipped to the cell; SetBorder gives ranges lines as Excel's
           dialog does.
+        office: >-
+          A macro that sets one side of a cell makes the lines its neighbours have at the other sides the cell's own, and
+          takes the neighbour's line at this side only where the line changes; a color takes those at all sides. Borders
+          as a whole and BorderAround leave the neighbours alone (questions 45-linesput and 46-around).
 
       - id: style.alignment
         title: Alignment
@@ -5028,6 +5032,10 @@ areas:
           options, filling series, finding and replacing, removing duplicates, text to columns, subtotals, goal seek
           and data tables, each measured against Excel with the references that follow (`XlsxCheck edited`,
           `XlsxCheck made`).
+        office: >-
+          Cells, rows and columns put in take the format of the neighbour before them (or behind them), but a line at a
+          side only where the cells on both sides have the same one there, in style, weight and color; before the first
+          row they have none (questions/vba/vbaexcel3/45-linesput).
 
       - id: engine.csv
         title: Comma-separated and text files
@@ -5170,8 +5178,8 @@ areas:
           ConvertToFormulas; QueryTables, Connections, Queries and RefreshAll; XmlMaps with import and Range.XPath,
           themes, several windows of a workbook. What a macro draws, charts, pivots and queries is one step of the
           history, once that has begun (History.Begin). A member that is not done raises error 445 with its name, and
-          XlsxCheck vba-members counts them. Checked by the questions in questions/vba/vbaexcel3 (39 files, 18,947
-          answers as Excel gives them, 369 otherwise: details, and lines behind one that differs) and small "drawn by
+          XlsxCheck vba-members counts them. Checked by the questions in questions/vba/vbaexcel3 (45 files, 20,948
+          answers as Excel gives them, 214 otherwise: details, and lines behind one that differs) and small "drawn by
           macros". A text file of a query table is read from the files the host has for macros, any other source answers
           through Connections.Sources, and Chart.Export asks the host (IExcelHost.DrawChart). Charts for macros have
           their parts and places (GetChartElement, PointsToPixels, Position), shapes inside, series of mixed kinds, the

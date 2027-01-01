@@ -96,6 +96,11 @@ public struct VbaValue
 
     internal const int MissingCode = unchecked((int)0x80020004);
 
+    /// <summary>An argument left out between others in a call that names none of them ("f 1, , 2"): the same to a program, but a member can tell it from one a call by names leaves out.</summary>
+    internal static VbaValue Skipped => new(VbaKind.Error, MissingCode) { high = 1 };
+
+    internal readonly bool IsSkipped => IsMissing && high == 1;
+
     public static VbaValue Boolean(bool value) => new(VbaKind.Boolean, value ? -1 : 0);
     public static VbaValue Byte(byte value) => new(VbaKind.Byte, value);
     public static VbaValue Integer(short value) => new(VbaKind.Integer, value);

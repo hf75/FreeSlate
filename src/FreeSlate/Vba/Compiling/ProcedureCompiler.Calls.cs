@@ -447,7 +447,7 @@ sealed partial class ProcedureCompiler
             var parameter = i < parameters.Length ? parameters[i] : parameters[^1];
             var slot = frame + FirstParameter + i;
             if (matched[i] is not { Value: { } expression } argument)
-                Emit(Op.Move, slot, Constant(parameter.IsParamArray ? VbaValue.Missing : parameter.Default).Slot);
+                Emit(Op.Move, slot, Constant(parameter.IsParamArray ? VbaValue.Missing : parameter.Default.IsMissing && i < arguments.Count && !arguments.Exists(a => a.Name != null) ? VbaValue.Skipped : parameter.Default).Slot);
             else if (expression is AddressOfExpression address)
                 Emit(Op.Move, slot, AddressOf(address).Slot);
             else if (parameter.IsByRef || parameter.IsParamArray && member.DeclaringType.IsModule)

@@ -86,14 +86,15 @@ sealed class BordersObject(LookTarget target) : BookPart(target.Book)
     void Change(Action<BorderObject> change)
     {
         foreach (var place in target.Places(Together))
-            change(new BorderObject(target, place));
+            change(new BorderObject(target, place, LineChange.Together));
     }
 }
 
 /// <summary>
 /// The line at one side of cells. Of an edge along several cells whose lines differ the first cell's is told (measured).
 /// </summary>
-sealed class BorderObject(LookTarget target, BorderPlace place) : BookPart(target.Book)
+/// <param name="how">How the line is changed: by itself, or with all the others.</param>
+sealed class BorderObject(LookTarget target, BorderPlace place, LineChange how = LineChange.Alone) : BookPart(target.Book)
 {
     public static readonly VbaType Described = VbaType.Of<BorderObject>("Border", t =>
     {
@@ -128,7 +129,7 @@ sealed class BorderObject(LookTarget target, BorderPlace place) : BookPart(targe
         if (!LineKinds.IsStyle(number))
             throw ExcelErrors.CannotSet("LineStyle", "Border");
         target.Line(place, line => LineKinds.Of(number, LineKinds.Weight(line.Style)) is var style && style == BorderStyle.None ? default
-            : new BorderEdge(style, line.Style == BorderStyle.None ? Automatic : line.Color));
+            : new BorderEdge(style, line.Style == BorderStyle.None ? Automatic : line.Color), how);
     }
 
     /// <summary>The line's weight; a full line where the kind it has is none of that weight, or where there was none (measured).</summary>
@@ -137,7 +138,7 @@ sealed class BorderObject(LookTarget target, BorderPlace place) : BookPart(targe
         if (value.IsNull)
             return;
         var weight = value.ToInt32() switch { 1 => 1, 2 => 2, 3 or -4138 => -4138, 4 => 4, _ => throw ExcelErrors.CannotSet("Weight", "Border") };
-        target.Line(place, line => line with { Style = LineKinds.Weighed(line.Style, weight), Color = line.Color ?? Automatic });
+        target.Line(place, line => line with { Style = LineKinds.Weighed(line.Style, weight), Color = line.Color ?? Automatic }, how);
     }
 
     public void SetColor(VbaValue value)
@@ -154,7 +155,7 @@ sealed class BorderObject(LookTarget target, BorderPlace place) : BookPart(targe
         {
             // No color leaves the line, and gives none where there is none (measured).
             case -4142:
-                target.Line(place, line => line.Style == BorderStyle.None ? line : line with { Color = Automatic });
+                target.Line(place, line => line.Style == BorderStyle.None ? line : line with { Color = Automatic }, Colored);
                 break;
             case -4105 or 0:
                 Paint(_ => Automatic);
@@ -184,7 +185,9 @@ sealed class BorderObject(LookTarget target, BorderPlace place) : BookPart(targe
 
     /// <summary>Gives the line a color; where there is none there is a thin one now (measured).</summary>
     void Paint(Func<BorderEdge, StyleColor> color) =>
-        target.Line(place, line => new BorderEdge(line.Style == BorderStyle.None ? BorderStyle.Thin : line.Style, color(line)));
+        target.Line(place, line => new BorderEdge(line.Style == BorderStyle.None ? BorderStyle.Thin : line.Style, color(line)), Colored);
+
+    LineChange Colored => how == LineChange.Alone ? LineChange.Colored : how;
 }
 
 /// <summary>Lines as macros name them, by a kind and a weight (all measured).</summary>

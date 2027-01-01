@@ -69,11 +69,11 @@ public sealed partial class Worksheet
             PivotFormats.Given(this, range, new FormatChange(), PivotFormats.Lines(sides, Line(style, color)));
     }
 
-    /// <summary>Changes the lines of a range's cells, each by what it is; the neighbours' lines at the same edges go.</summary>
-    internal void SetBorder(RangeRef range, BorderSides sides, Func<BorderEdge, BorderEdge> line)
+    /// <summary>Changes the lines of a range's cells, each by what it is; the neighbours' lines at the same edges go, unless both are to have one.</summary>
+    internal void SetBorder(RangeRef range, BorderSides sides, Func<BorderEdge, BorderEdge> line, bool both = false)
     {
         Formattable("formatCells");
-        LineCells(range, sides, line);
+        LineCells(range, sides, line, both);
         if (sides != BorderSides.None)
             PivotFormats.Given(this, range, new FormatChange(), PivotFormats.Lines(sides, line(default)));
     }
@@ -90,7 +90,7 @@ public sealed partial class Worksheet
     }
 
     /// <inheritdoc cref="LineCells(RangeRef, BorderSides, BorderStyle, StyleColor?, bool)"/>
-    void LineCells(RangeRef range, BorderSides sides, Func<BorderEdge, BorderEdge> line, bool both = false)
+    internal void LineCells(RangeRef range, BorderSides sides, Func<BorderEdge, BorderEdge> line, bool both = false)
     {
         bool Has(BorderSides side) => (sides & side) != 0;
         // A range of more than half of the rows, up to the last, has neither an upper nor a lower edge, as whole columns have none (measured with each side of C5:D1048576).

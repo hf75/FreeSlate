@@ -5,6 +5,14 @@ namespace FreeSlate.Xlsx.Vba;
 
 using CellBorder = Styles.CellBorder;
 
+/// <summary>How a macro changes a line of cells: one side by itself, one side's color, or a side together with all the others.</summary>
+enum LineChange
+{
+    Alone,
+    Colored,
+    Together,
+}
+
 /// <summary>
 /// What has a look that macros read and change through the same objects (Font, Interior, Borders) and properties (NumberFormat, HorizontalAlignment …): cells, a
 /// named style, cells as they are shown, what Find looks for, a rule of conditional formatting, characters of a text.
@@ -86,7 +94,7 @@ abstract class LookTarget(Workbook book, VbaObject owner)
     public virtual IEnumerable<BorderEdge?> Lines(BorderPlace place) => Looks.Select(l => l.Border is { } border ? Edge(border, place) : (BorderEdge?)null);
 
     /// <summary>Changes the lines at some sides, each by what it is.</summary>
-    public virtual void Line(BorderPlace place, Func<BorderEdge, BorderEdge> change) =>
+    public virtual void Line(BorderPlace place, Func<BorderEdge, BorderEdge> change, LineChange how) =>
         Change(look => new FormatChange { Border = With(look.Border ?? new CellBorder(), place, change) });
 
     protected static BorderEdge Edge(CellBorder border, BorderPlace place) => place switch
@@ -254,7 +262,14 @@ sealed class CellsLook(RangeObject cells) : LookTarget(cells.Book, cells)
         _ => BorderSides.DiagonalUp,
     };
 
-    public override void Line(BorderPlace place, Func<BorderEdge, BorderEdge> change)
+    static readonly BorderPlace[] Edges = [BorderPlace.Left, BorderPlace.Top, BorderPlace.Bottom, BorderPlace.Right];
+
+    /// <remarks>
+    /// Of a line two cells share each may have its own. A side changed alone makes the lines the neighbours have all along the other
+    /// sides the cells' own as well, and theirs at this side go where it changed; a color takes the neighbours' away at all sides. All
+    /// sides changed together leave the neighbours alone and begin from what the cells have themselves (all measured, with single cells and ranges).
+    /// </remarks>
+    public override void Line(BorderPlace place, Func<BorderEdge, BorderEdge> change, LineChange how)
     {
         var sheet = cells.Sheet;
         foreach (var area in Parts())
@@ -279,12 +294,20 @@ sealed class CellsLook(RangeObject cells) : LookTarget(cells.Book, cells)
                 case BorderPlace.Left when area.IsWholeRows:
                     sheet.SetBorder(area with { LastColumn = 0 }, BorderSides.Left, change);
                     break;
+                case BorderPlace.Left or BorderPlace.Top or BorderPlace.Bottom or BorderPlace.Right when how == LineChange.Together:
+                    sheet.SetBorder(area, Side(place), change, both: true);
+                    break;
                 default:
+                    foreach (var other in how == LineChange.Together ? [] : Edges)
+                    {
+                        if (other != place && LineAt(area, other) is { Style: not BorderStyle.None } seen)
+                            sheet.LineCells(area, Side(other), _ => seen, both: how != LineChange.Colored);
+                    }
                     if (LineAt(area, place) is { } only)
                     {
                         // One line all along: it may stand at the neighbours, whose edges are the same.
                         var line = change(only);
-                        sheet.SetBorder(area, Side(place), _ => line);
+                        sheet.SetBorder(area, Side(place), _ => line, both: line == only && how != LineChange.Colored);
                     }
                     else
                         sheet.SetBorder(area, Side(place), change);

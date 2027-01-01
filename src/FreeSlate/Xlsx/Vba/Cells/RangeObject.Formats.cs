@@ -112,16 +112,17 @@ sealed partial class RangeObject
         var look = Looks;
         foreach (var place in new[] { BorderPlace.Left, BorderPlace.Top, BorderPlace.Bottom, BorderPlace.Right })
         {
-            var line = new BorderObject(look, place);
+            var line = new BorderObject(look, place, LineChange.Together);
             line.SetStyle(a.Has(0) ? a[0] : 1);
             if (a.Has(1) && !(a.Has(0) && a[1].ToInt32() == 2))
                 line.SetWeight(a[1]);
-            if (a.Has(4))
+            if (a.Has(4) && !a.Has(2) && !a.IsSkipped(2))
                 line.SetThemeColor(a[4]);
-            else if (a.Whole(2, -4105) is not 0 and var index)
-                line.SetColorIndex(index);
-            else if (a.Has(3))
+            // A color beside a number for it does not count, nor behind the place of one left out, for which the automatic one stands (measured).
+            else if (a.Has(3) && !a.Has(2) && !a.IsSkipped(2))
                 line.SetColor(a[3]);
+            else
+                line.SetColorIndex(a.Whole(2, -4105));
         }
         return true;
     }

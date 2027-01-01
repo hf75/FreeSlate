@@ -11,7 +11,7 @@ namespace FreeSlate.Xlsx.Editing;
 /// formats, validations, hyperlinks, the filter, page breaks, tables, drawings and charts, notes, the sources of pivot
 /// caches. What Excel refuses to do the engine refuses before it changes anything.
 /// </summary>
-static class CellEditor
+static partial class CellEditor
 {
     /// <summary>Puts in or takes out rows or columns, or shifts cells of a band.</summary>
     public static void Apply(LineEdit edit)
@@ -35,7 +35,7 @@ static class CellEditor
                 each.Touch();
         }
         MoveCells(edit);
-        Formats(edit);
+        var given = Formats(edit);
         Names(book, rewriter);
         foreach (var each in book.Sheets)
         {
@@ -51,6 +51,7 @@ static class CellEditor
         XmlData.XmlBindings.Rewrite(edit);
         Sorting.NamedViewPart.Rewrite(edit);
         sheet.MarkupChanged();
+        ColumnFormats(edit, given);
         sheet.Touch();
         book.Moved(edit);
         book.FormulasChanged = true;
@@ -220,54 +221,6 @@ static class CellEditor
             var (named, range) = (sheet, new RangeRef(cell));
             var fate = edit.Map(ref named, ref range, true);
             return (fate == Fate.Moved ? range.First.ToString() : input, fate == Fate.Lost);
-        }
-    }
-
-    /// <summary>
-    /// Lines put in take the formats of the line before them, as Excel's Insert gives them by default (from the left or
-    /// above), or of the one behind them where that is asked for: the formats of its cells, and of a row its format and
-    /// height, of a column its width and format. They are in the outline where that line is, but never hidden (measured
-    /// with groups that show and folded ones, with both ways to put lines in). Cells that become check boxes this way hold FALSE, as those Excel makes
-    /// by its command (measured, also for the rows and columns of a table).
-    /// </summary>
-    internal static void Formats(LineEdit edit)
-    {
-        var like = edit.Behind ? edit.At + edit.Count : edit.Plain ? -1 : edit.At - 1;
-        if (!edit.Insert || like < 0 || like > edit.Max)
-            return;
-        var cells = edit.Sheet.Cells;
-        var styles = edit.Sheet.Workbook.Styles;
-        if (edit.Rows)
-        {
-            if (cells.Row(like) is not { } source)
-                return;
-            for (var r = edit.At; r < Math.Min(Grid.Rows, edit.At + edit.Count); r++)
-            {
-                if (edit.Whole && source.HasProperties)
-                {
-                    var row = cells.EnsureRow(r);
-                    (row.Style, row.Height, row.Descent, row.OutlineLevel) = (source.Style, source.Height, source.Descent, source.OutlineLevel);
-                    row.Flags = source.Flags & (RowFlags.CustomFormat | RowFlags.CustomHeight);
-                }
-                for (var i = 0; i < source.Count; i++)
-                {
-                    var cell = source.Cells[i];
-                    if (cell.Style != 0 && cell.Column >= edit.BandFirst && cell.Column <= edit.BandLast)
-                        Take(ref cells.Ensure(r, cell.Column), cell.Style, styles);
-                }
-            }
-        }
-        else
-        {
-            for (var r = edit.BandFirst; r <= Math.Min(edit.BandLast, cells.RowCount - 1); r++)
-            {
-                ref readonly var cell = ref cells.Find(r, like);
-                if (Unsafe.IsNullRef(in cell) || cell.Style == 0)
-                    continue;
-                var (row, style) = (cells.Edit(r)!, cell.Style);
-                for (var c = edit.At; c < Math.Min(Grid.Columns, edit.At + edit.Count); c++)
-                    Take(ref row.Ensure(c), style, styles);
-            }
         }
     }
 
