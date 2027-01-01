@@ -457,7 +457,11 @@
         return found.length ? found : null;
       }, true]);
     } else if (target.pRg) {
-      for (let p = target.pRg[0]; p <= target.pRg[1]; p++) keys.push([`${target.spid}:p${p}`, () => shape.querySelector(`g[data-p="${p}"]`), true]);
+      // A paragraph with what marks its text, which is drawn behind the text of all of them.
+      for (let p = target.pRg[0]; p <= target.pRg[1]; p++) keys.push([`${target.spid}:p${p}`, () => {
+        const found = ['p', 'm'].map(part => shape.querySelector(`g[data-${part}="${p}"]`)).filter(Boolean);
+        return found.length ? found : null;
+      }, true]);
     } else if (target.graphic && target.graphic.kind === 'dgm') {
       // A shape of a SmartArt by its model id, or the diagram's background and outline (bldStep bg).
       if (target.graphic.bldStep === 'bg') {

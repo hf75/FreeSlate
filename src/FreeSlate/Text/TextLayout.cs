@@ -78,6 +78,9 @@ public sealed record TextStyle(
     /// <summary>Whether its letters are small capitals: capitals of four fifths of the size the text has.</summary>
     public bool SmallCapitals { get; init; }
 
+    /// <summary>The color it would have if it led nowhere, which bullets before links have; null for text without a link.</summary>
+    public RgbColor? Unlinked { get; init; }
+
     /// <summary>The size its lines go by where its letters are drawn smaller than that: small capitals, and raised and lowered letters in the shapes of an OpenDocument file; null where that is their own.</summary>
     public double? LineSize { get; init; }
 
@@ -226,6 +229,10 @@ public sealed record Bullet(string Text, TextStyle Style, string? Picture = null
 
     /// <summary>Whether it only takes its room: the label of a list for a paragraph that does not show one (OpenDocument files).</summary>
     public bool Unseen { get; init; }
+
+    /// <summary>The letters behind it if a line goes through them, which then begins with the bullet; null without one.</summary>
+    public TextStyle? Struck { get; init; }
+
     /// <summary>How much of the room between it and the text stands before it: 0 none, 1 all, so that it ends where the text begins.</summary>
     public double Share { get; init; }
 
@@ -339,6 +346,9 @@ public sealed record PlacedRun(string Text, TextStyle Style, double X, double Wi
 
     /// <summary>Whether its last character is an ellipsis the layout added (bodyPr vertOverflow ellipsis).</summary>
     public bool Ellipsis { get; init; }
+
+    /// <summary>Of a bullet the letters whose line goes through it and on to them (see Bullet.Struck).</summary>
+    public TextStyle? Struck { get; init; }
 }
 
 public sealed class LaidOutLine
@@ -1206,6 +1216,7 @@ public static class TextLayout
                 Picture = bullet.Picture,
                 PictureHeight = bullet.Picture != null ? bullet.PictureHeight : 0,
                 Lift = lift,
+                Struck = bullet.Struck,
             };
             yield break;
         }
@@ -1215,7 +1226,7 @@ public static class TextLayout
             pieces.Reverse();
         foreach (var (text, style, w) in pieces)
         {
-            yield return new PlacedRun(rightToLeft ? Visual(text) : text, style, x, w);
+            yield return new PlacedRun(rightToLeft ? Visual(text) : text, style, x, w) { Struck = text == bullet.Text ? bullet.Struck : null };
             x += w;
         }
     }

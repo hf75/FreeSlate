@@ -159,6 +159,9 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <summary>The underline the run being drawn shares with the runs beside it (see Shared); null: its own.</summary>
     Underlining? sharedUnderline;
 
+    /// <summary>How much of the run drawn next are the spaces its line ends with (points), which no line goes under or through.</summary>
+    double bare;
+
     /// <summary>
     /// An underline runs share (see Shared): how far below its baseline's row it starts and how thick it is in whole
     /// pixels, its thickness before rounding, where its first run starts (points, from which its dashes count), and the
@@ -1124,6 +1127,9 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             : new SvgGroupItem($" data-tx=\"\"{whole}{anchorAt}", []);
         var paragraph = -1;
         List<SceneItem> items = [];
+        // PowerPoint marks text behind all the text of its shape, whose letters reach into the lines beside theirs: a group by paragraph before the text's.
+        List<SceneItem>? marks = null;
+        var marked = 0;
         var tagging = Tagging();
         RunTags? tags = null;
         foreach (var line in layout.Lines)
@@ -1134,6 +1140,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 tags?.End();
                 paragraph = line.Paragraph;
                 items = [];
+                marks = OpenDocument ? items : null;
                 block.Items.Add(new SvgGroupItem($" data-p=\"{paragraph}\"", items));
                 tags = tagging(paragraph, items);
             }
@@ -1170,9 +1177,22 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                     tags?.Meet(run);
                 if (run.Style.Highlight is { } highlight)
                 {
-                    items.Add(new ShapeRectItem((lineLeft + run.X) * PxPerPt, (baseline - line.Ascent) * PxPerPt, run.Width * PxPerPt, (line.Ascent + line.Descent) * PxPerPt,
+                    // As high as the line is at single spacing, whatever its own (measured in PowerPoint: 50 to 300 %, 10 to 50 points).
+                    var (above, high) = OpenDocument ? (line.Ascent, line.Ascent + line.Descent) : (line.Single - line.SingleDescent, line.Single);
+                    if (marks == null)
+                        block.Items.Insert(marked++, new SvgGroupItem($" data-m=\"{paragraph}\"", marks = []));
+                    marks.Add(new ShapeRectItem((lineLeft + run.X) * PxPerPt, (baseline - above) * PxPerPt, run.Width * PxPerPt, high * PxPerPt,
                         new SolidFill(highlight), null, $" fill=\"{highlight.ToHex()}\""));
                 }
+                if (run.Struck is { } struck && line.Runs.Where(r => r.Start >= 0).ToList() is { Count: > 0 } behind)
+                {
+                    // The line through letters begins with the bullet before them, in their color.
+                    var (from, to) = run.X <= behind[0].X ? (run.X, behind.Min(r => r.X)) : (behind.Max(r => r.X + r.Width), run.X + run.Width);
+                    items.AddRange(SpaceDecorations(new PlacedRun(" ", struck, from, to - from), lineLeft + from,
+                        struck.BaselineShift == 0 ? baseline : top + Snap(offset + line.Baseline + shiftBy - struck.BaselineShift * struck.Size)));
+                }
+                bare = OpenDocument || run.RightToLeft || run.Start < 0 || !run.Text.EndsWith(' ') || BetweenWords(line, run) ? 0
+                    : run.Style.Width(run.Text[run.Text.TrimEnd(' ').Length..], false);
                 if (run.Picture != null)
                 {
                     var pictureHeight = run.PictureHeight;
@@ -1238,7 +1258,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 else
                     items.AddRange(drawnRun);
             }
-            sharedUnderline = null;
+            (sharedUnderline, bare) = (null, 0);
             if (line.Id is { } id)
                 items.Add(Places(id, line, lineLeft, baseline, origins!, Device));
         }
@@ -1871,7 +1891,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         double OnX(double v) => device.OnX(gridX + v * PxPerPt, Math.Round) - gridX;
         double OnY(double v) => device.OnY(gridY + v * PxPerPt, Math.Round) - gridY;
         var left = OnX(x);
-        var width = OnX(x + run.Width) - left;
+        var width = OnX(x + run.Width - bare) - left;
         if (width <= 0)
             return [];
         var size = Math.Round(style.Size * PxPerPt);
@@ -2418,6 +2438,10 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var kind = ParagraphElement(pPr, sources, level, "buNone", "buChar", "buAutoNum", "buBlip");
         string text;
         string? wingdings = null;
+        // Before raised and lowered letters, which are two thirds as large, it is as large as before others; a line through the letters goes through it
+        // too, a link's color does not reach it (measured with bullets and numbers).
+        var full = !OpenDocument && textStyle.BaselineShift != 0 ? textStyle.Size * 1.5 : textStyle.Size;
+        var struck = !OpenDocument && textStyle.Strike != null ? textStyle with { Underline = null } : null;
         switch (kind?.Name.LocalName)
         {
             case "buBlip" when (kind.Descendants(Ns.Asvg + "svgBlip").FirstOrDefault()?.Attribute(Ns.R + "embed") ?? kind.Element(Ns.A + "blip")?.Attribute(Ns.R + "embed"))?.Value is { } embed
@@ -2429,7 +2453,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 var (w, h) = slide.ImageSizes(holder)(embed, 0);
                 var pictureSize = ParagraphElement(pPr, sources, level, "buSzTx", "buSzPct", "buSzPts");
                 var factor = pictureSize?.Name.LocalName == "buSzPct" ? (pictureSize.Long("val") ?? 100000) / 100000.0 : 1;
-                return new Bullet("", textStyle with { Size = textStyle.Size * factor }, picture, w > 0 && h > 0 ? w / h : 1);
+                return new Bullet("", textStyle with { Size = full * factor }, picture, w > 0 && h > 0 ? w / h : 1) { Struck = struck };
             }
             case "buChar":
                 // Only the first character counts: PowerPoint draws one bullet for char="••" (SmartArt drawings saved
@@ -2459,26 +2483,27 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var sizeElement = ParagraphElement(pPr, sources, level, "buSzTx", "buSzPct", "buSzPts");
         var size = sizeElement?.Name.LocalName switch
         {
-            "buSzPct" => textStyle.Size * (sizeElement.Long("val") ?? 100000) / 100000.0,
+            "buSzPct" => full * (sizeElement.Long("val") ?? 100000) / 100000.0,
             "buSzPts" => (sizeElement.Long("val") ?? 1800) / 100.0,
-            _ => textStyle.Size,
+            _ => full,
         };
 
         var colorElement = ParagraphElement(pPr, sources, level, "buClrTx", "buClr");
-        var color = colorElement?.Name.LocalName == "buClr" ? Colors.ResolveChild(colorElement) ?? textStyle.Color : textStyle.Color;
+        var own = OpenDocument ? textStyle.Color : textStyle.Unlinked ?? textStyle.Color;
+        var color = colorElement?.Name.LocalName == "buClr" ? Colors.ResolveChild(colorElement) ?? own : own;
         var style = new TextStyle(resolved, size, color, OpenDocument && textStyle.Bold && !plain, OpenDocument && textStyle.Italic && !plain, Kerning: false)
         {
             OpenDocument = OpenDocument, Raster = Raster, Breadth = OpenDocument ? TextStyle.WholeBreadth(size, Raster) : 1,
         };
         var centered = OpenDocument && kind?.Name.LocalName == "buChar";
         if (wingdings != null && fonts.TryResolveFamily("Wingdings", textStyle.Bold, textStyle.Italic) is { } symbols)
-            return new Bullet(wingdings, style with { Font = symbols });
+            return new Bullet(wingdings, style with { Font = symbols }) { Struck = struck };
         if (resolved.Data.Covers(text))
-            return new Bullet(text, style) { Centered = centered };
+            return new Bullet(text, style) { Centered = centered, Struck = struck };
         if (kind?.Name.LocalName == "buAutoNum")
         {
             var pieces = NumberPieces(text, style, textStyle.Bold, textStyle.Italic);
-            return new Bullet(pieces[0].Text, pieces[0].Style) { After = pieces.Skip(1).ToList() };
+            return new Bullet(pieces[0].Text, pieces[0].Style) { After = pieces.Skip(1).ToList(), Struck = struck };
         }
         // A bullet character of another script needs a font that has it.
         if (Scripts.Split(text) is [var (_, slot, script)])
@@ -2492,7 +2517,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             };
             style = style with { Font = fonts.ResolveCovering(theme ?? candidates[0], textStyle.Bold, textStyle.Italic, text, candidates) };
         }
-        return new Bullet(text, style) { Centered = centered };
+        return new Bullet(text, style) { Centered = centered, Struck = struck };
     }
 
     /// <summary>
@@ -2632,6 +2657,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var hlink = rPr?.Element(Ns.A + "hlinkClick");
         var link = hlink != null && linkPart != null ? Links.Resolve(hlink, linkPart, slide.Presentation) : null;
         var color = RunColor(rPr, sources, level);
+        RgbColor? unlinked = null;
         var underline = R("u") is { } u && u != "none" ? u : null;
         if (runOverride?.Underline is { } underlined)
             underline = underlined ? underline ?? "sng" : null;
@@ -2655,6 +2681,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         {
             if ((hlink ?? rPr!.Element(Ns.A + "hlinkMouseOver"))!.Descendants(HyperlinkColor + "hlinkClr").FirstOrDefault()?.Str("val") != "tx")
             {
+                unlinked = color;
                 color = Colors.Resolve(new XElement(Ns.A + "schemeClr", new XAttribute("val", "hlink")));
                 paint = null;
             }
@@ -2704,6 +2731,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             Raster = Raster,
             Even = even,
             SmallCapitals = small,
+            Unlinked = unlinked,
             // Lines of nothing but raised or lowered letters are as high as those of others in files of other programs (measured with LibreOffice).
             LineSize = OpenDocument && (small || baseline != 0) ? size : small ? drawn : null,
             Breadth = charted ? ChartPixels ? TextStyle.PixelBreadth(shown) : 1 : !OpenDocument ? 1 : fitting && fontScale == 1 ? TextStyle.FittedBreadth(resolved, size, Raster) : TextStyle.WholeBreadth(shown, Raster),

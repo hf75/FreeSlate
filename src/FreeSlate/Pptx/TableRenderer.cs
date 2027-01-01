@@ -80,6 +80,12 @@ public sealed partial class TableRenderer(SlideContext slide, SvgPaint paint, Te
                          ?? Enumerable.Range(0, parts.Count).Reverse().Select(i => parts[i].Element(Ns.A + "tcStyle")?.Element(Ns.A + "cell3D")).FirstOrDefault(e => e != null);
             if (cell3D?.Element(Ns.A + "bevel") is { } bevel)
                 bevels.Add(new MarkupItem(Beveled(cell3D, bevel, fill, x, y, w, h, defs)));
+            else if (fill is GradientFill or PictureFill { Tiling: null } or PatternFill { Hatch: not null })
+            {
+                // What spans the cell begins at the cell's own corner; tiles lie from the table's (measured).
+                fills.Add(new TransformItem(Matrix.Translate(x * PxPerPt, y * PxPerPt),
+                    [new ShapeRectItem(0, 0, w * PxPerPt, h * PxPerPt, fill, null, paint.Fill(fill, w * PxPerPt, h * PxPerPt, defs))]));
+            }
             else if (fill is not NoFill)
                 fills.Add(new ShapeRectItem(x * PxPerPt, y * PxPerPt, w * PxPerPt, h * PxPerPt, fill, null, paint.Fill(fill, w * PxPerPt, h * PxPerPt, defs)));
 

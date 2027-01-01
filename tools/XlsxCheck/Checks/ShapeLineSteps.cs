@@ -69,6 +69,8 @@ public sealed partial class ShapeLineSteps : SmallSteps
         // The lid of a can is lighter, the sides of a cube lighter and darker, in pictures too.
         Is("the parts of a can", "1 0 | 0.6 0.4", Lit("can"));
         Is("the parts of a cube", "1 0 | 0.8 0 | 0.8 0.2", Lit("cube"));
+
+        MarksBulletsAndCells();
     }
 
     static (double X, double Y) Middle(string data)
