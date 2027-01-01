@@ -194,8 +194,17 @@ sealed partial class OdtWriter
     sealed partial class Flow
     {
         /// <summary>A field that has begun.</summary>
-        sealed class Field(XElement? begin)
+        sealed class Field(XElement? begin, Field? around = null)
         {
+            readonly Field? outer = around?.Outermost, inner = around?.Innermost;
+
+            /// <summary>
+            /// The outermost and the innermost of the fields whose code is being read, itself and those around it: null where all are at what
+            /// they show. Each knows its own, as fields may lie in each other by the thousand, and every piece of text asks.
+            /// </summary>
+            public Field? Outermost => outer ?? (InResult ? null : this);
+            public Field? Innermost => InResult ? inner : this;
+
             /// <summary>Its first sign, which holds what a field of a form is told.</summary>
             public XElement? Begin { get; } = begin;
             public StringBuilder Code { get; } = new();
@@ -240,10 +249,10 @@ sealed partial class OdtWriter
         public bool Calculated { get; init; }
 
         /// <summary>Whether what is read now is the code of a field rather than what is seen.</summary>
-        bool Instructing => fields.Count > 0 && fields.Any(f => !f.InResult);
+        bool Instructing => fields.TryPeek(out var last) && last.Outermost != null;
 
         /// <summary>The field whose code is being read, with all that stands in it.</summary>
-        Field Outer => fields.Last(f => !f.InResult);
+        Field Outer => fields.Peek().Outermost!;
 
         void BeginField(XElement? begin, Line line)
         {
@@ -252,13 +261,13 @@ sealed partial class OdtWriter
                 Outer.Whole.Append(FieldOpens);
                 Outer.Nests = true;
             }
-            fields.Push(new Field(begin) { Simple = begin == null });
+            fields.Push(new Field(begin, fields.TryPeek(out var around) ? around : null) { Simple = begin == null });
         }
 
         /// <summary>The code a field within the code of another works out belongs to that one's.</summary>
         void Gather(string text, XElement? properties)
         {
-            var field = fields.First(f => !f.InResult);
+            var field = fields.Peek().Innermost!;
             field.Code.Append(text);
             Outer.Whole.Append(text);
             if (text.AsSpan().Trim().Length > 0)
@@ -671,31 +680,9 @@ sealed partial class OdtWriter
                 return;
             foreach (var (paragraph, _) in parts)
             {
-                foreach (var begin in paragraph.Descendants(W + "fldChar").Where(c => c.Attr("fldCharType") == "begin"))
+                foreach (var (field, last) in Parted(paragraph))
                 {
-                    var field = new Field(begin);
-                    var (depth, last) = (0, (XElement?)null);
-                    foreach (var e in (paragraph.Parent ?? paragraph).DescendantsAndSelf().SkipWhile(e => e != begin))
-                    {
-                        if (e.Name == W + "instrText" && depth == 1 && !field.InResult)
-                            field.Code.Append(e.Value);
-                        else if (e.Name == W + "fldChar")
-                        {
-                            depth += e.Attr("fldCharType") switch { "begin" => 1, "end" => -1, _ => 0 };
-                            if (depth == 1 && e.Attr("fldCharType") == "separate")
-                            {
-                                field.InResult = true;
-                                if (!Parted(field))
-                                    break;
-                            }
-                            if (depth == 0)
-                            {
-                                last = e;
-                                break;
-                            }
-                        }
-                    }
-                    if (!Parted(field) || last == null || !field.InResult || field.Type == "INCLUDETEXT" && !Alone(begin, last))
+                    if (field.Type == "INCLUDETEXT" && !Alone(field.Begin!, last))
                         continue;
                     var element = field.Type == "INCLUDETEXT" ? Included(field) : IndexOf(field);
                     index = new Index(element, last, Holder);
@@ -704,6 +691,57 @@ sealed partial class OdtWriter
                     return;
                 }
             }
+        }
+
+        /// <summary>
+        /// The fields that begin in a paragraph and show a part of the text of its own, in order, with the sign that ends each. One walk
+        /// over what follows tells of all of them: a text may hold thousands, also in each other.
+        /// </summary>
+        List<(Field Field, XElement Last)> Parted(XElement paragraph)
+        {
+            var (begun, open, waiting) = (new List<(Field Field, XElement? Last)>(), new Stack<int>(), 0);
+            void Read(XElement e, bool within)
+            {
+                if (e.Name == W + "instrText")
+                {
+                    if (open.TryPeek(out var k) && k >= 0 && !begun[k].Field.InResult)
+                        begun[k].Field.Code.Append(e.Value);
+                }
+                else if (e.Name == W + "fldChar")
+                {
+                    switch (e.Attr("fldCharType"))
+                    {
+                        case "begin":
+                            open.Push(within ? begun.Count : -1);
+                            if (within)
+                            {
+                                begun.Add((new Field(e), null));
+                                waiting++;
+                            }
+                            break;
+                        case "separate" when open.TryPeek(out var k) && k >= 0 && !begun[k].Field.InResult:
+                            begun[k].Field.InResult = true;
+                            waiting -= Parted(begun[k].Field) ? 0 : 1;
+                            break;
+                        case "end":
+                            if (open.TryPop(out var ended) && ended >= 0 && (!begun[ended].Field.InResult || Parted(begun[ended].Field)))
+                            {
+                                begun[ended] = (begun[ended].Field, e);
+                                waiting--;
+                            }
+                            break;
+                    }
+                }
+            }
+            foreach (var e in paragraph.Descendants())
+                Read(e, true);
+            // Behind the paragraph only what may still be one of them is looked at.
+            for (var next = paragraph.ElementsAfterSelf().GetEnumerator(); waiting > 0 && next.MoveNext();)
+            {
+                foreach (var e in next.Current.DescendantsAndSelf())
+                    Read(e, false);
+            }
+            return [.. begun.Where(b => b.Last != null && b.Field.InResult && Parted(b.Field)).Select(b => (b.Field, b.Last!))];
         }
 
         /// <summary>Whether what a field shows is a part of the text of its own.</summary>

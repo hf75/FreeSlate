@@ -128,13 +128,31 @@ public sealed record FieldInline(string Instruction, RunFormat Format, List<Inli
     /// The fields within the instruction, by where in it their results go: "IF  &lt;  "more" "end"" with a PAGE at 4 and a NUMPAGES
     /// at 7; null for a field without any.
     /// </summary>
-    public IReadOnlyList<(int At, FieldInline Field)>? Nested { get; init; }
+    public IReadOnlyList<(int At, FieldInline Field)>? Nested
+    {
+        get;
+        init
+        {
+            field = value;
+            OfPages = value != null && value.Any(static n => n.Field.Type is "PAGE" or "NUMPAGES" or "SECTIONPAGES" || n.Field.OfPages);
+            Levels = value is { Count: > 0 } ? value.Max(static n => n.Field.Levels) + 1 : 0;
+        }
+    }
+
+    /// <summary>How deep the fields within the instruction lie in each other: 1 for fields without any of their own, 0 where there is none.</summary>
+    internal int Levels { get; private init; }
+
+    /// <summary>
+    /// How deep they may: what is further in shows its saved result, so that a file with thousands of fields in each other cannot use up
+    /// the stack (a bound of our own, far beyond what documents hold).
+    /// </summary>
+    internal const int MostLevels = 64;
 
     /// <summary>
     /// Whether what the field shows hangs on the page it stands on by a field in its instruction (PAGE, NUMPAGES, SECTIONPAGES):
     /// Word calculates it as it prints, wherever it stands.
     /// </summary>
-    public bool OfPages => Nested != null && Nested.Any(n => n.Field.Type is "PAGE" or "NUMPAGES" or "SECTIONPAGES" || n.Field.OfPages);
+    public bool OfPages { get; private init; }
 
     /// <summary>The number format of the field's \* switch ("Arabic", "roman", "ALPHABETIC" …), or null.</summary>
     public string? NumberFormat
@@ -618,7 +636,31 @@ public sealed partial class ModelReader(DocumentContext context)
     /// The complex fields open at the runs being read, across paragraphs (a FieldState is a paragraph's): their
     /// instructions and whether their results are being read; a table of contents spans its entries' paragraphs.
     /// </summary>
-    readonly List<(System.Text.StringBuilder Instruction, bool InResult)> openFields = [];
+    readonly List<OpenField> openFields = [];
+
+    /// <summary>
+    /// A field open in the story, and what the fields around it say with it, worked out where it begins and where its result does: fields
+    /// may lie in each other by the thousand, and every run asks.
+    /// </summary>
+    sealed class OpenField(OpenField? around)
+    {
+        public readonly System.Text.StringBuilder Instruction = new();
+        readonly bool instructed = around?.Instructing == true, linked = around?.Linked == true;
+        string Type => FieldInline.TypeOf(Instruction.ToString());
+
+        public bool InResult { get; private set; }
+
+        /// <summary>Whether what is read now is the instruction of a field.</summary>
+        public bool Instructing { get; private set; } = true;
+
+        /// <summary>Whether what is read now is in the result of a table of contents.</summary>
+        public bool InContents { get; private set; } = around?.InContents == true;
+
+        /// <summary>Whether it, or one around it, is a HYPERLINK.</summary>
+        public bool Linked => linked || Type == "HYPERLINK";
+
+        public void BeginResult() => (InResult, Instructing, InContents) = (true, instructed, InContents || Type == "TOC");
+    }
 
     /// <summary>How many simple fields (w:fldSimple) and hyperlinks (w:hyperlink) are around the runs being read.</summary>
     int simpleFields;
@@ -2098,7 +2140,7 @@ public sealed partial class ModelReader(DocumentContext context)
         // A paragraph mark within a field's instruction belongs to it and is hidden: the paragraph runs into the next
         // one (Word's PDF of docx/external/libreoffice/extras-globalfilter/fieldmark_QUOTE_nest: a QUOTE field's
         // instruction over seven paragraphs, a nested QUOTE in it, prints its result's six lines from the top).
-        if (openFields.Any(f => !f.InResult))
+        if (openFields is [.., { Instructing: true }])
         {
             mark = mark.Clone();
             mark.Vanish = true;
@@ -2174,8 +2216,27 @@ public sealed partial class ModelReader(DocumentContext context)
             public RunFormat? InstructionFormat;
             /// <summary>The instruction's pieces in the formats of their runs (MACROBUTTON's display text).</summary>
             public readonly List<(string Text, RunFormat Format)> InstructionRuns = [];
-            public bool InResult;
+            public bool InResult { get; private set; }
             public List<Inline>? Cached;
+
+            /// <summary>
+            /// What it says with the fields around it (see FieldState.Hidden, Silent and Link), worked out where it begins and where its
+            /// result does: fields may lie in each other by the thousand, and every run asks.
+            /// </summary>
+            public (bool Hidden, bool Silent, string? Link) Says { get; private set; }
+            (bool Hidden, bool Silent, string? Link) around;
+
+            public void Within(Frame? outer)
+            {
+                around = outer?.Says ?? default;
+                Says = (true, around.Silent, around.Link);
+            }
+
+            public void BeginResult()
+            {
+                InResult = true;
+                Says = (around.Hidden, Silent || around.Silent, Hyperlink(Instruction.ToString()) ?? around.Link);
+            }
             /// <summary>The format of the run of the separate character, which an error text takes.</summary>
             public RunFormat? SeparateFormat;
 
@@ -2220,7 +2281,7 @@ public sealed partial class ModelReader(DocumentContext context)
         /// bookmark or asks for one (SET, ASK; docx/external/libreoffice/extras-ooxmlexport/fdo76163: "Praun et al. 2001"
         /// saved as a SET's result is not printed).
         /// </summary>
-        public bool Hidden => Frames.Any(f => !f.InResult);
+        public bool Hidden => Frames.TryPeek(out var frame) && frame.Says.Hidden;
 
         /// <summary>
         /// Whether what is read now is the result of a field that sets a bookmark or asks for one (SET, ASK), which
@@ -2228,20 +2289,15 @@ public sealed partial class ModelReader(DocumentContext context)
         /// fdo76163: "Praun et al. 2001" saved as a SET's result is not printed; extras-ooxmlimport/n751017: a REF to
         /// the bookmark inside an ASK's result shows "bar", the ASK nothing).
         /// </summary>
-        public bool Silent => Frames.Any(f => f.InResult && f.Silent);
+        public bool Silent => Frames.TryPeek(out var frame) && frame.Says.Silent;
 
         /// <summary>The target of a HYPERLINK field whose result is being read: its URL and \l bookmark (catalog: field.hyperlinks).</summary>
-        public string? Link
+        public string? Link => Frames.TryPeek(out var frame) ? frame.Says.Link : null;
+
+        public void Begin(Frame frame)
         {
-            get
-            {
-                foreach (var frame in Frames)
-                {
-                    if (frame.InResult && Hyperlink(frame.Instruction.ToString()) is { } target)
-                        return target;
-                }
-                return null;
-            }
+            frame.Within(Frames.TryPeek(out var outer) ? outer : null);
+            Frames.Push(frame);
         }
 
         static string? Hyperlink(string instruction)
@@ -2328,7 +2384,7 @@ public sealed partial class ModelReader(DocumentContext context)
                         context.LinkTips.Add(target = new string(target.AsSpan()), tip);
                     var saved = (link, tocLink);
                     link = target ?? link;
-                    tocLink |= openFields.Any(f => f.InResult && FieldInline.TypeOf(f.Instruction.ToString()) == "TOC");
+                    tocLink |= openFields is [.., { InContents: true }];
                     simpleFields++;
                     ReadInlines(e, paragraphStyle, content, field);
                     simpleFields--;
@@ -2655,8 +2711,7 @@ public sealed partial class ModelReader(DocumentContext context)
         // docx/local/toch-15: an entry as a HYPERLINK field with the Hyperlink style prints plain, one with direct blue
         // and underline so, the field outside the table in the style; docx/external/libreoffice/extras-ooxmlexport/
         // tdf150166, core-docnode/tdf150086).
-        var inTocField = openFields.Any(f => f.InResult && FieldInline.TypeOf(f.Instruction.ToString()) == "TOC")
-                         && openFields.Any(f => FieldInline.TypeOf(f.Instruction.ToString()) == "HYPERLINK");
+        var inTocField = openFields is [.., { InContents: true, Linked: true }];
         if ((tocLink || inTocField) && context.Styles.Find(characterStyle) is { } linkStyle
             && (string.Equals(linkStyle.Name, "Hyperlink", StringComparison.OrdinalIgnoreCase) || string.Equals(linkStyle.Id, "Hyperlink", StringComparison.OrdinalIgnoreCase)))
             characterStyle = null;
@@ -2693,10 +2748,10 @@ public sealed partial class ModelReader(DocumentContext context)
                         case "begin" when Unclosed(e):
                             break;
                         case "begin":
-                            openFields.Add((new(), false));
+                            openFields.Add(new(openFields is [.., var around] ? around : null));
                             break;
                         case "separate" when openFields.Count > 0:
-                            openFields[^1] = (openFields[^1].Instruction, true);
+                            openFields[^1].BeginResult();
                             break;
                         case "end" when openFields.Count > 0:
                             openFields.RemoveAt(openFields.Count - 1);
@@ -2736,11 +2791,11 @@ public sealed partial class ModelReader(DocumentContext context)
                             var current = e.Child("ffData")?.Child("textInput") is { } input && input.Child("type").Val() is "currentDate" or "currentTime"
                                 ? input.Child("format").Val() is { Length: > 0 } picture ? $"TIME \\@ \"{picture}\"" : input.Child("type").Val() == "currentDate" ? "DATE" : "TIME"
                                 : null;
-                            field.Frames.Push(new FieldState.Frame(format) { Locked = e.Attr("fldLock") is "1" or "true" or "on", CurrentDate = current, Begin = e });
+                            field.Begin(new FieldState.Frame(format) { Locked = e.Attr("fldLock") is "1" or "true" or "on", CurrentDate = current, Begin = e });
                             break;
                         case "separate" when field.Frames.Count > 0:
                             var frame = field.Frames.Peek();
-                            frame.InResult = true;
+                            frame.BeginResult();
                             frame.SeparateFormat = format;
                             if (!frame.Locked && (FieldInline.IsPageField(frame.Instruction.ToString()) || frame.CurrentDate != null
                                     || onEveryPage && FieldInline.IsTold(frame.Instruction.ToString())
@@ -2787,6 +2842,8 @@ public sealed partial class ModelReader(DocumentContext context)
                             if (ended.Cached == null && !ended.InResult && !ended.Locked && !field.Hidden && (FieldInline.IsPageField(instruction) || onEveryPage && FieldInline.IsTold(instruction)) && instruction.Trim().Length > 0)
                                 ended.Cached = [];
                             // A field nested in another's instruction shows nothing of its own.
+                            if (ended.Nested is { } within && within.Any(static n => n.Field.Levels >= FieldInline.MostLevels))
+                                ended.Nested = null;
                             field.Within?.Nest(new FieldInline(instruction, ended.Format, ended.Said is { Length: > 0 } said ? [new TextInline(said.ToString(), ended.Format)] : []) { Nested = ended.Nested });
                             if (ended.Cached != null && !field.Hidden)
                                 field.Target(content).Add(new FieldInline(ended.CurrentDate ?? instruction, ResultFormat(ended, instruction), ended.Cached) { Nested = ended.CurrentDate == null ? ended.Nested : null, ErrorFormat = ended.SeparateFormat, Chapter = (string?)ended.Begin?.Attribute(Wml.Own + "chapter"), Xml = BegunHere(ended, e) });

@@ -416,9 +416,28 @@ sealed partial class SignatureSteps : SmallSteps
         Judged("objects among very many declarations", SignatureState.Unreadable, x => x.Replace("</SignedInfo>", Many(60_000, i => $"<Reference URI=\"#o{i}\"><Transforms><Transform Algorithm=\"{exclusive}\"/></Transforms>{digest}") + "</SignedInfo>", StringComparison.Ordinal)
             .Replace("</Signature>", $"<Object{Many(60_000, i => $" xmlns:p{i}=\"u\"")}>{Many(60_000, i => $"<a Id=\"o{i}\"/>")}</Object></Signature>", StringComparison.Ordinal));
 
+        // Fields that lie in each other by the thousand, in the instructions or in the results: every run of theirs asks what those around it say.
+        const string begins = "<w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText> QUOTE x </w:instrText></w:r>", shows = "<w:r><w:fldChar w:fldCharType=\"separate\"/></w:r>",
+            ends = "<w:r><w:fldChar w:fldCharType=\"end\"/></w:r>";
+        foreach (var (what, fields) in new[]
+        {
+            ("the instructions of each other", Many(8_000, _ => begins) + Many(8_000, _ => shows + ends)),
+            ("the results of each other", Many(8_000, _ => begins + shows) + "<w:r><w:t>in</w:t></w:r>" + Many(8_000, _ => ends)),
+        })
+        {
+            var clock = Stopwatch.StartNew();
+            using var document = WordDocument.Open(SigningKit.Change(Bound("<w:text/>", "Value", "Value"), SigningKit.Text("/word/document.xml", x => x.Replace("<w:body>",
+                $"<w:body><w:p><w:r><w:t>one</w:t></w:r>{fields}<w:r><w:t>two</w:t></w:r></w:p>", StringComparison.Ordinal))));
+            var (first, text) = (document.Beginning!.Value, document.Text(document.Beginning!.Value));
+            for (var i = 0; i < 5; i++)
+                document.Insert(first, 0, "a");
+            Is($"fields in {what}", ("aaaaa" + text, true), (document.Text(first), document.Scenes().Count == 1 && document.ToArray(WordFormat.OpenDocument).Length > 0));
+            Is($"fields in {what}: soon", "soon", clock.Elapsed < TimeSpan.FromSeconds(60) ? "soon" : $"after {clock.Elapsed.TotalSeconds:0} s");
+        }
+
         // Documents whose controls look for their data without end: one path that goes through them again for each element, and very many paths.
-        const string text = "<w:r><w:t>Value</w:t></w:r>";
-        static string Control(string path) => $"<w:p><w:sdt><w:sdtPr><w:dataBinding w:xpath=\"{path}\" w:storeItemID=\"{{11111111-2222-3333-4444-555555555555}}\"/><w:text/></w:sdtPr><w:sdtContent>{text}</w:sdtContent></w:sdt></w:p>";
+        const string held = "<w:r><w:t>Value</w:t></w:r>";
+        static string Control(string path) => $"<w:p><w:sdt><w:sdtPr><w:dataBinding w:xpath=\"{path}\" w:storeItemID=\"{{11111111-2222-3333-4444-555555555555}}\"/><w:text/></w:sdtPr><w:sdtContent>{held}</w:sdtContent></w:sdt></w:p>";
         foreach (var (what, wanted, controls) in new[]
         {
             ("a control that finds its data", "Untrusted", Control("/ns0:root[1]/ns0:name[1]")), ("a path through all for each", "Changed", Control("//*[//*[//*[//*[. = 'x']]]]")),
