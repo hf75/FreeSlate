@@ -316,10 +316,10 @@ public sealed partial class ModelReader
                 // A bound control around cells shows its node's value in its first cell's first paragraph, in the
                 // formatting of its first run, as one around paragraphs does (docx/external/libreoffice/
                 // extras-ooxmlexport/paragraph-sdt: the document's title from its core properties).
-                var bound = e.Child("sdtPr") is { } sdtPr ? Binding.Text(sdtPr) : null;
+                var (bound, font) = e.Child("sdtPr") is { } sdtPr ? (Binding.Text(sdtPr), Binding.Box(sdtPr)?.Font) : (null, null);
                 foreach (var cell in Cells(content))
                 {
-                    yield return bound != null ? Bound(cell, bound) : cell;
+                    yield return bound != null ? Bound(cell, bound, font) : cell;
                     bound = null;
                 }
             }
@@ -328,15 +328,21 @@ public sealed partial class ModelReader
         }
     }
 
-    /// <summary>A copy of a cell whose first paragraph holds a text instead of its runs (see Cells).</summary>
-    static XElement Bound(XElement tc, string text)
+    /// <summary>A copy of a cell whose first paragraph holds a text instead of its runs (see Cells), in a font of its own where one is given.</summary>
+    static XElement Bound(XElement tc, string text, string? font)
     {
         var copy = new XElement(tc);
         if (copy.Elements(Wml.W + "p").FirstOrDefault() is { } p)
         {
             var rPr = p.Descendants(Wml.W + "r").FirstOrDefault()?.Element(Wml.W + "rPr");
             p.Elements().Where(x => x.Name != Wml.W + "pPr").Remove();
-            p.Add(new XElement(Wml.W + "r", rPr != null ? new XElement(rPr) : null,
+            rPr = rPr != null ? new XElement(rPr) : font != null ? new XElement(Wml.W + "rPr") : null;
+            if (font != null)
+            {
+                rPr!.Element(Wml.W + "rFonts")?.Remove();
+                rPr.AddFirst(new XElement(Wml.W + "rFonts", new[] { "ascii", "hAnsi", "eastAsia", "cs" }.Select(n => new XAttribute(Wml.W + n, font))));
+            }
+            p.Add(new XElement(Wml.W + "r", rPr,
                 new XElement(Wml.W + "t", new XAttribute(XNamespace.Xml + "space", "preserve"), text)));
         }
         return copy;

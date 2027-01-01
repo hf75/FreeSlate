@@ -48,6 +48,8 @@ public sealed class DataBinding
     /// <summary>The text a bound content control shows, or null where it is not bound or its node does not exist.</summary>
     public string? Text(XElement sdtPr)
     {
+        if (sdtPr.Element(Wml.W14 + "checkbox") != null)
+            return Box(sdtPr)?.Sign;
         var value = Value(sdtPr);
         // Formatted text is kept in the data as a document of its own, and as the document stored it.
         var formatted = IsFormatted(sdtPr);
@@ -94,6 +96,37 @@ public sealed class DataBinding
             && list.Elements(Wml.W + "listItem").FirstOrDefault(i => i.Attr("value") == value) is { } item)
             return item.Attr("displayText") ?? value;
         return value;
+    }
+
+    /// <summary>
+    /// The sign a bound check box shows and its font, where its data say another state than the document stored; null where it shows what
+    /// is stored. Word takes "true" and "1" for checked and all else for not ("TRUE", "True", "on", "-1", " true ", nothing), and writes
+    /// the sign in the control's own format, in MS Gothic where it says no font (Word 365 with documents of a control each).
+    /// </summary>
+    internal (string Sign, string Font)? Box(XElement sdtPr)
+    {
+        if (sdtPr.Element(Wml.W14 + "checkbox") is not { } box || Value(sdtPr) is not { } value)
+            return null;
+        var on = value is "true" or "1";
+        if (on == (string?)box.Element(Wml.W14 + "checked")?.Attribute(Wml.W14 + "val") is "1" or "true" or "on")
+            return null;
+        var state = box.Element(Wml.W14 + (on ? "checkedState" : "uncheckedState"));
+        var font = (string?)state?.Attribute(Wml.W14 + "font") ?? "MS Gothic";
+        if (!int.TryParse((string?)state?.Attribute(Wml.W14 + "val"), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var sign) || sign is <= 0 or (>= 0xD800 and <= 0xDFFF) or > 0x10FFFF)
+            sign = on ? 0x2612 : 0x2610;
+        // The signs of a font of symbols have a place of their own.
+        if (sign < 0x100 && font is "Wingdings" or "Wingdings 2" or "Wingdings 3" or "Webdings" or "Symbol")
+            sign |= 0xF000;
+        return (char.ConvertFromUtf32(sign), font);
+    }
+
+    /// <summary>A format with the font of a check box's sign.</summary>
+    internal static RunFormat InFont(RunFormat format, string font)
+    {
+        format = format.Clone();
+        (format.Ascii, format.HAnsi, format.EastAsia, format.ComplexScript) = (font, font, font, font);
+        (format.AsciiTheme, format.HAnsiTheme, format.EastAsiaTheme, format.ComplexScriptTheme) = (null, null, null, null);
+        return format;
     }
 
     /// <summary>What the node says a control is bound to; null where it is not bound, or to a node that does not exist.</summary>

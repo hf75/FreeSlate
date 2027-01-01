@@ -11,7 +11,7 @@ namespace FreeSlate.Docx;
 /// The content controls of a document whose text is another one than that of the data they are bound to (see <see cref="DataBinding"/>).
 /// Word puts the text of the data in its place when it opens the document, and calls a signature broken then: the data are not signed, and
 /// whoever changes them changes what is read. Measured in Word 365 with signed documents of one control each: texts, dates, lists, in the
-/// body and in a header; a check box is left as it is. A control of formatted text is read again unless the sum over its data beside its
+/// body and in a header; a check box shows the state its data say, and the signature holds. A control of formatted text is read again unless the sum over its data beside its
 /// binding is right, whatever it says.
 /// </summary>
 static class BoundTexts

@@ -1751,6 +1751,8 @@ public sealed partial class ModelReader(DocumentContext context)
                         if (blocks.Skip(start).OfType<ParagraphBlock>().FirstOrDefault() is { } first)
                         {
                             var format = first.Content.FirstOrDefault()?.Format ?? first.MarkFormat;
+                            if (Binding.Box(sdtPr) is var (_, font))
+                                format = DataBinding.InFont(format, font);
                             first.Content.Clear();
                             first.Content.Add(new TextInline(bound, format));
                         }
@@ -2450,7 +2452,8 @@ public sealed partial class ModelReader(DocumentContext context)
                                 own.Apply(sdtPr.Child("rPr"));
                                 return context.Styles.Run(paragraphStyle, own.Style, own, tableRun);
                             }
-                            var format = bound == DataBinding.Empty ? plainFormat
+                            var format = Binding.Box(sdtPr) is var (_, font) ? DataBinding.InFont(ControlFormat(), font)
+                                : bound == DataBinding.Empty ? plainFormat
                                 : sdtPr.ShowsPlaceholder() ? ControlFormat()
                                 : inner.FirstOrDefault(i => i is TextInline)?.Format ?? plainFormat;
                             field.Target(content).Add(new TextInline(bound, format) { Xml = e });

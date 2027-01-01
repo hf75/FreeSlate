@@ -292,6 +292,16 @@ sealed partial class SignatureSteps
         var changed = SigningKit.Change(OfficeSignatures.Sign(Bound(bound + "<w:text/>", "Value", "Value"), new DocumentSigner(SignatureCases.Ann)), SigningKit.Text("/customXml/item1.xml", t => t.Replace("Value", "Other", StringComparison.Ordinal)));
         Is("the data changed later, which nobody signed", "Changed", States(changed));
 
+        // A check box shows what its data say all the same, in the font of its sign; what its data say as well stays as it is stored.
+        const string wings = "<w14:checkedState w14:val=\"00FE\" w14:font=\"Wingdings\"/><w14:uncheckedState w14:val=\"00A8\" w14:font=\"Wingdings\"/>";
+        foreach (var (stored, said, data, states, wanted) in new[] { (0, "\u2610", "true", "", "\u2612"), (0, "\u2610", "1", "", "\u2612"), (0, "\u2610", "TRUE", "", "\u2610"), (0, "\u2610", "on", "", "\u2610"), (1, "\u2612", "false", "", "\u2610"), (1, "\u2612", "", "", "\u2610"), (1, "X", "true", "", "X"), (0, "\uF0A8", "true", wings, "\uF0FE") })
+        {
+            var file = Bound($"{bound}<w14:checkbox><w14:checked w14:val=\"{stored}\"/>{states}</w14:checkbox>", said, data);
+            using var document = WordDocument.Open(file);
+            Is($"a check box stored as {stored} whose data say \"{data}\"", $"Before {wanted}", document.Text(document.Beginning!.Value));
+            Is($"a check box stored as {stored} whose data say \"{data}\": its signature", "Untrusted", States(OfficeSignatures.Sign(file, new DocumentSigner(SignatureCases.Ann))));
+        }
+
         static string Date(string kept) => $"<w:date w:fullDate=\"2024-03-05T00:00:00Z\"><w:dateFormat w:val=\"dd.MM.yyyy\"/><w:lid w:val=\"de-DE\"/><w:storeMappedDataAs w:val=\"{kept}\"/><w:calendar w:val=\"gregorian\"/></w:date>";
 
         static string Shown(byte[] file) => string.Concat(XDocument.Parse(Text(file, "/word/document.xml")).Descendants().Where(e => e.Name.LocalName == "sdtContent").Descendants().Where(e => e.Name.LocalName == "t").Select(e => e.Value));
