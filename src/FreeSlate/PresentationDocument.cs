@@ -588,10 +588,12 @@ public sealed partial class PresentationDocument : IEditableDocument
 
     public bool LayOut(int pages = 0) => false;
 
-    /// <summary>Writes the presentation as PPTX (see OpcPackage.Save).</summary>
-    public void Save(Stream output)
+    /// <summary>Writes the presentation as PPTX (see OpcPackage.Save), of the kind it was opened as.</summary>
+    public void Save(Stream output) => Save(output, ending: null);
+
+    void Save(Stream output, string? ending)
     {
-        var settled = PackageSignatures.Settled(package);
+        var settled = PackageSignatures.Settled(package, OfKind(ending));
         // What says which piece of a file of OpenDocument each is stays out of it.
         if (package.Foreign != null)
         {
@@ -617,7 +619,9 @@ public sealed partial class PresentationDocument : IEditableDocument
     /// <summary>
     /// Saves the presentation as a file of the kind its name says, over the one it was opened from too: .odp, .otp (a template) and .fodp
     /// (one XML file) are presentations of OpenDocument, .odg, .otg and .fodg drawings of it, whose pages show the slides, .odc, .odi
-    /// and .odf the chart, the picture or the formula a slide shows alone; any other name gives a PPTX file.
+    /// and .odf the chart, the picture or the formula a slide shows alone. .pptx is a presentation, .potx a template, .ppsx a show, all
+    /// without macros (the presentation's stay out of the file, not out of the presentation); .pptm, .potm and .ppsm have them. Any other
+    /// name gives a file of PowerPoint's of the kind the presentation was opened as.
     /// </summary>
     /// <exception cref="NotSupportedException">The name says a text or a spreadsheet of OpenDocument, or one object of a presentation that holds more.</exception>
     public void Save(string target) => Save(target, null);
@@ -639,13 +643,20 @@ public sealed partial class PresentationDocument : IEditableDocument
         Directory.CreateDirectory(directory);
         var temporary = Path.Combine(directory, $"~{Path.GetFileName(target)}.{Guid.NewGuid():N}.tmp");
         var other = Odf.OdfWriter.Of(Path.GetExtension(target)) is { } kind ? Odf.OdfSigner.Secured(security, kind.Flat, (package.Foreign, package.Signed), password => Written(kind.Kind, kind.Template, kind.Flat, password))
-            : security.IsNone ? null : ToArray(PresentationFormat.OpenXml, security);
+            : security.IsNone ? null : PackageSigner.Secured(security, Encrypted);
         using (var stream = File.Create(temporary))
         {
             if (other != null)
                 stream.Write(other);
             else
-                Save(stream);
+                Save(stream, Path.GetExtension(target));
+        }
+
+        byte[] Encrypted(string? password)
+        {
+            using var plain = new MemoryStream();
+            Save(plain, Path.GetExtension(target));
+            return string.IsNullOrEmpty(password) ? plain.ToArray() : OfficeCrypto.Encrypt(plain.ToArray(), password);
         }
         File.Move(temporary, target, overwrite: true);
     }

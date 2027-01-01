@@ -83,13 +83,11 @@ public sealed partial class PresentationDocument
     /// Gives a slide another layout, or its own once more. As in PowerPoint what its placeholders hold goes into the places of the new layout, in the order these have, a text into one for texts, a picture into
     /// one for pictures, and takes their place and size; places nothing goes into come empty, empty ones there is no place for go, and what finds no place stays on the slide as it is, at the edge that is nearer.
     /// </summary>
-    /// <param name="layout">The layout's part, one of <see cref="Layouts"/>.</param>
+    /// <param name="layout">The layout's part or its name, one of <see cref="Layouts"/>.</param>
     /// <exception cref="ArgumentException">The presentation has no such layout.</exception>
     public void SetLayout(uint slide, string layout)
     {
-        ArgumentNullException.ThrowIfNull(layout);
-        if (Layouts.FirstOrDefault(l => string.Equals(l.Part, layout, StringComparison.OrdinalIgnoreCase)).Part is not { } part)
-            throw new ArgumentException($"The presentation has no layout {layout}.", nameof(layout));
+        var part = LayoutPart(layout);
         Edited(edit =>
         {
             var root = edit.Root(PartOf(slide));

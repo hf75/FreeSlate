@@ -36,7 +36,7 @@ Three small [sample programs](#sample-programs) in the repository show the engin
 ## The files it knows
 
 - **Presentations** (`.pptx`) become a self-contained HTML document with their whole slide show in it, pictures or a
-  PDF. Text, shapes and slides can be changed.
+  PDF. They can be made and changed: slides, text, shapes, pictures, tables, charts, SmartArt, transitions and animations.
 - **Word documents** (`.docx`) are laid out into pages, lines and pages breaking where Word breaks them, as HTML,
   pictures or PDF. They can be made and changed, with tracked changes if wanted.
 - **Excel workbooks** (`.xlsx`, `.xlsm`, `.xlsb`, `.xls`) are calculated, drawn as Excel shows and prints them,
@@ -115,8 +115,9 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
 - **Slide show**: the player embedded in the HTML runs transitions (classic, 2010, 2013 and morph),
   entrance, emphasis, exit and motion path animations with their timing and triggers, media playback, hyperlinks,
   action buttons and zoom objects.
-- **Changes**: text and its formatting, shapes and text boxes (added, moved, sized, taken away), slides (added,
-  duplicated, moved, taken away), each step with undo and redo.
+- **Changes**: new presentations, slides with their layouts, backgrounds, sections, footers, notes and comments, text with
+  bullets and links, shapes, connectors and groups, pictures, films and sounds, tables, charts, SmartArt, transitions and
+  animations, each step with undo and redo ([guide](docs/presentations.md)).
 
 ### Word documents
 
@@ -374,36 +375,39 @@ document.SaveWithoutPlans("report-to-send.docx");         // a copy without vers
 
 ```csharp
 using FreeSlate;
+using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Charts;
+using FreeSlate.Xlsx.Styles;
 
-using var deck = PresentationDocument.Open("deck.pptx");
-// Slides by id, their text bodies (shapes, groups, table cells) and paragraphs by id; a place is an offset in a
-// paragraph's text (a line break, a field or an equation counts as one character).
-var title = deck.Slides[0].Bodies[0].Paragraphs[0];
-deck.Insert(title, 0, "Draft: ");
-var second = deck.Split(title, 7);      // as Enter splits it
-deck.Join(title);                       // as Delete at its end joins it with the next
-deck.Format(title, 0, 5, new TextFormatting { Bold = true, Color = "C00000" });
-deck.Format(title, new ParagraphFormatting { Alignment = "center", Before = 6 });
-var slide = deck.Slides[0].Id;          // shapes by their ids on a slide, places in points
-var box = deck.AddTextBox(slide, 40, 40, 240, 30, "Note");
-deck.PlaceShape(slide, box, 60, 50, 240, 30);
-deck.DeleteShape(slide, deck.Shapes(slide)[0].Id);   // with what animates it
-var copy = deck.DuplicateSlide(slide);  // slides by their ids: duplicated, added from a layout, moved, taken away
-deck.AddSlide(1, deck.Layouts[1].Part);
-deck.MoveSlide(copy, 0);
-deck.DeleteSlide(slide);
-deck.Undo();                            // and Redo
-deck.Save("deck-edited.pptx");          // the changed paragraphs written anew, every other byte as it was
+using var deck = PresentationDocument.New();            // or PresentationDocument.Open("deck.pptx")
+deck.Placeholder(deck.Slides[0], PlaceholderKind.CenteredTitle)!.Text = "The year in numbers";
+
+var slide = deck.AddSlide(1, "Title and Content");      // layouts by their names
+var title = deck.Placeholder(slide, PlaceholderKind.Title)!;
+var points = deck.Placeholder(slide, PlaceholderKind.Content)!;
+title.Text = "What changed";
+points.Text = "Two new ships\nA longer quay\nFewer delays";
+deck.Format(points.Paragraphs[1], 2, 6, new TextFormatting { Bold = true, Color = "accent2" });   // "longer"
+
+var box = deck.AddShape(slide, "roundRect", 620, 320, 220, 60, "See the chart");     // places in points
+box.Look.Gradient = new GradientFill { Degree = 90, Stops = [new GradientStop(0, StyleColor.FromTheme(4, 0.4)), new GradientStop(1, StyleColor.FromTheme(4))] };
+box.Link = SlideLink.Next;
+points.AddEffectByParagraph(SlideEffectKind.Wipe);      // a click for each paragraph
+deck.SetTransition(slide, new SlideTransition(SlideTransitionKind.Push, TransitionDirection.Up));
+
+var numbers = deck.AddSlide(2, "Title Only");
+deck.Placeholder(numbers, PlaceholderKind.Title)!.Text = "Passengers";
+var chart = deck.AddChart(numbers, ChartKind.Column, new object?[,] { { null, "Ferries" }, { "2025", 61000 }, { "2026", 74000 } }, left: 60, top: 130);
+chart.ChangeChart(c => c.Series[0].Labels = new DataLabels { Value = true });
+deck.SetNotes(numbers, "Without the cruises.");
+
+deck.Undo();                                            // and Redo
+deck.Save("year.pptx");                                 // what was not changed stays as it was, byte for byte
 ```
 
-`PresentationDocument` changes the text of slides as PowerPoint does (new text in the format of the text before it,
-a split paragraph's halves with its properties, a joined one with the first's, text that shrinks to fit its shape and
-shapes that grow to their text fitted anew), gives text and paragraphs direct
-formatting as PowerPoint's buttons do, moves and sizes shapes (a placeholder takes its place from its layout until then,
-a group scales its shapes), takes shapes away with their animations and adds text boxes, duplicates slides (with copies
-of their notes, charts and diagrams), adds them from layouts, moves them and takes them away (with their sections,
-custom shows and the links to them), undoes and redoes each change, and keeps the paragraphs' ids. A change is made in the XML of its slide, which is read and drawn again; the slides it draws
-(`Scenes`) know where each character stands, as Word documents' pages do.
+What a call does to a presentation is what PowerPoint does for the same command, refusals included. The guide [Working with
+presentations](docs/presentations.md) goes through what a program for slides needs, from text to animations, and tells what is
+missing.
 
 3D models (binary glTF 2.0 files) are added, turned and seen from elsewhere in all three kinds of documents; their frames
 follow them as in Office, and the picture older programs show is drawn anew each time.
@@ -666,8 +670,8 @@ downloaded on demand and stay out of git.
   intervals of some radar charts, text on circular WordArt paths, ActiveX controls, modern oblique 3D cameras with a
   rotation of their own, and some of the places where Word divides a word at a line's end. The feature catalogs list the
   known deviations per feature.
-- On slides, text, paragraphs and their formatting, shapes and slides can be changed. Not yet: masters and layouts, the
-  text of charts and SmartArt, notes, comments, the rows and columns of tables, pictures, bullets and animations.
+- Presentations: masters, layouts, the theme, custom shows and the settings of a show are kept as they are, not changed
+  ([what is missing](docs/presentations.md#what-is-missing)).
 - In Word documents, what fields compute is not typed into; page numbers and references are worked out anew, but not which
   headings a table of contents lists. Charts and SmartArt are put in and taken out as a whole, and changes to the rows and
   columns of a table are not tracked.

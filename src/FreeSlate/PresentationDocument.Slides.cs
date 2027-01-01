@@ -116,15 +116,14 @@ public sealed partial class PresentationDocument
     }
 
     /// <summary>
-    /// Makes a slide from a layout (see Layouts; its part) as PowerPoint does (see SlideList.FromLayout) and puts it at a
+    /// Makes a slide from a layout (see Layouts; its part or its name) as PowerPoint does (see SlideList.FromLayout) and puts it at a
     /// place in the list (the index it gets), into the section of the slide before it; returns its id.
     /// </summary>
     public uint AddSlide(int index, string layout)
     {
         if (index < 0 || index > slides.Count)
             throw new ArgumentOutOfRangeException(nameof(index), "The place lies outside the list of slides.");
-        if (!Layouts.Any(l => string.Equals(l.Part, layout, StringComparison.OrdinalIgnoreCase)))
-            throw new ArgumentException($"The presentation has no layout {layout}.", nameof(layout));
+        layout = LayoutPart(layout);
         var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
         var types = new List<(string Part, string Type)>();
         var name = SlideList.FreeName(package, "/ppt/slides/slide1.xml", new HashSet<string>(StringComparer.OrdinalIgnoreCase));

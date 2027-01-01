@@ -467,6 +467,15 @@ over each grid column at its top and bottom, as the layout resolves the cells' a
 - `PresentationDocument` makes its changes in the XML of the slides (`Pptx/SlideEdits` for text, `Pptx/SlideShapes` for
   shapes, `Pptx/SlideList` for the list of slides and the parts around it), reads the slide again and draws it anew;
   text that shrinks to fit its shape, and shapes that grow to their text, are fitted anew as PowerPoint fits them.
+  Everything but text goes through `Edited` (`PresentationDocument.Changes.cs`): a change works on trees of the parts it
+  touches, `Opc/PartDraft` compares each with the one it was copied from and writes only the elements that differ, into the
+  bytes the part was read from; all it touches is one version, one that fails leaves none. The public objects (`SlideShape`,
+  `SlideTable`, `SlideEffect` …) hold no XML: they find their element by its id each time they are asked.
+- What slides share with sheets is the code of sheets: fills, lines and effects (`Xlsx/ShapeLook`), connectors
+  (`Xlsx/Shapes/ConnectorPath`), charts and SmartArt. A chart or a diagram is changed on a desk (`Pptx/SheetDesk`): a workbook in
+  memory takes its parts, the objects of sheets change it there, and what they made goes back into the presentation as one change.
+- Animations are read and written as the trees PowerPoint makes of them (`Pptx/SlideTiming`): each effect knows the nodes its
+  kind has for its direction, length and ease; one that only changes its timing keeps its nodes.
 - Tracked changes as Word's Review tab has them (`WordDocument.Revisions.cs`, measured in Word by COM on probes of every kind):
   `Revisions` lists the body's as Word's Revisions do (neighbouring elements of a kind and an author one revision whatever their
   times, a paragraph's mark a character of it, an inserted or deleted row its cells, a table's formatting changes one for each author,

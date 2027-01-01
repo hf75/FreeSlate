@@ -59,6 +59,7 @@ public sealed partial class SlideSteps : SmallSteps
             ("transitions", Transitions),
             ("bullets", Bullets),
             ("letters-word", WordLetters),
+            ("kinds", Kinds),
             ("new", News),
             ("effects", Animations),
             ("effects-theirs", EffectsTheirs),
