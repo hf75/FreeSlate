@@ -234,6 +234,7 @@ static class SignatureCases
         ("links-without-form", () => Signed(s => s with { Before = x => Swap(x, $"<Transform Algorithm=\"{CanonicalXml.Inclusive}\"/></Transforms>", "</Transforms>") })),
         ("links-with-comments", () => Signed(s => s with { Before = x => Swap(x, $"<Transform Algorithm=\"{CanonicalXml.Inclusive}\"/></Transforms>", $"<Transform Algorithm=\"{CanonicalXml.Inclusive}#WithComments\"/></Transforms>") })),
         ("object-added", () => Signed(s => s with { After = x => Swap(x, "</Signature>", "<Object Id=\"idExtra\"><extra xmlns=\"urn:example\"/></Object></Signature>") })),
+        ("apostrophe", () => SigningKit.Sign(SigningKit.Change(Plain(), (Theme, _ => null), ("/xl/theme/ann's.xml", _ => Part(Theme)), Edit(Types, Theme, "/xl/theme/ann's.xml"), Edit(Links, "theme/theme1.xml", "theme/ann's.xml")), new Signing { Signer = Ann })),
         ("note-in-digest", () => Signed(s => s with { After = x => OfTheme(x, t => Regex.Replace(t, "<DigestValue>.{9}", m => m.Value + "<!-- a note -->")) })),
     ];
 

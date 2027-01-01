@@ -383,13 +383,15 @@ public sealed class OpcPackage : IDisposable
         writer.Finish();
     }
 
+    /// <summary>What the parts that hold relationships are.</summary>
+    internal const string RelationshipsType = "application/vnd.openxmlformats-package.relationships+xml";
+
     /// <summary>
     /// The parts a save writes anew, with a type for those of relationships that are new: a package that gives each of its own a type by
     /// itself, as LibreOffice once wrote them, has none for others, and Excel opens no file with a part without one (measured).
     /// </summary>
     Dictionary<string, byte[]> Typed(Dictionary<string, byte[]> given)
     {
-        const string links = "application/vnd.openxmlformats-package.relationships+xml";
         var added = given.Keys.Where(n => n.EndsWith(".rels", StringComparison.OrdinalIgnoreCase) && !entries.ContainsKey(n)).ToList();
         if (added.Count == 0 || (given.GetValueOrDefault(ContentTypesPart) ?? Original(ContentTypesPart)) is not { } bytes)
             return given;
@@ -398,7 +400,7 @@ public sealed class OpcPackage : IDisposable
         var named = types.Root!.Elements().Where(e => e.Name.LocalName == "Override").Select(e => (string?)e.Attribute("PartName")).ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (added.TrueForAll(named.Contains) || types.Root.Elements().Any(e => e.Name.LocalName == "Default" && string.Equals((string?)e.Attribute("Extension"), "rels", StringComparison.OrdinalIgnoreCase)))
             return given;
-        types.Root.AddFirst(new XElement(types.Root.Name.Namespace + "Default", new XAttribute("Extension", "rels"), new XAttribute("ContentType", links)));
+        types.Root.AddFirst(new XElement(types.Root.Name.Namespace + "Default", new XAttribute("Extension", "rels"), new XAttribute("ContentType", RelationshipsType)));
         return new Dictionary<string, byte[]>(given, StringComparer.OrdinalIgnoreCase) { [ContentTypesPart] = Xlsx.PackageParts.Bytes(types) };
     }
 

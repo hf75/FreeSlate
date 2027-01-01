@@ -209,6 +209,50 @@ sealed partial class SignatureSteps
         Is("a chain of formulas that is not there", "Untrusted False", $"{States(signed)} {Text(signed, book).Contains("rIdGone", StringComparison.Ordinal)}");
         Refused<InvalidOperationException>("a sheet that is not there", () => OfficeSignatures.Sign(SigningKit.Change(SignatureCases.Plain(), ("/xl/worksheets/sheet2.xml", _ => null)), ann));
 
+        // Relationships that do not say where they lead go, one without an id gets one: a signature names them by it. Excel opens the first, and nothing opens the second.
+        signed = OfficeSignatures.Sign(SigningKit.Change(SignatureCases.Plain(), SigningKit.Text(book, t => Regex.Replace(t, "Id=\"[^\"]*\" (Type=\"[^\"]*/theme\")", "$1")
+            .Replace("</Relationships>", $"<Relationship Type=\"{office}externalLinkPath\" TargetMode=\"External\"/><Relationship Id=\"rIdBare\" Type=\"{office}externalLinkPath\" TargetMode=\"External\"/></Relationships>", StringComparison.Ordinal))), ann);
+        using (var package = OpcPackage.Open(signed))
+        {
+            var theme = package.Relationships("/xl/workbook.xml").Single(r => r.Is("theme"));
+            Is("relationships without an id and a target", "Untrusted rId /xl/theme/theme1.xml False", $"{States(signed)} {theme.Id[..3]} {theme.Target} {Text(signed, book).Contains("externalLinkPath", StringComparison.Ordinal)}");
+            Is("no id is there twice", true, package.Relationships("/xl/workbook.xml").GroupBy(r => r.Id).All(g => g.Count() == 1));
+        }
+
+        // Excel takes a workbook for changed whose XML data are bound to a file by a number, as Dynamics NAV writes it.
+        signed = OfficeSignatures.Sign(SigningKit.Change(SignatureCases.Plain(), ("/xl/xmlMaps.xml", _ => Encoding.UTF8.GetBytes("<x:MapInfo SelectionNamespaces=\"\" xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
+            + "<Schema ID=\"Schema1\"/><Map ID=\"1\" Name=\"a\" RootElement=\"a\" SchemaID=\"Schema1\" AutoFit=\"1\"><DataBinding FileBinding=\"1\" ConnectionID=\"1\" DataBindingLoadMode=\"1\"/></Map></x:MapInfo>")),
+            SigningKit.Text(book, t => t.Replace("</Relationships>", $"<Relationship Id=\"rIdMaps\" Type=\"{office}xmlMaps\" Target=\"xmlMaps.xml\"/></Relationships>", StringComparison.Ordinal))), ann);
+        Is("XML data bound to a file", "Untrusted <DataBinding FileBinding=\"true\" ConnectionID=\"1\" DataBindingLoadMode=\"1\"", $"{States(signed)} {Regex.Match(Text(signed, "/xl/xmlMaps.xml"), "<DataBinding[^/]*[^/ ]").Value}");
+
+        // What is left of signatures Excel does not see goes, and the new one is seen; what a relationship of another type names is none, and stays.
+        foreach (var name in File.ReadAllLines(SignatureTruth.PathOf).Select(l => l.Split('\t')).Where(f => f.Length > 1 && f[1] == "unsigned").Select(f => f[0]))
+        {
+            signed = OfficeSignatures.Sign(SignatureCases.All.Single(c => c.Name == name).File(), ann);
+            using var package = OpcPackage.Open(signed);
+            Is($"signed again after {name}", name == "origin-by-another-link" ? "Untrusted 4" : "Untrusted 2", $"{States(signed)} {package.PartNames.Count(n => package.ContentType(n).Contains("digital-signature", StringComparison.OrdinalIgnoreCase))}");
+        }
+
+        // Files that are damaged.
+        foreach (var (name, file) in new (string, byte[])[]
+        {
+            ("no archive", [0x50, 0x4B, 1, 2, 3]),
+            ("damaged types", SigningKit.Change(SignatureCases.Plain(), (OpcPackage.ContentTypesPart, _ => Encoding.UTF8.GetBytes("<Types")))),
+            ("damaged relationships", SigningKit.Change(SignatureCases.Plain(), ("/_rels/.rels", _ => Encoding.UTF8.GetBytes("<Relationships")))),
+        })
+        {
+            Refused<InvalidDataException>($"{name}: checked", () => OfficeSignatures.Verify(file));
+            Refused<InvalidDataException>($"{name}: signed", () => OfficeSignatures.Sign(file, ann));
+            Refused<InvalidDataException>($"{name}: taken off", () => OfficeSignatures.Remove(file));
+            Refused<InvalidDataException>($"{name}: lines", () => OfficeSignatures.Lines(file));
+            Refused<InvalidDataException>($"{name}: macros", () => OfficeSignatures.VerifyMacros(file));
+        }
+
+        // Excel opens no file with a part that counts and has no type; one without a type for relationships gets it.
+        Is("no type for relationships", "Untrusted", States(OfficeSignatures.Sign(SigningKit.Change(SignatureCases.Plain(), SigningKit.Text(OpcPackage.ContentTypesPart, t => Regex.Replace(t, "<Default [^>]*Extension=\"rels\"[^>]*/>", ""))), ann)));
+        Refused<InvalidOperationException>("a part without a type", () => OfficeSignatures.Sign(SigningKit.Change(SignatureCases.Plain(), ("/xl/theme/theme1.xml", _ => null), ("/xl/theme/theme1.thm", _ => [60]),
+            SigningKit.Text(book, t => t.Replace("theme1.xml", "theme1.thm", StringComparison.Ordinal))), ann));
+
         // Old files of LibreOffice give each part of relationships its type by itself: a new one needs one too.
         var typed = SigningKit.Change(SignatureCases.Plain(), SigningKit.Text(OpcPackage.ContentTypesPart, t => Regex.Replace(t, "<Default [^>]*Extension=\"rels\"[^>]*/>", "")
             .Replace("</Types>", "<Override PartName=\"/_rels/.rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Override PartName=\"/xl/_rels/workbook.xml.rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/></Types>", StringComparison.Ordinal)));
@@ -295,6 +339,19 @@ sealed partial class SignatureSteps
         }
         var changed = SigningKit.Change(OfficeSignatures.Sign(Bound(bound + "<w:text/>", "Value", "Value"), new DocumentSigner(SignatureCases.Ann)), SigningKit.Text("/customXml/item1.xml", t => t.Replace("Value", "Other", StringComparison.Ordinal)));
         Is("the data changed later, which nobody signed", "Changed", States(changed));
+
+        // A control that does not say which data it is bound to, where several have such a node: Word takes now these, now those, so it gets the id of the first.
+        var unsure = bound.Replace(" w:storeItemID=\"{11111111-2222-3333-4444-555555555555}\"", "", StringComparison.Ordinal) + "<w:text/>";
+        byte[] Two(string properties) => SigningKit.Change(Bound(properties, "Value", "Value"), ("/customXml/item2.xml", _ => Encoding.UTF8.GetBytes("<root xmlns=\"urn:probe\"><name>Second</name></root>")),
+            ("/customXml/itemProps2.xml", _ => Encoding.UTF8.GetBytes("<ds:datastoreItem ds:itemID=\"{22222222-2222-3333-4444-555555555555}\" xmlns:ds=\"http://schemas.openxmlformats.org/officeDocument/2006/customXml\"/>")),
+            ("/customXml/_rels/item2.xml.rels", _ => Encoding.UTF8.GetBytes("<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXmlProps\" Target=\"itemProps2.xml\"/></Relationships>")),
+            SigningKit.Text("/word/_rels/document.xml.rels", t => t.Replace("</Relationships>", "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml\" Target=\"../customXml/item2.xml\"/></Relationships>", StringComparison.Ordinal)),
+            SigningKit.Text(OpcPackage.ContentTypesPart, t => t.Replace("</Types>", "<Override PartName=\"/customXml/itemProps2.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.customXmlProperties+xml\"/></Types>", StringComparison.Ordinal)));
+        foreach (var (name, file, wanted) in new[] { ("one of two it does not say which", Two(unsure), "{11111111-2222-3333-4444-555555555555}"), ("the second of two", Two(bound.Replace("11111111", "22222222", StringComparison.Ordinal) + "<w:text/>"), "{22222222-2222-3333-4444-555555555555}"), ("the only one, which it does not say", Bound(unsure, "Value", "Value"), "") })
+        {
+            var signed = OfficeSignatures.Sign(file, new DocumentSigner(SignatureCases.Ann));
+            Is($"a control bound to {name}", $"Untrusted {wanted}", $"{States(signed)} {Regex.Match(Text(signed, "/word/document.xml"), "storeItemID=\"([^\"]*)").Groups[1].Value}");
+        }
 
         // A check box shows what its data say all the same, in the font of its sign; what its data say as well stays as it is stored.
         const string wings = "<w14:checkedState w14:val=\"00FE\" w14:font=\"Wingdings\"/><w14:uncheckedState w14:val=\"00A8\" w14:font=\"Wingdings\"/>";

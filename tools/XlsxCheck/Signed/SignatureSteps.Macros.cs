@@ -37,7 +37,7 @@ sealed partial class SignatureSteps
     /// <summary>A document or a deck with macros.</summary>
     static byte[] WithMacros(byte[] file, string main, VbaProject project)
     {
-        const string links = "http://schemas.openxmlformats.org/package/2006/relationships", word = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml",
+        const string word = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml",
             show = "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml";
         var project1 = main[..(main.LastIndexOf('/') + 1)] + "vbaProject.bin";
         return SigningKit.Change(file, (project1, _ => project.ToArray()),

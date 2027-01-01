@@ -13,30 +13,34 @@ namespace FreeSlate.Docx;
 /// whoever changes them changes what is read. Measured in Word 365 with signed documents of one control each: texts, dates, lists, in the
 /// body and in a header; a check box shows the state its data say, and the signature holds. A control that says it shows its placeholder
 /// is filled as soon as its data say anything, also the same. A control of formatted text is read again unless the sum over its data
-/// beside its binding is right, whatever it says.
+/// beside its binding is right, whatever it says. And one that does not say which data it is bound to, where several have what it names,
+/// shows now these, now those.
 /// </summary>
 static class BoundTexts
 {
     static readonly string[] Stories = ["header", "footer", "footnotes", "endnotes", "comments"];
 
     /// <summary>The first part with such a control; null where all say what their data say.</summary>
-    public static string? Stale(OpcPackage package) => All(package).Select(s => s.Part).FirstOrDefault();
+    public static string? Stale(OpcPackage package) => All(package, unsure: false).Select(s => s.Part).FirstOrDefault();
 
-    /// <summary>What a document is saved with so that its controls say what their data say, as Word would have saved it; null where they do.</summary>
+    /// <summary>What a document is saved with so that its controls say what their data say, and which, as Word would have saved it; null where they do.</summary>
     public static Dictionary<string, byte[]?>? Settled(OpcPackage package)
     {
         Dictionary<string, byte[]?>? parts = null;
-        foreach (var (part, controls) in All(package))
+        foreach (var (part, controls) in All(package, unsure: true))
         {
             using var stream = new MemoryStream(package.ReadBytes(part), false);
             var document = BoundedXml.Load(stream, LoadOptions.PreserveWhitespace);
             var all = document.Descendants().Where(e => e.Name.LocalName == "sdt").ToList();
-            foreach (var (place, text, value, sum) in controls)
+            foreach (var (place, text, value, sum, item) in controls)
             {
                 if (text != null)
                     Put(all[place], text, value);
                 if (sum != null)
                     Sum(document.Root!, all[place], sum);
+                var (w, properties) = (all[place].Name.Namespace, all[place].Element(all[place].Name.Namespace + "sdtPr"));
+                if (item != null && properties != null)
+                    (properties.Element(w + "dataBinding") ?? DataBinding.Formatted(properties))?.SetAttributeValue(w + "storeItemID", item);
             }
             (parts ??= new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase))[part] = PackageParts.Bytes(document);
         }
@@ -45,9 +49,9 @@ static class BoundTexts
 
     /// <summary>
     /// The parts with such controls, and of each control its place among all of the part, the text of its data (null: it stays as it is),
-    /// what these say and the sum over them.
+    /// what these say and the sum over them, and, if asked for, the id of the data where it is not sure which they are.
     /// </summary>
-    static IEnumerable<(string Part, List<(int Place, string? Text, string Value, string? Sum)> Controls)> All(OpcPackage package)
+    static IEnumerable<(string Part, List<(int Place, string? Text, string Value, string? Sum, string? Item)> Controls)> All(OpcPackage package, bool unsure)
     {
         if (package.FirstRelationship("/", "officeDocument") is not { External: false, Target: var main } || !package.Exists(main) || !package.ContentType(main).Contains("word", StringComparison.OrdinalIgnoreCase))
             yield break;
@@ -56,15 +60,17 @@ static class BoundTexts
         {
             if (!package.Exists(part) || package.ReadBytes(part).AsSpan().IndexOf("dataBinding"u8) < 0)
                 continue;
-            var controls = new List<(int, string?, string, string?)>();
+            var controls = new List<(int, string?, string, string?, string?)>();
             try
             {
                 var place = -1;
                 foreach (var control in package.ReadXml(part).Descendants().Where(e => e.Name.LocalName == "sdt"))
                 {
                     place++;
-                    if (Fresh(control, data ??= new DataBinding(package, main, name => package.ReadXml(name))) is var (text, value, sum))
-                        controls.Add((place, text, value, sum));
+                    var fresh = Fresh(control, data ??= new DataBinding(package, main, name => package.ReadXml(name)));
+                    var item = unsure && control.Child("sdtPr") is { } properties ? data.Unsure(properties) : null;
+                    if (fresh != null || item != null)
+                        controls.Add((place, fresh?.Text, fresh?.Value ?? "", fresh?.Sum, item));
                 }
             }
             catch (XmlException)

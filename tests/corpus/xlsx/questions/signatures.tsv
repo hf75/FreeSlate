@@ -118,6 +118,7 @@ links-by-kind	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
 links-without-form	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
 links-with-comments	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
 object-added	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+apostrophe	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
 note-in-digest	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
 list-not-signed	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
 list-more-and-wrong	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted

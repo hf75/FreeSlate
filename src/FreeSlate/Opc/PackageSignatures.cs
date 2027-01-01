@@ -191,7 +191,7 @@ static partial class PackageSignatures
         var (waiting, seen) = (new Queue<string>(["/"]), new HashSet<string>(StringComparer.OrdinalIgnoreCase));
         while (waiting.TryDequeue(out var source))
         {
-            foreach (var link in Named(package, source))
+            foreach (var link in source == "/" ? package.Relationships(source) : Named(package, source))
             {
                 if (link.External || !package.Exists(link.Target) || !seen.Add(link.Target))
                     continue;
@@ -481,6 +481,9 @@ static partial class PackageSignatures
                     }
                     if (!covered.Contains(Said(link.Target)))
                         changed.Add($"{link.Target} is not signed.");
+                    // Whichever way a signature writes an apostrophe, Word, Excel and PowerPoint find no part by it, and an error in the signature (measured).
+                    else if (link.Target.Contains('\''))
+                        changed.Add($"{link.Target} has an apostrophe in its name: to Office it is not signed.");
                     waiting.Enqueue(link.Target);
                 }
             }

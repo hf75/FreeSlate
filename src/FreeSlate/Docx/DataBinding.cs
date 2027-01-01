@@ -156,6 +156,20 @@ public sealed class DataBinding
         return Convert.ToBase64String(sum);
     }
 
+    /// <summary>
+    /// The id of the data a control takes its value from, where its binding names none that are there and other data have such a node too;
+    /// null for all others. Word takes now these, now those (Word 365 with docx/external/libreoffice/extras-ooxmlexport/tdf147724, opened
+    /// 24 times: 16 times those of the first relationship, and when saving writes the id).
+    /// </summary>
+    internal string? Unsure(XElement sdtPr)
+    {
+        var binding = sdtPr.Child("dataBinding") ?? Formatted(sdtPr);
+        if (binding?.Attr("xpath") is not { Length: > 0 } xpath || sdtPr.Child("picture") != null || binding.Attr("storeItemID") is { } store && Items().ContainsKey(store.Trim().ToUpperInvariant()))
+            return null;
+        var ids = Items().Where(i => Evaluate(i.Value.Data, xpath, binding.Attr("prefixMappings")) != null).Select(i => i.Key).Take(2).ToList();
+        return ids.Count == 2 ? ids[0] : null;
+    }
+
     /// <summary>The value of the node a control is bound to, and the part it is in.</summary>
     (string Value, string? Part)? Bound(XElement sdtPr)
     {
