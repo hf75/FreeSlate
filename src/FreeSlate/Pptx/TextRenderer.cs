@@ -2287,8 +2287,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
 
         var lineSpacing = ParagraphElement(pPr, sources, level, "lnSpc");
         var closer = OpenDocument ? 1 - spacingReduction : 1;
-        var said = lineSpacing?.Element(Ns.A + "spcPts") is { } pts ? new LineSpacing(true, (pts.Long("val") ?? 0) / 100.0)
-            : new LineSpacing(false, (lineSpacing?.Element(Ns.A + "spcPct").Long("val") ?? 100000) / 100000.0);
+        var said = lineSpacing?.Element(Ns.A + "spcPts") is { } pts ? new LineSpacing(true, Whole((pts.Long("val") ?? 0) / 100.0))
+            : new LineSpacing(false, Whole((lineSpacing?.Element(Ns.A + "spcPct").Long("val") ?? 100000) / 1000.0) / 100);
         if (OpenDocument)
             said = said.Exact ? said with { Value = LineSpacing.Hundredths(said.Value) } : said with { Truncated = said.Value > 1 };
         var spacing = said with { Value = !OpenDocument ? said.Exact ? said.Value : Math.Max(0.01, said.Value - spacingReduction) : said.Exact ? LineSpacing.Hundredths(said.Value * closer) : said.Value * closer };
@@ -2322,8 +2322,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             Spacing = spacing,
             Bare = !OpenDocument ? null : said.Exact ? said : leading ? LineSpacing.Single : said with { Truncated = true },
             Sign = sign,
-            SpaceBefore = Space(ParagraphElement(pPr, sources, level, "spcBef")).Times(closer),
-            SpaceAfter = Space(ParagraphElement(pPr, sources, level, "spcAft")).Times(closer),
+            SpaceBefore = Whole(Space(ParagraphElement(pPr, sources, level, "spcBef"))).Times(closer),
+            SpaceAfter = Whole(Space(ParagraphElement(pPr, sources, level, "spcAft"))).Times(closer),
             DefaultTabSize = long.TryParse(P("defTabSz"), out var tab) ? tab / Units.EmuPerPoint : 72,
             StopsFrom = long.TryParse(P((Docx.Wml.Own + "stops").ToString()), out var edge) ? edge / Units.EmuPerPoint : null,
             TabStops = (ParagraphElement(pPr, sources, level, "tabLst")?.Elements(Ns.A + "tab") ?? [])
@@ -2404,6 +2404,12 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         spacing?.Element(Ns.A + "spcPts") is { } pts ? new ParagraphSpace(false, (pts.Long("val") ?? 0) / 100.0)
         : spacing?.Element(Ns.A + "spcPct") is { } pct ? new ParagraphSpace(true, (pct.Long("val") ?? 0) / 100000.0)
         : ParagraphSpace.None;
+
+    // PowerPoint takes the spacing of lines and paragraphs in whole points and whole percents, and a half becomes one (measured at 11 and
+    // 18 points: spcPts of 1.49 count as 1 and 1.5 as 2, spcPct of 110.49 as 110 and 110.5 as 111).
+    double Whole(double value) => slide.Presentation is { Word: false, Excel: false, OpenDocument: false } ? Math.Floor(value + 0.5 + 1e-9) : value;
+
+    ParagraphSpace Whole(ParagraphSpace space) => space with { Value = space.Percent ? Whole(space.Value * 100) / 100 : Whole(space.Value) };
 
     Bullet? Bullet(XElement? pPr, List<Source> sources, int level, TextStyle textStyle, Numbering counters)
     {
@@ -2705,7 +2711,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     }
 
     /// <summary>Whether a language is written right to left; null without a language.</summary>
-    static bool? RightToLeftLanguage(string? language)
+    internal static bool? RightToLeftLanguage(string? language)
     {
         if (string.IsNullOrEmpty(language))
             return null;

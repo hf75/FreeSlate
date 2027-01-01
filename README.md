@@ -81,7 +81,7 @@ The arrows in the workbook differ on purpose: FreeSlate draws icons of its own i
 | Fidelity, OpenDocument files | held against LibreOffice's print of files of LibreOffice, Apache Tika, pandoc, the ODF Toolkit and others: 4,265 of 4,309 files have as many pages; **89 %** of the words of 1,984 texts, presentations and drawings that print with the same fonts in both, and **94 %** of those of 1,262 spreadsheets, stand within two points of their place there |
 | Fidelity, formulas | Excel's answers were given alike, the last digits aside, to 116,650 of 116,896 questions about functions, operators and conversions, and to 102,515 of the 102,516 cases of the public [spreadsheet benchmark](https://github.com/GRID-is/spreadsheet-benchmark) (commit 7b6278e, run by ourselves; 102,281 at the first run, before the differences were looked into) |
 | Fidelity, macros and models | Excel's answers were given alike to 81,553 of 82,821 questions about VBA, its dialogs, Excel's objects and its macros of old, to 13,476 of 13,645 about the query language M and to 13,496 of 13,544 about DAX |
-| PDF | Reading, drawing, checking and signing; [editing](docs/pdf-editing.md) of pages, text, pictures, comments, links and forms, blacking out, text recognition, comparison; [conversion to Word and Excel](docs/pdf-conversion.md). See [measurements and limitations](docs/pdf.md) and the [feature catalog](catalog/features/pdf.json) |
+| PDF | Reading, drawing, checking and signing; [editing](docs/pdf-editing.md) of pages, text, pictures, comments, links and forms, blacking out, text recognition, comparison; [conversion to Word, Excel and PowerPoint](docs/pdf-conversion.md). See [measurements and limitations](docs/pdf.md) and the [feature catalog](catalog/features/pdf.json) |
 
 The score of a slide or page is the share of its content pixels that match the Office rendering within a small
 tolerance (see [Measuring fidelity](docs/fidelity.md)). Decks of other projects include deliberately broken and exotic
@@ -173,10 +173,10 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
   anew, or gets the changes as a new revision, which keeps every byte of it.
 - **Scans**: their text is recognized on the computer itself, so that it can be searched and copied (languages with Latin letters;
   networks for others can be loaded), and pages that lie askew are turned straight.
-- **Conversion**: Word documents with paragraphs, lists, tables, columns and footnotes, and workbooks with numbers, formats and
-  merged cells.
+- **Conversion**: Word documents with paragraphs, lists, tables, columns and footnotes, workbooks with numbers, formats and
+  merged cells, and presentations with text boxes, tables and shapes that look like the pages.
 - **Archives**: PDF/A-2 and PDF/A-3 files of any document, with a report of what had to be changed for it.
-- **Not there yet**: text that flows from page to page, conversion to PowerPoint.
+- **Not there yet**: text that flows from page to page.
 - **More**: the guides to [editing](docs/pdf-editing.md), [conversion](docs/pdf-conversion.md) and [everything else](docs/pdf.md),
   and the [ISO 32000 coverage report](docs/pdf-conformance.md), which lists the implemented checks, the test evidence and the
   remaining gaps.
@@ -531,7 +531,7 @@ edit.Undo();
 edit.Save("output.pdf");
 ```
 
-[Editing PDF files](docs/pdf-editing.md) has all the calls, [From PDF to Word and Excel](docs/pdf-conversion.md) tells what becomes
+[Editing PDF files](docs/pdf-editing.md) has all the calls, [From PDF to Word, Excel and PowerPoint](docs/pdf-conversion.md) tells what becomes
 of a page, and [PDF in FreeSlate](docs/pdf.md) goes on to signatures, attachments, checks and static copies.
 
 ### Building a text editor

@@ -2023,6 +2023,16 @@
       "evidence": [
         "test_workbook_conversion.py"
       ]
+    },
+    {
+      "id": "output.presentation",
+      "clause": "8–9, 14.7–14.8",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Convert pages to a presentation with one slide for each page on which everything keeps its place: text boxes with paragraphs, lists, links, bullets and numbers, whose lines end where they did, titles, tables with merged cells, pictures, shapes, backgrounds, fields for the numbers of the slides and comments with their answers. Structure comes from the tags and from the places of the content. Formulas with fractions or roots become drawings, and charts become shapes.",
+      "evidence": [
+        "test_slide_conversion.py"
+      ]
     }
   ],
   "operators": [

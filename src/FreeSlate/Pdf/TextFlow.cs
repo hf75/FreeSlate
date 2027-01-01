@@ -75,9 +75,16 @@ sealed class TextFlow
     public void Replace(Mark mark,string value,TextKind kind,string? language = null,
                         List<PdfTextLanguageRange>? overrides = null)
     {
-        buffer.Length = mark.At;
+        // 14.9.4. Only the letters are replaced: what began on a line of its own or behind a gap still does.
+        int skip = boundaries.Count > mark.Count && boundaries[mark.Count] is var own && own.At == mark.At && (value.Length == 0 || !char.IsWhiteSpace(value[0])) ? own.Skip : 0;
+        buffer.Length = mark.At+skip;
         boundaries.RemoveRange(mark.Count,boundaries.Count-mark.Count);
         last = mark.Last;
+        if (skip != 0)
+        {
+            boundaries.Add((mark.At,skip,kind));
+            last = kind;
+        }
         languages.RemoveRange(mark.Languages,languages.Count-mark.Languages);
         Add(value,kind:kind,language:language);
         if (overrides != null)

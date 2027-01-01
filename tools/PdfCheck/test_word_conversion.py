@@ -248,15 +248,21 @@ class Word:
 
 
 class Converting(Content):
+    ending = "docx"
+
     def word(self, data, *steps, fail=None, password=None, layers=None, **options):
         """The document that a file becomes."""
+        made = self.converted("word", data, steps, fail, options, password, layers)
+        return made and Word(made)
+
+    def converted(self, verb, data, steps, fail, options, password=None, layers=None):
         self.source.write_bytes(data)
-        path = self.out / "word.json"
-        path.write_text(json.dumps(dict(Steps=list(steps), Password=password, Layers=layers, Word=options)), encoding="utf-8")
-        p = None if fail else check_session.revision(core.CHECK, self.source, path, timeout=60, verb="check-word")
+        path = self.out / f"{verb}.json"
+        path.write_text(json.dumps({"Steps": list(steps), "Password": password, "Layers": layers, verb.capitalize(): options}), encoding="utf-8")
+        p = None if fail else check_session.revision(core.CHECK, self.source, path, timeout=60, verb="check-" + verb)
         if p is None:
-            target = self.out / f"made-{len(list(self.out.glob('made-*.docx')))}.docx"
-            p = subprocess.run([*core.CHECK, "word", self.source, target, path], capture_output=True, timeout=60, env=os.environ)
+            target = self.out / f"made-{len(list(self.out.glob('made-*')))}.{self.ending}"
+            p = subprocess.run([*core.CHECK, verb, self.source, target, path], capture_output=True, timeout=60, env=os.environ)
         if fail:
             self.assertEqual(p.returncode, 2, p.stderr)
             self.assertIn(fail, p.stderr.decode("utf-8"))
@@ -265,12 +271,12 @@ class Converting(Content):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual(self.source.read_bytes(), data)
         self.made = getattr(p, "revision", None) or target.read_bytes()
-        return Word(self.made)
+        return self.made
 
     def printed(self, made=None):
         """The document as a PDF file again."""
         number = len(list(self.out.glob("printed-*.pdf")))
-        source, target = self.out / f"printed-{number}.docx", self.out / f"printed-{number}.pdf"
+        source, target = self.out / f"printed-{number}.{self.ending}", self.out / f"printed-{number}.pdf"
         source.write_bytes(made or self.made)
         p = subprocess.run([*core.CHECK, "office-pdf", source, target], capture_output=True, timeout=60)
         self.assertEqual(p.returncode, 0, p.stderr)
@@ -814,6 +820,22 @@ class TestTables(Converting):
         # On the second page the rest of a row begins right below its line.
         self.stands(self.source.read_bytes(), most=2.5)
 
+    def test_a_frame_around_each_page(self):
+        # Excel prints wider lines around the cells of a page. Between two rows of the table they are none.
+        across = [20, 90, 220]
+        def page(first, count):
+            down = [310 - 18 * i for i in range(count + 1)]
+            return grid(across, down, .25) + b"1.5 w 20 %d 200 %d re S " % (down[-1], 310 - down[-1]) + b"".join(cells(across, y, [str(first + i)], [f"The row {first + i}"], step=13) for i, y in enumerate(down[:-1]))
+
+        made = self.word(book(page(1, 16), page(17, 16), page(33, 5)))
+        (table,) = made.body.iter(tag("w:tbl"))
+        sides = [made.edges(row.find("w:tc", SPACES)) for row in table.iter(tag("w:tr"))]
+        self.assertEqual(len(sides), 37)
+        self.assertEqual([s["top"][0] for s in sides], [12] + [2] * 36)
+        self.assertEqual([s["bottom"][0] for s in sides], [2] * 36 + [12])
+        self.assertEqual({(s["left"][0], s["right"][0]) for s in sides}, {(12, 2)})
+        self.stands(self.source.read_bytes())
+
     def test_rows_can_stay_whole(self):
         across = [20, 60, 220]
         lines = fill("Each of the rows of this table has a few lines, and none of them has ever been divided by the end of a page.", 152)
@@ -910,6 +932,21 @@ class TestFigures(Converting):
         out = self.printed()
         self.stands(data, out)
         self.alike(data, out)
+
+    def test_lines_of_many_pieces(self):
+        # Some programs draw each dash as a narrow box, and the first piece of it apart.
+        dashes = b"".join(b"%g 200 .24 .72 re f %g 200 3.4 .72 re f " % (x, x + .24) for x in range(20, 180, 8))
+        data = book(flow(TWICE, y=310) + dashes + flow(TWICE, y=170))
+        self.word(data)
+
+        def dark(data):
+            with pymupdf.open(stream=data) as document:
+                pix = document[0].get_pixmap(dpi=288, clip=(20, 136, 180, 144))
+            return (numpy.frombuffer(pix.samples, numpy.uint8).reshape(pix.height, pix.width, 3).min(2) < 160).any(0).mean()
+
+        before, after = dark(data), dark(self.printed())
+        self.assertGreater(before, .4)
+        self.assertAlmostEqual(before, after, delta=.03)
 
     def test_text_goes_around_a_picture(self):
         text = ("This text goes around a picture that stands on the right of it, so its first lines are shorter than those below it. After a while it is as wide as the page again, "

@@ -27,6 +27,16 @@ public sealed record PdfWordOptions
     public PdfWordLayout Layout { get; init; }
 }
 
+/// <summary>How a PDF document becomes a presentation.</summary>
+public sealed record PdfPresentationOptions
+{
+    /// <summary>The pages to convert, in the order in which they are named. All of them if there are none.</summary>
+    public IReadOnlyList<int> Pages { get; init; } = [];
+
+    /// <summary>Whether the comments come along: notes and marked text as comments of PowerPoint, text boxes, stamps and drawings as what they show.</summary>
+    public bool Comments { get; init; } = true;
+}
+
 /// <summary>What gets a sheet of its own in a workbook made of a PDF document.</summary>
 public enum PdfWorkbookSheets
 {
@@ -98,6 +108,27 @@ public sealed partial class PdfDocument
         }
         result.SetProperties(Described());
         return result;
+    }
+
+    /// <summary>Makes a presentation out of the pages. Each of them becomes a slide that looks like it, on which everything can be edited: texts
+    /// with their paragraphs and lists stand in boxes, tables are tables, and pictures and drawings are pictures and shapes. Most often
+    /// the slides have the size of the pages. Pages of another size stand in their middle.</summary>
+    public PresentationDocument ToPresentation(PdfPresentationOptions? options = null,CancellationToken token = default)
+    {
+        options ??= new();
+        CheckExtraction();
+        if (options.Pages.Any(p => p < 1 || p > PageCount)) throw new ArgumentOutOfRangeException(nameof(options),"The document does not have this page.");
+        if (options.Pages.Distinct().Count() != options.Pages.Count) throw new ArgumentException("A page is named twice.",nameof(options));
+        var source = WithLooks(new() { Pages = options.Pages,Comments = options.Comments },token);
+        try
+        {
+            var flow = new FlowDocument(source,options.Pages.Count == 0 ? Enumerable.Range(1,PageCount) : options.Pages,options.Comments,null,token,placed:true,slides:true);
+            return PresentationDocument.Open(SlideWriter.Write(flow,Described(),options.Comments,token));
+        }
+        finally
+        {
+            if (source != this) source.Dispose();
+        }
     }
 
     // What a document says about itself, for another one made of it.

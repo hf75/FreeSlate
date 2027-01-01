@@ -55,6 +55,15 @@ class TestPageText(unittest.TestCase):
         spread = coded(b"[(A) -500 (B) -500 (C) -500 (D)] TJ", {"A": "\u6f22", "B": "\u5b57", "C": "\u304b", "D": "D"})
         self.assertEqual(self.ask(spread, ["text"], ["word", 1], ["word", 4]), ["\u6f22\u5b57\u304b D", "\u5b57", "D"])
 
+    def test_what_replaces_letters_stands_where_they_did(self):
+        for modern in (False, True):
+            # 14.9.4. At the beginning of a line, and behind a gap.
+            self.assertEqual(self.text(b"(First words) Tj 0 -14 Td /Span << /ActualText (I ) >> BDC (1) Tj EMC 9 0 Td (am here) Tj", modern=modern), f"First words{LINE}I am here")
+            self.assertEqual(self.text(b"(one) Tj 24 0 Td /Span << /ActualText (two) >> BDC (2) Tj EMC", modern=modern), "one two")
+            # A space or a line of its own is enough, and letters that touch stay together.
+            self.assertEqual(self.text(b"(one) Tj 24 0 Td /Span << /ActualText ( two) >> BDC (2) Tj EMC", modern=modern), "one two")
+            self.assertEqual(self.text(b"(of) Tj /Span << /ActualText (fer) >> BDC (1) Tj EMC (ed) Tj", modern=modern), "offered")
+
     def test_a_tagged_document_states_its_spaces_itself(self):
         import test_tagged_reading as tagged
         for modern in (False, True):

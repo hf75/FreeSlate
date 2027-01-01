@@ -97,6 +97,14 @@ sealed partial class FlowFonts(FontLocator locator)
         return pairs[(family,bold,italic,first,second)] = Wide("kern")-Wide("-kern");
     }
 
+    FontData Data(string family,bool bold,bool italic) => fonts.Resolve(Missing.TryGetValue(family,out var other) ? other.Instead : family,bold,italic).Data;
+
+    /// <summary>Which part of a line of the font is above the letters' line.</summary>
+    internal double Ratio(string family,bool bold,bool italic) => Data(family,bold,italic).AscentRatio;
+
+    /// <summary>How wide a letter of the font is, in ems.</summary>
+    internal double Wide(string family,bool bold,bool italic,char sign) => Data(family,bold,italic).GlyphsWithFeatures(sign.ToString(),[]).Sum(g => g.Advance);
+
     /// <summary>Whether it is known how high its lines are.</summary>
     internal bool Known(string family) => !Missing.ContainsKey(family);
 

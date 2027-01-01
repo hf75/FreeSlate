@@ -1406,7 +1406,7 @@ sealed class PageReading
     }
 
     /// <summary>The width of the first word that is read in a line.</summary>
-    double Word(Line line)
+    internal double Word(Line line)
     {
         double from = double.NaN, to = 0;
         Letter? before = null;

@@ -73,7 +73,19 @@ namespace FreeSlate.Pdf
         internal readonly (double X,double Y,double R,double T) Box = box;
         internal readonly IReadOnlySet<Dict> Tiles = tiles;
         /// <summary>Whether it has become a part of something else, for example the border of a table.</summary>
-        internal bool Used;
+        internal bool Used
+        {
+            get => used;
+            set
+            {
+                used = value;
+                foreach (var mark in Rest) mark.used = value;
+            }
+        }
+
+        bool used;
+        /// <summary>The other pieces of a line that is drawn in several ones.</summary>
+        internal FlowMark[] Rest = [];
         /// <summary>The text that it shows, if the page gives one for it.</summary>
         internal string? Says;
         internal List<PageReading.Paragraph>? Words;
@@ -153,6 +165,7 @@ namespace FreeSlate.Pdf
             var marks = new Dictionary<ContentTrace.Mark,FlowMark>(ReferenceEqualityComparer.Instance);
             var underlines = Reading.Underlining();
             var formulas = Reading.Letters.Where(l => l.Inset != null).SelectMany(l => l.Inset!.Marks).ToHashSet();
+            var thin = new List<FlowMark>();
             foreach (var (item,_,run,mark) in entries)
             {
                 if (mark == null || item.Hidden != PdfHiddenData.None) continue;
@@ -169,6 +182,7 @@ namespace FreeSlate.Pdf
                     case ContentTrace.PathMark path when Boxes(path) is { } boxes:
                         foreach (var box in boxes) Surfaces.Add(new([own],box,Mixed(path.Fills?.Color ?? 0,path.FillAlpha)));
                         if (path.Stroke) Shapes.Add(own);
+                        else if (boxes.Count == 0) thin.Add(own);
                         break;
                     default: Shapes.Add(own); break;
                 }
@@ -176,9 +190,14 @@ namespace FreeSlate.Pdf
             var spoken = Unseen([.. entries.Where(e => e.Paragraph != null && e.Item.Hidden == PdfHiddenData.RecognizedText).Select(e => e.Paragraph!)],token);
             Unite();
             foreach (var rule in Reading.Drawings)
-                if (marks.TryGetValue(rule.Mark,out var own) && !own.Used && Ruled(rule,own) is { } line) Rules.Add(line);
+                if (marks.TryGetValue(rule.Mark,out var own) && !own.Used && Ruled(rule,own) is { } line)
+                {
+                    Rules.Add(line);
+                    if (rule.Pieces is { } pieces) own.Rest = [.. own.Rest.Concat(pieces.Select(p => marks.GetValueOrDefault(p.Mark)).OfType<FlowMark>()).Where(m => m != own && !m.Used && m.Rest.Length == 0).Distinct()];
+                }
             // A path of nothing but such lines is no drawing.
-            var lines = Rules.Select(r => r.Mark).ToHashSet();
+            var lines = Rules.SelectMany(r => r.Mark.Rest.Prepend(r.Mark)).ToHashSet();
+            Shapes.AddRange(thin.Where(m => !m.Used && !lines.Contains(m)));
             Shapes.RemoveAll(s => lines.Contains(s) && s.Mark is ContentTrace.PathMark path && Straight(path));
             // Where lines meet there often is a little box of its own.
             if (Rules.Count != 0)

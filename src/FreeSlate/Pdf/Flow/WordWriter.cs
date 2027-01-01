@@ -7,21 +7,14 @@ using FreeSlate.Odf;
 namespace FreeSlate.Pdf;
 
 /// <summary>ISO/IEC 29500-1, 17. Writes a flowing document as a file of Word.</summary>
-sealed partial class WordWriter
+sealed partial class WordWriter : FigureWriter
 {
-    static readonly XNamespace W = Wml.W, R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", Mc = "http://schemas.openxmlformats.org/markup-compatibility/2006",
+    static readonly XNamespace W = Wml.W, Mc = "http://schemas.openxmlformats.org/markup-compatibility/2006",
         W14 = "http://schemas.microsoft.com/office/word/2010/wordml";
     const string Kind = "application/vnd.openxmlformats-officedocument.wordprocessingml.", Main = "/word/document.xml";
 
-    readonly OfficeParts parts = new("/word");
-    readonly FlowDocument flow;
-    readonly CancellationToken token;
-    /// <summary>The part that is being written, for its links and pictures.</summary>
-    string part = Main;
-
-    WordWriter(FlowDocument flow,CancellationToken token)
+    WordWriter(FlowDocument flow,CancellationToken token) : base(flow,"/word",Main,token)
     {
-        (this.flow,this.token,sketches) = (flow,token,new(flow,token));
         remarks = flow.Remarks.SelectMany(r => new object?[] { r.From?.Text,r.To?.Text,r.Home }.OfType<object>().Distinct().Select(t => (Home:t,Remark:r))).ToLookup(r => r.Home,r => r.Remark);
     }
 
@@ -71,11 +64,9 @@ sealed partial class WordWriter
         new XAttribute(XNamespace.Xmlns+"wp",Wp.NamespaceName),new XAttribute(XNamespace.Xmlns+"wps",Wps.NamespaceName),new XAttribute(XNamespace.Xmlns+"wpg",Wpg.NamespaceName),
         new XAttribute(XNamespace.Xmlns+"pic",Pic.NamespaceName),new XAttribute(Mc+"Ignorable","w14"),content);
 
-    static string Number(double value) => Math.Round(value).ToString("0",CultureInfo.InvariantCulture);
     static string Twips(double points) => Number(points*20);
     static XElement Said(string name,string value) => new(W+name,new XAttribute(W+"val",value));
     static XAttribute At(string name,string value) => new(W+name,value);
-    static string Hex(uint color) => (color & 0xffffff).ToString("X6",CultureInfo.InvariantCulture);
 
     void Add(XElement to,List<FlowItem> items)
     {

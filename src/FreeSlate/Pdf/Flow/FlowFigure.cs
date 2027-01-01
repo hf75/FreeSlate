@@ -57,7 +57,7 @@ sealed partial class FlowDocument
     readonly Dictionary<FlowMark,string> repeated = [];
 
     static IEnumerable<FlowMark> Marks(FlowSheet sheet) =>
-        sheet.Pictures.Concat(sheet.Shapes).Concat(sheet.Surfaces.SelectMany(s => s.Marks)).Concat(sheet.Rules.Select(r => r.Mark)).Where(m => !m.Used).Distinct();
+        sheet.Pictures.Concat(sheet.Shapes).Concat(sheet.Surfaces.SelectMany(s => s.Marks)).Concat(sheet.Rules.SelectMany(r => r.Mark.Rest.Prepend(r.Mark))).Where(m => !m.Used).Distinct();
 
     void FindRepeated()
     {

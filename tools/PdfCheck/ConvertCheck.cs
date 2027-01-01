@@ -5,17 +5,18 @@ using FreeSlate;
 using FreeSlate.Pdf;
 using FreeSlate.Skia;
 
-/// <summary>Converts PDF documents to those of Word and Excel, and measures how much of a page is still where it was.</summary>
+/// <summary>Converts PDF documents to those of Word, Excel and PowerPoint, and measures how much of a page is still where it was.</summary>
 static class ConvertCheck
 {
     /// <summary>A document as one for Word, or as a workbook. The request has the options, and steps of an editing session that come first.</summary>
-    internal static int Convert(string source,string output,string? request,CheckSession.Payload? probe,bool cells)
+    internal static int Convert(string source,string output,string? request,CheckSession.Payload? probe,string kind)
     {
         var wanted = request == null ? new() : EditCheck.Request<EditCheck.Editing>(request);
         using var session = EditCheck.Perform(EditCheck.Start(source,wanted.Password),wanted,[]);
         using var data = new MemoryStream();
         foreach (var (layer,shown) in wanted.Layers ?? []) session.Document.SetLayerVisible(layer,shown);
-        if (cells) session.Document.ToWorkbook(wanted.Workbook).Save(data);
+        if (kind == "workbook") session.Document.ToWorkbook(wanted.Workbook).Save(data);
+        else if (kind == "slides") session.Document.ToPresentation(wanted.Slides).Save(data);
         else session.Document.ToWord(wanted.Word).Save(data);
         return EditCheck.Publish(data,output,probe);
     }
@@ -33,9 +34,10 @@ static class ConvertCheck
         return result;
     }
 
-    /// <summary>Each document to Word, from there to PDF again, and then compared with itself.</summary>
-    internal static int Round(string list,string folder,string? only)
+    /// <summary>Each document to Word or PowerPoint, from there to PDF again, and then compared with itself.</summary>
+    internal static int Round(string list,string folder,string? only,bool slides)
     {
+        string ending = slides ? ".pptx" : ".docx";
         var results = new ConcurrentBag<string>();
         var names = File.ReadAllLines(list).Where(l => l.Length != 0).Select(l => l.Split('\t')).Where(p => only == null || only.Split(',').Any(o => (p.ElementAtOrDefault(1) ?? p[0]).Contains(o,StringComparison.OrdinalIgnoreCase))).ToArray();
         Directory.CreateDirectory(folder);
@@ -47,9 +49,13 @@ static class ConvertCheck
                 var time = Stopwatch.StartNew();
                 using var before = PdfDocument.Open(parts[0]);
                 using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(3));
-                using (var file = File.Create(into+".docx")) before.ToWord(null,limit.Token).Save(file);
+                using (var file = File.Create(into+ending))
+                    if (slides) before.ToPresentation(null,limit.Token).Save(file);
+                    else before.ToWord(null,limit.Token).Save(file);
                 long took = time.ElapsedMilliseconds;
-                using (var file = File.Create(into+".pdf")) PdfExport.FromDocx(into+".docx",file);
+                using (var file = File.Create(into+".pdf"))
+                    if (slides) PdfExport.FromPptx(into+ending,file);
+                    else PdfExport.FromDocx(into+ending,file);
                 using var after = PdfDocument.Open(into+".pdf");
                 results.Add(Compare(name,before,after,took));
                 Console.Error.WriteLine(name);

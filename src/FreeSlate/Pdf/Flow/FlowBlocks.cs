@@ -269,7 +269,7 @@ sealed partial class FlowText : FlowBlock
             double limit = source.Alignment == PdfTextAlignment.Justify ? source.Right : lines.Max(l => l.To);
             for (int i = 0; i+1 < lines.Count; i++)
             {
-                if (lines[i].Letters.FindAll(l => !l.Blank) is [.., var gap, var end] && char.IsLetter(end.Text[0]) && end.Text.Length == 1 && (lines[i].Letters.IndexOf(end)-lines[i].Letters.IndexOf(gap) > 1 || sheet.Reading.Parts(gap,end))) Short.Add((char.ToLowerInvariant(end.Text[0]),false));
+                if (lines[i].Letters.FindAll(l => !l.Blank) is [.., var gap, var end] && end.Text.Length == 1 && char.IsLetter(end.Text[0]) && (lines[i].Letters.IndexOf(end)-lines[i].Letters.IndexOf(gap) > 1 || sheet.Reading.Parts(gap,end))) Short.Add((char.ToLowerInvariant(end.Text[0]),false));
                 if (source.Alignment == PdfTextAlignment.Justify) Narrow(lines[i]);
                 var (line,next) = (lines[i],Words(lines[i+1]).Take(4).ToArray());
                 if (next.Length < 2 || Words(line).ToArray() is not { Length:>1 } own || own[^1][^1].Text is "-" or "\u2010") continue;

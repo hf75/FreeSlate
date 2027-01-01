@@ -49,6 +49,8 @@ sealed class FlowTable(FlowSheet sheet,double[] columns,double[] rows) : FlowIte
     internal double PadLeft, PadRight;
     /// <summary>Whether lines are drawn between its cells.</summary>
     internal bool Ruled;
+    /// <summary>When the last of the colors of its cells was painted, or -1.</summary>
+    internal int Order = -1;
     /// <summary>The rows that are as high as what stands in them, so that a page can end within them.</summary>
     internal readonly HashSet<int> Free = [];
     /// <summary>The rows in which a page ends, and how high their parts are at least, or 0.</summary>
@@ -77,7 +79,7 @@ sealed partial class FlowDocument
             int filled = homes.Where(h => h != null).Distinct().Count();
             // The lines of a chart have nothing between them, or drawings.
             if (filled < 2 && !(filled == 1 && table.Cells.Count <= 4) && (own.Count != 0 || table.Cells.Count < 4 || Sketched(sheet,room) || Charted(sheet,table))) continue;
-            if (filled < .12*table.Cells.Count && Sketched(sheet,room)) continue;
+            if (filled < .12*table.Cells.Count && Sketched(sheet,room) || Crossed(sheet,table)) continue;
             for (int i = 0; i < own.Count; i++)
                 if (homes[i] is { } home)
                 {
@@ -110,6 +112,10 @@ sealed partial class FlowDocument
     // Whether colored bars stand between the lines, which do not fill cells.
     static bool Charted(FlowSheet sheet,FlowTable table) => sheet.Surfaces.Exists(s => !s.Used && s.Color != 0xffffff && s.Box is var (x,y,r,t) && x > table.Box.X-2 && r < table.Box.R+2 && y > table.Box.Y-2 && t < table.Box.T+2 &&
         (!table.Columns.Any(c => Math.Abs(c-x) < 2.5) || !table.Columns.Any(c => Math.Abs(c-r) < 2.5)));
+
+    // Whether bars go across the lines between its rows: then these are the lines of a chart, and the texts between them its numbers.
+    static bool Crossed(FlowSheet sheet,FlowTable table) => sheet.Surfaces.Exists(s => !s.Used && s.Color != 0xffffff && s.Box is var (x,y,r,t) && r-x > 3 && x > table.Box.X-2 && r < table.Box.R+2 && y > table.Box.Y-2 && t < table.Box.T+2 &&
+        (!table.Columns.Any(c => Math.Abs(c-x) < 2.5) || !table.Columns.Any(c => Math.Abs(c-r) < 2.5)) && table.Cells.Exists(c => c.Room.Bottom > y+2.5 && c.Room.Bottom < t-2.5 && c.Room.Left < (x+r)/2 && c.Room.Right > (x+r)/2));
 
     /// <summary>A table without lines, of rows with the same columns.</summary>
     FlowTable Grid(FlowSheet sheet,List<List<Thing>> rows,List<(double Left,double Right)> spans,FlowRoom room)
@@ -186,7 +192,7 @@ sealed partial class FlowDocument
 
         FlowEdge? Side(ILookup<int,FlowRule> lines,double at,double from,double to)
         {
-            double covered = 0;
+            double covered = 0, most = 0;
             FlowRule? main = null;
             var found = new List<FlowRule>();
             for (int i = (int)Math.Floor(at-near); i <= Math.Ceiling(at+near); i++)
@@ -196,7 +202,9 @@ sealed partial class FlowDocument
                     if (common <= .5 || Math.Abs(line.At-at) > near) continue;
                     found.Add(line);
                     covered += common;
-                    if (main == null || common > Math.Min(main.To,to)-Math.Max(main.From,from)) main = line;
+                    // Of several lines on the same place the widest one is seen.
+                    if (main != null && (common < most-1 || common < most+1 && line.Width <= main.Width)) continue;
+                    (main,most) = (line,common);
                 }
             if (covered <= .5*(to-from)) return null;
             foreach (var line in found) line.Used = line.Mark.Used = true;
@@ -218,6 +226,7 @@ sealed partial class FlowDocument
                 double wide = Math.Min(r,c.Right)-Math.Max(x,c.Left), high = Math.Min(t,c.Bottom)-Math.Max(y,c.Top);
                 if (wide < .5*(c.Right-c.Left) || high < .5*(c.Bottom-c.Top) || wide < c.Right-c.Left-8 && wide < .85*(c.Right-c.Left)) continue;
                 cell.Ground = surface.Color;
+                table.Order = surface.Order;
                 colored[cell] = surface.Box;
                 surface.Used = true;
             }

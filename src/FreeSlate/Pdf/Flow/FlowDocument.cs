@@ -44,11 +44,13 @@ sealed partial class FlowDocument
     /// <param name="comments">Whether the comments of the document come along.</param>
     /// <param name="keeps">Whether everything keeps its place on its page. If nothing is said that is so for slides.</param>
     /// <param name="placed">Whether the texts keep where each of their letters stands.</param>
-    internal FlowDocument(PdfDocument document,IEnumerable<int> pages,bool comments,bool? keeps,CancellationToken token,bool placed = false)
+    /// <param name="slides">Whether each page becomes a slide: then everything on it stays on it, also what other pages have at the same place, and no text belongs to
+    /// another one as its note or its first letter.</param>
+    internal FlowDocument(PdfDocument document,IEnumerable<int> pages,bool comments,bool? keeps,CancellationToken token,bool placed = false,bool slides = false)
     {
-        (Document,this.token,Letters) = (document,token,new(Fonts.FontLocator.Default) { Placed = placed });
+        (Document,this.token,Letters) = (document,token,new(Fonts.FontLocator.Default) { Placed = placed, Step = slides ? .1 : .5 });
         Sheets = [.. pages.Select(p => document.ReadForFlow(p,Letters,comments,token))];
-        Fixed = keeps ?? Presented(document,Sheets);
+        Fixed = slides || (keeps ?? Presented(document,Sheets));
         FindKerning();
         FindLanguage();
         FindHeld();
@@ -57,20 +59,20 @@ sealed partial class FlowDocument
         foreach (var sheet in Sheets) Free(sheet);
         FreeNotes();
         foreach (var sheet in Sheets)
-            if (Border(sheet) is { } border) borders[sheet] = border;
+            if (!slides && Border(sheet) is { } border) borders[sheet] = border;
         // First the tables, so that what is left on several pages can belong to their headers.
         var things = new Dictionary<FlowSheet,List<Thing>>();
         foreach (var sheet in Sheets)
         {
             token.ThrowIfCancellationRequested();
             things[sheet] = [.. sheet.Texts.Where(t => t.Runs.Count != 0).Select(Thing.Of)];
-            FindCaps(things[sheet]);
+            if (!slides) FindCaps(things[sheet]);
             Charts(sheet,things[sheet]);
             foreach (var table in RuledTables(sheet,things[sheet])) Settle(table);
         }
-        FindRepeated();
-        foreach (var sheet in Sheets) margins[sheet] = Margin(sheet,things[sheet]);
-        FindNotes(things);
+        if (!slides) FindRepeated();
+        foreach (var sheet in Sheets) margins[sheet] = slides ? new(new("",[],0),new("",[],0)) : Margin(sheet,things[sheet]);
+        if (!slides) FindNotes(things);
         var bands = new List<FlowBand>();
         foreach (var sheet in Sheets)
         {
@@ -88,9 +90,16 @@ sealed partial class FlowDocument
         FindGoals();
         Measure();
         List();
+        if (slides) return;
         Gaps();
         Space();
     }
+
+    /// <summary>What stands on a page that keeps its place, in the order in which it lies above each other.</summary>
+    internal IEnumerable<FlowFigure> Placed(FlowSheet sheet) => floating[sheet].Where(f => !f.Empty).OrderBy(f => f.Place == FlowPlace.Behind ? 0 : stuck.Contains(f) ? 2 : 1);
+
+    /// <summary>The looks of comments.</summary>
+    readonly HashSet<FlowFigure> stuck = [];
 
     // What comments draw and say by themselves lies over everything else.
     static IEnumerable<FlowFigure> Stuck(FlowSheet sheet)
@@ -113,7 +122,9 @@ sealed partial class FlowDocument
         // What is written upwards or across keeps its place.
         figures.AddRange(things.Where(t => t.Text is { Flat:false }).Select(t => Figure(t.Text!)));
         things.RemoveAll(t => t.Text is { Flat:false });
-        figures.AddRange(Stuck(sheet));
+        var above = Stuck(sheet).ToArray();
+        stuck.UnionWith(above);
+        figures.AddRange(above);
         if (Fixed) Lay(sheet,things,figures);
         // A page without anything else still needs something they can belong to, and an empty one is a page as well.
         if (things.Count == 0) things.Add(Thing.Of(new FlowFigure(sheet) { LastSheet = sheet, Box = (0,72,1,73) }));

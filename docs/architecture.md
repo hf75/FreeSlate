@@ -287,7 +287,9 @@ objects and has no model of its own beside them, so everything it does not know 
 - **Conversion**: `Flow/FlowDocument` turns pages into a text that goes on from one to the next, with styles, lists, tables, columns,
   headers and notes, and `WordWriter` writes it. `Cells/CellPages` puts the pages of a sheet on one grid, whose edges `EdgeFinder`
   finds: as few as possible, but so that no text is divided and all lines and colors are met. `CellNumbers` looks for the format in
-  which a number shows exactly the signs of the page, and `WorkbookWriter` fills the workbook.
+  which a number shows exactly the signs of the page, and `WorkbookWriter` fills the workbook. For a presentation `FlowDocument`
+  leaves everything at its place, `SlideWriter` sets each text as PowerPoint will break it, and `FigureWriter` makes the shapes and
+  pictures for it and for `WordWriter`.
 - **Text recognition** (`src/FreeSlate.Ocr`): `TextFinder` looks for lines in the picture of a page and `LineReader` reads them,
   both with networks that `Network` computes from their ONNX files. The engine itself only knows `IPdfTextRecognizer`.
 - **Checking**: `Validate` and the many classes behind it hold a file against ISO 32000. The [coverage report](pdf-conformance.md)

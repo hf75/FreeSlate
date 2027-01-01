@@ -20,11 +20,26 @@ sealed partial class FlowDocument
             items.SelectMany(i => i.Figures.Prepend(i as FlowFigure)).Where(f => f is { Empty:false }).Select(f => string.Join('\n',f!.Marks.Select(Motif).Concat(f.Texts.Select(t => t.Text))));
     }
 
+    // Excel prints a wider line around the cells of each page. A table that goes on has none where a page ends.
+    static void Open(FlowTable above,FlowTable below)
+    {
+        int last = above.Heights.Count-1;
+        if (last < 1 || below.Heights.Count < 2) return;
+        var (end,begin) = (above.Cells.FindAll(c => c.LastRow == last),below.Cells.FindAll(c => c.Row == 0));
+        if (!end.TrueForAll(c => c.Row > 0 && Wider(c.Bottom,c.Top)) || !begin.TrueForAll(c => c.LastRow < below.Heights.Count-1 && Wider(c.Top,c.Bottom))) return;
+        foreach (var cell in end) cell.Bottom = cell.Top;
+        foreach (var cell in begin) cell.Top = cell.Bottom;
+        (above.Lines[^1],below.Lines[0]) = (above.Lines[last],below.Lines[1]);
+
+        static bool Wider(FlowEdge? edge,FlowEdge? other) => edge != null && other != null && edge.Width > other.Width+.3;
+    }
+
     // Joins them, if they are one table. The room is what is left at the end of the first page.
     bool Continue(FlowTable above,FlowTable below,double room)
     {
         if (Heads(above,below) is not { } heads) return false;
         if (heads != 0) above.Heads = heads;
+        if (room < 1.5*below.Heights[heads]) Open(above,below);
         int last = above.Heights.Count-1, first = above.Heights.Count-heads;
         above.Lines.RemoveAt(above.Lines.Count-1);
         if (Cut(above,below,heads))

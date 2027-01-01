@@ -6,7 +6,7 @@ document. It is the engine for a program of your own and has no window. Call by 
 such as Adobe Acrobat do.
 
 Reading, drawing, checking and signing PDF files is the subject of [PDF in FreeSlate](pdf.md), and
-[From PDF to Word and Excel](pdf-conversion.md) tells how they become documents and workbooks. The samples belong together:
+[From PDF to Word, Excel and PowerPoint](pdf-conversion.md) tells how they become documents, workbooks and presentations. The samples belong together:
 each goes on with the `session` of the ones before.
 
 - [Opening, undoing, saving](#opening-undoing-saving)

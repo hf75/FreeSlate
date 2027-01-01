@@ -18,7 +18,8 @@ sealed partial class FlowDocument
     void Lay(FlowSheet sheet,List<Thing> things,List<FlowFigure> figures)
     {
         var own = things.Select(t => t.Item).OfType<FlowFigure>().ToList();
-        foreach (var line in things.Select(t => t.Item).OfType<FlowLine>()) own.Add(Figure(sheet,[line.Rule.Mark],FlowPlace.Front));
+        // Several lines can be one drawing, like two sides of a frame.
+        foreach (var mark in things.Select(t => t.Item).OfType<FlowLine>().Select(l => l.Rule.Mark).Distinct()) own.Add(Figure(sheet,[mark,.. mark.Rest],FlowPlace.Front));
         own.Sort(static (a,b) => First(a).CompareTo(First(b)));
         figures.AddRange(Left(sheet,Marks(sheet)));
         var texts = things.FindAll(t => t.Item is not (FlowFigure or FlowLine));
@@ -43,11 +44,29 @@ sealed partial class FlowDocument
             if (block.Exists(b => b.Text?.Source.Alignment is PdfTextAlignment.Right or PdfTextAlignment.Center)) table.PadLeft = Math.Max(0,table.PadLeft-more);
             own.Add(new(sheet) { LastSheet = sheet, Box = table.Box, Body = table });
         }
+        Raise(figures,own);
         foreach (var figure in own) (figure.Place,figure.Fixed) = (FlowPlace.Front,true);
         figures.AddRange(own);
         things.Clear();
+    }
 
-        static int First(FlowFigure figure) => figure.Marks.Count == 0 ? int.MaxValue : figure.Marks.Min(m => m.Mark.Look?.Order ?? 0);
+    static int First(FlowFigure figure) => figure.Marks.Count == 0 ? int.MaxValue : figure.Marks.Min(m => m.Mark.Look?.Order ?? 0);
+
+    // The texts stand in front of the drawings. What was painted on the colors of a table, like the lines of a chart above its data, stands in front of it, and so does what was painted on that.
+    static void Raise(List<FlowFigure> behind,List<FlowFigure> figures)
+    {
+        var tables = figures.Where(f => f.Body != null).SelectMany(f => f.Body!.Cells[0].Items).OfType<FlowTable>().Where(t => t.Order >= 0).ToArray();
+        if (tables.Length == 0) return;
+        var texts = figures.Where(f => f.Body != null).SelectMany(f => Texts(f.Body!)).Select(p => p.First.Box).ToArray();
+        var raised = new List<FlowFigure>();
+        foreach (var figure in behind.Concat(figures).OrderBy(First))
+            if (figure.Body == null && figure.Marks.Count != 0 && (Array.Exists(tables,t => First(figure) > t.Order && PathFigure.Meet(figure.Box,t.Box)) || raised.Exists(r => PathFigure.Meet(r.Box,figure.Box))) &&
+                (figure.Marks.TrueForAll(m => m.Mark is ContentTrace.PathMark { Fill:false }) || !Array.Exists(texts,t => PathFigure.Meet(t,figure.Box)))) raised.Add(figure);
+        behind.RemoveAll(raised.Contains);
+        figures.RemoveAll(raised.Contains);
+        figures.AddRange(raised);
+
+        static IEnumerable<FlowPassage> Texts(FlowTable table) => table.Cells.SelectMany(c => c.Items).SelectMany(i => i is FlowPassage passage ? [passage] : i is FlowTable inner ? Texts(inner) : []);
     }
 
     // The texts that share a box: below each other without much room between them, and nothing else beside them.
