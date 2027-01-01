@@ -1834,8 +1834,10 @@ areas:
           widest in the middle, those of left, center and right stand each by itself. Such a line is 1.17 × the
           font size high but for the paragraph's last, and a line of text with equations as high as the highest
           of them (55 equations of 18 pt in boxes of 66 to 286 pt: every line's letters as in PowerPoint, every
-          baseline on its pixel). Known deviations: equations of several letter sizes among text, PowerPoint
-          taking each piece's own for the line; a mix of × and / after a word of one letter.
+          baseline on its pixel). What stands of one equation in a line reaches as high as its highest piece and
+          as low as its lowest, two equations with text between them count by themselves (64 lines with raised
+          and lowered fractions, of one letter size and of several, beside text of 10 to 40 pt: within 1.2 pt).
+          Known deviation: a mix of × and / after a word of one letter.
 
       - id: text.rtl
         title: Right-to-left and complex scripts
