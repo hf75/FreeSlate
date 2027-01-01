@@ -2029,7 +2029,7 @@ public sealed partial class WordDocument : IEditableDocument
     {
         var was = blocks;
         var read = new PartText(head + text + tail);
-        var xml = XDocument.Parse(read.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
+        var xml = BoundedXml.Parse(read.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
         var children = xml.Root?.Elements().FirstOrDefault() is { } parent ? context.Prepare(parent) : [];
         if (head.Length > 0 && reader.Reread(blocks, old, before, children, like) is { } result)
         {

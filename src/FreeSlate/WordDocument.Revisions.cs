@@ -791,7 +791,7 @@ public sealed partial class WordDocument
         foreach (var part in StoryParts())
         {
             var text = new PartText(package.ReadBytes(part));
-            var xml = XDocument.Parse(text.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
+            var xml = BoundedXml.Parse(text.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
             if (xml.Root is not { } root)
                 continue;
             var found = TextEdits.Changes(root, author);
@@ -910,7 +910,7 @@ public sealed partial class WordDocument
         var count = 0;
         foreach (var part in StoryParts())
         {
-            if (XDocument.Parse(new PartText(package.ReadBytes(part)).Text).Root is { } root)
+            if (BoundedXml.Parse(new PartText(package.ReadBytes(part)).Text).Root is { } root)
                 count += TextEdits.Changes(root, null).Count(e => !e.Name.LocalName.EndsWith("RangeStart", StringComparison.Ordinal) && !e.Name.LocalName.EndsWith("RangeEnd", StringComparison.Ordinal));
         }
         return count;

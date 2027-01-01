@@ -241,6 +241,25 @@ sealed partial class SignatureSteps
             SigningKit.Text(book, t => t.Replace("</Relationships>", $"<Relationship Id=\"rIdMaps\" Type=\"{office}xmlMaps\" Target=\"xmlMaps.xml\"/></Relationships>", StringComparison.Ordinal))), ann);
         Is("XML data bound to a file", "Untrusted <DataBinding FileBinding=\"true\" ConnectionID=\"1\" DataBindingLoadMode=\"1\"", $"{States(signed)} {Regex.Match(Text(signed, "/xl/xmlMaps.xml"), "<DataBinding[^/]*[^/ ]").Value}");
 
+        // Excel gives a sheet without an identity that of its place, and takes the workbook for changed where another sheet has it already, or two say the same.
+        const string one = "{5B8A1C34-6D1F-4E0A-9C55-0A1B2C3D4E5F}", second = "{00000000-0001-0000-0100-000000000000}", first = "{00000000-0001-0000-0000-000000000000}";
+        static (string, Func<byte[]?, byte[]?>) Called(int sheet, string id) => SigningKit.Text($"/xl/worksheets/sheet{sheet}.xml", t => new Regex("<worksheet ").Replace(t,
+            $"<worksheet xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" mc:Ignorable=\"xr\" xmlns:xr=\"http://schemas.microsoft.com/office/spreadsheetml/2014/revision\" xr:uid=\"{id}\" ", 1));
+        foreach (var (name, sheets, wanted) in new (string, (string, Func<byte[]?, byte[]?>)[], string)[]
+        {
+            ("a sheet with the identity of the place of another", [Called(1, second)], "/xl/worksheets/sheet1.xml"),
+            ("two sheets with one identity", [Called(1, one), Called(2, one)], "/xl/worksheets/sheet2.xml"),
+            ("sheets whose identities are their own", [Called(1, one)], ""),
+            ("sheets with the identities of their places", [Called(1, first), Called(2, second)], ""),
+            ("a sheet with the identity of its own place", [Called(2, second)], ""),
+        })
+        {
+            var made = SigningKit.Change(SignatureCases.Plain(), sheets);
+            signed = OfficeSignatures.Sign(made, ann);
+            var given = new[] { 1, 2 }.Select(n => Regex.Match(Text(signed, $"/xl/worksheets/sheet{n}.xml"), "xr:uid=\"([^\"]*)\"") is { Success: true } match ? match.Groups[1].Value : $"{{00000000-0001-0000-0{n - 1}00-000000000000}}").ToList();
+            Is(name, $"Untrusted {wanted} True True", $"{States(signed)} {Differing(made, signed)} {given[0] != given[1]} {given.All(g => Guid.TryParseExact(g, "B", out _))}");
+        }
+
         // What is left of signatures Excel does not see goes, and the new one is seen; what a relationship of another type names is none, and stays.
         foreach (var name in File.ReadAllLines(SignatureTruth.PathOf).Select(l => l.Split('\t')).Where(f => f.Length > 1 && f[1] == "unsigned").Select(f => f[0]))
         {

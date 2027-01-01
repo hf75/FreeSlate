@@ -321,7 +321,7 @@ public sealed partial class WordDocument
         XElement parsed;
         try
         {
-            parsed = XElement.Parse(wrapper.ToString(), LoadOptions.PreserveWhitespace);
+            parsed = BoundedXml.Parse(wrapper.ToString(), LoadOptions.PreserveWhitespace).Root!;
         }
         catch (XmlException e)
         {

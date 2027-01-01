@@ -256,7 +256,7 @@ public sealed partial class WordDocument
             if (notes.Count == 0 || NotePart(endnote) is not { } part || all.ContainsKey(part))
                 continue;
             var read = new PartText(package.ReadBytes(part));
-            var root = XDocument.Parse(read.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo).Root!;
+            var root = BoundedXml.Parse(read.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo).Root!;
             var tracking = tracked ? Tracked(() => ChangeId(part, () => read.Text)) : null;
             var cuts = new List<(int Start, int End, string Text)>();
             foreach (var note in root.Elements(root.Name.Namespace + kind).Where(n => notes.Contains((string?)n.Attribute(n.Name.Namespace + "id") ?? "")))
@@ -318,7 +318,7 @@ public sealed partial class WordDocument
         var read = notesRead[key];
         List<Block>? alone = null;
         XElement? note = null;
-        if (!Numbered(read) && XDocument.Parse(piece.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo).Root?.Elements().FirstOrDefault() is { } parsed)
+        if (!Numbered(read) && BoundedXml.Parse(piece.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo).Root?.Elements().FirstOrDefault() is { } parsed)
         {
             parsed.Add(context.Prepare(parsed));
             (alone, note) = (reader.Note(parsed, key.Endnote), parsed);

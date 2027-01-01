@@ -214,7 +214,7 @@ sealed class BodyStream : IDisposable
         }
         try
         {
-            var wrapped = XElement.Parse($"<x {string.Join(" ", declarations)}>{text.Text[found..text.End(found)]}</x>");
+            var wrapped = BoundedXml.Parse($"<x {string.Join(" ", declarations)}>{text.Text[found..text.End(found)]}</x>").Root!;
             var properties = wrapped.Elements().First();
             if (strict)
                 Strict.Transition(properties);

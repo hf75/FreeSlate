@@ -267,6 +267,22 @@ sealed partial class SignatureSteps : SmallSteps
         Is("no certificate, but bytes", SignatureState.Unreadable, Judged(x => x.Replace("<X509Certificate>MII", "<X509Certificate>AAA", StringComparison.Ordinal)).State);
         Is("all that at once", true, clock.Elapsed < TimeSpan.FromSeconds(20));
 
+        // Before a signature: links without ids, and links that lead to nothing, beyond number.
+        clock.Restart();
+        const string link = "<Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Target=\"";
+        var many = SigningKit.Change(SignatureCases.Plain(), SigningKit.Text("/xl/_rels/workbook.xml.rels", x => x.Replace("</Relationships>",
+            string.Concat(Enumerable.Repeat(link + "theme/theme1.xml\"/>", 40_000)) + string.Concat(Enumerable.Range(1, 40_000).Select(i => $"{link}gone{i}.xml\" Id=\"gone{i}\"/>")) + "</Relationships>", StringComparison.Ordinal)));
+        Is("signed with links beyond number", "Untrusted", States(OfficeSignatures.Sign(many, new DocumentSigner(SignatureCases.Ann))));
+        Is("and that at once", true, clock.Elapsed < TimeSpan.FromSeconds(20));
+
+        // A document whose elements lie within each other without end, changed: what is read again of it is read only so deep as all of it was.
+        const int deep = 20_000;
+        var nested = SigningKit.Change(Document(), SigningKit.Text("/word/document.xml", x => x.Replace("<w:body>",
+            "<w:body><w:p>" + string.Concat(Enumerable.Repeat("<w:smartTag w:uri=\"u\" w:element=\"e\">", deep)) + "<w:r><w:t>in</w:t></w:r>" + string.Concat(Enumerable.Repeat("</w:smartTag>", deep)) + "</w:p>", StringComparison.Ordinal)));
+        using var changed = WordDocument.Open(nested);
+        changed.Insert(changed.Beginning!.Value, 0, "New ");
+        Is("nested without end, changed and signed", "Untrusted", States(changed.ToArray(WordFormat.OpenXml, new OpenDocumentSecurity { Signers = [new DocumentSigner(SignatureCases.Ann)] })));
+
         // An archive with two parts of one name: the engine reads the last, another program perhaps the first.
         using var buffer = new MemoryStream();
         buffer.Write(plain);

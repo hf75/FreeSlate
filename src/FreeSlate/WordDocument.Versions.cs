@@ -560,7 +560,7 @@ public sealed partial class WordDocument
         if (ids.Count == 0 || NotePart(endnote) is not { } part)
             return copies;
         var text = new PartText(package.ReadBytes(part));
-        var root = XDocument.Parse(text.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo).Root!;
+        var root = BoundedXml.Parse(text.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo).Root!;
         var kind = root.Name.Namespace + (endnote ? "endnote" : "footnote");
         var next = root.Elements(kind).Select(n => int.TryParse((string?)n.Attribute(n.Name.Namespace + "id"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var k) ? k : 0).DefaultIfEmpty(0).Max() + 1;
         var splices = new List<(int Start, int End, string Text)>();
@@ -584,7 +584,7 @@ public sealed partial class WordDocument
         if (ids.Count == 0 || CommentsPart() is not { } part)
             return copies;
         var text = new PartText(package.ReadBytes(part));
-        var root = XDocument.Parse(text.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo).Root!;
+        var root = BoundedXml.Parse(text.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo).Root!;
         var w = root.Name.Namespace;
         var taken = root.Elements(w + "comment").Select(c => (string?)c.Attribute(w + "id")).OfType<string>().ToHashSet(StringComparer.Ordinal);
         var next = 0;
@@ -693,7 +693,7 @@ public sealed partial class WordDocument
                 continue;
             var name = endnote ? "endnote" : "footnote";
             var text = new PartText(package.ReadBytes(part));
-            var root = XDocument.Parse(text.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo).Root!;
+            var root = BoundedXml.Parse(text.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo).Root!;
             var w = root.Name.Namespace;
             var cuts = new List<(int Start, int End, string Text)>();
             foreach (var note in root.Elements(w + name))
