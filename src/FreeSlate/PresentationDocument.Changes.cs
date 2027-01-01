@@ -119,8 +119,8 @@ public sealed partial class PresentationDocument
         /// <summary>A part's bytes, as they were before the change where it is one of XML.</summary>
         public byte[] Bytes(string part) => parts.TryGetValue(part, out var bytes) ? bytes ?? throw new KeyNotFoundException($"The part {part} was taken away.") : package.ReadBytes(part);
 
-        /// <summary>A name for a new part like another's, with the next free number.</summary>
-        public string Free(string like) => SlideList.FreeName(package, like, parts.Keys.Concat(made.Keys).ToHashSet(StringComparer.OrdinalIgnoreCase));
+        /// <summary>A name for a new part like another's: this one where it has no number and is free, else with the next free number.</summary>
+        public string Free(string like) => !char.IsAsciiDigit(Path.GetFileNameWithoutExtension(like).LastOrDefault('0')) && !Exists(like) && !package.Exists(like) ? like : SlideList.FreeName(package, like, parts.Keys.Concat(made.Keys).ToHashSet(StringComparer.OrdinalIgnoreCase));
 
         /// <summary>Adds a part of XML, under a name with the next free number; gives the name.</summary>
         public string Add(string like, string type, XElement root)
@@ -199,6 +199,15 @@ public sealed partial class PresentationDocument
                 made[links] = new XDocument(new XElement(Rel + "Relationships")).Root!;
             Root(links).Add(new XElement(Rel + "Relationship", new XAttribute("Id", id), new XAttribute("Type", type), new XAttribute("Target", external ? target : SlideList.Relative(part, target)),
                 external ? new XAttribute("TargetMode", "External") : null));
+        }
+
+        /// <summary>Has a relationship of a part lead to another part of the same kind; the one it led to goes where nothing else names it.</summary>
+        public void Retarget(string part, string id, string target)
+        {
+            if (Relationship(part, id) is not { External: false } link || string.Equals(link.Target, target, StringComparison.OrdinalIgnoreCase))
+                return;
+            Root(Links(part)).Elements(Rel + "Relationship").First(r => (string?)r.Attribute("Id") == id).SetAttributeValue("Target", SlideList.Relative(part, target));
+            loose.Add(link.Target);
         }
 
         /// <summary>Takes a relationship of a part away; the part it names goes where nothing else names it.</summary>

@@ -111,6 +111,16 @@ static class SlideList
     public static byte[] Document(XElement root) =>
         new UTF8Encoding(false).GetBytes("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n" + root.ToString(SaveOptions.DisableFormatting));
 
+    /// <summary>An empty placeholder of a slide for one of its layout.</summary>
+    public static XElement Placeholder(long id, string name, XElement ph) =>
+        new(Ns.P + "sp",
+            new XElement(Ns.P + "nvSpPr",
+                new XElement(Ns.P + "cNvPr", new XAttribute("id", id), new XAttribute("name", name)),
+                new XElement(Ns.P + "cNvSpPr", new XElement(Ns.A + "spLocks", new XAttribute("noGrp", "1"))),
+                new XElement(Ns.P + "nvPr", new XElement(Ns.P + "ph", ph.Attributes().Where(a => a.Name.LocalName is "type" or "orient" or "sz" or "idx")))),
+            new XElement(Ns.P + "spPr"),
+            new XElement(Ns.P + "txBody", new XElement(Ns.A + "bodyPr"), new XElement(Ns.A + "lstStyle"), new XElement(Ns.A + "p", new XElement(Ns.A + "endParaRPr"))));
+
     /// <summary>
     /// A new slide as PowerPoint makes one from a layout: the layout's placeholders (not its date, footer, slide number
     /// and header), each a shape of the placeholder's type and index with an empty text and its name, without a place of
@@ -125,13 +135,7 @@ static class SlideList
             if (Placeholders.Ph(shape) is not { } ph || Placeholders.Type(ph) is "dt" or "ftr" or "sldNum" or "hdr")
                 continue;
             var name = shape.Elements().FirstOrDefault(e => e.Name.LocalName.StartsWith("nv", StringComparison.Ordinal))?.Element(Ns.P + "cNvPr").Str("name") ?? "";
-            shapes.Add(new XElement(Ns.P + "sp",
-                new XElement(Ns.P + "nvSpPr",
-                    new XElement(Ns.P + "cNvPr", new XAttribute("id", id++), new XAttribute("name", name)),
-                    new XElement(Ns.P + "cNvSpPr", new XElement(Ns.A + "spLocks", new XAttribute("noGrp", "1"))),
-                    new XElement(Ns.P + "nvPr", new XElement(Ns.P + "ph", ph.Attributes().Where(a => a.Name.LocalName is "type" or "orient" or "sz" or "idx")))),
-                new XElement(Ns.P + "spPr"),
-                new XElement(Ns.P + "txBody", new XElement(Ns.A + "bodyPr"), new XElement(Ns.A + "lstStyle"), new XElement(Ns.A + "p", new XElement(Ns.A + "endParaRPr")))));
+            shapes.Add(Placeholder(id++, name, ph));
         }
         return new XElement(Ns.P + "sld",
             new XAttribute(XNamespace.Xmlns + "a", Ns.A.NamespaceName), new XAttribute(XNamespace.Xmlns + "r", Ns.R.NamespaceName), new XAttribute(XNamespace.Xmlns + "p", Ns.P.NamespaceName),

@@ -16,7 +16,6 @@ public sealed partial class SlideSteps
         var slide = deck.AddSlide(1, deck.Layouts[6].Part);
         SlideShape It(PresentationDocument d, int number) => d.Objects(d.Slides[1])[number];
         SlideShape New(string preset, int across, int down, string? text = null) => deck.AddShape(slide, preset, 40 + 180 * across, 40 + 120 * down, 140, 90, text);
-        static string Color(StyleColor? color) => color is not { } c ? "none" : c.Kind == ColorKind.Theme ? $"theme {c.Index}{(c.Tint != 0 ? " " + N(c.Tint) : "")}" : (c.Argb & 0xFFFFFF).ToString("X6");
 
         New("rect", 0, 0);
         Does("filled in a color", deck, () => It(deck, 0).Look.Fill = StyleColor.FromRgb(0xC04000), d => Color(It(d, 0).Look.Fill), "C04000");

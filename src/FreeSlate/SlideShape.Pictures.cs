@@ -57,7 +57,7 @@ public sealed partial class SlideShape
     }
 
     /// <summary>Writes the part of a picture that shows.</summary>
-    static void Cut(XElement picture, PictureCrop crop)
+    internal static void Cut(XElement picture, PictureCrop crop)
     {
         if (picture.Element(Ns.P + "blipFill") is not { } fill)
             return;
@@ -120,11 +120,16 @@ public sealed partial class SlideShape
                 Cut(into, filled);
                 return;
             }
-            // Measured: a picture of 225 by 150 points stands in the middle of its place, one of 2250 by 1500 is made as high as the place.
-            var scale = Math.Min(1, Math.Min(frame.Width / Units.EmuPerPoint / size.Width, frame.Height / Units.EmuPerPoint / size.Height));
-            var (width, height) = (size.Width * scale * Units.EmuPerPoint, size.Height * scale * Units.EmuPerPoint);
-            deck.PutFrame(Slide, into, new ObjectFrame(frame.X + (frame.Width - width) / 2, frame.Y + (frame.Height - height) / 2, width, height));
+            deck.PutFrame(Slide, into, Within(frame, size));
         });
+    }
+
+    /// <summary>Where a picture of a size in points stands in a place for anything. Measured: one of 225 by 150 points in its middle, one of 2250 by 1500 is made as high as the place.</summary>
+    internal static ObjectFrame Within(ObjectFrame place, (double Width, double Height) size)
+    {
+        var scale = Math.Min(1, Math.Min(place.Width / Units.EmuPerPoint / size.Width, place.Height / Units.EmuPerPoint / size.Height));
+        var (width, height) = (size.Width * scale * Units.EmuPerPoint, size.Height * scale * Units.EmuPerPoint);
+        return new ObjectFrame(place.X + (place.Width - width) / 2, place.Y + (place.Height - height) / 2, width, height);
     }
 
     /// <summary>How a film or a sound plays.</summary>

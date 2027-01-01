@@ -65,8 +65,16 @@ static class SlideWords
         }
     }
 
-    /// <summary>The text of a body, its paragraphs' lines with "\n" between them, line breaks as "\v".</summary>
-    public static string Read(XElement? body) => body == null ? "" : string.Join('\n', body.Elements(A + "p").Select(SlideText.Of));
+    /// <summary>The text of a body, its paragraphs' lines with "\n" between them, line breaks as "\v", fields as they read: a date the one of today, any other as it was written.</summary>
+    public static string Read(XElement? body) => body == null ? "" : string.Join('\n', body.Elements(A + "p").Select(p => p.Elements(A + "fld").Any() ? string.Concat(p.Elements().Select(Piece)) : SlideText.Of(p)));
+
+    static string Piece(XElement element) => element.Name.LocalName switch
+    {
+        "fld" => element.Str("type")?.StartsWith("datetime", StringComparison.Ordinal) == true ? TextRenderer.DateText(element) : element.Element(A + "t")?.Value ?? "",
+        "r" => element.Element(A + "t")?.Value ?? "",
+        "br" => "\v",
+        _ => SlideText.Length(element) > 0 ? "\uFFFC" : "",
+    };
 
     /// <summary>What stands in one place in the schemas: of these only one is said.</summary>
     static string Slot(string name) => name switch

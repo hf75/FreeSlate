@@ -71,62 +71,30 @@ public sealed partial class PresentationDocument
     }
 
     /// <summary>
-    /// Takes a slide away: from the list, its section and the custom shows, with its part, its notes and their
-    /// relationships; links of other slides to it go (the text they are on stays).
+    /// Takes a slide away: from the list, its section and the custom shows, with its notes, its comments and every part of the
+    /// file that only it uses (pictures, charts, media); links of other slides to it go (the text they are on stays).
     /// </summary>
-    public void DeleteSlide(uint slide)
+    public void DeleteSlide(uint slide) => Edited(edit =>
     {
         var s = SlideOf(slide);
-        var deck = Presentation();
-        var rid = Entry(deck.Xml.Root!.Element(Ns.P + "sldIdLst")!, slide).Attribute(Ns.R + "id")!.Value;
-        var changes = new List<(int Start, int End, string Text)>();
-        var list = deck.Xml.Root.Element(Ns.P + "sldIdLst")!;
-        var entry = Entry(list, slide);
-        var entryRange = deck.Range(entry);
-        changes.Add((entryRange.Start, entryRange.End, ""));
-        if (deck.Xml.Descendants(SlideList.P14 + "sectionLst").FirstOrDefault() is { } sections && Section(sections, slide) is { } own)
-        {
-            var ownRange = deck.Range(own);
-            changes.Add((ownRange.Start, ownRange.End, ""));
-        }
-        foreach (var shown in deck.Xml.Descendants(Ns.P + "custShow").SelectMany(c => c.Descendants(Ns.P + "sld")).Where(e => e.Attribute(Ns.R + "id")?.Value == rid).ToList())
-        {
-            var shownRange = deck.Range(shown);
-            changes.Add((shownRange.Start, shownRange.End, ""));
-        }
-        var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase)
-        {
-            [context.PresentationPart] = deck.Text.Spliced(changes),
-        };
-        var relationships = SlideList.RelationshipsOf(context.PresentationPart);
-        parts[relationships] = SlideList.Relationships(package.ReadBytes(relationships), [], new HashSet<string> { rid });
-        // The slide's part, its notes and their relationships go.
-        var gone = new List<string> { s.Part };
-        gone.AddRange(package.Relationships(s.Part).Where(r => r.Is("notesSlide") && !r.External && package.Exists(r.Target)).Select(r => r.Target));
-        foreach (var part in gone.ToList())
-        {
-            gone.Add(SlideList.RelationshipsOf(part));
-        }
-        foreach (var part in gone.Where(package.Exists))
-            parts[part] = null;
-        parts["/[Content_Types].xml"] = SlideList.ContentTypes(package.ReadBytes("/[Content_Types].xml"), [], gone.ToHashSet(StringComparer.OrdinalIgnoreCase));
+        var root = edit.Root(context.PresentationPart);
+        var entry = Entry(root.Element(Ns.P + "sldIdLst")!, slide);
+        var rid = entry.Attribute(Ns.R + "id")!.Value;
+        entry.Remove();
+        if (root.Descendants(SlideList.P14 + "sectionLst").FirstOrDefault() is { } sections)
+            Section(sections, slide)?.Remove();
+        foreach (var shown in root.Descendants(Ns.P + "custShow").SelectMany(c => c.Descendants(Ns.P + "sld")).Where(e => e.Attribute(Ns.R + "id")?.Value == rid).ToList())
+            shown.Remove();
+        edit.Unrelate(context.PresentationPart, rid);
         // Links of other slides to it go, with their relationships.
-        var lists = new Dictionary<string, List<List<int>>>(StringComparer.OrdinalIgnoreCase);
-        foreach (var other in slides.Where(o => o != s))
+        foreach (var other in slides.Where(o => o != s && edit.Exists(o.Part)))
         {
-            var links = package.Relationships(other.Part).Where(r => !r.External && r.Is("slide") && string.Equals(r.Target, s.Part, StringComparison.OrdinalIgnoreCase))
-                .Select(r => r.Id).ToHashSet();
-            if (links.Count == 0)
-                continue;
-            var raw = Parse(other);
-            var linked = raw.Xml.Descendants().Where(e => (e.Name == Ns.A + "hlinkClick" || e.Name == Ns.A + "hlinkMouseOver") && links.Contains(e.Attribute(Ns.R + "id")?.Value ?? "")).ToList();
-            parts[other.Part] = raw.Text.Spliced(linked.Select(e => raw.Range(e) is var (start, end) ? (start, end, "") : default));
-            var otherRelationships = SlideList.RelationshipsOf(other.Part);
-            parts[otherRelationships] = SlideList.Relationships(package.ReadBytes(otherRelationships), [], links);
-            lists[other.Part] = Lists(other);
+            var links = edit.Relationships(other.Part).Where(r => !r.External && r.Is("slide") && string.Equals(r.Target, s.Part, StringComparison.OrdinalIgnoreCase)).Select(r => r.Id).ToHashSet();
+            if (links.Count > 0)
+                edit.Root(other.Part).Descendants().Where(e => e.Name.LocalName is "hlinkClick" or "hlinkMouseOver" or "hlinkHover" && links.Contains(e.Attribute(Ns.R + "id")?.Value ?? "")).Remove();
         }
-        Commit(parts, lists);
-    }
+        edit.Remove(s.Part);
+    });
 
     /// <summary>
     /// Copies a slide as PowerPoint's Duplicate Slide does: after it in the list and in its section, with copies of what it

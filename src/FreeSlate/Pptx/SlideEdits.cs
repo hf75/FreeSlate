@@ -261,6 +261,26 @@ static class SlideEdits
     /// </summary>
     public static void Format(XElement paragraph, int offset, int length, TextFormatting format)
     {
+        Letters(paragraph, offset, length, (letters, text) => Apply(letters, format, text));
+        var all = SlideText.Of(paragraph);
+        if (offset + length != all.Length)
+            return;
+        var mark = paragraph.Element(Ns.A + "endParaRPr");
+        if (mark == null && all.Length == 0)
+            paragraph.Add(mark = new XElement(Ns.A + "endParaRPr"));
+        if (mark != null)
+            Apply(mark, format, "");
+    }
+
+    /// <summary>The properties of the letters (a:rPr) after a place in a paragraph; null where it says none.</summary>
+    public static XElement? LettersAt(XElement paragraph, int offset) =>
+        Pieces(paragraph).FirstOrDefault(p => p.Start <= offset && offset < p.Start + SlideText.Length(p.Element)).Element?.Element(Ns.A + "rPr");
+
+    /// <summary>Changes the properties of the letters (a:rPr) of a stretch of a paragraph, its runs cut where it begins and ends; runs cut in vain are joined again.</summary>
+    public static void Letters(XElement paragraph, int offset, int length, Action<XElement> change) => Letters(paragraph, offset, length, (letters, _) => change(letters));
+
+    static void Letters(XElement paragraph, int offset, int length, Action<XElement, string> change)
+    {
         Check(paragraph);
         var all = SlideText.Of(paragraph);
         if (offset < 0 || length < 0 || offset + length > all.Length)
@@ -272,15 +292,7 @@ static class SlideEdits
         {
             var size = SlideText.Length(element);
             if (size > 0 && start >= offset && start + size <= offset + length && element.Name.Namespace == Ns.A)
-                Apply(Properties(element), format, element.Name == Ns.A + "r" ? Text(element) : "");
-        }
-        if (offset + length == all.Length)
-        {
-            var mark = paragraph.Element(Ns.A + "endParaRPr");
-            if (mark == null && all.Length == 0)
-                paragraph.Add(mark = new XElement(Ns.A + "endParaRPr"));
-            if (mark != null)
-                Apply(mark, format, "");
+                change(Properties(element), element.Name == Ns.A + "r" ? Text(element) : "");
         }
         foreach (var cut in cuts)
         {

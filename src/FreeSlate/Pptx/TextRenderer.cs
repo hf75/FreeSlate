@@ -2363,10 +2363,12 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var stored = field.Element(Ns.A + "t")?.Value ?? "";
         if (type == "slidenum")
             return slide.Number.ToString(CultureInfo.InvariantCulture);
-        if (!type.StartsWith("datetime", StringComparison.Ordinal))
-            return stored;
-        return SlideDates.Text(type, field.Element(Ns.A + "rPr").Str("lang"), slide.Presentation.Shown ?? DateTime.Now, slide.Presentation.Culture) ?? stored;
+        return type.StartsWith("datetime", StringComparison.Ordinal) ? DateText(field, slide.Presentation.Shown, slide.Presentation.Culture) : stored;
     }
+
+    /// <summary>What a field of a date reads at a time (now when null), in the language of its letters.</summary>
+    internal static string DateText(XElement field, DateTime? time = null, CultureInfo? culture = null) =>
+        SlideDates.Text(field.Str("type") ?? "", field.Element(Ns.A + "rPr").Str("lang"), time ?? DateTime.Now, culture ?? CultureInfo.CurrentCulture) ?? field.Element(Ns.A + "t")?.Value ?? "";
 
     /// <summary>
     /// Automatic numbering per level: a numbered paragraph continues the numbering of the paragraphs before it at its

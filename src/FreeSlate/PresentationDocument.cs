@@ -887,6 +887,7 @@ public sealed partial class PresentationDocument : IEditableDocument
     {
         var (from, to) = (versions[version], versions[target]);
         var changed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var size = (context.SlideWidth, context.SlideHeight);
         foreach (var part in from.Parts.Keys.Union(to.Parts.Keys, StringComparer.OrdinalIgnoreCase))
         {
             var now = from.Parts.TryGetValue(part, out var a) ? a : Original(part);
@@ -910,7 +911,27 @@ public sealed partial class PresentationDocument : IEditableDocument
         {
             slide.Bytes = package.ReadBytes(slide.Part);
             Read(slide, to.Ids.GetValueOrDefault(slide.Part) ?? slide.Opened);
+            hidden[slides.IndexOf(slide)] = context.Load(slide.Part).Root.Bool("show") == false;
         }
+        Outdated(changed, size != (context.SlideWidth, context.SlideHeight));
+    }
+
+    /// <summary>Has the slides drawn anew that show something of the parts that changed: a chart, a picture, their layout, master or theme.</summary>
+    void Outdated(HashSet<string> changed, bool all)
+    {
+        if (!all && changed.All(p => known.ContainsKey(p)))
+            return;
+        var asked = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        bool Shows(string part)
+        {
+            if (asked.TryGetValue(part, out var known))
+                return known;
+            asked[part] = false;
+            return asked[part] = changed.Contains(part) || changed.Contains(SlideList.RelationshipsOf(part))
+                || package.Exists(part) && package.Relationships(part).Any(r => !r.External && !r.Is("slide") && !r.Is("notesSlide") && !r.Is("notesMaster") && !r.Is("comments") && !(r.Is("slideLayout") && part.Contains("slideMaster", StringComparison.OrdinalIgnoreCase)) && Shows(r.Target));
+        }
+        foreach (var slide in slides.Where(s => s.Scene != null && (all || Shows(s.Part))))
+            slide.Scene = null;
     }
 
     /// <summary>A slide no longer listed: its paragraphs are no longer the presentation's.</summary>

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using FreeSlate;
+using FreeSlate.Xlsx.Styles;
 
 namespace XlsxCheck.Slides;
 
@@ -45,6 +46,16 @@ public sealed partial class SlideSteps : SmallSteps
             ("charts-theirs", ChartsTheirs),
             ("diagrams", Diagrams),
             ("diagrams-theirs", DiagramsTheirs),
+            ("pages", Pages),
+            ("backgrounds", Backgrounds),
+            ("sections", SectionsAndSizes),
+            ("sizes", Sizes),
+            ("footers", Footers),
+            ("notes", Notes),
+            ("comments", Comments),
+            ("links", Links),
+            ("finding", Finding),
+            ("properties", Properties),
         ];
         foreach (var (name, steps) in all.Where(a => Only.Count == 0 || Only.Any(o => a.Name.StartsWith(o, StringComparison.Ordinal))))
         {
@@ -118,6 +129,8 @@ public sealed partial class SlideSteps : SmallSteps
     /// <summary>Where a shape is: its left and upper edge, its size, how it is turned and mirrored.</summary>
     static string Place(SlideShape shape) =>
         $"{N(shape.Left)},{N(shape.Top)} {N(shape.Width)}x{N(shape.Height)}" + (shape.Rotation != 0 ? $" turned {N(shape.Rotation)}" : "") + (shape.Flipped switch { (true, true) => " both ways", (true, _) => " across", (_, true) => " down", _ => "" });
+
+    static string Color(StyleColor? color) => color is not { } c ? "none" : c.Kind == ColorKind.Theme ? $"theme {c.Index}{(c.Tint != 0 ? " " + N(c.Tint) : "")}" : (c.Argb & 0xFFFFFF).ToString("X6");
 
     static string Told(SlideShape shape) => $"{shape.Kind} '{shape.Name}' {Place(shape)}";
 

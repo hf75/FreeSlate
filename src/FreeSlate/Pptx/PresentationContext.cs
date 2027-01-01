@@ -59,7 +59,7 @@ public sealed class PresentationContext : IDisposable
     public bool OpenDocument { get; init; }
 
     /// <summary>Whether it is a drawing of OpenDocument, which has pages, not slides.</summary>
-    public bool Drawing { get; }
+    public bool Drawing { get; private set; }
 
     /// <summary>
     /// Whether lines without a width are as thin as the device draws any (see <see cref="Outline.Hair"/>), as LibreOffice draws them: in presentations
