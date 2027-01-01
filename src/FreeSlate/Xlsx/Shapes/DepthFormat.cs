@@ -46,6 +46,15 @@ sealed class DepthFormat(FormatPlace place)
     /// <summary>The bevels (MsoBevelType), from 1 on, which is none; the third is the one that is not named.</summary>
     static readonly string[] Bevels = ["none", "relaxedInset", "circle", "slope", "cross", "angle", "softRound", "convex", "coolSlant", "divot", "riblet", "hardEdge", "artDeco"];
 
+    /// <summary>The names files have for cameras, lights, materials and bevels, in the order of their numbers for macros.</summary>
+    public static string[] CameraNames { get; } = [.. Cameras.Select(c => c[..c.IndexOf(' ')])];
+
+    public static string[] LightNames => Lights;
+
+    public static string[] MaterialNames => Materials;
+
+    public static string[] BevelNames => Bevels;
+
     /// <summary>The depths of Office 97 (MsoPresetThreeDFormat), from 1 on: the camera, its turns down and to the side where it has any, the depth in points and whether only edges are drawn.</summary>
     static readonly (string Camera, int Down, int Side, int Depth, bool Wire)[] Presets =
     [

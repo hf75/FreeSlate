@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Shapes;
 
 namespace FreeSlate;
@@ -162,5 +163,12 @@ public sealed class TextRoom
             if (value != null || Warp != null)
                 Dml.Put(frame, new XElement(Ns.A + "prstTxWarp", new XAttribute("prst", value ?? "textNoShape"), new XElement(Ns.A + "avLst")), Dml.BodyOrder);
         });
+    }
+
+    /// <summary>How the letters stand in space: their depth, bevels, camera and light; null for flat ones, and to make them flat.</summary>
+    public ShapeSolid? Solid
+    {
+        get => ShapeSolid.Read(Said.FirstOrDefault(e => e.Element(Ns.A + "scene3d") != null || e.Element(Ns.A + "sp3d") != null));
+        set => shape.ChangeRoom(frame => ShapeSolid.Write(frame, value, Said.Skip(1).Any(e => e.Element(Ns.A + "sp3d") != null), Dml.BodyOrder));
     }
 }

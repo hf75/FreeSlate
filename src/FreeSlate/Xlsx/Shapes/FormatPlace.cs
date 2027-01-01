@@ -144,6 +144,11 @@ class FormatPlace(IDrawingHome home, Func<XElement?> properties, Func<XElement> 
     public virtual XElement? StyledEffects =>
         Reference("effectRef") is { } reference && (int)Dml.Number(reference, "idx", 0) is >= 1 and var index && index <= Colors.Theme.EffectStyles.Count
         && Colors.Theme.EffectStyles[index - 1].Element(A + "effectLst") is { HasElements: true } entry ? Applied(entry, Dml.Color(reference)) : null;
+
+    /// <summary>The entry of the theme's effects whose depth, camera and light the style gives; null where it gives none.</summary>
+    public XElement? StyledSolid =>
+        Reference("effectRef") is { } reference && (int)Dml.Number(reference, "idx", 0) is >= 1 and var index && index <= Colors.Theme.EffectStyles.Count
+        && Colors.Theme.EffectStyles[index - 1] is var entry && (entry.Element(A + "scene3d") != null || entry.Element(A + "sp3d") != null) ? Applied(entry, Dml.Color(reference)) : null;
 }
 
 /// <summary>The properties of a shape, a picture or a line on a sheet or a slide, with the style beside them.</summary>

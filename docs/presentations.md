@@ -171,13 +171,19 @@ tower.Look.Pattern = new PatternFill(ShapePattern.WideDiagonalUp, StyleColor.Fro
 quay.Room.Anchor = TextAnchor.Bottom;                   // where the text stands in the shape
 quay.Room.Margins = (4, 4, 4, 4);
 quay.Room.Fitting = TextFitting.ShrinkText;
-Console.WriteLine($"{look.LineWidth}, {ferry.Style}, {quay.Room.Fitting}");   // 2.25, 12, ShrinkText
+
+tower.LetterLook.Glow = new ShapeGlow(StyleColor.FromTheme(4), 5);   // all letters of a shape; deck.LetterLook(paragraph, 0, 5) is that of some
+tower.Look.Solid = new ShapeSolid { Depth = 12, Top = new ShapeBevel(BevelKind.Circle, 4, 4), Camera = "obliqueTopRight" };
+Console.WriteLine($"{look.LineWidth}, {ferry.Style}, {quay.Room.Fitting}, {tower.Look.Solid?.Depth}");   // 2.25, 12, ShrinkText, 12
 ```
 
 `ShapeLook` is the same class as on sheets: a filling of one color, a gradient, a pattern or a picture, its transparency,
 the line with its dashes, ends and compound kind, shadow, glow, soft edges and reflection. `StyleColor.FromTheme` counts the colors of
 the theme from 0 (background 1, text 1, background 2, text 2, the accents, links) and makes them lighter or darker by a part. `Room` has
 the margins, the anchor, the columns and the direction of a shape's text, whether it wraps, and its bending as WordArt (`Warp`).
+
+`LetterLook` is the same class for letters: what fills them, a line round them, their shadow, glow and reflection. `Solid` has an
+object stand in space, with its depth, bevels, material, turns, camera and light; that of the letters is `Room.Solid`.
 
 `CopyLookTo` gives other objects, also of another presentation, the look of one: fill, line, effects and style, and the letters,
 paragraphs and room of its text. Words, outlines, places and links stay.
@@ -430,6 +436,7 @@ What a file has of all this is kept in it, unless something else is said.
   handouts are not changed.
 - Effects of the parts of charts and diagrams are played, not made.
 - Text inside charts and diagrams is found by neither `Find` nor `ReplaceAll`. Equations are shown, not made.
-- Pictures: background removal, the artistic effects and the compression of PowerPoint; films are not cut or converted.
+- Pictures: background removal, the artistic effects and the compression of PowerPoint. Films and sounds are trimmed for the
+  show, and stay whole in the file. Ink is placed, copied and deleted like other objects, but no strokes are drawn with it.
 - Shapes are not merged with one another (union, fragments), and their points are not edited one by one.
 - OpenDocument: what one of the two formats has no words for gets lost between them ([what is lost](opendocument.md#what-is-lost)).
