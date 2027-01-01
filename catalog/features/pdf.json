@@ -1983,6 +1983,16 @@
       ]
     },
     {
+      "id": "output.archive",
+      "clause": "6–14",
+      "since": "1.7",
+      "status": "implemented",
+      "scope": "Write a PDF/A-2 or PDF/A-3 file (ISO 19005-2 and -3, levels B, U and A) of a document: fonts embedded, replaced by ones with the same widths or put right, Unicode for every letter, output intent and profiles for device colors, equal inks, explicit resources, operators and rendering intents of PDF 1.7 only, comments and fields with one printed look, layers with names, attached files with their relationship, and XMP with the description of unknown properties. Scripts, forbidden actions, comments and printer settings are left out and reported. What cannot be put right is reported, and the file does not claim conformance then. The rules are checked by archive_check.py, which reads the files with pypdf and fontTools; no validator of another maker was used.",
+      "evidence": [
+        "test_archive.py"
+      ]
+    },
+    {
       "id": "output.word",
       "clause": "8–9, 14.7–14.8",
       "since": "1.0",

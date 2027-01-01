@@ -24,6 +24,7 @@ each goes on with the `session` of the ones before.
 - [Properties, opening and attachments](#properties-opening-and-attachments)
 - [Text in scans](#text-in-scans)
 - [Tags](#tags)
+- [Files for archives](#files-for-archives)
 - [Two versions compared](#two-versions-compared)
 - [What a file allows](#what-a-file-allows)
 - [How it is checked](#how-it-is-checked)
@@ -369,6 +370,38 @@ Looks do not tell everything. Somebody who knows the document has to say what it
 and the places of those without words) and should go through the rest once, so the file does not claim to conform to PDF/UA.
 A document that has tags keeps them, and `AddTags` refuses it.
 
+## Files for archives
+
+```csharp
+var report = session.SaveArchive("contract-archive.pdf");           // PDF/A-2u, or PDF/A-3u if other files are attached
+foreach (var change in report.Changes) Console.WriteLine(change.Text);
+if (!report.Conforms) foreach (var problem in report.Problems) Console.WriteLine(problem.Text);
+
+session.SaveArchive("contract-tagged.pdf", new() { Level = PdfArchiveLevel.A, Tags = new() { Language = "en" } });
+```
+
+PDF/A (ISO 19005) is the kind of PDF that can still be read and looks the same after decades: everything a page needs is in the
+file, and nothing in it depends on other files, programs or the time. `SaveArchive` writes such a file. The open document stays as
+it is, and `report.Changes` says what is different in the archive:
+
+- **Fonts.** A font that the document only names becomes part of it. If the computer does not have it, one with the same widths
+  takes its place, and nothing moves. A font whose license forbids that is never embedded. Letters whose width, number or place
+  in their font contradicts the document are put right, and every letter says which character it is, as far as anybody can tell.
+- **Colors** get a profile each. That of an output intent for printing stays, otherwise colors are those of sRGB. Colors made of
+  cyan, magenta, yellow and black get a profile of their own, or the one in `PressProfile`. They look then as in most other readers,
+  a little less glaring than the simple formula makes them that FreeSlate uses for colors without a profile.
+- **Scripts** and actions that start programs, play something or change the page are left out. Links stay.
+- **Comments and fields** stay and are printed. Hidden ones are left out. Films, sounds and 3D models cannot be part of an archive:
+  the picture that was shown for them becomes a part of the page.
+- **Attached files** make it a file of part 3, which allows files of every kind. With `Part = 2` only those stay that are PDF/A files
+  themselves.
+- **Properties** of other programs are described as the standard asks for, or left out where they are made of several parts.
+- Passwords go, and whatever only a printer understood goes too: screens, transfer curves and programs in PostScript.
+
+Level A also needs tags. A document without them gets some first, as `AddTags` makes them, and somebody should look at them.
+What cannot be put right, for instance a font that nobody has, stands in `report.Problems`. The file is written all the same but does
+not say that it is a PDF/A file. Signed documents and XFA forms are refused, and so are documents that do not allow it.
+
 ## Two versions compared
 
 ```csharp
@@ -406,7 +439,8 @@ Both pages have to lie in the same place for that. Scans that are shifted agains
   writes a copy whose signature fields are empty again.
 - **XFA forms.** The pages and the fields of such a form come from a template. It can be filled in, and most other changes are
   refused with `NotSupportedException`.
-- **PDF/A and PDF/UA.** A file that claims to follow one of these standards keeps the claim. Whether it still does is not checked.
+- **PDF/A and PDF/UA.** A file that claims to follow one of these standards keeps the claim. Whether it still does is not checked:
+  write it with `SaveArchive` once more.
 
 Files are read with limits: a document that is made to take endless time or memory raises an exception instead.
 
@@ -422,7 +456,7 @@ carried out on some 800 files from other projects, standards and programs. The
 ```powershell
 dotnet build tools/PdfCheck -c Release
 cd tools/PdfCheck
-python -m unittest test_page_editing test_text_editing test_content_editing test_comment_editing
+python -m unittest test_page_editing test_text_editing test_content_editing test_comment_editing test_archive
 ```
 
 `PdfCheck edit input.pdf output.pdf steps.json` carries out steps from a file, for example:
@@ -443,5 +477,4 @@ python -m unittest test_page_editing test_text_editing test_content_editing test
 - `FindText`, `MarkText` and `PageText` read Hebrew and Arabic in the order in which the page draws them if it was not
   written in the order of reading. `ReplaceText` does not have this limit.
 - Layers can be switched, but not renamed, deleted or merged into the page.
-- Documents are not converted to PDF/A.
 - Scripts are never run.

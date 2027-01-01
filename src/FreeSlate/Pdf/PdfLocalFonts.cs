@@ -81,6 +81,7 @@ namespace FreeSlate.Pdf
         readonly string? standardModel;
         readonly PdfLocalFontCheck? localCheck;
         readonly string? substitution;
+        internal static FontLocator Bundled => bundledFonts.Value;
         static readonly Lazy<FontLocator> bundledFonts = new(() =>
             new FontLocator([], [Path.Combine(AppContext.BaseDirectory, "Pdf", "Fonts")]));
 

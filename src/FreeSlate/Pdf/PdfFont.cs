@@ -976,6 +976,7 @@ sealed partial class PdfFont : IDisposable
         if (validating != null && embedded && glyph != 0 && drawing != null)
             validating.CompareCidWidth(checkedDescendant!,cid,width,drawing.GlyphAdvance(glyph)*1000.0/em);
         var v = verticalWidths.GetValueOrDefault(cid, (defaultAdvance, width / 2, defaultY));
+        Drawn = (drawing, characterCid);
         return new(text, glyph, outline?.Path ?? variant?.Path ?? drawing?.Outline(glyph) ?? "", em, width / 1000,
             length == 1 && code == 32, proc, v.Item1 / 1000, v.Item2 / 1000, v.Item3 / 1000,
             source,(uint)code,length,fit);

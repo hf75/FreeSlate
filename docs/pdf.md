@@ -6,7 +6,7 @@ FreeSlate opens static PDF documents in the engine, exports them as self-contain
 
 Two guides of their own tell how programs change PDF files and what they can make of them:
 
-- [Editing PDF files](pdf-editing.md): `PdfEditSession` opens, changes and saves a file, with undo. It covers pages, text and pictures, comments, links, bookmarks, form fields, watermarks and page numbers, blacking out, hidden data, smaller files, passwords, text in scans, tags, and the comparison of two versions.
+- [Editing PDF files](pdf-editing.md): `PdfEditSession` opens, changes and saves a file, with undo. It covers pages, text and pictures, comments, links, bookmarks, form fields, watermarks and page numbers, blacking out, hidden data, smaller files, files for archives (PDF/A), passwords, text in scans, tags, and the comparison of two versions.
 - [From PDF to Word and Excel](pdf-conversion.md): `PdfDocument.ToWord` and `PdfDocument.ToWorkbook`.
 
 This page is about everything else: reading, drawing, checking and signing, static copies, and the writers that append one kind of change to a file.

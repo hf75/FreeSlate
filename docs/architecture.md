@@ -293,6 +293,11 @@ objects and has no model of its own beside them, so everything it does not know 
 - **Tags of other files**: `FlowTags` takes the flowing text of the conversion and notes for every part of it which operators of
   which program draw it. `ContentTagging` puts marks around them, which means strings parted in the middle and forms with numbers of
   their own, and `AddedTags` writes the elements.
+- **Files for archives** (`Archive/`): `SaveArchive` works on a copy of the session, one kind of thing after the other. `ArchivePages`
+  looks after comments and fields, `ArchiveObjects` after everything that is no page, `ArchivePrograms` and `ArchiveColors` after the
+  programs with their resources, `ArchiveFont` after the letters. `OutlineFont` writes TrueType fonts out of the outlines the engine
+  draws, and `ProfileWriting` the color profiles, so that no font and no profile of anybody else comes along that the document
+  does not use.
 
 All work on a file is counted against budgets, because a file can be made to keep a reader busy for ever.
 

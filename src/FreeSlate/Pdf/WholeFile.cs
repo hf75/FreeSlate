@@ -76,6 +76,7 @@ sealed partial class PdfFile
         // this file, never the options alone, can raise it.
         string Edition()
         {
+            if (options.Archive) return "1.7";
             string edition = file.Version;
             void Raise(string? wanted)
             {
@@ -275,7 +276,7 @@ sealed partial class PdfFile
             foreach (var r in numbers.Keys.OrderBy(k => k.Id)) output.Add(ConvertObject(r));
             var top = Mapped(root)!.Value;
             var catalog = (Dict)output.Added[top.Id-1]!;
-            if (catalog.Get("Version") is string declared && string.CompareOrdinal(declared,version) <= 0) catalog.Remove("Version");
+            if (catalog.Get("Version") is string declared && (options.Archive || string.CompareOrdinal(declared,version) <= 0)) catalog.Remove("Version");
             if (options.Protection?.IsExtension(version) == true) DeclareStrongKeys(catalog);
             var properties = info is { } i ? Mapped(i) : null;
             if (options.MergeDuplicates) (output,top,properties) = MergeEqual(output,top,properties);

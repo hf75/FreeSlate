@@ -33,6 +33,9 @@ namespace FreeSlate
         /// the fields stay and are empty again.</summary>
         public bool DiscardSignatures { get; init; }
 
+        // ISO 19005-2, 6.1.2. An archive is written as PDF 1.7, whatever its document was.
+        internal bool Archive { get; init; }
+
         /// <summary>All that makes a file smaller without changing what it shows.</summary>
         public static PdfSaveOptions Smallest => new()
         {
