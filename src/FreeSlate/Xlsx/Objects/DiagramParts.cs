@@ -42,7 +42,8 @@ sealed class DiagramParts
 
     public Diagram Diagram { get; }
 
-    static XElement? Names(XElement shape) => shape.Descendants(Dgm + "relIds").FirstOrDefault();
+    /// <summary>What a frame names the parts of its diagram by; null where it holds none.</summary>
+    public static XElement? Names(XElement shape) => shape.Descendants(Dgm + "relIds").FirstOrDefault();
 
     /// <summary>The diagram of a frame in a drawing; null for one that is damaged.</summary>
     public static DiagramParts? Read(Workbook book, string part, XElement shape)
@@ -181,6 +182,22 @@ sealed class DiagramParts
         Picture(package);
         package.Replace(drawing, PackageParts.Bytes(new XDocument(Diagram.Drawing)));
         book.Parts.Renewed();
+    }
+
+    /// <summary>The size the shapes were laid out for before the diagram was left without room.</summary>
+    (long Width, long Height)? laid;
+
+    /// <summary>Lays the diagram out for the size its cells give it now; where they leave it no room, its shapes stay as they are.</summary>
+    /// <param name="was">The size it had, in EMUs.</param>
+    /// <param name="size">The one it has now.</param>
+    public void Fit((long Width, long Height) was, (long Width, long Height) size)
+    {
+        if (was is { Width: > 0, Height: > 0 })
+            laid = was;
+        if (size is not { Width: > 0, Height: > 0 } || size == laid)
+            return;
+        laid = size;
+        Arrange(() => (size.Width / 12700.0, size.Height / 12700.0));
     }
 
     /// <summary>The shapes name the pictures of the data by the same relationships.</summary>

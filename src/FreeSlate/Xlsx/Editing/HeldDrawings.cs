@@ -16,13 +16,15 @@ namespace FreeSlate.Xlsx.Editing
     /// shown: the corners a file has for them are counted anew. One that moves with its cells stays at its first corner's
     /// cell, one that does not keeps its place on the sheet too (measured: a slicer beside its table, from row 2 to row 14,
     /// goes to row 23 where the table's filter hides nine rows it lies over). Those that are sized with their cells, and all
-    /// anchored by one cell or none, need nothing done.
+    /// anchored by one cell or none, need nothing done, but for diagrams, which are laid out anew (<see cref="SizedDiagrams"/>).
     /// </summary>
     sealed class HeldDrawings : IDisposable
     {
         readonly Worksheet sheet;
         readonly string part;
         readonly List<(XElement Anchor, (int Column, long ColumnOffset, int Row, long RowOffset) From, long X, long Y, long Width, long Height, bool Fixed)> held = [];
+        SizedDiagrams? diagrams;
+        int lines;
 
         HeldDrawings(Worksheet sheet, string part) => (this.sheet, this.part) = (sheet, part);
 
@@ -37,23 +39,29 @@ namespace FreeSlate.Xlsx.Editing
         {
             if (sheet.Held != null || sheet.DrawingPart is not { } part || sheet.Workbook.Parts.Find(part)?.Root is not { } root)
                 return null;
-            List<(XElement Anchor, (int Column, long ColumnOffset, int Row, long RowOffset) From, (int Column, long ColumnOffset, int Row, long RowOffset) To, bool Fixed)>? found = null;
+            List<(XElement Anchor, (int Column, long ColumnOffset, int Row, long RowOffset) From, (int Column, long ColumnOffset, int Row, long RowOffset) To, bool? Fixed)>? found = null;
             foreach (var anchor in root.Elements().Where(e => e.Name.LocalName == "twoCellAnchor"))
             {
-                if ((string?)anchor.Attribute("editAs") is not ("oneCell" or "absolute") || DrawingEdits.Marker(anchor, "from") is not { } from || DrawingEdits.Marker(anchor, "to") is not { } to)
+                var stays = (string?)anchor.Attribute("editAs") switch { "oneCell" => false, "absolute" => true, _ => (bool?)null };
+                if (stays == null && SizedDiagrams.Frame(anchor) == null || DrawingEdits.Marker(anchor, "from") is not { } from || DrawingEdits.Marker(anchor, "to") is not { } to)
                     continue;
                 if (row <= to.Row || column <= to.Column)
-                    (found ??= []).Add((anchor, from, to, (string?)anchor.Attribute("editAs") == "absolute"));
+                    (found ??= []).Add((anchor, from, to, stays));
             }
             if (found == null)
                 return null;
-            var made = new HeldDrawings(sheet, part);
-            var geometry = new DrawingEdits.Geometry(sheet, found.Max(f => f.To.Row) + 1);
+            var made = new HeldDrawings(sheet, part) { lines = found.Max(f => f.To.Row) + 1 };
+            var geometry = new DrawingEdits.Geometry(sheet, made.lines);
+            var sized = new List<(XElement Anchor, long Width, long Height)>();
             foreach (var (anchor, from, to, stays) in found)
             {
                 var ((x, y), (right, bottom)) = (geometry.Place(from), geometry.Place(to));
-                made.held.Add((anchor, from, x, y, right - x, bottom - y, stays));
+                if (stays is { } still)
+                    made.held.Add((anchor, from, x, y, right - x, bottom - y, still));
+                else
+                    sized.Add((anchor, right - x, bottom - y));
             }
+            made.diagrams = SizedDiagrams.Of(sheet, part, sized);
             return sheet.Held = made;
         }
 
@@ -64,7 +72,7 @@ namespace FreeSlate.Xlsx.Editing
                 return;
             var document = sheet.Workbook.Parts.Read(part);
             var changed = false;
-            var geometry = new DrawingEdits.Geometry(sheet, held.Max(h => h.From.Row) + 1);
+            var geometry = new DrawingEdits.Geometry(sheet, lines);
             foreach (var (anchor, from, left, top, width, height, stays) in held)
             {
                 if (anchor.Parent != document.Root)
@@ -79,6 +87,7 @@ namespace FreeSlate.Xlsx.Editing
             }
             if (changed)
                 sheet.Workbook.Parts.Write(part, document);
+            diagrams?.Fit(geometry);
         }
     }
 }

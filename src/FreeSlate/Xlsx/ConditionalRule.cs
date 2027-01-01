@@ -312,7 +312,7 @@ public sealed record ConditionalRule
     {
         ConditionKind.Cell or ConditionKind.Formula when string.IsNullOrWhiteSpace(First) => "The rule has nothing to compare with.",
         ConditionKind.Cell when Operator is ComparisonOperator.Between or ComparisonOperator.NotBetween && string.IsNullOrWhiteSpace(Second) => "The rule needs a second value.",
-        ConditionKind.Contains or ConditionKind.NotContains or ConditionKind.BeginsWith or ConditionKind.EndsWith when string.IsNullOrEmpty(Text) => "The rule needs a text.",
+        ConditionKind.Contains or ConditionKind.NotContains or ConditionKind.BeginsWith or ConditionKind.EndsWith when Text == null => "The rule needs a text.",
         ConditionKind.Top when Rank < 1 || Rank > (Percent ? 100 : 1000) => "The rule takes 1 to 1000 values, or 1 to 100 percent.",
         ConditionKind.Average when Deviations is < 0 or > 3 => "The rule takes one, two or three standard deviations.",
         ConditionKind.ColorScale when Colors.Count is < 2 or > 3 => "A color scale has two or three colors.",

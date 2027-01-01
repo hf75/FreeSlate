@@ -14,6 +14,7 @@ namespace FreeSlate.Xlsx.Editing;
 /// With a band of shifted cells go the drawings that begin in the band's columns (rows); those that take their size from
 /// the cells only where they reach at most one column (row) beyond the band (measured: with C3:D3 put in, a shape from
 /// C into E goes along, one from C into F stays as it is, a picture that only moves goes along as wide as it may be).
+/// A diagram that has another size afterwards is laid out anew (<see cref="SizedDiagrams"/>).
 /// </summary>
 sealed class DrawingEdits
 {
@@ -22,6 +23,7 @@ sealed class DrawingEdits
     readonly LineEdit edit;
     readonly List<(string Part, System.Xml.Linq.XDocument Document)> drawings = [];
     readonly List<(XElement Anchor, long X1, long Y1, long X2, long Y2, bool Absolute)> held = [];
+    readonly List<SizedDiagrams> diagrams = [];
     readonly List<(KeptObject Kept, Corner From, Corner To, DrawingPlacement Placement, (long X, long Y) First, (long X, long Y) Last)> kept = [];
 
     DrawingEdits(LineEdit edit) => this.edit = edit;
@@ -43,16 +45,23 @@ sealed class DrawingEdits
             if (sheet.Workbook.Parts.Find(relationship.Target) is not { } document)
                 continue;
             edits.drawings.Add((relationship.Target, document));
+            var sized = new List<(XElement Anchor, long Width, long Height)>();
             foreach (var anchor in DrawingAnchors.All(document.Root!).Where(e => e.Name.LocalName == "twoCellAnchor"))
             {
                 var editAs = (string?)anchor.Attribute("editAs") ?? "twoCell";
-                if (editAs is not ("oneCell" or "absolute") || Marker(anchor, "from") is not { } from || Marker(anchor, "to") is not { } to || SheetObjects.Stands(anchor) > 0)
+                var keeps = editAs is "oneCell" or "absolute";
+                if (!keeps && SizedDiagrams.Frame(anchor) == null || Marker(anchor, "from") is not { } from || Marker(anchor, "to") is not { } to || SheetObjects.Stands(anchor) > 0)
                     continue;
                 geometry ??= new Geometry(sheet);
                 var (x1, y1) = geometry.Place(from);
                 var (x2, y2) = geometry.Place(to);
-                edits.held.Add((anchor, x1, y1, x2, y2, editAs == "absolute"));
+                if (keeps)
+                    edits.held.Add((anchor, x1, y1, x2, y2, editAs == "absolute"));
+                else
+                    sized.Add((anchor, x2 - x1, y2 - y1));
             }
+            if (SizedDiagrams.Of(sheet, relationship.Target, sized) is { } diagrams)
+                edits.diagrams.Add(diagrams);
         }
         foreach (var each in sheet.Objects.All)
         {
@@ -121,6 +130,8 @@ sealed class DrawingEdits
             foreach (var each in gone.Distinct())
                 sheet.RemoveDrawing(part, each);
         }
+        foreach (var each in diagrams)
+            each.Fit(geometry ??= new Geometry(sheet));
     }
 
     /// <summary>
