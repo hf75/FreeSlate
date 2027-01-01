@@ -2639,6 +2639,12 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             }
             switch (inline)
             {
+                case EqInline eq:
+                    equations[text.Length] = (new EqLayout(styles, context.Fonts).Of(eq.Nodes), null);
+                    text.Append('\uFFFC');
+                    list.Add(styles.Style(format, WordSlot.Ascii));
+                    sources.Add(source);
+                    break;
                 case MathInline math:
                 {
                     // Display equations keep the document's math margins (m:lMargin, m:rMargin; measured with
@@ -3823,7 +3829,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             var boxed = !open && piece.Style.Border is { } runBorder ? PageBorders.Room(runBorder) : 0;
             above = Math.Max(above, a + boxed + (shifts ? Math.Min(0, lift) : 0));
             // Text effects reach beyond the text; the line makes room for them outside its spacing.
-            var (reachAbove, reachBelow) = TextEffects.Reach(piece.Style.Effects, piece.Style.Size);
+            var (reachAbove, reachBelow) = TextEffects.Reach(piece.Style.Effects, piece.Style.Size, a, b);
             // So do emphasis marks: a quarter of the text's single line height above it (dot, comma, circle) or below it
             // (underDot), outside the spacing too (measured with docx/local/emr-*: Calibri 11, 16 and 24 pt lines 3.36,
             // 4.92 and 7.32 pt lower, the line after an underDot one as much lower, at single and 1.15 spacing, in modes

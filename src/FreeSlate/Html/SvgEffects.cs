@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Drawing;
@@ -178,10 +179,9 @@ public static class SvgEffects
     {
         if (effectLst == null)
             return null;
-        // Preset shadows (shdw1 … shdw20, the classic hard-edged shadows) are drawn as unblurred outer shadows
-        // with their distance and direction (catalog: effect.presetShadow).
+        effectLst = Spelled(effectLst)!;
         var own = parts.HasFlag(Parts.Shape);
-        var shadow = parts.HasFlag(Parts.Shadow) ? effectLst.Element(Ns.A + "outerShdw") ?? effectLst.Element(Ns.A + "prstShdw") : null;
+        var shadow = parts.HasFlag(Parts.Shadow) ? effectLst.Element(Ns.A + "outerShdw") : null;
         // Scaled, skewed or flipped shadows are drawn as a transformed copy of the shape (see Shadow).
         if (shadow != null && Transformed(shadow))
             shadow = null;
@@ -263,41 +263,112 @@ public static class SvgEffects
     /// <summary>A shadow drawn as a copy of the shape: the filter that blurs and colors it, the copy's transform and what the filter draws.</summary>
     public sealed record ShadowCopy(string Filter, Matrix Transform, EffectModel Model);
 
+    /// <summary>Marks the second of the two shadows some preset ones cast.</summary>
+    static readonly XName Second = XNamespace.Get("urn:freeslate:effects") + "second";
+
+    /// <summary>Marks a shadow the text on a shape has no part in.</summary>
+    static readonly XName Textless = XNamespace.Get("urn:freeslate:effects") + "textless";
+
+    static readonly ConditionalWeakTable<XElement, XElement> ofShapes = new(), ofText = new();
+
+    /// <summary>
+    /// An effect list with the outer shadows its preset one stands for (a:prstShdw, the shadows of Office up to 2003; catalog:
+    /// effect.presetShadow), other lists as they are. Measured in PowerPoint, each of the twenty beside the outer shadow it looks like, to
+    /// the pixel, under shapes, turned and flipped ones, pictures and text: most are only moved; the others are half as high and lean,
+    /// upright or upside down, by 45 degrees under text, a little less under shapes, are three quarters or five quarters the size, half as
+    /// high, or upside down. Three have a second one behind, lighter by two fifths of white, twice as far off (13) or on the other side
+    /// (17, 18). None turns with its shape.
+    /// </summary>
+    public static XElement? Spelled(XElement? effectLst, bool text = false)
+    {
+        if (effectLst?.Element(Ns.A + "prstShdw") == null)
+            return effectLst;
+        return (text ? ofText : ofShapes).GetValue(effectLst, list =>
+        {
+            var spelled = new XElement(list);
+            var preset = spelled.Element(Ns.A + "prstShdw")!;
+            if (spelled.Element(Ns.A + "outerShdw") != null)
+            {
+                preset.Remove();
+                return spelled;
+            }
+            var number = preset.Str("prst") is { Length: > 4 } name && int.TryParse(name.AsSpan(4), out var parsed) ? parsed : 1;
+            var lean = text ? 2700000 : 2453604;
+            var (point, wide, high, skew) = number switch
+            {
+                3 or 11 => ("b", 100000, 50000, lean),
+                4 or 12 => ("b", 100000, 50000, -lean),
+                7 or 15 => ("b", 100000, -50000, lean),
+                8 or 16 => ("b", 100000, -50000, -lean),
+                9 => ("tl", 75000, 75000, 0),
+                10 => ("br", 125000, 125000, 0),
+                19 => ("b", 100000, 50000, 0),
+                20 => ("b", 100000, -100000, 0),
+                _ => ("ctr", 100000, 100000, 0),
+            };
+            var (distance, direction) = (preset.Long("dist") ?? 0, preset.Long("dir") ?? 0);
+            XElement Cast(long away, long towards) => new(Ns.A + "outerShdw", new XAttribute("dist", away), new XAttribute("dir", towards), new XAttribute("sx", wide),
+                new XAttribute("sy", high), new XAttribute("kx", skew), new XAttribute("algn", point), new XAttribute("rotWithShape", 0),
+                number is 13 or 14 or 17 or 18 ? new XAttribute(Textless, 1) : null, preset.Elements());
+            var first = Cast(distance, direction);
+            var second = number switch
+            {
+                13 => Cast(2 * distance, direction),
+                17 or 18 => Cast(distance, (direction + 180 * 60000) % (360 * 60000)),
+                _ => null,
+            };
+            second?.SetAttributeValue(Second, 1);
+            preset.ReplaceWith(first, second);
+            return spelled;
+        });
+    }
+
+    /// <summary>Whether the text on a shape without a filling has a part in the shape's shadow.</summary>
+    public static bool CastsText(XElement shadow) => shadow.Attribute(Textless) == null;
+
     /// <summary>Whether an outer shadow scales, skews or flips the shape.</summary>
     static bool Transformed(XElement shadow) =>
         (shadow.Long("sx") ?? 100000) != 100000 || (shadow.Long("sy") ?? 100000) != 100000 || (shadow.Long("kx") ?? 0) != 0 || (shadow.Long("ky") ?? 0) != 0;
 
     /// <summary>
-    /// An outer shadow that scales, skews or flips the shape (outerShdw sx, sy, kx, ky, the perspective shadows), or
-    /// null: about its alignment point (algn, bottom center by default) the shape is scaled and skewed, then moved by
-    /// dist in direction dir; the blur comes last (measured, generated/effects). Text passes the outer scale of its
-    /// line for dist and blur (see <see cref="TextScale"/>). With <paramref name="moved"/> any outer shadow is such a
-    /// copy, one that is only moved too (a table's: it lands between pixels, which the browser's feOffset rounds to
-    /// whole ones); <paramref name="reach"/> is how far (pixels) what casts it reaches beyond the box.
+    /// The shadows drawn as changed copies of the shape, the hindmost first: an outer shadow that scales, skews or flips the shape
+    /// (outerShdw sx, sy, kx, ky, the perspective shadows): about its alignment point (algn, bottom center by default) the shape is
+    /// scaled and skewed, then moved by dist in direction dir; the blur comes last (measured, generated/effects); and the second one of a
+    /// preset shadow (see <see cref="Spelled"/>). Text passes the outer scale of its line for dist and blur (see
+    /// <see cref="TextScale"/>). With <paramref name="moved"/> any outer shadow is such a copy, one that is only moved too (a table's: it
+    /// lands between pixels, which the browser's feOffset rounds to whole ones); <paramref name="reach"/> is how far (pixels) what casts
+    /// it reaches beyond the box.
     /// </summary>
-    public static ShadowCopy? Shadow(XElement? effectLst, ColorContext colors, double width, double height, StringBuilder defs, Matrix? frame = null,
+    public static List<ShadowCopy> Shadows(XElement? effectLst, ColorContext colors, double width, double height, StringBuilder defs, Matrix? frame = null,
         double scale = 1, bool moved = false, double reach = 0) =>
-        Shadow(effectLst, colors, (0, 0, width, height), defs, frame, scale, moved, reach);
+        Shadows(effectLst, colors, (0, 0, width, height), defs, frame, scale, moved, reach);
 
     /// <summary>
-    /// Like the other <see cref="Shadow(XElement?, ColorContext, double, double, StringBuilder, Matrix?, double, bool, double)"/>,
-    /// about the room of what casts it; <paramref name="held"/> turns that where the copy is drawn outside of it (the shapes of a
+    /// Like the other <see cref="Shadows(XElement?, ColorContext, double, double, StringBuilder, Matrix?, double, bool, double)"/>,
+    /// about the room of what casts them; <paramref name="held"/> turns that where the copies are drawn outside of it (the shapes of a
     /// turned group, which lie on the slide).
     /// </summary>
-    public static ShadowCopy? Shadow(XElement? effectLst, ColorContext colors, Extent extent, StringBuilder defs, Matrix? frame = null,
+    public static List<ShadowCopy> Shadows(XElement? effectLst, ColorContext colors, Extent extent, StringBuilder defs, Matrix? frame = null,
         double scale = 1, bool moved = false, double reach = 0, Matrix? held = null)
     {
-        var shadow = effectLst?.Element(Ns.A + "outerShdw");
-        if (shadow == null || !moved && !Transformed(shadow))
-            return null;
+        effectLst = Spelled(effectLst);
+        return effectLst?.Element(Ns.A + "outerShdw") == null ? []
+            : [.. effectLst.Elements(Ns.A + "outerShdw").Where(s => moved || s.Attribute(Second) != null || Transformed(s)).Reverse()
+                .Select(s => Copied(s, effectLst, colors, extent, defs, frame, scale, reach, held))];
+    }
+
+    static ShadowCopy Copied(XElement shadow, XElement effectLst, ColorContext colors, Extent extent, StringBuilder defs, Matrix? frame, double scale, double reach, Matrix? held)
+    {
         var transform = Cast(shadow, extent, frame, scale);
         if (held is { } turned)
             transform = turned.Then(transform).Then(turned.Invert());
         var blur = Units.ToPx(shadow.Long("blurRad") ?? 0) * scale;
         var color = colors.ResolveChild(shadow) ?? RgbColor.Black;
+        if (shadow.Attribute(Second) != null)
+            color = new RgbColor(Math.Min(1, color.R + 0.4), Math.Min(1, color.G + 0.4), Math.Min(1, color.B + 0.4), color.A);
         // The filter covers the transformed box, with its glow and its own blur, and room for the shadow's.
         var box = extent.Box;
-        var lit = (Units.ToPx(effectLst!.Element(Ns.A + "glow").Long("rad") ?? 0) + Units.ToPx(effectLst.Element(Ns.A + "blur").Long("rad") ?? 0)) * 1.5 * Math.Max(1, scale);
+        var lit = (Units.ToPx(effectLst.Element(Ns.A + "glow").Long("rad") ?? 0) + Units.ToPx(effectLst.Element(Ns.A + "blur").Long("rad") ?? 0)) * 1.5 * Math.Max(1, scale);
         var mapped = Corners((box.X - lit, box.Y - lit, box.W + 2 * lit, box.H + 2 * lit)).Select(c => transform.Map(held is { } corner ? corner.Map(c) : c)).ToList();
         var margin = blur * 2 + 2 + reach;
         var (minX, minY) = (mapped.Min(c => c.X) - margin, mapped.Min(c => c.Y) - margin);
@@ -393,7 +464,7 @@ public static class SvgEffects
         var points = new List<(double X, double Y)>(Corners(Lit(effectLst, extent.Box)));
         var onSlide = OnSlide(extent, frame ?? Matrix.Identity);
         var turned = Lit(effectLst, extent.Turned(onSlide));
-        foreach (var effect in new[] { effectLst?.Element(Ns.A + "outerShdw") ?? effectLst?.Element(Ns.A + "prstShdw"), effectLst?.Element(Ns.A + "reflection") })
+        foreach (var effect in new[] { Spelled(effectLst)?.Element(Ns.A + "outerShdw"), effectLst?.Element(Ns.A + "reflection") })
         {
             if (effect == null)
                 continue;
@@ -425,7 +496,7 @@ public static class SvgEffects
         var upright = Standing(effectLst?.Element(Ns.A + "reflection"), extent, frame);
         var lit = Lit(effectLst, extent.Turned(upright), scale);
         var whole = letters is { } text ? Around([.. Corners(lit), .. Corners(text).Select(upright.Map)]) : lit;
-        if ((effectLst?.Element(Ns.A + "outerShdw") ?? effectLst?.Element(Ns.A + "prstShdw")) is { } shadow)
+        if (Spelled(effectLst)?.Element(Ns.A + "outerShdw") is { } shadow)
         {
             // Glow and all, it falls where its transform puts it.
             var transform = upright.Then(Cast(shadow, extent, frame, scale)).Then(upright.Invert());

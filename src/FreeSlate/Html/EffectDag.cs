@@ -191,10 +191,10 @@ public sealed class EffectDag(ColorContext colors, double width, double height, 
     string Shadow(XElement shadow, string input)
     {
         var list = new XElement(Ns.A + "effectLst", new XElement(shadow));
-        if (SvgEffects.Shadow(list, colors, width, height, defs, frame) is { } copy)
-            return $"<g filter=\"url(#{copy.Filter})\"><g transform=\"{copy.Transform.Css()}\">{input}</g></g>";
+        var copies = string.Concat(SvgEffects.Shadows(list, colors, width, height, defs, frame)
+            .Select(copy => $"<g filter=\"url(#{copy.Filter})\"><g transform=\"{copy.Transform.Css()}\">{input}</g></g>"));
         var id = SvgEffects.Filter(list, colors, width, height, defs, parts: SvgEffects.Parts.Outer, frame: frame);
-        return id == null ? "" : $"<g filter=\"url(#{id})\">{input}</g>";
+        return id == null ? copies : $"{copies}<g filter=\"url(#{id})\">{input}</g>";
     }
 
     /// <summary>The input's alpha filled with the fill of <paramref name="node"/> (a:fill, a:fillOverlay).</summary>

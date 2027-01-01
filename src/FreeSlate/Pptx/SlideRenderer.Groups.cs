@@ -102,11 +102,12 @@ public sealed partial class SlideRenderer
 
     /// <summary>
     /// The effects a shape has something to draw with (measured): without a fill no inner shadow, and without a line too, a text
-    /// box, only the shadow and the reflection of its text, no glow, blur, soft edges or preset shadow.
+    /// box, only the shadow and the reflection of its text, no glow, blur or soft edges, nor the preset shadows text has no part in.
     /// </summary>
     static XElement? Drawable(XElement? effects, Fill fill, bool opaque)
     {
-        bool Draws(XElement e) => fill is not NoFill || e.Name.LocalName is "outerShdw" or "reflection" || opaque && e.Name.LocalName != "innerShdw";
+        bool Draws(XElement e) => fill is not NoFill || e.Name.LocalName == "outerShdw" && SvgEffects.CastsText(e) || e.Name.LocalName == "reflection"
+            || opaque && e.Name.LocalName != "innerShdw";
         return effects == null || effects.Elements().All(Draws) ? effects : new XElement(effects.Name, effects.Attributes(), effects.Elements().Where(Draws));
     }
 
@@ -156,7 +157,7 @@ public sealed partial class SlideRenderer
         var bare = new XElement(effects);
         bare.Elements().Where(IsBeside).Remove();
         return bare;
-        static bool IsBeside(XElement e) => e.Name.LocalName is "outerShdw" or "prstShdw" or "reflection";
+        static bool IsBeside(XElement e) => e.Name.LocalName is "outerShdw" or "reflection";
     }
 
     void RenderGroup(XElement group, string part, List<SceneItem> items, Placement placement, bool isSlide)
@@ -215,7 +216,7 @@ public sealed partial class SlideRenderer
     /// <summary>The effects a group draws, or null for none.</summary>
     static XElement? GroupEffects(XElement? spPr)
     {
-        var drawn = spPr?.Element(Ns.A + "effectLst")?.Elements().Where(e => e.Name.LocalName is "blur" or "glow" or "outerShdw" or "reflection" or "softEdge").ToList();
+        var drawn = SvgEffects.Spelled(spPr?.Element(Ns.A + "effectLst"))?.Elements().Where(e => e.Name.LocalName is "blur" or "glow" or "outerShdw" or "reflection" or "softEdge").ToList();
         return drawn is { Count: > 0 } ? new XElement(Ns.A + "effectLst", drawn) : null;
     }
 
@@ -243,18 +244,19 @@ public sealed partial class SlideRenderer
         static GroupBoxItem Placed(string style, List<SceneItem> held) => new($" style=\"{style}\"", held);
 
         // A scaled or skewed shadow: a copy of the shapes with their glow, moved there and made a shadow of.
-        GroupBoxItem? Cast()
+        IEnumerable<GroupBoxItem> Cast()
         {
             var turns = effects.Element(Ns.A + "outerShdw").Bool("rotWithShape") != false;
             var from = turns ? turned.Invert() : Matrix.Identity;
-            if (SvgEffects.Shadow(effects, slide.Colors, own.Box(from), defs, reach: own.Beyond, held: turns ? turned : null) is not { } cast)
-                return null;
-            List<SceneItem> casting = Through(SvgEffects.Parts.Shape | SvgEffects.Parts.SoftEdge | SvgEffects.Parts.Glow, Copy.Caster) is { } glowing ? [glowing] : drawn(Copy.Caster);
-            return Placed($"filter:url(#{cast.Filter})", [Placed($"transform:{cast.Transform.Css()}", casting) with { Transform = cast.Transform }]) with { Effects = cast.Model };
+            foreach (var cast in SvgEffects.Shadows(effects, slide.Colors, own.Box(from), defs, reach: own.Beyond, held: turns ? turned : null))
+            {
+                List<SceneItem> casting = Through(SvgEffects.Parts.Shape | SvgEffects.Parts.SoftEdge | SvgEffects.Parts.Glow, Copy.Caster) is { } glowing ? [glowing] : drawn(Copy.Caster);
+                yield return Placed($"filter:url(#{cast.Filter})", [Placed($"transform:{cast.Transform.Css()}", casting) with { Transform = cast.Transform }]) with { Effects = cast.Model };
+            }
         }
 
         // What lies behind the shapes and what is reflected with them.
-        List<GroupBoxItem> Behind() => [.. new[] { Cast(), Through(SvgEffects.Parts.Outer, Copy.Caster) }.OfType<GroupBoxItem>()];
+        List<GroupBoxItem> Behind() => [.. Cast(), .. Through(SvgEffects.Parts.Outer, Copy.Caster) is { } outer ? [outer] : Array.Empty<GroupBoxItem>()];
 
         var layers = new List<SceneItem>();
         if (effects.Element(Ns.A + "reflection") is { } reflection)

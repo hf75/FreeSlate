@@ -1132,6 +1132,10 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                     if (piece.Rule is { } rule)
                         (w, top) = (rule.Width, baseline + rule.Bottom - h);
                     var (ix, iy) = (shape || inline.Drawing.Attribute(Vml.Hangs) != null) && placed.InlineOrigin is { } origin ? origin : (x, top);
+                    var held = inline.Drawing.Attribute(Vml.Converted) == null && placed.InlineOrigin == null && placed.Room is { } room
+                        ? room with { Left = placed.Left + room.Left, Right = placed.Left + room.Right } : ((double Left, double Right)?)null;
+                    if (shape && held is { } cell && context.Profile.CellsMoveShapesIn)
+                        ix = Math.Max(Math.Min(ix, cell.Left), Math.Min(ix, cell.Right - inline.Box.Width));
                     // Its box among the line's places (PlacesItem.Boxes), where it shows.
                     var swapped = Drawings.InlineSwapped(inline.Drawing);
                     places?.Box(ix + dx, iy + dy, swapped ? h : w, swapped ? w : h, inline.Drawing);
@@ -1144,6 +1148,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                         // PDF's growth moved it (TextBox).
                         Text = inline.Text, ChildText = inline.ChildText, FittedToText = inline.Grown != null,
                         DeviceShift = placed.InlineOrigin == null ? placed.DeviceShift + x - (placed.Left + piece.X) : 0,
+                        Clip = held is var (from, to) && (ix < from - 0.01 || ix + inline.Box.Width > to + 0.01) ? (from, iy + dy - h, Math.Max(0, to - from), 3 * h) : null,
                     });
                     continue;
                 }
@@ -2384,10 +2389,12 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         var scale = Html.SvgEffects.TextScale.Of(style.Size);
         // Perspective/scaled/skewed outer shadows (w14:shadow with sx, sy, kx, ky) are drawn as a transformed copy behind the text.
         var (bx, by, bw, bh) = (x * PxPerPt, (baseline - style.Size * style.Font.Data.Ascent) * PxPerPt, piece.Width * PxPerPt, style.Size * style.Font.Data.Ascent * PxPerPt);
-        if (bw > 0 && bh > 0 && Html.SvgEffects.Shadow(effects, drawings.Colors, bw, bh, defs, scale: scale.Outer) is { } copy)
+        foreach (var copy in bw > 0 && bh > 0 ? Html.SvgEffects.Shadows(effects, drawings.Colors, bw, bh, defs, scale: scale.Outer) : [])
+        {
             items.Add(new TransformItem(Html.Matrix.Translate(bx, by), [new FilterItem(copy.Filter, copy.Model, [new TransformItem(copy.Transform,
                 [new TransformItem(Html.Matrix.Translate(-bx, -by), [text]) { Css = $"translate({Units.Css(-bx)} {Units.Css(-by)})" }])])])
             { Css = $"translate({Units.Css(bx)} {Units.Css(by)})" });
+        }
         // Shadows and glow lie behind a copy of the text, the text itself unfiltered on top: a filtered group is printed
         // as a picture, its outline lighter than Word's vector text (LibreOffice's extras-ooxmlexport/
         // tdf166325_scheme_color: a 0.5 pt text outline with a shadow). Effects on the text itself filter it.

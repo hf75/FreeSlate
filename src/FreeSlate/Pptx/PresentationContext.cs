@@ -183,6 +183,9 @@ public sealed class PresentationContext : IDisposable
     /// </summary>
     public System.Globalization.CultureInfo Culture { get; init; } = System.Globalization.CultureInfo.CurrentCulture;
 
+    /// <summary>The time the slides are shown at, which their date and time fields show; now where null.</summary>
+    public DateTime? Shown { get; init; }
+
     /// <summary>The device pixels the slides are drawn on (see PixelGrid); by default their own.</summary>
     public Rendering.PixelGrid Pixels { get; init; } = Rendering.PixelGrid.Css;
 
@@ -414,11 +417,12 @@ public sealed class PresentationContext : IDisposable
         data is [0x01, 0x00, 0x00, 0x00, ..] or [0xD7, 0xCD, 0xC6, 0x9A, ..] or [0x01 or 0x02, 0x00, 0x09, 0x00, ..];
 
     /// <summary>
-    /// A picture under a content type browsers show, unless its bytes are a format they do not: PowerPoint names
-    /// inserted .jxr pictures image/png.
+    /// A picture under a content type browsers show, unless its bytes are a format they do not, PowerPoint naming
+    /// inserted .jxr pictures image/png, or hold colors they show otherwise than Office (see Html.ShownColors).
     /// </summary>
     string? Native(string type, string part) =>
-        Package.ReadBytes(part) is var data && (Html.JpegXr.IsJpegXr(data) || Html.Tiff.IsTiff(data)) ? Converted(data) : Kept(type, part, data);
+        Package.ReadBytes(part) is var data && (Html.JpegXr.IsJpegXr(data) || Html.Tiff.IsTiff(data)) ? Converted(data)
+        : Html.ShownColors.Of(data) is { } shown ? Kept("image/png", shown) : Kept(type, part, data);
 
     /// <summary>
     /// A picture of another content type by its bytes (catalog: picture.formats): TIFF converted to PNG
@@ -431,6 +435,8 @@ public sealed class PresentationContext : IDisposable
             return Html.Tiff.ToWeb(data) is var (tiffType, web) ? Kept(tiffType, web) : null;
         if (Html.JpegXr.IsJpegXr(data))
             return Html.JpegXr.ToPng(data) is { } png ? Kept("image/png", png) : null;
+        if (Html.ShownColors.Of(data) is { } shown)
+            return Kept("image/png", shown);
         var type = data switch
         {
             [0x89, 0x50, 0x4E, 0x47, ..] => "image/png",

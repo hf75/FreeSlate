@@ -56,6 +56,13 @@ public sealed record PlacedLine(Line Line, double Left, double Top, double Angle
     /// </summary>
     public double? Shown { get; init; }
 
+    /// <summary>
+    /// The inside of the table cell the line stands in, between its side lines, from the line's left: its drawings are cut there, those in VML
+    /// reach over the next cells (measured with pictures 150 pt wide in cells of 100 pt in modes 12, 14 and 15, alone, beside text, indented
+    /// and in nested tables).
+    /// </summary>
+    public (double Left, double Right)? Room { get; init; }
+
     /// <summary>Whether the line is an empty paragraph's that only ends its section (w:sectPr), which aligning the page's text leaves out.</summary>
     public bool SectionMark { get; init; }
 
@@ -894,37 +901,53 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 }
             }
         }
-        // A table standing with the text over the lines before it, or over their paragraph's space after, moves them
-        // below itself and keeps its place, the text going on below them (LibreOffice's core-text/
-        // floattable-negative-vert-offset: tblpY -269 puts the line before the table below it, its paragraph after
-        // that; floattable-anchor-next-page: 1.2 pt of overlap suffice; writerfilter-dmapper/
-        // floattable-outer-nonsplit-inner: an empty paragraph whose 8 pt space after reaches the next table goes below
-        // it, and below each table after); its distance from the text counts for nothing there, nor does an overlap of
-        // less than a point (writerfilter-dmapper/floattable-redline: tblpY -17 twips leaves the page's first, empty
-        // line where it is; extras-layout/tdf167540: tblpY 1 twip, 43 twips from the text).
+        // A table standing with the text over the lines before it, those of the section before too where it ends on the page,
+        // before Word 2013 also over their paragraph's space after, stays where it stood for them, and they go beside it
+        // where it leaves them room, else below it, the text going on after them (measured with docx/local/ftb-* and with
+        // tables 10 to 75 pt above their anchor, 450 and 200 pt wide, in modes 14 and 15, with and without a section break
+        // before; LibreOffice's core-text/floattable-negative-vert-offset: tblpY -269 puts the line before the table below
+        // it, its paragraph after that; floattable-anchor-next-page: 1.2 pt of overlap suffice; core-layout/
+        // floattable-in-section; writerfilter-dmapper/floattable-outer-nonsplit-inner: an empty paragraph whose 8 pt space
+        // after reaches the next table goes below it, and below each table after); an overlap of less than a point counts for
+        // nothing (writerfilter-dmapper/floattable-redline: tblpY -17 twips leaves the page's first, empty line where it is;
+        // extras-layout/tdf167540: tblpY 1 twip, 43 twips from the text).
         // The lines before it reach into its distance above it too, their paragraph's space after counting before Word
         // 2013, less than a point of it counting for nothing: they go beside the table where it leaves them room, the
         // table staying where it stood for them, else below it (measured with docx/local/ftb-*: three lines before a table
         // 150 pt wide at tblpY 1 with topFromText 300, 567 and 1134 twips have their last one, two and three lines beside
         // it, with 43 twips the last one by its paragraph's 8 pt after before Word 2013; a table 450 pt wide takes them
         // below itself alike; LibreOffice's extras-ooxmlexport/table-floating-margins).
+        // Every run gives one more table of a page its place, as those after it stand from the lines it moves; where the text
+        // before the lines it moves has them elsewhere in the next run, it goes with them (see Exclusion.From).
         Block? banded = null;
+        (Block Block, double Y)? begun = null;
+        if (begins.Count > 0 && ReferenceEquals(begins[^1].Block, blocks[index]))
+            begins.RemoveAt(begins.Count - 1);
+        var overEarlier = !columnEmpty || column == 0 && y > page!.BodyTop + 0.01;
         if (anchor == "text")
         {
             var block = blocks[index];
-            var reach = y + (context.Profile.SpaceAfterMeetsFloats ? pendingAfter : 0) - (top - Twips("topFromText"));
-            if (settled.Floats.TryGetValue(page!.Number, out var prior) && prior.FirstOrDefault(e => e.Banded?.Id == block.Id) is { } kept)
+            var ends = y + (context.Profile.SpaceAfterMeetsFloats ? pendingAfter : 0);
+            if (settled.Floats.TryGetValue(page!.Number, out var prior) && prior.FirstOrDefault(e => e.Banded?.Id == block.Id) is { } kept
+                && (kept.From is not { } stood || begins.Any(b => b.Block.Id == stood.Block.Id)))
             {
-                top = kept.Top + Twips("topFromText");
+                if (kept.From is { } first)
+                    begun = first with { Y = begins.First(b => b.Block.Id == first.Block.Id).Y };
+                top = kept.Top + Twips("topFromText") + (begun?.Y - kept.From?.Y ?? 0);
                 banded = block;
             }
-            else if (!columnEmpty && y + pendingAfter - top > 1)
-                Lower(Math.Min(top, y - 0.02), top + height + Twips("bottomFromText"), left, width);
-            else if (!columnEmpty && reach > 1
-                     && Math.Max(x - Twips("leftFromText") - left, left + width - (x + tableWidth + Twips("rightFromText"))) >= ParagraphLayout.MinimumSegment)
-                banded = block;
-            else if (!columnEmpty && reach > 1)
-                Lower(Math.Min(top - Twips("topFromText"), y - 0.02), top + height + Twips("bottomFromText"), left, width);
+            else if (overEarlier && ends - top + Twips("topFromText") > 1)
+            {
+                if (bandedAnew != page.Number)
+                {
+                    var reached = page.Lines.Where(l => !frameLines.Contains(l) && l.Left > left - width / 2 && l.Left < left + width && l.Top + l.Line.Height > top - Twips("topFromText") + 0.01)
+                        .Select(l => l.Top).DefaultIfEmpty(y).Min();
+                    begun = begins.Where(b => b.Column == column && b.Y <= reached + 0.01).Select(b => ((Block, double)?)(b.Block, b.Y)).LastOrDefault();
+                    (banded, bandedAnew) = (block, page.Number);
+                }
+                if (Math.Max(x - Twips("leftFromText") - left, left + width - (x + tableWidth + Twips("rightFromText"))) < ParagraphLayout.MinimumSegment)
+                    Lower(Math.Min(top - Twips("topFromText"), y - 0.02), top + height + Twips("bottomFromText"), left, width);
+            }
         }
         // One placed from the page or the margin over the lines or a table of the text before it in the column takes
         // them around itself too, staying where it stood for them: the next run lays them out around it (measured with
@@ -935,11 +958,11 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             top = kept.Top + Twips("topFromText");
             banded = blocks[index];
         }
-        else if (!columnEmpty)
+        else if (overEarlier)
         {
             var (l, t, r, b) = (x - Twips("leftFromText"), top - Twips("topFromText"), x + tableWidth + Twips("rightFromText"),
                 Math.Min(top + height, Bottom) + Twips("bottomFromText"));
-            if (page.Lines.Any(line => line.Top >= columnTop - 0.01 && !frameLines.Contains(line) && line.Top < b - 0.01 && line.Top + line.Line.Height > t + 0.01
+            if (page.Lines.Any(line => line.Top >= (column == 0 ? page.BodyTop : columnTop) - 0.01 && !frameLines.Contains(line) && line.Top < b - 0.01 && line.Top + line.Line.Height > t + 0.01
                     && line.Left < r - 0.01 && line.Left + Math.Max(1, line.Line.Pieces.Select(piece => piece.X + piece.Width).DefaultIfEmpty(0).Max()) > l + 0.01))
                 banded = blocks[index];
         }
@@ -973,7 +996,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     place.Uprights, place.Over, place.Under));
             if (!repeated)
                 Begin(page, count);
-            // The table's lines stay where it stands when a table after it moves the text below itself (see Lower).
+            // The table's lines stay where it stands when a table after it moves the text below itself (see Pushed).
             for (var k = count; k < page.Lines.Count; k++)
                 frameLines.Add(page.Lines[k]);
             // Before Word 2013 a drawing of layoutInCell 0 placed from its paragraph in a cell stands as far below the
@@ -1038,7 +1061,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 x + tableWidth + Twips("rightFromText"), rowTop + bottomWidth + Twips("bottomFromText"), false, "bothSides")
                 {
                     DistanceLeft = Twips("leftFromText"), DistanceRight = Twips("rightFromText"), Anchor = index + 1 < blocks.Count ? blocks[index + 1] : null,
-                    Banded = Math.Abs(partTop - top) < 0.01 ? banded : null, ReachesText = context.Profile.DrawingsReachText,
+                    Banded = Math.Abs(partTop - top) < 0.01 ? banded : null, From = begun, ReachesText = context.Profile.DrawingsReachText,
                     Tables = (string?)position.Attribute(Wml.Own + "tables"),
                 });
         }
@@ -1152,7 +1175,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     x + tableWidth + Twips("rightFromText"), top + height + Twips("bottomFromText"), false, "bothSides")
                     {
                         DistanceLeft = Twips("leftFromText"), DistanceRight = Twips("rightFromText"), Anchor = index + 1 < blocks.Count ? blocks[index + 1] : null,
-                        Banded = banded, ReachesText = context.Profile.DrawingsReachText, Tables = (string?)position.Attribute(Wml.Own + "tables"),
+                        Banded = banded, From = begun, ReachesText = context.Profile.DrawingsReachText, Tables = (string?)position.Attribute(Wml.Own + "tables"),
                     });
         }
         // A part going on at the top of a page: its header rows first.
@@ -1533,6 +1556,26 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             && l.Top < e.Bottom - 0.01 && l.Top + l.Line.Height > e.Top + 0.01).Select(l => l.Top).ToList();
         return tops.Count > 0 ? tops.Min() : null;
     }
+
+    /// <summary>Where the blocks of the text that begin on the page do so, in their order, without floating tables (see PlaceFloatingTable).</summary>
+    readonly List<(Block Block, int Column, double Y)> begins = [];
+
+    /// <summary>The page the blocks of <see cref="begins"/> stand on.</summary>
+    int beginsPage;
+
+    /// <summary>Remembers where a block of the text begins (see <see cref="begins"/>).</summary>
+    void Begin(Block block)
+    {
+        if (page!.Number != beginsPage)
+        {
+            begins.Clear();
+            beginsPage = page.Number;
+        }
+        begins.Add((block, column, y));
+    }
+
+    /// <summary>The last page on which this run found a floating table that the lines before it are yet to go around (see PlaceFloatingTable).</summary>
+    int bandedAnew;
 
     /// <summary>The lines of text frames placed in the body, which the text below them does not move (see Lower).</summary>
     readonly HashSet<PlacedLine> frameLines = new(ReferenceEqualityComparer.Instance);
@@ -2622,6 +2665,9 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         frameStack = source.frameStack is { } stack ? stack with { Page = Copied(stack.Page) } : null;
         frameLines.Clear();
         frameLines.UnionWith(source.frameLines);
+        begins.Clear();
+        begins.AddRange(source.begins);
+        (beginsPage, bandedAnew) = (source.beginsPage, source.bandedAnew);
         continuedEndnotes = source.continuedEndnotes;
         settled = source.settled;
         settings = source.settings with { ColumnWidth = source.settings.ColumnWidth != null ? OwnColumn() : null, BreakUnseen = null };
@@ -2725,6 +2771,9 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
 
         /// <summary>The floating table whose area it is, where the lines before it go around it (see PlaceFloatingTable), else null.</summary>
         public Block? Banded { get; init; }
+
+        /// <summary>The first block whose lines go around a floating table standing with the text after them (see Banded), and where it began on the page.</summary>
+        public (Block Block, double Y)? From { get; init; }
 
         /// <summary>
         /// Whether text goes right of the area where its wrapText "left" leaves no room left of it (before Word 2013;
@@ -3134,6 +3183,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                         break;
                     }
                 }
+                Begin(sectionBlocks[i]);
                 if (sectionBlocks[i] is TableBlock)
                 {
                     PlaceTable(sectionBlocks, i, keeps: true, within);
@@ -5452,8 +5502,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     }
 
     /// <summary>
-    /// Before Word 2013 a table's own drawings of layoutInCell 0 that text goes around, placed from their paragraph,
-    /// stand where the table's first layout puts them, and the table goes below those over it; where it then does not
+    /// Before Word 2013 a table's own drawings of layoutInCell 0 that text goes around, placed from their paragraph, the page
+    /// or a margin, stand where the table's first layout puts them, and the table goes below those over it; where it then does not
     /// fit, it stays and what follows it goes on in the next column or page (measured with docx/local/nlm-12-0-*,
     /// nlm-14-0-*: a rectangle of 100 x 50 pt wrapped through in the last row's cell, aligned left in the column 0.05 pt
     /// below its paragraph, at the column's left at that row's top, the table below it; layoutInCell 1 and mode 15 not,
@@ -5482,7 +5532,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         {
             var element = anchor.Anchor.Anchor;
             if ((string?)element.Attribute("layoutInCell") is not ("0" or "false")
-                || (string?)element.Element(Docx.Drawings.Wp + "positionV")?.Attribute("relativeFrom") != "paragraph")
+                || (string?)element.Element(Docx.Drawings.Wp + "positionV")?.Attribute("relativeFrom") is null or "line" or "character")
                 continue;
             var placed = PlaceAnchor(anchor.Anchor, page!, anchor.ParagraphTop, anchor.LineTop, left, page!.TextWidth, anchor, anchor.CharacterX);
             if (ExclusionOf(placed) is { } area && area.Left < left + box.Left + box.Width - 0.01 && area.Right > left + box.Left + 0.01
@@ -6653,15 +6703,25 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     exclusions[i] = exclusions[i] with { Top = exclusions[i].Top - spaceAfter };
                     raisedAfter = spaceAfter;
                 }
-                // So does the space after of the paragraph right before a table whose distance above it the lines before it
-                // go around, for its last line (docx/local/ftb-12-narrow: 8 pt after the last line reaching 43 twips above
-                // the table put that line beside it, the line before it not).
-                else if (exclusions[i].Banded is { } table && index + 1 < blocks.Count && blocks[index + 1].Id == table.Id
-                         && y + lines.Sum(l => l.Height) is var linesBottom && exclusions[i].Top >= linesBottom - 0.01
-                         && exclusions[i].Top < linesBottom + spaceAfter - 1)
-                    exclusions[i] = exclusions[i] with { Top = linesBottom - 0.1 };
             }
         }
+        // So does the space after of the paragraphs before a table the lines before it go around, for their last line, where
+        // that stands below another object too (docx/local/ftb-12-narrow: 8 pt after the last line reaching 43 twips above the
+        // table put that line beside it, the line before it not; measured with tables standing with the text or the page over
+        // the third and the second paragraph before them; writerfilter-dmapper/floattable-outer-nonsplit-inner).
+        bool MeetsBanded()
+        {
+            if (!context.Profile.SpaceAfterMeetsFloats || !exclusions.Any(e => e.Banded != null))
+                return false;
+            var (linesBottom, after, met) = (y + lines.Sum(l => l.Skip + l.Height), SpaceAfter(paragraph, index + 1 < blocks.Count ? blocks[index + 1] : null), false);
+            for (var i = 0; i < exclusions.Count; i++)
+            {
+                if (exclusions[i].Banded != null && exclusions[i].Top >= linesBottom - 0.01 && exclusions[i].Top < linesBottom + after - 1)
+                    (exclusions[i], met) = (exclusions[i] with { Top = linesBottom - 0.1 }, true);
+            }
+            return met;
+        }
+        MeetsBanded();
         // Before Word 2013 a paragraph whose floating table (the one standing with it) reaches beside its first line has
         // that line below the page frames over the column's edges it meets, wrapped around or not (measured with
         // docx/local/fwa-g-14, fwa-l-14, fwa-n-14, fwa-p-14, fwa-r-14: a frame 109.75 pt wide over the right or the left
@@ -6738,6 +6798,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             }
         }
         LayAround();
+        if (laidAround && MeetsBanded())
+            LayAround();
         // An object anchored in a line that goes on in another column or page stands with the paragraph's part there,
         // the lines before it not beside it (LibreOffice's extras-layout/shape-anchored-in-follow: a rectangle anchored
         // late in a paragraph that fills three columns stands on the next page, the first column's lines go straight
@@ -7634,6 +7696,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             {
                 if (starts != null && run.page!.Number != starts[^1].Page && Copies(run))
                     starts.Add((Copy(run), i, run.page.Number));
+                run.Begin(blocks[i]);
                 if (blocks[i] is TableBlock)
                     run.PlaceTable(blocks, i);
                 else if (blocks[i] is ParagraphBlock { Format.Frame: not null, EndsSection: null })

@@ -450,6 +450,15 @@ public sealed record TextItem(string Text, double X, double[] Positions, double 
 
     public bool Italic { get; init; }
 
+    /// <summary>
+    /// Whether the text is italic in a font without an italic face: its upright letters lean by a third, as in the prints of Word
+    /// and Excel (Lucida Sans Unicode, Impact and Gabriola at 12 and 72 pt), a browser's by 0.25.
+    /// </summary>
+    public bool Leaned => Italic && !Font.IsItalic;
+
+    /// <summary>What such letters lean by: so much to the right a unit of height.</summary>
+    internal const double Lean = 1 / 3d;
+
     /// <summary>The OpenType features the text turns on and off (off with a minus), which shaping applies.</summary>
     public IReadOnlyList<string> Features { get; init; } = [];
 
@@ -485,8 +494,8 @@ public sealed record TextItem(string Text, double X, double[] Positions, double 
 
 /// <summary>
 /// Glyphs drawn from their outlines, in a font at a size from the point X on the baseline Y: filled in the color or
-/// outlined in it (Hollow; filled white over a shadow), with a synthetic bold's stroke and a synthetic italic's slant,
-/// each glyph wider by Scale about its own origin.
+/// outlined in it (Hollow; filled white over a shadow), with a synthetic bold's stroke and a synthetic italic's slant
+/// (see TextItem.Leaned), each glyph wider by Scale about its own origin.
 /// </summary>
 public sealed record GlyphsItem(FontData Font, double Size, double X, double Y, List<GlyphItem> Glyphs, RgbColor Color) : SceneItem
 {
@@ -599,6 +608,11 @@ public sealed record GlyphRunItem(FontData Font, double X, double Y, double Scal
     public (double X, double Y, double Width, double Height) PaintBox { get; init; }
     public string PaintAttributes { get; init; } = "";
     public string? Mask { get; init; }
+
+    /// <summary>Whether the outlines imitate a bold or an italic face the font does not have (see FontData.Outline).</summary>
+    public bool Bold { get; init; }
+
+    public bool Italic { get; init; }
 }
 
 /// <summary>
@@ -624,6 +638,13 @@ public sealed record SvgTextItem(string Text, double[] Positions, double Y, Font
     public bool Hidden { get; init; }
     public bool Bold { get; init; }
     public bool Italic { get; init; }
+
+    /// <summary>
+    /// Whether the font has no italic face and its upright letters are leaned instead, by as much as Office leans them (see
+    /// GlyphOutlines.Draw); a browser leans them by 0.25.
+    /// </summary>
+    public bool Leaned { get; init; }
+
     public bool RightToLeft { get; init; }
     public double Width { get; init; }
     public bool Kerning { get; init; } = true;

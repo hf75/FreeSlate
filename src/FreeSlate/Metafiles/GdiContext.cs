@@ -812,11 +812,16 @@ public sealed class GdiContext(SvgWriter svg, double pixelsPerMm)
 
     // ------------------------------------------------------------------ images
 
-    /// <summary>Draws a bitmap into a logical destination rectangle (a source rectangle selects part of it).</summary>
+    /// <summary>Draws a bitmap into a logical destination rectangle (a source rectangle, from the bitmap's upper left corner, selects part of it).</summary>
     public void Image(Bitmap bitmap, double x, double y, double w, double h, (int X, int Y, int W, int H)? source = null)
     {
         if (SuppressDrawing || w == 0 || h == 0)
             return;
+        // A source part taken backwards comes out mirrored.
+        if (source is { W: < 0 } left)
+            (source, x, w) = ((left.X + left.W, left.Y, -left.W, left.H), x + w, -w);
+        if (source is { H: < 0 } up)
+            (source, y, h) = ((up.X, up.Y + up.H, up.W, -up.H), y + h, -h);
         var image = bitmap;
         if (source is { } src && bitmap.Rgba != null && (src.X != 0 || src.Y != 0 || src.W != bitmap.Width || src.H != bitmap.Height))
             image = Crop(bitmap, src);
@@ -840,6 +845,17 @@ public sealed class GdiContext(SvgWriter svg, double pixelsPerMm)
         var map = new Xform((b.X - a.X) / w, (b.Y - a.Y) / w, (c.X - a.X) / h, (c.Y - a.Y) / h, a.X, a.Y).Then(Total);
         Svg.Add($"<image width=\"{SvgWriter.Num(w)}\" height=\"{SvgWriter.Num(h)}\" transform=\"{map.Svg()}\" preserveAspectRatio=\"none\" href=\"{image.DataUri()}\"/>", State.Clip);
     }
+
+    /// <summary>
+    /// The source part of the records that carry a DIB themselves (StretchDIBits, SetDIBitsToDevice), from the upper left corner: they count
+    /// it from the bitmap's lower left corner, however its rows lie, where BitBlt and StretchBlt count from the upper left one (measured
+    /// with GDI and PowerPoint).
+    /// </summary>
+    public static (int X, int Y, int W, int H) FromBelow(Bitmap bitmap, int x, int y, int w, int h) => (x, bitmap.Height - y - h, w, h);
+
+    /// <summary>The part of a bitmap a record draws, as a bitmap of its own; the bitmap itself where it is all of it, or is not decoded.</summary>
+    public static Bitmap Part(Bitmap bitmap, (int X, int Y, int W, int H) src) =>
+        bitmap.Rgba == null || src.W <= 0 || src.H <= 0 || src == (0, 0, bitmap.Width, bitmap.Height) ? bitmap : Crop(bitmap, src);
 
     static Bitmap Crop(Bitmap bitmap, (int X, int Y, int W, int H) src)
     {

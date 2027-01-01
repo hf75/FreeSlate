@@ -33,6 +33,7 @@ public sealed class FontData : IDisposable
     const int WidthsCapacity = 1 << 13;
     readonly Dictionary<uint, short>? kerningPairs;
     readonly ConcurrentDictionary<uint, string> outlines = new();
+    readonly ConcurrentDictionary<(uint Glyph, bool Bold, bool Italic), string> imitated = new();
 
     /// <summary>
     /// The texts shaped last (see GlyphsWithFeatures), the most recent first, with at most so many glyphs in all: a page
@@ -153,7 +154,8 @@ public sealed class FontData : IDisposable
         if (tables.TryGetValue("OS/2", out var styleTable) && styleTable + 64 <= data.Length)
         {
             weightClass = BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(styleTable + 4));
-            BoldFlag = (BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(styleTable + 62)) & 0x20) != 0;
+            var selection = BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(styleTable + 62));
+            (BoldFlag, italicFlag) = ((selection & 0x20) != 0, (selection & 1) != 0);
         }
         if (tables.TryGetValue("post", out var post) && post + 12 <= data.Length)
         {
@@ -388,6 +390,11 @@ public sealed class FontData : IDisposable
 
     /// <summary>Whether the font calls itself bold (OS/2 fsSelection, bit 5), which is what keeps Windows from emboldening it.</summary>
     public bool BoldFlag { get; }
+
+    /// <summary>Whether the letters are italic by themselves: the font calls itself so (OS/2 fsSelection, bit 0), or its instance is set so.</summary>
+    public bool IsItalic => italicFlag || Variations?.Any(v => v.Axis is "ital" or "slnt" && v.Value != 0) == true;
+
+    readonly bool italicFlag;
 
     /// <summary>The weight axis (wght) of a variable font: its lowest, default and highest weight; null for other fonts.</summary>
     public (float Min, float Default, float Max)? WeightAxis { get; }
@@ -923,6 +930,10 @@ public sealed class FontData : IDisposable
 
     /// <summary>The outline of a glyph as SVG path data in font units, y down; "" for glyphs without contours.</summary>
     public string Outline(uint glyph) => outlines.GetOrAdd(glyph, g => GlyphOutlines.Draw(font, g));
+
+    /// <summary>The outline of a glyph as Office imitates a bold or an italic face this font does not have (see GlyphOutlines.Draw).</summary>
+    public string Outline(uint glyph, bool bold, bool italic) =>
+        bold || italic ? imitated.GetOrAdd((glyph, bold, italic), g => GlyphOutlines.Draw(font, g.Glyph, g.Bold, g.Italic, UnitsPerEm)) : Outline(glyph);
 
     /// <summary>The bottom and top of a glyph's ink in font units (y up); zero for empty glyphs.</summary>
     public (double Bottom, double Top) GlyphBounds(uint glyph) =>

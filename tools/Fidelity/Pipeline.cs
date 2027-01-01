@@ -126,7 +126,7 @@ public static class Pipeline
                 // Fonts a deck embeds are used even where they are installed, as on a computer without them; slides on the
                 // pixels of PowerPoint's own picture of them.
                 PptxConverter.ToFile(Repo.DeckFile(deck), htmlPath, password: Repo.DeckPassword(deck), embeddedFontsFirst: true, culture: Repo.Regional,
-                    pixels: reference != null ? PowerPointPixels(deck, width, height) : null);
+                    pixels: reference != null ? PowerPointPixels(deck, width, height) : null, shown: References.DeckShown(deck));
             }
             catch (Exception e) when (e is not OutOfMemoryException)
             {
@@ -272,7 +272,7 @@ public static class Pipeline
                     var (width, height) = reference is { } r ? (r.Width, r.Height) : (1280, 720);
                     var pixels = reference != null ? PowerPointPixels(deck, width, height) : null;
                     var scenes = PptxConverter.ToScenes(Repo.DeckFile(deck), password: Repo.DeckPassword(deck), embeddedFontsFirst: true,
-                        culture: Repo.Regional, hidden: true, pixels: pixels);
+                        culture: Repo.Regional, hidden: true, pixels: pixels, shown: References.DeckShown(deck));
                     if (reference == null && scenes.Count > 0)
                         height = (int)Math.Round(width * scenes[0].Height / scenes[0].Width);
                     for (var i = 0; i < scenes.Count; i++)

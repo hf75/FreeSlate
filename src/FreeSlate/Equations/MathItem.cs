@@ -45,6 +45,16 @@ public sealed class RuleItem : MathItem
     public override void Draw(MathCanvas canvas, double x, double y) => canvas.Rule(x, y - Ascent, Width, Ascent + Descent, Color);
 }
 
+/// <summary>Strokes from point to point (Y up positive from the baseline), as a radical of an EQ field has them.</summary>
+public sealed class StrokeItem : MathItem
+{
+    public required List<(double X, double Y)> Points { get; init; }
+    public required double Thickness { get; init; }
+    public required RgbColor Color { get; init; }
+
+    public override void Draw(MathCanvas canvas, double x, double y) => canvas.Strokes(Points.Select(p => (x + p.X, y - p.Y)), Thickness, Color);
+}
+
 /// <summary>Items placed relative to the list's origin (Y down positive).</summary>
 public sealed class ListItem : MathItem
 {
@@ -110,6 +120,9 @@ public sealed class MathCanvas(Html.GlyphCache glyphs)
             return;
         items.Add(new RectItem(x, y, width, height, color));
     }
+
+    public void Strokes(IEnumerable<(double X, double Y)> points, double thickness, RgbColor color) =>
+        items.Add(new PathsItem([new PathItem("M" + string.Join('L', points.Select(p => $"{Units.Css4(p.X)} {Units.Css4(p.Y)}")), null, color, thickness) { Round = true }]));
 
     /// <summary>The items drawn, in order.</summary>
     public List<SceneItem> Items => items;

@@ -355,9 +355,9 @@ public sealed class EmfPlayer
                 var source = Dib.Decode(Span(o + I32(o + 84), I32(o + 88)), Span(o + I32(o + 92), I32(o + 96)), logicalPalette: PaletteFor(U32(o + 80)));
                 if (source == null)
                     break;
-                var mask = MaskBits(o, o + 112);
                 var (cx, cy) = (I32(o + 32), I32(o + 36));
-                gdi.Image(mask != null ? source.Masked(mask) : source, I32(o + 24), I32(o + 28), cx, cy, (I32(o + 44), I32(o + 48), cx, cy));
+                source = GdiContext.Part(source, SourcePart(o, cx, cy));
+                gdi.Image(MaskBits(o, o + 112) is { } mask ? source.Masked(GdiContext.Part(mask, (I32(o + 100), I32(o + 104), cx, cy))) : source, I32(o + 24), I32(o + 28), cx, cy);
                 break;
             }
             case 79:   // PLGBLT: the source rectangle mapped onto a parallelogram, masked like MASKBLT
@@ -379,16 +379,24 @@ public sealed class EmfPlayer
             }
             case 80:   // SETDIBITSTODEVICE
             {
-                var bitmap = Dib.Decode(Span(o + I32(o + 48), I32(o + 52)), Span(o + I32(o + 56), I32(o + 60)), logicalPalette: PaletteFor(U32(o + 64)));
+                // Its bits may be some of a bottom-up bitmap's rows only: those from the start scan on, counted from below.
+                var header = Span(o + I32(o + 48), I32(o + 52)).ToArray();
+                var (start, scans) = (0, I32(o + 72));
+                if (header.Length >= 40 && scans > 0 && scans < BinaryPrimitives.ReadInt32LittleEndian(header.AsSpan(8)))
+                {
+                    start = I32(o + 68);
+                    BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(8), scans);
+                }
+                var bitmap = Dib.Decode(header, Span(o + I32(o + 56), I32(o + 60)), logicalPalette: PaletteFor(U32(o + 64)));
                 if (bitmap != null)
-                    gdi.Image(bitmap, I32(o + 24), I32(o + 28), I32(o + 40), I32(o + 44), (I32(o + 32), I32(o + 36), I32(o + 40), I32(o + 44)));
+                    gdi.Image(bitmap, I32(o + 24), I32(o + 28), I32(o + 40), I32(o + 44), GdiContext.FromBelow(bitmap, I32(o + 32), I32(o + 36) - start, I32(o + 40), I32(o + 44)));
                 break;
             }
             case 81:   // STRETCHDIBITS
             {
                 var bitmap = Dib.Decode(Span(o + I32(o + 48), I32(o + 52)), Span(o + I32(o + 56), I32(o + 60)), logicalPalette: PaletteFor(U32(o + 64)));
                 if (bitmap != null)
-                    Raster(U32(o + 68), bitmap, IsMonochrome(o + I32(o + 48)), I32(o + 24), I32(o + 28), I32(o + 72), I32(o + 76), (I32(o + 32), I32(o + 36), I32(o + 40), I32(o + 44)));
+                    Raster(U32(o + 68), bitmap, IsMonochrome(o + I32(o + 48)), I32(o + 24), I32(o + 28), I32(o + 72), I32(o + 76), GdiContext.FromBelow(bitmap, I32(o + 32), I32(o + 36), I32(o + 40), I32(o + 44)));
                 break;
             }
             case 82:   // EXTCREATEFONTINDIRECTW
@@ -692,7 +700,6 @@ public sealed class EmfPlayer
     {
         var (x, y, cx, cy) = (I32(o + 24), I32(o + 28), I32(o + 32), I32(o + 36));
         var rop = U32(o + 40);
-        var (sx, sy) = (I32(o + 44), I32(o + 48));
         var offBmi = I32(o + 84);
         var cbBmi = I32(o + 88);
         var offBits = I32(o + 92);
@@ -710,7 +717,20 @@ public sealed class EmfPlayer
         }
         var bitmap = Dib.Decode(Span(o + offBmi, cbBmi), Span(o + offBits, cbBits), logicalPalette: PaletteFor(U32(o + 80)));
         if (bitmap != null)
-            Raster(rop, bitmap, IsMonochrome(o + offBmi), x, y, cx, cy, (sx, sy, scx, scy));
+            Raster(rop, bitmap, IsMonochrome(o + offBmi), x, y, cx, cy, SourcePart(o, scx, scy));
+    }
+
+    /// <summary>
+    /// The part of its bitmap a record draws, in the bitmap's pixels: the source rectangle under the source's own transform, by which
+    /// GDI tells where the rows and columns lie that it wrote of a larger bitmap.
+    /// </summary>
+    (int X, int Y, int W, int H) SourcePart(int o, int width, int height)
+    {
+        var (x, y) = (I32(o + 44), I32(o + 48));
+        var (a, b, c, d, e, f) = (F32(o + 52), F32(o + 56), F32(o + 60), F32(o + 64), F32(o + 68), F32(o + 72));
+        if (b != 0 || c != 0 || a == 0 || d == 0 || !float.IsFinite(a + d + e + f))
+            return (x, y, width, height);
+        return ((int)Math.Round(x * a + e), (int)Math.Round(y * d + f), (int)Math.Round(width * a), (int)Math.Round(height * d));
     }
 
     /// <summary>The selected palette for bitmaps whose color table indexes it (DIB_PAL_COLORS).</summary>
@@ -730,6 +750,9 @@ public sealed class EmfPlayer
     /// <summary>A bitmap drawn with a raster operation (SRCCOPY, or the mask pairs GDI+ writes for transparency).</summary>
     void Raster(uint rop, Bitmap bitmap, bool monochrome, double x, double y, double w, double h, (int X, int Y, int W, int H) source)
     {
+        // A mask and its image each give a part of their own (an icon's two masks often stand in one bitmap, one above the other).
+        if (source is { W: > 0, H: > 0 } && bitmap.Rgba != null)
+            (bitmap, source) = GdiContext.Part(bitmap, source) is var part ? (part, (0, 0, part.Width, part.Height)) : default;
         switch (rop)
         {
             case 0x00EE0086 when monochrome:   // SRCPAINT with a mask: wait for the image
@@ -803,7 +826,6 @@ public sealed class EmfPlayer
     {
         var (x, y, cx, cy) = (I32(o + 24), I32(o + 28), I32(o + 32), I32(o + 36));
         var function = U32(o + 40);
-        var (sx, sy) = (I32(o + 44), I32(o + 48));
         var offBmi = I32(o + 84);
         var cbBmi = I32(o + 88);
         var offBits = I32(o + 92);
@@ -822,7 +844,7 @@ public sealed class EmfPlayer
             for (var i = 3; i < copy.Length; i += 4) copy[i] = (byte)(copy[i] * constant / 255);
             bitmap = new Bitmap { Width = bitmap.Width, Height = bitmap.Height, Rgba = copy };
         }
-        gdi.Image(bitmap, x, y, cx, cy, (sx, sy, scx, scy));
+        gdi.Image(bitmap, x, y, cx, cy, SourcePart(o, scx, scy));
     }
 
     void GradientFill(int o)

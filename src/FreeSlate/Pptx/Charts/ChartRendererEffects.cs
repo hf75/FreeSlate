@@ -59,14 +59,14 @@ public sealed partial class ChartRenderer
         var (shadow, glow) = (Filtered(effectLst, SvgEffects.Parts.Shadow, markup), Filtered(effectLst, SvgEffects.Parts.Glow, markup));
         // One that is scaled or skewed is a changed copy, made about the drawing's box, of the drawing with its glow, its blur
         // and its soft edges.
-        if (SvgEffects.Shadow(effectLst, colors, box.W * PxPerPt, box.H * PxPerPt, defs, reach: InkReach) is { } copy)
+        foreach (var copy in SvgEffects.Shadows(effectLst, colors, box.W * PxPerPt, box.H * PxPerPt, defs, reach: InkReach).AsEnumerable().Reverse())
         {
             var (x, y) = (box.X * PxPerPt, box.Y * PxPerPt);
             if (effectLst.Elements().Any(e => e.Name.LocalName is "glow" or "blur" or "softEdge")
                 && Filtered(effectLst, SvgEffects.Parts.Glow | SvgEffects.Parts.Shape | SvgEffects.Parts.SoftEdge, markup) is { Length: > 0 } formed)
                 markup = formed;
             shadow = $"<g transform=\"translate({Units.Css(x)} {Units.Css(y)})\"><g filter=\"url(#{copy.Filter})\">" +
-                     $"<g transform=\"{copy.Transform.Then(Matrix.Translate(-x, -y)).Css()}\">{markup}</g></g></g>";
+                     $"<g transform=\"{copy.Transform.Then(Matrix.Translate(-x, -y)).Css()}\">{markup}</g></g></g>{shadow}";
         }
         return (shadow, glow);
     }

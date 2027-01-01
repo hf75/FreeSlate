@@ -325,8 +325,15 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             if (outline?.Fill is PatternFill linePattern)
                 outline = outline with { Fill = linePattern with { ToShape = (pa, pb, pc, pd, pe, pf), Placed = paint.Patterns != null } };
         }
-        // Picture borders lie outside the picture (measured: a 6 pt border ends where the picture begins).
-        var outsetBorder = shape.Name.LocalName == "pic" && outline is { Visible: true } && ReferenceEquals(definition, PresetGeometries.Get("rect"));
+        var (topWidth, topHeight, topProfile) = Bevel3D(shape3d?.Element(Ns.A + "bevelT"), pw, ph);
+        var beveled = topWidth > 0;
+        var contourWidth = Units.ToPx(shape3d.Long("contourW") ?? 0);
+        // The legacyWireframe material draws the body's edges instead of its faces (the text stays).
+        var wireframe = shape3d?.Str("prstMaterial") == "legacyWireframe";
+        var solidBody = camera is { Flat: false } || camera != null && (beveled || contourWidth > 0.01 || wireframe);
+        // Picture borders lie outside the picture (measured: a 6 pt border ends where the picture begins), those of a picture with
+        // a body on its edge, as other shapes' do (measured: 15 and 4 pt with a contour, a bevel and both).
+        var outsetBorder = !solidBody && shape.Name.LocalName == "pic" && outline is { Visible: true } && ReferenceEquals(definition, PresetGeometries.Get("rect"));
         // Not on the slide's pixels where a camera tilts it.
         var axisAligned = camera is null or { Flat: true } && IsAxisAligned(ToPx(matrix));
         // PowerPoint draws outlines in whole pixels (PixelWidth), those of a shape that is not turned on its pixels
@@ -519,11 +526,8 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         // front face with the camera.
         if (camera != null && shape3d.Long("z") is { } offset)
             camera = camera with { Offset = Units.ToPx(offset) };
-        var (topWidth, topHeight, topProfile) = Bevel3D(shape3d?.Element(Ns.A + "bevelT"), pw, ph);
         var (bottomWidth, bottomHeight, bottomProfile) = Bevel3D(shape3d?.Element(Ns.A + "bevelB"), pw, ph);
-        var beveled = topWidth > 0;
         var depth = Units.ToPx(shape3d.Long("extrusionH") ?? 0);
-        var contourWidth = Units.ToPx(shape3d.Long("contourW") ?? 0);
         var lighting = Lighting.For(scene3d, shape3d, flat: depth <= 0.01 && !beveled && bottomWidth <= 0 && contourWidth <= 0.01);
         if (camera is { Legacy: true })
             lighting = lighting.WithViewer(camera);
@@ -542,9 +546,6 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         // the bevel in bands, some of them before the face; the text stays at the height of the crest (measured).
         var sunk = 0.0;
         var (texture, bandsBefore, hidden) = ("", "", "");
-        // The legacyWireframe material draws the body's edges instead of its faces (the text stays).
-        var wireframe = shape3d?.Str("prstMaterial") == "legacyWireframe";
-        var solidBody = camera is { Flat: false } || camera != null && (beveled || contourWidth > 0.01 || wireframe);
         // The geometry with its line: what a perspective camera looks at with the effects round it, and what a reflection and a
         // scaled shadow are aligned with (measured).
         SvgEffects.Extent? extent = effects != null && geometry.Paths.SelectMany(p => CompoundLines.Flatten(p.Segments)).SelectMany(f => f.Points).ToList() is { Count: > 0 } outlinePoints
@@ -677,8 +678,8 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
                 // glows around the tree), and a shadow is as transparent as the fill that casts it (measured).
                 var caster = paths.Count > 0 && (fill is PictureFill || share != null && (fill is not SolidFill || lineWidth > 0))
                     ? HtmlScene.Markup(paths) : $"<path d=\"{Solid.PathData(solidOutlines)}\" fill=\"#000\"{castOpacity}/>";
-                var outer = SvgEffects.Shadow(effects, slide.Colors, cast, outerDefs, matrix) is { } scaled
-                    ? $"<g filter=\"url(#{scaled.Filter})\"><g transform=\"{scaled.Transform.Css()}\">{caster}</g></g>" : "";
+                var outer = string.Concat(SvgEffects.Shadows(effects, slide.Colors, cast, outerDefs, matrix)
+                    .Select(scaled => $"<g filter=\"url(#{scaled.Filter})\"><g transform=\"{scaled.Transform.Css()}\">{caster}</g></g>"));
                 if (SvgEffects.Filter(effects, slide.Colors, pw, ph, outerDefs, parts: SvgEffects.Parts.Outer, frame: matrix, region: cast.Box) is { } outerFilter)
                     outer += $"<g filter=\"url(#{outerFilter})\">{caster}</g>";
                 // In that plane lies its reflection too, behind all: of the flat drawing with its line and its text, without the
@@ -812,9 +813,11 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             shapeItems = [new SvgGroupItem(" data-bg=\"\"", shapeItems)];
         // A scaled, skewed or flipped shadow is a transformed copy of the shape behind it, of what its glow, its blur and its
         // soft edges make of it, without its text (measured).
-        if (!solidBody && opaque && shapeItems.Count > 0 && SvgEffects.Shadow(effects, slide.Colors, aligned, defs, matrix) is { } shadowCopy)
+        foreach (var shadowCopy in !solidBody && opaque && shapeItems.Count > 0 ? SvgEffects.Shadows(effects, slide.Colors, aligned, defs, matrix) : [])
+        {
             body.Add(new FilterItem(shadowCopy.Filter, shadowCopy.Model, [new TransformItem(shadowCopy.Transform,
                 effectFilterOf is { Model.CastsMore: true } made ? [new FilterItem(made.Id, made.Model, shapeItems)] : shapeItems)]));
+        }
         List<SceneItem> filteredItems = effectFilterOf is { } shapeFilter && opaque ? [new FilterItem(shapeFilter.Id, shapeFilter.Model, shapeItems)] : shapeItems;
         body.AddRange(camera != null && dag == null && solidBody && !hollow && faceOpacity >= 1 && shapeItems.Count > 0 ? [Lit(filteredItems)] : filteredItems);
         if (shape.Name.LocalName == "sp")
@@ -870,7 +873,6 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
                 FontRef = style?.Element(Ns.A + "fontRef"),
                 Units = shapeId != null && (Iterated.Contains(shapeId) || Morph is "byWord" or "byChar"),
             };
-            text.ShapeSize = (pw, ph);
             // Text that stays as laid out in its box lines its underlines up with the slide's pixels; upright, turned
             // and 3D text and a Word page's drawings leave them in the box.
             text.Grid = textCamera == null && !solidBody && righting.IsIdentity && Math.Abs(textTurn) < 1e-9 ? Grid(slideMatrix) : null;
@@ -945,7 +947,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
                 // through, and where the text reaches beyond it (measured): the shape goes through its other effects, then
                 // both through the shadow.
                 else if (!solidBody && lettersBox is { } letters && textItems.Count > 0 && effectFilterOf is { Model.Shadow: not null }
-                         && effects!.Element(Ns.A + "outerShdw") is { } casting && (LetsThrough(fill) || !Within(letters, aligned.Box)))
+                         && effects!.Element(Ns.A + "outerShdw") is { } casting && SvgEffects.CastsText(casting) && (LetsThrough(fill) || !Within(letters, aligned.Box)))
                 {
                     defs.Remove(filterAt, filterLength);
                     var formed = new XElement(effects);
@@ -1667,6 +1669,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             var (x, y, w, h, rotation, flipH, flipV) = ReadTransform(xfrm);
             var (bx, by, bw, bh) = placement.Map(x, y, w, h, rotation);
             text.Grid = Grid(placement.OnSlide(placement.Transform.Then(LocalMatrix(bx, by, bw, bh, rotation, flipH, flipV))));
+            text.StandIn(part);
             var (drawn, width, height) = Tables.Render(table);
             text.Grid = null;
             var matrix = placement.Transform.Then(LocalMatrix(bx, by, Math.Max(bw, width * Units.EmuPerPixel), Math.Max(bh, height * Units.EmuPerPixel), rotation, flipH, flipV));
@@ -1883,7 +1886,9 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         var inner = styling.DiagramScene is { } diagramScene && Camera.Read(diagramScene) is { Flat: false }
             ? flat with { Scene = (diagramScene, bw / 2, bh / 2) }
             : flat;
+        text.InDiagram = true;
         RenderTree(shapes, shapesPart, diagramBox.Items, inner, isSlide: false);
+        text.InDiagram = false;
         Whole(outline: true);
     }
 
@@ -2364,7 +2369,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             .FirstOrDefault(e => e.Str("uri") == "{C807C97D-BFC1-408E-A445-0C87EB9F89A2}")?.Element(Ns.Ask + "lineSketchStyleProps");
 
     XElement? Effects(List<PartElement> chain, XElement? style) =>
-        EffectContainer(chain, style) is { Name.LocalName: "effectLst" } list ? list : null;
+        EffectContainer(chain, style) is { Name.LocalName: "effectLst" } list ? SvgEffects.Spelled(list) : null;
 
     /// <summary>The shape's effects, a:effectLst or a:effectDag: its own, else the theme effect style's it refers to.</summary>
     XElement? EffectContainer(List<PartElement> chain, XElement? style)

@@ -91,10 +91,12 @@ public sealed partial class TableRenderer(SlideContext slide, SvgPaint paint, Te
             var (marL, marR, marT, marB) = Margins(cell.Element);
             if (rtl)
                 (marL, marR) = (marR, marL);
-            if (tcPr.Bool("anchorCtr") == true)
+            var centered = tcPr.Bool("anchorCtr") == true;
+            var mode = Turned(cell);
+            if (centered && mode == null)
                 TextLayout.CenterBlock(layouts[cell], w - marL - marR);
-            texts.AddRange(Turned(cell) is { } mode
-                ? text.EmitTurned(layouts[cell], mode, x + marL, y + marT, w - marL - marR, h - marT - marB, tcPr.Str("anchor") ?? "t")
+            texts.AddRange(mode != null
+                ? text.EmitTurned(layouts[cell], mode, x + marL, y + marT, w - marL - marR, h - marT - marB, tcPr.Str("anchor") ?? "t", centered)
                 : text.Emit(layouts[cell], x + marL, y + marT, h - marT - marB, tcPr.Str("anchor") ?? "t"));
         }
 
@@ -114,8 +116,8 @@ public sealed partial class TableRenderer(SlideContext slide, SvgPaint paint, Te
         // drawn on (see Draw); scaled, skewed or flipped about its alignment point as for shapes (measured:
         // LibreOffice's tdf150020-shadow-alignment, a black shadow 130 % the table's size about its center).
         var widest = lines.Concat(diagonals).Select(l => Width(l.Outline)).DefaultIfEmpty(0).Max();
-        FilterItem? shadow = null;
-        if (SvgEffects.Shadow(effects, slide.Colors, xs[^1] * PxPerPt, ys[^1] * PxPerPt, defs, moved: true, reach: widest) is { } copy)
+        var behind = new List<SceneItem>();
+        foreach (var copy in SvgEffects.Shadows(effects, slide.Colors, xs[^1] * PxPerPt, ys[^1] * PxPerPt, defs, moved: true, reach: widest))
         {
             // Moved only, the lines' samples are taken where the shadow lands.
             var t = copy.Transform;
@@ -123,32 +125,46 @@ public sealed partial class TableRenderer(SlideContext slide, SvgPaint paint, Te
             var shadows = new List<SceneItem>();
             foreach (var line in lines.Concat(diagonals))
                 Draw(shadows, defs, line, shadow: true, moved: moved);
-            shadow = new FilterItem(copy.Filter, copy.Model, [new TransformItem(copy.Transform, [.. fills, .. bevels, .. shadows])]);
+            behind.Add(new FilterItem(copy.Filter, copy.Model, [new TransformItem(copy.Transform, [.. fills, .. bevels, .. shadows])]));
+        }
+        if (behind.Count > 0)
+        {
             effects = new XElement(effects!);
             effects.Elements().Where(e => e.Name.LocalName is "outerShdw" or "prstShdw").Remove();
         }
         if (SvgEffects.FilterOf(effects, slide.Colors, xs[^1] * PxPerPt, ys[^1] * PxPerPt, defs, parts: SvgEffects.Parts.Outer) is { } outer)
             body.Insert(0, new FilterItem(outer.Id, outer.Model, cast));
-        if (shadow != null)
-            body.Insert(0, shadow);
+        body.InsertRange(0, behind);
         List<SceneItem> items = defs.Length > 0 ? [new DefsItem(defs.ToString())] : [];
         items.AddRange(body);
         items.AddRange(texts);
         return (items, xs[^1] * PxPerPt, ys[^1] * PxPerPt);
     }
 
-    /// <summary>The cells with their spans; hMerge/vMerge cells are covered by another cell and not drawn.</summary>
+    /// <summary>
+    /// The cells with their spans, as PowerPoint finds them (measured with rows short of cells, spans without the cells they cover and
+    /// covered cells without a span): a cell covers those of the file its spans reach, marked as covered (hMerge, vMerge) or not, but
+    /// no place its row has no cell for; a marked cell no span reaches is a cell like others; and a row is filled up with empty cells.
+    /// </summary>
     static List<Cell> CellsOf(List<XElement> rows, int columns)
     {
         var cells = new List<Cell>();
+        var covered = new bool[rows.Count, columns];
         for (var r = 0; r < rows.Count; r++)
         {
-            var c = 0;
-            foreach (var tc in rows[r].Elements(Ns.A + "tc"))
+            var own = rows[r].Elements(Ns.A + "tc").Take(columns).ToList();
+            for (var c = 0; c < columns; c++)
             {
-                if (c < columns && !(tc.Bool("hMerge") ?? false) && !(tc.Bool("vMerge") ?? false))
-                    cells.Add(new Cell(tc, r, c, Math.Max(1, tc.Int("rowSpan") ?? 1), Math.Max(1, tc.Int("gridSpan") ?? 1)));
-                c++;
+                if (covered[r, c])
+                    continue;
+                var tc = c < own.Count ? own[c] : new XElement(Ns.A + "tc", new XElement(Ns.A + "txBody", new XElement(Ns.A + "p")));
+                var cell = new Cell(tc, r, c, Math.Clamp(tc.Int("rowSpan") ?? 1, 1, rows.Count - r), Math.Clamp(tc.Int("gridSpan") ?? 1, 1, Math.Max(1, own.Count - c)));
+                cells.Add(cell);
+                for (var down = r; down < r + cell.RowSpan; down++)
+                {
+                    for (var across = c; across < c + cell.ColumnSpan; across++)
+                        covered[down, across] = true;
+                }
             }
         }
         return cells;
@@ -163,25 +179,33 @@ public sealed partial class TableRenderer(SlideContext slide, SvgPaint paint, Te
         return xs;
     }
 
-    /// <summary>The rows' heights and the cells' laid-out texts: the stored height is a minimum; rows grow to fit the text of their single-row cells.</summary>
+    /// <summary>
+    /// The rows' heights and the cells' laid-out texts. The stored height is a minimum: a row grows to fit the text of its cells, the last
+    /// one of the rows a cell spans to what the rows before it leave. Vertical text makes no row higher than its margins and 2 points, and
+    /// wraps at the height the rows have in the end (all measured).
+    /// </summary>
     (double[] Heights, Dictionary<Cell, LaidOutText> Layouts) Heights(List<XElement> rows, IReadOnlyList<double> columns, List<Cell> cells, XElement? style, XElement? tblPr)
     {
         var xs = Edges(columns);
         var heights = rows.Select(r => (r.Long("h") ?? 0) / Units.EmuPerPoint).ToArray();
         var layouts = new Dictionary<Cell, LaidOutText>();
-        foreach (var cell in cells)
+        double Before(Cell cell, int end) => Enumerable.Range(cell.Row, end - cell.Row).Sum(r => heights[r]);
+        LaidOutText Laid(Cell cell, double width, bool wraps = true) =>
+            text.LayoutCell(cell.Element.Element(Ns.A + "txBody") ?? new XElement(Ns.A + "txBody"), TextStyles(style, Parts(cell, rows.Count, columns.Count, tblPr)), width, wraps);
+        foreach (var cell in cells.OrderBy(c => c.Row + c.RowSpan))
         {
             var (marL, marR, marT, marB) = Margins(cell.Element);
-            var width = Span(xs, cell.Column, cell.ColumnSpan) - marL - marR;
-            // Vertical cell text (tcPr vert) wraps at the row's height and makes the row as long as its longest line.
-            var turned = Turned(cell);
-            var stored = Enumerable.Range(cell.Row, Math.Min(cell.RowSpan, heights.Length - cell.Row)).Sum(r => heights[r]);
-            var layout = text.LayoutCell(cell.Element.Element(Ns.A + "txBody") ?? new XElement(Ns.A + "txBody"), TextStyles(style, Parts(cell, rows.Count, columns.Count, tblPr)),
-                turned != null ? Math.Max(1, stored - marT - marB) : width);
-            layouts[cell] = layout;
-            var extent = turned != null ? (layout.Lines.Count == 0 ? 0 : layout.Lines.Max(l => l.Width)) : layout.Bound;
-            if (cell.RowSpan == 1 && cell.Row < heights.Length)
-                heights[cell.Row] = Math.Max(heights[cell.Row], extent + marT + marB);
+            var extent = 2.0;
+            if (Turned(cell) == null)
+                extent = (layouts[cell] = Laid(cell, Span(xs, cell.Column, cell.ColumnSpan) - marL - marR)).Bound;
+            var last = cell.Row + cell.RowSpan - 1;
+            heights[last] = Math.Max(heights[last], extent + marT + marB - Before(cell, last));
+        }
+        foreach (var cell in cells.Where(c => Turned(c) != null))
+        {
+            var (_, _, marT, marB) = Margins(cell.Element);
+            var stacked = Turned(cell) is "wordArtVert" or "wordArtVertRtl";
+            layouts[cell] = Laid(cell, stacked ? 1e6 : Math.Max(1, Before(cell, cell.Row + cell.RowSpan) - marT - marB), !stacked);
         }
         return (heights, layouts);
     }
@@ -305,8 +329,7 @@ public sealed partial class TableRenderer(SlideContext slide, SvgPaint paint, Te
     /// <summary>The vertical text mode of a cell (tcPr vert), or null for horizontal text.</summary>
     static string? Turned(Cell cell) => cell.Element.Element(Ns.A + "tcPr").Str("vert") switch
     {
-        { } mode when mode is "vert" or "vert270" or "eaVert" or "mongolianVert" => mode,
-        "wordArtVert" or "wordArtVertRtl" => "eaVert",
+        { } mode when mode is "vert" or "vert270" or "eaVert" or "mongolianVert" or "wordArtVert" or "wordArtVertRtl" => mode,
         _ => null,
     };
 

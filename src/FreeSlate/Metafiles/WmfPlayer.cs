@@ -115,6 +115,8 @@ public sealed class WmfPlayer
                 break;
             try
             {
+                if (pendingAnd != null && !IsIconPartner(function, offset + 6))
+                    FlushAnd();
                 Record(function, offset + 6, (int)words * 2 - 6);
             }
             catch (Exception e) when (e is IndexOutOfRangeException or ArgumentException or OverflowException)
@@ -122,8 +124,8 @@ public sealed class WmfPlayer
             }
             offset += (int)words * 2;
         }
-        if (gdi is not null)
-            gdi.FlushXor();
+        FlushAnd();
+        gdi?.FlushXor();
         return svg.Finish(x, y, w, h);
     }
 
@@ -401,13 +403,13 @@ public sealed class WmfPlayer
                 var rop = U32(p);
                 var (sh, sw, sy, sx) = (I16(p + 6), I16(p + 8), I16(p + 10), I16(p + 12));
                 var (dh, dw, dy, dx) = (I16(p + 14), I16(p + 16), I16(p + 18), I16(p + 20));
-                DrawDib(rop, p + 22, size - 22, dx, dy, dw, dh, (sx, sy, sw, sh), U16(p + 4));
+                DrawDib(rop, p + 22, size - 22, dx, dy, dw, dh, (sx, sy, sw, sh), U16(p + 4), fromBelow: true);
                 break;
             }
             case 0x0D33:   // SETDIBTODEV
             {
                 var (h, w, y, x) = (I16(p + 10), I16(p + 12), I16(p + 14), I16(p + 16));
-                DrawDib(0x00CC0020, p + 18, size - 18, x, y, w, h, null, U16(p));
+                DrawDib(0x00CC0020, p + 18, size - 18, x, y, w, h, (I16(p + 8), I16(p + 6), w, h), U16(p), fromBelow: true);
                 break;
             }
         }
@@ -442,7 +444,24 @@ public sealed class WmfPlayer
     /// <summary>An icon's mask (SRCAND) waiting for its image.</summary>
     (Bitmap Mask, double X, double Y, double W, double H)? pendingAnd;
 
-    void DrawDib(uint rop, int p, int length, double x, double y, double w, double h, (int X, int Y, int W, int H)? source, int usage = 0)
+    /// <summary>Whether a record may be the image of the mask before it, or stand between the two: an escape, a stretch mode, colors.</summary>
+    bool IsIconPartner(int function, int p) => function switch
+    {
+        0x0940 or 0x0B41 or 0x0F43 => U32(p) == 0x00660046,
+        0x0626 or 0x0107 or 0x0201 or 0x0209 => true,
+        _ => false,
+    };
+
+    /// <summary>An icon's mask without its image: drawn alone, its white transparent.</summary>
+    void FlushAnd()
+    {
+        if (pendingAnd is not { } and)
+            return;
+        pendingAnd = null;
+        gdi.Image(and.Mask.WithTransparentColor(0xFFFFFF), and.X, and.Y, and.W, and.H);
+    }
+
+    void DrawDib(uint rop, int p, int length, double x, double y, double w, double h, (int X, int Y, int W, int H) source, int usage = 0, bool fromBelow = false)
     {
         var and = pendingAnd;
         pendingAnd = null;
@@ -451,14 +470,20 @@ public sealed class WmfPlayer
         var bitmap = DibAt(p, length, usage);
         if (bitmap == null)
             return;
+        // A mask and its image each give a part of their own: an icon's two masks often stand in one bitmap, one above the other.
+        if (fromBelow)
+            source = GdiContext.FromBelow(bitmap, source.X, source.Y, source.W, source.H);
+        if (source is { W: > 0, H: > 0 } && bitmap.Rgba != null)
+            (bitmap, source) = GdiContext.Part(bitmap, source) is var part ? (part, (0, 0, part.Width, part.Height)) : default;
         switch (rop)
         {
             // An icon draws its monochrome mask with SRCAND and its image over it with SRCINVERT: the image shows where
             // the mask is black, the background elsewhere (tika's testWPSAttachment: OLE icons were black boxes).
-            // A mask without its image is left out.
+            // Without a partner it draws its black.
             case 0x008800C6:
-                if ((U32(p) == 12 ? U16(p + 10) : U16(p + 14)) == 1)
-                    pendingAnd = (bitmap, x, y, w, h);
+                pendingAnd = (bitmap, x, y, w, h);
+                if ((U32(p) == 12 ? U16(p + 10) : U16(p + 14)) != 1)
+                    FlushAnd();
                 return;
             case 0x00660046 when and is { } mask && Math.Abs(mask.X - x) < 1 && Math.Abs(mask.Y - y) < 1 && Math.Abs(mask.W - w) < 1 && Math.Abs(mask.H - h) < 1:
                 gdi.Image(bitmap.Masked(mask.Mask, blackOpaque: true), x, y, w, h, source);

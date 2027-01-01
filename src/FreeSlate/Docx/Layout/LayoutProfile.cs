@@ -581,6 +581,12 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     public bool CellsCutWrappedDrawings { get; } = mode >= 15;
 
     /// <summary>
+    /// Shapes and groups in the text of a table's cell that reach past its right line begin as far further left, at its left line at most
+    /// (measured with shapes 78 to 150 pt wide in cells of 100 pt with margins of 20 pt, in modes 12 and 14; in mode 15 they are cut there).
+    /// </summary>
+    public bool CellsMoveShapesIn { get; } = mode < 15;
+
+    /// <summary>
     /// Whether an object that wraps text and moves with its paragraph, held up by the bottom margin, takes the
     /// paragraph to the next page where it then reaches above the bottom of its line: from Word 2013 on.
     /// </summary>

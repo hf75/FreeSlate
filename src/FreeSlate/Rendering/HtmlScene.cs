@@ -467,7 +467,7 @@ public static class HtmlScene
         if (item.StrokedBold)
             html.Append($" stroke=\"{item.Color.ToHex()}\" stroke-width=\"{Px(item.Size / 35)}\" stroke-miterlimit=\"10\"");
         else if (item.Bold) html.Append(" font-weight=\"700\"");
-        if (item.Italic) html.Append(" font-style=\"italic\"");
+        if (item.Italic && !item.Leaned) html.Append(" font-style=\"italic\"");
         // Our positions already hold the kerning; the browser must not add its own. The features the run turns on are
         // the browser's to apply too. Right-to-left text the browser shapes itself: Arabic with its kerning and
         // ligatures, as Word sets it (FontData.FontFeaturesAlways).
@@ -476,8 +476,11 @@ public static class HtmlScene
         if (on.Count > 0)
             html.Append(";font-feature-settings:").Append(string.Join(',', on.Select(f => $"'{f}' 1")));
         html.Append(Variations(item.Font)).Append('"');
+        var lean = item.Leaned ? $"matrix(1 0 {Units.Css4(-TextItem.Lean)} 1 {Units.Css(item.Y * PxPerPt * TextItem.Lean)} 0) " : "";
         if (Math.Abs(item.Scale - 1) > 1e-6)
-            html.Append($" transform=\"translate({Units.Css(x * PxPerPt)} 0) scale({Units.Css4(item.Scale)} 1) translate({Units.Css(-x * PxPerPt)} 0)\"");
+            html.Append($" transform=\"{lean}translate({Units.Css(x * PxPerPt)} 0) scale({Units.Css4(item.Scale)} 1) translate({Units.Css(-x * PxPerPt)} 0)\"");
+        else if (lean.Length > 0)
+            html.Append($" transform=\"{lean.TrimEnd()}\"");
         html.Append('>');
         // The browser joins Arabic letters across bidirectional controls, Word does not (FontData.NonJoining); the
         // piece is drawn with its direction overridden, so they have nothing else to do there.
@@ -635,7 +638,10 @@ public static class HtmlScene
     {
         html.Append($"<text{(text.Hidden ? " class=\"sel\"" : "")}{text.Placement} y=\"{Units.Css(text.Y)}\" font-family=\"'{WebUtility.HtmlEncode(text.Font.Family.Replace("'", "\\'"))}'\" font-size=\"{Units.Css(text.Size)}\"");
         if (text.Bold) html.Append(" font-weight=\"700\"");
-        if (text.Italic) html.Append(" font-style=\"italic\"");
+        if (text.Leaned && !text.Hidden)
+            html.Append($" transform=\"matrix(1 0 {Units.Css4(-GlyphOutlines.ImitatedItalic)} 1 {Units.Css(GlyphOutlines.ImitatedItalic * text.Y)} 0)\"");
+        else if (text.Italic)
+            html.Append(" font-style=\"italic\"");
         html.Append(text.Attributes).Append('>').Append(WebUtility.HtmlEncode(text.Text)).Append("</text>");
     }
 
@@ -678,7 +684,7 @@ public static class HtmlScene
         var scale = item.Size * PxPerPt / data.UnitsPerEm;
         var transform = $"translate({Units.Css4(item.X * PxPerPt)} {Units.Css4(item.Y * PxPerPt)}) scale({Units.Scale(scale)})";
         if (item.SyntheticItalic)
-            transform += " skewX(-12)";
+            transform += $" matrix(1 0 {Units.Css4(-TextItem.Lean)} 1 0 0)";
         var paint = item.Hollow
             ? $"fill=\"{(item.Shadow ? "#FFFFFF" : "none")}\" stroke=\"{item.Color.ToHex()}\" stroke-width=\"{Units.Css1(0.14 * PxPerPt / scale)}\" stroke-linejoin=\"round\""
             : $"fill=\"{item.Color.ToHex()}\"" + (item.SyntheticBold

@@ -1166,6 +1166,13 @@ public sealed partial class FieldEvaluator
             (format.AMDesignator, format.PMDesignator) = (word.Am ?? format.AMDesignator, word.Pm ?? format.PMDesignator);
             (format.ShortTimePattern, format.LongTimePattern) = (word.Time ?? "h:mm tt", word.LongTime ?? format.LongTimePattern);
             format.ShortDatePattern = word.Date ?? format.ShortDatePattern;
+            // The names of months and days are Windows', not .NET's, which change with the system.
+            if (OfficeDates.Of(name) is { } names)
+            {
+                (format.MonthNames, format.MonthGenitiveNames) = (names.MonthNames, names.MonthGenitiveNames);
+                (format.AbbreviatedMonthNames, format.AbbreviatedMonthGenitiveNames) = (names.AbbreviatedMonthNames, names.AbbreviatedMonthGenitiveNames);
+                (format.DayNames, format.AbbreviatedDayNames) = (names.DayNames, names.AbbreviatedDayNames);
+            }
             return CultureInfo.ReadOnly(culture);
         }
         catch (CultureNotFoundException)
@@ -1235,7 +1242,10 @@ public sealed partial class FieldEvaluator
                     (count, i) = (count + 1, i + 1);
                 if (before == letter)
                     sb.Append("''");
-                sb.Append(letter, letter == 'y' && count == 1 ? 2 : count);
+                if (letter == 'd' && count == 1 && OfficeDates.First(culture.Name, time.Day) && picture.AsSpan(i + 1).StartsWith(" MMMM", StringComparison.Ordinal))
+                    sb.Append("'1er'");
+                else
+                    sb.Append(letter, letter == 'y' && count == 1 ? 2 : count);
                 before = letter;
                 continue;
             }

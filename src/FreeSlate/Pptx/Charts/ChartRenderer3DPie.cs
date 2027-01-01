@@ -236,6 +236,8 @@ public sealed partial class ChartRenderer
             .FirstOrDefault(l => l != null && (l.Position ?? "bestFit") is "bestFit" or "outEnd");
         double Left(double side) => labelled != null && PlotLayout() == null ? Math.Max(1, PieLabelShare * side - 2 * PieLabelMargin) : side;
         var fitted = new Box(outer.X + (outer.W - Left(outer.W)) / 2, outer.Y + (outer.H - Left(outer.H)) / 2, Left(outer.W), Left(outer.H));
+        // That room is the plot area, whose fill and line show behind the pie (measured in PowerPoint: LibreOffice's 100610, five pies).
+        solidGround = fitted;
         camera.Fit(volume, fitted, view.Perspective / 2, eachWay: true);
         var scene = new PieScene(camera) { LineUnit = 1.155 * Math.Max(1, outer.W) };
         var topUp = scene.Faces((0, thickness / 2, 0), (0, 1, 0));

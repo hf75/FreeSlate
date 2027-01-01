@@ -841,8 +841,11 @@ areas:
         status: done
         strategy: The 20 preset shadows as parameter sets of the shadow filters.
         office: >-
-          Verified with generated/effects. Known deviation: the second shadow of shdw13, twice as far and at 0.6 of its
-          opacity, is left out (local/fx-01).
+          Each is the outer shadow it looks like (measured beside such, to the pixel, under shapes, turned and flipped
+          ones, pictures and text): most are only moved; the others are half as high and lean, upright or upside down,
+          by 45 degrees under text, a little less under shapes, are three quarters or five quarters the size, half as
+          high, or upside down. Three have a second one behind, lighter by two fifths of white, twice as far off (13) or
+          on the other side (17, 18). None turns with its shape. Verified with generated/effects.
 
       - id: effect.glow
         title: Glow
@@ -1045,7 +1048,9 @@ areas:
           Bild kann nicht angezeigt werden.") on one line of 1-bit Tahoma (GDI+'s, an em of 10.16 pixels), its
           baseline 17 pixels below the frame, cut with an ellipsis where it does not fit (Apache POI's
           missing-blip-fill 69.0 → 99.9 %, LibreOffice's tdf147586 68.6 → 96.8 %); the player words it in the
-          viewer's language.
+          viewer's language. A picture's border lies outside the picture (a 6 pt one ends where the picture
+          begins), that of a picture with a 3-D body on its edge, as other shapes' do (measured: 15 and 4 pt
+          with a contour, a bevel and both).
 
       - id: picture.formats
         title: Raster image formats
@@ -1078,7 +1083,10 @@ areas:
           differs by 1 at most. hdphoto parts of artistic effects (a14:imgLayer) are originals; the blip holds
           the rendered result. Deck: picture-formats 99.9 % (slide 2: ten JPEG XR pictures).
           The bytes count, not the name: a PNG stored as .emf (image/x-emf) shows as the PNG (LibreOffice's
-          graphic-stroke).
+          graphic-stroke). What a PNG says of the gamma it was made for counts for nothing where it holds no
+          color profile: its samples show as they stand, where browsers lighten a picture made for 1.8
+          (LibreOffice's and POI's decks hold some). A JPEG of four inks shows in the colors of the table
+          above, its own profile not counting (both measured with ten pictures in PowerPoint and Word).
 
       - id: picture.metafiles
         title: EMF and WMF pictures
@@ -1128,7 +1136,12 @@ areas:
           the pattern's black bits only, as GDI's raster operations give it (POI's 45541_Footer, 45541_Header and
           45545_Comment, slide 8: shadows checkered a pixel at a time, 83.3 → 86.3 %). A brush pixel is a
           hundred-thousandth under an output pixel: Chrome draws a pattern through a bitmap of its tile's size rounded
-          up, and a tile a hair over 8 pixels came out as 9, resampled.
+          up, and a tile a hair over 8 pixels came out as 9, resampled. The records that carry a bitmap themselves
+          (StretchDIBits, SetDIBitsToDevice) count its source part from its lower left corner, however its rows lie,
+          BitBlt and StretchBlt from the upper left one under the source's transform; a part taken backwards comes out
+          mirrored, and a mask and its image each give a part of their own, as an icon's two masks often stand in one
+          bitmap (measured with GDI and PowerPoint). A mask without its image draws its black. Known deviation: color
+          pictures combined with a colored ground (SRCPAINT, SRCAND) cover it.
 
       - id: picture.svg
         title: SVG pictures
@@ -1334,7 +1347,10 @@ areas:
           the paragraph's last line too (POI's aascu.org_workarea_downloadasset.aspx_id=5864 slide 4: "Why Such Urgency
           " at 44 pt 9 px further left, 80.3 → 96.4 %; Open XML SDK's o09_Performance_typical, POI's
           alterman_security; LibreOffice's tdf139618_ThemeColorTransparency: "Happy " centered at 96 pt as "Happy").
-          Verified with generated/text-body, text-rtl and text-eastasian.
+          Verified with generated/text-body, text-rtl and text-eastasian. A hanging indent reaching left of the text
+          area starts the first line at its edge, what follows the bullet as far behind it as the indent says; the
+          lines after it begin at the margin all the same (measured with margins of 0 to 40 pt and indents of -27 and
+          -60 pt, with and without a bullet, aligned to the left, the middle and the right).
 
       - id: text.spacing
         title: Line and paragraph spacing
@@ -1346,23 +1362,26 @@ areas:
         office: >-
           Measured with the text-metrics calibration deck (9 fonts, multiples, exact spacing, sizes): single line height
           is 1.2 × the font size for every font, multiples scale it, exact spacing is rounded to whole points. At single
-          spacing the baseline sits at 1.2 × size × ascent/(ascent+descent) (typo metrics if USE_TYPO_METRICS, else
-          Windows metrics); above single spacing at H × min(0.75, ratio); below at max(S × ratio − (S − H), H ×
-          min(0.75, ratio)). Lines in fonts of one ratio take the largest ascent and descent of their runs. Where the
-          ratios differ, a line is as high as the line of its largest font, and its baseline divides that height as the
-          largest ascent and descent of its fonts at single spacing divide theirs, among them the line break ending it,
-          or on the paragraph's last line its mark (a:endParaRPr, the theme's font where it names none; without
-          a:endParaRPr the last run's Latin font), each in its own font at the size of the run before it, its own size
-          counting for nothing (measured in PowerPoint's PDF of local/mixfonts-a to -d: two and three fonts at one size
-          and at two, at 80, 100 and 150 % and exactly 36 pt, breaks and marks of fonts and sizes of their own, Chinese
-          and Latin text, all within 0.1 pt; on screen 307 of 322 lines on PowerPoint's pixel rows, the rest one or two
-          rows off; the 37 decks it changes 95.86 -> 95.99 %, LibreOffice's tdf129686 79.0 -> 97.4 % and tdf98603 89.1
-          -> 96.4 %). Bullets do not count. Space before is ignored for the first paragraph; percentages of space
-          before/after refer to 1.2 × font size. Glyph origins are snapped to device pixels. Verified with
-          generated/text-metrics (98.9 %). In the middle and at the bottom of a shape, in the height of a row and in
-          that of a shape that fits its text the last line counts with its descent at single spacing (local/fx-17,
-          fx-19: from 80 to 200 % and with exact spacing, in columns, turned and in tables, the last line at the bottom
-          always stands alike).
+          spacing S the baseline sits at S × ascent/(ascent+descent) (typo metrics if USE_TYPO_METRICS, else Windows
+          metrics). At other spacings a quarter of the line lies below the baseline and what the letters need beyond a
+          quarter of their single line: a closer line takes no more below than the letters need, a wider one just that
+          while a quarter of it is less (15 fonts whose letters reach from 48 to 81 % of their line above the baseline,
+          at 50 to 300 % and exactly 15 and 40 pt, all within 0.1 pt of PowerPoint's PDF: Courier New, Javanese Text,
+          Matura MT Script Capitals, Lucida Sans Unicode, Arial and more). Lines in fonts of one ratio take the largest
+          ascent and descent of their runs. Where the ratios differ, a line is as high as the line of its largest font,
+          and its baseline divides that height as the largest ascent and descent of its fonts at single spacing divide
+          theirs, among them the line break ending it, or on the paragraph's last line its mark (a:endParaRPr, the
+          theme's font where it names none; without a:endParaRPr the last run's Latin font), each in its own font at the
+          size of the run before it, its own size counting for nothing (measured in PowerPoint's PDF of local/mixfonts-a
+          to -d: two and three fonts at one size and at two, at 80, 100 and 150 % and exactly 36 pt, breaks and marks of
+          fonts and sizes of their own, Chinese and Latin text, all within 0.1 pt; on screen 307 of 322 lines on
+          PowerPoint's pixel rows, the rest one or two rows off; the 37 decks it changes 95.86 -> 95.99 %, LibreOffice's
+          tdf129686 79.0 -> 97.4 % and tdf98603 89.1 -> 96.4 %). Bullets do not count. Space before is ignored for the
+          first paragraph; percentages of space before/after refer to 1.2 × font size. Glyph origins are snapped to
+          device pixels. Verified with generated/text-metrics (98.9 %). In the middle and at the bottom of a shape, in
+          the height of a row and in that of a shape that fits its text the last line counts with its descent at single
+          spacing (local/fx-17, fx-19: from 80 to 200 % and with exact spacing, in columns, turned and in tables, the
+          last line at the bottom always stands alike).
 
       - id: text.tabs
         title: Tab stops
@@ -1509,7 +1528,11 @@ areas:
           empty title and body styles: its title in Arial 18 pt; so are a text box under a defaultTextStyle without
           fonts and the levels an empty style leaves); chart text in the theme's body font. charset,
           panose and pitchFamily only help find substitutes; fonts are resolved by name. Verified with
-          generated/text-basic, text-eastasian, text-rtl and text-more.
+          generated/text-basic, text-eastasian, text-rtl and text-more. A bold or italic face a font does not have
+          is imitated in the outlines, as PowerPoint does it (measured with Lucida Sans Unicode, Gabriola and
+          Impact at 160 pt): bold moves every edge a hundredth of an em outwards, left edges and the baseline
+          keeping their places, strokes growing by a fiftieth, and makes the letter smaller by that fiftieth;
+          italic leans it by 0.34 about the baseline.
 
       - id: text.embeddedFonts
         title: Embedded fonts
@@ -1604,7 +1627,9 @@ areas:
           has its effects at a shape's sizes whatever its font size, and a scaled or skewed shadow is a copy of the
           warped glyphs and their outline about the text box (measured with poi/PPTWithAttachments's WordArt in 10
           and 40 pt, with and without fromWordArt, its shadow unscaled and at 125 %: 44.4 pt up and left in all;
-          LibreOffice's sd/tdf114848 slide 1 91.6 → 92.0 %).
+          LibreOffice's sd/tdf114848 slide 1 91.6 → 92.0 %). A scaled or skewed shadow of text is cast line by
+          line, about the alignment point of the line's box, from its first character to its last and as high as
+          the line (measured with one and two lines, wrapped, centered and of runs of two sizes and effects).
 
       - id: text.fields
         title: Fields
@@ -1612,7 +1637,11 @@ areas:
         priority: P1
         difficulty: 2
         status: done
-        strategy: slidenum and datetime1–13 are computed when rendering; other field types keep their stored text.
+        strategy: >-
+          slidenum and datetime1–13 are computed when rendering; other field types keep their stored text. The numbers
+          of date fields name the entries of PowerPoint's list of formats in the language of the text: most languages
+          share one list filled with Windows' patterns of the region, 18 have their own, four go by another calendar
+          (measured with all kinds in 79 languages). ToHtml and ToScenes take the time the slides are shown at.
 
       - id: text.columns
         title: Text columns
@@ -1641,16 +1670,20 @@ areas:
           insets stay with the shape's sides and the anchor works across the turned lines (the text's top
           faces right for vert, left for vert270). eaVert keeps ideographs, kana and full-width forms upright
           (turned back about the middle of their em box) and stacks lines right to left; mongolianVert stacks
-          them left to right. wordArtVert stacks upright characters in columns from the left (wordArtVertRtl
-          from the right): characters and columns 1.41 x the size apart, the baseline 1.12 x the size into
-          each cell, words that do not fit break between characters, trailing spaces take no room (measured).
-          rot turns the laid-out text, vertical text too, about the middle of the text rectangle (LibreOffice's
-          tdf149551: 12 degrees, 60 -> 70 %). upright keeps the text level in rotated shapes, laid out with width
-          and height swapped between 45
-          and 135 (225 and 315) degrees. Table cells (tcPr vert) wrap at the row height (generated/text-
-          vertical). anchorCtr centers turned text along the shape's height as it centers lines across a text area,
-          also where the text is longer than the height (LibreOffice's oox/tdf151008_eaVertAnchor: columns of East
-          Asian vertical text centered on their box, 82.2 → 94.5 %; tdf149551_vert270AndTextRot 88.5 → 97.4 %).
+          them left to right. wordArtVert stacks upright characters in columns from the left (wordArtVertRtl from
+          the right): characters and columns as far apart as the font's ascent and descent and 17 % of both above
+          them (measured with twelve fonts: 1.31 em in Arial, 1.42 in Calibri, 1.55 in Segoe UI), words that do not
+          fit break between characters, trailing spaces take no room; anchorCtr puts the letters about the middle
+          of the height. Known deviation: PowerPoint leaves out columns there is no room for. rot turns the
+          laid-out text, vertical text too, about the middle of the text rectangle (LibreOffice's tdf149551: 12
+          degrees, 60 -> 70 %). upright keeps the text level in rotated shapes, laid out with width and height
+          swapped between 45 and 135 (225 and 315) degrees. Table cells (tcPr vert) wrap at the row height
+          (generated/text- vertical). anchorCtr centers turned text along the shape's height as it centers lines
+          across a text area, also where the text is longer than the height (LibreOffice's
+          oox/tdf151008_eaVertAnchor: columns of East Asian vertical text centered on their box, 82.2 → 94.5 %;
+          tdf149551_vert270AndTextRot 88.5 → 97.4 %). Text that runs over its shape is cut as vertOverflow says in
+          every direction: clip at the shape's edge the text runs towards, across the lines of horizontal text and
+          along those of turned and stacked text, ellipsis with the last line that fits ended by three points.
 
       - id: text.warp
         title: WordArt transforms
@@ -1702,6 +1735,12 @@ areas:
           parameter, not as the visual angles its path is drawn by; both agree where the arc's ends lie on the axes
           (local/archwa-*: under a textArchDown of 322.76° in a 2:1 box text starts 217° round the ellipse, not
           237°; LibreOffice's sd/tdf116350-texteffects 73.5 → 84.0 %, tdf125573_FontWorkScaleX 51.5 → 66.3 %).
+          Vertical text bends too (measured in all six ways, in envelopes and along paths): in an envelope its lines
+          run across, broken at the shape's height, those of vert and eaVert one below the other, East Asian
+          characters lying on their left side in eaVert's, mongolianVert's lines from below, vert270 upside down as
+          a whole; stacked letters lie on their left side too, their columns lines from below, from above for
+          wordArtVertRtl. Along a path the letters of all six lie so, in the order of their lines, which do not
+          wrap.
 
       - id: text.threeD
         title: 3D text
@@ -1741,7 +1780,8 @@ areas:
           picture where the computer has none: that is not yet asked of the fonts a program gives): runs in the math
           alphabets (m:sty, m:scr), fractions (bar, skewed, linear, stacked), scripts and pre-scripts, radicals, n-ary
           operators, stretchy delimiters with separators, matrices, equation arrays, accents, bars, group characters,
-          limits, functions, boxes, border boxes and phantoms, spaced by TeX's atom classes. An equation is an inline
+          limits, functions, boxes, border boxes and phantoms, spaced by the classes Word and PowerPoint give to signs
+          (twelve, beyond TeX's: points, dots, slash and exclamation mark of their own). An equation is an inline
           object of the text layout, drawn as glyph outlines under transparent selectable text.
         office: >-
           Measured against PowerPoint with probe decks at 18, 20 and 40 pt: display equations reach at least the
@@ -1756,6 +1796,24 @@ areas:
           their baselines; empty arguments keep a 0.9 em placeholder; m:vertJc of a group character picks the
           part on the baseline (top when missing). PowerPoint's exports cut off accents stretched over several
           characters and narrow stretched group characters; that is not imitated. Verified with generated/math.
+          Room around signs: 1,450 signs were set between letters in Word and PowerPoint and their classes read
+          off (588 relations, 194 binary operators and the rest), and every pair of classes beside each other. A
+          binary operator is one only between operands: after another operator, a relation, an opening bracket,
+          punctuation or at the start it is a letter (a+−b), ∀, ∃ and ¬ before a relation leave no room. A point
+          or comma between digits belongs to the number (3.14, in PowerPoint commas only there); ".." ending a
+          row stands closer in Word than in PowerPoint. PowerPoint differs from Word in few signs: × leaves no
+          room, a backslash is a letter, dashes are punctuation. Of 659 strings 655 stand as in PowerPoint and
+          657 as in Word, each letter within 0.45 pt (steps "equations" of tools/XlsxCheck). An equation alone in
+          its line, between line breaks or the ends of the paragraph, without a bullet, is a display equation
+          whatever m:oMath or m:oMathPara says, one beside text is not. Several a14:m after one another are one
+          equation. Too wide for its line, a display equation breaks before the last relation that fits, without
+          one before the last other operator, before × and / only where there is none; an inline one breaks after
+          operators and relations. The lines of one without m:jc or with centerGroup begin at the same place, the
+          widest in the middle, those of left, center and right stand each by itself. Such a line is 1.17 × the
+          font size high but for the paragraph's last, and a line of text with equations as high as the highest
+          of them (55 equations of 18 pt in boxes of 66 to 286 pt: every line's letters as in PowerPoint, every
+          baseline on its pixel). Known deviations: equations of several letter sizes among text, PowerPoint
+          taking each piece's own for the line; a mix of × and / after a word of one letter.
 
       - id: text.rtl
         title: Right-to-left and complex scripts
@@ -1815,7 +1873,11 @@ areas:
           the center). The outer shadow is a copy of the cells' fills and of the borders' exact lines (their own width,
           reaching past the corners), moved by its exact offset and sampled where it lands, not the drawn borders moved
           by whole pixels (LibreOffice's oox/table-shadow: the red shadow 9.43 px off of 1 pt borders drawn 1 px wide is
-          1.33 px wide, 60.9 → 99.4 %).
+          1.33 px wide, 60.9 → 99.4 %). A cell covers those of the file its spans reach, marked as covered (hMerge,
+          vMerge) or not, but no place its row has no cell for; a marked cell no span reaches is a cell like others, and
+          a row is filled up with empty cells. A cell over several rows makes the last of them higher where its text
+          needs it; vertical text makes no row higher than its margins and 2 points and wraps at the height the rows
+          have in the end (all measured).
 
       - id: table.cells
         title: Cell formatting
@@ -1996,7 +2058,9 @@ areas:
           extras-ooxmlexport/tdf123873: 64.7 pt in radius with the flags alone or with text properties, a separator
           or point entries, as with values shown, 75.5 pt without c:dLbls; tdf123873 84.4 → 97.0 %). A plot area
           placed by hand around the pie (layoutTarget inner) holds the pie with its series' explosion; single
-          exploded slices reach beyond it (tdf146756_bestFit, tdf146487).
+          exploded slices reach beyond it (tdf146756_bestFit, tdf146487). The plot area of a 3-D pie whose labels lie
+          outside is the room they leave it; its fill and line show behind the pie (measured with the five pies of
+          LibreOffice's 100610).
 
       - id: chart.area
         title: Area charts
@@ -2608,7 +2672,10 @@ areas:
           a text rot of -90 keeps the text of a turned chevron upright). Measured with all 159 layouts (98.8
           %) and all 38 color definitions and 14 quick styles on a process (98.6 %, the rest 3D materials).
           A drawing part without shapes counts as missing: PowerPoint lays the diagram out anew (LibreOffice's
-          SmartArt test decks, whose drawings are emptied).
+          SmartArt test decks, whose drawings are emptied). Its text stands in lines as high as its fonts say,
+          as in Excel's shapes, where that of a slide's other shapes has lines 1.2 times the size in any font
+          (measured with fifteen fonts: at 90 % and 20 pt Lucida Sans Unicode's lines are 27.7 pt apart,
+          Calibri's 21.8, other shapes' 21.6; 79 decks with diagrams 98.0 → 98.2 %).
 
       - id: smartart.data
         title: SmartArt data model
@@ -3079,11 +3146,13 @@ areas:
           Links for URLs and files; ppaction:// actions (jump to slide, next, previous, first, last, end show, custom
           show) handled by the player; hover actions and sounds.
         office: >-
-          Hyperlinked text is drawn in the theme's hyperlink color unless ahyp:hlinkClr says to keep the text
-          color. Mouse-over actions (a:hlinkHover on shapes) run when the pointer enters the shape during the
-          show. Mouse-over actions on text (a:hlinkMouseOver) run when the pointer enters the text during the
-          show, like a shape's a:hlinkHover. highlightClick, invalidUrl and tgtFrame do not change the
-          picture. Programs, macros and OLE verbs are deliberately not run from a web page.
+          Hyperlinked text is drawn in the theme's hyperlink color with a single underline, whatever underline
+          its run asks for, unless ahyp:hlinkClr says to keep the text color; so does text whose link leads
+          nowhere, runs a macro or has an empty id (measured with 33 links in shapes and tables). Mouse-over
+          actions (a:hlinkHover on shapes) run when the pointer enters the shape during the show. Mouse-over
+          actions on text (a:hlinkMouseOver) run when the pointer enters the text during the show, like a
+          shape's a:hlinkHover. highlightClick, invalidUrl and tgtFrame do not change the picture. Programs,
+          macros and OLE verbs are deliberately not run from a web page.
 
       - id: interactivity.zoom
         title: Summary, section and slide zoom

@@ -365,17 +365,17 @@ public static partial class SkiaScene
         : f.Memory is { } bytes ? SKTypeface.FromData(SKData.CreateCopy(bytes.Span), f.Index) : SKTypeface.FromFile(f.Path, f.Index)])[0];
 
     /// <summary>The outlines of a font's glyphs as paths in font units (see FontData.Outline), made once.</summary>
-    static readonly ConditionalWeakTable<FontData, Dictionary<uint, SKPath?>> outlines = [];
+    static readonly ConditionalWeakTable<FontData, Dictionary<(uint Glyph, bool Bold, bool Italic), SKPath?>> outlines = [];
 
-    static SKPath? Outline(FontData font, uint glyph)
+    static SKPath? Outline(FontData font, uint glyph, bool bold = false, bool italic = false)
     {
         var paths = outlines.GetValue(font, _ => []);
         lock (paths)
         {
-            if (!paths.TryGetValue(glyph, out var path))
+            if (!paths.TryGetValue((glyph, bold, italic), out var path))
             {
-                var data = font.Outline(glyph);
-                paths[glyph] = path = data.Length == 0 ? null : SKPath.ParseSvgPathData(data);
+                var data = font.Outline(glyph, bold, italic);
+                paths[(glyph, bold, italic)] = path = data.Length == 0 ? null : SKPath.ParseSvgPathData(data);
             }
             return path;
         }
@@ -1139,8 +1139,7 @@ public static partial class SkiaScene
                 using var face = new SKFont(typeface, Px(text.Size), (float)text.Scale)
                 {
                     Subpixel = true, LinearMetrics = true, Hinting = SKFontHinting.None, Edging = SKFontEdging.Antialias,
-                    // The browser slants italic of a font without an italic face.
-                    SkewX = text.Italic && !typeface.IsItalic ? -0.21f : 0,
+                    SkewX = text.Leaned ? -(float)TextItem.Lean : 0,
                 };
                 using var blob = Letters(face, text.Text, glyphs.Length, i => (glyphs[i].Id, glyphs[i].Cluster,
                     new SKPoint(Px(text.X + places[i] * text.Scale), Px(text.Y - glyphs[i].OffsetY * text.Size))));
@@ -1281,7 +1280,7 @@ public static partial class SkiaScene
             canvas.Translate(Px(item.X), Px(item.Y));
             canvas.Scale((float)scale);
             if (item.SyntheticItalic)
-                canvas.Skew((float)Math.Tan(-12 * Math.PI / 180), 0);
+                canvas.Skew(-(float)TextItem.Lean, 0);
             using var fill = item.Hollow ? (item.Shadow ? Brush(RgbColor.White) : null) : Brush(item.Color);
             using var stroke = item.Hollow ? Pen(item.Color, (float)(0.14 * PxPerPt / scale))
                 : item.SyntheticBold ? Pen(item.Color, (float)(data.UnitsPerEm / 35.0)) : null;
@@ -1575,14 +1574,18 @@ public static partial class SkiaScene
         /// <summary>
         /// A run of slide text from its glyphs' outlines in pixels (see GlyphRunItem), filled with its paint over the paint's box. A
         /// PDF holds it as text, which its readers search and copy: plain letters are set in their font, those with a paint or an
-        /// outline of their own lie over letters nobody sees.
+        /// outline of their own or an imitated bold lie over letters nobody sees.
         /// </summary>
         void GlyphRun(GlyphRunItem run)
         {
-            var plain = run.Paint == null && run.Outline is not { Visible: true };
+            var plain = run.Paint == null && run.Outline is not { Visible: true } && !run.Bold;
             if (subsets != null && run.Glyphs.Count > 0 && run.Glyphs.TrueForAll(g => g.Stretch == null) && TypefaceFor(run.Font, run.Glyphs.Select(g => g.Glyph), run.Text) is { } typeface)
             {
-                using var face = new SKFont(typeface, (float)(run.Scale * run.Font.UnitsPerEm)) { Subpixel = true, LinearMetrics = true, Hinting = SKFontHinting.None, Edging = SKFontEdging.Antialias };
+                using var face = new SKFont(typeface, (float)(run.Scale * run.Font.UnitsPerEm))
+                {
+                    Subpixel = true, LinearMetrics = true, Hinting = SKFontHinting.None, Edging = SKFontEdging.Antialias,
+                    SkewX = run.Italic ? -(float)GlyphOutlines.ImitatedItalic : 0,
+                };
                 using var blob = Letters(face, run.Text, run.Glyphs.Count, i => (run.Glyphs[i].Glyph, run.Glyphs[i].Cluster,
                     new SKPoint((float)(run.X + run.Glyphs[i].X * run.Scale), (float)(run.Y + run.Glyphs[i].Y * run.Scale))));
                 using var letters = Brush(plain ? run.Color : run.Color with { A = 1 / 255.0 });
@@ -1595,7 +1598,7 @@ public static partial class SkiaScene
             var origin = SKMatrix.CreateTranslation((float)run.X, (float)run.Y).PreConcat(SKMatrix.CreateScale((float)run.Scale, (float)run.Scale));
             foreach (var glyph in run.Glyphs)
             {
-                if (Outline(run.Font, glyph.Glyph) is not { } outline)
+                if (Outline(run.Font, glyph.Glyph, run.Bold, run.Italic) is not { } outline)
                     continue;
                 var placed = origin.PreConcat(SKMatrix.CreateTranslation((float)glyph.X, (float)glyph.Y));
                 if (glyph.Stretch is { } k)
@@ -1678,8 +1681,8 @@ public static partial class SkiaScene
                 using var face = new SKFont(typeface, (float)size)
                 {
                     Subpixel = false, LinearMetrics = true, Hinting = SKFontHinting.Normal, Edging = SKFontEdging.Antialias,
-                    // The browser slants italic of a font without an italic face and emboldens bold of one without a bold face.
-                    SkewX = item.Italic && !typeface.IsItalic ? -0.21f : 0, Embolden = item.Bold && !typeface.IsBold,
+                    // Italic of a font without an italic face leans, bold of one without a bold face is imitated as the browser does.
+                    SkewX = item.Leaned ? -(float)GlyphOutlines.ImitatedItalic : 0, Embolden = item.Bold && !typeface.IsBold,
                 };
                 using var blob = Letters(face, item.Text, glyphs.Length,
                     i => (glyphs[i].Id, glyphs[i].Cluster, new SKPoint((float)places[i], (float)(item.Y - glyphs[i].OffsetY * size))));

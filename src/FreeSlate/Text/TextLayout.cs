@@ -149,6 +149,15 @@ public interface IInlineObject
     double Width { get; }
     double Ascent { get; }
     double Descent { get; }
+
+    /// <summary>How the line the object stands in alone is aligned (l, ctr or r), whatever its paragraph says; null: as the paragraph is.</summary>
+    string? Align => null;
+
+    /// <summary>How much of its width is a space that counts for nothing at the end of a line.</summary>
+    double Trailing => 0;
+
+    /// <summary>Whether a line may end between it and another such object behind it; otherwise only where both together are longer than a line.</summary>
+    bool Ends => false;
 }
 
 /// <summary>A hyperlink of a run: a URL or slide anchor, a slide show action and a tooltip.</summary>
@@ -439,6 +448,12 @@ public sealed class LaidOutText
     public double Height { get; set; }
 
     /// <summary>
+    /// Whether the lines are columns of stacked letters lying on their left side, for WordArt: each letter is a run as long as its cell,
+    /// its line's baseline the column's middle.
+    /// </summary>
+    public bool Lying { get; init; }
+
+    /// <summary>
     /// The text block's height as PowerPoint measures it to fit text to its shape (TextRange.BoundHeight): to the last
     /// line's baseline and the descent it has at single spacing (measured with PowerPoint 365's object model: Aptos,
     /// Calibri, Arial and Times New Roman at 12, 24 and 48 pt, at 80, 100 and 150 % line spacing, all to 0.001 pt),
@@ -573,6 +588,8 @@ public static class TextLayout
     /// </summary>
     static (double Ascent, double Descent) LineMetrics(List<TextStyle> styles, TextStyle? terminator, LineSpacing spacing)
     {
+        if (styles.Any(s => s.Inline != null))
+            return ObjectMetrics(terminator is { } after ? [.. styles, after] : styles, spacing);
         if (styles[0].OpenDocument)
         {
             var all = styles.Select(Single).ToList();
@@ -602,15 +619,37 @@ public static class TextLayout
         return Metrics(natural ? above + below : 1.2 * styles.Max(s => s.LineSize ?? s.Size), above / (above + below), spacing, natural);
     }
 
-    /// <summary>Ascent and descent of a line that is <paramref name="single"/> high at single spacing, where its baseline divides it at <paramref name="ratio"/>.</summary>
+    /// <summary>
+    /// Ascent and descent of a line with equations in it: as high as the highest of them and of the text beside them, the break that ends the line or
+    /// the paragraph's mark among that, its baseline dividing it as what they all take above and below theirs does. A line of an equation alone that
+    /// is not the paragraph's last is thus only as high as that, 1.17 times its size and not 1.2 times (measured in PowerPoint's PDF: equations of 10
+    /// to 66 pt, alone and among text, fractions, scripts and integrals, at 50 to 300 % and exactly 15 to 60 pt, all within 0.1 pt).
+    /// </summary>
+    static (double Ascent, double Descent) ObjectMetrics(List<TextStyle> styles, LineSpacing spacing)
+    {
+        var (single, above, below) = (0.0, 0.0, 0.0);
+        foreach (var style in styles)
+        {
+            var (a, b) = style.Inline is { } inline ? (inline.Ascent, inline.Descent) : Single(style);
+            (single, above, below) = (Math.Max(single, a + b), Math.Max(above, a), Math.Max(below, b));
+        }
+        return Metrics(single, above / (above + below), spacing, styles[0].Natural);
+    }
+
+    /// <summary>
+    /// Ascent and descent of a line that is <paramref name="single"/> high at single spacing, where its baseline divides it at <paramref name="ratio"/>.
+    /// At other spacings a quarter of it lies below the baseline, and as much more as its letters take more than a quarter at single spacing. A
+    /// closer line takes no more there than the letters do, and in a wider one it is just that while a quarter of the line is less (measured in
+    /// PowerPoint's PDF: 15 fonts of ratios 0.48 to 0.81 at 50 to 300 % and exactly 15 and 40 pt, all within 0.1 pt).
+    /// </summary>
     static (double Ascent, double Descent) Metrics(double single, double ratio, LineSpacing spacing, bool natural)
     {
         var height = spacing.Exact ? Math.Round(spacing.Value, natural ? MidpointRounding.AwayFromZero : MidpointRounding.ToEven) : single * Math.Max(0.01, spacing.Value);
-        var capped = Math.Min(0.75, ratio);
-        var ascent = height <= single + 1e-9
-            ? Math.Max(single * ratio - (single - height), height * capped)
-            : height * capped;
-        return (ascent, height - ascent);
+        var (quarter, below) = (height / 4, single * (1 - ratio));
+        var descent = quarter + Math.Max(0, below - single / 4);
+        if (height <= single + 1e-9 ? descent > below : quarter <= below)
+            descent = below;
+        return (height - descent, descent);
     }
 
     sealed class Segment(int start, int end)
@@ -657,6 +696,11 @@ public static class TextLayout
         var breaks = LineBreaker.Opportunities(all, paragraph.Kinsoku);
         if (paragraph.EndStyle.OpenDocument)
             LineBreaker.OpenDocument(all, breaks);
+        for (var i = 0; i < all.Length - 1; i++)
+        {
+            if (styles[i].Inline is { } inline && styles[i + 1].Inline != null)
+                breaks[i] = inline.Ends;
+        }
         for (var i = 0; i < (fields?.Count ?? 0) - 1; i++)
         {
             if (fields![i] > 0 || fields[i + 1] > 0)
@@ -694,7 +738,7 @@ public static class TextLayout
             s.Width = Measure(all, styles, s.Start, s.End) + KerningAcross(all, styles, s.End);
             var trailing = s.End;
             while (trailing > s.Start && all[trailing - 1] == ' ') trailing--;
-            s.TrailingWidth = s.Width - Measure(all, styles, s.Start, trailing);
+            s.TrailingWidth = s.Width - Measure(all, styles, s.Start, trailing) + (trailing == s.End && trailing > s.Start ? styles[trailing - 1].Inline?.Trailing ?? 0 : 0);
         }
 
         var lines = new List<LaidOutLine>();
@@ -702,9 +746,12 @@ public static class TextLayout
             ? b.Picture != null ? b.PictureHeight * b.PictureAspect : b.Style.Width(b.Text, b.Style.Kerning, spacing: false)
             : 0;
         var limit = width - paragraph.MarginRight;
-        // A hanging indent reaching left of the text area moves the whole paragraph right: the first line starts
-        // at the edge (measured: marL 0 with indent -27 pt puts the bullet at 0 and the text at 27 pt).
+        // A hanging indent reaching left of the text area starts the first line at its edge (measured: marL 0 with indent -27 pt
+        // puts the bullet at 0 and the text behind it at 27 pt); the lines after it begin at the margin all the same, right of it
+        // or left (measured with margins of 0 to 40 pt and indents of -27 and -60, with and without a bullet, aligned to the left,
+        // the middle and the right).
         var marginLeft = EffectiveMargin(paragraph);
+        var laterStart = paragraph.EndStyle.OpenDocument ? marginLeft : paragraph.MarginLeft;
         var firstStart = marginLeft + paragraph.Indent;
         // A number in two fonts or sizes is as wide as its pieces together (Bullet.After).
         bulletWidth += paragraph.Bullet?.AfterWidths.Sum() ?? 0;
@@ -742,7 +789,7 @@ public static class TextLayout
             current = [];
             lineTabs = [];
             first = false;
-            x = lineStart = lastContentEnd = marginLeft;
+            x = lineStart = lastContentEnd = laterStart;
         }
 
         // A tab from the position it stands at to its stop. In an OpenDocument file's shape it reaches no further than the line, and one that ends
@@ -884,6 +931,10 @@ public static class TextLayout
                     visible--;
                 needed -= Apart(segment.Start, visible);
             }
+            // PowerPoint's equations are a little wider, each of their letters rounded to its device (measured: pieces with 0.27 pt to spare by
+            // the widths here begin a new line, those with 0.65 pt do not).
+            if (styles[segment.Start].Inline != null || current.Any(piece => piece.End > piece.Start && styles[piece.Start].Inline != null))
+                needed += 0.4;
             // Hanging punctuation stays on the line even past its end (measured: 、 and 。 hang, the character before
             // them is not pushed to the next line).
             var hanging = paragraph.HangingPunctuation && paragraph.Kinsoku ? HangingWidth(all, styles, segment) : 0;
@@ -986,16 +1037,6 @@ public static class TextLayout
         }
         if (goesOn)
             (descent, singleDescent) = (0, 0);
-        // An equation in the line makes room for itself.
-        foreach (var style in lineStyles)
-        {
-            if (style.Inline is { } inline)
-            {
-                ascent = Math.Max(ascent, inline.Ascent);
-                descent = Math.Max(descent, inline.Descent);
-            }
-        }
-
         if (paragraph.RightToLeft || pieces.Any(p => Enumerable.Range(p.Start, p.End - p.Start).Any(i => i < levels.Length && levels[i] > 0)))
         {
             var turned = BuildBidiLine(paragraph, all, styles, levels, pieces, lineStart, width, first, last, bulletWidth, ascent, descent, singleAscent, singleDescent);
@@ -1005,23 +1046,27 @@ public static class TextLayout
 
         var lineWidth = contentEnd - lineStart;
         var available = width - paragraph.MarginRight - lineStart;
-        var offset = paragraph.Align switch
+        var align = lineStyles.Count == 1 && lineStyles[0].Inline?.Align is { } own ? own : paragraph.Align;
+        var offset = align switch
         {
             "ctr" => (available - lineWidth - (broken ? trailing : 0)) / 2,
             "r" => available - lineWidth - (ended ? trailing : 0),
             _ => 0,
         };
+        // A line of a display equation that is wider than the room begins at its edge.
+        if (!ReferenceEquals(align, paragraph.Align))
+            offset = Math.Max(0, offset);
 
         // Justified lines (not the last one of a paragraph) spread the free space over the spaces.
         var spaceExtra = 0.0;
-        var justify = (paragraph.Align is "just" or "justLow" && !last) || paragraph.Align is "dist" or "thaiDist";
+        var justify = (align is "just" or "justLow" && !last) || align is "dist" or "thaiDist";
         var filled = lineWidth + (broken ? trailing : 0);
         if (justify && available > filled && CountInnerSpaces(all, pieces, broken) is var spaces and > 0)
             spaceExtra = (available - filled) / spaces;
 
         var line = new LaidOutLine
         {
-            Ascent = ascent, Descent = descent, SingleDescent = singleDescent, Ending = paragraph.EndStyle.OpenDocument ? descent : singleDescent, Single = singleAscent + singleDescent, Width = lineWidth, Align = paragraph.Align, Start = lineStart, Origin = lineStart + offset,
+            Ascent = ascent, Descent = descent, SingleDescent = singleDescent, Ending = paragraph.EndStyle.OpenDocument ? descent : singleDescent, Single = singleAscent + singleDescent, Width = lineWidth, Align = align, Start = lineStart, Origin = lineStart + offset,
             Blank = blank,
             Extent = !paragraph.EndStyle.OpenDocument ? null
                 : Math.Min(justify ? width : double.MaxValue, (first && paragraph.Bullet == null ? Math.Max(0, paragraph.MarginLeft - paragraph.Indent) : paragraph.MarginLeft)
@@ -1319,7 +1364,7 @@ public static class TextLayout
         return any;
     }
 
-    /// <summary>The left margin, moved right so that the first line does not start left of the text area.</summary>
+    /// <summary>The left margin the first line hangs from, moved right so that it does not start left of the text area.</summary>
     static double EffectiveMargin(ParagraphInput paragraph) => Math.Max(paragraph.MarginLeft, -paragraph.Indent);
 
     /// <summary>

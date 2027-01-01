@@ -78,7 +78,11 @@ public sealed class MathLayout
         public Env Crampd => this with { Cramped = true };
     }
 
-    enum AtomClass { Ord, Op, Bin, Rel, Open, Close, Punct, Inner }
+    /// <summary>
+    /// TeX's classes of atoms, and four of Office's own (see <see cref="Spacing"/>): an ellipsis, a slash, an exclamation mark, and a full
+    /// stop on its left in Word.
+    /// </summary>
+    enum AtomClass { Ord, Op, Bin, Rel, Open, Close, Punct, Inner, Dots, Slash, Bang, Stop }
 
     /// <summary>An atom of a row; its right side may space like another class (a delimited group: open, then close).</summary>
     sealed record Atom(MathItem Item, AtomClass Class)
@@ -93,6 +97,9 @@ public sealed class MathLayout
 
         /// <summary>The end of a box set in the row (a function's argument): an italic letter keeps its correction.</summary>
         public bool Closes { get; init; }
+
+        /// <summary>A sign rather than a letter or a digit, whatever its class has become: an italic letter before it keeps its correction.</summary>
+        public bool Sign { get; init; }
     }
 
     /// <summary>
@@ -139,16 +146,24 @@ public sealed class MathLayout
             return [whole];
         var size = Size(oMath);
         var env = new Env(Level.Display, false, false);
-        var atoms = new List<(Atom Atom, XElement Source)>();
+        var atoms = new List<Atom>();
+        var sources = new Dictionary<MathItem, XElement>(ReferenceEqualityComparer.Instance);
         foreach (var element in oMath.Elements())
-            atoms.AddRange(Atoms(element, env, size).Select(a => (a, element)));
+        {
+            foreach (var atom in Atoms(element, env, size))
+            {
+                atoms.Add(atom);
+                sources[atom.Item] = element;
+            }
+        }
+        Ready(atoms, Sized(size, env));
         // Segments from one operator to the next: the places a line may end.
         var segments = new List<List<(Atom Atom, XElement Source)>>();
         foreach (var atom in atoms)
         {
-            if (segments.Count == 0 || atom.Atom.Class is AtomClass.Bin or AtomClass.Rel && segments[^1].Count > 0)
+            if (segments.Count == 0 || atom.Class is AtomClass.Bin or AtomClass.Rel && segments[^1].Count > 0)
                 segments.Add([]);
-            segments[^1].Add(atom);
+            segments[^1].Add((atom, sources.GetValueOrDefault(atom.Item, oMath)));
         }
         if (segments.Count < 2)
             return [whole];
@@ -169,7 +184,7 @@ public sealed class MathLayout
             var limit = lines.Count == 0 ? width : width - indent;
             var segment = segments[k].Select(a => a.Atom).ToList();
             var candidate = current.Concat(segment).ToList();
-            if (Row([.. candidate], env, size, lines.Count > 0).Width <= limit + 0.01)
+            if (Row(candidate, env, size, ready: true).Width <= limit + 0.01)
             {
                 current = candidate;
                 continue;
@@ -181,23 +196,96 @@ public sealed class MathLayout
                 var (atEnd, atStart) = binary == "repeat" && minus && subtraction.Length == 2
                     ? (Sign(op, subtraction[0] == '+' ? '+' : '\u2212'), Sign(op, subtraction[1] == '+' ? '+' : '\u2212'))
                     : (op.Atom, op.Atom);
-                lines.Add(Finished(Row([.. current, atEnd], env, size, lines.Count > 0, broken: true), true, size));
+                lines.Add(Finished(Row([.. current, atEnd], env, size, ready: true), true, size));
                 current = binary == "repeat" ? [atStart, .. segment.Skip(1)] : segment.Skip(1).ToList();
             }
             else
             {
-                lines.Add(Finished(Row(current, env, size, lines.Count > 0), true, size));
+                lines.Add(Finished(Row(current, env, size, ready: true), true, size));
                 current = segment;
             }
         }
-        lines.Add(Finished(Row(current, env, size, lines.Count > 0), true, size));
+        lines.Add(Finished(Row(current, env, size, ready: true), true, size));
         return lines;
+    }
+
+    /// <summary>
+    /// A display equation of a slide in lines no wider than the room there is for it: broken before an operator of its top level, before the last
+    /// relation that lets the line fit, without one before the last other operator, and before a multiplication sign or a slash only where there is no
+    /// other place (measured with PowerPoint: sixty lines of twelve equations in boxes 80 to 300 pt wide). The space before the operator that
+    /// begins a line is not drawn but counts. An equation without such a place stays whole.
+    /// </summary>
+    public List<MathItem> DisplayLines(XElement oMath, double room)
+    {
+        var size = Size(oMath);
+        var env = new Env(Level.Display, false, false);
+        var atoms = oMath.Elements().SelectMany(element => Atoms(element, env, size)).ToList();
+        var em = Sized(size, env);
+        Ready(atoms, em);
+        var lines = new List<MathItem>();
+        var start = 0;
+        do
+        {
+            var lead = start > 0 ? Spacing(AtomClass.Ord, atoms[start].Class, env) * em / 18 : 0;
+            bool Fits(int end) => Row(atoms[start..end], env, size, ready: true).Width + lead <= room + 0.01;
+            var end = atoms.Count;
+            if (!Fits(end))
+            {
+                // The last place of each kind, a relation, another operator and a multiplication sign or slash, or the first of all where none fits.
+                var places = new int[3];
+                for (var i = start + 1; i < atoms.Count; i++)
+                {
+                    var kind = atoms[i].Class switch { AtomClass.Rel => 0, AtomClass.Bin => 1, AtomClass.Slash => 2, _ => -1 };
+                    if (kind < 0)
+                        continue;
+                    var fits = Fits(i);
+                    if (fits || places.All(p => p == 0))
+                        places[kind] = i;
+                    if (!fits)
+                        break;
+                }
+                end = places.FirstOrDefault(p => p > 0, atoms.Count);
+            }
+            lines.Add(Finished(Row(atoms[start..end], env, size, ready: true), true, size));
+            start = end;
+        }
+        while (start < atoms.Count);
+        return lines;
+    }
+
+    /// <summary>
+    /// An equation in a line of a slide's text in the pieces a line may end behind: each ends after an operator or a relation of its top level,
+    /// with the space that follows it (measured with PowerPoint, which fills the lines without preferring any of them). A line ends behind a
+    /// multiplication sign or a slash only where what stands between two other operators is longer than a line.
+    /// </summary>
+    public List<Equation> Pieces(XElement oMath)
+    {
+        var size = Size(oMath);
+        var env = new Env(Level.Text, false, true);
+        var atoms = oMath.Elements().SelectMany(element => Atoms(element, env, size)).ToList();
+        Ready(atoms, Sized(size, env));
+        var row = (ListItem)Row(atoms, env, size, ready: true);
+        var pieces = new List<Equation>();
+        var piece = new ListItem();
+        var left = 0.0;
+        for (var i = 0; i < atoms.Count; i++)
+        {
+            var (item, x, y) = row.Children[i];
+            piece.Add(item, x - left, y);
+            if (i + 1 < atoms.Count && atoms[i].Class is not (AtomClass.Bin or AtomClass.Rel or AtomClass.Slash))
+                continue;
+            var right = i + 1 < atoms.Count ? row.Children[i + 1].X : row.Width;
+            piece.Width = right - left;
+            pieces.Add(new Equation(Finished(piece, false, size)) { Size = size, Trailing = i + 1 < atoms.Count ? right - x - item.Width : 0, Ends = atoms[i].Class != AtomClass.Slash });
+            (piece, left) = (new ListItem(), right);
+        }
+        return pieces.Count > 0 ? pieces : [new Equation(Finished(row, false, size)) { Size = size }];
     }
 
     // ------------------------------------------------------------------ sequences and spacing
 
     /// <summary>The size of the base text where a construct has no run of its own: its control properties, else the first run's.</summary>
-    double Size(XElement element)
+    public double Size(XElement element)
     {
         var rPr = element.Descendants(M + "ctrlPr").Select(c => c.Element(runProperties)).FirstOrDefault(r => r != null)
                   ?? element.Descendants(M + "r").Select(r => r.Element(runProperties)).FirstOrDefault(r => r != null);
@@ -341,32 +429,89 @@ public sealed class MathLayout
     /// and 5/18 em; most of them only at display and text level), binary operators that cannot be binary turned
     /// into ordinary atoms.
     /// </summary>
-    /// <param name="continued">The row continues a broken line: an operator at its start stays binary.</param>
-    /// <param name="continued">Whether the row continues a broken equation: a binary operator at its start keeps its spacing.</param>
-    /// <param name="broken">Whether the row ends where the equation breaks: a binary operator at its end keeps the spacing before it.</param>
     /// <param name="closes">
     /// Whether a box ends after the row (the equation, a delimiter's, a fraction's part, an accented base, a script),
     /// which keeps its last letter's italic correction; not after an n-ary's operand (LibreOffice's extras-ooxmlexport/
     /// math-nary: an equation ending in a sum over x centered as without x's correction; math-lim: one ending in a
     /// function's argument x centered with it).
     /// </param>
-    MathItem Row(List<Atom> atoms, Env env, double size, bool continued = false, bool broken = false, bool closes = true)
+    /// <param name="ready">Whether the atoms are those of <see cref="Ready"/> already (the lines of a broken equation).</param>
+    MathItem Row(List<Atom> atoms, Env env, double size, bool closes = true, bool ready = false)
     {
         var em = Sized(size, env);
+        if (!ready)
+            Ready(atoms, em);
+        var row = new ListItem();
+        var x = 0.0;
+        for (var i = 0; i < atoms.Count; i++)
+        {
+            // Spaces typed in a run stand as they are, see Across for the spacing of the classes around them.
+            if (i > 0 && !IsSpace(atoms[i - 1]) && !IsSpace(atoms[i]))
+                x += Math.Max(Spacing(atoms[i - 1].Right, atoms[i].Class, env), atoms[i - 1].FunctionName ? 3 : 0) * em / 18;
+            else if (i > 0 && IsSpace(atoms[i]) != IsSpace(atoms[i - 1]))
+                x += Across(i);
+            row.Add(atoms[i].Item, x, 0);
+            x += atoms[i].Item.Width;
+            // An italic letter before a sign or a construct (scripts, a
+            // fraction, …) keeps its italic correction, before another letter none (measured with docx/local/mth-*:
+            // x+, y=, f(, x), c) at 11 pt within 0.06 pt of Cambria Math's corrections; xy and ac without;
+            // powertools/RP/RP013: π before r² 0.32 pt), an integral and the letters of differentials always, and so
+            // does the last letter of a row, whose box ends after
+            // it: before a closing delimiter or separator, under a fraction's bar, under an accent, at the end of a
+            // script and of the equation (LibreOffice's extras-ooxmlexport/math-d: x→| 0.33 pt, math-accents: a bar
+            // over a 6.96 pt wide, docx/local/mth-d-close); not at the end of an n-ary's operand (closes).
+            // A space after the letter takes it too (docx/local/msp-a, msp2-a: "a b" and "x ,y" 0.21 and 0.36 pt), not one of normal text.
+            if (atoms[i].Right == AtomClass.Ord && atoms[i].Item is GlyphItem { Italic: > 0 } letter && !IsSpace(atoms[i])
+                && (i + 1 == atoms.Count ? closes : atoms[i].Closes || atoms[i].Sign || atoms[i + 1].Sign || atoms[i + 1].Class != AtomClass.Ord
+                    || atoms[i + 1].Item is not GlyphItem))
+                x += letter.Italic;
+        }
+        row.Width = x;
+        // The last letter's correction is in the width already where the row closes a box.
+        row.Italic = atoms.Count > 0 && !(closes && atoms[^1].Right == AtomClass.Ord && atoms[^1].Item is GlyphItem { Italic: > 0 }) ? atoms[^1].Item.Italic : 0;
+        return row;
+
+        // The spacing of the classes of the atoms around typed spaces stays beside them, after the left one where it
+        // is not ordinary, else before the right one (measured with docx/local/mrs-*, mrt-a at 11 pt: "x= y", "x =y",
+        // "x = y", "x+ y", "x ⋅ y", "x → y", "x ≤ y" and "x; y" a thick, medium or thin space more than the spaces;
+        // "x (y)", "( x)" none; LibreOffice's extras-ooxmlexport/2120112713: "= " before "{"), but for a comma's spaces
+        // (see above) and in Word a full stop's and a colon's ("x: y" without the colon's thin space).
+        double Across(int i)
+        {
+            var entering = IsSpace(atoms[i]);
+            var left = i - 1;
+            while (left >= 0 && IsSpace(atoms[left]))
+                left--;
+            var right = i;
+            while (right < atoms.Count && IsSpace(atoms[right]))
+                right++;
+            if (left < 0 || right >= atoms.Count || atoms[left] is { Right: AtomClass.Punct, Item: GlyphItem { Text: "," or ":" or "." } mark } && (Word || mark.Text == ",")
+                || (atoms[left].Right != AtomClass.Ord) != entering)
+                return 0;
+            return Math.Max(Spacing(atoms[left].Right, atoms[right].Class, env), atoms[left].FunctionName ? 3 : 0) * em / 18;
+        }
+    }
+
+    /// <summary>The atoms of a row made ready to be set side by side: the spaces after commas, colons that are ratios, signs that are no operators.</summary>
+    void Ready(List<Atom> atoms, double em)
+    {
+        Points(atoms);
         // After a comma Word drops a single space, sets two as a space of two ems and keeps three or more as they are
         // (measured with docx/local/msp2-a at 11 pt: "x, y" as "x,y", the comma's thin space after it; "x,  y" 21.98
         // and "x,  +y" 22.10 pt from the comma's end to what follows; "x,   y" three spaces of their own width;
-        // semicolons, periods and colons keep their spaces; LibreOffice's extras-ooxmlexport/math-mso2k7).
+        // semicolons and colons keep their spaces; LibreOffice's extras-ooxmlexport/math-mso2k7). After a full stop it
+        // drops a single one too and keeps two or more; PowerPoint drops the first of any number, and sets the first
+        // two of any number after a comma as two ems. Normal text keeps its spaces.
         for (var i = 0; i < atoms.Count - 1; i++)
         {
-            if (atoms[i].Item is not GlyphItem { Text: "," })
+            if (!atoms[i].Sign || atoms[i].Item is not GlyphItem { Text: "," or "." } mark || mark.Text == "." && atoms[i].Right != AtomClass.Punct)
                 continue;
             var spaces = 0;
             while (i + 1 + spaces < atoms.Count && IsSpace(atoms[i + 1 + spaces]))
                 spaces++;
-            if (spaces == 1)
+            if (spaces == 1 || spaces > 1 && mark.Text == "." && !Word)
                 atoms.RemoveAt(i + 1);
-            else if (spaces == 2 && atoms[i + 1].Item is GlyphItem space)
+            else if ((spaces == 2 || spaces > 2 && !Word) && mark.Text == "," && atoms[i + 1].Item is GlyphItem space)
             {
                 atoms.RemoveRange(i + 1, 2);
                 atoms.Insert(i + 1, atoms[i] with
@@ -386,86 +531,88 @@ public sealed class MathLayout
                 atoms.RemoveAt(--i);
             }
         }
+        // A point, comma or colon that ends a row stands right behind another sign of punctuation in Word ("a.." and "a:,").
+        if (Word && atoms.Count > 1 && atoms[^1].Item is GlyphItem { Text: "." or "," or ":" } && atoms[^2] is { Sign: true, Right: AtomClass.Punct })
+            atoms[^2] = atoms[^2] with { Right = AtomClass.Slash };
+        // "For all", "there is" and "not" stand right before a relation ("∀∈x").
+        for (var i = 0; i + 1 < atoms.Count; i++)
+        {
+            if (atoms[i + 1].Class == AtomClass.Rel && atoms[i] is { Sign: true, Item: GlyphItem { Text: "∀" or "∃" or "∄" or "¬" } })
+                atoms[i] = atoms[i] with { Right = AtomClass.Slash };
+        }
+        // Plus, minus and the signs of both are a sign's own after another operator, a relation, an opening bracket, punctuation or a
+        // slash and at the start, and before a closing bracket or punctuation; at the end of a row they stay operators, and the other
+        // operators always do ("×b" has a medium space after it). Before a relation Word leaves no room on either side of them,
+        // PowerPoint the operator's before; and where another operator follows, PowerPoint keeps them operators ("−−x": the first
+        // has room after it, the second none; in Word it is the other way round).
         for (var i = 0; i < atoms.Count; i++)
         {
-            if (atoms[i].Class != AtomClass.Bin)
+            if (atoms[i].Class != AtomClass.Bin || atoms[i].Item is GlyphItem and not { Text: "+" or "\u2212" or "±" or "\u2213" })
                 continue;
             // Spaces before an operator do not count: after a comma and spaces it is unary too (msp2-a: "x,  +y").
             var k = i - 1;
             while (k >= 0 && IsSpace(atoms[k]))
                 k--;
-            var before = k < 0 ? continued ? AtomClass.Ord : AtomClass.Open : atoms[k].Right;
-            var after = i + 1 < atoms.Count ? atoms[i + 1].Class : broken ? AtomClass.Ord : AtomClass.Close;
-            if (before is AtomClass.Bin or AtomClass.Op or AtomClass.Rel or AtomClass.Open or AtomClass.Punct || after is AtomClass.Rel or AtomClass.Close or AtomClass.Punct)
+            var before = k < 0 ? AtomClass.Open : atoms[k].Right;
+            var after = i + 1 < atoms.Count ? atoms[i + 1].Class : AtomClass.Ord;
+            var bare = before is AtomClass.Bin or AtomClass.Op or AtomClass.Rel or AtomClass.Open or AtomClass.Punct or AtomClass.Slash;
+            if (after == AtomClass.Rel && (Word || bare))
+                atoms[i] = atoms[i] with { Class = AtomClass.Ord, Right = AtomClass.Slash };
+            else if (after is AtomClass.Close or AtomClass.Punct or AtomClass.Stop || bare && (Word || after != AtomClass.Bin))
                 atoms[i] = atoms[i] with { Class = AtomClass.Ord, Right = AtomClass.Ord };
-        }
-        var row = new ListItem();
-        var x = 0.0;
-        for (var i = 0; i < atoms.Count; i++)
-        {
-            // Spaces typed in a run stand as they are, see Across for the spacing of the classes around them.
-            if (i > 0 && !IsSpace(atoms[i - 1]) && !IsSpace(atoms[i]))
-                x += Math.Max(Spacing(atoms[i - 1].Right, atoms[i].Class, env), atoms[i - 1].FunctionName ? 3 : 0) * em / 18;
-            else if (i > 0 && IsSpace(atoms[i]) != IsSpace(atoms[i - 1]))
-                x += Across(i);
-            row.Add(atoms[i].Item, x, 0);
-            x += atoms[i].Item.Width;
-            // An italic letter before an operator, a relation, a bracket, punctuation or a construct (scripts, a
-            // fraction, …) keeps its italic correction, before another letter none (measured with docx/local/mth-*:
-            // x+, y=, f(, x), c) at 11 pt within 0.06 pt of Cambria Math's corrections; xy and ac without;
-            // powertools/RP/RP013: π before r² 0.32 pt), and so does the last letter of a row, whose box ends after
-            // it: before a closing delimiter or separator, under a fraction's bar, under an accent, at the end of a
-            // script and of the equation (LibreOffice's extras-ooxmlexport/math-d: x→| 0.33 pt, math-accents: a bar
-            // over a 6.96 pt wide, docx/local/mth-d-close); not at the end of an n-ary's operand (closes).
-            // A space after the letter takes it too (docx/local/msp-a, msp2-a: "a b" and "x ,y" 0.21 and 0.36 pt).
-            if (atoms[i].Class == AtomClass.Ord && atoms[i].Item is GlyphItem { Italic: > 0 } letter && !IsSpace(atoms[i])
-                && (i + 1 == atoms.Count ? closes : atoms[i].Closes || atoms[i + 1].Class is AtomClass.Bin or AtomClass.Rel or AtomClass.Open or AtomClass.Close or AtomClass.Punct
-                    || atoms[i + 1].Item is not GlyphItem || IsSpace(atoms[i + 1])))
-                x += letter.Italic;
-        }
-        row.Width = x;
-        // The last letter's correction is in the width already where the row closes a box.
-        row.Italic = atoms.Count > 0 && !(closes && atoms[^1].Class == AtomClass.Ord && atoms[^1].Item is GlyphItem { Italic: > 0 }) ? atoms[^1].Item.Italic : 0;
-        return row;
-
-        // The spacing of the classes of the atoms around typed spaces stays beside them, after the left one where it
-        // is not ordinary, else before the right one (measured with docx/local/mrs-*, mrt-a at 11 pt: "x= y", "x =y",
-        // "x = y", "x+ y", "x ⋅ y", "x → y", "x ≤ y" and "x; y" a thick, medium or thin space more than the spaces;
-        // "x (y)", "( x)" none; LibreOffice's extras-ooxmlexport/2120112713: "= " before "{"), but for a comma's spaces
-        // (see above) and a colon's ("x: y" without the colon's thin space).
-        double Across(int i)
-        {
-            var entering = IsSpace(atoms[i]);
-            var left = i - 1;
-            while (left >= 0 && IsSpace(atoms[left]))
-                left--;
-            var right = i;
-            while (right < atoms.Count && IsSpace(atoms[right]))
-                right++;
-            if (left < 0 || right >= atoms.Count || atoms[left] is { Class: AtomClass.Punct, Item: GlyphItem { Text: "," or ":" } }
-                || (atoms[left].Right != AtomClass.Ord) != entering)
-                return 0;
-            return Math.Max(Spacing(atoms[left].Right, atoms[right].Class, env), atoms[left].FunctionName ? 3 : 0) * em / 18;
         }
     }
 
     static bool IsSpace(Atom atom) => atom.Item is GlyphItem { Text: " " or " " };
 
+    /// <summary>
+    /// Commas and full stops before a digit, which are part of a number: without room after them (measured with some hundred strings in
+    /// both programs). In Word after anything but a letter, a sign that stands like one (′ ° % ∞ ½) or a construct ("3,14", "(.5)", "=,5"),
+    /// not after nothing; in PowerPoint a comma between two digits only, and a full stop not after a closing bracket or other punctuation.
+    /// </summary>
+    void Points(List<Atom> atoms)
+    {
+        for (var i = 0; i + 1 < atoms.Count; i++)
+        {
+            if (!atoms[i].Sign || atoms[i].Item is not GlyphItem { Text: "," or "." } mark || !Digit(atoms[i + 1]))
+                continue;
+            var within = i > 0 && atoms[i - 1].Item is GlyphItem before
+                && (mark.Text == "," && !Word ? Digit(atoms[i - 1])
+                    : (Digit(atoms[i - 1]) || IsSpace(atoms[i - 1]) || atoms[i - 1].Sign || before.Text is "#" or "&")
+                        && (Word || atoms[i - 1].Right is not (AtomClass.Close or AtomClass.Punct)));
+            if (within)
+                atoms[i] = atoms[i] with { Class = AtomClass.Ord, Right = AtomClass.Ord };
+            else if (mark.Text == ".")
+                atoms[i] = atoms[i] with { Class = AtomClass.Ord };
+        }
+
+        bool Digit(Atom atom) => atom is { Sign: false, Item: GlyphItem { Text: { Length: 1 } text } } && (Word ? char.IsDigit(text[0]) : char.IsAsciiDigit(text[0]));
+    }
+
+    /// <summary>
+    /// The space between two atoms, in eighteenths of an em: TeX's table with Office's ways (measured in Word and PowerPoint with some hundred
+    /// strings at 20 pt, letter by letter in their PDFs): no space between a closing bracket and punctuation; an ellipsis keeps a thin space
+    /// to everything but a relation, a slash and, in Word, a full stop; a slash none to anything but a construct, an ellipsis and the d of a
+    /// differential; an exclamation mark those of a construct on its right, but none to brackets, punctuation, a slash and another one.
+    /// </summary>
     static double Spacing(AtomClass left, AtomClass right, Env env)
     {
-        // 0 none, 1 thin, 2 medium, 3 thick; negative: only at display and text level. Unlike TeX, a closing
-        // delimiter keeps a thin space before punctuation (measured: Office's "),").
+        // 0 none, 1 thin, 2 medium, 3 thick; negative: only at display and text level.
         int[,] table =
         {
-            //          Ord  Op  Bin  Rel Open Close Punct Inner
-            /* Ord   */ { 0,  1,  -2,  -3,  0,   0,    0,   -1 },
-            /* Op    */ { 1,  1,   0,  -3,  0,   0,    0,   -1 },
-            /* Bin   */ { -2, -2,  0,   0, -2,   0,    0,   -2 },
-            /* Rel   */ { -3, -3,  0,   0, -3,   0,    0,   -3 },
-            /* Open  */ { 0,  0,   0,   0,  0,   0,    0,    0 },
-            /* Close */ { 0,  1,  -2,  -3,  0,   0,   -1,   -1 },
-            /* Punct */ { -1, -1,  0,  -1, -1,  -1,   -1,   -1 },
-            /* Inner */ { -1, 1,  -2,  -3, -1,   0,   -1,   -1 },
+            //          Ord  Op  Bin  Rel Open Close Punct Inner Dots Slash Bang Stop
+            /* Ord   */ { 0,  1,  -2,  -3,  0,   0,    0,   -1,   -1,   0,   0,   0 },
+            /* Op    */ { 1,  1,   0,  -3,  0,   0,    0,   -1,   -1,   0,   1,   0 },
+            /* Bin   */ { -2, -2,  0,   0, -2,   0,    0,   -2,   -2,   0,  -2,   0 },
+            /* Rel   */ { -3, -3,  0,   0, -3,   0,    0,   -3,   -3,   0,  -3,   0 },
+            /* Open  */ { 0,  0,   0,   0,  0,   0,    0,    0,    0,   0,   0,   0 },
+            /* Close */ { 0,  1,  -2,  -3,  0,   0,    0,   -1,   -1,   0,   0,   0 },
+            /* Punct */ { -1, -1,  0,  -1, -1,  -1,   -1,   -1,   -1,   0,  -1,  -1 },
+            /* Inner */ { -1, 1,  -2,  -3, -1,   0,   -1,   -1,   -1,  -1,  -1,   0 },
+            /* Dots  */ { -1, 1,  -1,  -3, -1,  -1,   -1,   -1,   -1,   0,  -1,   0 },
+            /* Slash */ { 0,  2,   0,   0,  0,   0,    0,   -1,   -1,   0,   0,   0 },
+            /* Bang  */ { -1, 1,  -2,  -3, -1,   0,    0,   -1,   -1,   0,   0,   0 },
+            /* Stop  */ { -1, -1,  0,  -1, -1,  -1,   -1,   -1,   -1,   0,  -1,  -1 },
         };
         var entry = table[(int)left, (int)right];
         if (entry < 0 && env.Level >= Level.Script)
@@ -489,7 +636,6 @@ public sealed class MathLayout
         var sty = (string?)properties?.Element(M + "sty")?.Attribute(M + "val");
         var scr = (string?)properties?.Element(M + "scr")?.Attribute(M + "val");
         var normal = On((string?)properties?.Element(M + "nor")?.Attribute(M + "val"), properties?.Element(M + "nor") != null);
-        var literal = properties?.Element(M + "lit") != null;
         var text = string.Concat(run.Elements().SelectMany(e => e.Name == M + "t" ? [e] : inserted.Contains(e) ? e.Elements(M + "t") : []).Select(t => t.Value));
         // A run at a size other than its construct's is set as text: its glyphs keep their plain forms in scripts and
         // limits and have no italic correction (measured with docx/local/sbt-*, sbu-*, sbv-*: runs at 11 pt under a
@@ -506,13 +652,24 @@ public sealed class MathLayout
                 atoms.Add(new Atom(new SpaceItem(), AtomClass.Ord) { Marker = true });
                 continue;
             }
-            // The hyphen-minus of math text is the minus sign (measured: Word draws Cambria Math's minus glyph); an
-            // ellipsis after an operator stands on the axis (docx/external/libreoffice/extras-ooxmlexport/
-            // EquationWithAboveAndBelowCaption, math-mso2k7: "+…" with U+22EF's glyph).
-            var value = !normal && rune.Value == '-' ? 0x2212 : rune.Value;
-            if (!normal && value == 0x2026 && atoms.Count > 0 && atoms[^1].Class is AtomClass.Bin or AtomClass.Rel)
+            // The hyphen-minus of math text is the minus sign (measured: Word draws Cambria Math's minus glyph), in Word
+            // the dashes too, and the asterisk the operator (in PowerPoint both also in normal text); an
+            // ellipsis after plus, minus or a relation stands on the axis (docx/external/libreoffice/extras-ooxmlexport/
+            // EquationWithAboveAndBelowCaption, math-mso2k7: "+…" with U+22EF's glyph), in PowerPoint after all operators
+            // but the dot and after a slash too.
+            var value = rune.Value switch
+            {
+                '-' when !normal || !Word => 0x2212,
+                >= 0x2011 and <= 0x2014 when Word && !normal => 0x2212,
+                '*' when !normal || !Word => 0x2217,
+                var same => same,
+            };
+            if (!normal && value == 0x2026 && atoms.Count > 0 && (atoms[^1].Class == AtomClass.Rel || atoms[^1].Item is GlyphItem { Text: "+" or "\u2212" or "±" or "\u2213" }
+                || !Word && atoms[^1] is { Class: AtomClass.Bin or AtomClass.Slash, Item: GlyphItem { Text: not "⋅" } }))
                 value = 0x22EF;
-            var cp = normal ? value : Styled(value, sty, scr);
+            // The letters of differentials, of e and of the imaginary units are shown as italic ones (in PowerPoint always, in Word in the run's style).
+            var differential = !normal && value is >= 0x2145 and <= 0x2149;
+            var cp = normal ? value : Styled(differential ? "Ddeij"[value - 0x2145] : value, differential && !Word ? null : sty, scr);
             // A styled form the math font lacks falls back to the character itself.
             if (cp != value && font.GlyphFor(cp) == 0)
                 cp = value;
@@ -523,11 +680,13 @@ public sealed class MathLayout
                 : Glyph(cp, size, style.Color, char.ConvertFromUtf32(value), level);
             if (textLike)
                 glyph.Italic = 0;
-            var cls = literal || normal ? AtomClass.Ord : ClassOf(value);
-            // An exclamation mark closes on its left and spaces as an inner atom on its right (measured with
-            // docx/local/mru-a, mrt-a: "n!x" a thin space, "n!+1" a medium one, "n!=m" a thick one, "(n!)" and "n!!"
-            // none; Word's "n!,m" no thin space before the comma).
-            atoms.Add(new Atom(glyph, cls) { Right = cls == AtomClass.Close && value == '!' ? AtomClass.Inner : cls });
+            var cls = normal ? AtomClass.Ord : ClassOf(value);
+            // A differential's d has a thin space before it, as a large operator has, and none after it.
+            atoms.Add(new Atom(glyph, cls)
+            {
+                Right = cls == AtomClass.Op ? AtomClass.Ord : cls == AtomClass.Stop ? AtomClass.Punct : cls,
+                Sign = !normal && (cls != AtomClass.Ord || Within(Signs, value)),
+            });
         }
         return atoms;
     }
@@ -656,22 +815,77 @@ public sealed class MathLayout
         ['C'] = 0x2102, ['H'] = 0x210D, ['N'] = 0x2115, ['P'] = 0x2119, ['Q'] = 0x211A, ['R'] = 0x211D, ['Z'] = 0x2124,
     };
 
-    static AtomClass ClassOf(int cp) => cp switch
+    /// <summary>
+    /// The relations and the binary operators among the 1,450 signs of Cambria Math, as Word spaces them between two letters
+    /// (measured in display equations of 20 pt: 5/18 em on both sides of a relation, 4/18 em of an operator); first and last of
+    /// every run of them, signs the font lacks left out.
+    /// </summary>
+    static readonly (int First, int Last)[] Relations =
+    [
+        (0x3C, 0x3E), (0x2020, 0x2021), (0x2190, 0x21B3), (0x21B6, 0x21B7), (0x21BA, 0x21E9), (0x21F4, 0x21FF), (0x2208, 0x220D), (0x221D, 0x221D),
+        (0x2223, 0x2226), (0x2234, 0x2237), (0x2239, 0x2239), (0x223B, 0x223E), (0x2241, 0x228B), (0x228F, 0x2292), (0x22A2, 0x22A3), (0x22A5, 0x22B9),
+        (0x22C8, 0x22C8), (0x22CD, 0x22CD), (0x22D0, 0x22D1), (0x22D4, 0x22EE), (0x22F0, 0x22FF), (0x2322, 0x2323), (0x233F, 0x233F), (0x23B0, 0x23B1),
+        (0x27D2, 0x27D4), (0x27DA, 0x27DF), (0x27F0, 0x297F), (0x29CE, 0x29D5), (0x29DF, 0x29DF), (0x29E1, 0x29E1), (0x29E3, 0x29E6), (0x29F4, 0x29F4),
+        (0x2A59, 0x2A59), (0x2A66, 0x2A70), (0x2A73, 0x2AE0), (0x2AE2, 0x2AF0), (0x2AF2, 0x2AF3), (0x2AF7, 0x2AFA),
+    ];
+
+    /// <summary>The binary operators, see <see cref="Relations"/>.</summary>
+    static readonly (int First, int Last)[] Operators =
+    [
+        ('*', '+'), ('-', '-'), (0xB1, 0xB1), (0xB7, 0xB7), (0xD7, 0xD7), (0xF7, 0xF7), (0x2022, 0x2022), (0x2044, 0x2044), (0x2212, 0x2219),
+        (0x2227, 0x222A), (0x2238, 0x2238), (0x223A, 0x223A), (0x2240, 0x2240), (0x228C, 0x228E), (0x2293, 0x22A1), (0x22BA, 0x22BD), (0x22C4, 0x22C7),
+        (0x22C9, 0x22CC), (0x22CE, 0x22CF), (0x22D2, 0x22D3), (0x2305, 0x2306), (0x233D, 0x233D), (0x25B2, 0x25B9), (0x25BC, 0x25C5), (0x25CA, 0x25CB),
+        (0x25E6, 0x25E6), (0x25EB, 0x25EC), (0x25F8, 0x25FF), (0x27D1, 0x27D1), (0x27E0, 0x27E5), (0x29B6, 0x29B9), (0x29C0, 0x29C1), (0x29C4, 0x29C8),
+        (0x29D6, 0x29D7), (0x29E2, 0x29E2), (0x29EB, 0x29EB), (0x29F5, 0x29F7), (0x29FA, 0x29FB), (0x29FE, 0x29FF), (0x2A22, 0x2A58), (0x2A5A, 0x2A65),
+        (0x2A71, 0x2A72), (0x2AF4, 0x2AF6), (0x2AFB, 0x2AFB), (0x2AFD, 0x2AFE),
+    ];
+
+    static bool Within((int First, int Last)[] ranges, int cp)
     {
-        '+' or '-' or 0x2212 or 0x00B1 or 0x2213 or 0x00D7 or 0x00F7 or 0x22C5 or 0x00B7 or 0x2217 or 0x2218 or 0x2219 or 0x2295 or 0x2296
-            or 0x2297 or 0x2298 or 0x2299 or 0x2227 or 0x2228 or 0x2229 or 0x222A or 0x2216 or 0x228E or 0x2293 or 0x2294 or '*' => AtomClass.Bin,
-        '=' or '<' or '>' or 0x2260 or 0x2264 or 0x2265 or 0x2248 or 0x2261 or 0x223C or 0x2243 or 0x2245 or 0x221D or 0x2208 or 0x2209
-            or 0x220B or 0x2282 or 0x2283 or 0x2286 or 0x2287 or 0x2190 or 0x2192 or 0x2194 or 0x21D0 or 0x21D2 or 0x21D4 or 0x21A6 or 0x2225
-            or 0x22A5 or 0x226A or 0x226B or 0x227A or 0x227B or 0x2254 or 0x2255 or 0x2259 or 0x225C or 0x225D or 0x227C or 0x227D
-            or 0x2266 or 0x2267 or 0x2A7D or 0x2A7E or 0x2236 or 0x2223 or 0x2224 or 0x22A2 or 0x22A8 => AtomClass.Rel,
-        '(' or '[' or '{' or 0x27E8 or 0x2308 or 0x230A or 0x27E6 or 0x2329 => AtomClass.Open,
-        ')' or ']' or '}' or 0x27E9 or 0x2309 or 0x230B or 0x27E7 or 0x232A or '!' => AtomClass.Close,
+        var (low, high) = (0, ranges.Length - 1);
+        while (low <= high)
+        {
+            var middle = (low + high) / 2;
+            if (cp < ranges[middle].First)
+                high = middle - 1;
+            else if (cp > ranges[middle].Last)
+                low = middle + 1;
+            else
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>The signs that space like letters but do not stand like them: an italic letter before one keeps its correction (measured like <see cref="Relations"/>).</summary>
+    static readonly (int First, int Last)[] Signs =
+    [
+        (' ', ' '), ('^', '_'), ('|', '|'), ('~', '~'), (0xAC, 0xAC), (0x2016, 0x2016), (0x2140, 0x2140), (0x2145, 0x2149), (0x2200, 0x2201), (0x2203, 0x2204),
+        (0x2206, 0x2206), (0x220F, 0x2211), (0x222B, 0x2233), (0x22C0, 0x22C3), (0x27D5, 0x27D9), (0x2980, 0x2980), (0x2982, 0x2982), (0x2999, 0x299A),
+        (0x29F8, 0x29F9), (0x2A00, 0x2A21), (0x2AFC, 0x2AFC), (0x2AFF, 0x2AFF),
+    ];
+
+    AtomClass ClassOf(int cp) => cp switch
+    {
+        // PowerPoint leaves no room around a multiplication sign and treats it like a slash in all else (measured: "x×−y" with the
+        // minus right between them, "a×ⅆx" a medium space before the d); its backslash is a letter's like, and its dashes are punctuation.
+        '/' => AtomClass.Slash,
+        '\\' => Word ? AtomClass.Slash : AtomClass.Ord,
+        0xD7 when !Word => AtomClass.Slash,
+        0x2013 or 0x2014 => AtomClass.Punct,
+        _ when Within(Operators, cp) => AtomClass.Bin,
+        _ when Within(Relations, cp) => AtomClass.Rel,
+        0x2026 or 0x22EF => AtomClass.Dots,
+        0x2145 or 0x2146 => AtomClass.Op,
+        '!' => AtomClass.Bang,
         // A colon is punctuation (measured with docx/local/mrt-a, mru-a: "x:y", "a:=b", "f:A→B", "x:(y)" no space before
-        // it, a thin space after it; see Row for a colon after a space).
-        ',' or ';' or ':' => AtomClass.Punct,
-        // The axis ellipsis spaces as an inner atom, a thin space before punctuation (measured with docx/local/msp-a:
-        // "x+⋯,y" and "x+…,y" with 1.82 pt more than the glyphs' widths before the comma at 11 pt).
-        0x22EF => AtomClass.Inner,
+        // it, a thin space after it; see Row for a colon after a space), and so are the question mark and its like.
+        '.' => Word ? AtomClass.Stop : AtomClass.Punct,
+        ',' or ';' or ':' or '?' or 0xA1 or 0xBF or 0x2010 or 0x203C => AtomClass.Punct,
+        // Typed roots take what follows like an opening bracket: a sign after them is unary.
+        '(' or '[' or '{' or 0x221A or 0x221B or 0x221C => AtomClass.Open,
+        ')' or ']' or '}' => AtomClass.Close,
+        >= 0x2308 and <= 0x230B or >= 0x231C and <= 0x231F or >= 0x27E6 and <= 0x27EF or >= 0x29D8 and <= 0x29DB or 0x29FC or 0x29FD => cp % 2 == 0 ? AtomClass.Open : AtomClass.Close,
+        0x2329 or 0x232A or >= 0x2983 and <= 0x2998 => cp % 2 == 1 ? AtomClass.Open : AtomClass.Close,
         _ => AtomClass.Ord,
     };
 

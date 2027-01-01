@@ -93,9 +93,6 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <summary>A chart's own color mapping and theme while the chart is drawn.</summary>
     public ColorContext? ColorOverride { get; set; }
 
-    /// <summary>The shape's box in pixels: scaled or skewed shadows of its text align on it, as the shape's own do.</summary>
-    public (double Width, double Height)? ShapeSize { get; set; }
-
     /// <summary>
     /// Whether the text being rendered fits itself to its shape anew, as PowerPoint fits it when the text is edited (see
     /// Fit), instead of taking the scale stored (set by the slide's renderer for a shape whose text changed); how it
@@ -225,6 +222,13 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <summary>Whether the lines of the text being rendered are as high as their fonts say (see TextStyle.Natural).</summary>
     bool natural;
 
+    /// <summary>
+    /// Whether the shapes being drawn are those of a SmartArt diagram, whose text PowerPoint sets as Excel does that of all shapes, in lines
+    /// as high as their fonts say (measured with fifteen fonts: at 90 % and 20 pt Lucida Sans Unicode's lines are 27.7 pt apart, Calibri's
+    /// 21.8, where those of a slide's other shapes are 21.6 in any font).
+    /// </summary>
+    internal bool InDiagram { get; set; }
+
     public List<SceneItem> Render(TextChain chain, EvaluatedGeometry geometry, double boxWidth, bool unflip)
     {
         units = chain.Units;
@@ -284,8 +288,15 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         // placeholders 0 wide; text boxes and shapes 0 wide, and placeholders 1 pt wide, wrap every character).
         var wraps = Body("wrap") != "none" && !(boxWidth == 0 && Placeholders.Ph(chain.Shapes[0].Element) != null);
         // Excel lays all text of its shapes out on the font's own advances (TextStyle.Unrounded), in lines as high as the fonts say.
-        natural = slide.Presentation.Excel && !OpenDocument;
+        natural = (slide.Presentation.Excel || InDiagram) && !OpenDocument;
         unrounded = natural || OpenDocument;
+        var bending = bodies.Select(b => b?.Element(Ns.A + "prstTxWarp")).FirstOrDefault(e => e != null);
+        var bends = bending != null ? TextWarp.Definition(bending) : null;
+        if (bends != null && Body("vert") is "vert" or "vert270" or "eaVert" or "mongolianVert" or "wordArtVert" or "wordArtVertRtl"
+            && !slide.Presentation.Word && !OpenDocument)
+            return EmitWarped(BeforeWarp(txBody, sources, Body("vert")!, height, wraps, fontScale, spacingReduction, TextWarp.FollowsPaths(bends)), left, top, height, "t",
+                bending!, bends, (geometry.TextLeft, geometry.TextTop, geometry.TextRight - geometry.TextLeft, geometry.TextBottom - geometry.TextTop),
+                Body("fromWordArt") is "1" or "true", width, Body("vert") == "vert270" && !TextWarp.FollowsPaths(bends));
         // Vertical text (catalog: text.vertical); the insets stay with the shape's sides. A shape that grows to it grows
         // across its lines, as wide as the text's height turned and its left and right insets (measured with PowerPoint
         // 365's object model: text boxes of vertical text 29.08 and 58.16 pt wide take 14.54 pt more for a line of
@@ -296,10 +307,11 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 && Layout(txBody, sources, Math.Max(0, height), wraps, fontScale, spacingReduction) is var turned)
                 Fitted = new TextFit(1, 0, (turned.Bound + Inset("lIns", 91440) + Inset("rIns", 91440)) * (OpenDocument ? 1 : 517.0 / 512), Body("anchor") ?? "t", Body("vert"));
             return Unflipped(() => RenderTurned(txBody, sources, Body("vert")!, left, top, width, height, wraps, fontScale, spacingReduction, Body("anchor") ?? "t",
-                Body("anchorCtr") is "1" or "true", OpenDocument ? Across(bodies.Find(b => b?.Attribute("anchorCtr") != null)) : null));
+                Body("anchorCtr") is "1" or "true", OpenDocument ? Across(bodies.Find(b => b?.Attribute("anchorCtr") != null)) : null, Cuts()));
         }
         if (Body("vert") is "wordArtVert" or "wordArtVertRtl")
-            return Unflipped(() => RenderStacked(Layout(txBody, sources, 1e6, false, fontScale, spacingReduction), Body("vert") == "wordArtVertRtl", left, top, width, height, Body("anchor") ?? "t"));
+            return Unflipped(() => RenderStacked(Layout(txBody, sources, 1e6, false, fontScale, spacingReduction), Body("vert") == "wordArtVertRtl", left, top, width, height,
+                Body("anchor") ?? "t", wraps, Body("anchorCtr") is "1" or "true", Cuts()));
         // Columns (catalog: text.columns): the text is laid out at the column width and its lines are shared out
         // evenly over the columns (measured: 33 lines in three columns become 11, 11 and 11, even when they overflow).
         var columns = Math.Clamp(int.TryParse(Body("numCol"), out var columnCount) ? columnCount : 1, 1, 16);
@@ -308,8 +320,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         // WordArt transforms bend the glyph outlines into the preset's paths in the shape's text rectangle; text following
         // paths (arches, circle, button) is not wrapped (measured: a long line runs once around the circle, and stays
         // whole on the button's lower arc).
-        var warp = bodies.Select(b => b?.Element(Ns.A + "prstTxWarp")).FirstOrDefault(e => e != null);
-        var warpDefinition = warp != null ? TextWarp.Definition(warp) : null;
+        var (warp, warpDefinition) = (bending, bends);
         var wrap = wraps && !(warpDefinition != null && TextWarp.FollowsPaths(warpDefinition));
         fitting = OpenDocument && warp == null && autofit?.Name.LocalName == "normAutofit";
         // So does Word with the text of its WordArt.
@@ -371,20 +382,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 Area = ((geometry.TextRight - geometry.TextLeft) / PxPerPt, (geometry.TextBottom - geometry.TextTop) / PxPerPt),
             };
         }
-        // Text that does not fit the height loses its last lines with vertOverflow ellipsis (an ellipsis ends the
-        // last line kept) or clip; the remaining lines are anchored as usual (measured).
-        if (Body("vertOverflow") is "ellipsis" or "clip" && !slide.Presentation.Told && layout.Height > height + 0.01 && layout.Lines.Count > 1)
-        {
-            var kept = layout.Lines.TakeWhile((l, i) => i == 0 || l.Baseline + l.Descent <= height + 0.01).ToList();
-            if (kept.Count < layout.Lines.Count)
-            {
-                var trimmed = new LaidOutText { Height = kept[^1].Baseline + kept[^1].Descent, Bound = kept[^1].Baseline + kept[^1].Ending };
-                trimmed.Lines.AddRange(kept);
-                if (Body("vertOverflow") == "ellipsis")
-                    TextLayout.Ellipsize(kept[^1], width);
-                layout = trimmed;
-            }
-        }
+        layout = Cut(layout, Cuts(), height, width);
         if (warp != null && warpDefinition is { } definition)
         {
             var box = (geometry.TextLeft, geometry.TextTop, geometry.TextRight - geometry.TextLeft, geometry.TextBottom - geometry.TextTop);
@@ -400,6 +398,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 new SvgGroupItem($" clip-path=\"url(#{id})\"", items)];
         }
         return items;
+
+        string? Cuts() => slide.Presentation.Told ? null : Body("vertOverflow");
 
         // Vertical text turned back in a flipped shape as Emit turns horizontal text back: about the middle of its room.
         List<SceneItem> Unflipped(Func<List<SceneItem>> draw)
@@ -420,15 +420,33 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     }
 
     /// <summary>
+    /// Text that does not fit its shape loses its last lines with vertOverflow ellipsis (an ellipsis ends the last line kept)
+    /// or clip; the remaining lines are anchored as usual (measured in every direction of text, each at all three anchors).
+    /// </summary>
+    static LaidOutText Cut(LaidOutText layout, string? over, double high, double wide)
+    {
+        if (over is not ("ellipsis" or "clip") || layout.Height <= high + 0.01 || layout.Lines.Count < 2)
+            return layout;
+        var kept = layout.Lines.TakeWhile((l, i) => i == 0 || l.Baseline + l.Descent <= high + 0.01).ToList();
+        if (kept.Count == layout.Lines.Count)
+            return layout;
+        var trimmed = new LaidOutText { Height = kept[^1].Baseline + kept[^1].Descent, Bound = kept[^1].Baseline + kept[^1].Ending };
+        trimmed.Lines.AddRange(kept);
+        if (over == "ellipsis")
+            TextLayout.Ellipsize(kept[^1], wide);
+        return trimmed;
+    }
+
+    /// <summary>
     /// Text turned by 90° (vert, and East Asian vertical text) or 270° (vert270): laid out along the shape's height
     /// and anchored across it, the text's top facing right (left for vert270); anchorCtr centers it along the height
     /// (measured: LibreOffice's oox/tdf151008_eaVertAnchor), in OpenDocument files as <see cref="Across"/> says. East Asian vertical text keeps its ideographs upright;
     /// mongolianVert stacks its lines from left to right.
     /// </summary>
     List<SceneItem> RenderTurned(XElement txBody, List<Source> sources, string mode, double left, double top, double width, double height,
-        bool wrap, double fontScale, double spacingReduction, string anchor, bool anchorCenter, double? across)
+        bool wrap, double fontScale, double spacingReduction, string anchor, bool anchorCenter, double? across, string? over)
     {
-        var layout = Layout(txBody, sources, Math.Max(0, height), wrap, fontScale, spacingReduction);
+        var layout = Cut(Layout(txBody, sources, Math.Max(0, height), wrap, fontScale, spacingReduction), over, width, height);
         if (across is { } share)
             layout = TextLayout.PlaceBlock(layout, Math.Max(0, height), share, block => Layout(txBody, sources, block, wrap, fontScale, spacingReduction));
         else if (anchorCenter)
@@ -437,8 +455,12 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     }
 
     /// <summary>Emits text laid out along <paramref name="height"/> turned into the area (see <see cref="RenderTurned"/>).</summary>
-    public List<SceneItem> EmitTurned(LaidOutText layout, string mode, double left, double top, double width, double height, string anchor)
+    public List<SceneItem> EmitTurned(LaidOutText layout, string mode, double left, double top, double width, double height, string anchor, bool centered = false)
     {
+        if (mode is "wordArtVert" or "wordArtVertRtl")
+            return RenderStacked(layout, mode == "wordArtVertRtl", left, top, width, height, anchor, wraps: true, centered);
+        if (centered)
+            TextLayout.CenterBlock(layout, height);
         if (mode is "eaVert" or "mongolianVert")
             layout = Upright(layout);
         Func<LaidOutLine, double>? shift = null;
@@ -530,13 +552,21 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
 
     /// <summary>
     /// Stacked WordArt text (wordArtVert): upright characters one below the other in columns that run left to right
-    /// (right to left for wordArtVertRtl), breaking at spaces. Measured: characters and columns are 1.41 × the size
-    /// apart and the baseline sits 1.12 × the size into a character's cell; the anchor places the columns, the
-    /// alignment the characters in their column; trailing spaces take no room.
+    /// (right to left for wordArtVertRtl), breaking at spaces where text wraps. Measured: characters and columns are as far apart as
+    /// <see cref="CellOf"/> says; the anchor places the columns, the alignment the characters in their column; trailing spaces
+    /// take no room.
     /// </summary>
-    List<SceneItem> RenderStacked(LaidOutText layout, bool rightToLeft, double left, double top, double width, double height, string anchor)
+    List<SceneItem> RenderStacked(LaidOutText layout, bool rightToLeft, double left, double top, double width, double height, string anchor, bool wraps, bool centered = false,
+        string? over = null)
     {
-        var columns = Stacked(layout, height, rightToLeft);
+        var columns = Stacked(layout, wraps ? height : double.MaxValue, rightToLeft: false);
+        if (over is "ellipsis" or "clip")
+            columns = Kept(columns, width, height, over == "ellipsis");
+        if (rightToLeft)
+            columns.Reverse();
+        // Centered as a block (anchorCtr), the letters stand about the middle of the height, their paragraphs aligned within the longest column.
+        if (centered && columns.Count > 0 && columns.Max(c => c.High) is var longest)
+            (top, height) = (top + (height - longest) / 2, longest);
         var total = columns.Sum(c => c.Wide);
         var start = anchor switch { "ctr" => (width - total) / 2, "b" => width - total, _ => 0.0 };
         if (rightToLeft) start = width - total - start;
@@ -549,6 +579,14 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             {
                 var w = style.Width(letter, false, spacing: false);
                 stack.Items.AddRange(Text(new PlacedRun(letter, style, 0, w), x + (column.Wide - w) / 2, y + baseline));
+            }
+            if (column.Over > 0)
+            {
+                // The ellipsis lies along the column.
+                var style = column.Letters[^1].Style;
+                var (font, size) = (style.Font.Data, style.Size);
+                var along = new Matrix(0, 1, -1, 0, (x + column.Wide / 2 - (font.Ascent - font.Descent) / 2 * size) * PxPerPt, (y + column.High) * PxPerPt);
+                stack.Items.Add(new TransformItem(along, [.. Text(new PlacedRun("\u2026", style, 0, column.Over), 0, 0)]));
             }
             x += column.Wide;
         }
@@ -565,10 +603,66 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         public double Over { get; init; }
     }
 
+    /// <summary>
+    /// The room of an upright letter in stacked text, in points, down to its baseline and in all, which is also how wide a column of
+    /// such letters is: the font's ascent and descent and 17 % of both above them (measured with twelve fonts, in one size and in two,
+    /// plain and as WordArt: 1.31 em in Arial, 1.42 in Calibri, 1.55 in Segoe UI).
+    /// </summary>
+    static (double Depth, double High) CellOf(TextStyle style)
+    {
+        var font = style.Font.Data;
+        var high = font.Ascent + font.Descent;
+        return ((font.Ascent + 0.17 * high) * style.Size, 1.17 * high * style.Size);
+    }
+
+    /// <summary>
+    /// Vertical text as a WordArt transform bends it (measured in all six ways of vertical text, in envelopes and along paths): in an
+    /// envelope its lines run across, broken at the shape's height, those of vert and eaVert one below the other, East Asian
+    /// characters lying on their left side in eaVert's, mongolianVert's lines from below, vert270 upside down as a whole; stacked
+    /// letters lie on their left side too, their columns lines from below, from above for wordArtVertRtl. Along a path the letters of
+    /// all six lie so, in the order of their lines, which do not wrap.
+    /// </summary>
+    LaidOutText BeforeWarp(XElement txBody, List<Source> sources, string mode, double height, bool wraps, double fontScale, double spacingReduction, bool follows)
+    {
+        if (!follows && mode is not ("wordArtVert" or "wordArtVertRtl"))
+        {
+            var layout = Layout(txBody, sources, Math.Max(0, height), wraps, fontScale, spacingReduction);
+            if (mode is "eaVert" or "mongolianVert")
+                layout = Upright(layout);
+            if (mode != "mongolianVert")
+                return layout;
+            var turned = new LaidOutText { Height = layout.Height, Bound = layout.Bound };
+            turned.Lines.AddRange(layout.Lines.Select(l => l.Moved(0, layout.Height - l.Baseline - l.Descent + l.Ascent)));
+            return turned;
+        }
+        var columns = Stacked(Layout(txBody, sources, 1e6, false, fontScale, spacingReduction), wraps && !follows ? height : double.MaxValue, false);
+        var (longest, total) = (columns.Max(c => c.High), columns.Sum(c => c.Wide));
+        var lying = new LaidOutText { Lying = true, Height = total };
+        var across = 0.0;
+        foreach (var column in columns)
+        {
+            var middle = across + column.Wide / 2;
+            across += column.Wide;
+            var line = new LaidOutLine
+            {
+                Paragraph = lying.Lines.Count, Align = column.Align, Baseline = follows || mode == "wordArtVertRtl" ? middle : total - middle,
+                Ascent = column.Wide / 2, Descent = column.Wide / 2, Width = column.High, Last = true,
+            };
+            var from = column.Align switch { "ctr" => (longest - column.High) / 2, "r" => longest - column.High, _ => 0.0 };
+            var start = from;
+            foreach (var (letter, style, _, to) in column.Letters)
+            {
+                line.Runs.Add(new PlacedRun(letter, style, from, start + to - from) { Upright = true });
+                from = start + to;
+            }
+            lying.Lines.Add(line);
+        }
+        return lying;
+    }
+
     /// <summary>The columns of a stacked text, from the left, broken at a height (see <see cref="RenderStacked"/>).</summary>
     internal static List<StackedColumn> Stacked(LaidOutText layout, double height, bool rightToLeft)
     {
-        const double Step = 1.41, BaselineDepth = 1.12;
         var columns = new List<(List<(string Text, TextStyle Style)> Cells, string Align)>();
         foreach (var paragraph in layout.Lines.GroupBy(l => l.Paragraph))
         {
@@ -585,7 +679,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 while (end < cells.Count && cells[end].Text != " ") end++;
                 while (end < cells.Count && cells[end].Text == " ") end++;
                 var word = cells.GetRange(i, end - i);
-                var length = word.Where(c => c.Text != " ").Sum(c => Step * c.Style.Size);
+                var length = word.Where(c => c.Text != " ").Sum(c => CellOf(c.Style).High);
                 if (column.Count > 0 && used + length > height + 1e-6)
                 {
                     columns.Add((column, align));
@@ -594,7 +688,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 // A word longer than a column breaks between its characters.
                 foreach (var cell in word)
                 {
-                    var step = Step * cell.Style.Size;
+                    var step = CellOf(cell.Style).High;
                     if (column.Count > 0 && cell.Text != " " && used + step > height + 1e-6)
                     {
                         columns.Add((column, align));
@@ -614,12 +708,36 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             while (visible.Count > 0 && visible[^1].Text == " ") visible.RemoveAt(visible.Count - 1);
             var (letters, y) = (new List<(string, TextStyle, double, double)>(), 0.0);
             foreach (var (text, style) in visible)
-                letters.Add((text, style, y + BaselineDepth * style.Size, y += Step * style.Size));
-            result.Add(new StackedColumn(Step * (cells.Count == 0 ? 18 : cells.Max(x => x.Style.Size)), y, align, letters));
+            {
+                var (depth, high) = CellOf(style);
+                letters.Add((text, style, y + depth, y += high));
+            }
+            result.Add(new StackedColumn(cells.Count == 0 ? 1.41 * 18 : cells.Max(x => CellOf(x.Style).High), y, align, letters));
         }
         if (rightToLeft)
             result.Reverse();
         return result;
+    }
+
+    /// <summary>The columns of a stacked text that fit into a width, one at least; where there are more, an ellipsis may end the last of them.</summary>
+    internal static List<StackedColumn> Kept(List<StackedColumn> columns, double wide, double high, bool ellipsis)
+    {
+        var (kept, used) = (0, 0.0);
+        while (kept < columns.Count && (used += columns[kept].Wide) <= wide + 0.01 || kept == 0)
+            kept++;
+        if (kept >= columns.Count)
+            return columns;
+        var cut = columns.GetRange(0, kept);
+        if (!ellipsis || cut[^1].Letters is not [.., var end] letters)
+            return cut;
+        var over = end.Style.Width("\u2026", end.Style.Kerning);
+        bool Fits(int count) => letters[count - 1].To + over <= high + 0.01;
+        var words = Enumerable.Range(1, letters.Count).Where(i => letters[i - 1].Letter != " " && (i == letters.Count || letters[i].Letter == " ")).ToList();
+        var until = words.LastOrDefault(Fits);
+        for (var i = letters.Count; until == 0; i--)
+            until = i == 1 || Fits(i) ? i : 0;
+        cut[^1] = cut[^1] with { Letters = letters.Take(until).ToList(), High = letters[until - 1].To, Over = over };
+        return cut;
     }
 
     static IEnumerable<string> SplitGraphemes(string text)
@@ -695,14 +813,14 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <see cref="TextWarp"/>, one path per run style; the text stays transparent on top for selection.
     /// </summary>
     List<SceneItem> EmitWarped(LaidOutText layout, double left, double top, double height, string anchor, XElement warp,
-        Drawing.Geometry.GeometryDefinition definition, (double L, double T, double W, double H) box, bool fromWordArt, double width)
+        Drawing.Geometry.GeometryDefinition definition, (double L, double T, double W, double H) box, bool fromWordArt, double width, bool upsideDown = false)
     {
         var offset = anchor switch { "ctr" => (height - layout.Height) / 2, "b" => height - layout.Height, _ => 0 };
         // Word bends the lines of its own WordArt where it laid them out, not on whole pixels: snapped baselines,
         // stretched with the glyphs, would stand up to 0.75 pt of layout apart from Word's (docx/local/wap-1: Arial
         // 20 pt lines 23 pt apart drawn 23.25 pt apart, 3.6 times that in the shape). Text converted from old WordArt
         // keeps the pixels its lines were measured with (docx/local/vwa-*).
-        double Baseline(double at) => slide.Presentation.Word && !fromWordArt ? at : Snap(at);
+        double Baseline(double at) => slide.Presentation.Word && !fromWordArt || layout.Lying ? at : Snap(at);
         // Word's VML WordArt places its glyphs along paths by their advances (see TextWarp.FollowPath).
         var textPath = slide.Presentation.Word && warp.Attribute(TextWarp.TextPath) != null;
         var glyphs = new List<TextWarp.Glyph>();
@@ -722,10 +840,25 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 var scale = style.Size * PxPerPt / data.UnitsPerEm;
                 var position = (left + run.X) * PxPerPt;
                 var spacing = style.Rounded(style.LetterSpacing) * PxPerPt;
+                // A letter lying on its left side turns there about its place on the line: a stacked one so that its baseline crosses
+                // the line at its depth, half its width on either side, one among others about the middle of its em box.
+                var stands = (X: position, Y: baseline * PxPerPt);
+                var lies = !run.Upright ? (X: 0.0, Y: 0.0) : layout.Lying
+                    ? (X: position + CellOf(style).Depth * PxPerPt, Y: baseline * PxPerPt + style.Width(text, false, spacing: false) * PxPerPt / 2)
+                    : (X: position + run.Width / 2 * PxPerPt + 0.38 * style.Size * PxPerPt, Y: (baseline - 0.38 * style.Size + run.Width / 2) * PxPerPt);
                 foreach (var g in data.Glyphs(text, style.Kerning))
                 {
-                    var outline = data.Outline(g.Id);
-                    if (outline.Length > 0)
+                    var outline = data.Outline(g.Id, style.Font.SyntheticBold, style.Font.SyntheticItalic);
+                    if (outline.Length > 0 && run.Upright)
+                    {
+                        var contours = TextWarp.Contours(outline, position + g.OffsetX * style.Size * PxPerPt, baseline * PxPerPt - g.OffsetY * style.Size * PxPerPt, scale, false);
+                        glyphs.Add(new TextWarp.Glyph([.. contours.Select(c => c.Select(p => (lies.X + (p.Y - stands.Y), lies.Y - (p.X - stands.X))).ToList())], lineIndex, baseline * PxPerPt)
+                        {
+                            Middle = layout.Lying ? (left + run.X + run.Width / 2) * PxPerPt : null,
+                        });
+                        owners.Add(style);
+                    }
+                    else if (outline.Length > 0)
                     {
                         var x = position + g.OffsetX * style.Size * PxPerPt;
                         var y = baseline * PxPerPt - g.OffsetY * style.Size * PxPerPt;
@@ -787,7 +920,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var lines = layout.Lines.Select(l =>
         {
             var baseline = (top + Baseline(offset + l.Baseline)) * PxPerPt;
-            var drop = textPath && l.Runs.MaxBy(r => r.Style.Size) is { } largest
+            // Lying letters have their middle on the line, which a path crosses 0.15 of the way across above it (measured with twelve fonts).
+            var drop = layout.Lying ? 0.15 * (l.Ascent + l.Descent) : textPath && l.Runs.MaxBy(r => r.Style.Size) is { } largest
                 ? (0.5 - largest.Style.Font.Data.WinDescent) * largest.Style.Size
                 : l.Ascent - 0.79 * (l.Runs.Count > 0 ? l.Runs.Max(r => r.Style.Size) : l.Ascent / 1.2 / 0.8);
             // In PowerPoint spaces at the line's ends count where an envelope stretches it (see TextWarp.Apply), not the
@@ -802,6 +936,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             };
         }).ToList();
         var warped = TextWarp.Apply(definition, adjustments, box, glyphs, fromWordArt, Alignment, lines, word: slide.Presentation.Word && !fromWordArt);
+        if (upsideDown)
+            warped = [.. warped.Select(g => g.Select(c => c.Select(p => (2 * box.L + box.W - p.X, 2 * box.T + box.H - p.Y)).ToList()).ToList())];
         for (var i = 0; i < warped.Count && Outlines != null; i++)
             Outlines.Add((warped[i], (owners[i].Paint is { } warpedPaint ? Fill.MainColor(warpedPaint) : null) ?? owners[i].Color,
                 owners[i].Paint is not (null or SolidFill or NoFill), owners[i].Paint is { } along and not (SolidFill or NoFill) ? Paint.Edges(along, box.W, box.H, 0, (box.L, box.T)) : null));
@@ -853,7 +989,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             // shape's corner or side (docx/local/vps-*; LibreOffice's extras-ooxmlexport/fdo78300: a perspective shadow
             // half as high and skewed left under "Homer was sleeping"); in PowerPoint of any warped text, its outline
             // casting it too (poi/PPTWithAttachments: a copy 125 % about the box's top left corner, 44.4 pt off).
-            if (style.Effects is { } skewed && SvgEffects.Shadow(skewed, Colors, box.W, box.H, defs, scale: scale?.Outer ?? 1) is { } copy)
+            foreach (var copy in SvgEffects.Shadows(style.Effects, Colors, box.W, box.H, defs, scale: scale?.Outer ?? 1))
                 warpedText.Items.Add(new TransformItem(Matrix.Translate(box.L, box.T), [new FilterItem(copy.Filter, copy.Model, [new TransformItem(copy.Transform,
                     [new ShapePathItem(TextWarp.PathData(contours), fillPaint, slide.Presentation.Word && fromWordArt ? null : singleLine, slide.Presentation.Word && fromWordArt ? fill : $"{fill}{stroke}")
                     {
@@ -911,10 +1047,13 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         return defs.Length > 0 ? [new DefsItem(defs.ToString()), warpedText] : [warpedText];
     }
 
+    /// <summary>The part the text laid out next stands in, whose relationships its links and pictures name (a shape's text sets it itself).</summary>
+    internal void StandIn(string? part) => linkPart = part;
+
     /// <summary>Lays out the text of a table cell; <paramref name="tableStyles"/> are the cell's a:tcTxStyle elements, highest priority first.</summary>
-    public LaidOutText LayoutCell(XElement txBody, IReadOnlyList<XElement> tableStyles, double width)
+    public LaidOutText LayoutCell(XElement txBody, IReadOnlyList<XElement> tableStyles, double width, bool wraps = true)
     {
-        return Layout(txBody, CellSources(txBody, tableStyles), Math.Max(0, width), wrap: true, 1, 0);
+        return Layout(txBody, CellSources(txBody, tableStyles), Math.Max(0, width), wraps, 1, 0);
     }
 
     /// <summary>The scene items of a laid-out text block placed in a box (points); anchor t, ctr or b.</summary>
@@ -1056,7 +1195,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 var shifted = run.Style.BaselineShift == 0 && run.Lift == 0 ? baseline : top + Snap(offset + line.Baseline + shiftBy - run.Style.BaselineShift * run.Style.Size - run.Lift);
                 // Gradient and pattern fills span the line (measured: every line of a two-line text box starts the
                 // gradient anew, from the line's start to its end and from its ascent to its descent).
-                var box = (lineLeft + (line.Runs.Count > 0 ? line.Runs[0].X : 0), baseline - line.Ascent, line.Width, line.Ascent + line.Descent);
+                var box = (X: lineLeft + (line.Runs.Count > 0 ? line.Runs[0].X : 0), Y: baseline - line.Ascent, W: line.Width, H: line.Ascent + line.Descent);
                 if (units && run.Start >= 0 && !run.RightToLeft && !run.Upright
                     && Characters(run, lineLeft + run.X - (lineLeft + formatOrigin)) is { } characters)
                 {
@@ -1069,14 +1208,15 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                     continue;
                 }
                 // A shadow that scales or skews the text (outerShdw sx, sy, kx, ky) is a transformed copy of the run behind
-                // it, about the alignment point of the shape's box (measured: 110 % about its bottom middle), else of the
-                // run's box on its line (as for shapes, see SvgEffects.Shadow).
+                // it, about the alignment point of its line's box, from the line's first character to its last and as high as the
+                // line is (measured with one and two lines, wrapped, centered and of runs of two sizes and effects), in Word
+                // of the run's box on its line (as for shapes, see SvgEffects.Shadows).
                 if (run.Style.Effects is { } runEffects && !run.Upright)
                 {
-                    var (bx, by, bw, bh) = ShapeSize is { } shape && !slide.Presentation.Word
-                        ? (0.0, 0.0, shape.Width, shape.Height)
-                        : ((lineLeft + run.X) * PxPerPt, (baseline - line.Ascent) * PxPerPt, run.Width * PxPerPt, line.Ascent * PxPerPt);
-                    if (SvgEffects.Shadow(runEffects, Colors, bw, bh, defs, scale: effectScale.Outer) is { } copy)
+                    var (bx, by, bw, bh) = slide.Presentation.Word
+                        ? ((lineLeft + run.X) * PxPerPt, (baseline - line.Ascent) * PxPerPt, run.Width * PxPerPt, line.Ascent * PxPerPt)
+                        : (box.X * PxPerPt, box.Y * PxPerPt, box.W * PxPerPt, box.H * PxPerPt);
+                    foreach (var copy in SvgEffects.Shadows(runEffects, Colors, bw, bh, defs, scale: effectScale.Outer))
                         items.Add(new TransformItem(Matrix.Translate(bx, by), [new FilterItem(copy.Filter, copy.Model, [new TransformItem(copy.Transform,
                             [new TransformItem(Matrix.Translate(-bx, -by), [.. Text(run, lineLeft + run.X, shifted, Casting(filter), lineLeft + formatOrigin, box, defs).Where(i => i is not LinkAreaItem)])
                                 { Css = $"translate({Units.Css(-bx)} {Units.Css(-by)})" }])])]) { Css = $"translate({Units.Css(bx)} {Units.Css(by)})" });
@@ -1394,7 +1534,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var counters = new Numbering();
         even = OpenDocument && txBody.Element(Ns.A + "bodyPr")?.Element(Ns.A + "extLst")?.Elements(Ns.A + "ext").Any(e => e.Str("uri") == EvenLines) == true;
         var content = txBody.Elements(Ns.A + "p")
-            .Select((p, i) => Paragraph(p, sources, fontScale, spacingReduction, counters, i == 0))
+            .Select((p, i) => Paragraph(p, sources, fontScale, spacingReduction, counters, i == 0, wrap ? width : double.PositiveInfinity))
             .ToList();
         return TextLayout.Layout(content, width, wrap, spaceFirstLast, trailingSpaces);
     }
@@ -1487,7 +1627,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
 
         var painted = style.Paint is not null and not NoFill || style.Line != null;
         // 3D text (Outlines collected) needs the glyphs' outlines at every size; Excel's pages have letters in all sizes.
-        var outlined = (style.Size * PxPerPt >= HintedBelow && !OnPaper || painted || Outlines != null) && !data.IsColor && !style.Font.SyntheticBold && !style.Font.SyntheticItalic
+        var outlined = (style.Size * PxPerPt >= HintedBelow && !OnPaper || painted || Outlines != null) && !data.IsColor
                        && glyphs.All(g => g.Id != 0 || g.Cluster < text.Length && char.IsWhiteSpace(text[g.Cluster]));
         var family = data.Family;
         var fill = $" fill=\"{style.Color.ToHex()}\"" + (style.Color.A < 0.999 ? $" fill-opacity=\"{Units.Css4(style.Color.A)}\"" : "");
@@ -1496,6 +1636,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         {
             var scale = style.Size * PxPerPt / data.UnitsPerEm;
             var units = new List<RunGlyph>();
+            // A bold or an italic face the font does not have is imitated in the outlines, as PowerPoint does it.
+            var (bold, italic) = (style.Font.SyntheticBold, style.Font.SyntheticItalic);
             var box = lineBox ?? (x, y - style.Size, run.Width, style.Size * 1.2);
             var (bx, by, bw, bh) = (box.X * PxPerPt, box.Y * PxPerPt, Math.Max(1, box.W * PxPerPt), Math.Max(1, box.H * PxPerPt));
             var edges = Outlines != null && style.Paint is { } along and not (SolidFill or NoFill) ? Paint.Edges(along, bw, bh, 0, (bx, by), (bx, by)) : null;
@@ -1503,11 +1645,11 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             var compoundGlyphs = compoundLine != null ? new List<List<List<(double X, double Y)>>>() : null;
             for (var i = 0; i < glyphs.Length; i++)
             {
-                if (slide.Presentation.Glyphs.Id(data, glyphs[i].Id) is not { } id)
+                if (slide.Presentation.Glyphs.Id(data, glyphs[i].Id, bold, italic) is not { } id)
                     continue;
                 if (Outlines != null || compoundGlyphs != null)
                 {
-                    var contours = TextWarp.Contours(data.Outline(glyphs[i].Id), startPx + glyphX[i] + glyphs[i].OffsetX * style.Size * PxPerPt,
+                    var contours = TextWarp.Contours(data.Outline(glyphs[i].Id, bold, italic), startPx + glyphX[i] + glyphs[i].OffsetX * style.Size * PxPerPt,
                         y * PxPerPt - glyphs[i].OffsetY * style.Size * PxPerPt, scale, fromTop: compoundGlyphs != null, subdivideLines: false);
                     Outlines?.Add((contours, (style.Paint is { } glyphPaint ? Fill.MainColor(glyphPaint) : null) ?? style.Color,
                         style.Paint is not (null or SolidFill or NoFill), edges));
@@ -1533,7 +1675,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             var (tx, ty) = (startPx + SampleShiftX, y * PxPerPt + SampleShiftY);
             var local = defs ?? new StringBuilder();
             var stroke = compoundLine == null && style.Line is { } outline ? StrokeInFontUnits(Paint.Stroke(outline, 0, 0, local), scale) : "";
-            var glyphRun = new GlyphRunItem(data, tx, ty, scale, units, style.Color) { Text = text, Outline = compoundLine == null ? style.Line : null, StrokeAttributes = stroke };
+            var glyphRun = new GlyphRunItem(data, tx, ty, scale, units, style.Color) { Text = text, Outline = compoundLine == null ? style.Line : null, StrokeAttributes = stroke, Bold = bold, Italic = italic };
             if (style.Paint is { } textPaint and not NoFill and not SolidFill)
             {
                 // The paint fills the line box, clipped to the glyphs: gradients, patterns and pictures keep their
@@ -1575,6 +1717,9 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         // Aptos Display underlined in a 44 pt line, one pixel two rows below the baseline, unbroken; the browser's own
         // underline was two pixels a row lower and broke at the space).
         var lines = outlined ? [] : Decorations(run, style, data, x, y);
+        // The effects of the text with its lines, and of letters leaned by us (see SvgTextItem.Leaned), whose own effects would
+        // lean with them, belong to a group around them.
+        var apart = lines.Count > 0 || style.Font.SyntheticItalic;
         var attributes = new StringBuilder();
         if (!outlined)
         {
@@ -1582,7 +1727,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             var variations = HtmlScene.Variations(data);
             if (!style.Kerning || variations.Length > 0)
                 attributes.Append($" style=\"{(style.Kerning ? variations[1..] : "font-kerning:none" + variations)}\"");
-            if (filter is { } textFilter && lines.Count == 0) attributes.Append($" filter=\"url(#{textFilter.Id})\"");
+            if (filter is { } textFilter && !apart) attributes.Append($" filter=\"url(#{textFilter.Id})\"");
         }
         var textItem = new SvgTextItem(text, places, y * PxPerPt, data, style.Size * PxPerPt, style.Color)
         {
@@ -1590,10 +1735,11 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             // Simulated bold of a PostScript font only widens the text; its glyphs stay regular (measured).
             Bold = style.Bold && !style.Font.WidenedBold,
             Italic = style.Italic,
+            Leaned = style.Font.SyntheticItalic,
             RightToLeft = run.RightToLeft,
             Width = run.Width * PxPerPt,
             Kerning = style.Kerning,
-            Effects = !outlined && lines.Count == 0 ? filter?.Model : null,
+            Effects = !outlined && !apart ? filter?.Model : null,
             Placement = placement,
             Attributes = attributes.ToString(),
         };
@@ -1603,11 +1749,9 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         {
             List<SceneItem> drawn = [textItem];
             if (lines.Count > 0)
-            {
                 drawn.Add(new SvgGroupItem(fill, lines));
-                if (filter is { } lineFilter)
-                    drawn = [new SvgGroupItem($" filter=\"url(#{lineFilter.Id})\"", drawn) { Effects = lineFilter.Model }];
-            }
+            if (apart && filter is { } groupFilter)
+                drawn = [new SvgGroupItem($" filter=\"url(#{groupFilter.Id})\"", drawn) { Effects = groupFilter.Model }];
             var local = defs ?? new StringBuilder();
             if (Reflect(drawn, local) is { } reflected)
             {
@@ -2031,7 +2175,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         return null;
     }
 
-    ParagraphInput Paragraph(XElement p, List<Source> sources, double fontScale, double spacingReduction, Numbering counters, bool leading = false)
+    /// <param name="widest">How wide the lines may be, the paragraph's margins with them (for display equations).</param>
+    ParagraphInput Paragraph(XElement p, List<Source> sources, double fontScale, double spacingReduction, Numbering counters, bool leading = false, double widest = double.PositiveInfinity)
     {
         var pPr = p.Element(Ns.A + "pPr");
         var level = Math.Clamp(pPr.Int("lvl") ?? 0, 0, 8);
@@ -2043,7 +2188,6 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         static double Points(string? emu) => long.TryParse(emu, out var v) ? v / Units.EmuPerPoint : 0;
 
         var runs = new List<TextRun>();
-        string? displayAlign = null;
         // Where each child begins in the paragraph's text (SlideText), which its runs' characters show.
         var offset = 0;
         XElement? lastRun = null;
@@ -2103,18 +2247,26 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                     break;
                 case "m" when element.Name.Namespace == Equations.Equation.A14:
                 {
-                    // An equation (catalog: text.math) stands in the line as one object; display equations (m:oMathPara)
-                    // take lines of their own, justified by m:jc (centered by default) whatever the paragraph says.
-                    var (equations, align) = Equations.Equation.Read(element, fonts,
-                        rPr => Style(rPr, sources, level, fontScale, null) is var s ? new Equations.MathRunStyle(s.Size, s.Color) : default);
+                    // An equation (catalog: text.math) stands in the line as an object for each of its lines or pieces: several one after the
+                    // other are one. Alone in its line, between line breaks or in a paragraph without a label, it is a display equation.
+                    var maths = Maths(element);
+                    if (maths[0] != element)
+                        break;
+                    var alone = element.ElementsBeforeSelf().LastOrDefault(Shown) is null or { Name.LocalName: "br" }
+                        && maths[^1].ElementsAfterSelf().FirstOrDefault(Shown) is null or { Name.LocalName: "br" }
+                        && ParagraphElement(pPr, sources, level, "buNone", "buChar", "buAutoNum", "buBlip")?.Name.LocalName is null or "buNone";
+                    var begins = Points(P("marL")) + (runs.Count == 0 ? Points(P("indent")) : 0);
+                    var equations = Equations.Equation.Read(maths, fonts,
+                        rPr => Style(rPr, sources, level, fontScale, null) is var s ? new Equations.MathRunStyle(s.Size, s.Color) : default,
+                        alone, Math.Max(1, widest - begins - Points(P("marR"))));
                     var lineStyle = Style(null, sources, level, fontScale, null);
-                    for (var i = 0; i < equations.Count; i++)
+                    foreach (var equation in equations)
                     {
-                        if (i > 0 || align != null && runs.Count > 0 && runs[^1].Text != "\n")
-                            runs.Add(new TextRun("\n", lineStyle));
-                        runs.Add(new TextRun("￼", lineStyle with { Inline = equations[i] }) { Source = at, Atomic = true });
+                        // The break between two lines of it belongs to the first, whose height it leaves alone.
+                        if (alone && equation != equations[0])
+                            runs.Add(runs[^1] with { Text = "\n" });
+                        runs.Add(new TextRun("￼", lineStyle with { Size = equation.Size, Inline = equation }) { Source = at, Atomic = true });
                     }
-                    displayAlign ??= align;
                     break;
                 }
             }
@@ -2148,7 +2300,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             // and -d: Chinese text in 等线 sits as with Aptos, the run's Latin font, in its paragraph's last line).
             MarkStyle = p.Element(Ns.A + "endParaRPr") != null ? endStyle
                 : lastRun != null ? Style(lastRun.Element(Ns.A + "rPr"), sources, level, fontScale, null) : null,
-            Align = displayAlign ?? P("algn") ?? "l",
+            Align = P("algn") ?? "l",
             RightToLeft = P("rtl") is "1" or "true",
             Kinsoku = P("eaLnBrk") is not ("0" or "false"),
             LatinBreak = P("latinLnBrk") is "1" or "true",
@@ -2176,6 +2328,17 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                         && Bullet(unseen, [], 0, runs.FirstOrDefault(r => r.Text != "\n")?.Style ?? endStyle, new Numbering()) is { } label ? label with { Unseen = true } : null)),
         };
 
+        // Equations one after the other, the others following the first.
+        static List<XElement> Maths(XElement one)
+        {
+            var first = one;
+            while (first.ElementsBeforeSelf().LastOrDefault(Shown) is { } before && before.Name == one.Name)
+                first = before;
+            return [first, .. first.ElementsAfterSelf().Where(Shown).TakeWhile(e => e.Name == one.Name)];
+        }
+
+        static bool Shown(XElement e) => e.Name.LocalName is "fld" or "br" or "m" || e.Name.LocalName == "r" && e.Element(Ns.A + "t")?.Value.Length > 0;
+
         Bullet? Placed(Bullet? label) => label != null && P((Docx.Wml.Own + "signAlign").ToString()) is { } side ? label with { Share = side == "ctr" ? 0.5 : 1 } : label;
     }
 
@@ -2191,31 +2354,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             return slide.Number.ToString(CultureInfo.InvariantCulture);
         if (!type.StartsWith("datetime", StringComparison.Ordinal))
             return stored;
-        CultureInfo culture;
-        try { culture = CultureInfo.GetCultureInfo(field.Element(Ns.A + "rPr").Str("lang") ?? "en-US"); }
-        catch (CultureNotFoundException) { culture = CultureInfo.GetCultureInfo("en-US"); }
-        var f = culture.DateTimeFormat;
-        var twelveHours = f.ShortTimePattern.Contains('t');
-        var time = twelveHours ? "h:mm tt" : "HH:mm";
-        var seconds = twelveHours ? "h:mm:ss tt" : "HH:mm:ss";
-        var dayMonth = culture.TwoLetterISOLanguageName == "en" ? "d MMMM yyyy" : f.LongDatePattern.Replace("dddd, ", "").Replace("dddd ", "");
-        var format = type switch
-        {
-            "datetime2" => f.LongDatePattern,
-            "datetime3" => dayMonth,
-            "datetime4" => culture.TwoLetterISOLanguageName == "en" ? "MMMM d, yyyy" : dayMonth,
-            "datetime5" => culture.TwoLetterISOLanguageName == "en" ? "dd-MMM-yy" : f.ShortDatePattern.Replace("yyyy", "yy").Replace("MM", "MMM"),
-            "datetime6" => "MMMM yy",
-            "datetime7" => "MMM-yy",
-            "datetime8" => f.ShortDatePattern + " " + time,
-            "datetime9" => f.ShortDatePattern + " " + seconds,
-            "datetime10" => "HH:mm",
-            "datetime11" => "HH:mm:ss",
-            "datetime12" => "h:mm tt",
-            "datetime13" => "h:mm:ss tt",
-            _ => f.ShortDatePattern,
-        };
-        return DateTime.Now.ToString(format, culture);
+        return SlideDates.Text(type, field.Element(Ns.A + "rPr").Str("lang"), slide.Presentation.Shown ?? DateTime.Now, slide.Presentation.Culture) ?? stored;
     }
 
     /// <summary>
@@ -2467,8 +2606,9 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
 
         // kern: kerning applies from this size (hundredths of a point) up; without it, and with 0, PowerPoint does not kern (measured).
         var kern = double.TryParse(R("kern"), out var k) && k > 0 ? k / 100 : double.MaxValue;
-        // Hyperlinked text takes the theme's hyperlink color and an underline, unless ahyp:hlinkClr keeps the
-        // text color (catalog: interactivity.hyperlinks; measured).
+        // Hyperlinked text takes the theme's hyperlink color and a single underline, whatever underline its run asks for, unless
+        // ahyp:hlinkClr keeps the text's own fill (catalog: interactivity.hyperlinks). Every a:hlinkClick and a:hlinkMouseOver
+        // looks so, one that leads nowhere, runs a macro or has an empty id, too (measured with 33 of them, in shapes and in tables).
         var hlink = rPr?.Element(Ns.A + "hlinkClick");
         var link = hlink != null && linkPart != null ? Links.Resolve(hlink, linkPart, slide.Presentation) : null;
         var color = RunColor(rPr, sources, level);
@@ -2491,12 +2631,14 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var lineElement = RunElement(rPr, sources, level, "ln");
         var line = lineElement != null ? OutlineReader.Merge([(lineElement, Colors)]) : null;
         if (line is { Visible: false }) line = null;
-        if (link != null)
+        if (link != null || !OpenDocument && (hlink ?? rPr?.Element(Ns.A + "hlinkMouseOver")) != null)
         {
-            if (hlink!.Descendants(HyperlinkColor + "hlinkClr").FirstOrDefault()?.Str("val") != "tx")
+            if ((hlink ?? rPr!.Element(Ns.A + "hlinkMouseOver"))!.Descendants(HyperlinkColor + "hlinkClr").FirstOrDefault()?.Str("val") != "tx")
+            {
                 color = Colors.Resolve(new XElement(Ns.A + "schemeClr", new XAttribute("val", "hlink")));
-            if (rPr!.Attribute("u") == null) underline = "sng";
-            paint = null;
+                paint = null;
+            }
+            if (!OpenDocument || rPr!.Attribute("u") == null) underline = "sng";
         }
         // Superscripts and subscripts are drawn at two thirds of the size, raised or lowered by the percentage of
         // the full size (measured).
@@ -2520,7 +2662,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             baseline * size / shown,
             RunElement(rPr, sources, level, "highlight") is { } h ? Colors.ResolveChild(h) : null,
             small || R("cap") == "all",
-            RunElement(rPr, sources, level, "effectLst"),
+            SvgEffects.Spelled(RunElement(rPr, sources, level, "effectLst"), text: true),
             link,
             paint,
             line,

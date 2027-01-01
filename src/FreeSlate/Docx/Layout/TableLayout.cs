@@ -1480,8 +1480,17 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     }
                     else
                     {
+                        var (from, to) = (cellFrom + Width(vertical[cellRow, rtl ? c1 : c0]) / 2, cellFrom + cellWidth - Width(vertical[cellRow, rtl ? c0 : c1]) / 2);
                         foreach (var line in laidOut.Lines)
-                            part.Lines.Add(line with { Left = textFrom + line.Left, Top = top + laidOut.Lowering(line, lowered) + line.Top });
+                        {
+                            var left = textFrom + line.Left;
+                            part.Lines.Add(line with
+                            {
+                                Left = left, Top = top + laidOut.Lowering(line, lowered) + line.Top,
+                                Room = context.Profile.OpenDocument || line.Line.Pieces.All(p => p.Drawing == null) ? null
+                                    : line.Room is { } inner ? (Math.Max(inner.Left, from - left), Math.Min(inner.Right, to - left)) : (from - left, to - left),
+                            });
+                        }
                     }
                     // What the cell holds is cut at its inside: between its side lines, from below the row's top line
                     // to its bottom (measured with docx/external/libreoffice/core-layout/para-border-in-cell-clip: Word
@@ -1514,10 +1523,8 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                             // a page-relative line in mode 14); one aligned across stands so in the page's frames too
                             // (docx/local/lica-12, lica-14: aligned left from the column, the margin and the page at the margin
                             // and left of it, not in the cell; tdf162541) but where it is placed from its line, then in the
-                            // cell (tdf162551: aligned left of the page at the cell's text, centered on its line).
-                            var placement = anchor.Anchor.Anchor;
-                            if (!InCell(placement) && (placement.Element(Docx.Drawings.Wp + "positionH")?.Element(Docx.Drawings.Wp + "align") == null
-                                || (string?)placement.Element(Docx.Drawings.Wp + "positionV")?.Attribute("relativeFrom") != "line"))
+                            // cell (see InCell).
+                            if (!InCell(anchor.Anchor.Anchor))
                             {
                                 // Placed from its paragraph, it counts from the row's top, whichever paragraph of the cell it
                                 // is in (measured with docx/local/lic-12, lic-14: drawings 20 pt below the first and the third
@@ -2443,110 +2450,124 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     }
 
     /// <summary>
-    /// Word's autofit column widths (catalog: table.width, measured with docx/local/tbl-autofit in Courier New, all ten
-    /// cases within 0.15 pt): every column has a minimum (its widest unbreakable content) and a maximum (its content
-    /// unwrapped), each with the cells' margins; a preferred cell width fixes its column. Where the maxima fit, the
-    /// columns take them (stretched in proportion to them to a table width that asks for more); where only the minima
-    /// fit, every column gets its minimum and a share of the rest in proportion to its maximum less its minimum; where
-    /// not even those fit, the minima shrink in proportion, the margins stay; where every column has a preferred width
-    /// of its own, those give way instead: columns whose contents need more than they prefer keep their contents'
-    /// minimum, the others share the rest in proportion to their preferred widths, none below its contents' minimum
-    /// (measured with docx/local/tblpic, table B: beside a 250 pt picture two cells preferring 150 pt take 100 pt
-    /// each; tblpic2 V1), and where the contents' minima do not fit either, those shrink (docx/local/tblpic3, table G:
-    /// pictures 200, 200 and 100 pt wide in cells preferring 150 pt take 180, 180 and 91 pt). A table narrower than
-    /// its contents' minima grows to them, up to the width available (docx/local/tblover-14, -15: pictures of 200 and
-    /// 250 pt make a table preferring 400 pt 450 pt wide, of 300 and 250 pt 468 pt, the width between the margins); one
-    /// that prefers more than is available keeps its contents' minima, however wide it becomes (700 pt of pictures in
-    /// a table preferring 500 pt; docx/external/poi/bug59058). Preferred cell widths give way to the table's width.
+    /// Word's autofit column widths (catalog: table.width; measured with docx/local/tbl-autofit and with 70 more tables in Courier New in
+    /// modes 14 and 15, within 0.2 pt). What the columns ask for (see <see cref="Asked"/>) makes the width of a table without one of its
+    /// own, as wide as its columns' maxima and shares want it, and no wider than the room. Every column has its minimum first. Of the
+    /// rest the columns of a share get it, or where that is more than the others' minima leave, as much in the same proportion, those
+    /// that need more than that their minimum, for which the others give up equal parts; then those of a fixed width theirs, or where
+    /// they are too many as much of what they have over their minima; the others take what is left in proportion to what they have over
+    /// their minima, or to their maxima where it is more than those. Where not even the minima fit, the contents shrink in proportion,
+    /// the margins stay (docx/local/tblpic3, table G: pictures 200, 200 and 100 pt wide in cells preferring 150 pt take 180, 180 and
+    /// 91 pt). A table narrower than its contents' minima grows to them, up to the width available (docx/local/tblover-14, -15: pictures
+    /// of 200 and 250 pt make a table preferring 400 pt 450 pt wide, of 300 and 250 pt 468 pt, the width between the margins); one that
+    /// prefers more than is available keeps its contents' minima, however wide it becomes (700 pt of pictures in a table preferring 500
+    /// pt; docx/external/poi/bug59058).
     /// </summary>
     double[] Autofit(Scope scope, TableModel table, List<RowModel> rows, int columns, double available, double allowance, PageFields? fields, double? target,
         BorderLine?[,]? lines = null)
     {
-        var format = table.Format;
-        var space = (target ?? available - allowance);
         if (Preferring(scope, table, rows, columns, available, allowance, fields, target, lines) is { } preferring)
             return preferring;
-        var (min, max, margins, preferred, natural, spans) = Ranges(scope, table, rows, columns, space, fields, lines);
-        if (target is { } wanted && Needed(natural, spans) is var needed && needed > wanted + 0.01)
-            space = wanted > available - allowance + 0.01 ? needed : Math.Min(needed, available - allowance);
-        var sumMin = min.Sum();
-        var sumMax = max.Sum();
-        var widths = new double[columns];
-        if (sumMax <= space + 0.01)
+        var room = available - allowance;
+        var asked = Asking(scope, table, rows, columns, fields, lines);
+        var least = asked.Min.Sum();
+        var width = target is not { } wanted ? Math.Min(asked.Widest, room)
+            : least <= wanted + 0.01 ? wanted
+            : wanted > room + 0.01 ? least : Math.Min(least, room);
+        // Columns with nothing in them, not even margins, take the table's width by its grid, else in equal shares (measured with
+        // docx/local/twb-*: one empty cell of a table preferring 800 pt in the body, 400 pt in text boxes 200 pt wide, as wide as that and
+        // centered; libreoffice/extras-ooxmlexport/n780563).
+        if (target != null && asked.Max.Sum() <= 0 && !asked.Shared.Contains(true))
         {
-            if (target == null)
-                return max;
-            // Columns with nothing in them, not even margins, take the table's width by its grid, else in equal
-            // shares (measured with docx/local/twb-*: one empty cell of a table preferring 800 pt in the body, 400 pt
-            // in text boxes 200 pt wide, as wide as that and centered; libreoffice/extras-ooxmlexport/n780563).
-            if (sumMax <= 0)
+            var grid = Enumerable.Range(0, columns).Select(k => k < table.Grid.Count ? Math.Max(0, table.Grid[k]) : 0).ToArray();
+            return grid.Select(w => grid.Sum() > 0 ? width * w / grid.Sum() : width / columns).ToArray();
+        }
+        return asked.In(width);
+    }
+
+    /// <summary>
+    /// What the columns of an autofit table ask for: the minimum their contents need, the maximum they would take, or the width in points
+    /// their cells prefer (a fixed one), each with the margins, and the share of the table they prefer in percent, which goes before a
+    /// width in points. Shares beyond the whole are cut, from the left.
+    /// </summary>
+    sealed class Asked(int columns)
+    {
+        public readonly double[] Min = new double[columns], Max = new double[columns], Margins = new double[columns], Share = new double[columns];
+        public readonly bool[] Fixed = new bool[columns], Shared = new bool[columns];
+
+        /// <summary>Which columns cells stand on: one that rows only leave out at their beginning or end has no width.</summary>
+        public readonly bool[] Held = new bool[columns];
+
+        /// <summary>How wide the table would be that gives every column what it asks for: also so wide that the shares are theirs.</summary>
+        public double Widest
+        {
+            get
             {
-                var grid = Enumerable.Range(0, columns).Select(k => k < table.Grid.Count ? Math.Max(0, table.Grid[k]) : 0).ToArray();
+                double widest = Max.Sum(), others = 0, shares = Share.Sum();
                 for (var k = 0; k < columns; k++)
-                    widths[k] = grid.Sum() > 0 ? space * grid[k] / grid.Sum() : space / columns;
+                {
+                    if (!Shared[k])
+                        others += Max[k];
+                    else if (Max[k] > 0)
+                        widest = Math.Max(widest, Share[k] > 0 ? Max[k] / Share[k] : double.PositiveInfinity);
+                }
+                return others <= 0 ? widest : Math.Max(widest, shares < 1 - 1e-6 ? others / (1 - shares) : double.PositiveInfinity);
+            }
+        }
+
+        /// <summary>The columns of a table of a width (see Autofit).</summary>
+        public double[] In(double width)
+        {
+            var least = Min.Sum();
+            var widths = (double[])Min.Clone();
+            if (least >= width - 0.01)
+            {
+                var content = Enumerable.Range(0, columns).Sum(k => Math.Max(0, Min[k] - Margins[k]));
+                var room = Math.Max(0, width - Margins.Sum());
+                for (var k = 0; least > width + 0.01 && k < columns; k++)
+                    widths[k] = Margins[k] + (content > 0 ? Math.Max(0, Min[k] - Margins[k]) * room / content : 0);
                 return widths;
             }
-            // Stretched to the table's width in proportion to the maxima of the columns without a preferred width.
-            var flexible = Enumerable.Range(0, columns).Where(k => preferred[k] == null).ToList();
-            if (flexible.Count == 0)
-                flexible = Enumerable.Range(0, columns).ToList();
-            var fixedSum = Enumerable.Range(0, columns).Except(flexible).Sum(k => max[k]);
-            var flexibleSum = flexible.Sum(k => max[k]);
-            for (var k = 0; k < columns; k++)
-                widths[k] = flexible.Contains(k) && flexibleSum > 0 ? max[k] * (space - fixedSum) / flexibleSum : max[k];
-            return widths;
-        }
-        if (sumMin <= space + 0.01)
-        {
-            var range = sumMax - sumMin;
-            for (var k = 0; k < columns; k++)
-                widths[k] = min[k] + (range > 0 ? (space - sumMin) * (max[k] - min[k]) / range : 0);
-            return widths;
-        }
-        // Preferred widths give way where every column has one of its own (as measured); else the minima shrink as
-        // they are.
-        var own = preferred.All(p => p != null);
-        if (own && natural.Sum() <= space + 0.01)
-        {
-            var percentages = rows.All(r => r.Cells.All(c => c.MergedAbove || c.Format.Width is { Type: "pct" }));
-            return Yielding(min, natural, preferred, space, percentages);
-        }
-        // Not even the contents' minima fit: they shrink in proportion, the margins stay.
-        var shrinking = own ? natural : min;
-        var content = Enumerable.Range(0, columns).Sum(k => Math.Max(0, shrinking[k] - margins[k]));
-        var room = space - margins.Sum();
-        for (var k = 0; k < columns; k++)
-            widths[k] = margins[k] + (content > 0 ? Math.Max(0, shrinking[k] - margins[k]) * Math.Max(0, room) / content : 0);
-        // Where cells over several columns preferred more than the table has, none becomes narrower than its contents
-        // need: its last column takes what is missing from the columns of the other cells (docx/external/libreoffice/
-        // extras-ooxmlexport/tdf123705: a form of 41 columns keeps "n/m" on one line in its last cell, 33.4 pt wide).
-        if (!own)
-        {
-            var kept = new bool[columns];
-            var raised = (double[])widths.Clone();
-            var missing = 0.0;
-            foreach (var (from, to, need) in spans)
+            var shared = Enumerable.Range(0, columns).Where(k => Shared[k]).ToList();
+            var others = Enumerable.Range(0, columns).Where(k => !Shared[k] && Held[k]).ToList();
+            if (shared.Count > 0)
             {
-                var have = 0.0;
-                for (var k = from; k < to; k++)
-                    have += raised[k];
-                if (need > have + 0.01)
+                var (room, sum) = (width - others.Sum(k => Min[k]), shared.Sum(k => Share[k]));
+                var part = others.Count > 0 ? Math.Min(width, sum > 0 ? room / sum : 0) : sum > 0 ? width / sum : 0;
+                foreach (var k in shared)
+                    widths[k] = Math.Max(Min[k], Share[k] * part);
+                var excess = shared.Sum(k => widths[k]) - (others.Count > 0 ? Math.Min(room, sum * width) : width);
+                // Those that need more than their share take it from the others, in equal parts.
+                while (excess > 0.001 && shared.Where(k => widths[k] > Min[k] + 1e-6).ToList() is { Count: > 0 } giving)
                 {
-                    raised[to - 1] += need - have;
-                    missing += need - have;
-                    for (var k = from; k < to; k++)
-                        kept[k] = true;
+                    var each = Math.Min(excess / giving.Count, giving.Min(k => widths[k] - Min[k]));
+                    foreach (var k in giving)
+                        widths[k] -= each;
+                    excess -= each * giving.Count;
                 }
+                width -= shared.Sum(k => widths[k]);
             }
-            // Only where the other columns can give it.
-            var giving = Enumerable.Range(0, columns).Where(k => !kept[k]).Sum(k => Math.Max(0, raised[k] - margins[k]));
-            if (missing > 0 && missing < giving)
+            var set = others.Where(k => Fixed[k]).ToList();
+            var free = others.Where(k => !Fixed[k]).ToList();
+            var left = width - free.Sum(k => Min[k]);
+            if (set.Sum(k => Max[k]) is var wish && (wish > left || free.Count == 0))
+                Fill(set, left);
+            else
             {
-                for (var k = 0; k < columns; k++)
-                    widths[k] = kept[k] ? raised[k] : raised[k] - Math.Max(0, raised[k] - margins[k]) * missing / giving;
+                foreach (var k in set)
+                    widths[k] = Max[k];
+                Fill(free, width - wish);
+            }
+            return widths;
+
+            // Columns over their minima as they have room there, up to their maxima, and beyond them in proportion to those.
+            void Fill(List<int> which, double room)
+            {
+                var (min, max) = (which.Sum(k => Min[k]), which.Sum(k => Max[k]));
+                foreach (var k in which)
+                    widths[k] = room > max ? max > 0 ? Max[k] * room / max : room / which.Count : Min[k] + (max > min ? (room - min) * (Max[k] - Min[k]) / (max - min) : 0);
             }
         }
-        return widths;
     }
 
     /// <summary>
@@ -2601,7 +2622,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             preferred[k] = line[k + 1]!.Value - line[k]!.Value;
         var floors = new double[columns];
         var margins = new double[columns];
-        var needs = Needs(scope, table, rows, columns, available, fields, lines);
+        var needs = Needs(scope, table, rows, columns, fields, lines);
         foreach (var need in needs.Where(n => n.To - n.From <= 1))
         {
             floors[need.From] = Math.Max(floors[need.From], need.Min);
@@ -2664,101 +2685,6 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         }
     }
 
-    /// <summary>How wide the columns' contents need the table at least: their own cells' minima, widened where a
-    /// cell over several columns needs more, without preferred widths.</summary>
-    static double Needed(double[] natural, List<(int From, int To, double Min)> spans)
-    {
-        var contents = (double[])natural.Clone();
-        foreach (var (from, to, need) in spans.OrderBy(s => s.To - s.From))
-        {
-            var have = 0.0;
-            for (var k = from; k < to; k++)
-                have += contents[k];
-            if (to > from && need > have)
-                contents[to - 1] += need - have;
-        }
-        return contents.Sum();
-    }
-
-    /// <summary>
-    /// Columns whose preferred widths do not fit where their contents would: those that need more than they prefer
-    /// keep their contents' minimum, the others give up what is missing in proportion to how much they prefer over
-    /// their contents' minimum (measured with docx/local/overpref-O1 to -O4 within 0.4 pt: three cells preferring
-    /// 221 pt on 451 pt take 143.6, 157.1 and 150.3 pt beside words of 12, 48 and 30 pt;
-    /// docx/external/libreoffice/core-ooxml-pass/fdo78904_fileHang; docx/external/powertools/HW002-Table07). Where the
-    /// cells prefer percentages that fit and only columns whose contents need more than they prefer make the table too
-    /// wide, the others give up what is missing in equal shares, none below its contents' minimum (measured with
-    /// docx/local/t65649-table: four columns of 18 to 38 % give up 1.6 pt each to one of 6.5 % whose word needs 6.4 pt
-    /// more; docx/external/poi/bug65649).
-    /// </summary>
-    static double[] Yielding(double[] min, double[] natural, double?[] prefers, double space, bool percentages)
-    {
-        var columns = min.Length;
-        var widths = new double[columns];
-        if (percentages && prefers.Sum(p => p ?? 0) <= space + 0.01)
-        {
-            // Those that need more than they prefer take it; the others share what that takes from the table equally.
-            var giving = new List<int>();
-            var taken = 0.0;
-            for (var k = 0; k < columns; k++)
-            {
-                widths[k] = Math.Max(prefers[k] ?? 0, natural[k]);
-                if (natural[k] < (prefers[k] ?? 0) - 0.01)
-                    giving.Add(k);
-                taken += widths[k];
-            }
-            var excess = taken - space;
-            while (excess > 0.01 && giving.Count > 0)
-            {
-                var share = excess / giving.Count;
-                var limited = giving.Where(k => widths[k] - share < natural[k]).ToList();
-                if (limited.Count == 0)
-                {
-                    foreach (var k in giving)
-                        widths[k] -= share;
-                    break;
-                }
-                foreach (var k in limited)
-                {
-                    excess -= widths[k] - natural[k];
-                    widths[k] = natural[k];
-                    giving.Remove(k);
-                }
-            }
-            return widths;
-        }
-        // Percentages that add up to more than the table, those before the last fitting: they take theirs, the last
-        // column what is left (measured with docx/local/pw-a, -b, -c: cells of 30 and 80 %, 80 and 30 %, 50, 40 and
-        // 30 % of a table as wide as the column, autofit or fixed, in modes 14 and 15, within 0.1 pt; docx/external/
-        // libreoffice/extras-ooxmlexport/fdo78469). Known deviation: where those before the last do not fit either
-        // (pw-d: 30, 80 and 10 %) Word narrows them otherwise.
-        if (percentages && columns > 1 && prefers.All(p => p != null) && prefers.Take(columns - 1).Sum(p => p!.Value) <= space + 0.01)
-        {
-            var used = 0.0;
-            for (var k = 0; k < columns - 1; k++)
-                used += widths[k] = Math.Max(prefers[k]!.Value, natural[k]);
-            widths[^1] = Math.Max(natural[^1], space - used);
-            return widths;
-        }
-        var rest = space;
-        var preferred = 0.0;
-        var slack = 0.0;
-        for (var k = 0; k < columns; k++)
-        {
-            if (natural[k] >= min[k] - 0.01)
-                rest -= natural[k];
-            else
-            {
-                preferred += min[k];
-                slack += min[k] - natural[k];
-            }
-        }
-        var missing = Math.Max(0, preferred - rest);
-        for (var k = 0; k < columns; k++)
-            widths[k] = natural[k] >= min[k] - 0.01 ? natural[k] : min[k] - (slack > 0 ? missing * (min[k] - natural[k]) / slack : 0);
-        return widths;
-    }
-
     /// <summary>A width in points rounded up to whole twips.</summary>
     static double Twips(double points) => Math.Ceiling(points * 20 - 1e-6) / 20;
 
@@ -2767,11 +2693,11 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     public sealed record PinnedFloat(double X, double Top, Paginator.Exclusion Area);
 
     /// <summary>What a cell asks of autofit columns: its grid columns, its contents' narrowest and widest with its
-    /// margins, those margins, and its preferred width.</summary>
-    readonly record struct CellNeed(int From, int To, double Min, double Max, double Margins, double? Preferred);
+    /// margins, those margins, and its preferred width in points or as a share of the table.</summary>
+    readonly record struct CellNeed(int From, int To, double Min, double Max, double Margins, double? Preferred, double? Share);
 
     /// <summary>What the cells of rows ask of autofit columns, those merged into the cell above them left out.</summary>
-    List<CellNeed> Needs(Scope scope, TableModel table, List<RowModel> rows, int columns, double space, PageFields? fields, BorderLine?[,]? lines)
+    List<CellNeed> Needs(Scope scope, TableModel table, List<RowModel> rows, int columns, PageFields? fields, BorderLine?[,]? lines)
     {
         var needs = new List<CellNeed>();
         for (var r = 0; r < rows.Count; r++)
@@ -2801,85 +2727,84 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 // twips, makes a column of 344 twips with its margins, the next cell's text at 1761 twips, dot 734).
                 cmax = Twips(Math.Min(cmax, 1584));
                 cmin = Twips(cmin);
-                var pref = cell.Format.Width?.Resolve(space) is { } p && p > 0 ? p : (double?)null;
-                needs.Add(new CellNeed(c0, c1, cmin + m.Left + m.Right, cmax + m.Left + m.Right, m.Left + m.Right, pref));
+                var preferred = cell.Format.Width is { Type: "dxa", Value: > 0 } points ? points.Value : (double?)null;
+                var share = cell.Format.Width is { Type: "pct", Value: > 0 } percent ? percent.Resolve(1) : null;
+                needs.Add(new CellNeed(c0, c1, cmin + m.Left + m.Right, cmax + m.Left + m.Right, m.Left + m.Right, preferred, share));
             }
         }
         return needs;
     }
 
     /// <summary>
-    /// The columns' minima and maxima, the cells' margins in them, their preferred widths and the minima of their own
-    /// cells' contents alone (Natural, before preferred widths fix them and cells across several columns widen them:
-    /// spread evenly, a merged cell's nested table would make a narrow column keep more than Word gives it, docx/
-    /// external/libreoffice/extras-ooxmlexport/tdf158349_SDTstreamStateStack).
+    /// What the columns of an autofit table ask for. A cell over several columns gives them what they lack, the narrower ones first, of
+    /// those as wide the ones further left (docx/external/libreoffice/extras-ooxmlexport/wDateValueFormat, page 9): of a share what the shares among them leave to the columns without one, in proportion to their maxima; of its maximum to the columns
+    /// nothing has given a width yet, in proportion to the grid's widths, else to all of them in proportion to their maxima; of its
+    /// minimum as they have room up to their maxima. A cell preferring a width in points leaves fixed columns theirs where others are among
+    /// them, and widens the last one where all are fixed; it fixes none (measured with docx/local/hmerge-g: a 200 pt cell over two 100 pt
+    /// columns leaves them as they are; docx/local/so-1 to so-10 and gw-1 to gw-10: a 300 pt cell over a 15 pt column and two of 250 pt
+    /// together makes them 17.2 and 282.8 pt, wherever it stands; over columns preferring 100 and 50 pt 100 and 200 pt; a cell over all
+    /// columns of a table of percentages leaves them theirs; docx/external/libreoffice/extras-ooxmlexport/wDateValueFormat).
     /// </summary>
-    (double[] Min, double[] Max, double[] Margins, double?[] Preferred, double[] Natural, List<(int From, int To, double Min)> Spans) Ranges(Scope scope, TableModel table, List<RowModel> rows, int columns, double space, PageFields? fields,
-        BorderLine?[,]? lines = null)
+    Asked Asking(Scope scope, TableModel table, List<RowModel> rows, int columns, PageFields? fields, BorderLine?[,]? lines = null)
     {
-        var min = new double[columns];
-        var max = new double[columns];
-        var margins = new double[columns];
-        var preferred = new double?[columns];
-        var spanning = new List<(int From, int To, double Min, double Max, double? Preferred)>();
-        foreach (var (c0, c1, cmin, cmax, cellMargins, pref) in Needs(scope, table, rows, columns, space, fields, lines))
+        var asked = new Asked(columns);
+        var needs = Needs(scope, table, rows, columns, fields, lines);
+        foreach (var k in needs.SelectMany(n => Enumerable.Range(n.From, Math.Max(0, n.To - n.From))))
+            asked.Held[k] = true;
+        foreach (var need in needs.Where(n => n.To - n.From <= 1))
         {
-            if (c1 - c0 <= 1)
+            var k = need.From;
+            asked.Min[k] = Math.Max(asked.Min[k], need.Min);
+            asked.Max[k] = Math.Max(asked.Max[k], need.Max);
+            asked.Margins[k] = Math.Max(asked.Margins[k], need.Margins);
+            asked.Share[k] = Math.Max(asked.Share[k], need.Share ?? 0);
+            asked.Shared[k] |= need.Share != null;
+        }
+        foreach (var own in needs.Where(n => n.To - n.From <= 1 && n.Preferred != null && !asked.Shared[n.From]).GroupBy(n => n.From))
+        {
+            asked.Fixed[own.Key] = true;
+            asked.Max[own.Key] = Math.Max(own.Max(n => n.Preferred!.Value), asked.Min[own.Key]);
+        }
+        foreach (var need in needs.Where(n => n.To - n.From > 1).OrderBy(n => n.To - n.From).ThenBy(n => n.From))
+        {
+            var under = Enumerable.Range(need.From, need.To - need.From).ToList();
+            if (need.Share is { } share && share - under.Sum(k => asked.Share[k]) is > 1e-6 and var open && under.Where(k => !asked.Shared[k]).ToList() is { Count: > 0 } without)
             {
-                min[c0] = Math.Max(min[c0], cmin);
-                max[c0] = Math.Max(max[c0], cmax);
-                margins[c0] = Math.Max(margins[c0], cellMargins);
-                if (pref != null)
-                    preferred[c0] = Math.Max(preferred[c0] ?? 0, pref.Value);
+                var widest = without.Sum(k => asked.Max[k]);
+                foreach (var k in without)
+                {
+                    asked.Share[k] = open * (widest > 0 ? asked.Max[k] / widest : 1.0 / without.Count);
+                    asked.Shared[k] = true;
+                    asked.Fixed[k] = false;
+                }
             }
-            else
-                spanning.Add((c0, c1, cmin, cmax, pref));
-        }
-        // Preferred widths fix their columns first; cells over several columns then widen them where they are too
-        // narrow for them together (measured with docx/local/hmerge-g: a 200 pt cell over two 100 pt columns leaves
-        // them as they are), the narrower spans first: what is missing goes to the columns nothing has given a width
-        // yet (in proportion to the grid's widths), else to those without a preferred width of their own in proportion
-        // to their widths, else to the last column (measured with docx/local/so-1 to so-10 and gw-1 to gw-10: a 300 pt
-        // cell over a 15 pt column and two of 250 pt together makes them 17.2 and 282.8 pt, wherever it stands; over
-        // columns preferring 100 and 50 pt 100 and 200 pt; cells over three and two columns of 125 pt above cells over
-        // two and three of 75 and 175 pt leave the middle column 50 pt; a cell over all columns of a table of
-        // percentages leaves them theirs; docx/external/libreoffice/extras-ooxmlexport/wDateValueFormat).
-        var natural = (double[])min.Clone();
-        for (var k = 0; k < columns; k++)
-        {
-            if (preferred[k] is { } p)
-                min[k] = max[k] = Math.Max(p, min[k]);
-        }
-        foreach (var (from, to, cmin, cmax, pref) in spanning.OrderBy(s => s.To - s.From))
-        {
-            if (to <= from)
-                continue;
-            var takers = Enumerable.Range(from, to - from).Where(k => max[k] <= 0).ToList();
+            var takers = under.Where(k => asked.Max[k] <= 0).ToList();
             if (takers.Count == 0)
-                takers = Enumerable.Range(from, to - from).Where(k => preferred[k] == null).ToList();
+                takers = need.Preferred == null ? under : under.Where(k => !asked.Fixed[k] && !asked.Shared[k]).ToList();
             if (takers.Count == 0)
-                takers.Add(to - 1);
-            Widen(min, from, to, takers, Math.Max(cmin, pref ?? 0), table.Grid);
-            Widen(max, from, to, takers, Math.Max(cmax, pref ?? 0), table.Grid);
-            for (var k = from; k < to; k++)
-                max[k] = Math.Max(max[k], min[k]);
+                takers.Add(need.To - 1);
+            Widen(asked.Max, takers, (need.Preferred ?? need.Max) - under.Except(takers).Sum(k => asked.Max[k]));
+            Widen(asked.Max, under, need.Min);
+            var missing = need.Min - under.Sum(k => asked.Min[k]);
+            var over = under.Sum(k => asked.Max[k] - asked.Min[k]);
+            foreach (var k in under)
+                asked.Min[k] += missing > 0 && over > 0 ? missing / over * (asked.Max[k] - asked.Min[k]) : 0;
         }
+        var whole = 1.0;
         for (var k = 0; k < columns; k++)
-            max[k] = Math.Max(max[k], min[k]);
-        return (min, max, margins, preferred, natural, spanning.Select(s => (s.From, s.To, s.Min)).ToList());
+            whole -= asked.Share[k] = Math.Min(asked.Share[k], whole);
+        return asked;
 
-        static void Widen(double[] widths, int from, int to, List<int> takers, double want, List<double> grid)
+        // Columns together as wide as wanted, in proportion to their widths, to the grid's where they have none.
+        void Widen(double[] widths, List<int> which, double want)
         {
-            var have = 0.0;
-            for (var k = from; k < to; k++)
-                have += widths[k];
+            var have = which.Sum(k => widths[k]);
             if (want <= have)
                 return;
-            double Share(int k) => k < grid.Count ? Math.Max(0, grid[k]) : 0;
-            var basis = takers.Sum(k => widths[k]);
-            var gridBasis = takers.Sum(Share);
-            foreach (var k in takers)
-                widths[k] += (want - have) * (basis > 0 ? widths[k] / basis : gridBasis > 0 ? Share(k) / gridBasis : 1.0 / takers.Count);
+            double Listed(int k) => k < table.Grid.Count ? Math.Max(0, table.Grid[k]) : 0;
+            var listed = which.Sum(Listed);
+            foreach (var k in which)
+                widths[k] += (want - have) * (have > 0 ? widths[k] / have : listed > 0 ? Listed(k) / listed : 1.0 / which.Count);
         }
     }
 
@@ -2924,14 +2849,14 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     var columns = Math.Max(nested.Table.Grid.Count, rows.Count == 0 ? 0 : rows.Max(r => r.Cells.Count == 0 ? 0 : r.Cells.Max(c => c.Column + c.Format.GridSpan)));
                     if (columns > 0)
                     {
-                        var (_, nmax, _, _, natural, _) = Ranges(scope, nested.Table, rows, columns, 100000, fields);
+                        var asked = Asking(scope, nested.Table, rows, columns, fields);
                         var own = nested.Table.Format.Width is { Type: "dxa", Value: > 0 } preferred ? preferred.Value : 0;
                         // Its outer lines take their halves beside the columns, as where it is laid out (docx/external/
                         // libreoffice/filter-ascii/tdf162180: nested columns of 24.23, 43.23 and 54.58 pt between 0.5 pt
                         // lines keep "Approved" and "Central" whole).
                         var lineRoom = (Width(nested.Table.Format.Borders.Left) + Width(nested.Table.Format.Borders.Right)) / 2;
-                        min = Math.Max(min, Math.Max(natural.Sum() + lineRoom, own));
-                        max = Math.Max(max, nested.Table.Format.Layout == "fixed" && nested.Table.Grid.Count > 0 ? nested.Table.Grid.Sum() : nmax.Sum());
+                        min = Math.Max(min, Math.Max(asked.Min.Sum() + lineRoom, own));
+                        max = Math.Max(max, nested.Table.Format.Layout == "fixed" && nested.Table.Grid.Count > 0 ? nested.Table.Grid.Sum() : asked.Widest);
                     }
                     break;
                 }
@@ -3130,10 +3055,17 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     /// <summary>
     /// Whether a floating drawing in a cell is laid out in it: from Word 2013 on always, before where layoutInCell says
     /// so (measured with docx/local/cig-noin, cig-noin14, cig-noin12: a shape wrapped square of layoutInCell 0 grows
-    /// its row in mode 15; in modes 14 and 12 it stands in the column, the table below it).
+    /// its row in mode 15; in modes 14 and 12 it stands in the column, the table below it), or where its line places it
+    /// (measured in mode 14 with a picture 5 pt below its line, 290 pt across from the page: at the cell's edge and 290
+    /// pt, its row growing with it, as with layoutInCell 1; LibreOffice's tdf162551: aligned left of the page at the
+    /// cell's text, centered on its line).
     /// </summary>
     bool InCell(System.Xml.Linq.XElement anchor) =>
-        !context.Profile.HonorsLayoutInCell || (string?)anchor.Attribute("layoutInCell") is not ("0" or "false");
+        !context.Profile.HonorsLayoutInCell || (string?)anchor.Attribute("layoutInCell") is not ("0" or "false") || FromLine(anchor);
+
+    /// <summary>Whether a floating drawing is placed down from its line.</summary>
+    static bool FromLine(System.Xml.Linq.XElement anchor) =>
+        (string?)anchor.Element(Docx.Drawings.Wp + "positionV")?.Attribute("relativeFrom") == "line";
 
     /// <summary>
     /// The area a floating drawing in a cell keeps text from, relative to the content's top left: its box with its
@@ -3143,7 +3075,8 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     /// edge where it is aligned or placed by a percentage from the page or the margins (cdr-pagec, cdr-pager); null for
     /// drawings text does not go around or placed otherwise.
     /// </summary>
-    Paginator.Exclusion? CellExclusion(Scope scope, AnchorInline anchor, double paragraphTop, double width, double edge, PageFields? fields)
+    /// <param name="lineTop">The top of the line that holds the anchor, where it is known: null leaves out a drawing placed from it.</param>
+    Paginator.Exclusion? CellExclusion(Scope scope, AnchorInline anchor, double paragraphTop, double? lineTop, double width, double edge, PageFields? fields)
     {
         var element = anchor.Anchor;
         var box = new DrawingBox(element);
@@ -3152,7 +3085,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         var (effect, distance) = (DrawingBox.Outward(box.Effect), DrawingBox.Outward(box.Distance));
         var vertical = element.Element(Docx.Drawings.Wp + "positionV");
         var horizontal = element.Element(Docx.Drawings.Wp + "positionH");
-        if ((string?)vertical?.Attribute("relativeFrom") is "line" or "character" || CellTop(element, paragraphTop, paragraphTop) is not { } top)
+        if ((string?)vertical?.Attribute("relativeFrom") is "character" || FromLine(element) && lineTop == null || CellTop(element, paragraphTop, lineTop ?? paragraphTop) is not { } top)
             return null;
         var (w, h) = CellDrawingSize(scope, anchor, fields);
         var from = (string?)horizontal?.Attribute("relativeFrom");
@@ -3407,21 +3340,48 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     // in the body (measured with docx/local/cig-tb: a shape wrapped top and bottom takes the cell's text
                     // below it, the row growing with it; docx/external/powertools/WC/WC048-Text-Box-in-Cell: text beside
                     // a text box wrapped square).
+                    var fromLine = new List<AnchorInline>();
                     if (floats)
                     {
                         foreach (var own in paragraph.Content.OfType<AnchorInline>())
                         {
-                            if (InCell(own.Anchor) && !(scope.Settings.PastObjects && new DrawingBox(own.Anchor).LeavesCell) && CellExclusion(scope, own, TopOf(own), width, edge, fields) is { } area)
+                            if (!InCell(own.Anchor) || scope.Settings.PastObjects && new DrawingBox(own.Anchor).LeavesCell)
+                                continue;
+                            if (CellExclusion(scope, own, TopOf(own), null, width, edge, fields) is { } area)
                                 around.Add(area);
+                            else if (FromLine(own.Anchor))
+                                fromLine.Add(own);
                         }
                     }
                     var beside = around.Any(f => f.Bottom > linesTop);
                     // In an OpenDocument text a first line that goes below them has the same distance there as in the body (see LayAround).
                     var pushed = beside && context.Profile.OpenDocument && paragraph.ResumeAt is null or 0 && paragraphs.Layout(paragraph, width, scope.Settings, fields).FirstOrDefault() is { } plain
                         ? Math.Max(plain.LeadAbove, plain.Overhang) + (context.Profile.PushedKeepsSpace ? paragraph.Format.Before ?? 0 : 0) : 0;
-                    var laid = beside
+                    List<Line> Laid() => beside
                         ? paragraphs.Layout(paragraph, width, scope.Settings with { PushedSpace = pushed }, fields, room: slot => Paginator.Room(around, linesTop, slot, 0, width), from: paragraph.ResumeAt ?? 0)
                         : paragraphs.Layout(paragraph, width, scope.Settings, fields, from: paragraph.ResumeAt ?? 0);
+                    var laid = Laid();
+                    // Those placed from their line push it and the lines after it as well, from where it stands without them (measured: a
+                    // picture 5 pt below its line, wrapped square or through, pushes the cell's text as one 5 pt below the paragraph).
+                    if (fromLine.Count > 0)
+                    {
+                        var (known, top) = (around.Count, linesTop);
+                        foreach (var line in laid)
+                        {
+                            top += line.Skip;
+                            foreach (var own in fromLine.Where(a => line.Anchors?.Contains(a) == true))
+                            {
+                                if (CellExclusion(scope, own, TopOf(own), top, width, edge, fields) is { } area)
+                                    around.Add(area);
+                            }
+                            top += line.Height;
+                        }
+                        if (around.Count > known)
+                        {
+                            beside = around.Any(f => f.Bottom > linesTop);
+                            laid = Laid();
+                        }
+                    }
                     foreach (var line in laid)
                     {
                         y += line.Skip;

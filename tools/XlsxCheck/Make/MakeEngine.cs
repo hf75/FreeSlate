@@ -18,6 +18,8 @@ public static class MakeEngine
     public static (List<string> Facts, byte[] File) Make(MakeBlock block)
     {
         using var book = Workbook.Open(block.Base());
+        // Excel's answers were written down in 2026, the year it gives a date typed without one.
+        book.Clock = () => new DateTime(2026, 12, 20, 12, 0, 0);
         var refused = Do(book, block, block.Lines);
         foreach (var words in Extensions.Words)
             words.Finish(book);

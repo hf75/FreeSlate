@@ -149,7 +149,7 @@ public sealed partial class ChartRenderer
             var (flat, look) = lay(1e6, false);
             var (across, along) = given is { } own ? own : Within(wide, high, turn);
             var backwards = body.Str("vert") == "wordArtVertRtl";
-            var columns = Kept(TextRenderer.Stacked(flat, Math.Max(0, along - around.L - around.R), rightToLeft: false), across - around.T - around.B, along - around.L - around.R);
+            var columns = TextRenderer.Kept(TextRenderer.Stacked(flat, Math.Max(0, along - around.L - around.R), rightToLeft: false), across - around.T - around.B, along - around.L - around.R, ellipsis: true);
             if (backwards)
                 columns.Reverse();
             return new TextBlock { Layout = flat, Style = look, Insets = around, Turn = turn, Columns = columns, Given = given };
@@ -177,25 +177,6 @@ public sealed partial class ChartRenderer
         cut.Lines.AddRange(layout.Lines.Take(kept));
         if (ellipsis)
             cut.Lines[^1] = CutShort(cut.Lines[^1], wide);
-        return cut;
-    }
-
-    /// <summary>The columns of a stacked text that fit into a width, one at least; where there are more, the last of them ends in an ellipsis.</summary>
-    static List<TextRenderer.StackedColumn> Kept(List<TextRenderer.StackedColumn> columns, double wide, double high)
-    {
-        var (kept, used) = (0, 0.0);
-        while (kept < columns.Count && (used += columns[kept].Wide) <= wide + 0.01 || kept == 0)
-            kept++;
-        if (kept >= columns.Count || columns[kept - 1].Letters is not [.., var end] letters)
-            return columns;
-        var over = Width(Ellipsis, end.Style);
-        bool Fits(int count) => letters[count - 1].To + over <= high + 0.01;
-        var words = Enumerable.Range(1, letters.Count).Where(i => letters[i - 1].Letter != " " && (i == letters.Count || letters[i].Letter == " ")).ToList();
-        var until = words.LastOrDefault(Fits);
-        for (var i = letters.Count; until == 0; i--)
-            until = i == 1 || Fits(i) ? i : 0;
-        var cut = columns.GetRange(0, kept);
-        cut[^1] = cut[^1] with { Letters = letters.Take(until).ToList(), High = letters[until - 1].To, Over = over };
         return cut;
     }
 

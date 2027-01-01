@@ -932,7 +932,9 @@ areas:
           is lit by threePt from the top; the direction of its rig (w14:lightRig dir) counts for nothing, its rotation
           does, and in a text box whose body has a scene that light falls on all 3D text in it (docx/local/fx-w09,
           fx-w11 to fx-w13: every rig, 24 directions and rotations). Text without a 3D format Word draws there as a flat
-          face in that light, which is not imitated.
+          face in that light, which is not imitated. A reflection stands as far below the baseline as its end position's
+          share of the font's ascent and its blur say, and 0.264 of the font's descent for every point of its distance
+          (measured with seven fonts at 20 and 40 pt, end positions of 20 to 90 %, within 0.3 pt).
 
       - id: run.openType
         title: OpenType features
@@ -1628,7 +1630,9 @@ areas:
           (docx/local/hfn-*: a header's item 1, the footer's 2; Normal numbered 9 and 11, with even header and footer
           before them 11 and 15, a second section's 13 and 15; the notes' separators count for none, nor do the
           compatibility modes change it; extras-ooxmlexport/tdf135164_cancelledNumbering "xi" and "xv", 83.4 → 92.5 %
-          with its Bahnschrift Light, see engine.fonts).
+          with its Bahnschrift Light, see engine.fonts). An empty paragraph in a cell merged with the one above it takes
+          no number, one with text does, although it does not show (measured in modes 14 and 15; LibreOffice's
+          extras-ooxmlexport/tdf147646_mergedCellNumbering).
 
       - id: numbering.pictureBullets
         title: Picture bullets
@@ -2112,104 +2116,107 @@ areas:
           whose contents need more make the table too wide, the others give up what is missing in equal shares
           (docx/local/t65649-table: four columns of 18 to 38 % give up 1.6 pt each to one of 6.5 % whose word needs
           6.4 pt more; poi/bug65649); percentages that add up to more than the table, those before the last fitting,
-          leave the last column what is left (docx/local/pw-a, -b, -c 14 and 15: cells of 30 and 80 %, 80 and 30 %,
-          50, 40 and 30 % within 0.1 pt; extras-ooxmlexport/fdo78469 85.7 → 99.99 %; known deviations: pw-d, 30, 80
-          and 10 %, Word narrows otherwise; fixed tables take their cells' percentages over a grid that disagrees,
-          pw-*f, ours the grid); a paragraph's negative left indent shrinks its column's minimum, a negative
-          right one does not (docx/local/negind); where the contents' own minima do not fit either, those shrink in
-          proportion, preferred widths aside (tblpic3 G: pictures of 200, 200 and 100 pt take 180, 180 and 91 pt;
+          leave the last column what is left (docx/local/pw-a, -b, -c 14 and 15: cells of 30 and 80 %, 80 and 30 %, 50, 40
+          and 30 % within 0.1 pt; extras-ooxmlexport/fdo78469 85.7 → 99.99 %; 30, 80 and 10 % leave the third none, as
+          shares beyond the whole are cut from the left; known deviation: fixed tables take their cells' percentages over
+          a grid that disagrees, pw-*f, ours the grid); a paragraph's negative left indent shrinks its column's minimum, a
+          negative right one does not (docx/local/negind); where the contents' own minima do not fit either, those shrink
+          in proportion, preferred widths aside (tblpic3 G: pictures of 200, 200 and 100 pt take 180, 180 and 91 pt;
           docx/external/powertools/WC/ WC023-Table-4-Row-Image-Before keeps three equal columns although each holds a
           picture wider than a third); a table narrower than its contents' minima grows to them, up to the width
           available, before they shrink; one that prefers more than is available keeps them whole, however wide it
           becomes, in modes 14 and 15 alike (docx/local/tblover-14, -15: pictures of 200 and 250 pt make a table
-          preferring 400 pt 450 pt wide, of 300 and 250 pt 468 pt, the width between the margins; 700 pt of pictures
-          in one preferring 500 pt; docx/external/ poi/bug59058: 553.5 pt of spacer pictures in a centered table
-          preferring 552.75 pt); cells preferring more than the table give way to its width (tblover T13 to T15);
-          columns with nothing in them, not even margins, take the table's preferred width by its grid, also more than
-          is available (docx/local/twb-*: an empty shaded cell of a table preferring 800 pt, centered across the
-          margins; 400 pt in text boxes 200 pt wide; libreoffice/extras-ooxmlexport/n780563: 1440 pt bands across a
-          page); widths before and after rows do not widen columns. Cells over several columns widen them where they
-          are too narrow together, the narrower spans first: what is missing goes to the columns nothing has given a
-          width yet (in proportion to the grid's widths), else to those without a preferred width of their own in
-          proportion to their widths, else to the span's last column (docx/local/so-1 to so-10, gw-1 to gw-16: a 300
-          pt cell over a 15 pt column and two of 250 pt together makes them 17.2 and 282.8 pt, wherever it stands;
-          over columns preferring 100 and 50 pt 100 and 200 pt; a cell over all columns of a table of percentages
-          leaves them theirs; rows that contradict each other take the widest;
-          docx/external/libreoffice/extras-ooxmlexport/ wDateValueFormat, fdo78883). Where the minima shrink, a cell
-          over several columns keeps its contents' minimum, its last column taking it from the others. Tables whose
-          cells all prefer widths in points Word lays out anew whatever their grid says (docx/local/t705-*: six grids
-          for extras-ooxmlexport/tdf123705 give the same lines): the rows' cells laid end to end put each grid line
-          where the farthest needs it; a column's floor (its contents' minimum with the margins) comes from its own
-          cells, then from the cells over several columns, the narrower first, filling the room below the preferred
-          widths where those hold them, else in proportion to the preferred widths (docx/local/csp-1, csp-6: pictures
-          over two columns widen them by 20.5 and 19.8 pt, 17.8 and 22.5 pt; core-ooxml-pass/tdf96749); where the
-          preferred widths raised to the floors are more than the table has, the columns that need more keep their
-          floors and the others give way in proportion to how much they prefer over their floors (csp-2 to csp-7
-          within 0.15 pt; powertools/HW002-Table07; tdf123705 69.0 → 99.4 %, tdf96749 96.3 → 98.9 %,
-          powertools/RP/RP034-Deleted-Cells-Rejected 96.1 → 100 %); known deviation: inside a cell over several
-          columns that gives way, Word puts the line between them up to 4 pt further right (csp-8 to csp-10).
-          Word 2013 tables start their grid at the indent and move it right by half the left
-          border; older compatibility modes put the first cell's text at the indent and let an autofit table as wide
-          as its column end its last cell's text at the column's right edge, the cell's margin and the line's middle
-          beyond it (docx/local/tw-12-*, tw-14-*, tw-15-*: margins of 0.5 and 8.5 pt reach as far past the right
-          margin, in mode 15 nothing; docx/ external/libreoffice/core-ooxml-pass/fdo78904_fileHang: 440.7 pt between
-          432 pt margins); right-aligned ones end their last cell's text at the column's right edge, and autofit
-          centered and right-aligned ones of automatic width wider than the column take it and both outer cell margins,
-          their first cell's text at the left margin (docx/local/tal-12, tal-14, tac-14: cell margins of 5.4 and 10 pt
-          within 0.12 pt, tac-15, tal-15 at the column; extras-ooxmlexport/table-alignment 87.3 → 100 %, fdo66474 79.1
-          → 100 %, tdf79329 67.5 → 99.0 %, extras-uiwriter/tdf135623 93.7 → 99.9 %; a table of 100 % keeps the
-          column's width, sdt-company-multipara); right-to-left tables (w:bidiVisual) do so from the right, their first
-          cell's text at the indent from the right margin, without an indent their right line on it, and aligned to
-          their end (jc right) their last cell's text at the left margin (docx/local/btv-12, btv-14 within 0.15 pt,
-          btv-15 without outset; extras-ooxmlexport/table-rtl 92.7 → 100 %, FDO76312 81.4 → 85.4 %,
-          python-docx/tbl-on-off-props 97.9 → 100 %); tables nested in cells stand as from Word 2013 on in every mode, their left line at the
-          outer cell's text, 100 % as wide as that text, tblInd from there, unlike those of text boxes
-          (docx/local/nz-11 to nz-14b; core-text/ floattable-anchor-height, core-text/fly-minimal-wrap). A table inside a
-          paragraph (w:p > w:tbl, outside the schema) stands right below the paragraph's text before it, which loses its
-          space after and the empty line of a break ending it, the rest of the paragraph below the table where there
-          is any (Word's PDF of docx/external/libreoffice/extras-ooxmlimport/tdf111550 68.6 → 93.3 %). A nested
-          table needs of its outer column its content and the width it prefers itself, not what its cells prefer:
-          wider ones it gives up in the cell (np-1 to np-4, np-7: a nested cell of 400 pt or three of 150 pt in an
-          outer cell preferring 200 pt leave the outer columns theirs; core-layout/floattable-nested-rowspan,
-          tika/testWORD). Floating drawings that text goes around count in their column with their width and effect
-          extents, not their distances (docx/local/agr-anchor, -anchor14: shapes of 72 and 43.2 pt wrapped square
-          alone in two cells share the table in proportion to them and the margins); a paragraph without content needs
-          nothing, its indents neither (agr-text, agr-firsttext; agr-empty, agr-float: empty columns share it equally
-          in modes 15 and 14). In a fixed table of a width of its own, grid columns that no row reaches take nothing
-          of that width (docx/local/tug-1 to tug-4: rows of one cell in a grid of three fill 9072 twips, rows of two
-          share them, a row of all three keeps the grid; docx/external/libreoffice/extras-mailmerge/grabbagtest 52.5 →
-          100 %). A fixed table's grid that lists fewer columns than its rows use Word builds from the cells' widths,
-          those of one column first, then what spanning cells leave to theirs (Word's PDF of
-          docx/external/libreoffice/extras-ooxmlimport/n780645: grid columns of 2029 and 7469 twips beside a row of
-          five cells, 88.3 → 100 %); an autofit table with such a grid lays its rows' cells end to end from the left, each
-          grid line where the first row ending a cell there puts it, the last where the widest row ends, the others'
-          last cells stretched to it (Word's PDF of docx/external/libreoffice/extras-ooxmlexport/tdf59274: a grid of
-          4 columns for spans of 11, rows of 7348, 3016 and 9048 twips all 9048 wide, 42.1 → 99.5 %; one line of a
-          row 2.45 pt short of the row below's goes to it in Word, not here; one without any grid column lays its columns out by
-          their content, LibreOffice's writerfilter-dmapper/floattable-then-table). A nested table's outer lines take their halves beside its columns in the width its cell needs
-          (docx/external/libreoffice/filter-ascii/tdf162180: nested columns of 24.23, 43.23 and 54.58 pt between 0.5
-          pt lines keep "Approved" and "Central" whole, 68.7 → 98.5 %; extras-ooxmlexport/tdf79272_strictDxa 67.5 →
-          99.7 % with its Strict text directions). A nested table of fixed layout wider than its cell's text shrinks to it with its outer lines'
-          halves (np-5: a grid of 400 pt in a cell of 200 pt with margins of 5.4 pt from the text's left to its right
-          edge; writerfilter-dmapper/floattable-nested-3tables 83.9 → 91.5 %). Known deviation: for a nested table
-          preferring more than the outer table leaves it Word widens the outer table past its own preferred width
-          (np-6). Cells of tables without any table style (the
-          document has no default table style either) have left and right margins of 0.5 pt (docx/local/tblnostyle-12,
-          -14, -15). A percentage width is of the column's width, whatever the indent (docx/local/tpi-1 to tpi-6: 100
-          % indented -15.9 or 36 pt is 450.8 pt wide, ending as far before or past the right margin, in modes 14 and
-          15; docx/external/poi/bug65649). A fixed table with a width of its own scales its grid to it, whatever its
-          cells say; a width in points lies between the outer lines' middles (with cell spacing too), a percentage
-          between their outer edges, of the available width less the outer lines (docx/local/tpw-15: 40 % and 50 % of
-          451.3 pt with outer lines of 0.5, 3 and 6 pt 180.87, 182.31, 184.11, 225.87, 227.07 and 228.63 pt wide;
-          core-unocore/floattable-split), before Word 2013 between the middles, a percentage of the available width
+          preferring 400 pt 450 pt wide, of 300 and 250 pt 468 pt, the width between the margins; 700 pt of pictures in
+          one preferring 500 pt; docx/external/ poi/bug59058: 553.5 pt of spacer pictures in a centered table preferring
+          552.75 pt); cells preferring more than the table give way to its width (tblover T13 to T15); columns with
+          nothing in them, not even margins, take the table's preferred width by its grid, also more than is available
+          (docx/local/twb-*: an empty shaded cell of a table preferring 800 pt, centered across the margins; 400 pt in
+          text boxes 200 pt wide; libreoffice/extras-ooxmlexport/n780563: 1440 pt bands across a page); widths before and
+          after rows do not widen columns. Cells over several columns widen them where they are too narrow together, the
+          narrower spans first: what is missing goes to the columns nothing has given a width yet (in proportion to the
+          grid's widths), else to those without a preferred width of their own in proportion to their widths, else to the
+          span's last column (docx/local/so-1 to so-10, gw-1 to gw-16: a 300 pt cell over a 15 pt column and two of 250 pt
+          together makes them 17.2 and 282.8 pt, wherever it stands; over columns preferring 100 and 50 pt 100 and 200 pt;
+          a cell over all columns of a table of percentages leaves them theirs; rows that contradict each other take the
+          widest; docx/external/libreoffice/extras-ooxmlexport/ wDateValueFormat, fdo78883). Where the minima shrink, a
+          cell over several columns keeps its contents' minimum, its last column taking it from the others. Tables whose
+          cells all prefer widths in points Word lays out anew whatever their grid says (docx/local/t705-*: six grids for
+          extras-ooxmlexport/tdf123705 give the same lines): the rows' cells laid end to end put each grid line where the
+          farthest needs it; a column's floor (its contents' minimum with the margins) comes from its own cells, then from
+          the cells over several columns, the narrower first, filling the room below the preferred widths where those hold
+          them, else in proportion to the preferred widths (docx/local/csp-1, csp-6: pictures over two columns widen them
+          by 20.5 and 19.8 pt, 17.8 and 22.5 pt; core-ooxml-pass/tdf96749); where the preferred widths raised to the
+          floors are more than the table has, the columns that need more keep their floors and the others give way in
+          proportion to how much they prefer over their floors (csp-2 to csp-7 within 0.15 pt; powertools/HW002-Table07;
+          tdf123705 69.0 → 99.4 %, tdf96749 96.3 → 98.9 %, powertools/RP/RP034-Deleted-Cells-Rejected 96.1 → 100 %); known
+          deviation: inside a cell over several columns that gives way, Word puts the line between them up to 4 pt further
+          right (csp-8 to csp-10). Word 2013 tables start their grid at the indent and move it right by half the left
+          border; older compatibility modes put the first cell's text at the indent and let an autofit table as wide as
+          its column end its last cell's text at the column's right edge, the cell's margin and the line's middle beyond
+          it (docx/local/tw-12-*, tw-14-*, tw-15-*: margins of 0.5 and 8.5 pt reach as far past the right margin, in mode
+          15 nothing; docx/ external/libreoffice/core-ooxml-pass/fdo78904_fileHang: 440.7 pt between 432 pt margins);
+          right-aligned ones end their last cell's text at the column's right edge, and autofit centered and right-aligned
+          ones of automatic width wider than the column take it and both outer cell margins, their first cell's text at
+          the left margin (docx/local/tal-12, tal-14, tac-14: cell margins of 5.4 and 10 pt within 0.12 pt, tac-15, tal-15
+          at the column; extras-ooxmlexport/table-alignment 87.3 → 100 %, fdo66474 79.1 → 100 %, tdf79329 67.5 → 99.0 %,
+          extras-uiwriter/tdf135623 93.7 → 99.9 %; a table of 100 % keeps the column's width, sdt-company-multipara);
+          right-to-left tables (w:bidiVisual) do so from the right, their first cell's text at the indent from the right
+          margin, without an indent their right line on it, and aligned to their end (jc right) their last cell's text at
+          the left margin (docx/local/btv-12, btv-14 within 0.15 pt, btv-15 without outset; extras-ooxmlexport/table-rtl
+          92.7 → 100 %, FDO76312 81.4 → 85.4 %, python-docx/tbl-on-off-props 97.9 → 100 %); tables nested in cells stand
+          as from Word 2013 on in every mode, their left line at the outer cell's text, 100 % as wide as that text, tblInd
+          from there, unlike those of text boxes (docx/local/nz-11 to nz-14b; core-text/ floattable-anchor-height,
+          core-text/fly-minimal-wrap). A table inside a paragraph (w:p > w:tbl, outside the schema) stands right below the
+          paragraph's text before it, which loses its space after and the empty line of a break ending it, the rest of the
+          paragraph below the table where there is any (Word's PDF of
+          docx/external/libreoffice/extras-ooxmlimport/tdf111550 68.6 → 93.3 %). A nested table needs of its outer column
+          its content and the width it prefers itself, not what its cells prefer: wider ones it gives up in the cell (np-1
+          to np-4, np-7: a nested cell of 400 pt or three of 150 pt in an outer cell preferring 200 pt leave the outer
+          columns theirs; core-layout/floattable-nested-rowspan, tika/testWORD). Floating drawings that text goes around
+          count in their column with their width and effect extents, not their distances (docx/local/agr-anchor,
+          -anchor14: shapes of 72 and 43.2 pt wrapped square alone in two cells share the table in proportion to them and
+          the margins); a paragraph without content needs nothing, its indents neither (agr-text, agr-firsttext;
+          agr-empty, agr-float: empty columns share it equally in modes 15 and 14). In a fixed table of a width of its
+          own, grid columns that no row reaches take nothing of that width (docx/local/tug-1 to tug-4: rows of one cell in
+          a grid of three fill 9072 twips, rows of two share them, a row of all three keeps the grid;
+          docx/external/libreoffice/extras-mailmerge/grabbagtest 52.5 → 100 %). A fixed table's grid that lists fewer
+          columns than its rows use Word builds from the cells' widths, those of one column first, then what spanning
+          cells leave to theirs (Word's PDF of docx/external/libreoffice/extras-ooxmlimport/n780645: grid columns of 2029
+          and 7469 twips beside a row of five cells, 88.3 → 100 %); an autofit table with such a grid lays its rows' cells
+          end to end from the left, each grid line where the first row ending a cell there puts it, the last where the
+          widest row ends, the others' last cells stretched to it (Word's PDF of
+          docx/external/libreoffice/extras-ooxmlexport/tdf59274: a grid of 4 columns for spans of 11, rows of 7348, 3016
+          and 9048 twips all 9048 wide, 42.1 → 99.5 %; one line of a row 2.45 pt short of the row below's goes to it in
+          Word, not here; one without any grid column lays its columns out by their content, LibreOffice's
+          writerfilter-dmapper/floattable-then-table). A nested table's outer lines take their halves beside its columns
+          in the width its cell needs (docx/external/libreoffice/filter-ascii/tdf162180: nested columns of 24.23, 43.23
+          and 54.58 pt between 0.5 pt lines keep "Approved" and "Central" whole, 68.7 → 98.5 %;
+          extras-ooxmlexport/tdf79272_strictDxa 67.5 → 99.7 % with its Strict text directions). A nested table of fixed
+          layout wider than its cell's text shrinks to it with its outer lines' halves (np-5: a grid of 400 pt in a cell
+          of 200 pt with margins of 5.4 pt from the text's left to its right edge;
+          writerfilter-dmapper/floattable-nested-3tables 83.9 → 91.5 %). Known deviation: for a nested table preferring
+          more than the outer table leaves it Word widens the outer table past its own preferred width (np-6). Cells of
+          tables without any table style (the document has no default table style either) have left and right margins of
+          0.5 pt (docx/local/tblnostyle-12, -14, -15). A percentage width is of the column's width, whatever the indent
+          (docx/local/tpi-1 to tpi-6: 100 % indented -15.9 or 36 pt is 450.8 pt wide, ending as far before or past the
+          right margin, in modes 14 and 15; docx/external/poi/bug65649). A fixed table with a width of its own scales its
+          grid to it, whatever its cells say; a width in points lies between the outer lines' middles (with cell spacing
+          too), a percentage between their outer edges, of the available width less the outer lines (docx/local/tpw-15: 40
+          % and 50 % of 451.3 pt with outer lines of 0.5, 3 and 6 pt 180.87, 182.31, 184.11, 225.87, 227.07 and 228.63 pt
+          wide; core-unocore/floattable-split), before Word 2013 between the middles, a percentage of the available width
           and the outer cells' margins together (docx/local/tblwidth-15, -14, tblwidth2-15, -14: 50 % of 451.3 pt with
-          margins of 5.4 pt 231.0 pt wide; pandoc/golden/raw-blocks), half an outer line instead of its margin where
-          that is wider (docx/local/tpw-14: margins of 0.5 pt, 40 % and 50 % with outer lines of 0.5, 3 and 6 pt
-          180.99, 181.71, 182.91, 226.23, 227.19 and 228.63 pt between the middles; extras-ooxmlexport/
-          tdf168988_grabbagDatePicker 86.1 → 100 %, tdf160077_layoutInCellC 94.3 → 99.8 %). Widths, indents and cell margins in twips wrap
-          around past 32767 as Word's 16-bit values do, a margin below 0 none (LibreOffice's
-          extras-ooxmlexport/large-twips: a table indent of 65000 twips stands 536 twips left of the margin, cell
-          margins of 65000 count as 0).
+          margins of 5.4 pt 231.0 pt wide; pandoc/golden/raw-blocks), half an outer line instead of its margin where that
+          is wider (docx/local/tpw-14: margins of 0.5 pt, 40 % and 50 % with outer lines of 0.5, 3 and 6 pt 180.99,
+          181.71, 182.91, 226.23, 227.19 and 228.63 pt between the middles; extras-ooxmlexport/
+          tdf168988_grabbagDatePicker 86.1 → 100 %, tdf160077_layoutInCellC 94.3 → 99.8 %). Widths, indents and cell
+          margins in twips wrap around past 32767 as Word's 16-bit values do, a margin below 0 none (LibreOffice's
+          extras-ooxmlexport/large-twips: a table indent of 65000 twips stands 536 twips left of the margin, cell margins
+          of 65000 count as 0). Columns asking for shares, for points and for nothing side by side share a table as in
+          Word (70 more tables in Courier New in modes 14 and 15 within 0.2 pt): every column has its minimum; of the rest
+          the shares get theirs, or where the others' minima leave less that in the same proportion, then the widths in
+          points, then the others in proportion to what they have over their minima; a cell over several columns gives its
+          share to those without one, its maximum to those without a width (extras-ooxmlimport/fdo76316 74.6 → 96.6 %,
+          extras-layout/floattable-nested-rowspan 79.1 → 85.3 %).
 
       - id: table.rows
         title: Row height, splitting and header rows
@@ -2429,7 +2436,10 @@ areas:
           cells beside them, 75.3 → 100 %; tdf132898_missingBorder 93.9 → 100 %; tdf129452_excessBorder 95.4 → 100 %).
           Outset and inset borders of a color of their own draw it on their light sides and half of it, each channel
           halved down, on their dark sides (docx/external/tika/testInstrLink: EDEBE9 and 767574; poi/bug59058: C0C0C0
-          and 606060).
+          and 606060). The lines cells merged vertically would have between their rows are not drawn, but the row below
+          stands as far down as if they were (measured with a 2.25 pt border of a merge's inner cells: 1.75 pt lower
+          than below lines of 0.5 pt, in modes 14 and 15). A line of size 0 or without one is as thin as one of size 1,
+          0.12 pt.
 
       - id: table.styles
         title: Table styles and conditional formatting
@@ -2624,7 +2634,13 @@ areas:
           (docx/local/ng-3 to ng-5), ours at its paragraph; a line centered beside a floating table centers in its
           segment in Word (nf-4); tables anchored to the page that do not fit, which Word 2013 begins on the next page
           (docx/local/floatsplit-15p-*); a line reaching about a point into the top of a table placed from the page
-          keeps the column's whole width in Word, ours goes beside the table (docx/local/atf-pg0, atf-pg1, atf-page).
+          keeps the column's whole width in Word, ours goes beside the table (docx/local/atf-pg0, atf-pg1, atf-page). A
+          table standing with the text over the lines before it, those of the section before too, stays where it stood for
+          them, and they go beside it where it leaves them room, else below it, the text going on after them; an overlap
+          of less than a point counts for nothing (measured with docx/local/ftb-* and with tables 10 to 75 pt above their
+          anchor in modes 14 and 15; LibreOffice's core-text/floattable-negative-vert-offset,
+          core-layout/floattable-in-section). Beside a picture wrapped through it takes the room that leaves
+          (extras-ooxmlexport/tdf38575_fullWidthLine).
 
       - id: table.cells
         title: Cell alignment, text direction and header cells
@@ -2806,13 +2822,17 @@ areas:
           2026" and "14/10/2026 15:36:19 PM", 85.9 → 95.1 %; tdf148380_modifiedField 89.2 → 94.0 %,
           pandoc/text_in_shape_format 91.1 → 94.7 %). EQ fields show their instruction laid out: its text in the
           formats of the instruction's runs, \s\up n and \s\do n raising and lowering their argument n points like
-          w:position, \o of one argument that argument, \* switches nothing; a fraction (\f) of other than two
-          arguments or an integral (\i) of other than three make the whole field "Fehler!" in bold; arguments part at
-          the list separator of the regional settings, ";" in German, a comma there is text (docx/local/eqf-15,
-          cc-equal; extras-ooxmlexport/tdf66401 70.0 → 90.6 %, extras-odfexport/tdf130314 61.3 → 84.8 %,
-          extras-rtfexport/tdf138779 61.7 → 98.0 % with run.ruby). Known deviations: LISTNUM keeps its saved result;
-          EQ fractions, arrays, radicals, brackets, displacements, lists, boxes and overstrikes of several arguments
-          print nothing.
+          w:position, \* switches nothing; fractions, arrays, radicals, brackets, displacements, integrals, lists, boxes
+          and overstrikes are set as Word sets them (measured with 73 instructions in eleven fonts and sixteen sizes,
+          1,348 letters 0.12 pt off in the mean: round half the ascent of the font, signs as high as what they hold,
+          brackets over 22 pt of Symbol's pieces, lines of 0.72 pt; docx/openxml-sdk/complex0 77.3 → 97.3 % of the words
+          in place); a function of too many or too few arguments or an unknown one makes the whole field "Fehler!" in the
+          paragraph's own letters, bold; arguments part at the list separator of the regional settings, ";" in German, a
+          comma there is text (docx/local/eqf-15, cc-equal; extras-ooxmlexport/tdf66401 70.0 → 90.6 %,
+          extras-odfexport/tdf130314 61.3 → 84.8 %, extras-rtfexport/tdf138779 61.7 → 98.0 % with run.ruby). Known
+          deviation: LISTNUM keeps its saved result. Dates name months and days as Word does in 79 languages, where
+          Windows' tables say otherwise too (measured with \@ "MMMM", "MMM", "dddd" and "ddd"), the first of a French
+          month "1er"; an EQ field is one field for editing, its formula its result.
 
       - id: field.hyperlinks
         title: Hyperlinks
@@ -3288,7 +3308,17 @@ areas:
           pt high, both 30 pt down, the bottom margin 2 cm less, in a paragraph of its own, first of the two; from the
           page right only, aoy-page-14; extras-ooxmlexport/tdf134114_allowOverlap 64.8 → 94.3 %). Known deviations: past two drawings
           Word puts a third below the first at its left edge (aov2-three), here right of the second or below it; before
-          Word 2013 without text beside the one it overlaps Word leaves it its own height down there (aoz-short).
+          Word 2013 without text beside the one it overlaps Word leaves it its own height down there (aoz-short). Floating
+          pictures in a table's cell push its text and make the row higher, those placed from their line too, from where
+          that stands without them; before Word 2013 drawings of layoutInCell 0 placed from their paragraph, the page or a
+          margin push the whole table below them (32 documents with pictures in cells in modes 14 and 15, all as in Word).
+          A box around a drawing in the text (w:bdr) goes round it as it stands, and takes room at its sides as around
+          letters. A drawing in the text of a cell is cut at the cell's inside, between its side lines; a VML one reaches
+          over the next cells (pictures of 150 pt in cells of 100 pt in modes 12, 14 and 15, alone, beside text, indented
+          and in nested tables; known deviation: the next cell's text lies over that VML drawing in Word, here under it).
+          Before Word 2013 shapes and groups in a cell's text that reach past its right line begin as far further left, at
+          its left line at most (shapes of 78 to 150 pt in cells of 100 pt with margins of 20 pt, modes 12 and 14; in mode
+          15 they are cut there).
 
       - id: drawing.shapes
         title: Word shapes
@@ -5030,7 +5060,10 @@ areas:
           within 5 font units of Word's; LibreOffice's extras-ooxmlexport/math-color-ctrlpr 98.4 → 99.5 %, c with
           hideTop; math-overstrike 92.3 → 94.2 %, every side hidden and a strike through "abc").
           Normal text (m:nor) is set in the run's text font (docx/external/libreoffice/extras-ooxmlimport/tdf170171:
-          "+" in Arial).
+          "+" in Arial). The room around signs is Word's: the classes of 1,450 signs and of every pair beside each other
+          measured from Word's PDF files (pptx text.math), 657 of 659 strings within 0.45 pt a letter. A point, comma or
+          colon that ends a row stands right behind another sign of punctuation ("a..", LibreOffice's fdo79973), within a
+          row after its space.
 
       - id: math.settings
         title: Document math settings
@@ -5639,7 +5672,8 @@ areas:
           glyphs at the wider advances, though its screen shows them emboldened. We stroke all that is simulated,
           as the screen shows it. How wide Word's device takes an emboldened glyph is not found (a dot wider than the regular one
           fits lines of 24 pt, nothing more fits sentences of 11 pt): the device's natural widths are the regular
-          glyphs', the exact places the wider ones. PostScript fonts keep PowerPoint's rule, unmeasured in Word.
+          glyphs', the exact places the wider ones. PostScript fonts keep PowerPoint's rule, unmeasured in Word. A bold or
+          italic face a font does not have is imitated in the outlines as on slides (catalog of slides: text.fonts).
 
       - id: engine.fidelity
         title: Fidelity measurement

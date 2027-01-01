@@ -46,9 +46,16 @@ static class PicturePixels
         {
             var from = samples.AsSpan(i * parts, parts);
             var to = rgba.AsSpan(i * 4, 4);
+            for (var c = 0; c < Math.Min(parts, 3); c++)
+                to[c] = from[c];
+            if (parts == 1)
+                (to[1], to[2]) = (from[0], from[0]);
             // Ink on paper: cyan, magenta, yellow and black, stored as how much light is left.
-            for (var c = 0; c < 3; c++)
-                to[c] = parts switch { 1 => from[0], 3 => from[c], _ => (byte)(from[c] * from[3] / 255) };
+            if (parts == 4)
+            {
+                var (r, g, b) = Cmyk.ToRgb(255 - from[0], 255 - from[1], 255 - from[2], 255 - from[3]);
+                (to[0], to[1], to[2]) = ((byte)r, (byte)g, (byte)b);
+            }
             to[3] = 255;
         }
         return (width, height, rgba);

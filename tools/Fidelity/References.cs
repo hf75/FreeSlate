@@ -61,6 +61,10 @@ public static class References
             System.Globalization.DateTimeStyles.None, out var time) ? time : null;
     }
 
+    /// <summary>When PowerPoint drew a deck's reference images, which its date and time fields show there; null without a reference.</summary>
+    public static DateTime? DeckShown(string deck) =>
+        Path.Combine(Dir(deck), ImageName(deck, 1)) is var image && File.Exists(image) ? File.GetLastWriteTime(image) : null;
+
     public static ReferenceInfo? Load(string deck)
     {
         var file = Path.Combine(Dir(deck), "meta.json");

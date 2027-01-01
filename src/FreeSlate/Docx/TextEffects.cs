@@ -76,10 +76,14 @@ public static class TextEffects
     /// How far the effects reach above and below the text, which the line makes room for outside its spacing
     /// (measured with docx/local/text-effects*, Arial at 12 to 96 pt, within 0.15 pt): a glow 0.778 of its radius, a
     /// shadow 1.046 of its blur plus or minus its vertical offset, both at the outer scale of text effects
-    /// ((size / 78)^0.695, as PowerPoint sizes them); a reflection below the text the size times 0.944 of its end
-    /// position less 0.21, and 0.0566 of the size for every point of its distance.
+    /// ((size / 78)^0.695, as PowerPoint sizes them); a reflection as far below the baseline as its end position's share
+    /// of the font's ascent and its blur, and 0.264 of the font's descent for every point of its distance (measured with
+    /// Calibri, Arial, Times New Roman, Cambria, Verdana, Georgia and Segoe UI at 20 and 40 pt, end positions of 20 to
+    /// 90 %, within 0.3 pt; docx/external/powertools/HC031-Complicated-Document).
     /// </summary>
-    public static (double Above, double Below) Reach(XElement? effects, double size)
+    /// <param name="ascent">What the font has above the baseline in a line of its own, in points.</param>
+    /// <param name="descent">What it has below it.</param>
+    public static (double Above, double Below) Reach(XElement? effects, double size, double ascent, double descent)
     {
         if (effects == null)
             return (0, 0);
@@ -102,7 +106,7 @@ public static class TextEffects
         if (effects.Element(Ns.A + "reflection") is { } reflection)
         {
             var end = (double.TryParse((string?)reflection.Attribute("endPos"), NumberStyles.Float, CultureInfo.InvariantCulture, out var e) ? e : 100000) / 100000;
-            below = Math.Max(below, Math.Max(0, size * (0.944 * end - 0.21)) + 0.0566 * size * Emu(reflection, "dist"));
+            below = Math.Max(below, Math.Max(0, ascent * end + scale * Emu(reflection, "blurRad") - descent) + 0.264 * descent * Emu(reflection, "dist"));
         }
         return (Math.Max(0, above), Math.Max(0, below));
     }

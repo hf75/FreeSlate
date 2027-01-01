@@ -70,7 +70,29 @@ static class GlyphOutlines
     static PathBuilder Builder(IntPtr data) => (PathBuilder)GCHandle.FromIntPtr(data).Target!;
 
     /// <summary>The outline as SVG path data in font units with y pointing down (y negated); "" for empty glyphs.</summary>
-    public static string Draw(HarfBuzzSharp.Font font, uint glyph)
+    public static string Draw(HarfBuzzSharp.Font font, uint glyph) => Built(font, glyph).ToString();
+
+    /// <summary>
+    /// The outline as Office imitates a bold or an italic face a font does not have, both of them where asked for (measured with
+    /// PowerPoint's own pictures of Lucida Sans Unicode, Gabriola and Impact at 160 pt, 3 px a point): bold moves every edge a
+    /// hundredth of an em outwards, the whole as much to the right and up again, so that left edges and the baseline keep their
+    /// places and strokes grow by a fiftieth, and makes the letter smaller by that fiftieth, height and width (an I of 0.72 em
+    /// 0.005 em higher, a hyphen 0.018 em thicker, its bottom 0.005 em lower); italic leans it by 0.34 about the baseline.
+    /// </summary>
+    public static string Draw(HarfBuzzSharp.Font font, uint glyph, bool bold, bool italic, int unitsPerEm)
+    {
+        var builder = Built(font, glyph);
+        if (bold)
+            builder.Embolden(unitsPerEm * ImitatedBold);
+        if (italic)
+            builder.Lean(ImitatedItalic);
+        return builder.ToString();
+    }
+
+    /// <summary>What an imitated bold adds to the strokes of a letter, in em, and what an imitated italic leans it by (see Draw).</summary>
+    internal const double ImitatedBold = 0.02, ImitatedItalic = 0.34;
+
+    static PathBuilder Built(HarfBuzzSharp.Font font, uint glyph)
     {
         var builder = new PathBuilder();
         var handle = GCHandle.Alloc(builder);
@@ -82,33 +104,82 @@ static class GlyphOutlines
         {
             handle.Free();
         }
-        return builder.ToString();
+        return builder;
     }
 
     sealed class PathBuilder
     {
-        readonly StringBuilder sb = new();
-        char last;
+        readonly List<(char Command, float[] Values)> commands = [];
 
-        public void Command(char command, params float[] values)
+        public void Command(char command, params float[] values) => commands.Add((command, values));
+
+        public void Close() => commands.Add(('Z', []));
+
+        public void Lean(double by)
         {
-            if (command != last || command == 'M')
-                sb.Append(command);
-            else
-                sb.Append(' ');
-            last = command;
-            for (var i = 0; i < values.Length; i++)
+            foreach (var (_, values) in commands)
             {
-                var v = i % 2 == 1 ? -values[i] : values[i];
-                if (i > 0 && v >= 0) sb.Append(' ');
-                sb.Append(Format(v));
+                for (var i = 0; i < values.Length; i += 2)
+                    values[i] += (float)(by * values[i + 1]);
             }
         }
 
-        public void Close()
+        /// <summary>
+        /// Moves every corner and control point along the bisector of the edges it joins, so that these stand half
+        /// <paramref name="by"/> further out (inwards in a counter, whose points go round the other way), then the whole as Draw says.
+        /// </summary>
+        public void Embolden(double by)
         {
-            sb.Append('Z');
-            last = 'Z';
+            var contours = new List<List<(float[] Values, int At)>>();
+            foreach (var (command, values) in commands)
+            {
+                if (command == 'M')
+                    contours.Add([]);
+                for (var i = 0; i < values.Length; i += 2)
+                    contours[^1].Add((values, i));
+            }
+            (double X, double Y) Of((float[] Values, int At) point) => (point.Values[point.At], point.Values[point.At + 1]);
+            // Which side of its edges the ink lies on: what all contours go round together, counterclockwise where it is positive.
+            double area = 0;
+            foreach (var contour in contours)
+            {
+                for (var i = 0; i < contour.Count; i++)
+                {
+                    var (a, b) = (Of(contour[i]), Of(contour[(i + 1) % contour.Count]));
+                    area += a.X * b.Y - b.X * a.Y;
+                }
+            }
+            var side = (area < 0 ? -1 : 1) * by / 2;
+            foreach (var contour in contours)
+            {
+                var places = contour.Select(Of).ToArray();
+                // The direction of the next edge of some length from a point on, or of the one before it.
+                (double X, double Y)? Edge(int from, int step)
+                {
+                    for (var k = 1; k < places.Length; k++)
+                    {
+                        var (a, b) = (places[from], places[((from + step * k) % places.Length + places.Length) % places.Length]);
+                        var (dx, dy) = ((b.X - a.X) * step, (b.Y - a.Y) * step);
+                        if (Math.Sqrt(dx * dx + dy * dy) is > 1e-3 and var length)
+                            return (dx / length, dy / length);
+                    }
+                    return null;
+                }
+                for (var i = 0; i < places.Length; i++)
+                {
+                    var (x, y) = places[i];
+                    if (Edge(i, -1) is { } before && Edge(i, 1) is { } after)
+                    {
+                        // The outward normals of both edges; a sharp point reaches out four times as far as an edge at most.
+                        var (nx, ny) = (before.Y + after.Y, -(before.X + after.X));
+                        var reach = side / Math.Max(1 + before.X * after.X + before.Y * after.Y, 0.125);
+                        (x, y) = (x + nx * reach, y + ny * reach);
+                    }
+                    var (values, at) = contour[i];
+                    values[at] = (float)((x + by / 2) * (1 - ImitatedBold));
+                    values[at + 1] = (float)((y + by / 2) * (1 - ImitatedBold));
+                }
+            }
         }
 
         static string Format(double v)
@@ -119,6 +190,22 @@ static class GlyphOutlines
                 : rounded.ToString("0.#", CultureInfo.InvariantCulture);
         }
 
-        public override string ToString() => sb.ToString();
+        public override string ToString()
+        {
+            var sb = new StringBuilder();
+            var last = '\0';
+            foreach (var (command, values) in commands)
+            {
+                sb.Append(command != last || command is 'M' or 'Z' ? command : ' ');
+                last = command;
+                for (var i = 0; i < values.Length; i++)
+                {
+                    var v = i % 2 == 1 ? -values[i] : values[i];
+                    if (i > 0 && v >= 0) sb.Append(' ');
+                    sb.Append(Format(v));
+                }
+            }
+            return sb.ToString();
+        }
     }
 }

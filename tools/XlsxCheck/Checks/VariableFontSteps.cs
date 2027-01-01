@@ -138,8 +138,8 @@ public sealed class VariableFontSteps : SmallSteps
         return Slide(Line("Probe", "") + Line("Probe", " b=\"1\"") + Line("Probe Light", ""));
     }
 
-    /// <summary>A slide with a text box of these paragraphs.</summary>
-    internal static byte[] Slide(string paragraphs, string look = "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:noFill/>")
+    /// <summary>A slide with a text box of these paragraphs, so many points wide.</summary>
+    internal static byte[] Slide(string paragraphs, string look = "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:noFill/>", double width = 260)
     {
         const string spaces = "xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:r=\"" + Office + "\"";
         const string group = "<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>";
@@ -154,7 +154,7 @@ public sealed class VariableFontSteps : SmallSteps
             Relations("ppt/slideLayouts/_rels/slideLayout1.xml.rels", ("slideMaster", "../slideMasters/slideMaster1.xml")),
             Relations("ppt/slideMasters/_rels/slideMaster1.xml.rels", ("slideLayout", "../slideLayouts/slideLayout1.xml"), ("theme", "../theme/theme1.xml")),
             ("ppt/presentation.xml", $"<p:presentation {spaces}><p:sldMasterIdLst><p:sldMasterId id=\"2147483648\" r:id=\"rId1\"/></p:sldMasterIdLst><p:sldIdLst><p:sldId id=\"256\" r:id=\"rId2\"/></p:sldIdLst><p:sldSz cx=\"3810000\" cy=\"7620000\"/><p:notesSz cx=\"6858000\" cy=\"9144000\"/></p:presentation>"),
-            ("ppt/slides/slide1.xml", $"<p:sld {spaces}><p:cSld><p:spTree>{group}<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Text\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"254000\" y=\"254000\"/><a:ext cx=\"3302000\" cy=\"7112000\"/></a:xfrm>"
+            ("ppt/slides/slide1.xml", $"<p:sld {spaces}><p:cSld><p:spTree>{group}<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Text\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"254000\" y=\"254000\"/><a:ext cx=\"{Math.Round(width * 12700)}\" cy=\"7112000\"/></a:xfrm>"
                 + $"{look}</p:spPr><p:txBody><a:bodyPr wrap=\"square\" lIns=\"0\" tIns=\"0\" rIns=\"0\" bIns=\"0\"/><a:lstStyle/>{paragraphs}</p:txBody></p:sp></p:spTree></p:cSld></p:sld>"),
             ("ppt/slideLayouts/slideLayout1.xml", $"<p:sldLayout {spaces} type=\"blank\"><p:cSld name=\"Blank\"><p:spTree>{group}</p:spTree></p:cSld></p:sldLayout>"),
             ("ppt/slideMasters/slideMaster1.xml", $"<p:sldMaster {spaces}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree>{group}</p:spTree></p:cSld><p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" "

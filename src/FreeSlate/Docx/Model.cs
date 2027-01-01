@@ -76,6 +76,9 @@ public sealed record PermissionInline(bool Start, RunFormat Format) : Inline(For
 public sealed record MathInline(XElement Element, bool Display, string? Justification, RunFormat Format, IReadOnlyDictionary<XElement, RunFormat> RunFormats)
     : Inline(Format);
 
+/// <summary>A function of an EQ field that is more than text (a fraction, a radical …), set in the line as an equation (<see cref="EqField"/>).</summary>
+sealed record EqInline(IReadOnlyList<EqField.Node> Nodes, RunFormat Format) : Inline(Format);
+
 /// <summary>A tab character (w:tab in a run, catalog: paragraph.tabs).</summary>
 public sealed record TabInline(RunFormat Format) : Inline(Format)
 {
@@ -2752,14 +2755,15 @@ public sealed partial class ModelReader(DocumentContext context)
                                 field.Target(content).AddRange(MacroButton(ended.InstructionRuns));
                                 break;
                             }
-                            // An EQ field shows its instruction laid out (EqField), its error bold where its text is not.
+                            // An EQ field shows its instruction laid out (EqField), its error in the paragraph's own letters,
+                            // bold where they are not (docx/local/eq-z: Calibri 11 pt in a field of Times New Roman 20 pt).
                             if (FieldInline.TypeOf(instruction) == "EQ" && !ended.InResult)
                             {
-                                var errorFormat = (ended.InstructionFormat ?? ended.Format).Clone();
+                                var errorFormat = context.Styles.Run(paragraphStyle, null, null, tableRun).Clone();
                                 errorFormat.Bold = errorFormat.Bold != true;
                                 if (!field.Hidden && EqField.Inlines(ended.InstructionRuns, context.ListSeparator,
-                                        context.Culture.TwoLetterISOLanguageName == "de" ? "Fehler!" : "Error!", errorFormat) is { } shown)
-                                    field.Target(content).AddRange(shown);
+                                        context.Culture.TwoLetterISOLanguageName == "de" ? "Fehler!" : "Error!", errorFormat) is { Count: > 0 } shown)
+                                    field.Target(content).Add(new FieldInline(instruction, ended.InstructionFormat ?? ended.Format, shown) { Xml = BegunHere(ended, e) });
                                 break;
                             }
                             if (FieldInline.TypeOf(instruction) == "LISTNUM")

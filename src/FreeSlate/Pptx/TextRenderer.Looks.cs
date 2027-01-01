@@ -233,9 +233,10 @@ public sealed partial class TextRenderer
 
     Fill? Filled(XElement fill) => FillReader.Read(fill, Colors, slide.Images(linkPart ?? slide.SlidePart), slide.ImageSizes(linkPart ?? slide.SlidePart));
 
-    /// <summary>The equations of an element (a14:m), set among letters that look like these.</summary>
+    /// <summary>The equations of an element (a14:m), set among letters that look like these, whole.</summary>
     internal List<Equations.Equation> EquationsOf(XElement element, RunLook letters) =>
-        Equations.Equation.Read(element, fonts, rPr => new Equations.MathRunStyle(rPr.Long("sz") is { } size ? size / 100.0 : letters.Size, letters.Color)).Equations;
+        Equations.Equation.Read([element], fonts, rPr => new Equations.MathRunStyle(rPr.Long("sz") is { } size ? size / 100.0 : letters.Size, letters.Color),
+            alone: element.Element(Equations.MathLayout.M + "oMathPara") != null);
 
     /// <summary>The color a label or another part of a paragraph names.</summary>
     internal RgbColor? ColorOf(XElement? parent) => Colors.ResolveChild(parent);

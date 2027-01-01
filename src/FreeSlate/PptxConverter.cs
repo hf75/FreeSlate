@@ -92,13 +92,15 @@ public static class PptxConverter
     /// draws them; the slides the slide show leaves out only where <paramref name="hidden"/> asks for them.
     /// </summary>
     /// <param name="pixels">The device pixels the slides are drawn on, as in <see cref="ToHtml"/>; the scene keeps their size.</param>
+    /// <param name="shown">The time the slides are shown at, which date and time fields show; now when null.</param>
     /// <exception cref="PasswordException">The presentation needs a password, or the password is wrong.</exception>
     public static List<Rendering.PageScene> ToScenes(string pptxPath, FontLocator? fonts = null, string? password = null, bool embeddedFontsFirst = false,
-        CultureInfo? culture = null, bool hidden = false, Rendering.PixelGrid? pixels = null)
+        CultureInfo? culture = null, bool hidden = false, Rendering.PixelGrid? pixels = null, DateTime? shown = null)
     {
         using var context = new PresentationContext(OpcPackage.Open(pptxPath, password).Holding("presentation"), fonts, embeddedFontsFirst)
         {
             Culture = culture ?? CultureInfo.CurrentCulture,
+            Shown = shown,
             Pixels = pixels ?? Rendering.PixelGrid.Css,
         };
         var deck = new DeckInfo(context);
@@ -136,13 +138,15 @@ public static class PptxConverter
     /// rectangles drawn where PowerPoint's antialiasing samples them and text snapped to them (see PixelGrid, which
     /// also tells how to draw a slide as PowerPoint's own picture of it).
     /// </param>
+    /// <param name="shown">The time the slides are shown at, which date and time fields show; now when null.</param>
     /// <exception cref="PasswordException">The presentation needs a password, or the password is wrong.</exception>
     public static string ToHtml(string pptxPath, FontLocator? fonts = null, string? password = null, bool embeddedFontsFirst = false,
-        CultureInfo? culture = null, Rendering.PixelGrid? pixels = null)
+        CultureInfo? culture = null, Rendering.PixelGrid? pixels = null, DateTime? shown = null)
     {
         using var context = new PresentationContext(OpcPackage.Open(pptxPath, password).Holding("presentation"), fonts, embeddedFontsFirst)
         {
             Culture = culture ?? CultureInfo.CurrentCulture,
+            Shown = shown,
             Pixels = pixels ?? Rendering.PixelGrid.Css,
         };
         var deck = new DeckInfo(context);
@@ -218,10 +222,10 @@ public static class PptxConverter
     }
 
     public static void ToFile(string pptxPath, string htmlPath, FontLocator? fonts = null, string? password = null, bool embeddedFontsFirst = false,
-        CultureInfo? culture = null, Rendering.PixelGrid? pixels = null)
+        CultureInfo? culture = null, Rendering.PixelGrid? pixels = null, DateTime? shown = null)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(htmlPath))!);
-        File.WriteAllText(htmlPath, ToHtml(pptxPath, fonts, password, embeddedFontsFirst, culture, pixels));
+        File.WriteAllText(htmlPath, ToHtml(pptxPath, fonts, password, embeddedFontsFirst, culture, pixels, shown));
     }
 
     /// <summary>
