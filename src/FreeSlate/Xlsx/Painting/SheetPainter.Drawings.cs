@@ -148,53 +148,36 @@ abstract partial class SheetPainter
         // What goes with no cell stands on paper as far from the sheet's corner as it says, however wide the columns print (c-circles).
         if (device.OnPaper && anchor.At is var (across, down))
         {
-            var (x, y) = (LineAt(0, false, columns, xs, device.ColumnWidth) + shift + SheetDrawings.Size(across, device), LineAt(0, false, rows, ys, device.RowHeight) + shift + SheetDrawings.Size(down, device));
+            var (x, y) = (LineAt(0, false, columns, xs, device.ColumnsWide) + shift + SheetDrawings.Size(across, device), LineAt(0, false, rows, ys, device.RowsHigh) + shift + SheetDrawings.Size(down, device));
             return (x, y, x + SheetDrawings.Size(anchor.Width, device), y + SheetDrawings.Size(anchor.Height, device));
         }
         double Into(long offset, int printed, double screen) => Exact(device) ? Math.Min(printed, SheetDrawings.Size(offset, device)) : SheetDrawings.Offset(offset, printed, screen);
-        var left = LineAt(anchor.Column, false, columns, xs, device.ColumnWidth) + shift + Into(anchor.ColumnOffset, device.ColumnWidth(anchor.Column), device.ScreenWidth(anchor.Column));
-        var top = LineAt(anchor.Row, false, rows, ys, device.RowHeight) + shift + Into(anchor.RowOffset, device.RowHeight(anchor.Row), device.ScreenHeight(anchor.Row));
+        var left = LineAt(anchor.Column, false, columns, xs, device.ColumnsWide) + shift + Into(anchor.ColumnOffset, device.ColumnWidth(anchor.Column), device.ScreenWidth(anchor.Column));
+        var top = LineAt(anchor.Row, false, rows, ys, device.RowsHigh) + shift + Into(anchor.RowOffset, device.RowHeight(anchor.Row), device.ScreenHeight(anchor.Row));
         if (anchor.Sized)
             return (left, top, left + SheetDrawings.Size(anchor.Width, device), top + SheetDrawings.Size(anchor.Height, device));
         return (left, top,
-            LineAt(anchor.ToColumn, anchor.ToColumnOffset == 0, columns, xs, device.ColumnWidth)
+            LineAt(anchor.ToColumn, anchor.ToColumnOffset == 0, columns, xs, device.ColumnsWide)
             + shift + Into(anchor.ToColumnOffset, device.ColumnWidth(anchor.ToColumn), device.ScreenWidth(anchor.ToColumn)),
-            LineAt(anchor.ToRow, anchor.ToRowOffset == 0, rows, ys, device.RowHeight)
+            LineAt(anchor.ToRow, anchor.ToRowOffset == 0, rows, ys, device.RowsHigh)
             + shift + Into(anchor.ToRowOffset, device.RowHeight(anchor.ToRow), device.ScreenHeight(anchor.ToRow)));
     }
 
     /// <summary>
     /// Where a sheet column or row begins on the page (lines are the page's, at their places), also for those before and
     /// after the page's and for hidden ones among them; NaN for one between print titles and the page's own, unless an
-    /// object ends where it begins (ending) and that is where the titles end.
+    /// object ends where it begins (ending) and that is where the titles end. What lies between two lines says <paramref name="between"/>.
     /// </summary>
-    protected static double LineAt(int line, bool ending, int[] lines, double[] at, Func<int, int> size)
+    protected static double LineAt(int line, bool ending, int[] lines, double[] at, Func<int, int, int> between)
     {
         var i = Array.BinarySearch(lines, line);
         if (i >= 0)
             return at[i];
         i = ~i;
         if (i == 0)
-        {
-            var edge = at[0];
-            for (var k = line; k < lines[0]; k++)
-                edge -= size(k);
-            return edge;
-        }
+            return at[0] - between(line, lines[0]);
         if (i == lines.Length)
-        {
-            var edge = at[^1];
-            for (var k = lines[^1] + 1; k < line; k++)
-                edge += size(k);
-            return edge;
-        }
-        var hidden = true;
-        for (var k = line; k < lines[i] && hidden; k++)
-            hidden = size(k) == 0;
-        if (hidden)
-            return at[i];
-        for (var k = lines[i - 1] + 1; k < line && ending; k++)
-            ending = size(k) == 0;
-        return ending ? at[i] : double.NaN;
+            return at[^1] + between(lines[^1] + 1, line);
+        return between(line, lines[i]) == 0 || ending && between(lines[i - 1] + 1, line) == 0 ? at[i] : double.NaN;
     }
 }

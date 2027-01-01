@@ -97,7 +97,7 @@ sealed partial class ScreenPainter : SheetPainter
     {
         if (rows.Order is not { } order)
             return (rows.Lines, ys);
-        var top = LineAt(order.Place(row), false, rows.Places, ys, place => device.RowHeight(order.Row(place)));
+        var top = LineAt(order.Place(row), false, rows.Places, ys, (from, to) => Enumerable.Range(from, Math.Max(0, to - from)).Sum(place => device.RowHeight(order.Row(place))));
         return ([row], [top, top + device.RowHeight(row)]);
     }
 

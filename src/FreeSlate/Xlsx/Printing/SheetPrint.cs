@@ -320,6 +320,14 @@ sealed partial class SheetPrint : SheetDevice
 
     public override int RowHeight(int row) => RowAt(row, Scale);
 
+    (int Scale, LineSums Columns, LineSums Rows)? sums;
+
+    (int Scale, LineSums Columns, LineSums Rows) Sums => sums is { } known && known.Scale == Scale ? known : (sums = (Scale, new(ColumnWidth), new(RowHeight))).Value;
+
+    public override int ColumnsWide(int from, int to) => Sums.Columns.Between(from, to);
+
+    public override int RowsHigh(int from, int to) => Sums.Rows.Between(from, to);
+
     HeaderPictures? pictures;
 
     /// <summary>The pictures of the sheet's headers and footers.</summary>
@@ -599,7 +607,15 @@ sealed partial class SheetPrint : SheetDevice
         // Measured: a sheet prints from its first cell, A1, whatever it holds there (p-offset, p-nogrid-offset).
         var range = new RangeRef(0, 0, bottom, right);
         foreach (var merged in sheet.MergedRanges)
-            range = range.Union(merged);
+        {
+            // Of cells merged down to the sheet's last row or right to its last column only what they hold counts; where they are whole columns these do too,
+            // with their first row (measured with Excel 16).
+            var (down, across) = (merged.LastRow == Grid.Rows - 1, merged.LastColumn == Grid.Columns - 1);
+            if (!down && !across)
+                range = range.Union(merged);
+            else if (merged.Row == 0 && down && !across)
+                range = range.Union(merged with { LastRow = 0 });
+        }
         return range;
     }
 

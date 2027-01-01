@@ -73,6 +73,24 @@ abstract class SheetDevice
     /// <summary>A row's height as it is drawn, in pixels; none for a hidden one.</summary>
     public abstract int RowHeight(int row);
 
+    /// <summary>The pixels of the columns from one to before another together.</summary>
+    public virtual int ColumnsWide(int from, int to)
+    {
+        var sum = 0;
+        for (var column = from; column < to; column++)
+            sum += ColumnWidth(column);
+        return sum;
+    }
+
+    /// <summary>The pixels of the rows from one to before another together.</summary>
+    public virtual int RowsHigh(int from, int to)
+    {
+        var sum = 0;
+        for (var row = from; row < to; row++)
+            sum += RowHeight(row);
+        return sum;
+    }
+
     /// <summary>A font's size in whole pixels, as large as it is drawn.</summary>
     public abstract int FontPixels(double points);
 

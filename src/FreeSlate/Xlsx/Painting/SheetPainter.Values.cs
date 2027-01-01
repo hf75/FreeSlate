@@ -62,13 +62,13 @@ abstract partial class SheetPainter
     {
         if (merged is not { } range)
             return (xs[j], ys[i], xs[j + 1], ys[i + 1]);
-        var (left, right) = Along(range.Column, range.LastColumn, columns, xs, device.ColumnWidth, j);
-        var (top, bottom) = Along(range.Row, range.LastRow, rows, ys, device.RowHeight, i);
+        var (left, right) = Along(range.Column, range.LastColumn, columns, xs, device.ColumnsWide, j);
+        var (top, bottom) = Along(range.Row, range.LastRow, rows, ys, device.RowsHigh, i);
         return (left, top, right, bottom);
 
-        static (double From, double To) Along(int first, int last, int[] lines, double[] at, Func<int, int> size, int here)
+        static (double From, double To) Along(int first, int last, int[] lines, double[] at, Func<int, int, int> between, int here)
         {
-            if (last - first < Counted && LineAt(first, false, lines, at, size) is var from && LineAt(last + 1, true, lines, at, size) is var to && to >= from)
+            if (last - first < Counted && LineAt(first, false, lines, at, between) is var from && LineAt(last + 1, true, lines, at, between) is var to && to >= from)
                 return (from, to);
             var end = here;
             while (end + 1 < lines.Length && lines[end + 1] <= last)

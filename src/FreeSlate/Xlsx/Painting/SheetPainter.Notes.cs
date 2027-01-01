@@ -75,7 +75,7 @@ abstract partial class SheetPainter
         var (left, top, right, bottom) = Place(device, anchor, rows, ys, columns, xs, shift);
         if (double.IsNaN(left + top + right + bottom))
             return null;
-        var corner = near ? (LineAt(cell.LastColumn + 1, true, columns, xs, device.ColumnWidth), LineAt(cell.Row, false, rows, ys, device.RowHeight)) : (double.NaN, double.NaN);
+        var corner = near ? (LineAt(cell.LastColumn + 1, true, columns, xs, device.ColumnsWide), LineAt(cell.Row, false, rows, ys, device.RowsHigh)) : (double.NaN, double.NaN);
         return (left, top, Math.Max(left, right), Math.Max(top, bottom), corner);
     }
 

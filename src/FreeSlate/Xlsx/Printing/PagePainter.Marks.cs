@@ -46,8 +46,8 @@ sealed partial class PagePainter
 
     /// <summary>The lines around cells, on the page or beside it.</summary>
     (double Left, double Top, double Right, double Bottom) Around(RangeRef range) =>
-        (LineAt(range.Column, false, columns, xs, device.ColumnWidth) + DrawingShift, LineAt(range.Row, false, rows, ys, device.RowHeight) + DrawingShift,
-            LineAt(range.LastColumn + 1, false, columns, xs, device.ColumnWidth) + DrawingShift, LineAt(range.LastRow + 1, false, rows, ys, device.RowHeight) + DrawingShift);
+        (LineAt(range.Column, false, columns, xs, device.ColumnsWide) + DrawingShift, LineAt(range.Row, false, rows, ys, device.RowsHigh) + DrawingShift,
+            LineAt(range.LastColumn + 1, false, columns, xs, device.ColumnsWide) + DrawingShift, LineAt(range.LastRow + 1, false, rows, ys, device.RowsHigh) + DrawingShift);
 
     /// <summary>Whether something lies on the page's cells; nothing does whose place among print titles cannot be told.</summary>
     bool Touches(double left, double top, double right, double bottom) => right >= xs[0] && left <= xs[^1] && bottom >= ys[0] && top <= ys[^1];
@@ -124,8 +124,8 @@ sealed partial class PagePainter
             paths.Add(new PathItem(Path.Lozenge(sign, Hundredths(212)), color, null, 0));
             return;
         }
-        var far = (X: LineAt(cell.Column < 2 ? cell.Column + 2 : cell.Column - 1, false, columns, xs, device.ColumnWidth) + DrawingShift,
-            Y: LineAt(cell.Row < 3 ? cell.Row + 2 : cell.Row - 1, false, rows, ys, device.RowHeight) + DrawingShift);
+        var far = (X: LineAt(cell.Column < 2 ? cell.Column + 2 : cell.Column - 1, false, columns, xs, device.ColumnsWide) + DrawingShift,
+            Y: LineAt(cell.Row < 3 ? cell.Row + 2 : cell.Row - 1, false, rows, ys, device.RowsHigh) + DrawingShift);
         var size = Points(15.36);
         if (!Touches(far, knot, size))
             return;

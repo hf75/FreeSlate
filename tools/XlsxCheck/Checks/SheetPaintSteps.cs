@@ -24,6 +24,39 @@ public sealed class SheetPaintSteps : PaintSteps
         Joined();
         Arrows();
         Endless();
+        MergedToTheEnd(folder);
+    }
+
+    /// <summary>
+    /// Of cells merged down to a sheet's last row or right to its last one only the text counts for the pages, and of whole columns these with their first row
+    /// (as many pages as Excel says it prints: those of a sheet whose last text stands in the cell named here).
+    /// </summary>
+    void MergedToTheEnd(string folder)
+    {
+        foreach (var (merged, text, last) in new[]
+        {
+            ("B1:B200", null, "B200"), ("B1:B1048576", null, "B1"), ("B2:B1048576", null, "A1"), ("B200:B1048576", "B200", "B200"), ("Z1:AB1048576", null, "AB1"), ("Z200:AB1048576", null, "A1"),
+            ("A200:XFD200", null, "A1"), ("Z200:XFD200", "Z200", "Z200"), ("Z200:XFD1048576", null, "A1"), ("A1:XFD1048576", null, "A1"),
+        })
+        {
+            Is($"the pages of a sheet with {merged} merged" + (text == null ? "" : " around a text"), Pages(sheet => sheet[last] = "y"), Pages(sheet =>
+            {
+                if (text != null)
+                    sheet[text] = "y";
+                sheet.Merge(merged);
+            }));
+        }
+
+        int Pages(Action<Worksheet> change)
+        {
+            using var book = Workbook.Create("S");
+            var sheet = book.Sheets[0];
+            sheet["A1"] = "x";
+            change(sheet);
+            var file = Path.Combine(folder, "merged-to-the-end.xlsx");
+            book.Save(file);
+            return XlsxConverter.ToScenes(file).Count;
+        }
     }
 
     /// <summary>How much of its height a row takes on paper, where the letters of the workbook's font are those of a printer.</summary>
