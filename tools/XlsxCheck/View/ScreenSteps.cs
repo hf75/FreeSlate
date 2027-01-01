@@ -26,6 +26,7 @@ sealed partial class ScreenSteps : SmallSteps
         Headings();
         StretchedLines();
         SlicerDashes();
+        TimelineHeaders();
         AxisOfWins();
         ChartLetters();
         Gradients();

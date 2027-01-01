@@ -76,6 +76,29 @@ sealed partial class ScreenSteps
         }
     }
 
+    /// <summary>The line below the header of a timeline, whose caption has 11 or 16 points, by the row of the timeline (print/l-timelines, the sheet "Styles" in Excel's window).</summary>
+    void TimelineHeaders()
+    {
+        using var book = Workbook.Open(Path.Combine(Repo.Corpus, "print", "l-timelines.xlsx"));
+        book.Culture = Culture.Get("de-DE");
+        var sheet = book.Sheets.First(s => s.Name == "Styles");
+        foreach (var (name, expected) in new[] { ("T1", "75: 22; 100: 27; 130: 34; 200: 50"), ("Own", "75: 31; 100: 39; 130: 49; 200: 73") })
+        {
+            var found = new List<string>();
+            foreach (var zoom in new[] { 75, 100, 130, 200 })
+            {
+                var window = new SheetWindow(sheet, 2400, 1700) { Zoom = zoom };
+                var place = window.Bounds(sheet.Drawings.First(d => d.Name == name))!.Value;
+                using var picture = SKBitmap.Decode(SkiaScene.Png(window.Paint(), 1));
+                var (left, top) = ((int)place.X, (int)Math.Round(place.Y, MidpointRounding.AwayFromZero));
+                var (around, across) = (picture.GetPixel(left + 20, top + 5), Enumerable.Range(left + 20, (int)place.Width - 40));
+                var line = Enumerable.Range(top + 10, 100).First(y => picture.GetPixel(left + 20, y) is var color && color != around && across.All(x => picture.GetPixel(x, y) == color));
+                found.Add($"{zoom}: {line - top}");
+            }
+            Is($"the header's line of the timeline {name}", expected, string.Join("; ", found));
+        }
+    }
+
     /// <summary>The axis of wins and losses in rows of 40, 53, 69 and 106 pixels (view/n-sparks) and of 15, 20, 26 and 40 (print/d-sparks).</summary>
     void AxisOfWins()
     {

@@ -122,7 +122,8 @@ sealed class TimelineLayout
         // stands a pixel higher, and where the level is missing too, nothing is left of their row.
         var texts = timeline.ShowSelectionLabel || timeline.ShowTimeLevel;
         var (bare, less) = (timeline.ShowHeader ? 0 : paper ? 4 * unit : 4 + Halves, !texts ? 27 * unit : timeline.ShowSelectionLabel ? 0 : unit);
-        var header = Math.Max(22.9, Em(fonts.Header) * 5 / 3 + 2.83) - 27.27;
+        // In the window a header of more than the usual 11 points is a little higher (timelines with 16 points at 75, 100, 130 and 200 percent; with 20 it makes no pixel more).
+        var header = Math.Max(22.9, Em(fonts.Header) * 5 / 3 + 2.83 + (paper || fonts.Header <= 11 ? 0 : 0.35)) - 27.27;
         HeaderLine = paper ? Top + (24 + header) * unit : Top + LineAt(header);
         first = texts ? Line(Math.Max(fonts.Label, fonts.Level)) - Line(10) : 0;
         second = first + Line(fonts.Upper) - Line(9);
