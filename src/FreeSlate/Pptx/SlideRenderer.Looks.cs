@@ -139,6 +139,22 @@ public sealed partial class SlideRenderer
         });
     }
 
+    /// <summary>The text of a shape of the slide or of a cell of a table with all it stands on, whether it has a place or not; null for one without a text.</summary>
+    internal TextRenderer.Looks? TextOf(XElement holder, string part)
+    {
+        if (holder.Name.LocalName == "tc")
+            return Tables.Look(holder.Ancestors(Ns.A + "tbl").First())?.Cells.FirstOrDefault(c => c.Element == holder)?.Text;
+        var chain = Chain(holder, part, true);
+        if (chain[0].Element.Element(Ns.P + "txBody") == null)
+            return null;
+        var placeholder = chain.Count > 1 && chain[1].Part == slide.LayoutPart ? Placeholders.Ph(chain[1].Element) : Placeholders.Ph(chain[0].Element);
+        return text.LooksOf(new TextChain
+        {
+            Shapes = chain, StyleKind = placeholder == null ? "other" : Placeholders.TextStyle(Placeholders.Type(placeholder)),
+            FontRef = chain.Select(s => s.Element.Element(Ns.P + "style")).FirstOrDefault(s => s != null)?.Element(Ns.A + "fontRef"), Defaults = textDefaults,
+        });
+    }
+
     /// <summary>
     /// What a shape of any kind looks like, as a metafile, and the box round it on the page (EMU); null where nothing is drawn.
     /// </summary>

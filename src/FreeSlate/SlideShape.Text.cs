@@ -32,7 +32,7 @@ public sealed partial class SlideShape
     public void Format(TextFormatting format) => Texts(p => SlideEdits.Format(p, 0, SlideText.Of(p).Length, format));
 
     /// <summary>Gives all paragraphs of the shape a form (see <see cref="PresentationDocument.Format(int, ParagraphFormatting)"/>).</summary>
-    public void Format(ParagraphFormatting format) => Texts(p => SlideEdits.Format(p, format));
+    public void Format(ParagraphFormatting format) => Texts(p => PresentationDocument.Form(p, format, format.ListLevel == null ? null : deck.LooksOf(Slide, Element)));
 
     void Texts(Action<XElement> change) => deck.Edited(edit =>
     {

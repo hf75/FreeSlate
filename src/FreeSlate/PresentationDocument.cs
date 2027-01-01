@@ -316,12 +316,15 @@ public sealed partial class PresentationDocument : IEditableDocument
         });
 
     /// <summary>Gives a paragraph paragraph formatting (see ParagraphFormatting; slides have no paragraph styles).</summary>
-    public void Format(int paragraph, ParagraphFormatting format) =>
+    public void Format(int paragraph, ParagraphFormatting format)
+    {
+        var looks = format.ListLevel == null ? null : Paragraph(paragraph).Looks;
         Change(paragraph, false, (p, _, body) =>
         {
-            SlideEdits.Format(p, format);
+            Form(p, format, looks);
             return ([p], body);
         });
+    }
 
     /// <summary>Slides have no drawings in their text (see IEditableDocument.DrawingOf).</summary>
     public DrawingFormatting? DrawingOf(int paragraph, int offset) => null;

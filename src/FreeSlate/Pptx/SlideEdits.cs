@@ -356,7 +356,7 @@ static class SlideEdits
     ];
 
     /// <summary>The order of a:pPr's children (CT_TextParagraphProperties).</summary>
-    static readonly string[] ParagraphOrder =
+    internal static readonly string[] ParagraphOrder =
     [
         "lnSpc", "spcBef", "spcAft", "buClrTx", "buClr", "buSzTx", "buSzPct", "buSzPts", "buFontTx", "buFont", "buNone", "buAutoNum",
         "buChar", "buBlip", "tabLst", "defRPr", "extLst",
