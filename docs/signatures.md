@@ -95,6 +95,7 @@ things before its first signature:
 - A presentation without view settings gets them.
 - A link to a place in the same file is written the way other programs write it, which Office reads alike.
 - Relationships that lead nowhere go, where nothing names them, and those without an id get one.
+- A sheet gets an identity of its own where another sheet has the same (`xr:uid`), which happens when sheets are added or copied.
 - A map of XML data that is bound to a file says so in the words of Excel (`true` for `1`).
 - A part with an apostrophe in its name gets another name, since Office finds an error in every signature on such a part.
 
@@ -161,8 +162,11 @@ certificate is trusted:
 | Asked of Office | Answers |
 |---|---|
 | 383 kinds of relationships put into a signed file, to learn which ones have to be signed | the engine says the same |
-| 207 signatures of other forms: other certificates and digests, lists and names written otherwise, damaged parts | the same but for those below |
-| 1,257 files of other projects signed by the engine, as they are or saved by it | valid in all 1,236 that Office opens |
+| 437 kinds of parts in letters of their own, since a signature has to write a kind as Office does, whatever the file says | the same |
+| 213 signatures of other forms: other certificates and digests, lists and names written otherwise, damaged parts | the same but for those below |
+| 5,832 files of other projects, signed by the engine as they are | valid in all 5,727 that Office opens, but for 4 workbooks with option buttons |
+| 1,322 of these files changed and signed by the engine, 1,185 it made of files of other formats, and 765 binary workbooks | the same, but for 4 with option buttons |
+| 3,833 files the engine made from nothing or with one change each, for most of what it can do | the same, but for 5 with option buttons |
 | 107 documents with content controls, whose texts Word may fill anew | the same |
 | 12 files encrypted with a password: signed before or after, changed since, or not signed | the same |
 | three files signed by Word, Excel and PowerPoint | valid, with a certificate that has run out |

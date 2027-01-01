@@ -24,9 +24,10 @@ public static class OfficeSignatures
     /// <remarks>
     /// A file with its first signature gets what Office would give it on opening, so that it stays valid there: content controls the text
     /// of the data they are bound to, a presentation the properties of its view where it has none, a link to a place in the file the
-    /// form other programs write it in, a map of XML data the words Excel has for it, and a part with an apostrophe in its name another
-    /// name; relationships that lead nowhere go where nothing names them. One thing cannot be helped: Excel calls every signature of a
-    /// workbook broken that has an option button among its form controls, also of one it saved itself.
+    /// form other programs write it in, a sheet an identity of its own where another has the same, a map of XML data the words Excel has
+    /// for it, and a part with an apostrophe in its name another name; relationships that lead nowhere go where nothing names them. One
+    /// thing cannot be helped: Excel calls every signature of a workbook broken that has an option button among its form controls, also
+    /// of one it saved itself.
     /// </remarks>
     /// <param name="file">The bytes of the file.</param>
     /// <param name="signers">Who signs it, one after the other.</param>

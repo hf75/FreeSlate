@@ -122,11 +122,11 @@ static partial class PackageSigner
             return;
         using var stream = new MemoryStream(package.ReadBytes(main), false);
         var links = package.Relationships(main).Where(static r => !r.External).DistinctBy(static r => r.Id).ToDictionary(static r => r.Id, static r => r.Target, StringComparer.Ordinal);
-        var sheets = new List<(string Part, string? Own)>();
+        var (sheets, seen) = (new List<(string Part, string? Own)>(), new HashSet<string>(StringComparer.OrdinalIgnoreCase));
         foreach (var sheet in BoundedXml.Load(stream).Root!.Elements().Where(static e => e.Name.LocalName == "sheets").SelectMany(static e => e.Elements()))
         {
             var id = sheet.Attributes().FirstOrDefault(static a => a.Name.LocalName == "id" && a.Name.NamespaceName.Length > 0)?.Value ?? "";
-            sheets.Add(links.GetValueOrDefault(id) is { } part && package.Exists(part) ? (part, Identity(package.ReadBytes(part))) : ("", null));
+            sheets.Add(links.GetValueOrDefault(id) is { } part && package.Exists(part) && seen.Add(part) ? (part, Identity(package.ReadBytes(part))) : ("", null));
         }
         var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < sheets.Count; i++)

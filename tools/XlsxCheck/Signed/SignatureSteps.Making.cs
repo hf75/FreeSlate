@@ -283,6 +283,8 @@ sealed partial class SignatureSteps
             Refused<InvalidDataException>($"{name}: macros", () => OfficeSignatures.VerifyMacros(file));
         }
 
+        Refused<InvalidDataException>("a damaged list of sheets", () => OfficeSignatures.Sign(SigningKit.Change(SignatureCases.Plain(), ("/xl/workbook.xml", _ => Encoding.UTF8.GetBytes("<workbook"))), ann));
+
         // Excel opens no file with a part that counts and has no type; one without a type for relationships gets it.
         Is("no type for relationships", "Untrusted", States(OfficeSignatures.Sign(SigningKit.Change(SignatureCases.Plain(), SigningKit.Text(OpcPackage.ContentTypesPart, t => Regex.Replace(t, "<Default [^>]*Extension=\"rels\"[^>]*/>", ""))), ann)));
         Refused<InvalidOperationException>("a part without a type", () => OfficeSignatures.Sign(SigningKit.Change(SignatureCases.Plain(), ("/xl/theme/theme1.xml", _ => null), ("/xl/theme/theme1.thm", _ => [60]),
