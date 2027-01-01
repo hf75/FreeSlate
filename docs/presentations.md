@@ -115,6 +115,11 @@ Console.WriteLine($"{deck.Text(first)}: {deck.FormatAt(first, 0).Color}, {deck.F
 deck.SetBullet(list.Paragraphs[2], SlideBullet.Numbers("arabicPeriod", start: 2));
 deck.SetBullet(list.Paragraphs[3], SlideBullet.Of("ü", "Wingdings") with { Color = StyleColor.FromTheme(6) });
 Console.WriteLine(deck.BulletOf(list.Paragraphs[2]).Kind);                           // Number
+
+deck.ChangeCase(list.Paragraphs[2], 0, 7, LetterCase.Upper);                         // Change Case, sentences and words as PowerPoint tells them
+deck.ClearFormat(list.Paragraphs[2], 0, 7);                                          // Clear All Formatting
+deck.Format(list.Paragraphs[2], new ParagraphFormatting { LinesExactly = 30, Tabs = [new TextTab(200, "right")] });
+Console.WriteLine(deck.Text(list.Paragraphs[2]));                                    // FREIGHT
 ```
 
 Typed text takes the looks of the letters before it. Each change fits the shape anew, where the text shrinks to its shape or

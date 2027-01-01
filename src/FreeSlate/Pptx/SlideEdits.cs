@@ -305,9 +305,54 @@ static class SlideEdits
         }
     }
 
+    /// <summary>Writes other letters in the place of as many, each in the run of the one before it; fields, line breaks and objects stay.</summary>
+    public static void Rewrite(XElement paragraph, int offset, string text)
+    {
+        Check(paragraph);
+        foreach (var (element, start) in Pieces(paragraph))
+        {
+            if (element.Name != Ns.A + "r" || Text(element) is not { Length: > 0 } had)
+                continue;
+            var made = string.Create(had.Length, (had, start, offset, text), static (to, all) =>
+            {
+                for (var i = 0; i < to.Length; i++)
+                    to[i] = all.start + i - all.offset is >= 0 and var at && at < all.text.Length ? all.text[at] : all.had[i];
+            });
+            if (made != had)
+                SetText(element, made);
+        }
+    }
+
+    /// <summary>What the properties of letters say that is no format of theirs, and stays where their formats are cleared.</summary>
+    static readonly HashSet<string> Kept = ["lang", "altLang", "noProof", "bmk", "dirty", "err", "smtClean", "smtId", "kumimoji", "hlinkClick", "hlinkMouseOver", "extLst"];
+
+    /// <summary>Takes the formats of a stretch of a paragraph away, and those of the paragraph's mark where it reaches its end; runs that are alike then are joined.</summary>
+    public static void Clear(XElement paragraph, int offset, int length)
+    {
+        static void Bare(XElement letters)
+        {
+            letters.Attributes().Where(a => !a.IsNamespaceDeclaration && !Kept.Contains(a.Name.LocalName)).Remove();
+            letters.Elements().Where(e => !Kept.Contains(e.Name.LocalName)).Remove();
+        }
+
+        Letters(paragraph, offset, length, Bare);
+        if (offset + length == SlideText.Of(paragraph).Length && paragraph.Element(Ns.A + "endParaRPr") is { } mark)
+            Bare(mark);
+        foreach (var (element, start) in Pieces(paragraph))
+        {
+            if (start < offset || start + SlideText.Length(element) > offset + length || element.Name != Ns.A + "r")
+                continue;
+            if (element.ElementsBeforeSelf().LastOrDefault() is { } before && before.Name == Ns.A + "r" && XNode.DeepEquals(before.Element(Ns.A + "rPr"), element.Element(Ns.A + "rPr")))
+            {
+                SetText(element, Text(before) + Text(element));
+                before.Remove();
+            }
+        }
+    }
+
     /// <summary>
     /// Gives a paragraph paragraph formatting (a:pPr): its alignment, indents (marL, marR, indent in EMU), space before
-    /// and after (in points) and line spacing (in percent), each in the place the schema gives it.
+    /// and after (in points), line spacing (in percent or points) and tab stops, each in the place the schema gives it.
     /// </summary>
     public static void Format(XElement paragraph, ParagraphFormatting format)
     {
@@ -348,10 +393,27 @@ static class SlideEdits
             pPr.SetAttributeValue("indent", Emu(firstLine, -4032, nameof(format.FirstLine)));
         if (format.Lines is { } lines)
             Place(pPr, new XElement(Ns.A + "lnSpc", new XElement(Ns.A + "spcPct", new XAttribute("val", Whole(lines * 100000, 0, 13200000, nameof(format.Lines))))), ParagraphOrder);
+        if (format.LinesExactly is { } exactly)
+            Place(pPr, new XElement(Ns.A + "lnSpc", new XElement(Ns.A + "spcPts", new XAttribute("val", Whole(exactly * 100, 0, 158400, nameof(format.LinesExactly))))), ParagraphOrder);
         if (format.Before is { } before)
             Place(pPr, new XElement(Ns.A + "spcBef", new XElement(Ns.A + "spcPts", new XAttribute("val", Whole(before * 100, 0, 158400, nameof(format.Before))))), ParagraphOrder);
         if (format.After is { } after)
             Place(pPr, new XElement(Ns.A + "spcAft", new XElement(Ns.A + "spcPts", new XAttribute("val", Whole(after * 100, 0, 158400, nameof(format.After))))), ParagraphOrder);
+        if (format.Tabs is { } tabs)
+        {
+            if (tabs.Count > 32)
+                throw new ArgumentException("A paragraph has at most 32 tab stops.", nameof(format));
+            Place(pPr, new XElement(Ns.A + "tabLst", tabs.OrderBy(t => t.Position).Select(t => new XElement(Ns.A + "tab", new XAttribute("pos", Emu(t.Position, 0, nameof(format.Tabs))), new XAttribute("algn", t.Alignment switch
+            {
+                "left" => "l",
+                "center" => "ctr",
+                "right" => "r",
+                "decimal" => "dec",
+                _ => throw new ArgumentException($"No alignment of a tab stop is called {t.Alignment}.", nameof(format)),
+            })))), ParagraphOrder);
+        }
+        if (format.DefaultTab is { } every)
+            pPr.SetAttributeValue("defTabSz", every > 0 ? Emu(every, 0, nameof(format.DefaultTab)) : throw new ArgumentOutOfRangeException(nameof(format), every, "Tab stops stand apart."));
     }
 
     /// <summary>The order of a:rPr's children (CT_TextCharacterProperties).</summary>

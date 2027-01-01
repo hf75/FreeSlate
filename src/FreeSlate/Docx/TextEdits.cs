@@ -3001,7 +3001,7 @@ static partial class TextEdits
                 ind.SetAttributeValue(w + "firstLineChars", had.FirstLineChars != null ? "0" : null);
             }
         }
-        if (format.Before != null || format.After != null || format.Lines != null || format.LinesAtLeast != null)
+        if (format.Before != null || format.After != null || format.Lines != null || format.LinesAtLeast != null || format.LinesExactly != null)
         {
             var spacing = Property(properties, "spacing", ParagraphOrder);
             var had = paragraph.Format;
@@ -3026,6 +3026,11 @@ static partial class TextEdits
             {
                 spacing.SetAttributeValue(w + "line", Twips(least));
                 spacing.SetAttributeValue(w + "lineRule", "atLeast");
+            }
+            if (format.LinesExactly is { } exactly)
+            {
+                spacing.SetAttributeValue(w + "line", Twips(exactly));
+                spacing.SetAttributeValue(w + "lineRule", "exact");
             }
         }
     }

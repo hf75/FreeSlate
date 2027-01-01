@@ -62,6 +62,9 @@ public sealed record TextFormatting
     public string? Style { get; init; }
 }
 
+/// <summary>A tab stop: where it stands from the edge of the text, in points, and how the text at it is aligned: left, center, right or decimal.</summary>
+public sealed record TextTab(double Position, string Alignment = "left");
+
 /// <summary>
 /// Paragraph formatting to give a paragraph (catalog: paragraph.basic, paragraph.spacing): each property given is set
 /// as the paragraph's direct formatting (w:pPr in a Word document, a:pPr on a slide), the others stay as they are.
@@ -92,6 +95,15 @@ public sealed record ParagraphFormatting
 
     /// <summary>The lines at least so high, in points (w:spacing, the rule atLeast); Word documents only.</summary>
     public double? LinesAtLeast { get; init; }
+
+    /// <summary>The lines exactly so high, in points, whatever they hold (w:spacing, the rule exact; a:lnSpc in points).</summary>
+    public double? LinesExactly { get; init; }
+
+    /// <summary>The paragraph's tab stops, none for an empty list (a:tabLst); slides only.</summary>
+    public IReadOnlyList<TextTab>? Tabs { get; init; }
+
+    /// <summary>How far apart the tab stops behind those are, in points (a:pPr defTabSz); slides only.</summary>
+    public double? DefaultTab { get; init; }
 
     /// <summary>
     /// The list the paragraph is numbered in, by its numbering instance's id (w:numPr w:numId; see WordDocument.AddList), "" for none of

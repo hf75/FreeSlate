@@ -34,7 +34,6 @@ public sealed class PresentationContext : IDisposable
         Fonts = instead == null && ReferenceEquals(FontLocator, FontLocator.Default) ? FontResolver.Default : new FontResolver(FontLocator, instead: instead);
 
         ReadSize();
-        ownTextStyle = root.Element(Ns.P + "defaultTextStyle");
         OpenDocument = Own(root)?.Str("lines") == "own";
         ReadSlides();
     }
@@ -48,6 +47,7 @@ public sealed class PresentationContext : IDisposable
         SlideWidth = (long?)size?.Attribute(Docx.Wml.Own + "cx") ?? size.Long("cx") ?? 12192000;
         SlideHeight = (long?)size?.Attribute(Docx.Wml.Own + "cy") ?? size.Long("cy") ?? 6858000;
         Drawing = size?.Attribute(Docx.Wml.Own + "drawing") != null;
+        ownTextStyle = Presentation.Root.Element(Ns.P + "defaultTextStyle");
     }
 
     /// <summary>The extension of a presentation made of OpenDocument that names the fonts its programs take in place of missing ones.</summary>
@@ -126,7 +126,7 @@ public sealed class PresentationContext : IDisposable
     public long SlideHeight { get; private set; }
     public XElement? DefaultTextStyle => ownTextStyle ?? (Excel ? BuiltInTextStyles.OfExcel : BuiltInTextStyles.OfPowerPoint);
 
-    readonly XElement? ownTextStyle;
+    XElement? ownTextStyle;
 
     /// <summary>
     /// PowerPoint's own default text style for presentations without one (p:defaultTextStyle, as other programs write

@@ -136,7 +136,9 @@ public sealed partial class PresentationDocument
         {
             Alignment = look.Attribute("algn") switch { "ctr" => "center", "r" => "right", "just" => "both", "dist" => "distribute", null or "l" => "left", var other => other },
             Left = look.Length("marL"), Right = look.Length("marR"), FirstLine = look.Length("indent"), Before = Math.Round(look.Space("spcBef").Points(size), 2), After = Math.Round(look.Space("spcAft").Points(size), 2),
-            Lines = lines.Percent ? lines.Value : lines == ParagraphSpace.None ? 1 : null, LinesAtLeast = !lines.Percent && lines != ParagraphSpace.None ? lines.Value : null, ListLevel = look.Level,
+            Lines = lines.Percent ? lines.Value : lines == ParagraphSpace.None ? 1 : null, LinesExactly = !lines.Percent && lines != ParagraphSpace.None ? lines.Value : null, ListLevel = look.Level,
+            Tabs = [.. (look.Element("tabLst")?.Elements(Ns.A + "tab") ?? []).Select(t => new TextTab((t.Long("pos") ?? 0) / Units.EmuPerPoint, t.Str("algn") switch { "ctr" => "center", "r" => "right", "dec" => "decimal", _ => "left" })).OrderBy(t => t.Position)],
+            DefaultTab = look.Attribute("defTabSz") == null ? 72 : look.Length("defTabSz"),
         };
     }
 
