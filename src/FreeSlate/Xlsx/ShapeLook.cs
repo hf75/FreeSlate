@@ -53,6 +53,13 @@ public sealed partial class ShapeLook
     /// <summary>A picture has a fill and a line only where it says so; other objects have those of their style.</summary>
     bool IsPicture => owner().Name.LocalName == "pic";
 
+    /// <summary>Whether what an object of a slide stands on, its style and its places in the layout and the master, gives it a fill and a line.</summary>
+    internal Func<(bool Filled, bool Lined)>? Below { get; init; }
+
+    bool FilledBelow => Below is { } below ? below().Filled : !IsPicture;
+
+    bool LinedBelow => Below is { } below ? below().Lined : !IsPicture;
+
     /// <summary>The color of the fill; null where the object's style gives it, or for a gradient, a pattern or a picture.</summary>
     public StyleColor? Fill
     {
@@ -63,11 +70,12 @@ public sealed partial class ShapeLook
     /// <summary>Whether the object has a fill. A fill taken away leaves what lies beneath to be seen.</summary>
     public bool Filled
     {
-        get => FillOf(Properties) is { } fill ? fill.Name.LocalName != "noFill" : !IsPicture;
+        get => FillOf(Properties) is { } fill ? fill.Name.LocalName != "noFill" : FilledBelow;
         set
         {
             if (value != Filled)
-                change(() => Set(Made, !value ? new XElement(A + "noFill") : IsPicture ? ShapeColors.Fill(StyleColor.FromRgb(0xFFFFFF)) : null, Order));
+                // The color PowerPoint gives a fill turned on that nothing else gives one (measured).
+                change(() => Set(Made, !value ? new XElement(A + "noFill") : FilledBelow ? null : ShapeColors.Fill(StyleColor.FromRgb(IsPicture ? 0xFFFFFFu : 0xBBE0E3u)), Order));
         }
     }
 
@@ -85,14 +93,14 @@ public sealed partial class ShapeLook
     /// <summary>Whether the object has a line around it.</summary>
     public bool Lined
     {
-        get => FillOf(Line) is { } fill ? fill.Name.LocalName != "noFill" : !IsPicture;
+        get => FillOf(Line) is { } fill ? fill.Name.LocalName != "noFill" : LinedBelow;
         set
         {
             if (value == Lined)
                 return;
             change(() =>
             {
-                Set(Stroke(), !value ? new XElement(A + "noFill") : IsPicture ? ShapeColors.Fill(StyleColor.FromRgb(0)) : null, LineOrder);
+                Set(Stroke(), !value ? new XElement(A + "noFill") : LinedBelow ? null : ShapeColors.Fill(StyleColor.FromRgb(0)), LineOrder);
                 Contour();
             });
         }
@@ -108,7 +116,7 @@ public sealed partial class ShapeLook
                 throw new ArgumentOutOfRangeException(nameof(value), value, "A line is 0 to 1584 points wide.");
             change(() =>
             {
-                Stroke().SetAttributeValue("w", ((long)Math.Round(value * 12700)).ToString(CultureInfo.InvariantCulture));
+                Stroke(seen: true).SetAttributeValue("w", ((long)Math.Round(value * 12700)).ToString(CultureInfo.InvariantCulture));
                 Contour();
             });
         }
@@ -121,7 +129,7 @@ public sealed partial class ShapeLook
         get => (string?)Line?.Element(A + "prstDash")?.Attribute("val") is { } text ? text switch { "dot" => LineDash.SquareDot, "sysDashDot" => LineDash.DashDot, "sysDashDotDot" => LineDash.LongDashDotDot, _ => (LineDash)Math.Max(0, Array.IndexOf(Dashes, text)) } : LineDash.Solid;
         set => change(() =>
         {
-            var line = Stroke();
+            var line = Stroke(seen: true);
             line.Elements(A + "custDash").Remove();
             if (value == LineDash.Solid)
                 line.Elements(A + "prstDash").Remove();
@@ -147,17 +155,23 @@ public sealed partial class ShapeLook
             body.Add(contour);
     }
 
-    XElement Stroke()
+    /// <summary>The element of the line, made where there is none.</summary>
+    /// <param name="seen">Whether the line gets a width, a dash or an end: on a slide it has the text's color then where nothing else gives it one, as in PowerPoint.</param>
+    XElement Stroke(bool seen = false)
     {
         var properties = Made;
-        if (properties.Element(A + "ln") is { } line)
-            return line;
-        line = new XElement(A + "ln");
-        var before = properties.Elements().LastOrDefault(e => Array.IndexOf(Order, e.Name.LocalName) is >= 0 and var at && at < Array.IndexOf(Order, "ln"));
-        if (before != null)
-            before.AddAfterSelf(line);
-        else
-            properties.AddFirst(line);
+        var line = properties.Element(A + "ln");
+        if (line == null)
+        {
+            line = new XElement(A + "ln");
+            var before = properties.Elements().LastOrDefault(e => Array.IndexOf(Order, e.Name.LocalName) is >= 0 and var at && at < Array.IndexOf(Order, "ln"));
+            if (before != null)
+                before.AddAfterSelf(line);
+            else
+                properties.AddFirst(line);
+        }
+        if (seen && Below is { } below && FillOf(line) == null && !below().Lined)
+            Set(line, ShapeColors.Fill(StyleColor.FromTheme(1)), LineOrder);
         return line;
     }
 

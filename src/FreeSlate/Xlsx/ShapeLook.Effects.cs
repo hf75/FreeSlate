@@ -87,7 +87,7 @@ public sealed partial class ShapeLook
     public LineCompound LineCompound
     {
         get => (LineCompound)Math.Max(0, Array.IndexOf(Compounds, (string?)Line?.Attribute("cmpd")));
-        set => change(() => Stroke().SetAttributeValue("cmpd", value == LineCompound.Single ? null : Compounds[(int)value]));
+        set => change(() => Stroke(seen: true).SetAttributeValue("cmpd", value == LineCompound.Single ? null : Compounds[(int)value]));
     }
 
     LineHead Head(string end) => Line?.Element(A + end) is not { } head ? new LineHead(LineHeadKind.None)
@@ -102,7 +102,7 @@ public sealed partial class ShapeLook
             throw new ArgumentOutOfRangeException(nameof(value), value, "The end of a line is 1 (small) to 3 (large) wide and long.");
         change(() =>
         {
-            var line = Stroke();
+            var line = Stroke(seen: true);
             line.Elements(A + end).Remove();
             if (value.Kind != LineHeadKind.None)
                 Dml.Put(line, new XElement(A + end, new XAttribute("type", Heads[(int)value.Kind]), new XAttribute("w", Sizes[value.Width - 1]), new XAttribute("len", Sizes[value.Length - 1])), Dml.LineOrder);

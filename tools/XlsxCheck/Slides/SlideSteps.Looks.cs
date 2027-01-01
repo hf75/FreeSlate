@@ -108,6 +108,24 @@ public sealed partial class SlideSteps
         Asks("Slides[2].Shapes[14].Adjustments.Item(1)", 0.5);
         Keep("looks", deck);
 
+        // What nothing gives a fill or a line has none until it gets one.
+        string Bare(SlideShape shape) => $"{shape.Look.Filled} {Color(shape.Look.Fill)} {shape.Look.Lined} {Color(shape.Look.LineColor)} {N(shape.Look.LineWidth)}";
+        var bare = deck.AddSlide(2, deck.Layouts[1].Part);
+        var box = deck.AddTextBox(bare, 40, 400, 200, 30, "A text box").Name;
+        SlideShape Title(PresentationDocument d) => d.Objects(d.Slides[2])[0];
+        Is("a title and a text box", "False none False none 0.75 | False none False none 0.75", Bare(Title(deck)) + " | " + Bare(At(deck, 2, box)));
+        Does("a title's fill turned on", deck, () => Title(deck).Look.Filled = true, d => Bare(Title(d)), "True BBE0E3 False none 0.75");
+        Does("and its line", deck, () => Title(deck).Look.Lined = true, d => Bare(Title(d)), "True BBE0E3 True 000000 0.75");
+        Does("a width for a line that is none", deck, () => At(deck, 2, box).Look.LineWidth = 3, d => Bare(At(d, 2, box)), "False none True theme 1 3");
+        Does("a dash for another", deck, () => deck.Objects(bare)[1].Look.LineDash = LineDash.Dash, d => Bare(d.Objects(d.Slides[2])[1]), "False none True theme 1 0.75");
+        Asks("Slides[3].Shapes[1].Fill.ForeColor.RGB", 0xE3E0BB);
+        Asks("Slides[3].Shapes[1].Line.Visible", -1);
+        Asks("Slides[3].Shapes[2].Line.DashStyle", 4);
+        Asks("Slides[3].Shapes[2].Fill.Visible", 0);
+        Asks("Slides[3].Shapes[3].Line.Weight", 3);
+        Asks("Slides[3].Shapes[3].Line.ForeColor.ObjectThemeColor", 13);
+        Keep("looks-bare", deck);
+
         Refused<InvalidOperationException>("a style for a line that is one of shapes", () => It(deck, 5).Style = 5);
         Refused<ArgumentOutOfRangeException>("a style nobody has", () => It(deck, 0).Style = 78);
         Refused<ArgumentOutOfRangeException>("a line too wide", () => It(deck, 0).Look.LineWidth = 2000);

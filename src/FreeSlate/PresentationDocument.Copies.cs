@@ -123,8 +123,11 @@ public sealed partial class PresentationDocument
         At(slide).Layout is { } layout && Placeholders.InLayout(layout, ph) is { } place && Placeholders.Type(Placeholders.Ph(place)!) == Placeholders.Type(ph)
         && !Everything(TreeOf(root)).Select(Placeholders.Ph).OfType<XElement>().Any(other => Placeholders.InLayout(layout, other) == place);
 
+    /// <summary>The part an element was read from, of a slide, a layout, a master or another.</summary>
+    internal string? HolderOf(XElement element) => context.Holder(element);
+
     /// <summary>Gives a copy the relationships it names, to the parts it shows or to copies of these.</summary>
-    static void Linked(Edit edit, PresentationDocument from, string source, string target, XElement copy)
+    internal static void Linked(Edit edit, PresentationDocument from, string source, string target, XElement copy)
     {
         var same = from == edit.Document;
         var carrier = new Carrier(edit, from);

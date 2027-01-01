@@ -96,9 +96,17 @@ public sealed partial class SlideShape
                 throw new InvalidOperationException("The looks of a table, a chart and a diagram are those of their pieces.");
             var place = new ShapePlace(Home, null, () => Element, Change);
             var usual = (int)Dml.Number(place.StyledLine, "w", 9525);
-            return new ShapeLook(() => Element, Properties, Change, usual, ["nvSpPr", "nvPicPr", "nvCxnSpPr", "nvGrpSpPr", "blipFill", "spPr", "grpSpPr"]) { Home = () => (Home, deck.PartOf(Slide)) };
+            return new ShapeLook(() => Element, Properties, Change, usual, ["nvSpPr", "nvPicPr", "nvCxnSpPr", "nvGrpSpPr", "blipFill", "spPr", "grpSpPr"])
+            {
+                Home = () => (Home, deck.PartOf(Slide)), Below = Element.Name.LocalName == "grpSp" ? null : () => (Given("fillRef", p => p), Given("lnRef", p => p.Element(Ns.A + "ln"))),
+            };
         }
     }
+
+    /// <summary>Whether the object's places in the layout and the master, or its style, give it a fill or a line.</summary>
+    bool Given(string reference, Func<XElement, XElement?> holder) =>
+        Chain.Select(c => c.Element(Ns.P + "spPr")).Select(p => p == null ? null : Dml.Fill(holder(p))).FirstOrDefault(f => f != null) is { } said ? said.Name.LocalName != "noFill"
+            : Chain.Prepend(Element).Select(c => c.Element(Ns.P + "style")?.Element(Ns.A + reference)).FirstOrDefault(r => r != null) is { } style && style.Int("idx") is not (null or 0);
 
     /// <summary>
     /// The number of the shape's style, as the gallery of shape styles counts them (MsoShapeStyleIndex): 1 to 77 for shapes, seven to a row, in the text's color and the six accents; 10001 to 10021 for lines; 0
