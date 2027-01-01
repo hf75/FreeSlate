@@ -1095,7 +1095,7 @@ static partial class TextEdits
 
     /// <summary>
     /// Whether an element is a content control that holds its text alone: plain text, a combo box, a drop-down list, a date
-    /// (which Word keeps comments out of, see InsertMarks).
+    /// (which Word keeps comments out of, see InsertMarks, and a second paragraph, see InsertBlocks and Split).
     /// </summary>
     static bool TextAlone(XElement e) =>
         e.Name.LocalName == "sdt" && e.Element(e.Name.Namespace + "sdtPr") is { } properties
@@ -1279,6 +1279,11 @@ static partial class TextEdits
         }
         var parts = Parts(stretch, paragraph);
         var beside = before ? parts[0] : parts[^1];
+        // A control of plain text, a list or a date holds one paragraph: Word puts another beside the control (measured in Word 365 by COM,
+        // InsertParagraphAfter and -Before), and takes a file with two within for damaged.
+        while (beside.Parent is { Name.LocalName: "sdtContent", Parent: { } control } && TextAlone(control)
+            && !(before ? beside.ElementsBeforeSelf() : beside.ElementsAfterSelf()).Any(static e => e.Name.LocalName is "p" or "tbl" or "sdt"))
+            beside = control;
         if (before)
             beside.AddBeforeSelf(markup);
         else
@@ -1605,6 +1610,9 @@ static partial class TextEdits
             (p, first) = (parts[k - 1], null);
         // Whether the place is at the start of the paragraph (of the part split): none of its text before it.
         var atStart = first != null && textBefore != p;
+        // A control of plain text, a list or a date holds one paragraph: Enter does nothing in it, at its edges either (measured in Word 365 by COM).
+        if (p.Parent is { Name.LocalName: "sdtContent", Parent: { } holder } && TextAlone(holder))
+            throw new NotSupportedException("The place is within a control that holds its text alone, which is not split.");
         var w = p.Name.Namespace;
         var read = p;
         var block = first != null && parts.Count == 1 ? AsBlock(p, first) : null;

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Opc;
 
@@ -282,6 +283,32 @@ sealed partial class SignatureSteps : SmallSteps
         using var changed = WordDocument.Open(nested);
         changed.Insert(changed.Beginning!.Value, 0, "New ");
         Is("nested without end, changed and signed", "Untrusted", States(changed.ToArray(WordFormat.OpenXml, new OpenDocumentSecurity { Signers = [new DocumentSigner(SignatureCases.Ann)] })));
+
+        // A control of plain text, a list or a date holds one paragraph: another goes beside it, as Word puts it, which takes two within for damage, and it is not
+        // split; one of rich text holds as many as there are.
+        foreach (var (kind, wanted) in new[] { ("<w:text/>", "p{p}p refused"), ("<w:dropDownList/>", "p{p}p refused"), ("<w:date/>", "p{p}p refused"), ("", "{ppp}psectPr {pppp}psectPr") })
+        {
+            var held = SigningKit.Change(Document(), SigningKit.Text("/word/document.xml", x => x.Replace("<w:body>",
+                $"<w:body><w:sdt><w:sdtPr>{kind}</w:sdtPr><w:sdtContent><w:p><w:r><w:t>one</w:t></w:r></w:p></w:sdtContent></w:sdt>", StringComparison.Ordinal)));
+            using var document = WordDocument.Open(held);
+            var one = document.Beginning!.Value;
+            document.InsertBlocks(one, "<w:p><w:r><w:t>before</w:t></w:r></w:p>", before: true);
+            document.InsertBlocks(one, "<w:p><w:r><w:t>behind</w:t></w:r></w:p>");
+            string Blocks() => string.Concat(XDocument.Parse(Text(document.ToArray(), "/word/document.xml")).Root!.Elements().First().Elements().Take(3)
+                .Select(e => e.Name.LocalName == "sdt" ? "{" + new string('p', e.Elements().Last().Elements().Count()) + "}" : e.Name.LocalName));
+            var beside = Blocks();
+            string split;
+            try
+            {
+                document.Split(one, 1);
+                split = Blocks();
+            }
+            catch (NotSupportedException)
+            {
+                split = "refused";
+            }
+            Is($"a paragraph beside one in a control {kind}", wanted, $"{beside} {split}");
+        }
 
         // An archive with two parts of one name: the engine reads the last, another program perhaps the first.
         using var buffer = new MemoryStream();
