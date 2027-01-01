@@ -212,11 +212,15 @@ film.Media.Volume = 0.4;
 var gulls = deck.AddAudio(gallery, File.ReadAllBytes("gulls.wav"), 420, 400);
 gulls.Media.Loops = true;
 Console.WriteLine($"{film.Kind} of {film.Media.Length:0.0} s, starts {film.Media.Start}");      // Video of 4.0 s, starts Automatically
+
+var cargo = deck.AddEmbedded(gallery, "Ship;Berths\nAlbatross;420\n"u8.ToArray(), "ships.csv", 840, 440);    // any file, as an icon or with a picture
+Console.WriteLine($"{cargo.Embedded!.FileName}, {cargo.Embedded.Content!.Length} bytes");               // ships.csv, 26 bytes
 ```
 
 A picture stands in the size its file gives, or fills the size it is given. Films and sounds are MP4, M4A, MOV, MP3, WAV, WMV
 and others by their content; the engine plays none and draws the picture a film shows before it is played, which can be
-given (`poster`). 3D models (binary glTF files) are put in with `AddModel` and turned with `SetModel`.
+given (`poster`). 3D models (binary glTF files) are put in with `AddModel` and turned with `SetModel`. Files of other programs
+are embedded with `AddEmbedded`; `Embedded` gives their bytes and takes others with `Update`.
 
 ## Tables
 

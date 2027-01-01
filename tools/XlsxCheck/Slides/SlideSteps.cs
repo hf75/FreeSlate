@@ -42,6 +42,7 @@ public sealed partial class SlideSteps : SmallSteps
             ("solids", Solids),
             ("wording", Wording),
             ("workbooks", Workbooks),
+            ("embedded", EmbeddedFiles),
             ("rooms", Rooms),
             ("pictures", Pictures),
             ("media", Media),

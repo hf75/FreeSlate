@@ -116,8 +116,9 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
   entrance, emphasis, exit and motion path animations with their timing and triggers, media playback, hyperlinks,
   action buttons and zoom objects.
 - **Changes**: new presentations, slides with their backgrounds, sections, footers, notes and comments, masters, layouts and
-  themes, text with bullets and links, shapes, connectors and groups, pictures, films and sounds, tables, charts, SmartArt,
-  transitions, animations and custom shows, each step with undo and redo ([guide](docs/presentations.md)).
+  themes, text with bullets, links and WordArt, shapes, connectors and groups, pictures, films and sounds, embedded files,
+  tables, charts, SmartArt, cells and charts of workbooks, transitions, animations and custom shows, each step with undo and
+  redo ([guide](docs/presentations.md)).
 
 ### Word documents
 
