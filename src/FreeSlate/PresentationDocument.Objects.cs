@@ -214,12 +214,17 @@ public sealed partial class PresentationDocument
     internal void Fit(Edit edit, uint slide, XElement shape)
     {
         var part = PartOf(slide);
+        // The place of a layout or a master is where the texts of slides stand, which fit it anew; its own text only shows how these look.
+        if (IsPattern(slide, shape))
+        {
+            FitAll(edit, slides.Where(s => StandsOn(s, part)), places: true);
+            return;
+        }
         foreach (var diagram in (shape.Name.LocalName == "grpSp" ? Everything(shape) : [shape]).Where(IsDiagram))
             edit.Resized.Add((slide, ShapeId(diagram)));
         foreach (var fitted in (shape.Name.LocalName == "grpSp" ? Everything(shape) : [shape]).Where(e => e.Name.LocalName == "sp" && e.Element(Ns.P + "txBody") != null))
         {
-            if (!edit.Fits.Contains((part, ShapeId(fitted))))
-                edit.Fits.Add((part, ShapeId(fitted)));
+            edit.Fits.Add((part, ShapeId(fitted)));
         }
     }
 

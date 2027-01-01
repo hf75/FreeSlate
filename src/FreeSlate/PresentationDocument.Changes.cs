@@ -41,10 +41,10 @@ public sealed partial class PresentationDocument
         if (parts.Count == 0)
             return result;
         Commit(parts, lists);
-        foreach (var (slide, shape) in under.Fits)
+        foreach (var fits in under.Fits.GroupBy(f => f.Slide))
         {
-            if (slides.FirstOrDefault(s => s.Part == slide) is { } s || pages.TryGetValue(slide, out s))
-                Refit(s, shape);
+            if (slides.FirstOrDefault(s => s.Part == fits.Key) is { } s || pages.TryGetValue(fits.Key, out s))
+                Refit(s, fits.Select(f => f.Shape).ToHashSet());
         }
         return result;
     }
@@ -95,7 +95,7 @@ public sealed partial class PresentationDocument
         readonly HashSet<string> loose = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>The slides' shapes whose texts are to be fitted anew once the change is made (see Refit).</summary>
-        public List<(string Slide, uint Shape)> Fits { get; } = [];
+        public HashSet<(string Slide, uint Shape)> Fits { get; } = [];
 
         /// <summary>The SmartArt diagrams of slides that got another size, whose shapes are arranged anew at the end of the change.</summary>
         public HashSet<(uint Slide, uint Shape)> Resized { get; } = [];

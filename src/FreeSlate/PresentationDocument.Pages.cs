@@ -58,6 +58,37 @@ public sealed partial class PresentationDocument
         return place == held || place == type && place != "pic" && place != "body" ? 0 : place == "obj" ? 1 : place is "pic" or "clipArt" ? 2 : null;
     }
 
+    /// <summary>What goes into each place of a layout, by its index; null for nothing. What holds something comes before what is empty, a place of its own type before any other.</summary>
+    static int?[] Taken(IReadOnlyList<string> places, IReadOnlyList<(string Type, string Holds, bool Empty)> held)
+    {
+        var takes = new int?[places.Count];
+        var gone = new bool[held.Count];
+        foreach (var empty in new[] { false, true })
+        {
+            for (var grade = 0; grade < 3; grade++)
+            {
+                for (var p = 0; p < places.Count; p++)
+                {
+                    for (var i = 0; takes[p] == null && i < held.Count; i++)
+                    {
+                        if (!gone[i] && held[i].Empty == empty && Suits(places[p], held[i].Type, held[i].Holds) == grade)
+                            (takes[p], gone[i]) = (i, true);
+                    }
+                }
+            }
+        }
+        return takes;
+    }
+
+    /// <summary>Has a slide stand on another layout.</summary>
+    void Lay(Edit edit, uint slide, string part)
+    {
+        if (edit.Relationships(PartOf(slide)).FirstOrDefault(r => r.Is("slideLayout")) is { } related)
+            edit.Retarget(PartOf(slide), related.Id, part);
+        else
+            edit.Relate(PartOf(slide), "slideLayout", part);
+    }
+
     static List<(XElement Shape, XElement Ph)> PlacesOf(XElement? root) =>
         [.. MarkupCompatibility.Shown(TreeOf(root ?? new XElement("none")) ?? new XElement("none")).Where(IsShape).Select(e => (Shape: e, Ph: Placeholders.Ph(e))).Where(p => p.Ph != null).Select(p => (p.Shape, p.Ph!))];
 
@@ -96,25 +127,8 @@ public sealed partial class PresentationDocument
             var master = package.FirstRelationship(part, "slideMaster") is { External: false } link && package.Exists(link.Target) ? context.Load(link.Target) : null;
             var held = PlacesOf(root).Select(p => (p.Shape, p.Ph, Type: Placeholders.Type(p.Ph), Holds: Held(p.Shape), Empty: IsEmpty(p.Shape), Frame: FrameOf(slide, p.Shape), Own: HasPlace(p.Shape))).ToList();
             var places = PlacesOf(document.Root).ToList();
-            var takes = new int?[places.Count];
-            // What holds something comes before what is empty, a place of its own type before any other.
-            foreach (var empty in new[] { false, true })
-            {
-                for (var grade = 0; grade < 3; grade++)
-                {
-                    for (var p = 0; p < places.Count; p++)
-                    {
-                        if (takes[p] != null)
-                            continue;
-                        var at = held.FindIndex(h => h.Empty == empty && !takes.Contains(held.IndexOf(h)) && Suits(Placeholders.Type(places[p].Ph), h.Type, h.Holds) == grade);
-                        takes[p] = at >= 0 ? at : null;
-                    }
-                }
-            }
-            if (edit.Relationships(PartOf(slide)).FirstOrDefault(r => r.Is("slideLayout")) is { } related)
-                edit.Retarget(PartOf(slide), related.Id, part);
-            else
-                edit.Relate(PartOf(slide), "slideLayout", part);
+            var takes = Taken([.. places.Select(p => Placeholders.Type(p.Ph))], [.. held.Select(h => (h.Type, h.Holds, h.Empty))]);
+            Lay(edit, slide, part);
 
             // The placeholders lie one after another where the lowest of them lay, in the order of the layout, those without a place after them (measured).
             var anchor = held.Count > 0 ? Unit(held[0].Shape).ElementsBeforeSelf().LastOrDefault() : null;

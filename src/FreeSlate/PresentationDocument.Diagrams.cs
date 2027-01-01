@@ -51,24 +51,14 @@ public sealed partial class PresentationDocument
     /// <summary>A new diagram in the presentation; what its frame names it by.</summary>
     internal XElement NewDiagram(Edit edit, uint slide, string layout, string? outline, double width, double height)
     {
-        var desk = DiagramDesk.Make(edit, layout, width, height, ThemeOf(slide), HostOf(slide));
+        var desk = DiagramDesk.Make(edit, layout, width, height, ThemePartOf(slide), HostOf(slide));
         if (outline != null)
             desk.Diagram.Outline = outline;
         return desk.Store(edit, PartOf(slide), null);
     }
 
-    /// <summary>The part of the theme a slide has.</summary>
-    string? ThemeOf(uint slide)
-    {
-        var part = PartOf(slide);
-        foreach (var kind in new[] { "slideLayout", "slideMaster", "theme" })
-        {
-            if (package.FirstRelationship(part, kind) is not { External: false } link || !package.Exists(link.Target))
-                return null;
-            part = link.Target;
-        }
-        return part;
-    }
+    /// <summary>The part of the theme a slide, a layout or a master has.</summary>
+    string? ThemePartOf(uint slide) => Seen(AnyOf(slide)).MasterPart is { } master ? ThemePart(master) : null;
 
     static bool IsDiagram(XElement shape) => shape.Name == Ns.P + "graphicFrame" && shape.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData").Str("uri") == DiagramUri;
 
@@ -100,7 +90,7 @@ public sealed partial class PresentationDocument
             if (data.Target != null && readDiagrams.TryGetValue(data.Target, out var known) && known.Data == data.Bytes && known.Size == (width, height))
                 return known.Read;
             var host = HostOf(slide);
-            var read = DiagramDesk.Open(edit, part, frame, width, height, ThemeOf(slide), host).Diagram;
+            var read = DiagramDesk.Open(edit, part, frame, width, height, ThemePartOf(slide), host).Diagram;
             host.IsRead = true;
             if (data.Target != null)
             {
@@ -110,7 +100,7 @@ public sealed partial class PresentationDocument
             }
             return read;
         }
-        var desk = DiagramDesk.Open(edit, part, frame, width, height, ThemeOf(slide), HostOf(slide));
+        var desk = DiagramDesk.Open(edit, part, frame, width, height, ThemePartOf(slide), HostOf(slide));
         using (desk.Diagram.Hold())
             change(desk.Diagram);
         var names = desk.Store(edit, part, said);

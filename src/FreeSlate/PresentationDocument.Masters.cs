@@ -201,6 +201,7 @@ public sealed partial class PresentationDocument
         _ = edit.Root(page.Part);
         foreach (var level in levels.Distinct().Order())
             change(edit, LevelOf(edit, page, Find(slide, shape)!, level), level);
+        FitAll(edit, slides.Where(s => StandsOn(s, page.Part)), places: true);
     });
 
     /// <summary>The levels the paragraphs of a shape have.</summary>

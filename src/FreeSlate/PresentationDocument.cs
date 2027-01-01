@@ -177,8 +177,11 @@ public sealed partial class PresentationDocument : IEditableDocument
     /// <summary>Opens a presentation from its bytes, as Open opens a file.</summary>
     /// <exception cref="PasswordException">The presentation needs a password, or the password is wrong.</exception>
     public static PresentationDocument Open(byte[] bytes, string? password = null, FontLocator? fonts = null, CultureInfo? culture = null,
-        bool embeddedFontsFirst = false) =>
-        new(OpcPackage.Open(bytes, password).Holding("presentation"), fonts, culture ?? CultureInfo.CurrentCulture, embeddedFontsFirst);
+        bool embeddedFontsFirst = false)
+    {
+        var package = OpcPackage.Open(bytes, password).Holding("presentation");
+        return IsTheme(package) ? OfTheme(bytes, fonts, culture ?? CultureInfo.CurrentCulture, embeddedFontsFirst) : new(package, fonts, culture ?? CultureInfo.CurrentCulture, embeddedFontsFirst);
+    }
 
     /// <summary>
     /// Opens a presentation or a drawing of OpenDocument that is encrypted for the holders of OpenPGP keys, as LibreOffice saves one, with
@@ -302,7 +305,7 @@ public sealed partial class PresentationDocument : IEditableDocument
     {
     }
 
-    public int? PageOf(int paragraph, int offset) => paragraphs.TryGetValue(paragraph, out var at) ? slides.IndexOf(at.Slide) : null;
+    public int? PageOf(int paragraph, int offset) => paragraphs.TryGetValue(paragraph, out var at) && slides.IndexOf(at.Slide) is >= 0 and var page ? page : null;
 
     public int Separate(int paragraph, int offset) => throw new NotSupportedException("A slide's paragraphs are each one of their own.");
 
@@ -654,7 +657,8 @@ public sealed partial class PresentationDocument : IEditableDocument
         var directory = Path.GetDirectoryName(target)!;
         Directory.CreateDirectory(directory);
         var temporary = Path.Combine(directory, $"~{Path.GetFileName(target)}.{Guid.NewGuid():N}.tmp");
-        var other = Odf.OdfWriter.Of(Path.GetExtension(target)) is { } kind ? Odf.OdfSigner.Secured(security, kind.Flat, (package.Foreign, package.Signed), password => Written(kind.Kind, kind.Template, kind.Flat, password))
+        var other = string.Equals(Path.GetExtension(target), ".thmx", StringComparison.OrdinalIgnoreCase) ? security.IsNone ? SaveTheme() : throw new NotSupportedException("A theme file has neither a password nor signatures.")
+            : Odf.OdfWriter.Of(Path.GetExtension(target)) is { } kind ? Odf.OdfSigner.Secured(security, kind.Flat, (package.Foreign, package.Signed), password => Written(kind.Kind, kind.Template, kind.Flat, password))
             : security.IsNone ? null : PackageSigner.Secured(security, Encrypted);
         using (var stream = File.Create(temporary))
         {
@@ -789,17 +793,38 @@ public sealed partial class PresentationDocument : IEditableDocument
     /// anew, at the place and width they inherited). Part of the change just made, as PowerPoint makes it one with the
     /// text.
     /// </summary>
-    void Refit(Slide slide, uint shape)
+    void Refit(Slide slide, uint shape) => Refit(slide, new HashSet<uint> { shape });
+
+    void Refit(Slide slide, IReadOnlySet<uint> shapes)
     {
-        var renderer = new SlideRenderer(Seen(slide), paint) { Refitting = new HashSet<uint> { shape }, RefittingFinely = context.OpenDocument };
+        var renderer = new SlideRenderer(Seen(slide), paint) { Refitting = shapes, RefittingFinely = context.OpenDocument };
         var (width, height, items) = renderer.Scene();
-        if (!renderer.Fitted.TryGetValue(shape, out var fit))
+        if (renderer.Fitted.Count == 0)
             return;
         var raw = Parse(slide);
+        List<XElement> changed = [.. renderer.Fitted.OrderBy(f => f.Key).Select(f => Fitted(raw, f.Key, f.Value)).OfType<XElement>()];
+        if (changed.Count == 0)
+        {
+            // As drawn: the scene drawn to fit is the slide's.
+            slide.Scene = Drawn(slide, (width, height, items));
+            return;
+        }
+        var bytes = raw.Text.Spliced([.. changed.Select(raw.Written).OrderBy(c => c.Start)]);
+        var now = versions[version];
+        versions[version] = new Version(new Dictionary<string, byte[]?>(now.Parts, StringComparer.OrdinalIgnoreCase) { [slide.Part] = bytes }, now.Ids);
+        package.Replace(slide.Part, bytes);
+        context.Changed(slide.Part);
+        slide.Bytes = bytes;
+        Read(slide, now.Ids.GetValueOrDefault(slide.Part) ?? slide.Opened);
+    }
+
+    /// <summary>Writes into a shape what its text fits at; gives the element that changed, null where none did.</summary>
+    XElement? Fitted(Raw raw, uint shape, TextFit fit)
+    {
         var id = shape.ToString(CultureInfo.InvariantCulture);
         var sp = raw.Xml.Descendants(Ns.P + "sp").FirstOrDefault(s => s.Element(Ns.P + "nvSpPr")?.Element(Ns.P + "cNvPr")?.Attribute("id")?.Value == id);
         if (sp?.Element(Ns.P + "txBody")?.Element(Ns.A + "bodyPr") is not { } bodyPr)
-            return;
+            return null;
         XElement? changed = null;
         if (fit.Height is { } textHeight && sp.Element(Ns.P + "spPr") is { } spPr)
         {
@@ -845,19 +870,7 @@ public sealed partial class PresentationDocument : IEditableDocument
                 changed = bodyPr;
             }
         }
-        if (changed == null)
-        {
-            // As drawn: the scene drawn to fit is the slide's.
-            slide.Scene = Drawn(slide, (width, height, items));
-            return;
-        }
-        var bytes = raw.Text.Spliced([raw.Written(changed)]);
-        var now = versions[version];
-        versions[version] = new Version(new Dictionary<string, byte[]?>(now.Parts, StringComparer.OrdinalIgnoreCase) { [slide.Part] = bytes }, now.Ids);
-        package.Replace(slide.Part, bytes);
-        context.Changed(slide.Part);
-        slide.Bytes = bytes;
-        Read(slide, now.Ids.GetValueOrDefault(slide.Part) ?? slide.Opened);
+        return changed;
     }
 
     /// <summary>

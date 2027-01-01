@@ -89,7 +89,12 @@ public sealed partial class PresentationDocument
     {
         readonly Carrier carrier = new(edit, from);
         readonly string presentation = deck.context.PresentationPart;
+
+        /// <summary>The master here whose layouts stand for those of the other presentation where slides take the design here.</summary>
         string? master;
+
+        /// <summary>Slides of this presentation that are to stand on another master here.</summary>
+        public Insertion(PresentationDocument deck, Edit edit, string master) : this(deck, edit, deck, false) => this.master = master;
 
         static bool Parts(Relationship link) => !link.External;
 
@@ -221,7 +226,7 @@ public sealed partial class PresentationDocument
             .Select(l => edit.Relationship(master, (string?)l.Attribute(Ns.R + "id"))).Where(r => r is { External: false } && edit.Exists(r.Target)).Select(r => r!.Target);
 
         /// <summary>The part that is the layout here of slides that have one in the other presentation.</summary>
-        string LayoutFor(string layout)
+        public string LayoutFor(string layout)
         {
             if (carrier.Known(layout) is { } known)
                 return known;
@@ -239,27 +244,11 @@ public sealed partial class PresentationDocument
             return carrier.Stands(layout, found ?? Brought(layout, master));
         }
 
-        /// <summary>A number no master and no layout has: those of slides end before them.</summary>
-        long FreeId()
-        {
-            var ids = edit.Root(presentation).Elements(Ns.P + "sldMasterIdLst").Elements()
-                .Concat(edit.Relationships(presentation).Where(r => r is { External: false } && r.Is("slideMaster") && edit.Exists(r.Target)).SelectMany(r => edit.Root(r.Target).Elements(Ns.P + "sldLayoutIdLst").Elements()))
-                .Select(e => e.Long("id") ?? 0).ToHashSet();
-            var id = Math.Max(0x80000000, ids.Count == 0 ? 0 : ids.Max() + 1);
-            for (id = id <= uint.MaxValue ? id : 0x80000000; ids.Contains(id);)
-                id++;
-            return id;
-        }
-
         /// <summary>Has a layout come along, as the last one of a master here.</summary>
         string Brought(string layout, string master)
         {
             var part = Copied(layout, master);
-            var root = edit.Root(master);
-            var list = root.Element(Ns.P + "sldLayoutIdLst");
-            if (list == null)
-                root.Element(Ns.P + "clrMap")!.AddAfterSelf(list = new XElement(Ns.P + "sldLayoutIdLst"));
-            list.Add(new XElement(Ns.P + "sldLayoutId", new XAttribute("id", FreeId()), new XAttribute(Ns.R + "id", edit.Relate(master, "slideLayout", part))));
+            PresentationDocument.Listed(edit, presentation, master, part);
             return part;
         }
 
@@ -277,7 +266,7 @@ public sealed partial class PresentationDocument
         }
 
         /// <summary>The master here that is one of the other presentation: one just like it, or its copy with all its layouts and its theme.</summary>
-        string Design(string theirs)
+        public string Design(string theirs)
         {
             if (carrier.Known(theirs) is { } known)
                 return known;
@@ -289,7 +278,7 @@ public sealed partial class PresentationDocument
             }
             var root = Parsed(from.package.ReadBytes(theirs));
             var part = carrier.Stands(theirs, edit.Add(deck.Folder + "slideMasters/slideMaster1.xml", MasterType, root));
-            var id = FreeId();
+            var id = FreeDesignId(edit, presentation);
             foreach (var link in from.package.Relationships(theirs))
             {
                 if (link is { External: false } && link.Is("slideLayout") && from.package.Exists(link.Target))
@@ -437,9 +426,11 @@ public sealed partial class PresentationDocument
             if (copies.TryGetValue(part, out var known))
                 return known;
             var (bytes, type) = same ? (edit.Bytes(part), edit.ContentType(part)) : (from.package.ReadBytes(part), from.package.ContentType(part));
-            if (part.StartsWith("/ppt/media/", StringComparison.OrdinalIgnoreCase))
+            if (part.StartsWith(from.Folder + "media/", StringComparison.OrdinalIgnoreCase))
                 return copies[part] = edit.Medium(bytes, Path.GetExtension(part), type, Path.GetFileNameWithoutExtension(part).TrimEnd("0123456789".ToCharArray()) is { Length: > 0 } stem ? stem : "image");
-            var name = copies[part] = edit.Add(part, type, bytes);
+            // The parts of a theme file stand in another folder than those of a presentation.
+            var like = part.StartsWith(from.Folder, StringComparison.OrdinalIgnoreCase) ? edit.Document.Folder + part[from.Folder.Length..] : part;
+            var name = copies[part] = edit.Add(like, type, bytes);
             foreach (var link in Of(part))
             {
                 if (link.External)
