@@ -129,6 +129,8 @@ public sealed partial class PresentationDocument
         var types = new List<(string Part, string Type)>();
         var name = SlideList.FreeName(package, "/ppt/slides/slide1.xml", new HashSet<string>(StringComparer.OrdinalIgnoreCase));
         var made = SlideList.FromLayout(context.Load(layout));
+        foreach (var end in made.Descendants(Ns.A + "endParaRPr"))
+            end.SetAttributeValue("lang", Language ?? (slides.Count > 0 ? LanguageOf(slides[Math.Max(0, index - 1)].Id) : null));
         parts[name] = SlideList.Document(made);
         parts[SlideList.RelationshipsOf(name)] = SlideList.Relationships(null,
             [("rId1", SlideList.OfficeRelationships + "/slideLayout", SlideList.Relative(name, layout))], new HashSet<string>());

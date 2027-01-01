@@ -19,6 +19,8 @@ public sealed partial class SlideShape
             if (Element.Name.LocalName != "sp")
                 throw new InvalidOperationException("The object holds no text.");
             SlideWords.Write(Element, value ?? "");
+            foreach (var letters in Element.Element(Ns.P + "txBody")!.Elements(Ns.A + "p").Elements().Select(e => e.Name.LocalName == "endParaRPr" ? e : e.Element(Ns.A + "rPr")).Where(e => e != null && e.Attribute("lang") == null))
+                letters!.SetAttributeValue("lang", deck.LanguageOf(Slide));
             deck.Fit(edit, Slide, Element);
         });
     }

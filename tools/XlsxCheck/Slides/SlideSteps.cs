@@ -57,6 +57,7 @@ public sealed partial class SlideSteps : SmallSteps
             ("finding", Finding),
             ("properties", Properties),
             ("transitions", Transitions),
+            ("new", News),
             ("effects", Animations),
             ("effects-theirs", EffectsTheirs),
         ];

@@ -81,12 +81,17 @@ public sealed partial class PresentationDocument
 
     internal string NumberOf(uint slide) => (At(slide).Number).ToString(CultureInfo.InvariantCulture);
 
-    /// <summary>The language of a slide's texts, as the first of its letters or its layout's say it.</summary>
-    string LanguageOf(uint slide)
+    /// <summary>The language of a slide's texts, as the first of its letters say it, the presentation's usual one (see Language), or its layout's letters.</summary>
+    internal string LanguageOf(uint slide)
     {
         var at = At(slide);
-        return new[] { RootOf(PartOf(slide)), at.Layout?.Root, at.Master?.Root }.SelectMany(r => r?.Descendants().Where(e => e.Name.LocalName is "rPr" or "endParaRPr") ?? []).Select(e => (string?)e.Attribute("lang")).FirstOrDefault(l => !string.IsNullOrEmpty(l)) ?? "en-US";
+        return LanguageIn(RootOf(PartOf(slide))) ?? Language ?? LanguageIn(at.Layout?.Root) ?? LanguageIn(at.Master?.Root) ?? "en-US";
     }
+
+    static string? LanguageIn(XElement? root) => root?.Descendants().Where(e => e.Name.LocalName is "rPr" or "endParaRPr").Select(e => (string?)e.Attribute("lang")).FirstOrDefault(l => !string.IsNullOrEmpty(l));
+
+    /// <summary>The language of the program that made the presentation, which the style of its texts says; null where it says none.</summary>
+    string? Language => context.Presentation.Root?.Element(Ns.P + "defaultTextStyle")?.Element(Ns.A + "defPPr")?.Element(Ns.A + "defRPr").Str("lang") is { Length: > 0 } language ? language : null;
 
     /// <summary>Has a text be one field: the number of the slide or the date. What it reads now is written with it, as it is for programs that do not reckon it anew.</summary>
     internal void WriteField(XElement body, string type, string? reads)
