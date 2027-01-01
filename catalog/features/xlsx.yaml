@@ -3159,6 +3159,8 @@ areas:
         strategy: >-
           Shared DrawingML renderer, as pptx `theme.colors`. Workbook.SaveThemeScheme and ApplyThemeScheme write and
           take the colors, fonts or effects of a theme alone as files (macros: questions 32, all 43 answers as Excel).
+          A workbook that names one of Excel's own themes by its number (defaultThemeVersion) is shown in that one,
+          whatever its theme part says, and a theme that is changed drops the number, both as Excel does.
 
       - id: theme.fonts
         title: Theme fonts

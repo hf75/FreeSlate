@@ -23,6 +23,7 @@ sealed partial class ScreenSteps : SmallSteps
         TurnedNotes();
         TurnedTimeline();
         TurnedTexts();
+        Headings();
         ChartLetters();
         Gradients();
     }

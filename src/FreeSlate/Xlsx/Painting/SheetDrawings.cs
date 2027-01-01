@@ -588,8 +588,7 @@ sealed partial class SheetDrawings
         };
         live.Clear();
         var workbookPart = package.FirstRelationship("/", "officeDocument")?.Target;
-        var theme = workbookPart != null && package.FirstRelationship(workbookPart, "theme") is { External: false } themeLink && package.Exists(themeLink.Target)
-            ? Theme.Load(package.ReadXml(themeLink.Target), themeLink.Target)
+        var theme = book.ThemeShown is { } shown ? Theme.Load(XDocument.Load(new MemoryStream(shown, false)), workbookPart != null && package.FirstRelationship(workbookPart, "theme") is { External: false } themeLink ? themeLink.Target : "")
             : Theme.ExcelDefault();
         var colors = new Dictionary<string, string>(StringComparer.Ordinal)
         {

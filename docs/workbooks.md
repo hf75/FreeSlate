@@ -599,7 +599,9 @@ macro sheets of Excel 4 become plain sheets in an `.xlsx`, as when Excel saves t
 
 A workbook is also published: `ToWebPage` gives all of it as one web page, `Publish` notes which part (a sheet, a range, a
 chart) goes to which file and is written anew with each saving. `SaveThemeScheme` and `ApplyThemeScheme` carry the colors,
-fonts and effects of a theme from one workbook to another.
+fonts and effects of a theme from one workbook to another. A file may say that its theme is the one Excel 2007, 2013 or 2023 began
+new workbooks with; Excel then shows that one and does not look at the theme in the file, and so does FreeSlate. Changing the theme
+takes the note away.
 
 ```csharp
 var part = sheet.Publish(PublishedKind.Range, "prices.htm", "A1:C4", title: "Prices");

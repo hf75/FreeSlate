@@ -159,24 +159,6 @@ sealed partial class BookWriter
         output.U8(Flag(properties, "showInkAnnotation", true) ? 2 : 0).U8((Flag(properties, "publishItems") ? 2 : 0) | (Flag(properties, "showPivotChartFilter") ? 4 : 0)).End();
     }
 
-    /// <summary>Whether a theme has the colors and fonts of the one Excel 2007 gives every workbook.</summary>
-    static bool IsFirstTheme(XElement? theme)
-    {
-        uint[] colors = [0x000000, 0xFFFFFF, 0x1F497D, 0xEEECE1, 0x4F81BD, 0xC0504D, 0x9BBB59, 0x8064A2, 0x4BACC6, 0xF79646, 0x0000FF, 0x800080];
-        var elements = Child(theme, "themeElements");
-        var scheme = (Child(elements, "clrScheme")?.Elements() ?? []).ToList();
-        if (scheme.Count != colors.Length)
-            return false;
-        for (var i = 0; i < colors.Length; i++)
-        {
-            var color = scheme[i].Elements().FirstOrDefault();
-            if (!uint.TryParse(Text(color, "lastClr") ?? Text(color, "val"), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb) || rgb != colors[i])
-                return false;
-        }
-        var fonts = Child(elements, "fontScheme");
-        return Text(Child(Child(fonts, "majorFont"), "latin"), "typeface") == "Cambria" && Text(Child(Child(fonts, "minorFont"), "latin"), "typeface") == "Calibri";
-    }
-
     /// <summary>
     /// The theme as the package within the file that holds its part ([MS-XLS] 2.4.326). The version 0 says that the theme is
     /// the workbook's own, so that every program reads the one given here instead of its own of that version.
@@ -189,17 +171,13 @@ sealed partial class BookWriter
             output.BeginFuture(Rt.Theme).I32(124_226).End();
             return;
         }
-        // Which of Excel's themes it is, as the .xlsx says it; the first one's data every version has. A workbook may say so
-        // and have other colors: programs change the theme and leave the number.
+        // Which of Excel's themes it is, as the .xlsx says it; the first one's data every version has. Of a workbook that says so Excel
+        // does not look at the part, whatever colors it has (see Workbook.ThemeShown).
         var version = Whole(Child(root, "workbookPr"), "defaultThemeVersion", 0, int.MaxValue) ?? 0;
         if (version == 124_226)
         {
-            if (IsFirstTheme(Root(part)))
-            {
-                output.BeginFuture(Rt.Theme).I32(version).End();
-                return;
-            }
-            version = 0;
+            output.BeginFuture(Rt.Theme).I32(version).End();
+            return;
         }
         if (version is not (123_820 or 166_925 or 202_300))
             version = 0;

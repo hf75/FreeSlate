@@ -4,6 +4,7 @@ using FreeSlate.Html;
 using FreeSlate.Rendering;
 using FreeSlate.Text;
 using FreeSlate.Xlsx.Printing;
+using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Painting;
 
@@ -370,11 +371,16 @@ sealed partial class WindowPainter
     {
         var byNumbers = device.Sheet.Workbook.ReferenceStyle == ReferenceStyle.R1C1;
         var font = device.Sheet.Workbook.Styles.DefaultFont;
-        var pixels = device.FontPixels(font.Size);
-        var resolved = device.Sheet.Workbook.Faces.Font(device.FontName, font.Family, font.Bold, font.Italic);
-        var widths = device.Widths(device.FontName, font.Family, pixels, font.Bold, font.Italic);
-        var descent = device.Vertical(resolved.Data, pixels).Descent;
+        // They are neither bold nor italic where the default font is. Where that one is the font Excel gives new workbooks since 2023, Aptos Narrow
+        // of 11 points by the theme, they are written in Segoe UI of 10 (measured: in no other size, and not where the file names the font without the theme).
+        var (name, size) = font is { Name: "Aptos Narrow", Scheme: FontScheme.Minor, Size: 11, Bold: false, Italic: false } ? ("Segoe UI", 10) : (device.FontName, font.Size);
+        var pixels = device.FontPixels(size);
+        var resolved = device.Sheet.Workbook.Faces.Font(name, font.Family, false, false);
+        var widths = device.Widths(name, font.Family, pixels, false, false);
         var (left, top, cellsLeft, cellsTop) = (at.Left, at.Top, at.CellsLeft, at.CellsTop);
+        // The letters stand as texts at the top of a cell do: as far below it as their size, or their ascent where that is more (16 default fonts at four zooms);
+        // the smallest as far above the cells as they reach down.
+        var rise = pixels < 8 ? at.HeadingHeight - 1 - device.Vertical(resolved.Data, pixels).Descent : Math.Max(pixels, device.Vertical(resolved.Data, pixels).Ascent);
         if (at.Pages == null)
         {
             Rect(left, top, at.Width - left, at.HeadingHeight, colors.Heading);
@@ -409,7 +415,7 @@ sealed partial class WindowPainter
             {
                 if (state != Part.None)
                     Rect(from, top, to - 1 - from, at.HeadingHeight - 1, state == Part.Whole ? colors.WholeHeading : colors.SelectedHeading);
-                Label(byNumbers ? (track.Lines[i] + 1).ToString(CultureInfo.InvariantCulture) : CellRef.ColumnName(track.Lines[i]), from, to - 1, cellsTop - 1 - descent, top, cellsTop - 1, state != Part.None ? colors.Selection : colors.HeadingText);
+                Label(byNumbers ? (track.Lines[i] + 1).ToString(CultureInfo.InvariantCulture) : CellRef.ColumnName(track.Lines[i]), from, to - 1, top + rise, top, cellsTop - 1, state != Part.None ? colors.Selection : colors.HeadingText);
             }, (place, state) => Fade(place, top, cellsTop - 1, vertical: true, state))));
         }
         foreach (var track in at.Rows)

@@ -56,6 +56,55 @@ partial class ScreenSteps
         }
     }
 
+    /// <summary>
+    /// The letters above the columns: as far below the top as their size in pixels, or their ascent where that is more; never bold or italic. In a workbook with the font
+    /// of Excel's new ones since 2023 they are written in Segoe UI of 10 points.
+    /// </summary>
+    void Headings()
+    {
+        foreach (var (font, size, themed, bold, expected) in new[]
+        {
+            ("Aptos Narrow", 11, true, false, "Segoe UI 10 at 10|Segoe UI 13 at 14|Segoe UI 17 at 18|Segoe UI 27 at 30"),
+            ("Aptos Narrow", 11, false, false, "Aptos Narrow 11 at 11|Aptos Narrow 15 at 15|Aptos Narrow 19 at 19|Aptos Narrow 29 at 29"),
+            ("Aptos Narrow", 11, true, true, "Aptos Narrow 11 at 11|Aptos Narrow 15 at 15|Aptos Narrow 19 at 19|Aptos Narrow 29 at 29"),
+            ("Aptos Narrow", 12, true, false, "Aptos Narrow 12 at 12|Aptos Narrow 16 at 16|Aptos Narrow 21 at 21|Aptos Narrow 32 at 32"),
+            ("Segoe UI", 10, false, false, "Segoe UI 10 at 10|Segoe UI 13 at 14|Segoe UI 17 at 18|Segoe UI 27 at 30"),
+            ("Times New Roman", 12, false, false, "Times New Roman 12 at 12|Times New Roman 16 at 16|Times New Roman 21 at 21|Times New Roman 32 at 32"),
+            ("Trebuchet MS", 10, false, false, "Trebuchet MS 10 at 10|Trebuchet MS 13 at 14|Trebuchet MS 17 at 17|Trebuchet MS 27 at 28"),
+        })
+        {
+            using var book = Workbook.Create("Headings");
+            if (themed)
+                book.Theme = book.Theme with { BodyFont = font };
+            book.ChangeNamedStyle("Normal", new FormatChange { FontName = themed ? null : font, FontScheme = themed ? FontScheme.Minor : null, FontSize = size, Bold = bold });
+            var found = new List<string>();
+            foreach (var zoom in new[] { 75, 100, 130, 200 })
+            {
+                var letter = Lying(new SheetWindow(book.Sheets[0], 1200, 700) { Zoom = zoom }.Paint()).Find(t => t.Text == "B")!;
+                found.Add($"{letter.Font.Family}{(letter.Bold ? " bold" : "")} {letter.Size / 0.75:0.##} at {letter.Y / 0.75:0.##}");
+            }
+            Is($"letters above the columns, {font} {size}{(themed ? " by the theme" : "")}{(bold ? ", bold" : "")}", expected, string.Join("|", found));
+        }
+
+        static List<TextItem> Lying(PageScene scene)
+        {
+            var all = new List<TextItem>();
+            Go(scene.Items);
+            return all;
+
+            void Go(List<SceneItem> items)
+            {
+                foreach (var item in items)
+                {
+                    if (item is TextItem text)
+                        all.Add(text);
+                    else if (item is IHoldsItems holder)
+                        Go(holder.Items);
+                }
+            }
+        }
+    }
+
     /// <summary>The pixels the first letters of the turned texts of a scene stand on, in the order they are drawn.</summary>
     static List<(int X, int Y)> Firsts(PageScene scene)
     {

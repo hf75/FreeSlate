@@ -35,11 +35,10 @@ public sealed partial class Workbook : IDrawingHome
         {
             if (Host is { } host)
                 return host.Colors;
-            var name = ThemePart;
-            var bytes = name == null ? null : Package.ReadBytes(name, keep: true);
+            var bytes = ThemeShown;
             if (drawingColors is not { } known || known.Bytes != bytes)
             {
-                var theme = name == null ? UnnamedTheme() : Drawing.Theme.Load(Package.ReadXml(name), name);
+                var theme = bytes == null ? UnnamedTheme() : Drawing.Theme.Load(XDocument.Load(new MemoryStream(bytes, false)), ThemePart ?? "");
                 drawingColors = known = (bytes, new ColorContext(theme, new Dictionary<string, string>()));
             }
             return known.Colors;

@@ -41,14 +41,24 @@ static class ThemeMarkup
     public static void Write(XElement theme, string name, IReadOnlyList<uint> colors, string? heading, string? body)
     {
         theme.SetAttributeValue("name", name);
+        Put(theme, colors, heading, body);
+    }
+
+    /// <summary>Gives a theme twelve colors by their places and fonts, null for one that stays; whether that changed any.</summary>
+    public static bool Put(XElement theme, IReadOnlyList<uint> colors, string? heading, string? body)
+    {
+        var changed = false;
         if (Piece(theme, "clrScheme") is { } scheme)
         {
             foreach (var (entry, place) in SchemeColors)
             {
                 var hex = (colors[place] & 0xFFFFFF).ToString("X6", CultureInfo.InvariantCulture);
                 // The window's own colors stay what they are where they are those already.
-                if (Named(scheme, entry) is { } color && (string?)(color.Elements().FirstOrDefault() is { } given ? given.Attribute("lastClr") ?? given.Attribute("val") : null) != hex)
+                if (Named(scheme, entry) is { } color && !hex.Equals((string?)(color.Elements().FirstOrDefault() is { } given ? given.Attribute("lastClr") ?? given.Attribute("val") : null), StringComparison.OrdinalIgnoreCase))
+                {
                     color.ReplaceNodes(new XElement(color.Name.Namespace + "srgbClr", new XAttribute("val", hex)));
+                    changed = true;
+                }
             }
         }
         if (Piece(theme, "fontScheme") is { } list)
@@ -59,9 +69,11 @@ static class ThemeMarkup
                 {
                     latin.SetAttributeValue("typeface", font);
                     latin.SetAttributeValue("panose", null);
+                    changed = true;
                 }
             }
         }
+        return changed;
     }
 
     /// <summary>Takes a color in place of the pictures of a theme's fills, which the part that is to hold them has not.</summary>

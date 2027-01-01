@@ -15,7 +15,7 @@ public sealed partial class Workbook
     internal XElement? ThemeOverride()
     {
         XNamespace a = "http://schemas.openxmlformats.org/drawingml/2006/main";
-        return ThemePart is { } name && Package.ReadXml(name).Root?.Element(a + "themeElements") is { } elements
+        return ThemeShown is { } shown && XDocument.Load(new MemoryStream(shown, false)).Root?.Element(a + "themeElements") is { } elements
             ? new XElement(a + "themeOverride", new XAttribute(XNamespace.Xmlns + "a", a.NamespaceName), elements.Elements().Where(e => e.Name.LocalName is "clrScheme" or "fontScheme" or "fmtScheme")) : null;
     }
 
@@ -42,14 +42,13 @@ public sealed partial class Workbook
             var fonts = (heading ?? had.HeadingFont) != had.HeadingFont || (body ?? had.BodyFont) != had.BodyFont;
             if (!fonts && value.Name == had.Name && colors.AsSpan().SequenceEqual([.. had.Colors]))
                 return;
-            if (ThemePart is not { } name)
+            if (ThemeShown == null)
             {
-                name = MadeTheme();
-                // Without a theme part the fonts are those Excel begins with: the ones not given are written as such.
+                // Without a theme the fonts are those Excel begins with: the ones not given are written as such.
                 (heading, body) = (heading ?? "Aptos Display", body ?? "Aptos Narrow");
                 fonts = true;
             }
-            var document = Package.ReadXml(name);
+            var (name, document) = ThemeToChange();
             if (document.Root is { } theme)
                 ThemeMarkup.Write(theme, value.Name, colors, heading, body);
             Package.Replace(name, PackageParts.Bytes(document));
@@ -80,10 +79,8 @@ public sealed partial class Workbook
         {
             Name = (string?)given.Attribute("name") ?? "", Colors = ThemeMarkup.Colors(scheme, Theme.Colors), HeadingFont = ThemeMarkup.Font(fonts, "majorFont"), BodyFont = ThemeMarkup.Font(fonts, "minorFont"),
         };
-        if (ThemePart is not { } name)
-            return;
         ThemeMarkup.Unpictured(looks);
-        var document = Package.ReadXml(name);
+        var (name, document) = ThemeToChange();
         ThemeMarkup.Take(document.Root!, scheme, fonts, looks);
         Package.Replace(name, PackageParts.Bytes(document));
         Touched();
@@ -105,7 +102,7 @@ public sealed partial class Workbook
     public byte[] SaveThemeScheme(ThemeScheme scheme, string name)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
-        return ThemeMarkup.Scheme((ThemePart is { } part ? Package.ReadXml(part) : XDocument.Parse(BlankTheme)).Root!, scheme, name);
+        return ThemeMarkup.Scheme((ThemeShown is { } shown ? XDocument.Load(new MemoryStream(shown, false)) : XDocument.Parse(BlankTheme)).Root!, scheme, name);
     }
 
     /// <summary>Gives the workbook's theme the colors, the fonts or the effects of such a file; cells, charts and shapes that name the theme follow.</summary>
@@ -119,8 +116,7 @@ public sealed partial class Workbook
             Theme = theme with { Colors = ThemeMarkup.Colors(given, theme.Colors) };
         else if (scheme == ThemeScheme.Fonts)
             Theme = theme with { HeadingFont = ThemeMarkup.Font(given, "majorFont") ?? theme.HeadingFont, BodyFont = ThemeMarkup.Font(given, "minorFont") ?? theme.BodyFont };
-        var part = ThemePart ?? MadeTheme();
-        var document = Package.ReadXml(part);
+        var (part, document) = ThemeToChange();
         document.Descendants().FirstOrDefault(e => e.Name == given.Name)?.ReplaceWith(new XElement(given));
         Package.Replace(part, PackageParts.Bytes(document));
         Touched();
@@ -134,8 +130,7 @@ public sealed partial class Workbook
 
     internal void SetObjectDefault(XElement look)
     {
-        var name = ThemePart ?? MadeTheme();
-        var document = Package.ReadXml(name);
+        var (name, document) = ThemeToChange();
         var a = document.Root!.Name.Namespace;
         if (document.Root.Element(a + "objectDefaults") is not { } defaults)
             document.Root.Element(a + "themeElements")!.AddAfterSelf(defaults = new XElement(a + "objectDefaults"));
