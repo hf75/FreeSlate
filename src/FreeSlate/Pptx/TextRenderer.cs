@@ -153,6 +153,9 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// </summary>
     bool OnPaper => slide.Presentation is { Excel: true, Exact: true } || OpenDocument;
 
+    /// <summary>The same along the line: in Excel's window, too (measured in pictures of it with letters of shapes and charts at four zooms: to an eighth of a pixel).</summary>
+    bool Between => OnPaper || slide.Presentation is { Excel: true, Screen: > 0 };
+
     /// <summary>The underline the run being drawn shares with the runs beside it (see Shared); null: its own.</summary>
     Underlining? sharedUnderline;
 
@@ -1614,7 +1617,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         for (var i = 0; i < glyphs.Length; i++)
         {
             var glyph = glyphs[i];
-            glyphX[i] = OnPaper ? position * PxPerPt : Device.OnX(position * PxPerPt, HalfUp);
+            glyphX[i] = Between ? position * PxPerPt : Device.OnX(position * PxPerPt, HalfUp);
             var firstOfCluster = glyph.Cluster < text.Length && clusterX[glyph.Cluster] == null;
             if (firstOfCluster)
                 clusterX[glyph.Cluster] = glyphX[i];

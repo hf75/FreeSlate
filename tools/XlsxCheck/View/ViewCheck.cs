@@ -194,7 +194,7 @@ public static class ViewCheck
                     continue;
                 count++;
                 ink = Math.Max(1, ink / (TileWidth * TileHeight));
-                var (best, across, down) = (float.MaxValue, 0, 0);
+                var (best, across, down, still) = (float.MaxValue, 0, 0, float.MaxValue);
                 for (var dy = -Reach; dy <= Reach; dy++)
                     for (var dx = -Reach; dx <= Reach; dx++)
                     {
@@ -205,10 +205,13 @@ public static class ViewCheck
                             for (var x = left; x < left + TileWidth; x++)
                                 sum += Math.Abs(excel[y * Width + x] - ours[(y - dy) * Width + x - dx]);
                         sum = sum / (TileWidth * TileHeight) + 0.02f * (Math.Abs(dx) + Math.Abs(dy));
+                        if (dx == 0 && dy == 0)
+                            still = sum;
                         if (sum < best)
                             (best, across, down) = (sum, dx, dy);
                     }
-                if (across == 0 && down == 0 && best / ink < 0.55)
+                // Where one color runs into another no place can be told: what is as bright as Excel's within a level of 255 lies right.
+                if (across == 0 && down == 0 && best / ink < 0.55 || still < 1)
                     right++;
                 else
                     off.Add(across == 0 && down == 0 ? $"{left},{top} differs by {best / ink:0.00}" : $"{left},{top} by {across},{down}");

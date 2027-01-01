@@ -27,7 +27,7 @@ sealed partial class ChartRenderer
 
     /// <summary>A line of letters from a place on its baseline.</summary>
     string Written(string value, TextStyle style, double x, double baseline) =>
-        text.Label(value, style, x, baseline) is { Length: > 0 } drawn ? Zone(new Box(x, baseline - Ascent(style), Width(value, style), LineHeight(style))) + drawn : "";
+        text.Label(value, style, x, OnScreen(baseline, Ascent(style))) is { Length: > 0 } drawn ? Zone(new Box(x, baseline - Ascent(style), Width(value, style), LineHeight(style))) + drawn : "";
 
     /// <summary>A line that is there to be found, though nobody sees it.</summary>
     string ZoneLine((double X, double Y) from, (double X, double Y) to) => ZonePath($"M{Px(from.X)} {Px(from.Y)}L{Px(to.X)} {Px(to.Y)}");

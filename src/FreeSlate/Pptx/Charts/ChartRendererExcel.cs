@@ -540,7 +540,7 @@ public sealed partial class ChartRenderer
             if (layout.ExMode == ExLabelMode.Rotated)
             {
                 var a = -layout.Rotation * Math.PI / 180;
-                svg.Append($"<g transform=\"translate({Px(place)} {Px(top + line / 2 * Math.Cos(a))}) rotate({Units.Css(layout.Rotation)})\">");
+                svg.Append(Turned(place, top + line / 2 * Math.Cos(a), layout.Rotation));
                 var y = ExcelCentered(style, 0);
                 foreach (var part in name.Lines)
                 {
@@ -548,7 +548,7 @@ public sealed partial class ChartRenderer
                     svg.Append(Written(part, style, name.Cut || several ? -fitted.Room / 2 - wide / 2 : -wide - 0.3, y));
                     y += line;
                 }
-                svg.Append("</g>");
+                svg.Append(Upright());
                 continue;
             }
             var baseline = top + (layout.ExMode == ExLabelMode.Staggered && i % 2 == 0 ? line : 0) + Ascent(style);
@@ -937,8 +937,8 @@ public sealed partial class ChartRenderer
                         var degrees = angle + share / 2;
                         var radians = degrees * Math.PI / 180;
                         var wide = lines.Max(l => Width(l, style));
-                        names.Append($"<g transform=\"translate({Px(cx + Math.Sin(radians) * middle)} {Px(cy - Math.Cos(radians) * middle)}) rotate({Units.Css(degrees <= 180 ? degrees - 90 : degrees - 270)})\">")
-                            .Append(ExcelLabel(lines, style, label.Look, -(wide + label.Insets.Left + label.Insets.Right) / 2, -(high + around) / 2, wide, label.Insets)).Append("</g>");
+                        names.Append(Turned(cx + Math.Sin(radians) * middle, cy - Math.Cos(radians) * middle, degrees <= 180 ? degrees - 90 : degrees - 270))
+                            .Append(ExcelLabel(lines, style, label.Look, -(wide + label.Insets.Left + label.Insets.Right) / 2, -(high + around) / 2, wide, label.Insets)).Append(Upright());
                     }
                 }
                 Draw(child, angle, share);

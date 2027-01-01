@@ -128,8 +128,10 @@ sealed partial class ScreenPainter : SheetPainter
             }
             if (panels?.Panel(anchor, turned.X(left, right - left), top, turned.X(right, left - right), bottom, drawn) == true)
                 continue;
-            // A chart is laid out anew for each zoom, its lines on whole pixels.
+            // A chart is laid out anew for each zoom, its lines and letters on whole pixels, which are those of the window: a chart that begins between two of them
+            // is laid out from the one before (measured with charts a third of a pixel beside).
             var chart = anchor.Shape.Name.LocalName == "graphicFrame";
+            var (fromLeft, fromTop) = chart ? (Math.Floor(left + 1e-6), Math.Floor(top + 1e-6)) : (left, top);
             var (wide, high) = chart ? ((right - left) / scale, (bottom - top) / scale)
                 : anchor.Sized ? (SheetDrawings.Pixels(anchor.Width), SheetDrawings.Pixels(anchor.Height))
                 : (Along(anchor.Column, anchor.ColumnOffset, anchor.ToColumn, anchor.ToColumnOffset, device.ScreenWidth), Along(anchor.Row, anchor.RowOffset, anchor.ToRow, anchor.ToRowOffset, device.ScreenHeight));
@@ -140,11 +142,11 @@ sealed partial class ScreenPainter : SheetPainter
             List<SceneItem> Shown(double middle)
             {
                 var (across, down) = (wide > 0 && right > left ? wide / (right - left) : 1, high > 0 && bottom > top ? high / (bottom - top) : 1);
-                PatternGrid From(double x, double y) => new((x - left - middle) * across, (y - top - middle) * down, across, down);
+                PatternGrid From(double x, double y) => new((x - fromLeft - middle) * across, (y - fromTop - middle) * down, across, down);
                 (paint.Patterns, paint.NewerPatterns) = (From(left + (columns.At[0] - 1 - left) % 8, top + (rows.At[0] - 1 - top) % 8), From(Math.Round(left) - 1, Math.Round(top) - 1));
                 try
                 {
-                    return device.Drawings!.Shown(anchor, paint, wide * 0.75, high * 0.75, scale);
+                    return device.Drawings!.Shown(anchor, paint, wide * 0.75, high * 0.75, scale, Math.Max(0, left - fromLeft) * across * 0.75, Math.Max(0, top - fromTop) * down * 0.75);
                 }
                 finally
                 {
@@ -161,7 +163,7 @@ sealed partial class ScreenPainter : SheetPainter
             drawn.AddRange(frame.Take(1));
             // The metafile of a line to sign on is played into a pixel less than it has at either zoom (measured).
             var less = anchor.Kept is { Kind: KeptKind.Picture } ? 1 : 0;
-            drawn.Add(new TransformItem(Matrix.Translate((left + middle) * css, (top + middle) * css).Then(Matrix.Scale(wide > 0 ? (right - left - less) * css / wide : 1, high > 0 ? (bottom - top - less) * css / high : 1)), shown));
+            drawn.Add(new TransformItem(Matrix.Translate((fromLeft + middle) * css, (fromTop + middle) * css).Then(Matrix.Scale(wide > 0 ? (right - left - less) * css / wide : 1, high > 0 ? (bottom - top - less) * css / high : 1)), shown));
             drawn.AddRange(frame.Skip(1));
         }
         keeps = drawn.Count > 0 ? device.Drawings!.Pictures : null;

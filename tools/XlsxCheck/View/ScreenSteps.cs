@@ -10,8 +10,8 @@ using XlsxCheck.Checks;
 namespace XlsxCheck.View;
 
 /// <summary>
-/// Where things lie on the screen to the pixel, as measured in Excel's windows (tests/corpus/xlsx/view): the columns, lines and markers of sparklines, and what a
-/// sheet from right to left turns round.
+/// Where things lie on the screen to the pixel, as measured in Excel's windows (tests/corpus/xlsx/view): the columns, lines and markers of sparklines, what a sheet from
+/// right to left turns round, the letters of charts and the colors of gradients.
 /// </summary>
 sealed partial class ScreenSteps : SmallSteps
 {
@@ -22,6 +22,8 @@ sealed partial class ScreenSteps : SmallSteps
         Sparklines();
         TurnedNotes();
         TurnedTimeline();
+        ChartLetters();
+        Gradients();
     }
 
     void Sparklines()

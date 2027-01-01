@@ -1,5 +1,6 @@
 # workbook	pages (Excel/ours)	lowest page score; XlsxCheck print fails where a workbook prints other pages or lower
 print/c-axissides.xlsx	5/5	0.8614
+print/c-barlabels.xlsx	5/5	0.9622
 print/c-beyond.xlsx	2/2	0.9673
 print/c-borders-grid.xlsx	1/1	0.9087
 print/c-borders-meet.xlsx	1/1	0.8249
@@ -10,9 +11,9 @@ print/c-casts.xlsx	2/2	0.9820
 print/c-chartfonts.xlsx	3/3	0.9517
 print/c-chartpatterns.xlsx	6/6	0.9771
 print/c-chartstyles-newer.xlsx	4/4	0.9471
-print/c-chartstyles-old.xlsx	9/9	0.9732
-print/c-chartstyles.xlsx	4/4	0.9922
-print/c-circles.xlsx	1/1	0.9932
+print/c-chartstyles-old.xlsx	9/9	0.9739
+print/c-chartstyles.xlsx	4/4	0.9926
+print/c-circles.xlsx	1/1	0.9966
 print/c-contours.xlsx	5/5	0.9667
 print/c-datatables.xlsx	11/11	0.8885
 print/c-dates.xlsx	6/6	0.8166
@@ -35,9 +36,9 @@ print/c-linescale.xlsx	18/18	0.9022
 print/c-longlegends.xlsx	5/5	0.9166
 print/c-longnames.xlsx	5/5	0.9336
 print/c-longtexts.xlsx	6/6	0.8577
-print/c-nets.xlsx	4/4	0.9885
+print/c-nets.xlsx	4/4	0.9886
 print/c-numbersgone.xlsx	8/8	0.9370
-print/c-outlines.xlsx	2/2	0.9812
+print/c-outlines.xlsx	2/2	0.9814
 print/c-overflow.xlsx	2/2	0.9711
 print/c-ownstyles.xlsx	5/5	0.9665
 print/c-patterns.xlsx	1/1	0.9974
@@ -55,9 +56,11 @@ print/c-rich.xlsx	1/1	0.9932
 print/c-rotate.xlsx	2/2	0.9673
 print/c-scaledobjects.xlsx	5/5	0.9234
 print/c-shapes.xlsx	8/8	0.9845
-print/c-skins.xlsx	4/4	0.9681
+print/c-skins.xlsx	4/4	0.9682
 print/c-solidaxes.xlsx	5/5	0.8660
 print/c-solidlines.xlsx	1/1	0.9718
+print/c-solidstyles.xlsx	5/5	0.9214
+print/c-solidstyles2.xlsx	5/5	0.9643
 print/c-steps.xlsx	3/3	0.9371
 print/c-tables.xlsx	6/6	0.9666
 print/c-textdates.xlsx	3/3	0.9966
@@ -84,7 +87,7 @@ print/h-pictures.xlsx	10/10	0.9411
 print/h-scale.xlsx	1/1	0.9995
 print/k-ahead.xlsx	1/1	0.9930
 print/k-bins.xlsx	1/1	0.9956
-print/k-boxes.xlsx	1/1	0.9911
+print/k-boxes.xlsx	1/1	0.9912
 print/k-callouts.xlsx	4/4	0.9644
 print/k-callouts2.xlsx	4/4	0.7762
 print/k-dates.xlsx	1/1	0.9578
@@ -103,7 +106,7 @@ print/k-pivots.xlsx	12/12	0.9656
 print/k-pivots2.xlsx	22/22	0.9059
 print/k-points.xlsx	1/1	0.9996
 print/k-powers.xlsx	1/1	0.9361
-print/k-shares.xlsx	1/1	0.9959
+print/k-shares.xlsx	1/1	0.9960
 print/k-slicers-old.xlsx	1/1	0.9802
 print/k-solids.xlsx	1/1	0.9840
 print/k-steps.xlsx	1/1	0.9948

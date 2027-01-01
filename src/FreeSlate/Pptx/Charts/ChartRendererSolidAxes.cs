@@ -1129,8 +1129,8 @@ public sealed partial class ChartRenderer
                 Written(line, style, at.X - Width(line, style) / 2, at.Y + gap + Ascent(style) + k * LineStep(style))));
         var angle = Math.Abs(layout.Rotation) * Math.PI / 180;
         var anchorY = at.Y + gap + LabelHeight(style, lines.Length) / 2 * Math.Cos(angle);
-        return $"<g transform=\"translate({Px(at.X)} {Px(anchorY)}) rotate({Units.Css(layout.Rotation)})\">" + string.Concat(lines.Select((line, k) =>
+        return Turned(at.X, anchorY, layout.Rotation) + string.Concat(lines.Select((line, k) =>
             Written(line, style, (layout.Rotation < 0 ? -w : 0) + (lines.Length > 1 ? (w - Width(line, style)) / 2 : 0),
-                MiddleBaseline(style, 0) + (k - (lines.Length - 1) / 2.0) * LineStep(style)))) + "</g>";
+                MiddleBaseline(style, 0) + (k - (lines.Length - 1) / 2.0) * LineStep(style)))) + Upright();
     }
 }

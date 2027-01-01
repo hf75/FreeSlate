@@ -25,7 +25,7 @@ public sealed partial class SvgPaint
                 return (_, _) => [(0, solid.Color)];
             case GradientFill gradient:
             {
-                var stops = PowerPointStops(gradient);
+                var stops = Mixed(gradient);
                 var place = Place(gradient, w, h, shapeRotation, offset);
                 return (from, to) =>
                 {

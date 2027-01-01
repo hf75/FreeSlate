@@ -264,7 +264,7 @@ public sealed partial class ChartRenderer
         var (w, h) = block.Box;
         if (block.Turn == 0)
             return Draw(block, new Box(x - w / 2, y - h / 2, w, h), look);
-        return $"<g transform=\"translate({Px(x)} {Px(y)}) rotate({Units.Css(block.Turn)})\">{Draw(block, new Box(-w / 2, -h / 2, w, h), look)}</g>";
+        return Turned(x, y, block.Turn) + Draw(block, new Box(-w / 2, -h / 2, w, h), look) + Upright();
     }
 
     /// <summary>A text in a box that is not turned any more, over the look of the box.</summary>
@@ -285,7 +285,7 @@ public sealed partial class ChartRenderer
                 {
                     // The ellipsis lies along the column.
                     var style = column.Letters[^1].Style;
-                    svg.Append($"<g transform=\"translate({Px(left + column.Wide / 2 - (Ascent(style) - Descent(style)) / 2)} {Px(top + column.High)}) rotate(90)\">{Written(Ellipsis, style, 0, 0)}</g>");
+                    svg.Append(Turned(left + column.Wide / 2 - (Ascent(style) - Descent(style)) / 2, top + column.High, 90)).Append(Written(Ellipsis, style, 0, 0)).Append(Upright());
                 }
                 left += column.Wide;
             }
@@ -297,7 +297,8 @@ public sealed partial class ChartRenderer
         foreach (var line in block.Layout.Lines)
         {
             var x = box.X + insets.L + From(room, line.Width, block.SideOf(line));
-            svg.Append(text.EmitLine(line, x - Aligned(line), y + (line.Runs.Count > 0 ? line.Runs.Max(r => BoxedAscent(r.Style)) : 0)));
+            var rise = line.Runs.Count > 0 ? line.Runs.Max(r => BoxedAscent(r.Style)) : 0;
+            svg.Append(text.EmitLine(line, x - Aligned(line), OnScreen(y + rise, rise)));
             y += RichLineHeight(line);
         }
         return svg.ToString();

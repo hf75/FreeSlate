@@ -450,8 +450,10 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     {
         var p = txPr?.Element(Ns.A + "p");
         var def = p?.Element(Ns.A + "pPr")?.Element(Ns.A + "defRPr");
+        // An element whose letters are formatted has them closer together only where that says so, too (see KernedText).
         if (ex == null)
-            return def;
+            return slide.Presentation is { Excel: true, OpenDocument: false } && def is { HasAttributes: true } && def.Attribute("kern") == null
+                && txPr!.Name.LocalName == "txPr" && txPr.Parent?.Name.LocalName != "chartSpace" ? new XElement(def.Name, def.Attributes(), new XAttribute("kern", "0"), def.Nodes()) : def;
         if (Excel)
             return ExcelLetters(txPr);
         // Office 2016 chart elements often put explicit text formatting (size, font, fill) on a:endParaRPr beside an
@@ -489,8 +491,15 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         if (Excel)
             return [own, StyleLayer(styleElement), new XElement(defaults.Name, defaults.Attribute("sz"))];
         var chart = DefRPr(model.ChartSpace.Element(Ns.C + "txPr"));
-        return ex != null ? [own, StyleLayer(styleElement), chart, defaults] : [own, chart, defaults];
+        return ex != null ? [own, StyleLayer(styleElement), chart, defaults] : slide.Presentation is { Excel: true, OpenDocument: false } ? [own, chart, defaults, KernedText] : [own, chart, defaults];
     }
+
+    /// <summary>
+    /// What Excel's charts have where nothing says more: letters of 12 pt and more stand closer together where their font has it so (measured in its PDF files:
+    /// xlsx/print/c-chartstyles-old, c-titles, c-longtexts, c-axissides). Not those of an element that is formatted without saying it (c-chartstyles), nor those of a
+    /// text of its own of which nothing is said, nor the names around a net (c-nets), whatever is said of them.
+    /// </summary>
+    static readonly XElement KernedText = new(Ns.A + "defRPr", new XAttribute("kern", "1200"));
 
     /// <summary>Text style of a chart element: its own txPr, the chart's txPr, the style part, then 10 pt defaults.</summary>
     /// <remarks>
@@ -740,7 +749,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     }
 
     /// <summary>A fill of the chart part: picture fills find their image among the chart's own relationships.</summary>
-    Fill ReadFill(XElement fill) => FillReader.Read(fill, colors, slide.Images(chartPart), slide.ImageSizes(chartPart));
+    Fill ReadFill(XElement fill) => FillReader.Read(fill, colors, slide.Images(chartPart), slide.ImageSizes(chartPart)) is var read && paint.Lit && read is GradientFill gradient
+        ? gradient with { Lit = true } : read;
 
     /// <summary>
     /// Fill and outline of an element's c:spPr as a rectangle (chart area, plot area, legend, title), over a default fill
@@ -1300,7 +1310,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         if (spec.Turn != 0)
         {
             var (wide, high) = Around((w, h), spec.Turn);
-            dataLabels.Append($"<g transform=\"translate({Px(x + wide / 2)} {Px(y + high / 2)}) rotate({Units.Css(spec.Turn)})\">");
+            dataLabels.Append(Turned(x + wide / 2, y + high / 2, spec.Turn));
             if (tip is { } at)
             {
                 var (dx, dy, turned) = (at.X - x - wide / 2, at.Y - y - high / 2, -spec.Turn * Math.PI / 180);
@@ -1330,7 +1340,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             }
         }
         if (spec.Turn != 0)
-            dataLabels.Append("</g>");
+            dataLabels.Append(Upright());
         if (Marked)
         {
             var drawn = dataLabels.ToString(from, dataLabels.Length - from);
@@ -1844,6 +1854,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         if (FillReader.FindFill(series.SpPr) is { } fill)
             return ReadFill(fill);
         var color = AutoPointColor(group, series, point);
+        // Excel shades bodies only in the styles whose series take the accents in turn (xlsx/print/c-solidstyles: columns, pies, areas and lines in seven styles).
+        if (slide.Presentation.Excel && legacy is { FillStyle: 3, Variant: not 1 } && group.Type.EndsWith("3DChart", StringComparison.Ordinal))
+            return new SolidFill(color);
         return legacy != null ? LegacyFill(color) : (ex != null ? StyledFill("dataPoint", color) : null) ?? new SolidFill(color);
     }
 
@@ -3182,7 +3195,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var away = NumberGap(layout.Style) + layout.MaxLabelWidth + UnitLabelGap + LineHeight(style) / 2;
         var x = layout.Side == "l" ? edge - away : edge + away;
         var top = layout.Scale.Ticks().Select(layout.Map).DefaultIfEmpty(0).Min() + UnitLabelEnd;
-        return $"<g transform=\"translate({Px(x)} {Px(top + w)}) rotate(-90)\">{Written(label, style, 0, CenteredBaseline(style, 0))}</g>";
+        return Turned(x, top + w, -90) + Written(label, style, 0, CenteredBaseline(style, 0)) + Upright();
     }
 
     static readonly Dictionary<string, double> DisplayUnits = new()
@@ -3456,7 +3469,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 // with the rotated box keeping the usual gap below the axis.
                 var anchorY = bottom + (near ? gap : NameGap(style)) + (Up(style) + Down(style)) / 2 * Math.Cos(angle);
                 Reach(p, anchorY, layout.Rotation < 0 ? -w : 0, layout.Rotation < 0 ? 0 : w, label.Split('\n').Length * step, layout.Rotation);
-                svg.Append($"<g transform=\"translate({Px(p)} {Px(anchorY)}) rotate({Units.Css(layout.Rotation)})\">");
+                svg.Append(Turned(p, anchorY, layout.Rotation));
                 if (label.Contains('\n'))
                 {
                     // Wrapped labels (WrapTurnedLabels): the lines centered on each other, the longest one ending at
@@ -3473,7 +3486,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 }
                 else
                     svg.Append(Written(label, labelStyle, layout.Rotation < 0 ? -w : 0, Middle(style, 0)));
-                svg.Append("</g>");
+                svg.Append(Upright());
                 continue;
             }
             if (layout.Side is "l" or "r")
@@ -3557,9 +3570,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             foreach (var (start, end, name) in level)
             {
                 var middle = (layout.Boundary(start) + layout.Boundary(end)) / 2;
-                svg.Append($"<g transform=\"translate({Px(baseline)} {Px(middle)}) rotate(-90)\">");
+                svg.Append(Turned(baseline, middle, -90));
                 svg.Append(Written(name, style, -Width(name, style) / 2, 0));
-                svg.Append("</g>");
+                svg.Append(Upright());
             }
             if (outline is { Visible: true })
             {
@@ -3709,8 +3722,10 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                     svg.Append(ShapePart(series, i, box, barFill, barOutline, (f, o) => Bar(box, f, o)));
                 svg.Append(BodySpot(series, i, box));
 
-                // What of a bar lies beyond the ends of the axis is cut off, not its shape changed (measured: xlsx/print/c-beyond).
-                (v0, v1) = (value.Held(v0), value.Held(v1));
+                // What of a bar lies beyond the ends of the axis is cut off, not its shape changed (measured: xlsx/print/c-beyond). In Excel the label stands by the
+                // whole bar, too, but stays in the chart (c-barlabels).
+                if (!slide.Presentation.Excel)
+                    (v0, v1) = (value.Held(v0), value.Held(v1));
                 if (!value.Holds(from) || !value.Holds(to))
                     CutFrom(svg, bar, Spanned(category, value));
 
@@ -3721,6 +3736,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                     var position = spec.Position ?? (group.Stacked ? "ctr" : "outEnd");
                     var across = (c0 + c1) / 2;
                     var grows = Math.Sign(v1 - v0) is var sign && sign != 0 ? sign : group.Horizontal ? 1 : -1;
+                    // Of bars that lie one after the other across the page the inner end is the right one and their foot the left one, of those below zero, too.
+                    if (slide.Presentation.Excel && group is { Stacked: true, Horizontal: true } && grows < 0 && position is ("inEnd" or "inBase"))
+                        position = position == "inEnd" ? "inBase" : "inEnd";
                     var extent = group.Horizontal ? w : h;
                     // Start of the label box along the value direction (smaller coordinate).
                     var along = position switch
@@ -3730,7 +3748,11 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                         "inBase" => grows > 0 ? v0 + LabelOffset : v0 - LabelOffset - extent,
                         _ => grows > 0 ? v1 + LabelOffset : v1 - LabelOffset - extent,
                     };
-                    var placed = Moved(spec, group.Horizontal ? new Box(along, across - h / 2, w, h) : new Box(across - w / 2, along, w, h));
+                    // In bars beside each other it does not reach beyond the foot of its own, however low that is (xlsx/print/c-barlabels; stacked ones let it).
+                    if (slide.Presentation.Excel && !group.Stacked && position is ("ctr" or "inEnd"))
+                        along = grows > 0 ? Math.Max(along, v0 + LabelOffset) : Math.Min(along, v0 - LabelOffset - extent);
+                    var own = group.Horizontal ? new Box(along, across - h / 2, w, h) : new Box(across - w / 2, along, w, h);
+                    var placed = Moved(spec, slide.Presentation.Excel ? InChart(own) : own);
                     var start = dataLabels.Length;
                     var (corners, middles) = Frame(box);
                     LeaderTo(spec, placed, middles, corners);
@@ -4890,6 +4912,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             return null;
         var labels = NamesAround(categoryAxis, all.Find(s => s.Categories.Count > 0), n);
         var categoryStyle = Style(categoryAxis?.TxPr, "categoryAxis");
+        if (slide.Presentation.Excel)
+            categoryStyle = categoryStyle with { Kerning = false };
         var value = new AxisLayout { Axis = valueAxis, Groups = groups, Style = Style(valueAxis.TxPr, "valueAxis") };
         var showCategories = categoryAxis is { Deleted: false, TickLabelPosition: not "none" };
 

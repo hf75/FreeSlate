@@ -199,7 +199,7 @@ public readonly record struct WindowHit(WindowPart Part, CellRef Cell = default,
 /// </summary>
 public sealed partial class SheetWindow
 {
-    readonly SvgPaint paint = new();
+    readonly SvgPaint paint = new() { Lit = true };
     ScreenDevice? device;
     (int Revision, int Drawings, int Styles, int Zoom, double Dpi, SheetView? View) deviceKey;
     WindowLayout? layout;

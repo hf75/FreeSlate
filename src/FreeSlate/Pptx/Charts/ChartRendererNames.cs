@@ -194,11 +194,11 @@ public sealed partial class ChartRenderer
         // LibreOffice hangs upright ones from the middle of their category.
         var start = !above && Math.Abs(Math.Cos(angle)) < 1e-6 ? near ? angle < 0 ? -widest : 0 : -widest / 2 : ends ? -widest : 0;
         Reach(x, y, start, start + widest, lines.Length * line, layout.Rotation);
-        return $"<g transform=\"translate({Px(x)} {Px(y)}) rotate({Units.Css(layout.Rotation)})\">" + string.Concat(lines.Select((words, k) =>
+        return Turned(x, y, layout.Rotation) + string.Concat(lines.Select((words, k) =>
         {
             var width = Width(k == lines.Length - 1 && layout.Cut.Contains(i) ? words[..^1] : words, style);
             return Written(words, style, start + (widest - width) / 2, Middle(style, 0) + (k - (lines.Length - 1) / 2.0) * line);
-        })) + "</g>";
+        })) + Upright();
     }
 
     /// <summary>

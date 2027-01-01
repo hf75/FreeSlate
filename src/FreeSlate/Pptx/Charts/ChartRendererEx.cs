@@ -286,9 +286,9 @@ public sealed partial class ChartRenderer
                 case ExLabelMode.Rotated:
                 {
                     var anchorY = top + lineHeight / 2 * Math.Cos(-layout.Rotation * Math.PI / 180);
-                    svg.Append($"<g transform=\"translate({Px(p)} {Px(anchorY)}) rotate({Units.Css(layout.Rotation)})\">");
+                    svg.Append(Turned(p, anchorY, layout.Rotation));
                     svg.Append(Written(label, itemStyle, -w, (Ascent(itemStyle) - Descent(itemStyle)) / 2));
-                    svg.Append("</g>");
+                    svg.Append(Upright());
                     break;
                 }
                 case ExLabelMode.Staggered:
@@ -1862,14 +1862,14 @@ public sealed partial class ChartRenderer
                     var middle = degrees * Math.PI / 180;
                     var (lx, ly) = (cx + Math.Sin(middle) * middleRadius, cy - Math.Cos(middle) * middleRadius);
                     var rotation = degrees <= 180 ? degrees - 90 : degrees - 270;
-                    labels.Append($"<g transform=\"translate({Px(lx)} {Px(ly)}) rotate({Units.Css(rotation)})\">");
+                    labels.Append(Turned(lx, ly, rotation));
                     var top = -lines.Count * lineHeight / 2;
                     foreach (var line in lines)
                     {
                         labels.Append(Written(line, style, -Width(line, style) / 2, top + Ascent(style)));
                         top += lineHeight;
                     }
-                    labels.Append("</g>");
+                    labels.Append(Upright());
                 }
                 Draw(child, angle, share);
                 angle += share;

@@ -42,6 +42,15 @@ public sealed partial class SvgPaint
     public bool FocusPoints { get; init; }
 
     /// <summary>
+    /// Whether gradients of two colors run as on a shape in a 3D scene (see <see cref="PowerPointStops"/>): so Excel's window shows them on shapes and charts,
+    /// those with translucent colors, too (xlsx/view/v-gradients, every channel within a level). On paper Excel mixes them as the other programs do.
+    /// </summary>
+    public bool Lit { get; init; }
+
+    /// <summary>The stops of a gradient as it is drawn here.</summary>
+    List<GradientStop> Mixed(GradientFill gradient) => PowerPointStops(Lit ? gradient with { Lit = true } : gradient);
+
+    /// <summary>
     /// Where patterns lie that keep to the paper or the screen instead of the shapes they fill; null where they begin with
     /// the shape, a pixel to a bit. Excel lays them so (see <see cref="PatternGrid"/>).
     /// </summary>
@@ -228,7 +237,7 @@ public sealed partial class SvgPaint
     string Gradient(GradientFill g, double w, double h, StringBuilder defs, double shapeRotation, string? outline = null, (double X, double Y) offset = default, string placed = "")
     {
         var id = NewId("g");
-        var stops = StopMarkup(PowerPointStops(g));
+        var stops = StopMarkup(Mixed(g));
         var shift = (placed.Length > 0 ? placed + " " : "") + (offset == default ? "" : $"translate({Units.Css(offset.X)} {Units.Css(offset.Y)}) ");
 
         var counterRotation = g.RotateWithShape ? "" : $" rotate({Units.Css(-shapeRotation)} {Units.Css(w / 2)} {Units.Css(h / 2)})";
@@ -294,7 +303,7 @@ public sealed partial class SvgPaint
     string OvalGradient(GradientFill g, GradientFigure oval, string id, double w, double h, StringBuilder defs, (double X, double Y) offset, string placed)
     {
         const int Bands = 128;
-        var stops = PowerPointStops(g);
+        var stops = Mixed(g);
         var (middle, outer, inner) = oval.In(w, h);
         // One lies over the other: what they let through is said for all of them.
         var clear = stops.Average(s => s.Color.A);
@@ -377,7 +386,7 @@ public sealed partial class SvgPaint
                 about = Matrix.Translate(middle.X, middle.Y).Then(Matrix.Rotate(-figure.Turn)).Then(Matrix.Translate(-middle.X, -middle.Y));
             }
         }
-        var stops = PowerPointStops(g);
+        var stops = Mixed(g);
         var markup = StopMarkup(stops);
         var outer = stops[^1].Color;
         var inner = stops[0].Color;
@@ -428,7 +437,7 @@ public sealed partial class SvgPaint
     /// </summary>
     string ShapeGradient(GradientFill g, string id, double w, double h, string outline, StringBuilder defs, (double X, double Y) offset = default)
     {
-        var stops = PowerPointStops(g);
+        var stops = Mixed(g);
         var (fl, ft, fr, fb) = g.FocusRect;
         var (tl, tt, tr, tb) = g.TileRect;
         var focus = (L: w * fl, T: h * ft, R: w * (1 - fr), B: h * (1 - fb));

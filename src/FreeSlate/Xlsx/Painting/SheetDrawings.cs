@@ -547,26 +547,26 @@ sealed partial class SheetDrawings
     }
 
     /// <summary>The objects as they were rendered last for a window.</summary>
-    readonly Dictionary<Anchor, (double Width, double Height, double Screen, PatternGrid? Patterns, List<SceneItem> Drawn)> shown = new(ReferenceEqualityComparer.Instance);
+    readonly Dictionary<Anchor, (double Width, double Height, double Screen, double X, double Y, PatternGrid? Patterns, List<SceneItem> Drawn)> shown = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>What <see cref="Shown"/> gave last for an object, however large and wherever it was; nothing where it has not been asked for.</summary>
     public List<SceneItem> ShownBefore(Anchor anchor) => shown.TryGetValue(anchor, out var had) ? had.Drawn : [];
 
     /// <summary>
-    /// The items of an anchored object for a window: at a size in points, from the page's corner on, kept until another
-    /// size is asked for; <paramref name="screen"/> is how many of the screen's pixels their CSS pixels are.
+    /// The items of an anchored object for a window: at a size in points, from the page's corner on or so many points from it, kept until
+    /// another size or place is asked for; <paramref name="screen"/> is how many of the screen's pixels their CSS pixels are.
     /// </summary>
-    public List<SceneItem> Shown(Anchor anchor, SvgPaint paint, double width, double height, double screen)
+    public List<SceneItem> Shown(Anchor anchor, SvgPaint paint, double width, double height, double screen, double x = 0, double y = 0)
     {
-        if (shown.TryGetValue(anchor, out var had) && had.Width == width && had.Height == height && had.Screen == screen && (had.Patterns == null || had.Patterns == paint.Patterns))
+        if (shown.TryGetValue(anchor, out var had) && had.Width == width && had.Height == height && had.Screen == screen && had.X == x && had.Y == y && (had.Patterns == null || had.Patterns == paint.Patterns))
             return had.Drawn;
         var patterns = paint.PatternCount;
         Renderer(paint);
         presentation!.Screen = screen;
         // The frame of an embedded object follows the pixels of the screen (see ScreenPainter.Objects).
-        var drawn = Render(anchor.Look is { Dash: null } ? anchor with { Look = null } : anchor, paint, 0, 0, width, height);
+        var drawn = Render(anchor.Look is { Dash: null } ? anchor with { Look = null } : anchor, paint, x, y, width, height);
         // Patterns lie on the pixels of the screen: what has some is drawn anew where it lies elsewhere on them.
-        shown[anchor] = (width, height, screen, paint.PatternCount > patterns ? paint.Patterns : null, drawn);
+        shown[anchor] = (width, height, screen, x, y, paint.PatternCount > patterns ? paint.Patterns : null, drawn);
         return drawn;
     }
 
