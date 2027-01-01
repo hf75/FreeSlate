@@ -18,12 +18,12 @@ public sealed partial class ShapeLineSteps
             $"<a:r><a:rPr lang=\"en-US\" sz=\"1800\"{attributes}><a:solidFill><a:srgbClr val=\"102030\"/></a:solidFill>{more}</a:rPr><a:t>{text}</a:t></a:r>";
         static string Number(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
 
-        // Marks are as high as their line at single spacing, whatever its own, and lie behind the letters of all the lines.
+        // Marks are as high as Windows says their letters are, in whole pixels, whatever their line's spacing, and lie behind the letters of all the lines.
         const string Mark = "<a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:latin typeface=\"Arial\"/>";
         var spaced = new[] { "<a:spcPct val=\"100000\"/>", "<a:spcPct val=\"50000\"/>", "<a:spcPct val=\"200000\"/>", "<a:spcPts val=\"1000\"/>", "<a:spcPts val=\"4000\"/>" };
         var drawn = Drawn(Text(string.Concat(spaced.Select(s => $"<a:p><a:pPr><a:lnSpc>{s}</a:lnSpc></a:pPr>{Run("marked", more: Mark)}</a:p>"))));
         static bool Marks(SceneItem item) => item is ShapeRectItem { Fill: SolidFill { Color: var color } } && color.ToHex().Equals("#FFFF00", StringComparison.OrdinalIgnoreCase);
-        Is("the heights of marks in points", "21.6 21.6 21.6 21.6 21.6", string.Join(" ", drawn.Where(Marks).Select(m => Number(((ShapeRectItem)m).Height * 0.75))));
+        Is("the heights of marks in points", "19.5 19.5 19.5 19.5 19.5", string.Join(" ", drawn.Where(Marks).Select(m => Number(((ShapeRectItem)m).Height * 0.75))));
         Is("marks behind all letters", true, drawn.FindLastIndex(Marks) < drawn.FindIndex(i => i is SvgTextItem));
 
         // A bullet is as large before raised letters as before others, has the color a link's letters would have without it, and a line through

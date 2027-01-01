@@ -9,7 +9,8 @@ namespace XlsxCheck.Checks;
 /// <summary>
 /// Equations as Word 365 and PowerPoint 365 set them (read from their own PDF files): the places of the letters of several hundred typed
 /// equations, how equations of slides are broken into lines and how high these are, and where the baselines of a slide's text lie at many line
-/// spacings.
+/// spacings. PowerPoint's PDF has the signs of a slide's equation where the fonts' own widths put them, its picture and ours on whole pixels: as
+/// far as a pixel, three quarters of a point, beside (and what is wanted is written in tenths).
 /// </summary>
 public sealed class EquationSteps : SmallSteps
 {
@@ -26,7 +27,7 @@ public sealed class EquationSteps : SmallSteps
         for (var i = 0; i < typed.Count; i++)
         {
             Near($"Word: {typed[i].Text}", typed[i].Word, word.ElementAtOrDefault(i));
-            Near($"PowerPoint: {typed[i].Text}", typed[i].Slide, slide.ElementAtOrDefault(i));
+            Near($"PowerPoint: {typed[i].Text}", typed[i].Slide, slide.ElementAtOrDefault(i), Pixel + 0.05);
         }
         foreach (var line in Broken.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r')))
         {
@@ -35,8 +36,8 @@ public sealed class EquationSteps : SmallSteps
             var text = asked[(asked.IndexOf(kind, StringComparison.Ordinal) + 2)..].Split(['[', ']']);
             var rows = Rows(Slides(folder, Paragraph(text[0], text[1], text[2], kind switch { "l" => "left", "r" => "right", "c" => "center", "g" => "centerGroup", _ => null }, 18), width));
             var lines = wanted.Split(" / ").Select(l => l.Split(' ', 3)).ToList();
-            // A baseline lies on a whole pixel, three quarters of a point.
-            var same = rows.Count == lines.Count && rows.Zip(lines).All(l => l.First.Text == l.Second[2] && Math.Abs(l.First.Places[0] - Number(l.Second[0])) < 0.5 && Math.Abs(l.First.Y - Number(l.Second[1])) < 0.6);
+            // A baseline lies on a whole pixel.
+            var same = rows.Count == lines.Count && rows.Zip(lines).All(l => l.First.Text == l.Second[2] && Math.Abs(l.First.Places[0] - Number(l.Second[0])) < 0.5 && Math.Abs(l.First.Y - Number(l.Second[1])) < Pixel);
             Is(asked, "", same ? "" : string.Join(" / ", rows.Select(l => string.Create(CultureInfo.InvariantCulture, $"{l.Places[0]:0.#} {l.Y:0.#} {l.Text}"))));
         }
         foreach (var line in Beside.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.TrimEnd('\r')))
@@ -48,20 +49,23 @@ public sealed class EquationSteps : SmallSteps
             // A twentieth of the equation's size: a raised fraction reaches 0.9 pt higher in PowerPoint at 28 pt.
             Is(string.Join(' ', asked), "", rows.Count == wanted.Length && rows.Zip(wanted).All(y => Math.Abs(y.First - y.Second) < Number(asked[1]) / 20) ? "" : string.Join(' ', rows.Select(y => y.ToString("0.#", CultureInfo.InvariantCulture))));
         }
-        // The baseline of a line of Courier New, 18 pt, at so many hundredths of single spacing.
-        foreach (var (percent, baseline) in new[] { (70, 11.05), (90, 14.29), (100, 15.85), (105, 16.93), (110, 17.53), (120, 19.09), (135, 21.61), (150, 24.01), (170, 27.25) })
+        // The row of pixels the baseline of a line of Courier New, 18 pt, lies on at so many hundredths of single spacing (PowerPoint's picture).
+        foreach (var (percent, baseline) in new[] { (70, 15), (90, 19), (100, 21), (105, 23), (110, 23), (120, 25), (135, 29), (150, 32), (170, 36) })
         {
             var rows = Rows(Slides(folder, $"<a:p><a:pPr><a:lnSpc><a:spcPct val=\"{percent}000\"/></a:lnSpc></a:pPr><a:r><a:rPr lang=\"en-US\" sz=\"1800\"><a:latin typeface=\"Courier New\"/></a:rPr><a:t>a</a:t></a:r></a:p>"));
-            Is($"Courier New at {percent} %", true, rows is [var row] && Math.Abs(row.Y - baseline) < 0.45);
+            Is($"Courier New at {percent} %", baseline, rows is [var row] ? (int)Math.Floor(row.Y / Pixel + 0.01) : -1);
         }
     }
 
     static double Number(string text) => double.Parse(text, CultureInfo.InvariantCulture);
 
-    void Near(string what, string wanted, (double Y, string Text, double[] Places) row)
+    /// <summary>A pixel of a slide in points.</summary>
+    const double Pixel = 0.75;
+
+    void Near(string what, string wanted, (double Y, string Text, double[] Places) row, double tolerance = 0.45)
     {
         var (places, got) = (wanted.Split(' ').Select(Number).ToArray(), (row.Places ?? []).Select(x => x - row.Places![0]).ToArray());
-        Is(what, "", places.Length == got.Length && places.Zip(got).All(p => Math.Abs(p.First - p.Second) < 0.45) ? "" : string.Join(' ', got.Select(x => x.ToString("0.#", CultureInfo.InvariantCulture))));
+        Is(what, "", places.Length == got.Length && places.Zip(got).All(p => Math.Abs(p.First - p.Second) < tolerance) ? "" : string.Join(' ', got.Select(x => x.ToString("0.#", CultureInfo.InvariantCulture))));
     }
 
     static string Saved(string folder, string name, byte[] file)

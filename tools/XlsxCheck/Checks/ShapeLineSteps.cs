@@ -81,6 +81,7 @@ public sealed partial class ShapeLineSteps : SmallSteps
         Is("the parts of a cube", "1 0 | 0.8 0 | 0.8 0.2", Lit("cube"));
 
         MarksBulletsAndCells();
+        PlacesOnPixels();
     }
 
     static (double X, double Y) Middle(string data)
@@ -113,12 +114,12 @@ public sealed partial class ShapeLineSteps : SmallSteps
     /// <summary>What a slide that holds one object is drawn with.</summary>
     static List<SceneItem> Drawn(string shape) => Of(shape, file => All(PptxConverter.ToScenes(file)[0].Items).ToList());
 
-    static T Of<T>(string shape, Func<string, T> read)
+    static T Of<T>(string shape, Func<string, T> read, byte[]? picture = null)
     {
         var file = Path.Combine(Path.GetTempPath(), $"shapelines-{Guid.NewGuid():N}.pptx");
         try
         {
-            File.WriteAllBytes(file, Saved(shape));
+            File.WriteAllBytes(file, Saved(shape, picture));
             return read(file);
         }
         finally
@@ -127,7 +128,7 @@ public sealed partial class ShapeLineSteps : SmallSteps
         }
     }
 
-    static byte[] Saved(string shape)
+    static byte[] Saved(string shape, byte[]? picture = null)
     {
         var deck = PresentationDocument.New();
         using var stream = new MemoryStream();
@@ -138,7 +139,7 @@ public sealed partial class ShapeLineSteps : SmallSteps
             Changed(package, "ppt/slides/_rels/slide1.xml.rels", text => text.Replace("</Relationships>", "<Relationship Id=\"rId9\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"../media/dot.png\"/></Relationships>", StringComparison.Ordinal));
             Changed(package, "[Content_Types].xml", text => text.Contains("\"png\"", StringComparison.Ordinal) ? text : text.Replace("<Default ", "<Default Extension=\"png\" ContentType=\"image/png\"/><Default ", StringComparison.Ordinal));
             using var dot = package.CreateEntry("ppt/media/dot.png").Open();
-            dot.Write(Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg=="));
+            dot.Write(picture ?? Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg=="));
         }
         return stream.ToArray();
     }
