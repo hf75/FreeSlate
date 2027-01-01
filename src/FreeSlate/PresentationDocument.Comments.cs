@@ -103,7 +103,8 @@ public sealed partial class PresentationDocument
     static string InitialsOf(string name) => string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => char.ToUpperInvariant(w[0]))) is { Length: > 0 } initials ? initials : "A";
 
     /// <summary>The id of an author, who is added where no comment is by them yet.</summary>
-    XElement AuthorOf(Edit edit, bool modern, string name, string? initials)
+    /// <param name="like">The author of another presentation this is, as its file tells of them.</param>
+    XElement AuthorOf(Edit edit, bool modern, string name, string? initials, XElement? like = null)
     {
         var type = modern ? ModernAuthors : SlideList.OfficeRelationships + "/commentAuthors";
         var link = edit.Relationships(context.PresentationPart).FirstOrDefault(r => !r.External && r.Type == type && edit.Exists(r.Target));
@@ -118,7 +119,7 @@ public sealed partial class PresentationDocument
         var root = edit.Root(part);
         if (root.Elements().FirstOrDefault(a => a.Str("name") == name && (initials == null || a.Str("initials") == initials)) is { } known)
             return known;
-        var made = modern
+        var made = modern && like != null && !root.Elements().Any(a => string.Equals(a.Str("id"), like.Str("id"), StringComparison.OrdinalIgnoreCase)) ? new XElement(like) : modern
             ? new XElement(P188 + "author", new XAttribute("id", NewId()), new XAttribute("name", name), new XAttribute("initials", initials ?? InitialsOf(name)), new XAttribute("userId", name), new XAttribute("providerId", "None"))
             : new XElement(Ns.P + "cmAuthor", new XAttribute("id", root.Elements().Select(a => a.Long("id") ?? 0).DefaultIfEmpty(-1).Max() + 1), new XAttribute("name", name), new XAttribute("initials", initials ?? InitialsOf(name)),
                 new XAttribute("lastIdx", 0), new XAttribute("clrIdx", root.Elements().Count()));

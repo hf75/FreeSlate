@@ -127,39 +127,18 @@ public sealed partial class PresentationDocument
     static void Linked(Edit edit, PresentationDocument from, string source, string target, XElement copy)
     {
         var same = from == edit.Document;
-        IReadOnlyList<Relationship> Of(string part) => same ? edit.Relationships(part) : from.package.Relationships(part);
-        var copies = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-        string Part(string part)
-        {
-            if (copies.TryGetValue(part, out var known))
-                return known;
-            var (bytes, type) = same ? (edit.Bytes(part), edit.ContentType(part)) : (from.package.ReadBytes(part), from.package.ContentType(part));
-            if (part.StartsWith("/ppt/media/", StringComparison.OrdinalIgnoreCase))
-                return copies[part] = edit.Medium(bytes, Path.GetExtension(part), type, Path.GetFileNameWithoutExtension(part).TrimEnd("0123456789".ToCharArray()) is { Length: > 0 } stem ? stem : "image");
-            var name = copies[part] = edit.Add(part, type, bytes);
-            foreach (var link in Of(part))
-            {
-                var kind = link.Type[(link.Type.LastIndexOf('/') + 1)..];
-                if (link.External)
-                    edit.RelateAs(name, link.Id, link.Type, link.Target, external: true);
-                else if (IsShown(kind) && (same ? edit.Exists(link.Target) : from.package.Exists(link.Target)))
-                    edit.RelateAs(name, link.Id, link.Type, Part(link.Target));
-            }
-            return name;
-        }
-
+        var carrier = new Carrier(edit, from);
         foreach (var id in Edit.Named(copy))
         {
-            var link = Of(source).FirstOrDefault(r => r.Id == id);
+            var link = carrier.Of(source).FirstOrDefault(r => r.Id == id);
             var kind = link?.Type[(link.Type.LastIndexOf('/') + 1)..];
             string? made = null;
             if (link is { External: true })
                 made = edit.Relate(target, link.Type, link.Target, external: true);
             else if (link != null && kind == "slide")
                 made = same ? edit.Relate(target, link.Type, link.Target) : null;
-            else if (link != null && (same ? edit.Exists(link.Target) : from.package.Exists(link.Target)) && IsShown(kind!))
-                made = edit.Relate(target, link.Type, same && kind is "image" or "video" or "audio" or "media" or "hdphoto" or "model3d" && same ? link.Target : Part(link.Target));
+            else if (link != null && carrier.Exists(link.Target) && IsShown(kind!))
+                made = edit.Relate(target, link.Type, same && kind is "image" or "video" or "audio" or "media" or "hdphoto" or "model3d" && same ? link.Target : carrier.Part(link.Target));
             foreach (var attribute in copy.DescendantsAndSelf().Attributes().Where(a => a.Name.Namespace == Ns.R && a.Value == id && a.Parent!.Annotation<Relinked>() == null).ToList())
             {
                 if (made != null)
@@ -178,8 +157,8 @@ public sealed partial class PresentationDocument
         {
             if (edit.Relationship(target, (string?)names.Attribute(Ns.R + "dm")) is not { External: false } data || edit.Shapes(data.Target) is not { } shapes)
                 continue;
-            if (Of(source).FirstOrDefault(r => r.Id == shapes.Value) is { External: false } link && (same ? edit.Exists(link.Target) : from.package.Exists(link.Target)))
-                shapes.Value = edit.Relate(target, link.Type, Part(link.Target));
+            if (carrier.Of(source).FirstOrDefault(r => r.Id == shapes.Value) is { External: false } link && carrier.Exists(link.Target))
+                shapes.Value = edit.Relate(target, link.Type, carrier.Part(link.Target));
             else
                 shapes.Remove();
         }

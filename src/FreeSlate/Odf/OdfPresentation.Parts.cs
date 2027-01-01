@@ -313,14 +313,20 @@ sealed partial class OdfPresentation
         var levels = styles.Find("presentation", master.Name + "-notes", true) != null ? Levels(master, "notes") ?? common : common;
         foreach (var shape in page.Elements())
         {
-            if ((string?)shape.Attribute(OdfNs.Presentation + "class") is not { } kind || Placeholder(kind) is not { } type || notesHolders.Any(h => h.Type == type))
+            if ((string?)shape.Attribute(OdfNs.Presentation + "class") is not { } kind || Placeholder(kind) is not { } type)
                 continue;
-            notesHolders.Add(new Holder { Type = type, Index = type switch { "body" => 1, "sldImg" => 2, "hdr" => 3, "dt" => 4, "ftr" => 5, "sldNum" => 6, _ => 7 }, Place = OdfPlace.Of(shape), Source = shape, Levels = type == "body" ? levels : Levels(shape, true, master.Name, notesMaster, null) });
+            // A page of notes has no other place for a text: PowerPoint does not open a file whose notes stand in one for any object.
+            if (type is "title" or "subTitle" or "obj")
+                type = "body";
+            if (notesHolders.Any(h => h.Type == type))
+                continue;
+            // The picture first, then the text, as PowerPoint counts them.
+            notesHolders.Add(new Holder { Type = type, Index = type switch { "body" => 1, "sldImg" => null, "hdr" => 3, "dt" => 4, "ftr" => 5, "sldNum" => 6, _ => 7 }, Place = OdfPlace.Of(shape), Source = shape, Levels = type == "body" ? levels : Levels(shape, true, master.Name, notesMaster, null) });
         }
         if (notesHolders.All(h => h.Type != "body"))
             notesHolders.Add(new Holder { Type = "body", Index = 1, Levels = levels, Place = new OdfPlace(54, 342, 432, 324) });
         if (notesHolders.All(h => h.Type != "sldImg"))
-            notesHolders.Add(new Holder { Type = "sldImg", Index = 2, Place = new OdfPlace(90, 54, 360, 270) });
+            notesHolders.Add(new Holder { Type = "sldImg", Place = new OdfPlace(90, 54, 360, 270) });
         var sheet = new Sheet { Part = notesMaster, Master = true, Page = page, Look = OdfLook.Empty, Family = master.Name, Holds = Places([.. notesHolders]), Masters = true };
         var shapes = Shapes(page.Elements(), sheet, null).ToList();
         foreach (var holder in notesHolders.Where(h => h.Source == null))

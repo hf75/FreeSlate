@@ -73,11 +73,24 @@ deck.SetLayout(draft, "Two Contents");                  // what its places hold 
 Console.WriteLine(string.Join(", ", deck.Slides.Select(s => deck.LayoutOf(s).Name + (s.Hidden ? " (hidden)" : ""))));
 // Title Slide, Two Contents (hidden), Title and Content, Title Only
 deck.DeleteSlide(draft);
+
+using (var last = PresentationDocument.New())           // slides of another presentation
+{
+    last.AddSlide(1, "Comparison");
+    var taken = deck.InsertSlides(3, last, [last.Slides[1].Id]);
+    Console.WriteLine(deck.LayoutOf(taken[0]).Name);    // Comparison
+    deck.DeleteSlide(taken[0]);
+}
 ```
 
 A slide goes by its id, which it keeps wherever it is moved; `deck.Slides` lists them in their order and stands for the ids
 too. `deck.Layouts` names the layouts. `ResetSlide` gives the places of a slide the position, the size and the looks of its
 layout again.
+
+`InsertSlides` is PowerPoint's "Reuse Slides": slides come with their notes, comments, transitions and effects and take the
+design of the slide before them, each the layout of its kind; with `keepsDesign` they keep their looks, and their master comes
+along once. Slides of another size are fitted. A link to a slide that does not come along goes; PowerPoint leaves it leading
+to whatever slide has that number.
 
 `Placeholder` finds the place a layout has for a title, a text or a picture. `SetPicture`, `SetTable`, `SetChart` and
 `SetSmartArt` put something else than a text into it; a place that is filled and deleted goes whole.

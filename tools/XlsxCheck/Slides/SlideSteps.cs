@@ -60,6 +60,8 @@ public sealed partial class SlideSteps : SmallSteps
             ("bullets", Bullets),
             ("letters-word", WordLetters),
             ("kinds", Kinds),
+            ("insert", Inserting),
+            ("insert-all", InsertingAll),
             ("new", News),
             ("effects", Animations),
             ("effects-theirs", EffectsTheirs),

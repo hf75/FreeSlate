@@ -190,7 +190,7 @@ sealed partial class OdfShapeWriter
     {
         "title" or "ctrTitle" => "title",
         "subTitle" => "subtitle",
-        "body" => "outline",
+        "body" => shape.AncestorsAndSelf().Last().Name.LocalName is "notes" or "notesMaster" ? "notes" : "outline",
         "obj" => "object",
         "dt" => "date-time",
         "ftr" => "footer",

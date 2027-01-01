@@ -19,7 +19,8 @@ public static class Placeholders
     public static string MasterType(string type) => type switch
     {
         "title" or "ctrTitle" => "title",
-        "dt" or "ftr" or "sldNum" or "hdr" => type,
+        // The picture of the slide on a page of notes takes no text's place, nor a text its.
+        "dt" or "ftr" or "sldNum" or "hdr" or "sldImg" => type,
         _ => "body",
     };
 
