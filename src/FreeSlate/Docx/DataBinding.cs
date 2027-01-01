@@ -23,11 +23,26 @@ public sealed class DataBinding
     readonly string main;
     readonly Func<string, XDocument> load;
 
-    public DataBinding(DocumentContext context) : this(context.Package, context.MainPart, context.Load) { }
+    /// <summary>
+    /// How many steps one path may make through the data, and all of them where a file is only looked at once: paths that go on without end find nothing, and the
+    /// controls keep what the document stored.
+    /// </summary>
+    const long Furthest = 50_000_000, All = 100_000_000;
 
-    /// <summary>The data of a package whose document is not read otherwise.</summary>
+    long left = long.MaxValue;
+
+    /// <summary>Whether a path went on without end, so that nobody can say what its control shows.</summary>
+    internal bool IsSpent { get; private set; }
+
+    /// <summary>The sums over the parts of data met so far; null where the document may still change.</summary>
+    readonly Dictionary<string, string>? sums;
+
+    public DataBinding(DocumentContext context) => (package, main, load) = (context.Package, context.MainPart, context.Load);
+
+    /// <summary>The data of a package whose document is not read otherwise, and which does not change.</summary>
     /// <param name="load">Gives a part as XML.</param>
-    internal DataBinding(OpcPackage package, string main, Func<string, XDocument> load) => (this.package, this.main, this.load) = (package, main, load);
+    internal DataBinding(OpcPackage package, string main, Func<string, XDocument> load) =>
+        (this.package, this.main, this.load, left, sums) = (package, main, load, All, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
 
     /// <summary>The data store items by their ids: the custom XML parts and the package's properties, with the parts they are.</summary>
     Dictionary<string, (string? Part, XDocument Data)>? items;
@@ -151,9 +166,13 @@ public sealed class DataBinding
     {
         if (Bound(sdtPr) is not { Part: { } part })
             return null;
+        if (sums?.TryGetValue(part, out var known) == true)
+            return known;
         Span<byte> sum = stackalloc byte[4];
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(sum, Xlsx.Xls.ChartSums.Sum(package.ReadBytes(part)));
-        return Convert.ToBase64String(sum);
+        var said = Convert.ToBase64String(sum);
+        sums?.Add(part, said);
+        return said;
     }
 
     /// <summary>
@@ -197,12 +216,28 @@ public sealed class DataBinding
     /// extras-ooxmlexport/tdf151912: /ns0:BlogPostInfo/ns0:PostTitle finds the title in a part whose root has a default
     /// namespace); with one, also an empty one, a prefix it does not declare finds nothing (Word 365).
     /// </summary>
-    static string? Evaluate(XDocument document, string xpath, string? mappings)
+    string? Evaluate(XDocument document, string xpath, string? mappings)
+    {
+        if (left <= 0)
+        {
+            IsSpent = true;
+            return null;
+        }
+        var most = Math.Min(left, Furthest);
+        var steps = new BoundedNavigator.Steps(most);
+        var found = Evaluate(document, xpath, mappings, steps);
+        IsSpent |= steps.Left < 0;
+        left -= most - steps.Left;
+        return found;
+    }
+
+    static string? Evaluate(XDocument document, string xpath, string? mappings, BoundedNavigator.Steps steps)
     {
         var namespaces = new XmlNamespaceManager(new NameTable());
         foreach (Match m in Prefix.Matches(mappings ?? ""))
             namespaces.AddNamespace(m.Groups[1].Value, m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Value);
-        var uris = mappings == null ? document.Root?.DescendantsAndSelf().Select(e => e.Name.NamespaceName).Where(u => u.Length > 0).Distinct().ToList() ?? [] : [];
+        var elements = mappings == null ? document.Root?.DescendantsAndSelf() ?? [] : [];
+        var uris = elements.Select(e => e.Name.NamespaceName).Where(u => u.Length > 0).Distinct().ToList();
         foreach (Match m in Undeclared.Matches(xpath))
         {
             var prefix = m.Groups[1].Value;
@@ -212,13 +247,16 @@ public sealed class DataBinding
         }
         try
         {
-            return (document.XPathEvaluate(xpath, namespaces) as IEnumerable<object>)?.FirstOrDefault() switch
+            steps.Take(elements.Count());
+            var value = new BoundedNavigator(document.CreateNavigator(), steps).Evaluate(xpath, namespaces) is XPathNodeIterator found && found.MoveNext() ? found.Current?.UnderlyingObject switch
             {
                 XElement element => element.Value,
                 XAttribute attribute => attribute.Value,
                 XText text => text.Value,
                 _ => null,
-            };
+            } : null;
+            steps.Take((value?.Length ?? 0) / 16);
+            return value;
         }
         catch (Exception e) when (e is XPathException or ArgumentException or InvalidOperationException)
         {

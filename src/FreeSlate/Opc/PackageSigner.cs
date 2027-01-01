@@ -165,7 +165,8 @@ static partial class PackageSigner
         while (waiting.TryDequeue(out var source))
         {
             var ids = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var link in package.Relationships(source).Where(r => SignedKinds.Counts(package, r) || SignedKinds.Resembles(package, r) || SignedKinds.Fills(package, source, r)))
+            var filled = SignedKinds.Filled(package, source);
+            foreach (var link in package.Relationships(source).Where(r => SignedKinds.Counts(package, r) || SignedKinds.Resembles(package, r) || filled(r)))
             {
                 ids.Add(link.Id);
                 if (link.External || !seen.Add(link.Target))
@@ -173,8 +174,8 @@ static partial class PackageSigner
                 // Office finds an error in every signature of such a file, and opens none that does not say what its parts are (measured).
                 if (!names.TryGetValue(link.Target, out var target))
                     throw new InvalidOperationException($"The file cannot be signed: the relationship {link.Id} of {(source == "/" ? "the file" : source)} leads to {link.Target}, which it does not have.");
-                if (!package.HasContentType(target))
-                    throw new InvalidOperationException($"The file cannot be signed: it does not say what kind of part {target} is.");
+                if (!package.HasContentType(target) || package.ContentType(target).Length > 1000)
+                    throw new InvalidOperationException($"The file cannot be signed: it does not say what kind of part {target} is, or in more words than one has.");
                 waiting.Enqueue(target);
                 Put(target, "", package.ReadBytes(target));
             }

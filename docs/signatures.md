@@ -180,7 +180,12 @@ The engine is stricter than Office in a few things, each of them a way to show a
 - Whatever else a signature says of the file has to be true, also in a second list, which Office passes over.
 - Digests of MD5 do not count, nor does a signature with a document type declaration.
 - A relationship of a type Office does not know must be signed where the engine would follow it. Else a second document could
-  stand in front of the signed one.
+  stand in front of the signed one, or a picture in a place that was empty, in whatever way the signed part writes the id of it.
+
+A file can also be made so that its signature asks for work without end: one large part named a hundred thousand times, or a
+content control that looks for its data by a path that goes through them again and again. The engine counts such work and stops
+where there is too much of it, which happened with none of some 6,000 real files; it says then that the signature cannot be
+checked, or does not hold.
 
 ## What is missing
 

@@ -5,6 +5,7 @@ using System.Text;
 using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Opc;
+using FreeSlate.Xlsx;
 
 namespace XlsxCheck.Signed;
 
@@ -22,6 +23,7 @@ sealed partial class SignatureSteps : SmallSteps
     {
         AsExcel();
         Stricter();
+        Filled();
         Kinds();
         Said();
         Trust();
@@ -29,6 +31,7 @@ sealed partial class SignatureSteps : SmallSteps
         Lines();
         Saving(folder);
         Hostile();
+        Endless();
         Forms();
     }
 
@@ -98,6 +101,38 @@ sealed partial class SignatureSteps : SmallSteps
         var masked = SigningKit.Change(SignatureCases.All[0].File(), [.. changes]);
         using var book = Workbook.Open(masked);
         Is("another workbook in a signed one", "Other Changed", $"{book.Sheets[0].Name} {States(masked)}");
+    }
+
+    /// <summary>
+    /// A document that was signed with a picture that led nowhere, or a binary sheet: somebody adds the picture, by a relationship of a type Office does not know and
+    /// does not ask about. The engine would find it by its id, in whatever signs the signed part writes that.
+    /// </summary>
+    void Filled()
+    {
+        static byte[] Wide(byte[] part) => [0xFF, 0xFE, .. Encoding.Unicode.GetBytes(Encoding.UTF8.GetString(part).TrimStart('\uFEFF').Replace("encoding=\"UTF-8\"", "encoding=\"utf-16\"", StringComparison.OrdinalIgnoreCase))];
+        using var book = Workbook.Open(SignatureCases.Plain());
+        var binary = book.ToArray(WorkbookFormat.Binary);
+        foreach (var (what, id, wide) in new[] { ("its id", "\"rId99\"", false), ("its id in other marks", "'rId99'", false), ("its id by numbers", "\"rId&#57;&#x39;\"", false), ("its id in two bytes for each sign", "\"rId99\"", true), ("another id", "\"rId98\"", false) })
+        {
+            var document = SigningKit.Change(Document(), ("/word/document.xml", part => Encoding.UTF8.GetString(part!).Replace("<w:body>",
+                $"<w:body><w:p><w:r><w:pict><v:shape xmlns:v=\"urn:schemas-microsoft-com:vml\" style=\"width:9pt;height:9pt\"><v:imagedata xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" r:id={id}/></v:shape></w:pict></w:r></w:p>",
+                StringComparison.Ordinal) is var text && wide ? Wide(Encoding.UTF8.GetBytes(text)) : Encoding.UTF8.GetBytes(text)));
+            Added($"a picture by {what}", document, "/word/document.xml", id.Contains("98", StringComparison.Ordinal));
+        }
+        Added("a picture of a binary sheet", SigningKit.Change(binary, ("/xl/worksheets/sheet1.bin", part => [.. part!, 5, 0, 0, 0, .. Encoding.Unicode.GetBytes("rId99")])), "/xl/worksheets/sheet1.bin", false);
+        Added("a picture a binary sheet does not name", binary, "/xl/worksheets/sheet1.bin", true);
+
+        void Added(string what, byte[] file, string part, bool holds)
+        {
+            var signed = SigningKit.Sign(file, new Signing { Signer = SignatureCases.Ann });
+            Is($"{what}: as it was signed", "Untrusted", States(signed));
+            const string head = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"></Relationships>";
+            var changed = SigningKit.Change(signed, (OpcPackage.RelationshipsPart(part), links => Encoding.UTF8.GetBytes((links == null ? head : Encoding.UTF8.GetString(links)).Replace("</Relationships>",
+                    "<Relationship Id=\"rId99\" Type=\"http://example.com/picture\" Target=\"media/other.png\"/></Relationships>", StringComparison.Ordinal))),
+                (part[..part.LastIndexOf('/')] + "/media/other.png", _ => [1, 2, 3]),
+                SigningKit.Text(OpcPackage.ContentTypesPart, t => t.Replace("<Default Extension=\"xml\"", "<Default Extension=\"png\" ContentType=\"image/png\"/><Default Extension=\"xml\"", StringComparison.Ordinal)));
+            Is($"{what}: with the picture", holds ? "Untrusted" : "Changed", States(changed));
+        }
     }
 
     /// <summary>
@@ -320,6 +355,50 @@ sealed partial class SignatureSteps : SmallSteps
             entry.Write(package.ReadBytes(Sheet));
         }
         Is("two parts of one name", SignatureState.Changed, Read(buffer.ToArray())[0].State);
+    }
+
+    /// <summary>Small files whose signatures ask for work without end: as much of it is done as there is room for.</summary>
+    void Endless()
+    {
+        const string exclusive = "http://www.w3.org/2001/10/xml-exc-c14n#", digest = "<DigestMethod Algorithm=\"http://www.w3.org/2000/09/xmldsig#sha1\"/><DigestValue>AAAA</DigestValue></Reference>";
+        var plain = SignatureCases.All.First(c => c.Name == "plain").File();
+        static string Many(int count, Func<int, string> one) => string.Concat(Enumerable.Range(0, count).Select(one));
+        void Judged(string what, SignatureState wanted, Func<string, string> change, byte[]? file = null)
+        {
+            var made = SigningKit.Change(file ?? plain, SigningKit.Text(First, change));
+            var clock = Stopwatch.StartNew();
+            var said = OfficeSignatures.Verify(made)[0];
+            Is(what, wanted, said.State);
+            Is($"{what}: soon", "soon", clock.Elapsed < TimeSpan.FromSeconds(20) ? "soon" : $"after {clock.Elapsed.TotalSeconds:0} s");
+        }
+
+        var large = SigningKit.Change(plain, SigningKit.Text(Sheet, x => x.Replace("</worksheet>", new string(' ', 5_000_000) + "</worksheet>", StringComparison.Ordinal)));
+        Judged("a large part signed in many ways", SignatureState.Unreadable, x => x.Replace("</Manifest>", Many(20_000, i =>
+            $"<Reference URI=\"{Sheet}?ContentType=application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"><Transforms><Transform Algorithm=\"{exclusive}\"><InclusiveNamespaces PrefixList=\"p{i}\"/></Transform></Transforms>{digest}") + "</Manifest>", StringComparison.Ordinal), large);
+        Judged("a part changed from form to form", SignatureState.Unreadable, x => x.Replace("</Manifest>",
+            $"<Reference URI=\"{Sheet}?ContentType=application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"><Transforms>{Many(50_000, _ => $"<Transform Algorithm=\"{exclusive}\"/>")}</Transforms>{digest}</Manifest>", StringComparison.Ordinal), large);
+        Judged("one object named many times", SignatureState.Unreadable, x => x.Replace("</SignedInfo>", Many(60_000, _ => $"<Reference URI=\"#idMany\">{digest}") + "</SignedInfo>", StringComparison.Ordinal)
+            .Replace("</Signature>", $"<Object Id=\"idMany\">{Many(5_000, _ => "<a/>")}</Object></Signature>", StringComparison.Ordinal));
+        Judged("many objects", SignatureState.Changed, x => x.Replace("</SignedInfo>", Many(90_000, i => $"<Reference URI=\"#o{i}\">{digest}") + "</SignedInfo>", StringComparison.Ordinal)
+            .Replace("</Signature>", $"{Many(90_000, i => $"<Object Id=\"o{i}\"/>")}</Signature>", StringComparison.Ordinal));
+        Judged("objects among very many declarations", SignatureState.Unreadable, x => x.Replace("</SignedInfo>", Many(60_000, i => $"<Reference URI=\"#o{i}\"><Transforms><Transform Algorithm=\"{exclusive}\"/></Transforms>{digest}") + "</SignedInfo>", StringComparison.Ordinal)
+            .Replace("</Signature>", $"<Object{Many(60_000, i => $" xmlns:p{i}=\"u\"")}>{Many(60_000, i => $"<a Id=\"o{i}\"/>")}</Object></Signature>", StringComparison.Ordinal));
+
+        // Documents whose controls look for their data without end: one path that goes through them again for each element, and very many paths.
+        const string text = "<w:r><w:t>Value</w:t></w:r>";
+        static string Control(string path) => $"<w:p><w:sdt><w:sdtPr><w:dataBinding w:xpath=\"{path}\" w:storeItemID=\"{{11111111-2222-3333-4444-555555555555}}\"/><w:text/></w:sdtPr><w:sdtContent>{text}</w:sdtContent></w:sdt></w:p>";
+        foreach (var (what, wanted, controls) in new[]
+        {
+            ("a control that finds its data", "Untrusted", Control("/ns0:root[1]/ns0:name[1]")), ("a path through all for each", "Changed", Control("//*[//*[//*[//*[. = 'x']]]]")),
+            ("very many paths", "Changed", Many(20_000, i => Control($"//ns0:name[. = 'Value' and {i} = {i}]"))), ("a path by a name", "Untrusted", Control("id('x')")),
+        })
+        {
+            var made = SigningKit.Sign(SigningKit.Change(Bound("<w:text/>", "Value", "Value"), SigningKit.Text("/word/document.xml", x => x.Replace("<w:body>", "<w:body>" + controls, StringComparison.Ordinal)),
+                SigningKit.Text("/customXml/item1.xml", x => x.Replace("</root>", Many(3_000, _ => "<other/>") + "</root>", StringComparison.Ordinal))), new Signing { Signer = SignatureCases.Ann });
+            var clock = Stopwatch.StartNew();
+            Is(what, wanted, States(made));
+            Is($"{what}: soon", "soon", clock.Elapsed < TimeSpan.FromSeconds(20) ? "soon" : $"after {clock.Elapsed.TotalSeconds:0} s");
+        }
     }
 
     /// <summary>The canonical forms of a document that has something of everything, as another program (libxml2) makes them.</summary>

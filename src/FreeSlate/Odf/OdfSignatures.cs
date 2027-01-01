@@ -108,6 +108,8 @@ static class OdfSignatures
                 try
                 {
                     var bytes = read(name);
+                    if (!Room(bytes.Length, name, form == null))
+                        return;
                     found = form == null ? SignerCertificate.Hash(hash, bytes) : CanonicalXml.Digest(bytes, hash, form, listed);
                 }
                 catch (InvalidDataException)

@@ -17,8 +17,8 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
 
     public const string Dsig = "http://www.w3.org/2000/09/xmldsig#";
 
-    /// <summary>The largest signature read, how many of them and how many references: more no program writes, and reading them would take a file's reader hostage.</summary>
-    public const int Largest = 32 << 20, Most = 100, References = 100_000;
+    /// <summary>The largest signature read, how many of them, how many references and how many forms one goes through: more no program writes, and reading them would take a file's reader hostage.</summary>
+    public const int Largest = 32 << 20, Most = 100, References = 100_000, Forms = 5;
 
     /// <summary>What speaks against the signature: what is not as it was signed, and what of the signature is not known.</summary>
     protected readonly List<string> changed = [], unknown = [];
@@ -31,6 +31,7 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
 
     readonly Dictionary<string, SignedElement?> named = new(StringComparer.Ordinal);
     int references;
+    bool enough;
 
     /// <summary>The part of the file that is the signature.</summary>
     protected abstract string Part { get; }
@@ -141,12 +142,37 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
             unknown.Add("The signature is made in a way that is not known.");
         else if ((family == "rsa" ? !certificate.IsRsa : !certificate.IsCurve) || !certificate.Verifies(hash, CanonicalXml.Of(info, form!["Algorithm"]!, Listed(form)), value))
             changed.Add("The signature was not made with the certificate it has, or it was changed.");
+        var own = new List<SignedElement>();
         foreach (var reference in info.Children("Reference"))
         {
             if (Check(reference) is { } element)
-                objects.Add(element);
+                own.Add(element);
         }
+        // What lies in another object is part of it: nested in each other they would be gone through once for each.
+        var all = own.ToHashSet();
+        objects.AddRange(own.Distinct().Where(e => !Around(e).Any(all.Contains)));
         Rest(certificate, key);
+    }
+
+    /// <summary>The elements an element lies in, the nearest first.</summary>
+    static IEnumerable<SignedElement> Around(SignedElement element)
+    {
+        for (var at = element.Parent; at != null; at = at.Parent)
+            yield return at;
+    }
+
+    /// <summary>
+    /// Counts what has to be gone through to hold something against its digest: a part of the file a few times for nothing, all else as much as there is room for. Else a
+    /// small file could name one large part a hundred thousand times, each time signed in another way.
+    /// </summary>
+    protected bool Room(long bytes, string? part = null, bool plain = false)
+    {
+        if (!enough && !Tries.Room(bytes, part, plain))
+        {
+            enough = true;
+            unknown.Add("The signature asks for more than can be checked.");
+        }
+        return !enough;
     }
 
     /// <summary>What is to be checked beyond what the signed information names: what its objects name, and that all is signed that has to be.</summary>
@@ -155,6 +181,8 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
     /// <summary>Holds what a reference names against its digest; the element, where it names one of the signature.</summary>
     protected SignedElement? Check(SignedElement reference)
     {
+        if (enough)
+            return null;
         if (++references > References)
         {
             if (references == References + 1)
@@ -183,7 +211,12 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
             unknown.Add($"The object {uri[1..]} is signed in a way that is not known.");
             return null;
         }
+        // Its form has to know what is declared around it, though it may have no word of it.
+        if (!Room(Around(element).Sum(static e => 50L * (e.Declarations.Count + e.Attributes.Count))))
+            return null;
         var bytes = transforms.Count == 0 ? CanonicalXml.Of(element) : CanonicalXml.Of(element, transforms[0]["Algorithm"]!, Listed(transforms[0]));
+        if (!Room(bytes.Length))
+            return null;
         if (!Is(bytes) && !Is(OneSign(bytes)))
             changed.Add($"The object {uri[1..]} of the signature was changed.");
         return element;
@@ -286,13 +319,20 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
 }
 
 /// <summary>
-/// How often keys may still be tried to find out who vouches for the signers of a file: its signatures together could otherwise ask for it
-/// a million times. Three or four times are enough for one.
+/// How much work the signatures of a file may still make together. Keys are tried to find out who vouches for the signers: three or four times are
+/// enough for one, and a file could ask for it a million times. What is signed is gone through once, or as often as its signatures have other digests of it.
 /// </summary>
 sealed class SignatureTries
 {
+    readonly Dictionary<string, int> met = new(StringComparer.OrdinalIgnoreCase);
     int left = 300;
+    long room = 256L << 20;
 
-    /// <summary>Counts one more; false where there were enough.</summary>
+    /// <summary>Counts one more try of a key; false where there were enough.</summary>
     public bool Take() => left > 0 && left-- > 0;
+
+    /// <summary>Counts bytes that are gone through; false where there were enough.</summary>
+    /// <param name="part">The part of the file they are, which is not counted the first three times.</param>
+    /// <param name="plain">Whether they are taken as they are and not read as XML, which goes quicker.</param>
+    public bool Room(long bytes, string? part, bool plain) => part != null && (met[part] = met.GetValueOrDefault(part) + 1) <= 3 || (room -= plain ? bytes / 4 : bytes) >= 0;
 }

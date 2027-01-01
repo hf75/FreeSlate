@@ -61,6 +61,7 @@ static class BoundTexts
             if (!package.Exists(part) || package.ReadBytes(part).AsSpan().IndexOf("dataBinding"u8) < 0)
                 continue;
             var controls = new List<(int, string?, string, string?, string?)>();
+            var unending = false;
             try
             {
                 var place = -1;
@@ -72,12 +73,14 @@ static class BoundTexts
                     if (fresh != null || item != null)
                         controls.Add((place, fresh?.Text, fresh?.Value ?? "", fresh?.Sum, item));
                 }
+                // What the rest of them show nobody can say.
+                unending = data?.IsSpent == true;
             }
             catch (XmlException)
             {
                 // Data that are no XML: nothing is bound to them.
             }
-            if (controls.Count > 0)
+            if (controls.Count > 0 || unending)
                 yield return (part, controls);
         }
     }
@@ -115,25 +118,32 @@ static class BoundTexts
     static string Said(XElement content)
     {
         var text = new StringBuilder();
-        foreach (var e in content.Descendants().Where(e => e.Name.Namespace == Wml.W && !e.Ancestors().TakeWhile(a => a != content).Any(a => a.Name.LocalName is "del" or "moveFrom")))
+        Add(content);
+        return text.ToString();
+
+        // What was deleted or moved away is not there any more.
+        void Add(XElement parent)
         {
-            switch (e.Name.LocalName)
+            foreach (var e in parent.Elements().Where(e => e.Name.LocalName is not ("del" or "moveFrom")))
             {
-                case "t":
-                    text.Append(e.Value);
-                    break;
-                case "tab" when e.Parent?.Name.LocalName == "r":
-                    text.Append('\t');
-                    break;
-                case "br" or "cr":
-                    text.Append('\n');
-                    break;
-                case "p" when text.Length > 0:
-                    text.Append('\n');
-                    break;
+                switch (e.Name.Namespace == Wml.W ? e.Name.LocalName : "")
+                {
+                    case "t":
+                        text.Append(e.Value);
+                        break;
+                    case "tab" when parent.Name.LocalName == "r":
+                        text.Append('\t');
+                        break;
+                    case "br" or "cr":
+                        text.Append('\n');
+                        break;
+                    case "p" when text.Length > 0:
+                        text.Append('\n');
+                        break;
+                }
+                Add(e);
             }
         }
-        return text.ToString();
     }
 
     /// <summary>Puts the text of its data into a control, as Word does it: in one run, with the format of the first it had.</summary>

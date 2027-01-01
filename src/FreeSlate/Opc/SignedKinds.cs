@@ -1,4 +1,5 @@
 using System.Text;
+using System.Xml;
 
 namespace FreeSlate.Opc;
 
@@ -138,18 +139,50 @@ static class SignedKinds
     }
 
     /// <summary>
-    /// Whether a relationship of a type that is unknown would fill a place in a part that names it by its id, though it was signed as an empty one: with
-    /// a picture, another part of Office's kinds, or a link to the outside.
+    /// Tells of the relationships of a part whether one of a type that is unknown would fill a place in the part, which names it by its id, though it was signed as an
+    /// empty one: with a picture, another part of Office's kinds, or a link to the outside.
     /// </summary>
-    public static bool Fills(OpcPackage package, string source, Relationship link)
+    public static Func<Relationship, bool> Filled(OpcPackage package, string source)
     {
-        // Office signs these neither, and has them named by their ids.
-        if (link.Is("subDocument") || link.Is("frame") || source == "/" || !package.Exists(source))
-            return false;
-        if (!link.External && !(package.ContentType(link.Target) is var kind && (kind.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
-            || kind.StartsWith("application/vnd.openxmlformats-officedocument.", StringComparison.OrdinalIgnoreCase) || kind.StartsWith("application/vnd.ms-", StringComparison.OrdinalIgnoreCase))))
-            return false;
-        var bytes = package.ReadBytes(source).AsSpan();
-        return bytes.IndexOf(Encoding.UTF8.GetBytes($"\"{link.Id}\"")) >= 0 || bytes.IndexOf(Encoding.UTF8.GetBytes($"'{link.Id}'")) >= 0;
+        HashSet<string>? named = null;
+        return link =>
+        {
+            // Office signs these neither, and has them named by their ids.
+            if (link.Is("subDocument") || link.Is("frame") || source == "/" || !package.Exists(source))
+                return false;
+            if (!link.External && !(package.ContentType(link.Target) is var kind && (kind.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
+                || kind.StartsWith("application/vnd.openxmlformats-officedocument.", StringComparison.OrdinalIgnoreCase) || kind.StartsWith("application/vnd.ms-", StringComparison.OrdinalIgnoreCase))))
+                return false;
+            return (named ??= Named(package.ReadBytes(source), package.Relationships(source).Select(static r => r.Id).ToHashSet(StringComparer.Ordinal))).Contains(link.Id);
+        };
+    }
+
+    /// <summary>
+    /// Which ids of relationships a part names, as who reads it finds them: in XML an id may be written by the numbers of its signs, and the part in any encoding.
+    /// Of a part that begins like XML and is none nobody can say it, so that it names them all. The records of a binary workbook have them as they are.
+    /// </summary>
+    static HashSet<string> Named(byte[] part, HashSet<string> ids)
+    {
+        var named = new HashSet<string>(StringComparer.Ordinal);
+        try
+        {
+            using var reader = XmlReader.Create(new MemoryStream(part, false), BoundedXml.Rules(System.Xml.Linq.LoadOptions.None));
+            while (reader.Read())
+            {
+                while (reader.NodeType is XmlNodeType.Element or XmlNodeType.Attribute && reader.MoveToNextAttribute())
+                {
+                    if (ids.Contains(reader.Value))
+                        named.Add(reader.Value);
+                }
+            }
+            return named;
+        }
+        catch (XmlException)
+        {
+            var start = part.AsSpan().IndexOfAnyExcept((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF, 0xFE, 0xFF, 0, 9, 10, 13, 32]);
+            if (start >= 0 && part[start] == '<' || (long)part.Length * ids.Count > 1L << 33)
+                return ids;
+            return ids.Where(id => part.AsSpan().IndexOf(Encoding.Unicode.GetBytes(id)) >= 0).ToHashSet(StringComparer.Ordinal);
+        }
     }
 }

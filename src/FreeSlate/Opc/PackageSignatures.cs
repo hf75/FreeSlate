@@ -229,8 +229,8 @@ static partial class PackageSignatures
         if (package.Signed is { } file)
             return file.Read(trust);
         var opened = package.Opened();
-        var (digests, tries) = (new Dictionary<(string, string, string), byte[]>(), new SignatureTries());
-        return Parts(opened).ConvertAll(part => new Reader(opened, part, trust ?? new SignatureTrust(), tries, digests).Judge());
+        var (digests, tries, stale) = (new Dictionary<(string, string, string), byte[]>(), new SignatureTries(), new Lazy<string?>(() => Docx.BoundTexts.Stale(opened)));
+        return Parts(opened).ConvertAll(part => new Reader(opened, part, trust ?? new SignatureTrust(), tries, digests, stale).Judge());
     }
 
     /// <summary>
@@ -256,10 +256,12 @@ static partial class PackageSignatures
     }
 
     /// <summary>Reads one signature.</summary>
-    sealed class Reader(OpcPackage package, string part, SignatureTrust trust, SignatureTries tries, Dictionary<(string Part, string How, string Hash), byte[]> digests) : SignatureReader(trust, tries)
+    /// <param name="digests">What was digested for the file's other signatures.</param>
+    /// <param name="stale">The story of a document with a control Word fills anew, where there is one.</param>
+    sealed class Reader(OpcPackage package, string part, SignatureTrust trust, SignatureTries tries, Dictionary<(string Part, string How, string Hash), byte[]> digests, Lazy<string?> stale) : SignatureReader(trust, tries)
     {
-        /// <summary>The parts that are signed as Office wants it, by their names and kinds exactly as it writes them.</summary>
-        readonly HashSet<string> covered = new(StringComparer.Ordinal);
+        /// <summary>The parts that are signed as Office wants it: with their names and kinds exactly as it writes them.</summary>
+        readonly HashSet<string> covered = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>The ids of the relationships that are signed, by the part that holds them.</summary>
         readonly Dictionary<string, HashSet<string?>> links = new(StringComparer.OrdinalIgnoreCase);
@@ -277,6 +279,8 @@ static partial class PackageSignatures
                 var bytes = package.ReadBytes(part);
                 if (bytes.Length > Largest)
                     throw new InvalidDataException("The signature is larger than signatures are.");
+                if (!Room(bytes.Length))
+                    return Unread(unknown[0]);
                 signature = SignedMarkup.Read(bytes).Root;
                 if (signature.Name != "Signature" || signature.Space != Dsig)
                     throw new InvalidDataException("The part is no signature.");
@@ -322,7 +326,7 @@ static partial class PackageSignatures
             if (certificate != null)
                 Named(certificate);
             Coverage();
-            if (Docx.BoundTexts.Stale(package) is { } story)
+            if (stale.Value is { } story)
                 changed.Add($"Word fills a content control of {story} anew from the data it is bound to, which are not signed.");
             if (package.Ambiguous)
                 changed.Add("The file has two parts of one name: another program may read the other one.");
@@ -396,11 +400,19 @@ static partial class PackageSignatures
                     links[name] = ids;
             }
             else if (exact && transforms.Count == 0)
-                covered.Add(uri);
+                covered.Add(name);
+            if (transforms.Count > Forms)
+            {
+                unknown.Add($"{name} is signed in a way that is not known.");
+                return;
+            }
             var how = string.Join('\n', transforms.Select(t => t["Algorithm"] + string.Concat(t.Elements.Select(e => $"\t{e["SourceId"]}\t{e["SourceType"]}\t{e["PrefixList"]}"))));
             if (!digests.TryGetValue((name, how, hash), out var found))
             {
-                if (Transformed(name, transforms) is not { } bytes)
+                var plain = package.ReadBytes(name);
+                if (!Room(plain.Length, name, transforms.Count == 0))
+                    return;
+                if (Transformed(plain, transforms) is not { } bytes)
                 {
                     unknown.Add($"{name} is signed in a way that is not known.");
                     return;
@@ -411,10 +423,9 @@ static partial class PackageSignatures
                 changed.Add($"{name} was changed.");
         }
 
-        /// <summary>The bytes of a part that are digested: itself, of relationships those the signature names, or its canonical form. Null for a way that is not known.</summary>
-        byte[]? Transformed(string name, List<SignedElement> transforms)
+        /// <summary>The bytes of a part that are digested: its own, of relationships those the signature names, or its canonical form. Null for a way that is not known.</summary>
+        static byte[]? Transformed(byte[] bytes, List<SignedElement> transforms)
         {
-            var bytes = package.ReadBytes(name);
             if (transforms.Count == 0)
                 return bytes;
             try
@@ -465,9 +476,10 @@ static partial class PackageSignatures
             var waiting = new Queue<string>(["/"]);
             while (waiting.TryDequeue(out var source))
             {
+                var filled = SignedKinds.Filled(package, source);
                 foreach (var link in package.Relationships(source))
                 {
-                    if (!SignedKinds.Counts(package, link) && !SignedKinds.Resembles(package, link) && !SignedKinds.Fills(package, source, link))
+                    if (!SignedKinds.Counts(package, link) && !SignedKinds.Resembles(package, link) && !filled(link))
                         continue;
                     if (links.GetValueOrDefault(OpcPackage.RelationshipsPart(source))?.Contains(link.Id) != true)
                         changed.Add($"The relationship {link.Id} of {source} is not signed.");
@@ -479,7 +491,7 @@ static partial class PackageSignatures
                         changed.Add($"The relationship {link.Id} of {source} leads to {link.Target}, which the file does not have.");
                         continue;
                     }
-                    if (!covered.Contains(Said(link.Target)))
+                    if (!covered.Contains(link.Target))
                         changed.Add($"{link.Target} is not signed.");
                     // Whichever way a signature writes an apostrophe, Word, Excel and PowerPoint find no part by it, and an error in the signature (measured).
                     else if (link.Target.Contains('\''))
