@@ -209,9 +209,9 @@ static class SlideShapes
             var list = node.Parent;
             node.Remove();
             changed = true;
-            // A group of effects left without any goes too, up to the sequence it stands in.
-            while (list is { } l && l.Name == Ns.P + "childTnLst" && !l.Elements().Any() && l.Parent?.Parent is { } container && container.Name == Ns.P + "par"
-                   && l.Parent.Attribute("nodeType")?.Value is not ("tmRoot" or "mainSeq"))
+            // A group of effects left without any goes too, and the sequence it stands in: PowerPoint refuses files with an empty one, as that of a click on a shape whose only effect moved another.
+            while (list is { } l && l.Name == Ns.P + "childTnLst" && !l.Elements().Any() && l.Parent?.Parent is { } container
+                   && (container.Name == Ns.P + "par" && l.Parent.Attribute("nodeType")?.Value != "tmRoot" || container.Name == Ns.P + "seq"))
             {
                 list = container.Parent;
                 container.Remove();

@@ -28,10 +28,10 @@ public sealed partial class PresentationDocument
     public SlideShape AddTable(uint slide, int rows, int columns, double? left = null, double? top = null, double? width = null, double? height = null)
     {
         Counted(rows, columns);
-        // Measured: on a slide of 960 by 540 points a frame of 640 by 426.67 in the middle, whatever the number of its rows.
+        // Measured: a frame two thirds as wide as the slide in the middle, as high as that of a chart, whatever the number of its rows.
         var (across, down) = (context.SlideWidth / Units.EmuPerPoint, context.SlideHeight / Units.EmuPerPoint);
         var wide = width ?? across * 2 / 3;
-        var box = Box(left ?? (across - wide) / 2, top ?? Math.Max(0, (down - across * 4 / 9) / 2), wide, height ?? rows * UsualRow);
+        var box = Box(left ?? (across - wide) / 2, top ?? (down - UsualHeight(across * 2 / 3, down)) / 2, wide, height ?? rows * UsualRow);
         return Added(slide, "Table", (edit, id, name) => Frame(id, name, box, new XElement(Ns.P + "nvPr"), NewTable(edit, rows, columns, wide, height)));
     }
 
@@ -41,6 +41,9 @@ public sealed partial class PresentationDocument
                 new XElement(Ns.P + "cNvGraphicFramePr", new XElement(Ns.A + "graphicFrameLocks", new XAttribute("noGrp", 1))), application),
             new XElement(Ns.P + "xfrm", new XElement(Ns.A + "off", new XAttribute("x", box.X), new XAttribute("y", box.Y)), new XElement(Ns.A + "ext", new XAttribute("cx", box.Width), new XAttribute("cy", box.Height))),
             new XElement(Ns.A + "graphic", new XElement(Ns.A + "graphicData", new XAttribute("uri", uri), held)));
+
+    /// <summary>How high the frame of a new chart, diagram or table is that is told only its width: two thirds of it, and where the slide has no room for that four ninths of the slide (measured on slides of six sizes).</summary>
+    static double UsualHeight(double width, double slide) => width * 2 / 3 is var high && high <= slide ? high : slide * 4 / 9;
 
     /// <summary>A new table in the style the presentation has for new ones.</summary>
     internal XElement NewTable(Edit edit, int rows, int columns, double width, double? height)

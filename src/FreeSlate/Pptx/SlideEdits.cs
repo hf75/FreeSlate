@@ -511,6 +511,14 @@ static class SlideEdits
             properties.SetAttributeValue("cap", capitals is "all" or "small" or "none" ? capitals : throw new ArgumentException($"No capitals are called {capitals}.", nameof(format)));
         if (format.Spacing is { } spacing)
             properties.SetAttributeValue("spc", Whole(spacing * 100, -400000, 400000, nameof(format.Spacing)));
+        if (format.Language is { } language)
+        {
+            if (language != "none" && !(language.Length is >= 2 and <= 35 && language.Split('-') is [{ Length: 2 or 3 }, ..] tags && tags.All(t => t.Length is >= 1 and <= 8 && t.All(char.IsAsciiLetterOrDigit))))
+                throw new ArgumentException($"{language} is no tag of a language, as en-GB is one.", nameof(format));
+            properties.SetAttributeValue("noProof", language == "none" ? "1" : null);
+            if (language != "none")
+                properties.SetAttributeValue("lang", language);
+        }
         if (format.Highlight is { } highlight)
         {
             properties.Element(Ns.A + "highlight")?.Remove();

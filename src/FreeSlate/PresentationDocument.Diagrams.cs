@@ -28,7 +28,7 @@ public sealed partial class PresentationDocument
         Arranged(layout);
         var (across, down) = (context.SlideWidth / Units.EmuPerPoint, context.SlideHeight / Units.EmuPerPoint);
         var wide = width ?? across * 2 / 3;
-        var high = height ?? Math.Min(wide * 2 / 3, down);
+        var high = height ?? UsualHeight(wide, down);
         var box = Box(left ?? (across - wide) / 2, top ?? (down - high) / 2, wide, high);
         return Added(slide, "Diagram", (edit, id, name) =>
         {

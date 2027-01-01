@@ -55,6 +55,9 @@ public sealed record TextFormatting
     /// <summary>The space added between the letters in points, less than 0 to bring them closer (w:spacing; a:rPr spc).</summary>
     public double? Spacing { get; init; }
 
+    /// <summary>The language the letters are proofread in, by its tag (en-GB, de-DE), or none for letters that are not proofread (a:rPr lang and noProof); on slides only.</summary>
+    public string? Language { get; init; }
+
     /// <summary>
     /// The character style by its id (w:rStyle), "" for none: what the text means, where the style says how it looks
     /// (see IEditableDocument.DefineStyles). Slides have no character styles; there it changes nothing.

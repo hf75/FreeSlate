@@ -193,6 +193,20 @@ public sealed partial class SlideSteps
             ("large", 1200, 540, "1200x540 | Titel 1 320,28.75 400x104.37 'Title'; Inhaltsplatzhalter 2 82.5,143.75 1035x342.63 'Body/More'; TextBox 3 160,460 300x55.74 'one/two'; Straight Arrow Connector 4 220,100 200x100; Freeform: Shape 5 570,100 150x120; Rectangle 6 770,300 200x100 'with own margins'; Table 7 620,200 300x60"),
             ("high", 960, 720, "960x720 | Titel 1 200,118.75 400x104.37 'Title'; Inhaltsplatzhalter 2 66,191.67 828x456.83 'Body/More'; TextBox 3 40,550 300x55.74 'one/two'; Straight Arrow Connector 4 100,190 200x100; Freeform: Shape 5 450,190 150x120; Rectangle 6 650,390 200x100 'with own margins'; Table 7 500,290 300x60"),
         ];
+        // Where tables, charts and diagrams stand that are told no place (as PowerPoint puts them).
+        foreach (var (width, height, wanted) in new[]
+        {
+            (960.0, 540.0, "160,56.67 640x58.4 160,56.67 640x426.67 160,56.67 640x426.67"), (720, 540, "120,110 480x58.4 120,110 480x320 120,110 480x320"),
+            (1000, 400, "166.67,111.11 666.67x58.4 166.67,111.11 666.67x177.78 166.67,111.11 666.67x177.78"), (540, 720, "90,240 360x58.4 90,240 360x240 90,240 360x240"),
+        })
+        {
+            using var deck = PresentationDocument.New(width, height);
+            var on = deck.AddSlide(1, "Blank");
+            Is($"usual places on {N(width)} by {N(height)}", wanted, string.Join(' ', new[]
+            {
+                deck.AddTable(on, 2, 2), deck.AddChart(on, FreeSlate.Xlsx.ChartKind.Column, new object?[,] { { null, "a" }, { "b", 1 } }), deck.AddSmartArt(on, "process1", "One\nTwo"),
+            }.Select(Place)));
+        }
         foreach (var (name, width, height, wanted) in all)
         {
             using var deck = Sized();

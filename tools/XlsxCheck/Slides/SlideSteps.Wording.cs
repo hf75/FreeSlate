@@ -111,6 +111,16 @@ public sealed partial class SlideSteps
         Does("so is the second with its formats cleared", deck, () => deck.ClearFormat(linked.Paragraphs[0], 14, 5), Own, "False False");
         deck.Undo();
         Asks($"Slides[2].Shapes[\"{linked.Name}\"].TextFrame.TextRange.Characters(15,5).Font.Color.RGB", 0x50B000);
+
+        // ---- The language letters are proofread in.
+        string Tongue(PresentationDocument d) => string.Join(' ', new[] { 0, 12, 19 }.Select(i => d.FormatAt(d.Shape(body, linked.Name)!.Paragraphs[0], i).Language));
+        var spoken = Tongue(deck).Split(' ')[0];
+        Does("words in French", deck, () => deck.Format(linked.Paragraphs[0], 10, 4, new TextFormatting { Language = "fr-FR" }), Tongue, $"{spoken} fr-FR {spoken}");
+        Asks($"Slides[2].Shapes[\"{linked.Name}\"].TextFrame.TextRange.Characters(11,3).LanguageID", 1036);
+        Does("words that are not proofread", deck, () => deck.Format(linked.Paragraphs[0], 0, 3, new TextFormatting { Language = "none" }), Tongue, $"none fr-FR {spoken}");
+        Does("all in British English", deck, () => linked.Format(new TextFormatting { Language = "en-GB" }), Tongue, "en-GB en-GB en-GB");
+        deck.Undo();
+        Refused<ArgumentException>("a language by its name", () => linked.Format(new TextFormatting { Language = "French" }));
         Keep("wording", deck);
     }
 }

@@ -914,6 +914,7 @@ public sealed partial class EditSession(IEditableDocument document)
         VerticalAlign = over.VerticalAlign ?? format.VerticalAlign,
         Capitals = over.Capitals ?? format.Capitals,
         Spacing = over.Spacing ?? format.Spacing,
+        Language = over.Language ?? format.Language,
         Style = over.Style ?? format.Style,
     };
 

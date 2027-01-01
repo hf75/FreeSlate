@@ -118,6 +118,7 @@ Console.WriteLine(deck.BulletOf(list.Paragraphs[2]).Kind);                      
 
 deck.ChangeCase(list.Paragraphs[2], 0, 7, LetterCase.Upper);                         // Change Case, sentences and words as PowerPoint tells them
 deck.ClearFormat(list.Paragraphs[2], 0, 7);                                          // Clear All Formatting
+list.Format(new TextFormatting { Language = "en-GB" });                              // the language it is proofread in; none for not at all
 deck.Format(list.Paragraphs[2], new ParagraphFormatting { LinesExactly = 30, Tabs = [new TextTab(200, "right")] });
 Console.WriteLine(deck.Text(list.Paragraphs[2]));                                    // FREIGHT
 ```

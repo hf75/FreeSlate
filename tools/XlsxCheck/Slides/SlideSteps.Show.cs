@@ -331,6 +331,18 @@ public sealed partial class SlideSteps
         Refused<InvalidOperationException>("no text", () => line.AddEffectByParagraph(SlideEffectKind.Fade));
         Refused<ArgumentException>("no way", () => one.AddPath("M 0 0"));
 
+        // Sequences go with the last of their effects: PowerPoint refuses empty ones.
+        foreach (var (what, goes, left) in new[] { ("what a click on another shape moved goes", "moved", "button Spin"), ("what moved by itself goes", "button", ""), ("the only one of all clicks goes", "alone", "moved Fade") })
+        {
+            var clicked = deck.AddSlide(deck.Slides.Count, blank);
+            var (starts, moved, alone) = (deck.AddShape(clicked, "rect", 40, 40, 100, 60), deck.AddShape(clicked, "ellipse", 240, 40, 100, 60), deck.AddShape(clicked, "heart", 440, 40, 100, 60));
+            (starts.Name, moved.Name, alone.Name) = ("button", "moved", "alone");
+            (goes == "alone" ? alone : starts).AddEffect(SlideEffectKind.Spin);
+            moved.AddEffect(SlideEffectKind.Fade).Trigger = starts;
+            Does(what, deck, () => deck.Shape(clicked, goes)!.Delete(), d => string.Join(", ", d.Effects(clicked).Select(e => $"{e.Shape!.Name} {e.Kind}"))
+                + (System.Text.RegularExpressions.Regex.IsMatch(Written(d, "timing").GetValueOrDefault(clicked, ""), @"childTnLst(?!\()") ? " and an empty sequence" : ""), left);
+        }
+
         // Text by paragraphs.
         var text = deck.AddSlide(deck.Slides.Count, body);
         var place = deck.Placeholder(text, PlaceholderKind.Content)!;

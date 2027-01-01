@@ -123,6 +123,7 @@ public sealed partial class PresentationDocument
             Bold = letters.Flag("b"), Italic = letters.Flag("i"), Underline = letters.Underline ?? "none", Size = letters.Size, Font = letters.Family(FontSlot.Latin), Color = Hex(letters.Color),
             Highlight = letters.Highlight is { } highlight ? Hex(highlight) : "none", Strike = letters.Attribute("strike") is "sngStrike" or "dblStrike",
             VerticalAlign = Number("baseline") switch { > 0 => "superscript", < 0 => "subscript", _ => "baseline" }, Capitals = letters.Attribute("cap") ?? "none", Spacing = Number("spc") / 100,
+            Language = letters.Flag("noProof") ? "none" : letters.Attribute("lang"),
         };
     }
 
