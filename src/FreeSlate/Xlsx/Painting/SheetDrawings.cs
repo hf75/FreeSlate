@@ -312,6 +312,8 @@ sealed partial class SheetDrawings
         {
             if (one.Hidden && !Counts || device.OnPaper && !one.Prints || one.Corners() is not var (from, to, goes) || one.Picture(out var source) is var picture && picture == null && one.Kind != KeptKind.Control)
                 continue;
+            // A line for a signature shows who signed it, whatever picture the file has.
+            picture = book.Signed(one) ?? picture;
             var placed = new Anchor(from.Column, from.ColumnOffset, from.Row, from.RowOffset, to.Column, to.ColumnOffset, to.Row, to.RowOffset, false, 0, 0, picture ?? one.Anchor,
                 (one.Drawn ?? one.Group) is { } at ? drawn.IndexOf(at) : drawn.Count + undrawn.IndexOf(one.Id));
             // A picture of the VML alone, a line to sign on, keeps its size on paper, where an embedded object goes with its
@@ -628,7 +630,7 @@ sealed partial class SheetDrawings
     }
 
     /// <summary>The language of the words Excel puts into charts and of their numbers: the workbook's, as in its cells.</summary>
-    static CultureInfo Language(Culture culture)
+    internal static CultureInfo Language(Culture culture)
     {
         try
         {

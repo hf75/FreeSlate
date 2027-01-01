@@ -15,8 +15,9 @@ public sealed partial class DocumentSigner
     public SigningPlace? Place { get; init; }
 
     /// <summary>
-    /// The signature line the signature is for, by its id (<see cref="SignatureLine.Id"/>); null for a signature that shows nowhere. On
-    /// the line stands what <see cref="Text"/> or <see cref="Picture"/> gives, else the signer's name.
+    /// The signature line the signature is for, by its id (<see cref="SignatureLine.Id"/>), one of those the file has
+    /// (<see cref="OfficeSignatures.Lines"/>); null for a signature that shows nowhere. On the line stands what <see cref="Picture"/>
+    /// or <see cref="Text"/> gives, else the signer's name as the certificate has it.
     /// </summary>
     public Guid? Line { get; init; }
 

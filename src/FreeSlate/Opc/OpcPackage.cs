@@ -72,7 +72,14 @@ public sealed class OpcPackage : IDisposable
     internal bool Had(string partName) => entries.ContainsKey(partName);
 
     /// <summary>The name of a part as the archive writes it, percent signs and all, which is its address.</summary>
-    internal string Address(string partName) => entries.TryGetValue(partName, out var entry) && !replaced.ContainsKey(partName) ? "/" + entry.FullName.Replace('\\', '/') : Uri.EscapeDataString(partName).Replace("%2F", "/");
+    internal string Address(string partName) => entries.TryGetValue(partName, out var entry) && !replaced.ContainsKey(partName) ? "/" + entry.FullName.Replace('\\', '/') : Coded(partName);
+
+    /// <summary>
+    /// A part's name as an archive writes it. Office opens no file in which one of ! ' ( ) * ~ is written by its number, though the
+    /// addresses of today may do so (measured with Word, Excel and PowerPoint).
+    /// </summary>
+    internal static string Coded(string name) => Uri.EscapeDataString(name).Replace("%2F", "/", StringComparison.Ordinal).Replace("%21", "!", StringComparison.Ordinal).Replace("%27", "'", StringComparison.Ordinal)
+        .Replace("%28", "(", StringComparison.Ordinal).Replace("%29", ")", StringComparison.Ordinal).Replace("%2A", "*", StringComparison.Ordinal);
 
     /// <summary>Whether the archive has two entries of one name: another program may read the other one.</summary>
     internal bool Ambiguous => zip.Entries.Count != entries.Count;
@@ -370,7 +377,7 @@ public sealed class OpcPackage : IDisposable
         {
             if (written.Contains(name))
                 continue;
-            var (entryName, flags) = ZipStore.Name(Uri.EscapeDataString(name.TrimStart('/')).Replace("%2F", "/"));
+            var (entryName, flags) = ZipStore.Name(Coded(name.TrimStart('/')));
             writer.Add(entryName, flags, time, date, bytes);
         }
         writer.Finish();
@@ -419,7 +426,7 @@ public sealed class OpcPackage : IDisposable
         {
             if (written.Contains(name))
                 continue;
-            using var target = Created(archive, Uri.EscapeDataString(name.TrimStart('/')).Replace("%2F", "/"), null);
+            using var target = Created(archive, Coded(name.TrimStart('/')), null);
             target.Write(bytes);
         }
 

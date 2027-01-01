@@ -15,8 +15,18 @@ public sealed partial class Workbook
     public bool Saved
     {
         get => savedAt == Stamp;
-        set => savedAt = value ? Stamp : null;
+        set
+        {
+            // Saved with a change, it is another workbook than the one that was opened.
+            isOther |= value && !Saved;
+            savedAt = value ? Stamp : null;
+        }
     }
+
+    bool isOther;
+
+    /// <summary>Whether the workbook is still the one that was opened, as its signatures have it.</summary>
+    internal bool IsAsOpened => Saved && !isOther;
 
     /// <summary>What counts on with every change.</summary>
     internal (int, int, int, int, int) Stamp => (changes, Revision, SheetsVersion, Parts.Writes, styles?.Version ?? 0);
@@ -27,6 +37,6 @@ public sealed partial class Workbook
         var saved = Saved;
         change();
         if (saved)
-            Saved = true;
+            savedAt = Stamp;
     }
 }

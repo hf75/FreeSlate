@@ -86,6 +86,7 @@ static partial class PackageSignatures
                 parts[OpcPackage.RelationshipsPart(origin.Target)] = null;
             Xlsx.PackageParts.Remove(package, parts, "/", origin);
         }
+        Xlsx.PackageParts.Forget(package, parts, "sigs");
     }
 
     /// <summary>Takes one signature off, with the certificates it keeps in parts of their own.</summary>
@@ -126,9 +127,15 @@ static partial class PackageSignatures
     /// signatureLine of a DrawingML one ([MS-ODRAWXML] 2.12.1.4), which say the same. Old drawings are not always XML,
     /// and are read as text.
     /// </summary>
-    public static IEnumerable<SignatureLine> Lines(OpcPackage package, string part)
+    public static IEnumerable<SignatureLine> Lines(OpcPackage package, string part) => Lines(package.ReadBytes(part), part);
+
+    /// <summary>The signature lines in the bytes of a part.</summary>
+    public static IEnumerable<SignatureLine> Lines(byte[] bytes, string part)
     {
-        foreach (Match element in LineElement().Matches(Encoding.UTF8.GetString(package.ReadBytes(part))))
+        // Most parts have none, and need not be looked at as text.
+        if (bytes.AsSpan().IndexOf("ignature"u8) < 0)
+            yield break;
+        foreach (Match element in LineElement().Matches(Encoding.UTF8.GetString(bytes)))
         {
             var said = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (Match attribute in LineAttribute().Matches(element.Value))
@@ -138,13 +145,46 @@ static partial class PackageSignatures
             yield return new SignatureLine
             {
                 Id = id, Part = part, Signer = Filled("suggestedsigner"), Title = Filled("suggestedsigner2"), Address = Filled("suggestedsigneremail"), Instructions = Filled("signinginstructions"),
-                AllowsComments = Set("allowcomments", false), ShowsDate = Set("showsigndate", true),
+                AllowsComments = Set("allowcomments", false), ShowsDate = Set("showsigndate", true), Provider = Guid.TryParse(said.GetValueOrDefault("provid"), out var provider) ? provider : default,
             };
 
             bool Set(string name, bool otherwise) => said.TryGetValue(name, out var value) ? value is "t" or "true" or "1" : otherwise;
 
             string? Filled(string name) => said.GetValueOrDefault(name) is { Length: > 0 } value ? value : null;
         }
+    }
+
+    /// <summary>The signature lines of a file, each once: those of its main part, then those of the parts behind it.</summary>
+    public static List<SignatureLine> Lines(OpcPackage package)
+    {
+        var (lines, known) = (new List<SignatureLine>(), new HashSet<Guid>());
+        var (waiting, seen) = (new Queue<string>(["/"]), new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+        while (waiting.TryDequeue(out var source))
+        {
+            foreach (var link in package.Relationships(source))
+            {
+                if (link.External || !package.Exists(link.Target) || !seen.Add(link.Target))
+                    continue;
+                waiting.Enqueue(link.Target);
+                var type = package.ContentType(link.Target);
+                if (type.Contains("wordprocessingml", StringComparison.Ordinal) || type.Contains("ms-word", StringComparison.Ordinal) || type.Contains("drawing", StringComparison.OrdinalIgnoreCase))
+                    lines.AddRange(Lines(package, link.Target).Where(l => known.Add(l.Id)));
+            }
+        }
+        return lines;
+    }
+
+    /// <summary>The signatures made on lines, by the lines' ids: of several on one the last, which Word and Excel show (measured).</summary>
+    public static Dictionary<Guid, PackageSignature> OnLines(OpcPackage package, SignatureTrust? trust)
+    {
+        var made = new Dictionary<Guid, PackageSignature>();
+        // LibreOffice draws a line of its own, which is in the file.
+        foreach (var signature in package.Signed == null && Any(package) ? Read(package, trust) : [])
+        {
+            if (signature.Line is { } line && signature.Scope == SignatureScope.Document)
+                made[line] = signature;
+        }
+        return made;
     }
 
     [GeneratedRegex("<(?:[\\w.-]+:)?signatureline\\b[^<>]*>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -362,7 +402,7 @@ static partial class PackageSignatures
         protected override Words Own(List<SignedElement> said)
         {
             return new Words(said.FirstOrDefault(e => e.Name == "SignatureTime" && e.Space == Digital)?.Child("Value")?.Text, Known("SignatureComments"), Known("SignatureText"), Bytes(Known("SignatureImage")), Known("SetupID"),
-                [Known("Address1"), Known("Address2")]);
+                [Known("Address1"), Known("Address2")], Known("SignatureProviderId"));
 
             string? Known(string name) => said.FirstOrDefault(e => e.Name == name && e.Space == Office)?.Text;
         }

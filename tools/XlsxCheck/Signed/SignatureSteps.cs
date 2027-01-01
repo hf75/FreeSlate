@@ -24,6 +24,7 @@ sealed partial class SignatureSteps : SmallSteps
         Said();
         Trust();
         Making();
+        Lines();
         Saving(folder);
         Hostile();
         Forms();
@@ -164,20 +165,45 @@ sealed partial class SignatureSteps : SmallSteps
         using (var plain = Workbook.Open(SignatureCases.Plain()))
             Is("an unsigned workbook says so", false, plain.IsSigned);
 
-        byte[] word;
-        using (var made = WordDocument.New("Calibri"))
-        using (var buffer = new MemoryStream())
-        {
-            made.Save(buffer);
-            word = SigningKit.Sign(buffer.ToArray(), new Signing { Signer = SignatureCases.Ann });
-        }
+        // Documents and presentations: as they were, byte for byte, or without a trace of a signature.
+        var word = SigningKit.Sign(Document(), new Signing { Signer = SignatureCases.Ann });
         using (var document = WordDocument.Open(word))
-        using (var buffer = new MemoryStream())
         {
-            document.Save(buffer);
-            using var again = WordDocument.Open(buffer.ToArray());
-            Is("a document keeps its signature", "True Untrusted", $"{document.IsSigned} {string.Join(' ', again.VerifySignatures().Select(s => s.State))}");
+            Saved("a document", word, document.IsSigned, () => document.ToArray(WordFormat.OpenXml), password => document.ToArray(WordFormat.OpenXml, password), path => document.Save(path), () => document.Insert(document.Beginning!.Value, 0, "New"), () => document.Undo(), () => document.Redo());
+            using var other = WordDocument.Open(document.ToArray(WordFormat.OpenDocument));
+            Is("a document as one of OpenDocument is not signed", false, other.IsSigned);
         }
+        var deck = SigningKit.Sign(Deck(), new Signing { Signer = SignatureCases.Ann });
+        using (var show = PresentationDocument.Open(deck))
+        {
+            Saved("a presentation", deck, show.IsSigned, () => show.ToArray(), password => show.ToArray(password: password), path => show.Save(path), () => show.DuplicateSlide(show.Slides[0].Id), () => show.Undo(), () => show.Redo());
+            using var other = PresentationDocument.Open(show.ToArray(PresentationFormat.OpenDocument));
+            Is("a presentation as one of OpenDocument is not signed", false, other.IsSigned);
+        }
+
+        void Saved(string what, byte[] file, bool isSigned, Func<byte[]> bytes, Func<string, byte[]> locked, Action<string> save, Action change, Func<bool> undo, Func<bool> redo)
+        {
+            Is($"{what} that is signed says so", true, isSigned);
+            Is($"{what} saved unchanged", true, Alike(file, bytes()));
+            save(Path.Combine(folder, "same.file"));
+            Is($"{what} saved unchanged as a file", true, Alike(file, File.ReadAllBytes(Path.Combine(folder, "same.file"))));
+            Is($"{what} saved with a password", "Untrusted", States(locked("secret"), password: "secret"));
+            change();
+            var changed = bytes();
+            Is($"{what} saved changed", "", States(changed));
+            using (var package = OpcPackage.Open(changed))
+                Is($"{what} has nothing left of the signature", false, package.PartNames.Any(n => n.Contains("signature", StringComparison.OrdinalIgnoreCase)) || new[] { "/_rels/.rels", OpcPackage.ContentTypesPart }.Any(p => Encoding.UTF8.GetString(package.ReadBytes(p)).Contains("signature", StringComparison.OrdinalIgnoreCase)));
+            Is($"{what} whose change was undone", true, undo() && Alike(file, bytes()));
+            Is($"{what} changed again", "", redo() ? States(bytes()) : "not done");
+        }
+    }
+
+    /// <summary>Whether two packages have the same parts with the same bytes.</summary>
+    static bool Alike(byte[] file, byte[] saved)
+    {
+        using var one = OpcPackage.Open(file);
+        using var other = OpcPackage.Open(saved);
+        return one.PartNames.Order(StringComparer.Ordinal).SequenceEqual(other.PartNames.Order(StringComparer.Ordinal)) && one.PartNames.All(n => one.ReadBytes(n).AsSpan().SequenceEqual(other.ReadBytes(n)));
     }
 
     /// <summary>Files made to mislead or to keep a reader busy: judged at once, and never as good.</summary>

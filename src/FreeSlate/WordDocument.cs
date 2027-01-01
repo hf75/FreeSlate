@@ -1397,6 +1397,7 @@ public sealed partial class WordDocument : IEditableDocument
             return Early();
         if (early)
             return scenes!;
+        Resign();
         if (scenes != null && ReferenceEquals(laid, blocks) && !notesPending && !NotesChanged() && storiesChanged.Count == 0)
             return scenes;
         List<PageBox> pages;
@@ -1711,7 +1712,7 @@ public sealed partial class WordDocument : IEditableDocument
     public bool IsSigned => PackageSignatures.Any(package);
 
     /// <summary>The digital signatures the document was opened with, held against the file as it was opened (see Workbook.VerifySignatures).</summary>
-    public IReadOnlyList<PackageSignature> VerifySignatures(SignatureTrust? trust = null) => PackageSignatures.Read(package, trust);
+    public IReadOnlyList<PackageSignature> VerifySignatures(SignatureTrust? trust = null) => PackageSignatures.Read(package, trust ?? SignatureTrust);
 
     /// <summary>
     /// What editing left unnamed taken out of a save, among the changes (see Unrelated): of the relationships a part names by
@@ -2503,7 +2504,7 @@ public sealed partial class WordDocument : IEditableDocument
         // The main part's bytes kept by the package, so that the context reads its XML from them: unpacked once.
         if (package.FirstRelationship("/", "officeDocument")?.Target is { } main && package.Exists(main))
             package.ReadBytes(main, keep: true);
-        context = new DocumentContext(package, fonts, bodyBitByBit: portions) { Culture = culture, Printed = printed, Markup = markup };
+        context = new DocumentContext(package, fonts, bodyBitByBit: portions) { Culture = culture, Printed = printed, Markup = markup, ShowsSigned = version == 0, Trust = SignatureTrust };
         budget = context.Text3DBudget;
         reader = new ModelReader(context) { LastId = last };
         // The headers and footers read for the layout, which the new reader reads with their ids (see ModelReader.KeepStories).

@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Numerics;
 using System.Text;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Painting;
+using FreeSlate.Xlsx.Printing;
 
 namespace FreeSlate.Opc;
 
@@ -67,10 +69,17 @@ static class PackageSigner
             PackageParts.Add(package, parts, "/", origin, "origin", Kinds + "origin", PackageSignatures.Origin);
         }
         var covered = Covered(package);
+        var lines = own.Exists(s => s.Line != null) ? PackageSignatures.Lines(package).ToDictionary(l => l.Id) : [];
+        var taken = lines.Count > 0 ? PackageSignatures.OnLines(package, null).Keys.ToHashSet() : [];
         foreach (var signer in own)
         {
+            SignatureLine? line = null;
+            if (signer.Line is { } id && !lines.TryGetValue(id, out line))
+                throw new InvalidOperationException($"The file has no signature line {id:B}.");
+            if (line != null && !taken.Add(line.Id))
+                throw new InvalidOperationException("The signature line is signed already.");
             var name = Free("sig", "xml", 1);
-            parts[name] = Signature(signer, covered);
+            parts[name] = Signature(signer, line, covered);
             PackageParts.Add(package, parts, origin, name, "signature", Kinds + "xmlsignature+xml", PackageSignatures.Signature);
         }
         var signed = Saved(package, parts);
@@ -98,6 +107,7 @@ static class PackageSigner
     /// </summary>
     static byte[] Ready(byte[] file)
     {
+        file = Named(file);
         using var package = Opened(file);
         if (PackageSignatures.Any(package))
             return file;
@@ -117,11 +127,18 @@ static class PackageSigner
         {
             var source = OpcPackage.SourcePart(name);
             var astray = package.Relationships(source).Where(r => !r.External && !package.Exists(r.Target)).ToDictionary(r => r.Id, StringComparer.Ordinal);
-            if (astray.Count == 0)
+            // Excel opens a file whose link has a space as such and not by its number, but not as one with a signature that holds.
+            var spaced = package.Relationships(source).Any(r => !r.External && r.Target.Contains(' '));
+            if (astray.Count == 0 && !spaced)
                 continue;
             using var stream = new MemoryStream(parts.GetValueOrDefault(name) ?? package.ReadBytes(name), false);
             var links = BoundedXml.Load(stream, System.Xml.Linq.LoadOptions.PreserveWhitespace);
             var changed = false;
+            foreach (var target in links.Root!.Elements().Where(e => spaced && (string?)e.Attribute("TargetMode") != "External").Select(e => e.Attribute("Target")))
+            {
+                if (target?.Value.Contains(' ') == true)
+                    (target.Value, changed) = (target.Value.Replace(" ", "%20", StringComparison.Ordinal), true);
+            }
             foreach (var link in links.Root!.Elements().Where(e => astray.ContainsKey((string?)e.Attribute("Id") ?? "")).ToList())
             {
                 if (((string?)link.Attribute("Target"))?.StartsWith('#') == true && astray[(string)link.Attribute("Id")!].Is("hyperlink"))
@@ -152,6 +169,28 @@ static class PackageSigner
                 return false;
             }
         }
+    }
+
+    /// <summary>
+    /// A file whose parts have names Office finds: whichever way a signature writes an apostrophe, Word, Excel and PowerPoint find an error
+    /// in it (measured), so that a part gets another name where its own has one.
+    /// </summary>
+    static byte[] Named(byte[] file)
+    {
+        using var package = Opened(file);
+        var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in package.PartNames.Where(n => n.Contains('\'') && !n.EndsWith(".rels", StringComparison.OrdinalIgnoreCase)))
+        {
+            var (plain, other) = (name.Replace('\'', '_'), name.Replace('\'', '_'));
+            for (var number = 2; package.Exists(other) || names.ContainsValue(other); number++)
+                other = Path.GetExtension(plain) is { Length: > 0 } ending ? $"{plain[..^ending.Length]}{number.ToString(CultureInfo.InvariantCulture)}{ending}" : plain + number.ToString(CultureInfo.InvariantCulture);
+            names[name] = other;
+        }
+        if (names.Count == 0 || PackageSignatures.Any(package))
+            return file;
+        var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
+        PackageParts.Rename(package, parts, names);
+        return Saved(package, parts);
     }
 
     static OpcPackage Opened(byte[] file)
@@ -257,10 +296,10 @@ static class PackageSigner
     static string Digest(byte[] bytes) => $"<DigestMethod Algorithm=\"{Sha256}\"/><DigestValue>{Convert.ToBase64String(SignerCertificate.Hash("SHA256", bytes))}</DigestValue>";
 
     /// <summary>The part that is a signature.</summary>
-    static byte[] Signature(DocumentSigner signer, string covered)
+    static byte[] Signature(DocumentSigner signer, SignatureLine? line, string covered)
     {
         const string open = $"<Signature xmlns=\"{SignatureReader.Dsig}\" Id=\"idPackageSignature\">";
-        var objects = Objects(signer, covered);
+        var objects = Objects(signer, line, covered);
         var root = Read(open + string.Concat(objects.Select(o => o.Markup)) + "</Signature>");
         var info = $"<SignedInfo><CanonicalizationMethod Algorithm=\"{CanonicalXml.Inclusive}\"/><SignatureMethod Algorithm=\"http://www.w3.org/2001/04/xmldsig-more#{(signer.Certificate!.IsRsa ? "rsa-" : "ecdsa-")}{signer.Certificate.Strength.ToLowerInvariant()}\"/>"
             + string.Concat(objects.Select(o => Named(o.Id))) + "</SignedInfo>";
@@ -294,8 +333,10 @@ static class PackageSigner
     const string Beside = "<!--beside-->";
 
     /// <summary>The objects a signature consists of, each with the name of what is signed of it.</summary>
-    static List<(string Id, string Markup)> Objects(DocumentSigner signer, string covered)
+    static List<(string Id, string Markup)> Objects(DocumentSigner signer, SignatureLine? line, string covered)
     {
+        // Word's dialog asks for a name or a picture before it signs a line.
+        var text = line != null && string.IsNullOrEmpty(signer.Text) && signer.Picture.IsEmpty && signer.Certificate!.Name is { } known ? known[..Math.Min(known.Length, MostText)] : signer.Text;
         var time = (signer.Time ?? DateTimeOffset.UtcNow).UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
         var (certificate, place) = (signer.Certificate!, signer.Place);
         List<(string, string)> objects =
@@ -304,7 +345,7 @@ static class PackageSigner
                 + $"<mdssi:Format>YYYY-MM-DDThh:mm:ssTZD</mdssi:Format><mdssi:Value>{time}</mdssi:Value></mdssi:SignatureTime></SignatureProperty></SignatureProperties></Object>"),
             // What Office says of the machine is not known here: the numbers have to be there, and be more than zero.
             ("idOfficeObject", $"<Object Id=\"idOfficeObject\"><SignatureProperties><SignatureProperty Id=\"idOfficeV1Details\" Target=\"#idPackageSignature\"><SignatureInfoV1 xmlns=\"{Office}\">"
-                + $"<SetupID>{signer.Line?.ToString("B").ToUpperInvariant()}</SetupID><SignatureText>{Escaped(signer.Text)}</SignatureText><SignatureImage>{(signer.Picture.IsEmpty ? "" : Convert.ToBase64String(signer.Picture.Span))}</SignatureImage>"
+                + $"<SetupID>{signer.Line?.ToString("B").ToUpperInvariant()}</SetupID><SignatureText>{Escaped(text)}</SignatureText><SignatureImage>{(signer.Picture.IsEmpty ? "" : Convert.ToBase64String(signer.Picture.Span))}</SignatureImage>"
                 + $"<SignatureComments>{Escaped(signer.Comment)}</SignatureComments><WindowsVersion>10.0</WindowsVersion><OfficeVersion>16.0</OfficeVersion><ApplicationVersion>16.0</ApplicationVersion>"
                 + "<Monitors>1</Monitors><HorizontalResolution>1920</HorizontalResolution><VerticalResolution>1080</VerticalResolution><ColorDepth>32</ColorDepth>"
                 + "<SignatureProviderId>{00000000-0000-0000-0000-000000000000}</SignatureProviderId><SignatureProviderUrl></SignatureProviderUrl><SignatureProviderDetails>9</SignatureProviderDetails>"
@@ -329,6 +370,20 @@ static class PackageSigner
             + (commitment.Item1 == null ? "" : $"<xd:SignedDataObjectProperties><xd:CommitmentTypeIndication><xd:CommitmentTypeId><xd:Identifier>{Commitments}{commitment.Item1}</xd:Identifier><xd:Description>{commitment.Item2}</xd:Description></xd:CommitmentTypeId>"
                 + $"<xd:AllSignedDataObjects/><xd:CommitmentTypeQualifiers><xd:CommitmentTypeQualifier>{Escaped(signer.Comment)}</xd:CommitmentTypeQualifier></xd:CommitmentTypeQualifiers></xd:CommitmentTypeIndication></xd:SignedDataObjectProperties>")
             + $"</xd:SignedProperties>{Beside}</xd:QualifyingProperties></Object>"));
+        // What the line shows while the signature holds and when it does not, for programs that do not draw it ([MS-OFFCRYPTO] 2.5.2.5:
+        // both have to be there). Word and Excel do, and show neither (measured). The words are English and the day is one that reads
+        // alike everywhere, since nobody knows who will open the file.
+        if (line != null)
+        {
+            var words = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+            words.DateTimeFormat.ShortDatePattern = "yyyy-MM-dd";
+            foreach (var (id, state) in new[] { ("idValidSigLnImg", SignatureState.Valid), ("idInvalidSigLnImg", SignatureState.Changed) })
+            {
+                var shown = new PackageSignature { State = state, Part = "", Certificate = certificate, Time = signer.Time ?? DateTimeOffset.UtcNow, Text = text, Picture = signer.Picture };
+                var image = SignaturePicture.Draw(BookFonts.Default.Measurer, BookFonts.Default, words, line.Signer, line.Title, shown, line.ShowsDate, whole: true).Image;
+                objects.Add((id, $"<Object Id=\"{id}\">{Convert.ToBase64String(image)}</Object>"));
+            }
+        }
         return objects;
     }
 }

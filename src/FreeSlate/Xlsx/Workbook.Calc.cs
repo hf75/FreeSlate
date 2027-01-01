@@ -39,7 +39,8 @@ public sealed partial class Workbook
                 foreach (var sheet in Sheets.Where(s => s.HasCells))
                     sheet.Scenarios.Retype(before);
             }
-            Edited();
+            // The file says nothing of it: there is nothing more to save than before.
+            Quietly(Edited);
         }
     }
 

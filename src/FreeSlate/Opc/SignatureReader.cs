@@ -204,7 +204,7 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
     protected abstract void Check(string uri, string hash, byte[] digest, List<SignedElement> transforms);
 
     /// <summary>What the signer said in the words of the kind of file, beside those of XAdES.</summary>
-    protected readonly record struct Words(string? Time = null, string? Comment = null, string? Text = null, byte[]? Picture = null, string? Line = null, IEnumerable<string?>? Address = null);
+    protected readonly record struct Words(string? Time = null, string? Comment = null, string? Text = null, byte[]? Picture = null, string? Line = null, IEnumerable<string?>? Address = null, string? Provider = null);
 
     /// <param name="said">The elements of the signed objects.</param>
     protected abstract Words Own(List<SignedElement> said);
@@ -224,7 +224,7 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
         {
             State = state, Part = Part, Findings = findings, Certificate = certificate, Key = key?.Key, SignedParts = signed, Scope = Scope,
             Time = key?.Time ?? When(Said("SigningTime") ?? own.Time), Comment = Filled(own.Comment), Text = Filled(own.Text), Picture = own.Picture ?? [],
-            Line = Guid.TryParse(own.Line, out var line) ? line : null,
+            Line = Guid.TryParse(own.Line, out var line) ? line : null, Provider = Guid.TryParse(own.Provider, out var provider) ? provider : default,
             Commitment = identifier == null ? SignatureCommitment.None : identifier[(identifier.LastIndexOf('#') + 1)..] switch
             {
                 "ProofOfOrigin" => SignatureCommitment.CreatedAndApproved, "ProofOfApproval" => SignatureCommitment.Approved, "ProofOfCreation" => SignatureCommitment.Created,

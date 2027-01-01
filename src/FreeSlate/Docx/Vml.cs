@@ -129,19 +129,22 @@ public static class Vml
     }
 
     /// <summary>The drawings of a w:pict or w:object: one per top-level VML shape.</summary>
-    public static IEnumerable<XElement> ToDrawings(XElement pict, Fonts.FontLocator? fonts = null)
+    public static IEnumerable<XElement> ToDrawings(XElement pict, Fonts.FontLocator? fonts = null) => ToDrawings(pict, fonts, null);
+
+    /// <param name="signed">What a line for a signature shows that was signed (see DocumentContext.Signed); null for lines nobody signed.</param>
+    internal static IEnumerable<XElement> ToDrawings(XElement pict, Fonts.FontLocator? fonts, Func<XElement, Xlsx.Painting.LineLook?>? signed)
     {
         var types = Types(pict);
         foreach (var shape in pict.Elements())
         {
             if (shape.Name.Namespace != V || shape.Name.LocalName == "shapetype")
                 continue;
-            if (Drawing(shape, types, fonts) is { } drawing)
+            if (Drawing(shape, types, fonts, signed) is { } drawing)
                 yield return drawing;
         }
     }
 
-    static XElement? Drawing(XElement shape, Dictionary<string, XElement> types, Fonts.FontLocator? fonts)
+    static XElement? Drawing(XElement shape, Dictionary<string, XElement> types, Fonts.FontLocator? fonts, Func<XElement, Xlsx.Painting.LineLook?>? signed = null)
     {
         var style = Style((string?)shape.Attribute("style"));
         if (style.GetValueOrDefault("visibility") == "hidden")
@@ -185,7 +188,7 @@ public static class Vml
         // Only v:shape takes a type (AG_Type); other elements' type attributes count for nothing (docx/external/
         // libreoffice/extras-ooxmlexport/n705956-2: a v:rect of a type with a red fill prints white).
         var type = shape.Name == V + "shape" && (string?)shape.Attribute("type") is { } reference && types.TryGetValue(reference.TrimStart('#'), out var t) ? t : null;
-        var signature = SignatureLine(shape, width, height);
+        var signature = SignatureLine(shape, width, height, signed);
         var content = signature ?? (shape.Name == V + "group" ? Group(shape, types, width, height, top: true) : Content(shape, type, width, height));
         if (content == null)
             return null;
@@ -437,12 +440,18 @@ public static class Vml
     /// across, the suggested signer and the signer's title in 11 px Segoe UI 10 px in, their baselines 91 and 107
     /// (measured with docx/local/ole-probe, ole-sigsizes: 192 × 96, 288 × 144 and 120 × 60 pt, with and without the
     /// title and the signer); the signer's e-mail it does not show (Word 365's PDF of a line of all three, which the
-    /// editor's ```signature block writes); a group of its rectangles and text boxes, null for other shapes.
+    /// editor's ```signature block writes); a group of its rectangles and text boxes, null for other shapes. One that was
+    /// signed is drawn by SignaturePicture. Of a line another program than Office is to sign, or did sign, Word shows the
+    /// picture the file has (measured with lines of the engine that name a provider the machine does not have).
     /// </summary>
-    static XElement? SignatureLine(XElement shape, double width, double height)
+    static XElement? SignatureLine(XElement shape, double width, double height, Func<XElement, Xlsx.Painting.LineLook?>? signed)
     {
         if (shape.Element(O + "signatureline") is not { } line || (string?)line.Attribute("issignatureline") is not ("t" or "true" or "1")
             || width <= 0 || height <= 0)
+            return null;
+        if (signed?.Invoke(line) is { } look)
+            return look.Image == null ? null : look.InText();
+        if (Guid.TryParse((string?)line.Attribute("provid"), out var provider) && provider != default)
             return null;
         var (sx, sy) = (width / 256, height / 128);
         var w = Wml.W;

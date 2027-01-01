@@ -70,6 +70,19 @@ public static class OfficeSignatures
     }
 
     /// <summary>
+    /// The lines a document or workbook has for signatures (Insert &gt; Signature Line), signed or not: a signature made on one names it
+    /// (<see cref="PackageSignature.Line"/>), and who is to sign one does so by its id (<see cref="DocumentSigner.Line"/>).
+    /// </summary>
+    /// <exception cref="PasswordException">The file is encrypted, and the password does not open it.</exception>
+    /// <exception cref="InvalidDataException">The bytes are no file of Office.</exception>
+    public static IReadOnlyList<SignatureLine> Lines(byte[] file, string? password = null)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        using var package = OpcPackage.Open(file, password);
+        return PackageSignatures.Lines(package);
+    }
+
+    /// <summary>
     /// The signatures of the macros of a file (.xlsm, .docm, .pptm and the like), one of each generation there is, held against them. They are
     /// apart from those of the document: neither covers the other. An empty list where the file has no macros, or nobody signed them.
     /// </summary>

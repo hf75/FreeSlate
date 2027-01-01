@@ -1,4 +1,7 @@
+using System.Xml.Linq;
 using FreeSlate.Opc;
+using FreeSlate.Xlsx.Objects;
+using FreeSlate.Xlsx.Painting;
 
 namespace FreeSlate;
 
@@ -21,7 +24,13 @@ public sealed partial class Workbook
     /// the signatures of the document, which have to sign all that is in it, and behind them those of its macros
     /// (<see cref="SignatureScope.Macros"/>).
     /// </summary>
-    public IReadOnlyList<PackageSignature> VerifySignatures(SignatureTrust? trust = null) => PackageSignatures.Read(Package, trust);
+    public IReadOnlyList<PackageSignature> VerifySignatures(SignatureTrust? trust = null) => PackageSignatures.Read(Package, trust ?? SignatureTrust);
+
+    /// <summary>
+    /// Whom to trust when the workbook shows its lines for signatures, and where <see cref="VerifySignatures"/> is not told. Without
+    /// anybody a signed line says what Excel says of a signer it does not know: "Recoverable Signature".
+    /// </summary>
+    public SignatureTrust? SignatureTrust { get; set; }
 
     /// <summary>
     /// The lines the sheets have for signatures (Insert &gt; Signature Line), in the order of the sheets, signed or not: a
@@ -30,4 +39,24 @@ public sealed partial class Workbook
     public IReadOnlyList<SignatureLine> SignatureLines =>
         [.. from sheet in Sheets from link in sheet.Part is { } part ? Package.Relationships(part) : []
             where (link.Is("vmlDrawing") || link.Is("drawing")) && !link.External && Package.Exists(link.Target) from line in PackageSignatures.Lines(Package, link.Target) select line];
+
+    /// <summary>The signatures made on lines, by the lines, and whom was trusted when they were judged; null before a line is shown.</summary>
+    (SignatureTrust? Trust, Dictionary<Guid, PackageSignature> Made)? onLines;
+
+    /// <summary>
+    /// What a line for a signature shows that was signed, as a picture of a drawing would say it: who did it, and whether that holds.
+    /// Null for any other object, for a line another program than Office signed, which shows the picture the file has of it, and as soon
+    /// as something was changed, since the workbook loses its signatures then.
+    /// </summary>
+    internal XElement? Signed(KeptObject one)
+    {
+        if (!IsSigned || !IsAsOpened || Xlsx.SignatureLine.Of(one) is not { } markup || !Guid.TryParse((string?)markup.Attribute("id"), out var id))
+            return null;
+        if (onLines is not var (trust, made) || !ReferenceEquals(trust, SignatureTrust))
+            onLines = (trust, made) = (SignatureTrust, PackageSignatures.OnLines(Package, SignatureTrust));
+        if (!made.TryGetValue(id, out var signature) || signature.Provider != default)
+            return null;
+        var line = new Xlsx.SignatureLine(new Xlsx.SheetDrawing(one.Sheet, one));
+        return SignaturePicture.Draw(TextMeasurer, Faces, SheetDrawings.Language(Culture), line.Signer, line.SignerTitle, signature, line.ShowsDate).OnSheet(one.Id);
+    }
 }

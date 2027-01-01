@@ -12,7 +12,7 @@ namespace FreeSlate.Docx;
 /// part and the parts it refers to (styles, settings, theme, numbering, fonts), cached and with markup compatibility
 /// resolved, and the fonts and glyphs the output uses.
 /// </summary>
-public sealed class DocumentContext : IDisposable
+public sealed partial class DocumentContext : IDisposable
 {
     readonly Dictionary<string, XDocument> documents = new(StringComparer.OrdinalIgnoreCase);
 

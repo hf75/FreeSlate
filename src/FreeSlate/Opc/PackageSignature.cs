@@ -92,6 +92,9 @@ public sealed record SignatureLine
     public bool AllowsComments { get; init; }
     public bool ShowsDate { get; init; }
 
+    /// <summary>The program that is to sign, by an id of its own; all zeros for Office.</summary>
+    public Guid Provider { get; init; }
+
     /// <summary>The part of the file the line stands in.</summary>
     public required string Part { get; init; }
 }
@@ -146,6 +149,9 @@ public sealed class PackageSignature
 
     /// <summary>The signature line this signs, named by <see cref="SignatureLine.Id"/>; null for a signature that shows nowhere.</summary>
     public Guid? Line { get; init; }
+
+    /// <summary>The program that signed, by an id of its own; all zeros for Office and for the engine.</summary>
+    public Guid Provider { get; init; }
 
     /// <summary>
     /// The name the signer typed on the line, and the picture chosen in its place (its bytes as a file); of an OpenDocument

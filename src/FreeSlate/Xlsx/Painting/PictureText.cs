@@ -6,14 +6,16 @@ using FreeSlate.Xlsx.Printing;
 namespace FreeSlate.Xlsx.Painting;
 
 /// <summary>Letters of the pictures the engine draws itself, for the files it embeds and the lines to sign on: sizes and places in pixels at 96 to the inch.</summary>
-readonly struct PictureText(Workbook book, string family, double pixels, bool bold = false)
+readonly struct PictureText(TextMeasurer measurer, BookFonts faces, string family, double pixels, bool bold = false)
 {
+    public PictureText(Workbook book, string family, double pixels, bool bold = false) : this(book.TextMeasurer, book.Faces, family, pixels, bold) { }
+
     /// <summary>The points in a pixel.</summary>
     public const double Point = 0.75;
 
     // A face without serifs stands in where the family is missing.
-    readonly FontWidths widths = book.TextMeasurer.Font(family, 2, pixels * Point, bold, false);
-    readonly ResolvedFont font = book.Faces.Font(family, 2, bold, false);
+    readonly FontWidths widths = measurer.Font(family, 2, pixels * Point, bold, false);
+    readonly ResolvedFont font = faces.Font(family, 2, bold, false);
 
     public double Width(string text) => widths.Width(text);
 
@@ -26,16 +28,19 @@ readonly struct PictureText(Workbook book, string family, double pixels, bool bo
         return new TextItem(text, x * Point, positions, baseline * Point, font.Data, pixels * scale * Point, color) { Bold = bold, Width = positions[^1], Features = SheetPainter.Plain };
     }
 
-    /// <summary>As much of a text as fits a width, an ellipsis behind it where something is missing.</summary>
+    /// <summary>As much of a text as fits a width, three dots behind it where something is missing, as Windows cuts it.</summary>
     public string Fitted(string text, double width)
     {
-        if (Width(text) <= width)
+        const string Dots = "...";
+        // No character is narrower than nothing: of an endless text only so many could stand there.
+        var some = text.Length > 1000 ? text[..1000] : text;
+        if (some.Length == text.Length && Width(text) <= width)
             return text;
-        var fits = text.Length;
-        while (fits > 0 && Width(text[..fits] + "\u2026") > width)
+        var fits = some.Length;
+        while (fits > 0 && Width(some[..fits] + Dots) > width)
             fits--;
-        if (fits > 0 && char.IsHighSurrogate(text[fits - 1]))
+        if (fits > 0 && char.IsHighSurrogate(some[fits - 1]))
             fits--;
-        return text[..fits] + "\u2026";
+        return some[..fits] + Dots;
     }
 }

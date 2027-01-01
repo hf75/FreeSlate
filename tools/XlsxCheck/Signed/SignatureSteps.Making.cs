@@ -136,8 +136,10 @@ sealed partial class SignatureSteps
     void Words()
     {
         var picture = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
-        var line = Guid.Parse("{8C0D5F3E-1A2B-4C3D-9E8F-001122334455}");
-        PackageSignature By(DocumentSigner signer) => OfficeSignatures.Verify(OfficeSignatures.Sign(SignatureCases.Plain(), signer))[0];
+        using var book = Workbook.Open(SignatureCases.Plain());
+        var line = book.Sheets[0].AddSignatureLine("Bea Example", 20, 20).Signature!.Id;
+        var file = book.ToArray();
+        PackageSignature By(DocumentSigner signer) => OfficeSignatures.Verify(OfficeSignatures.Sign(file, signer))[0];
         var said = By(new DocumentSigner(SignatureCases.Ann)
         {
             Comment = "Read & <approved>\r\non the second day\t\u00FC", Commitment = SignatureCommitment.Approved, Role = "Chair", Time = new DateTimeOffset(2026, 3, 4, 5, 6, 7, TimeSpan.FromHours(2)),
@@ -213,6 +215,32 @@ sealed partial class SignatureSteps
         Is("the types of relationships one by one", false, Text(typed, OpcPackage.ContentTypesPart).Contains("Extension=\"rels\"", StringComparison.Ordinal));
         signed = OfficeSignatures.Sign(typed, ann);
         Is("get one for the new", "Untrusted True", $"{States(signed)} {Text(signed, OpcPackage.ContentTypesPart).Contains("Extension=\"rels\"", StringComparison.Ordinal)}");
+
+        // An apostrophe in the name of a part, which Office finds in no signature, and a space in a link, which only Excel opens.
+        const string drawing = "application/vnd.openxmlformats-officedocument.drawing+xml", empty = "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">";
+        var named = SigningKit.Change(SignatureCases.Plain(), (links, _ => Encoding.UTF8.GetBytes($"{empty}<Relationship Id=\"rId1\" Type=\"{office}drawing\" Target=\"../drawings/it's.xml\"/></Relationships>")),
+            ("/xl/drawings/it's.xml", _ => Encoding.UTF8.GetBytes("<xdr:wsDr xmlns:xdr=\"http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing\"/>")), ("/xl/drawings/it_s.xml", _ => [60]),
+            ("/xl/drawings/_rels/it's.xml.rels", _ => Encoding.UTF8.GetBytes($"{empty}<Relationship Id=\"rId1\" Type=\"{office}image\" Target=\"../media/a b.png\"/><Relationship Id=\"rId2\" Type=\"{office}hyperlink\" Target=\"it's.htm\" TargetMode=\"External\"/></Relationships>")),
+            ("/xl/media/a%20b.png", _ => [1, 2, 3]),
+            SigningKit.Text(OpcPackage.ContentTypesPart, t => t.Replace("</Types>", $"<Default Extension=\"png\" ContentType=\"image/png\"/><Override PartName=\"/xl/drawings/it's.xml\" ContentType=\"{drawing}\"/></Types>", StringComparison.Ordinal)));
+        signed = OfficeSignatures.Sign(named, ann);
+        Is("names of parts Office does not find", "Untrusted", States(signed));
+        using (var package = OpcPackage.Open(signed))
+        {
+            Is("the part has another name", "/xl/drawings/it_s2.xml /xl/media/a b.png it's.htm", $"{package.Relationships(links.Replace("_rels/", "", StringComparison.Ordinal)[..^5]).Single().Target} {string.Join(' ', package.Relationships("/xl/drawings/it_s2.xml").Select(r => r.Target))}");
+            Is("its type has gone with it", $"{drawing} False", $"{package.ContentType("/xl/drawings/it_s2.xml")} {Text(signed, OpcPackage.ContentTypesPart).Contains('\'')}");
+            Is("no name is left that Office does not find", false, package.PartNames.Any(n => n.Contains('\'')));
+        }
+        Is("a link with a space is written by its number", true, Text(signed, "/xl/drawings/_rels/it_s2.xml.rels").Contains("a%20b.png", StringComparison.Ordinal));
+
+        // A new part is written with the signs Office does not open by their numbers, and without those it does not open as they are.
+        using (var package = OpcPackage.Open(SignatureCases.Plain()))
+        using (var buffer = new MemoryStream())
+        {
+            package.Save(buffer, new Dictionary<string, byte[]?> { ["/xl/media/a!b'c(1)*~ %&.png"] = [1] });
+            using var zip = new System.IO.Compression.ZipArchive(buffer);
+            Is("the name of a new part", "xl/media/a!b'c(1)*~%20%25%26.png", zip.Entries.Single(e => e.FullName.EndsWith(".png", StringComparison.Ordinal)).FullName);
+        }
 
         Controls();
     }

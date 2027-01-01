@@ -78,6 +78,47 @@ static class PackageParts
         parts[OpcPackage.ContentTypesPart] = Bytes(types);
     }
 
+    /// <summary>Takes away the content type of all files with an ending, where no part has it any more.</summary>
+    public static void Forget(OpcPackage package, Dictionary<string, byte[]?> parts, string ending)
+    {
+        if (package.PartNames.Any(n => n.EndsWith("." + ending, StringComparison.OrdinalIgnoreCase) && !(parts.TryGetValue(n, out var bytes) && bytes == null)))
+            return;
+        var types = Read(package, parts, OpcPackage.ContentTypesPart, () => new XDocument(new XElement(ContentTypes + "Types")));
+        if (types.Root!.Elements(ContentTypes + "Default").Where(d => string.Equals((string?)d.Attribute("Extension"), ending, StringComparison.OrdinalIgnoreCase)).ToList() is not { Count: > 0 } said)
+            return;
+        said.Remove();
+        parts[OpcPackage.ContentTypesPart] = Bytes(types);
+    }
+
+    /// <summary>Gives parts other names: with their content types, the relationships they have and all that lead to them.</summary>
+    public static void Rename(OpcPackage package, Dictionary<string, byte[]?> parts, IReadOnlyDictionary<string, string> names)
+    {
+        foreach (var part in package.PartNames.Where(n => n.EndsWith(".rels", StringComparison.OrdinalIgnoreCase)).ToList())
+        {
+            var source = OpcPackage.SourcePart(part);
+            var (other, links) = (names.GetValueOrDefault(source), package.Relationships(source));
+            if (other == null && !links.Any(r => !r.External && names.ContainsKey(r.Target)))
+                continue;
+            var relationships = Read(package, parts, part, () => new XDocument(new XElement(Relationships + "Relationships")));
+            foreach (var (written, link) in relationships.Root!.Elements(Relationships + "Relationship").Zip(links))
+            {
+                if (!link.External && package.Exists(link.Target) && (other != null || names.ContainsKey(link.Target)))
+                    written.SetAttributeValue("Target", OpcPackage.Coded(names.GetValueOrDefault(link.Target) ?? link.Target));
+            }
+            if (other != null)
+                parts[part] = null;
+            parts[other == null ? part : OpcPackage.RelationshipsPart(other)] = Bytes(relationships);
+        }
+        var types = Read(package, parts, OpcPackage.ContentTypesPart, () => new XDocument(new XElement(ContentTypes + "Types")));
+        types.Root!.Elements(ContentTypes + "Override").Where(o => names.ContainsKey((string?)o.Attribute("PartName") ?? "")).Remove();
+        foreach (var (name, other) in names)
+        {
+            (parts[name], parts[other]) = (null, package.ReadBytes(name));
+            types.Root.Add(new XElement(ContentTypes + "Override", new XAttribute("PartName", other), new XAttribute("ContentType", package.ContentType(name))));
+        }
+        parts[OpcPackage.ContentTypesPart] = Bytes(types);
+    }
+
     /// <summary>Gives the relationships by which a part names some others another kind (the last segment of the type).</summary>
     public static void Relate(OpcPackage package, Dictionary<string, byte[]?> parts, string source, IReadOnlySet<string> targets, string kind)
     {
