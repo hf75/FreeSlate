@@ -435,6 +435,17 @@ sealed partial class SignatureSteps : SmallSteps
             Is($"fields in {what}: soon", "soon", clock.Elapsed < TimeSpan.FromSeconds(60) ? "soon" : $"after {clock.Elapsed.TotalSeconds:0} s");
         }
 
+        // Tables that lie in each other, cut by the ends of pages: each cut lays out the cells it goes through again, and the tables in them.
+        foreach (var depth in new[] { 10, 80 })
+        {
+            var tables = Many(depth, _ => "<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w=\"2400\"/></w:tblGrid><w:tr><w:tc><w:tcPr/><w:p><w:r><w:t>x</w:t></w:r></w:p>")
+                + Many(300, i => $"<w:p><w:r><w:t>line {i}</w:t></w:r></w:p>") + Many(depth, _ => "<w:p/></w:tc></w:tr></w:tbl>");
+            var clock = Stopwatch.StartNew();
+            using var document = WordDocument.Open(SigningKit.Change(Bound("<w:text/>", "Value", "Value"), SigningKit.Text("/word/document.xml", x => x.Replace("<w:body>", "<w:body>" + tables, StringComparison.Ordinal))));
+            Is($"{depth} tables in each other over pages", true, document.Scenes().Count > 4);
+            Is($"{depth} tables in each other over pages: soon", "soon", clock.Elapsed < TimeSpan.FromSeconds(20) ? "soon" : $"after {clock.Elapsed.TotalSeconds:0} s");
+        }
+
         // Documents whose controls look for their data without end: one path that goes through them again for each element, and very many paths.
         const string held = "<w:r><w:t>Value</w:t></w:r>";
         static string Control(string path) => $"<w:p><w:sdt><w:sdtPr><w:dataBinding w:xpath=\"{path}\" w:storeItemID=\"{{11111111-2222-3333-4444-555555555555}}\"/><w:text/></w:sdtPr><w:sdtContent>{held}</w:sdtContent></w:sdt></w:p>";

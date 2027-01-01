@@ -1010,8 +1010,9 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     /// <param name="Room">What of the column the table itself may take, from the column's left; null for all of it.</param>
     /// <param name="GridTop">How far below a line of the page's text grid the content of the cell begins; null where it stands on none.</param>
     /// <param name="OnGrid">Where a row of the table begins on that grid (see Layout).</param>
+    /// <param name="Kept">What the tables in its cells came to, for where they are laid out again; null where nothing is.</param>
     readonly record struct Scope(TextSettings Settings, bool Nested = false, bool OfCell = false, (double Left, double Right)? CellInside = null, bool Boxed = false,
-        (double Left, double Right)? Room = null, double? GridTop = null, (int Row, double Top)? OnGrid = null);
+        (double Left, double Right)? Room = null, double? GridTop = null, (int Row, double Top)? OnGrid = null, KeptTables<Scope>? Kept = null);
 
     /// <summary>
     /// Whether the table being laid out has its first cell's text at its indent and its percentage width with its
@@ -1077,7 +1078,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     /// <param name="onGrid">Where a row and those after it stand on the page's text grid: how far below a line of it the row begins; the first row begins at one.</param>
     public TableBox Layout(TableModel table, double available, TextSettings settings, PageFields? fields = null, string? before = NoParagraph,
         IReadOnlyList<(double From, double To, BorderLine? Line)>? joined = null, (double Left, double Right)? room = null, (int Row, double Top)? onGrid = null) =>
-        Layout(new Scope(settings, Room: room, OnGrid: onGrid), table, available, fields, before, joined);
+        Layout(new Scope(settings, Room: room, OnGrid: onGrid, Kept: new()), table, available, fields, before, joined);
 
     /// <summary>
     /// Has a table keep within the room frames leave it beside them: one at the column's left or right moves there, as wide as it is where that
@@ -1125,6 +1126,13 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 lines[0].Line.BlockChange = change;
         }
         return box;
+    }
+
+    /// <summary>A table among the blocks of a cell or a text box, laid out once for what it stands in (see KeptTables).</summary>
+    TableBox Within(Scope scope, TableModel table, double width, PageFields? fields, string? before)
+    {
+        var own = scope with { Nested = scope.OfCell };
+        return scope.Kept is { } kept ? kept.Laid(table, own, width, fields, before, () => Layout(own, table, width, fields, before)) : Layout(own, table, width, fields, before);
     }
 
     /// <summary>The widths a table's columns come to in a room of a width, as laying it out finds them.</summary>
@@ -1406,7 +1414,18 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 // The parts of the content between cuts through it, each with where it begins down the content as first
                 // laid out: laid out again for the cuts through its nested tables, the others made in the parts as they
                 // stand (see CellPart.Cuts); null where the content does not break so again.
+                var knownParts = new List<(IReadOnlyList<CellCut> Cuts, List<(CellPart Part, double Origin)>? Parts)>();
                 List<(CellPart Part, double Origin)>? Parts(IReadOnlyList<CellCut> cuts)
+                {
+                    var known = knownParts.FindIndex(k => k.Cuts.SequenceEqual(cuts));
+                    if (known < 0)
+                    {
+                        known = knownParts.Count;
+                        knownParts.Add((cuts, PartsAnew(cuts)));
+                    }
+                    return knownParts[known].Parts;
+                }
+                List<(CellPart Part, double Origin)>? PartsAnew(IReadOnlyList<CellCut> cuts)
                 {
                     var through = cuts.Where(c => c.Table > 0).ToList();
                     var redone = through.Count == 0 ? content : relayout!(through);
@@ -2953,7 +2972,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         settings = settings with { Unaligned = settings.Unaligned | unaligned };
         if (direction is { } turned)
             settings = settings with { Vertical = turned.Vertical, TurnEastAsian = turned.Turn };
-        var content = Content(new Scope(settings, Boxed: boxed), blocks, width, fields);
+        var content = Content(new Scope(settings, Boxed: boxed, Kept: new()), blocks, width, fields);
         Last = content.LastBox;
         return (content.Lines, content.Fills, content.Strokes, content.Height);
     }
@@ -2967,7 +2986,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     public (List<PlacedLine> Lines, List<FillRect> Fills, List<Stroke> Strokes, TableResume Resume)? Cut(List<Block> blocks, int table, double room, double width,
         TextSettings settings, PageFields? fields)
     {
-        var content = Content(new Scope(settings), blocks, width, fields, cuts: [new CellCut(table + 1, 0, 0, room)]);
+        var content = Content(new Scope(settings, Kept: new()), blocks, width, fields, cuts: [new CellCut(table + 1, 0, 0, room)]);
         if (content.Boundaries.Count == 0 || content.Boundaries[0] is not { Resume: { } resume } boundary)
             return null;
         return ([.. content.Lines.Take(boundary.Lines)], [.. content.Fills.Take(boundary.Fills)], [.. content.Strokes.Take(boundary.Strokes)], resume);
@@ -3567,7 +3586,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     // Laid out as a table nested in the cell, as the tables of the text there are (docx/external/
                     // libreoffice/writerfilter-dmapper/floattable-hidemark: a floating table in a cell in mode 12 keeps
                     // its cell's own margins, no shift or widening of the text's tables before Word 2013).
-                    var box = Layout(scope with { Nested = scope.OfCell }, floating.Table, width, fields, previous);
+                    var box = Within(scope, floating.Table, width, fields, previous);
                     double Twips(string name) => position.Twips(name) ?? 0;
                     var x = position.Attr("tblpXSpec") switch
                     {
@@ -3629,7 +3648,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 {
                     previousFrame = null;
                     y += first ? 0 : context.Led(after, b > 0 && blocks[b - 1] is ParagraphBlock && lines.Count > 0 ? lines[^1].Line.Overhang : 0, 0);
-                    var box = Layout(scope with { Nested = scope.OfCell }, nested.Table, width, fields, previous);
+                    var box = Within(scope, nested.Table, width, fields, previous);
                     // Beside the floating tables of the cell it reaches where it fits there whole, else its rows that
                     // reach them below them (docx/local/nfp-1: a table of 300 pt beside one of 100 pt at the cell's
                     // left; floattable-nested-rowspan: one of 330 pt in a cell of 331 pt has its second row below two).
