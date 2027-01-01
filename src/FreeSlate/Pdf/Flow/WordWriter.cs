@@ -158,10 +158,11 @@ sealed partial class WordWriter : FigureWriter
         if (!figure.Empty && !centered && !ends && Math.Abs(left) > .4) said.Add(new XElement(W+"ind",At("left",Twips(left))));
         var alignment = centered ? PdfTextAlignment.Center : ends ? PdfTextAlignment.Right : PdfTextAlignment.Left;
         if (alignment != flow.Normal.Alignment) said.Add(Said("jc",Aligned(alignment)));
-        // The sign for the end of the paragraph must not make the line higher.
-        said.Add(new XElement(W+"rPr",Said("sz","2"),Said("szCs","2")));
+        // The sign for the end of the paragraph must not make the line higher, and neither must the letters that could stand beside the drawing.
+        XElement Small() => new(W+"rPr",Said("sz","2"),Said("szCs","2"));
+        said.Add(Small());
         return new(W+"p",said,Break(figure),Anchors(figure,figure.Sheet),
-            figure.Empty ? null : new XElement(W+"r",InLine(figure)),Remarked(figure));
+            figure.Empty ? null : new XElement(W+"r",Small(),InLine(figure)),Remarked(figure));
     }
 
     // 17.3.3.1. A break before what stands in a line of its own.
