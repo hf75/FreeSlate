@@ -95,7 +95,7 @@ public sealed partial class Workbook
         var main = markup.Root!.Name.NamespaceName;
         // The margins above and below are those of the language: 0.75 inches, in German 2 cm; the columns are 8 digits wide,
         // in German 10 (measured: make, p5).
-        var margin = Culture.Words.PageMargin.ToString("0.######", CultureInfo.InvariantCulture);
+        var margin = Culture.Words.PageMargin.ToString(CultureInfo.InvariantCulture);
         var digits = Culture.Words.ColumnDigits is not 8 and var wide ? $" baseColWidth=\"{wide.ToString(CultureInfo.InvariantCulture)}\"" : "";
         var bytes = System.Text.Encoding.UTF8.GetBytes(
             "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
