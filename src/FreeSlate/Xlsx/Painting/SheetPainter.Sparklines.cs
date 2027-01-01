@@ -80,6 +80,9 @@ abstract partial class SheetPainter
     /// <summary>The middle of a line of that width: on the screen its sides lie on whole pixels.</summary>
     protected virtual double SparklineStroke(double place, double width) => place;
 
+    /// <summary>Where the axis of won and lost games lies, so wide, by the top and the middle of the rectangle.</summary>
+    protected virtual double SparklineHalf(double top, double middle, double width) => middle;
+
     /// <summary>A sparkline in its rectangle of the page, in the device's pixels.</summary>
     void Sparkline(SheetSparklines sparklines, SheetSparklines.Sparkline line, double x0, double y0, double x1, double y1)
     {
@@ -178,7 +181,7 @@ abstract partial class SheetPainter
                     right = Math.Max(right, left + scale);
                     drawn.Add(new RectItem(left * Pt, upper * Pt, (right - left) * Pt, (lower - upper) * Pt, color));
                 }
-                var at = group.Type == SheetSparklines.Kind.WinLoss ? middle : high > low && low <= 0 && high >= 0 ? ground : double.NaN;
+                var at = group.Type == SheetSparklines.Kind.WinLoss ? SparklineHalf(y0, middle, SparklinePen(thick)) : high > low && low <= 0 && high >= 0 ? ground : double.NaN;
                 if (axis is { } over && !double.IsNaN(at))
                     drawn.Add(Axis(at, over));
                 break;

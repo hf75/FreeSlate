@@ -853,8 +853,8 @@ abstract partial class SheetPainter
 
     /// <summary>
     /// Draws a line of a text that wraps from a point on, so wide with the space at its end where that takes room, or
-    /// stretched over the room there is: what is left of that is shared by the spaces between words, the first ones taking
-    /// a pixel more; the space that takes room at a line's end has its share too.
+    /// stretched over the room there is: what is left of that is shared by the spaces between words (<see cref="Share"/>);
+    /// the space that takes room at a line's end has its share too.
     /// </summary>
     void Draw(TextLine line, List<Laid> laid, Reading reading, double x, int width, double room, bool stretch, bool letters, double baseline, List<SceneItem> drawn)
     {
@@ -945,8 +945,17 @@ abstract partial class SheetPainter
     }
 
 
-    /// <summary>What the first n of a line's spaces widen it by, the room shared out with the first ones taking a pixel more.</summary>
-    static int Share(int n, int spaces, int extra) => spaces == 0 ? 0 : n * (extra / spaces) + Math.Min(n, extra % spaces);
+    /// <summary>
+    /// What the first n of a line's spaces widen it by. Each takes its part of what is left for it and those after it, to the nearest pixel, half of one upwards: of four
+    /// pixels for three spaces the second gets two, of five the first and the second (c-valign at 75, 100, 130 and 200 percent: ten lines of three spaces).
+    /// </summary>
+    static int Share(int n, int spaces, int extra)
+    {
+        var given = 0;
+        for (var i = 0; i < n && i < spaces; i++)
+            given += (2 * (extra - given) + spaces - i) / (2 * (spaces - i));
+        return given;
+    }
 
     /// <summary>
     /// A run of text from a point on the main baseline, with its underlines and strike line; accounting underlines of

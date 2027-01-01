@@ -80,28 +80,10 @@ partial class ScreenSteps
             var found = new List<string>();
             foreach (var zoom in new[] { 75, 100, 130, 200 })
             {
-                var letter = Lying(new SheetWindow(book.Sheets[0], 1200, 700) { Zoom = zoom }.Paint()).Find(t => t.Text == "B")!;
+                var letter = Written(new SheetWindow(book.Sheets[0], 1200, 700) { Zoom = zoom }.Paint()).Find(t => t.Text == "B")!;
                 found.Add($"{letter.Font.Family}{(letter.Bold ? " bold" : "")} {letter.Size / 0.75:0.##} at {letter.Y / 0.75:0.##}");
             }
             Is($"letters above the columns, {font} {size}{(themed ? " by the theme" : "")}{(bold ? ", bold" : "")}", expected, string.Join("|", found));
-        }
-
-        static List<TextItem> Lying(PageScene scene)
-        {
-            var all = new List<TextItem>();
-            Go(scene.Items);
-            return all;
-
-            void Go(List<SceneItem> items)
-            {
-                foreach (var item in items)
-                {
-                    if (item is TextItem text)
-                        all.Add(text);
-                    else if (item is IHoldsItems holder)
-                        Go(holder.Items);
-                }
-            }
         }
     }
 

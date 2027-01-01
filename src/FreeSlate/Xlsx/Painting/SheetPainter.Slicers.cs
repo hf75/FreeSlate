@@ -52,9 +52,15 @@ abstract partial class SheetPainter
         {
             var pointer = panels.View is { } view && view.Pointer.Index == anchor.Index ? (view.Pointer.X, view.Pointer.Y) : ((double X, double Y)?)null;
             if (panels.Slicer(anchor.Index) is { } slicer)
-                SlicerPanel(slicer, SlicerFormats.Layout(device, styles, slicer, left, top, right, bottom, Stretch(anchor, bottom - top), CellsAt, panels.View), panels.View, pointer);
+            {
+                var layout = SlicerFormats.Layout(device, styles, slicer, left, top, right, bottom, Stretch(anchor, bottom - top), CellsAt, panels.View);
+                OnItsOwn(layout.Left, layout.Top, layout.Right, () => SlicerPanel(slicer, layout, panels.View, pointer));
+            }
             else if (panels.Timeline(anchor.Index) is { } timeline)
-                TimelinePanel(timeline, SlicerFormats.Layout(device, styles, timeline, left, top, right, bottom, CellsAt, panels.View), pointer != null);
+            {
+                var layout = SlicerFormats.Layout(device, styles, timeline, left, top, right, bottom, CellsAt, panels.View);
+                OnItsOwn(layout.Left, layout.Top, layout.Right, () => TimelinePanel(timeline, layout, pointer != null));
+            }
             else
                 return false;
             drawn.AddRange(items);
@@ -83,6 +89,9 @@ abstract partial class SheetPainter
 
     /// <summary>The pixels in which the cells of a window's pane begin.</summary>
     protected virtual (int X, int Y) CellsAt => default;
+
+    /// <summary>Draws an object between places across and from one down; on the screen its patterns and dashes are laid from its own corner.</summary>
+    protected virtual void OnItsOwn(double left, double top, double right, Action draw) => draw();
 
     /// <summary>How much higher than on the screen the cells under an object are printed, beside what the page is scaled by.</summary>
     double Stretch(SheetDrawings.Anchor anchor, double height)

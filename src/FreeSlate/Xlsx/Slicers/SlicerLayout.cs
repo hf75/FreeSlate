@@ -107,7 +107,8 @@ sealed class SlicerLayout
         var header = HeaderHeight(font);
         var head = HasHeader ? header + 5 : Margin;
         // A row of pixels of the items is shown however low the box is.
-        var (across, down) = (new ScreenPlaces(unit, cells.X), new ScreenPlaces(unit, cells.Y));
+        // From right to left the zoom across is a number of 32 bits, as for timelines: at 130 percent a side on a pixel of the sheet lies in the one before it (r-slicers).
+        var (across, down) = (new ScreenPlaces(device.Sheet.View.RightToLeft ? (float)unit : unit, cells.X), new ScreenPlaces(unit, cells.Y));
         var (x0, y0, x1, y1) = (across.Of(left), down.Of(top), across.Of(right), down.Of(bottom));
         if (paper)
         {

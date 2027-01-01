@@ -110,7 +110,7 @@ sealed partial class ScreenPainter : SheetPainter
     {
         var drawn = new List<SceneItem>();
         var (css, scale) = (device.Point * 96 / 72, device.Percent / 100);
-        // What slicers and timelines are drawn with, their patterns and dashes laid from the pane's corner. Their parts are laid
+        // What slicers and timelines are drawn with, their places counted from the pane's corner. Their parts are laid
         // out as from left to right and turned round with the columns.
         var turned = PanelsOf(flow);
         var panels = device.Drawings?.Panels != null ? new ScreenPainter(device, paint, new SheetWindowColors(), turned, [], [], 0, 0) { corner = (columns.At[0] - 1, rows.At[0] - 1) } : null;
@@ -292,10 +292,25 @@ sealed partial class ScreenPainter : SheetPainter
     protected override double SparklineStroke(double place, double width) =>
         width % 2 == 1 ? Math.Floor(place) + 0.5 : Math.Ceiling(place - 0.5 - 1e-6);
 
-    /// <summary>Where patterns and dashes are laid from: the window's corner, but that of the pane for what lies over its cells.</summary>
+    /// <summary>At 200 percent, where the axis is three pixels wide, its middle lies an even number of pixels below the top: 52 in a row of 106, 20 in one of 40 (n-sparks, d-sparks).</summary>
+    protected override double SparklineHalf(double top, double middle, double width) => width > 2 ? top + 2 * Math.Floor((middle - top) / 2) : middle;
+
+    /// <summary>Where patterns and dashes are laid from: the window's corner, but that of the pane for what lies over its cells, and its own for a slicer.</summary>
     (int X, int Y) corner;
 
     protected override (int X, int Y) CellsAt => corner;
+
+    /// <summary>
+    /// A slicer is a picture of its own: the dashes, the dots and the patterns in it begin at its first pixel (l-slicers and r-slicers at 75, 100, 130 and 200 percent: the dashes around
+    /// the items of their sheets "Own"). A timeline's lines are never dashed; that its patterns begin there too was not measured.
+    /// </summary>
+    protected override void OnItsOwn(double left, double top, double right, Action draw)
+    {
+        var cells = corner;
+        corner = ((int)Math.Round(flow.X(left, right - left)), (int)Math.Round(top));
+        draw();
+        corner = cells;
+    }
 
     /// <summary>The way slicers and timelines run: that of the columns, but as all objects they stand a pixel further left (l-slicers turned round), timelines half as far (r-timelines).</summary>
     public static SheetFlow PanelsOf(SheetFlow flow, bool timeline = false) => flow with { Width = flow.Width - (timeline ? 1 : 2) };
