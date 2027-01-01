@@ -14,7 +14,7 @@ public sealed partial class PresentationDocument
     /// <summary>Has the slide show leave a slide out, or show it again.</summary>
     public void HideSlide(uint slide, bool hide = true) => Edited(edit =>
     {
-        var root = edit.Root(PartOf(slide));
+        var root = edit.Root(SlideOf(slide).Part);
         if (hide != ((string?)root.Attribute("show") is "0" or "false"))
             root.SetAttributeValue("show", hide ? "0" : null);
     });
@@ -90,7 +90,7 @@ public sealed partial class PresentationDocument
         var part = LayoutPart(layout);
         Edited(edit =>
         {
-            var root = edit.Root(PartOf(slide));
+            var root = edit.Root(SlideOf(slide).Part);
             var tree = TreeOf(root) ?? throw new NotSupportedException("The slide has no shape tree.");
             var document = context.Load(part);
             var master = package.FirstRelationship(part, "slideMaster") is { External: false } link && package.Exists(link.Target) ? context.Load(link.Target) : null;

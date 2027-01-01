@@ -50,6 +50,7 @@ public sealed partial class SlideSteps : SmallSteps
             ("backgrounds", Backgrounds),
             ("sections", SectionsAndSizes),
             ("sizes", Sizes),
+            ("masters", Masters),
             ("footers", Footers),
             ("notes", Notes),
             ("comments", Comments),

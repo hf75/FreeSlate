@@ -30,13 +30,7 @@ sealed partial class SlideTiming
         {
             var timing = Element(slide);
             if (timing == null)
-            {
-                timing = new XElement(P + "timing");
-                if (slide.Element(P + "extLst") is { } extension)
-                    extension.AddBeforeSelf(timing);
-                else
-                    slide.Add(timing);
-            }
+                SlideList.Seat(slide, "timing", timing = new XElement(P + "timing"));
             var list = timing.Element(P + "tnLst");
             if (list == null)
                 timing.AddFirst(list = new XElement(P + "tnLst"));

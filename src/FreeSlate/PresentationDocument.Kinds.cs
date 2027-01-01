@@ -48,7 +48,7 @@ public sealed partial class PresentationDocument
     {
         ArgumentNullException.ThrowIfNull(layout);
         var all = Layouts;
-        return all.FirstOrDefault(l => string.Equals(l.Part, layout, StringComparison.OrdinalIgnoreCase)).Part ?? all.FirstOrDefault(l => string.Equals(l.Name, layout, StringComparison.CurrentCultureIgnoreCase)).Part
+        return (all.FirstOrDefault(l => string.Equals(l.Part, layout, StringComparison.OrdinalIgnoreCase)) ?? all.FirstOrDefault(l => string.Equals(l.Name, layout, StringComparison.CurrentCultureIgnoreCase)))?.Part
             ?? throw new ArgumentException($"The presentation has no layout {layout}.", nameof(layout));
     }
 }

@@ -79,7 +79,7 @@ public sealed partial class PresentationDocument
 
     internal XElement? FooterOf(uint slide, string type) => PlacesOf(RootOf(PartOf(slide))).FirstOrDefault(p => Placeholders.Type(p.Ph) == type).Shape;
 
-    internal string NumberOf(uint slide) => (At(slide).Number).ToString(CultureInfo.InvariantCulture);
+    internal string NumberOf(uint slide) => At(slide).NumberShown.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>The language of a slide's texts, as the first of its letters say it, the presentation's usual one (see Language), or its layout's letters.</summary>
     internal string LanguageOf(uint slide)

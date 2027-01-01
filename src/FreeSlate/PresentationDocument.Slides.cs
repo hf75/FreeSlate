@@ -24,16 +24,6 @@ public sealed partial class PresentationDocument
         "package", "oleObject", "chartStyle", "chartColorStyle",
     ];
 
-    /// <summary>The layouts slides can be made from (see AddSlide), master by master: each one's part and name.</summary>
-    public IReadOnlyList<(string Part, string Name)> Layouts =>
-        [.. (context.Presentation.Root?.Element(Ns.P + "sldMasterIdLst")?.Elements(Ns.P + "sldMasterId") ?? [])
-            .Select(m => m.Attribute(Ns.R + "id")?.Value is { } rid ? package.Relationship(context.PresentationPart, rid) : null)
-            .Where(r => r is { External: false } && package.Exists(r.Target))
-            .SelectMany(master => (context.Load(master!.Target).Root?.Element(Ns.P + "sldLayoutIdLst")?.Elements(Ns.P + "sldLayoutId") ?? [])
-                .Select(l => l.Attribute(Ns.R + "id")?.Value is { } rid ? package.Relationship(master.Target, rid) : null)
-                .Where(r => r is { External: false } && package.Exists(r.Target))
-                .Select(r => (r!.Target, context.Load(r.Target).Root?.Element(Ns.P + "cSld").Str("name") ?? "")))];
-
     /// <summary>Moves a slide to another place in the list (the index it gets), into the section of the slide before it there.</summary>
     public void MoveSlide(uint slide, int index)
     {

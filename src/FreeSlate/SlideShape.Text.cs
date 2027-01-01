@@ -19,6 +19,7 @@ public sealed partial class SlideShape
             if (Element.Name.LocalName != "sp")
                 throw new InvalidOperationException("The object holds no text.");
             SlideWords.Write(Element, value ?? "");
+            deck.Asks(Slide, Element);
             foreach (var letters in Element.Element(Ns.P + "txBody")!.Elements(Ns.A + "p").Elements().Select(e => e.Name.LocalName == "endParaRPr" ? e : e.Element(Ns.A + "rPr")).Where(e => e != null && e.Attribute("lang") == null))
                 letters!.SetAttributeValue("lang", deck.LanguageOf(Slide));
             deck.Fit(edit, Slide, Element);
@@ -29,10 +30,22 @@ public sealed partial class SlideShape
     public IReadOnlyList<int> Paragraphs => deck.ParagraphsOf(Slide, Id);
 
     /// <summary>Gives all letters of the shape a look (see <see cref="PresentationDocument.Format(int, int, int, TextFormatting)"/>).</summary>
-    public void Format(TextFormatting format) => Texts(p => SlideEdits.Format(p, 0, SlideText.Of(p).Length, format));
+    public void Format(TextFormatting format)
+    {
+        if (deck.IsPattern(Slide, Element))
+            deck.Level(Slide, Id, PresentationDocument.LevelsOf(Element), format);
+        else
+            Texts(p => SlideEdits.Format(p, 0, SlideText.Of(p).Length, format));
+    }
 
     /// <summary>Gives all paragraphs of the shape a form (see <see cref="PresentationDocument.Format(int, ParagraphFormatting)"/>).</summary>
-    public void Format(ParagraphFormatting format) => Texts(p => PresentationDocument.Form(p, format, format.ListLevel == null ? null : deck.LooksOf(Slide, Element)));
+    public void Format(ParagraphFormatting format)
+    {
+        if (format.ListLevel == null && deck.IsPattern(Slide, Element))
+            deck.Level(Slide, Id, PresentationDocument.LevelsOf(Element), format);
+        else
+            Texts(p => PresentationDocument.Form(p, format, format.ListLevel == null ? null : deck.LooksOf(Slide, Element)));
+    }
 
     void Texts(Action<XElement> change) => deck.Edited(edit =>
     {

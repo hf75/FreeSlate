@@ -82,7 +82,7 @@ public sealed partial class PresentationDocument
             ? (string?)context.Load(link.Target).Root?.Elements(Ns.A + "tblStyle").FirstOrDefault(s => string.Equals((string?)s.Attribute("styleId"), id, StringComparison.OrdinalIgnoreCase))?.Attribute("styleName") : null;
 
     /// <summary>The paragraphs of a table's cell by their ids.</summary>
-    internal IReadOnlyList<int> ParagraphsOf(uint slide, uint shape, (int Row, int Column) cell) => [.. SlideOf(slide).Bodies.Where(b => b.Shape == shape && b.Cell == cell).SelectMany(b => b.Paragraphs)];
+    internal IReadOnlyList<int> ParagraphsOf(uint slide, uint shape, (int Row, int Column) cell) => [.. AnyOf(slide).Bodies.Where(b => b.Shape == shape && b.Cell == cell).SelectMany(b => b.Paragraphs)];
 
     /// <summary>The sizes of a table's columns and rows on a slide in points as it is drawn, and how high its rows have to be for the texts of merged cells.</summary>
     internal (double[] Columns, double[] Rows, double[] Needed)? SizesOf(uint slide, XElement table) => new SlideRenderer(At(slide), paint).Tables.Sizes(table);

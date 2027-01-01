@@ -103,11 +103,38 @@ public sealed partial class PresentationDocument
         });
     }
 
+    /// <summary>The number the first slide shows, from which the others count on: 1 if nothing else is said.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The number is not one from 0 to 9999.</exception>
+    public int FirstSlideNumber
+    {
+        get => context.Presentation.Root.Int("firstSlideNum") ?? 1;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(value, 9999);
+            Edited(edit =>
+            {
+                var root = edit.Root(context.PresentationPart);
+                if (value == (root.Int("firstSlideNum") ?? 1))
+                    return;
+                root.SetAttributeValue("firstSlideNum", value == 1 ? null : value);
+                // The numbers the slides keep as text count on with it.
+                foreach (var (slide, number) in slides.Select((s, i) => (s, value + i)))
+                {
+                    if (!context.Load(slide.Part).Descendants(Ns.A + "fld").Any(f => f.Str("type") == "slidenum"))
+                        continue;
+                    foreach (var said in edit.Root(slide.Part).Descendants(Ns.A + "fld").Where(f => f.Str("type") == "slidenum").Elements(Ns.A + "t"))
+                        said.Value = number.ToString(CultureInfo.InvariantCulture);
+                }
+            });
+        }
+    }
+
     /// <summary>The parts of the masters and of their layouts.</summary>
-    IEnumerable<string> MastersAndLayouts() => Masters.SelectMany(m => package.Relationships(m).Where(r => r is { External: false } && r.Is("slideLayout") && package.Exists(r.Target)).Select(r => r.Target).Prepend(m)).Distinct(StringComparer.OrdinalIgnoreCase);
+    IEnumerable<string> MastersAndLayouts() => MasterParts.SelectMany(m => package.Relationships(m).Where(r => r is { External: false } && r.Is("slideLayout") && package.Exists(r.Target)).Select(r => r.Target).Prepend(m)).Distinct(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The parts of the masters in their order.</summary>
-    IReadOnlyList<string> Masters => [.. (context.Presentation.Root?.Element(Ns.P + "sldMasterIdLst")?.Elements(Ns.P + "sldMasterId") ?? [])
+    IReadOnlyList<string> MasterParts => [.. (context.Presentation.Root?.Element(Ns.P + "sldMasterIdLst")?.Elements(Ns.P + "sldMasterId") ?? [])
         .Select(m => m.Attribute(Ns.R + "id")?.Value is { } rid ? package.Relationship(context.PresentationPart, rid) : null).Where(r => r is { External: false } && package.Exists(r.Target)).Select(r => r!.Target)];
 
     /// <summary>Makes smaller what an object says of its text, and has it say what it took from elsewhere where that stays as large as it is.</summary>

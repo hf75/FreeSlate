@@ -43,7 +43,7 @@ public sealed partial class PresentationDocument
         Commit(parts, lists);
         foreach (var (slide, shape) in under.Fits)
         {
-            if (slides.FirstOrDefault(s => s.Part == slide) is { } s)
+            if (slides.FirstOrDefault(s => s.Part == slide) is { } s || pages.TryGetValue(slide, out s))
                 Refit(s, shape);
         }
         return result;
@@ -315,7 +315,7 @@ public sealed partial class PresentationDocument
                 if (draft.Changed() is not { } changed)
                     continue;
                 result[part] = changed;
-                if (document.known.TryGetValue(part, out var slide) && draft.Root.Name == Ns.P + "sld")
+                if (document.known.TryGetValue(part, out var slide) && draft.Root.Name == Ns.P + "sld" || document.pages.TryGetValue(part, out slide))
                     lists[part] = Numbered(draft, slide);
             }
             foreach (var (part, root) in made.Where(m => m.Value.Name == Ns.P + "sld"))

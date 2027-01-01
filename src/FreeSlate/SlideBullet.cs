@@ -170,6 +170,11 @@ public sealed partial class PresentationDocument
     public void SetBullet(int paragraph, SlideBullet? bullet)
     {
         bullet?.Check();
+        if (PatternOf(paragraph) is var (page, shape, level))
+        {
+            Level(page.Id, shape, [level], bullet);
+            return;
+        }
         var slide = Find(paragraph).Slide;
         Edited(edit =>
         {
@@ -183,10 +188,19 @@ public sealed partial class PresentationDocument
     internal void Bulleted(Edit edit, string part, XElement paragraph, TextRenderer.Looks looks, SlideBullet? wanted)
     {
         var look = looks.Paragraph(paragraph);
-        var (usual, had) = (looks.Level(look.Level), look.Label);
         var properties = paragraph.Element(Ns.A + "pPr");
         if (properties == null)
             paragraph.AddFirst(properties = new XElement(Ns.A + "pPr"));
+        Bulleted(edit, part, properties, look, looks.Level(look.Level), wanted);
+        if (!properties.HasAttributes && !properties.HasElements)
+            properties.Remove();
+    }
+
+    /// <summary>Gives the properties of a paragraph, or of a level, a bullet.</summary>
+    /// <param name="usual">What the paragraph looks like where it says nothing itself, which is then left unsaid; null for a level, which says all of it.</param>
+    void Bulleted(Edit edit, string part, XElement properties, TextRenderer.ParagraphLook look, TextRenderer.ParagraphLook? usual, SlideBullet? wanted)
+    {
+        var had = look.Label;
         // Where the text begins that has no bullet.
         var (left, indent) = (look.Length("marL"), look.Length("indent"));
         var start = had != null ? left + indent : left;
@@ -199,27 +213,27 @@ public sealed partial class PresentationDocument
         }
         else
         {
-            var inherited = Said(usual, part);
+            var inherited = usual == null ? null : Said(usual, part);
             void Say(XElement element) => Dml.Put(properties, element, SlideEdits.ParagraphOrder);
             if (wanted.Kind == SlideBulletKind.None)
             {
-                if (usual.Label != null)
+                if (usual == null || usual.Label != null)
                     Say(new XElement(Ns.A + "buNone"));
             }
             else
             {
-                if (wanted.Color is { } color && color != inherited.Color)
+                if (wanted.Color is { } color && color != inherited?.Color)
                     Say(new XElement(Ns.A + "buClr", ShapeColors.Color(color)));
-                if (wanted.Size is { } size && size != inherited.Size)
+                if (wanted.Size is { } size && size != inherited?.Size)
                     Say(new XElement(Ns.A + "buSzPct", new XAttribute("val", Dml.Text(size * 100000))));
-                if (wanted.Font is { } font && font != inherited.Font)
+                if (wanted.Font is { } font && font != inherited?.Font)
                     Say(new XElement(Ns.A + "buFont", new XAttribute("typeface", font)));
                 switch (wanted.Kind)
                 {
-                    case SlideBulletKind.Sign when inherited.Kind != SlideBulletKind.Sign || inherited.Sign != wanted.Sign || wanted.Font != null && wanted.Font != inherited.Font:
+                    case SlideBulletKind.Sign when inherited?.Kind != SlideBulletKind.Sign || inherited.Sign != wanted.Sign || wanted.Font != null && wanted.Font != inherited.Font:
                         Say(new XElement(Ns.A + "buChar", new XAttribute("char", wanted.Sign)));
                         break;
-                    case SlideBulletKind.Number when inherited.Kind != SlideBulletKind.Number || (inherited.Scheme, inherited.Start) != (wanted.Scheme, wanted.Start):
+                    case SlideBulletKind.Number when inherited?.Kind != SlideBulletKind.Number || (inherited.Scheme, inherited.Start) != (wanted.Scheme, wanted.Start):
                         Say(new XElement(Ns.A + "buAutoNum", new XAttribute("type", wanted.Scheme), wanted.Start == 1 ? null : new XAttribute("startAt", wanted.Start)));
                         break;
                     case SlideBulletKind.Picture:
@@ -233,10 +247,8 @@ public sealed partial class PresentationDocument
             else if (wanted.Kind != SlideBulletKind.None && (was == null || was.Step(18) != wanted.Step(18)))
                 (left, indent) = (start + wanted.Step(look.First.Size), -wanted.Step(look.First.Size));
             foreach (var (name, value) in new[] { ("marL", left), ("indent", indent) })
-                properties.SetAttributeValue(name, Math.Abs(value - usual.Length(name)) < 0.005 ? null : Dml.Text(value * Units.EmuPerPoint));
+                properties.SetAttributeValue(name, usual != null && Math.Abs(value - usual.Length(name)) < 0.005 ? null : Dml.Text(value * Units.EmuPerPoint));
         }
-        if (!properties.HasAttributes && !properties.HasElements)
-            properties.Remove();
     }
 
     /// <summary>Gives a paragraph a form; one that goes to another level takes an indent of its own along by as much as the levels of its place differ (measured).</summary>
@@ -258,6 +270,11 @@ public sealed partial class SlideShape
     public void SetBullets(SlideBullet? bullet)
     {
         bullet?.Check();
+        if (deck.IsPattern(Slide, Element))
+        {
+            deck.Level(Slide, Id, PresentationDocument.LevelsOf(Element), bullet);
+            return;
+        }
         deck.Edited(edit =>
         {
             if (Element.Element(Ns.P + "txBody") is not { } body || deck.LooksOf(Slide, Element) is not { } looks)

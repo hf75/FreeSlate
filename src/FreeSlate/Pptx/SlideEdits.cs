@@ -317,6 +317,12 @@ static class SlideEdits
         var pPr = paragraph.Element(Ns.A + "pPr");
         if (pPr == null)
             paragraph.AddFirst(pPr = new XElement(Ns.A + "pPr"));
+        Form(pPr, format);
+    }
+
+    /// <summary>Gives the properties of a paragraph, or of a level of the texts of a layout or a master, a form (see <see cref="Format(XElement, ParagraphFormatting)"/>).</summary>
+    internal static void Form(XElement pPr, ParagraphFormatting format)
+    {
         if (format.Alignment is { } alignment)
             pPr.SetAttributeValue("algn", alignment switch
             {
@@ -328,7 +334,7 @@ static class SlideEdits
                 "justLow" or "thaiDist" => alignment,
                 _ => throw new ArgumentException($"No alignment is called {alignment}.", nameof(format)),
             });
-        if (format.ListLevel is { } level)
+        if (format.ListLevel is { } level && pPr.Name == Ns.A + "pPr")
         {
             ArgumentOutOfRangeException.ThrowIfNegative(level, nameof(format));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(level, 8, nameof(format));
@@ -384,6 +390,9 @@ static class SlideEdits
     static readonly HashSet<string> DrawingUnderlines =
         ["none", "words", "sng", "dbl", "heavy", "dotted", "dottedHeavy", "dash", "dashHeavy", "dashLong", "dashLongHeavy", "dotDash",
          "dotDashHeavy", "dotDotDash", "dotDotDashHeavy", "wavy", "wavyHeavy", "wavyDbl"];
+
+    /// <summary>Gives the letters of a level of the texts of a layout or a master (a:defRPr) a look.</summary>
+    internal static void Look(XElement letters, TextFormatting format) => Apply(letters, format, "");
 
     /// <summary>Character formatting set in a run's, field's, break's or mark's properties (see TextFormatting).</summary>
     static void Apply(XElement properties, TextFormatting format, string text)

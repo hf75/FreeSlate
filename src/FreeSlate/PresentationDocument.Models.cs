@@ -25,7 +25,7 @@ public sealed partial class PresentationDocument
     /// <exception cref="ArgumentException">The bytes are no model file, or have nothing to see.</exception>
     public SlideShape AddModel(uint slide, byte[] model, double? x = null, double? y = null, double? width = null, double? height = null, ModelPose? pose = null)
     {
-        var s = SlideOf(slide);
+        var s = AnyOf(slide);
         // PowerPoint's own size: the room a new model may fill is four ninths of the slide's width.
         var stands = StandingModel.New(model, context.SlideWidth * 4 / 9.0);
         if (pose != null)
@@ -62,10 +62,10 @@ public sealed partial class PresentationDocument
     }
 
     /// <summary>How a 3D model on a slide stands; null for a shape that is none.</summary>
-    public ModelPose? ModelOf(uint slide, uint shape) => Standing(SlideOf(slide), shape)?.Stands.Pose;
+    public ModelPose? ModelOf(uint slide, uint shape) => Standing(AnyOf(slide), shape)?.Stands.Pose;
 
     /// <summary>The file of a 3D model on a slide (.glb); null for a shape that is none.</summary>
-    public byte[]? ModelFileOf(uint slide, uint shape) => Standing(SlideOf(slide), shape)?.File;
+    public byte[]? ModelFileOf(uint slide, uint shape) => Standing(AnyOf(slide), shape)?.File;
 
     /// <summary>
     /// Has a 3D model on a slide stand otherwise. Turned, it gets a frame that shows all of it about the same middle; once
@@ -104,7 +104,7 @@ public sealed partial class PresentationDocument
     /// <param name="at">Where its frame begins in EMU; null for one about the same middle.</param>
     void Remodel(uint slide, uint shape, Action<StandingModel> change, (long X, long Y)? at = null)
     {
-        var s = SlideOf(slide);
+        var s = AnyOf(slide);
         if (Standing(s, shape) is not var (_, stands, raw, shapes, markup, frame))
             throw new NotSupportedException("The shape is no 3D model that can be read.");
         var (off, before) = (frame.Element(Ns.P + "xfrm")!.Element(Ns.A + "off"), stands.View.Frame);

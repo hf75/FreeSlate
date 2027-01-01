@@ -110,6 +110,9 @@ public sealed partial class PresentationDocument : IEditableDocument
         public List<List<int>>? Opened { get; set; }
         public List<(uint Shape, (int Row, int Column)? Cell, XElement Element, List<int> Paragraphs)> Bodies { get; } = [];
         public PageScene? Scene { get; set; }
+
+        /// <summary>The master a layout stands on, or that is a master itself; null for a slide.</summary>
+        public string? Master { get; set; }
     }
 
     readonly FontLocator? fonts;
@@ -308,16 +311,28 @@ public sealed partial class PresentationDocument : IEditableDocument
     /// PowerPoint's buttons do; a stretch that reaches the paragraph's end formats its mark too, which an empty
     /// paragraph's formatting is (see SlideEdits.Format).
     /// </summary>
-    public void Format(int paragraph, int offset, int length, TextFormatting format) =>
+    public void Format(int paragraph, int offset, int length, TextFormatting format)
+    {
+        if (PatternOf(paragraph) is var (page, shape, level))
+        {
+            Level(page.Id, shape, [level], format);
+            return;
+        }
         Change(paragraph, false, (p, _, body) =>
         {
             SlideEdits.Format(p, offset, length, format);
             return ([p], body);
         });
+    }
 
     /// <summary>Gives a paragraph paragraph formatting (see ParagraphFormatting; slides have no paragraph styles).</summary>
     public void Format(int paragraph, ParagraphFormatting format)
     {
+        if (format.ListLevel == null && PatternOf(paragraph) is var (page, shape, level))
+        {
+            Level(page.Id, shape, [level], format);
+            return;
+        }
         var looks = format.ListLevel == null ? null : Paragraph(paragraph).Looks;
         Change(paragraph, false, (p, _, body) =>
         {
@@ -427,7 +442,7 @@ public sealed partial class PresentationDocument : IEditableDocument
     /// <summary>The shapes at the top of a slide's tree (a group as one), by the slide's id, as the presentation reads now.</summary>
     public IReadOnlyList<DeckShape> Shapes(uint slide)
     {
-        var s = SlideOf(slide);
+        var s = AnyOf(slide);
         return [.. (Tree(s)?.Elements() ?? []).Where(IsShape).Select(e => new DeckShape(ShapeId(e), Shape(e)?.Str("name") ?? "", e.Name.LocalName,
             Transform(s, e) is { } xfrm && xfrm.Element(Ns.A + "off") is { } off && xfrm.Element(Ns.A + "ext") is { } ext
                 ? ((off.Long("x") ?? 0) / Units.EmuPerPoint, (off.Long("y") ?? 0) / Units.EmuPerPoint, (ext.Long("cx") ?? 0) / Units.EmuPerPoint, (ext.Long("cy") ?? 0) / Units.EmuPerPoint)
@@ -444,7 +459,7 @@ public sealed partial class PresentationDocument : IEditableDocument
     {
         if (!(width >= 0 && height >= 0 && double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(width) && double.IsFinite(height)))
             throw new ArgumentOutOfRangeException(nameof(width), "A shape is placed at a point and is at least empty.");
-        var s = SlideOf(slide);
+        var s = AnyOf(slide);
         var read = ShapeOf(s, shape);
         if (KindOf(read) == SlideShapeKind.Table)
         {
@@ -474,7 +489,7 @@ public sealed partial class PresentationDocument : IEditableDocument
     /// </summary>
     public void DeleteShape(uint slide, uint shape)
     {
-        var s = SlideOf(slide);
+        var s = AnyOf(slide);
         var read = ShapeOf(s, shape);
         var raw = Parse(s);
         var (element, ids) = SlideShapes.Removed(raw.Of(read, "shape"));
@@ -508,7 +523,7 @@ public sealed partial class PresentationDocument : IEditableDocument
             throw new ArgumentOutOfRangeException(nameof(width), "A shape is placed at a point and is at least empty.");
         if (text.IndexOfAny(['\r', '￼']) >= 0)
             throw new ArgumentException("A text box's text holds no carriage returns (its lines are paragraphs) and no objects.", nameof(text));
-        var s = SlideOf(slide);
+        var s = AnyOf(slide);
         var raw = Parse(s);
         var tree = raw.Xml.Root?.Element(Ns.P + "cSld")?.Element(Ns.P + "spTree") ?? throw new NotSupportedException("The slide has no shape tree.");
         var greatest = raw.Xml.Descendants().Where(e => e.Name.LocalName == "cNvPr")
@@ -517,6 +532,8 @@ public sealed partial class PresentationDocument : IEditableDocument
             throw new NotSupportedException("The slide's shapes have used up the ids.");
         var id = (uint)(greatest + 1);
         var box = SlideShapes.TextBox(id, Emu(x), Emu(y), Emu(width), Emu(height), text);
+        if (s.Master != null)
+            box.Descendants(Ns.P + "nvPr").First().SetAttributeValue("userDrawn", "1");
         int at;
         if (tree.Element(Ns.P + "extLst") is { } extension)
         {
@@ -569,13 +586,8 @@ public sealed partial class PresentationDocument : IEditableDocument
         var slide = slides[index];
         if (slide.Scene == null)
         {
-            var page = new SlideContext(context, slide.Part, index + 1);
-            var (width, height, items) = new SlideRenderer(page, paint).Scene();
-            var scene = new PageScene { Number = index + 1, Paper = "", Width = width * 72 / 96, Height = height * 72 / 96, Glyphs = context.Glyphs, Fonts = context.FontLocator };
-            scene.Items.AddRange(items);
-            scene.Outline.Add(SlideTitle.Entry(page));
-            scene.Keeps = Rendering.Pictures.Taken(context);
-            slide.Scene = scene;
+            var (width, height, items) = new SlideRenderer(Seen(slide), paint).Scene();
+            slide.Scene = Drawn(slide, (width, height, items));
         }
         return slide.Scene;
     }
@@ -727,6 +739,28 @@ public sealed partial class PresentationDocument : IEditableDocument
     {
         var (slide, bodyIndex, index) = Find(paragraph);
         var body = slide.Bodies[bodyIndex];
+        if (PatternOf(paragraph) != null && this.edit == null && slide.Part != slide.Master && !marking)
+        {
+            // A place of a layout that asks for its text in words of its own says so.
+            marking = true;
+            try
+            {
+                Together(() =>
+                {
+                    Edited(e =>
+                    {
+                        _ = e.Root(slide.Part);
+                        Asks(slide.Id, Find(slide.Id, body.Shape)!);
+                    });
+                    Change(paragraph, withNext, edit);
+                });
+            }
+            finally
+            {
+                marking = false;
+            }
+            return;
+        }
         var read = body.Element.Elements(Ns.A + "p").ElementAt(index);
         var readNext = withNext
             ? body.Element.Elements(Ns.A + "p").ElementAtOrDefault(index + 1) ?? throw new NotSupportedException("The paragraph is the last of its text body.")
@@ -757,9 +791,7 @@ public sealed partial class PresentationDocument : IEditableDocument
     /// </summary>
     void Refit(Slide slide, uint shape)
     {
-        var index = slides.IndexOf(slide);
-        var page = new SlideContext(context, slide.Part, index + 1);
-        var renderer = new SlideRenderer(page, paint) { Refitting = new HashSet<uint> { shape }, RefittingFinely = context.OpenDocument };
+        var renderer = new SlideRenderer(Seen(slide), paint) { Refitting = new HashSet<uint> { shape }, RefittingFinely = context.OpenDocument };
         var (width, height, items) = renderer.Scene();
         if (!renderer.Fitted.TryGetValue(shape, out var fit))
             return;
@@ -816,11 +848,7 @@ public sealed partial class PresentationDocument : IEditableDocument
         if (changed == null)
         {
             // As drawn: the scene drawn to fit is the slide's.
-            var scene = new PageScene { Number = index + 1, Paper = "", Width = width * 72 / 96, Height = height * 72 / 96, Glyphs = context.Glyphs, Fonts = context.FontLocator };
-            scene.Items.AddRange(items);
-            scene.Outline.Add(SlideTitle.Entry(page));
-            scene.Keeps = Rendering.Pictures.Taken(context);
-            slide.Scene = scene;
+            slide.Scene = Drawn(slide, (width, height, items));
             return;
         }
         var bytes = raw.Text.Spliced([raw.Written(changed)]);
@@ -862,7 +890,7 @@ public sealed partial class PresentationDocument : IEditableDocument
     {
         var text = new PartText(slide.Bytes);
         var xml = BoundedXml.Parse(text.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
-        if (xml.Root?.Name != Ns.P + "sld")
+        if (xml.Root?.Name.Namespace != Ns.P || xml.Root.Name.LocalName is not ("sld" or "sldLayout" or "sldMaster"))
             throw new NotSupportedException("The slide's part is not in the transitional names of PresentationML (a strict presentation).");
         return new Raw(text, xml);
     }
@@ -927,6 +955,7 @@ public sealed partial class PresentationDocument : IEditableDocument
             Read(slide, to.Ids.GetValueOrDefault(slide.Part) ?? slide.Opened);
             hidden[slides.IndexOf(slide)] = context.Load(slide.Part).Root.Bool("show") == false;
         }
+        Reread(changed, to);
         Outdated(changed, size != (context.SlideWidth, context.SlideHeight));
     }
 
@@ -991,7 +1020,9 @@ public sealed partial class PresentationDocument : IEditableDocument
             var k = 0;
             foreach (var p in element.Elements(Ns.A + "p"))
             {
-                ids[p] = numbers[k];
+                // What slides show of their layouts and masters is no text of theirs.
+                if (slide.Master == null)
+                    ids[p] = numbers[k];
                 paragraphs[numbers[k]] = (slide, slide.Bodies.Count, k);
                 k++;
             }
@@ -1079,7 +1110,7 @@ public sealed partial class PresentationDocument : IEditableDocument
             return own;
         if (Placeholders.Ph(shape) is not { } ph)
             return null;
-        var at = new SlideContext(context, slide.Part, slides.IndexOf(slide) + 1);
+        var at = Seen(slide);
         if (at.Layout != null)
         {
             if (Placeholders.InLayout(at.Layout, ph) is { } layoutShape)

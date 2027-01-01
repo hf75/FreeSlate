@@ -2361,8 +2361,9 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     {
         var type = field.Str("type") ?? "";
         var stored = field.Element(Ns.A + "t")?.Value ?? "";
-        if (type == "slidenum")
-            return slide.Number.ToString(CultureInfo.InvariantCulture);
+        // A layout or a master drawn by itself has no number: its sign for one is shown.
+        if (type == "slidenum" && (slide.Number > 0 || slide.MasterPart == null || slide.LayoutPart != null))
+            return (slide.Number > 0 ? slide.NumberShown : 0).ToString(CultureInfo.InvariantCulture);
         return type.StartsWith("datetime", StringComparison.Ordinal) ? DateText(field, slide.Presentation.Shown, slide.Presentation.Culture) : stored;
     }
 

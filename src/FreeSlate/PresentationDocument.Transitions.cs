@@ -77,12 +77,7 @@ public sealed partial class PresentationDocument
                 : new XElement(Mc + "AlternateContent", new XAttribute(XNamespace.Xmlns + "mc", Mc),
                     new XElement(Mc + "Choice", new XAttribute(XNamespace.Xmlns + prefix, space), new XAttribute("Requires", prefix), Said(effect, true)),
                     new XElement(Mc + "Fallback", Said(!classic ? new XElement(Ns.P + "fade") : effect == null ? null : new XElement(effect), false)));
-            if (Outer(root, "timing") is { } timing)
-                timing.AddBeforeSelf(made);
-            else if (root.Element(Ns.P + "extLst") is { } extension)
-                extension.AddBeforeSelf(made);
-            else
-                root.Add(made);
+            SlideList.Seat(root, "transition", made);
         });
     }
 

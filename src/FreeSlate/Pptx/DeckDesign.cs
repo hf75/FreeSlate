@@ -66,7 +66,7 @@ sealed class DeckDesign
 
     static XElement Run(string text) => new(A + "r", new XElement(A + "rPr", new XAttribute("lang", "en-US")), new XElement(A + "t", text));
 
-    static readonly string[] Levels = ["Text of the first level", "Second level", "Third level", "Fourth level", "Fifth level"];
+    internal static readonly string[] Levels = ["Text of the first level", "Second level", "Third level", "Fourth level", "Fifth level"];
 
     static IEnumerable<XElement> Outline => Levels.Select((text, level) => new XElement(A + "p", level == 0 ? null : new XElement(A + "pPr", new XAttribute("lvl", level)), Run(text)));
 

@@ -63,17 +63,17 @@ public sealed partial class PresentationDocument
     /// <summary>The element of a shape; null where the slide or the shape is gone.</summary>
     internal XElement? Find(uint slide, uint shape)
     {
-        if (slides.FirstOrDefault(s => s.Id == slide) is not { } s)
+        if ((slides.FirstOrDefault(s => s.Id == slide) ?? PageAt(slide)) is not { } s)
             return null;
         var found = Everything(TreeOf(RootOf(s.Part))).Where(e => ShapeId(e) == shape).Take(2).ToList();
         return found.Count < 2 ? found.FirstOrDefault() : throw new NotSupportedException($"Several shapes of the slide have the id {shape}.");
     }
 
     /// <summary>The paragraphs of a shape's own text by their ids.</summary>
-    internal IReadOnlyList<int> ParagraphsOf(uint slide, uint shape) => [.. SlideOf(slide).Bodies.Where(b => b.Shape == shape && b.Cell == null).SelectMany(b => b.Paragraphs)];
+    internal IReadOnlyList<int> ParagraphsOf(uint slide, uint shape) => [.. AnyOf(slide).Bodies.Where(b => b.Shape == shape && b.Cell == null).SelectMany(b => b.Paragraphs)];
 
-    /// <summary>The part of a slide.</summary>
-    internal string PartOf(uint slide) => SlideOf(slide).Part;
+    /// <summary>The part of a slide, a layout or a master.</summary>
+    internal string PartOf(uint slide) => AnyOf(slide).Part;
 
     /// <summary>The bytes of the part another names by a relationship, as they are now or in the change under way; null where there is none.</summary>
     internal byte[]? PartNamed(string part, string relationship)
@@ -152,7 +152,7 @@ public sealed partial class PresentationDocument
     /// <summary>Where a shape stands on its slide in EMU, a member of groups as these put it.</summary>
     internal ObjectFrame FrameOf(uint slide, XElement shape)
     {
-        var frame = Read(Transform(SlideOf(slide), shape));
+        var frame = Read(Transform(AnyOf(slide), shape));
         // A table is as large as its columns and rows, whatever its frame says.
         if (shape.Name.LocalName == "graphicFrame" && shape.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Ns.A + "tbl") is { } table && SizesOf(slide, table) is var (columns, _, rows))
             frame = frame with { Width = Math.Round(columns.Sum() * Units.EmuPerPoint), Height = Math.Round(rows.Sum() * Units.EmuPerPoint) };

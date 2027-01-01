@@ -139,13 +139,29 @@ static class SlideList
         }
         return new XElement(Ns.P + "sld",
             new XAttribute(XNamespace.Xmlns + "a", Ns.A.NamespaceName), new XAttribute(XNamespace.Xmlns + "r", Ns.R.NamespaceName), new XAttribute(XNamespace.Xmlns + "p", Ns.P.NamespaceName),
-            new XElement(Ns.P + "cSld",
-                new XElement(Ns.P + "spTree",
-                    new XElement(Ns.P + "nvGrpSpPr", new XElement(Ns.P + "cNvPr", new XAttribute("id", 1), new XAttribute("name", "")), new XElement(Ns.P + "cNvGrpSpPr"), new XElement(Ns.P + "nvPr")),
-                    new XElement(Ns.P + "grpSpPr", new XElement(Ns.A + "xfrm",
-                        new XElement(Ns.A + "off", new XAttribute("x", 0), new XAttribute("y", 0)), new XElement(Ns.A + "ext", new XAttribute("cx", 0), new XAttribute("cy", 0)),
-                        new XElement(Ns.A + "chOff", new XAttribute("x", 0), new XAttribute("y", 0)), new XElement(Ns.A + "chExt", new XAttribute("cx", 0), new XAttribute("cy", 0)))),
-                    shapes)),
+            new XElement(Ns.P + "cSld", Tree(shapes)),
             new XElement(Ns.P + "clrMapOvr", new XElement(Ns.A + "masterClrMapping")));
+    }
+
+    /// <summary>What holds the shapes of a slide, a layout or a master.</summary>
+    public static XElement Tree(IEnumerable<XElement> shapes) => new(Ns.P + "spTree",
+        new XElement(Ns.P + "nvGrpSpPr", new XElement(Ns.P + "cNvPr", new XAttribute("id", 1), new XAttribute("name", "")), new XElement(Ns.P + "cNvGrpSpPr"), new XElement(Ns.P + "nvPr")),
+        new XElement(Ns.P + "grpSpPr", new XElement(Ns.A + "xfrm",
+            new XElement(Ns.A + "off", new XAttribute("x", 0), new XAttribute("y", 0)), new XElement(Ns.A + "ext", new XAttribute("cx", 0), new XAttribute("cy", 0)),
+            new XElement(Ns.A + "chOff", new XAttribute("x", 0), new XAttribute("y", 0)), new XElement(Ns.A + "chExt", new XAttribute("cx", 0), new XAttribute("cy", 0)))),
+        shapes);
+
+    /// <summary>The order of what slides, layouts and masters hold (CT_Slide, CT_SlideLayout, CT_SlideMaster), which is one and the same.</summary>
+    public static readonly string[] PageOrder = ["cSld", "clrMap", "clrMapOvr", "sldLayoutIdLst", "transition", "timing", "hf", "txStyles", "extLst"];
+
+    /// <summary>Puts a transition or a timing, which may stand in alternatives of markup compatibility, where it belongs in a slide, a layout or a master.</summary>
+    public static void Seat(XElement page, string name, XElement made)
+    {
+        static string Held(XElement e) => e.Name.LocalName == "AlternateContent" ? e.Elements().Elements().FirstOrDefault()?.Name.LocalName ?? "" : e.Name.LocalName;
+        var place = Array.IndexOf(PageOrder, name);
+        if (page.Elements().FirstOrDefault(e => Array.IndexOf(PageOrder, Held(e)) > place) is { } after)
+            after.AddBeforeSelf(made);
+        else
+            page.Add(made);
     }
 }

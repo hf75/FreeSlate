@@ -30,7 +30,7 @@ public sealed partial class PresentationDocument
     });
 
     /// <summary>The root of a slide that is still there; null for one that is gone.</summary>
-    internal XElement? TimingOf(uint slide) => slides.FirstOrDefault(s => s.Id == slide) is { } s ? RootOf(s.Part) : null;
+    internal XElement? TimingOf(uint slide) => (slides.FirstOrDefault(s => s.Id == slide) ?? PageAt(slide)) is { } s ? RootOf(s.Part) : null;
 
     /// <summary>A change of a slide's timing.</summary>
     internal T Timed<T>(uint slide, Func<Edit, SlideTiming, T> change) => Edited(edit =>

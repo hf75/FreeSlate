@@ -85,6 +85,9 @@ public sealed class SlideContext
     public Theme Theme { get; }
     public ColorContext Colors { get; }
 
+    /// <summary>The number the slide shows where a field of its text says it: slides count from the number the presentation gives the first, 1 if it gives none (measured with PowerPoint 365's FirstSlideNumber).</summary>
+    public int NumberShown => Number + (Presentation.Presentation.Root.Int("firstSlideNum") ?? 1) - 1;
+
     /// <summary>The image resolver for shapes of the given part (relationship ids are per part).</summary>
     public Func<string, string?> Images(string part) => id => Presentation.Image(part, id);
 

@@ -134,7 +134,7 @@ public sealed partial class PresentationDocument
         return Edited(edit =>
         {
             var count = 0;
-            var themes = Masters.Select(m => package.FirstRelationship(m, "theme")).Where(t => t is { External: false } && package.Exists(t.Target)).Select(t => t!.Target);
+            var themes = MasterParts.Select(m => package.FirstRelationship(m, "theme")).Where(t => t is { External: false } && package.Exists(t.Target)).Select(t => t!.Target);
             var parts = slides.Select(s => s.Part).Concat(slides.Select(s => NotesPartOf(s.Id)).OfType<string>()).Concat(MastersAndLayouts()).Concat(themes).Append(context.PresentationPart).Distinct(StringComparer.OrdinalIgnoreCase);
             foreach (var part in parts)
             {

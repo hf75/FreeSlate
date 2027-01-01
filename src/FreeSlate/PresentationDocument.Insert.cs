@@ -98,7 +98,7 @@ public sealed partial class PresentationDocument
         {
             var root = edit.Root(presentation);
             var neighbor = deck.slides.ElementAtOrDefault(Math.Max(0, index - 1));
-            master = neighbor != null ? deck.At(neighbor.Id).MasterPart : deck.Masters.FirstOrDefault();
+            master = neighbor != null ? deck.At(neighbor.Id).MasterPart : deck.MasterParts.FirstOrDefault();
             var used = root.Elements(Ns.P + "sldIdLst").Elements().Select(e => e.Long("id") ?? 0).ToHashSet();
             uint Free()
             {

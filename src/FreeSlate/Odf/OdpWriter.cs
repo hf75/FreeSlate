@@ -282,7 +282,7 @@ sealed partial class OdpWriter
 
     XElement Slide(string part, int number)
     {
-        var slide = new SlideContext(context, part, number + (context.Presentation.Root.Int("firstSlideNum") ?? 1) - 1);
+        var slide = new SlideContext(context, part, number);
         var root = slide.Slide.Root;
         var sheet = Sheet(slide, part, held: true, $"s{number.ToString(CultureInfo.InvariantCulture)}_", !drawing, pattern: false) with
         {

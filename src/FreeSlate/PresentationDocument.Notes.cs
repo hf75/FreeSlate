@@ -12,7 +12,7 @@ public sealed partial class PresentationDocument
 
     string? NotesPartOf(uint slide)
     {
-        var part = PartOf(slide);
+        var part = SlideOf(slide).Part;
         return (edit != null ? edit.Relationships(part) : package.Relationships(part)).FirstOrDefault(r => !r.External && r.Is("notesSlide") && (edit?.Exists(r.Target) ?? package.Exists(r.Target)))?.Target;
     }
 
@@ -138,7 +138,7 @@ public sealed partial class PresentationDocument
         master.Descendants(Ns.A + "endParaRPr").Where(e => e.Attribute("lang") == null).ToList().ForEach(e => e.SetAttributeValue("lang", "en-US"));
         var part = edit.Add(Folder + "notesMasters/notesMaster1.xml", NotesMasterType, master);
         // A theme belongs to one master: the notes get a copy of that of the slides.
-        var theme = Masters.Select(m => package.FirstRelationship(m, "theme")).FirstOrDefault(t => t is { External: false } && package.Exists(t.Target));
+        var theme = MasterParts.Select(m => package.FirstRelationship(m, "theme")).FirstOrDefault(t => t is { External: false } && package.Exists(t.Target));
         if (theme != null)
         {
             var copy = edit.Add(theme.Target, package.ContentType(theme.Target), edit.Bytes(theme.Target));

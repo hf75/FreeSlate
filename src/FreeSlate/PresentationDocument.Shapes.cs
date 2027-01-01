@@ -45,18 +45,18 @@ public sealed partial class PresentationDocument
     /// <exception cref="ArgumentException">The slide has no such shape, or there is no such slide.</exception>
     public SlideShape Shape(uint slide, uint shape)
     {
-        _ = SlideOf(slide);
+        _ = AnyOf(slide);
         return Find(slide, shape) != null ? new SlideShape(this, slide, shape) : throw new ArgumentException($"The slide has no shape {shape}.", nameof(shape));
     }
 
     /// <summary>The first shape of a slide with a name, as the selection pane shows it, also one in a group; null for none.</summary>
     public SlideShape? Shape(uint slide, string name) =>
-        Everything(Tree(SlideOf(slide))).FirstOrDefault(e => Shape(e).Str("name") == name) is { } found ? new SlideShape(this, slide, ShapeId(found)) : null;
+        Everything(Tree(AnyOf(slide))).FirstOrDefault(e => Shape(e).Str("name") == name) is { } found ? new SlideShape(this, slide, ShapeId(found)) : null;
 
     /// <summary>The first placeholder of a kind on a slide; null for none. The title of a title slide counts as a title, a text as a content, and the other way round.</summary>
     public SlideShape? Placeholder(uint slide, PlaceholderKind kind)
     {
-        var all = Everything(Tree(SlideOf(slide))).Select(e => (Shape: e, Placeholders.Ph(e))).Where(e => e.Item2 != null).Select(e => (e.Shape, Kind: PlaceholderOf(e.Item2!))).ToList();
+        var all = Everything(Tree(AnyOf(slide))).Select(e => (Shape: e, Placeholders.Ph(e))).Where(e => e.Item2 != null).Select(e => (e.Shape, Kind: PlaceholderOf(e.Item2!))).ToList();
         static PlaceholderKind Alike(PlaceholderKind kind) => kind switch { PlaceholderKind.Title => PlaceholderKind.CenteredTitle, PlaceholderKind.CenteredTitle => PlaceholderKind.Title, PlaceholderKind.Body => PlaceholderKind.Content, PlaceholderKind.Content => PlaceholderKind.Body, _ => kind };
         var found = all.Find(e => e.Kind == kind).Shape ?? all.Find(e => e.Kind == Alike(kind)).Shape;
         return found == null ? null : new SlideShape(this, slide, ShapeId(found));
@@ -73,6 +73,9 @@ public sealed partial class PresentationDocument
     static void Lay(XElement root, XElement shape)
     {
         var tree = TreeOf(root) ?? throw new NotSupportedException("The slide has no shape tree.");
+        // What is drawn on a layout or a master is marked as the user's own (measured).
+        foreach (var said in root.Name.LocalName == "sld" ? [] : shape.DescendantsAndSelf(Ns.P + "nvPr").Where(e => e.Element(Ns.P + "ph") == null).ToList())
+            said.SetAttributeValue("userDrawn", "1");
         if (tree.Element(Ns.P + "extLst") is { } extension)
             extension.AddBeforeSelf(shape);
         else
@@ -99,12 +102,8 @@ public sealed partial class PresentationDocument
         return name => said?.Element(Ns.A + name);
     }
 
-    /// <summary>A slide with its layout, master and theme as they read now.</summary>
-    internal SlideContext At(uint slide)
-    {
-        var s = SlideOf(slide);
-        return new SlideContext(context, s.Part, slides.IndexOf(s) + 1);
-    }
+    /// <summary>A slide, a layout or a master with its layout, master and theme as they read now.</summary>
+    internal SlideContext At(uint slide) => Seen(AnyOf(slide));
 
     /// <summary>A shape as the sheets' markup makes it, on a slide: PowerPoint's shapes are the same but for the names, and that their text stands in the middle.</summary>
     static XElement OnSlide(XElement made)

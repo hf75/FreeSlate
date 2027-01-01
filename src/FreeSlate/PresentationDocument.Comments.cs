@@ -30,7 +30,7 @@ public sealed partial class PresentationDocument
 
     /// <summary>The parts of comments a slide has, and whether they are conversations.</summary>
     List<(string Part, bool IsModern, string Relationship)> CommentParts(uint slide) =>
-        [.. LinksOf(PartOf(slide)).Where(r => !r.External && r.Is("comments") && (edit?.Exists(r.Target) ?? package.Exists(r.Target))).Select(r => (r.Target, r.Type == ModernComments, r.Id))];
+        [.. LinksOf(SlideOf(slide).Part).Where(r => !r.External && r.Is("comments") && (edit?.Exists(r.Target) ?? package.Exists(r.Target))).Select(r => (r.Target, r.Type == ModernComments, r.Id))];
 
     Dictionary<string, (string Name, string Initials)> Authors(bool modern)
     {
