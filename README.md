@@ -115,9 +115,9 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
 - **Slide show**: the player embedded in the HTML runs transitions (classic, 2010, 2013 and morph),
   entrance, emphasis, exit and motion path animations with their timing and triggers, media playback, hyperlinks,
   action buttons and zoom objects.
-- **Changes**: new presentations, slides with their layouts, backgrounds, sections, footers, notes and comments, text with
-  bullets and links, shapes, connectors and groups, pictures, films and sounds, tables, charts, SmartArt, transitions and
-  animations, each step with undo and redo ([guide](docs/presentations.md)).
+- **Changes**: new presentations, slides with their backgrounds, sections, footers, notes and comments, masters, layouts and
+  themes, text with bullets and links, shapes, connectors and groups, pictures, films and sounds, tables, charts, SmartArt,
+  transitions, animations and custom shows, each step with undo and redo ([guide](docs/presentations.md)).
 
 ### Word documents
 
@@ -670,7 +670,7 @@ downloaded on demand and stay out of git.
   intervals of some radar charts, text on circular WordArt paths, ActiveX controls, modern oblique 3D cameras with a
   rotation of their own, and some of the places where Word divides a word at a line's end. The feature catalogs list the
   known deviations per feature.
-- Presentations: masters, layouts, the theme, custom shows and the settings of a show are kept as they are, not changed
+- Presentations: `.ppt` files of PowerPoint 97 to 2003 are not read, macros are kept, but not run
   ([what is missing](docs/presentations.md#what-is-missing)).
 - In Word documents, what fields compute is not typed into; page numbers and references are worked out anew, but not which
   headings a table of contents lists. Charts and SmartArt are put in and taken out as a whole, and changes to the rows and

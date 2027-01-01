@@ -135,12 +135,20 @@ static class SlideList
             if (Placeholders.Ph(shape) is not { } ph || Placeholders.Type(ph) is "dt" or "ftr" or "sldNum" or "hdr")
                 continue;
             var name = shape.Elements().FirstOrDefault(e => e.Name.LocalName.StartsWith("nv", StringComparison.Ordinal))?.Element(Ns.P + "cNvPr").Str("name") ?? "";
-            shapes.Add(Placeholder(id++, name, ph));
+            // PowerPoint numbers the names anew: the layout's seventh object is the slide's second.
+            shapes.Add(Placeholder(id, Numbered(name, id++ - 1), ph));
         }
         return new XElement(Ns.P + "sld",
             new XAttribute(XNamespace.Xmlns + "a", Ns.A.NamespaceName), new XAttribute(XNamespace.Xmlns + "r", Ns.R.NamespaceName), new XAttribute(XNamespace.Xmlns + "p", Ns.P.NamespaceName),
             new XElement(Ns.P + "cSld", Tree(shapes)),
             new XElement(Ns.P + "clrMapOvr", new XElement(Ns.A + "masterClrMapping")));
+    }
+
+    /// <summary>A name with another number at its end ("Title 7" as "Title 1").</summary>
+    static string Numbered(string name, int number)
+    {
+        var words = name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9').TrimEnd();
+        return words.Length == 0 ? name : $"{words} {number.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
     }
 
     /// <summary>What holds the shapes of a slide, a layout or a master.</summary>

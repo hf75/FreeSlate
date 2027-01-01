@@ -17,6 +17,7 @@ refuses throws an `InvalidOperationException` and leaves the presentation as it 
 - [Tables](#tables)
 - [Charts and SmartArt](#charts-and-smartart)
 - [Backgrounds, footers, sections, sizes](#backgrounds-footers-sections-sizes)
+- [Masters, layouts, themes](#masters-layouts-themes)
 - [Notes, comments, properties](#notes-comments-properties)
 - [Finding and links](#finding-and-links)
 - [The slide show](#the-slide-show)
@@ -51,6 +52,7 @@ name:
 | `.pptx`, `.potx`, `.ppsx`, `.pptm`, `.potm`, `.ppsm`, also with a password | yes | yes |
 | `.odp`, its template `.otp`, also with a password, and `.fodp` ([OpenDocument](opendocument.md), LibreOffice) | yes | yes |
 | `.odg`, `.otg`, `.fodg` (drawings of LibreOffice), a page a slide | yes | yes |
+| `.thmx` (themes of Office), a new presentation in the theme's design | yes | yes |
 | `.ppt` of PowerPoint 97 to 2003 | no | no |
 
 `Save` writes the kind the name asks for. What was not changed stays as it was, byte for byte, and so does what the engine
@@ -163,6 +165,7 @@ look.LineDash = LineDash.Dash;
 look.Shadow = new ShapeShadow { Blur = 8, Distance = 4, Transparency = 0.5 };
 look.Glow = new ShapeGlow(StyleColor.FromTheme(5), 6);
 ferry.Style = 12;                                       // the quick styles of the gallery, 1 to 42
+ferry.CopyLookTo(tower);                                // the Format Painter
 tower.Look.Pattern = new PatternFill(ShapePattern.WideDiagonalUp, StyleColor.FromTheme(8), StyleColor.FromTheme(0));
 
 quay.Room.Anchor = TextAnchor.Bottom;                   // where the text stands in the shape
@@ -175,6 +178,9 @@ Console.WriteLine($"{look.LineWidth}, {ferry.Style}, {quay.Room.Fitting}");   //
 the line with its dashes, ends and compound kind, shadow, glow, soft edges and reflection. `StyleColor.FromTheme` counts the colors of
 the theme from 0 (background 1, text 1, background 2, text 2, the accents, links) and makes them lighter or darker by a part. `Room` has
 the margins, the anchor, the columns and the direction of a shape's text, whether it wraps, and its bending as WordArt (`Warp`).
+
+`CopyLookTo` gives other objects, also of another presentation, the look of one: fill, line, effects and style, and the letters,
+paragraphs and room of its text. Words, outlines, places and links stay.
 
 ## Pictures, films and sounds
 
@@ -274,11 +280,44 @@ var opening = deck.AddSection("Opening", cover);
 var facts = deck.AddSection("Facts", times);
 deck.MoveSection(facts, 0);                                         // with its slides
 deck.MoveSection(facts, 1);
+deck.FirstSlideNumber = 1;                                          // the number the first slide shows
 deck.SetSlideSize(720, 540, SlideFit.EnsureFit);                    // 4:3: everything smaller, as in PowerPoint
 Console.WriteLine($"{deck.Sections.Count} sections, {deck.Sections[1].Slides.Count} slides in {deck.Sections[1].Name}");   // 2 sections, 2 slides in Facts
 deck.Undo();
 Console.WriteLine(deck.SlideSize);                                  // (960, 540)
 ```
+
+## Masters, layouts, themes
+
+```csharp
+var master = deck.Masters[0];                                       // its id goes wherever a slide's goes, and a layout's too
+deck.Placeholder(master, PlaceholderKind.Title)!.Format(new TextFormatting { Color = "1F3F60" });   // the titles of all slides
+deck.AddShape(master, "wave", 880, 500, 60, 20).Name = "Sign";      // on all slides, under everything else
+
+var views = deck.AddLayout(master, "Gallery");
+deck.AddPlaceholder(views, PlaceholderKind.Picture, 60, 130, 400, 300, "The photo on the left");
+deck.AddPlaceholder(views, PlaceholderKind.Picture, 500, 130, 400, 300, "The photo on the right");
+var sights = deck.AddSlide(deck.Slides.Count, "Gallery");
+Console.WriteLine(string.Join(", ", deck.Objects(sights).Select(s => s.Name)));
+// Title 1, Picture Placeholder 2, Picture Placeholder 3
+deck.DeleteSlide(sights);
+
+deck.Theme = deck.Theme with { HeadingFont = "Georgia" };           // the colors, the fonts and the effects
+deck.Save("harbour.thmx");                                          // the theme with its masters, for PowerPoint and for us
+using (var plain = PresentationDocument.New(720, 540))
+{
+    plain.ApplyTheme(File.ReadAllBytes("harbour.thmx"));            // of a theme, a template or another presentation
+    Console.WriteLine($"{plain.Theme.HeadingFont}, {plain.Layouts[^1].Name}");      // Georgia, Gallery
+}
+```
+
+A master holds what all its slides have in common, a layout what those made from it have. Both are changed with the members
+slides have; what is done to the text of a place there is done to its level on every slide, as in the view of masters. `SceneOf`
+draws them. Layouts are added, copied, moved, renamed and deleted; one that slides use stays.
+
+`ApplyTheme` is the gallery of designs: all slides, or those named, take the master, and each goes to the layout of its kind.
+What stood where the old layout had it goes where the new one has it, what was moved stays. Of a document or a workbook it takes
+the colors, fonts and effects, and so does `ApplyThemeScheme` with the files of a user's own colors or fonts.
 
 ## Notes, comments, properties
 
@@ -331,11 +370,16 @@ ferry.AddExit(SlideEffectKind.Fade).Trigger = tower;                // when the 
 Console.WriteLine(string.Join(", ", deck.Effects(plan).Select(e => $"{e.Class} {e.Kind} {e.Start}")));
 // Entrance Wipe OnClick, Emphasis GrowShrink WithPrevious, Path Path AfterPrevious, Exit Fade OnClick
 deck.Effects(plan)[1].MoveTo(0);
+
+deck.SetCustomShow("For the press", [plan, cover]);                 // some of the slides in an order of their own
+deck.Show = deck.Show with { Loops = true, CustomShow = "For the press" };                  // the dialog Set Up Show
+tower.Link = SlideLink.ToShow("For the press", returns: true);
 ```
 
 There are all transitions of PowerPoint's gallery, with their directions, and the effects of its list with their timing: start,
 delay, length, repeating, ease, sounds, letters one by one, what happens to the object afterwards. `ClearEffects` takes them
-away, `CopyEffectsTo` is the Animation Painter.
+away, `CopyEffectsTo` is the Animation Painter. `Show` says who shows the slides, which of them, whether the show loops, what
+moves and is heard, and the color of the pen.
 
 ## Showing slides
 
@@ -382,9 +426,9 @@ The [feature catalog](../catalog/features/pptx.md) says for every feature how it
 What a file has of all this is kept in it, unless something else is said.
 
 - Files: `.ppt` of PowerPoint 97 to 2003, running the macros of a presentation, signing.
-- Masters and layouts: their shapes and texts are not changed, no layouts are added. The theme is not changed.
-- The show: custom shows and the settings of a show are kept, not changed. Effects of the parts of charts and diagrams are
-  played, not made.
+- No masters are made from nothing: they come with a theme, a template or another presentation. The masters of notes and
+  handouts are not changed.
+- Effects of the parts of charts and diagrams are played, not made.
 - Text inside charts and diagrams is found by neither `Find` nor `ReplaceAll`. Equations are shown, not made.
 - Pictures: background removal, the artistic effects and the compression of PowerPoint; films are not cut or converted.
 - Shapes are not merged with one another (union, fragments), and their points are not edited one by one.
