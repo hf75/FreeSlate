@@ -169,6 +169,12 @@ public sealed partial class PresentationDocument
         transform.SetAttributeValue("flipV", frame.Down ? "1" : null);
         transform.SetAttributeValue("flipH", frame.Across ? "1" : null);
         transform.SetAttributeValue("rot", Math.Round(frame.Turn * 60000) is var turn && turn == 0 ? null : ((long)turn).ToString(CultureInfo.InvariantCulture));
+        // The picture an embedded object is shown by has its place once more, as PowerPoint writes it.
+        foreach (var shown in shape.Name.LocalName == "graphicFrame" ? shape.Descendants(Ns.P + "oleObj").Elements(Ns.P + "pic").Elements(Ns.P + "spPr").Elements(Ns.A + "xfrm") : [])
+        {
+            foreach (var place in transform.Elements().Where(e => e.Name.LocalName is "off" or "ext"))
+                shown.Element(place.Name)?.ReplaceAttributes(place.Attributes());
+        }
         if (space is not var (x, y, width, height))
             return;
         transform.Element(Ns.A + "chOff")?.ReplaceAttributes(new XAttribute("x", (long)Math.Round(x)), new XAttribute("y", (long)Math.Round(y)));
@@ -204,10 +210,12 @@ public sealed partial class PresentationDocument
         Write(group, frame, space);
     }
 
-    /// <summary>Has the texts of a shape, and of those in a group, fitted anew once the change is made.</summary>
+    /// <summary>Has the texts of a shape, and of those in a group, fitted anew once the change is made, and SmartArt arranged anew.</summary>
     internal void Fit(Edit edit, uint slide, XElement shape)
     {
         var part = PartOf(slide);
+        foreach (var diagram in (shape.Name.LocalName == "grpSp" ? Everything(shape) : [shape]).Where(IsDiagram))
+            edit.Resized.Add((slide, ShapeId(diagram)));
         foreach (var fitted in (shape.Name.LocalName == "grpSp" ? Everything(shape) : [shape]).Where(e => e.Name.LocalName == "sp" && e.Element(Ns.P + "txBody") != null))
         {
             if (!edit.Fits.Contains((part, ShapeId(fitted))))

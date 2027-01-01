@@ -70,6 +70,25 @@ public sealed partial class PresentationDocument
         return part;
     }
 
+    static bool IsDiagram(XElement shape) => shape.Name == Ns.P + "graphicFrame" && shape.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData").Str("uri") == DiagramUri;
+
+    /// <summary>Arranges the shapes of a diagram for the size its frame has now, as Office does (measured with sheets and with slides of another size). One that is damaged, or has no room, stays as it is drawn.</summary>
+    void Rearrange(uint slide, uint shape)
+    {
+        if (!slides.Exists(s => s.Id == slide) || Find(slide, shape) is not { } frame || !IsDiagram(frame))
+            return;
+        var it = new SlideShape(this, slide, shape);
+        if (!(it.Width > 0 && it.Height > 0))
+            return;
+        try
+        {
+            Diagrammed(slide, frame, it.Width, it.Height, diagram => diagram.Change(_ => { }));
+        }
+        catch (InvalidDataException)
+        {
+        }
+    }
+
     /// <summary>Changes a diagram on its desk and takes it back; only looks at it where nothing is given.</summary>
     internal SmartArtDiagram Diagrammed(uint slide, XElement frame, double width, double height, Action<SmartArtDiagram>? change) => Edited(edit =>
     {

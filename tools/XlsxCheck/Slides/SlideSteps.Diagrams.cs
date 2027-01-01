@@ -47,6 +47,12 @@ public sealed partial class SlideSteps
             return shape.SmartArt!.Layout != name;
         })));
         shape.ChangeSmartArt(art => art.Layout = "hierarchy1");
+        // Its shapes are arranged anew for another size, and stay as they are for another place.
+        Does("a diagram made smaller", deck, () => shape.Place(40, 40, 300, 240), d => $"{Place(Its(d, 2))} to {Extent(d, "First")}", "40,40 300x240 to 300");
+        file = deck.ToArray();
+        shape.Left = 60;
+        Is("a diagram moved: what changes", "ppt/slides/slide7.xml", Other(file, deck.ToArray()));
+        shape.Place(40, 40, 500, 400);
 
         // Into a placeholder, copied, deleted.
         slide = deck.AddSlide(3, deck.Layouts[1].Part);
@@ -63,6 +69,15 @@ public sealed partial class SlideSteps
         shape.CopyTo(slide);
         Asks("Slides[5].Shapes[1].SmartArt.AllNodes(1).TextFrame2.TextRange.Text", "First");
         Keep("diagrams", deck);
+    }
+
+    /// <summary>How far to the right the shapes reach of the diagram that shows a text, in points from its left edge.</summary>
+    static string Extent(PresentationDocument d, string text)
+    {
+        System.Xml.Linq.XNamespace a = "http://schemas.openxmlformats.org/drawingml/2006/main";
+        var file = d.ToArray();
+        var drawing = Entries(d, "ppt/diagrams/drawing").Select(name => System.Xml.Linq.XDocument.Load(new MemoryStream(Entry(file, name)))).First(x => x.Descendants(a + "t").Any(t => t.Value == text));
+        return N(drawing.Descendants(a + "xfrm").Max(x => ((double?)x.Element(a + "off")?.Attribute("x") ?? 0) + ((double?)x.Element(a + "ext")?.Attribute("cx") ?? 0)) / 12700);
     }
 
     /// <summary>Diagrams PowerPoint made, changed.</summary>

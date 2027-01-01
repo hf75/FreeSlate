@@ -209,6 +209,40 @@ public sealed partial class SlideSteps
             }
             Keep("size-" + name, deck);
         }
+        // Groups with their members, diagrams, the margins shapes say themselves, and the letters of tables, as PowerPoint sizes them in a file it opened.
+        using (var deck = PresentationDocument.Open(Corpus("transforms")))
+        {
+            string All(PresentationDocument d)
+            {
+                var objects = d.Objects(d.Slides[1]);
+                var (said, table) = (objects.First(o => o.Name == "said"), objects.First(o => o.Name == "table").Table!);
+                static string Margins(SlideShape shape) => shape.Room!.Margins is var (left, top, right, bottom) ? $"{N(left)} {N(top)} {N(right)} {N(bottom)}" : "";
+                string Letters(int column) => N(d.FormatAt(table[0, column].Paragraphs[0], 0).Size ?? 0);
+                var group = objects.First(o => o.Kind == SlideShapeKind.Group);
+                return $"{Place(group)}, its first {Place(group.Members[0])}; margins {Margins(said)}, left out {Margins(objects.First(o => o.Name == "left out"))}; letters {Letters(0)} {Letters(1)}; "
+                    + $"diagram {Place(objects.First(o => o.Kind == SlideShapeKind.SmartArt))} {Extent(d, "One")}";
+            }
+            var slide = deck.Slides[1];
+            deck.Together(() =>
+            {
+                var said = deck.AddShape(slide, "rect", 20, 420, 200, 80, "margins");
+                (said.Name, said.Room!.Margins) = ("said", (20, 10, 4, 8));
+                deck.AddShape(slide, "rect", 240, 420, 200, 80, "usual").Name = "left out";
+                var table = deck.AddTable(slide, 1, 2, 500, 420, 200, 40);
+                table.Name = "table";
+                table.Table![0, 0].Text = "said";
+                table.Table[0, 0].Format(new TextFormatting { Size = 13 });
+                table.Table[0, 1].Text = "usual";
+                deck.AddSmartArt(slide, "process1", "One\nTwo\nThree", 560, 20, 360, 160);
+            });
+            Does("slides smaller: groups, diagrams, margins, tables", deck, () => deck.SetSlideSize(720, 540), All,
+                "75,142.5 240x180 turned 20, its first 94.91,119.56 90x90 turned 20; margins 15 7.5 3 6, left out 7.2 3.6 7.2 3.6; letters 10 10; diagram 420,82.5 270x120 270");
+            Asks("Slides[2].Shapes[1].Left", 75.0);
+            Asks("Slides[2].Shapes[1].Top", 142.5);
+            Asks("Slides[2].Shapes[1].Width", 240.0);
+            Asks("Slides[2].Shapes[1].Height", 180.0);
+            Keep("size-groups", deck);
+        }
         using var refused = Sized();
         Refused<ArgumentOutOfRangeException>("a slide of half an inch", () => refused.SetSlideSize(36, 540));
     }

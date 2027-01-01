@@ -30,6 +30,8 @@ public sealed partial class PresentationDocument
         try
         {
             result = change(under);
+            foreach (var (slide, shape) in under.Resized)
+                Rearrange(slide, shape);
             (parts, lists) = under.Finished();
         }
         finally
@@ -94,6 +96,9 @@ public sealed partial class PresentationDocument
 
         /// <summary>The slides' shapes whose texts are to be fitted anew once the change is made (see Refit).</summary>
         public List<(string Slide, uint Shape)> Fits { get; } = [];
+
+        /// <summary>The SmartArt diagrams of slides that got another size, whose shapes are arranged anew at the end of the change.</summary>
+        public HashSet<(uint Slide, uint Shape)> Resized { get; } = [];
 
         public PresentationDocument Document => document;
 

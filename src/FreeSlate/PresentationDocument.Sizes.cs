@@ -122,12 +122,9 @@ public sealed partial class PresentationDocument
                 if (isPlaceholder)
                     continue;
                 Said(body, factor, false);
-                // The margins of a shape that neither fits its text nor its text to itself (measured).
-                if (body.Element(Ns.A + "bodyPr") is { } frame && !frame.Elements().Any(e => e.Name.LocalName is "spAutoFit" or "normAutofit"))
-                {
-                    foreach (var (name, usual) in new[] { ("lIns", 91440), ("tIns", 45720), ("rIns", 91440), ("bIns", 45720) })
-                        frame.SetAttributeValue(name, Whole((frame.Long(name) ?? usual) * factor));
-                }
+                // Measured: the margins the shape says itself; those it leaves out stay the usual ones.
+                foreach (var margin in (body.Element(Ns.A + "bodyPr")?.Attributes() ?? []).Where(a => a.Name.LocalName is "lIns" or "tIns" or "rIns" or "bIns").ToList())
+                    margin.Value = Whole((body.Element(Ns.A + "bodyPr").Long(margin.Name.LocalName) ?? 0) * factor);
             }
             else if (each.Name.LocalName == "graphicFrame" && each.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Ns.A + "tbl") is { } table)
             {
@@ -136,12 +133,13 @@ public sealed partial class PresentationDocument
                 foreach (var row in table.Elements(Ns.A + "tr"))
                 {
                     row.SetAttributeValue("h", Whole((row.Long("h") ?? 0) * factor));
-                    foreach (var cell in row.Elements(Ns.A + "tc"))
+                    foreach (var cell in row.Elements(Ns.A + "tc").Where(c => c.Bool("hMerge") != true && c.Bool("vMerge") != true))
                     {
                         if (cell.Element(Ns.A + "txBody") is { } text)
                         {
                             Shrunk(text, factor);
-                            Said(text, factor, true);
+                            // Measured: letters that say no size are made smaller twice.
+                            Said(text, factor * factor, true);
                             // Measured: the letters of tables get sizes of whole points.
                             foreach (var letters in text.Descendants().Where(e => e.Name.LocalName is "rPr" or "endParaRPr" && e.Attribute("sz") != null))
                                 letters.SetAttributeValue("sz", Whole(Math.Round((letters.Long("sz") ?? 1800) / 100.0, MidpointRounding.AwayFromZero) * 100));

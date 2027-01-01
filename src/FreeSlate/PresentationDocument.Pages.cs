@@ -178,7 +178,7 @@ public sealed partial class PresentationDocument
     }
 
     /// <summary>Whether a shape says itself where it stands.</summary>
-    static bool HasPlace(XElement shape) => shape.Element(Ns.P + "spPr")?.Element(Ns.A + "xfrm") != null || shape.Element(Ns.P + "xfrm")?.Element(Ns.A + "ext").Long("cx") > 0;
+    static bool HasPlace(XElement shape) => (shape.Element(Ns.P + "spPr") ?? shape.Element(Ns.P + "grpSpPr"))?.Element(Ns.A + "xfrm") != null || shape.Element(Ns.P + "xfrm")?.Element(Ns.A + "ext").Long("cx") > 0;
 
     /// <summary>
     /// Puts what a placeholder holds into a place of the slide's layout: a text takes it as the layout has it, a picture fills a place for pictures and stands in the middle of any other as large as it is or as
