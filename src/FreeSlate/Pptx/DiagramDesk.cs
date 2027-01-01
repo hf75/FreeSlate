@@ -33,6 +33,14 @@ sealed class DiagramDesk : SheetDesk
 
     public SmartArtDiagram Diagram => drawing.SmartArt ?? throw new InvalidDataException("The diagram is damaged.");
 
+    /// <summary>Has the words of the points lead to a place in the web; gives the id by which their links name it.</summary>
+    public string Lead(string address)
+    {
+        var part = drawing.Sheet.DrawingPart!;
+        var names = Book.Parts.Find(part)?.Root?.Descendants(Dgm + "relIds").FirstOrDefault();
+        return Lead(Book.Package.Relationship(part, (string?)names?.Attribute(Ns.R + "dm") ?? "")?.Target ?? throw new InvalidDataException("The diagram is damaged."), SlideList.OfficeRelationships + "/hyperlink", address);
+    }
+
     static Workbook Empty(PresentationDocument.Edit edit, string? theme, ChartHost host)
     {
         var book = Workbook.Create();

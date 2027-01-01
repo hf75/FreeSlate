@@ -7,7 +7,7 @@ namespace FreeSlate;
 /// <summary>SmartArt on slides (catalog: smartart.*). What changes it is what changes the diagrams on sheets (see Pptx.DiagramDesk).</summary>
 public sealed partial class PresentationDocument
 {
-    const string DiagramUri = "http://schemas.openxmlformats.org/drawingml/2006/diagram";
+    internal const string DiagramUri = "http://schemas.openxmlformats.org/drawingml/2006/diagram";
 
     /// <summary>The diagrams read last, with the bytes of their data then.</summary>
     readonly Dictionary<string, (byte[] Data, (double, double) Size, SmartArtDiagram Read)> readDiagrams = new(StringComparer.OrdinalIgnoreCase);
@@ -49,11 +49,17 @@ public sealed partial class PresentationDocument
     }
 
     /// <summary>A new diagram in the presentation; what its frame names it by.</summary>
-    internal XElement NewDiagram(Edit edit, uint slide, string layout, string? outline, double width, double height)
+    internal XElement NewDiagram(Edit edit, uint slide, string layout, string? outline, double width, double height) => NewDiagram(edit, slide, layout, width, height, desk =>
     {
-        var desk = DiagramDesk.Make(edit, layout, width, height, ThemePartOf(slide), HostOf(slide));
         if (outline != null)
             desk.Diagram.Outline = outline;
+    });
+
+    /// <param name="write">Writes the points.</param>
+    internal XElement NewDiagram(Edit edit, uint slide, string layout, double width, double height, Action<DiagramDesk> write)
+    {
+        var desk = DiagramDesk.Make(edit, layout, width, height, ThemePartOf(slide), HostOf(slide));
+        write(desk);
         return desk.Store(edit, PartOf(slide), null);
     }
 

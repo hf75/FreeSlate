@@ -302,6 +302,15 @@ The table shows what the cells show, in their letters, fills, borders and alignm
 afterwards. A chart brings the cells it shows along, as values; with `wholeWorkbook: true` it brings the whole workbook, which
 everybody who has the presentation can then read.
 
+A text becomes a diagram, and a diagram a group of shapes, as with PowerPoint's Convert:
+
+```csharp
+var orders = deck.AddTextBox(beds, 60, 330, 300, 120, "Load\nCast off\nSail");
+var chain = orders.ConvertToSmartArt("chevron1");                     // a point for each paragraph, in the place of the text box
+var pieces = chain.ConvertToShapes();
+Console.WriteLine(string.Join(", ", pieces.Members.Select(m => $"{m.Preset} '{m.Text}'")));   // chevron 'Load', chevron 'Cast off', chevron 'Sail'
+```
+
 ## Backgrounds, footers, sections, sizes
 
 ```csharp

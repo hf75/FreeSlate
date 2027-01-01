@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx;
@@ -49,6 +50,19 @@ abstract class SheetDesk(Workbook book)
             package.Replace(OpcPackage.RelationshipsPart(name), PackageParts.Bytes(new XDocument(root)));
         }
         return name;
+    }
+
+    /// <summary>Has a part of the workbook's package name something outside of the file; gives the relationship's id, the one there is where it does already.</summary>
+    protected string Lead(string part, string type, string target)
+    {
+        var (package, name, had) = (Book.Package, OpcPackage.RelationshipsPart(part), Links(part));
+        if (had.Find(h => h.External && h.Type == type && h.Target == target) is { } known)
+            return known.Id;
+        var id = Enumerable.Range(1, had.Count + 1).Select(n => "rId" + n.ToString(CultureInfo.InvariantCulture)).First(n => !had.Exists(h => h.Id == n));
+        var root = package.Exists(name) ? package.ReadXml(name).Root! : new XElement(Rel + "Relationships");
+        root.Add(Relationship(id, type, target, true));
+        package.Replace(name, PackageParts.Bytes(new XDocument(root)));
+        return id;
     }
 
     static XElement Relationship(string id, string type, string target, bool external) =>

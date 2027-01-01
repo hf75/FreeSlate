@@ -164,7 +164,7 @@ public sealed partial class PresentationDocument
     }
 
     /// <summary>Writes a frame into a shape's own transform, which one that took its place from its layout gets.</summary>
-    static void Write(XElement shape, ObjectFrame frame, (double X, double Y, double Width, double Height)? space = null)
+    internal static void Write(XElement shape, ObjectFrame frame, (double X, double Y, double Width, double Height)? space = null)
     {
         SlideShapes.Place(shape, (long)Math.Round(frame.X), (long)Math.Round(frame.Y), (long)Math.Round(frame.Width), (long)Math.Round(frame.Height), null);
         var transform = shape.Name.LocalName is "graphicFrame" or "contentPart" ? shape.Elements().First(e => e.Name.LocalName == "xfrm") : (shape.Element(Ns.P + "spPr") ?? shape.Element(Ns.P + "grpSpPr"))!.Element(Ns.A + "xfrm")!;

@@ -63,7 +63,7 @@ public sealed partial class PresentationDocument
     }
 
     /// <summary>The next free id of a slide's shapes.</summary>
-    static uint NextId(XElement root) => SlideShapes.NextId(root);
+    internal static uint NextId(XElement root) => SlideShapes.NextId(root);
 
     /// <summary>Puts an element over all others of a slide.</summary>
     static void Lay(XElement root, XElement shape)
