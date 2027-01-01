@@ -406,7 +406,7 @@ deck.SetTransition(slide, new SlideTransition(SlideTransitionKind.Push, Transiti
 
 var numbers = deck.AddSlide(2, "Title Only");
 deck.Placeholder(numbers, PlaceholderKind.Title)!.Text = "Passengers";
-var chart = deck.AddChart(numbers, ChartKind.Column, new object?[,] { { null, "Ferries" }, { "2025", 61000 }, { "2026", 74000 } }, left: 60, top: 130);
+var chart = deck.AddChart(numbers, ChartKind.Column, new object?[,] { { null, "Ferries" }, { "2025", 61000 }, { "2026", 74000 } }, 60, 130, 600, 360);
 chart.ChangeChart(c => c.Series[0].Labels = new DataLabels { Value = true });
 deck.SetNotes(numbers, "Without the cruises.");
 
