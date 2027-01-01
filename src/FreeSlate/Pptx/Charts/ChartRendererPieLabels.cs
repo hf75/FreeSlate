@@ -213,7 +213,10 @@ public sealed partial class ChartRenderer
     /// The middle of a text of so many lines in a slice, or null if it has no room there. The slice moves out along its middle with
     /// its tip until its sides touch the text; there is room if the text then lies within its arc, which ends 5 px inside the edge, and
     /// the text goes as far out as that. In space the text ends 5 px inside the ellipse of the rim, which does not move. Half of the
-    /// pie counts of a slice that is larger.
+    /// pie counts of a slice that is larger. Only one corner of the text counts at the arc, which others may pass where lines are of
+    /// different lengths: the one farthest from the middle of the pie when the text hangs outside on the middle of the slice's edge, up to
+    /// 22 degrees off an axis by the middle of a side, from 35 degrees on by its corner (measured in PowerPoint at the angles where
+    /// another corner takes over, for five texts and two sizes of pies).
     /// </summary>
     /// <param name="lines">The boxes of the lines around the middle of the text.</param>
     static (double X, double Y)? InSlice(List<Box> lines, PieSlice slice)
@@ -226,23 +229,23 @@ public sealed partial class ChartRenderer
         if (Math.Abs(turned) < 1e-9)
             return null;
         var (x, y) = ((first * ly - last * fy) / turned, (fx * last - lx * first) / turned);
+        var length = Math.Max(1e-9, Math.Sqrt(slice.Ray.X * slice.Ray.X + slice.Ray.Y * slice.Ray.Y));
+        double Hung(double off) => Math.Clamp((Math.Asin(Math.Min(1, Math.Abs(off) / length)) * 180 / Math.PI - 22) / 13, 0, 1);
+        var (hungX, hungY) = (slice.Ray.X + Math.CopySign(corners.Max(c => c.X) * Hung(slice.Ray.X), slice.Ray.X), slice.Ray.Y + Math.CopySign(corners.Max(c => c.Y) * Hung(slice.Ray.Y), slice.Ray.Y));
+        var far = corners.MaxBy(c => (hungX + c.X) * (hungX + c.X) + (hungY + c.Y) * (hungY + c.Y));
         // How far along its middle the tip goes.
         double tip;
         if (slice.Rim is { } rim)
         {
             var (rx, ry) = (Math.Max(1e-6, rim.Rx - PieFitMargin), Math.Max(1e-6, rim.Ry - PieFitMargin));
             var (vx, vy) = (slice.Ray.X / rx, slice.Ray.Y / ry);
-            tip = corners.Min(c =>
-            {
-                var (px, py) = ((slice.Tip.X + x + c.X - rim.X) / rx, (slice.Tip.Y + y + c.Y - rim.Y) / ry);
-                var (square, along, left) = (vx * vx + vy * vy, px * vx + py * vy, 1 - px * px - py * py);
-                return left < 0 ? -1 : (Math.Sqrt(along * along + square * left) - along) / square;
-            });
+            var (px, py) = ((slice.Tip.X + x + far.X - rim.X) / rx, (slice.Tip.Y + y + far.Y - rim.Y) / ry);
+            var (square, along, left) = (vx * vx + vy * vy, px * vx + py * vy, 1 - px * px - py * py);
+            tip = left < 0 ? -1 : (Math.Sqrt(along * along + square * left) - along) / square;
         }
         else
         {
-            var r = Math.Sqrt(slice.Ray.X * slice.Ray.X + slice.Ray.Y * slice.Ray.Y);
-            tip = 1 - (corners.Max(c => Math.Sqrt((x + c.X) * (x + c.X) + (y + c.Y) * (y + c.Y))) + PieFitMargin) / r;
+            tip = 1 - (Math.Sqrt((x + far.X) * (x + far.X) + (y + far.Y) * (y + far.Y)) + PieFitMargin) / length;
         }
         return tip >= 0 ? (slice.Tip.X + x + tip * slice.Ray.X, slice.Tip.Y + y + tip * slice.Ray.Y) : null;
     }
