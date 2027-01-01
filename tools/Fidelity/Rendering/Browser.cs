@@ -24,8 +24,27 @@ public sealed class Browser(string executable)
         return new Browser(found);
     }
 
-    /// <summary>Renders the page at exactly width × height CSS pixels (device scale 1).</summary>
+    /// <summary>
+    /// Renders the page at exactly width × height CSS pixels (device scale 1). On a busy computer the browser now and then ends
+    /// without a picture or does not end: then it is asked again, with another profile.
+    /// </summary>
     public void Screenshot(string url, string pngPath, int width, int height, string profileDirectory)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                TryScreenshot(url, pngPath, width, height, attempt == 1 ? profileDirectory : $"{profileDirectory}-{attempt}");
+                return;
+            }
+            catch (Exception e) when (attempt < 4 && e is InvalidOperationException or TimeoutException)
+            {
+                Thread.Sleep(attempt * 1000);
+            }
+        }
+    }
+
+    void TryScreenshot(string url, string pngPath, int width, int height, string profileDirectory)
     {
         Directory.CreateDirectory(profileDirectory);
         if (File.Exists(pngPath))

@@ -31,7 +31,7 @@ public static class Pipeline
     public static bool Quick { get; set; }
 
     /// <summary>Where the report and the renderings go.</summary>
-    public static string ReportDir => Skia ? Path.Combine(Repo.Artifacts, "skia") : Repo.Artifacts;
+    public static string ReportDir => Skia ? Path.Combine(Repo.Output, "skia") : Repo.Output;
 
     /// <summary>Whether failures are told with the places they come from (the environment variable FIDELITY_TRACE).</summary>
     static readonly bool Trace = Environment.GetEnvironmentVariable("FIDELITY_TRACE") is { Length: > 0 };
@@ -102,7 +102,7 @@ public static class Pipeline
             return;
         }
         var browser = Browser.Find();
-        var profiles = new ConcurrentBag<string>(Enumerable.Range(0, Parallelism).Select(i => Path.Combine(Repo.Artifacts, ".browser", $"profile-{i}")));
+        var profiles = new ConcurrentBag<string>(Enumerable.Range(0, Parallelism).Select(i => Path.Combine(Repo.Output, ".browser", $"profile-{i}")));
         Console.WriteLine($"Browser: {browser.Executable}");
 
         foreach (var deck in decks)

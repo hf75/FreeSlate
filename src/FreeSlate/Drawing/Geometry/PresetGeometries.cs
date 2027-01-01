@@ -16,6 +16,7 @@ public static class PresetGeometries
             {
                 var definition = GeometryDefinition.Parse(shape);
                 definition.ShadeShape = !NoShadeShape!.Contains(shape.Name.LocalName);
+                definition.Pointed = PointedCorners!.Contains(shape.Name.LocalName);
                 result[shape.Name.LocalName] = definition;
             }
         }
@@ -39,6 +40,18 @@ public static class PresetGeometries
         "rightArrowCallout", "rightBrace", "smileyFace", "squareTabs", "stripedRightArrow", "sun", "swooshArrow", "upArrow",
         "upArrowCallout", "upDownArrow", "upDownArrowCallout", "uturnArrow", "verticalScroll", "wave", "wedgeEllipseCallout",
         "wedgeRectCallout", "wedgeRoundRectCallout",
+    ];
+
+    /// <summary>
+    /// Presets whose lines have pointed corners where the line says round ones or nothing (measured in PowerPoint: all 187 with a
+    /// 9 pt line that says nothing, round, mitered and beveled; an arrow to the right is drawn so, one to the left is not).
+    /// </summary>
+    static readonly HashSet<string> PointedCorners =
+    [
+        "bentUpArrow", "chevron", "cube", "downArrow", "ellipseRibbon", "ellipseRibbon2", "leftArrowCallout", "leftRightArrowCallout",
+        "leftUpArrow", "mathEqual", "mathMinus", "mathMultiply", "mathNotEqual", "mathPlus", "moon", "notchedRightArrow", "plus",
+        "quadArrowCallout", "rightArrow", "star10", "star12", "star16", "star24", "star32", "star4", "star5", "star8",
+        "stripedRightArrow", "upArrow", "upDownArrow", "upDownArrowCallout",
     ];
 
     public static GeometryDefinition? Get(string preset) => Shapes.Value.GetValueOrDefault(preset);

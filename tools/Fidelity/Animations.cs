@@ -101,7 +101,7 @@ public static class Animations
     {
         var browser = Browser.Find();
         const int Parallelism = 4;
-        var profiles = new ConcurrentBag<string>(Enumerable.Range(0, Parallelism).Select(i => Path.Combine(Repo.Artifacts, ".browser", $"profile-{i}")));
+        var profiles = new ConcurrentBag<string>(Enumerable.Range(0, Parallelism).Select(i => Path.Combine(Repo.Output, ".browser", $"profile-{i}")));
         var results = new List<DeckResult>();
         foreach (var deck in decks)
         {

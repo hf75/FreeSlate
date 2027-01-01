@@ -231,8 +231,131 @@ public static class CompoundLines
         }
     }
 
+    /// <summary>
+    /// A closed path moved outwards by a distance, out of what it encloses and into its holes, with mitered corners and its curves as
+    /// polylines: where a picture's border lies. It begins where PowerPoint begins the dashes of one: where the path does, if
+    /// it begins with a line, else behind its first curve.
+    /// </summary>
+    public static EvaluatedPath Outset(EvaluatedPath path, double distance)
+    {
+        var figures = Flatten(path.Segments).Where(f => f is { Closed: true, Points.Count: > 2 }).Select(f => f.Points).ToList();
+        var curved = path.Segments.Count > 1 && path.Segments[1].Command != 'L';
+        var segments = new List<PathSegment>();
+        foreach (var figure in figures)
+        {
+            // Inside how many of the others it lies says which of its sides is outside.
+            var hole = figures.Count(other => other != figure && Inside(other, figure[0])) % 2 == 1;
+            var shifted = Offset(figure, closed: true, distance * (SignedArea(figure) >= 0 != hole ? 1 : -1), sharpest: 0.03, notches: true);
+            if (shifted.Count < 3)
+                continue;
+            var from = curved && path.Segments[1].End is { } end ? end : figure[0];
+            var first = shifted.MinBy(p => Distance(p, from));
+            shifted = WithoutLoops(shifted, figure, distance);
+            if (shifted.Count < 3)
+                continue;
+            var start = Enumerable.Range(0, shifted.Count).MinBy(i => Distance(shifted[i], first));
+            shifted = [.. shifted.Skip(start), .. shifted.Take(start)];
+            segments.AddRange(shifted.Select((p, i) => new PathSegment(i == 0 ? 'M' : 'L', [p.X, p.Y])));
+            segments.Add(new PathSegment('Z', []));
+        }
+        return path with { Segments = segments };
+    }
+
+    /// <summary>
+    /// A closed polyline moved off a figure, without the loops it makes in notches it does not fit into: cut where it crosses itself, those
+    /// of its stretches stay that are as far from the figure as it was moved.
+    /// </summary>
+    static List<(double X, double Y)> WithoutLoops(List<(double X, double Y)> points, List<(double X, double Y)> figure, double distance)
+    {
+        var n = points.Count;
+        (double X, double Y) At(int i) => points[i % n];
+        double Left(int i) => Math.Min(At(i).X, At(i + 1).X);
+        double Right(int i) => Math.Max(At(i).X, At(i + 1).X);
+        var order = Enumerable.Range(0, n).OrderBy(Left).ToArray();
+        var cuts = new List<(int Side, double Along, (double X, double Y) Point)>();
+        for (var k = 0; k < n; k++)
+        {
+            var i = order[k];
+            for (var l = k + 1; l < n && Left(order[l]) <= Right(i); l++)
+            {
+                var j = order[l];
+                if ((i + 1) % n == j || (j + 1) % n == i || Crossing(At(i), At(i + 1), At(j), At(j + 1)) is not var (along, other, point))
+                    continue;
+                cuts.Add((i, along, point));
+                cuts.Add((j, other, point));
+            }
+        }
+        if (cuts.Count == 0)
+            return points;
+        cuts = [.. cuts.OrderBy(c => c.Side).ThenBy(c => c.Along)];
+        var result = new List<(double X, double Y)>(n);
+        for (var k = 0; k < cuts.Count; k++)
+        {
+            var (from, to) = (cuts[k], cuts[(k + 1) % cuts.Count]);
+            var sides = to.Side - from.Side + (k + 1 == cuts.Count ? n : 0);
+            List<(double X, double Y)> stretch = [from.Point, .. Enumerable.Range(1, sides).Select(i => At(from.Side + i))];
+            if (Away(Middle([.. stretch, to.Point]), figure) > Math.Abs(distance) * 0.98)
+                result.AddRange(stretch);
+        }
+        return result;
+    }
+
+    /// <summary>The point half the way along a polyline.</summary>
+    static (double X, double Y) Middle(List<(double X, double Y)> points)
+    {
+        var left = points.Skip(1).Zip(points, Distance).Sum() / 2;
+        for (var i = 1; i < points.Count; i++)
+        {
+            var side = Distance(points[i - 1], points[i]);
+            if (side > 0 && side >= left)
+                return (points[i - 1].X + (points[i].X - points[i - 1].X) * left / side, points[i - 1].Y + (points[i].Y - points[i - 1].Y) * left / side);
+            left -= side;
+        }
+        return points[^1];
+    }
+
+    /// <summary>How far a point is from the sides of a figure.</summary>
+    static double Away((double X, double Y) point, List<(double X, double Y)> figure)
+    {
+        var nearest = double.MaxValue;
+        for (var i = 0; i < figure.Count; i++)
+        {
+            var (a, b) = (figure[i], figure[(i + 1) % figure.Count]);
+            var (x, y) = (b.X - a.X, b.Y - a.Y);
+            var square = x * x + y * y;
+            var along = square > 0 ? Math.Clamp(((point.X - a.X) * x + (point.Y - a.Y) * y) / square, 0, 1) : 0;
+            nearest = Math.Min(nearest, Distance(point, (a.X + x * along, a.Y + y * along)));
+        }
+        return nearest;
+    }
+
+    /// <summary>Where two lines cross: how far along each, as a share of it, and the point.</summary>
+    static (double Along, double Other, (double X, double Y) Point)? Crossing((double X, double Y) a, (double X, double Y) b, (double X, double Y) c, (double X, double Y) d)
+    {
+        var (ux, uy, vx, vy) = (b.X - a.X, b.Y - a.Y, d.X - c.X, d.Y - c.Y);
+        var cross = ux * vy - uy * vx;
+        if (Math.Abs(cross) < 1e-12)
+            return null;
+        var (s, t) = (((c.X - a.X) * vy - (c.Y - a.Y) * vx) / cross, ((c.X - a.X) * uy - (c.Y - a.Y) * ux) / cross);
+        return s is >= 0 and <= 1 && t is >= 0 and <= 1 ? (s, t, (a.X + ux * s, a.Y + uy * s)) : null;
+    }
+
+    static bool Inside(List<(double X, double Y)> polygon, (double X, double Y) point)
+    {
+        var inside = false;
+        for (int i = 0, j = polygon.Count - 1; i < polygon.Count; j = i++)
+        {
+            var (a, b) = (polygon[i], polygon[j]);
+            if (a.Y > point.Y != b.Y > point.Y && point.X < (b.X - a.X) * (point.Y - a.Y) / (b.Y - a.Y) + a.X)
+                inside = !inside;
+        }
+        return inside;
+    }
+
     /// <summary>Offsets a polyline by <paramref name="distance"/> to the left of its direction, with mitered corners.</summary>
-    public static List<(double X, double Y)> Offset(List<(double X, double Y)> points, bool closed, double distance)
+    /// <param name="sharpest">How pointed a corner may be before its miter is cut short: 1 minus the cosine of its angle.</param>
+    /// <param name="notches">Whether both sides of a notch go on to their ends, past each other (see <see cref="WithoutLoops"/>).</param>
+    public static List<(double X, double Y)> Offset(List<(double X, double Y)> points, bool closed, double distance, double sharpest = 0.25, bool notches = false)
     {
         // Drop repeated points; normals of zero-length segments are undefined.
         var p = new List<(double X, double Y)>();
@@ -264,7 +387,14 @@ public static class CompoundLines
                 var n1 = Normal((i - 1 + segments) % segments);
                 var n2 = Normal(i % segments);
                 var dot = n1.X * n2.X + n1.Y * n2.Y;
-                var scale = 1 / Math.Max(0.25, 1 + dot);   // miter, limited for very sharp corners
+                // The normals of a side and the next lean against the way where the corner is a notch: the way is the normal turned.
+                if (notches && dot < 0.9 && ((n2.X - n1.X) * -n1.Y + (n2.Y - n1.Y) * n1.X) * distance < 0)
+                {
+                    result.Add((p[i].X + n1.X * distance, p[i].Y + n1.Y * distance));
+                    result.Add((p[i].X + n2.X * distance, p[i].Y + n2.Y * distance));
+                    continue;
+                }
+                var scale = 1 / Math.Max(sharpest, 1 + dot);   // miter, limited for very sharp corners
                 n = ((n1.X + n2.X) * scale, (n1.Y + n2.Y) * scale);
             }
             result.Add((p[i].X + n.X * distance, p[i].Y + n.Y * distance));

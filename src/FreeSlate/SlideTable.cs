@@ -52,15 +52,15 @@ public sealed class SlideTable
     /// </summary>
     internal void Settle()
     {
-        if (shape.TableSizes is not var (columns, rows, needed))
+        if (shape.TableSizes is not var (columns, own, rows))
             return;
         var grid = Grid;
         for (var r = 0; r < rows.Length; r++)
         {
-            if (needed[r] > rows[r] + 0.01)
-                grid.SetHeight(r, needed[r]);
+            if (rows[r] > own[r] + 0.01)
+                grid.SetHeight(r, rows[r]);
         }
-        shape.Extend(columns.Sum(), needed.Sum());
+        shape.Extend(columns.Sum(), rows.Sum());
     }
 
     // ---- Rows and columns
@@ -70,7 +70,7 @@ public sealed class SlideTable
     public int Columns => Grid.Columns;
 
     /// <summary>The heights of the rows in points as the table is drawn: at least as high as their texts need.</summary>
-    public IReadOnlyList<double> RowHeights => shape.TableSizes?.Needed ?? [];
+    public IReadOnlyList<double> RowHeights => shape.TableSizes?.Rows ?? [];
 
     /// <summary>The widths of the columns in points.</summary>
     public IReadOnlyList<double> ColumnWidths => Grid is var grid ? [.. Enumerable.Range(0, grid.Columns).Select(grid.Width)] : [];

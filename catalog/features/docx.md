@@ -2149,7 +2149,7 @@ How DrawingML objects sit in the text flow; what they draw is the shared Drawing
 
 **Rendering:** Shared DrawingML renderer, as pptx `line.joinCap` (done).
 
-**Office behaviour:** Word drawings reach the renderer shared with PowerPoint as their PresentationML counterparts (wps:wsp as p:sp, pic:pic as p:pic, wpg as p:grpSp, charts and diagrams as p:graphicFrame) with the document's theme and w:clrSchemeMapping; drawn as pptx line.joinCap (done). Joins and caps of outlines and of text outlines (w14:textOutline).
+**Office behaviour:** Word drawings reach the renderer shared with PowerPoint as their PresentationML counterparts (wps:wsp as p:sp, pic:pic as p:pic, wpg as p:grpSp, charts and diagrams as p:graphicFrame) with the document's theme and w:clrSchemeMapping; drawn as pptx line.joinCap (done). Joins and caps of outlines and of text outlines (w14:textOutline). The presets PowerPoint points the corners of are pointed in Word, and pictures in any shape have their border outside of it, as in PowerPoint (measured with 15 shapes and 25 presets).
 
 **Elements (3):** [`a:bevel`](../format/namespaces/a.md#abevel), [`a:miter`](../format/namespaces/a.md#amiter), [`a:round`](../format/namespaces/a.md#around)
 

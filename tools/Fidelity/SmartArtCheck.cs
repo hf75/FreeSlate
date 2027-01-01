@@ -37,8 +37,11 @@ public static class SmartArtCheck
                 if (relIds == null)
                     continue;
                 string? Part(string attribute) => (string?)relIds.Attribute(R + attribute) is { } id ? package.Relationship(slidePart, id)?.Target : null;
-                var data = package.ReadXml(Part("dm")!).Root!;
-                var layout = package.ReadXml(Part("lo")!).Root!;
+                // A diagram without its data or its layout (a broken file) has nothing to compare.
+                if (Part("dm") is not { } dm || Part("lo") is not { } lo)
+                    continue;
+                var data = package.ReadXml(dm).Root!;
+                var layout = package.ReadXml(lo).Root!;
                 var style = Part("qs") is { } qs ? package.ReadXml(qs).Root : null;
                 var colors = Part("cs") is { } cs ? package.ReadXml(cs).Root : null;
                 var drawingId = data.Descendants(Dsp + "dataModelExt").FirstOrDefault()?.Attribute("relId")?.Value;

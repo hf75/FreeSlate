@@ -15,8 +15,7 @@ public sealed record Camera(double X, double Y, double Z, double Fov, bool Persp
 {
     /// <summary>
     /// For oblique cameras: where a point one pixel behind the front plane appears, relative to the point (measured on
-    /// extruded squares: legacy oblique presets shift by half the depth, oblique ones by 0.3, both along their
-    /// direction; legacy perspective presets about 0.133 per axis).
+    /// extruded squares: legacy oblique presets shift by half the depth, oblique ones by 0.3, both along their direction).
     /// </summary>
     public (double X, double Y) Shear { get; init; }
 
@@ -41,7 +40,20 @@ public sealed record Camera(double X, double Y, double Z, double Fov, bool Persp
     /// </summary>
     public (double X, double Y) Aim { get; init; }
 
-    (double X, double Y, double Z) Aimed => Perspective && Aim != (0, 0) ? Turn((Aim.X, Aim.Y, 0)) : default;
+    /// <summary>
+    /// The side a legacy perspective camera stands on (legacyPerspectiveTopRight: 1 to the right, -1 up). Its eye stands 9,000,000
+    /// EMU before the shape at their field of view of 65 degrees, 1,250,000 EMU beside the edges of its box of <see cref="Size"/>
+    /// pixels, and stays there when the scene turns (measured with boxes of 50 to 300 pt, 36 to 1000 pt deep, in three fields of
+    /// view, before and behind their plane and zoomed: the corners of their backs within 0.5 pt; the numbers are VML's).
+    /// </summary>
+    public (int X, int Y) Beside { get; init; }
+
+    /// <inheritdoc cref="Beside"/>
+    public (double Width, double Height) Size { get; init; }
+
+    (double X, double Y, double Z) Aimed => !Perspective ? default
+        : Legacy ? (Beside.X * (Size.Width / 2 + Units.ToPx(1250000)), Beside.Y * (Size.Height / 2 + Units.ToPx(1250000)), 0)
+        : Aim != (0, 0) ? Turn((Aim.X, Aim.Y, 0)) : default;
 
     /// <summary>The camera's zoom (a:camera/@zoom): the picture scaled about the scene's center.</summary>
     public double Zoom { get; init; } = 1;
@@ -109,25 +121,24 @@ public sealed record Camera(double X, double Y, double Z, double Fov, bool Persp
         {
             x = -(rot.Long("lon") ?? 0) / 60000.0;
             y = (rot.Long("lat") ?? 0) / 60000.0;
-            z = -(rot.Long("rev") ?? 0) / 60000.0;
+            // Turned in the picture's plane alone a scene of a legacy perspective camera stays as it is (measured).
+            z = preset.StartsWith("legacyPerspective", StringComparison.Ordinal) ? 0 : -(rot.Long("rev") ?? 0) / 60000.0;
         }
         if (camera.Long("fov") is { } f)
             fov = f / 60000.0;
         var zoom = (camera.Long("zoom") ?? 100000) / 100000.0;
         var shear = (0.0, 0.0);
-        if (oblique || preset.StartsWith("legacyPerspective", StringComparison.Ordinal))
+        var dx = preset.Contains("Left", StringComparison.Ordinal) ? -1 : preset.Contains("Right", StringComparison.Ordinal) ? 1 : 0;
+        var dy = preset.Contains("Top", StringComparison.Ordinal) ? -1 : preset.Contains("Bottom", StringComparison.Ordinal) ? 1 : 0;
+        if (oblique)
         {
-            var dx = preset.Contains("Left", StringComparison.Ordinal) ? -1 : preset.Contains("Right", StringComparison.Ordinal) ? 1 : 0;
-            var dy = preset.Contains("Top", StringComparison.Ordinal) ? -1 : preset.Contains("Bottom", StringComparison.Ordinal) ? 1 : 0;
-            var length = preset.StartsWith("legacyOblique", StringComparison.Ordinal) ? 0.5 : 0.3;
-            shear = preset.StartsWith("legacyPerspective", StringComparison.Ordinal)
-                ? (dx * 0.1333, dy * 0.1333)
-                : dx != 0 && dy != 0 ? (dx * length / Math.Sqrt(2), dy * length / Math.Sqrt(2)) : (dx * length, dy * length);
-            // Legacy perspective presets are drawn as their oblique shift; the shift replaces the perspective.
-            perspective = false;
-            oblique = true;
+            var length = legacy ? 0.5 : 0.3;
+            shear = dx != 0 && dy != 0 ? (dx * length / Math.Sqrt(2), dy * length / Math.Sqrt(2)) : (dx * length, dy * length);
         }
-        return new Camera(x, y, z, Math.Clamp(fov, 1, 179), perspective, oblique) { Shear = shear, Zoom = zoom > 0 ? zoom : 1, Legacy = legacy };
+        return new Camera(x, y, z, Math.Clamp(fov, 1, 179), perspective, oblique)
+        {
+            Shear = shear, Zoom = zoom > 0 ? zoom : 1, Legacy = legacy, Beside = legacy && perspective ? (dx, dy) : default,
+        };
     }
 
     /// <summary>
@@ -148,13 +159,13 @@ public sealed record Camera(double X, double Y, double Z, double Fov, bool Persp
     public bool TurnsPicture => !Legacy;
 
     /// <summary>The camera leaves a flat shape as it is.</summary>
-    public bool Flat => !Oblique && Normalized(X) == 0 && Normalized(Y) == 0 && Normalized(Z) == 0 && (!Perspective || Math.Abs(Offset) < 1e-9)
+    public bool Flat => !Oblique && Beside == (0, 0) && Normalized(X) == 0 && Normalized(Y) == 0 && Normalized(Z) == 0 && (!Perspective || Math.Abs(Offset) < 1e-9)
                         && Math.Abs(Zoom - 1) < 1e-9;
 
     static double Normalized(double degrees) => Math.Abs(Math.IEEERemainder(degrees, 360)) < 1e-9 ? 0 : degrees;
 
     /// <summary>Distance of the eye from the shape's center in pixels (perspective cameras).</summary>
-    public double Distance => ViewSize * 96 / 72 / 2 / Math.Tan(Fov * Math.PI / 360);
+    public double Distance => (Legacy ? Units.ToPx(9000000) * Math.Tan(65 * Math.PI / 360) : ViewSize * 96 / 72 / 2) / Math.Tan(Fov * Math.PI / 360);
 
     /// <summary>The rotation as a 3×3 matrix (row major) for x right, y down and z towards the viewer.</summary>
     public double[] Rotation()

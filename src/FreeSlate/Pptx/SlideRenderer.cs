@@ -286,6 +286,8 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         if (fill is GradientFill { Path: "shape" } alongOutline && !definition.ShadeShape)
             fill = alongOutline with { Path = "circle" };
         var outline = ResolveOutline(chain);
+        if (definition.Pointed && outline is { Join: "round" } && !slide.Presentation.OpenDocument)
+            outline = outline with { Join = "miter" };
         if (outline is { Visible: true, WidthEmu: <= 0 } && slide.Presentation.OpenPaint)
             outline = outline with { Hair = true };
         var (pw, ph) = (Units.ToPx(bw), Units.ToPx(bh));
@@ -304,6 +306,8 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             scene3d = light == null ? diagramScene.Scene3d : new XElement(Ns.A + "scene3d", diagramScene.Scene3d.Element(Ns.A + "camera"), light);
             camera = Camera.Read(scene3d)! with { Pivot = (Units.ToPx(diagramScene.X - bx - bw / 2), Units.ToPx(diagramScene.Y - by - bh / 2)) };
         }
+        if (camera != null)
+            camera = camera with { Size = (pw, ph) };
         // In a 3D scene two-color gradients run differently (GradientFill.Lit) but in the PDF files of Word and PowerPoint, and
         // pictures are images, not patterns, which PDF files cannot draw in perspective.
         if (camera != null)
@@ -339,7 +343,12 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         var solidBody = camera is { Flat: false } || camera != null && (beveled || contourWidth > 0.01 || wireframe);
         // Picture borders lie outside the picture (measured: a 6 pt border ends where the picture begins), those of a picture with
         // a body on its edge, as other shapes' do (measured: 15 and 4 pt with a contour, a bevel and both).
-        var outsetBorder = !solidBody && shape.Name.LocalName == "pic" && outline is { Visible: true } && ReferenceEquals(definition, PresetGeometries.Get("rect"));
+        var bordered = !solidBody && shape.Name.LocalName == "pic" && outline is { Visible: true };
+        var rectangular = ReferenceEquals(definition, PresetGeometries.Get("rect"));
+        // In every other shape too, out of its outline and into its holes; lines of the shape that enclose no part of the picture stay where
+        // they are (measured with 15 shapes, turned and not, dashed, compound).
+        bool Outset(EvaluatedPath path) => bordered && (rectangular || path is { Stroke: true, Fill: not "none" } && Dashes.Closed(path));
+        var outsetBorder = bordered && geometry.Paths.Any(Outset);
         // Not on the slide's pixels where a camera tilts it.
         var axisAligned = camera is null or { Flat: true } && IsAxisAligned(ToPx(matrix));
         // PowerPoint draws outlines in whole pixels (PixelWidth), those of a shape that is not turned on its pixels
@@ -349,7 +358,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             : slide.Presentation.Screen is > 0 and var dots ? Math.Max(1, Math.Round(Units.ToPx(outline.WidthEmu) * dots)) / dots : null;
         var device = slide.Presentation.Pixels;
         EvaluatedPath Outlined(EvaluatedPath path) =>
-            path.Stroke && !outsetBorder && axisAligned && pixelated && drawnWidth is { } pixels && CompoundLines.Parts(outline!.Compound) == null
+            path.Stroke && !Outset(path) && axisAligned && pixelated && drawnWidth is { } pixels && CompoundLines.Parts(outline!.Compound) == null
                 ? OnPixels(path, ToPx(slideMatrix), pixels, IsRectilinear(path) ? null : (pw, ph), device) : path;
         // Line ends pull the line back under them in the paths they are given: the ones that are drawn.
         var outlinedPaths = geometry.Paths.Select(Outlined).ToList();
@@ -443,15 +452,17 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             var rule = pathFill is not NoFill && path.Segments.Count(s => s.Command == 'M') > 1 ? " fill-rule=\"evenodd\"" : "";
             if (background is not NoFill && path.Fill != "none")
                 paths.Add(new ShapePathItem(fillPath.Data, background, null, $"{paint.Fill(background, pw, ph, defs, rotation, origin)} stroke=\"none\"{crisp}"));
-            var compound = path.Stroke && outline is { Visible: true } && CompoundLines.Parts(outline.Compound) != null;
+            var compound = path.Stroke && !Outset(path) && outline is { Visible: true } && CompoundLines.Parts(outline.Compound) != null;
             var closed = Dashes.Closed(path);
             // The fill that shares an element with the outline on PowerPoint's pixels is the same on screen (only under
             // a translucent outline does it move by up to half a pixel).
-            var outlined = path.Stroke && !outsetBorder && !compound ? outlinedPaths[index] : fillPath;
+            var outlined = path.Stroke && !Outset(path) && !compound ? outlinedPaths[index] : fillPath;
             var pathWidth = drawnWidth >= 2 && !ReferenceEquals(outlined, path) && Curved(path) ? drawnWidth - CurvedLowSide : drawnWidth;
-            var stroke = path.Stroke && !outsetBorder && !compound ? paint.Stroke(outline, pw, ph, defs, origin, closed, drawnWidth: pathWidth) : " stroke=\"none\"";
+            var stroke = path.Stroke && !Outset(path) && !compound ? paint.Stroke(outline, pw, ph, defs, origin, closed, drawnWidth: pathWidth) : " stroke=\"none\"";
+            // A part without a line of a shape that has one ends where the lines run: on its box on PowerPoint's pixels.
             if (stroke == " stroke=\"none\"")
-                outlined = fillPath;
+                outlined = outline is { Visible: true } && !outsetBorder && axisAligned && pixelated && drawnWidth is { } lined && CompoundLines.Parts(outline.Compound) == null && !IsRectilinear(path)
+                    ? OnPixels(path, ToPx(slideMatrix), lined, (pw, ph), device) : fillPath;
             // A dashed outline starts its pattern where PowerPoint does, in a Word document where Word does (catalog:
             // line.dash).
             var dashed = stroke != " stroke=\"none\"" && Dashes.IsDashed(outline);
@@ -461,8 +472,11 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             // on its pixels already (Outlined), crisp edges would put their ends on whole pixels (measured: LibreOffice's
             // sd/tdf126741, a 1 px lgDashDotDot line beginning half a pixel in, its dashes' ends half covered;
             // generated/lines-dash, dashes of 2 to 11 px a pixel off with crisp edges). A fill keeps its crisp edges.
-            var strokeCrisp = dashed && !slide.Presentation.Word || slide.Presentation.OpenDocument ? "" : crisp;
+            // So do the corners of a line that are not pointed, which PowerPoint smooths.
+            var strokeCrisp = stroke != " stroke=\"none\"" && ((dashed || outline is { Join: not "miter" } && drawnWidth >= 3) && !slide.Presentation.Word || slide.Presentation.OpenDocument) ? "" : crisp;
             var strokeTarget = strokesLast ? strokes : paths;
+            // What fills a part ends where its line runs.
+            var edge = IsRectilinear(path) ? fillPath.Data : outlined.Data;
             if (overlay is var (overlayPaint, blend) && pathFill is not NoFill)
             {
                 var mode = blend switch { "mult" => "multiply", "screen" => "screen", "darken" => "darken", "lighten" => "lighten", _ => "overlay" };
@@ -483,17 +497,17 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             }
             else if (strokesLast)
             {
-                if (paint.PictureImage(pathFill, pw, ph, fillPath.Data, defs, crisp) is { } image)
-                    paths.Add(new PictureItem(image.Image, image.X, image.Y, image.Width, image.Height, fillPath.Data, image.Clip, image.Filter));
+                if (paint.PictureImage(pathFill, pw, ph, edge, defs, crisp) is { } image)
+                    paths.Add(new PictureItem(image.Image, image.X, image.Y, image.Width, image.Height, edge, image.Clip, image.Filter));
                 else if (pathFill is not NoFill)
-                    paths.Add(new ShapePathItem(fillPath.Data, pathFill, null, $"{PathPaint(pathFill, path)} stroke=\"none\"{crisp}{rule}"));
+                    paths.Add(new ShapePathItem(edge, pathFill, null, $"{PathPaint(pathFill, path)} stroke=\"none\"{crisp}{rule}"));
                 if (stroke != " stroke=\"none\"")
                     strokes.Add(new ShapePathItem(strokeData, Fill.None, outline, $" fill=\"none\"{stroke}{strokeCrisp}") { DashesClosed = closed });
             }
-            else if (paint.PictureImage(pathFill, pw, ph, fillPath.Data, defs, crisp) is { } image)
+            else if (paint.PictureImage(pathFill, pw, ph, edge, defs, crisp) is { } image)
             {
                 // A picture prints at its own resolution as an image clipped to the path, the outline over it.
-                paths.Add(new PictureItem(image.Image, image.X, image.Y, image.Width, image.Height, fillPath.Data, image.Clip, image.Filter));
+                paths.Add(new PictureItem(image.Image, image.X, image.Y, image.Width, image.Height, edge, image.Clip, image.Filter));
                 if (stroke != " stroke=\"none\"")
                     paths.Add(new ShapePathItem(strokeData, Fill.None, outline, $" fill=\"none\"{stroke}{strokeCrisp}") { DashesClosed = closed });
             }
@@ -514,17 +528,37 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
                 strokeTarget.AddRange(CompoundLines.Strokes(path, outline!, part => paint.Stroke(part, pw, ph, defs, origin)));
         }
         paths.AddRange(strokes);
-        if (outsetBorder)
+        if (outsetBorder && rectangular)
         {
+            // In PowerPoint whole pixels wide, half its own width outside of the pixels the picture takes, its corners as the line says
+            // (measured at widths of 0.75 to 9 pt and odd places; 1 pt, a pixel wide, covers 1/8 of a second one).
+            var onPixels = pixelated && axisAligned && drawnWidth != null;
             var half = Units.ToPx(outline!.WidthEmu) / 2;
-            var crisp = axisAligned ? " shape-rendering=\"crispEdges\"" : "";
+            var (left, top, right, bottom) = (-half, -half, pw + half, ph + half);
+            if (onPixels && OnPixels(new EvaluatedPath([new('M', [0, 0]), new('L', [pw, ph])], "none", true), ToPx(slideMatrix), 0, null, device).Segments is [{ Values: [var x0, var y0] }, { Values: [var x1, var y1] }])
+                (left, top, right, bottom) = (x0 - half, y0 - half, x1 + half, y1 + half);
+            var crisp = axisAligned && !onPixels ? " shape-rendering=\"crispEdges\"" : "";
             // Starting at the bottom left corner, where PowerPoint starts a dash pattern on a rectangle, running up, in
             // Word along the bottom where the rectangle is not turned (Dashes).
             var outset = slide.Presentation.Word && axisAligned
-                ? $"M{Units.Css(-half)} {Units.Css(ph + half)}H{Units.Css(pw + half)}V{Units.Css(-half)}H{Units.Css(-half)}Z"
-                : $"M{Units.Css(-half)} {Units.Css(ph + half)}V{Units.Css(-half)}H{Units.Css(pw + half)}V{Units.Css(ph + half)}Z";
-            var mitered = outline with { Join = "miter" };
-            paths.Add(new ShapePathItem(outset, Fill.None, mitered, $" fill=\"none\"{paint.Stroke(mitered, pw, ph, defs, origin, closed: true)}{crisp}") { DashesClosed = true });
+                ? $"M{Units.Css(left)} {Units.Css(bottom)}H{Units.Css(right)}V{Units.Css(top)}H{Units.Css(left)}Z"
+                : $"M{Units.Css(left)} {Units.Css(bottom)}V{Units.Css(top)}H{Units.Css(right)}V{Units.Css(bottom)}Z";
+            var border = slide.Presentation.OpenDocument ? outline! with { Join = "miter" } : outline!;
+            if (CompoundLines.Parts(border.Compound) != null)
+                paths.AddRange(CompoundLines.Strokes(new EvaluatedPath([new('M', [left, top]), new('L', [right, top]), new('L', [right, bottom]), new('L', [left, bottom]), new('Z', [])], "none", true),
+                    border, part => paint.Stroke(part, pw, ph, defs, origin)));
+            else
+                paths.Add(new ShapePathItem(outset, Fill.None, border, $" fill=\"none\"{paint.Stroke(border, pw, ph, defs, origin, closed: true, drawnWidth: onPixels ? drawnWidth : null)}{crisp}") { DashesClosed = true });
+        }
+        else if (outsetBorder)
+        {
+            foreach (var outset in geometry.Paths.Where(Outset).Select(p => CompoundLines.Outset(p, Units.ToPx(outline!.WidthEmu) / 2)))
+            {
+                if (CompoundLines.Parts(outline!.Compound) != null)
+                    paths.AddRange(CompoundLines.Strokes(outset, outline, part => paint.Stroke(part, pw, ph, defs, origin)));
+                else
+                    paths.Add(new ShapePathItem(outset.Data, Fill.None, outline, $" fill=\"none\"{paint.Stroke(outline, pw, ph, defs, origin, closed: true)}") { DashesClosed = true });
+            }
         }
 
         // A 3D camera (catalog: effect.scene3d) turns the drawn shape about its center: the outer div keeps the
@@ -546,7 +580,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         var lineWidth = outline is { Visible: true } ? Units.ToPx(outline.WidthEmu) : 0;
         var lineColor = lineWidth > 0 ? Fill.MainColor(outline!.Fill) : null;
         List<List<(double X, double Y)>>? solidOutlines = null;
-        var texturedBevel = false;
+        var (texturedBevel, faced) = (false, false);
         var bevelShading = "";
         // Tilted, the front face lies as far behind the crest of its bevel as the preset says, and a drawing of its own is laid on
         // the bevel in bands, some of them before the face; the text stays at the height of the crest (measured).
@@ -556,7 +590,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         // scaled shadow are aligned with (measured).
         SvgEffects.Extent? extent = effects != null && geometry.Paths.SelectMany(p => CompoundLines.Flatten(p.Segments)).SelectMany(f => f.Points).ToList() is { Count: > 0 } outlinePoints
             ? new(outlinePoints, outsetBorder ? lineWidth : lineWidth / 2) : null;
-        if (camera is { Perspective: true, Flat: false } && placement.Scene == null && extent is { } seen)
+        if (camera is { Perspective: true, Flat: false, Legacy: false } && placement.Scene == null && extent is { } seen)
         {
             var covered = SvgEffects.Covered(effects, seen, matrix);
             var aim = (X: covered.X + covered.W / 2 - pw / 2, Y: covered.Y + covered.H / 2 - ph / 2);
@@ -629,6 +663,12 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
                 sunk = Solid.Sunk(topHeight, topProfile);
             if (beveled && !wireframe && !hollow)
                 solid.Bevel(solidOutlines, topWidth, topHeight, topProfile, texturedBevel ? null : faceColor, line: lineColor, lineWidth: lineWidth);
+            // The plain face of a translucent body seen from the front is one picture with its bevel.
+            if (share != null && beveled && !wireframe && !hollow && camera.Flat && dag == null && fill is SolidFill plainFace && lighting.Opacity == null && lineWidth <= topWidth)
+            {
+                solid.Front(Solid.Inside(solidOutlines, topWidth), plainFace.Color);
+                faced = true;
+            }
             if (contourWidth > 0.01 && !wireframe)
                 solid.Contour(solidOutlines, front, back, contourWidth, ContourColor(shape3d), (topWidth, topHeight, topProfile), (bottomWidth, bottomHeight, bottomProfile), through: share != null);
             // In a group with a shadow or a glow it is the outline of its back that casts them too (measured).
@@ -777,8 +817,8 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         var body = new List<SceneItem>();
         // The text of a body whose face lies elsewhere, or has light laid over it, which does not fall on text (measured).
         var standing = new List<SceneItem>();
-        List<SceneItem> shapeItems = wireframe && solidBody ? [] : [.. paths];
-        if (!(wireframe && solidBody))
+        List<SceneItem> shapeItems = wireframe && solidBody || faced ? [] : [.. paths];
+        if (!(wireframe && solidBody || faced))
             shapeItems.AddRange(ends);
         if (texture.Length > 0 && shapeItems.Count > 0)
         {
@@ -860,7 +900,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             var bodyPrs = chain.Select(s => s.Element.Element(Ns.P + "txBody")?.Element(Ns.A + "bodyPr")).Where(b => b != null).ToList();
             var textScene = bodyPrs.Select(b => b!.Element(Ns.A + "scene3d")).FirstOrDefault(e => e != null);
             var textShape3d = bodyPrs.Select(b => b!.Element(Ns.A + "sp3d")).FirstOrDefault(e => e != null);
-            textCamera = solidBody ? null : Camera.Read(textScene);
+            textCamera = solidBody || Camera.Read(textScene) is not { } textView ? null : textView with { Size = (pw, ph) };
             if (textCamera != null && textShape3d.Long("z") is { } textOffset)
                 textCamera = textCamera with { Offset = Units.ToPx(textOffset) };
             var textSolid = textCamera != null && (!textCamera.Flat || textShape3d?.Element(Ns.A + "bevelT") != null || textShape3d?.Element(Ns.A + "bevelB") != null
@@ -1148,7 +1188,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         double[] onPlane = [r.X, r.Y, r.Z, 0, d.X, d.Y, d.Z, 0, n.X, n.Y, n.Z, 0, a.X, a.Y, a.Z, 1];
         double[] center = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, w / 2, h / 2, 0, 1];
         var m = Camera.Multiply(center, Camera.Multiply(camera.Matrix3D(), Camera.Multiply(onPlane, local)));
-        return "matrix3d(" + string.Join(",", m.Select(v => Units.Css4(v))) + ")";
+        return Matrix3D(m);
     }
 
     static string Projection(Camera camera, double w, double h, double rotation, bool flipH, bool flipV)
@@ -1163,7 +1203,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         var (sin, cos) = Math.SinCos(turned * Math.PI / 180);
         double[] turn = [cos, sin, 0, 0, -sin, cos, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
         var m = Multiply(center, Multiply(turn, Multiply(projection, local)));
-        return "matrix3d(" + string.Join(",", m.Select(v => Units.Css4(v))) + ")";
+        return Matrix3D(m);
 
         static double[] Multiply(double[] a, double[] b)
         {
@@ -1176,6 +1216,9 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             return result;
         }
     }
+
+    /// <summary>A 4×4 matrix (column major) in CSS. What it takes of the perspective is written with more places: a thousandth is much of it.</summary>
+    static string Matrix3D(double[] m) => "matrix3d(" + string.Join(",", m.Select((v, i) => i % 4 == 3 ? Units.Css8(v) : Units.Css4(v))) + ")";
 
     static int litFilters;
 
@@ -2504,9 +2547,20 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             "lightenLess" => RgbColor.Mix(c, RgbColor.White.WithAlpha(c.A), 0.2),
             _ => c,
         };
-        // Gradients and patterns are shaded color by color (measured: the lit top of a can with a gradient).
+        // Gradients and patterns are shaded color by color (measured: the lit top of a can with a gradient), pictures pixel by pixel.
         return fill switch
         {
+            Drawing.PictureFill picture => picture with
+            {
+                Filter = picture.Filter + mode switch
+                {
+                    "darken" => BlipEffects.Scaled(0.6, 0),
+                    "darkenLess" => BlipEffects.Scaled(0.8, 0),
+                    "lighten" => BlipEffects.Scaled(0.6, 0.4),
+                    "lightenLess" => BlipEffects.Scaled(0.8, 0.2),
+                    _ => "",
+                },
+            },
             SolidFill solid => new SolidFill(Modify(solid.Color)),
             GradientFill gradient => gradient with { Stops = gradient.Stops.Select(s => s with { Color = Modify(s.Color) }).ToList() },
             PatternFill pattern => pattern with { Foreground = Modify(pattern.Foreground), Background = Modify(pattern.Background) },

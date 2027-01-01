@@ -82,7 +82,7 @@ sealed class DeckDesign
         new XElement(P + "nvSpPr", new XElement(P + "cNvPr", new XAttribute("id", 0), new XAttribute("name", name)), new XElement(P + "cNvSpPr", new XElement(A + "spLocks", new XAttribute("noGrp", 1))),
             new XElement(P + "nvPr", new XElement(P + "ph", type == null ? null : new XAttribute("type", type), share == null ? null : new XAttribute("sz", share), index == 0 ? null : new XAttribute("idx", index)))),
         new XElement(P + "spPr", box is { } at ? Transform(at) : null, box != null && body != null && body.OfType<XAttribute>().Any(a => a.Name.LocalName == "vert") ? Rectangle : null),
-        new XElement(P + "txBody", new XElement(A + "bodyPr", body), new XElement(A + "lstStyle", style), text));
+        new XElement(P + "txBody", new XElement(A + "bodyPr", body ?? []), new XElement(A + "lstStyle", style ?? []), text));
 
     /// <summary>A level of a list style that says something of the letters only.</summary>
     static XElement Letters(int level, int size, bool? bold = null, XElement? fill = null, bool plain = false, string? align = null) => new(A + $"lvl{level}pPr",

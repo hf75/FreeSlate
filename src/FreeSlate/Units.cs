@@ -21,6 +21,10 @@ public static class Units
     public static string Css4(double value) =>
         Math.Round(value, 4).ToString("0.####", CultureInfo.InvariantCulture);
 
+    /// <summary>Like <see cref="Css"/> with eight decimals, for the perspective of a matrix.</summary>
+    public static string Css8(double value) =>
+        Math.Round(value, 8).ToString("0.########", CultureInfo.InvariantCulture);
+
     /// <summary>Like <see cref="Css"/> with one decimal, for font units.</summary>
     public static string Css1(double value) =>
         Math.Round(value, 1).ToString("0.#", CultureInfo.InvariantCulture);

@@ -41,7 +41,7 @@ static class OdfSolidWriter
         double Edge(string name) => solid?.Element(A + name) is { } edge ? edge.Long("h") ?? 76200 : 0;
         var depth = Math.Max(0, (solid.Long("extrusionH") ?? 0) + (legacy ? Edge("bevelT") + Edge("bevelB") : 0)) / OdfUnits.EmuPerPoint;
         var (across, down) = (preset.Contains("Left", StringComparison.Ordinal) ? -1 : preset.Contains("Right", StringComparison.Ordinal) ? 1 : 0, preset.Contains("Top", StringComparison.Ordinal) ? -1 : preset.Contains("Bottom", StringComparison.Ordinal) ? 1 : 0);
-        if (!camera.Oblique)
+        if (!camera.Oblique && camera.Beside == (0, 0))
             (across, down) = (0, 0);
         var perspective = camera.Perspective || preset.StartsWith("legacyPerspective", StringComparison.Ordinal);
         yield return Draw("extrusion", "true");

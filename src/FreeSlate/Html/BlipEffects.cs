@@ -20,6 +20,13 @@ public static class BlipEffects
 
     const string Luma = "0.2126 0.7152 0.0722";
 
+    /// <summary>The primitives that make every color <paramref name="slope"/> times itself and <paramref name="more"/>, behind others or alone.</summary>
+    public static string Scaled(double slope, double more)
+    {
+        var f = $"type=\"linear\" slope=\"{N(slope)}\" intercept=\"{N(more)}\"";
+        return $"<feComponentTransfer><feFuncR {f}/><feFuncG {f}/><feFuncB {f}/></feComponentTransfer>";
+    }
+
     /// <summary>The filter primitives for the effects in <paramref name="blip"/>, or null when there are none.</summary>
     public static string? Filter(XElement? blip, ColorContext colors)
     {

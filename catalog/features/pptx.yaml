@@ -741,7 +741,11 @@ areas:
         status: done
         strategy: stroke-linejoin, stroke-miterlimit and stroke-linecap.
         office: >-
-          Verified with generated/lines and outlines.
+          Verified with generated/lines and outlines. Round where a line says nothing, but 31 presets have pointed
+          corners then and where it says round ones (an arrow to the right, not one to the left; stars of 4, 5, 8, 10,
+          12, 16, 24 and 32 points; plus, chevron, cube, moon and others: measured with all 187 presets at 9 pt), in
+          Word too. Round and beveled corners are smoothed, pointed ones cut at whole pixels. The bars of callouts are
+          lines there and back, which a round join ends round.
 
       - id: line.ends
         title: Arrowheads
@@ -970,7 +974,12 @@ areas:
           by lat, lon and rev alone and together, every variant 99.7 to 100 %; LibreOffice's oox/Scene3d_obliqueTopRight
           36.0 → 99.9 %). A light rig's rotation turns its lights about the horizontal axis by lat first, then the
           vertical axis by lon, then the view axis by rev (LibreOffice's oox/Scene3d_lightRig_rot_rotation, a harsh rig
-          turned by lat 315° and lon 330°: 81.0 % the other way round, 98.8 %).
+          turned by lat 315° and lon 330°: 81.0 % the other way round, 98.8 %). The legacy perspective presets are VML's
+          perspective: the eye 9,000,000 EMU before the shape's plane at their field of view of 65 degrees (at another
+          one where the same width fills it) and 1,250,000 EMU beside the edges of its box on the side the name says,
+          staying there when the scene turns; turned in the plane alone a scene stays as it is (measured with boxes of
+          50 to 300 pt, 36 to 1000 pt deep, three fields of view, before and behind the plane, zoomed: corners within
+          0.5 pt; LibreOffice's Scene3d_legacyPerspectiveTopRight 85.4 → 99.8 %).
 
       - id: effect.shape3d
         title: 3D shape (bevel, extrusion, material)
@@ -1027,7 +1036,9 @@ areas:
           threePt and balanced the rigs' lights (local/backlight: donuts seen from behind under six rigs and turns;
           LibreOffice's oox/Scene3d_material_highlight 64.3 → 95.8 %). Known deviations: PowerPoint undercuts the inner
           edge of divot, which shows only tilted, and shades a wide face along under a perspective camera; at the
-          notches of a tilted bevel it cuts the contour along the bevel, not straight.
+          notches of a tilted bevel it cuts the contour along the bevel, not straight. The plain face of a translucent
+          bevelled shape seen from the front is one picture with its bevel, so that no seam shows between them
+          (SmartArt's translucent boxes in the 3-D styles).
 
   - id: picture
     title: Pictures and media
@@ -1050,7 +1061,13 @@ areas:
           missing-blip-fill 69.0 → 99.9 %, LibreOffice's tdf147586 68.6 → 96.8 %); the player words it in the
           viewer's language. A picture's border lies outside the picture (a 6 pt one ends where the picture
           begins), that of a picture with a 3-D body on its edge, as other shapes' do (measured: 15 and 4 pt
-          with a contour, a bevel and both).
+          with a contour, a bevel and both). In every other shape, too, the border runs half its width outside
+          of the outline (in the holes of a frame inside, in the notches of a heart to where its sides meet),
+          on PowerPoint's pixels half its own width off the pixels the picture takes; its corners are those of
+          other lines, double lines are drawn double, and lines of a shape that enclose no part of the picture
+          stay where they are (measured with 15 shapes plain, turned, dashed, mitered, beveled and compound;
+          Word does the same). In the lit and shaded parts of a shape (the lid of a can, the sides of a cube)
+          a picture is mixed with white or black as a color is.
 
       - id: picture.formats
         title: Raster image formats
@@ -1740,7 +1757,12 @@ areas:
           characters lying on their left side in eaVert's, mongolianVert's lines from below, vert270 upside down as
           a whole; stacked letters lie on their left side too, their columns lines from below, from above for
           wordArtVertRtl. Along a path the letters of all six lie so, in the order of their lines, which do not
-          wrap.
+          wrap. A line longer than the path it follows fits its true length, on ellipses too: its letters are as
+          large as chords of 15 degrees along the path allow, 0.285 % smaller than what fits, and spread over the
+          whole of it (measured in PowerPoint's PDF with 24 to 80 letters on circles and arches of 300 by 200, 400
+          by 100, 200 by 400 and 100 by 300 pt; before, letters on ellipses ran into each other or stayed too
+          small). Not followed: in a fifth of the lines measured the letters stand 2 % closer, without a rule that
+          could be seen.
 
       - id: text.threeD
         title: 3D text

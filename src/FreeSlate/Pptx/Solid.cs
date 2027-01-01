@@ -335,6 +335,18 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
         return points.Count == 0 ? 0 : camera.Place((points.Average(p => p.X), points.Average(p => p.Y), z)).Z;
     }
 
+    /// <summary>
+    /// The front face of an upright translucent body in its color: a piece like those of the bevel round it, so that it is made
+    /// translucent with them as one picture and no seam shows between them.
+    /// </summary>
+    public void Front(List<List<(double X, double Y)>> outlines, RgbColor color)
+    {
+        var view = camera.View((0, 0, 0));
+        var lit = Lit(color, (0, 0, 1), view, color.A);
+        faces.Add(new Painted(Depth(outlines, 0), $"fill=\"{lit}\" fill-rule=\"evenodd\" stroke=\"{lit}\" stroke-width=\"0.5\" stroke-linejoin=\"round\"",
+            Projected(outlines, 0).Data, color.A));
+    }
+
     /// <summary>A flat face looking backwards: all outlines at z, filled even-odd, sorted at <paramref name="depth"/>.</summary>
     void Area(List<List<(double X, double Y)>> outlines, double z, RgbColor color, double depth)
     {

@@ -17,6 +17,12 @@ public static class Repo
     /// <summary>Our renderings, screenshots and the report (not committed).</summary>
     public static string Artifacts => Path.Combine(Root, "artifacts", "fidelity");
 
+    /// <summary>
+    /// Where a run puts its pictures, its scores and the browser's profiles: the folder FIDELITY_OUTPUT names, for a run at the same time as
+    /// another one (browsers that share a profile end without a picture), else <see cref="Artifacts"/>.
+    /// </summary>
+    public static string Output { get; } = Environment.GetEnvironmentVariable("FIDELITY_OUTPUT") is { Length: > 0 } other ? Path.GetFullPath(other) : Artifacts;
+
     /// <summary>The system's regional format, in which PowerPoint shows chart numbers and the references show them.</summary>
     public static System.Globalization.CultureInfo Regional { get; set; } = System.Globalization.CultureInfo.CurrentCulture;
 

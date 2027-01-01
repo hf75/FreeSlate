@@ -29,6 +29,9 @@ public sealed class GeometryDefinition
     /// <summary>Whether a path gradient may follow the outline (path="shape"); false for some presets (see PresetGeometries).</summary>
     public bool ShadeShape { get; set; } = true;
 
+    /// <summary>Whether the corners of its line are pointed where the line says they are round (see PresetGeometries).</summary>
+    public bool Pointed { get; set; }
+
     /// <summary>Parses a geometry element: a preset from presetShapeDefinitions.xml or an a:custGeom.</summary>
     public static GeometryDefinition Parse(XElement geometry)
     {
@@ -60,6 +63,16 @@ public sealed class GeometryDefinition
                     "close" => new PathCommand("close", []),
                     var kind => new PathCommand(kind, points.SelectMany(p => new[] { p.Str("x") ?? "0", p.Str("y") ?? "0" }).ToArray()),
                 });
+            }
+            // A figure closed before its first line is closed behind its last (the accent bars of callouts: Word and PowerPoint draw them as
+            // a line there and back, whose corners make round ends of a line with round corners).
+            for (var i = 0; i + 1 < commands.Count; i++)
+            {
+                if (commands[i].Kind != "moveTo" || commands[i + 1].Kind != "close" || commands.FindIndex(i + 2, c => c.Kind is "moveTo" or "close") is var end && end == i + 2)
+                    continue;
+                if (end < 0 && i + 2 < commands.Count || end > 0 && commands[end].Kind == "moveTo")
+                    commands.Insert(end < 0 ? commands.Count : end, commands[i + 1]);
+                commands.RemoveAt(i + 1);
             }
             def.Paths.Add(new PathDefinition(
                 Number(path.Str("w")),

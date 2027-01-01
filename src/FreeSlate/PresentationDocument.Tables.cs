@@ -85,7 +85,7 @@ public sealed partial class PresentationDocument
     internal IReadOnlyList<int> ParagraphsOf(uint slide, uint shape, (int Row, int Column) cell) => [.. AnyOf(slide).Bodies.Where(b => b.Shape == shape && b.Cell == cell).SelectMany(b => b.Paragraphs)];
 
     /// <summary>The sizes of a table's columns and rows on a slide in points as it is drawn, and how high its rows have to be for the texts of merged cells.</summary>
-    internal (double[] Columns, double[] Rows, double[] Needed)? SizesOf(uint slide, XElement table) => new SlideRenderer(At(slide), paint).Tables.Sizes(table);
+    internal (double[] Columns, double[] Own, double[] Rows)? SizesOf(uint slide, XElement table) => new SlideRenderer(At(slide), paint).Tables.Sizes(table);
 }
 
 // Tables among the objects of a slide.
@@ -96,7 +96,7 @@ public sealed partial class SlideShape
     /// <summary>The table the object is; null for anything else.</summary>
     public SlideTable? Table => TableElement != null ? new SlideTable(this) : null;
 
-    internal (double[] Columns, double[] Rows, double[] Needed)? TableSizes => TableElement is { } table ? deck.SizesOf(Slide, table) : null;
+    internal (double[] Columns, double[] Own, double[] Rows)? TableSizes => TableElement is { } table ? deck.SizesOf(Slide, table) : null;
 
     /// <summary>Says how large the object is, without anything else.</summary>
     internal void Extend(double width, double height)

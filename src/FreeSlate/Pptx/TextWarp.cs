@@ -204,7 +204,7 @@ public static class TextWarp
     /// arch down the first line lies on the path, the others below it). The line next to the path has its baseline its
     /// drop below the path (0.79 em under the top of its line box). Each line starts at its parallel's start or as
     /// aligned, insets not counted; glyphs stay rigid at their size, all lines shrunk alike when the longest is longer
-    /// than the path's reach, and old WordArt (fromWordArt) scales all lines alike, so that the longest fills the path.
+    /// than the path, and old WordArt (fromWordArt) scales all lines alike, so that the longest fills the path.
     /// Word's VML WordArt places its glyphs by their advances' middles, its baseline's drop half an em less the font's
     /// GDI descent (measured with docx/local/vwa-arch*, vwb-*: "WORD-ART" and "HOH" along arches of 286.45 by 134.8,
     /// 200 by 200 and 400 by 100 pt in ten fonts, the kerned text filling the half ellipse, each glyph turned to the
@@ -222,8 +222,12 @@ public static class TextWarp
         var reference = outward ? group[^1] : group[0];
 
         var widths = group.Select(i => Math.Max(1e-6, align?.Invoke(i).Width ?? 0)).ToList();
-        // Text longer than its path as PowerPoint measures it shrinks until it fits (LibreOffice's tdf116350-texteffects:
-        // an arch of 56° holds the whole line, small); old WordArt fills the path's own length (measured with circles
+        // Text longer than its path shrinks until it fits (LibreOffice's tdf116350-texteffects: an arch of 56° holds the whole
+        // line, small): PowerPoint measures the path by chords of 15 degrees, which makes the letters 0.285 % smaller than what
+        // fits, and spreads them over the whole of it (measured with 24 to 80 H on circles and arches up and down of 300 by 200,
+        // 400 by 100, 200 by 400 and 100 by 300 pt, whole ones and of 120 and 60 degrees: sizes within 0.1 %; in 7 of 34 lines
+        // the letters stood 2 % closer than that, without a rule that could be seen: the same line on an arch down did not where
+        // it did on an arch up, and the other way round on a circle); old WordArt fills the path's own length (measured with circles
         // and a wide arch down), with several lines the longest whatever parallel it lies on (local/archwa-*: a long
         // second line on the parallel outside an arch down covers the path's length of it, not all). Word shrinks a line
         // by the path's own length over the line's where that is longer and draws all of it, glyphs, their places and
@@ -234,7 +238,8 @@ public static class TextWarp
         // where those on the whole path lay up to 5.5 pt off and the lines' ends 4 pt further out).
         var scale = fromWordArt ? path.PathLength / widths.Max()
             : word ? Math.Min(1, path.PathLength / widths.Max())
-            : Math.Min(1, path.Reach / widths.Max());
+            : Math.Min(1, path.PathLength * Chords / widths.Max());
+        var spread = fromWordArt || word || scale == 1 ? scale : scale / Chords;
         foreach (var line in group)
         {
             var members = Enumerable.Range(0, glyphs.Count).Where(i => glyphs[i].Line == line).ToList();
@@ -247,7 +252,7 @@ public static class TextWarp
             var drop = lines[reference].Drop * scale;
             var (minX, _, maxX, _) = Bounds(members.SelectMany(i => glyphs[i].Contours));
             var (mode, before, _, advance) = align?.Invoke(line) ?? ("l", minX - box.L, box.L + box.W - maxX, maxX - minX);
-            var width = Math.Max(1e-6, advance) * scale;
+            var width = Math.Max(1e-6, advance) * spread;
             var lineStart = box.L + before;
             // Aligned on its parallel; a line longer than that is centered on it, running on past both ends (measured:
             // a left-aligned line shrunk on an arch lies centered, the shorter line on the next parallel starts at its
@@ -264,7 +269,7 @@ public static class TextWarp
             {
                 var (glyphLeft, _, glyphRight, _) = Bounds(glyphs[i].Contours);
                 var middle = glyphs[i].Middle ?? (glyphLeft + glyphRight) / 2;
-                var (p, tangent) = parallel.AtDistance(start + (middle - lineStart) * scale);
+                var (p, tangent) = parallel.AtDistance(start + (middle - lineStart) * spread);
                 foreach (var contour in result[i])
                 {
                     for (var k = 0; k < contour.Count; k++)
@@ -279,11 +284,12 @@ public static class TextWarp
         }
     }
 
+    /// <summary>What a path measures in chords of 15 degrees against its own length.</summary>
+    const double Chords = 0.99715;
+
     /// <summary>
     /// A path of arcs on one ellipse, continued on the ellipse half a turn beyond either end (measured: text longer than
-    /// an arch runs on along its ellipse), and measured as PowerPoint fits lines to it: by its width radius times its
-    /// sweep, as if it were a circle (measured with textArchUp: eight H's shrink to 177.6 px a radian on arches of 10 to
-    /// 40 degrees with a width radius of 180 px, to 91 px a radian with one of 90 px). Null for other paths.
+    /// an arch runs on along its ellipse). Null for other paths.
     /// </summary>
     static Polyline? Arc(List<PathSegment> segments, double offsetX, double offsetY)
     {
@@ -339,7 +345,7 @@ public static class TextWarp
             var t = start + direction * (i < 0 ? i * step : i <= within ? sweep * i / within : sweep + (i - within) * step);
             points.Add((cx + rx * Math.Cos(t) + offsetX, cy + ry * Math.Sin(t) + offsetY));
         }
-        return new Polyline(points, before, before + within, arc[0] * sweep);
+        return new Polyline(points, before, before + within);
     }
 
     static (double MinX, double MinY, double MaxX, double MaxY) Bounds(IEnumerable<List<(double X, double Y)>> contours)
@@ -495,9 +501,9 @@ public static class TextWarp
 
         /// <summary>
         /// A polyline whose points <paramref name="first"/> to <paramref name="last"/> are the path itself, those before
-        /// and after it its continuation; <paramref name="reach"/> is the path's length as PowerPoint fits lines to it.
+        /// and after it its continuation.
         /// </summary>
-        public Polyline(List<(double X, double Y)> points, int first = 0, int last = -1, double? reach = null)
+        public Polyline(List<(double X, double Y)> points, int first = 0, int last = -1)
         {
             this.points = points;
             lengths = new double[points.Count];
@@ -505,16 +511,12 @@ public static class TextWarp
                 lengths[i] = lengths[i - 1] + Math.Sqrt((points[i].X - points[i - 1].X) * (points[i].X - points[i - 1].X) + (points[i].Y - points[i - 1].Y) * (points[i].Y - points[i - 1].Y));
             this.first = Math.Clamp(first, 0, Math.Max(0, points.Count - 1));
             this.last = last < 0 ? Math.Max(0, points.Count - 1) : Math.Clamp(last, this.first, Math.Max(0, points.Count - 1));
-            Reach = reach ?? PathLength;
         }
 
         public double Length => lengths.Length > 0 ? lengths[^1] : 0;
 
         /// <summary>The length of the path itself, without its continuation.</summary>
         public double PathLength => lengths.Length > 0 ? lengths[last] - lengths[first] : 0;
-
-        /// <summary>The path's length as PowerPoint fits lines to it.</summary>
-        public double Reach { get; }
 
         /// <summary>The point <paramref name="distance"/> pixels from the path's start (before it when negative) and the unit tangent there.</summary>
         public ((double X, double Y) Point, (double X, double Y) Tangent) AtDistance(double distance) =>
@@ -534,7 +536,7 @@ public static class TextWarp
                 var (nx, ny) = length > 0 ? (dy / length, -dx / length) : (0.0, -1.0);
                 shifted.Add((points[i].X + nx * distance, points[i].Y + ny * distance));
             }
-            return new Polyline(shifted, first, last, Reach);
+            return new Polyline(shifted, first, last);
         }
 
         /// <summary>The point at a fraction of the length and the unit tangent there.</summary>
