@@ -30,7 +30,8 @@ public sealed partial class DocumentSigner
     /// <summary>
     /// Asks an authority for time stamps when the signature was made (RFC 3161), so that it can still be judged when the certificate has
     /// run out: it gets the bytes to be stamped and gives the authority's answer or the token out of it. The engine itself asks nobody;
-    /// with .NET a request is made by Rfc3161TimestampRequest.CreateFromData. Null for a signature without a stamp.
+    /// Rfc3161TimestampRequest.CreateFromData of Microsoft's package System.Security.Cryptography.Pkcs makes a request of them. Null for a
+    /// signature without a stamp.
     /// </summary>
     public Func<byte[], byte[]>? TimeStamp { get; init; }
 

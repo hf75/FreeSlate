@@ -51,9 +51,10 @@ public sealed class DataBinding
         if (sdtPr.Element(Wml.W14 + "checkbox") != null)
             return Box(sdtPr)?.Sign;
         var value = Value(sdtPr);
-        // Formatted text is kept in the data as a document of its own, and as the document stored it.
+        // Formatted text is kept in the data as a document of its own, and as the document stored it; where that is a placeholder, the
+        // data take its place also with the right sum (Word 365).
         var formatted = IsFormatted(sdtPr);
-        if (value != null && formatted && (IsCurrent(sdtPr) || value.Contains("<pkg:package", StringComparison.Ordinal)))
+        if (value != null && formatted && (IsCurrent(sdtPr) && !sdtPr.ShowsPlaceholder() || value.Contains("<pkg:package", StringComparison.Ordinal)))
             return null;
         // An empty node leaves a control showing its placeholder as it is (measured with docx/local/bindempty: the
         // placeholder text stays, without w:showingPlcHdr the control is empty; docx/external/poi/60316).

@@ -98,13 +98,17 @@ public sealed class ExcelSession : IDisposable
     /// <summary>
     /// Opens a workbook read-only as it was saved: no links updated, no repair of a damaged file, no password asked for.
     /// <paramref name="local"/> opens a text file in the notation of the user's language, as a file opened from the
-    /// Explorer is, instead of the English one code gets.
+    /// Explorer is, instead of the English one code gets. <paramref name="template"/> opens a template itself and no new
+    /// workbook made of it.
     /// </summary>
-    public dynamic Open(string path, string? password = null, bool local = false)
+    public dynamic Open(string path, string? password = null, bool local = false, bool template = false)
     {
         opened.Add(Path.GetFullPath(path));
-        dynamic book = app.Workbooks.Open(Filename: Path.GetFullPath(path), UpdateLinks: UpdateNoLinks, ReadOnly: true, Password: password ?? "",
-            IgnoreReadOnlyRecommended: true, Notify: false, AddToMru: false, Local: local, CorruptLoad: NormalLoad);
+        dynamic book = template
+            ? app.Workbooks.Open(Filename: Path.GetFullPath(path), UpdateLinks: UpdateNoLinks, ReadOnly: true, Password: password ?? "",
+                IgnoreReadOnlyRecommended: true, Notify: false, AddToMru: false, Editable: true, CorruptLoad: NormalLoad)
+            : app.Workbooks.Open(Filename: Path.GetFullPath(path), UpdateLinks: UpdateNoLinks, ReadOnly: true, Password: password ?? "",
+                IgnoreReadOnlyRecommended: true, Notify: false, AddToMru: false, Local: local, CorruptLoad: NormalLoad);
         WaitReady();
         return book;
     }

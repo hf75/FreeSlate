@@ -20,6 +20,7 @@ sealed partial class SignatureSteps : SmallSteps
     public override void Run(string folder)
     {
         AsExcel();
+        Stricter();
         Kinds();
         Said();
         Trust();
@@ -47,19 +48,14 @@ sealed partial class SignatureSteps : SmallSteps
                 continue;
             var got = Read(file());
             Is($"{name}: signatures", wanted.Count(f => f[1] != "unsigned"), got.Count);
-            foreach (var (answer, signature) in wanted.Where(f => f[1] != "unsigned").Zip(got))
+            // Excel names the signatures in an order of its own.
+            foreach (var (answer, signature) in wanted.Where(f => f[1] != "unsigned").OrderBy(f => f.ElementAtOrDefault(3) ?? "", StringComparer.Ordinal).Zip(got.OrderBy(s => s.Certificate?.Name ?? "", StringComparer.Ordinal)))
             {
                 string At(int field) => answer.ElementAtOrDefault(field) ?? "";
-                // Excel has a word of its own for a signature that leaves out something it has to cover; one without a
-                // certificate it calls changed.
-                var said = signature.State switch
-                {
-                    SignatureState.Unreadable => "modified error",
-                    SignatureState.Changed when signature.Findings.Any(f => f.EndsWith("is not signed.", StringComparison.Ordinal) || f.EndsWith("none of its relationships is.", StringComparison.Ordinal)) => "error untrusted",
-                    SignatureState.Changed => "modified untrusted",
-                    _ => "valid untrusted",
-                };
-                Is($"{name}: verdict ({string.Join(" ", signature.Findings)})", $"{At(1)} {At(2)}", said);
+                // Excel has two words for a signature that does not hold: one that leaves out something it has to cover it calls an error,
+                // mostly. One whose certificate cannot be told it calls changed, and an error the certificate.
+                var said = signature.State switch { SignatureState.Unreadable => "broken error", SignatureState.Changed => "broken untrusted", _ => "valid untrusted" };
+                Is($"{name}: verdict ({string.Join(" ", signature.Findings)})", $"{(At(1) is "modified" or "error" ? "broken" : At(1))} {At(2)}", said);
                 if (signature.Certificate == null)
                     continue;
                 Is($"{name}: signer", At(3), signature.Signer);
@@ -71,11 +67,53 @@ sealed partial class SignatureSteps : SmallSteps
         }
     }
 
-    /// <summary>Which relationships may be put into a signed file without its signature noticing: as Word, PowerPoint and Excel have it.</summary>
+    /// <summary>What Excel lets pass and the engine does not.</summary>
+    void Stricter()
+    {
+        var answers = File.ReadAllLines(SignatureTruth.PathOf).Select(l => l.Split('\t')).ToLookup(f => f[0]);
+        foreach (var (name, file) in SignatureCases.Lenient)
+        {
+            var got = Read(file())[0];
+            Is($"{name}: Excel", "valid", answers[name].Single()[1]);
+            Is($"{name}: the engine", false, got.Holds);
+            Is($"{name}: says why", true, got.Findings.Count > 0);
+        }
+        Is("a comment nobody signed, which Excel shows", "Untrusted ", $"{States(SignatureCases.Commented())} {Read(SignatureCases.Commented())[0].Comment}");
+
+        // A whole workbook beside the signed one, by a relationship Office does not know: the engine would open it.
+        using var other = Workbook.Create("Other");
+        other.Sheets[0]["A1"] = "nobody signed this";
+        using var package = OpcPackage.Open(other.ToArray());
+        var changes = new List<(string, Func<byte[]?, byte[]?>)>
+        {
+            SigningKit.Text("/_rels/.rels", t => new System.Text.RegularExpressions.Regex("<Relationship ").Replace(t, "<Relationship Id=\"rIdOther\" Type=\"http://example.com/officeDocument\" Target=\"other/workbook.xml\"/><Relationship ", 1)),
+            SigningKit.Text(OpcPackage.ContentTypesPart, t => t.Replace("</Types>", "<Override PartName=\"/other/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/></Types>", StringComparison.Ordinal)),
+        };
+        foreach (var name in package.PartNames.Where(n => n.StartsWith("/xl/", StringComparison.Ordinal)))
+        {
+            var bytes = package.ReadBytes(name);
+            changes.Add(("/other/" + name["/xl/".Length..], _ => bytes));
+        }
+        var masked = SigningKit.Change(SignatureCases.All[0].File(), [.. changes]);
+        using var book = Workbook.Open(masked);
+        Is("another workbook in a signed one", "Other Changed", $"{book.Sheets[0].Name} {States(masked)}");
+    }
+
+    /// <summary>
+    /// Which relationships may be put into a signed file without its signature noticing: as Word, PowerPoint and Excel have it, but for those of types they do not
+    /// know that end in the word of one that counts: by that word the engine would read them.
+    /// </summary>
     void Kinds()
     {
-        foreach (var (type, kind, external, verdict) in SignatureTruth.KindsAnswered())
-            Is($"a link of {type} to {(external ? "somewhere else" : kind)}", verdict, Read(SignatureCases.Linked(type, kind, external))[0].Holds ? "valid" : "error");
+        var answers = SignatureTruth.KindsAnswered().ToList();
+        static string Word(string type) => type[(type.LastIndexOf('/') + 1)..];
+        var words = answers.Where(a => a.Verdict != "valid").Select(a => Word(a.Type)).Append("officeDocument").ToHashSet();
+        foreach (var (type, kind, external, verdict) in answers)
+        {
+            var alike = words.Contains(Word(type)) && !(Word(type) == "customXml" && (external || kind.Equals("application/xml", StringComparison.OrdinalIgnoreCase)));
+            Is($"a link of {type} to {(external ? "somewhere else" : kind)}", alike ? "error" : verdict, Read(SignatureCases.Linked(type, kind, external))[0].Holds ? "valid" : "error");
+        }
+        Is("kinds alike", 41, answers.Count(a => a.Verdict == "valid" && words.Contains(Word(a.Type)) && !(Word(a.Type) == "customXml" && (a.External || a.Kind.Equals("application/xml", StringComparison.OrdinalIgnoreCase)))));
     }
 
     void Said()

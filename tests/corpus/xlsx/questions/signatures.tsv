@@ -70,3 +70,57 @@ links-by-number	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	
 line	unsigned
 line-signed	valid	untrusted	Ann Example	Ann Example	Ann E.	for a check	untrusted
 line-of-none	valid	untrusted	Ann Example	Ann Example	Ann E.	for a check	untrusted
+origin-gone	unsigned
+origin-kind	unsigned
+origin-filled	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+origin-by-another-link	unsigned
+origins-two	unsigned
+list-gone	unsigned
+list-empty	unsigned
+list-cut	unsigned
+list-twice	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+list-by-another-link	unsigned
+signature-gone	unsigned
+signature-empty	modified	error			Unbekannter Signierer
+signature-other	modified	error			Unbekannter Signierer
+signature-kind	unsigned
+signature-kind-in-capitals	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+signatures-two-one-cut	modified	error			Unbekannter Signierer
+signatures-two-one-cut	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+certificate-twice	modified	error			Unbekannter Signierer
+certificate-after-another	modified	error			Unbekannter Signierer
+certificate-before-another	modified	error			Unbekannter Signierer
+certificate-in-a-part	modified	error			Unbekannter Signierer
+certificate-of-the-same-key	modified	untrusted	Ben Example	Ben Example	Ben Example	for a check
+certificate-of-the-same-key-not-named	valid	untrusted	Ben Example	Ben Example	Ben Example	for a check	untrusted
+named-by-another-digest	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+named-by-another-number	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+named-by-a-number-with-zeros	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+named-by-another-issuer	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+named-nowhere	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+named-before-another	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+named-after-another	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+named-in-the-second-form	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+named-but-not-signed	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+named-by-another-kind-of-reference	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+prefixed	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+list-by-another-name	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+list-in-halves	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+list-within	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+listed-without-kind	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+listed-with-kind-in-capitals	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+listed-in-capitals	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+listed-by-number	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+listed-in-canonical-form	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+listed-in-canonical-form-too	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+listed-twice-once-wrong	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+links-by-kind	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+links-without-form	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+links-with-comments	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+object-added	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+note-in-digest	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+list-not-signed	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+list-more-and-wrong	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+signs-something-outside	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+listed-by-md5	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+another-theme	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted

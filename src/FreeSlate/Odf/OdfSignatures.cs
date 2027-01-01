@@ -72,11 +72,13 @@ static class OdfSignatures
         public new PackageSignature Judge(SignedElement signature) => base.Judge(signature);
 
         /// <summary>
-        /// Among several certificates the signer's is the one whose number stands beside them, or else one that gave none of the
-        /// others: these are those of the authorities (ODF 1.3 part 2, 5.3).
+        /// Among several certificates the signer's is the one the signature names by its digest, or the one whose number stands beside
+        /// them, or else one that gave none of the others: these are those of the authorities (ODF 1.3 part 2, 5.3).
         /// </summary>
-        protected override SignerCertificate Usual(SignedElement root, List<SignerCertificate> own)
+        protected override SignerCertificate Own(SignedElement root, List<SignerCertificate> own)
         {
+            if (Digested(root.All()) is { } named && own.Find(c => Is(c, named)) is { } meant)
+                return meant;
             var number = root.All().FirstOrDefault(e => e.Name == "X509SerialNumber" && e.Space == Dsig && e.Parent?.Parent?.Name == "X509Data")?.Text.Trim();
             // A number of a thousand digits is none a certificate has, and takes its time to be read.
             return own.Find(c => number is { Length: < 100 } && BigInteger.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var said) && said == new BigInteger(Convert.FromHexString(c.SerialNumber), isBigEndian: true))

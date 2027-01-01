@@ -1,5 +1,7 @@
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Opc;
@@ -97,6 +99,33 @@ static class SignatureCases
 
     static byte[]? linkable;
 
+    const string Origin = "/_xmlsignatures/origin.sigs", OfOrigin = "/_xmlsignatures/_rels/origin.sigs.rels", First = "/_xmlsignatures/sig1.xml", Types = OpcPackage.ContentTypesPart;
+    const string SignatureKind = "application/vnd.openxmlformats-package.digital-signature-xmlsignature+xml", OriginKind = "application/vnd.openxmlformats-package.digital-signature-origin";
+
+    /// <summary>What may have become of the parts a signature hangs on: where the signatures begin, the list of them, and a signature itself. Word and PowerPoint were asked about the same.</summary>
+    public static readonly (string Name, (string, Func<byte[]?, byte[]?>)[] Changes)[] Damaged =
+    [
+        ("origin-gone", [(Origin, _ => null)]),
+        ("origin-kind", [Edit(Types, OriginKind, "application/xml")]),
+        ("origin-filled", [(Origin, _ => [1, 2, 3])]),
+        ("origin-by-another-link", [Edit("/_rels/.rels", "digital-signature/origin", "digital-signature/other")]),
+        ("origins-two", [("/_xmlsignatures/origin2.sigs", _ => []), Edit("/_rels/.rels", "</Relationships>", "<Relationship Id=\"rIdTwo\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/digital-signature/origin\" Target=\"_xmlsignatures/origin2.sigs\"/></Relationships>"),
+            Edit(Types, "</Types>", $"<Override PartName=\"/_xmlsignatures/origin2.sigs\" ContentType=\"{OriginKind}\"/></Types>")]),
+        ("list-gone", [(OfOrigin, _ => null)]),
+        ("list-empty", [(OfOrigin, _ => [])]),
+        ("list-cut", [(OfOrigin, bytes => bytes![..^20])]),
+        ("list-twice", [Edit(OfOrigin, "</Relationships>", Another("sig1.xml"))]),
+        ("list-by-another-link", [Edit(OfOrigin, "digital-signature/signature", "digital-signature/other")]),
+        ("signature-gone", [(First, _ => null)]),
+        ("signature-empty", [(First, _ => [])]),
+        ("signature-other", [(First, _ => Encoding.UTF8.GetBytes("<extra xmlns=\"urn:example\"/>"))]),
+        ("signature-kind", [Edit(Types, SignatureKind, "application/xml")]),
+        ("signature-kind-in-capitals", [Edit(Types, SignatureKind, SignatureKind.ToUpperInvariant())]),
+        ("signatures-two-one-cut", [("/_xmlsignatures/sig2.xml", _ => Encoding.UTF8.GetBytes("<Signature")), Edit(OfOrigin, "</Relationships>", Another("sig2.xml")), Edit(Types, "</Types>", $"<Override PartName=\"/_xmlsignatures/sig2.xml\" ContentType=\"{SignatureKind}\"/></Types>")]),
+    ];
+
+    static string Another(string signature) => $"<Relationship Id=\"rIdAnother\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/digital-signature/signature\" Target=\"{signature}\"/></Relationships>";
+
     public static readonly (string Name, Func<byte[]> File)[] All =
     [
         ("plain", () => Signed()),
@@ -168,7 +197,95 @@ static class SignatureCases
         ("line", Lined),
         ("line-signed", () => SigningKit.Sign(Lined(), new Signing { Signer = Ann, Line = Line, Text = "Ann E." })),
         ("line-of-none", () => Signed(s => s with { Line = Line, Text = "Ann E." })),
+        .. Damaged.Select(d => (d.Name, (Func<byte[]>)(() => SigningKit.Change(Signed(), d.Changes)))),
+
+        // Whose certificate it is: one alone stands in the signature, and the signer signs which one.
+        ("certificate-twice", () => Signed(s => s with { After = x => Swap(x, SigningKit.Key(Ann), SigningKit.Key(Ann, Ann)) })),
+        ("certificate-after-another", () => Signed(s => s with { After = x => Swap(x, SigningKit.Key(Ann), SigningKit.Key(Twin, Ann)) })),
+        ("certificate-before-another", () => Signed(s => s with { After = x => Swap(x, SigningKit.Key(Ann), SigningKit.Key(Ann, Twin)) })),
+        ("certificate-in-a-part", () => SigningKit.Change(Signed(s => s with { Certificate = false }), ("/_xmlsignatures/ann.cer", _ => Ann.RawData), Edit(Types, "</Types>", "<Default Extension=\"cer\" ContentType=\"application/vnd.openxmlformats-package.digital-signature-certificate\"/></Types>"),
+            ("/_xmlsignatures/_rels/sig1.xml.rels", _ => Encoding.UTF8.GetBytes("<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/digital-signature/certificate\" Target=\"ann.cer\"/></Relationships>")))),
+        ("certificate-of-the-same-key", () => Signed(s => s with { After = x => Swap(x, SigningKit.Key(Ann), SigningKit.Key(Twin)) })),
+        ("certificate-of-the-same-key-not-named", () => Signed(s => s with { Properties = false, After = x => Swap(x, SigningKit.Key(Ann), SigningKit.Key(Twin)) })),
+        ("named-by-another-digest", () => Signed(s => s with { Before = x => Swap(x, Digest(Ann), Digest(Twin)) })),
+        ("named-by-another-number", () => Signed(s => s with { Before = x => Swap(x, $"<X509SerialNumber>{Number(Ann)}", $"<X509SerialNumber>{Number(Twin)}") })),
+        ("named-by-a-number-with-zeros", () => Signed(s => s with { Before = x => Swap(x, "<X509SerialNumber>", "<X509SerialNumber>00") })),
+        ("named-by-another-issuer", () => Signed(s => s with { Before = x => Swap(x, "<X509IssuerName>", "<X509IssuerName>OU=Else, ") })),
+        ("named-nowhere", () => Signed(s => s with { Before = x => Cut(x, "<xd:SigningCertificate>", "</xd:SigningCertificate>") })),
+        ("named-before-another", () => Signed(s => s with { Before = x => Swap(x, "</xd:SigningCertificate>", OtherNamed() + "</xd:SigningCertificate>") })),
+        ("named-after-another", () => Signed(s => s with { Before = x => Swap(x, "<xd:SigningCertificate>", "<xd:SigningCertificate>" + OtherNamed()) })),
+        ("named-in-the-second-form", () => Signed(s => s with { Before = x => Swap(x, "xd:SigningCertificate>", "xd:SigningCertificateV2>") })),
+        ("named-but-not-signed", () => Signed(s => s with { Info = x => Cut(x, "<Reference Type=\"http://uri.etsi.org/01903#SignedProperties\"", "</Reference>") })),
+        ("named-by-another-kind-of-reference", () => Signed(s => s with { Info = x => Swap(x, "http://uri.etsi.org/01903#SignedProperties", "http://uri.etsi.org/01903/v1.3.2#SignedProperties") })),
+
+        // The list of the parts, in other forms than Excel's.
+        ("prefixed", () => Signed(s => s with { Prefix = "ds" })),
+        ("list-by-another-name", () => Signed(s => s with { Before = x => Swap(x, "idPackageObject", "idMore") })),
+        ("list-in-halves", () => Signed(s => s with { Before = x => OfTheme(x, t => "</Manifest><Manifest>" + t) })),
+        ("list-within", () => Signed(s => s with { Before = x => Swap(Swap(x, "<Manifest>", "<extra xmlns=\"urn:example\"><Manifest xmlns=\"http://www.w3.org/2000/09/xmldsig#\">"), "</Manifest>", "</Manifest></extra>") })),
+        ("listed-without-kind", () => Signed(s => s with { Before = x => OfTheme(x, t => Swap(t, ThemeKind, "")) })),
+        ("listed-with-kind-in-capitals", () => Signed(s => s with { Before = x => OfTheme(x, t => Swap(t, "application/", "APPLICATION/")) })),
+        ("listed-in-capitals", () => Signed(s => s with { Before = x => OfTheme(x, t => Swap(t, Theme, Theme.ToUpperInvariant())) })),
+        ("listed-by-number", () => Signed(s => s with { Before = x => OfTheme(x, t => Swap(t, "/theme/", "/%74heme/")) })),
+        ("listed-in-canonical-form", () => Signed(s => s with { Before = x => OfTheme(x, _ => OfForm()) })),
+        ("listed-in-canonical-form-too", () => Signed(s => s with { Before = x => OfTheme(x, t => t + OfForm()) })),
+        ("listed-twice-once-wrong", () => Signed(s => s with { Before = x => OfTheme(x, t => t + Regex.Replace(t, "<DigestValue>.", m => m.Value[^1] == 'A' ? "<DigestValue>B" : "<DigestValue>A")) })),
+        ("links-by-kind", () => Signed(s => s with { Before = x => Regex.Replace(x, "<mdssi:RelationshipReference ([^>]*)SourceId=\"rId1\"/></Transform>", "<mdssi:RelationshipsGroupReference $1SourceType=\"" + Office + "officeDocument\"/></Transform>") })),
+        ("links-without-form", () => Signed(s => s with { Before = x => Swap(x, $"<Transform Algorithm=\"{CanonicalXml.Inclusive}\"/></Transforms>", "</Transforms>") })),
+        ("links-with-comments", () => Signed(s => s with { Before = x => Swap(x, $"<Transform Algorithm=\"{CanonicalXml.Inclusive}\"/></Transforms>", $"<Transform Algorithm=\"{CanonicalXml.Inclusive}#WithComments\"/></Transforms>") })),
+        ("object-added", () => Signed(s => s with { After = x => Swap(x, "</Signature>", "<Object Id=\"idExtra\"><extra xmlns=\"urn:example\"/></Object></Signature>") })),
+        ("note-in-digest", () => Signed(s => s with { After = x => OfTheme(x, t => Regex.Replace(t, "<DigestValue>.{9}", m => m.Value + "<!-- a note -->")) })),
     ];
+
+    /// <summary>A signature without Office's own object, beside which somebody put one with a comment. Excel shows it, though it is not signed.</summary>
+    public static byte[] Commented() => Signed(s => s with { Office = false, After = x => Swap(x, "</Signature>", "<Object Id=\"idOfficeObject\"><SignatureProperties><SignatureProperty Id=\"idOfficeV1Details\" Target=\"#idPackageSignature\"><SignatureInfoV1 xmlns=\"http://schemas.microsoft.com/office/2006/digsig\">"
+        + "<SignatureComments>nobody signed this</SignatureComments></SignatureInfoV1></SignatureProperty></SignatureProperties></Object></Signature>") });
+
+    /// <summary>
+    /// What Excel lets pass and the engine does not: signatures that do not sign the list of the parts, or sign something else of the file that is not so;
+    /// digests that can be forged; and a theme by a relationship Excel does not know, which the engine would show.
+    /// </summary>
+    public static readonly (string Name, Func<byte[]> File)[] Lenient =
+    [
+        ("list-not-signed", () => Signed(s => s with { Info = x => Cut(x, "<Reference Type=\"http://www.w3.org/2000/09/xmldsig#Object\" URI=\"#idPackageObject\"", "</Reference>") })),
+        ("list-more-and-wrong", () => Signed(s => s with { Before = x => x + "<Object Id=\"idMore\"><Manifest>" + Untyped("/xl/none.xml", [1]) + "</Manifest></Object>" })),
+        ("signs-something-outside", () => Signed(s => s with { Info = x => Swap(x, "</SignedInfo>", Untyped("http://example.invalid/x", [1]) + "</SignedInfo>") })),
+        ("listed-by-md5", () => Signed(s => s with { Before = x => OfTheme(x, t => Regex.Replace(Swap(t, "http://www.w3.org/2001/04/xmlenc#sha256", "http://www.w3.org/2001/04/xmldsig-more#md5"), "<DigestValue>[^<]*", "<DigestValue>" + Convert.ToBase64String(MD5.HashData(Part(Theme))))) })),
+        ("another-theme", () => SigningKit.Change(Signed(), ("/xl/theme/other.xml", _ => Part(Theme)), Edit(Types, "</Types>", $"<Override PartName=\"/xl/theme/other.xml\"{ThemeKind.Replace("?ContentType=", " ContentType=\"", StringComparison.Ordinal)}\"/></Types>"),
+            (Links, bytes => Encoding.UTF8.GetBytes(new Regex("<Relationship ").Replace(Encoding.UTF8.GetString(bytes!), "<Relationship Id=\"rIdOther\" Type=\"http://example.com/theme\" Target=\"theme/other.xml\"/><Relationship ", 1))))),
+    ];
+
+    const string ThemeKind = "?ContentType=application/vnd.openxmlformats-officedocument.theme+xml";
+
+    /// <summary>Another certificate for Ann's key.</summary>
+    static X509Certificate2 Twin => twin ??= SigningKit.Twin(Ann, "CN=Ben Example, O=Example");
+    static X509Certificate2? twin;
+
+    static string Digest(X509Certificate2 certificate) => Convert.ToBase64String(SHA256.HashData(certificate.RawData));
+
+    static string Number(X509Certificate2 certificate) => new System.Numerics.BigInteger(certificate.SerialNumberBytes.Span, true, true).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The other certificate as signed properties name one.</summary>
+    static string OtherNamed() => $"<xd:Cert><xd:CertDigest><DigestMethod Algorithm=\"http://www.w3.org/2001/04/xmlenc#sha256\"/><DigestValue>{Digest(Twin)}</DigestValue></xd:CertDigest><xd:IssuerSerial><X509IssuerName>{Twin.Issuer}</X509IssuerName><X509SerialNumber>{Number(Twin)}</X509SerialNumber></xd:IssuerSerial></xd:Cert>";
+
+    static string Cut(string text, string from, string to)
+    {
+        var at = text.IndexOf(from, StringComparison.Ordinal);
+        return at < 0 ? throw new InvalidOperationException("no " + from) : text.Remove(at, text.IndexOf(to, at, StringComparison.Ordinal) + to.Length - at);
+    }
+
+    /// <summary>Changes what a list says of the theme.</summary>
+    static string OfTheme(string text, Func<string, string> change) => Regex.Replace(text, "<Reference URI=\"" + Regex.Escape(Theme) + ".*?</Reference>", m => change(m.Value)) is var other && other != text ? other : throw new InvalidOperationException("no theme");
+
+    static byte[] Part(string name)
+    {
+        using var package = OpcPackage.Open(Plain());
+        return package.ReadBytes(name);
+    }
+
+    /// <summary>The theme in its canonical form, as the standard would let a list name it.</summary>
+    static string OfForm() => $"<Reference URI=\"{Theme}{ThemeKind}\"><Transforms><Transform Algorithm=\"{CanonicalXml.Inclusive}\"/></Transforms><DigestMethod Algorithm=\"http://www.w3.org/2001/04/xmlenc#sha256\"/>"
+        + $"<DigestValue>{Convert.ToBase64String(SHA256.HashData(CanonicalXml.Of(SignedMarkup.Read(Part(Theme)))))}</DigestValue></Reference>";
 
     /// <summary>What a manifest says of something without a content type.</summary>
     static string Untyped(string name, byte[] bytes) => $"<Reference URI=\"{name}?ContentType=\"><DigestMethod Algorithm=\"http://www.w3.org/2001/04/xmlenc#sha256\"/><DigestValue>{Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(bytes))}</DigestValue></Reference>";

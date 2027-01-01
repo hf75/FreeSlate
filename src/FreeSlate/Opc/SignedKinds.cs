@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace FreeSlate.Opc;
 
 /// <summary>
@@ -76,5 +78,36 @@ static class SignedKinds
         if (name == "customXml")
             return !link.External && !string.Equals(package.ContentType(link.Target), "application/xml", StringComparison.OrdinalIgnoreCase);
         return Both.Contains(name) || (strict ? OfStrict : OfTransitional).Contains(name);
+    }
+
+    /// <summary>The last words of the types that count.</summary>
+    static readonly HashSet<string> Words = new(Both.Concat(OfTransitional).Concat(OfStrict).Concat(OfMicrosoft.Select(static t => t[(t.LastIndexOf('/') + 1)..])), StringComparer.Ordinal);
+
+    /// <summary>
+    /// Whether the engine takes a relationship for one that counts, though Office does not. The engine knows relationships by the last word of
+    /// their type (see <see cref="Relationship.Is"/>), since files of other programs have types that begin otherwise; to Office they are
+    /// unknown. So one that is not signed could take the place of what is, of the whole document even, and Office would not tell. Of the
+    /// 6,000 files of the test corpora three have such a relationship.
+    /// </summary>
+    public static bool Resembles(OpcPackage package, Relationship link)
+    {
+        var name = link.Type[(link.Type.LastIndexOf('/') + 1)..];
+        return name == "customXml" ? !link.External && !string.Equals(package.ContentType(link.Target), "application/xml", StringComparison.OrdinalIgnoreCase) : Words.Contains(name);
+    }
+
+    /// <summary>
+    /// Whether a relationship of a type that is unknown would fill a place in a part that names it by its id, though it was signed as an empty one: with
+    /// a picture, another part of Office's kinds, or a link to the outside.
+    /// </summary>
+    public static bool Fills(OpcPackage package, string source, Relationship link)
+    {
+        // Office signs these neither, and has them named by their ids.
+        if (link.Is("subDocument") || link.Is("frame") || source == "/" || !package.Exists(source))
+            return false;
+        if (!link.External && !(package.ContentType(link.Target) is var kind && (kind.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
+            || kind.StartsWith("application/vnd.openxmlformats-officedocument.", StringComparison.OrdinalIgnoreCase) || kind.StartsWith("application/vnd.ms-", StringComparison.OrdinalIgnoreCase))))
+            return false;
+        var bytes = package.ReadBytes(source).AsSpan();
+        return bytes.IndexOf(Encoding.UTF8.GetBytes($"\"{link.Id}\"")) >= 0 || bytes.IndexOf(Encoding.UTF8.GetBytes($"'{link.Id}'")) >= 0;
     }
 }

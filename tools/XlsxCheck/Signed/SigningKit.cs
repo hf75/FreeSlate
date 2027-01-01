@@ -4,6 +4,7 @@ using System.Security;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using FreeSlate.Opc;
 
@@ -48,13 +49,19 @@ sealed record Signing
     /// <summary>What happens to the objects before they are signed, and to the signature after it.</summary>
     public Func<string, string>? Before { get; init; }
     public Func<string, string>? After { get; init; }
+
+    /// <summary>What happens to the signed information before the key signs it.</summary>
+    public Func<string, string>? Info { get; init; }
+
+    /// <summary>The prefix of the elements of XML-DSig, as programs of other makers write them; Office writes none.</summary>
+    public string? Prefix { get; init; }
 }
 
 /// <summary>
 /// Signs packages for the checks, in memory and with certificates made for them: nothing touches the user's certificates.
 /// The signatures are built as Excel builds them (ISO/IEC 29500-2, digital signatures; [MS-OFFCRYPTO] 2.5).
 /// </summary>
-static class SigningKit
+static partial class SigningKit
 {
     const string Dsig = "http://www.w3.org/2000/09/xmldsig#", More = "http://www.w3.org/2001/04/xmldsig-more#", Enc = "http://www.w3.org/2001/04/xmlenc#";
     const string Package = "http://schemas.openxmlformats.org/package/2006/digital-signature";
@@ -79,6 +86,13 @@ static class SigningKit
         var generator = issuer.GetRSAPrivateKey() is { } own ? X509SignatureGenerator.CreateForRSA(own, RSASignaturePadding.Pkcs1) : X509SignatureGenerator.CreateForECDsa(issuer.GetECDsaPrivateKey()!);
         using var given = request.Create(issuer.SubjectName, generator, start, end, RandomNumberGenerator.GetBytes(12));
         return rsa != null ? given.CopyWithPrivateKey(rsa) : given.CopyWithPrivateKey(curve!);
+    }
+
+    /// <summary>Another certificate for the key (of RSA) a certificate has.</summary>
+    public static X509Certificate2 Twin(X509Certificate2 certificate, string name)
+    {
+        using var key = certificate.GetRSAPrivateKey()!;
+        return new CertificateRequest(name, key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1).CreateSelfSigned(certificate.NotBefore, certificate.NotAfter);
     }
 
     static HashAlgorithmName Name(string hash) => new(hash.ToUpperInvariant());
@@ -223,12 +237,13 @@ static class SigningKit
             }
             objects.Append("</xd:QualifyingProperties></Object>");
         }
-        var content = how.Before?.Invoke(objects.ToString()) ?? objects.ToString();
+        var content = Prefixed(how.Before?.Invoke(objects.ToString()) ?? objects.ToString());
 
         // The objects are digested as they stand in the signature, where they have its default namespace.
-        var shell = SignedMarkup.Read(Encoding.UTF8.GetBytes($"<Signature xmlns=\"{Dsig}\" Id=\"idPackageSignature\">{content}</Signature>")).Root;
+        var (head, tail) = how.Prefix is { } prefix ? ($"<{prefix}:Signature xmlns:{prefix}=\"{Dsig}\" Id=\"idPackageSignature\">", $"</{prefix}:Signature>") : ($"<Signature xmlns=\"{Dsig}\" Id=\"idPackageSignature\">", "</Signature>");
+        var shell = SignedMarkup.Read(Encoding.UTF8.GetBytes(head + content + tail)).Root;
         var info = new StringBuilder($"<SignedInfo><CanonicalizationMethod Algorithm=\"{how.Form}\"/><SignatureMethod Algorithm=\"{(how.Hash == "sha1" ? Method() == "rsa" ? Dsig : More : More)}{Method()}-{how.Hash}\"/>");
-        foreach (var (id, type, transform) in new[] { ("idPackageObject", Dsig + "Object", false), ("idOfficeObject", Dsig + "Object", false), ("idSignedProperties", "http://uri.etsi.org/01903#SignedProperties", true) })
+        foreach (var (id, type, transform) in new[] { ("idPackageObject", Dsig + "Object", false), ("idOfficeObject", Dsig + "Object", false), ("idMore", Dsig + "Object", false), ("idSignedProperties", "http://uri.etsi.org/01903#SignedProperties", true) })
         {
             if (shell.All().FirstOrDefault(e => e["Id"] == id) is not { } element)
                 continue;
@@ -236,7 +251,8 @@ static class SigningKit
                 + $"<DigestValue>{Convert.ToBase64String(Hashed(how.Hash, CanonicalXml.Of(element)))}</DigestValue></Reference>");
         }
         info.Append("</SignedInfo>");
-        var signed_ = SignedMarkup.Read(Encoding.UTF8.GetBytes($"<Signature xmlns=\"{Dsig}\" Id=\"idPackageSignature\">{info}</Signature>")).Root;
+        var said = Prefixed(how.Info?.Invoke(info.ToString()) ?? info.ToString());
+        var signed_ = SignedMarkup.Read(Encoding.UTF8.GetBytes(head + said + tail)).Root;
         var bytesToSign = CanonicalXml.Of(signed_.Child("SignedInfo")!, how.Form);
         byte[] value;
         if (how.Signer.GetRSAPrivateKey() is { } rsa)
@@ -249,12 +265,20 @@ static class SigningKit
             using var curve = how.Signer.GetECDsaPrivateKey()!;
             value = curve.SignData(bytesToSign, Name(how.Hash));
         }
-        var key = how.Certificate ? $"<KeyInfo><X509Data><X509Certificate>{Convert.ToBase64String(how.Signer.RawData)}</X509Certificate></X509Data></KeyInfo>" : "";
-        var whole = $"<?xml version=\"1.0\" encoding=\"UTF-8\"?><Signature xmlns=\"{Dsig}\" Id=\"idPackageSignature\">{info}<SignatureValue>{Convert.ToBase64String(value)}</SignatureValue>{key}{content}</Signature>";
+        var key = how.Certificate ? Key(how.Signer) : "";
+        var whole = $"<?xml version=\"1.0\" encoding=\"UTF-8\"?>{head}{said}{Prefixed($"<SignatureValue>{Convert.ToBase64String(value)}</SignatureValue>{key}")}{content}{tail}";
         return how.After?.Invoke(whole) ?? whole;
+
+        string Prefixed(string text) => how.Prefix == null ? text : OfDsig().Replace(text, "<$1" + how.Prefix + ":");
 
         string Method() => how.Signer.GetRSAPublicKey() != null ? "rsa" : "ecdsa";
     }
+
+    /// <summary>What a signature says of its key: one certificate, or several.</summary>
+    public static string Key(params X509Certificate2[] certificates) => $"<KeyInfo><X509Data>{string.Concat(certificates.Select(c => $"<X509Certificate>{Convert.ToBase64String(c.RawData)}</X509Certificate>"))}</X509Data></KeyInfo>";
+
+    [GeneratedRegex("<(/?)(?=(?:SignedInfo|CanonicalizationMethod|SignatureMethod|Reference|Transforms|Transform|DigestMethod|DigestValue|SignatureValue|KeyInfo|X509Data|X509Certificate|X509IssuerName|X509SerialNumber|Object|Manifest|SignatureProperties|SignatureProperty)[ />])", RegexOptions.CultureInvariant)]
+    private static partial Regex OfDsig();
 
     /// <summary>The relationships as they are digested: those signed, by their names, each with its target mode, in canonical form.</summary>
     static byte[] Relationships(byte[] part, List<Relationship> signed)

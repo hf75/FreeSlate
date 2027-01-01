@@ -132,6 +132,17 @@ static class PackageParts
         parts[relationshipsPart] = Bytes(relationships);
     }
 
+    /// <summary>Takes a part away that no other names, with its relationships and its content type.</summary>
+    public static void Remove(OpcPackage package, Dictionary<string, byte[]?> parts, string part)
+    {
+        parts[part] = null;
+        if (package.Exists(OpcPackage.RelationshipsPart(part)))
+            parts[OpcPackage.RelationshipsPart(part)] = null;
+        var types = Read(package, parts, OpcPackage.ContentTypesPart, () => new XDocument(new XElement(ContentTypes + "Types")));
+        types.Root!.Elements(ContentTypes + "Override").Where(o => string.Equals((string?)o.Attribute("PartName"), part, StringComparison.OrdinalIgnoreCase)).Remove();
+        parts[OpcPackage.ContentTypesPart] = Bytes(types);
+    }
+
     /// <summary>Takes a part away with the relationship that names it and its content type.</summary>
     public static void Remove(OpcPackage package, Dictionary<string, byte[]?> parts, string source, Relationship relationship)
     {

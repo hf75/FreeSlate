@@ -78,9 +78,6 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
     /// <summary>What a signature says of the OpenPGP key it was made with; null for one made with a certificate, as those in files of Office are.</summary>
     protected virtual KeySignature? Key(SignedElement root) => null;
 
-    /// <summary>The certificates the file keeps for the signature elsewhere than in it.</summary>
-    protected virtual IEnumerable<byte[]> Kept() => [];
-
     /// <summary>The certificate whose key made the signature, and the others that came with it.</summary>
     SignerCertificate? Signer(SignedElement root, out List<SignerCertificate> others)
     {
@@ -88,31 +85,28 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
         foreach (var data in root.Children("KeyInfo").SelectMany(k => k.Children("X509Data")).SelectMany(d => d.Children("X509Certificate")).Take(50))
             Take(data.Text);
         var own = all.Count;
-        // A package may keep the certificate in a part of its own.
-        foreach (var bytes in Kept())
-            Add(bytes);
-        own = own == 0 ? all.Count : own;
         foreach (var value in root.All().Where(e => e.Name == "EncapsulatedX509Certificate").Take(50))
             Take(value.Text);
         others = all;
-        // The signer's is the one the signature names by its digest where there are several.
-        return own == 0 ? null : Digested(root.All()) is { } said && all.Take(own).FirstOrDefault(c => Is(c, said)) is { } meant ? meant : Usual(root, all[..own]);
+        return own == 0 ? null : Own(root, all[..own]);
 
         void Take(string text)
         {
-            if (Bytes(text) is { } bytes)
-                Add(bytes);
-        }
-
-        void Add(byte[] bytes)
-        {
+            if (Bytes(text) is not { } bytes)
+                return;
             try { all.Add(new SignerCertificate(bytes)); }
             catch (InvalidDataException) { }
         }
     }
 
-    /// <summary>The signer's certificate among several where the signature does not name it by its digest: the first.</summary>
-    protected virtual SignerCertificate Usual(SignedElement root, List<SignerCertificate> own) => own[0];
+    /// <summary>The signer's certificate among those of the signature; null where there is no saying.</summary>
+    protected abstract SignerCertificate? Own(SignedElement root, List<SignerCertificate> all);
+
+    /// <summary>What is to be said of a signature without a certificate.</summary>
+    protected virtual string Nobody => "The signature has no certificate.";
+
+    /// <summary>The element of a name (its Id), where the signature has one of it alone.</summary>
+    protected SignedElement? Object(string id) => named.GetValueOrDefault(id);
 
     /// <summary>The digest by which some of a signature's elements name its certificate (XAdES, SigningCertificate); null where they name none, or in a way that is not known.</summary>
     protected static (string Hash, byte[] Digest)? Digested(IEnumerable<SignedElement> elements)
@@ -142,7 +136,7 @@ abstract class SignatureReader(SignatureTrust trust, SignatureTries tries)
                 key.Check(CanonicalXml.Of(info, form!["Algorithm"]!, Listed(form)), value, unknown, changed);
         }
         else if (certificate == null)
-            unknown.Add("The signature has no certificate.");
+            unknown.Add(Nobody);
         else if (!CanonicalXml.Knows(form?["Algorithm"]) || Method(method) is not var (family, hash))
             unknown.Add("The signature is made in a way that is not known.");
         else if ((family == "rsa" ? !certificate.IsRsa : !certificate.IsCurve) || !certificate.Verifies(hash, CanonicalXml.Of(info, form!["Algorithm"]!, Listed(form)), value))

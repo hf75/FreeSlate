@@ -1,6 +1,9 @@
+using System.Globalization;
 using System.Net;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml;
 
 namespace FreeSlate.Opc;
 
@@ -17,21 +20,47 @@ static partial class PackageSignatures
     internal const string RelationshipTransform = "http://schemas.openxmlformats.org/package/2006/RelationshipTransform";
     const string Links = "http://schemas.openxmlformats.org/package/2006/relationships";
     internal const string Origin = Links + "/digital-signature/origin", Signature = Links + "/digital-signature/signature";
-    const string Certificates = Links + "/digital-signature/certificate";
 
-    /// <summary>The parts of the signatures the package had when it was opened, in the order of their relationships.</summary>
+    /// <summary>What the content types of the parts of signatures begin with.</summary>
+    internal const string Kinds = "application/vnd.openxmlformats-package.digital-signature-";
+
+    /// <summary>
+    /// The parts of the signatures the package had when it was opened, in the order of their relationships, as far as Office sees them: to
+    /// Word, Excel and PowerPoint a file has none that says of two parts that the signatures begin there, or of one it does not have, and
+    /// none whose list of them is damaged. Word and Excel want the parts to have the content types of signatures as well, PowerPoint takes
+    /// them without (all measured). What is damaged of a signature itself does not hide it.
+    /// </summary>
     static List<string> Parts(OpcPackage opened)
     {
         var parts = new List<string>();
-        foreach (var origin in opened.Relationships("/").Where(r => r.Type == Origin && !r.External))
+        if (opened.Relationships("/").Where(r => r.Type == Origin && !r.External).ToList() is not [{ Target: var origin }] || !opened.Exists(origin))
+            return parts;
+        var main = opened.FirstRelationship("/", "officeDocument") is { External: false, Target: var target } && opened.Exists(target) ? opened.ContentType(target) : "";
+        var lenient = main.Contains("presentationml", StringComparison.OrdinalIgnoreCase) || main.Contains("ms-powerpoint", StringComparison.OrdinalIgnoreCase);
+        if (!Is(origin, "origin"))
+            return parts;
+        foreach (var signature in Named(opened, origin))
         {
-            foreach (var signature in opened.Relationships(origin.Target))
-            {
-                if (signature.Type == Signature && !signature.External && opened.Exists(signature.Target) && !parts.Contains(signature.Target, StringComparer.OrdinalIgnoreCase) && parts.Count < SignatureReader.Most)
-                    parts.Add(signature.Target);
-            }
+            if (signature.Type == Signature && !signature.External && opened.Exists(signature.Target) && Is(signature.Target, "xmlsignature+xml")
+                && !parts.Contains(signature.Target, StringComparer.OrdinalIgnoreCase) && parts.Count < SignatureReader.Most)
+                parts.Add(signature.Target);
         }
         return parts;
+
+        bool Is(string part, string kind) => lenient || opened.ContentType(part).Equals(Kinds + kind, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The relationships of a part; none where they are damaged.</summary>
+    static IReadOnlyList<Relationship> Named(OpcPackage package, string part)
+    {
+        try
+        {
+            return package.Relationships(part);
+        }
+        catch (XmlException)
+        {
+            return [];
+        }
     }
 
     /// <summary>
@@ -41,21 +70,18 @@ static partial class PackageSignatures
     public static bool Any(OpcPackage package) => package.Signed?.Document ?? Own(package);
 
     /// <summary>Whether the package itself had signatures when it was opened.</summary>
-    static bool Own(OpcPackage package)
-    {
-        // Most files have none: the package's own relationships say so.
-        if (!package.OriginalRelationships("/").Any(r => r.Type == Origin))
-            return false;
-        return Parts(package.Opened()).Count > 0;
-    }
+    static bool Own(OpcPackage package) => Traces(package) && Parts(package.Opened()).Count > 0;
+
+    /// <summary>Whether the package says that signatures begin somewhere, be there any or not. Most do not.</summary>
+    static bool Traces(OpcPackage package) => package.OriginalRelationships("/").Any(r => r.Type == Origin);
 
     /// <summary>
     /// The parts a package is saved with (see <see cref="OpcPackage.Save"/>), without its signatures where the file will say
-    /// something else than the one that was opened: they would not hold.
+    /// something else than the one that was opened: they would not hold. What is left of some nobody can see goes as well.
     /// </summary>
     public static Dictionary<string, byte[]?>? Settled(OpcPackage package, Dictionary<string, byte[]?>? parts = null)
     {
-        if (!Own(package) || Unchanged(package, parts))
+        if (!Traces(package) || Unchanged(package, parts))
             return parts;
         parts ??= new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
         Remove(package, parts);
@@ -80,19 +106,23 @@ static partial class PackageSignatures
     {
         foreach (var origin in package.Relationships("/").Where(r => r.Type == Origin && !r.External).ToList())
         {
-            foreach (var signature in package.Relationships(origin.Target).Where(r => !r.External).ToList())
+            foreach (var signature in Named(package, origin.Target).Where(r => !r.External).ToList())
                 Remove(package, parts, origin.Target, signature);
             if (package.Exists(OpcPackage.RelationshipsPart(origin.Target)))
                 parts[OpcPackage.RelationshipsPart(origin.Target)] = null;
             Xlsx.PackageParts.Remove(package, parts, "/", origin);
         }
+        // A signature no relationship names is one of a list that was damaged.
+        foreach (var part in package.PartNames.Where(n => !n.EndsWith(".rels", StringComparison.OrdinalIgnoreCase) && package.ContentType(n).StartsWith(Kinds, StringComparison.OrdinalIgnoreCase)
+            && !(parts.TryGetValue(n, out var bytes) && bytes == null)).ToList())
+            Xlsx.PackageParts.Remove(package, parts, part);
         Xlsx.PackageParts.Forget(package, parts, "sigs");
     }
 
     /// <summary>Takes one signature off, with the certificates it keeps in parts of their own.</summary>
     static void Remove(OpcPackage package, Dictionary<string, byte[]?> parts, string origin, Relationship signature)
     {
-        foreach (var certificate in package.Relationships(signature.Target).Where(r => !r.External).ToList())
+        foreach (var certificate in Named(package, signature.Target).Where(r => !r.External).ToList())
             Xlsx.PackageParts.Remove(package, parts, signature.Target, certificate);
         if (package.Exists(OpcPackage.RelationshipsPart(signature.Target)))
             parts[OpcPackage.RelationshipsPart(signature.Target)] = null;
@@ -161,7 +191,7 @@ static partial class PackageSignatures
         var (waiting, seen) = (new Queue<string>(["/"]), new HashSet<string>(StringComparer.OrdinalIgnoreCase));
         while (waiting.TryDequeue(out var source))
         {
-            foreach (var link in package.Relationships(source))
+            foreach (var link in Named(package, source))
             {
                 if (link.External || !package.Exists(link.Target) || !seen.Add(link.Target))
                     continue;
@@ -228,42 +258,69 @@ static partial class PackageSignatures
     /// <summary>Reads one signature.</summary>
     sealed class Reader(OpcPackage package, string part, SignatureTrust trust, SignatureTries tries, Dictionary<(string Part, string How, string Hash), byte[]> digests) : SignatureReader(trust, tries)
     {
-        /// <summary>The relationships that are signed, by the part that holds them.</summary>
-        readonly Dictionary<string, Func<Relationship, bool>> links = new(StringComparer.OrdinalIgnoreCase);
+        /// <summary>The parts that are signed as Office wants it, by their names and kinds exactly as it writes them.</summary>
+        readonly HashSet<string> covered = new(StringComparer.Ordinal);
+
+        /// <summary>The ids of the relationships that are signed, by the part that holds them.</summary>
+        readonly Dictionary<string, HashSet<string?>> links = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Whether the list of the file's parts is gone through, and the signature itself.</summary>
+        bool listed;
+        SignedElement? signature;
 
         protected override string Part => part;
 
         public PackageSignature Judge()
         {
-            SignedElement root;
             try
             {
                 var bytes = package.ReadBytes(part);
                 if (bytes.Length > Largest)
                     throw new InvalidDataException("The signature is larger than signatures are.");
-                root = SignedMarkup.Read(bytes).Root;
-                if (root.Name != "Signature" || root.Space != Dsig)
+                signature = SignedMarkup.Read(bytes).Root;
+                if (signature.Name != "Signature" || signature.Space != Dsig)
                     throw new InvalidDataException("The part is no signature.");
             }
             catch (InvalidDataException e)
             {
                 return Unread(e.Message);
             }
-            return Judge(root);
+            return Judge(signature);
         }
 
-        /// <summary>A package may keep the certificate in a part of its own.</summary>
-        protected override IEnumerable<byte[]> Kept() =>
-            package.Relationships(part).Where(r => r.Type == Certificates && !r.External && package.Exists(r.Target)).Take(10).Select(r => package.ReadBytes(r.Target));
+        /// <summary>
+        /// The certificate, where the signature has one and no other. With two of them Office finds none, and it looks for none in a part of its own,
+        /// where the standard lets it be and .NET (System.IO.Packaging) puts it (measured).
+        /// </summary>
+        protected override SignerCertificate? Own(SignedElement root, List<SignerCertificate> all) =>
+            root.Children("KeyInfo").SelectMany(static k => k.Children("X509Data")).SelectMany(static d => d.Children("X509Certificate")).Count() == 1 ? all[0] : null;
 
-        /// <summary>Of the parts only what a signed object lists is signed.</summary>
+        protected override string Nobody => "The signature has no certificate in it, or more than one.";
+
+        /// <summary>
+        /// Of the parts only what a signed list says is signed. Office reads the first list in the object "idPackageObject" and no other. It does
+        /// not ask whether that list is signed itself, nor for the rest the signature says of the file (measured); here both counts: else who has
+        /// any signature of somebody could put the list of any file beside it.
+        /// </summary>
         protected override void Rest(SignerCertificate? certificate, KeySignature? key)
         {
-            foreach (var manifest in objects.SelectMany(o => o.All()).Where(e => e.Name == "Manifest" && e.Space == Dsig).Distinct().ToList())
+            var list = Object("idPackageObject")?.Child("Manifest");
+            var lists = objects.SelectMany(o => o.All()).Where(e => e.Name == "Manifest" && e.Space == Dsig).Distinct().ToList();
+            if (list == null || !lists.Contains(list))
+                changed.Add("The signature does not sign which parts the file has.");
+            foreach (var manifest in lists)
             {
+                listed = manifest == list;
                 foreach (var reference in manifest.Children("Reference"))
+                {
+                    if (listed && reference["URI"]?.StartsWith('/') != true)
+                        changed.Add($"The signature lists {reference["URI"] ?? "something"}, which is no part of a file.");
                     Check(reference);
+                }
             }
+            listed = false;
+            if (certificate != null)
+                Named(certificate);
             Coverage();
             if (Docx.BoundTexts.Stale(package) is { } story)
                 changed.Add($"Word fills a content control of {story} anew from the data it is bound to, which are not signed.");
@@ -271,23 +328,49 @@ static partial class PackageSignatures
                 changed.Add("The file has two parts of one name: another program may read the other one.");
         }
 
+        /// <summary>
+        /// Whether the signed properties, where there are any (XAdES), name the certificate the signature has: else another of the same key could
+        /// stand there. Office wants its digest and its number, the number written as it writes it, and that an issuer is named, though not which one. Without
+        /// such properties it takes the certificate as it is (measured).
+        /// </summary>
+        void Named(SignerCertificate certificate)
+        {
+            const string xades = "http://uri.etsi.org/01903/v1.3.2#";
+            var all = signature!.All().Where(static e => e is { Name: "QualifyingProperties", Space: xades }).ToList();
+            if (all.Count == 0)
+                return;
+            var properties = all.Count == 1 ? all[0].Child("SignedProperties") : null;
+            var isSigned = properties != null && signature.Child("SignedInfo")!.Children("Reference").Any(r => r["Type"] == "http://uri.etsi.org/01903#SignedProperties" && r["URI"] is ['#', .. var id] && Object(id) == properties);
+            var named = isSigned ? properties!.Child("SignedSignatureProperties")?.Child("SigningCertificate") : null;
+            var number = named?.Child("Cert")?.Child("IssuerSerial") is { } issuer && issuer.Child("X509IssuerName", Dsig) != null ? issuer.Child("X509SerialNumber", Dsig)?.Text : null;
+            if (named == null || number == null || Digested([named]) is not { } said || !Is(certificate, said)
+                || certificate.SerialNumber.Length > 200 || number != new BigInteger(Convert.FromHexString(certificate.SerialNumber), isUnsigned: false, isBigEndian: true).ToString(CultureInfo.InvariantCulture))
+                changed.Add("The signer did not sign with the certificate the signature has, or does not say so.");
+        }
+
         protected override void Check(string uri, string hash, byte[] digest, List<SignedElement> transforms)
         {
             var query = uri.IndexOf('?', StringComparison.Ordinal);
-            var name = Uri.UnescapeDataString(query < 0 ? uri : uri[..query]);
+            var (address, kind) = query < 0 ? (uri, null) : (uri[..query], uri[(query + 1)..]);
+            var name = Uri.UnescapeDataString(address);
             if (!name.StartsWith('/'))
             {
                 unknown.Add($"The signature signs {uri}, which is no part of the file.");
                 return;
             }
             signed.Add(name);
-            if (!package.Exists(name))
+            // Office looks for the name as it is written, in letters of either case, and not for what its numbers stand for.
+            if (!package.Exists(name) || !string.Equals(address, package.Address(name), StringComparison.OrdinalIgnoreCase))
             {
-                changed.Add($"{name} was signed and is gone.");
+                changed.Add($"{address} was signed and is gone.");
                 return;
             }
-            if (query >= 0 && uri[(query + 1)..] is var asked && asked.StartsWith("ContentType=", StringComparison.Ordinal)
-                && !string.Equals(Uri.UnescapeDataString(asked["ContentType=".Length..]), package.ContentType(name), StringComparison.OrdinalIgnoreCase))
+            if (kind?.StartsWith("ContentType=", StringComparison.Ordinal) != true)
+            {
+                changed.Add($"The signature does not say of what kind {name} was.");
+                return;
+            }
+            if (!string.Equals(kind["ContentType=".Length..], package.ContentType(name), StringComparison.OrdinalIgnoreCase))
             {
                 changed.Add($"{name} is of another kind than when it was signed.");
                 return;
@@ -298,19 +381,22 @@ static partial class PackageSignatures
                 changed.Add($"{name} was signed and is no part of the file.");
                 return;
             }
+            // Office wants the parts as they are, and of relationships those that are named by their ids, in canonical form.
+            var exact = listed && string.Equals(uri, Said(name), StringComparison.Ordinal);
             if (transforms.Find(t => t["Algorithm"] == RelationshipTransform) is { } selected)
             {
-                var (ids, types) = Named(selected);
-                // One that names none is an error to Office, and no way to say that none of them is signed.
-                if (ids.Count + types.Count == 0)
+                var (ids, _) = Named(selected);
+                // A list that names none is an error to Office, and no way to say that none of them is signed.
+                if (ids.Count == 0)
                 {
                     changed.Add($"{name} is signed, but none of its relationships is.");
                     return;
                 }
-                links[name] = link => ids.Contains(link.Id) || types.Contains(link.Type);
+                if (exact && transforms is [_, var form] && transforms[0] == selected && form["Algorithm"] == CanonicalXml.Inclusive)
+                    links[name] = ids;
             }
-            else if (name.EndsWith(".rels", StringComparison.OrdinalIgnoreCase))
-                links[name] = _ => true;
+            else if (exact && transforms.Count == 0)
+                covered.Add(uri);
             var how = string.Join('\n', transforms.Select(t => t["Algorithm"] + string.Concat(t.Elements.Select(e => $"\t{e["SourceId"]}\t{e["SourceType"]}\t{e["PrefixList"]}"))));
             if (!digests.TryGetValue((name, how, hash), out var found))
             {
@@ -365,23 +451,25 @@ static partial class PackageSignatures
             (transform.Children("RelationshipReference", Digital).Select(r => r["SourceId"]).ToHashSet(StringComparer.Ordinal),
                 transform.Children("RelationshipsGroupReference", Digital).Select(r => r["SourceType"]).ToHashSet(StringComparer.Ordinal));
 
+        /// <summary>A part as Office writes it into the list: its name as the archive has it, and its kind.</summary>
+        string Said(string name) => package.Address(name) + "?ContentType=" + package.ContentType(name);
+
         /// <summary>
         /// Whether all is signed that Office wants signed: from the package on every relationship that counts (see
         /// <see cref="SignedKinds"/>), with the part it leads to. What is behind one that does not count may be anything, and so
-        /// may parts nothing leads to (measured in all three programs).
+        /// may parts nothing leads to (measured in all three programs), unless the engine would read it all the same.
         /// </summary>
         void Coverage()
         {
-            var parts = signed.ToHashSet(StringComparer.OrdinalIgnoreCase);
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var waiting = new Queue<string>(["/"]);
             while (waiting.TryDequeue(out var source))
             {
                 foreach (var link in package.Relationships(source))
                 {
-                    if (!SignedKinds.Counts(package, link))
+                    if (!SignedKinds.Counts(package, link) && !SignedKinds.Resembles(package, link) && !SignedKinds.Fills(package, source, link))
                         continue;
-                    if (!links.TryGetValue(OpcPackage.RelationshipsPart(source), out var named) || !named(link))
+                    if (links.GetValueOrDefault(OpcPackage.RelationshipsPart(source))?.Contains(link.Id) != true)
                         changed.Add($"The relationship {link.Id} of {source} is not signed.");
                     if (link.External || !seen.Add(link.Target))
                         continue;
@@ -391,7 +479,7 @@ static partial class PackageSignatures
                         changed.Add($"The relationship {link.Id} of {source} leads to {link.Target}, which the file does not have.");
                         continue;
                     }
-                    if (!parts.Contains(link.Target))
+                    if (!covered.Contains(Said(link.Target)))
                         changed.Add($"{link.Target} is not signed.");
                     waiting.Enqueue(link.Target);
                 }

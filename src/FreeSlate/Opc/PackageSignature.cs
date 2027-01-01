@@ -26,8 +26,8 @@ public enum SignatureScope
     Document,
 
     /// <summary>
-    /// The macros of an OpenDocument file alone, which LibreOffice signs by themselves (Tools &gt; Macros &gt; Digital
-    /// Signature): what else the document says may change, and the signature stays right.
+    /// The macros of a file alone, which are signed by themselves (in LibreOffice by Tools &gt; Macros &gt; Digital Signature, in Office by
+    /// the command of the same name in the editor of macros): what else the document says may change, and the signature stays right.
     /// </summary>
     Macros,
 }
@@ -108,7 +108,7 @@ public sealed class PackageSignature
     /// <summary>Whether what was signed is in the file as it was signed, whoever the signer is.</summary>
     public bool Holds => State is SignatureState.Valid or SignatureState.Untrusted or SignatureState.Expired;
 
-    /// <summary>What it is about: the document, or in an OpenDocument file its macros alone.</summary>
+    /// <summary>What it is about: the document, or in an OpenDocument file its macros alone. Those of Office's files have a <see cref="Vba.VbaSignature"/>.</summary>
     public SignatureScope Scope { get; init; }
 
     /// <summary>What speaks against the signature, each in a sentence; empty for a valid one.</summary>

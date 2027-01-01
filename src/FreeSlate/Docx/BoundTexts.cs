@@ -11,8 +11,9 @@ namespace FreeSlate.Docx;
 /// The content controls of a document whose text is another one than that of the data they are bound to (see <see cref="DataBinding"/>).
 /// Word puts the text of the data in its place when it opens the document, and calls a signature broken then: the data are not signed, and
 /// whoever changes them changes what is read. Measured in Word 365 with signed documents of one control each: texts, dates, lists, in the
-/// body and in a header; a check box shows the state its data say, and the signature holds. A control of formatted text is read again unless the sum over its data beside its
-/// binding is right, whatever it says.
+/// body and in a header; a check box shows the state its data say, and the signature holds. A control that says it shows its placeholder
+/// is filled as soon as its data say anything, also the same. A control of formatted text is read again unless the sum over its data
+/// beside its binding is right, whatever it says.
 /// </summary>
 static class BoundTexts
 {
@@ -81,13 +82,14 @@ static class BoundTexts
         if (control.Child("sdtPr") is not { } properties || control.Child("sdtContent") is not { } content || properties.Elements().Any(e => e.Name.LocalName == "checkbox")
             || data.Value(properties) is not { } value)
             return null;
+        var placeholder = properties.ShowsPlaceholder();
         // Formatted text the data hold as a document of their own stays as it is stored: with the right sum Word shows that.
         if (value.Length > 0 && DataBinding.IsFormatted(properties))
-            return data.IsCurrent(properties) ? null : (data.Text(properties) is { } other && other != Said(content) ? other : null, value, data.SumOf(properties));
+            return data.IsCurrent(properties) && !placeholder ? null : (data.Text(properties) is { } other && (placeholder || other != Said(content)) ? other : null, value, data.SumOf(properties));
         if (data.Text(properties) is not { } text)
             return null;
         // Without data it is made to show its placeholder, whatever it says.
-        if (value.Length > 0 && (Said(content) == text || SameDay(properties.Child("date"), value)))
+        if (value.Length > 0 && !placeholder && (Said(content) == text || SameDay(properties.Child("date"), value)))
             return null;
         return (text, value, null);
     }

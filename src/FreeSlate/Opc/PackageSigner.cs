@@ -18,7 +18,6 @@ static class PackageSigner
 {
     const string Digital = "http://schemas.openxmlformats.org/package/2006/digital-signature", Office = "http://schemas.microsoft.com/office/2006/digsig";
     const string Xades = "http://uri.etsi.org/01903/v1.3.2#", Commitments = "http://uri.etsi.org/01903/v1.2.2#", Sha256 = "http://www.w3.org/2001/04/xmlenc#sha256";
-    const string Kinds = "application/vnd.openxmlformats-package.digital-signature-";
 
     /// <summary>The longest texts there is room for: the comment and the name on a line ([MS-OFFCRYPTO] 2.5.2.5).</summary>
     const int MostComment = 255, MostText = 100;
@@ -66,7 +65,7 @@ static class PackageSigner
         {
             origin = Free("origin", "sigs");
             parts[origin] = [];
-            PackageParts.Add(package, parts, "/", origin, "origin", Kinds + "origin", PackageSignatures.Origin);
+            PackageParts.Add(package, parts, "/", origin, "origin", PackageSignatures.Kinds + "origin", PackageSignatures.Origin);
         }
         var covered = Covered(package);
         var lines = own.Exists(s => s.Line != null) ? PackageSignatures.Lines(package).ToDictionary(l => l.Id) : [];
@@ -80,7 +79,7 @@ static class PackageSigner
                 throw new InvalidOperationException("The signature line is signed already.");
             var name = Free("sig", "xml", 1);
             parts[name] = Signature(signer, line, covered);
-            PackageParts.Add(package, parts, origin, name, "signature", Kinds + "xmlsignature+xml", PackageSignatures.Signature);
+            PackageParts.Add(package, parts, origin, name, "signature", PackageSignatures.Kinds + "xmlsignature+xml", PackageSignatures.Signature);
         }
         var signed = Saved(package, parts);
         Held(signed, own.Count);
@@ -107,7 +106,7 @@ static class PackageSigner
     /// </summary>
     static byte[] Ready(byte[] file)
     {
-        file = Named(file);
+        file = Named(Cleared(file));
         using var package = Opened(file);
         if (PackageSignatures.Any(package))
             return file;
@@ -169,6 +168,13 @@ static class PackageSigner
                 return false;
             }
         }
+    }
+
+    /// <summary>A file without what is left of signatures Office does not see (a list of them that is damaged, two places where they begin): it would not see a new one either.</summary>
+    static byte[] Cleared(byte[] file)
+    {
+        using var package = Opened(file);
+        return !PackageSignatures.Any(package) && PackageSignatures.Without(package, null) is { } parts ? Saved(package, parts) : file;
     }
 
     /// <summary>
@@ -263,7 +269,7 @@ static class PackageSigner
         while (waiting.TryDequeue(out var source))
         {
             var ids = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var link in package.Relationships(source).Where(r => SignedKinds.Counts(package, r)))
+            foreach (var link in package.Relationships(source).Where(r => SignedKinds.Counts(package, r) || SignedKinds.Resembles(package, r) || SignedKinds.Fills(package, source, r)))
             {
                 ids.Add(link.Id);
                 if (link.External || !seen.Add(link.Target))

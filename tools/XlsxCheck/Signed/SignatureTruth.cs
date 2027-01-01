@@ -319,7 +319,7 @@ sealed class SignatureTruth : ICheckCommand
     {
         var folder = Path.Combine(Path.GetTempPath(), "freeslate-signed-" + Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
         Directory.CreateDirectory(folder);
-        var cases = SignatureCases.All.Where(c => words.Count == 0 || words.Contains(c.Name)).Select(c => (c.Name, File: c.File())).ToList();
+        var cases = SignatureCases.All.Concat(SignatureCases.Lenient).Where(c => words.Count == 0 || words.Contains(c.Name)).Select(c => (c.Name, File: c.File())).ToList();
         var lines = new List<string>();
         using var turn = new ExcelTurn();
         turn.WaitOne();
@@ -350,7 +350,7 @@ sealed class SignatureTruth : ICheckCommand
     static List<string> Read(ExcelSession excel, string name, string path, bool verbose)
     {
         var lines = new List<string>();
-        dynamic book = excel.Open(path);
+        dynamic book = excel.Open(path, template: Path.GetExtension(path).ToLowerInvariant() is ".xltx" or ".xltm");
         try
         {
             dynamic signatures = book.Signatures;

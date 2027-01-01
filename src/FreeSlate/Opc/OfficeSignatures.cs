@@ -1,3 +1,4 @@
+using System.Xml;
 using FreeSlate.Vba;
 
 namespace FreeSlate.Opc;
@@ -31,6 +32,7 @@ public static class OfficeSignatures
     /// <returns>The bytes of the signed file.</returns>
     /// <exception cref="NotSupportedException">The file is none of these, or a signer brings an OpenPGP key.</exception>
     /// <exception cref="InvalidOperationException">The macros are to be signed of a file that has none; the file has a part missing that something in it names; or a signer says what has no place in a signature.</exception>
+    /// <exception cref="InvalidDataException">The file is damaged.</exception>
     /// <exception cref="PasswordException">The file is encrypted.</exception>
     public static byte[] Sign(byte[] file, params DocumentSigner[] signers) => Sign(file, null, signers);
 
@@ -47,6 +49,7 @@ public static class OfficeSignatures
     /// </summary>
     /// <param name="scope">The document's signatures, or those of its macros.</param>
     /// <returns>The bytes of the file without them; a file that has none is given back as it is.</returns>
+    /// <exception cref="InvalidDataException">The file is damaged.</exception>
     /// <exception cref="PasswordException">The file is encrypted, and the password does not open it.</exception>
     public static byte[] Remove(byte[] file, string? password = null, SignatureScope scope = SignatureScope.Document) => Within(file, password, plain => PackageSigner.Without(plain, scope, null));
 
@@ -62,12 +65,7 @@ public static class OfficeSignatures
     /// <param name="trust">Whom to trust; without it no signature is better than <see cref="SignatureState.Untrusted"/>.</param>
     /// <exception cref="PasswordException">The file is encrypted, and the password does not open it.</exception>
     /// <exception cref="InvalidDataException">The bytes are no file of Office.</exception>
-    public static IReadOnlyList<PackageSignature> Verify(byte[] file, SignatureTrust? trust = null, string? password = null)
-    {
-        ArgumentNullException.ThrowIfNull(file);
-        using var package = OpcPackage.Open(file, password);
-        return PackageSignatures.Read(package, trust);
-    }
+    public static IReadOnlyList<PackageSignature> Verify(byte[] file, SignatureTrust? trust = null, string? password = null) => Of(file, password, package => PackageSignatures.Read(package, trust));
 
     /// <summary>
     /// The lines a document or workbook has for signatures (Insert &gt; Signature Line), signed or not: a signature made on one names it
@@ -75,12 +73,7 @@ public static class OfficeSignatures
     /// </summary>
     /// <exception cref="PasswordException">The file is encrypted, and the password does not open it.</exception>
     /// <exception cref="InvalidDataException">The bytes are no file of Office.</exception>
-    public static IReadOnlyList<SignatureLine> Lines(byte[] file, string? password = null)
-    {
-        ArgumentNullException.ThrowIfNull(file);
-        using var package = OpcPackage.Open(file, password);
-        return PackageSignatures.Lines(package);
-    }
+    public static IReadOnlyList<SignatureLine> Lines(byte[] file, string? password = null) => Of(file, password, PackageSignatures.Lines);
 
     /// <summary>
     /// The signatures of the macros of a file (.xlsm, .docm, .pptm and the like), one of each generation there is, held against them. They are
@@ -88,22 +81,41 @@ public static class OfficeSignatures
     /// </summary>
     /// <exception cref="PasswordException">The file is encrypted, and the password does not open it.</exception>
     /// <exception cref="InvalidDataException">The bytes are no file of Office, or the macros are damaged.</exception>
-    public static IReadOnlyList<VbaSignature> VerifyMacros(byte[] file, string? password = null)
+    public static IReadOnlyList<VbaSignature> VerifyMacros(byte[] file, string? password = null) => Of(file, password, package => VbaProject.Read(package)?.Signatures ?? []);
+
+    /// <summary>What a file says when it is asked.</summary>
+    static T Of<T>(byte[] file, string? password, Func<OpcPackage, T> asked)
     {
         ArgumentNullException.ThrowIfNull(file);
-        using var package = OpcPackage.Open(file, password);
-        return VbaProject.Read(package)?.Signatures ?? [];
+        try
+        {
+            using var package = OpcPackage.Open(file, password);
+            return asked(package);
+        }
+        catch (XmlException e)
+        {
+            throw Damaged(e);
+        }
     }
+
+    static InvalidDataException Damaged(XmlException e) => new("The file is damaged: " + e.Message, e);
 
     /// <summary>What becomes of a file, which is taken out of its encryption for that and put back.</summary>
     static byte[] Within(byte[] file, string? password, Func<byte[], byte[]> change)
     {
         ArgumentNullException.ThrowIfNull(file);
-        if (file is not [0xD0, 0xCF, _, _, _, _, _, _, ..] || !OpcPackage.IsEncrypted(file))
-            return change(file);
-        var plain = OpcPackage.Decrypt(file, password);
-        var changed = change(plain);
-        // One that opens without a password was encrypted with the one Office has for such files, and is again.
-        return ReferenceEquals(plain, changed) ? file : OfficeCrypto.Encrypt(changed, password ?? OfficeCrypto.DefaultPassword);
+        try
+        {
+            if (file is not [0xD0, 0xCF, _, _, _, _, _, _, ..] || !OpcPackage.IsEncrypted(file))
+                return change(file);
+            var plain = OpcPackage.Decrypt(file, password);
+            var changed = change(plain);
+            // One that opens without a password was encrypted with the one Office has for such files, and is again.
+            return ReferenceEquals(plain, changed) ? file : OfficeCrypto.Encrypt(changed, password ?? OfficeCrypto.DefaultPassword);
+        }
+        catch (XmlException e)
+        {
+            throw Damaged(e);
+        }
     }
 }
