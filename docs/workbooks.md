@@ -538,8 +538,9 @@ shared.RejectChanges(new TrackedChangeFilter { Who = "Ann" });
 Console.WriteLine(shared.Sheets[0]["B2"].Number);       // 1.2
 ```
 
-`MergeChanges` takes over what was changed in a copy of a shared workbook, `HistoryDays` and `ForgetChanges` say how long
-the history goes back. Before a workbook is handed on, `CountUnseen` tells what its reader would not see, and `RemoveUnseen`
+`MergeChanges` takes over what was changed in a copy of a shared workbook, contents and formats; where both changed a cell, the
+copy's content counts and the workbook's own format, as in Excel. `HistoryDays` and `ForgetChanges` say how long the history
+goes back. Before a workbook is handed on, `CountUnseen` tells what its reader would not see, and `RemoveUnseen`
 takes it out: hidden sheets, lines and objects, headers and footers, XML of programs.
 
 ```csharp
@@ -576,7 +577,8 @@ README tells how to [give fonts](../README.md#fonts). `XlsxConverter` and `PdfEx
 An `.xls` file holds 65,536 rows and 256 columns and knows less than Excel does today. `CompatibilityIssues` tells before
 saving what gets lost, what only later versions see and what looks different. Drawings, notes, controls and charts go into
 the file, too: what Excel 97 cannot draw is shown there with the nearest it has, and the original is kept beside it for
-later versions. An `.xlsb` file is smaller than the same workbook as `.xlsx` and holds the same.
+later versions. So a SmartArt diagram is a group of shapes for Excel 97, and a diagram again when the file is opened here or
+in Excel 2007 and later. An `.xlsb` file is smaller than the same workbook as `.xlsx` and holds the same.
 
 ```csharp
 book.Save("sales.xlsx");
@@ -638,7 +640,7 @@ the differences were looked into, it was 102,281.
 What a file has of all this is kept in it, unless something else is said.
 
 - Files: signing others than `.ods` files, writing the formats of Excel 5.0/95 and before. Of `.xls` files the
-  drawings of Excel 2 to 4, the programs of Excel 5.0/95 and the history of a shared workbook are not read. Changes of formats
+  drawings of Excel 2 to 4, the programs of Excel 5.0/95 and the history of a shared workbook are not read. Changes of notes
   are not entered into the history of a shared workbook. What `.ods` files lose stands in [their guide](opendocument.md#what-is-lost).
 - Calculation: with some data `FORECAST.ETS` finds another season than Excel.
 - Cells: data types have one icon for all kinds, and the card of their fields is the program's to show; dates typed in East

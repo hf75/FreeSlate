@@ -23,7 +23,7 @@ public sealed class DrawSteps : SmallSteps
 
     public override void Run(string folder)
     {
-        foreach (var steps in new Action[] { Made, Charts, Notes, Grouped, OnCharts, Losses, Sealed, Odd, Damaged })
+        foreach (var steps in new Action[] { Made, Charts, Notes, Grouped, Diagrams, OnCharts, Losses, Sealed, Odd, Damaged })
         {
             try
             {
@@ -179,6 +179,62 @@ public sealed class DrawSteps : SmallSteps
         Is("a group", string.Join('|', book.Sheets[0].Drawings.Select(Said)), string.Join('|', old.Sheets[0].Drawings.Select(Said)));
         var parts = Text(old, "xl/drawings/drawing1.xml");
         Is("a group: what is in it", "Both, First, Inner, Second", string.Join(", ", new[] { "Both", "First", "Inner", "Second" }.Where(n => parts.Contains($"name=\"{n}\"", StringComparison.Ordinal))));
+    }
+
+    /// <summary>SmartArt, which the format does not know: its shapes stand there as a group, and the diagram comes back from the package kept with them.</summary>
+    void Diagrams()
+    {
+        using var made = Workbook.Create("One", "Two");
+        var process = made.Sheets[0].AddSmartArt("process1", 30, 15, 300, 150);
+        process.Outline = "Draft\n\tText\nPrint";
+        made.Sheets[0].AddShape("rect", 12, 200, 30, 30);
+        made.Sheets[1].AddSmartArt("cycle2", 10, 10, 200, 200).Outline = "a\nb\nc";
+        // A point with a picture, which the diagram's data names by a relationship of its own.
+        const string Relations = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+        made.Sheets[1].AddPicture(Png, 252, 12, 48, 36);
+        var picture = made.PartNames.First(n => n.StartsWith("/xl/media/", StringComparison.OrdinalIgnoreCase));
+        using var file = new MemoryStream();
+        file.Write(made.ToArray());
+        using (var package = new ZipArchive(file, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            void Change(string name, Func<string, string> change)
+            {
+                var text = "";
+                if (package.GetEntry(name) is { } entry)
+                {
+                    using (var reader = new StreamReader(entry.Open(), Encoding.UTF8))
+                        text = reader.ReadToEnd();
+                    entry.Delete();
+                }
+                using var writer = new StreamWriter(package.CreateEntry(name).Open(), new UTF8Encoding(false));
+                writer.Write(change(text));
+            }
+            Change("xl/diagrams/data1.xml", text => text.Replace("<dgm:bg />", $"<dgm:bg><a:blipFill xmlns:a=\"{A}\"><a:blip xmlns:r=\"{Relations}\" r:embed=\"rId1\"/><a:stretch><a:fillRect/></a:stretch></a:blipFill></dgm:bg>", StringComparison.Ordinal));
+            Change("xl/diagrams/_rels/data1.xml.rels", _ => $"<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"{Relations}/image\" Target=\"../media/{picture[(picture.LastIndexOf('/') + 1)..]}\"/></Relationships>");
+        }
+        using var book = Workbook.Open(file.ToArray());
+        static string Points(Workbook of) => string.Join(" / ", of.Sheets.SelectMany(s => s.Drawings).Select(d => $"{Said(d)} {d.SmartArt?.Layout} {d.SmartArt?.Outline.Replace('\n', '|').Replace('\t', '>')}"));
+        var bytes = book.ToArray(WorkbookFormat.Excel97);
+        using var old = Workbook.Open(bytes);
+        Is("diagrams", Points(book), Points(old));
+        Is("diagrams: how many", 2, old.Sheets.SelectMany(s => s.Drawings).Count(d => d.SmartArt != null));
+        Is("diagrams: the picture of a point", (true, true), (Text(book, "xl/diagrams/data1.xml").Contains("r:embed=\"rId1\"", StringComparison.Ordinal),
+            old.PartNames.Any(n => n.Contains("/diagrams/_rels/", StringComparison.OrdinalIgnoreCase) || n.Contains("/diagrams/data1", StringComparison.OrdinalIgnoreCase)) && Text(old, "xl/diagrams/_rels/data1.xml.rels").Contains("image", StringComparison.Ordinal)));
+        using var again = Old(old);
+        Is("diagrams: written once more", Points(old), Points(again));
+        old.Sheets[0].Drawings.First(d => d.SmartArt != null).SmartArt!.Points[0].Text = "Write";
+        Is("diagrams: changed", "Write|>Text|Print", old.Sheets[0].Drawings.First(d => d.SmartArt != null).SmartArt!.Outline.Replace('\n', '|').Replace('\t', '>'));
+
+        // Without one of its parts a diagram is the group of its shapes.
+        var name = "drs/diagrams/layout1.xml"u8.ToArray();
+        for (var at = bytes.AsSpan().IndexOf(name); at >= 0;)
+        {
+            bytes[at + name.Length - 1] = (byte)'x';
+            var next = bytes.AsSpan(at + 1).IndexOf(name);
+            at = next < 0 ? -1 : at + 1 + next;
+        }
+        using var torn = Workbook.Open(bytes);
+        Is("diagrams: one with a part missing", "Group, Shape, SmartArt, Picture", string.Join(", ", torn.Sheets.SelectMany(s => s.Drawings).Select(d => d.Kind)));
     }
 
     static string Text(Workbook book, string part)
