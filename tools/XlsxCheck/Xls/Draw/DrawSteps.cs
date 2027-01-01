@@ -225,13 +225,16 @@ public sealed class DrawSteps : SmallSteps
         old.Sheets[0].Drawings.First(d => d.SmartArt != null).SmartArt!.Points[0].Text = "Write";
         Is("diagrams: changed", "Write|>Text|Print", old.Sheets[0].Drawings.First(d => d.SmartArt != null).SmartArt!.Outline.Replace('\n', '|').Replace('\t', '>'));
 
-        // Without one of its parts a diagram is the group of its shapes.
-        var name = "drs/diagrams/layout1.xml"u8.ToArray();
-        for (var at = bytes.AsSpan().IndexOf(name); at >= 0;)
+        // Without one of its parts a diagram is the group of its shapes. A name may lie across the end of a record, where it is not found: one of them does not.
+        foreach (var part in new[] { "layout1", "colors1", "quickStyle1" })
         {
-            bytes[at + name.Length - 1] = (byte)'x';
-            var next = bytes.AsSpan(at + 1).IndexOf(name);
-            at = next < 0 ? -1 : at + 1 + next;
+            var name = Encoding.ASCII.GetBytes($"drs/diagrams/{part}.xml");
+            for (var at = bytes.AsSpan().IndexOf(name); at >= 0;)
+            {
+                bytes[at + name.Length - 1] = (byte)'x';
+                var next = bytes.AsSpan(at + 1).IndexOf(name);
+                at = next < 0 ? -1 : at + 1 + next;
+            }
         }
         using var torn = Workbook.Open(bytes);
         Is("diagrams: one with a part missing", "Group, Shape, SmartArt, Picture", string.Join(", ", torn.Sheets.SelectMany(s => s.Drawings).Select(d => d.Kind)));

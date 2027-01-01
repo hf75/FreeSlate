@@ -481,6 +481,13 @@ public readonly record struct LineSlot(double Offset, double Height, double Text
 {
     /// <summary>The place nearest to the column's left edge the paragraph's text begins at, asked for where an object there pushes its indents (see <see cref="LineRoom.Over"/>).</summary>
     public double? Outermost { get; init; }
+
+    /// <summary>
+    /// How much above its top belongs to the line too: a paragraph's first line has the paragraph's own space before with it, what that is more than
+    /// the space after above (measured in the body and in cells, in modes 12, 14 and 15: an object that ends within those 14 pt, or lies in them,
+    /// moves the line beside or below it, one that ends within the 10 pt of the paragraph above not).
+    /// </summary>
+    public double Above { get; init; }
 }
 
 /// <summary>
@@ -614,6 +621,9 @@ public sealed record TextSettings
 
     /// <summary>The paragraph's own space before, which its first line keeps below floating objects that push it down.</summary>
     public double PushedSpace { get; init; }
+
+    /// <summary>The paragraph's own space before where it stands above its first line (see <see cref="LineSlot.Above"/>).</summary>
+    public double SpaceAbove { get; init; }
 
     /// <summary>Whether a page break in a paragraph goes unseen (Paginator.BreakUnseen), its line then the mark's.</summary>
     public Func<ParagraphBlock, bool>? BreakUnseen { get; init; }
@@ -1609,12 +1619,13 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             // moves the whole paragraph beside it: indents count from the object's edge (measured with LibreOffice: frames and shapes of six
             // widths beside paragraphs, list items and boxes in and out of cells; tab stops stay, and so do right-to-left paragraphs).
             double? outermost = context.Profile.OpenDocument && format.Bidi != true ? Math.Min(left, left + firstLine) : null;
+            var aboveLine = first ? settings.SpaceAbove : 0;
             LineRoom? taken = null;
             if (room != null)
             {
                 for (var attempt = 0; attempt < 400; attempt++)
                 {
-                    var r = taken = room(new LineSlot(offset + skip, estimate, textBand.Top, textBand.Bottom, clear) { Outermost = outermost });
+                    var r = taken = room(new LineSlot(offset + skip, estimate, textBand.Top, textBand.Bottom, clear) { Outermost = outermost, Above = aboveLine });
                     // A right-to-left paragraph lays its lines out from the right: the room beside the objects mirrored,
                     // its rightmost part first (Visual mirrors the line back; measured with docx/local/rtw-14, rtw-15:
                     // Hebrew lines beside rectangles at the column's left and right edges and in its middle;
@@ -1643,6 +1654,14 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                         var enough = r.Segments.Where(s => s.End - s.Start >= minimum).ToList();
                         segments = enough.Select(s => Indented(s, indentX, limit, width)).Where(s => s.Item2 - s.Item1 > 0.005).ToList();
                         none = segments.Count == 0 && enough.Count > 0;
+                        // A word that does not fit left of an object goes right of it where there is room for it, rather than breaking (measured in
+                        // modes 12 and 14: "Head", 24 pt wide, beside a picture 20 pt right of its cell's text).
+                        if (segments.Count > 1)
+                        {
+                            var word = FirstWord(lineStart);
+                            if (segments.FindIndex(s => s.Item2 - s.Item1 >= word - 0.005) is > 0 and var fits)
+                                segments.RemoveRange(0, fits);
+                        }
                     }
                     else
                     {
@@ -1656,7 +1675,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                                 segments.RemoveAt(0);
                         }
                     }
-                    if (segments.Count > 0 || none || r.SkipTo <= offset + skip + 0.01)
+                    if (segments.Count > 0 || none || r.SkipTo + aboveLine <= offset + skip + 0.01)
                         break;
                     // A first line pushed below objects keeps its paragraph's space before below them (measured with
                     // docx/local/fsb-*: 14 pt below a floating table anchored to the page or the text, in modes 14
@@ -1689,6 +1708,9 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             if (format.TopLinePunctuation == true && lineStart < text.Length && lineStart < charStyles.Count && OpeningPunctuation.Contains(text[lineStart]))
                 startX -= charStyles[lineStart].Size / 2;
             var segment = 0;
+            // Where the text of the segment begins, whose spaces alone squeeze for a word more (measured in mode 15 with justified lines on both
+            // sides of a picture); in OpenDocument texts those of the whole line.
+            var segmentFrom = lineStart;
             var jumps = new Dictionary<int, double>();
             if (!leads.ContainsKey(lineStart) && Shared(text, charStyles, lineStart) is { } opened)
             {
@@ -1737,6 +1759,8 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                     jumps[i] = segments[segment].Start;
                     x = segments[segment].Start;
                     limit = segments[segment].End;
+                    if (!context.Profile.OpenDocument)
+                        (spaces, segmentFrom) = (0, i);
                     (end, lastFit) = (i, i);
                     continue;
                 }
@@ -1877,7 +1901,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 }
                 // Where the line would end without the word, and its spaces then, which justification stretches.
                 var (shortEnd, shortSpaces) = (x, spaces);
-                for (var k = i; k > lineStart && Trails(text[k - 1]); k--)
+                for (var k = i; k > segmentFrom && Trails(text[k - 1]); k--)
                 {
                     shortEnd -= advances[k - 1];
                     shortSpaces -= balanced.Contains(k - 1) ? 0 : advances[k - 1];
@@ -1936,6 +1960,8 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                     jumps[i] = segments[segment].Start;
                     x = segments[segment].Start;
                     limit = segments[segment].End;
+                    if (!context.Profile.OpenDocument)
+                        (spaces, segmentFrom) = (0, i);
                     continue;
                 }
                 if (!fits && hanging.Length > 0 && contentEnd - 1 > i && hanging.Contains(text[contentEnd - 1])
@@ -2102,7 +2128,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 // A line moved below objects for the height its paragraph mark gives stands where it fits with its own
                 // (docx/external/libreoffice/uitest/tdf124675: a line just above a floating table, its mark taller).
                 if (skip > 0.01 && !remeasured && line.Height < estimate - 0.01
-                    && room(new LineSlot(offset, line.Height, line.Baseline - line.Above, line.Baseline + line.Below, clear)) is { } own
+                    && room(new LineSlot(offset, line.Height, line.Baseline - line.Above, line.Baseline + line.Below, clear) { Above = aboveLine }) is { } own
                     && own.Segments.Count == 1 && own.Segments[0].Start <= 0.01 && own.Segments[0].End >= width - 0.01)
                 {
                     estimate = line.Height;
@@ -2118,7 +2144,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 // mode 14 it stays over the shape; openxml-sdk/Document: a cover page's text box over a chart's lower
                 // half).
                 if (context.Profile.TallLinesClearObjects && !grown && line.Height > estimate + 0.01 && taken != null
-                    && room(new LineSlot(offset + skip, line.Height, line.Baseline - line.Above, line.Baseline + line.Below, clear) { Outermost = outermost }) is { } whole
+                    && room(new LineSlot(offset + skip, line.Height, line.Baseline - line.Above, line.Baseline + line.Below, clear) { Outermost = outermost, Above = aboveLine }) is { } whole
                     && !SameRoom(whole, taken))
                 {
                     estimate = line.Height;
@@ -2132,7 +2158,10 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 offset += skip + line.Height;
                 estimate = line.Height;
                 textBand = (line.Baseline - line.Above, line.Baseline + line.Below);
-                (line.Start, line.Limit) = (startX, segments.Count > 1 ? segments[^1].End : limit);
+                // A line that ends before the object aligns in its room there (measured with short lines right aligned, centered and distributed
+                // beside a picture in the middle of the column, in modes 12 and 15).
+                (line.Start, line.Limit) = (startX, segments.Count == 0 ? limit
+                    : segments[context.Profile.OpenDocument ? ^1 : Math.Min(segments.Count - 1, jumps.Keys.Count(k => k > lineStart && k < end))].End);
                 if (segments.Count > 1 || segments.Count == 1 && (segments[0].Start > naturalStart + 0.01 || segments[0].End < naturalLimit - 0.01))
                     line.Cut = segments.Select(s => (Math.Abs(s.Start - naturalStart) < 0.01 ? Math.Min(left, naturalStart) : s.Start, s.End)).ToList();
             }
@@ -3634,6 +3663,15 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         // Spaces between drawings do not make the line taller (measured with docx/local/vml-inline2: two 40 pt shapes
         // or pictures with spaces between them make the line as high as one alone); beside text they count.
         static bool Blank(Piece p) => p.Drawing == null && p.Equation == null && p.CheckBox == null && p.Ruby == null && p.Combined == null && p.Across == null && string.IsNullOrWhiteSpace(p.Text);
+        // Before Word 2013 the spaces and tabs before a drawing, not those behind the last one, give a line of nothing else the height of
+        // their letters (measured with 20 pt ones beside pictures of 6 and 30 pt in 8.5 pt runs, in modes 12 and 14; not in mode 15); at the
+        // end of a line that goes on those behind it do too where their run ends there (pictures 440 pt wide with spaces after them).
+        double BlanksHeight()
+        {
+            var goesOn = end < text.Length && end > start && end < charStyles.Count && text[end - 1] is not ('\n' or '\v' or '\f') && !ReferenceEquals(charStyles[end - 1], charStyles[end]);
+            return line.Pieces.Take(goesOn ? line.Pieces.Count : line.Pieces.FindLastIndex(p => p.Drawing != null) + 1).Where(p => !p.IsLabel && (p.IsTab || Blank(p)))
+                .Select(p => Metrics(p.Style, settings.Vertical)).Select(m => m.Above + m.Below).DefaultIfEmpty(0).Max();
+        }
         // In OpenDocument texts everything in the line makes it as high as its letters are, spaces, tabs and labels too, and an object of
         // the line nothing but its own height (measured with LibreOffice: 24 pt spaces and tabs at the beginning, in the middle and at
         // the end of lines of 12 pt, wrapped ones too, labels of ten fonts, pictures of 5.7 and 28.35 pt in forty places, with seven kinds
@@ -3896,13 +3934,14 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         {
             if (end > start && text[end - 1] is '\n' or '\v' && end - 1 < charStyles.Count)
             {
+                // The objects stand at the line's bottom then, as they do beside the mark (measured with pictures and shapes of 2 to 30 pt
+                // in lines of 8.5 and 20 pt Arial, in modes 12, 14 and 15; docx/external/poi/drawing).
                 var (a, b) = Metrics(charStyles[end - 1], settings.Vertical);
-                above = Math.Max(above, a);
-                raised = Math.Max(raised, a);
-                below = Math.Max(below, b);
-                lowered = Math.Max(lowered, b);
                 largest = a + b;
             }
+            largest = Math.Max(largest, BlanksHeight());
+            above = Math.Max(above, largest);
+            raised = Math.Max(raised, largest);
             any = true;
         }
         else if (drawings && !texts)
@@ -3911,12 +3950,16 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             // smaller than the mark's line still take its whole height (measured with docx/local/smallpic-single and
             // -115: pictures of 2 to 12 pt beside an 11 pt Calibri mark stand 13.43 pt high, larger ones their own);
             // beside nothing but a list number too (lt-8, lt-10: a bullet and a 40 pt shape make the line 40 pt high).
+            // From Word 2013 on it is the font of the drawings' own runs instead, the largest of them (measured with pictures and
+            // shapes of 6 and 30 pt in runs of 8.5 and 20 pt beside marks and breaks of the other size, at 1 and 1.5 lines).
             var (a, b) = Metrics(mark, settings.Vertical);
             largest = a + b;
             if (pictures)
             {
-                above = Math.Max(above, a + b);
-                raised = Math.Max(raised, a + b);
+                largest = context.Profile.DrawingLinesWithoutMark ? Math.Max(largest, BlanksHeight())
+                    : line.Pieces.Where(p => p.Drawing != null).Select(p => Metrics(p.Style, settings.Vertical)).Max(m => m.Above + m.Below);
+                above = Math.Max(above, largest);
+                raised = Math.Max(raised, largest);
             }
             any = true;
         }
@@ -3964,6 +4007,10 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
             (raised, lowered) = (above + markLift, below - markLift);
             if (format.TextAlignment is not ("top" or "center" or "bottom"))
                 (above, below) = (above + Math.Min(0, markLift), Math.Max(0, below - Math.Max(0, markLift)));
+            // The spacing of such a line goes by what it takes with its mark raised or lowered, while it goes by the letters' own height where
+            // there are any (measured: Arial 8 pt raised 3 pt at 1.5 lines 15.1 pt high with text, 15.75 pt without).
+            if (!open && markLift != 0)
+                (above, below, largest) = (Math.Max(above, raised), Math.Max(below, lowered), Math.Max(above, raised) + Math.Max(below, lowered));
         }
         line.Above = above;
         line.Below = below;

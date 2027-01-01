@@ -941,6 +941,24 @@ public sealed class TableBox
     public (double Left, double Right) TextInsets { get; init; }
 
     /// <summary>
+    /// How much further than its edges a floating table keeps the text beside it: a row that says nothing of its outer line counts 0.75 pt there, one
+    /// with a thicker line than the first row's half of that line (measured with tables of one row and two, without lines, with lines set to none and
+    /// of 0.5 to 3 pt: at the right in modes 12 and 15, at the left in mode 12 only; lines set to none count nothing).
+    /// </summary>
+    public (double Left, double Right) Beyond { get; init; }
+
+    /// <summary>The edges of the room a floating table keeps the text out of; a distance less than 0.6 pt is 0.6 pt (measured with distances of 0 to 20 twips).</summary>
+    /// <param name="left">Where the table's left edge stands.</param>
+    /// <param name="inCell">Whether the table stands in a cell, where only what is said of the left line and a small distance at the right count nothing.</param>
+    public (double Left, double Right) Kept(LayoutProfile profile, double left, double distanceLeft, double distanceRight, bool inCell = false)
+    {
+        if (profile.OpenDocument)
+            return (left - distanceLeft, left + Width + distanceRight);
+        return (left - (profile.FloatingTablesByText && !inCell ? Beyond.Left : 0) - Math.Max(0.6, distanceLeft),
+            left + Width + Beyond.Right + (inCell ? distanceRight : Math.Max(0.6, distanceRight)));
+    }
+
+    /// <summary>
     /// The room above the first row of a part of a table with cell spacing that goes on on another page: its frame's
     /// top line and the cell spacing (measured with docx/local/sb-*: 1.5 pt lines and 3 pt spacing 4.5 pt, no lines
     /// 2.9 pt, 0.75 pt lines and spacing 1.5 pt; docx/external/poi/bib-chernigovka.netdo.ru_download_docs_17459).
@@ -1196,6 +1214,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         {
             Left = origin0, Width = tableWidth, Room = scope.Room, Inset = justification is "center" or "right" or "end" ? 0 : indent - origin0,
             TextInsets = (shift + Math.Max(firstMargin, shift), rightBorder / 2 + Math.Max(lastMargin, rightBorder / 2)),
+            Beyond = Unsaid(rows, format, columns, shift, rightBorder / 2),
         };
         double X(double position) => origin0 + (rtl ? tableWidth - position : position);
         (double From, double Width) Range(double from, double to) => rtl ? (origin0 + tableWidth - to, to - from) : (origin0 + from, to - from);
@@ -1776,6 +1795,26 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         return grid;
     }
 
+    /// <summary>What a side of a floating table counts for the text beside it where nothing is said of its line.</summary>
+    const double UnsaidLine = 0.75;
+
+    /// <summary>See <see cref="TableBox.Beyond"/>.</summary>
+    static (double Left, double Right) Unsaid(List<RowModel> rows, TableFormat format, int columns, double left, double right)
+    {
+        static double Half(BorderLine? line) => line == null ? UnsaidLine : Width(line) / 2;
+        var (atLeft, atRight) = (left, right);
+        foreach (var row in rows)
+        {
+            if (row.Cells.Count == 0)
+                continue;
+            if (row.Cells[0].Column == 0)
+                atLeft = Math.Max(atLeft, Half(row.Cells[0].CellBorders.Left ?? format.Borders.Left));
+            if (row.Cells[^1].Column + Math.Max(1, row.Cells[^1].Format.GridSpan) >= columns)
+                atRight = Math.Max(atRight, Half(row.Cells[^1].CellBorders.Right ?? format.Borders.Right));
+        }
+        return (atLeft - left, atRight - right);
+    }
+
     /// <summary>
     /// A table with cell spacing (w:tblCellSpacing, measured with docx/local/tbl-features): the table's frame, twice
     /// the spacing, then the cells, each with its own borders, twice the spacing apart; text starts after a cell's
@@ -1819,7 +1858,14 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         };
         Keep(scope.Room, format.Justification, x, ref origin0, ref tableWidth);
         var frameTop = Width(outer.Top) + gap;
-        var box = new TableBox { Left = origin0, Width = tableWidth, Room = scope.Room, Frame = outer, ContinuationTop = Width(outer.Top) + spacing };
+        var lastCell = rows.Count > 0 && rows[0].Cells.Count > 0 ? rows[0].Cells[^1] : null;
+        var box = new TableBox
+        {
+            Left = origin0, Width = tableWidth, Room = scope.Room, Frame = outer, ContinuationTop = Width(outer.Top) + spacing,
+            TextInsets = (legacyInset, lastCell == null ? 0
+                : Width(outer.Right) + gap + Width(lastCell.CellBorders.Right ?? format.Borders.Right) / 2 + Margins(rows[0], lastCell, format).Right),
+            Beyond = (format.Borders.Left == null ? UnsaidLine : 0, format.Borders.Right == null ? UnsaidLine : 0),
+        };
         // The cells laid out row by row and the rows' heights; a cell merged down (w:vMerge) counts in the last of its
         // rows, which grows where they are lower together, and the cells it continues in draw nothing (measured with
         // docx/external/poi/bug57031: a SAS table's two-line heading merged over two header rows of one line).
@@ -2974,6 +3020,8 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             return null;
         var (_, height) = CellDrawingSize(scope, anchor, fields);
         var wraps = box.Wraps;
+        if (wraps && !context.Profile.RowsHoldDrawingMargins)
+            return (top + height, true);
         return (top + height + DrawingBox.Outward(box.Effect).Bottom + (wraps ? DrawingBox.Outward(box.Distance).Bottom : 0), wraps);
     }
 
@@ -3106,7 +3154,10 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 return null;
         }
         else if (scope.CellInside is { } inside)
-            x = Math.Max(inside.Left, Math.Min(x, inside.Right - w));
+            x = Math.Max(inside.Left + before, Math.Min(x, inside.Right - w - after));
+        // Along a wrap polygon as in the body.
+        if (!context.Profile.OpenDocument && Paginator.PolygonArea(context.Profile, element, box, x, top, w, h) is { } along)
+            return along;
         return new Paginator.Exclusion(x - before - distance.Left, top - effect.Top - distance.Top,
             x + w + after + distance.Right, top + h + effect.Bottom + distance.Bottom, box.TopAndBottom, box.Side) { ReachesText = context.Profile.DrawingsReachText };
     }
@@ -3353,12 +3404,30 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                                 fromLine.Add(own);
                         }
                     }
-                    var beside = around.Any(f => f.Bottom > linesTop);
+                    // The paragraph's own space before counts with its first line and stays above it where that goes below an object, as in the body.
+                    var aboveLine = context.Profile.OpenDocument || paragraph.ResumeAt is > 0 ? 0 : Math.Max(0, linesTop - paragraphTop);
+                    var beside = around.Any(f => f.Bottom > linesTop - aboveLine);
                     // In an OpenDocument text a first line that goes below them has the same distance there as in the body (see LayAround).
-                    var pushed = beside && context.Profile.OpenDocument && paragraph.ResumeAt is null or 0 && paragraphs.Layout(paragraph, width, scope.Settings, fields).FirstOrDefault() is { } plain
+                    var pushed = !context.Profile.OpenDocument ? aboveLine
+                        : beside && paragraph.ResumeAt is null or 0 && paragraphs.Layout(paragraph, width, scope.Settings, fields).FirstOrDefault() is { } plain
                         ? Math.Max(plain.LeadAbove, plain.Overhang) + (context.Profile.PushedKeepsSpace ? paragraph.Format.Before ?? 0 : 0) : 0;
+                    // At the cell's end a list item keeps its auto space after, other paragraphs none (measured with
+                    // docx/local/acl-list, acl-mixed, acl-14: numbered items 14 pt above the cell's bottom line, plain
+                    // paragraphs on it; docx/external/libreoffice/extras-ooxmlexport/tdf132802). At the end of a text box
+                    // it counts as any space does: text in the middle stands 7 pt higher for it, at the bottom 14 pt
+                    // (measured with boxes of 50 pt, one paragraph and two, in modes 14 and 15), and at a note's end.
+                    var spaceAfter = paragraph.Format.AfterAuto == true && autoSpacing
+                        ? (b == blocks.Count - 1 ? (paragraph.Label != null || !scope.OfCell ? 14 : 0)
+                            : blocks[b + 1] is ParagraphBlock nextParagraph && ListPair(paragraph, nextParagraph) ? 0 : 14)
+                        : paragraph.Format.After ?? 0;
+                    // Before Word 2013 the space after counts against a drawing wrapped top and bottom below the lines, as in the body (see
+                    // Paginator; measured: a line whose 10 pt after reach such a picture goes below it).
+                    List<Paginator.Exclusion> Met() => !context.Profile.SpaceAfterMeetsFloats || spaceAfter < 0.01 || !spaced && following == style ? around
+                        : [.. around.Select(e => e.TopAndBottom ? e with { Top = e.Top - spaceAfter } : e)];
+                    var met = Met();
                     List<Line> Laid() => beside
-                        ? paragraphs.Layout(paragraph, width, scope.Settings with { PushedSpace = pushed }, fields, room: slot => Paginator.Room(around, linesTop, slot, 0, width), from: paragraph.ResumeAt ?? 0)
+                        ? paragraphs.Layout(paragraph, width, scope.Settings with { PushedSpace = pushed, SpaceAbove = aboveLine }, fields,
+                            room: slot => Paginator.Room(met, linesTop, slot, 0, width), from: paragraph.ResumeAt ?? 0)
                         : paragraphs.Layout(paragraph, width, scope.Settings, fields, from: paragraph.ResumeAt ?? 0);
                     var laid = Laid();
                     // Those placed from their line push it and the lines after it as well, from where it stands without them (measured: a
@@ -3378,7 +3447,8 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                         }
                         if (around.Count > known)
                         {
-                            beside = around.Any(f => f.Bottom > linesTop);
+                            beside = around.Any(f => f.Bottom > linesTop - aboveLine);
+                            met = Met();
                             laid = Laid();
                         }
                     }
@@ -3395,15 +3465,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                         });
                         y += line.Height;
                     }
-                    // At the cell's end a list item keeps its auto space after, other paragraphs none (measured with
-                    // docx/local/acl-list, acl-mixed, acl-14: numbered items 14 pt above the cell's bottom line, plain
-                    // paragraphs on it; docx/external/libreoffice/extras-ooxmlexport/tdf132802). At the end of a text box
-                    // it counts as any space does: text in the middle stands 7 pt higher for it, at the bottom 14 pt
-                    // (measured with boxes of 50 pt, one paragraph and two, in modes 14 and 15), and at a note's end.
-                    ownAfter = paragraph.Format.AfterAuto == true && autoSpacing
-                        ? (b == blocks.Count - 1 ? (paragraph.Label != null || !scope.OfCell ? 14 : 0)
-                            : blocks[b + 1] is ParagraphBlock nextParagraph && ListPair(paragraph, nextParagraph) ? 0 : 14)
-                        : paragraph.Format.After ?? 0;
+                    ownAfter = spaceAfter;
                     after = !spaced && following == style ? 0 : ownAfter;
                     if (frame != null)
                     {
@@ -3513,8 +3575,8 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     floated.UnionWith(strokes.Skip(strokesFrom));
                     if (pin == null)
                     {
-                        var area = new Paginator.Exclusion(x - Twips("leftFromText"), tableTop - Twips("topFromText"), x + box.Width + Twips("rightFromText"),
-                            top + Twips("bottomFromText"), false, "bothSides");
+                        var sides = box.Kept(context.Profile, x, Twips("leftFromText"), Twips("rightFromText"), inCell: true);
+                        var area = new Paginator.Exclusion(sides.Left, tableTop - Twips("topFromText"), sides.Right, top + Twips("bottomFromText"), false, "bothSides");
                         around.Add(area);
                         cellTables.Add(area);
                         placedFloats[b] = new PinnedFloat(x, placedAt, area);

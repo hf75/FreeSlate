@@ -77,7 +77,7 @@ public static class TextEffects
     /// (measured with docx/local/text-effects*, Arial at 12 to 96 pt, within 0.15 pt): a glow 0.778 of its radius, a
     /// shadow 1.046 of its blur plus or minus its vertical offset, both at the outer scale of text effects
     /// ((size / 78)^0.695, as PowerPoint sizes them); a reflection as far below the baseline as its end position's share
-    /// of the font's ascent and its blur, and 0.264 of the font's descent for every point of its distance (measured with
+    /// of the font's ascent, as high as it is scaled (sy), and its blur, and 0.264 of the font's descent for every point of its distance (measured with
     /// Calibri, Arial, Times New Roman, Cambria, Verdana, Georgia and Segoe UI at 20 and 40 pt, end positions of 20 to
     /// 90 %, within 0.3 pt; docx/external/powertools/HC031-Complicated-Document).
     /// </summary>
@@ -106,7 +106,8 @@ public static class TextEffects
         if (effects.Element(Ns.A + "reflection") is { } reflection)
         {
             var end = (double.TryParse((string?)reflection.Attribute("endPos"), NumberStyles.Float, CultureInfo.InvariantCulture, out var e) ? e : 100000) / 100000;
-            below = Math.Max(below, Math.Max(0, ascent * end + scale * Emu(reflection, "blurRad") - descent) + 0.264 * descent * Emu(reflection, "dist"));
+            var high = double.TryParse((string?)reflection.Attribute("sy"), NumberStyles.Float, CultureInfo.InvariantCulture, out var sy) ? Math.Abs(sy) / 100000 : 1;
+            below = Math.Max(below, Math.Max(0, ascent * high * end + scale * Emu(reflection, "blurRad") - descent) + 0.264 * descent * Emu(reflection, "dist"));
         }
         return (Math.Max(0, above), Math.Max(0, below));
     }

@@ -554,6 +554,15 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     /// </summary>
     public bool HonorsLayoutInCell { get; } = mode < 15;
 
+    /// <summary>Whether a paragraph that ends a section counts as empty with hidden text or a field's codes in it: before Word 2013 (see Paginator.HoldsNothing).</summary>
+    public bool SectionEndsPassHidden { get; } = mode < 15;
+
+    /// <summary>
+    /// Whether a row grows down to the effect extent and the distance below a drawing in a cell that text goes around: from Word 2013 on;
+    /// before only to the drawing's own bottom (measured with 4 pt of extent and 1.5 and 5 pt of distance below a picture in modes 12, 14 and 15).
+    /// </summary>
+    public bool RowsHoldDrawingMargins { get; } = mode >= 15;
+
     /// <summary>
     /// Whether floating drawings take their places as before Word 2013: alignments in the column count from the
     /// paragraph's indents, an aligned drawing placed down by an offset standing its effect extent lower; one aligned

@@ -934,7 +934,8 @@ areas:
           fx-w11 to fx-w13: every rig, 24 directions and rotations). Text without a 3D format Word draws there as a flat
           face in that light, which is not imitated. A reflection stands as far below the baseline as its end position's
           share of the font's ascent and its blur say, and 0.264 of the font's descent for every point of its distance
-          (measured with seven fonts at 20 and 40 pt, end positions of 20 to 90 %, within 0.3 pt).
+          (measured with seven fonts at 20 and 40 pt, end positions of 20 to 90 %, within 0.3 pt). A reflection drawn
+          smaller or larger than its text (w14:sy) takes that much less or more room.
 
       - id: run.openType
         title: OpenType features
@@ -1077,9 +1078,13 @@ areas:
           tdf133363 70.5 → 96.3 %). An empty paragraph's raised or lowered mark (w:vertAlign) takes the line of its
           unscaled size (docx/external/libreoffice/core-text/empty-superscript: a superscript 10 pt mark 12.2 pt high,
           65.8 → 97.9 %). An empty paragraph whose mark is raised or lowered (w:position, also from a table style) moves
-          its line as such text does, a superscript or subscript mark not
-          (docx/external/powertools/HC061-Hyperlink-in-Field: empty cells as high as those with text). At the top of a
-          column that begins below other text of the page a paragraph keeps its space before.
+          its line as such text does, line spacing in lines multiplying the line with what it was moved, a superscript or
+          subscript mark not (docx/external/powertools/HC061-Hyperlink-in-Field: empty cells as high as those with text).
+          At the top of a column that begins below other text of the page a paragraph keeps its space before. The space
+          before a paragraph belongs to its first line beside floating objects, as much of it as is more than the space
+          after above: an object that ends in it has the line beside it, or below it with that space kept, in the text
+          and in cells, in modes 12, 14 and 15; before Word 2013 not along wrap polygons (54 paragraphs below floating
+          tables and pictures of every wrapping).
 
       - id: paragraph.pagination
         title: Keep with next, keep lines together, widow control, page break before
@@ -1714,7 +1719,10 @@ areas:
           in the HTML whatever a browser can print. What the document leaves out comes from Word's Normal template,
           which depends on the region (measured on German Word, docx/local/nosect*): without w:sectPr A4, with one but
           without w:pgSz Letter; missing margins 2.5 cm, the bottom 2 cm, header and footer 0.5 in; regions measuring
-          in inches get Letter and 1 inch.
+          in inches get Letter and 1 inch. A continuous section that finds no room on its page begins the next one with
+          its first paragraph's space before, less the space after the last one. Before Word 2013 a paragraph that holds
+          a section break and nothing to see, hidden text, field codes and empty runs among it, takes no room before
+          such a page either.
 
       - id: section.columns
         title: Columns
@@ -2640,7 +2648,11 @@ areas:
           of less than a point counts for nothing (measured with docx/local/ftb-* and with tables 10 to 75 pt above their
           anchor in modes 14 and 15; LibreOffice's core-text/floattable-negative-vert-offset,
           core-layout/floattable-in-section). Beside a picture wrapped through it takes the room that leaves
-          (extras-ooxmlexport/tdf38575_fullWidthLine).
+          (extras-ooxmlexport/tdf38575_fullWidthLine). Text beside a floating table keeps 0.6 pt away at least, and 0.75
+          pt more at the right where a row says nothing of its right line, before Word 2013 at the left alike; a line set
+          to none counts nothing, a thicker line of any row half its width. In a cell the left line and the least distance
+          at the right count nothing (70 tables in modes 12 and 15, within 0.13 pt). Before Word 2013 a table with cell
+          spacing places its first cell's text, too.
 
       - id: table.cells
         title: Cell alignment, text direction and header cells
@@ -3140,7 +3152,10 @@ areas:
           field) goes to a line of its own, after a drawing alone it stands past the line's end (docx/local/owf-11,
           owf-12, owf-14: a rectangle 456.3 pt wide in a 451.3 pt column; owf-15 and wio-*: the mark beside it; Apache
           POI's WordWithAttachments: an OLE object 468 pt wide in a 467.75 pt column, not one 467.75 pt wide, 82.4 →
-          90.9 %).
+          90.9 %). A line of nothing but drawings: before Word 2013 one that ends with a break is as high as the font of
+          the break and the drawings stand at its bottom, blanks before a drawing counting with their font; from Word 2013
+          on the largest font of the drawings' own runs counts, not the paragraph mark's (measured with pictures and
+          shapes in 40 lines, in modes 12, 14 and 15).
 
       - id: drawing.anchor
         title: Floating objects and their position
@@ -3327,7 +3342,14 @@ areas:
           and in nested tables; known deviation: the next cell's text lies over that VML drawing in Word, here under it).
           Before Word 2013 shapes and groups in a cell's text that reach past its right line begin as far further left, at
           its left line at most (shapes of 78 to 150 pt in cells of 100 pt with margins of 20 pt, modes 12 and 14; in mode
-          15 they are cut there).
+          15 they are cut there). A wrapped drawing held inside its cell is held with its distances and its effect extent;
+          the row grows to its bottom with them, before Word 2013 to the drawing's own (69 pictures in cells as in Word).
+          Text in cells goes along wrap polygons as in the body (triangles and diamonds, tight and through, on one side
+          and on both). A word that has no room left of an object goes right of it on the same line in every mode. A line
+          with an object in its middle aligns in the room its text reaches: short text that is centered or right-aligned
+          stands left of the object, and a justified line squeezes the spaces of its last part only for one word more (50
+          random paragraphs beside a picture, as in Word). Before Word 2013 the space after a paragraph counts against an
+          object wrapped top and bottom below it in cells, too.
 
       - id: drawing.shapes
         title: Word shapes
