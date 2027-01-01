@@ -19,7 +19,7 @@ look and the commands you want, and the engine does what has to be done with the
 - **A viewer**, on the desktop or in the browser: pages, sheets, slides with their slide show.
 - **A converter or a service** that makes HTML, pictures or PDF files, with no Office on the server.
 - **A PDF program**, to arrange pages, change what stands on them, comment, fill in, sign and black out, or to turn PDF files
-  into Word documents and workbooks.
+  into Word documents, workbooks and presentations.
 - **A program without any window**, which fills in templates and forms, builds workbooks and calculates them, runs macros
   and queries without Excel, or goes through tracked changes.
 
@@ -46,7 +46,7 @@ Three small [sample programs](#sample-programs) in the repository show the engin
   format and saving the other converts between them.
 - **PDF files** are shown as pages, HTML and text, changed and saved: their pages, the text and the pictures on them, comments,
   links, bookmarks and forms. They can be joined and split, blacked out, compared and signed, scans become searchable, and
-  Word documents and workbooks can be made of them.
+  Word documents, workbooks and presentations can be made of them.
 
 The goal is fidelity, not approximation: every rule the engine follows was measured against PowerPoint, Word and
 Excel. The test suite renders each slide with PowerPoint and each page with Word, renders them with FreeSlate and
@@ -75,7 +75,7 @@ The arrows in the workbook differ on purpose: FreeSlate draws icons of its own i
 | Workbooks | 285 of 293 features of the [Excel feature catalog](catalog/features/xlsx.md) implemented, 7 in part, 1 kept in the file without being shown; all 2,030 elements an XLSX file can contain are assigned to a feature |
 | OpenDocument | texts, spreadsheets, presentations, drawings, databases, charts, pictures and formulas, read and written; 86 of 88 features of the [OpenDocument feature catalog](catalog/features/odf.md) implemented, 2 in part; all 605 elements of OpenDocument 1.3 are assigned to a feature |
 | Fidelity, own test corpus | **98.8 %** over 414 slides in 57 decks built by PowerPoint (94 % of the slides score 95 % or better); **98.4 %** over 61 pages in 29 documents built by Word (97 % of the pages score 95 % or better) |
-| Fidelity, other projects' presentations | **97.0 %** over 1,232 slides in 670 decks from LibreOffice, Apache POI, Apache Tika, Open XML SDK and python-pptx (80 % of the slides score 95 % or better) |
+| Fidelity, other projects' presentations | **97.4 %** over 1,232 slides in 670 decks from LibreOffice, Apache POI, Apache Tika, Open XML SDK and python-pptx (84 % of the slides score 95 % or better) |
 | Fidelity, other projects' Word documents | **98.7 %** over 7,035 pages in 3,179 documents from LibreOffice, Apache POI, Apache Tika, Open XML SDK, Open XML PowerTools, pandoc, python-docx and mammoth (95 % of the pages score 95 % or better) |
 | Fidelity, workbooks | 1,974 of 1,981 workbooks from LibreOffice, Apache POI, ClosedXML, PhpSpreadsheet and others give Excel's results in every cell, the last digits aside; printed pages score **97.7 %** over 1,288 pages in 196 workbooks, all broken into pages as by Excel; on the screen **97.8 %** of the small tiles 60 workbooks were cut into lie on the pixels Excel puts them on or are as bright as Excel's within a level of 255 |
 | Fidelity, OpenDocument files | held against LibreOffice's print of files of LibreOffice, Apache Tika, pandoc, the ODF Toolkit and others: 4,265 of 4,309 files have as many pages; **89 %** of the words of 1,984 texts, presentations and drawings that print with the same fonts in both, and **94 %** of those of 1,262 spreadsheets, stand within two points of their place there |
