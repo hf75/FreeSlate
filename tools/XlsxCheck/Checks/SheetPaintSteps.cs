@@ -23,6 +23,7 @@ public sealed class SheetPaintSteps : PaintSteps
         Shared();
         Joined();
         Arrows();
+        Endless();
     }
 
     /// <summary>How much of its height a row takes on paper, where the letters of the workbook's font are those of a printer.</summary>
@@ -274,6 +275,50 @@ public sealed class SheetPaintSteps : PaintSteps
             if (scale == 100 && !Asked("xlsx", file, "Colors of arrows", "colors", "72,16.2 110,82 62,88", "0000ff ffffff ffffff"))
                 Colored("Colors of arrows", pages, "72,16.2 110,82 62,88", "0000ff ffffff ffffff");
             Is($"Pages of a sheet with arrows at {scale} percent", scale == 100 ? "2" : "1", $"{pages.Count}");
+        }
+    }
+
+    /// <summary>A text of thousands of letters flows over many pages: each has its own letters at their places, and none of the others.</summary>
+    void Endless()
+    {
+        foreach (var (what, right) in new[] { ("from left to right", false), ("from right to left", true) })
+        {
+            using var book = Workbook.Create("S");
+            var sheet = book.Sheets[0];
+            sheet.View = sheet.View with { RightToLeft = right };
+            var text = string.Concat(Enumerable.Range(0, 5000).Select(i => (char)((right ? 0x5D0 : 'A') + i % 23)));
+            sheet["A1"] = text;
+            sheet.Format("A1", new FormatChange { FontName = "Arial" });
+            // The cells below say by their texts which column they stand in.
+            for (var column = 0; column < 1000; column++)
+                sheet[1, column] = column.ToString(CultureInfo.InvariantCulture);
+            var pages = book.Pages("S");
+            static IEnumerable<TextItem> Texts(IEnumerable<SceneItem> items) => items.SelectMany(i => i is ClipItem clip ? Texts(clip.Items) : i is TextItem one ? [one] : []);
+            var (most, places, wrong, shown) = (0, new Dictionary<int, double>(), 0, 0);
+            double? width = null;
+            foreach (var page in pages)
+            {
+                var all = Texts(page.Items).ToList();
+                var marks = all.Where(t => char.IsAsciiDigit(t.Text[0])).Select(t => (Column: int.Parse(t.Text, CultureInfo.InvariantCulture), At: t.X)).OrderBy(m => m.Column).ToList();
+                if (all.Where(t => !char.IsAsciiDigit(t.Text[0])).ToList() is not [var part] || marks.Count < 2)
+                    continue;
+                shown++;
+                most = Math.Max(most, part.Text.Length);
+                // All columns are as many of the printer's pixels wide, 600 of them an inch.
+                width ??= Math.Round((marks[^1].At - marks[0].At) / (marks[^1].Column - marks[0].Column) / 0.12) * 0.12;
+                // Where a letter stands from the beginning of column A on, and which one it is.
+                var begin = marks[0].At - marks[0].Column * width.Value;
+                for (var i = 0; i < part.Text.Length; i++)
+                {
+                    var at = (int)Math.Round((part.X + part.Positions[i] - begin) * 20);
+                    var letter = part.Text[i] - (right ? 0x5D0 : 'A');
+                    if (Enumerable.Range(at - 2, 5).Any(k => places.TryGetValue(k, out var known) && known != letter))
+                        wrong++;
+                    places[at] = letter;
+                }
+            }
+            Is($"Letters of a long text {what} on a page", true, shown > 20 && most is > 50 and < 400);
+            Is($"Letters of a long text {what} that stand elsewhere than on the page before", 0, wrong);
         }
     }
 }

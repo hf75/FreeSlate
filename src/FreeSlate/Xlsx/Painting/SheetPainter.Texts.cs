@@ -219,21 +219,8 @@ abstract partial class SheetPainter
         var j = PageColumn(column);
         if (j >= 0)
             return xs[j];
-        if (column < columns[0])
-        {
-            double x = xs[0];
-            for (var c = column; c < columns[0]; c++)
-                x -= device.ColumnWidth(c);
-            return x;
-        }
-        if (column > columns[^1])
-        {
-            double x = xs[columns.Length];
-            for (var c = columns[^1] + 1; c < column; c++)
-                x += device.ColumnWidth(c);
-            return x;
-        }
-        return double.NaN;
+        // A long text asks for hundreds of the columns beside the page, one after the other.
+        return column < columns[0] ? Beginning(column - columns[0]) : column > columns[^1] ? Beginning(columns.Length + column - columns[^1] - 1) : double.NaN;
     }
 
     /// <summary>The lines before and behind a sheet column; NaN for one between print titles and the page's columns.</summary>
@@ -616,7 +603,9 @@ abstract partial class SheetPainter
             };
         var drawn = new List<SceneItem>();
         Button(label, font, padding, shift > 0 ? cellLeft + padding + shift : x, shift > 0 ? cellRight - padding - shift : x + width, baseline, drawn);
+        seen = (clipLeft, clipRight);
         Draw(laid, reading, x, baseline, kind == ValueKind.Text ? (cellLeft + padding, cellRight - AccountingEnd(padding)) : null, drawn);
+        seen = null;
         if (guides != null)
             Over(guides, Characters(laid, text, x), baseline - line.Height + line.Below - guides.Below, drawn);
         items.Add(new ClipItem(clipLeft * Pt, rowTop * Pt, (clipRight - clipLeft) * Pt, (rowBottom - rowTop) * Pt, drawn));
@@ -980,7 +969,7 @@ abstract partial class SheetPainter
         };
         var advance = part?.Width ?? (text == piece.Run.Text ? piece.Advance : piece.Widths.Width(text));
         if (text.Length > 0)
-            drawn.Add(part != null ? Item(part, x, y, pixels, color, font.Bold, font.Italic) : Unhinted(Text(text, x, y, piece.Widths, piece.Resolved, pixels, color, font.Bold, font.Italic), pixels));
+            Add(part != null ? Item(part, x, y, pixels, color, font.Bold, font.Italic) : Unhinted(Text(text, x, y, piece.Widths, piece.Resolved, pixels, color, font.Bold, font.Italic), pixels), drawn);
         var thickness = Math.Max(1, Math.Round(data.UnderlineThickness * pixels, MidpointRounding.AwayFromZero));
         void Under(double from, double to, double top, double? thick = null)
         {
