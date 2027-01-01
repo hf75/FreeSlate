@@ -60,7 +60,9 @@ sealed class EffectFormat(FormatPlace place)
     ];
 
     /// <summary>The reflections that have numbers (MsoReflectionType), from 1 on: how much is seen at the beginning and at the end, how far it goes, how far off it is.</summary>
-    static readonly (int Start, int End, int Size, int Distance)[] Reflections = [(52000, 300, 35000, 0), (50000, 300, 55000, 0), (50000, 300, 90000, 0), (50000, 300, 38500, 50800), (50000, 300, 55500, 50800), (50000, 300, 90000, 50800), (50000, 275, 40000, 101600), (50000, 300, 55500, 101600), (50000, 295, 92000, 101600)];
+    static readonly (int Start, int End, int Size, int Distance)[] Reflections = [(52000, 300, 35000, 0), (50000, 300, 55000, 0), (50000, 300, 90000, 0), (50000, 300, 38500, 50800), (50000, 300, 55500, 50800), (50000, 300, 90000, 50800), (50000, 275, 40000, 101600), (50000, 300, 55500, 101600), (50000, 295, 92000, 101600)],
+        // Those of letters are others under the same numbers (measured of PowerPoint).
+        LetterReflections = [(55000, 300, 45500, 0), (60000, 900, 58000, 0), (55000, 50, 85000, 0), (50000, 300, 50000, 29997), (60000, 900, 60000, 29997), (55000, 50, 85000, 29997), (50000, 300, 50000, 60007), (60000, 900, 60000, 60007), (55000, 50, 85000, 60007)];
 
     /// <summary>The widths of the soft edges that have numbers (MsoSoftEdgeType), from 1 on, in points.</summary>
     static readonly double[] SoftEdges = [1, 2.5, 5, 10, 25, 50];
@@ -433,14 +435,14 @@ sealed class EffectFormat(FormatPlace place)
             if (Mirror is not { } mirror)
                 return 0;
             var said = ((int)Dml.Number(mirror, "stA", 100000), (int)Dml.Number(mirror, "endA", 0), (int)Dml.Number(mirror, "endPos", 100000), (int)Dml.Number(mirror, "dist", 0));
-            return Dml.Number(mirror, "blurRad", 0) == 6350 && Array.IndexOf(Reflections, said) is >= 0 and var at ? at + 1 : -2;
+            return Dml.Number(mirror, "blurRad", 0) == 6350 && Array.IndexOf(place.IsText ? LetterReflections : Reflections, said) is >= 0 and var at ? at + 1 : -2;
         }
         set => Alter(list =>
         {
             list.Elements(A + "reflection").Remove();
             if (value == 0)
                 return;
-            var (start, end, size, distance) = Reflections[value - 1];
+            var (start, end, size, distance) = (place.IsText ? LetterReflections : Reflections)[value - 1];
             Dml.Put(list, new XElement(A + "reflection", new XAttribute("blurRad", "6350"), new XAttribute("stA", start), new XAttribute("endA", end), new XAttribute("endPos", size), distance > 0 ? new XAttribute("dist", distance) : null,
                 new XAttribute("dir", "5400000"), new XAttribute("sy", "-100000"), new XAttribute("algn", "bl"), new XAttribute("rotWithShape", "0")), Dml.EffectOrder);
         });

@@ -27,31 +27,35 @@ public sealed partial class ShapeLook
     static readonly string[] LineOrder = ["noFill", "solidFill", "gradFill", "pattFill", "prstDash", "custDash", "round", "bevel", "miter", "headEnd", "tailEnd", "extLst"];
     static readonly string[] Fills = ["noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill"];
 
-    readonly Func<XElement> owner;
-    readonly string name;
+    readonly Func<XElement?> owner, said;
+    readonly Func<XElement> made;
     readonly Action<Action> change;
     readonly int usualWidth;
-    readonly string[] order;
+    readonly string[] order, pieces;
 
     internal ShapeLook(Func<XElement> owner, string name, Action<Action> change, int usualWidth, string[] order)
     {
-        this.owner = owner;
-        this.name = name;
-        this.change = change;
-        this.usualWidth = usualWidth;
-        this.order = order;
+        (this.owner, this.change, this.usualWidth, this.order, pieces) = (owner, change, usualWidth, order, Order);
+        said = () => owner().Elements().FirstOrDefault(e => e.Name.LocalName == name);
+        made = () => SheetSections.Child(owner(), name, order);
     }
 
-    XElement? Properties => owner().Elements().FirstOrDefault(e => e.Name.LocalName == name);
+    /// <summary>The look of letters, whose properties name the line before the fill.</summary>
+    /// <param name="said">What they say of themselves (a:rPr).</param>
+    /// <param name="made">The same while they are changed.</param>
+    internal ShapeLook(Func<XElement?> said, Func<XElement> made, Action<Action> change) =>
+        (owner, this.said, this.made, this.change, usualWidth, order, pieces) = (() => null, said, made, change, 9525, [], Shapes.Dml.LetterOrder);
 
-    XElement Made => SheetSections.Child(owner(), name, order);
+    XElement? Properties => said();
+
+    XElement Made => made();
 
     static XElement? FillOf(XElement? parent) => parent?.Elements().FirstOrDefault(e => Fills.Contains(e.Name.LocalName));
 
     XElement? Line => Properties?.Element(A + "ln");
 
     /// <summary>A picture has a fill and a line only where it says so; other objects have those of their style.</summary>
-    bool IsPicture => owner().Name.LocalName == "pic";
+    bool IsPicture => owner()?.Name.LocalName == "pic";
 
     /// <summary>Whether what an object of a slide stands on, its style and its places in the layout and the master, gives it a fill and a line.</summary>
     internal Func<(bool Filled, bool Lined)>? Below { get; init; }
@@ -64,7 +68,7 @@ public sealed partial class ShapeLook
     public StyleColor? Fill
     {
         get => FillOf(Properties) is { Name.LocalName: "solidFill" } solid ? ShapeColors.Read(solid) : null;
-        set => change(() => Set(Made, value is { } color ? ShapeColors.Fill(color) : null, Order));
+        set => change(() => Set(Made, value is { } color ? ShapeColors.Fill(color) : null, pieces));
     }
 
     /// <summary>Whether the object has a fill. A fill taken away leaves what lies beneath to be seen.</summary>
@@ -75,7 +79,7 @@ public sealed partial class ShapeLook
         {
             if (value != Filled)
                 // The color PowerPoint gives a fill turned on that nothing else gives one (measured).
-                change(() => Set(Made, !value ? new XElement(A + "noFill") : FilledBelow ? null : ShapeColors.Fill(StyleColor.FromRgb(IsPicture ? 0xFFFFFFu : 0xBBE0E3u)), Order));
+                change(() => Set(Made, !value ? new XElement(A + "noFill") : FilledBelow ? null : ShapeColors.Fill(StyleColor.FromRgb(IsPicture ? 0xFFFFFFu : 0xBBE0E3u)), pieces));
         }
     }
 
@@ -164,7 +168,7 @@ public sealed partial class ShapeLook
         if (line == null)
         {
             line = new XElement(A + "ln");
-            var before = properties.Elements().LastOrDefault(e => Array.IndexOf(Order, e.Name.LocalName) is >= 0 and var at && at < Array.IndexOf(Order, "ln"));
+            var before = properties.Elements().LastOrDefault(e => Array.IndexOf(pieces, e.Name.LocalName) is >= 0 and var at && at < Array.IndexOf(pieces, "ln"));
             if (before != null)
                 before.AddAfterSelf(line);
             else

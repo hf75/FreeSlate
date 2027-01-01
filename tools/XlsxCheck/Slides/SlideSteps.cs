@@ -37,6 +37,7 @@ public sealed partial class SlideSteps : SmallSteps
             ("copies", Copies),
             ("looks", Looks),
             ("painter", Painter),
+            ("wordart", WordArt),
             ("rooms", Rooms),
             ("pictures", Pictures),
             ("media", Media),

@@ -70,13 +70,15 @@ public sealed partial class ShapeLook
     static readonly string[] Compounds = ["sng", "dbl", "thinThick", "thickThin", "tri"], Heads = ["none", "triangle", "arrow", "stealth", "diamond", "oval"], Sizes = ["sm", "med", "lg"], Shadows = ["outerShdw", "innerShdw", "prstShdw"];
 
     /// <summary>The place the look is said at, with what the style beside it gives.</summary>
-    FormatPlace Place => Home?.Invoke() is var (book, part) ? new StyledPlace(book, part, () => Properties, () => Made, change, name => owner().Elements().FirstOrDefault(e => e.Name.LocalName == "style")?.Element(A + name))
+    FormatPlace Place => Home?.Invoke() is var (book, part) ? new StyledPlace(book, part, () => Properties, () => Made, change, pieces, name => owner()?.Elements().FirstOrDefault(e => e.Name.LocalName == "style")?.Element(A + name))
         : throw new InvalidOperationException("This piece has no effects.");
 
     /// <summary>A place whose style is beside the properties.</summary>
-    sealed class StyledPlace(IDrawingHome home, string part, Func<XElement?> properties, Func<XElement> made, Action<Action> change, Func<string, XElement?> reference) : FormatPlace(home, properties, made, change, Dml.ShapeOrder)
+    sealed class StyledPlace(IDrawingHome home, string part, Func<XElement?> properties, Func<XElement> made, Action<Action> change, string[] pieces, Func<string, XElement?> reference) : FormatPlace(home, properties, made, change, pieces)
     {
         public override string? PicturePart => part;
+
+        public override bool IsText => Order == Dml.LetterOrder;
 
         public override XElement? Reference(string name) => reference(name);
     }
@@ -130,7 +132,7 @@ public sealed partial class ShapeLook
             if (made == null && (styled == null || !styled.Elements().Any(e => kinds.Contains(e.Name.LocalName))))
                 return;
             properties.Elements(A + "effectDag").Remove();
-            list = Dml.Put(properties, styled != null ? new XElement(styled) : new XElement(A + "effectLst"), Dml.ShapeOrder);
+            list = Dml.Put(properties, styled != null ? new XElement(styled) : new XElement(A + "effectLst"), pieces);
         }
         list.Elements().Where(e => kinds.Contains(e.Name.LocalName)).Remove();
         if (made != null)

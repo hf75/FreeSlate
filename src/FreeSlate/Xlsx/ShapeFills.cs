@@ -63,7 +63,7 @@ public sealed partial class ShapeLook
             // A pattern without colors is one of the color the object had, on white.
             var had = Fill is { } color && Home?.Invoke().Book.Seen(color) is { } seen ? StyleColor.FromRgb(seen) : StyleColor.FromTheme(1);
             Set(Made, value is not { } pattern ? null : new XElement(A + "pattFill", new XAttribute("prst", Patterns[(int)pattern.Pattern]),
-                new XElement(A + "fgClr", ShapeColors.Color(pattern.Foreground ?? had)), new XElement(A + "bgClr", ShapeColors.Color(pattern.Background ?? StyleColor.FromRgb(0xFFFFFF)))), Order);
+                new XElement(A + "fgClr", ShapeColors.Color(pattern.Foreground ?? had)), new XElement(A + "bgClr", ShapeColors.Color(pattern.Background ?? StyleColor.FromRgb(0xFFFFFF)))), pieces);
         });
     }
 
@@ -97,7 +97,7 @@ public sealed partial class ShapeLook
                     ? new XElement(A + "path", new XAttribute("path", "rect"), new XElement(A + "fillToRect", new XAttribute("l", Part(gradient.Left, 100000)), new XAttribute("t", Part(gradient.Top, 100000)),
                         new XAttribute("r", Part(gradient.Right, 100000)), new XAttribute("b", Part(gradient.Bottom, 100000))))
                     : new XElement(A + "lin", new XAttribute("ang", Part((gradient.Degree % 360 + 360) % 360, 60000)), new XAttribute("scaled", "1")),
-                new XElement(A + "tileRect")), Order));
+                new XElement(A + "tileRect")), pieces));
         }
     }
 
@@ -125,7 +125,7 @@ public sealed partial class ShapeLook
         {
             var (book, part) = Home();
             var id = book.AddPicture(part, picture);
-            Set(Made, new XElement(A + "blipFill", new XElement(A + "blip", new XAttribute(XNamespace.Xmlns + "r", R.NamespaceName), new XAttribute(R + "embed", id)), new XElement(A + "stretch", new XElement(A + "fillRect"))), Order);
+            Set(Made, new XElement(A + "blipFill", new XElement(A + "blip", new XAttribute(XNamespace.Xmlns + "r", R.NamespaceName), new XAttribute(R + "embed", id)), new XElement(A + "stretch", new XElement(A + "fillRect"))), pieces);
             Laid(layout, unit);
         });
     }
@@ -135,7 +135,7 @@ public sealed partial class ShapeLook
     {
         get
         {
-            var options = owner().Element(Charts.ChartXml.C + "pictureOptions");
+            var options = owner()?.Element(Charts.ChartXml.C + "pictureOptions");
             return (Charts.ChartXml.Val(options, "pictureFormat") switch { "stack" => PictureLayout.Stack, "stackScale" => PictureLayout.StackByUnit, _ => PictureLayout.Stretch }, Charts.ChartXml.Number(options, "pictureStackUnit") ?? 1);
         }
     }
@@ -144,7 +144,7 @@ public sealed partial class ShapeLook
     void Laid(PictureLayout layout, double unit)
     {
         var element = owner();
-        if (element.Name.Namespace != Charts.ChartXml.C || element.Name.LocalName is not ("ser" or "dPt"))
+        if (element == null || element.Name.Namespace != Charts.ChartXml.C || element.Name.LocalName is not ("ser" or "dPt"))
         {
             if (layout != PictureLayout.Stretch)
                 throw new InvalidOperationException("Only the columns of a chart have pictures one over the other.");
@@ -174,7 +174,8 @@ public sealed partial class ShapeLook
                 throw new InvalidOperationException("The object has no fill of its own to see through.");
             change(() =>
             {
-                var fill = FillOf(Properties)!;
+                if (FillOf(Properties) is not { } fill)
+                    return;
                 var share = value == 0 ? null : ((long)Math.Round((1 - value) * 100000)).ToString(CultureInfo.InvariantCulture);
                 if (fill.Element(A + "blip") is { } picture)
                 {
