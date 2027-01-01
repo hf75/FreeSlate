@@ -125,14 +125,57 @@ sealed class RuleSearch
         cost += weights[Of.Constant] + (state == 0 ? weights[Of.ConstantFirst] : 0);
         for (var n = 1; n <= length; n++)
         {
-            // A letter or digit the row has, too, was hardly meant to stay the same.
+            // A letter or digit the row has, too, was hardly meant to stay the same, least of all a single letter one of its texts begins with; but one within a word
+            // the row has nothing of says nothing ("Hello John!" for John Smith).
             var c = first[at[0] + n - 1];
             cost += weights[!char.IsLetterOrDigit(c) ? Of.ConstantSign
-                : examples[0].Row.Any(s => s.Text.Contains(c)) ? Of.ConstantSame
+                : OfAnotherWord(at[0] + n - 1) ? Of.ConstantLetter
+                : examples[0].Row.Any(s => s.Text.Contains(c)) ? IsInitial(at[0] + n - 1) ? Of.ConstantInitial : Of.ConstantSame
                 : examples[0].Row.Any(s => s.Text.Contains(c, StringComparison.OrdinalIgnoreCase)) ? Of.ConstantCase : Of.ConstantLetter];
             lengths.Fill(n);
             var (text, all) = (first.Substring(at[0], n), Ends(0, n));
             Reach(state, cost + (all ? state == 0 ? weights[Of.AllConstant] : weights[Of.ConstantLast] : 0), lengths, () => new ConstantStep(text));
+        }
+    }
+
+    /// <summary>Whether a letter of the first example stands in a word of which the row has nothing: no two letters of it that stand side by side there. A word that is all there is says nothing of that.</summary>
+    bool OfAnotherWord(int place)
+    {
+        var text = examples[0].Text;
+        var (from, to) = (place, place + 1);
+        while (from > 0 && char.IsLetter(text[from - 1]))
+            from--;
+        while (to < text.Length && char.IsLetter(text[to]))
+            to++;
+        if (!char.IsLetter(text[place]) || to - from < 3 || to - from == text.Length)
+            return false;
+        for (var i = from; i < to - 1; i++)
+        {
+            var pair = text.AsSpan(i, 2);
+            foreach (var source in examples[0].Row)
+            {
+                if (source.Text.AsSpan().Contains(pair, StringComparison.OrdinalIgnoreCase))
+                    return false;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>Whether a letter of the first example stands alone, and a word of the row begins with it.</summary>
+    bool IsInitial(int place)
+    {
+        var text = examples[0].Text;
+        return char.IsLetter(text[place]) && (place == 0 || !char.IsLetterOrDigit(text[place - 1])) && (place == text.Length - 1 || !char.IsLetterOrDigit(text[place + 1]))
+            && examples[0].Row.Any(s => Begins(s.Text, text[place]));
+
+        static bool Begins(string text, char letter)
+        {
+            for (var i = text.IndexOf(letter); i >= 0; i = text.IndexOf(letter, i + 1))
+            {
+                if ((i == 0 || !char.IsLetterOrDigit(text[i - 1])) && i + 1 < text.Length && char.IsLetter(text[i + 1]))
+                    return true;
+            }
+            return false;
         }
     }
 

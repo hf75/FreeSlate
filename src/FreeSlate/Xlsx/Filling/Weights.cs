@@ -10,7 +10,7 @@ sealed class Weights
     /// <summary>The names of the numbers, in their order.</summary>
     public enum Of
     {
-        Part, Whole, Constant, ConstantSign, ConstantLetter, ConstantSame, ConstantCase, ConstantFirst, ConstantLast, AllConstant,
+        Part, Whole, Constant, ConstantSign, ConstantLetter, ConstantSame, ConstantCase, ConstantInitial, ConstantFirst, ConstantLast, AllConstant,
         CaseCapitals, CaseSmall, CaseProper,
         List, ListSign, ListReversed, ListButLast, ListKind,
         StartFromLeft, StartFromRight, EndFromLeft, EndFromRight, Ahead,
@@ -30,7 +30,7 @@ sealed class Weights
     public Weights()
     {
         Set(Of.Part, 1.6); Set(Of.Whole, -1.01); Set(Of.Constant, 3.67); Set(Of.ConstantSign, 1.33);
-        Set(Of.ConstantLetter, 2.64); Set(Of.ConstantSame, 5.53); Set(Of.ConstantCase, 7.53); Set(Of.ConstantFirst, 2.64); Set(Of.ConstantLast, 4.33);
+        Set(Of.ConstantLetter, 2.64); Set(Of.ConstantSame, 5.53); Set(Of.ConstantCase, 7.53); Set(Of.ConstantInitial, 14); Set(Of.ConstantFirst, 2.64); Set(Of.ConstantLast, 4.33);
         Set(Of.AllConstant, 0.94); Set(Of.CaseCapitals, 1.75); Set(Of.CaseSmall, 3.01); Set(Of.CaseProper, 0); Set(Of.List, 1.73);
         Set(Of.ListSign, 0.63); Set(Of.ListReversed, 1.79); Set(Of.ListButLast, 1.1); Set(Of.ListKind, 2.86); Set(Of.StartFromLeft, 5.5);
         Set(Of.StartFromRight, 8); Set(Of.EndFromLeft, 6.08); Set(Of.EndFromRight, 6.47); Set(Of.Ahead, 4.86); Set(Of.StartLetters, 2);

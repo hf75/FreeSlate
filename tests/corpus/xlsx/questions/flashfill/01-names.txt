@@ -25,7 +25,6 @@
 > B2=A.M. | B3=P.D. | B4=M.J.O.N. | B5=B. | B6=HEINZ.M. | B7=D.E.M.B. | B8=L.T. | B9=R. | B10=Z.Å.
 ? B1=J. S.
 > B2=A. M. | B3=P. D. | B4=M. N. | B5=B. B. | B6=karl HEINZ. M. | B7=D. B. | B8=L. T. | B9=x9 R. R. | B10=Z. Å.
-! B2=J. S. | B3=J. S. | B4=J. S. | B5=J. S. | B6=J. S. | B7=J. S. | B8=J. S. | B9=J. S. | B10=J. S.
 ? B1=J Smith
 > B2=A Miller | B3=P Dyck | B4=M O'Neil | B5=B Bob | B6=karl HEINZ Meyer | B7=D Braun | B8=L Tom | B9=x9 R Rowe3 | B10=Z Ångström
 ? B1=John S.
@@ -36,7 +35,6 @@
 > B2=Miller Ann | B3=Dyck Peter | B4=O'Neil Mary | B5=Bob Bob | B6=Meyer karl | B7=Braun Dr | B8=Tom Lee | B9=Rowe3 x | B10=Ångström Zoë
 ? B1=Smith, J.
 > B2=Miller, A. | B3=Dyck, P. | B4=O'Neil, M. | B5=Bob, B. | B6=Meyer, karl HEINZ. | B7=Braun, D. | B8=Tom, L. | B9=Rowe3, x9 R. | B10=Ångström, Z.
-! B2=Miller, J. | B3=Dyck, J. | B4=O'Neil, J. | B5=Bob, J. | B6=Meyer, J. | B7=Braun, J. | B8=Tom, J. | B9=Rowe3, J. | B10=Ångström, J.
 ? B1=JOHN
 > B2=ANN | B3=PETER | B4=MARY | B5=BOB | B6=KARL | B7=DR | B8=LEE | B9=X | B10=ZOË
 ? B1=SMITH
@@ -247,7 +245,6 @@
 > B2=A. Miller | B3=P. van Dyck | B4=Mary-J. O'Neil | B5=B. Bob | B6=Dr. Eva M. Braun
 ? B1=Smith J.
 > B2=Miller A. | B3=van Dyck P. | B4=O'Neil Mary-J. | B5=Bob B. | B6=Braun Dr. Eva M.
-! B2=Miller J. | B3=van Dyck J. | B4=O'Neil J. | B5=Bob J. | B6=Braun J.
 ? B1=j.smith
 > B2=a.miller | B3=p.van dyck | B4=mary-j.o'neil | B5=b.bob | B6=dr. eva m.braun
 ? B1=John Smith | B3=Peter van Dyck
