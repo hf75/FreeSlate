@@ -334,7 +334,7 @@ public sealed class MathLayout
             case "sPre":
                 return [new Atom(PreScripts(element, env, Size(element)), AtomClass.Ord)];
             case "rad":
-                return [new Atom(Radical(element, env, Size(element)), AtomClass.Ord)];
+                return [new Atom(Radical(element, env, Size(element)), AtomClass.Ord) { Right = Ending(element, env, size) }];
             case "nary":
                 return [Nary(element, env, Size(element))];
             case "d":
@@ -367,7 +367,7 @@ public sealed class MathLayout
             case "box":
                 return [new Atom(Sequence(Child(element, "e"), env, size), AtomClass.Ord)];
             case "borderBox":
-                return [new Atom(BorderBox(element, env, Size(element)), AtomClass.Ord)];
+                return [new Atom(BorderBox(element, env, Size(element)), AtomClass.Ord) { Right = Ending(element, env, size) }];
             case "phant":
                 return [new Atom(Phantom(element, env, size), AtomClass.Ord)];
             case "e" or "oMath":
@@ -450,6 +450,9 @@ public sealed class MathLayout
                 x += Math.Max(Spacing(atoms[i - 1].Right, atoms[i].Class, env), atoms[i - 1].FunctionName ? 3 : 0) * em / 18;
             else if (i > 0 && IsSpace(atoms[i]) != IsSpace(atoms[i - 1]))
                 x += Across(i);
+            if (!Word && i > 0 && atoms[i].Item is GlyphItem { Stretched: false } sign && atoms[i - 1].Item is GlyphItem { Stretched: false } last
+                && sign.Size == last.Size && Math.Abs(row.Children[^1].X + last.Width - x) < 1e-6)
+                sign.Into = last.Into + last.Width;
             row.Add(atoms[i].Item, x, 0);
             x += atoms[i].Item.Width;
             // An italic letter before a sign or a construct (scripts, a
@@ -675,9 +678,12 @@ public sealed class MathLayout
                 cp = value;
             // Normal text (m:nor) is set in the run's text font where it has the character (docx/external/
             // libreoffice/extras-ooxmlimport/tdf170171: "+" in Arial between Cambria Math's "0;" and "∞").
+            // PowerPoint sets the letters of scripts as wide and high as at the very size of their level, and draws them at half points (measured with four
+            // letters up and down at ten sizes of 54 to 90 pt, and with the baselines of lines with a letter up, down and over a sum).
+            var exact = style.Size * Scale(env);
             var glyph = normal && style.Font is { } textFont && textFont != font && textFont.GlyphFor(value) is var plain and not 0
-                ? TextGlyph(textFont, plain, value, size, style.Color, level)
-                : Glyph(cp, size, style.Color, char.ConvertFromUtf32(value), level);
+                ? TextGlyph(textFont, plain, value, size, style.Color, level, exact)
+                : Glyph(cp, size, style.Color, char.ConvertFromUtf32(value), level, exact);
             if (textLike)
                 glyph.Italic = 0;
             var cls = normal ? AtomClass.Ord : ClassOf(value);
@@ -692,38 +698,54 @@ public sealed class MathLayout
     }
 
     /// <summary>A glyph of a character, in its script-style form at script levels (1 and 2).</summary>
-    GlyphItem Glyph(int codepoint, double size, RgbColor color, string? text = null, int level = 0)
+    /// <param name="exact">The size its box is taken at in PowerPoint; by default its own.</param>
+    GlyphItem Glyph(int codepoint, double size, RgbColor color, string? text = null, int level = 0, double? exact = null)
     {
         var id = table.ScriptStyle(font.GlyphFor(codepoint), level);
         var item = GlyphOf(id, size, color, text ?? char.ConvertFromUtf32(codepoint));
+        var at = Word ? size : exact ?? size;
         return new GlyphItem
         {
             Font = item.Font, Glyph = item.Glyph, Size = item.Size, Color = item.Color, Text = item.Text, Character = (codepoint, level),
-            Width = item.Width, Ascent = item.Ascent, Descent = item.Descent, Italic = item.Italic,
+            Width = Set(U(font.GlyphAdvance(id), at)), Ascent = item.Ascent * at / size, Descent = item.Descent * at / size, Italic = item.Italic * at / size,
         };
     }
+
+    /// <summary>
+    /// The class a radical or a box has for what follows it: in PowerPoint that of its content's last atom where that is a construct or punctuation
+    /// (measured at ten sizes: a thin space behind a radical over a fraction or "a," and a box around a fraction, none behind those around letters).
+    /// </summary>
+    AtomClass Ending(XElement element, Env env, double size) =>
+        !Word && Child(element, "e").LastOrDefault(e => e.Name != M + "ctrlPr") is { } last && Atoms(last, env, size).LastOrDefault() is { Right: AtomClass.Inner or AtomClass.Punct } atom
+            ? atom.Right : AtomClass.Ord;
 
     static int ScriptLevel(Env env) => env.Level switch { Level.Script => 1, Level.ScriptScript => 2, _ => 0 };
 
+    /// <summary>
+    /// How wide a glyph is set: PowerPoint rounds each to an eighth of a point, its master unit, as in text (measured: signs of 32 to 48 pixels an em 0.02 to
+    /// 0.15 pixels beside their exact places, as the eighths add up, the room between them unrounded; the bars over and under letters begin and end so).
+    /// </summary>
+    double Set(double width) => Word ? width : Math.Floor(width * 8 + 0.5) / 8;
+
     /// <summary>A glyph of a text font, without italic correction.</summary>
-    static GlyphItem TextGlyph(FontData textFont, uint id, int codepoint, double size, RgbColor color, int level)
+    GlyphItem TextGlyph(FontData textFont, uint id, int codepoint, double size, RgbColor color, int level, double exact)
     {
         var (_, bottom, _, top) = textFont.GlyphBox(id);
-        var em = size / textFont.UnitsPerEm;
+        var em = (Word ? size : exact) / textFont.UnitsPerEm;
         return new GlyphItem
         {
             Font = textFont, Glyph = id, Size = size, Color = color, Text = char.ConvertFromUtf32(codepoint), Character = (codepoint, level),
-            Width = textFont.GlyphAdvance(id) * em, Ascent = top * em, Descent = -bottom * em,
+            Width = Set(textFont.GlyphAdvance(id) * em), Ascent = top * em, Descent = -bottom * em,
         };
     }
 
-    GlyphItem GlyphOf(uint id, double size, RgbColor color, string? text = null, (int CodePoint, int Level)? character = null)
+    GlyphItem GlyphOf(uint id, double size, RgbColor color, string? text = null, (int CodePoint, int Level)? character = null, bool stretched = false)
     {
         var (_, bottom, _, top) = font.GlyphBox(id);
         return new GlyphItem
         {
-            Font = font, Glyph = id, Size = size, Color = color, Text = text, Character = character,
-            Width = U(font.GlyphAdvance(id), size), Ascent = U(top, size), Descent = U(-bottom, size), Italic = U(table.ItalicsCorrection(id), size),
+            Font = font, Glyph = id, Size = size, Color = color, Text = text, Character = character, Stretched = stretched,
+            Width = Set(U(font.GlyphAdvance(id), size)), Ascent = U(top, size), Descent = U(-bottom, size), Italic = U(table.ItalicsCorrection(id), size),
         };
     }
 
@@ -936,12 +958,21 @@ public sealed class MathLayout
             up = Math.Max(numShift, num.Descent + numGap + axis + thickness / 2);
             down = Math.Max(denShift, den.Ascent + denGap - axis + thickness / 2);
         }
-        var width = Math.Max(num.Width, den.Width);
+        // PowerPoint leaves 0.05 em on both sides of a fraction that is another's numerator or denominator, and the bar of one as wide as such a
+        // fraction begins as much as that is wider further left (measured with fractions in numerators, in denominators and in those of them, and beside
+        // a wider numerator, at ten sizes of 36 to 66 pt).
+        double Beside(string part) => !Word && f.Element(M + part) is { } outer && outer.Elements().Where(e => e.Name != M + "ctrlPr" && e.Name != M + "argPr").ToList() is [var only]
+            && only.Name == M + "f" ? 0.05 * size : 0;
+        var (besideNum, besideDen) = (Beside("num"), Beside("den"));
+        var width = Math.Max(num.Width + 2 * besideNum, den.Width + 2 * besideDen);
         var result = new ListItem();
         result.Add(num, (width - num.Width) / 2, -up);
         result.Add(den, (width - den.Width) / 2, down);
         if (thickness > 0)
-            result.Add(new RuleItem { Color = color, Width = width, Ascent = axis + thickness / 2, Descent = -(axis - thickness / 2) }, 0, 0);
+        {
+            var further = 2 * (num.Width + 2 * besideNum >= width ? besideNum : besideDen);
+            result.Add(new RuleItem { Color = color, Width = width + further, Ascent = axis + thickness / 2, Descent = -(axis - thickness / 2) }, -further, 0);
+        }
         result.Width = width;
         return result;
     }
@@ -1156,18 +1187,16 @@ public sealed class MathLayout
         // the gap above it (measured with docx/local/mre-d48, mre-i48: square roots in Cambria Math 48 pt of x, t, +, i,
         // 4, b, y, j, an infinity and a times sign, displayed and inline, the bars within 3.3 font units of Word's;
         // mrd-disp, mrd-inl: x_2 and a^2 with the larger variant only displayed, (x+1), x/y; LibreOffice's
-        // extras-ooxmlexport/math-color-ctrlpr). PowerPoint's, not measured, as OpenType has it: the sign for the
-        // radicand itself, the room left over half above the radicand (Word's rule took 0.6 to 2.5 % off the
-        // corpus' PowerPoint decks with radicals).
+        // extras-ooxmlexport/math-color-ctrlpr). PowerPoint's for the radicand itself, however low (measured with ten
+        // radicands at ten sizes of 54 to 90 pt: a, g, H, Hg, p, "a,", a fraction, scripts and a radical; signs and bars
+        // within 0.003 em).
         var (ascent, descent) = Word
             ? (Math.Max(radicand.Ascent, U(table.FlattenedAccentBaseHeight, size)), Math.Max(radicand.Descent, 0))
             : (radicand.Ascent, radicand.Descent);
         var target = ascent + descent + gap + thickness;
         var surd = Stretched(0x221A, target, size, color, vertically: true);
         var height = surd.Ascent + surd.Descent;
-        var top = Word
-            ? Math.Max((ascent - descent + height) / 2 + thickness, ascent + gap + thickness)
-            : ascent + gap + thickness + Math.Max(0, height - target) / 2;
+        var top = Math.Max((ascent - descent + height) / 2 + thickness, ascent + gap + thickness);
         var result = new ListItem();
         var x = 0.0;
         if (Property(rad, "radPr", "degHide") is not ("on" or "1" or "true") && rad.Element(M + "deg")?.Elements().Any() == true)
@@ -1180,7 +1209,7 @@ public sealed class MathLayout
         }
         result.Add(surd, x, -(top - surd.Ascent));
         result.Add(radicand, x + surd.Width, 0);
-        result.Add(new RuleItem { Color = color, Width = radicand.Width, Ascent = top, Descent = -(top - thickness) }, x + surd.Width, 0);
+        result.Add(new RuleItem { Color = color, Width = radicand.Width, Ascent = top, Descent = -(top - thickness), Stretched = true }, x + surd.Width, 0);
         result.Ascent = Math.Max(result.Ascent, top + extra);
         return result;
     }
@@ -1200,7 +1229,7 @@ public sealed class MathLayout
         var text = char.ConvertFromUtf32(codepoint);
         // The delimiter at its own size stands for its character, which Word's PDF holds as text (LibreOffice's
         // extras-ooxmlexport/math-d: "|" one black column in Word, two gray ones as an outline).
-        var basic = GlyphOf(glyph, size, color, text, (codepoint, 0));
+        var basic = GlyphOf(glyph, size, color, text, (codepoint, 0), stretched: true);
         double Extent(MathItem item) => vertically ? item.Ascent + item.Descent : item.Width;
         if (Extent(basic) >= target)
             return basic;
@@ -1215,18 +1244,18 @@ public sealed class MathLayout
             {
                 if (U(advance, size) > target)
                     break;
-                best = GlyphOf(variant, size, color, text);
+                best = GlyphOf(variant, size, color, text, stretched: true);
             }
             return best;
         }
         foreach (var (variant, advance) in variants)
         {
             if (U(advance, size) >= target)
-                return GlyphOf(variant, size, color, text);
+                return GlyphOf(variant, size, color, text, stretched: true);
         }
         var assembly = table.Assembly(glyph, vertically);
         if (assembly.Count == 0)
-            return variants.Count > 0 ? GlyphOf(variants[^1].Glyph, size, color, text) : basic;
+            return variants.Count > 0 ? GlyphOf(variants[^1].Glyph, size, color, text, stretched: true) : basic;
         return Assembled(assembly, target, size, color, text, vertically);
     }
 
@@ -1252,7 +1281,7 @@ public sealed class MathLayout
         var (ascent, descent) = (double.MinValue, double.MinValue);
         for (var i = 0; i < chosen.Count; i++)
         {
-            var part = GlyphOf(chosen[i].Glyph, size, color, i == 0 ? text : null);
+            var part = GlyphOf(chosen[i].Glyph, size, color, i == 0 ? text : null, stretched: true);
             if (i > 0)
             {
                 var allowed = Math.Min(overlap, Math.Min(chosen[i - 1].EndConnector, chosen[i].StartConnector));
@@ -1341,7 +1370,9 @@ public sealed class MathLayout
         {
             var block = UnderOver(centered, sup, sub, size, italic);
             result.Add(block, 0, 0);
-            operandX = block.Width + gap;
+            // PowerPoint keeps the whole space behind an integral with its limits under and over it, also where they are hidden, and behind the
+            // end of an upper one that reaches beyond it (measured at ten sizes).
+            operandX = Word ? block.Width + gap : ((ListItem)block).Children.Max(c => c.X + c.Item.Width) + 3 * size / 18;
             // Hidden limits keep the baselines they would stand on (measured: Office's line over a ∑ without
             // limits is as tall as UpperLimitBaselineRiseMin above it).
             if (hideSup)
@@ -1766,13 +1797,13 @@ public sealed class MathLayout
         // middle of the content's ink (measured with docx/local/mbx-48: boxes in Cambria Math 48 pt around c, b and y
         // with all sides, each side hidden, a horizontal strike, within 5 units of Word's; LibreOffice's
         // extras-ooxmlexport/math-color-ctrlpr: c with hideTop, its sides up to c's top; math-overstrike).
-        // PowerPoint keeps three rule thicknesses all round, hidden sides too, and strikes on the axis (measured:
-        // its boxes around a letter, a fraction and an equation; local/math2: E = mc^2 about 5 px inside at 18 pt).
+        // PowerPoint draws them so, too, strikes on the axis and keeps the underbar's extra room below the box (measured with a, g, H and a
+        // fraction at ten sizes, and a strike as long as its letter).
         var thickness = U(table.OverbarRuleThickness, size);
-        var gap = Word ? U(table.OverbarVerticalGap, size) : 3 * thickness;
+        var gap = U(table.OverbarVerticalGap, size);
         bool Hidden(string side) => On(Property(box, "borderBoxPr", side), false);
         var (top, bottom, left, right) = (!Hidden("hideTop"), !Hidden("hideBot"), !Hidden("hideLeft"), !Hidden("hideRight"));
-        double Margin(bool shown) => shown || !Word ? gap + thickness : 0;
+        double Margin(bool shown) => shown ? gap + thickness : 0;
         var (a, d) = (nucleus.Ascent + Margin(top), nucleus.Descent + Margin(bottom));
         var outer = Margin(left) + nucleus.Width + Margin(right);
         var result = new ListItem();
@@ -1788,6 +1819,8 @@ public sealed class MathLayout
         }
         if (On(Property(box, "borderBoxPr", "strikeV"), false))
             result.Add(new RuleItem { Color = color, Width = thickness, Ascent = a, Descent = d }, (outer - thickness) / 2, 0);
+        if (!Word)
+            result.Descent += U(table.UnderbarExtraDescender, size);
         result.Width = outer;
         return result;
     }

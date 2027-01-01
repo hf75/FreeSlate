@@ -579,7 +579,7 @@ sealed partial class SheetDrawings
         if (renderer is { } made && ReferenceEquals(made.Paint, paint))
             return made.Renderer;
         var package = book.Package;
-        presentation = new PresentationContext(package, book.Fonts, standIns: book.Said?.StandIns.Where(f => f.Value.Count > 0).ToDictionary(f => f.Key, f => f.Value.ToArray(), StringComparer.OrdinalIgnoreCase))
+        presentation = new PresentationContext(package, book.Fonts, standIns: book.Said?.StandIns.Where(f => f.Value.Count > 0).ToDictionary(f => f.Key, f => f.Value.ToArray(), StringComparer.OrdinalIgnoreCase), slides: false)
         {
             // The texts of shapes in files of other programs stand as LibreOffice sets them (measured in its PDF files).
             OpenDocument = book.Said != null,

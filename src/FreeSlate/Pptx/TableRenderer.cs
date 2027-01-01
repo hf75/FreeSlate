@@ -199,7 +199,7 @@ public sealed partial class TableRenderer(SlideContext slide, SvgPaint paint, Te
         var layouts = new Dictionary<Cell, LaidOutText>();
         double Before(Cell cell, int end) => Enumerable.Range(cell.Row, end - cell.Row).Sum(r => heights[r]);
         LaidOutText Laid(Cell cell, double width, bool wraps = true) =>
-            text.LayoutCell(cell.Element.Element(Ns.A + "txBody") ?? new XElement(Ns.A + "txBody"), TextStyles(style, Parts(cell, rows.Count, columns.Count, tblPr)), width, wraps);
+            text.Along(Turned(cell), () => text.LayoutCell(cell.Element.Element(Ns.A + "txBody") ?? new XElement(Ns.A + "txBody"), TextStyles(style, Parts(cell, rows.Count, columns.Count, tblPr)), width, wraps));
         foreach (var cell in cells.OrderBy(c => c.Row + c.RowSpan))
         {
             var (marL, marR, marT, marB) = Margins(cell.Element);
@@ -447,7 +447,7 @@ public sealed partial class TableRenderer(SlideContext slide, SvgPaint paint, Te
         // across it and its ends along it; a shadow's line where the shadow lands.
         if (text.Grid is { } grid && (px1 == px2 || py1 == py2) && (!shadow || moved != null))
         {
-            var device = text.Pixels;
+            var device = slide.Presentation.Pixels.OfTables;
             var (ox, oy) = (grid.X + (moved?.X ?? 0), grid.Y + (moved?.Y ?? 0));
             double End(double v, double origin, bool down) => Sampled(origin + v, 0, down, down ? device.Y : device.X).At - origin;
             if (py1 == py2)

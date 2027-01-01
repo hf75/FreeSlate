@@ -73,14 +73,15 @@ public sealed partial class SvgPaint
     /// <param name="outline">The shape's outline as path data in the box, for gradients that follow it (path="shape").</param>
     /// <param name="offset">Where the w × h box lies in the shape's coordinates: a gradient spans the bounds of the path
     /// it fills (see SlideRenderer).</param>
+    /// <param name="place">Where the box stands on the slide's pixels, where that is known and it is not turned by another angle than a quarter: a picture's tile lies on them.</param>
     public string Fill(Fill fill, double w, double h, StringBuilder defs, double shapeRotation = 0, (double X, double Y) origin = default,
-        string? outline = null, (double X, double Y) offset = default) => fill switch
+        string? outline = null, (double X, double Y) offset = default, Rendering.FramePlace place = default) => fill switch
     {
         SolidFill s => Color("fill", s.Color),
         GradientFill g => $" fill=\"url(#{Gradient(g, w, h, defs, shapeRotation, outline, offset)})\"",
         PatternFill { Hatch: { } lines } p => $" fill=\"url(#{Hatched(p, lines, w, h, defs, Placed(null, offset))})\"",
         PatternFill p => $" fill=\"url(#{Pattern(p, defs, origin)})\"",
-        PictureFill p => $" fill=\"url(#{Picture(p, w, h, defs)})\"",
+        PictureFill p => $" fill=\"url(#{Picture(p, w, h, defs, place)})\"",
         SlideFill { Fill: SolidFill s } => Color("fill", s.Color),
         SlideFill { Fill: PatternFill { Hatch: { } lines } p } s => $" fill=\"url(#{Hatched(p, lines, s.Width, s.Height, defs, Placed(s, default))})\"",
         SlideFill { Fill: GradientFill { Path: not "shape" } g } s => $" fill=\"url(#{Gradient(g with { RotateWithShape = true }, s.Width, s.Height, defs, 0, placed: Placed(s, default))})\"",
@@ -654,7 +655,7 @@ public sealed partial class SvgPaint
         return (clip, p.Image, x, y, fullW, fullH, filter);
     }
 
-    string Picture(PictureFill p, double w, double h, StringBuilder defs)
+    string Picture(PictureFill p, double w, double h, StringBuilder defs, Rendering.FramePlace place = default)
     {
         var id = NewId("p");
         var filter = "";
@@ -670,10 +671,11 @@ public sealed partial class SvgPaint
 
         var (fl, ft, fr, fb) = p.FillRect;
         var (sl, st, sr, sb) = p.SourceRect;
-        var innerX = w * fl;
-        var innerY = h * ft;
-        var innerW = w * (1 - fl - fr);
-        var innerH = h * (1 - ft - fb);
+        var box = p.Placed ? (X: 0, Y: 0, W: w, H: h) : place.Box(w, h);
+        var innerX = box.X + box.W * fl;
+        var innerY = box.Y + box.H * ft;
+        var innerW = box.W * (1 - fl - fr);
+        var innerH = box.H * (1 - ft - fb);
         var fullW = innerW / Math.Max(1e-6, 1 - sl - sr);
         var fullH = innerH / Math.Max(1e-6, 1 - st - sb);
         var (x, y) = (innerX - sl * fullW, innerY - st * fullH);
@@ -684,14 +686,22 @@ public sealed partial class SvgPaint
         // PowerPoint's picture edges keep their pixels' color. Filters act on the whole tile, not on the stretched
         // slivers.
         const double Margin = 4, Overlap = 0.5, Sliver = 0.01, Touch = 0.01;
+        // A browser draws a tile into a bitmap of whole pixels and that into the tile's place: only a tile of whole pixels that begins on one
+        // of them shows the picture as it is (one of 162.51 pixels at 101.67 left columns of single pixels a tenth of their contrast).
+        static (double From, double Size) Whole(double size, double at)
+        {
+            var from = Math.Ceiling(Math.Round(at, 2) - Margin) - Math.Round(at, 2);
+            return (from, Math.Max(1, Math.Floor(size + Margin - from)));
+        }
+        var (across, down) = (Whole(w, place.X), Whole(h, place.Y));
         var imageId = NewId("pi");
         defs.Append($"<image id=\"{imageId}\" href=\"{p.Image}\" width=\"{Units.Css(fullW)}\" height=\"{Units.Css(fullH)}\" preserveAspectRatio=\"none\"/>");
         var content = new StringBuilder();
         void Band(double bx, double by, double bw, double bh, double vx, double vy, double vw, double vh) =>
-            content.Append($"<svg x=\"{Units.Css(bx + Margin)}\" y=\"{Units.Css(by + Margin)}\" width=\"{Units.Css(bw)}\" height=\"{Units.Css(bh)}\" " +
+            content.Append($"<svg x=\"{Units.Css(bx - across.From)}\" y=\"{Units.Css(by - down.From)}\" width=\"{Units.Css(bw)}\" height=\"{Units.Css(bh)}\" " +
                         $"viewBox=\"{Units.Css4(vx)} {Units.Css4(vy)} {Units.Css4(vw)} {Units.Css4(vh)}\" preserveAspectRatio=\"none\"><use href=\"#{imageId}\"/></svg>");
-        var (l, t) = (x <= Touch, y <= Touch);
-        var (r, b) = (x + fullW >= w - Touch, y + fullH >= h - Touch);
+        var (l, t) = (x <= box.X + Touch, y <= box.Y + Touch);
+        var (r, b) = (x + fullW >= box.X + box.W - Touch, y + fullH >= box.Y + box.H - Touch);
         var (band, far) = (Margin + Overlap, (X: x + fullW - Overlap, Y: y + fullH - Overlap));
         if (t) Band(x, y - Margin, fullW, band, 0, 0, fullW, Sliver);
         if (b) Band(x, far.Y, fullW, band, 0, fullH - Sliver, fullW, Sliver);
@@ -701,9 +711,9 @@ public sealed partial class SvgPaint
         if (t && r) Band(far.X, y - Margin, band, band, fullW - Sliver, 0, Sliver, Sliver);
         if (b && l) Band(x - Margin, far.Y, band, band, 0, fullH - Sliver, Sliver, Sliver);
         if (b && r) Band(far.X, far.Y, band, band, fullW - Sliver, fullH - Sliver, Sliver, Sliver);
-        content.Append($"<use href=\"#{imageId}\" transform=\"translate({Units.Css(x + Margin)} {Units.Css(y + Margin)})\"/>");
-        defs.Append($"<pattern id=\"{id}\" patternUnits=\"userSpaceOnUse\" x=\"{Units.Css(-Margin)}\" y=\"{Units.Css(-Margin)}\" " +
-                    $"width=\"{Units.Css(w + 2 * Margin)}\" height=\"{Units.Css(h + 2 * Margin)}\">" +
+        content.Append($"<use href=\"#{imageId}\" transform=\"translate({Units.Css(x - across.From)} {Units.Css(y - down.From)})\"/>");
+        defs.Append($"<pattern id=\"{id}\" patternUnits=\"userSpaceOnUse\" x=\"{Units.Css(across.From)}\" y=\"{Units.Css(down.From)}\" " +
+                    $"width=\"{Units.Css(across.Size)}\" height=\"{Units.Css(down.Size)}\">" +
                     (filter.Length > 0 ? $"<g{filter}>{content}</g>" : content.ToString()) + "</pattern>");
         return id;
     }

@@ -75,6 +75,7 @@ public sealed class WmfPlayer
         }
         var headerWords = U16(start + 2);
         var offset = start + headerWords * 2;
+        first = offset;
 
         // An embedded EMF (META_ESCAPE_ENHANCED_METAFILE) is a better picture than the WMF records.
         if (EmbeddedEmf(offset) is { } emf && EmfPlayer.ToSvg(emf, svg.NewId() + "e", null, false, box, out var emfPlaced, fonts) is { } emfSvg)
@@ -91,18 +92,23 @@ public sealed class WmfPlayer
             if (w <= 0 || h <= 0) (w, h) = (1000, 1000);
         }
 
+        var (fx, fy, fw, fh) = (x, y, w, h);
+        if (box is { Width: > 0, Height: > 0, Shown: true } seen)
+            (x, y, w, h) = seen.Seen((x, y, w, h), less: 0);
         gdi = new GdiContext(svg, inch / 25.4)
         {
             UnitsPerPixel = displayWidth is > 0 ? w / displayWidth.Value : inch / 96,
             BrushGrid = box is { Width: > 0, Height: > 0 } placedBox ? placedBox.BrushGrid((x, y, w, h)) : null,
+            Pixels = box is { Width: > 0, Height: > 0 } shown ? shown.Pixels((x, y, w, h)) : null,
+            ByGdi = ByGdi(),
             Fonts = fonts,
         };
         var s = gdi.State;
         s.MapMode = 8;
-        s.WindowOrg = (x, y);
-        s.WindowExt = (w, h);
-        s.ViewportOrg = (x, y);
-        s.ViewportExt = (w, h);
+        s.WindowOrg = (fx, fy);
+        s.WindowExt = (fw, fh);
+        s.ViewportOrg = (fx, fy);
+        s.ViewportExt = (fw, fh);
         s.Font = new GdiFont { Height = -12, Face = "Arial" };
 
         while (offset + 6 <= data.Length)
@@ -447,10 +453,42 @@ public sealed class WmfPlayer
     /// <summary>Whether a record may be the image of the mask before it, or stand between the two: an escape, a stretch mode, colors.</summary>
     bool IsIconPartner(int function, int p) => function switch
     {
-        0x0940 or 0x0B41 or 0x0F43 => U32(p) == 0x00660046,
+        0x0940 or 0x0B41 or 0x0F43 => U32(p) is 0x00660046 or 0x00EE0086,
         0x0626 or 0x0107 or 0x0201 or 0x0209 => true,
         _ => false,
     };
+
+    /// <summary>
+    /// Whether PowerPoint plays the metafile with GDI itself and not with GDI+: where it draws text, chooses another mix mode than the pen's own or holds a
+    /// bitmap with another raster operation than SRCCOPY (measured with 31 kinds of records, each by itself beside a bitmap of single columns; see EmfPlayer.ByGdi).
+    /// </summary>
+    bool ByGdi()
+    {
+        if (byGdi is { } known)
+            return known;
+        var found = false;
+        for (var o = first; !found && o + 6 <= data.Length && U32(o) is >= 3 and var words && U16(o + 4) is not 0 and var function; o += (int)words * 2)
+        {
+            if (words * 2 > data.Length - o)
+                break;
+            found = function switch
+            {
+                0x0521 or 0x0A32 => true,
+                0x0104 => words > 3 && U16(o + 6) is not (0 or 13),
+                0x0940 => words > 14 && U32(o + 6) != 0x00CC0020,
+                0x0B41 => words > 16 && U32(o + 6) != 0x00CC0020,
+                0x0F43 => U32(o + 6) != 0x00CC0020,
+                _ => false,
+            };
+        }
+        byGdi = found;
+        return found;
+    }
+
+    bool? byGdi;
+
+    /// <summary>Where the records begin, behind the header.</summary>
+    int first;
 
     /// <summary>An icon's mask without its image: drawn alone, its white transparent.</summary>
     void FlushAnd()
@@ -474,7 +512,7 @@ public sealed class WmfPlayer
         if (fromBelow)
             source = GdiContext.FromBelow(bitmap, source.X, source.Y, source.W, source.H);
         if (source is { W: > 0, H: > 0 } && bitmap.Rgba != null)
-            (bitmap, source) = GdiContext.Part(bitmap, source) is var part ? (part, (0, 0, part.Width, part.Height)) : default;
+            (bitmap, source) = GdiContext.Part(bitmap, source, mirrored: !ByGdi()) is var part ? (part, (0, 0, part.Width, part.Height)) : default;
         switch (rop)
         {
             // An icon draws its monochrome mask with SRCAND and its image over it with SRCINVERT: the image shows where
@@ -485,8 +523,8 @@ public sealed class WmfPlayer
                 if ((U32(p) == 12 ? U16(p + 10) : U16(p + 14)) != 1)
                     FlushAnd();
                 return;
-            case 0x00660046 when and is { } mask && Math.Abs(mask.X - x) < 1 && Math.Abs(mask.Y - y) < 1 && Math.Abs(mask.W - w) < 1 && Math.Abs(mask.H - h) < 1:
-                gdi.Image(bitmap.Masked(mask.Mask, blackOpaque: true), x, y, w, h, source);
+            case 0x00660046 or 0x00EE0086 when and is { } mask && Math.Abs(mask.X - x) < 1 && Math.Abs(mask.Y - y) < 1 && Math.Abs(mask.W - w) < 1 && Math.Abs(mask.H - h) < 1:
+                gdi.Image(bitmap.Masked(mask.Mask, blackOpaque: true, painted: rop == 0x00EE0086), x, y, w, h, source);
                 return;
             case 0x00EE0086:   // SRCPAINT: black adds nothing
                 gdi.Image(bitmap.WithTransparentColor(0), x, y, w, h, source);

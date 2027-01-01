@@ -178,7 +178,7 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
     public object? Pictures => presentation != null ? Rendering.Pictures.Taken(presentation) : null;
 
     /// <summary>The presentation context the slide renderer draws with: the same package, fonts and glyphs.</summary>
-    public PresentationContext Presentation => presentation ??= new PresentationContext(context.Package, context.FontLocator)
+    public PresentationContext Presentation => presentation ??= new PresentationContext(context.Package, context.FontLocator, slides: false)
     {
         Glyphs = context.Glyphs,
         Culture = culture ?? System.Globalization.CultureInfo.CurrentCulture,

@@ -71,7 +71,7 @@ public sealed class FontData : IDisposable
     }
 
     FontData(byte[] data, string path, string family, int index, bool inMemory, double advanceExtra = 0, float weight = 0,
-        IReadOnlyList<(string Axis, float Value)>? variations = null, Fonts.FontMetrics? original = null, Fonts.MetricTwin? twin = null)
+        IReadOnlyList<(string Axis, float Value)>? variations = null, Fonts.FontMetrics? original = null, Fonts.MetricTwin? twin = null, double advanceFactor = 1)
     {
         Path = path;
         Family = family;
@@ -82,8 +82,10 @@ public sealed class FontData : IDisposable
         eastAsian = new(ReadEastAsian);
         typo = new(ReadTypo);
         serif = new(ReadSerif);
+        pairNames = new(PairNames);
         memory = inMemory ? data : null;
         this.advanceExtra = advanceExtra;
+        this.advanceFactor = advanceFactor;
         var offset = data.Length > 12 && data[0] == 't' && data[1] == 't' && data[2] == 'c' && data[3] == 'f'
             ? (int)BinaryPrimitives.ReadUInt32BigEndian(data.AsSpan(12 + 4 * index))
             : 0;
@@ -99,6 +101,7 @@ public sealed class FontData : IDisposable
         tableOffsets = tables;
 
         UnitsPerEm = BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(tables["head"] + 18));
+        hinted = (BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(tables["head"] + 16)) & 0x14) != 0 && !tables.ContainsKey("LTSH");
         double ascent, descent, lineGap = 0;
         double winAscent, winDescent;
         if (tables.TryGetValue("hhea", out var hheaOffset))
@@ -356,7 +359,7 @@ public sealed class FontData : IDisposable
     /// <summary>
     /// What simulated bold adds to every glyph's advance of a PostScript font, in em; PowerPoint draws the glyphs
     /// themselves as they are (measured with an embedded CFF font: 0.027 em per character, spaces too, from 40 to
-    /// 48 pt). TrueType fonts keep their advances and are emboldened a little instead.
+    /// 48 pt). TrueType fonts are emboldened, and their advances are those Windows makes (<see cref="Emboldened"/>).
     /// </summary>
     public const double WidenedBold = 0.027;
 
@@ -365,6 +368,20 @@ public sealed class FontData : IDisposable
     /// fonts (<see cref="WidenedBold"/>) and Word's, a font unit (FontResolver).
     /// </summary>
     public FontData Widened(double extra) => new(memory ?? File.ReadAllBytes(Path), Path, Family, Index, memory != null, extra, Weight, Variations, standing, standingAs);
+
+    /// <summary>
+    /// The same font with the advances Windows gives it where it makes up its bold, which PowerPoint sets such text by: every glyph a font
+    /// unit wider, spaces too; where the font says that its instructions may change advances (head flags, bits 2 and 4), has no LTSH table that
+    /// tells from which size on they do not, and is not fixed pitch, each is a fiftieth of the em smaller first, rounded to whole units: bold
+    /// Calibri Light is set two percent closer than the light is, bold Lucida Sans Unicode as wide. Glyphs without a width stay so (measured with
+    /// Windows' own GetCharWidth32 for 151 families without a bold face and 111 letters, right in all of them for 139 and to a unit for the others,
+    /// and in PowerPoint's pictures of 16 of these families from 12 to 72 points).
+    /// </summary>
+    public FontData Emboldened() => new(memory ?? File.ReadAllBytes(Path), Path, Family, Index, memory != null, 1.0 / UnitsPerEm, Weight, Variations, standing, standingAs,
+        hinted && !FixedPitch ? (UnitsPerEm - UnitsPerEm / 50) / (double)UnitsPerEm : 1);
+
+    /// <summary>Whether the font's instructions may change its advances at every size (see <see cref="Emboldened"/>).</summary>
+    readonly bool hinted;
 
     /// <summary>What every glyph's advance has been made wider by (<see cref="Widened"/>), in em; 0 for the font as it is.</summary>
     public double AdvanceExtra => advanceExtra;
@@ -417,7 +434,7 @@ public sealed class FontData : IDisposable
     public IReadOnlyList<(string Axis, float Value)> Axes => Variations ?? (Weight > 0 ? [("wght", Weight)] : []);
 
     /// <summary>The same variable font set to another weight (wght axis).</summary>
-    public FontData Weighted(float weight) => new(memory ?? File.ReadAllBytes(Path), Path, Family, Index, memory != null, advanceExtra, weight, null, standing, standingAs);
+    public FontData Weighted(float weight) => new(memory ?? File.ReadAllBytes(Path), Path, Family, Index, memory != null, advanceExtra, weight, null, standing, standingAs, advanceFactor);
 
     /// <summary>
     /// The same font standing in for another (a metric twin, see Fonts.MetricTwins): its own glyphs, advances and kerning, the
@@ -425,7 +442,7 @@ public sealed class FontData : IDisposable
     /// else its own, made to the other's), and the features the other lacks left out (<paramref name="twin"/>).
     /// </summary>
     public FontData StandingFor(Fonts.FontMetrics? original, Fonts.MetricTwin twin) =>
-        new(memory ?? File.ReadAllBytes(Path), Path, Family, Index, memory != null, advanceExtra, Weight, Variations, original, twin);
+        new(memory ?? File.ReadAllBytes(Path), Path, Family, Index, memory != null, advanceExtra, Weight, Variations, original, twin, advanceFactor);
 
     /// <summary>The metrics of the font this one stands in for (see StandingFor), else null.</summary>
     readonly Fonts.FontMetrics? standing;
@@ -446,6 +463,10 @@ public sealed class FontData : IDisposable
     readonly bool openType;
     readonly bool gposKerning;
     readonly double advanceExtra;
+    readonly double advanceFactor;
+
+    /// <summary>A glyph's advance in em, with what simulated bold makes of it (see <see cref="Widened"/> and <see cref="Emboldened"/>).</summary>
+    double Advance(int units) => units == 0 ? 0 : (advanceFactor == 1 ? units : Math.Floor(units * advanceFactor + 0.5)) / UnitsPerEm + advanceExtra;
 
     /// <summary>Height of the capitals (OS/2 sCapHeight) in em; 0.7 when the font does not say.</summary>
     public double CapHeight { get; } = 0.7;
@@ -493,14 +514,15 @@ public sealed class FontData : IDisposable
     /// pixels per em (lfHeight = −ppem): the VDMX record of the size where the font has one for the Windows ANSI
     /// character set and a 1:1 device, else usWinAscent and usWinDescent scaled and rounded (measured with GDI's
     /// GetTextMetrics: Arial, Times New Roman, Courier New, Segoe UI and Verdana by their VDMX, Calibri and Cambria
-    /// without one rounded, Tahoma's VDMX for all glyphs (bCharSet 0) not used).
+    /// without one rounded, Tahoma's VDMX for all glyphs (bCharSet 0) not used). Of a size between two whole ones, as a
+    /// metafile's text has where it is played larger or smaller, the record is the nearer one's, and what is scaled is the size itself.
     /// </summary>
-    public (int Ascent, int Descent) GdiMetrics(int ppem)
+    public (int Ascent, int Descent) GdiMetrics(double ppem)
     {
         // A font standing in for another has that one's win metrics, which its own VDMX does not describe, unless it
         // carries the other's (MetricTwin.DeviceLines).
         vdmx ??= standing != null && standingAs?.DeviceLines != true ? [] : ReadVdmx();
-        if (ppem > 0 && ppem < vdmx.Length && vdmx[ppem] is { Ascent: > 0 } record)
+        if ((int)Math.Floor(ppem + 0.5) is > 0 and var whole && whole < vdmx.Length && vdmx[whole] is { Ascent: > 0 } record)
             return record;
         return ((int)Math.Floor(WinAscent * ppem + 0.5), (int)Math.Floor(WinDescent * ppem + 0.5));
     }
@@ -582,12 +604,11 @@ public sealed class FontData : IDisposable
     {
         var shaped = Shape(text, kerning);
         var result = new double[shaped.Length];
-        var spacing = MasterUnits(letterSpacing);
         for (var i = 0; i < shaped.Length; i++)
         {
             if (char.IsLowSurrogate(text[i]))
                 continue;
-            result[i] = MasterUnits(shaped[i].Advance * size) + MasterUnits(shaped[i].Kerning * size) + spacing;
+            result[i] = MasterUnits(shaped[i].Advance * size) + shaped[i].Kerning * size + letterSpacing;
         }
         return result;
     }
@@ -638,6 +659,34 @@ public sealed class FontData : IDisposable
         return result.ToArray();
     }
 
+    /// <summary>
+    /// Whether the 'kern' table's pairs with a glyph count for a character. Windows names every glyph of a pair by one character, the last of
+    /// those it stands for, a no-break space and a soft hyphen aside, which count as the blank and the hyphen: Calibri's hyphen as U+2010, so that
+    /// nothing is kerned beside its hyphen-minus, Arial's as the hyphen-minus (measured with GetKerningPairs in 198 faces, 241 of the 242 glyphs of
+    /// several characters in their pairs, and in PowerPoint's pictures of five of them, kerned beside hyphens, dashes, blanks and signs).
+    /// </summary>
+    bool Paired(uint glyph, string text, uint at)
+    {
+        if (at >= text.Length || char.IsSurrogate(text[(int)at]))
+            return true;
+        var c = text[(int)at] switch { '\u00A0' => ' ', '\u00AD' => '-', var other => other };
+        return !pairNames.Value.TryGetValue(glyph, out var name) || name == c;
+    }
+
+    /// <summary>By which character Windows names each glyph that stands for several (see <see cref="Paired"/>).</summary>
+    readonly Lazy<Dictionary<uint, char>> pairNames;
+
+    Dictionary<uint, char> PairNames()
+    {
+        var (names, several) = (new Dictionary<uint, char>(), new HashSet<uint>());
+        for (var c = '\uFFFF'; c >= ' '; c--)
+        {
+            if (c is not ('\u00A0' or '\u00AD') && !char.IsSurrogate(c) && font.TryGetGlyph(c, out var glyph) && glyph != 0 && !names.TryAdd(glyph, c))
+                several.Add(glyph);
+        }
+        return names.Where(n => several.Contains(n.Key)).ToDictionary();
+    }
+
     ShapedGlyph[] ShapePiece(string text, bool kerning, bool rightToLeft = false)
     {
         if (text.Length == 0)
@@ -669,12 +718,12 @@ public sealed class FontData : IDisposable
         {
             var kern = 0.0;
             if (kerning && kerningPairs != null && i + 1 < infos.Length
-                && kerningPairs.TryGetValue(infos[i].Codepoint << 16 | infos[i + 1].Codepoint & 0xFFFF, out var value))
+                && kerningPairs.TryGetValue(infos[i].Codepoint << 16 | infos[i + 1].Codepoint & 0xFFFF, out var value)
+                && Paired(infos[i].Codepoint, text, infos[i].Cluster) && Paired(infos[i + 1].Codepoint, text, infos[i + 1].Cluster))
                 kern = (double)value / UnitsPerEm;
             else if (kerned != null)
                 kern = (double)(kerned[i].XAdvance - positions[i].XAdvance) / UnitsPerEm;
-            var advance = (double)positions[i].XAdvance / UnitsPerEm + (positions[i].XAdvance != 0 ? advanceExtra : 0);
-            result[i] = new ShapedGlyph(infos[i].Codepoint, (int)infos[i].Cluster, advance, kern,
+            result[i] = new ShapedGlyph(infos[i].Codepoint, (int)infos[i].Cluster, Advance(positions[i].XAdvance), kern,
                 (double)positions[i].XOffset / UnitsPerEm, (double)positions[i].YOffset / UnitsPerEm);
         }
         return result;
@@ -753,8 +802,7 @@ public sealed class FontData : IDisposable
             var positions = buffer.GlyphPositions;
             for (var i = 0; i < infos.Length; i++)
             {
-                var advance = (double)positions[i].XAdvance / UnitsPerEm + (positions[i].XAdvance != 0 ? advanceExtra : 0);
-                result.Add(new ShapedGlyph(infos[i].Codepoint, (int)infos[i].Cluster - pre.Length + offset, advance, 0,
+                result.Add(new ShapedGlyph(infos[i].Codepoint, (int)infos[i].Cluster - pre.Length + offset, Advance(positions[i].XAdvance), 0,
                     (double)positions[i].XOffset / UnitsPerEm, (double)positions[i].YOffset / UnitsPerEm));
             }
             offset += piece.Length;
@@ -924,6 +972,12 @@ public sealed class FontData : IDisposable
         }
         return null;
     }
+
+    /// <summary>
+    /// How far above the baseline the middle of the square an East Asian letter fills lies, in em: what the typographic metrics say where they make up
+    /// one em, as they do in East Asian fonts, else half of what Windows says its letters take more above the baseline than below.
+    /// </summary>
+    public double SquareMiddle => Typo is var (up, down, _, _) && Math.Abs(up + down - 1) < 0.02 ? (up - down) / 2 : (WinAscent - WinDescent) / 2;
 
     /// <summary>The OS/2 typographic metrics in em (ascender, descender positive below, line gap) and whether USE_TYPO_METRICS is set.</summary>
     public (double Ascender, double Descender, double LineGap, bool Use)? Typo => typo.Value;

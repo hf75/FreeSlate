@@ -138,6 +138,30 @@ public sealed class GdiContext(SvgWriter svg, double pixelsPerMm)
     /// </summary>
     public Xform? BrushGrid { get; init; }
 
+    /// <summary>
+    /// Device units to the pixels of PowerPoint's own picture of a slide where the metafile is drawn as that shows it (PixelBox.Shown); null everywhere else,
+    /// where everything stands exactly.
+    /// </summary>
+    public Xform? Pixels { get; init; }
+
+    /// <summary>
+    /// Whether PowerPoint plays the metafile with GDI itself (EmfPlayer.ByGdi, WmfPlayer.ByGdi): on its picture's pixels then rectangles and bitmaps have whole
+    /// ones, both edges rounded, as text has (see Text). GDI+ puts bitmaps beside their places (see Image).
+    /// </summary>
+    public bool ByGdi { get; init; }
+
+    /// <summary>A place on the picture's pixels as GDI rounds it: half up, counted in sixteenths of a pixel.</summary>
+    static double OnPixel(double v) => Math.Floor(Math.Floor(v * 16 + 0.5) / 16 + 0.5);
+
+    /// <summary>A device place on the picture's whole pixels where GDI plays the metafile on them.</summary>
+    (double X, double Y) Snapped((double X, double Y) at)
+    {
+        if (!ByGdi || Pixels is not { } pixels || pixels.Inverse() is not { } back)
+            return at;
+        var (x, y) = pixels.Apply(at.X, at.Y);
+        return back.Apply(OnPixel(x), OnPixel(y));
+    }
+
     /// <summary>The fonts text is measured with.</summary>
     public FontResolver Fonts { get; init; } = FontResolver.Default;
 
@@ -328,10 +352,12 @@ public sealed class GdiContext(SvgWriter svg, double pixelsPerMm)
     public string RectPath(double l, double t, double r, double b)
     {
         var p = new PathBuilder();
-        p.MoveTo(ToDevice(l, t));
-        p.LineTo(ToDevice(r, t));
-        p.LineTo(ToDevice(r, b));
-        p.LineTo(ToDevice(l, b));
+        var level = Total is { M12: 0, M21: 0 };
+        (double, double) At(double x, double y) => level ? Snapped(ToDevice(x, y)) : ToDevice(x, y);
+        p.MoveTo(At(l, t));
+        p.LineTo(At(r, t));
+        p.LineTo(At(r, b));
+        p.LineTo(At(l, b));
         p.Close();
         return p.ToString();
     }
@@ -767,6 +793,27 @@ public sealed class GdiContext(SvgWriter svg, double pixelsPerMm)
         var (rx, ry) = total.Apply(x, y);
         var px = rx + dirX * alongOffset - upX * belowOffset;
         var py = ry + dirY * alongOffset - upY * belowOffset;
+        Func<double, double>? along = null;
+        if (Pixels is { } pixels && pixels.Inverse() is { } back && Math.Abs(Math.IEEERemainder(angle, 90)) < 0.01)
+        {
+            // GDI puts the reference point and each letter on whole pixels, half up, counting in sixteenths of them, the baseline its font's whole ascent or
+            // descent beside the point; the letters have a whole number of pixels an em (measured with four fonts at five sizes in boxes of six sizes,
+            // EMF and WMF: 600 baselines and 3 000 letters without one off).
+            static double Sixteenth(double v) => Math.Floor(v * 16 + 0.5) / 16;
+            static double Whole(double v) => Math.Floor(v + 0.5);
+            var (ax, ay) = pixels.ApplyVector(dirX, dirY);
+            var (bx, by) = pixels.ApplyVector(upX, upY);
+            var (unitAlong, unitUp) = (Math.Sqrt(ax * ax + ay * ay), Math.Sqrt(bx * bx + by * by));
+            var em = size * unitUp;
+            var (rises, falls) = data.GdiMetrics(em);
+            var below = (s.TextAlign & 24) switch { 24 => 0, 8 => -falls, _ => rises };
+            var (sx, sy) = pixels.Apply(rx + dirX * alongOffset, ry + dirY * alongOffset);
+            (sx, sy) = (Sixteenth(sx), Sixteenth(sy));
+            var (firstX, firstY) = (Whole(sx), Whole(sy));
+            (px, py) = back.Apply(firstX - upX * below, firstY - upY * below);
+            size *= Math.Max(1, Whole(em)) / em;
+            along = at => ((Whole(sx + Sixteenth(dirX * at * unitAlong)) - firstX) * dirX + (Whole(sy + Sixteenth(dirY * at * unitAlong)) - firstY) * dirY) / unitAlong;
+        }
 
         var xs = new StringBuilder();
         double cursor = 0;
@@ -775,7 +822,7 @@ public sealed class GdiContext(SvgWriter svg, double pixelsPerMm)
             if (!char.IsLowSurrogate(text[i]))
             {
                 if (xs.Length > 0) xs.Append(' ');
-                xs.Append(SvgWriter.Num(cursor));
+                xs.Append(SvgWriter.Num(along?.Invoke(cursor) ?? cursor));
             }
             cursor += widths[i] * scaleX;
         }
@@ -829,6 +876,20 @@ public sealed class GdiContext(SvgWriter svg, double pixelsPerMm)
         // origin (GDI's StretchBlt; LibreOffice's tdf149206: 750 × −600 under a window flipped upside down).
         var t = Xform.Translate(x, y).Then(Total);
         var matrix = Xform.Scale(w < 0 ? -1 : 1, h < 0 ? -1 : 1).Then(t);
+        if (ByGdi && Pixels != null && matrix is { M12: 0, M21: 0 })
+        {
+            var (from, to) = (Snapped(matrix.Apply(0, 0)), Snapped(matrix.Apply(Math.Abs(w), Math.Abs(h))));
+            if (from.X != to.X && from.Y != to.Y)
+                matrix = new Xform((to.X - from.X) / Math.Abs(w), 0, 0, (to.Y - from.Y) / Math.Abs(h), from.X, from.Y);
+        }
+        else if (!ByGdi && Pixels is { } shown)
+        {
+            // GDI+ takes a bitmap's pixels for points: it shows them half a pixel of the bitmap too far towards its first row and column, half an output
+            // pixel where it makes the bitmap smaller (measured in combs 1:1, enlarged and made smaller, in boxes of 300 to 960 pixels).
+            static double Half(double size, int pixels, double scale, double unit) => scale > 0 && pixels > 0 ? Math.Max(Math.Abs(size) / pixels, unit / scale) / 2 : 0;
+            var (unitX, unitY) = (1 / Math.Abs(shown.M11), 1 / Math.Abs(shown.M22));
+            matrix = Xform.Translate(-Half(w, image.Width, Math.Sqrt(t.M11 * t.M11 + t.M12 * t.M12), unitX), -Half(h, image.Height, Math.Sqrt(t.M21 * t.M21 + t.M22 * t.M22), unitY)).Then(matrix);
+        }
         Svg.Add($"<image width=\"{SvgWriter.Num(Math.Abs(w))}\" height=\"{SvgWriter.Num(Math.Abs(h))}\" transform=\"{matrix.Svg()}\" preserveAspectRatio=\"none\" href=\"{image.DataUri()}\"/>", State.Clip);
     }
 
@@ -853,9 +914,47 @@ public sealed class GdiContext(SvgWriter svg, double pixelsPerMm)
     /// </summary>
     public static (int X, int Y, int W, int H) FromBelow(Bitmap bitmap, int x, int y, int w, int h) => (x, bitmap.Height - y - h, w, h);
 
-    /// <summary>The part of a bitmap a record draws, as a bitmap of its own; the bitmap itself where it is all of it, or is not decoded.</summary>
-    public static Bitmap Part(Bitmap bitmap, (int X, int Y, int W, int H) src) =>
-        bitmap.Rgba == null || src.W <= 0 || src.H <= 0 || src == (0, 0, bitmap.Width, bitmap.Height) ? bitmap : Crop(bitmap, src);
+    /// <summary>
+    /// The part of a bitmap a record draws, as a bitmap of its own; the bitmap itself where it is all of it, or is not decoded. What the part names beyond
+    /// the bitmap's edges shows the bitmap <paramref name="mirrored"/> there, and the rest stands where it belongs, as GDI+ draws it; GDI itself stretches
+    /// what there is over the whole place (measured in PowerPoint with every record that carries a bitmap, in EMF and WMF; see EmfPlayer.ByGdi).
+    /// </summary>
+    public static Bitmap Part(Bitmap bitmap, (int X, int Y, int W, int H) src, bool mirrored = false)
+    {
+        if (bitmap.Rgba == null || src.W <= 0 || src.H <= 0 || src == (0, 0, bitmap.Width, bitmap.Height))
+            return bitmap;
+        var beyond = src.X < 0 || src.Y < 0 || (long)src.X + src.W > bitmap.Width || (long)src.Y + src.H > bitmap.Height;
+        return beyond && mirrored && (long)src.W * src.H <= 4096 * 4096 ? Tiled(bitmap, src) : Crop(bitmap, src);
+    }
+
+    static Bitmap Tiled(Bitmap bitmap, (int X, int Y, int W, int H) src)
+    {
+        static int Mirrored(long at, int size)
+        {
+            var place = (int)(((at % (2L * size)) + 2L * size) % (2L * size));
+            return place < size ? place : 2 * size - 1 - place;
+        }
+        var rgba = new byte[src.W * src.H * 4];
+        for (var row = 0; row < src.H; row++)
+        {
+            var from = Mirrored((long)src.Y + row, bitmap.Height) * bitmap.Width;
+            for (var column = 0; column < src.W; column++)
+                Array.Copy(bitmap.Rgba!, (from + Mirrored((long)src.X + column, bitmap.Width)) * 4, rgba, (row * src.W + column) * 4, 4);
+        }
+        return new Bitmap { Width = src.W, Height = src.H, Rgba = rgba };
+    }
+
+    /// <summary>
+    /// Draws the rows and columns of a bitmap that a SetDIBitsToDevice names, unscaled; where the part reaches beyond the bitmap nothing is drawn, and
+    /// what there is stands at its own place (measured in PowerPoint).
+    /// </summary>
+    public void Bits(Bitmap bitmap, double x, double y, (int X, int Y, int W, int H) source)
+    {
+        var (left, top) = (Math.Max(source.X, 0), Math.Max(source.Y, 0));
+        var (right, bottom) = (Math.Min((long)source.X + source.W, bitmap.Width), Math.Min((long)source.Y + source.H, bitmap.Height));
+        if (right > left && bottom > top)
+            Image(bitmap, x + (left - source.X), y + (top - source.Y), right - left, bottom - top, (left, top, (int)right - left, (int)bottom - top));
+    }
 
     static Bitmap Crop(Bitmap bitmap, (int X, int Y, int W, int H) src)
     {

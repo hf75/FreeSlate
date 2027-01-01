@@ -34,6 +34,12 @@ public sealed class GlyphItem : MathItem
     /// <summary>The character the glyph is the font's glyph of (its math style), and the script level whose form it has (ssty).</summary>
     public (int CodePoint, int Level)? Character { get; init; }
 
+    /// <summary>Whether it grew with what it stands beside (a delimiter, a radical sign), or is a part of one that did.</summary>
+    public bool Stretched { get; init; }
+
+    /// <summary>How far behind the first of the signs that stand side by side without room before it this one stands.</summary>
+    public double Into { get; set; }
+
     public override void Draw(MathCanvas canvas, double x, double y) => canvas.Glyph(this, x, y);
 }
 
@@ -42,7 +48,10 @@ public sealed class RuleItem : MathItem
 {
     public required RgbColor Color { get; init; }
 
-    public override void Draw(MathCanvas canvas, double x, double y) => canvas.Rule(x, y - Ascent, Width, Ascent + Descent, Color);
+    /// <summary>Whether it goes on from a stretched sign (the bar of a radical).</summary>
+    public bool Stretched { get; init; }
+
+    public override void Draw(MathCanvas canvas, double x, double y) => canvas.Rule(x, y - Ascent, Width, Ascent + Descent, Color, Stretched);
 }
 
 /// <summary>Strokes from point to point (Y up positive from the baseline), as a radical of an EQ field has them.</summary>
@@ -97,8 +106,13 @@ public sealed class MathCanvas(Html.GlyphCache glyphs)
     /// </summary>
     public bool AsText { get; init; }
 
+    /// <summary>The pixels the equation is drawn on; null where everything stands at its exact place.</summary>
+    public MathPixels? Pixels { get; init; }
+
     public void Glyph(GlyphItem glyph, double x, double y)
     {
+        if (Pixels != null)
+            (x, y) = Pixels.Sign(glyph, x, y);
         if (AsText && glyph.Character is var (codepoint, level) && glyph.Glyph != 0 && glyph.Font.GlyphFor(codepoint) is var plain && plain != 0
             && (plain == glyph.Glyph || level > 0) && char.ConvertFromUtf32(codepoint) is var character)
         {
@@ -114,8 +128,10 @@ public sealed class MathCanvas(Html.GlyphCache glyphs)
             text.Append(glyph.Text);
     }
 
-    public void Rule(double x, double y, double width, double height, RgbColor color)
+    public void Rule(double x, double y, double width, double height, RgbColor color, bool stretched = false)
     {
+        if (Pixels != null)
+            (x, y, width, height) = Pixels.Line(stretched, x, y, width, height);
         if (width <= 0 || height <= 0)
             return;
         items.Add(new RectItem(x, y, width, height, color));
@@ -130,3 +146,9 @@ public sealed class MathCanvas(Html.GlyphCache glyphs)
     /// <summary>The characters drawn, in order (for the equation's selectable text).</summary>
     public string Text => text.ToString();
 }
+
+/// <summary>The pixels an equation is drawn on (points to points).</summary>
+/// <param name="Sign">Where a sign stands that would stand at a place.</param>
+/// <param name="Line">Where a line stands, going on from a stretched sign or not, and how wide and high it is there.</param>
+public sealed record MathPixels(Func<GlyphItem, double, double, (double X, double Y)> Sign,
+    Func<bool, double, double, double, double, (double X, double Y, double Width, double Height)> Line);

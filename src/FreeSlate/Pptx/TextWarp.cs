@@ -71,6 +71,9 @@ public static class TextWarp
 
         /// <summary>Where the line's advance ends when it ends with spaces.</summary>
         public double? End { get; init; }
+
+        /// <summary>Where the baseline would stand if it did not lie on a whole pixel: the paths know the text by its exact places (see FollowPath).</summary>
+        public double? Exact { get; init; }
     }
 
     /// <summary>
@@ -202,7 +205,7 @@ public static class TextWarp
     /// in PowerPoint: every line follows a parallel of the path, a line pitch apart, the lines lying on the side of
     /// the path away from the box's center (the rings of a circle grow outwards with the last line innermost; under an
     /// arch down the first line lies on the path, the others below it). The line next to the path has its baseline its
-    /// drop below the path (0.79 em under the top of its line box). Each line starts at its parallel's start or as
+    /// drop below the path (0.78 em under the top of its line box). Each line starts at its parallel's start or as
     /// aligned, insets not counted; glyphs stay rigid at their size, all lines shrunk alike when the longest is longer
     /// than the path, and old WordArt (fromWordArt) scales all lines alike, so that the longest fills the path.
     /// Word's VML WordArt places its glyphs by their advances' middles, its baseline's drop half an em less the font's
@@ -247,8 +250,13 @@ public static class TextWarp
                 continue;
             // The line's parallel: a line pitch per line above the path (towards the glyphs' tops); glyphs are placed
             // along it by arc length and then lowered by the drop (measured: the spacing of the glyphs is the spacing on
-            // the parallel, not on the lowered baseline).
-            var parallel = path.Offset((lines[reference].Baseline - lines[line].Baseline) * scale);
+            // the parallel, not on the lowered baseline). In PowerPoint the text lies exactly on the path as a whole, the parallels an exact pitch
+            // apart, while each line's letters keep the whole pixel their baseline is on (measured with one to three lines on circles and arches of
+            // 260 pixels in pictures of 1280 and 3840 pixels: the first line always as high over its parallel, the next ones up to half a pixel off).
+            // Its letters stand 1/49 closer on some paths, which ones changes with the size of the picture (measured with 180 circles and arches of 90
+            // to 149 pt in both pictures: a third of them, others in each): an accident of its counting, not repeated here.
+            var (place, origin) = (lines[line].Exact ?? lines[line].Baseline, lines[reference].Exact ?? lines[reference].Baseline);
+            var parallel = path.Offset((origin - place) * scale);
             var drop = lines[reference].Drop * scale;
             var (minX, _, maxX, _) = Bounds(members.SelectMany(i => glyphs[i].Contours));
             var (mode, before, _, advance) = align?.Invoke(line) ?? ("l", minX - box.L, box.L + box.W - maxX, maxX - minX);
@@ -264,7 +272,6 @@ public static class TextWarp
                 "r" => length - width,
                 _ => 0,
             };
-            var baseline = lines[line].Baseline;
             foreach (var i in members)
             {
                 var (glyphLeft, _, glyphRight, _) = Bounds(glyphs[i].Contours);
@@ -275,7 +282,7 @@ public static class TextWarp
                     for (var k = 0; k < contour.Count; k++)
                     {
                         var along = (contour[k].X - middle) * scale;
-                        var height = (baseline - contour[k].Y) * scale - drop;
+                        var height = (place - contour[k].Y) * scale - drop;
                         var (x, y) = (p.X + tangent.X * along + tangent.Y * height, p.Y + tangent.Y * along - tangent.X * height);
                         contour[k] = word ? (cx + (x - cx) * 0.9, cy + (y - cy) * 0.9) : (x, y);
                     }

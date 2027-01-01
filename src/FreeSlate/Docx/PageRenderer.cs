@@ -337,7 +337,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         var (w, h, edge) = (Px(rule.Width), Px(rule.Height), Px(0.24));
         var (right, bottom) = (Px(rule.Width - 0.24), Px(rule.Height - 0.24));
         return $"<div class=\"sp\" style=\"width:{w}px;height:{h}px;transform:matrix(1,0,0,1,{Px(rule.X)},{Px(rule.Y)})\">" +
-            $"<svg width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\" overflow=\"visible\">" +
+            $"<svg width=\"{w}\" height=\"{h}\" overflow=\"visible\">" +
             $"<rect width=\"{edge}\" height=\"{h}\" fill=\"#A0A0A0\"/><rect x=\"{right}\" width=\"{edge}\" height=\"{h}\" fill=\"#E3E3E3\"/>" +
             $"<rect width=\"{w}\" height=\"{edge}\" fill=\"#A0A0A0\"/><rect y=\"{bottom}\" width=\"{w}\" height=\"{edge}\" fill=\"#E3E3E3\"/></svg></div>";
     }

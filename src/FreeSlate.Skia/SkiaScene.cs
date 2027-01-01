@@ -1549,7 +1549,7 @@ public static partial class SkiaScene
         /// </summary>
         void Stretched(PictureFill fill, SKPath path, bool smooth = true)
         {
-            var bounds = path.Bounds;
+            var bounds = fill.Boxed ? Whole(path.Bounds) : path.Bounds;
             var (w, h) = (bounds.Width, bounds.Height);
             var (fl, ft, fr, fb) = fill.FillRect;
             var (sl, st, sr, sb) = fill.SourceRect;
@@ -1571,6 +1571,25 @@ public static partial class SkiaScene
             if (recolored != null)
                 canvas.Restore();
             canvas.Restore();
+        }
+
+        /// <summary>
+        /// The whole pixels of the bitmap a rectangle takes, each of its edges rounded, which a picture in it fills as PowerPoint draws it (see FramePlace.Boxed);
+        /// the rectangle itself where it is turned or in perspective, or drawn on no pixels.
+        /// </summary>
+        SKRect Whole(SKRect r)
+        {
+            if (OnPixels is not { } matrix || matrix.SkewX != 0 || matrix.SkewY != 0 || matrix.Persp0 != 0 || matrix.Persp1 != 0 || !matrix.TryInvert(out var back))
+                return r;
+            // A hair below the half is as far as single numbers tell places on a slide apart.
+            static (float From, float To) Side(float from, float to)
+            {
+                var start = MathF.Floor(from + 0.4999f);
+                return (start, Math.Max(start + 1, MathF.Floor(to + 0.4999f)));
+            }
+            var seen = matrix.MapRect(r);
+            var (across, down) = (Side(seen.Left, seen.Right), Side(seen.Top, seen.Bottom));
+            return back.MapRect(new SKRect(across.From, down.From, across.To, down.To));
         }
 
         /// <summary>

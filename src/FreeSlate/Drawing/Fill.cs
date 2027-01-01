@@ -18,6 +18,15 @@ public abstract record Fill
         _ => null,
     };
 
+    /// <summary>The mean of a fill's colors, null for a picture.</summary>
+    public static RgbColor? MeanColor(Fill fill) => fill switch
+    {
+        GradientFill gradient when gradient.Stops.Count > 0 => new RgbColor(gradient.Stops.Average(s => s.Color.R), gradient.Stops.Average(s => s.Color.G), gradient.Stops.Average(s => s.Color.B)),
+        PatternFill pattern => new RgbColor((pattern.Foreground.R + pattern.Background.R) / 2, (pattern.Foreground.G + pattern.Background.G) / 2, (pattern.Foreground.B + pattern.Background.B) / 2),
+        SlideFill slide => MeanColor(slide.Fill),
+        _ => MainColor(fill),
+    };
+
     /// <summary>
     /// The mean opacity of a fill that lets something of what lies behind it through, null for one that does not. A picture whose
     /// file may leave parts of it transparent counts as such.
@@ -235,6 +244,12 @@ public sealed record PictureFill(string Image, (double L, double T, double R, do
     /// (Metafiles.PixelBox) keeps them crisp so.
     /// </summary>
     public bool Direct { get; init; }
+
+    /// <summary>Whether it is a metafile made for where it lies on the slide's pixels (Metafiles.PixelBox), to be drawn there and not on the whole pixels its box takes.</summary>
+    public bool Placed { get; init; }
+
+    /// <summary>Whether it fills the whole pixels of the box it is stretched over, as PowerPoint draws pictures on slides (see Rendering.FramePlace.Boxed).</summary>
+    public bool Boxed { get; init; }
 
     /// <summary>Whether the picture turns with the shape it fills; else it lies level over the room the shape takes (rotWithShape="0").</summary>
     public bool RotateWithShape { get; init; } = true;

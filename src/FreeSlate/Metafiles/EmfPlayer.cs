@@ -120,12 +120,16 @@ public sealed class EmfPlayer
             // at their natural size and up to three times it: the frame plus 0.99 to 1.10 pixels on both axes).
             (w, h) = (w + 1, h + 1);
         }
+        if (box is { Width: > 0, Height: > 0, Shown: true } seen)
+            (x, y, w, h) = seen.Seen((x, y, w, h), less: 1);
         ViewBox = (x, y, w, h);
         gdi = new GdiContext(svg, (pxPerMmX + pxPerMmY) / 2)
         {
             // Units per output pixel: from the display width, else the picture at its natural size (96 dpi).
             UnitsPerPixel = displayWidth is > 0 ? w / displayWidth.Value : (pxPerMmX + pxPerMmY) / 2 * 25.4 / 96,
             BrushGrid = box is { Width: > 0, Height: > 0 } placedBox ? placedBox.BrushGrid((x, y, w, h)) : null,
+            Pixels = box is { Width: > 0, Height: > 0 } shown ? shown.Pixels((x, y, w, h)) : null,
+            ByGdi = ByGdi(),
             DevicePixels = true,
             Fonts = fonts,
         };
@@ -389,7 +393,7 @@ public sealed class EmfPlayer
                 }
                 var bitmap = Dib.Decode(header, Span(o + I32(o + 56), I32(o + 60)), logicalPalette: PaletteFor(U32(o + 64)));
                 if (bitmap != null)
-                    gdi.Image(bitmap, I32(o + 24), I32(o + 28), I32(o + 40), I32(o + 44), GdiContext.FromBelow(bitmap, I32(o + 32), I32(o + 36) - start, I32(o + 40), I32(o + 44)));
+                    gdi.Bits(bitmap, I32(o + 24), I32(o + 28), GdiContext.FromBelow(bitmap, I32(o + 32), I32(o + 36) - start, I32(o + 40), I32(o + 44)));
                 break;
             }
             case 81:   // STRETCHDIBITS
@@ -747,12 +751,41 @@ public sealed class EmfPlayer
 
     bool IsMonochrome(int header) => I32(header) >= 12 && (I32(header) == 12 ? I16(header + 10) : I16(header + 14)) == 1;
 
+    bool? byGdi;
+
+    /// <summary>
+    /// Whether PowerPoint plays the metafile with GDI itself and not with GDI+: where it draws text, chooses another mix mode than the pen's own, or holds a
+    /// SetDIBitsToDevice, a bitmap with another raster operation than SRCCOPY, a mask, blending or an inverted region (measured with 29 kinds of records, each by
+    /// itself beside a bitmap of single columns; the whole file is then drawn without smoothing). Files with EMF+ records are GDI+'s.
+    /// </summary>
+    bool ByGdi()
+    {
+        if (byGdi is { } known)
+            return known;
+        var found = false;
+        for (var o = 0; !found && !PlusHeader() && o + 8 <= data.Length && I32(o + 4) is >= 8 and var size; o += size)
+        {
+            found = I32(o) switch
+            {
+                73 or 78 or 80 or 83 or 84 or 96 or 97 or 108 or 114 or 116 => true,
+                20 => o + 12 <= data.Length && U32(o + 8) is not (0 or 13),
+                76 or 77 => o + 92 <= data.Length && I32(o + 88) != 0 && U32(o + 40) != 0x00CC0020,
+                81 => o + 72 <= data.Length && U32(o + 68) != 0x00CC0020,
+                _ => false,
+            };
+            if (size > data.Length - o)
+                break;
+        }
+        byGdi = found;
+        return found;
+    }
+
     /// <summary>A bitmap drawn with a raster operation (SRCCOPY, or the mask pairs GDI+ writes for transparency).</summary>
     void Raster(uint rop, Bitmap bitmap, bool monochrome, double x, double y, double w, double h, (int X, int Y, int W, int H) source)
     {
         // A mask and its image each give a part of their own (an icon's two masks often stand in one bitmap, one above the other).
         if (source is { W: > 0, H: > 0 } && bitmap.Rgba != null)
-            (bitmap, source) = GdiContext.Part(bitmap, source) is var part ? (part, (0, 0, part.Width, part.Height)) : default;
+            (bitmap, source) = GdiContext.Part(bitmap, source, mirrored: !ByGdi()) is var part ? (part, (0, 0, part.Width, part.Height)) : default;
         switch (rop)
         {
             case 0x00EE0086 when monochrome:   // SRCPAINT with a mask: wait for the image
@@ -762,10 +795,10 @@ public sealed class EmfPlayer
                 FlushAnd();
                 pendingAnd = (bitmap, x, y, w, h, source);
                 return;
-            case 0x00660046 when pendingAnd is { } and && Math.Abs(and.X - x) < 1 && Math.Abs(and.Y - y) < 1 && Math.Abs(and.W - w) < 1 && Math.Abs(and.H - h) < 1:
-                // SRCINVERT: the icon's image over its mask, opaque where the mask is black.
+            case 0x00660046 or 0x00EE0086 when pendingAnd is { } and && Math.Abs(and.X - x) < 1 && Math.Abs(and.Y - y) < 1 && Math.Abs(and.W - w) < 1 && Math.Abs(and.H - h) < 1:
+                // SRCINVERT or SRCPAINT: the icon's image over its mask, opaque where the mask is black.
                 pendingAnd = null;
-                gdi.Image(bitmap.Masked(and.Mask, blackOpaque: true), x, y, w, h, source);
+                gdi.Image(bitmap.Masked(and.Mask, blackOpaque: true, painted: rop == 0x00EE0086), x, y, w, h, source);
                 return;
             case 0x008800C6:   // SRCAND: the image of a mask pair; alone, white is transparent
                 if (pendingMask is { } mask && Math.Abs(mask.X - x) < 1 && Math.Abs(mask.Y - y) < 1 && Math.Abs(mask.W - w) < 1 && Math.Abs(mask.H - h) < 1)
@@ -799,8 +832,8 @@ public sealed class EmfPlayer
 
     bool IsIconPartner(uint type, int o) => type switch
     {
-        81 => U32(o + 68) == 0x00660046,
-        76 or 77 => U32(o + 40) == 0x00660046,
+        81 => U32(o + 68) is 0x00660046 or 0x00EE0086,
+        76 or 77 => U32(o + 40) is 0x00660046 or 0x00EE0086,
         19 or 21 or 70 => true,
         _ => false,
     };

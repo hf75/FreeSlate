@@ -27,8 +27,11 @@ public sealed class Bitmap
         return new Bitmap { Width = Width, Height = Height, Rgba = copy };
     }
 
-    /// <summary>A copy with alpha from a mask whose white pixels (or black ones) mark the opaque part.</summary>
-    public Bitmap Masked(Bitmap mask, bool blackOpaque = false)
+    /// <summary>
+    /// A copy with alpha from a mask whose white pixels (or black ones) mark the opaque part. <paramref name="painted"/>: the image is added to what the mask left
+    /// (SRCPAINT), so that it shows beside the opaque part, too, where it is not black.
+    /// </summary>
+    public Bitmap Masked(Bitmap mask, bool blackOpaque = false, bool painted = false)
     {
         if (Rgba == null || mask.Rgba == null)
             return this;
@@ -40,8 +43,9 @@ public sealed class Bitmap
             {
                 var mx = x * mask.Width / Math.Max(1, Width);
                 var m = (my * mask.Width + mx) * 4;
-                if (mask.Rgba[m] < 128 != blackOpaque)
-                    rgba[(y * Width + x) * 4 + 3] = 0;
+                var at = (y * Width + x) * 4;
+                if (mask.Rgba[m] < 128 != blackOpaque && !(painted && (rgba[at] | rgba[at + 1] | rgba[at + 2]) != 0))
+                    rgba[at + 3] = 0;
             }
         }
         return new Bitmap { Width = Width, Height = Height, Rgba = rgba };

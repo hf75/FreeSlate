@@ -172,7 +172,9 @@ public static class HtmlScene
                     html.Append(markup.Html);
                     break;
                 case CanvasItem canvas:
-                    html.Append($"<svg width=\"{Px(canvas.Width)}\" height=\"{Px(canvas.Height)}\" viewBox=\"0 0 {Px(canvas.Width)} {Px(canvas.Height)}\">");
+                    // Drawings have no viewBox: a browser lays their size out in 64ths of a pixel and would fit what they hold into that,
+                    // towards the middle (the letters at the ends of a line 1,200 px wide and 38.4 px high stood 0.15 px too far inside).
+                    html.Append($"<svg width=\"{Px(canvas.Width)}\" height=\"{Px(canvas.Height)}\">");
                     InSvg(canvas.Items, html);
                     html.Append("</svg>");
                     break;
@@ -209,7 +211,7 @@ public static class HtmlScene
                     html.Append("</div>");
                     break;
                 case SvgItem svg:
-                    html.Append($"<svg width=\"{Units.Css(svg.Width)}\" height=\"{Units.Css(svg.Height)}\" viewBox=\"0 0 {Units.Css(svg.Width)} {Units.Css(svg.Height)}\">");
+                    html.Append($"<svg width=\"{Units.Css(svg.Width)}\" height=\"{Units.Css(svg.Height)}\">");
                     InSvg(svg.Items, html);
                     html.Append("</svg>");
                     break;
@@ -636,6 +638,18 @@ public static class HtmlScene
     /// <summary>Slide text as an SVG text element the browser sets (see SvgTextItem).</summary>
     static void WriteSvgText(SvgTextItem text, StringBuilder html)
     {
+        if (text.Thickened && !text.Hidden)
+        {
+            // The letters a pixel further right behind them, neither selected nor read; where light goes through them, both as one.
+            var clear = text.Color.A < 0.999;
+            var once = text with { Thickened = false, Bold = false, Attributes = clear ? text.Attributes.Replace($" fill-opacity=\"{Units.Css4(text.Color.A)}\"", "") : text.Attributes };
+            html.Append(clear ? $"<g opacity=\"{Units.Css4(text.Color.A)}\">" : "").Append("<g aria-hidden=\"true\" style=\"user-select:none\" transform=\"translate(1 0)\">");
+            WriteSvgText(once, html);
+            html.Append("</g>");
+            WriteSvgText(once, html);
+            html.Append(clear ? "</g>" : "");
+            return;
+        }
         html.Append($"<text{(text.Hidden ? " class=\"sel\"" : "")}{text.Placement} y=\"{Units.Css(text.Y)}\" font-family=\"'{WebUtility.HtmlEncode(text.Font.Family.Replace("'", "\\'"))}'\" font-size=\"{Units.Css(text.Size)}\"");
         if (text.Bold) html.Append(" font-weight=\"700\"");
         if (text.Leaned && !text.Hidden)

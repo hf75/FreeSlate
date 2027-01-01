@@ -296,7 +296,7 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
                 foreach (var (x, y) in Inset(side, -0.25).Select(stretch.Invert().Map))
                     d.Append(d.Length == 0 ? 'M' : 'L').Append(Units.Css4(x)).Append(' ').Append(Units.Css4(y));
                 var light = new Light(0);
-                Overlay(light, normal, view, $"{d}Z", null, Share ?? 1);
+                Overlay(light, normal, view, $"{d}Z", Share ?? 1);
                 var clip = $"sg{++gradients}";
                 defs.Append($"<clipPath id=\"{clip}\"><path d=\"{d}Z\"/></clipPath>");
                 var drawing = $"<g style=\"isolation:isolate\"><use href=\"#{picture}\"/>{light.Markup()}</g>";
@@ -343,8 +343,7 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
     {
         var view = camera.View((0, 0, 0));
         var lit = Lit(color, (0, 0, 1), view, color.A);
-        faces.Add(new Painted(Depth(outlines, 0), $"fill=\"{lit}\" fill-rule=\"evenodd\" stroke=\"{lit}\" stroke-width=\"0.5\" stroke-linejoin=\"round\"",
-            Projected(outlines, 0).Data, color.A));
+        faces.Add(new Painted(Depth(outlines, 0), $"fill=\"{lit}\" fill-rule=\"evenodd\"", Projected(outlines, 0).Data, color.A));
     }
 
     /// <summary>A flat face looking backwards: all outlines at z, filled even-odd, sorted at <paramref name="depth"/>.</summary>
@@ -391,7 +390,7 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
     /// on the bevel in bands (see <see cref="Bands"/>).
     /// </remarks>
     public void Bevel(List<List<(double X, double Y)>> outlines, double width, double height, double[] profile, RgbColor? color,
-        double z = 0, bool bottom = false, RgbColor? line = null, double lineWidth = 0)
+        double z = 0, bool bottom = false, RgbColor? line = null, double lineWidth = 0, RgbColor? tone = null)
     {
         if (width < 0.01 || height < 0.01)
             return;
@@ -436,10 +435,13 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
                     ts.RemoveAt(k);
             }
         }
-        if (color == null && camera.Flat && Share == null)
-            (overlaid ??= []).AddRange(outlines);
+        if (camera.Flat && lighting.Opacity == null && (color != null || Share == null))
+        {
+            if (!bottom)
+                Rings(outlines, width, height, profile, ts, color, tone, line, lineMiddle, lineEnd);
+            return;
+        }
         double Depth(double t) => bottom ? z - height * BevelProfiles.At(profile, t) : z - height * (1 - BevelProfiles.At(profile, t));
-        var face = lighting.Shade((0, 0, 1), camera.View((0, 0, 0)));
         var pieces = new List<Piece>();
         var roof = new Roof(outlines, width, Turn(outlines));
         for (var k = 0; k + 1 < ts.Count; k++)
@@ -482,8 +484,6 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
                     }
                     if (stripColor is { } solid)
                         Face([.. outer, .. inner.AsEnumerable().Reverse()], normal, [(0, solid)], into: hides && near && t1 <= crest + 1e-9 ? rims : null);
-                    else if (overlaid != null)
-                        Overlay(shading, normal, camera.View(outer[0]), Path(outer.Concat(inner.AsEnumerable().Reverse()).Select(Screen)), face);
                     else
                     {
                         // On the far side with a little of what comes before and after it along the outline: the near side is painted
@@ -522,6 +522,114 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
                     bands.Add(band = new Band(near != bottom, before) { Low = low, High = high });
                 (band.Low, band.High) = (Math.Min(band.Low, low), Math.Max(band.High, high));
                 band.Pieces.AddRange(ring);
+            }
+        }
+    }
+
+    /// <summary>
+    /// A bevel seen straight from the front (see <see cref="Bevel"/>), cut into the strips between <paramref name="ts"/>: rings of half a pixel at least, each in
+    /// the mean color of its strips, painted from the outline inwards. Every ring reaches half a pixel under the next one, its pieces a quarter under each other,
+    /// so that no seams show and everything stands where it belongs: lines round the pieces, which close the seams of other bodies, would hide the narrow rings
+    /// of a steep bevel under the light ones inside them, and make the body a quarter of a pixel larger all round (measured: PowerPoint's are exact).
+    /// </summary>
+    /// <param name="tone">The mean color of the drawing the light is laid over: where it takes it beyond white, the rest of the light is lost.</param>
+    void Rings(List<List<(double X, double Y)>> outlines, double width, double height, double[] profile, List<double> ts, RgbColor? color, RgbColor? tone,
+        RgbColor? line, double lineMiddle, double lineEnd)
+    {
+        const double Least = 0.5, Under = 0.5, Beside = 0.25;
+        bool Parts(double t) => Math.Abs(t - lineMiddle) < 1e-9 || Math.Abs(t - lineEnd) < 1e-9;
+        var rings = new List<List<(double From, double To)>>();
+        foreach (var strip in ts.Zip(ts.Skip(1)))
+        {
+            if (rings.Count > 0 && !Parts(strip.First) && width * (strip.First - rings[^1][0].From) < Least - 1e-6)
+                rings[^1].Add(strip);
+            else
+                rings.Add([strip]);
+        }
+        if (rings.Count > 1 && !Parts(rings[^1][0].From) && width * (1 - rings[^1][0].From) < Least - 1e-6)
+        {
+            rings[^2].AddRange(rings[^1]);
+            rings.RemoveAt(rings.Count - 1);
+        }
+        double Depth(double inset) => height * (BevelProfiles.At(profile, Math.Min(inset / width, 1)) - 1);
+        var face = lighting.Shade((0, 0, 1), camera.View((0, 0, 0)));
+        var ground = this.Depth(outlines, 0);
+        var roof = new Roof(outlines, width, Turn(outlines));
+        for (var k = 0; k < rings.Count; k++)
+        {
+            var (t0, t1) = (rings[k][0].From, rings[k][^1].To);
+            var ringColor = t1 <= lineMiddle + 1e-9 ? line : t1 <= lineEnd + 1e-9 ? Over(line!.Value, color!.Value) : color;
+            (double X, double Y) On((double X, double Y) local, double inset)
+            {
+                var (x, y) = Scene(local);
+                return Screen((x, y, Depth(inset)));
+            }
+            // The mean light of the strips: on a color that color, else what the drawing is taken times and what is added to it, past the front face's own.
+            (RgbColor Times, RgbColor Plus, string Name) Look(Roof.Side side)
+            {
+                var (x, y) = (plane.A * side.Inward.X + plane.C * side.Inward.Y, plane.B * side.Inward.X + plane.D * side.Inward.Y);
+                var (px, py) = Scene(side.Left.At(side.From));
+                var view = camera.View((px, py, Depth(side.From)));
+                var (times, plus) = (new RgbColor(0, 0, 0), new RgbColor(0, 0, 0));
+                foreach (var (from, to) in rings[k])
+                {
+                    var slope = height * (BevelProfiles.At(profile, to) - BevelProfiles.At(profile, from)) / (width * (to - from));
+                    var shade = lighting.Shade(Normalize((-x * slope, -y * slope, 1)), view);
+                    var share = (to - from) / (t1 - t0);
+                    if (ringColor is { } own)
+                    {
+                        var lit = Lighting.Apply(own, shade);
+                        times = new RgbColor(times.R + lit.R * share, times.G + lit.G * share, times.B + lit.B * share);
+                        continue;
+                    }
+                    var ((r, g, b), (sr, sg, sb)) = Beyond(shade, face);
+                    (r, sr) = Shown(r, sr, tone?.R);
+                    (g, sg) = Shown(g, sg, tone?.G);
+                    (b, sb) = Shown(b, sb, tone?.B);
+                    (times, plus) = (new RgbColor(times.R + r * share, times.G + g * share, times.B + b * share), new RgbColor(plus.R + sr * share, plus.G + sg * share, plus.B + sb * share));
+                }
+                return (times, plus, ringColor != null ? times.ToHex() : FormattableString.Invariant($"{times.R:F2} {times.G:F2} {times.B:F2}/{plus.R:F2} {plus.G:F2} {plus.B:F2}"));
+
+                static (double Times, double Plus) Shown(double times, double plus, double? tone) =>
+                    tone is not { } own || own * times + plus <= 1 ? (times, plus) : own * times < 1 ? (times, 1 - own * times) : (1 / own, 0);
+            }
+            // How far inwards a side is painted: on under the next ring, and under the front face where that is painted over it; where it ends in the middle
+            // of a stroke a little over the side across from it.
+            double Deep(Roof.Side side) => side.To < width * t1 - 1e-6 ? side.To + Beside : k + 1 < rings.Count || color != null ? side.To + Under : side.To;
+            foreach (var (run, closed) in roof.Between(width * t0, width * t1))
+            {
+                var looks = run.ConvertAll(Look);
+                for (int first = 0, end; first < run.Count; first = end)
+                {
+                    for (end = first + 1; end < run.Count && looks[end].Name == looks[first].Name;)
+                        end++;
+                    var (outer, inner) = (new List<(double X, double Y)>(), new List<(double X, double Y)>());
+                    void Add(Roof.Corner corner, Roof.Side side, double way)
+                    {
+                        // Past the end of the piece it goes on along the edge beyond its corner, past its inner side straight inwards: where the
+                        // corner itself went on, a sharp one would run far across the figure.
+                        var along = way > 0 ? corner.Right.Along : corner.Left.Along;
+                        var deep = Deep(side);
+                        (double X, double Y) Past((double X, double Y) p, double more) =>
+                            (p.X + along.X * way * Beside + side.Inward.X * more, p.Y + along.Y * way * Beside + side.Inward.Y * more);
+                        outer.Add(On(Past(corner.At(side.From), 0), side.From));
+                        inner.Add(On(Past(corner.At(side.To), deep - side.To), deep));
+                    }
+                    var whole = closed && end - first == run.Count;
+                    Add(run[first].Left, run[first], whole ? 0 : -1);
+                    for (var i = first; i < end; i++)
+                        Add(run[i].Right, run[i], whole || i < end - 1 ? 0 : 1);
+                    inner.Reverse();
+                    var d = new StringBuilder();
+                    foreach (var (x, y) in outer.Concat(inner))
+                        d.Append(d.Length == 0 ? 'M' : 'L').Append(Units.Css(x)).Append(' ').Append(Units.Css(y));
+                    d.Append('Z');
+                    var (times, plus, _) = looks[first];
+                    if (ringColor is { } own)
+                        faces.Add(new Painted(ground - 0.001 * (rings.Count - k), $"fill=\"{times.ToHex()}\"", d.ToString(), own.A));
+                    else
+                        shading.Add((times.R, times.G, times.B), (plus.R, plus.G, plus.B), d.ToString(), k);
+                }
             }
         }
     }
@@ -571,7 +679,7 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
     public void DrawnBack(List<List<(double X, double Y)>> outlines, double z)
     {
         var (light, path) = (new Light(1), PathData(outlines));
-        Overlay(light, (0, 0, -1), camera.View((0, 0, z)), path, null, Share ?? 1);
+        Overlay(light, (0, 0, -1), camera.View((0, 0, z)), path, Share ?? 1);
         sheet = (z, path, light.Markup());
     }
 
@@ -604,7 +712,7 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
                 var outer = piece.Near && piece.Ring > 0 ? piece.Outer.Zip(piece.Inner, Beyond) : piece.Outer;
                 var inner = piece.Near ? piece.Inner : piece.Inner.Zip(piece.Outer, Beyond);
                 shown.Append(On(outer.Concat(inner.Reverse())));
-                Overlay(light, piece.Normal, view, On(piece.Outer.Concat(piece.Inner.AsEnumerable().Reverse())), null, Share ?? 1);
+                Overlay(light, piece.Normal, view, On(piece.Outer.Concat(piece.Inner.AsEnumerable().Reverse())), Share ?? 1);
             }
 
             // Where the eye sees the points in the plane the drawing lies in.
@@ -939,22 +1047,23 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
     /// <summary>What lies before the front face: the near side of a bevel up to its crest, where the face is lower.</summary>
     readonly List<Painted> rims = [];
 
-    /// <summary>The light on a bevel seen from the front, over the unclipped front face, and the outlines it stays within.</summary>
-    readonly Light shading = new(0.5);
-    List<List<(double X, double Y)>>? overlaid;
+    /// <summary>The light on a bevel seen from the front, over the unclipped front face (see <see cref="Rings"/>).</summary>
+    readonly Light shading = new(0);
 
     /// <summary>
     /// Light laid over a drawing by blending, m times the drawing plus p, in the modes browsers, pictures and PDF files all know
     /// (adding is not one of a PDF's): the drawing times m / (1 - p), up to one and then beyond, screened with p; where p is
     /// below zero, the drawing burnt by -p / m and then times m + p. Each step is a picture of its own, in which a line in the
-    /// color of its pieces, half of its <paramref name="width"/> beyond them, closes the seams between them.
+    /// color of its pieces, half of its <paramref name="width"/> beyond them, closes the seams between them; without one the pieces are
+    /// painted ring by ring, each over those before it.
     /// </summary>
     sealed class Light(double width)
     {
         static readonly string[] Modes = ["color-burn", "multiply", "color-dodge", "screen"];
-        readonly SortedDictionary<(int Mode, string Color), StringBuilder> parts = [];
+        readonly SortedDictionary<(int Mode, int Ring, string Color), StringBuilder> parts = [];
+        readonly bool[] begun = new bool[Modes.Length];
 
-        public void Add((double R, double G, double B) times, (double R, double G, double B) plus, string path)
+        public void Add((double R, double G, double B) times, (double R, double G, double B) plus, string path, int ring = 0)
         {
             const double Least = 0.004;
             static double Burn(double m, double p) => p < 0 ? 1 + p / Math.Max(m, Least) : 1;
@@ -968,35 +1077,39 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
             void Put(int mode, double r, double g, double b)
             {
                 var color = new RgbColor(Math.Clamp(r, 0, 1), Math.Clamp(g, 0, 1), Math.Clamp(b, 0, 1)).ToHex();
-                if (color == (mode < 2 ? RgbColor.White : RgbColor.Black).ToHex())
+                // What changes nothing is painted only over what reaches under it.
+                if (color == (mode < 2 ? RgbColor.White : RgbColor.Black).ToHex() && (width > 0 || !begun[mode]))
                     return;
-                if (!parts.TryGetValue((mode, color), out var data))
-                    parts[(mode, color)] = data = new StringBuilder();
+                begun[mode] = true;
+                if (!parts.TryGetValue((mode, ring, color), out var data))
+                    parts[(mode, ring, color)] = data = new StringBuilder();
                 data.Append(path);
             }
         }
 
-        /// <param name="within">The id of a clip path it is cut by. Cut together its steps would no longer blend with what lies below.</param>
-        public string Markup(string? within = null) => string.Concat(parts.GroupBy(p => p.Key.Mode).Select(mode =>
-            $"<g{(within == null ? "" : $" clip-path=\"url(#{within})\"")} style=\"mix-blend-mode:{Modes[mode.Key]}\" stroke-width=\"{Units.Css(width)}\" stroke-linejoin=\"round\">" +
-            string.Concat(mode.Select(p => $"<path d=\"{p.Value}\" fill=\"{p.Key.Color}\" stroke=\"{p.Key.Color}\"/>")) + "</g>"));
+        public string Markup() => string.Concat(parts.GroupBy(p => p.Key.Mode).Select(mode =>
+            $"<g style=\"mix-blend-mode:{Modes[mode.Key]}\"{(width > 0 ? $" stroke-width=\"{Units.Css(width)}\" stroke-linejoin=\"round\"" : "")}>" +
+            string.Concat(mode.Select(p => $"<path d=\"{p.Value}\" fill=\"{p.Key.Color}\"{(width > 0 ? $" stroke=\"{p.Key.Color}\"" : "")}/>")) + "</g>"));
     }
 
     /// <summary>
-    /// Adds the light on a piece with this normal, seen from here, on <paramref name="path"/>: for a drawing without light, or for one
-    /// lit as the front face is (<paramref name="lit"/>), of this mean opacity.
+    /// Adds the light on a piece with this normal, seen from here, on <paramref name="path"/>: for a drawing without light, of this mean
+    /// opacity.
     /// </summary>
-    void Overlay(Light light, (double X, double Y, double Z) normal, (double X, double Y, double Z) view, string path,
-        ((double R, double G, double B) Diffuse, (double R, double G, double B) Specular)? lit, double opacity = 1)
+    void Overlay(Light light, (double X, double Y, double Z) normal, (double X, double Y, double Z) view, string path, double opacity = 1)
     {
         var (diffuse, specular) = Lighting.Through(lighting.Shade(normal, view), opacity);
-        if (lit is var (faceDiffuse, faceSpecular))
-        {
-            static double Times(double here, double there) => here / Math.Max(there, 0.02);
-            diffuse = (Times(diffuse.R, faceDiffuse.R), Times(diffuse.G, faceDiffuse.G), Times(diffuse.B, faceDiffuse.B));
-            specular = (specular.R - faceSpecular.R * diffuse.R, specular.G - faceSpecular.G * diffuse.G, specular.B - faceSpecular.B * diffuse.B);
-        }
         light.Add(diffuse, specular, path);
+    }
+
+    /// <summary>What a light does to a drawing that is lit by another one already: what it is taken times, and what is added to it.</summary>
+    static ((double R, double G, double B) Times, (double R, double G, double B) Plus) Beyond(
+        ((double R, double G, double B) Diffuse, (double R, double G, double B) Specular) light, ((double R, double G, double B) Diffuse, (double R, double G, double B) Specular) own)
+    {
+        static double Times(double here, double there) => here / Math.Max(there, 0.02);
+        var (diffuse, specular) = light;
+        diffuse = (Times(diffuse.R, own.Diffuse.R), Times(diffuse.G, own.Diffuse.G), Times(diffuse.B, own.Diffuse.B));
+        return (diffuse, (specular.R - own.Specular.R * diffuse.R, specular.G - own.Specular.G * diffuse.G, specular.B - own.Specular.B * diffuse.B));
     }
 
     /// <summary>A color laid over another.</summary>
@@ -1078,15 +1191,7 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
     /// <summary>The shading drawn over a textured front face, farthest first, and the contour over everything.</summary>
     public string OverlayMarkup()
     {
-        var clip = "";
-        var light = "";
-        if (overlaid != null)
-        {
-            var id = $"sg{++gradients}";
-            clip = $"<defs><clipPath id=\"{id}\"><path d=\"{Projected(overlaid, 0).Data}\"/></clipPath></defs>";
-            light = shading.Markup(id);
-        }
-        return (light.Length > 0 ? clip + light : "") + MergePaths(rims) +
+        return shading.Markup() + MergePaths(rims) +
             (contour.Length > 0 ? $"<path d=\"{contour}\" fill=\"{contourColor.ToHex()}\"{(contourColor.A < 1 ? $" fill-opacity=\"{Units.Css4(contourColor.A)}\"" : "")}/>" : "") +
             (wires.Length > 0 ? $"<path d=\"{wires}\" fill=\"none\" stroke=\"{wireColor.ToHex()}\"{(wireColor.A < 1 ? $" stroke-opacity=\"{Units.Css4(wireColor.A)}\"" : "")}" +
                 $" stroke-width=\"{Units.Css(wireWidth)}\" stroke-linejoin=\"round\"/>" : "");

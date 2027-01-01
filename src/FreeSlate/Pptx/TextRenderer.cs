@@ -133,19 +133,22 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
 
     /// <summary>
     /// Where the frame the text is laid out in (the shape's box, a table's frame) stands on the slide in CSS pixels, where it
-    /// is only moved, not turned, scaled or flipped: underlines and strikethroughs land on the slide's pixels, as PowerPoint
-    /// draws them (see Decorations); null: on the frame's own. Turned and mirrored text leaves it aside.
+    /// is only moved, turned by quarters or mirrored: small letters, underlines and strikethroughs land on the slide's pixels, as
+    /// PowerPoint draws them (see Emit, HintedShift and Decorations; measured with text turned by the shape and by vert); null: on the frame's own.
     /// </summary>
-    public (double X, double Y)? Grid { get; set; }
+    public FramePlace? Grid { get; set; }
 
     /// <summary>The device pixels the frame's text stands on (PixelGrid.OfText).</summary>
     public PixelGrid Pixels { get; set; } = PixelGrid.Css;
+
+    /// <summary>How much further down text stands than the rest of its frame: in a table, which is drawn as its borders are (PixelGrid.Letters).</summary>
+    public double Lowered { get; set; } = 1;
 
     /// <summary>
     /// The pixels text snaps to: the device's (Pixels) where it stands on the slide's (Grid), else its frame's own; none on the slides of
     /// an OpenDocument file, whose letters stand where their advances and lines put them (measured in LibreOffice's PDF files).
     /// </summary>
-    PixelGrid Device => slide.Presentation.Told || OpenDocument ? PixelGrid.Fine : Grid != null ? Pixels : PixelGrid.Css;
+    PixelGrid Device => slide.Presentation.Told || OpenDocument ? PixelGrid.Fine : Grid is { } place ? place.OnSide ? Pixels.Turned : Pixels : PixelGrid.Css;
 
     /// <summary>
     /// Whether letters stand where their advances put them instead of on whole pixels: on the pages Excel prints (measured in
@@ -207,6 +210,23 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <summary>Whether the lines of the text being laid out are as high whatever their fonts are (see TextStyle.Even).</summary>
     bool even;
 
+    /// <summary>Whether the lines of the text being laid out run through the middle of their letters (see TextStyle.Central).</summary>
+    bool central;
+
+    /// <summary>Lays out text of a direction (bodyPr vert): PowerPoint's East Asian vertical text about the middle of its letters (see TextStyle.Central).</summary>
+    public LaidOutText Along(string? mode, Func<LaidOutText> layout)
+    {
+        central = mode is "eaVert" or "mongolianVert" && !slide.Presentation.Word && !OpenDocument;
+        try
+        {
+            return layout();
+        }
+        finally
+        {
+            central = false;
+        }
+    }
+
     /// <summary>Whether the text may shrink to fit the shape of an OpenDocument file, whether it has to or not (see TextStyle.Breadth).</summary>
     bool fitting;
 
@@ -245,8 +265,10 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             // a:bodyPr rot turns the laid-out text about the middle of the text rectangle (LibreOffice's tdf149551).
             var rotation = chain.Shapes.Select(s => TxBody(s.Element)?.Element(Ns.A + "bodyPr")?.Attribute("rot")?.Value)
                 .FirstOrDefault(v => v != null) is { } rot && long.TryParse(rot, out var angle) ? angle / 60000.0 : 0;
-            if (Math.Abs(rotation) > 1e-9 || unflip)
-                Grid = null;
+            if (Math.Abs(rotation) > 1e-9)
+                Grid = Grid?.Of(Matrix.Rotate(rotation, (geometry.TextLeft + geometry.TextRight) / 2, (geometry.TextTop + geometry.TextBottom) / 2));
+            if (unflip)
+                Grid = Grid?.Of(new Matrix(-1, 0, 0, 1, boxWidth, 0));
             var items = RenderText(chain, geometry, boxWidth, unflip);
             if (items.Count > 0 && Math.Abs(rotation) > 1e-9)
                 items = [TransformItem.Rotation(rotation, (geometry.TextLeft + geometry.TextRight) / 2, (geometry.TextTop + geometry.TextBottom) / 2, items)];
@@ -264,8 +286,9 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     List<SceneItem> RenderText(TextChain chain, EvaluatedGeometry geometry, double boxWidth, bool unflip)
     {
         var txBody = TxBody(chain.Shapes[0].Element);
-        // A body without text draws nothing; where its paragraphs have places, they are laid out for them alone.
-        if (txBody == null || !txBody.Elements(Ns.A + "p").Any(p => p.Elements().Any(e => e.Name.LocalName is "r" or "fld" || e.Name == Equations.Equation.A14 + "m"))
+        // A body without text draws nothing (one with a line break alone draws the label before it, as measured); where its paragraphs have places, they are laid
+        // out for them alone.
+        if (txBody == null || !txBody.Elements(Ns.A + "p").Any(p => p.Elements().Any(e => e.Name.LocalName is "r" or "fld" or "br" || e.Name == Equations.Equation.A14 + "m"))
             && !(slide.Presentation.Paragraphs is { } ids && txBody.Elements(Ns.A + "p").Any(ids.ContainsKey)))
             return [];
 
@@ -452,7 +475,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     List<SceneItem> RenderTurned(XElement txBody, List<Source> sources, string mode, double left, double top, double width, double height,
         bool wrap, double fontScale, double spacingReduction, string anchor, bool anchorCenter, double? across, string? over)
     {
-        var layout = Cut(Layout(txBody, sources, Math.Max(0, height), wrap, fontScale, spacingReduction), over, width, height);
+        var layout = Cut(Along(mode, () => Layout(txBody, sources, Math.Max(0, height), wrap, fontScale, spacingReduction)), over, width, height);
         if (across is { } share)
             layout = TextLayout.PlaceBlock(layout, Math.Max(0, height), share, block => Layout(txBody, sources, block, wrap, fontScale, spacingReduction));
         else if (anchorCenter)
@@ -480,9 +503,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var (matrix, css) = mode == "vert270"
             ? (new Matrix(0, -1, 1, 0, left * PxPerPt, (top + height) * PxPerPt), $"matrix(0 -1 1 0 {Px(left)} {Px(top + height)})")
             : (new Matrix(0, 1, -1, 0, (left + width) * PxPerPt, top * PxPerPt), $"matrix(0 1 -1 0 {Px(left + width)} {Px(top)})");
-        // Turned text's lines lie across the slide's pixels.
         var (grid, before) = (Grid, turned);
-        Grid = null;
+        Grid = grid?.Of(matrix);
         turned = before.Then(matrix);
         try
         {
@@ -759,8 +781,10 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// at which they do (measured with the object model, 783 boxes of 2 to 4 columns, 10 to 200 pt high: 7 lines in 2
     /// columns 5 lines high are 5 and 2, 3 lines high 4 and 3; 13 lines in 3 columns 5, 5 and 3, plain and with space
     /// between paragraphs all so, 91 % with one line of 48 pt among 18 pt, where the even share of lines gave 73 %).
+    /// PowerPoint begins each column a number of whole pixels right of the first (measured: 30 boxes of 2 to 4 columns 94 to 243 px wide at whole
+    /// pixels and at fractions of one, with gaps up to 13 px: all 60 places rounded half up).
     /// </summary>
-    static LaidOutText Columns(LaidOutText layout, int columns, double columnWidth, double gap, bool rightToLeft, double areaHeight)
+    LaidOutText Columns(LaidOutText layout, int columns, double columnWidth, double gap, bool rightToLeft, double areaHeight)
     {
         var lines = layout.Lines;
         if (lines.Count == 0)
@@ -802,7 +826,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         for (var c = 0; c < columns && start < lines.Count; c++)
         {
             var columnTop = lines[start].Baseline - lines[start].Ascent;
-            var dx = (rightToLeft ? columns - 1 - c : c) * (columnWidth + gap);
+            var dx = Device.OnX((rightToLeft ? columns - 1 - c : c) * (columnWidth + gap) * PxPerPt, HalfUp) / PxPerPt;
             for (var i = start; i < ends[c]; i++)
                 result.Lines.Add(lines[i].Moved(dx, lines[i].Baseline - columnTop));
             var bottom = Bottom(ends[c] - 1, start);
@@ -845,7 +869,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 var text = style.AllCaps ? run.Text.ToUpperInvariant() : run.Text;
                 var scale = style.Size * PxPerPt / data.UnitsPerEm;
                 var position = (left + run.X) * PxPerPt;
-                var spacing = style.Rounded(style.LetterSpacing) * PxPerPt;
+                var spacing = style.Apart(style.LetterSpacing) * PxPerPt;
                 // A letter lying on its left side turns there about its place on the line: a stacked one so that its baseline crosses
                 // the line at its depth, half its width on either side, one among others about the middle of its em box.
                 var stands = (X: position, Y: baseline * PxPerPt);
@@ -874,7 +898,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                         });
                         owners.Add(style);
                     }
-                    position += (style.Rounded(g.Advance * style.Size) + style.Rounded(g.Kerning * style.Size)) * PxPerPt + spacing;
+                    position += (style.Rounded(g.Advance * style.Size) + style.Apart(g.Kerning * style.Size)) * PxPerPt + spacing;
                 }
                 selection.Add(new SvgTextItem(text, Enumerable.Repeat((left + run.X) * PxPerPt, text.Length).ToArray(), baseline * PxPerPt, data, style.Size * PxPerPt, style.Color)
                 {
@@ -920,16 +944,18 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             var start = line.Runs.Count > 0 ? line.Runs.Min(r => r.X) : 0;
             return (line.Align, (left + start) * PxPerPt - box.L, box.L + box.W - (left + start + line.Width) * PxPerPt, line.Width * PxPerPt);
         }
-        // Every line's baseline and how far below a single path it lies when it is the line next to it: 0.79 em under
-        // the top of its line box (measured with eight fonts on circles, 12 to 72 pt), in Word's VML WordArt half an em
-        // less the font's GDI descent (see TextWarp.FollowPath); and its line box.
+        // Every line's baseline and how far below a single path it lies when it is the line next to it: 0.78 em under
+        // the top of its line box in PowerPoint (measured with Arial and Times New Roman in 48 sizes of 10 to 57 pt, each within 0.001 em once its
+        // baseline's whole pixel is counted in), 0.79 in Word and for converted WordArt (eight fonts on circles, 12 to 72 pt), in Word's VML
+        // WordArt half an em less the font's GDI descent (see TextWarp.FollowPath); and its line box.
+        var plain = !slide.Presentation.Word && !fromWordArt;
         var lines = layout.Lines.Select(l =>
         {
             var baseline = (top + Baseline(offset + l.Baseline)) * PxPerPt;
             // Lying letters have their middle on the line, which a path crosses 0.15 of the way across above it (measured with twelve fonts).
             var drop = layout.Lying ? 0.15 * (l.Ascent + l.Descent) : textPath && l.Runs.MaxBy(r => r.Style.Size) is { } largest
                 ? (0.5 - largest.Style.Font.Data.WinDescent) * largest.Style.Size
-                : l.Ascent - 0.79 * (l.Runs.Count > 0 ? l.Runs.Max(r => r.Style.Size) : l.Ascent / 1.2 / 0.8);
+                : l.Ascent - (plain ? 0.78 : 0.79) * (l.Runs.Count > 0 ? l.Runs.Max(r => r.Style.Size) : l.Ascent / 1.2 / 0.8);
             // In PowerPoint spaces at the line's ends count where an envelope stretches it (see TextWarp.Apply), not the
             // space a wrapped line breaks at (measured: local/warpprobe7's wrapped lines in textButtonPour keep their ink
             // across the envelope).
@@ -939,6 +965,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 Start = first is { Text.Length: > 0 } && char.IsWhiteSpace(first.Text[0]) ? (left + first.X) * PxPerPt : null,
                 End = last is { Text.Length: > 0 } && char.IsWhiteSpace(last.Text[^1]) && (l.Last || l.Break >= 0)
                     ? (left + last.X + last.Width) * PxPerPt : null,
+                Exact = plain && !layout.Lying ? (top + offset + l.Baseline) * PxPerPt : null,
             };
         }).ToList();
         var warped = TextWarp.Apply(definition, adjustments, box, glyphs, fromWordArt, Alignment, lines, word: slide.Presentation.Word && !fromWordArt);
@@ -1069,17 +1096,19 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var standing = turned;
         if (unflipWidth is { } over)
             standing = standing.Then(new Matrix(-1, 0, 0, 1, over, 0));
-        // The block's place in its box goes to whole pixels first, then every baseline from the block's top (measured
-        // on 550 boxes: PowerPoint's own pictures of Calibri and Aptos at 12 to 44 pt all follow it, one rounding of
-        // the sum misses a quarter; fonts hinted by the pixel, Arial and Times New Roman, are off by one now and then).
-        var offset = Snap(anchor switch
+        var offset = anchor switch
         {
             // A text that shrinks to the shape of an OpenDocument file and still finds no room begins at its top (measured with LibreOffice).
             "ctr" or "b" when fitting && layout.Bound > height => 0,
             "ctr" => (height - layout.Bound) / 2,
             "b" => height - layout.Bound,
             _ => 0,
-        });
+        };
+        if (Grid == null)
+            offset = Snap(offset);
+        // Every baseline stands whole pixels below the block's top, which is where it falls in its box (see Row for small text).
+        double Below(double depth) => top + offset + Snap(depth);
+        double On(double baseline, TextStyle style) => Placed(baseline, style.Central || style.Size * PxPerPt < HintedBelow ? Row : null);
 
         var defs = new StringBuilder();
         var filters = new Dictionary<(XElement, double), (string Id, EffectModel Model)?>();
@@ -1144,12 +1173,12 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 block.Items.Add(new SvgGroupItem($" data-p=\"{paragraph}\"", items));
                 tags = tagging(paragraph, items);
             }
-            // Hinted text starts its line on the slide's whole pixels, the line's runs moving with it (see HintedShift).
+            // Hinted text starts its line on the slide's whole pixels, and every format run of it does (see HintedShift).
             var lineLeft = left + HintedShift(line, left);
-            // Baselines and glyphs sit on whole pixels counted from the top of the text area and from the start of
+            // Baselines and glyphs sit on whole pixels counted from the top of the text and from the start of
             // each format run (measured with the text-snap deck; see Snap and Text).
             var shiftBy = lineShift?.Invoke(line) ?? 0;
-            var baseline = top + Snap(offset + line.Baseline + shiftBy);
+            var baseline = Below(line.Baseline + shiftBy);
             // Text effects take their size from the line's largest font (measured: a 40 pt run beside a 120 pt run
             // casts the 120 pt run's shadow; see SvgEffects.TextScale).
             var effectSize = line.Runs.Count > 0 ? line.Runs.Max(r => r.Style.Size) : 0;
@@ -1158,59 +1187,57 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             if (LineBoxes != null && line.Runs.Any(r => r.Picture != null || !string.IsNullOrWhiteSpace(r.Text)))
                 LineBoxes.Add(new LineBox(standing, ((lineLeft + line.Runs.Min(r => r.X)) * PxPerPt, (baseline - line.Ascent) * PxPerPt,
                     line.Width * PxPerPt, (line.Ascent + line.SingleDescent) * PxPerPt), effectSize * PxPerPt, [.. line.Runs.Select(r => r.Style.Effects).OfType<XElement>().Distinct()], effectScale.Outer));
-            TextStyle? formatStyle = null;
-            double formatOrigin = 0, formatEnd = double.NaN;
-            // Where each run's format run starts, from which the places of its characters count (see Places).
-            var origins = line.Id != null ? new List<double>(line.Runs.Count) : null;
+            // Where each run's format run starts in the line, where that is drawn and where in it its letters are counted anew.
+            var starts = Starts(line, left);
             var shared = OpenDocument ? null : Shared(line, lineLeft, baseline);
-            foreach (var run in line.Runs)
+            // All marks of a line are as high as its letters, their upper and lower edges on whole pixels as the baseline is (see TextLayout.Marks), the
+            // others where the line has them, also where its letters start on a whole pixel (measured with boxes an eighth of a pixel apart).
+            void Mark(RgbColor color, double from, double to)
+            {
+                var (above, below) = OpenDocument ? line.Marks : (-Snap(-line.Marks.Above), Snap(line.Marks.Below));
+                if (marks == null)
+                    block.Items.Insert(marked++, new SvgGroupItem($" data-m=\"{paragraph}\"", marks = []));
+                marks.Add(new ShapeRectItem((left + from) * PxPerPt, Placed(baseline - above, null) * PxPerPt, (to - from) * PxPerPt, (above + below) * PxPerPt,
+                    new SolidFill(color), null, $" fill=\"{color.ToHex()}\""));
+            }
+            foreach (var tab in line.Tabs.Where(t => t.Style.Highlight != null))
+                Mark(tab.Style.Highlight!.Value, tab.From, tab.To);
+            foreach (var (run, (formatOrigin, runLeft, counts)) in line.Runs.Zip(starts))
             {
                 sharedUnderline = shared != null && shared.TryGetValue(run, out var common) ? common : null;
-                if (!ReferenceEquals(run.Style, formatStyle) || Math.Abs(run.X - formatEnd) > 1e-6)
-                {
-                    formatStyle = run.Style;
-                    formatOrigin = run.X;
-                }
-                formatEnd = run.X + run.Width;
-                origins?.Add(formatOrigin);
                 if (run.Style.Inline is not Equations.Equation)
                     tags?.Meet(run);
                 if (run.Style.Highlight is { } highlight)
-                {
-                    // As high as the line is at single spacing, whatever its own (measured in PowerPoint: 50 to 300 %, 10 to 50 points).
-                    var (above, high) = OpenDocument ? (line.Ascent, line.Ascent + line.Descent) : (line.Single - line.SingleDescent, line.Single);
-                    if (marks == null)
-                        block.Items.Insert(marked++, new SvgGroupItem($" data-m=\"{paragraph}\"", marks = []));
-                    marks.Add(new ShapeRectItem((lineLeft + run.X) * PxPerPt, (baseline - above) * PxPerPt, run.Width * PxPerPt, high * PxPerPt,
-                        new SolidFill(highlight), null, $" fill=\"{highlight.ToHex()}\""));
-                }
+                    Mark(highlight, run.X, run.X + run.Width);
                 if (run.Struck is { } struck && line.Runs.Where(r => r.Start >= 0).ToList() is { Count: > 0 } behind)
                 {
                     // The line through letters begins with the bullet before them, in their color.
                     var (from, to) = run.X <= behind[0].X ? (run.X, behind.Min(r => r.X)) : (behind.Max(r => r.X + r.Width), run.X + run.Width);
                     items.AddRange(SpaceDecorations(new PlacedRun(" ", struck, from, to - from), lineLeft + from,
-                        struck.BaselineShift == 0 ? baseline : top + Snap(offset + line.Baseline + shiftBy - struck.BaselineShift * struck.Size)));
+                        struck.BaselineShift == 0 && !struck.Central ? baseline
+                            : Below(line.Baseline + shiftBy - struck.BaselineShift * struck.Size + (struck.Central ? struck.Middle : 0))));
                 }
                 bare = OpenDocument || run.RightToLeft || run.Start < 0 || !run.Text.EndsWith(' ') || BetweenWords(line, run) ? 0
                     : run.Style.Width(run.Text[run.Text.TrimEnd(' ').Length..], false);
                 if (run.Picture != null)
                 {
                     var pictureHeight = run.PictureHeight;
-                    items.Add(new ImageItem(run.Picture, (lineLeft + run.X) * PxPerPt, (baseline - pictureHeight) * PxPerPt, run.Width * PxPerPt, pictureHeight * PxPerPt));
+                    items.Add(new ImageItem(run.Picture, (lineLeft + run.X) * PxPerPt, (On(baseline, run.Style) - pictureHeight) * PxPerPt, run.Width * PxPerPt, pictureHeight * PxPerPt));
                     continue;
                 }
                 if (string.IsNullOrWhiteSpace(run.Text))
                 {
                     if (BetweenWords(line, run))
-                        items.AddRange(SpaceDecorations(run, lineLeft + run.X, run.Style.BaselineShift == 0 && run.Lift == 0
+                        items.AddRange(SpaceDecorations(run, runLeft + run.X, run.Style.BaselineShift == 0 && run.Lift == 0
                             ? baseline
-                            : top + Snap(offset + line.Baseline + shiftBy - run.Style.BaselineShift * run.Style.Size - run.Lift)));
+                            : Below(line.Baseline + shiftBy - run.Style.BaselineShift * run.Style.Size - run.Lift)));
                     continue;
                 }
                 if (run.Style.Inline is Equations.Equation equation)
                 {
                     // An equation: its glyphs and rules, its characters transparent on top for selection.
-                    var (drawn, mathText) = equation.Draw(lineLeft + run.X, baseline - run.Lift, slide.Presentation.Glyphs);
+                    var (drawn, mathText) = equation.Draw(lineLeft + run.X, baseline - run.Lift, slide.Presentation.Glyphs,
+                        pixels: PixelsOf(equation, lineLeft + run.X, baseline - run.Lift));
                     tags?.Formula(mathText);
                     items.AddRange(drawn);
                     if (mathText.Length > 0)
@@ -1222,18 +1249,20 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                         ? known
                         : filters[(effects, effectSize)] = SvgEffects.FilterOf(effects, Colors, 0, 0, defs, boundingBox: true, text: effectScale)
                     : null;
-                var shifted = run.Style.BaselineShift == 0 && run.Lift == 0 ? baseline : top + Snap(offset + line.Baseline + shiftBy - run.Style.BaselineShift * run.Style.Size - run.Lift);
-                // Gradient and pattern fills span the line (measured: every line of a two-line text box starts the
-                // gradient anew, from the line's start to its end and from its ascent to its descent).
+                var level = run.Style.BaselineShift == 0 && run.Lift == 0 ? baseline : Below(line.Baseline + shiftBy - run.Style.BaselineShift * run.Style.Size - run.Lift);
+                var shifted = On(level, run.Style);
                 var box = (X: lineLeft + (line.Runs.Count > 0 ? line.Runs[0].X : 0), Y: baseline - line.Ascent, W: line.Width, H: line.Ascent + line.Descent);
+                // Gradient and pattern fills span the line (measured: every line of a two-line text box starts the
+                // gradient anew, from its ascent to its descent; for where it begins and ends see LaidOutLine.Painted).
+                var painted = line.Painted is var (fillFrom, fillTo) && fillTo > fillFrom ? box with { X = lineLeft + fillFrom, W = fillTo - fillFrom } : box;
                 if (units && run.Start >= 0 && !run.RightToLeft && !run.Upright
-                    && Characters(run, lineLeft + run.X - (lineLeft + formatOrigin)) is { } characters)
+                    && Characters(run, run.X - formatOrigin, counts) is { } characters)
                 {
-                    foreach (var (piece, at, from) in characters)
+                    foreach (var (piece, at, from, counted) in characters)
                     {
                         var index = paragraphStarts.GetValueOrDefault(line.Paragraph) + run.Start + at;
                         var word = index < words.Length ? words[index] : -1;
-                        items.Add(new SvgGroupItem($" data-c=\"{index}\" data-w=\"{word}\"", Text(piece, lineLeft + piece.X, shifted, filter, lineLeft + formatOrigin, box, defs, from, effectSize)));
+                        items.Add(new SvgGroupItem($" data-c=\"{index}\" data-w=\"{word}\"", Text(piece, runLeft + piece.X, shifted, filter, runLeft + formatOrigin, painted, defs, from, effectSize, counted, level)));
                     }
                     continue;
                 }
@@ -1244,23 +1273,24 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 if (run.Style.Effects is { } runEffects && !run.Upright)
                 {
                     var (bx, by, bw, bh) = slide.Presentation.Word
-                        ? ((lineLeft + run.X) * PxPerPt, (baseline - line.Ascent) * PxPerPt, run.Width * PxPerPt, line.Ascent * PxPerPt)
+                        ? ((runLeft + run.X) * PxPerPt, (baseline - line.Ascent) * PxPerPt, run.Width * PxPerPt, line.Ascent * PxPerPt)
                         : (box.X * PxPerPt, box.Y * PxPerPt, box.W * PxPerPt, box.H * PxPerPt);
                     foreach (var copy in SvgEffects.Shadows(runEffects, Colors, bw, bh, defs, scale: effectScale.Outer))
                         items.Add(new TransformItem(Matrix.Translate(bx, by), [new FilterItem(copy.Filter, copy.Model, [new TransformItem(copy.Transform,
-                            [new TransformItem(Matrix.Translate(-bx, -by), [.. Text(run, lineLeft + run.X, shifted, Casting(filter), lineLeft + formatOrigin, box, defs).Where(i => i is not LinkAreaItem)])
+                            [new TransformItem(Matrix.Translate(-bx, -by), [.. Text(run, runLeft + run.X, shifted, Casting(filter), runLeft + formatOrigin, painted, defs, counts: counts, level: level).Where(i => i is not LinkAreaItem)])
                                 { Css = $"translate({Units.Css(-bx)} {Units.Css(-by)})" }])])]) { Css = $"translate({Units.Css(bx)} {Units.Css(by)})" });
                 }
-                var drawnRun = Text(run, lineLeft + run.X, shifted, filter, lineLeft + formatOrigin, box, defs, effectSize: effectSize);
-                // Upright characters in vertical text turn back about the middle of their em box.
+                var drawnRun = Text(run, runLeft + run.X, shifted, filter, runLeft + formatOrigin, painted, defs, effectSize: effectSize, counts: counts, level: level);
+                // Upright characters in vertical text turn back about the middle of their em box, in PowerPoint's own lines where their font has it (measured with
+                // six East Asian fonts at 14 to 44 pt).
                 if (run.Upright)
-                    items.Add(new RotatedItem(-90, lineLeft + run.X + run.Width / 2, shifted - 0.38 * run.Style.Size, drawnRun));
+                    items.Add(new RotatedItem(-90, runLeft + run.X + run.Width / 2, shifted - (run.Style.Central ? run.Style.Font.Data.SquareMiddle : 0.38) * run.Style.Size, drawnRun));
                 else
                     items.AddRange(drawnRun);
             }
             (sharedUnderline, bare) = (null, 0);
             if (line.Id is { } id)
-                items.Add(Places(id, line, lineLeft, baseline, origins!, Device));
+                items.Add(Places(id, line, lineLeft, baseline, starts, Device));
         }
         tags?.End();
         return defs.Length > 0 ? [new DefsItem(defs.ToString()), block] : [block];
@@ -1269,12 +1299,12 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <summary>
     /// The places of a laid-out line (see PlacesItem), in points from where its text area's left is <paramref name="left"/>,
     /// from its top to its bottom about its baseline: each character from where its glyphs start to where the next one's
-    /// do, as Text draws them (in whole pixels from the start of its format run, <paramref name="origins"/> each run's),
+    /// do, as Text draws them (in whole pixels from where its format run is, see Starts),
     /// right-to-left text from the right; a tab across its room; a line break and the paragraph's mark after the
     /// line's last character in reading order, or where an empty line's text would begin. Bullets and an ellipsis of
     /// the layout have none.
     /// </summary>
-    static PlacesItem Places(int id, LaidOutLine line, double left, double baseline, List<double> origins, PixelGrid device)
+    static PlacesItem Places(int id, LaidOutLine line, double left, double baseline, List<(double Origin, double Left, Count[]? Counts)> placing, PixelGrid device)
     {
         var placed = new List<(int Index, double Start, double End, byte Format)>();
         for (var k = 0; k < line.Runs.Count; k++)
@@ -1283,17 +1313,17 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             if (run.Start < 0 || run.Picture != null)
                 continue;
             var style = run.Style;
-            var origin = left + origins[k];
-            double At(double from) => origin + device.OnX(from * PxPerPt, HalfUp) / PxPerPt;
+            var (origin, drawn, counts) = placing[k];
+            double At(double from, int index) => drawn + origin + Counted(device, from, Counting(counts, index)) / PxPerPt;
             var advances = style.Inline != null ? [run.Width] : style.Advances(run.Text, style.Kerning);
-            var from = run.X - origins[k];
+            var from = run.X - origin;
             var before = 0.0;
             var format = (byte)((style.Bold ? PlacesItem.Bold : 0) | (style.Italic ? PlacesItem.Italic : 0) | (style.Underline != null ? PlacesItem.Underlined : 0));
             for (var i = 0; i < run.Text.Length - (run.Ellipsis ? 1 : 0); i++)
             {
                 var after = before + advances[i];
                 var (start, end) = run.RightToLeft ? (from + run.Width - before, from + run.Width - after) : (from + before, from + after);
-                placed.Add((run.Start + i, At(start), At(end), format));
+                placed.Add((run.Start + i, At(start, i), At(end, i + 1), format));
                 before = after;
             }
         }
@@ -1582,31 +1612,154 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <summary>Offsets (pixels) that align Chromium's anti-aliasing samples with PowerPoint's (see Text).</summary>
     const double SampleShiftX = 1.0 / 16, SampleShiftY = 1.0 / 8;
 
-    /// <summary>A length down in points rounded to whole pixels (half up), as PowerPoint places baselines.</summary>
-    double Snap(double points) => Device.OnY(points * PxPerPt, HalfUp) / PxPerPt;
+    /// <summary>
+    /// A length down in points rounded to whole pixels (half up, and already from 0.4978 on), as PowerPoint places baselines below the block's top and the edges of marks
+    /// from them (measured in twelve fonts at 24 sizes, in the first line and the second: 0.4974 goes down, 0.4979 up).
+    /// </summary>
+    double Snap(double points) => Device.OnY(points * PxPerPt, v => Math.Floor(v + 0.5022)) / PxPerPt;
 
     static double HalfUp(double v) => Math.Floor(v + 0.5);
 
-    /// <summary>
-    /// How far (points) a line moves so that its text starts on the slide's whole pixels, where it stands on the slide
-    /// (Grid), reads left to right and is hinted throughout (see HintedBelow); else not at all: its start on the slide in
-    /// master units, then to the pixel half up. Measured with local/tsnap-probe: Aptos 12 and 18 pt, Arial 12 and Times
-    /// New Roman 18 pt in boxes at 0, 1/4, 1/2 and 3/4 of a pixel start on the pixel their start rounds to (the half a
-    /// box at 385 762 EMU, 40.49995 px, gives as 243 master units, up), lines aligned left, centered, right and justified
-    /// alike, later runs, text after a tab, a bullet's text and a line's end moving with it, an inset of 9.6 px counted
-    /// in; Aptos 24 pt (32 px an em) where it falls; generated/lists, whose columns start at x.27, x.6 and x.93, and
-    /// text-snap. Lines holding an equation stay where they are: the math engine sets them (generated/math and the
-    /// local math decks lost up to 5 points moved).
-    /// </summary>
-    double HintedShift(LaidOutLine line, double left)
+    /// <summary>A height in the frame (points) where it is drawn, rounded on the slide's rows where it stands on them (Grid).</summary>
+    double Placed(double y, Func<double, double>? round)
     {
-        if (Grid is not { } onSlide || line.Runs.Count == 0
-            || line.Runs.Any(r => r.RightToLeft || r.Upright || r.Style.Inline != null || r.Style.Size * PxPerPt >= HintedBelow))
-            return 0;
-        var startPx = (left + line.Runs.Min(r => r.X)) * PxPerPt;
-        var onUnits = FontData.MasterUnits((onSlide.X + startPx) / PxPerPt) * PxPerPt;
-        return (Device.OnX(onUnits, HalfUp) - onSlide.X - startPx) / PxPerPt;
+        if (Grid is not { } place || round == null && Lowered == 1)
+            return y;
+        var at = place.Y + y * PxPerPt;
+        return ((round != null ? Device.OnY(at, round) : at) * (place.OnSide ? 1 : Lowered) - place.Y) / PxPerPt;
     }
+
+    /// <summary>
+    /// The slide's row a baseline of small text (see HintedBelow) stands on: its exact place rounded half up, once to sixteenths of a pixel and then to
+    /// whole ones. That of large text stands where it falls. Measured in PowerPoint's pictures at the top, in the middle and at the bottom of 1,000 boxes and 180
+    /// table cells, at fractions of a pixel and as many tenths high, in Arial, Calibri and Times New Roman at 12 to 44 pt, also with text of two sizes in a
+    /// line, each by its own size, and of 320 boxes turned by 90°, 180° and 270°; small text goes up from 0.46875 in all.
+    /// </summary>
+    static double Row(double v) => Math.Floor(Math.Floor(v * 16 + 0.5 + 1e-6) / 16 + 0.5);
+
+    /// <summary>
+    /// As HalfUp, a hair below the half up too: where a run starts and its letters (measured: a box at 385 762 EMU, 40.49995 pixels; letters that kerning puts 0.0003 pixels short of it).
+    /// </summary>
+    static double LetterUp(double v) => Math.Floor(v + 0.501);
+
+    /// <summary>How high an equation reaches above its baseline (pixels) from which on PowerPoint draws its small signs at their exact places, too.</summary>
+    const double TallEquation = 50;
+
+    /// <summary>
+    /// The pixels an equation at a place is drawn on, where it stands on the slide (Grid). PowerPoint puts each small sign (see HintedBelow) on whole pixels by itself,
+    /// its exact place rounded as that of text; large ones and those that stretch stand exactly, and so do all where the line is taller than TallEquation above its
+    /// baseline. Signs side by side without room between them stand whole pixels from the first of them, as the letters of a run of text, large ones too.
+    /// Lines have whole pixels: the line's start and its baseline are rounded, what a line stands beside and under them and how long and thick it is for
+    /// themselves; a radical's bar is as thick, but stands where its sign puts it. Measured with fractions, scripts, sums, integrals, matrices, brackets, bars and boxes,
+    /// eight kinds of them at nine sizes of 12 to 44 pt, each at four fractions of a pixel, and 50 more: all lines on their pixels and all but 43 of 3,524 signs;
+    /// the height with nine kinds at 16 sizes.
+    /// </summary>
+    Equations.MathPixels? PixelsOf(Equations.Equation equation, double x, double y)
+    {
+        if (Grid is not { } place)
+            return null;
+        double Column(double v) => (Device.OnX(place.X + v * PxPerPt, LetterUp) - place.X) / PxPerPt;
+        double Across(double v) => Device.OnX(v * PxPerPt, LetterUp) / PxPerPt;
+        double Down(double v) => Device.OnY(v * PxPerPt, LetterUp) / PxPerPt;
+        // A line is at least one pixel long and thick.
+        double Length(double v) => Math.Max(Across(v), 1 / Device.X / PxPerPt);
+        double Thickness(double v) => Math.Max(Down(v), 1 / Device.Y / PxPerPt);
+        var whole = equation.Ascent * PxPerPt <= TallEquation;
+        return new Equations.MathPixels(
+            (sign, left, baseline) => sign.Stretched ? (left, Placed(baseline, null))
+                : whole && sign.Size * PxPerPt < HintedBelow ? (Column(left - sign.Into) + Across(sign.Into), Placed(baseline, Row))
+                : (left - sign.Into + Across(sign.Into), Placed(baseline, null)),
+            (stretched, left, top, width, height) => stretched ? (left, Placed(top, null), width, Thickness(height))
+                : (Column(x) + Across(left - x), Placed(y, HalfUp) + Down(top - y), Length(width), Thickness(height)));
+    }
+
+    /// <summary>
+    /// How far (points) the text of a line from <paramref name="run"/> on (by default its first) moves so that it starts on the
+    /// slide's whole pixels, where it stands on the slide (Grid), reads left to right and is hinted (see HintedBelow); else not
+    /// at all: its exact place on the slide to the pixel, half up. Measured
+    /// with local/tsnap-probe: Aptos 12 and 18 pt, Arial 12 and Times New Roman 18 pt in boxes at 0, 1/4, 1/2 and 3/4 of a pixel
+    /// start on the pixel their start rounds to, lines aligned left, centered, right and justified alike, an inset of 9.6 px counted in; Aptos 24 pt (32 px an em) where it falls;
+    /// generated/lists, whose columns start at x.27, x.6 and x.93, and text-snap; later runs with a text cut in two at each of 31
+    /// places, in Arial, Calibri, Times New Roman and Courier New at 12 to 20 pt. Lines holding an equation stay where they are:
+    /// the math engine sets them (generated/math and the local math decks lost up to 5 points moved).
+    /// </summary>
+    double HintedShift(LaidOutLine line, double left, PlacedRun? run = null)
+    {
+        if (Grid is not { } onSlide || line.Runs.Count == 0 || line.Runs.Any(r => r.Style.Inline != null))
+            return 0;
+        run ??= line.Runs.MinBy(r => r.X)!;
+        if (run.RightToLeft || run.Upright || run.Style.Size * PxPerPt >= HintedBelow)
+            return 0;
+        return (Device.OnX(onSlide.X + (left + run.X) * PxPerPt, LetterUp) - onSlide.X) / PxPerPt - left - run.X;
+    }
+
+    /// <summary>
+    /// A letter of a run from which on its letters are counted in whole pixels, in points from where its format run starts and in pixels from where
+    /// that is drawn.
+    /// </summary>
+    readonly record struct Count(int At, double From, double Drawn);
+
+    /// <summary>The count a letter of a run belongs to: by default that of its format run.</summary>
+    static Count Counting(Count[]? counts, int index) => counts?.LastOrDefault(c => c.At <= index) ?? default;
+
+    /// <summary>The pixel, from where the format run is drawn, of a letter so many points behind its start.</summary>
+    static double Counted(PixelGrid device, double from, Count count) => count.Drawn + device.OnX((from - count.From) * PxPerPt, LetterUp);
+
+    /// <summary>
+    /// For each run of a line where its format run starts, where the text area's left is drawn for it (see HintedShift) and from which of its
+    /// letters on the counting of whole pixels begins anew. PowerPoint does that, at the exact place of the letter on the slide to the pixel as at the start of a
+    /// run, behind the blanks a run begins with, behind a hyphen or dash and the blanks that follow it, and before and behind a dash, a backslash, a no-break
+    /// space and spaces an en and an em wide, before a hyphen only where a blank or nothing follows it (measured with each sign of U+0020 to U+00FF and 60
+    /// others between the letters of ten fonts and sizes, and with hyphens and dashes behind twelve words in four fonts); in justified paragraphs each word
+    /// begins it, in their last lines too (measured with 16 of them in four fonts at 11 to 18 pt).
+    /// </summary>
+    List<(double Origin, double Left, Count[]? Counts)> Starts(LaidOutLine line, double left)
+    {
+        var starts = new List<(double Origin, double Left, Count[]? Counts)>(line.Runs.Count);
+        var anew = !OpenDocument && !Between && line.Runs.All(r => r.Style.Inline == null) ? Grid : null;
+        var words = line.Align is "just" or "justLow" or "dist" or "thaiDist";
+        TextStyle? style = null;
+        double origin = 0, end = double.NaN, drawn = left;
+        var (last, open, blank, ends) = (default(Count), true, true, false);
+        foreach (var run in line.Runs)
+        {
+            if (!ReferenceEquals(run.Style, style) || Math.Abs(run.X - end) > 1e-6)
+            {
+                (style, origin, drawn) = (run.Style, run.X, left + HintedShift(line, left, run));
+                (last, open, blank, ends) = (default, true, true, false);
+            }
+            end = run.X + run.Width;
+            List<Count>? counts = last == default ? null : [last with { At = 0 }];
+            if (anew is { } slide && !run.RightToLeft && !run.Upright && run.Picture == null)
+            {
+                double[]? advances = null;
+                for (var i = 0; i < run.Text.Length; i++)
+                {
+                    var c = run.Text[i];
+                    var alone = words && c == ' ' || c is '\\' or '\u00A0' or '\u2002' or '\u2003' or '\u2013' or '\u2014'
+                                || c == '-' && (run.Start < 0 || run.Start + i + 1 >= line.ParagraphText.Length || line.ParagraphText[run.Start + i + 1] is ' ' or '\n' or '\t');
+                    if (!open && (ends || alone || blank && c != ' '))
+                    {
+                        advances ??= run.Style.Advances(run.Text, run.Style.Kerning);
+                        var from = run.X - origin + advances[..i].Sum();
+                        var place = from * PxPerPt;
+                        if (run.Style.Size * PxPerPt < HintedBelow)
+                            place = Device.OnX(slide.X + (left + origin + from) * PxPerPt, LetterUp) - slide.X - (drawn + origin) * PxPerPt;
+                        last = new Count(i, from, place);
+                        (counts ??= []).Add(last);
+                        blank = true;
+                    }
+                    (open, blank, ends) = (false, blank && c == ' ', alone || c == '-');
+                }
+            }
+            starts.Add((origin, drawn, counts?.ToArray()));
+        }
+        return starts;
+    }
+
+    /// <summary>The size of a style's letters in pixels; whole ones in PowerPoint's own picture (see PixelGrid.Picture).</summary>
+    double Em(TextStyle style) =>
+        slide.Presentation.Pixels.Picture && !slide.Presentation.Word ? Device.OnY(style.Size * PxPerPt, HalfUp) : style.Size * PxPerPt;
 
     /// <summary>
     /// The scene items of a run with its first glyph at (x, y) in points. PowerPoint draws a format run with the glyph origins
@@ -1619,8 +1772,11 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <param name="from">Where the run starts from the format run's start (points), as the format run accumulates it;
     /// by default x - origin.</param>
     /// <param name="effectSize">The largest font size of the line, which sizes its effects (by default the run's).</param>
+    /// <param name="counts">Where in it the counting of pixels begins anew (see Starts).</param>
+    /// <param name="level">Its baseline's exact height, which the lines under and through it round for themselves; by default y.</param>
     List<SceneItem> Text(PlacedRun run, double x, double y, (string Id, EffectModel Model)? filter = null, double? origin = null,
-        (double X, double Y, double W, double H)? lineBox = null, StringBuilder? defs = null, double? from = null, double? effectSize = null)
+        (double X, double Y, double W, double H)? lineBox = null, StringBuilder? defs = null, double? from = null, double? effectSize = null, Count[]? counts = null,
+        double? level = null)
     {
         var style = run.Style;
         var data = style.Font.Data;
@@ -1632,16 +1788,16 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         // Glyph positions in whole pixels from the format run's start; characters take their cluster's position.
         var glyphX = new double[glyphs.Length];
         var clusterX = new double?[text.Length];
-        var spacing = style.Rounded(style.LetterSpacing);
+        var spacing = style.Apart(style.LetterSpacing);
         var position = from ?? x - start;
         for (var i = 0; i < glyphs.Length; i++)
         {
             var glyph = glyphs[i];
-            glyphX[i] = Between ? position * PxPerPt : Device.OnX(position * PxPerPt, HalfUp);
+            glyphX[i] = Between ? position * PxPerPt : Counted(Device, position, Counting(counts, glyph.Cluster));
             var firstOfCluster = glyph.Cluster < text.Length && clusterX[glyph.Cluster] == null;
             if (firstOfCluster)
                 clusterX[glyph.Cluster] = glyphX[i];
-            position += (style.Rounded(glyph.Advance * style.Size) + style.Rounded(glyph.Kerning * style.Size)) * style.Breadth + (firstOfCluster ? spacing : 0);
+            position += (style.Rounded(glyph.Advance * style.Size) + style.Apart(glyph.Kerning * style.Size)) * style.Breadth + (firstOfCluster ? spacing : 0);
         }
         var xs = new StringBuilder();
         var places = new double[text.Length];
@@ -1665,7 +1821,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var items = new List<SceneItem>();
         if (outlined)
         {
-            var scale = style.Size * PxPerPt / data.UnitsPerEm;
+            var scale = Em(style) / data.UnitsPerEm;
             var units = new List<RunGlyph>();
             // A bold or an italic face the font does not have is imitated in the outlines, as PowerPoint does it.
             var (bold, italic) = (style.Font.SyntheticBold, style.Font.SyntheticItalic);
@@ -1699,7 +1855,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 }
                 units.Add(new RunGlyph(id, glyphs[i].Id, gx, gy) { Cluster = glyphs[i].Cluster });
             }
-            var decorations = Decorations(run, style, data, x, y);
+            var decorations = Decorations(run, style, data, x, level ?? y);
             var grouped = filter != null || decorations.Count > 0;
             // PowerPoint samples coverage at the top-left of 8 × 4 sub-pixels, Chromium at the centers of 4 rows:
             // shifting the glyphs by half a sub-pixel makes both see the same edges.
@@ -1747,10 +1903,12 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         // Decorations): on whole pixels, through the spaces of the run, the text's effects on them too (measured: 20 pt
         // Aptos Display underlined in a 44 pt line, one pixel two rows below the baseline, unbroken; the browser's own
         // underline was two pixels a row lower and broke at the space).
-        var lines = outlined ? [] : Decorations(run, style, data, x, y);
+        var lines = outlined ? [] : Decorations(run, style, data, x, level ?? y);
+        // Small bold letters of a font without a bold face are its regular ones a pixel wider (see SvgTextItem.Thickened), where they lie on the slide's pixels.
+        var thickened = !outlined && Grid != null && !slide.Presentation.Word && style.Font.SyntheticBold;
         // The effects of the text with its lines, and of letters leaned by us (see SvgTextItem.Leaned), whose own effects would
-        // lean with them, belong to a group around them.
-        var apart = lines.Count > 0 || style.Font.SyntheticItalic;
+        // lean with them, or of those drawn twice, belong to a group around them.
+        var apart = lines.Count > 0 || style.Font.SyntheticItalic || thickened;
         var attributes = new StringBuilder();
         if (!outlined)
         {
@@ -1760,13 +1918,14 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 attributes.Append($" style=\"{(style.Kerning ? variations[1..] : "font-kerning:none" + variations)}\"");
             if (filter is { } textFilter && !apart) attributes.Append($" filter=\"url(#{textFilter.Id})\"");
         }
-        var textItem = new SvgTextItem(text, places, y * PxPerPt, data, style.Size * PxPerPt, style.Color)
+        var textItem = new SvgTextItem(text, places, y * PxPerPt, data, Em(style), style.Color)
         {
             Hidden = outlined,
             // Simulated bold of a PostScript font only widens the text; its glyphs stay regular (measured).
             Bold = style.Bold && !style.Font.WidenedBold,
             Italic = style.Italic,
             Leaned = style.Font.SyntheticItalic,
+            Thickened = thickened,
             RightToLeft = run.RightToLeft,
             Width = run.Width * PxPerPt,
             Kerning = style.Kerning,
@@ -1829,12 +1988,12 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// from <paramref name="from"/> (the same pixel rounding); null where characters and glyphs do not map one to one
     /// (ligatures, marks), which keeps the run whole.
     /// </summary>
-    static List<(PlacedRun Piece, int At, double From)>? Characters(PlacedRun run, double from)
+    static List<(PlacedRun Piece, int At, double From, Count[]? Counts)>? Characters(PlacedRun run, double from, Count[]? counts)
     {
         var style = run.Style;
         var text = style.AllCaps ? run.Text.ToUpperInvariant() : run.Text;
         var glyphs = style.Font.Data.Glyphs(text, style.Kerning, false);
-        var spacing = style.Rounded(style.LetterSpacing);
+        var spacing = style.Apart(style.LetterSpacing);
         var starts = new double?[text.Length + 1];
         var position = from;
         foreach (var glyph in glyphs)
@@ -1842,10 +2001,10 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             var first = glyph.Cluster < text.Length && starts[glyph.Cluster] == null;
             if (first)
                 starts[glyph.Cluster] = position;
-            position += (style.Rounded(glyph.Advance * style.Size) + style.Rounded(glyph.Kerning * style.Size)) * style.Breadth + (first ? spacing : 0);
+            position += (style.Rounded(glyph.Advance * style.Size) + style.Apart(glyph.Kerning * style.Size)) * style.Breadth + (first ? spacing : 0);
         }
         starts[text.Length] = position;
-        var result = new List<(PlacedRun, int, double)>();
+        var result = new List<(PlacedRun, int, double, Count[]?)>();
         for (var k = 0; k < text.Length;)
         {
             var length = char.IsHighSurrogate(text[k]) && k + 1 < text.Length ? 2 : 1;
@@ -1853,7 +2012,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 return null;
             var character = text.Substring(k, length);
             if (!string.IsNullOrWhiteSpace(character))
-                result.Add((new PlacedRun(character, style, run.X + at - from, end - at) { Lift = run.Lift, Start = run.Start + k }, k, at));
+                result.Add((new PlacedRun(character, style, run.X + at - from, end - at) { Lift = run.Lift, Start = run.Start + k }, k, at, counts == null ? null : [Counting(counts, k) with { At = 0 }]));
             k += length;
         }
         return result;
@@ -1886,10 +2045,10 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         if (OpenDocument)
             return OpenDecorations(run, style, data, x, y);
         var items = new List<SceneItem>();
-        var (gridX, gridY) = Grid ?? (0, 0);
+        var gridX = Grid?.X ?? 0;
         var device = Device;
         double OnX(double v) => device.OnX(gridX + v * PxPerPt, Math.Round) - gridX;
-        double OnY(double v) => device.OnY(gridY + v * PxPerPt, Math.Round) - gridY;
+        double OnY(double v) => Grid != null ? Placed(v, HalfUp) * PxPerPt : device.OnY(v * PxPerPt, HalfUp);
         var left = OnX(x);
         var width = OnX(x + run.Width - bare) - left;
         if (width <= 0)
@@ -2222,6 +2381,13 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         // Where each child begins in the paragraph's text (SlideText), which its runs' characters show.
         var offset = 0;
         XElement? lastRun = null;
+        // Runs that say the same of their letters are one in PowerPoint, those without letters between them or not; the least difference, a mark
+        // of its spelling too, makes them two (measured: where small letters are rounded to pixels from, in 30 pairs of runs; see TextLayout.KerningAcross).
+        XElement? alike = null;
+        (FontSlot, string?) last = default;
+        TextStyle One(TextStyle style, XElement run, FontSlot slot, string? script) => alike != null && runs.Count > 0 && last == (slot, script == Scripts.Signs ? script : null)
+            && runs[^1].Style is var before && SameLook(alike.Element(Ns.A + "rPr"), run.Element(Ns.A + "rPr"))
+            && before.Font.Equals(style.Font) && before.Size == style.Size && before.SmallCapitals == style.SmallCapitals && !before.BreakInText ? before : style;
         // The links and fields of OpenDocument files: lines do not end within them (see TextRun.Field). A link of several looks is several of them, since
         // LibreOffice's links hold letters of one look only.
         var fields = 0;
@@ -2243,6 +2409,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                     lastRun = element;
                     var field = element.Name.LocalName == "fld";
                     var t = field ? FieldText(element) : element.Element(Ns.A + "t")?.Value ?? "";
+                    if (field || OpenDocument)
+                        alike = null;
                     var rPr = element.Element(Ns.A + "rPr");
                     // Characters of a symbol font (stored at U+F000 to U+F0FF) take the run's symbol font (a:sym).
                     var symbol = RunElement(rPr, sources, level, "sym")?.Str("typeface") is { Length: > 0 } sym ? sym : null;
@@ -2251,12 +2419,13 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                     {
                         if (symbolic)
                         {
-                            runs.Add(new TextRun(part, Style(rPr, sources, level, fontScale, part, symbolFont: symbol)) { Source = field ? at : at + inRun, Atomic = field, Field = unit });
+                            runs.Add(new TextRun(part, One(Style(rPr, sources, level, fontScale, part, symbolFont: symbol), element, FontSlot.Latin, symbol)) { Source = field ? at : at + inRun, Atomic = field, Field = unit });
                             inRun += part.Length;
+                            last = (FontSlot.Latin, symbol);
                             continue;
                         }
                         foreach (var (piece, slot, script) in OpenDocument && (string?)rPr?.Attribute(Signs) is { } signs
-                            ? Scripts.Split(part, signs switch { "cs" => FontSlot.Complex, "ea" => FontSlot.EastAsian, _ => FontSlot.Latin }) : Scripts.Split(part))
+                            ? Scripts.Split(part, signs switch { "cs" => FontSlot.Complex, "ea" => FontSlot.EastAsian, _ => FontSlot.Latin }) : OpenDocument ? Scripts.Split(part) : Scripts.SplitSlides(part, RunAttr(rPr, sources, level, "lang")))
                         {
                             // A newline in the text breaks the line as a:br does but sizes it as a character (BreakInText).
                             foreach (var line in piece.Contains('\n') ? System.Text.RegularExpressions.Regex.Split(piece, "(\n)") : [piece])
@@ -2265,19 +2434,24 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                                     continue;
                                 foreach (var (letters, small) in line != "\n" && RunAttr(rPr, sources, level, "cap") == "small" ? SmallCapitals(line, slot) : [(line, false)])
                                 {
-                                    var style = Style(rPr, sources, level, fontScale, letters, slot, script, small: small);
+                                    var style = One(Style(rPr, sources, level, fontScale, letters, slot, script, small: small), element, slot, script);
                                     runs.Add(new TextRun(letters, letters == "\n" ? style with { BreakInText = true } : style) { Source = field ? at : at + inRun, Atomic = field, Field = unit });
                                     inRun += letters.Length;
+                                    last = (slot, script == Scripts.Signs ? script : null);
                                 }
                             }
                         }
                     }
+                    if (t.Length > 0 && !OpenDocument)
+                        alike = field ? null : element;
                     break;
                 case "br":
+                    alike = null;
                     runs.Add(new TextRun("\n", Style(element.Element(Ns.A + "rPr"), sources, level, fontScale, null)) { Source = at, Swallowed = element.Attribute(Docx.Wml.Own + "swallowed") != null });
                     break;
                 case "m" when element.Name.Namespace == Equations.Equation.A14:
                 {
+                    alike = null;
                     // An equation (catalog: text.math) stands in the line as an object for each of its lines or pieces: several one after the
                     // other are one. Alone in its line, between line breaks or in a paragraph without a label, it is a display equation.
                     var maths = Maths(element);
@@ -2303,7 +2477,14 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             }
         }
         var endStyle = Style(p.Element(Ns.A + "endParaRPr"), sources, level, fontScale, null);
-        var hasText = runs.Any(r => r.Text.Length > 0 && r.Text != "\n");
+        // A break alone is text enough for a label (measured); one of an OpenDocument file has its label in any case.
+        var hasText = runs.Any(r => r.Text.Length > 0);
+        // A label looks as the paragraph's first piece does, be it only a break or a blank (catalog: text.bullets).
+        var opening = OpenDocument ? null : p.Elements().FirstOrDefault(Shown);
+        var looks = opening is { Name.LocalName: "r" or "fld" or "br" } ? Style(opening.Element(Ns.A + "rPr"), sources, level, fontScale, null)
+            : runs.FirstOrDefault(r => r.Text != "\n")?.Style ?? endStyle;
+        Func<string, TextStyle>? characters = OpenDocument ? null : text => Scripts.Split(text) is [var (_, slot, script)]
+            ? Style(opening?.Element(Ns.A + "rPr"), sources, level, fontScale, text, slot, script, upright: true) : looks;
 
         var lineSpacing = ParagraphElement(pPr, sources, level, "lnSpc");
         var closer = OpenDocument ? 1 - spacingReduction : 1;
@@ -2354,10 +2535,20 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 ? (room / Units.EmuPerPoint, words / Units.EmuPerPoint) : null,
             // An empty item of a list shows its sign in LibreOffice, in PowerPoint not.
             Bullet = Placed(!hasText && !OpenDocument ? ResetBullet(level, counters)
-                : Bullet(pPr, sources, level, runs.FirstOrDefault(r => r.Text != "\n")?.Style ?? endStyle, counters)
+                : Bullet(pPr, sources, level, looks, counters, characters)
                     ?? (pPr?.Element(Ns.A + "extLst")?.Elements(Ns.A + "ext").FirstOrDefault(e => e.Str("uri") == UnseenLabel)?.Elements().FirstOrDefault() is { } unseen
-                        && Bullet(unseen, [], 0, runs.FirstOrDefault(r => r.Text != "\n")?.Style ?? endStyle, new Numbering()) is { } label ? label with { Unseen = true } : null)),
+                        && Bullet(unseen, [], 0, looks, new Numbering(), characters) is { } label ? label with { Unseen = true } : null)),
         };
+
+        // Whether two elements of a run's look say the same, in whatever order their attributes stand.
+        static bool SameLook(XElement? one, XElement? other)
+        {
+            if (one == null || other == null)
+                return !(one ?? other)?.HasAttributes ?? true;
+            var (own, others) = (one.Attributes().Where(a => !a.IsNamespaceDeclaration).ToList(), other.Attributes().Count(a => !a.IsNamespaceDeclaration));
+            return one.Name == other.Name && own.Count == others && own.All(a => other.Attribute(a.Name)?.Value == a.Value)
+                   && one.Elements().Count() == other.Elements().Count() && one.Elements().Zip(other.Elements()).All(p => SameLook(p.First, p.Second));
+        }
 
         // Equations one after the other, the others following the first.
         static List<XElement> Maths(XElement one)
@@ -2431,7 +2622,14 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
 
     ParagraphSpace Whole(ParagraphSpace space) => space with { Value = space.Percent ? Whole(space.Value * 100) / 100 : Whole(space.Value) };
 
-    Bullet? Bullet(XElement? pPr, List<Source> sources, int level, TextStyle textStyle, Numbering counters)
+    /// <summary>
+    /// The label of a paragraph (catalog: text.bullets). PowerPoint sets a number in the text's own font, bold, italic and spaced as the text is,
+    /// whatever font a:buFont names, and a sign in the regular face of a:buFont's or, without it, of the text's font for that sign's script
+    /// (measured with 18 such elements before text in three scripts, symbols, blanks and breaks).
+    /// </summary>
+    /// <param name="textStyle">How the text looks the paragraph begins with.</param>
+    /// <param name="signs">How a sign looks that has no font of its own; null to take the text's.</param>
+    Bullet? Bullet(XElement? pPr, List<Source> sources, int level, TextStyle textStyle, Numbering counters, Func<string, TextStyle>? signs)
     {
         for (var i = level + 1; i < Numbering.Levels; i++)
             counters.Reset(i);
@@ -2475,11 +2673,12 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         }
 
         var font = ParagraphElement(pPr, sources, level, "buFontTx", "buFont");
-        // The bullets of OpenDocument files are neither bold nor italic where the letters are, their numbers are (measured with LibreOffice).
-        var plain = OpenDocument && kind.Name.LocalName == "buChar" && font?.Name.LocalName == "buFont";
-        var resolved = font?.Name.LocalName == "buFont" && Colors.Theme.ResolveTypeface(font.Str("typeface") ?? "") is { Length: > 0 } family
+        var character = kind.Name.LocalName == "buChar";
+        // Those of OpenDocument files that have a font of their own are neither bold nor italic where the letters are, their numbers are (measured with LibreOffice).
+        var plain = character && (!OpenDocument || font?.Name.LocalName == "buFont");
+        var resolved = (character || OpenDocument) && font?.Name.LocalName == "buFont" && Colors.Theme.ResolveTypeface(font.Str("typeface") ?? "") is { Length: > 0 } family
             ? fonts.ResolveTypeface(family, textStyle.Bold && !plain, textStyle.Italic && !plain)
-            : textStyle.Font;
+            : character && signs != null ? signs(text).Font : textStyle.Font;
         var sizeElement = ParagraphElement(pPr, sources, level, "buSzTx", "buSzPct", "buSzPts");
         var size = sizeElement?.Name.LocalName switch
         {
@@ -2491,18 +2690,22 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var colorElement = ParagraphElement(pPr, sources, level, "buClrTx", "buClr");
         var own = OpenDocument ? textStyle.Color : textStyle.Unlinked ?? textStyle.Color;
         var color = colorElement?.Name.LocalName == "buClr" ? Colors.ResolveChild(colorElement) ?? own : own;
-        var style = new TextStyle(resolved, size, color, OpenDocument && textStyle.Bold && !plain, OpenDocument && textStyle.Italic && !plain, Kerning: false)
+        var style = new TextStyle(resolved, size, color, textStyle.Bold && !plain, textStyle.Italic && !plain, Kerning: false, LetterSpacing: character || OpenDocument ? 0 : textStyle.LetterSpacing)
         {
             OpenDocument = OpenDocument, Raster = Raster, Breadth = OpenDocument ? TextStyle.WholeBreadth(size, Raster) : 1,
+            // The text's outline and effects are its label's too, its gradient, pattern or picture where the label has no color of its own.
+            Line = OpenDocument ? null : textStyle.Line,
+            Effects = OpenDocument ? null : textStyle.Effects,
+            Paint = OpenDocument || colorElement?.Name.LocalName == "buClr" || textStyle.Unlinked != null ? null : textStyle.Paint,
         };
-        var centered = OpenDocument && kind?.Name.LocalName == "buChar";
+        var centered = OpenDocument && character;
         if (wingdings != null && fonts.TryResolveFamily("Wingdings", textStyle.Bold, textStyle.Italic) is { } symbols)
             return new Bullet(wingdings, style with { Font = symbols }) { Struck = struck };
         if (resolved.Data.Covers(text))
             return new Bullet(text, style) { Centered = centered, Struck = struck };
         if (kind?.Name.LocalName == "buAutoNum")
         {
-            var pieces = NumberPieces(text, style, textStyle.Bold, textStyle.Italic);
+            var pieces = NumberPieces(text, style, style.Bold, style.Italic);
             return new Bullet(pieces[0].Text, pieces[0].Style) { After = pieces.Skip(1).ToList(), Struck = struck };
         }
         // A bullet character of another script needs a font that has it.
@@ -2515,7 +2718,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
                 FontSlot.Complex when script != null => Colors.Theme.ScriptFonts.GetValueOrDefault((false, script)),
                 _ => null,
             };
-            style = style with { Font = fonts.ResolveCovering(theme ?? candidates[0], textStyle.Bold, textStyle.Italic, text, candidates) };
+            style = style with { Font = fonts.ResolveCovering(theme ?? candidates[0], style.Bold, style.Italic, text, candidates) };
         }
         return new Bullet(text, style) { Centered = centered, Struck = struck };
     }
@@ -2595,7 +2798,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// </summary>
     IEnumerable<(string Text, bool Small)> SmallCapitals(string text, FontSlot slot)
     {
-        bool Small(char c) => OpenDocument ? slot != FontSlot.Complex && !char.IsUpper(c) : char.ToUpperInvariant(c) != c;
+        bool Small(char c) => OpenDocument ? slot != FontSlot.Complex && !char.IsUpper(c) : char.ToUpperInvariant(c) != c || char.IsLower(c);
         for (int start = 0, end; start < text.Length; start = end)
         {
             var small = Small(text[start]);
@@ -2606,7 +2809,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     }
 
     TextStyle Style(XElement? rPr, List<Source> sources, int level, double fontScale, string? text,
-        FontSlot slot = FontSlot.Latin, string? script = null, string? symbolFont = null, bool small = false)
+        FontSlot slot = FontSlot.Latin, string? script = null, string? symbolFont = null, bool small = false, bool upright = false)
     {
         string? R(string name) => RunAttr(rPr, sources, level, name);
         var size = double.TryParse(R("sz"), out var sz) ? sz / 100 : 18;
@@ -2617,8 +2820,8 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         if (fontScale != 1)
             size = Math.Max(1, OpenDocument ? Shrunk(size, fontScale) : Math.Floor(size * fontScale + 0.5 + 1e-9));
         size *= runOverride?.Size ?? 1;
-        var bold = runOverride?.Bold ?? R("b") is "1" or "true";
-        var italic = runOverride?.Italic ?? R("i") is "1" or "true";
+        var bold = !upright && (runOverride?.Bold ?? R("b") is "1" or "true");
+        var italic = !upright && (runOverride?.Italic ?? R("i") is "1" or "true");
 
         // The font of the slot (a:latin, a:ea or a:cs); empty East Asian and complex fonts come from the theme's
         // per-script fonts (by language for East Asian text); a font without the glyphs gives way to one that has
@@ -2627,9 +2830,16 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
         var major = latin?.Str("typeface") is "+mj-lt";
         var family = Typeface(latin) ?? LatinFromEastAsian(latin, R("lang"), R("altLang"))
                      ?? (slide.Presentation.Word ? Colors.Theme.MinorLatin : UnnamedLatin);
-        if (slot == FontSlot.EastAsian)
+        // The language of Asia the run is in, or its alternative one (measured: signs and ideographs of a run in de-DE with altLang zh-CN are in the theme's font for that).
+        var asian = slot == FontSlot.EastAsian ? R("lang") is var language && Scripts.IsEastAsian(language) ? language : R("altLang") is var other && Scripts.IsEastAsian(other) ? other : null : null;
+        if (script == Scripts.Signs && Typeface(RunElement(rPr, sources, level, "ea")) is null && asian == null)
         {
-            var themeScript = Scripts.EastAsianScript(R("lang"), script);
+            // Signs of the East Asian font have the Latin one where neither the text nor its language names another (measured).
+            (slot, script) = (FontSlot.Latin, null);
+        }
+        else if (slot == FontSlot.EastAsian)
+        {
+            var themeScript = Scripts.EastAsianScript(asian ?? R("lang"), script == Scripts.Signs ? null : script);
             family = Typeface(RunElement(rPr, sources, level, "ea"))
                      ?? Colors.Theme.ScriptFonts.GetValueOrDefault((major, themeScript))
                      ?? Scripts.Fallbacks(slot, themeScript)[0];
@@ -2730,6 +2940,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
             OpenDocument = OpenDocument,
             Raster = Raster,
             Even = even,
+            Central = central,
             SmallCapitals = small,
             Unlinked = unlinked,
             // Lines of nothing but raised or lowered letters are as high as those of others in files of other programs (measured with LibreOffice).
@@ -2778,9 +2989,7 @@ public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
     /// </summary>
     string? LatinFromEastAsian(XElement? latin, string? language, string? alternative)
     {
-        static bool EastAsian(string? tag) => tag?.ToLowerInvariant() is { } t && (t.StartsWith("ja", StringComparison.Ordinal)
-            || t.StartsWith("ko", StringComparison.Ordinal) || t.StartsWith("zh", StringComparison.Ordinal));
-        if (latin?.Str("typeface") is not ("+mn-ea" or "+mj-ea") || (EastAsian(language) ? language : EastAsian(alternative) ? alternative : null) is not { } tag)
+        if (latin?.Str("typeface") is not ("+mn-ea" or "+mj-ea") || (Scripts.IsEastAsian(language) ? language : Scripts.IsEastAsian(alternative) ? alternative : null) is not { } tag)
             return null;
         return Colors.Theme.ScriptFonts.GetValueOrDefault((latin.Str("typeface") == "+mj-ea", Scripts.EastAsianScript(tag, null)));
     }

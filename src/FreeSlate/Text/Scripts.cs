@@ -146,6 +146,58 @@ public static class Scripts
         return pieces;
     }
 
+    /// <summary>The script of the signs that take the East Asian font (see SplitSlides): that of symbols in ISO 15924.</summary>
+    public const string Signs = "Zsym";
+
+    /// <summary>
+    /// Splits the text of a presentation's run in a language into pieces of one font slot as PowerPoint does, every character by itself (catalog:
+    /// text.fonts): letters take the font of their script; digits, blanks and punctuation are Latin, also among letters of Asia; the signs the
+    /// standard leaves to the East Asian font (21.1.2.3.7: § ¨ ° ± ´ × ÷, enclosed letters, boxes, geometric shapes and symbols), emoji and, in
+    /// East Asian languages, curly quotes are pieces of their own, of the script <see cref="Signs"/>. Neutral characters within words of a complex
+    /// script stay with them.
+    /// </summary>
+    public static List<(string Text, FontSlot Slot, string? Script)> SplitSlides(string text, string? language)
+    {
+        if (text.All(c => c < '\u00A7'))
+            return [(text, FontSlot.Latin, null)];
+        var pieces = new List<(string Text, FontSlot Slot, string? Script)>();
+        foreach (var (piece, slot, script) in Split(text))
+        {
+            if (slot == FontSlot.Complex)
+            {
+                pieces.Add((piece, slot, script));
+                continue;
+            }
+            var (start, at) = (0, 0);
+            (FontSlot Slot, string? Script) kind = default;
+            foreach (var rune in piece.EnumerateRunes())
+            {
+                (FontSlot Slot, string? Script) next = IsSign(rune.Value) || rune.Value is >= 0x2018 and <= 0x201F && IsEastAsian(language) ? (FontSlot.EastAsian, Signs) : Of(rune.Value) ?? (FontSlot.Latin, null);
+                if (at > start && (next.Slot != kind.Slot || (next.Script == Signs) != (kind.Script == Signs)))
+                {
+                    pieces.Add((piece[start..at], kind.Slot, kind.Script));
+                    start = at;
+                }
+                if (at == start)
+                    kind = next;
+                at += rune.Utf16SequenceLength;
+            }
+            pieces.Add((piece[start..], kind.Slot, kind.Script));
+        }
+        return pieces;
+    }
+
+    /// <summary>
+    /// Whether a character is no letter but has the East Asian font in DrawingML: outside of the ranges the standard gives to the other fonts
+    /// (measured: § ¨ ° ± ´ × ÷ ⁇ ⁈ ⁉ and all of U+2460 to U+266F), and emoji among those (measured with 3,108 signs: ‼ ™ ℹ, arrows, clocks).
+    /// </summary>
+    static bool IsSign(int c) => c is 0xA7 or 0xA8 or 0xB0 or 0xB1 or 0xB4 or 0xD7 or 0xF7 or >= 0x2047 and <= 0x2049 or >= 0x2460 and <= 0x266F or >= 0x2672 and <= 0x27BF
+        or 0x203C or 0x2122 or 0x2139 or >= 0x2194 and <= 0x2199 or 0x21A9 or 0x21AA or 0x231A or 0x231B or 0x2328 or 0x23CF or >= 0x23E9 and <= 0x23F3 or >= 0x23F8 and <= 0x23FA
+        or 0x2934 or 0x2935 or >= 0x2B05 and <= 0x2B07 or 0x2B1B or 0x2B1C or 0x2B50 or 0x2B55 or >= 0x2E00 and <= 0x2E7F or >= 0x1F000 and <= 0x1FAFF;
+
+    /// <summary>Whether a language tag names Chinese, Japanese, Korean or Yi.</summary>
+    public static bool IsEastAsian(string? language) => language?.Split('-')[0].ToLowerInvariant() is "zh" or "ja" or "ko" or "ii";
+
     static bool IsRightToLeft(string? script) => script is "Arab" or "Hebr" or "Syrc" or "Thaa" or "Nkoo";
 
     /// <summary>The East Asian theme script for a language tag (ja, ko, zh-CN, zh-TW …), Japanese by default.</summary>

@@ -43,10 +43,10 @@ public static class Pipeline
     /// <paramref name="height"/> (the slide's size rounded half up on each side, see PowerPointSession.ExportSlides):
     /// across as the slide's, down scaled by (h / H)(W / w) (measured with probe decks of one-pixel bars at 1058.33 by
     /// 793.67, 907.17 by 604.67, 1280.5 by 720 and 1058.27 by 595.28 pixels: 131 of 132 bars as predicted), text and tables
-    /// by w / W across and h / H down (one-cell tables at three such sizes: every border); null where the slide's size is
-    /// whole pixels.
+    /// by w / W across and h / H down (one-cell tables at three such sizes: every border), letters by (h / H)²(W / w) down with W and H in sixths of a
+    /// pixel (see PixelGrid); the slide's own where its size is whole pixels. Metafiles and letters are drawn as its picture shows them (PixelGrid.Picture).
     /// </summary>
-    static FreeSlate.Rendering.PixelGrid? PowerPointPixels(string deck, int width, int height)
+    static FreeSlate.Rendering.PixelGrid PowerPointPixels(string deck, int width, int height)
     {
         using var package = FreeSlate.Opc.OpcPackage.Open(Repo.DeckFile(deck), Repo.DeckPassword(deck));
         var presentation = package.FirstRelationship("/", "officeDocument")!.Target;
@@ -54,8 +54,11 @@ public static class Pipeline
         double Pixels(string name, long fallback) => (long.TryParse(size?.Attribute(name)?.Value, out var emu) ? emu : fallback) / 9525.0;
         var (w, h) = (Pixels("cx", 12192000), Pixels("cy", 6858000));
         if (Math.Abs(w - width) < 1e-9 && Math.Abs(h - height) < 1e-9)
-            return null;
-        return new FreeSlate.Rendering.PixelGrid(1, height / h * (w / width), Text: width / w);
+            return FreeSlate.Rendering.PixelGrid.Css with { Picture = true };
+        double Sixths(double v) => Math.Floor(v * 6 + 0.5) / 6;
+        var (across, down) = (width / Sixths(w), height / Sixths(h));
+        var shapes = height / h * (w / width);
+        return new FreeSlate.Rendering.PixelGrid(1, shapes, Text: across, Letters: down * down / across / (shapes * across), Picture: true);
     }
 
     /// <summary>The first pages of documents and presentations straight into pictures of 48 dots an inch, without references or reports.</summary>
@@ -270,7 +273,7 @@ public static class Pipeline
                     // Fonts a deck embeds are used even where they are installed, as in Render.
                     var reference = References.Load(deck);
                     var (width, height) = reference is { } r ? (r.Width, r.Height) : (1280, 720);
-                    var pixels = reference != null ? PowerPointPixels(deck, width, height) : null;
+                    FreeSlate.Rendering.PixelGrid? pixels = reference != null ? PowerPointPixels(deck, width, height) : null;
                     var scenes = PptxConverter.ToScenes(Repo.DeckFile(deck), password: Repo.DeckPassword(deck), embeddedFontsFirst: true,
                         culture: Repo.Regional, hidden: true, pixels: pixels, shown: References.DeckShown(deck));
                     if (reference == null && scenes.Count > 0)

@@ -17,6 +17,9 @@ public readonly record struct Matrix(double A, double B, double C, double D, dou
         return new Matrix(cos, sin, -sin, cos, 0, 0);
     }
 
+    /// <summary>Clockwise rotation in degrees about a point.</summary>
+    public static Matrix Rotate(double degrees, double x, double y) => Translate(x, y).Then(Rotate(degrees)).Then(Translate(-x, -y));
+
     /// <summary>this · other: applies <paramref name="other"/> first, then this.</summary>
     public Matrix Then(Matrix other) => new(
         A * other.A + C * other.B,

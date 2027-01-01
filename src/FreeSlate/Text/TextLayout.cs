@@ -94,6 +94,23 @@ public sealed record TextStyle(
     public const int Slides = 600, Sheets = 8640;
 
     /// <summary>
+    /// Whether lines run through the middle of their letters' height instead of along their baselines, as those of East Asian vertical text do in
+    /// PowerPoint (eaVert, mongolianVert): that middle divides a line as the baseline of a font would that reaches as far up as down, and the
+    /// letters' own baseline lies <see cref="Middle"/> further on, on a whole pixel whatever its size (measured with eight fonts at 15 sizes of 12 to
+    /// 60 pt, each of the 120 baselines on its pixel, and with four fonts at spacings of 70 to 200 %).
+    /// </summary>
+    public bool Central { get; init; }
+
+    /// <summary>How much of a line at single spacing lies above the place its letters are lined up at: their baseline, or their middle (see <see cref="Central"/>).</summary>
+    public double LineRatio => Central ? 0.5 : Font.Data.AscentRatio;
+
+    /// <summary>
+    /// How far above their baseline the middle of its letters' height lies in points: half of what Windows says they take more above it than below
+    /// (usWinAscent, usWinDescent), to the nearest whole pixel.
+    /// </summary>
+    public double Middle => Math.Floor((Font.Data.WinAscent - Font.Data.WinDescent) / 2 * (LineSize ?? Size) * 96 / 72 + 0.5) * 72 / 96;
+
+    /// <summary>
     /// Whether the lines of an OpenDocument file's shape are as high whatever their fonts are: 1.2 times the size, all of the size above
     /// the baseline (style:font-independent-line-spacing; measured with LibreOffice: six fonts at 18 points).
     /// </summary>
@@ -122,8 +139,14 @@ public sealed record TextStyle(
         return average > 0 && dots > 1 ? Math.Max(1, Math.Round(average * Docx.Layout.WordFonts.OpenDots(size, raster, 2540))) / (average * dots) : 1;
     }
 
-    /// <summary>A length of the run's layout (an advance, kerning, letter spacing): on PowerPoint's master units, or as it is where the run is Unrounded.</summary>
+    /// <summary>An advance of the run's layout: on PowerPoint's master units, or as it is where the run is Unrounded.</summary>
     public double Rounded(double points) => Natural ? Units(points) : Unrounded ? points : FontData.MasterUnits(points);
+
+    /// <summary>
+    /// Kerning or letter spacing of the run's layout: as it is, also where advances are on PowerPoint's master units (measured by the pixels 2,900 letters stand on: Arial, Calibri,
+    /// Times New Roman and Courier New at 10.5 to 20 points, spacings of -1 to 3 points in steps of a hundredth).
+    /// </summary>
+    public double Apart(double points) => Natural ? Units(points) : points;
 
     /// <summary>A length on Excel's units, 1/14400 inch (see Natural).</summary>
     public static double Units(double points) => Math.Round(points * 200, MidpointRounding.AwayFromZero) / 200;
@@ -375,7 +398,17 @@ public sealed class LaidOutLine
 
     /// <summary>How high the line would be at single spacing.</summary>
     public double Single { get; init; }
+
+    /// <summary>How far the marks behind its letters (a:highlight) reach above and below its baseline (see TextLayout.Marks).</summary>
+    public (double Above, double Below) Marks { get; init; }
     public double Width { get; init; }
+
+    /// <summary>
+    /// From where to where the gradients of its letters run, from the left of the text area (points): from the edge its paragraph begins at, before the
+    /// margin, the indent and the label, moved as the line is aligned, to its last letter; in a paragraph that runs from right to left from its last letter
+    /// to that edge and beyond it by the blanks that end the line (measured with 40 paragraphs in five alignments with margins, indents, labels and tabs).
+    /// </summary>
+    public (double From, double To) Painted { get; set; }
 
     /// <summary>The paragraph's alignment (l, ctr, r, just …).</summary>
     public string Align { get; init; } = "l";
@@ -416,10 +449,10 @@ public sealed class LaidOutLine
     public TextStyle? Blank { get; set; }
 
     /// <summary>
-    /// The line's tabs, which draw nothing: each one's index in ParagraphText and where it reaches from and to, from the
-    /// left of the text area (points), in reading order.
+    /// The line's tabs, which draw nothing but a mark: each one's index in ParagraphText, where it reaches from and to, from the
+    /// left of the text area (points), and its look, in reading order.
     /// </summary>
-    public List<(int Index, double From, double To)> Tabs { get; } = [];
+    public List<(int Index, double From, double To, TextStyle Style)> Tabs { get; } = [];
 
     /// <summary>
     /// Where the line's text begins in reading order with its alignment, from the left of the text area (points): where
@@ -434,7 +467,8 @@ public sealed class LaidOutLine
         Runs.Clear();
         Runs.AddRange(runs);
         for (var i = 0; i < Tabs.Count; i++)
-            Tabs[i] = (Tabs[i].Index, Tabs[i].From + dx, Tabs[i].To + dx);
+            Tabs[i] = Tabs[i] with { From = Tabs[i].From + dx, To = Tabs[i].To + dx };
+        Painted = (Painted.From + dx, Painted.To + dx);
         Origin += dx;
     }
 
@@ -443,8 +477,8 @@ public sealed class LaidOutLine
     {
         var moved = new LaidOutLine
         {
-            Paragraph = Paragraph, ParagraphText = ParagraphText, Baseline = baseline, Ascent = Ascent, Descent = Descent, SingleDescent = SingleDescent, Ending = Ending, Single = Single, Width = Width, Align = Align,
-            Start = Start, Extent = Extent, Spread = Spread, Id = Id, Sources = Sources, Last = Last, Mark = Mark, Break = Break, Blank = Blank, Origin = Origin,
+            Paragraph = Paragraph, ParagraphText = ParagraphText, Baseline = baseline, Ascent = Ascent, Descent = Descent, SingleDescent = SingleDescent, Ending = Ending, Single = Single, Marks = Marks, Width = Width, Align = Align,
+            Start = Start, Extent = Extent, Spread = Spread, Id = Id, Sources = Sources, Last = Last, Mark = Mark, Break = Break, Blank = Blank, Origin = Origin, Painted = Painted,
         };
         moved.Runs.AddRange(Runs);
         moved.Tabs.AddRange(Tabs);
@@ -552,7 +586,7 @@ public static class TextLayout
         if (style.OpenDocument && Single(style) is var (up, down))
             return OpenMetrics(up, down, spacing);
         if (!style.Natural)
-            return Metrics(1.2 * (style.LineSize ?? style.Size), style.Font.Data.AscentRatio, spacing, false);
+            return Metrics(1.2 * (style.LineSize ?? style.Size), style.LineRatio, spacing, false);
         var (above, below) = Single(style);
         return Metrics(above + below, above / (above + below), spacing, true);
     }
@@ -585,7 +619,7 @@ public static class TextLayout
             var gap = Math.Max(0, font.Typo is { Use: true } typo ? typo.LineGap * size : whole - Docx.Layout.WordFonts.LineMetrics(font, size, Docx.Layout.LineHeights.NoLeading).Above);
             return (TextStyle.Units(gap) + TextStyle.Units(whole - gap), TextStyle.Units(down));
         }
-        var (single, ratio) = (1.2 * size, style.Font.Data.AscentRatio);
+        var (single, ratio) = (1.2 * size, style.LineRatio);
         return (single * ratio, single * (1 - ratio));
     }
 
@@ -609,8 +643,8 @@ public static class TextLayout
             return OpenMetrics(all.Max(s => s.Above), all.Max(s => s.Below), spacing);
         }
         var fonts = terminator is { } end ? [.. styles, end] : styles;
-        var ratio = fonts[0].Font.Data.AscentRatio;
-        if (fonts.All(s => s.Font.Data.AscentRatio == ratio))
+        var ratio = fonts[0].LineRatio;
+        if (fonts.All(s => s.LineRatio == ratio))
         {
             double ascent = 0, descent = 0;
             foreach (var style in styles)
@@ -630,6 +664,28 @@ public static class TextLayout
         // Where lines are as high as their fonts say, that is all of them together.
         var natural = styles[0].Natural;
         return Metrics(natural ? above + below : 1.2 * styles.Max(s => s.LineSize ?? s.Size), above / (above + below), spacing, natural);
+    }
+
+    /// <summary>
+    /// How far the marks behind the letters of a line (a:highlight) reach above and below its baseline, the same for all of them: as far down as
+    /// the line of any of its fonts would at single spacing, and from there as high up as Windows says those letters are (usWinAscent and
+    /// usWinDescent), the font of the break that ends the line or of the paragraph's mark among them at the size of the letters before it. Spacing
+    /// between lines and letters counts for nothing, nor does a bullet (measured in PowerPoint's pictures of 1280 and 3840 pixels: 12 to 50 points
+    /// in Arial, Times New Roman, Calibri, Segoe UI, Courier New, Yu Gothic and others, 70 to 300 % and exact spacing, two fonts in a line). Null
+    /// for lines that are as high as something else says, and for those without letters.
+    /// </summary>
+    static (double Above, double Below)? Marks(List<TextStyle> styles)
+    {
+        var letters = styles.Where(s => s.Inline == null).ToList();
+        if (letters.Count == 0 || letters.Any(s => s.Natural || s.Even || s.OpenDocument))
+            return null;
+        var (above, below) = (0.0, 0.0);
+        foreach (var style in letters)
+        {
+            var (font, down) = (style.Font.Data, Single(style).Below);
+            (above, below) = (Math.Max(above, (font.WinAscent + font.WinDescent) * (style.LineSize ?? style.Size) - down), Math.Max(below, down));
+        }
+        return (above, below);
     }
 
     /// <summary>
@@ -763,9 +819,13 @@ public static class TextLayout
 
         var lines = new List<LaidOutLine>();
         var bulletWidth = paragraph.Bullet is { } b
-            ? b.Picture != null ? b.PictureHeight * b.PictureAspect : b.Style.Width(b.Text, b.Style.Kerning, spacing: false)
+            ? b.Picture != null ? b.PictureHeight * b.PictureAspect : b.Style.Width(b.Text, b.Style.Kerning)
             : 0;
         var limit = width - paragraph.MarginRight;
+        // PowerPoint breaks lines on its master units: kerning and letter spacing may end a line within one, which needs room for all of it (measured
+        // with 1,100 boxes a hundredth of a point or a tenth of a unit apart, in two fonts with six letter spacings and with eight pairs of insets).
+        var onUnits = !paragraph.EndStyle.OpenDocument && !paragraph.EndStyle.Unrounded;
+        bool Past(double end) => onUnits ? Math.Ceiling(end * 8 - 0.01) / 8 > limit + 0.001 : end > limit + 0.01;
         // A hanging indent reaching left of the text area starts the first line at its edge (measured: marL 0 with indent -27 pt
         // puts the bullet at 0 and the text behind it at 27 pt); the lines after it begin at the margin all the same, right of it
         // or left (measured with margins of 0 to 40 pt and indents of -27 and -60, with and without a bullet, aligned to the left,
@@ -835,7 +895,7 @@ public static class TextLayout
             while (start < segment.End)
             {
                 var end = start;
-                while (end < wordEnd && x + Measure(all, styles, start, end + 1) <= limit + 0.01) end++;
+                while (end < wordEnd && !Past(x + Measure(all, styles, start, end + 1))) end++;
                 if (end == start && tab == null) end = start + 1;
                 if (end >= wordEnd) end = segment.End;
                 if (end > start)
@@ -899,7 +959,7 @@ public static class TextLayout
             }
             if (segment.IsField)
             {
-                if (wrap && x + segment.Width > limit + 0.01)
+                if (wrap && Past(x + segment.Width))
                 {
                     if (tabs.Count > 0)
                         EndBehindTabs();
@@ -907,7 +967,7 @@ public static class TextLayout
                         Finish(false, beforeField: true);
                 }
                 tabs.Clear();
-                if (wrap && x + segment.Width > limit + 0.01 && segment.End - segment.Start > 1)
+                if (wrap && Past(x + segment.Width) && segment.End - segment.Start > 1)
                 {
                     Divide(segment);
                     divided = true;
@@ -962,9 +1022,9 @@ public static class TextLayout
             // what fits of the word after its stop, possibly nothing (measured with stops near the end of a 385 pt
             // line: "Text⇥after" puts the tab on a line of its own and "after" on the next, a stop 35 pt earlier
             // keeps "afte" after it; a stop past the line's end leaves the tab alone).
-            if (wrap && tabs.Count > 0 && paragraph.EndStyle.OpenDocument && x + needed + ahead - hanging > limit + 0.01)
+            if (wrap && tabs.Count > 0 && paragraph.EndStyle.OpenDocument && Past(x + needed + ahead - hanging))
                 EndBehindTabs();
-            if (wrap && tabs.Count > 0 && x + needed - hanging > limit + 0.01)
+            if (wrap && tabs.Count > 0 && Past(x + needed - hanging))
             {
                 if (current.Count > 0)
                 {
@@ -973,7 +1033,7 @@ public static class TextLayout
                     foreach (var tab in tabs)
                         Tab(tab);
                 }
-                if (x + needed - hanging > limit + 0.01)
+                if (Past(x + needed - hanging))
                 {
                     BreakBetweenCharacters(segment, tabs[^1].Start);
                     tabs.Clear();
@@ -982,11 +1042,11 @@ public static class TextLayout
             }
             tabs.Clear();
             // latinLnBrk: a Latin word that does not fit is broken to fill the line (measured).
-            var breakWord = paragraph.LatinBreak && current.Count > 0 && x + needed > limit + 0.01 && IsLatinWord(all, segment);
-            if (wrap && current.Count > 0 && x + needed + ahead - hanging > limit + 0.01 && !breakWord)
+            var breakWord = paragraph.LatinBreak && current.Count > 0 && Past(x + needed) && IsLatinWord(all, segment);
+            if (wrap && current.Count > 0 && Past(x + needed + ahead - hanging) && !breakWord)
                 Finish(false);
 
-            if (wrap && x + needed - hanging > limit + 0.01 && (current.Count == 0 || breakWord) && segment.End - segment.Start > 1)
+            if (wrap && Past(x + needed - hanging) && (current.Count == 0 || breakWord) && segment.End - segment.Start > 1)
             {
                 BreakBetweenCharacters(segment, null);
                 continue;
@@ -1033,6 +1093,7 @@ public static class TextLayout
         var lineStyles = characters.Select(i => styles[i]).Distinct().ToList();
         double ascent, descent, singleAscent, singleDescent;
         TextStyle? blank = null;
+        (double Above, double Below)? letters = null;
         if (lineStyles.Count == 0)
         {
             // The empty line behind a last break has the letters of the break there, not those of the paragraph's end.
@@ -1054,12 +1115,14 @@ public static class TextLayout
             var ending = terminator is { } end ? end with { Size = styles[characters[^1]].Size } : null;
             (ascent, descent) = LineMetrics(lineStyles, ending, paragraph.Spacing);
             (singleAscent, singleDescent) = LineMetrics(lineStyles, ending, LineSpacing.Single);
+            letters = Marks(ending is { } after ? [.. lineStyles, after] : lineStyles);
         }
         if (goesOn)
             (descent, singleDescent) = (0, 0);
+        var marks = paragraph.EndStyle.OpenDocument ? (ascent, descent) : letters ?? (singleAscent, singleDescent);
         if (paragraph.RightToLeft || pieces.Any(p => Enumerable.Range(p.Start, p.End - p.Start).Any(i => i < levels.Length && levels[i] > 0)))
         {
-            var turned = BuildBidiLine(paragraph, all, styles, levels, pieces, lineStart, width, first, last, bulletWidth, ascent, descent, singleAscent, singleDescent);
+            var turned = BuildBidiLine(paragraph, all, styles, levels, pieces, lineStart, width, first, last, ended, bulletWidth, ascent, descent, singleAscent, singleDescent, marks);
             turned.Blank = blank;
             return turned;
         }
@@ -1081,27 +1144,40 @@ public static class TextLayout
         var spaceExtra = 0.0;
         var justify = (align is "just" or "justLow" && !last) || align is "dist" or "thaiDist";
         var filled = lineWidth + (broken ? trailing : 0);
+        // The blanks of a line that is spread are not kerned with the letters beside them (measured with 16 paragraphs in four fonts at 11 to
+        // 18 pt; the last lines of the paragraphs are kerned).
+        var unkerned = justify && !paragraph.EndStyle.OpenDocument ? pieces.Select((p, k) => Enumerable.Range(p.Start + 1, Math.Max(0, p.End - p.Start - (k + 1 < pieces.Count && pieces[k + 1].Start == p.End ? 0 : 1)))
+            .Where(i => i < all.Length && (all[i] == ' ' || all[i - 1] == ' ')).Sum(i => KerningAcross(all, styles, i))).ToArray() : null;
+        if (unkerned != null && available > filled - unkerned.Sum())
+            filled -= unkerned.Sum();
+        else
+            unkerned = null;
         if (justify && available > filled && CountInnerSpaces(all, pieces, broken) is var spaces and > 0)
             spaceExtra = (available - filled) / spaces;
+        else
+            unkerned = null;
 
         var line = new LaidOutLine
         {
-            Ascent = ascent, Descent = descent, SingleDescent = singleDescent, Ending = paragraph.EndStyle.OpenDocument ? descent : singleDescent, Single = singleAscent + singleDescent, Width = lineWidth, Align = align, Start = lineStart, Origin = lineStart + offset,
+            Ascent = ascent, Descent = descent, SingleDescent = singleDescent, Ending = paragraph.EndStyle.OpenDocument ? descent : singleDescent, Single = singleAscent + singleDescent, Marks = marks, Width = lineWidth, Align = align, Start = lineStart, Origin = lineStart + offset,
             Blank = blank,
             Extent = !paragraph.EndStyle.OpenDocument ? null
                 : Math.Min(justify ? width : double.MaxValue, (first && paragraph.Bullet == null ? Math.Max(0, paragraph.MarginLeft - paragraph.Indent) : paragraph.MarginLeft)
                     + lineWidth + (justify || ended ? trailing : 0) + paragraph.MarginRight),
             Spread = spaceExtra > 0,
+            Painted = (offset, lineStart + offset + lineWidth + spaceExtra * (spaceExtra > 0 ? CountInnerSpaces(all, pieces, broken) : 0)),
         };
         if (first && paragraph.Bullet is { Unseen: false } bullet)
             line.Runs.AddRange(BulletRuns(bullet, BulletAt(paragraph) + BulletShift(paragraph, bullet, bulletWidth) + offset, bulletWidth, false, BulletLift(bullet, paragraph.Spacing, singleAscent, singleDescent)));
 
         var shift = 0.0;
-        foreach (var (start, end, x) in pieces)
+        for (var p = 0; p < pieces.Count; p++)
         {
+            var (start, end, x) = pieces[p];
             if (end <= start)
                 continue;
-            // One placed run per style change inside the piece.
+            // One placed run per style change inside the piece, each as wide as it is to where the next one stands.
+            var goes = p + 1 < pieces.Count && pieces[p + 1] is var next && next.Start == end && next.End > end;
             var runStart = start;
             var runX = x + offset + shift;
             for (var i = start + 1; i <= end; i++)
@@ -1109,18 +1185,18 @@ public static class TextLayout
                 if (i < end && ReferenceEquals(styles[i], styles[runStart]))
                     continue;
                 var text = all[runStart..i];
-                var w = Measure(all, styles, runStart, i);
+                var w = Measure(all, styles, runStart, i) + (i < end || goes ? KerningAcross(all, styles, i) : 0);
                 line.Runs.Add(new PlacedRun(text, styles[runStart], runX, w) { Lift = Lift(styles[runStart], paragraph, ascent, descent), Start = runStart });
                 runX += w;
                 runStart = i;
             }
-            shift += spaceExtra * all[start..end].Count(c => c == ' ');
+            shift += spaceExtra * all[start..end].Count(c => c == ' ') - (unkerned?[p] ?? 0);
         }
         // A tab moves with the line's alignment and with the room justification gave the spaces before it.
         foreach (var (index, from, to) in tabs)
         {
             var widened = spaceExtra * pieces.Where(p => p.End <= index).Sum(p => all[p.Start..p.End].Count(c => c == ' '));
-            line.Tabs.Add((index, from + offset + widened, to + offset + widened));
+            line.Tabs.Add((index, from + offset + widened, to + offset + widened, styles[index]));
         }
         return line;
     }
@@ -1130,10 +1206,14 @@ public static class TextLayout
     /// changes, put in visual order (L2) and placed from the left. A right-to-left paragraph starts on the right: its
     /// left margin, indent and bullet are measured from the right edge, alignment r is its start and l its end
     /// (measured); tabs count as their width only.
+    /// The blanks behind the last word are letters of it where it runs against its paragraph, so that they keep it off the edge or the label
+    /// it stands at, but where the line merely breaks there and has no label (measured with 100 paragraphs of Latin and Hebrew words, numbers and
+    /// points in both directions, aligned to the left, the right and both sides).
     /// </summary>
+    /// <param name="ended">Whether the paragraph ends or breaks behind it.</param>
     static LaidOutLine BuildBidiLine(ParagraphInput paragraph, string all, List<TextStyle> styles, byte[] levels,
-        List<(int Start, int End, double X)> pieces, double lineStart, double width, bool first, bool last, double bulletWidth,
-        double ascent, double descent, double singleAscent, double singleDescent)
+        List<(int Start, int End, double X)> pieces, double lineStart, double width, bool first, bool last, bool ended, double bulletWidth,
+        double ascent, double descent, double singleAscent, double singleDescent, (double Above, double Below) marks)
     {
         var justify = (paragraph.Align is "just" or "justLow" && !last) || paragraph.Align is "dist" or "thaiDist";
         // Logical items without the line's trailing spaces.
@@ -1162,8 +1242,16 @@ public static class TextLayout
                 runStart = i;
             }
         }
-        var widths = items.Select(item => Measure(all, styles, item.Start, item.End)).ToList();
-        var lineWidth = widths.Sum();
+        var widths = items.Select((item, k) => Measure(all, styles, item.Start, item.End)
+            + (k + 1 < items.Count && items[k + 1].Start == item.End && levels[item.Start] % 2 == 0 && levels[item.End] == levels[item.Start]
+                && !(justify && (all[item.Start] == ' ' || all[item.End] == ' ')) ? KerningAcross(all, styles, item.End) : 0)).ToList();
+        var order = items.Select(item => levels[item.Start]).ToList();
+        var blanks = pieces.Sum(p => Math.Max(p.Start, lastVisible + 1) is var from && from < p.End ? Measure(all, styles, from, all[p.End - 1] == '\n' ? p.End - 1 : p.End) : 0);
+        var kept = !paragraph.EndStyle.OpenDocument && lastVisible >= 0 && levels[lastVisible] % 2 == (paragraph.RightToLeft ? 0 : 1)
+            && (ended || first && paragraph.Bullet is { Unseen: false }) ? blanks : 0;
+        if (kept > 0)
+            order.Add(levels[lastVisible]);
+        var lineWidth = widths.Sum() + kept;
         var available = width - paragraph.MarginRight - lineStart;
         var spaces = justify ? items.Count(item => all[item.Start] == ' ') : 0;
         var spaceExtra = spaces > 0 && available > lineWidth ? (available - lineWidth) / spaces : 0;
@@ -1187,19 +1275,25 @@ public static class TextLayout
 
         var line = new LaidOutLine
         {
-            Ascent = ascent, Descent = descent, SingleDescent = singleDescent, Ending = paragraph.EndStyle.OpenDocument ? descent : singleDescent, Single = singleAscent + singleDescent, Width = used, Align = paragraph.Align, Start = lineStart, Origin = paragraph.RightToLeft ? x + used : x,
+            Ascent = ascent, Descent = descent, SingleDescent = singleDescent, Ending = paragraph.EndStyle.OpenDocument ? descent : singleDescent, Single = singleAscent + singleDescent, Marks = marks, Width = used, Align = paragraph.Align, Start = lineStart, Origin = paragraph.RightToLeft ? x + used : x,
         };
+        line.Painted = paragraph.RightToLeft ? (x, x + used + lineStart + blanks - kept) : (x - lineStart, x + used);
         if (first && paragraph.Bullet is { Unseen: false } bullet)
         {
             var bulletAt = BulletAt(paragraph) + BulletShift(paragraph, bullet, bulletWidth);
             var bulletX = paragraph.RightToLeft ? width - bulletAt - bulletWidth : bulletAt + (x - lineStart);
-            // In files of other programs the bullet stays beside the words also from right to left (measured with LibreOffice).
-            if (paragraph.RightToLeft && paragraph.EndStyle.OpenDocument)
+            // The bullet stays beside the words also from right to left (measured with PowerPoint and LibreOffice).
+            if (paragraph.RightToLeft)
                 bulletX -= width - lineStart - x - used;
             line.Runs.AddRange(BulletRuns(bullet, bulletX, bulletWidth, paragraph.RightToLeft, BulletLift(bullet, paragraph.Spacing, singleAscent, singleDescent)));
         }
-        foreach (var k in Bidi.Reorder(items.Select(item => levels[item.Start]).ToList()))
+        foreach (var k in Bidi.Reorder(order))
         {
+            if (k == items.Count)
+            {
+                x += kept;
+                continue;
+            }
             var (start, end) = items[k];
             line.Runs.Add(new PlacedRun(all[start..end], styles[start], x, widths[k])
             {
@@ -1236,7 +1330,7 @@ public static class TextLayout
             pieces.Reverse();
         foreach (var (text, style, w) in pieces)
         {
-            yield return new PlacedRun(rightToLeft ? Visual(text) : text, style, x, w) { Struck = text == bullet.Text ? bullet.Struck : null };
+            yield return new PlacedRun(rightToLeft ? Visual(text) : text, style, x, w) { Lift = lift, Struck = text == bullet.Text ? bullet.Struck : null };
             x += w;
         }
     }
@@ -1249,7 +1343,7 @@ public static class TextLayout
     static double BulletLift(Bullet bullet, LineSpacing spacing, double above, double below)
     {
         if (!bullet.Centered)
-            return 0;
+            return bullet is { Picture: null, Style.Central: true } ? -bullet.Style.Middle : 0;
         var (up, down) = Single(bullet.Style with { Even = false });
         var middle = spacing is { Exact: false, Truncated: false, Value: < 1 and var share } ? (above + below) * (0.5 - 0.2 * share) : (above - below) / 2;
         return middle - (up - down) / 2;
@@ -1265,19 +1359,21 @@ public static class TextLayout
 
     /// <summary>
     /// How far fontAlgn raises a run above the baseline: t lines up the tops of the runs with the line's, b their
-    /// bottoms, ctr their middles (measured); base and auto keep the baselines.
+    /// bottoms, ctr their middles (measured); base and auto keep the baselines. Lines that run through the middle of the letters
+    /// (TextStyle.Central) have the baselines below.
     /// </summary>
     static double Lift(TextStyle style, ParagraphInput paragraph, double lineAscent, double lineDescent)
     {
+        var middle = style.Central && style.Inline == null ? style.Middle : 0;
         if (paragraph.FontAlign is not ("t" or "ctr" or "b"))
-            return 0;
+            return -middle;
         var (ascent, descent) = Metrics(style, paragraph.Spacing);
         return paragraph.FontAlign switch
         {
             "t" => lineAscent - ascent,
             "b" => descent - lineDescent,
             _ => (lineAscent - lineDescent - ascent + descent) / 2,
-        };
+        } - middle;
     }
 
     /// <summary>
@@ -1459,16 +1555,22 @@ public static class TextLayout
     }
 
     /// <summary>
-    /// The kerning between the characters before and at <paramref name="at"/> when both belong to one format run:
-    /// PowerPoint kerns across break opportunities too (measured: the pair "-J" of "IT-Jobs").
+    /// The kerning between the characters before and at <paramref name="at"/> when both are of one face and size:
+    /// PowerPoint kerns across break opportunities too (measured: the pair "-J" of "IT-Jobs"), and across its runs whatever else
+    /// differs between them (measured with "To" in two runs that differ in one of 30 properties: color, lines, language, link, effects …), as well as
+    /// between the large and the small capitals of a text, by the size of the first of the two (measured in three fonts at 14 and 30 pt).
     /// </summary>
     static double KerningAcross(string all, List<TextStyle> styles, int at)
     {
-        if (at <= 0 || at >= all.Length || !ReferenceEquals(styles[at - 1], styles[at]) || !styles[at].Kerning || styles[at].Inline != null
+        if (at <= 0 || at >= all.Length || !styles[at].Kerning || styles[at].Inline != null
             || char.IsSurrogate(all[at - 1]) || char.IsSurrogate(all[at]) || all[at - 1] is '\n' or '\t' || all[at] is '\n' or '\t')
             return 0;
-        var style = styles[at];
-        return style.Advances(all.Substring(at - 1, 2), true)[0] - style.Advances(all.Substring(at - 1, 1), true)[0];
+        var (before, style) = (styles[at - 1], styles[at]);
+        if (!ReferenceEquals(before, style) && (style.OpenDocument || !before.Kerning || before.Inline != null || !before.Font.Equals(style.Font)
+            || Math.Abs(Full(before) - Full(style)) > 1e-6 || before.BaselineShift != style.BaselineShift))
+            return 0;
+        return before.Advances(all.Substring(at - 1, 2), true)[0] - before.Advances(all.Substring(at - 1, 1), true)[0];
+        static double Full(TextStyle style) => style.SmallCapitals ? style.Size / 0.8 : style.Size;
     }
 
     static double Measure(string all, List<TextStyle> styles, int start, int end)
@@ -1482,6 +1584,8 @@ public static class TextLayout
             var style = styles[runStart];
             var text = all[runStart..i];
             width += style.Inline is { } inline ? inline.Width * text.Length : style.Width(text, style.Kerning);
+            if (i < end)
+                width += KerningAcross(all, styles, i);
             runStart = i;
         }
         return width;

@@ -358,7 +358,7 @@ public sealed record TransformItem(Matrix Transform, List<SceneItem> Items) : Sc
 
     /// <summary>Items turned clockwise by degrees about (x, y), written as an SVG rotate.</summary>
     public static TransformItem Rotation(double degrees, double x, double y, List<SceneItem> items) =>
-        new(Matrix.Translate(x, y).Then(Matrix.Rotate(degrees)).Then(Matrix.Translate(-x, -y)), items)
+        new(Matrix.Rotate(degrees, x, y), items)
         {
             Css = $"rotate({Units.Css(degrees)} {Units.Css(x)} {Units.Css(y)})",
         };
@@ -657,6 +657,14 @@ public sealed record SvgTextItem(string Text, double[] Positions, double Y, Font
     /// GlyphOutlines.Draw); a browser leans them by 0.25.
     /// </summary>
     public bool Leaned { get; init; }
+
+    /// <summary>
+    /// Whether the font has no bold face and its regular letters are drawn a pixel wider to the right instead, as high as they are, which
+    /// is how PowerPoint makes up the bold of a slide's small text (measured in its pictures of 1280 pixels, pixel by pixel: Lucida Sans
+    /// Unicode, Lucida Console, Segoe UI Light, Calibri Light, Century and 20 more families at 14 and 20 points); a browser thickens them all round
+    /// and blurs them.
+    /// </summary>
+    public bool Thickened { get; init; }
 
     public bool RightToLeft { get; init; }
     public double Width { get; init; }

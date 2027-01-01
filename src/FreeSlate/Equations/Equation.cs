@@ -21,9 +21,10 @@ public sealed class Equation(MathItem item, double? width = null) : IInlineObjec
 
     /// <summary>The equation's scene items in points with its origin at (x, y) on the baseline, and the characters it shows.</summary>
     /// <param name="asText">Whether glyphs of plain characters are drawn as text in the math font (MathCanvas).</param>
-    public (List<SceneItem> Items, string Text) Draw(double x, double y, Html.GlyphCache glyphs, bool asText = false)
+    /// <param name="pixels">The pixels it is drawn on, where its signs and lines stand on them.</param>
+    public (List<SceneItem> Items, string Text) Draw(double x, double y, Html.GlyphCache glyphs, bool asText = false, MathPixels? pixels = null)
     {
-        var canvas = new MathCanvas(glyphs) { AsText = asText };
+        var canvas = new MathCanvas(glyphs) { AsText = asText, Pixels = pixels };
         item.Draw(canvas, x, y);
         return (canvas.Items, canvas.Text);
     }

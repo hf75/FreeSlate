@@ -73,7 +73,8 @@ public static class LineEnds
                 items.Add(shape);
             if (direction != default && pullback > 0)
             {
-                var moved = arc is { } along ? Along(along, start, pullback) : (start.X - direction.X * pullback, start.Y - direction.Y * pullback);
+                var moved = arc is { } along ? Along(along, start, pullback) : Cut(start, segments[firstLeg], pullback, first: true)
+                    ?? (start.X - direction.X * pullback, start.Y - direction.Y * pullback);
                 for (var i = 0; i < firstLeg; i++)
                     Place(segments[i], moved);
             }
@@ -87,7 +88,9 @@ public static class LineEnds
                 items.Add(shape);
             if (direction != default && pullback > 0)
             {
-                var moved = arc is { } along ? Along(along, end, -pullback) : (end.X - direction.X * pullback, end.Y - direction.Y * pullback);
+                var moved = arc is { } along ? Along(along, end, -pullback)
+                    : last > 0 && segments[last - 1].End is { } before && Cut(before, segments[last], pullback, first: false) is { } cut ? cut
+                    : (end.X - direction.X * pullback, end.Y - direction.Y * pullback);
                 for (var i = last; i < segments.Count; i++)
                     Place(segments[i], moved);
             }
@@ -113,6 +116,44 @@ public static class LineEnds
             'Q' => (segment.Values[0], segment.Values[1]),
             _ => index > 0 ? segments[index - 1].End : null,
         };
+    }
+
+    /// <summary>
+    /// Cuts a Bézier curve that begins at <paramref name="from"/> where it is so far from its first or its last point, its
+    /// control points moved so that the rest keeps its course, as PowerPoint's does under a line end (measured with 48 curved connectors: drawn to the
+    /// head's foot with the control points of the whole curve they bulge by up to three pixels); the point it then begins or ends at, null for other
+    /// segments and for curves shorter than that.
+    /// </summary>
+    static (double X, double Y)? Cut((double X, double Y) from, PathSegment segment, double distance, bool first)
+    {
+        if (segment.Command is not ('C' or 'Q'))
+            return null;
+        List<(double X, double Y)> points = [from];
+        for (var i = 0; i + 1 < segment.Values.Length; i += 2)
+            points.Add((segment.Values[i], segment.Values[i + 1]));
+        // The part up to t and the part from there on (de Casteljau).
+        (List<(double X, double Y)> Before, List<(double X, double Y)> After) Split(double t)
+        {
+            var (row, before, after) = (points, new List<(double X, double Y)>(), new List<(double X, double Y)>());
+            while (row.Count > 0)
+            {
+                before.Add(row[0]);
+                after.Insert(0, row[^1]);
+                row = [.. row.Zip(row.Skip(1), (a, b) => (a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t))];
+            }
+            return (before, after);
+        }
+        var foot = first ? points[0] : points[^1];
+        double Away(double t) => Split(t).After[0] is var p ? Math.Sqrt((p.X - foot.X) * (p.X - foot.X) + (p.Y - foot.Y) * (p.Y - foot.Y)) : 0;
+        var (near, far) = first ? (0.0, 1.0) : (1.0, 0.0);
+        if (Away(far) <= distance)
+            return null;
+        for (var i = 0; i < 40; i++)
+            (near, far) = Away((near + far) / 2) < distance ? ((near + far) / 2, far) : (near, (near + far) / 2);
+        var kept = first ? Split(near).After : Split(near).Before;
+        for (var i = 1; i < kept.Count; i++)
+            (segment.Values[i * 2 - 2], segment.Values[i * 2 - 1]) = kept[i];
+        return first ? kept[0] : kept[^1];
     }
 
     static void Place(PathSegment segment, (double X, double Y) point)

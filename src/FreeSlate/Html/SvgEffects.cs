@@ -29,8 +29,14 @@ public static class SvgEffects
         /// <summary>The shadow and glow around the shape, without the shape itself.</summary>
         Outer = Shadow | Glow,
 
+        /// <summary>The shape with its blur.</summary>
+        Blur = 4,
+
+        /// <summary>The shape with its inner shadow.</summary>
+        Inner = 16,
+
         /// <summary>The shape with what happens on it: blur and inner shadow.</summary>
-        Shape = 4,
+        Shape = Blur | Inner,
 
         /// <summary>The soft edges of the shape.</summary>
         SoftEdge = 8,
@@ -51,7 +57,7 @@ public static class SvgEffects
     }
 
     /// <summary>Appends a filter for the effects of <paramref name="effectLst"/> to <paramref name="defs"/> and returns its id, or null.</summary>
-    /// <param name="stroke">The outline width in pixels: a blur that does not grow stays within the outline's outer edge.</param>
+    /// <param name="stroke">Twice what the outline reaches beyond the drawing's box, in pixels: a blur that does not grow stays within its outer edge.</param>
     /// <param name="parts">The effects drawn; a 3D body casts its shadow and glow from its back and has no soft edges.</param>
     /// <param name="region">The area the shape covers when it is not the box (0, 0, width, height).</param>
     /// <param name="frame">The turn and flips of the shape on the slide: a shadow that does not rotate with the shape
@@ -180,7 +186,7 @@ public static class SvgEffects
         if (effectLst == null)
             return null;
         effectLst = Spelled(effectLst)!;
-        var own = parts.HasFlag(Parts.Shape);
+        var own = (parts & Parts.Shape) != 0;
         var shadow = parts.HasFlag(Parts.Shadow) ? effectLst.Element(Ns.A + "outerShdw") : null;
         // Scaled, skewed or flipped shadows are drawn as a transformed copy of the shape (see Shadow).
         if (shadow != null && Transformed(shadow))
@@ -190,20 +196,22 @@ public static class SvgEffects
         var glow = parts.HasFlag(Parts.Glow) || shadow != null ? effectLst.Element(Ns.A + "glow") : null;
         var glows = glow != null && parts.HasFlag(Parts.Glow);
         var soft = own && parts.HasFlag(Parts.SoftEdge) || flat ? effectLst.Element(Ns.A + "softEdge") : null;
-        var inner = own ? effectLst.Element(Ns.A + "innerShdw") : null;
-        var blurEffect = own || flat ? effectLst.Element(Ns.A + "blur") : null;
+        var inner = parts.HasFlag(Parts.Inner) ? effectLst.Element(Ns.A + "innerShdw") : null;
+        var blurEffect = parts.HasFlag(Parts.Blur) || flat ? effectLst.Element(Ns.A + "blur") : null;
         if (shadow == null && !glows && (!own || soft == null && inner == null && blurEffect == null))
             return null;
 
         var model = new EffectModel { Source = own, GlowDrawn = glows };
-        // How far what the effects make so far reaches beyond the drawing.
-        var extent = 0.0;
+        // How far what the effects make so far reaches beyond the drawing's box, as the outer half of its outline does (measured: soft
+        // edges of a shape with a 6 pt line begin at the outer edge of that).
+        var extent = stroke / 2;
         if (blurEffect != null)
         {
             // Blur (a:blur, catalog: effect.blur): without grow the result is cut at the shape's outer edge.
             var r = Units.ToPx(blurEffect.Long("rad") ?? 0);
             model = model with { Blur = r / 3 };
-            extent = blurEffect.Bool("grow") ?? true ? r * 1.5 : stroke / 2;
+            if (blurEffect.Bool("grow") ?? true)
+                extent += r * 1.5;
         }
         if (soft != null)
         {
@@ -243,7 +251,7 @@ public static class SvgEffects
             model = model with { Shadow = (dx, dy, blur * 0.35, color) };
             // The outline's outer half casts its shadow too (docx/external/libreoffice/extras-ooxmlexport/n705956-2: a
             // 3 pt outline's shadow 1 pt off was cut at the box).
-            extent += distance + blur * 2 + stroke / 2;
+            extent += distance + blur * 2;
         }
         if (inner != null)
         {
@@ -255,7 +263,7 @@ public static class SvgEffects
             var color = colors.ResolveChild(inner) ?? RgbColor.Black;
             model = model with { InnerShadow = (-distance * Math.Cos(direction), -distance * Math.Sin(direction), blur * 0.35, color) };
             // The outside that casts the shadow must lie within the filter's region.
-            extent = Math.Max(extent, distance + blur * 1.2 + 1);
+            extent = Math.Max(extent, stroke / 2 + distance + blur * 1.2 + 1);
         }
         return (model, extent);
     }

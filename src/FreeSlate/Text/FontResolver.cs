@@ -22,7 +22,8 @@ public sealed record ResolvedFont(FontData Data, bool SyntheticBold, bool Synthe
 /// <param name="locator">Where the font files are.</param>
 /// <param name="word">Whether bold without a bold face is simulated as Word simulates it (<see cref="Word"/>).</param>
 /// <param name="instead">The families a document names in place of those the machine lacks.</param>
-public sealed class FontResolver(FontLocator locator, bool word = false, IReadOnlyDictionary<string, string[]>? instead = null)
+/// <param name="slides">Whether bold without a bold face is simulated as PowerPoint simulates it (<see cref="Slides"/>).</param>
+public sealed class FontResolver(FontLocator locator, bool word = false, IReadOnlyDictionary<string, string[]>? instead = null, bool slides = false)
 {
     static readonly string[] Fallbacks = ["Calibri", "Arial", "Liberation Sans", "DejaVu Sans"];
 
@@ -68,6 +69,13 @@ public sealed class FontResolver(FontLocator locator, bool word = false, IReadOn
     /// shows it. PostScript fonts keep PowerPoint's rule (<see cref="FontData.WidenedBold"/>), unmeasured in Word.
     /// </summary>
     public static FontResolver Word { get; } = new(FontLocator.Default, word: true);
+
+    /// <summary>
+    /// The resolver of presentations: the same fonts, with bold simulated as Windows simulates it, by whose advances PowerPoint sets the letters
+    /// (<see cref="FontData.Emboldened"/>): where the weight asked for, 700, is 200 or more above the face's. Bold Segoe UI Semibold, of weight 600, is
+    /// thus no bolder than it is, bold Yu Gothic Medium, of 500, is (measured in PowerPoint's pictures by the ink of ten families from 300 to 600).
+    /// </summary>
+    public static FontResolver Slides { get; } = new(FontLocator.Default, slides: true);
 
     public ResolvedFont Resolve(string family, bool bold, bool italic) =>
         Find(family, bold, italic) ?? Fallbacks.Select(f => Find(f, bold, italic)).FirstOrDefault(f => f != null)
@@ -223,6 +231,13 @@ public sealed class FontResolver(FontLocator locator, bool word = false, IReadOn
                 return new ResolvedFont(data, false, key.Item3 && !face.Italic);
             var bolder = store.GetOrAdd($"{known}#{data.Instance}#bolder", _ => data.Widened(1.0 / data.UnitsPerEm));
             return new ResolvedFont(bolder, true, key.Item3 && !face.Italic);
+        }
+        if (slides && key.Item2 && !face.Bold)
+        {
+            if (data.WeightClass > 500)
+                return new ResolvedFont(data, false, key.Item3 && !face.Italic);
+            var emboldened = store.GetOrAdd($"{known}#{data.Instance}#emboldened", _ => data.Emboldened());
+            return new ResolvedFont(emboldened, true, key.Item3 && !face.Italic);
         }
         return new ResolvedFont(data, key.Item2 && !face.Bold, key.Item3 && !face.Italic);
     });

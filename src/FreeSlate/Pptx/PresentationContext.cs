@@ -21,7 +21,9 @@ public sealed class PresentationContext : IDisposable
     /// <param name="embeddedFontsFirst">Use the presentation's embedded fonts even where the family is installed.</param>
     /// <param name="lines">Read the parts with line info, for finding their elements in their text (see Opc.PartText).</param>
     /// <param name="standIns">The fonts to take in place of missing ones, by name, where the package itself does not name them.</param>
-    public PresentationContext(OpcPackage package, FontLocator? fonts = null, bool embeddedFontsFirst = false, bool lines = false, IReadOnlyDictionary<string, string[]>? standIns = null)
+    /// <param name="slides">Whether these are PowerPoint's own slides and not the drawings of a document or workbook (see FontResolver.Slides).</param>
+    public PresentationContext(OpcPackage package, FontLocator? fonts = null, bool embeddedFontsFirst = false, bool lines = false, IReadOnlyDictionary<string, string[]>? standIns = null,
+        bool slides = true)
     {
         Package = package;
         this.lines = lines;
@@ -31,10 +33,11 @@ public sealed class PresentationContext : IDisposable
         Carried = EmbeddedFonts(root);
         FontLocator = (fonts ?? FontLocator.Default).With(Carried, embeddedFontsFirst);
         var instead = standIns ?? StandIns(root);
-        Fonts = instead == null && ReferenceEquals(FontLocator, FontLocator.Default) ? FontResolver.Default : new FontResolver(FontLocator, instead: instead);
+        OpenDocument = Own(root)?.Str("lines") == "own";
+        slides &= !OpenDocument;
+        Fonts = instead == null && ReferenceEquals(FontLocator, FontLocator.Default) ? slides ? FontResolver.Slides : FontResolver.Default : new FontResolver(FontLocator, instead: instead, slides: slides);
 
         ReadSize();
-        OpenDocument = Own(root)?.Str("lines") == "own";
         ReadSlides();
     }
 
@@ -350,6 +353,12 @@ public sealed class PresentationContext : IDisposable
     public string? Image(string sourcePart, string relationshipId, double? displayWidth = null) =>
         Image(sourcePart, relationshipId, displayWidth, null, out _);
 
+    static bool Metafile(string? type) => type is "image/x-emf" or "image/emf" or "image/x-wmf" or "image/wmf" or "application/x-msmetafile";
+
+    /// <summary>Whether an embedded image of a part is a metafile.</summary>
+    public bool Metafile(string sourcePart, string? relationshipId) =>
+        relationshipId != null && Package.Relationship(sourcePart, relationshipId) is { External: false } rel && Metafile(Package.ContentType(rel.Target));
+
     /// <summary>An embedded image of a part as its token (see Rendering.Pictures), or null for missing or linked images.</summary>
     /// <param name="displayWidth">The width the picture is shown at, in pixels: metafile hatches are output pixels.</param>
     /// <param name="box">Where the picture lies on the slide's pixels, which a metafile's pattern and hatch brushes lie
@@ -368,22 +377,24 @@ public sealed class PresentationContext : IDisposable
         if (rel is not { External: false } || !Package.Exists(rel.Target))
             return null;
         var type = Package.ContentType(rel.Target);
-        var metafile = type is "image/x-emf" or "image/emf" or "image/x-wmf" or "image/wmf" or "application/x-msmetafile";
+        var metafile = Metafile(type);
         var key = metafile && displayWidth is { } w ? $"{rel.Target}@{Math.Round(w)}" : rel.Target;
-        if (metafile && box is { } pixels && !unplaced.Contains(key))
+        // As PowerPoint's own picture of the slide shows them (PixelBox.Shown) all of them depend on their place.
+        if (metafile && box is { } pixels && (pixels.Shown || !unplaced.Contains(key)))
         {
             var placedKey = FormattableString.Invariant($"{key}#{pixels.X:0.##},{pixels.Y:0.##},{pixels.Width:0.##},{pixels.Height:0.##}");
             if (images.TryGetValue(placedKey, out var placedUri))
             {
-                placed = true;
+                placed = !unplaced.Contains(key);
                 return placedUri;
             }
             if (Package.ReadBytes(rel.Target) is var bytes && IsMetafile(bytes))
             {
                 var svg = Metafiles.MetafileConverter.ToSvg(bytes, $"mf{images.Count}_", displayWidth, Word, pixels, out placed, Fonts);
-                if (placed)
+                if (!placed)
+                    unplaced.Add(key);
+                if (placed || pixels.Shown)
                     return images[placedKey] = Svg(svg);
-                unplaced.Add(key);
                 images.TryAdd(key, Svg(svg));
             }
         }
