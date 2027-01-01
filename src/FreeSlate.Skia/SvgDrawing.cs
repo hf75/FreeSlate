@@ -588,14 +588,20 @@ public sealed class SvgDrawing
                 var matrix = filter.Elements().ToList() is [{ Name.LocalName: "feColorMatrix" } only] ? ColorMatrix(only) : null;
                 using var paint = matrix != null ? new SKPaint { ColorFilter = SKColorFilter.CreateColorMatrix(matrix) }
                     : Graph(filter, mask == null ? Silhouetted(element, filter, canvas, style) : null) is { } graph ? new SKPaint { ImageFilter = graph } : null;
-                if (paint != null && mask == null && name is "g" or "a" or "switch")
+                if (paint != null && mask == null)
                 {
-                    using var ink = Recorded(element, canvas, style);
+                    using var ink = Recorded(element, canvas, style, parent, depth);
                     if (!ink.CullRect.IsEmpty)
                     {
                         var bounds = ink.CullRect;
                         if (matrix == null)
-                            canvas.ClipRect(Region(filter, "filterUnits", bounds));
+                        {
+                            // The box of a text is higher than its ink: as far as the filter carries at least.
+                            var region = Region(filter, "filterUnits", bounds);
+                            if (name is "text" or "use")
+                                region.Union(SKRect.Inflate(bounds, (float)Reach(filter), (float)Reach(filter)));
+                            canvas.ClipRect(region);
+                        }
                         bounds.Inflate(2, 2);
                         canvas.SaveLayer(bounds, paint);
                         canvas.DrawPicture(ink);
@@ -628,7 +634,36 @@ public sealed class SvgDrawing
                 }
                 canvas.SaveLayer();
             }
-            switch (name)
+            Content(element, canvas, style, parent, depth);
+            if (mask != null)
+            {
+                var masked = Computed(mask, Style.Initial);
+                using (var cut = new SKPaint { BlendMode = SKBlendMode.DstIn, ColorFilter = masked.ByAlpha ? null : SKColorFilter.CreateLumaColor() })
+                {
+                    canvas.SaveLayer(cut);
+                    Children(mask, canvas, masked);
+                    canvas.Restore();
+                }
+                canvas.Restore();
+                if (bounded != null)
+                {
+                    (canvas, (outer, filtered)) = (onto, placed);
+                    using (bounded)
+                    using (var drawn = bounded.EndRecording())
+                        canvas.DrawPicture(drawn);
+                }
+            }
+            if (layer2)
+                canvas.Restore();
+            if (layer)
+                canvas.Restore();
+            canvas.Restore();
+        }
+
+        /// <summary>What an element itself draws, without what is done to all of it (its transform, opacity, filter and mask).</summary>
+        void Content(XElement element, SKCanvas canvas, Style style, Style parent, int depth)
+        {
+            switch (element.Name.LocalName)
             {
                 case "g" or "a" or "switch":
                     Children(element, canvas, style);
@@ -664,29 +699,6 @@ public sealed class SvgDrawing
                     }
                     break;
             }
-            if (mask != null)
-            {
-                var masked = Computed(mask, Style.Initial);
-                using (var cut = new SKPaint { BlendMode = SKBlendMode.DstIn, ColorFilter = masked.ByAlpha ? null : SKColorFilter.CreateLumaColor() })
-                {
-                    canvas.SaveLayer(cut);
-                    Children(mask, canvas, masked);
-                    canvas.Restore();
-                }
-                canvas.Restore();
-                if (bounded != null)
-                {
-                    (canvas, (outer, filtered)) = (onto, placed);
-                    using (bounded)
-                    using (var drawn = bounded.EndRecording())
-                        canvas.DrawPicture(drawn);
-                }
-            }
-            if (layer2)
-                canvas.Restore();
-            if (layer)
-                canvas.Restore();
-            canvas.Restore();
         }
 
         /// <summary>
@@ -706,14 +718,14 @@ public sealed class SvgDrawing
                 : SKRect.Create(box.Left + x, box.Top + y, Part("width", 1.2, box.Width), Part("height", 1.2, box.Height));
         }
 
-        /// <summary>What a group draws, recorded in the coordinates the canvas has now.</summary>
-        SKPicture Recorded(XElement group, SKCanvas canvas, Style style)
+        /// <summary>What an element draws, recorded in the coordinates the canvas has now.</summary>
+        SKPicture Recorded(XElement element, SKCanvas canvas, Style style, Style parent, int depth)
         {
             using var recorder = new SKPictureRecorder();
             var (onto, before) = (outer, filtered);
             outer = onto?.PreConcat(canvas.TotalMatrix);
             filtered = before?.PreConcat(canvas.TotalMatrix);
-            Children(group, recorder.BeginRecording(SKRect.Create(-1e6f, -1e6f, 2e6f, 2e6f), useRTree: true), style);
+            Content(element, recorder.BeginRecording(SKRect.Create(-1e6f, -1e6f, 2e6f, 2e6f), useRTree: true), style, parent, depth);
             (outer, filtered) = (onto, before);
             return recorder.EndRecording();
         }
@@ -723,12 +735,13 @@ public sealed class SvgDrawing
         {
             if (filtered == null || element.Name.LocalName is not ("g" or "a" or "switch") || !filter.Elements().Any(e => e.Name.LocalName == "feMorphology"))
                 return null;
-            using var picture = Recorded(element, canvas, style);
-            // As far as the primitives carry at most.
-            var reach = filter.Elements().Sum(e => (Numbers(e.Attribute("radius")?.Value) ?? [0]).Max() + 3 * (Numbers(e.Attribute("stdDeviation")?.Value) ?? [0]).Max()
-                                                   + Math.Max(Math.Abs(Number(e.Attribute("dx")?.Value, 0)), Math.Abs(Number(e.Attribute("dy")?.Value, 0))));
-            return Silhouette.Of(picture, filtered?.PreConcat(canvas.TotalMatrix), canvas.LocalClipBounds, reach);
+            using var picture = Recorded(element, canvas, style, style, 0);
+            return Silhouette.Of(picture, filtered?.PreConcat(canvas.TotalMatrix), canvas.LocalClipBounds, Reach(filter));
         }
+
+        /// <summary>As far as the primitives of a filter carry at most.</summary>
+        static double Reach(XElement filter) => filter.Elements().Sum(e => (Numbers(e.Attribute("radius")?.Value) ?? [0]).Max() + 3 * (Numbers(e.Attribute("stdDeviation")?.Value) ?? [0]).Max()
+            + Math.Max(Math.Abs(Number(e.Attribute("dx")?.Value, 0)), Math.Abs(Number(e.Attribute("dy")?.Value, 0))));
 
         /// <summary>
         /// A filter's primitives as an image filter graph (SVG 1.1 chapter 15; those Office's effects are made of:

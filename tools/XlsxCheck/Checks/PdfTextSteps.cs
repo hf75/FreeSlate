@@ -1,13 +1,17 @@
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
 using FreeSlate;
 using FreeSlate.Pdf;
 using FreeSlate.Skia;
+using SkiaSharp;
 
 namespace XlsxCheck.Checks;
 
 /// <summary>
 /// The text readers of our PDF files find, search and copy where the letters do not say it themselves: one letter for several characters
 /// (ligatures), the forms letters take beside each other in Arabic, the spaces large letters of slides are drawn without, brackets of
-/// equations stretched or made of parts.
+/// equations stretched or made of parts. And what glows or is blurred takes a picture as large as itself.
 /// </summary>
 public sealed class PdfTextSteps : SmallSteps
 {
@@ -55,5 +59,20 @@ public sealed class PdfTextSteps : SmallSteps
         const string digit = "<m:r><m:t>1</m:t></m:r>";
         Is("brackets around a fraction", "()11", Signs(Equation($"<m:f><m:num>{digit}</m:num><m:den>{digit}</m:den></m:f>")));
         Is("brackets around ten rows", "()1111111111", Signs(Equation($"<m:m>{string.Concat(Enumerable.Repeat($"<m:mr><m:e>{digit}</m:e></m:mr>", 10))}</m:m>")));
+
+        // What a filter is on, drawn by itself in the middle of a large page.
+        foreach (var drawn in new[] { "<text x=\"500\" y=\"500\" font-size=\"12\" filter=\"url(#f)\">1.5</text>", "<use href=\"#t\" filter=\"url(#f)\"/>",
+            "<path d=\"M500 500H520V510H500Z\" filter=\"url(#f)\"/>", "<g filter=\"url(#f)\"><path d=\"M500 500H520V510H500Z\"/></g>" })
+        {
+            using var pdf = new MemoryStream();
+            using (var document = SKDocument.CreatePdf(pdf))
+            using (var picture = SvgDrawing.Fragment("<defs><filter id=\"f\"><feGaussianBlur stdDeviation=\"2\"/></filter><g id=\"t\"><text x=\"500\" y=\"500\" font-size=\"12\">1.5</text></g></defs>" + drawn))
+            {
+                document.BeginPage(1000, 1000).DrawPicture(picture);
+                document.EndPage();
+            }
+            var wide = Regex.Matches(Encoding.Latin1.GetString(pdf.ToArray()), @"/Width (\d+)").Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)).Order().ToList();
+            Is("a picture for " + drawn[..5], "True", (wide is [> 10, ..] && wide[^1] < 400).ToString());
+        }
     }
 }
