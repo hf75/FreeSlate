@@ -50,6 +50,10 @@ sealed class PageReading
     internal sealed record Inset(IReadOnlyList<Letter> Letters,IReadOnlyList<ContentTrace.PathMark> Marks,(double X,double Y,double R,double T) Box,double Level,double Size)
     {
         internal string Text { get; init; } = "";
+        /// <summary>The field of a form that it is.</summary>
+        internal FlowField? Field { get; init; }
+        /// <summary>What a formula consists of, if there is no doubt about it.</summary>
+        internal List<FlowMath>? Tree { get; init; }
     }
 
     /// <summary>Letters beside each other. The direction is the one in which they follow each other, the numbers are distances

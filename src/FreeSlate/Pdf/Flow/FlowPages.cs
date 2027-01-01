@@ -34,7 +34,8 @@ sealed partial class FlowDocument
         double top = Begin(items);
         if (tops.Count > 1 && tops.Select(t => (At:t,Count:tops.Count(o => Math.Abs(o-t) < 1))).MaxBy(c => c.Count) is { Count:>1 } most) top = most.At;
         // The edge with which the fewest pages disagree. Several pages in a row that go farther down can have an edge of their own, but not most of them.
-        var lows = items.GroupBy(i => i.Sheet).OrderBy(g => g.Key.Number).Select(g => g.Max(End)).ToArray();
+        var notes = Endnotes.SelectMany(n => n.Items).Where(i => Math.Abs(i.Sheet.Height-height) < 1 && Math.Abs(i.Sheet.Width-sections[0].Width) < 1);
+        var lows = items.Concat(notes).GroupBy(i => i.Sheet).OrderBy(g => g.Key.Number).Select(g => g.Max(End)).ToArray();
         double deepest = Deepest(height,lows.Max()), wanted = Math.Min(height-top,height-10), bottom = wanted, least = double.MaxValue;
         foreach (double at in full.Select(f => f.At).Concat(lows.Select(l => l+.4)).Append(wanted))
         {

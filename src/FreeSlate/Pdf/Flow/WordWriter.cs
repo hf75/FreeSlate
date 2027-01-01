@@ -33,8 +33,9 @@ sealed partial class WordWriter : FigureWriter
             var ends = Ends(section,ref before);
             if (i+1 == flow.Sections.Count)
             {
-                // Behind a table there always is a paragraph.
-                if (body.LastNode is not XElement { Name.LocalName:"p" }) body.Add(Thin());
+                // Behind a table there always is a paragraph, and the notes at the end follow the last one.
+                if (flow.EndOpens || body.LastNode is not XElement { Name.LocalName:"p" }) body.Add(Thin());
+                if (flow.EndOpens) ((XElement)body.LastNode!).Element(W+"pPr")!.AddFirst(new XElement(W+"pageBreakBefore"));
                 body.Add(ends);
             }
             // The last paragraph of a section says how it looks. One without text, for example a line, would not be seen any more where the next section begins below it.
@@ -44,7 +45,8 @@ sealed partial class WordWriter : FigureWriter
         parts.Add(Main,Kind+"document.main+xml",Root("document",body));
         AddStyles();
         AddLists();
-        AddNotes();
+        AddNotes(false);
+        AddNotes(true);
         AddRemarks();
         AddSettings();
         AddFonts();
@@ -62,7 +64,7 @@ sealed partial class WordWriter : FigureWriter
     static XElement Root(string name,params object?[] content) => new(W+name,new XAttribute(XNamespace.Xmlns+"w",W.NamespaceName),new XAttribute(XNamespace.Xmlns+"r",R.NamespaceName),
         new XAttribute(XNamespace.Xmlns+"mc",Mc.NamespaceName),new XAttribute(XNamespace.Xmlns+"w14",W14.NamespaceName),new XAttribute(XNamespace.Xmlns+"a",A.NamespaceName),
         new XAttribute(XNamespace.Xmlns+"wp",Wp.NamespaceName),new XAttribute(XNamespace.Xmlns+"wps",Wps.NamespaceName),new XAttribute(XNamespace.Xmlns+"wpg",Wpg.NamespaceName),
-        new XAttribute(XNamespace.Xmlns+"pic",Pic.NamespaceName),new XAttribute(Mc+"Ignorable","w14"),content);
+        new XAttribute(XNamespace.Xmlns+"pic",Pic.NamespaceName),new XAttribute(XNamespace.Xmlns+"m",M.NamespaceName),new XAttribute(Mc+"Ignorable","w14"),content);
 
     static string Twips(double points) => Number(points*20);
     static XElement Said(string name,string value) => new(W+name,new XAttribute(W+"val",value));
@@ -243,6 +245,7 @@ sealed partial class WordWriter : FigureWriter
         // Parts of the text that lead to the same place are one link.
         var (to,open) = (result,default(PdfTarget));
         var before = default(FlowPassage.Piece?);
+        bool alone = contents == null && passage is { Entry:null, Pieces:[{ Tab:false, Text.Insets.Count:1 } single], Figures.Count:0 } && single.Text.Text.Trim() == "\ufffc";
         foreach (var said in passage.Pieces)
         {
             var piece = said;
@@ -262,7 +265,7 @@ sealed partial class WordWriter : FigureWriter
             if (piece.Tab) Put(new XElement(W+"r",Letters(piece.Text.Look,passage.Style.Look),new XElement(W+"tab")),piece.Text.Runs.Count != 0 && piece.Text.Runs[0].Look.Target == open ? open : null);
             // The words of a part on another page follow with a space, or belong together.
             else if (before is { Joint: { Length:>0 } joint } last) Put(Run(joint,last.Text.Runs[^1].Look,passage.Style.Look),last.Text.Runs[^1].Look.Target);
-            var signs = Signs(piece.Text,passage.Style.Look);
+            var signs = Signs(piece.Text,passage.Style.Look,alone);
             int next = 0;
             foreach (var run in piece.Text.Runs)
             {
@@ -282,6 +285,7 @@ sealed partial class WordWriter : FigureWriter
             before = piece;
         }
         if (contents?.Last == passage) result.Add(FieldMark("end"));
+        if (alone && result.Element(M+"oMath") is { } formula) Display(formula,passage.Alignment);
         return result;
 
         void Put(object? what,PdfTarget? target)
@@ -300,7 +304,7 @@ sealed partial class WordWriter : FigureWriter
     int marks;
 
     // What stands in a text beside its letters: numbers of pages, signs of notes, and where comments begin and end.
-    List<(int From,int To,Func<FlowLook,object?> Make)> Signs(FlowText text,FlowLook style)
+    List<(int From,int To,Func<FlowLook,object?> Make)> Signs(FlowText text,FlowLook style,bool alone)
     {
         var result = new List<(int From,int To,Func<FlowLook,object?> Make)>();
         if (text.Known.Running)
@@ -310,7 +314,7 @@ sealed partial class WordWriter : FigureWriter
                 result.Add((from,to,look => Field(kind == FlowNumber.All ? " NUMPAGES " : char.IsDigit(own[0]) ? " PAGE " : char.IsUpper(own[0]) ? " PAGE \\* ROMAN " : " PAGE \\* roman ",own,look,style)));
             }
         foreach (var (from,to,note,own) in text.Notes) result.Add((from,to,look => Sign(note,own,look,style)));
-        foreach (var (at,inset) in text.Insets) result.Add((at,at+1,look => Formula(inset,look,style)));
+        foreach (var (at,inset) in text.Insets) result.Add((at,at+1,look => inset.Field != null ? Controlled(inset.Field,look,style) : inset.Tree != null && flow.Equations && (alone || Level(inset.Tree)) ? Equation(inset.Tree,inset.Size,look,style) : Formula(inset,look,style)));
         foreach (var remark in remarks[text])
         {
             if (remark.From is var (first,start) && first == text) result.Add((start,start,_ => Began(remark)));
@@ -502,6 +506,7 @@ sealed partial class WordWriter : FigureWriter
         var said = new XElement(W+"sectPr",Edges(section,before).OrderBy(e => e.Name.LocalName == "footerReference"));
         var usual = section.Usual ?? before;
         before = usual;
+        said.Add(Counted(false,true),Counted(true,true));
         if (section.Continues) said.Add(Said("type","continuous"));
         // The text stays where it is, even if a header is higher than the room above it.
         FlowDocument.Margins?[] all = [section.First,section.Even,usual];
@@ -574,7 +579,7 @@ sealed partial class WordWriter : FigureWriter
                 if (style.Level != null || style.Id == "Title") made.Add(Said("next",normal.Id));
                 bool listed = style.Id.StartsWith("TOC",StringComparison.Ordinal);
                 if (listed) made.Add(Said("next",normal.Id));
-                made.Add(Said("uiPriority",listed ? "39" : style.Id switch { "Title" => "10", "ListParagraph" => "34", "Header" or "Footer" or "FootnoteText" => "99", _ => "9" }));
+                made.Add(Said("uiPriority",listed ? "39" : style.Id switch { "Title" => "10", "ListParagraph" => "34", "Header" or "Footer" or "FootnoteText" or "EndnoteText" => "99", _ => "9" }));
             }
             if (style == normal || style.Level != null || style.Id is "Title" or "ListParagraph") made.Add(new XElement(W+"qFormat"));
             if (style != normal)
@@ -587,6 +592,7 @@ sealed partial class WordWriter : FigureWriter
         root.Add(new XElement(W+"style",At("type","character"),At("default","1"),At("styleId","DefaultParagraphFont"),Said("name","Default Paragraph Font"),Said("uiPriority","1"),new XElement(W+"semiHidden")),
             flow.Linked is var (color,below) ? Styled("Hyperlink","Hyperlink",color == 0 ? null : Said("color",Hex(color)),below ? Said("u","single") : null) : null,
             flow.Notes.Count != 0 ? Styled("FootnoteReference","footnote reference",Said("vertAlign","superscript")) : null,
+            flow.Endnotes.Count != 0 ? Styled("EndnoteReference","endnote reference",Said("vertAlign","superscript")) : null,
             flow.Remarks.Count != 0 ? Styled("CommentReference","annotation reference",Said("sz","16"),Said("szCs","16")) : null,
             flow.Remarks.Count != 0 ? new XElement(W+"style",At("type","paragraph"),At("styleId","CommentText"),Said("name","annotation text"),Said("basedOn",normal.Id),Said("uiPriority","99"),
                 new XElement(W+"pPr",new XElement(W+"spacing",At("before","0"),At("after","0"),At("line","240"),At("lineRule","auto"))),new XElement(W+"rPr",Said("sz","20"),Said("szCs","20"))) : null,
@@ -620,7 +626,7 @@ sealed partial class WordWriter : FigureWriter
     void AddSettings()
     {
         parts.Relate(Main,"settings","/word/settings.xml");
-        parts.Add("/word/settings.xml",Kind+"settings+xml",Root("settings",inner ? new[] { new XElement(W+"bordersDoNotSurroundHeader"),new XElement(W+"bordersDoNotSurroundFooter") } : null,Said("defaultTabStop","720"),flow.Divides ? new XElement(W+"autoHyphenation") : null,flow.Paired ? new XElement(W+"evenAndOddHeaders") : null,Counted(),
+        parts.Add("/word/settings.xml",Kind+"settings+xml",Root("settings",inner ? new[] { new XElement(W+"bordersDoNotSurroundHeader"),new XElement(W+"bordersDoNotSurroundFooter") } : null,Said("defaultTabStop","720"),flow.Divides ? new XElement(W+"autoHyphenation") : null,flow.Paired ? new XElement(W+"evenAndOddHeaders") : null,Counted(false,false),Counted(true,false),
             new XElement(W+"compat",new[] { ("compatibilityMode",flow.Older ? "14" : "15"),("overrideTableStyleFontSizeAndJustification","1"),("enableOpenTypeFeatures","1"),("doNotFlipMirrorIndents","1"),("differentiateMultirowTableHeaders","1") }
                 .Select(s => new XElement(W+"compatSetting",At("name",s.Item1),At("uri","http://schemas.microsoft.com/office/word"),At("val",s.Item2))))));
     }

@@ -52,11 +52,14 @@ sealed partial class FlowDocument
             Set(style,own);
             foreach (var passage in own) passage.Style = style;
         }
-        if (noted.Length != 0)
+        foreach (bool ends in new[] { false,true })
         {
-            var style = Styles["FootnoteText"] = new("FootnoteText","footnote text",Usual(noted) ?? common);
-            Set(style,noted);
-            foreach (var passage in noted) passage.Style = style;
+            FlowPassage[] own = [.. (ends ? Endnotes : Notes).SelectMany(n => Within(n.Items))];
+            if (own.Length == 0) continue;
+            string id = ends ? "EndnoteText" : "FootnoteText";
+            var style = Styles[id] = new(id,ends ? "endnote text" : "footnote text",Usual(own) ?? common);
+            Set(style,own);
+            foreach (var passage in own) passage.Style = style;
         }
         foreach (var passage in passages.Concat(marginal).Concat(noted))
         {
@@ -250,7 +253,7 @@ sealed partial class FlowDocument
             for (int i = 1; i < section.Items.Count; i++)
                 if (section.Items[i-1] is FlowPassage { Frame:null } above && section.Items[i] is FlowPassage { Frame:null } below && above.LastSheet == below.Sheet && above.LastColumn == below.Column) pairs.Add((above,below,Math.Max(0,below.Top-above.Bottom)));
         foreach (var style in Styles.Values)
-            if (style.Id is not ("Header" or "Footer" or "FootnoteText"))
+            if (style.Id is not ("Header" or "Footer" or "FootnoteText" or "EndnoteText"))
             {
                 bool heading = style.Level != null || style.Id == "Title";
                 style.After = Usual([.. pairs.Where(p => p.Above.Style == style && (heading ? p.Below.Style != style : p.Below.Style == style)).Select(p => p.Gap)]);

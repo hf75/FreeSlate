@@ -14,34 +14,52 @@ sealed partial class WordWriter
     XElement Sign(FlowNote note,bool own,FlowLook look,FlowLook style)
     {
         var said = Letters(look with { Script = 0, Target = null },style) ?? new XElement(W+"rPr");
-        if (!own || !note.Plain) said.AddFirst(Said("rStyle","FootnoteReference"));
-        if (own) return new(W+"r",said,note.Odd ? new XElement(W+"t",note.Sign) : new XElement(W+"footnoteRef"));
-        return new(W+"r",said,new XElement(W+"footnoteReference",note.Odd ? At("customMarkFollows","1") : null,At("id",Number(note.Number))),note.Odd ? new XElement(W+"t",note.Sign) : null);
+        string kind = note.Ends ? "endnote" : "footnote";
+        if (!own || !note.Plain) said.AddFirst(Said("rStyle",note.Ends ? "EndnoteReference" : "FootnoteReference"));
+        if (own) return new(W+"r",said,note.Odd ? new XElement(W+"t",note.Sign) : new XElement(W+(kind+"Ref")));
+        return new(W+"r",said,new XElement(W+(kind+"Reference"),note.Odd ? At("customMarkFollows","1") : null,At("id",Number(note.Number))),note.Odd ? new XElement(W+"t",note.Sign) : null);
     }
 
     // 17.11. The notes, and the lines above them.
-    void AddNotes()
+    void AddNotes(bool ends)
     {
-        if (flow.Notes.Count == 0) return;
-        part = "/word/footnotes.xml";
-        parts.Relate(Main,"footnotes",part);
-        var root = Root("footnotes",Line("separator",-1),Line("continuationSeparator",0));
-        foreach (var note in flow.Notes)
+        var notes = ends ? flow.Endnotes : flow.Notes;
+        if (notes.Count == 0) return;
+        string kind = ends ? "endnote" : "footnote";
+        part = $"/word/{kind}s.xml";
+        bool thin = ends && flow.EndLine == null;
+        parts.Relate(Main,kind+"s",part);
+        var root = Root(kind+"s",Line("separator",-1),Line("continuationSeparator",0));
+        foreach (var note in notes)
         {
-            var made = new XElement(W+"footnote",At("id",Number(note.Number)));
+            var made = new XElement(W+kind,At("id",Number(note.Number)));
             Fill(made,note.Items);
             root.Add(made);
         }
-        parts.Add(part,Kind+"footnotes+xml",root);
+        parts.Add(part,Kind+kind+"s+xml",root);
         part = Main;
 
-        XElement Line(string kind,int id) => new(W+"footnote",At("type",kind),At("id",Number(id)),
-            new XElement(W+"p",new XElement(W+"pPr",new XElement(W+"spacing",At("before","0"),At("after",Twips(flow.NoteSpace)),At("line","240"),At("lineRule","auto"))),new XElement(W+"r",new XElement(W+kind))));
+        XElement Line(string line,int id) => new(W+kind,At("type",line),At("id",Number(id)),
+            new XElement(W+"p",new XElement(W+"pPr",new XElement(W+"spacing",At("before","0"),At("after",Twips(ends ? flow.EndSpace : flow.NoteSpace)),At("line",thin ? "20" : "240"),At("lineRule",thin ? "exact" : "auto"))),
+                thin ? null : new XElement(W+"r",new XElement(W+line))));
     }
 
     // 17.11.4. How they are counted.
-    XElement? Counted() => flow.Notes.Count == 0 ? null : new(W+"footnotePr",flow.FirstNote != 1 ? Said("numStart",Number(flow.FirstNote)) : null,flow.Restarts ? Said("numRestart","eachPage") : null,
-        new XElement(W+"footnote",At("id","-1")),new XElement(W+"footnote",At("id","0")));
+    /// <param name="inside">Whether a section says it. Word counts as its sections say, and does not look at what the settings of the document say. A section that does not
+    /// say where the numbers begin counts all notes before it from one (both measured).</param>
+    XElement? Counted(bool ends,bool inside)
+    {
+        if ((ends ? flow.Endnotes : flow.Notes).Count == 0) return null;
+        string kind = ends ? "endnote" : "footnote";
+        int first = ends ? flow.Ending.First : flow.FirstNote;
+        var said = new XElement(W+(kind+"Pr"));
+        if (ends && flow.Ending.Kind != "lowerRoman") said.Add(Said("numFmt",flow.Ending.Kind));
+        if (first != 1) said.Add(Said("numStart",Number(first)));
+        if (!ends && flow.Restarts) said.Add(Said("numRestart","eachPage"));
+        if (inside) return said.HasElements ? said : null;
+        said.Add(new XElement(W+kind,At("id","-1")),new XElement(W+kind,At("id","0")));
+        return said;
+    }
 
     // 17.13.4.4, 17.13.4.3 and 17.13.4.5. A comment and its answers belong to the same words.
     static IEnumerable<XElement> Began(FlowRemark remark) => Enumerable.Range(remark.Number,remark.Answers.Count+1).Select(n => new XElement(W+"commentRangeStart",At("id",Number(n))));

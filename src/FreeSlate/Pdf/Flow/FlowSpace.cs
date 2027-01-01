@@ -69,6 +69,8 @@ sealed partial class FlowDocument
                 lowest = Math.Max(lowest,y);
             }
         }
+        // The line above the notes at the end stands in the middle of a line of its own.
+        if (EndLine is double at && tail is FlowPassage end && end.LastSheet == Endnotes[0].Sheet) end.After = Math.Max(0,at-Natural(Normal.Look)/2-end.Bottom);
     }
 
     void Space(List<FlowItem> items,double y)

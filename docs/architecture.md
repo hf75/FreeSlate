@@ -285,7 +285,9 @@ objects and has no model of its own beside them, so everything it does not know 
   switched layer does to the picture, and `TextDirection` finds out how far the lines of a scan lie askew.
 - **Saving**: `WholeFile` writes all objects that can be reached into a new file. `PdfFile.RevisionUpdate` appends what has changed.
 - **Conversion**: `Flow/FlowDocument` turns pages into a text that goes on from one to the next, with styles, lists, tables, columns,
-  headers and notes, and `WordWriter` writes it. `Cells/CellPages` puts the pages of a sheet on one grid, whose edges `EdgeFinder`
+  headers and notes, and `WordWriter` writes it. Formulas and fields of a form stand in this text like single letters
+  (`PageReading.Inset`): `FlowFormulas` finds the former and puts them into a tree (`FlowMath`) where there is only one way to read
+  them, `FlowControls` finds the letters, lines and boxes that belong to the latter. `Cells/CellPages` puts the pages of a sheet on one grid, whose edges `EdgeFinder`
   finds: as few as possible, but so that no text is divided and all lines and colors are met. `CellNumbers` looks for the format in
   which a number shows exactly the signs of the page, and `WorkbookWriter` fills the workbook. For a presentation `FlowDocument`
   leaves everything at its place, `SlideWriter` sets each text as PowerPoint will break it, and `FigureWriter` makes the shapes and

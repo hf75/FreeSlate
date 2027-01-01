@@ -11,7 +11,8 @@ namespace FreeSlate
         /// <summary>What a page shows, for writing it again by other means.</summary>
         /// <param name="comments">Whether comments come along, and marks on its text.</param>
         /// <param name="cells">Whether it is read for the cells of a sheet.</param>
-        internal FlowSheet ReadForFlow(int number,FlowFonts letters,bool comments,CancellationToken token,bool cells = false)
+        /// <param name="controls">Whether fields that somebody can fill out stand in the text as such.</param>
+        internal FlowSheet ReadForFlow(int number,FlowFonts letters,bool comments,CancellationToken token,bool cells = false,bool controls = false)
         {
             using var part = file.Part();
             var page = Page(number);
@@ -19,21 +20,24 @@ namespace FreeSlate
             var (fields,drawn) = OwnLooks(number,page,comments,token);
             var reader = ContentReader(page,token,paths:true);
             reader.TracePage();
-            reader.TraceLooks(fields);
-            var sheet = Sheet(reader,Links(number),comments ? ReadComments(number) : []);
+            IReadOnlyList<FlowControl> boxes = [];
+            if (controls) boxes = TraceControls(reader,page,number,fields,token);
+            else reader.TraceLooks([.. fields.Select(f => (f.Place,f.Look))]);
+            var sheet = Sheet(reader,Links(number),comments ? ReadComments(number) : [],boxes);
             // What a comment draws and says belongs together, and not to the lines of the page.
             foreach (var look in drawn)
             {
                 var own = ContentReader(page,token,paths:true);
-                own.TraceLooks(look);
-                sheet.Laid.Add(Sheet(own,[],[]));
+                own.TraceLooks((look.Place,look.Look));
+                sheet.Laid.Add(Sheet(own,[],[],[]));
             }
             return sheet;
 
-            FlowSheet Sheet(Interpreter reader,IReadOnlyList<PdfLink> links,IReadOnlyList<PdfComment> remarks)
+            FlowSheet Sheet(Interpreter reader,IReadOnlyList<PdfLink> links,IReadOnlyList<PdfComment> remarks,IReadOnlyList<FlowControl> boxes)
             {
                 var reading = ReadLines(reader,page,token,cells:cells);
                 var formulas = FlowFormulas.Find(reading,reader.Trace!.Runs.Where(r => !PageSight.Apart(r)).SelectMany(r => r.Marks).OfType<ContentTrace.PathMark>().Where(m => !m.Hidden && !m.Unpainted && m.Look?.Blank != true),page.Width,page.Height,token);
+                if (boxes.Count != 0) formulas = FlowField.Insets(reading,reader.Trace!,boxes,formulas);
                 if (formulas.Count != 0) reading = ReadLines(reader,page,token,insets:formulas,cells:cells);
                 var result = new FlowSheet(this,number,page.Width,page.Height,label,reading) { Trace = reader.Trace!,Tiles = reader.Trace!.Repeated };
                 result.Read(ReadItems(number,page,reader,reading,token).Entries,links,remarks,letters,Paginated,token);

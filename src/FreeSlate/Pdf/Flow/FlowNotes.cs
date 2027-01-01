@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace FreeSlate.Pdf;
 
-/// <summary>17.11. A note at the bottom of a page.</summary>
+/// <summary>17.11. A note at the bottom of a page or at the end of the document.</summary>
 /// <param name="sign">The number or the mark that leads to it.</param>
 sealed class FlowNote(FlowSheet sheet,string sign)
 {
@@ -15,6 +15,8 @@ sealed class FlowNote(FlowSheet sheet,string sign)
     internal bool Odd;
     /// <summary>Whether its own sign stands on the line like its other letters.</summary>
     internal bool Plain;
+    /// <summary>Whether it stands at the end of the document.</summary>
+    internal bool Ends;
 }
 
 sealed partial class FlowDocument
@@ -22,7 +24,7 @@ sealed partial class FlowDocument
     /// <summary>The notes in the order in which the text leads to them.</summary>
     internal readonly List<FlowNote> Notes = [];
 
-    IEnumerable<FlowPassage> Noted => Notes.SelectMany(n => Within(n.Items));
+    IEnumerable<FlowPassage> Noted => Notes.Concat(Endnotes).SelectMany(n => Within(n.Items));
 
     /// <summary>17.11.19. Whether each page counts its notes anew.</summary>
     internal bool Restarts { get; private set; }
@@ -230,28 +232,32 @@ sealed partial class FlowDocument
     // The numbers that a program gives them which counts them by itself.
     void CountNotes()
     {
-        if (Notes.Count == 0) return;
+        if (Notes.Count == 0 && Endnotes.Count == 0) return;
         var texts = Sections.SelectMany(s => Within(s.Items,boxes:false)).SelectMany(p => p.Pieces).Select(p => p.Text).ToArray();
-        FlowNote[] all = [.. Notes];
-        Notes.Clear();
-        Notes.AddRange(texts.SelectMany(t => t.Notes.Where(n => !n.Own).OrderBy(n => n.Start)).Select(n => n.Note));
-        // Word loses one whose sign stands in a box, a drawing or a header. It belongs to the text beside that.
-        var rest = all.Except(Notes).ToArray();
-        if (rest.Length != 0)
-            foreach (var text in Sheets.SelectMany(s => s.Texts.Concat(s.Laid.SelectMany(l => l.Texts))).Except(texts)) text.Notes.RemoveAll(n => !n.Own);
-        foreach (var note in rest)
+        foreach (var notes in new[] { Notes,Endnotes })
         {
-            int at = Sheets.IndexOf(note.Sheet);
-            if ((texts.LastOrDefault(t => Sheets.IndexOf(t.Sheet) <= at) ?? texts.FirstOrDefault()) is { } home)
+            FlowNote[] all = [.. notes];
+            notes.Clear();
+            notes.AddRange(texts.SelectMany(t => t.Notes.Where(n => !n.Own && all.Contains(n.Note)).OrderBy(n => n.Start)).Select(n => n.Note));
+            // Word loses one whose sign stands in a box, a drawing or a header. It belongs to the text beside that.
+            var rest = all.Except(notes).ToArray();
+            if (rest.Length != 0)
+                foreach (var text in Sheets.SelectMany(s => s.Texts.Concat(s.Laid.SelectMany(l => l.Texts))).Except(texts)) text.Notes.RemoveAll(n => !n.Own && rest.Contains(n.Note));
+            foreach (var note in rest)
             {
-                home.Notes.Add((home.Text.Length,home.Text.Length,note,false));
-                Notes.Add(note);
-                continue;
+                int at = Sheets.IndexOf(note.Sheet);
+                if ((texts.LastOrDefault(t => Sheets.IndexOf(t.Sheet) <= at) ?? texts.FirstOrDefault()) is { } home)
+                {
+                    home.Notes.Add((home.Text.Length,home.Text.Length,note,false));
+                    notes.Add(note);
+                    continue;
+                }
+                // Nothing leads to it.
+                foreach (var passage in Within(note.Items)) passage.First.Notes.Clear();
+                Sections[^1].Items.AddRange(note.Items);
             }
-            // Nothing leads to it.
-            foreach (var passage in Within(note.Items)) passage.First.Notes.Clear();
-            Sections[^1].Items.AddRange(note.Items);
         }
+        CountEndnotes();
         if (Notes.Count == 0) return;
         for (int i = 0; i < Notes.Count; i++) Notes[i].Number = i+1;
         var numbers = Notes.ConvertAll(n => int.TryParse(n.Sign,NumberStyles.None,CultureInfo.InvariantCulture,out int v) ? v : 0);
@@ -275,12 +281,13 @@ sealed partial class FlowDocument
 
     void MeasureNotes()
     {
-        if (Notes.Count == 0) return;
+        if (Notes.Count == 0 && Endnotes.Count == 0) return;
         var homes = new Dictionary<FlowNote,FlowSection>(ReferenceEqualityComparer.Instance);
         foreach (var section in Sections)
             foreach (var note in Within(section.Items).SelectMany(p => p.Pieces).SelectMany(p => p.Text.Notes)) homes.TryAdd(note.Note,section);
-        // They are as wide as the column of the text that leads to them.
-        foreach (var note in Notes)
+        // They are as wide as the column of the text that leads to them, or as that of the last text.
+        foreach (var note in Endnotes) homes[note] = Sections[^1];
+        foreach (var note in Notes.Concat(Endnotes))
             if (homes.TryGetValue(note,out var home))
                 foreach (var item in note.Items) Measure(item,home.Columns.MinBy(c => Math.Abs(c.Left-item.Box.X)));
     }
@@ -314,6 +321,10 @@ sealed partial class FlowDocument
             if (lines.TryGetValue(page.Key,out double at)) gaps.Add(items[0].Top-at-Natural(Normal.Look)/2);
         }
         if (gaps.Count != 0) NoteSpace = Math.Max(0,gaps.Order().ElementAt(gaps.Count/2));
+        if (Endnotes.Count != 0) Space([.. Endnotes.SelectMany(n => n.Items)],Endnotes[0].Items[0].Top);
+        if (EndLine != null) EndSpace = Math.Max(0,EndSpace-Natural(Normal.Look)/2);
+        // Two lines of a point each are above them then.
+        else if (EndOpens) EndSpace = Math.Max(0,Endnotes[0].Items[0].Top-Sections[^1].Top-2);
     }
 
     // How far down the text of a page can go.

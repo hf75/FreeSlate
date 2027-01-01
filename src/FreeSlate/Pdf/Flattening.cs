@@ -108,11 +108,11 @@ namespace FreeSlate
 
         /// <summary>The stored looks of fields, films and models, and of those comments and watermarks on a page that draw or say something by themselves, as
         /// they are seen on the screen. Buttons to be pushed are no content.</summary>
-        (IReadOnlyList<(Matrix Place,Dict Look)> Fields,IReadOnlyList<(Matrix Place,Dict Look)> Comments) OwnLooks(int number,PdfPage page,bool comments,CancellationToken token)
+        (IReadOnlyList<(Matrix Place,Dict Look,int Index)> Fields,IReadOnlyList<(Matrix Place,Dict Look,int Index)> Comments) OwnLooks(int number,PdfPage page,bool comments,CancellationToken token)
         {
             var items = page.Xfa != null ? [] : file.Array(page.Page.Get("Annots"));
             if (items.Length == 0) return ([],[]);
-            var (written,drawn) = (new List<(Matrix,Dict)>(),new List<(Matrix,Dict)>());
+            var (written,drawn) = (new List<(Matrix,Dict,int)>(),new List<(Matrix,Dict,int)>());
             var reader = new Interpreter(file,fonts,hidden,page,_ => null) { LayerUsage = activeLayerUsage,ViewZoom = viewZoom,TraceToken = token };
             var threads = file.Threads(page.Page);
             for (int i = 0; i < items.Length; i++)
@@ -134,7 +134,7 @@ namespace FreeSlate
                     if (file.Dictionary(look.Get("Resources")) == null) whole["Resources"] = file.Dictionary(file.Catalog.Get("AcroForm"))?.Get("DR") ?? page.Resources;
                     look = whole;
                 }
-                (part ? written : drawn).Add((place,look));
+                (part ? written : drawn).Add((place,look,i));
             }
             return (written,drawn);
         }

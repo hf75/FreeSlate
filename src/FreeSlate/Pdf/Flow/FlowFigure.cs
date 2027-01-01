@@ -224,8 +224,10 @@ sealed partial class FlowDocument
         Figures(sheet,marks,things,room,floating);
         marks.RemoveAll(m => m.Used);
         // 14.8.4. A line between two paragraphs, or one that parts what is above it from what is below it.
+        // The sides of a box that is drawn at once do not leave it.
+        var sides = sheet.Rules.Where(r => !r.Across && r.To-r.From > 3).Select(r => r.Mark).ToHashSet();
         foreach (var rule in sheet.Rules)
-            if (rule.Across && !rule.Mark.Used && rule.To-rule.From >= 24 && known.Contains(rule.Mark) && !things.Exists(t => t.Box.Y+1.5 < rule.At && t.Box.T-1.5 > rule.At)) things.Add(Thing.Of(new FlowLine(sheet,rule)));
+            if (rule.Across && !rule.Mark.Used && rule.To-rule.From >= 24 && known.Contains(rule.Mark) && !sides.Contains(rule.Mark) && !things.Exists(t => t.Box.Y+1.5 < rule.At && t.Box.T-1.5 > rule.At)) things.Add(Thing.Of(new FlowLine(sheet,rule)));
         return floating;
     }
 
@@ -292,7 +294,9 @@ sealed partial class FlowDocument
             bool drawn = marks.Exists(m => !m.Used && round?.Contains(m) != true && !plain.Contains(m) && Inside(m.Box,box));
             bool runs = texts.Exists(o => o.Rows > 1 && o.Box.R-o.Box.X > .5*(r-x)) || texts.Sum(o => o.Text!.Text.Length) > 160 || inner.Exists(o => o.Item is FlowTable or FlowPassage);
             bool bar = texts.Count is > 0 and < 4 && r-x > .45*(room.Right-room.Left) && t-y < 60 && !drawn;
-            if (!runs && !bar && !(round == null && !drawn && texts.Count == inner.Count && texts.Sum(o => o.Rows) > 1 && r-x > 100) || drawn && !runs) continue;
+            // What somebody is to write has a box of its own.
+            bool open = !drawn && texts.Count == 1 && inner.Count == 1 && texts[0].Text!.Insets.Exists(i => i.Inset.Field is { Control: PdfTextField { Multiline:true } });
+            if (!runs && !bar && !open && !(round == null && !drawn && texts.Count == inner.Count && texts.Sum(o => o.Rows) > 1 && r-x > 100) || drawn && !runs) continue;
             // Neighbors that look the same are the cells of a table.
             if (!runs && boxes.Count(b => b.Surface?.Used != true && Math.Abs(b.Box.Y-y) < 1 && Math.Abs(b.Box.T-t) < 1 && b.Box != box) > 0) continue;
             // The text begins inside of a line with round corners.

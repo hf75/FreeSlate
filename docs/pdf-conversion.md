@@ -36,11 +36,13 @@ using (var document = pdf.ToWord(new PdfWordOptions { Pages = [2, 3], Comments =
 | grids of lines, colored cells, and rows of texts below each other | tables with merged cells, also over several pages, with rows repeated on each page |
 | text in columns, pages of different sizes | sections |
 | what stands at the edges of each page | headers and footers, with fields for the numbers of pages |
-| notes at the foot of a page | footnotes |
+| notes at the foot of a page or at the end of the document | footnotes and endnotes |
+| fields of a form | content controls, which can still be filled out |
 | a list of headings with the numbers of their pages | a table of contents |
 | pictures | pictures, with the text around them |
 | lines and surfaces | shapes, or a vector picture where there are very many |
-| formulas with fractions, roots or sums | drawings in the line, with the formula as their description |
+| boxes with lines from one to the other | one group of shapes, with the words in it |
+| formulas with fractions, roots or sums | formulas, or drawings in the line with the formula as their description |
 
 Text goes on from page to page, so that it can be edited, and breaks its lines and pages where the original did as far as
 Word allows. Presentations are different: their pages keep everything at its place, in boxes. `PdfWordOptions.Layout`
@@ -56,9 +58,15 @@ Good to know:
 - Since Word 2013 justified lines take one more word if their spaces only have to become a little narrower for it. A document
   that never does so is written for the layout of Word 2010, so that its lines end where they did. Word then shows "Compatibility
   Mode" in the title of its window.
+- Fields of a form stand in their line or cell as content controls with the name and the description of the field: texts, lists
+  to choose from and boxes to tick. Word has no round ones of which only one can be chosen, so these become boxes with round
+  signs. Passwords stay out, and scripts and the greatest length of a text are not taken over. With `Controls = false` the fields
+  become text.
 - Signs of fonts such as Wingdings need the same font on the computer on which the document is read.
-- A formula that fits into a line stays text. The others are drawn, because a formula that was read wrongly would say something
-  else.
+- A formula that fits into a line stays text. Another one becomes a formula of Word if there is no doubt what each of its signs and
+  lines means, and if Word can show it as large as it is: fractions and sums within a line of text get smaller there. Word sets
+  formulas in a font of its own. All others are drawn, because a formula that was read wrongly would say something else. With
+  `Equations = false` all of them are drawn and look as on the page.
 - Letters along a curve, and what is drawn with a great many lines, stay drawings.
 
 ## To Excel
@@ -144,7 +152,8 @@ Good to know:
 - **Comments** come along with their answers: a note as a comment of the nearest word or cell, marked text as a comment of
   that text, and on slides at their places. Text boxes, stamps and strokes are drawn. `Comments = false` leaves them out.
 - **Links** lead to the web, to files, and to the same places or slides of the new document. Scripts are left out.
-- **Form fields** become their values, as they are at the moment, also if nobody has saved them yet.
+- **Form fields** become their values, as they are at the moment, also if nobody has saved them yet. In Word they can still
+  be filled out.
 - **Scanned pages** give the text that has been [recognized](pdf-editing.md#text-in-scans) on them. Without that they stay
   pictures.
 - **Layers** are taken as they are switched. What nobody can see on the page, such as white text on white paper, is left out.
@@ -172,9 +181,8 @@ Good to know:
 
 ## What is missing
 
-- **Word**: formulas do not become formulas of Word, form fields no content controls, and endnotes stay text. Diagrams made
-  of boxes with connecting lines can fall apart into single shapes. Lines of Chinese and Japanese text without punctuation at
-  their ends are not always joined to a paragraph.
+- **Word**: matrices, cases and letters with a line or an arrow above them do not become formulas of Word. Lines of Chinese and
+  Japanese text without punctuation at their ends are not always joined to a paragraph.
 - **Excel**: formulas behind the numbers are not in a PDF file and cannot be found again. Charts are pictures, and
   small boxes to tick are drawings. The numbers of rows and letters of columns, if they were printed, are cells like others.
 - **PowerPoint**: each slide is complete in itself. What repeats on all of them is not taken out into a master, and charts do not

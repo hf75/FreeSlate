@@ -220,9 +220,9 @@ class Word:
         """The files of the pictures."""
         return [self.file.read(n) for n in self.names if n.startswith("word/media/")]
 
-    def notes(self):
-        """The footnotes that can be read."""
-        return {value(n, "w:id"): self.text(n).strip() for n in self.part("word/footnotes.xml").iterfind("w:footnote", SPACES) if value(n, "w:type") is None}
+    def notes(self, kind="footnote"):
+        """The footnotes that can be read, or the notes at the end."""
+        return {value(n, "w:id"): self.text(n).strip() for n in self.part(f"word/{kind}s.xml").iterfind("w:" + kind, SPACES) if value(n, "w:type") is None}
 
     def remarks(self):
         """The comments: who says what, to which one it is an answer, and the text it belongs to."""
@@ -240,6 +240,26 @@ class Word:
                 elif within and element.tag == tag("w:t"):
                     place += element.text
             result.append((value(comment, "w:author"), "\n".join(self.text(p) for p in comment), keys.get(above.get(comment[-1].get(tag("w14:paraId")))), place))
+        return result
+
+    def controls(self):
+        """What somebody can fill out: its kind, its name, what it says, and what else is known about it."""
+        result = []
+        for control in self.body.iter(tag("w:sdt")):
+            said = control.find("w:sdtPr", SPACES)
+            kind = next(local(e) for e in said if local(e) in ("text", "comboBox", "dropDownList", "checkbox"))
+            more = dict(title=value(said.find("w:alias", SPACES)))
+            if said.find("w:showingPlcHdr", SPACES) is not None:
+                more["empty"] = True
+            if said.find("w:lock", SPACES) is not None:
+                more["lock"] = value(said.find("w:lock", SPACES))
+            if items := [(value(i, "w:displayText"), value(i, "w:value")) for i in said.iter(tag("w:listItem"))]:
+                more["items"] = items
+            if kind == "checkbox":
+                more["checked"] = next(iter(said.find("w14:checkbox/w14:checked", SPACES).attrib.values())) == "1"
+            if kind == "text" and value(said.find("w:text", SPACES), "w:multiLine"):
+                more["lines"] = True
+            result.append((kind, value(said.find("w:tag", SPACES)), self.text(control.find("w:sdtContent", SPACES)), more))
         return result
 
     def edges(self, cell):
@@ -677,6 +697,12 @@ class TestPages(Converting):
         self.assertEqual(self.sizes(self.word(book(b""))), [(240, 340)])
         self.assertEqual([len(page) for page in self.places(self.printed())], [0])
 
+    def test_text_beyond_the_edge_of_the_page(self):
+        # Word sets each letter on a line of its own if the edge of the text lies outside of the page.
+        made = self.word(book(at(20, 310, SENTENCE)))
+        self.assertEqual(made.texts(), [SENTENCE])
+        self.assertEqual([int(value(e, "w:right")) for e in made.body.iter(tag("w:pgMar"))], [0])
+
     def test_text_at_the_edge_of_a_small_page(self):
         data = book((flow(SENTENCE, x=6, y=104, width=188) + flow(SENTENCE, x=6, y=62, width=188) + at(6, 8, "Down here."), b"/MediaBox [0 0 200 120]"))
         self.assertEqual(self.word(data).texts(), [SENTENCE, SENTENCE, "Down here."])
@@ -848,6 +874,34 @@ class TestTables(Converting):
         made = self.word(book(rows(310, 1, 4), rows(310, 5, 4), rows(310, 9, 2)))
         self.assertEqual(len(made.tables()), 1)
         self.assertEqual([r[0]["Text"] for r in made.tables()[0]], [str(i) for i in range(1, 11)])
+        self.stands(self.source.read_bytes())
+
+    def test_a_diagram_stays_together(self):
+        def box(x, y, width, height, *texts):
+            rows = b"".join(at(x + (width - .9 * wide(text)) / 2, y + height / 2 - 3 + 5.5 * (len(texts) - 1) - 11 * i, text, 9) for i, text in enumerate(texts))
+            return b"q .8 .9 1 rg .2 .3 .6 RG .8 w %g %g %g %g re B Q " % (x, y, width, height) + rows
+
+        def arrow(x, y, to, end):
+            return b"q .2 .3 .6 RG .2 .3 .6 rg .8 w %g %g m %g %g l S %g %g m %g %g l %g %g l f Q " % (x, y, to, end, to, end, to - 3, end + 6, to + 3, end + 6)
+        parts = (box(100, 300, 100, 24, "Start") + arrow(150, 300, 150, 280) + box(100, 250, 100, 30, "Read the file", "and check it") + arrow(150, 250, 80, 220) + arrow(150, 250, 220, 220) +
+                 box(30, 190, 100, 30, "It is damaged") + box(170, 190, 100, 30, "It can be read") + at(88, 238, "no", 8) + at(196, 238, "yes", 8))
+        data = book((flow(TWICE, y=390, width=260) + parts + flow(TWICE, y=160, width=260), WIDE))
+        made = self.word(data)
+        self.assertEqual(made.texts(), [TWICE, TWICE])
+        (drawing,) = made.drawings()
+        self.assertEqual((drawing[0], set(drawing[3])), ("inline", {"wsp"}))
+        self.assertEqual(sorted(made.text(b) for b in made.body.iter(tag("w:txbxContent"))), ["It can be read", "It is damaged", "Read the file and check it", "Start", "no", "yes"])
+        self.stands(data)
+        self.alike(data)
+        # Where everything keeps its place, each box keeps its own. Cells touch each other.
+        self.assertGreater(len(self.word(data, Layout="Fixed").drawings()), 1)
+        cells = b"".join(b"q %s rg %g %g 60 20 re f Q " % (b".8 .9 1" if (i + k) % 2 else b".9 .9 .9", 20 + 60 * i, 200 - 20 * k) + at(25 + 60 * i, 206 - 20 * k, f"Cell {i}{k}") for i in range(3) for k in range(3))
+        self.assertEqual([len(t) for t in self.word(book((flow(TWICE, y=390, width=260) + cells, WIDE))).tables()], [3])
+
+    def test_a_box_keeps_its_sides(self):
+        made = self.word(book(flow(TWICE, y=310) + b".5 w 20 90 200 100 re S " + at(24, 176, "Only this") + at(20, 60, "And what comes after it")))
+        self.assertEqual([(w, h) for _, w, h, _ in made.drawings()], [(200, 100)])
+        self.assertFalse([*made.body.iter(tag("w:pBdr"))])
         self.stands(self.source.read_bytes())
 
     def test_empty_lines_in_cells(self):
@@ -1037,13 +1091,34 @@ def fraction(x, y, above, below, size=10):
     return at(x + (room - a) / 2, y + .7 * size, above, size) + line(x, y + .26 * size, x + room) + at(x + (room - b) / 2, y - .76 * size, below, size), room
 
 
+MATH = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
+
+
 class TestFormulas(Converting):
+    def read_aloud(self, element):
+        """A formula of Word in one line."""
+        def part(name):
+            return "".join(self.read_aloud(e) for e in element.find(MATH + name))
+        kind = local(element)
+        if kind == "r":
+            slanted = element.find("w:rPr/w:i", SPACES) is not None
+            return element.find(MATH + "t").text if slanted or not re.search("[a-z]", element.find(MATH + "t").text) else f"<{element.find(MATH + 't').text}>"
+        if kind in ("sSub", "sSup", "sSubSup"):
+            return part("e") + (f"_({part('sub')})" if "Sub" in kind else "") + (f"^({part('sup')})" if "Sup" in kind else "")
+        sign = {e.tag.split("}")[1]: e.get(MATH + "val") for e in element.iterfind(f"{MATH}{kind}Pr/*")}
+        return {"oMath": lambda: "".join(map(self.read_aloud, element)), "f": lambda: f"({part('num')})/({part('den')})", "rad": lambda: f"root[{part('deg')}]({part('e')})",
+                "d": lambda: sign["begChr"] + part("e") + sign["endChr"], "nary": lambda: f"{sign['chr']}_({part('sub')})^({part('sup')})({part('e')})", "limLow": lambda: f"{part('e')}_[{part('lim')}]"}.get(kind, str)()
+
     def formula(self, begin, drawn, end, more=b""):
         """A line of text with a formula in it, which begins behind the first words."""
         x = 20 + wide(begin + " ")
         content, room = drawn(x)
         data = scene(flow(TWICE, y=310) + at(20, 240, begin) + content + at(x + room + 2.8, 240, end) + more + flow(TWICE, y=190), SYMBOL, fonts=b"/S @symbol")
-        made = self.word(data)
+        # What it is alone in its paragraph, where Word can show it as large as it is, and in the line.
+        single = self.word(scene(flow(TWICE, y=310) + drawn(100)[0] + flow(TWICE, y=190), SYMBOL, fonts=b"/S @symbol"))
+        self.read = [self.read_aloud(e) for e in single.body.iterfind(f"w:p/{MATH}oMathPara/{MATH}oMath", SPACES)]
+        self.inline = [self.read_aloud(e) for e in self.word(data).body.iter(MATH + "oMath")]
+        made = self.word(data, Equations=False)
         self.assertEqual(made.texts(), [TWICE, f"{begin}  {end}", TWICE])
         self.alike(data)
         (drawing,), (named,) = made.drawings(), made.body.iter(tag("wp:docPr"))
@@ -1052,10 +1127,12 @@ class TestFormulas(Converting):
 
     def test_fractions(self):
         self.assertEqual(self.formula("The share is", lambda x: fraction(x, 240, "a + b", "2 c"), "of it."), "(a + b)/(2 c)")
+        # In a line Word would make its letters smaller.
+        self.assertEqual((self.read, self.inline), (["(<a+b>)/(<2 c>)"], []))
 
     def test_a_formula_stands_alone(self):
         data = scene(flow(TWICE, y=310) + fraction(100, 240, "a + b", "2 c")[0] + at(200, 240, "(1)") + flow(TWICE, y=190))
-        made = self.word(data)
+        made = self.word(data, Equations=False)
         self.assertEqual(made.texts(), [TWICE, "\t(1)", TWICE])
         self.assertEqual([d.get("descr") for d in made.body.iter(tag("wp:docPr"))], ["(a + b)/(2 c)"])
         self.alike(data)
@@ -1064,6 +1141,7 @@ class TestFormulas(Converting):
         def drawn(x):
             return at(x, 238, b"\345", 16, b"/S") + at(x + 4, 252, "n", 6) + at(x, 230, "i = 1", 6) + at(x + 13, 240, "x") + at(x + 18.2, 237, "i", 6), 19.6
         self.assertEqual(self.formula("The sum of all of them is", drawn, "in the end."), "\u2211_(i = 1)^(n) x_i")
+        self.assertEqual((self.read, self.inline), (["\u2211_(<i=1>)^(<n>)(<x>_(<i>))"], []))
 
     def test_roots(self):
         def letter(x):
@@ -1073,16 +1151,46 @@ class TestFormulas(Converting):
             r = x + 8 + wide("a + b")
             return b".6 w %.4g 243 m %.4g 238 l %.4g 250 l %.4g 250 l S\n" % (x, x + 2, x + 5, r) + at(x + 6, 240, "a + b") + at(x - .6, 246, "3", 4.5), r - x
         self.assertEqual(self.formula("The way is", letter, "long."), "\u221a(a + b)")
+        self.assertEqual((self.read, self.inline), (["root[](<a+b>)"],) * 2)
         self.assertEqual(self.formula("The way is", path, "long."), "^3\u221a(a + b)")
+        self.assertEqual(self.read, ["root[3](<a+b>)"])
+
+    def test_a_balloon_is_no_root(self):
+        # Excel has such labels at the points of its charts.
+        balloon = b"q 1 1 .8 rg .8 .2 .2 RG .8 w 60 250 m 100 250 l 100 234 l 76 234 l 50 210 l 68 234 l 60 234 l h B Q "
+        made = self.word(book(flow(TWICE, y=310) + balloon + at(72, 238, "45") + flow(TWICE, y=190)))
+        self.assertEqual([d.get("descr") for d in made.body.iter(tag("wp:docPr")) if "\u221a" in (d.get("descr") or "")], [])
+        self.assertEqual([*made.body.iter(MATH + "oMath")], [])
+        self.assertEqual([made.text(b) for b in made.body.iter(tag("w:txbxContent"))], ["45"])
 
     def test_a_root_in_a_fraction(self):
         def drawn(x):
             return (at(x + 13.2, 247, "1") + line(x, 242.6, x + 32) + at(x + 1, 231.5, b"\326", 10, b"/S") + line(x + 6.4, 240.6, x + 27) + at(x + 6.6, 231.5, "a") + at(x + 12.4, 235.5, "2", 6) + at(x + 17, 231.5, "b") +
                     at(x + 22.8, 229.5, "i", 6) + at(x + 22.8, 235.5, "2", 6)), 32
         self.assertEqual(self.formula("The rest is", drawn, "of it."), "(1)/(\u221a(a^2 b_i^2))")
+        self.assertEqual(self.read, ["(1)/(root[](<a>^(2) <b>_(<i>)^(2)))"])
 
     def test_powers_of_powers(self):
         self.assertEqual(self.formula("It grows like", lambda x: (at(x, 240, "x") + at(x + 5.2, 244, "n", 6) + at(x + 8.6, 247, "2", 4.5), 11.1), "from there."), "x^(n^2)")
+        self.assertEqual((self.read, self.inline), (["<x>^(<n>^(2))"],) * 2)
+
+    def test_what_a_sum_is_of(self):
+        def drawn(x):
+            return (at(x, 238, b"\345", 16, b"/S") + at(x + 4, 252, "n", 6) + at(x, 230, "i = 1", 6) + at(x + 13, 240, "i =") + line(x + 24, 242.6, x + 60) + at(x + 26, 247, "n (n + 1)", 8) + at(x + 39, 234, "2", 8), 60)
+        self.formula("It is", drawn, "in the end.")
+        self.assertEqual(self.read, ["\u2211_(<i=1>)^(<n>)(<i>)=(<n(n+1)>)/(2)"])
+
+        def beside(x):
+            return at(x, 238, b"\362", 16, b"/S") + at(x + 4.5, 248, "1", 6) + at(x + 4, 236, "0", 6) + at(x + 9, 240, "x") + at(x + 14.2, 244, "2", 6) + at(x + 20, 240, "=") + fraction(x + 28, 240, "1", "2")[0]
+        made = self.word(scene(flow(TWICE, y=310) + beside(100) + flow(TWICE, y=190), SYMBOL, fonts=b"/S @symbol"))
+        self.assertEqual([self.read_aloud(e) for e in made.body.iter(MATH + "oMath")], ["\u222b_(0)^(1)(<x>^(2))=(1)/(2)"])
+
+    def test_a_formula_that_nobody_can_read_for_sure_is_drawn(self):
+        # A line above a letter can mean many things, and a number with a bracket above another one is no fraction.
+        def mean(x):
+            return fraction(x, 240, "a + b", "2 c")[0] + line(x + 2, 255, x + 7), fraction(x, 240, "a + b", "2 c")[1]
+        self.assertTrue(self.formula("The mean is", mean, "of it.").startswith("(a + b)/(2 c)"))
+        self.assertEqual(self.read, [])
 
     def test_what_fits_into_a_line_stays_text(self):
         x = 20 + wide("The area is x")
@@ -1103,9 +1211,62 @@ def noted(first, number, *notes, more=b""):
     return content, WIDE
 
 
+def led(first, sign, y=340):
+    """Words with a raised sign and some more words."""
+    x = 20 + wide(first)
+    return at(20, y, first) + at(x, y + 4, sign, 6) + at(x + wide(sign, 6) + .66, y, " It goes on.")
+
+
+def ending(y, *notes, size=8, apart=16):
+    """Notes below each other, each with its sign."""
+    return b"".join(at(20, y - apart * i + 3.5, sign, 5) + at(20 + wide(sign, 5) + .28 * size, y - apart * i, text, size) for i, (sign, text) in enumerate(notes))
+
+
 class TestNotes(Converting):
-    def signs(self, made, within=None):
-        return [value(e, "w:id") for e in (made.body if within is None else within).iter(tag("w:footnoteReference"))]
+    def signs(self, made, within=None, kind="footnote"):
+        return [value(e, "w:id") for e in (made.body if within is None else within).iter(tag(f"w:{kind}Reference"))]
+
+    def test_notes_at_the_end_of_the_document(self):
+        data = book((flow(TWICE, y=390, width=240) + led("The first word", "i") + flow(TWICE, y=310, width=240), WIDE),
+                    (flow(TWICE, y=390, width=240) + led("The second word", "ii") + line(20, 318, 164) + ending(304, ("i", "The first note."), ("ii", "The second note.")), WIDE))
+        made = self.word(data)
+        self.assertEqual(made.texts(), [TWICE, "The first word It goes on.", TWICE, TWICE, "The second word It goes on."])
+        self.assertEqual((self.signs(made, kind="endnote"), made.notes("endnote")), (["1", "2"], {"1": "The first note.", "2": "The second note."}))
+        self.assertNotIn("word/footnotes.xml", made.names)
+        # Word counts them so by itself.
+        settings = made.part("word/settings.xml")
+        self.assertEqual([local(e) for e in settings.find("w:endnotePr", SPACES)], ["endnote", "endnote"])
+        self.assertEqual({made.style(p) for p in made.part("word/endnotes.xml").iterfind("w:endnote[@w:id='1']/w:p", SPACES)}, {"EndnoteText"})
+        self.stands(data)
+        self.alike(data)
+
+    def test_notes_on_pages_of_their_own(self):
+        # Some programs count them with numbers, and begin a page with them.
+        many = [(str(i), f"What is to be said about number {i}.") for i in range(3, 25)]
+        last = f"And this is the last one of them. {TWICE}"
+        data = book((flow(TWICE, y=390, width=240) + led("The first word", "1") + led("The second word", "2", 320) + b"".join(led(f"Word {i}", str(i), 300 - 13 * (i - 3)) for i in range(3, 25)), WIDE),
+                    (ending(385, ("1", "The first note."), ("2", "The second note, which is longer than each of the others."), *many), WIDE), (ending(385, ("25", "One that nothing leads to.")) + flow(last, y=360, width=240, size=8), WIDE))
+        made = self.word(data)
+        self.assertEqual((self.signs(made, kind="endnote"), len(made.notes("endnote"))), ([str(i) for i in range(1, 25)], 24))
+        self.assertEqual(made.notes("endnote")["3"], "What is to be said about number 3.")
+        self.assertTrue(made.notes("endnote")["24"].endswith(last), made.notes("endnote")["24"])
+        self.assertEqual([value(e.find("w:endnotePr/w:numFmt", SPACES)) for e in (made.part("word/settings.xml"), made.body.find("w:sectPr", SPACES))], ["decimal"] * 2)
+        # No line is above them, and they begin a page.
+        self.assertEqual([*made.part("word/endnotes.xml").iter(tag("w:separator"))], [])
+        self.assertIsNotNone(made.paragraphs()[-1].find("w:pPr/w:pageBreakBefore", SPACES))
+        self.stands(data)
+        # With a heading above them nothing else begins the page.
+        data = book((flow(TWICE, y=390, width=240) + led("The first word", "1") + led("The second word", "2", 320), WIDE), (at(20, 390, "Notes", 12, b"/B") + ending(370, ("1", "The first note."), ("2", "The second note.")), WIDE))
+        made = self.word(data)
+        self.assertEqual((made.texts()[-1], made.notes("endnote")), ("Notes", {"1": "The first note.", "2": "The second note."}))
+
+    def test_notes_of_both_kinds(self):
+        data = book((flow(TWICE, y=390, width=240) + led("The first word", "1") + led("Another word", "i", 320) + line(20, 34, 164) + ending(20, ("1", "At the bottom.")), WIDE),
+                    (flow(TWICE, y=390, width=240) + led("The last word", "ii") + line(20, 318, 164) + ending(304, ("i", "One at the end."), ("ii", "The other one.")), WIDE))
+        made = self.word(data)
+        self.assertEqual((made.notes(), made.notes("endnote")), ({"1": "At the bottom."}, {"1": "One at the end.", "2": "The other one."}))
+        self.assertEqual((self.signs(made), self.signs(made, kind="endnote")), (["1"], ["1", "2"]))
+        self.stands(data)
 
     def test_notes_belong_to_their_signs(self):
         data = book(noted("The first word", 1, "The first note."), noted("The second word", 2, "The second note."))
@@ -1116,6 +1277,25 @@ class TestNotes(Converting):
         self.assertEqual([n for n in made.names if "footer" in n], [])
         self.stands(data)
         self.alike(data)
+
+    def test_how_notes_are_counted(self):
+        def counted(*pages):
+            made = self.word(book(*pages))
+            return [[(local(s), value(s)) for s in e] for e in made.body.iterfind(".//w:sectPr/w:footnotePr", SPACES)], list(made.notes().values())
+        notes = ["The first note.", "The second note."]
+        # On each page from one, also on the last one, whose sign stands on the page before as well.
+        self.assertEqual(counted(noted("The first word", 1, notes[0]), noted("The second word", 1, notes[1])), ([[("numRestart", "eachPage")]], notes))
+        # Word looks at the sections, not at the settings, and each of them has to say where the numbers begin.
+        other = (noted("The second word", 6, notes[1])[0], b"/MediaBox [0 0 320 420]")
+        self.assertEqual(counted(noted("The first word", 5, notes[0]), other), ([[("numStart", "5")]] * 2, notes))
+
+    def test_what_is_no_note_at_the_end(self):
+        # A note at the bottom of a page with hardly any text, and one that other text follows on the last page.
+        short = at(20, 390, "Ouch") + at(20 + wide("Ouch"), 394, "1", 6) + line(20, 34, 164) + ending(20, ("1", "At the bottom."))
+        full = flow(TWICE, y=390, width=240) + b"".join(at(20, 340 - 13 * i, f"Line {i} of them.") for i in range(22)) + led("The last word", "1", 52) + line(20, 38, 164) + ending(24, ("1", "At the bottom."))
+        for pages in ([(short, WIDE)], [(full, WIDE), (at(20, 390, "The paragraph after it"), WIDE)]):
+            made = self.word(book(*pages))
+            self.assertEqual((made.notes(), "word/endnotes.xml" in made.names), ({"1": "At the bottom."}, False))
 
     def test_small_text_below_a_line_can_be_something_else(self):
         # Nothing leads to it.
@@ -1220,12 +1400,58 @@ class TestFields(Converting):
     def test_values_of_fields_are_text(self):
         fields = [dict(Kind="Text", Name="name", Area=[60, 91, 100, 14], Value="Anna"), dict(Kind="Check", Name="yes", Area=[20, 120, 12, 12], Checked=True), dict(Kind="Combo", Name="town", Area=[60, 140, 100, 14], Choices=["Rom", "Wien"], Value="Rom")]
         data = book(flow(TWICE, y=310) + at(20, 240, "Name:"))
-        made = self.word(data, dict(Do="field", At=1, Fields=fields))
+        made = self.word(data, dict(Do="field", At=1, Fields=fields), Controls=False)
         self.assertEqual(sorted(" ".join(made.texts()[1:]).split()), ["Anna", "Name:", "Rom"])
-        self.assertEqual([d[1:3] for d in made.drawings()], [(12, 12)])
+        self.assertEqual(([d[1:3] for d in made.drawings()], made.controls()), ([(12, 12)], []))
         # Also those that nobody has saved yet.
-        typed = self.word(data, dict(Do="field", At=1, Fields=fields), dict(Do="fill", Name="name", Values=["Berta"]))
-        self.assertEqual(sorted(" ".join(typed.texts()[1:]).split()), ["Berta", "Name:", "Rom"])
+        for options in ({}, dict(Controls=False)):
+            typed = self.word(data, dict(Do="field", At=1, Fields=fields), dict(Do="fill", Name="name", Values=["Berta"]), **options)
+            self.assertEqual(sorted(w for w in " ".join(typed.texts()[1:]).split() if w.isascii()), ["Berta", "Name:", "Rom"])
+
+    def test_fields_can_be_filled_out(self):
+        long = "A first line that is long enough to be divided by the edge of the box\nand a second one"
+        fields = [dict(Kind="Text", Name="person.name", Description="Your name", Area=[60, 91, 100, 14], Value="Anna Berg"), dict(Kind="Text", Name="person.town", Area=[60, 111, 100, 14], ReadOnly=True),
+                  dict(Kind="Check", Name="yes", Area=[20, 135, 10, 10], Checked=True), dict(Kind="Check", Name="no", Area=[80, 135, 10, 10]),
+                  dict(Kind="Combo", Name="land", Area=[60, 155, 100, 14], Choices=["Italy|it", "Austria|at", "|xx", "Austria|a"], Value="at", Editable=True), dict(Kind="Combo", Name="size", Area=[160, 155, 60, 14], Choices=["S", "M"], Value="M"),
+                  dict(Kind="Text", Name="notes", Multiline=True, Area=[20, 190, 200, 50], Value=long), dict(Kind="List", Name="list", Area=[20, 250, 80, 40], Choices=["One", "Two", "Three"], Values=["Two"]),
+                  dict(Kind="Radio", Name="way", Export="a", Area=[120, 255, 10, 10], Checked=True), dict(Kind="Radio", Name="way", Export="b", Area=[120, 271, 10, 10]), dict(Kind="Text", Name="secret", Password=True, Area=[160, 255, 60, 14])]
+        data = book(flow(TWICE, y=310) + at(20, 240, "Name:") + at(20, 220, "Town:") + at(34, 197, "Yes") + at(94, 197, "No") + at(20, 176, "Land:") + at(20, 156, "What else is there to say:") + at(134, 76, "Small") + at(134, 60, "Large"))
+        made = self.word(data, dict(Do="field", At=1, Fields=fields))
+        controls = {(name, text): (kind, more) for kind, name, text, more in made.controls()}
+        empty = next(text for name, text in controls if name == "person.town")
+        self.assertEqual(set(empty), {"\xa0"})
+        self.assertEqual(controls, {
+            ("person.name", "Anna Berg"): ("text", dict(title="Your name")), ("person.town", empty): ("text", dict(title="person.town", empty=True, lock="contentLocked")),
+            ("yes", "\u2611"): ("checkbox", dict(title="yes", checked=True)), ("no", "\u2610"): ("checkbox", dict(title="no", checked=False)),
+            # Word opens no document with an item that says nothing.
+            ("land", "Austria"): ("comboBox", dict(title="land", items=[("Italy", "it"), ("Austria", "at")])), ("size", "M"): ("dropDownList", dict(title="size", items=[("S", "S"), ("M", "M")])),
+            ("notes", long): ("text", dict(title="notes", lines=True)), ("list", "Two"): ("dropDownList", dict(title="list", items=[(t, t) for t in ("One", "Two", "Three")])),
+            ("way", "\u25cf"): ("checkbox", dict(title="way", checked=True)), ("way", "\u25cb"): ("checkbox", dict(title="way", checked=False))})
+        ids = [value(e) for e in made.body.iterfind(".//w:sdtPr/w:id", SPACES)]
+        self.assertEqual(len(set(ids)), len(ids))
+        self.assertTrue({"\u2611 Yes", "\u2610 No", "\u25cb Large"} <= set(made.texts()), made.texts())
+
+    def test_fields_stand_in_lines_and_cells(self):
+        small = lambda text: wide(text) * 9 / 10
+        across, down = [20, 90, 220], [300, 280, 260]
+        begin = 20 + small("Signed in ")
+        content = grid(across, down) + said(24, 286, "Name") + said(24, 266, "Town") + at(20, 215, "Signed in " + "_" * 16 + " on " + "_" * 8 + ".", 9)
+        content += at(20, 190, "It is", 9) + b".5 w 90 188 8 8 re S " + at(101, 190, "new", 9) + b".5 w 20 90 200 70 re S " + at(20, 60, "Number", 9) + b"".join(b"%g 55 14 16 re S " % (70 + 14 * i) for i in range(6))
+        nine = dict(Size=9)
+        fields = [dict(Kind="Text", Name="name", Area=[92, 42, 126, 16], Value="Anna Berg", Format=nine), dict(Kind="Text", Name="town", Area=[92, 62, 126, 16], Format=nine),
+                  dict(Kind="Text", Name="where", Area=[begin + 4, 115, small("_" * 16) - 8, 12], Value="Wien", Format=nine), dict(Kind="Text", Name="when", Area=[begin + small("_" * 16 + " on "), 115, small("_" * 8), 12], Format=nine),
+                  dict(Kind="Check", Name="new", Area=[90, 144, 8, 8]), dict(Kind="Text", Name="remarks", Area=[22, 182, 196, 66], Multiline=True, Format=nine),
+                  dict(Kind="Text", Name="number", Area=[70, 269, 84, 16], Comb=True, MaxLength=6, Value="123456", Format=nine)]
+        made = self.word(book(content), dict(Do="field", At=1, Fields=fields))
+        self.assertEqual([[c["Text"].strip("\xa0") for c in row] for row in made.tables()[0]], [["Name", "Anna Berg"], ["Town", ""]])
+        # The line that the page has below a field belongs to it.
+        texts = [t.replace("\xa0", "") for t in made.texts()]
+        self.assertIn("Signed in Wien\ton .", texts)
+        self.assertEqual([v["u"] for t, v in made.looks(made.find("Signed in")) if t == "Wien" or t.startswith("\xa0")], ["single", "single"])
+        # Somebody can write in the whole box, and the box around a sign is the sign itself.
+        self.assertEqual(len(made.tables()), 2)
+        self.assertEqual([(w, h) for _, w, h, _ in made.drawings()], [(84, 16)])
+        self.assertEqual(made.looks(made.find("Number"))[-1][1]["spacing"], str(round((14 - small("1")) * 20)))
 
 
 class TestScans(Converting):

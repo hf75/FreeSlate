@@ -25,6 +25,14 @@ public sealed record PdfWordOptions
 
     /// <summary>Whether text goes on from page to page, or everything keeps its place.</summary>
     public PdfWordLayout Layout { get; init; }
+
+    /// <summary>Whether the fields of a form can be filled out in Word as well, as content controls. Otherwise only what they say comes along, as text like
+    /// any other.</summary>
+    public bool Controls { get; init; } = true;
+
+    /// <summary>Whether a formula with fractions, roots or sums becomes a formula of Word if there is no doubt what each of its signs means. It can be changed then, but looks a
+    /// little different, because Word has a font of its own for them. Otherwise it is drawn as it is on the page.</summary>
+    public bool Equations { get; init; } = true;
 }
 
 /// <summary>How a PDF document becomes a presentation.</summary>
@@ -101,7 +109,7 @@ public sealed partial class PdfDocument
         if (options.Pages.Distinct().Count() != options.Pages.Count) throw new ArgumentException("A page is named twice.",nameof(options));
         var source = WithLooks(new() { Pages = options.Pages,Comments = options.Comments },token);
         WordDocument result;
-        try { result = WordDocument.Open(WordWriter.Write(new(source,options.Pages.Count == 0 ? Enumerable.Range(1,PageCount) : options.Pages,options.Comments,options.Layout switch { PdfWordLayout.Flowing => false, PdfWordLayout.Fixed => true, _ => null },token),token)); }
+        try { result = WordDocument.Open(WordWriter.Write(new(source,options.Pages.Count == 0 ? Enumerable.Range(1,PageCount) : options.Pages,options.Comments,options.Layout switch { PdfWordLayout.Flowing => false, PdfWordLayout.Fixed => true, _ => null },token,controls:options.Controls,word:true) { Equations = options.Equations },token)); }
         finally
         {
             if (source != this) source.Dispose();

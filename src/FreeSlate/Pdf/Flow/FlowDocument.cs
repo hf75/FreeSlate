@@ -46,16 +46,21 @@ sealed partial class FlowDocument
     /// <param name="placed">Whether the texts keep where each of their letters stands.</param>
     /// <param name="slides">Whether each page becomes a slide: then everything on it stays on it, also what other pages have at the same place, and no text belongs to
     /// another one as its note or its first letter.</param>
-    internal FlowDocument(PdfDocument document,IEnumerable<int> pages,bool comments,bool? keeps,CancellationToken token,bool placed = false,bool slides = false)
+    /// <param name="controls">Whether the fields of a form can be filled out in the new document as well.</param>
+    /// <param name="word">Whether it is for Word, which knows notes at the end of a document, and in which a diagram has to stay together.</param>
+    internal FlowDocument(PdfDocument document,IEnumerable<int> pages,bool comments,bool? keeps,CancellationToken token,bool placed = false,bool slides = false,bool controls = false,bool word = false)
     {
         (Document,this.token,Letters) = (document,token,new(Fonts.FontLocator.Default) { Placed = placed, Step = slides ? .1 : .5 });
-        Sheets = [.. pages.Select(p => document.ReadForFlow(p,Letters,comments,token))];
+        Sheets = [.. pages.Select(p => document.ReadForFlow(p,Letters,comments,token,controls:controls))];
         Fixed = slides || (keeps ?? Presented(document,Sheets));
         FindKerning();
         FindLanguage();
         FindHeld();
         FindSqueezing();
         Comparing.FindRunning(Sheets.ConvertAll(s => s.Known));
+        // Fields at the same place of each page can say something else on each of them.
+        foreach (var text in Sheets.SelectMany(s => s.Texts))
+            if (text.Insets.Exists(i => i.Inset.Field != null)) text.Known.Running = false;
         foreach (var sheet in Sheets) Free(sheet);
         FreeNotes();
         foreach (var sheet in Sheets)
@@ -68,10 +73,12 @@ sealed partial class FlowDocument
             things[sheet] = [.. sheet.Texts.Where(t => t.Runs.Count != 0).Select(Thing.Of)];
             if (!slides) FindCaps(things[sheet]);
             Charts(sheet,things[sheet]);
+            if (word && !Fixed) Diagrams(sheet,things[sheet],token);
             foreach (var table in RuledTables(sheet,things[sheet])) Settle(table);
         }
         if (!slides) FindRepeated();
         foreach (var sheet in Sheets) margins[sheet] = slides ? new(new("",[],0),new("",[],0)) : Margin(sheet,things[sheet]);
+        if (word) FindEndnotes(things);
         if (!slides) FindNotes(things);
         var bands = new List<FlowBand>();
         foreach (var sheet in Sheets)
@@ -97,6 +104,9 @@ sealed partial class FlowDocument
 
     /// <summary>What stands on a page that keeps its place, in the order in which it lies above each other.</summary>
     internal IEnumerable<FlowFigure> Placed(FlowSheet sheet) => floating[sheet].Where(f => !f.Empty).OrderBy(f => f.Place == FlowPlace.Behind ? 0 : stuck.Contains(f) ? 2 : 1);
+
+    /// <summary>Whether formulas are to become formulas again where that is possible.</summary>
+    internal bool Equations { get; init; }
 
     /// <summary>The looks of comments.</summary>
     readonly HashSet<FlowFigure> stuck = [];
@@ -126,6 +136,11 @@ sealed partial class FlowDocument
         stuck.UnionWith(above);
         figures.AddRange(above);
         if (Fixed) Lay(sheet,things,figures);
+        if (things.Count == 0 && ending.Contains(sheet))
+        {
+            figures.AddRange(Left(sheet,Marks(sheet)));
+            if (figures.Count == 0) return [];
+        }
         // A page without anything else still needs something they can belong to, and an empty one is a page as well.
         if (things.Count == 0) things.Add(Thing.Of(new FlowFigure(sheet) { LastSheet = sheet, Box = (0,72,1,73) }));
         var bands = Arrange(sheet,things,room);
@@ -257,6 +272,10 @@ sealed partial class FlowDocument
             if (Math.Abs(section.Left-left) < 4) section.Columns[first] = section.Columns[first] with { Left = left };
             if (Math.Abs(section.Right-right) < 6) section.Columns[last] = section.Columns[last] with { Right = right };
         }
+        // Some texts go on beyond the edge of the page. Word gives them no room at all if the text may end there, and sets each letter on a line of its own.
+        foreach (var section in sections)
+            for (int i = 0; i < section.Columns.Count; i++)
+                if (section.Columns[i] is var (from,to) && (from < 0 || to > width)) section.Columns[i] = (Math.Clamp(from,0,width-20),Math.Clamp(to,20,width));
         Limit(sections,height);
     }
 

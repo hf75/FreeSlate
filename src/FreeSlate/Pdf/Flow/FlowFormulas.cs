@@ -7,7 +7,7 @@ namespace FreeSlate.Pdf;
 
 /// <summary>Finds the formulas of a page that are more than letters beside each other: with fractions, roots and tall brackets, and with signs that have
 /// something above and below them. A file only says where each of their letters and lines stands.</summary>
-sealed class FlowFormulas
+sealed partial class FlowFormulas
 {
     sealed class Part((double X,double Y,double R,double T) box)
     {
@@ -250,7 +250,7 @@ sealed class FlowFormulas
             if (!PageReading.Operator(Sign(letter))) continue;
             double high = ink.T-ink.Y, middle = (ink.X+ink.R)/2, usual = Usual(letter);
             // They are smaller than the other letters of the line.
-            Letter[] around = [.. places.Near((ink.X-1.2*high,ink.Y-.5*high,ink.R+1.2*high,ink.T+.5*high)).Where(l => l != letter && inks[l].T-inks[l].Y < .75*high && l.Size < .9*usual && (inks[l].T < ink.Y+.1*high && ink.Y-inks[l].T < .4*l.Size || inks[l].Y > ink.T-.1*high && inks[l].Y-ink.T < .4*l.Size))];
+            Letter[] around = [.. places.Near((ink.X-1.2*high,ink.Y-.5*high,ink.R+1.2*high,ink.T+.5*high)).Where(l => l != letter && inks[l].T-inks[l].Y < .75*high && l.Size < .9*usual && (inks[l].T < ink.Y+.1*high && ink.Y-Math.Max(inks[l].T,l.Y) < .4*l.Size || inks[l].Y > ink.T-.1*high && inks[l].Y-ink.T < .4*l.Size))];
             foreach (bool above in new[] { true,false })
             {
                 Letter[] own = [.. around.Where(l => inks[l].Y < ink.Y == above).OrderBy(l => inks[l].X)];
@@ -281,8 +281,8 @@ sealed class FlowFormulas
             if (box.T-box.Y is < 5 or > 120 || box.R-box.X is < 6 or > 500) continue;
             var pieces = Metafiles.PathData.Read(said,path.Ctm);
             if (pieces.Count is < 4 or > 30 || pieces.Exists(p => p.Kind == 'C')) continue;
-            // It goes along its upper edge to its end, and is slanted before that.
-            double top = 0;
+            // It goes along its upper edge to its end, and is slanted before that. A balloon with a word in it also has a lower edge.
+            double top = 0, lower = 0;
             int slanted = 0;
             for (int i = 1; i < pieces.Count; i++)
             {
@@ -290,8 +290,9 @@ sealed class FlowFormulas
                 var (a,b) = (pieces[i-1].First,pieces[i].First);
                 if (Math.Abs(a.Y-b.Y) < .05 && Math.Abs(a.Y-box.Y) < 1.5 && Math.Abs(Math.Max(a.X,b.X)-box.R) < 1) top = Math.Max(top,Math.Abs(a.X-b.X));
                 else if (Math.Abs(a.Y-b.Y) > .3*(box.T-box.Y) && Math.Abs(a.X-b.X) > .3) slanted++;
+                else if (Math.Abs(a.Y-b.Y) < .05 && a.Y-box.Y > .3*(box.T-box.Y)) lower += Math.Abs(a.X-b.X);
             }
-            if (top < .4*(box.R-box.X) || slanted == 0) continue;
+            if (top < .4*(box.R-box.X) || slanted == 0 || lower > .3*(box.R-box.X)) continue;
             Letter[] inside = [.. places.Near(box).Where(l => Holds(box,inks[l]))];
             if (inside.Length != 0 && inside.Max(l => inks[l].R) > box.R-1.2*inside[0].Size) Make(box,inside,path).Roots.Add(new(null,box));
         }
@@ -497,7 +498,7 @@ sealed class FlowFormulas
             if (part.Letters.Count < 2 || part.Letters.Count > 1000 || part.Box.T-part.Box.Y > .5*height || part.Box.R-part.Box.X > width) continue;
             // Letters that are pictures or little programs cannot be drawn again as a path.
             if (part.Letters.Any(l => l.Traced.Shape == null)) continue;
-            result.Add(new([.. part.Letters.OrderBy(l => l.Start)],[.. part.Marks],part.Box,part.Level,part.Size) { Text = Say(part.Letters,[.. part.Marks.SelectMany(m => paths[m])],part.Roots) });
+            result.Add(new([.. part.Letters.OrderBy(l => l.Start)],[.. part.Marks],part.Box,part.Level,part.Size) { Text = Say(part.Letters,[.. part.Marks.SelectMany(m => paths[m])],part.Roots), Tree = Tree(part,[.. part.Marks.SelectMany(m => paths[m])]) });
         }
         return result;
     }

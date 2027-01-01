@@ -2009,7 +2009,7 @@
       "clause": "8–9, 14.7–14.8",
       "since": "1.0",
       "status": "implemented",
-      "scope": "Convert pages to a Word document with paragraphs, styles, lists, tables, sections, columns, headers, footers, footnotes, a table of contents, links, bookmarks, comments, pictures and drawings, or with everything at its place in text boxes. Structure comes from the tags and from the places of the content. Formulas with fractions or roots become drawings, and form fields their values.",
+      "scope": "Convert pages to a Word document with paragraphs, styles, lists, tables, sections, columns, headers, footers, footnotes, endnotes, a table of contents, form fields that can be filled out, links, bookmarks, comments, pictures and drawings, or with everything at its place in text boxes. Structure comes from the tags and from the places of the content. Formulas with fractions, roots, sums and brackets become formulas where there is no doubt how to read them, and drawings otherwise. Boxes with lines between them stay together.",
       "evidence": [
         "test_word_conversion.py"
       ]

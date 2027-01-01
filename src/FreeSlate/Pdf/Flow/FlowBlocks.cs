@@ -133,10 +133,12 @@ sealed partial class FlowText : FlowBlock
             if (piece.Letter is not { } letter)
             {
                 // A gap between a power or a sign and a word belongs to the word.
-                if (piece.End > piece.Start && open != null && said is not [.., '\t'])
+                if (piece.End > piece.Start && said is not [.., '\t'])
                 {
                     var after = p+1 < pieces.Count && pieces[p+1].Letter is { } following ? Seen(following) : open;
-                    Add(" ",open with { Script = after.Script == 0 ? 0 : open.Script, Font = said is [.., >= '\uf020' and <= '\uf0ff'] ? after.Font : open.Font });
+                    // Before it only a formula or a field can stand that is no letter.
+                    if (open != null) Add(" ",open with { Script = after!.Script == 0 ? 0 : open.Script, Font = said is [.., >= '\uf020' and <= '\uf0ff'] ? after.Font : open.Font });
+                    else if (after != null && said.Length != 0) Add(" ",after with { Below = false, Through = false });
                 }
                 continue;
             }
@@ -162,7 +164,8 @@ sealed partial class FlowText : FlowBlock
             {
                 Insets.Add((said.Length,inset));
                 Box = ContentTrace.Union(Box,inset.Box);
-                Add("\ufffc",open != null && !letter.Line.Letters.TrueForAll(l => l.Blank || l.Inset != null) ? open with { Script = 0, Below = false, Through = false } : Seen(letter));
+                if (inset.Field is { } field) Add("\ufffc",Seen(letter) with { Below = field.Lined, Through = false, Spacing = field.Apart });
+                else Add("\ufffc",open != null && !letter.Line.Letters.TrueForAll(l => l.Blank || l.Inset != null) ? open with { Script = 0, Below = false, Through = false } : Seen(letter));
                 continue;
             }
             string own = Clean(text[piece.Start..piece.End]);
