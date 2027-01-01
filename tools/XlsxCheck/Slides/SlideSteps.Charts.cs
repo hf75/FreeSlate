@@ -211,6 +211,39 @@ public sealed partial class SlideSteps
         Is("a workbook once one does", "1 9", $"{Entries(deck, "ppt/embeddings/").Count()} {shape.Chart!.Sheet["B2"]}");
         Asks($"Slides[{number + 1}].Shapes(\"{shape.Name}\").Chart.ChartTitle.Text", "Alone");
         Keep("charts-bare", deck);
+
+        // Charts whose workbook stands outside of the presentation: linked until a cell changes. What a waterfall names in one row is read across.
+        byte[] linked;
+        using (var made = PresentationDocument.New())
+        {
+            var on = made.AddSlide(1, "Blank");
+            made.AddChart(on, ChartKind.Column, new object?[,] { { null, "a", "b", "c" }, { "n", 1, 2, 3 } }, 20, 20, 400, 250);
+            made.AddChart(on, ChartKind.Waterfall, new object?[,] { { null, "a", "b", "c" }, { "n", 1, 2, 3 } }, 440, 20, 400, 250);
+            linked = made.ToArray();
+        }
+        using (var archive = new ZipArchive(new MemoryStream(linked)))
+        {
+            foreach (var name in archive.Entries.Select(e => e.FullName).Where(n => n.StartsWith("ppt/charts/", StringComparison.Ordinal) && (n.EndsWith(".rels", StringComparison.Ordinal) || n.EndsWith("1.xml", StringComparison.Ordinal))).ToList())
+                linked = Rewritten(linked, name, x => BookLink().Replace(x, m => System.Text.RegularExpressions.Regex.Match(m.Value, "Id=\"[^\"]*\"").Value is var id
+                    ? $"<Relationship {id} Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/oleObject\" Target=\"file:///C:\\nowhere\\numbers.xlsx\" TargetMode=\"External\"/>" : "").Replace(" dir=\"row\"", "").Replace("Sheet1!", "Numbers!"));
+        }
+        using var outside = PresentationDocument.Open(linked);
+        var page = outside.Slides[1].Id;
+        string Books(PresentationDocument d)
+        {
+            var (written, parts) = (d.ToArray(), Entries(d, "ppt/"));
+            int Holding(string text) => parts.Count(n => n.StartsWith("ppt/charts/_rels/", StringComparison.Ordinal) && System.Text.Encoding.UTF8.GetString(Entry(written, n)).Contains(text, StringComparison.Ordinal));
+            var kept = parts.Where(n => n is "ppt/charts/chart1.xml" or "ppt/charts/chartEx1.xml").Select(n => string.Join('|', System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(Entry(written, n)).TrimStart('\uFEFF'))
+                .Descendants().Where(e => e.Elements().Any(p => p.Name.LocalName == "pt")).Select(l => string.Join(',', l.Elements().Where(p => p.Name.LocalName == "pt").Select(p => p.Value)))));
+            return $"{string.Join(' ', d.Objects(page).Select(s => $"{s.Chart!.Title} {s.Chart.Sheet.Name}"))}; {string.Join("; ", kept)}; {Holding("numbers.xlsx")} outside, {Holding("embeddings")} within";
+        }
+        Does("titles of charts whose workbooks are elsewhere", outside, () => outside.Together(() => outside.Objects(page).ToList().ForEach(s => s.ChangeChart(c => c.Title = "T"))), Books, "T Numbers T Numbers; n|a,b,c|1,2,3; a,b,c|1,2,3; 2 outside, 0 within");
+        Does("a cell of the first", outside, () => outside.Objects(page)[0].ChangeChart(c => c.Sheet["B2"] = 7), Books, "T Numbers T Numbers; n|a,b,c|7,2,3; a,b,c|1,2,3; 1 outside, 1 within");
+        Does("a cell of the second", outside, () => outside.Objects(page)[1].ChangeChart(c => c.Sheet["B2"] = 5), Books, "T Numbers T Numbers; n|a,b,c|7,2,3; a,b,c|5,2,3; 0 outside, 2 within");
+        outside.Undo();
+        outside.Undo();
+        Asks("Slides[2].Shapes[1].Chart.ChartTitle.Text", "T");
+        Keep("charts-linked", outside);
     }
 
     [System.Text.RegularExpressions.GeneratedRegex("<c:externalData .*?</c:externalData>", System.Text.RegularExpressions.RegexOptions.Singleline)]

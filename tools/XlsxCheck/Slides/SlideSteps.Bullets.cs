@@ -92,6 +92,8 @@ public sealed partial class SlideSteps
         var table = deck.AddTable(slide, 2, 2, 40, 300, 400);
         table.Table![0, 0].Text = "a\nb";
         Does("bullets in a cell", deck, () => { var cell = table.Table![0, 0]; deck.Together(() => cell.Paragraphs.ToList().ForEach(p => deck.SetBullet(p, SlideBullet.Of()))); }, d => string.Join(" | ", d.Shape(slide, table.Id)!.Table![0, 0].Paragraphs.Select(p => Line(d, p))), "• in Arial, level 0, 22.5 -22.5 | • in Arial, level 0, 22.5 -22.5");
+        Does("the cell a level down", deck, () => table.Table![0, 0].Format(new ParagraphFormatting { ListLevel = 1 }), d => string.Join(" | ", d.Shape(slide, table.Id)!.Table![0, 0].Paragraphs.Select(p => Line(d, p))), "• in Arial, level 1, 58.5 -22.5 | • in Arial, level 1, 58.5 -22.5");
+        deck.Undo();
         Refused<ArgumentException>("numbers of no name", () => deck.SetBullet(first, SlideBullet.Numbers("klingon")));
         Refused<ArgumentOutOfRangeException>("a bullet too large", () => deck.SetBullet(first, SlideBullet.Of() with { Size = 9 }));
         Refused<ArgumentOutOfRangeException>("a tenth level", () => deck.Format(first, new ParagraphFormatting { ListLevel = 9 }));

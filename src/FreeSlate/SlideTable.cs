@@ -430,7 +430,7 @@ public sealed class SlideCell : IEquatable<SlideCell>
     public void Format(TextFormatting format) => Texts(p => SlideEdits.Format(p, 0, SlideText.Of(p).Length, format));
 
     /// <summary>Gives all paragraphs of the cell a form (see <see cref="PresentationDocument.Format(int, ParagraphFormatting)"/>).</summary>
-    public void Format(ParagraphFormatting format) => Texts(p => SlideEdits.Format(p, format));
+    public void Format(ParagraphFormatting format) => Texts(p => PresentationDocument.Form(p, format, format.ListLevel == null ? null : Shape.Document.LooksOf(Shape.Slide, Element)));
 
     void Texts(Action<XElement> change) => Change(cell => Body(cell).Elements(A + "p").ToList().ForEach(change), true);
 

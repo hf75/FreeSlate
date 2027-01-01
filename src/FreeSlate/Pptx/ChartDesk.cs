@@ -257,7 +257,7 @@ sealed class ChartDesk : SheetDesk
                 try
                 {
                     if (first)
-                        book.Sheets[0].Name = name;
+                        book.RenameSheet(book.Sheets[0], name);
                     else
                         book.AddSheet(name);
                     first = false;
@@ -332,6 +332,9 @@ sealed class ChartDesk : SheetDesk
         // The chart keeps the values of its cells: nothing else shows them on a slide.
         if (extended)
         {
+            // PowerPoint leaves out that the names of one row are read across, which Excel says (seen in a presentation it saved).
+            foreach (var row in root.Descendants(Cx + "f").Where(f => f.Attribute("dir") == null && RangeRef.TryParse(ChartValues.SheetOf(f.Value).Address, out var said) && said.Rows == 1 && said.Columns > 1))
+                row.SetAttributeValue("dir", "row");
             ExtendedValues.Points(root, Chart.Sheet);
             foreach (var formula in root.Descendants().Where(e => e.Name == Cx + "f" || e.Name == Cx + "nf"))
                 formula.Value = ExtendedNames.Resolve(Book, formula.Value) ?? formula.Value;
@@ -372,7 +375,8 @@ sealed class ChartDesk : SheetDesk
         else
             part = edit.Add(extended ? "/ppt/charts/chartEx1.xml" : "/ppt/charts/chart1.xml", extended ? ExtendedMarkup.ContentType : ChartMarkup.PartContent, bytes);
         var given = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { [mine] = part };
-        Relate(edit, part, links.Where(l => l.Id != data?.Id), given);
+        // A workbook outside of the presentation stays linked until cells change.
+        Relate(edit, part, links.Where(l => l.Id != data?.Id || !cells && l is { External: true } && l.Type != PackageType), given);
         // The workbook keeps its part, unless another chart has the same one.
         if (data != null && cells)
         {
