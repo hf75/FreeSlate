@@ -271,6 +271,7 @@ sealed partial class OdfWords
                     Refer("even", even, kind + "-left");
                 Refer("default", odd, kind);
             }
+            properties.Add(NoteCounting("footnote"), NoteCounting("endnote"));
             // A text whose first page is a left one begins with the number two (measured with LibreOffice).
             if (section.Type != "nextPage" || i > 0 || foreign && PageUsage(first) == "left")
                 properties.Add(Said("type", section.Type == "nextPage" ? PageUsage(first) switch { "left" => "evenPage", "right" => "oddPage", _ => "nextPage" } : section.Type));

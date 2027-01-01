@@ -742,10 +742,10 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         var marks = new Dictionary<(bool Endnote, string Id), string>();
         foreach (var page in run)
         {
-            var (own, settings) = (page.Section.Element.Child("footnotePr"), context.Settings.Child("footnotePr"));
-            if ((own.Child("numRestart").Val() ?? settings.Child("numRestart").Val()) != "eachPage")
+            var own = page.Section.Element.Child("footnotePr");
+            if (own.Child("numRestart").Val() != "eachPage")
                 continue;
-            var format = own.Child("numFmt").NumberFormat() ?? settings.Child("numFmt").NumberFormat() ?? "decimal";
+            var format = own.Child("numFmt").NumberFormat() ?? "decimal";
             var k = 0;
             foreach (var id in page.Footnotes)
                 marks[(false, id)] = NumberText.Format(++k, format);

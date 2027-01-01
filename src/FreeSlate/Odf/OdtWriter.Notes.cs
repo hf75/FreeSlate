@@ -8,7 +8,7 @@ namespace FreeSlate.Odf;
 // What hangs on places of the text: footnotes and endnotes, comments, bookmarks, and what was changed by whom.
 sealed partial class OdtWriter
 {
-    NoteNumbers Numbers => numbers ??= new NoteNumbers(context.Settings);
+    NoteNumbers Numbers => numbers ??= new NoteNumbers();
     NoteNumbers? numbers;
 
     /// <summary>The notes of a kind by their numbers, with the part they stand in.</summary>
@@ -45,9 +45,9 @@ sealed partial class OdtWriter
             var kind = endnote ? "endnote" : "footnote";
             var (_, notes) = NotesOf(endnote);
             var settings = context.Settings.Child(kind + "Pr");
-            // The section's own say stands over the document's; OpenDocument has one for all.
+            // The sections say how their notes are counted, the document's settings do not (see NoteNumbers); OpenDocument has one way for all.
             var section = context.Document.Descendants(W + "sectPr").Select(s => s.Child(kind + "Pr")).FirstOrDefault(p => p != null);
-            string? Value(string name) => section.Child(name).NumberFormat() ?? settings.Child(name).NumberFormat();
+            string? Value(string name) => section.Child(name).NumberFormat();
             string Letters(string? id) => id != null && letters.TryGetValue(id, out var named) ? named.Name : Neutral;
             // One look goes for the numbers of all notes: that of most.
             var first = notes.Values.Where(n => n.Attr("type") is null or "normal").Select(n => n.Descendants(W + "r").FirstOrDefault(r => r.Child(kind + "Ref") != null)).OfType<XElement>()

@@ -131,23 +131,34 @@ sealed partial class OdfWords
 
     XElement? Notes(string kind) => styles.Settings.TryGetValue(Text("notes-configuration"), out var list) ? list.FirstOrDefault(n => ((string?)n.Attribute(Text("note-class")) ?? "footnote") == kind) : null;
 
+    /// <summary>What the document's settings say of a kind of notes: which are no notes but the lines and the words between them and the text.</summary>
     XElement? NoteSettings(string kind)
     {
-        var said = Notes(kind);
         var result = new XElement(W + (kind + "Pr"));
-        if (said != null)
-        {
-            if (kind == "endnote" ? false : (string?)said.Attribute(Text("footnotes-position")) == "document")
-                result.Add(Said("pos", "beneathText"));
-            result.Add(new XElement(W + "numFmt", Format("val", (string?)said.Attribute(Style("num-format")) ?? (kind == "endnote" ? "i" : "1"), (string?)said.Attribute(Style("num-letter-sync")), NumberName((string?)said.Attribute(W + "numFmt")))));
-            // OpenOffice counts from nought here.
-            if (OdfUnits.Whole((string?)said.Attribute(Text("start-value"))) is > 0 and var start)
-                result.Add(Said("numStart", (start + 1).ToString(CultureInfo.InvariantCulture)));
-            if ((string?)said.Attribute(Text("start-numbering-at")) is ("page" or "chapter") and var at)
-                result.Add(Said("numRestart", at == "page" && kind != "endnote" ? "eachPage" : "eachSect"));
-        }
         if ((kind == "footnote" ? footnotes : endnotes).Count > 0 || NoteLine(kind) != null)
             result.Add(new XElement(W + kind, new XAttribute(W + "id", -1)), new XElement(W + kind, new XAttribute(W + "id", 0)), kind == "footnote" && Notice(forward: true) != null ? new XElement(W + kind, new XAttribute(W + "id", -2)) : null);
+        return result.HasElements ? result : null;
+    }
+
+    /// <summary>
+    /// How a section counts a kind of notes and where they stand, as far as it is not the usual way; null where it is. Word looks for it in
+    /// the sections alone (see Docx.NoteNumbers).
+    /// </summary>
+    XElement? NoteCounting(string kind)
+    {
+        if (Notes(kind) is not { } said)
+            return null;
+        var result = new XElement(W + (kind + "Pr"));
+        if (kind == "footnote" && (string?)said.Attribute(Text("footnotes-position")) == "document")
+            result.Add(Said("pos", "beneathText"));
+        var format = new XElement(W + "numFmt", Format("val", (string?)said.Attribute(Style("num-format")) ?? (kind == "endnote" ? "i" : "1"), (string?)said.Attribute(Style("num-letter-sync")), NumberName((string?)said.Attribute(W + "numFmt"))));
+        if (format.Attributes().Count() > 1 || format.Val() != (kind == "endnote" ? "lowerRoman" : "decimal"))
+            result.Add(format);
+        // OpenOffice counts from nought here.
+        if (OdfUnits.Whole((string?)said.Attribute(Text("start-value"))) is > 0 and var start)
+            result.Add(Said("numStart", (start + 1).ToString(CultureInfo.InvariantCulture)));
+        if ((string?)said.Attribute(Text("start-numbering-at")) is ("page" or "chapter") and var at)
+            result.Add(Said("numRestart", at == "page" && kind != "endnote" ? "eachPage" : "eachSect"));
         return result.HasElements ? result : null;
     }
 

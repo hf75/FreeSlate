@@ -928,7 +928,7 @@ public sealed partial class ModelReader(DocumentContext context)
 
     /// <summary>The numbers and marks of footnotes and endnotes in the order their references stand in the document.</summary>
     NoteNumbers? noteNumbers;
-    NoteNumbers NoteNumbers => noteNumbers ??= new NoteNumbers(context.Settings);
+    NoteNumbers NoteNumbers => noteNumbers ??= new NoteNumbers();
 
     /// <summary>An endnote's number (the order of its reference), or 0 where nothing refers to it.</summary>
     public int EndnoteNumber(string id) => NoteNumbers.Endnotes.GetValueOrDefault(id);

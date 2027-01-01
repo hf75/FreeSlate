@@ -34,10 +34,11 @@ public sealed record NoteStep(bool Endnote, string? Id, int Section, XElement? S
 /// <summary>
 /// The numbers of footnotes and endnotes in the order of their first references (catalog: note.footnotes,
 /// note.endnotes), as Word numbers them (measured with docx/local/fnpages-c): in the format, from the start and with the
-/// restarts of the section of the reference (w:footnotePr, w:endnotePr), else of the document's settings; decimal
-/// footnotes and lower roman endnotes by default, counting on through the sections.
+/// restarts of the section of the reference (w:footnotePr, w:endnotePr); decimal footnotes and lower roman endnotes by
+/// default, counting on through the sections. What the document's settings say of it Word does not look at (measured
+/// with fn1-*, modes 12 to 15).
 /// </summary>
-public sealed class NoteNumbers(XElement? settings)
+public sealed class NoteNumbers
 {
     readonly int[] counts = new int[2], sectionsSeen = [-1, -1];
 
@@ -73,9 +74,8 @@ public sealed class NoteNumbers(XElement? settings)
     /// <summary>The mark of the next note of a kind.</summary>
     string Next(NoteStep step)
     {
-        var name = step.Endnote ? "endnotePr" : "footnotePr";
-        var (own, document) = (step.SectionProperties.Child(name), settings.Child(name));
-        string? Value(string property) => own.Child(property).NumberFormat() ?? document.Child(property).NumberFormat();
+        var own = step.SectionProperties.Child(step.Endnote ? "endnotePr" : "footnotePr");
+        string? Value(string property) => own.Child(property).NumberFormat();
         var kind = step.Endnote ? 1 : 0;
         if (Value("numRestart") == "eachSect" && sectionsSeen[kind] != step.Section)
             counts[kind] = 0;

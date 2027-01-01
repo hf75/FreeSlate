@@ -343,7 +343,7 @@ public sealed partial class ModelReader
             && asked.Steps.Select(s => s.Step).SequenceEqual(steps.Skip(start).Take(end - start).Select(s => s.Step));
         // Else the answers from their steps on, the body's steps before them counted first (their answers stay as they
         // were: the same steps give the same answers), on note numbers that then know every reference of the body.
-        var notes = new NoteNumbers(context.Settings);
+        var notes = new NoteNumbers();
         var answers = same ? null : Numbers.Replay(asked.Steps.Select(s => s.Step).Concat(steps.Skip(end).Select((s, k) => Given(end + k, s.Step))), context.Numbering,
             notes, steps.Take(start).Select((s, k) => Given(k, s.Step)));
         if (Read([.. leading, .. children, .. trailing], answers?.Take(asked.Steps.Count) ?? steps.Skip(start).Take(end - start).Select(s => s.Answer)) is not { } got)
@@ -805,7 +805,7 @@ public sealed partial class ModelReader
     {
         var (savedCounter, savedNotes, savedPart, savedSection) = (counter, noteNumbers, currentPart, currentSection);
         if (answers == null)
-            (counter, noteNumbers) = (new ListCounter(context.Numbering), new NoteNumbers(context.Settings));
+            (counter, noteNumbers) = (new ListCounter(context.Numbering), new NoteNumbers());
         currentPart = context.MainPart;
         (rereadSteps, rereadAnswers) = ([], answers != null ? new Queue<object?>(answers) : null);
         rereadPoints.Clear();

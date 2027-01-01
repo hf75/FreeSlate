@@ -1979,9 +1979,9 @@ areas:
           with the continuation separator when they do not fit, and take space from the body (engine.pagination).
         office: >-
           Footnotes are numbered by the order of their references in the format, from the start and with the restarts
-          of the section of the reference (w:footnotePr in w:sectPr, else the settings'; decimal by default, counting
-          on through the sections; eachSect starts each section anew, eachPage each page, numbered from a second
-          layout), their marks drawn in the reference style. A line with references needs room for their notes; where
+          of the section of the reference (w:footnotePr in w:sectPr; decimal by default, counting on through the
+          sections; eachSect starts each section anew, eachPage each page, numbered from a second layout; what the
+          settings say of it counts for nothing, measured in modes 12 to 15), their marks drawn in the reference style. A line with references needs room for their notes; where
           the last note does not fit but shows a line, it stays and the note continues on the next page under the
           separator, before that page's own notes, the page taking no more text (Word prints its continuation
           separator as the separator; docx/local/fnpages-a, -d). Lines no page break may come between (those of a

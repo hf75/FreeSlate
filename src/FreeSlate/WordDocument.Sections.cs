@@ -33,11 +33,11 @@ public sealed partial class WordDocument
         };
     }
 
-    /// <summary>How a section's notes are numbered: as its own w:footnotePr (w:endnotePr) says, else the settings', else the kind's own (see NoteNumbering).</summary>
-    NoteNumbering NotesOf(XElement? section, string name, string plain)
+    /// <summary>How a section's notes are numbered: as its own w:footnotePr (w:endnotePr) says, else as the kind's are (see NoteNumbering); the settings' say nothing of it (see Docx.NoteNumbers).</summary>
+    static NoteNumbering NotesOf(XElement? section, string name, string plain)
     {
-        var (own, settings) = (section?.Element(Wml.W + name), context.Settings.Child(name));
-        string? Value(string child) => own?.Element(Wml.W + child)?.Attr("val") ?? settings.Child(child).Val();
+        var own = section?.Element(Wml.W + name);
+        string? Value(string child) => own?.Element(Wml.W + child)?.Attr("val");
         return new NoteNumbering(Value("numFmt") ?? plain, Value("numRestart") ?? "continuous",
             int.TryParse(Value("numStart"), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var start) ? start : 1);
     }
