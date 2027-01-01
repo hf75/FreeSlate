@@ -537,15 +537,16 @@ sealed class XlsxStyles
     /// The number a number format has in the package. A file says the codes of the formats for money (5 to 8 and 37 to
     /// 44) in the currency of the machine it was written on, while a package's reader takes these numbers for the formats
     /// of its own machine: they get numbers of their own there, as do codes under numbers that stand for something else
-    /// in a package. The numbers East Asian versions of Excel keep for their dates and times (27 to 36, 50 to 58) are the
-    /// short date and the time where the file has no code for them. All as Excel does it (measured).
+    /// in a package. All as Excel does it (measured). The numbers East Asian versions of Excel keep for their dates and
+    /// times (27 to 36, 50 to 58) stay where the file has no code for them: what they show is the workbook's culture's to
+    /// say (<see cref="FormatWords.Code"/>); a German Excel makes its short date and its time of them, as it shows them (measured).
     /// </summary>
     int NumberFormatOf(int id)
     {
         if (renumbered.TryGetValue(id, out var known))
             return known;
         if (!book.Formats.TryGetValue(id, out var code))
-            return renumbered[id] = id switch { >= 27 and <= 31 or 36 or >= 50 and <= 58 => 14, >= 32 and <= 35 => 21, _ => id };
+            return renumbered[id] = id;
         code = Formats.NumberFormat.Filed(code);
         if (id < 164)
         {

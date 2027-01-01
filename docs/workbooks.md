@@ -642,8 +642,9 @@ What a file has of all this is kept in it, unless something else is said.
   drawings of Excel 2 to 4, the programs of Excel 5.0/95 and the history of a shared workbook are not read. Changes of notes
   are not entered into the history of a shared workbook. What `.ods` files lose stands in [their guide](opendocument.md#what-is-lost).
 - Calculation: with some data `FORECAST.ETS` finds another season than Excel.
-- Cells: data types have one icon for all kinds, and the card of their fields is the program's to show; dates typed in East
-  Asian calendars, and the moon calendars before 1960 and after 2050.
+- Cells: data types have one icon for all kinds, and the card of their fields is the program's to show. Before 1960 and
+  after 2050 Excel's moon calendars are half a month off the moon; the engine shows the true days, from 1901 to 2101. What
+  the Excel of Japan, China, Taiwan and Korea makes of "2026年1月2日" and "R8.1.2" is taken from the specification, not measured.
 - Charts: maps whose borders are not in the file; pictures of cells inside a chart. Labels of the
   newer kinds have no texts, places and sizes of their own, as in Excel. `.ods` files show the newer kinds as pictures.
   Excel may show shapes inside a chart of an `.xls` file up to 5 points off.

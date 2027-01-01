@@ -26,6 +26,7 @@ sealed partial class FormatWords
             CurrencyAfter = region.Positive is 1 or 3,
             Notation = new Notation(region.Decimal, region.Group, region.DateSeparator, Language.Of(region.Name), region.Currency, region.TimeSeparator),
             SpelledOut = region.Name.EndsWith("-US", StringComparison.Ordinal) ? [] : [5, 6, 7, 8, 41, 42, 43, 44],
+            Republic = region.Name == "zh-TW",
         };
         Dates(words.BuiltIn, region);
         Money(words.BuiltIn, region);
@@ -53,6 +54,50 @@ sealed partial class FormatWords
         formats[20] = hour;
         formats[21] = hour + ":ss";
         formats[22] = formats[14] + " " + hour;
+        EastAsia(formats, region.Name);
+    }
+
+    /// <summary>The formats the Excel of Japan, China, Taiwan and Korea has behind the numbers 27 to 36 and 50 to 58 (ECMA-376, 18.8.30), which files name without a code.</summary>
+    static void EastAsia(Dictionary<int, string> formats, string region)
+    {
+        const string Date = "yyyy\"年\"m\"月\"d\"日\"", Month = "yyyy\"年\"m\"月\"", Day = "m\"月\"d\"日\"";
+        switch (region)
+        {
+            case "ja-JP":
+            {
+                const string Era = "[$-411]ge.m.d", EraSigned = "[$-411]ggge\"年\"m\"月\"d\"日\"";
+                Put(27, Era, EraSigned, EraSigned, "m/d/yy", Date, "h\"時\"mm\"分\"", "h\"時\"mm\"分\"ss\"秒\"", Month, Day, Era);
+                Put(50, Era, EraSigned, Month, Day, EraSigned, Month, Day, Era, EraSigned);
+                break;
+            }
+            case "zh-CN":
+            {
+                const string Half = "上午/下午h\"时\"mm\"分\"", HalfSeconds = "上午/下午h\"时\"mm\"分\"ss\"秒\"";
+                Put(27, Month, Day, Day, "m-d-yy", Date, "h\"时\"mm\"分\"", "h\"时\"mm\"分\"ss\"秒\"", Half, HalfSeconds, Month);
+                Put(50, Month, Day, Month, Day, Day, Half, HalfSeconds, Month, Day);
+                break;
+            }
+            case "zh-TW":
+            {
+                const string Era = "[$-404]e/m/d", EraSigned = "[$-404]e\"年\"m\"月\"d\"日\"", Half = "上午/下午hh\"時\"mm\"分\"", HalfSeconds = "上午/下午hh\"時\"mm\"分\"ss\"秒\"";
+                Put(27, Era, EraSigned, EraSigned, "m/d/yy", Date, "hh\"時\"mm\"分\"", "hh\"時\"mm\"分\"ss\"秒\"", Half, HalfSeconds, Era);
+                Put(50, Era, EraSigned, Half, HalfSeconds, EraSigned, Half, HalfSeconds, Era, EraSigned);
+                break;
+            }
+            case "ko-KR":
+            {
+                const string Signed = "yyyy\"年\" mm\"月\" dd\"日\"", Plain = "yyyy-mm-dd";
+                Put(27, Signed, "mm-dd", "mm-dd", "mm-dd-yy", "yyyy\"년\" mm\"월\" dd\"일\"", "h\"시\" mm\"분\"", "h\"시\" mm\"분\" ss\"초\"", Plain, Plain, Signed);
+                Put(50, Signed, "mm-dd", Plain, Plain, "mm-dd", Plain, Plain, Signed, "mm-dd");
+                break;
+            }
+        }
+
+        void Put(int first, params ReadOnlySpan<string> codes)
+        {
+            for (var i = 0; i < codes.Length; i++)
+                formats[first + i] = codes[i];
+        }
     }
 
     /// <summary>

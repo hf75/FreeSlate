@@ -112,7 +112,8 @@ public sealed partial class Stylesheet
 
     /// <summary>The code of a number format in the notation of files: the workbook's own, or the one Excel reports for a built-in format.</summary>
     public string Code(int id) =>
-        numberFormats.TryGetValue(id, out var code) ? code : Culture.EnUS.Words.BuiltIn.TryGetValue(id, out var builtIn) ? builtIn : "General";
+        numberFormats.TryGetValue(id, out var code) ? code : Culture.EnUS.Words.BuiltIn.TryGetValue(id, out var builtIn) ? builtIn
+            : Owner?.Culture.Words.BuiltIn.GetValueOrDefault(id) ?? Culture.EnUS.Words.Code(id) ?? "General";
 
     /// <summary>
     /// The number format of a number as a culture's Excel shows it: the code the workbook gives the number, else what

@@ -225,15 +225,21 @@ public sealed class DrawSteps : SmallSteps
         old.Sheets[0].Drawings.First(d => d.SmartArt != null).SmartArt!.Points[0].Text = "Write";
         Is("diagrams: changed", "Write|>Text|Print", old.Sheets[0].Drawings.First(d => d.SmartArt != null).SmartArt!.Outline.Replace('\n', '|').Replace('\t', '>'));
 
-        // Without one of its parts a diagram is the group of its shapes. A name may lie across the end of a record, where it is not found: one of them does not.
-        foreach (var part in new[] { "layout1", "colors1", "quickStyle1" })
+        // Without one of its parts a diagram is the group of its shapes. Its name stands twice in the file, and is not found
+        // where it lies across two records: with a longer text the parts before it are of other lengths.
+        var name = "drs/diagrams/layout1.xml"u8.ToArray();
+        for (var found = 0; found < 2;)
         {
-            var name = Encoding.ASCII.GetBytes($"drs/diagrams/{part}.xml");
-            for (var at = bytes.AsSpan().IndexOf(name); at >= 0;)
+            found = 0;
+            for (var at = bytes.AsSpan().IndexOf(name); at >= 0; at = bytes.AsSpan().IndexOf(name))
             {
                 bytes[at + name.Length - 1] = (byte)'x';
-                var next = bytes.AsSpan(at + 1).IndexOf(name);
-                at = next < 0 ? -1 : at + 1 + next;
+                found++;
+            }
+            if (found < 2)
+            {
+                book.Sheets[0].Drawings.First(d => d.SmartArt != null).SmartArt!.Points[0].Text += " more";
+                bytes = book.ToArray(WorkbookFormat.Excel97);
             }
         }
         using var torn = Workbook.Open(bytes);

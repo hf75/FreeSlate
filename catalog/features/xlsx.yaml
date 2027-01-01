@@ -4905,12 +4905,18 @@ areas:
           `questions/formats/tags`, 1,304 questions, all as Excel's). `ToLocal` and `FromLocal` turn a code into the
           notation of a culture and back: the letters of dates, the word for General and the colors in the language of
           the region (from Microsoft's articles, but for German not measured), its separators and its currency.
-          Left: the calendars that follow the moon before 1960 and after 2050, and `[$-80000]MMMMM`, for which Excel
-          gives a character U+0000.
+          Dates and times typed with the signs of East Asia or by eras ("2026年1月2日", "R8.1.2") are read in the
+          regions that write them (Culture.EastAsia; by the specification's formats 27 to 36, not measured). The format
+          numbers 27 to 36 and 50 to 81 without a code show what the region has there, elsewhere the short date, a time
+          or a common number (FormatWords.Code; `XlsxCheck small eastasia`, questions/vba/vbaexcel3/44-eastasia).
+          Left: the calendars that follow the moon before 1960 and after 2050, where Excel's months begin half a month
+          off and the engine's with the moon, and `[$-80000]MMMMM`, for which Excel gives a character U+0000.
         office: >-
           The last 16 bits of a tag name a region, or its lowest 10 a language alone; above them stand a calendar (1
           to 23) and a set of digits (1 to 20). Names Excel has no data for show in the user's language. Hungarian
           Excel files a date as `yyyy/\ m/\ d\.`: the separator is one sign, a blank behind it a character of its own.
+          German Excel takes dates written the East Asian way as texts, whatever the cell's format. Signs the cell's font
+          lacks count with the widths of the fonts that lend them when a column is too narrow for a number.
 
       - id: engine.cellText
         title: Text in cells

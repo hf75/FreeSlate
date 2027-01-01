@@ -215,6 +215,8 @@ public sealed partial class Culture
     /// </summary>
     bool TryParseDate(ReadOnlySpan<char> text, bool date1904, int currentYear, out double number, out EntryShape shape)
     {
+        if (TryParseSigned(text, date1904, currentYear, out number, out shape))
+            return true;
         if (Region != null && text.IndexOfAny('\u00A0', '\u202F') >= 0)
         {
             // Regions that write a blank before AM and PM that does not break read it like any other.

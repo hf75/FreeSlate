@@ -246,8 +246,10 @@ public sealed partial class Worksheet
         EntryShape.Percent or EntryShape.PercentDecimals => FormatKind.Percent,
         EntryShape.Scientific => FormatKind.Scientific,
         EntryShape.Fraction or EntryShape.FractionWide => FormatKind.Fraction,
-        EntryShape.Date or EntryShape.DayMonthYear or EntryShape.DayMonth or EntryShape.MonthYear or EntryShape.DateTime => FormatKind.Date,
-        EntryShape.Time or EntryShape.TimeSeconds or EntryShape.TimeHalf or EntryShape.TimeHalfSeconds or EntryShape.Hours or EntryShape.Tenths => FormatKind.Time,
+        EntryShape.Date or EntryShape.DayMonthYear or EntryShape.DayMonth or EntryShape.MonthYear or EntryShape.DateTime
+            or EntryShape.SignedDate or EntryShape.SignedMonth or EntryShape.SignedDay or EntryShape.EraDate or EntryShape.EraSigned => FormatKind.Date,
+        EntryShape.Time or EntryShape.TimeSeconds or EntryShape.TimeHalf or EntryShape.TimeHalfSeconds or EntryShape.Hours or EntryShape.Tenths
+            or EntryShape.SignedTime or EntryShape.SignedTimeSeconds or EntryShape.SignedHalf or EntryShape.SignedHalfSeconds => FormatKind.Time,
         _ => FormatKind.Fixed,
     };
 }

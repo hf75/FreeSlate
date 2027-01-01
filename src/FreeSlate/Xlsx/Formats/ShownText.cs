@@ -34,9 +34,11 @@ static class ShownText
     /// The value was put into the cell and is not a formula's: a number put into a General cell keeps the room of one
     /// digit in a column too narrow for any, a formula's does not.
     /// </param>
-    public static string Of(NumberFormat format, in CellValue value, Culture culture, bool date1904, int pixels, FontWidths font, bool constant = true, Layout layout = default)
+    /// <param name="lent">The widths of a text that may have signs the cell's font has not.</param>
+    public static string Of(NumberFormat format, in CellValue value, Culture culture, bool date1904, int pixels, FontWidths font, bool constant = true, Layout layout = default, Func<string, FontWidths>? lent = null)
     {
         var shown = format.Format(value, culture, date1904, GeneralNumber.MostCells);
+        font = lent?.Invoke(shown.Text) ?? font;
         var text = value.Kind == ValueKind.Text;
         // A text the format adds nothing to is shown as it is.
         if (text && shown.FillAt < 0 && shown.Text.Length == value.Text.Length)

@@ -203,7 +203,8 @@ sealed class WebImport : RangeSource
             return;
         // The year only stands in for one the text does not name: what the text is does not depend on it but for the 29th of February.
         var word = book.Culture.ReadEntry(text, book.Date1904, 2000, true, out var shape).IsText;
-        var dated = shape is EntryShape.Date or EntryShape.DayMonth or EntryShape.MonthYear or EntryShape.DayMonthYear or EntryShape.DateTime;
+        var dated = shape is EntryShape.Date or EntryShape.DayMonth or EntryShape.MonthYear or EntryShape.DayMonthYear or EntryShape.DateTime
+            or EntryShape.SignedDate or EntryShape.SignedMonth or EntryShape.SignedDay or EntryShape.EraDate or EntryShape.EraSigned;
         if (format == "@" || word && text[0] is '+' or '-' or '@' || datesAsText && !word && dated)
         {
             sheet.SetValue(row, column, CellValue.From(text));

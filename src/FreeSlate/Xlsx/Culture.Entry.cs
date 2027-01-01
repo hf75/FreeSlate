@@ -57,6 +57,24 @@ enum EntryShape : byte
     Hours,
     /// <summary>"12:30:45,5", seconds with a fraction: mm:ss.0.</summary>
     Tenths,
+    /// <summary>With the signs of East Asia: "2026年1月2日".</summary>
+    SignedDate,
+    /// <summary>"2026年1月".</summary>
+    SignedMonth,
+    /// <summary>"1月2日".</summary>
+    SignedDay,
+    /// <summary>"10時30分".</summary>
+    SignedTime,
+    /// <summary>"10時30分15秒".</summary>
+    SignedTimeSeconds,
+    /// <summary>"上午10时30分".</summary>
+    SignedHalf,
+    /// <summary>"上午10时30分15秒".</summary>
+    SignedHalfSeconds,
+    /// <summary>"R8.1.2", a year of a Japanese era.</summary>
+    EraDate,
+    /// <summary>"令和8年1月2日", "民國115年1月2日".</summary>
+    EraSigned,
 }
 
 // What a text typed into a cell is: a number with the format its notation brings, a logical value, an error value or
@@ -137,6 +155,8 @@ public sealed partial class Culture
                 return "#,##0\\ [$€-1];[Red]\\-#,##0\\ [$€-1]";
             case EntryShape.EuroAfterDecimals:
                 return "#,##0.00\\ [$€-1];[Red]\\-#,##0.00\\ [$€-1]";
+            case >= EntryShape.SignedDate:
+                return SignedFormat(shape);
         }
         var id = shape switch
         {

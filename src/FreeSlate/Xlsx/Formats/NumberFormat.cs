@@ -252,7 +252,7 @@ public sealed class NumberFormat
     public static NumberFormat BuiltIn(int id, Culture culture)
     {
         ArgumentNullException.ThrowIfNull(culture);
-        return culture.Words.BuiltIn.TryGetValue(id, out var code) ? Read(code, Notation.English) ?? General : General;
+        return culture.Words.Code(id) is { } code ? Read(code, Notation.English) ?? General : General;
     }
 
     /// <summary>The built-in format number a code in the notation of files stands for; -1 for a code of its own.</summary>
@@ -374,7 +374,7 @@ public sealed class NumberFormat
     }
 
     /// <summary>The code of a built-in format as files have it that write it out: with the currency sign of the culture (_-* #,##0.00\ "€"_-).</summary>
-    internal static string? FiledBuiltIn(int id, Culture culture) => culture.Words.BuiltIn.TryGetValue(id, out var code) && FormatLexer.Read(code, Notation.English) is { } sections
+    internal static string? FiledBuiltIn(int id, Culture culture) => culture.Words.Code(id) is { } code && FormatLexer.Read(code, Notation.English) is { } sections
         ? FormatTranslator.Write(sections, Notation.English, Notation.File, filed: true).Replace("\"$\"", "\"" + culture.CurrencySymbol + "\"", StringComparison.Ordinal) : null;
 
     /// <summary>
@@ -563,7 +563,7 @@ public sealed class NumberFormat
     {
         ArgumentNullException.ThrowIfNull(culture);
         var notation = culture.Words.Notation;
-        return culture.Words.BuiltIn.TryGetValue(id, out var code) && FormatLexer.Read(code, Notation.English) is { } sections
+        return culture.Words.Code(id) is { } code && FormatLexer.Read(code, Notation.English) is { } sections
             ? FormatTranslator.Write(sections, Notation.English, notation)
             : notation.General;
     }

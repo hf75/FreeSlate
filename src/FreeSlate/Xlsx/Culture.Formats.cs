@@ -77,6 +77,25 @@ sealed partial class FormatWords
         [45] = "mm:ss", [46] = "[h]:mm:ss", [47] = "mm:ss.0", [48] = "##0.0E+0", [49] = "@",
     };
 
+    /// <summary>
+    /// The code behind a built-in format number, null where none stands. The numbers 27 to 36 and 50 to 81 have formats of their
+    /// own in East Asia and Thailand alone (ECMA-376, 18.8.30), and files from there name them without a code; elsewhere they
+    /// stand for the short date, a time or one of the common numbers (measured in German with all numbers up to 200).
+    /// </summary>
+    public string? Code(int id) => BuiltIn.TryGetValue(id, out var code) || BuiltIn.TryGetValue(id switch
+    {
+        >= 27 and <= 31 or 36 or >= 50 and <= 58 or 71 or 72 => 14,
+        >= 32 and <= 35 => 21,
+        >= 59 and <= 68 or >= 73 and <= 75 => id - 58,
+        69 or 70 => id - 57,
+        >= 76 and <= 78 => id - 56,
+        >= 79 and <= 81 => id - 34,
+        _ => id,
+    }, out code) ? code : null;
+
+    /// <summary>Whether e, g, gg and ggg count the years and name the era since 1912, as they do in Taiwan alone (ECMA-376, 18.8.31; not measured).</summary>
+    public bool Republic;
+
     /// <summary>The notation the culture's users write format codes in.</summary>
     public Notation Notation = Notation.English;
 

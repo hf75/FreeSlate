@@ -597,7 +597,9 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
                         Padded(shown, 4);
                     break;
                 case TokenKind.EraYear:
-                    if (era.Year == 0)
+                    if (words.Republic && era.Year == 0 && calendar == 0 && year >= 1912)
+                        Padded(year - 1911, Math.Min(token.Count, 2));
+                    else if (era.Year == 0)
                         Padded(year, 4);
                     else if (era.Year == 1 && token.Count == 1 && section.FirstYearNamed && Array.Exists(section.Tokens, t => t.Kind == TokenKind.Era))
                         text.Append('元');
@@ -672,6 +674,8 @@ struct FormatWriter(Culture culture, Numerals? numerals = null, bool said = fals
                 case TokenKind.Era:
                     if (era.Year > 0)
                         text.Append(token.Count == 1 ? era.Letter.ToString() : token.Count == 2 ? era.Name[..1] : era.Name);
+                    else if (words.Republic && calendar == 0 && year >= 1912)
+                        text.Append(token.Count <= 2 ? "民國" : "中華民國");
                     break;
                 case TokenKind.CalendarSwitch:
                     break;

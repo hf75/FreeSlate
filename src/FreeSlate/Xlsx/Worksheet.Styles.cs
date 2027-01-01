@@ -357,7 +357,7 @@ public sealed partial class Worksheet
             else
                 layout = layout with { Whole = true };
         }
-        return ShownText.Of(format, value, culture, Workbook.Date1904, pixels, font, constant: !HasFormula(row, column), layout);
+        return ShownText.Of(format, value, culture, Workbook.Date1904, pixels, font, constant: !HasFormula(row, column), layout, text => LentWidths.Of(text, font, look, zoom, Workbook));
     }
 
     /// <summary>The number format a cell shows a value in, the one a conditional format gives it counted; null where the cell shows no text.</summary>
