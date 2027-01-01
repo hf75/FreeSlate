@@ -132,6 +132,8 @@ public sealed partial class PresentationDocument
                     "http://schemas.openxmlformats.org/presentationml/2006/ole" => SlideShapeKind.Embedded,
                     _ => data?.Element(Am3d + "model3d") != null ? SlideShapeKind.Model : SlideShapeKind.Other,
                 };
+            case "contentPart":
+                return SlideShapeKind.Ink;
             default:
                 return SlideShapeKind.Other;
         }
@@ -165,7 +167,7 @@ public sealed partial class PresentationDocument
     static void Write(XElement shape, ObjectFrame frame, (double X, double Y, double Width, double Height)? space = null)
     {
         SlideShapes.Place(shape, (long)Math.Round(frame.X), (long)Math.Round(frame.Y), (long)Math.Round(frame.Width), (long)Math.Round(frame.Height), null);
-        var transform = shape.Name.LocalName == "graphicFrame" ? shape.Element(Ns.P + "xfrm")! : (shape.Element(Ns.P + "spPr") ?? shape.Element(Ns.P + "grpSpPr"))!.Element(Ns.A + "xfrm")!;
+        var transform = shape.Name.LocalName is "graphicFrame" or "contentPart" ? shape.Elements().First(e => e.Name.LocalName == "xfrm") : (shape.Element(Ns.P + "spPr") ?? shape.Element(Ns.P + "grpSpPr"))!.Element(Ns.A + "xfrm")!;
         transform.SetAttributeValue("flipV", frame.Down ? "1" : null);
         transform.SetAttributeValue("flipH", frame.Across ? "1" : null);
         transform.SetAttributeValue("rot", Math.Round(frame.Turn * 60000) is var turn && turn == 0 ? null : ((long)turn).ToString(CultureInfo.InvariantCulture));
@@ -203,7 +205,7 @@ public sealed partial class PresentationDocument
     /// <summary>Makes a group as large as its members need, each of which stays where it is.</summary>
     static void Refitted(XElement group)
     {
-        var members = MarkupCompatibility.Shown(group).Where(IsShape).Select(e => e.Name.LocalName == "graphicFrame" ? Read(e.Element(Ns.P + "xfrm")) : ObjectFrame.Of(e)).ToList();
+        var members = MarkupCompatibility.Shown(group).Where(IsShape).Select(e => e.Name.LocalName is "graphicFrame" or "contentPart" ? Read(e.Elements().FirstOrDefault(x => x.Name.LocalName == "xfrm")) : ObjectFrame.Of(e)).ToList();
         if (members.Count == 0)
             return;
         var (frame, space) = GroupFrame(group).Fitted(group, members);

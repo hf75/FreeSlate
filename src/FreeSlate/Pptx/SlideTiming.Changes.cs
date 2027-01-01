@@ -236,6 +236,48 @@ sealed partial class SlideTiming
     // ---- Copies
 
     /// <summary>
+    /// Copies of the effects of an object for another, which they move as a whole. Measured of the Animation Painter: what has parts of a chart or a diagram come one after the other, or paragraphs, becomes one effect, and what
+    /// plays a film or a sound is left out. Each begins as it did.
+    /// </summary>
+    /// <param name="from">The slide the object is on.</param>
+    /// <param name="shows">Whether the other has anything to see but its text.</param>
+    public void Paint(XElement from, uint shape, XElement onto, bool shows, Action<XElement> relate)
+    {
+        static XElement? Part(XElement effect) => effect.Descendants(P + "spTgt").Elements().FirstOrDefault();
+        var builds = new HashSet<(string?, string?, string?)>();
+        var effects = Effects(MainOf(from)).Concat(Others(from).Where(s => TriggerOf(s) != shape).SelectMany(Effects)).Where(e => TargetOf(e) == shape && ClassOf(Time(e)!) != SlideEffectClass.Media)
+            .Where(e => Part(e) == null || Time(e) is var time && builds.Add(((string?)time!.Attribute("grpId"), (string?)time.Attribute("presetClass"), (string?)time.Attribute("presetID")))).ToList();
+        foreach (var effect in effects)
+        {
+            var copy = Renumbered(effect);
+            foreach (var aimed in copy.Descendants(P + "spTgt").Where(t => t.Long("spid") == shape))
+            {
+                aimed.SetAttributeValue("spid", PresentationDocument.ShapeId(onto));
+                aimed.RemoveNodes();
+            }
+            relate(copy);
+            Put(copy, Main, null);
+            Listed(onto, shows, [copy], null);
+        }
+    }
+
+    /// <summary>A copy of a node with time nodes of its own.</summary>
+    XElement Renumbered(XElement node)
+    {
+        var copy = new XElement(node);
+        var numbers = new Dictionary<string, string>();
+        foreach (var time in copy.DescendantsAndSelf(P + "cTn").Where(t => t.Attribute("id") != null))
+        {
+            var id = Id();
+            numbers[(string)time.Attribute("id")!] = id.Value;
+            time.SetAttributeValue("id", id.Value);
+        }
+        foreach (var named in copy.Descendants(P + "tn").Where(t => numbers.ContainsKey((string?)t.Attribute("val") ?? "")))
+            named.SetAttributeValue("val", numbers[(string)named.Attribute("val")!]);
+        return copy;
+    }
+
+    /// <summary>
     /// Copies of the effects that move shapes, for copies of these shapes, on this slide or another. Measured of Duplicate: they come after all others in their order, each beginning as it did; one that a click
     /// on an object started begins with a click. What plays a film or a sound when it is clicked on itself does so for the copy.
     /// </summary>
@@ -249,16 +291,7 @@ sealed partial class SlideTiming
         bool Its(XElement node) => ids.ContainsKey((string?)node.Descendants(P + "spTgt").FirstOrDefault()?.Attribute("spid") ?? "");
         XElement Copy(XElement node)
         {
-            var copy = new XElement(node);
-            var numbers = new Dictionary<string, string>();
-            foreach (var time in copy.DescendantsAndSelf(P + "cTn").Where(t => t.Attribute("id") != null))
-            {
-                var id = Id();
-                numbers[(string)time.Attribute("id")!] = id.Value;
-                time.SetAttributeValue("id", id.Value);
-            }
-            foreach (var named in copy.Descendants(P + "tn").Where(t => numbers.ContainsKey((string?)t.Attribute("val") ?? "")))
-                named.SetAttributeValue("val", numbers[(string)named.Attribute("val")!]);
+            var copy = Renumbered(node);
             foreach (var aimed in copy.Descendants(P + "spTgt").Where(t => ids.ContainsKey((string?)t.Attribute("spid") ?? "")))
                 aimed.SetAttributeValue("spid", ids[(string)aimed.Attribute("spid")!]);
             relate(copy);

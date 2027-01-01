@@ -218,6 +218,7 @@ public sealed partial class PresentationDocument
         var list = root.Element(Ns.P + "extLst");
         if (list == null)
             root.Add(list = new XElement(Ns.P + "extLst"));
+        list.Elements(Ns.P + "ext").Where(e => e.Str("uri") == uri).Remove();
         list.Add(new XElement(Ns.P + "ext", new XAttribute("uri", uri), content));
     }
 

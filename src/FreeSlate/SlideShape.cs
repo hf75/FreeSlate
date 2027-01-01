@@ -26,7 +26,9 @@ public enum SlideShapeKind
     Group,
     /// <summary>An object of another program, shown by its picture.</summary>
     Embedded,
-    /// <summary>Anything else: ink, what a newer PowerPoint knows.</summary>
+    /// <summary>What was drawn with a pen.</summary>
+    Ink,
+    /// <summary>Anything else: what a newer PowerPoint knows.</summary>
     Other,
 }
 

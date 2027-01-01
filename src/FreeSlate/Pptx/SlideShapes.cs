@@ -16,6 +16,85 @@ static class SlideShapes
 {
     static readonly XNamespace Mc = MarkupCompatibility.Mc;
 
+    // ---- Ids
+
+    /// <summary>The id lent to a shape that has none of its own.</summary>
+    sealed class Lent(uint id)
+    {
+        public uint Id => id;
+    }
+
+    public static bool IsShape(XElement element) => element.Name.Namespace == Ns.P && element.Name.LocalName is "sp" or "pic" or "cxnSp" or "graphicFrame" or "grpSp" or "contentPart";
+
+    /// <summary>What a shape says of itself (p:cNvPr): its id, name, description. Ink says it in names of its own (p14:cNvPr).</summary>
+    public static XElement? Named(XElement shape) =>
+        shape.Elements().FirstOrDefault(e => e.Name.LocalName.StartsWith("nv", StringComparison.Ordinal))?.Elements().FirstOrDefault(e => e.Name.LocalName == "cNvPr");
+
+    static uint Said(XElement? named) => uint.TryParse((string?)named?.Attribute("id"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) ? id : 0;
+
+    /// <summary>A shape's id on its slide: its own, or the one lent to it; 0 where it has none.</summary>
+    public static uint Id(XElement shape) => shape.Annotation<Lent>()?.Id ?? Said(Named(shape));
+
+    /// <summary>The next free id of a slide's shapes.</summary>
+    public static uint NextId(XElement root)
+    {
+        var greatest = root.DescendantsAndSelf().Select(e => e.Name.LocalName == "cNvPr" ? Said(e) : e.Annotation<Lent>()?.Id ?? 0).DefaultIfEmpty(0u).Max();
+        return greatest < uint.MaxValue ? greatest + 1 : throw new NotSupportedException("The slide's shapes have used up the ids.");
+    }
+
+    /// <summary>
+    /// Gives shapes that have no id, or one a shape before them has, one of their own, as PowerPoint does when it opens such a file: the smallest that are free. They are only lent to those who read, and the
+    /// file stays as it is, until the slide is changed: then they are written. What stands for one shape in the alternatives of markup compatibility has the same id. Gives what was written, with what stood there before.
+    /// </summary>
+    public static IReadOnlyList<(XElement Named, string? Was, uint Id)> Number(XElement? root, bool write)
+    {
+        if (root?.Element(Ns.P + "cSld")?.Element(Ns.P + "spTree") is not { } tree)
+            return [];
+        var owners = new Dictionary<uint, XElement>();
+        var without = new List<(XElement Shape, (XElement Unit, uint Id, int Place) Key)>();
+        void Walk(XElement parent, XElement? unit, Dictionary<uint, int>? branch)
+        {
+            foreach (var element in parent.Elements())
+            {
+                if (element.Name.Namespace == Mc)
+                    Walk(element, unit ?? element, element.Name.LocalName != "AlternateContent" && (branch == null || parent == unit) ? [] : branch);
+                if (!IsShape(element))
+                    continue;
+                var (id, place) = (Said(Named(element)), 0);
+                if (branch != null)
+                    branch[id] = (place = branch.GetValueOrDefault(id)) + 1;
+                if (id == 0 || place > 0 || !owners.TryAdd(id, unit ?? element) && owners[id] != unit)
+                    without.Add((element, (unit ?? element, id, place)));
+                if (element.Name.LocalName == "grpSp")
+                    Walk(element, unit, branch);
+            }
+        }
+        Walk(tree, null, null);
+        if (without.Count == 0)
+            return [];
+        var taken = root.Descendants().Where(e => e.Name.LocalName == "cNvPr").Select(Said).ToHashSet();
+        var (next, given, written) = (2u, new Dictionary<(XElement, uint, int), uint>(), new List<(XElement, string?, uint)>());
+        foreach (var (shape, key) in without)
+        {
+            if (!given.TryGetValue(key, out var id))
+            {
+                while (!taken.Add(next))
+                    next++;
+                given[key] = id = next;
+            }
+            if (!write)
+                shape.AddAnnotation(new Lent(id));
+            else if (Named(shape) is { } named)
+            {
+                written.Add((named, (string?)named.Attribute("id"), id));
+                named.SetAttributeValue("id", id);
+            }
+        }
+        return written;
+    }
+
+    // ---- Places
+
     /// <summary>
     /// Gives a shape a place in EMU, keeping its turn and flips (those of the transform it took from its layout too);
     /// returns the element whose XML changed and was there before (the transform, else the shape's properties).
@@ -40,6 +119,10 @@ static class SlideShapes
                 holder = shape;
                 xfrm = shape.Element(Ns.P + "xfrm") ?? throw new NotSupportedException("The graphic frame has no transform.");
                 break;
+            case "contentPart":
+                holder = shape;
+                xfrm = shape.Elements().FirstOrDefault(e => e.Name.LocalName == "xfrm") ?? throw new NotSupportedException("The ink has no transform.");
+                break;
             default:
                 throw new NotSupportedException($"A {shape.Name.LocalName} cannot be placed.");
         }
@@ -57,7 +140,7 @@ static class SlideShapes
     /// <summary>Sets a child of a transform (off, ext), made in its place where it has none.</summary>
     static void Set(XElement xfrm, string name, string first, long a, string second, long b)
     {
-        var ns = xfrm.Name.Namespace == Ns.P ? Ns.A : xfrm.Name.Namespace;
+        var ns = Ns.A;
         var child = xfrm.Element(ns + name);
         if (child == null)
         {

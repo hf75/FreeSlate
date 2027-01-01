@@ -63,11 +63,7 @@ public sealed partial class PresentationDocument
     }
 
     /// <summary>The next free id of a slide's shapes.</summary>
-    static uint NextId(XElement root)
-    {
-        var greatest = root.Descendants().Where(e => e.Name.LocalName == "cNvPr").Select(e => e.Long("id") ?? 0).DefaultIfEmpty(0).Max();
-        return greatest is >= 0 and < uint.MaxValue ? (uint)(greatest + 1) : throw new NotSupportedException("The slide's shapes have used up the ids.");
-    }
+    static uint NextId(XElement root) => SlideShapes.NextId(root);
 
     /// <summary>Puts an element over all others of a slide.</summary>
     static void Lay(XElement root, XElement shape)
@@ -278,7 +274,7 @@ public sealed partial class PresentationDocument
                 throw new InvalidOperationException("The shapes do not lie in one group.");
             var units = chosen.Select(Unit).ToHashSet();
             var ordered = chosen.OrderBy(e => Unit(e).ElementsBeforeSelf().Count()).ToList();
-            var frames = ordered.Select(e => e.Name.LocalName == "graphicFrame" ? Read(e.Element(Ns.P + "xfrm")) : ObjectFrame.Of(e)).ToList();
+            var frames = ordered.Select(e => e.Name.LocalName is "graphicFrame" or "contentPart" ? Read(e.Elements().FirstOrDefault(x => x.Name.LocalName == "xfrm")) : ObjectFrame.Of(e)).ToList();
             var id = NextId(root);
             XElement Pair(string name, string x, string y) => new(Ns.A + name, new XAttribute(x, 0), new XAttribute(y, 0));
             var made = new XElement(Ns.P + "grpSp",

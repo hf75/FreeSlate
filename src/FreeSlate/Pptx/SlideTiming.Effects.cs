@@ -103,7 +103,7 @@ sealed partial class SlideTiming
     {
         if (effect.Descendants(P + "spTgt").FirstOrDefault() is not { } target || target.Long("spid") is not { } id)
             return null;
-        var body = slide.Descendants(P + "sp").FirstOrDefault(s => s.Element(P + "nvSpPr")?.Element(P + "cNvPr").Long("id") == id)?.Element(P + "txBody");
+        var body = slide.Descendants(P + "sp").FirstOrDefault(s => SlideShapes.Id(s) == id)?.Element(P + "txBody");
         var paragraphs = body?.Elements(Ns.A + "p").Select(p => SlideWords.Read(new XElement(P + "txBody", new XElement(p)))).ToList();
         if (paragraphs != null && target.Element(P + "txEl")?.Element(P + "pRg") is { } range)
             paragraphs = [.. paragraphs.Skip((int)Math.Clamp(range.Long("st") ?? 0, 0, 1 << 20)).Take((int)Math.Clamp((range.Long("end") ?? 0) - (range.Long("st") ?? 0) + 1, 0, 1 << 20))];

@@ -21,7 +21,7 @@ public sealed partial class PresentationDocument
     static readonly HashSet<string> Owned =
     [
         "notesSlide", "chart", "chartEx", "chartUserShapes", "diagramData", "diagramLayout", "diagramQuickStyle", "diagramColors", "diagramDrawing",
-        "package", "oleObject", "chartStyle", "chartColorStyle",
+        "package", "oleObject", "chartStyle", "chartColorStyle", "vmlDrawing",
     ];
 
     /// <summary>Moves a slide to another place in the list (the index it gets), into the section of the slide before it there.</summary>
@@ -208,7 +208,14 @@ public sealed partial class PresentationDocument
                 continue;
             var kind = r.Type[(r.Type.LastIndexOf('/') + 1)..];
             if (kind.StartsWith("comment", StringComparison.OrdinalIgnoreCase) || kind == "authors")
+            {
                 relationship.Remove();
+                // Nor does the slide name them.
+                var draft = new PartDraft(parts[name]!);
+                draft.Root.Elements(Ns.P + "extLst").Elements(Ns.P + "ext").Where(e => e.Str("uri") == CommentsExtension).Remove();
+                draft.Root.Elements(Ns.P + "extLst").Where(e => !e.HasElements).Remove();
+                parts[name] = draft.Changed() ?? parts[name];
+            }
             else if (kind == "slide" && slide != null)
                 relationship.SetAttributeValue("Target", SlideList.Relative(name, slide));
             else if (Owned.Contains(kind) && package.Exists(r.Target))

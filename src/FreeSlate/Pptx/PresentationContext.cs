@@ -308,6 +308,9 @@ public sealed class PresentationContext : IDisposable
         if (!documents.TryGetValue(part, out var document))
         {
             document = Package.ReadXml(part, lines);
+            // Who changes a presentation finds every shape by its id.
+            if (lines && document.Root is { } root && root.Name.Namespace == Ns.P && root.Name.LocalName is "sld" or "sldLayout" or "sldMaster")
+                SlideShapes.Number(root, write: false);
             MarkupCompatibility.Process(document, chartEx: true);
             documents[part] = document;
         }

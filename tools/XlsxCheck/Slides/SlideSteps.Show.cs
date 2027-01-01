@@ -8,6 +8,38 @@ namespace XlsxCheck.Slides;
 // What a show does: how the slides follow one another and what moves on them.
 public sealed partial class SlideSteps
 {
+    // What the Animation Painter does (measured): effects of parts and paragraphs become one of the whole, what plays is left out.
+    void Painted()
+    {
+        using var deck = PresentationDocument.Open(Corpus("animations-charts"));
+        var (slide, diagram) = (deck.Slides[^1].Id, deck.Objects(deck.Slides[^1].Id).First(s => s.Kind is SlideShapeKind.SmartArt or SlideShapeKind.Chart));
+        var text = deck.AddTextBox(slide, 500, 20, 200, 90, "One\nTwo\nThree");
+        var chart = deck.AddChart(slide, FreeSlate.Xlsx.ChartKind.Pie, new object?[,] { { null, "A" }, { "a", 1 }, { "b", 2 } }, 500, 120, 200, 150);
+        var table = deck.AddTable(slide, 2, 2, 500, 300, 200);
+        text.AddEffectByParagraph(SlideEffectKind.Fade);
+        string Of(PresentationDocument d, SlideShape shape) => string.Join(", ", d.Shape(slide, shape.Id).Effects.Select(e => $"{e.Kind} {e.Start}{(e.Paragraph != null ? " in parts" : "")}"));
+        Is("by paragraphs", "Fade OnClick in parts, Fade OnClick in parts, Fade OnClick in parts", Of(deck, text));
+        Is("in parts", true, diagram.Effects.Count > 3);
+        var (kind, start) = (diagram.Effects[0].Kind, diagram.Effects[0].Start);
+        Does("effects of paragraphs for a table", deck, () => text.CopyEffectsTo(table), d => Of(d, table), "Fade OnClick");
+        Does("effects of parts for a chart", deck, () => diagram.CopyEffectsTo(chart), d => Of(d, chart), $"{kind} {start}");
+        Does("effects of parts for a text", deck, () => diagram.CopyEffectsTo(text), d => Of(d, text), $"{kind} {start}");
+        Asks($"Slides[{deck.Slides.Count}].Shapes.Count", deck.Objects(slide).Count);
+        Asks($"Slides[{deck.Slides.Count}].TimeLine.MainSequence[{deck.Effects(slide).Count}].Shape.Name", text.Name);
+        Keep("painted", deck);
+
+        using var films = PresentationDocument.Open(Corpus("media"));
+        var film = films.Slides.SelectMany(s => films.Objects(s.Id)).First(s => s.Kind == SlideShapeKind.Video && s.Effects.Count > 0);
+        var box = films.AddShape(film.Slide, "rect", 10, 10, 50, 50);
+        Does("a film's effect for a shape", films, () => films.Together(() => { box.Left = 20; film.CopyEffectsTo(box); }), d => $"{N(d.Shape(film.Slide, box.Id).Left)} {d.Shape(film.Slide, box.Id).Effects.Count}", "20 0");
+
+        // A slide with a drawing of old shapes has a copy of it, as each slide has its own.
+        using var old = PresentationDocument.Open(Corpus("legacy-vml"));
+        Does("a slide with a drawing of old shapes twice", old, () => old.DuplicateSlide(old.Slides[0].Id), d => d.Slides.Count + " " + Entries(d, "ppt/drawings/").Count(e => e.EndsWith(".vml", StringComparison.Ordinal)), $"{old.Slides.Count + 1} 2");
+        Asks("Slides.Count", old.Slides.Count);
+        Keep("legacy", old);
+    }
+
     static byte[] Wave(double seconds = 0.2)
     {
         var count = (int)(8000 * seconds);
@@ -288,6 +320,7 @@ public sealed partial class SlideSteps
         Does("a copy has the effects of its shape", deck, () => deck.Together(() => one.Duplicate().Name = "copy"), d => string.Join(", ", d.Effects(slide).Select(e => $"{e.Shape!.Name} {e.Kind}")), "one Fade, one FillColor, two GrowAndTurn, one Spin, one Path, one Pulse, copy Fade, copy FillColor, copy Spin, copy Path, copy Pulse, line Wipe");
         Does("painted on", deck, () => line.CopyEffectsTo(one), d => string.Join(", ", one.Effects.Select(Told)), "one Entrance Wipe Left OnClick 0.5 s");
         var other = deck.AddSlide(deck.Slides.Count, blank);
+        Painted();
         Does("copied to another slide", deck, () => two.CopyTo(other), d => Effects(d, other), "two Entrance GrowAndTurn WithPrevious +0.5 1 s Hides tone.wav");
         Does("the shape goes with its effects", deck, () => At(deck, deck.Slides.Count - 2, "copy").Delete(), d => string.Join(", ", d.Effects(slide).Select(e => $"{e.Shape!.Name} {e.Kind}")), "two GrowAndTurn, one Wipe, line Wipe");
         Does("the object that starts others goes", deck, () => two.Delete(), d => string.Join(", ", d.Effects(slide).Select(e => $"{e.Shape!.Name} {e.Kind}")), "one Wipe");

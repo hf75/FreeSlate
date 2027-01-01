@@ -101,6 +101,8 @@ public sealed partial class PresentationDocument
         copy.Remove();
         Lay(root, copy);
         Linked(edit, from, source, target, copy);
+        foreach (var old in Olds(copy))
+            Renewed(edit, from, source, target, old);
         var result = new SlideShape(this, slide, ids[(string?)shape.Elements().First().Elements().First(e => e.Name.LocalName == "cNvPr").Attribute("id") ?? ""]);
         if (!stays || x != null || y != null || Transform(from.SlideOf(fromSlide), shape)?.Parent?.Parent == shape)
             PutFrame(slide, result.Element, frame with { X = x ?? frame.X, Y = y ?? frame.Y });

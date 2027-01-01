@@ -144,7 +144,10 @@ public sealed partial class SlideShape
         });
     }
 
-    /// <summary>Gives another object the effects of this one, as the Animation Painter does: they come after all others of its slide, in place of those the other had.</summary>
+    /// <summary>
+    /// Gives another object the effects of this one, as the Animation Painter does: they come after all others of its slide, in place of those the other had, and move it as a whole, also where they move this one in parts
+    /// or by paragraphs. What plays a film or a sound is left out.
+    /// </summary>
     /// <exception cref="ArgumentException">It is an object of another presentation.</exception>
     public void CopyEffectsTo(SlideShape other)
     {
@@ -157,7 +160,14 @@ public sealed partial class SlideShape
         {
             foreach (var effect in other.Effects)
                 effect.Delete();
-            deck.Animated(edit, deck, Slide, other.Slide, new Dictionary<string, uint> { [Id.ToString(CultureInfo.InvariantCulture)] = other.Id });
+            if (Effects.Count > 0)
+            {
+                deck.Timed(other.Slide, (_, timing) =>
+                {
+                    timing.Paint(deck.RootOf(deck.PartOf(Slide)), Id, other.Element, deck.ShowsGround(other.Slide, other.Element), copy => PresentationDocument.Linked(edit, deck, deck.PartOf(Slide), deck.PartOf(other.Slide), copy));
+                    return true;
+                });
+            }
         });
     }
 }

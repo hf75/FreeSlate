@@ -34,10 +34,7 @@ public sealed partial class PresentationDocument
             stands.Size(width * Units.EmuPerPoint, height * Units.EmuPerPoint);
         var raw = Parse(s);
         var tree = raw.Xml.Root?.Element(Ns.P + "cSld")?.Element(Ns.P + "spTree") ?? throw new NotSupportedException("The slide has no shape tree.");
-        var greatest = raw.Xml.Descendants().Where(e => e.Name.LocalName == "cNvPr").Select(e => e.Long("id") ?? 0).DefaultIfEmpty(0).Max();
-        if (greatest >= uint.MaxValue)
-            throw new NotSupportedException("The slide's shapes have used up the ids.");
-        var id = (uint)(greatest + 1);
+        var id = SlideShapes.NextId(raw.Xml.Root);
         var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
         var links = Added(s.Part, parts, [], ("/ppt/media/model3d1.glb", ModelMarkup.ContentType, ModelMarkup.Relationship, model),
             ("/ppt/media/image1.png", "image/png", SlideList.OfficeRelationships + "/image", stands.Picture()));

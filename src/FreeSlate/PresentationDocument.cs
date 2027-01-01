@@ -464,9 +464,9 @@ public sealed partial class PresentationDocument : IEditableDocument
             throw new ArgumentOutOfRangeException(nameof(width), "A shape is placed at a point and is at least empty.");
         var s = AnyOf(slide);
         var read = ShapeOf(s, shape);
-        if (KindOf(read) == SlideShapeKind.Table)
+        if (KindOf(read) is SlideShapeKind.Table or SlideShapeKind.Embedded)
         {
-            // A table's columns and rows go with its frame.
+            // A table's columns and rows go with its frame, and the picture of an embedded object.
             new SlideShape(this, slide, shape).Place(x, y, width, height);
             return;
         }
@@ -529,11 +529,7 @@ public sealed partial class PresentationDocument : IEditableDocument
         var s = AnyOf(slide);
         var raw = Parse(s);
         var tree = raw.Xml.Root?.Element(Ns.P + "cSld")?.Element(Ns.P + "spTree") ?? throw new NotSupportedException("The slide has no shape tree.");
-        var greatest = raw.Xml.Descendants().Where(e => e.Name.LocalName == "cNvPr")
-            .Select(e => long.TryParse(e.Attribute("id")?.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) ? v : 0).DefaultIfEmpty(0).Max();
-        if (greatest >= uint.MaxValue)
-            throw new NotSupportedException("The slide's shapes have used up the ids.");
-        var id = (uint)(greatest + 1);
+        var id = SlideShapes.NextId(raw.Xml.Root);
         var box = SlideShapes.TextBox(id, Emu(x), Emu(y), Emu(width), Emu(height), text);
         if (s.Master != null)
             box.Descendants(Ns.P + "nvPr").First().SetAttributeValue("userDrawn", "1");
@@ -821,8 +817,7 @@ public sealed partial class PresentationDocument : IEditableDocument
     /// <summary>Writes into a shape what its text fits at; gives the element that changed, null where none did.</summary>
     XElement? Fitted(Raw raw, uint shape, TextFit fit)
     {
-        var id = shape.ToString(CultureInfo.InvariantCulture);
-        var sp = raw.Xml.Descendants(Ns.P + "sp").FirstOrDefault(s => s.Element(Ns.P + "nvSpPr")?.Element(Ns.P + "cNvPr")?.Attribute("id")?.Value == id);
+        var sp = raw.Xml.Descendants(Ns.P + "sp").FirstOrDefault(s => SlideShapes.Id(s) == shape);
         if (sp?.Element(Ns.P + "txBody")?.Element(Ns.A + "bodyPr") is not { } bodyPr)
             return null;
         XElement? changed = null;
@@ -905,6 +900,7 @@ public sealed partial class PresentationDocument : IEditableDocument
         var xml = BoundedXml.Parse(text.Text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
         if (xml.Root?.Name.Namespace != Ns.P || xml.Root.Name.LocalName is not ("sld" or "sldLayout" or "sldMaster"))
             throw new NotSupportedException("The slide's part is not in the transitional names of PresentationML (a strict presentation).");
+        SlideShapes.Number(xml.Root, write: false);
         return new Raw(text, xml);
     }
 
@@ -1079,15 +1075,13 @@ public sealed partial class PresentationDocument : IEditableDocument
         }
     }
 
-    /// <summary>A shape's id on its slide (p:cNvPr/@id), 0 where it has none.</summary>
-    internal static uint ShapeId(XElement shape) =>
-        uint.TryParse(Shape(shape).Str("id"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) ? id : 0;
+    /// <summary>A shape's id on its slide (see SlideShapes.Id).</summary>
+    internal static uint ShapeId(XElement shape) => SlideShapes.Id(shape);
 
     /// <summary>A shape's non-visual properties (p:cNvPr): its id, name, description.</summary>
-    static XElement? Shape(XElement shape) =>
-        shape.Elements().FirstOrDefault(e => e.Name.LocalName.StartsWith("nv", StringComparison.Ordinal))?.Element(Ns.P + "cNvPr");
+    static XElement? Shape(XElement shape) => SlideShapes.Named(shape);
 
-    internal static bool IsShape(XElement element) => element.Name.Namespace == Ns.P && element.Name.LocalName is "sp" or "pic" or "cxnSp" or "graphicFrame" or "grpSp" or "contentPart";
+    internal static bool IsShape(XElement element) => SlideShapes.IsShape(element);
 
     static long Emu(double points) => (long)Math.Round(points * Units.EmuPerPoint);
 
@@ -1115,7 +1109,7 @@ public sealed partial class PresentationDocument : IEditableDocument
     {
         static XElement? Own(XElement element) => element.Name.LocalName switch
         {
-            "graphicFrame" => element.Element(Ns.P + "xfrm"),
+            "graphicFrame" or "contentPart" => element.Elements().FirstOrDefault(e => e.Name.LocalName == "xfrm"),
             "grpSp" => element.Element(Ns.P + "grpSpPr")?.Element(Ns.A + "xfrm"),
             _ => element.Element(Ns.P + "spPr")?.Element(Ns.A + "xfrm"),
         };

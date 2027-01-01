@@ -91,6 +91,9 @@ public sealed partial class PresentationDocument
         /// <summary>The relationships the XML of slides, layouts and masters named before the change: those it names no more go with what only they led to.</summary>
         readonly Dictionary<string, List<string>> named = new(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>The ids shapes without one of their own were given in the parts under change (see SlideShapes.Number).</summary>
+        readonly Dictionary<string, IReadOnlyList<(XElement Named, string? Was, uint Id)>> numbered = new(StringComparer.OrdinalIgnoreCase);
+
         /// <summary>Parts a relationship was taken from, which go where no other names them.</summary>
         readonly HashSet<string> loose = new(StringComparer.OrdinalIgnoreCase);
 
@@ -117,6 +120,8 @@ public sealed partial class PresentationDocument
                     throw new NotSupportedException("The presentation is not in the transitional names of PresentationML (a strict presentation).");
                 if (draft.Root.Name.LocalName is "sld" or "notes" or "sldLayout" or "sldMaster")
                     named[part] = Named(draft.Root);
+                if (draft.Root.Name.LocalName is "sld" or "sldLayout" or "sldMaster" && SlideShapes.Number(draft.Root, write: true) is { Count: > 0 } given)
+                    numbered[part] = given;
             }
             return draft.Root;
         }
@@ -297,6 +302,8 @@ public sealed partial class PresentationDocument
         /// <summary>The parts that are others after the change, with the ids of the paragraphs of the slides among them.</summary>
         public (Dictionary<string, byte[]?> Parts, Dictionary<string, List<List<int>>> Lists) Finished()
         {
+            foreach (var (part, draft) in drafts.Where(d => named.ContainsKey(d.Key) && Exists(d.Key)).ToList())
+                document.Renew(this, part, draft.Root);
             foreach (var (part, before) in named.Where(n => Exists(n.Key)).ToList())
                 Release(part, before);
             Sweep();
@@ -312,7 +319,7 @@ public sealed partial class PresentationDocument
             Typed(result);
             foreach (var (part, draft) in drafts.Where(d => !parts.TryGetValue(d.Key, out var bytes) || bytes != null))
             {
-                if (draft.Changed() is not { } changed)
+                if (draft.Changed() is not { } changed || numbered.TryGetValue(part, out var given) && Untouched(draft, given))
                     continue;
                 result[part] = changed;
                 if (document.known.TryGetValue(part, out var slide) && draft.Root.Name == Ns.P + "sld" || document.pages.TryGetValue(part, out slide))
@@ -321,6 +328,17 @@ public sealed partial class PresentationDocument
             foreach (var (part, root) in made.Where(m => m.Value.Name == Ns.P + "sld"))
                 lists[part] = [.. Bodies(root.Element(Ns.P + "cSld")?.Element(Ns.P + "spTree")).Select(b => b.Body.Elements(Ns.A + "p").Select(_ => ++document.lastId).ToList())];
             return (result, lists);
+        }
+
+        /// <summary>Whether nothing changed in a part but that shapes got ids: then it stays as it is.</summary>
+        static bool Untouched(PartDraft draft, IReadOnlyList<(XElement Named, string? Was, uint Id)> given)
+        {
+            foreach (var (shape, was, _) in given)
+                shape.SetAttributeValue("id", was);
+            var untouched = draft.Changed() == null;
+            foreach (var (shape, _, id) in given)
+                shape.SetAttributeValue("id", id);
+            return untouched;
         }
 
         /// <summary>The ids of a slide's paragraphs after the change: those that were there keep theirs.</summary>
