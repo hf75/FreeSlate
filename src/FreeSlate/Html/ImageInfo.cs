@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 
 namespace FreeSlate.Html;
 
-/// <summary>Reads the pixel size and resolution of PNG, JPEG, GIF, BMP, TIFF and JPEG XR files.</summary>
+/// <summary>Reads the pixel size and resolution of PNG, JPEG, GIF, BMP, TIFF, JPEG XR and icon files.</summary>
 public static class ImageInfo
 {
     /// <summary>
@@ -39,7 +39,7 @@ public static class ImageInfo
             return Tiff.Info(data);
         if (JpegXr.IsJpegXr(data))
             return JpegXr.Info(data);
-        return default;
+        return Ico.IsIco(data) ? Ico.Info(data) : default;
     }
 
     static (int, int, double, double) Png(byte[] data)

@@ -32,6 +32,8 @@ public sealed partial class CellPicture
     /// <summary>The media type of a picture's file, what it begins with telling it, and its bytes; TIFF and JPEG XR as PNG or JPEG, which browsers show, and others in Office's colors (see Html.ShownColors).</summary>
     static (string Type, byte[] Bytes)? Drawable(byte[] data)
     {
+        if (Ico.IsIco(data))
+            return Ico.ToPng(data) is { } icon ? ("image/png", icon) : null;
         if (Tiff.IsTiff(data))
             return Tiff.ToWeb(data);
         if (JpegXr.IsJpegXr(data))

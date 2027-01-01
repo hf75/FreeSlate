@@ -435,6 +435,8 @@ public sealed class PresentationContext : IDisposable
     /// </summary>
     string? Converted(byte[] data)
     {
+        if (Html.Ico.IsIco(data))
+            return Html.Ico.ToPng(data) is { } icon ? Kept("image/png", icon) : null;
         if (Html.Tiff.IsTiff(data))
             return Html.Tiff.ToWeb(data) is var (tiffType, web) ? Kept(tiffType, web) : null;
         if (Html.JpegXr.IsJpegXr(data))

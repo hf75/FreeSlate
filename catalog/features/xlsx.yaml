@@ -606,7 +606,10 @@ areas:
           is fitted to what it holds and AutoFit fits columns, measured against 819 workbooks (Fitting.cs, `XlsxCheck
           fitted`). A column nobody gave a width grows where a number, date, logical value or error gets a format, a font
           or an indent it is too narrow for at 100 % (not a text, not decimals of General, not shrunk, turned or merged
-          cells) and is then as wide as the number needs at the window's zoom (Worksheet.Widen, `make 20-widen`).
+          cells) and is then as wide as the number needs at the window's zoom (Worksheet.Widen, `make 20-widen`). What
+          is given to more than half of the columns or rows up to the last one belongs to the sheet: a width becomes its
+          standard width, a height its default height, a format goes to the columns; the lines before keep what they had
+          (Worksheet.Layout, Worksheet.Format, RangeEditor.Looks; questions/vba/vbaexcel3/41-lines).
         office: >-
           A row the file lists counts as used even where it has no cells and no attributes: the used range Excel
           reports reaches such rows, so they are kept and written again.
@@ -2433,7 +2436,8 @@ areas:
           step of the history. ControlPainter draws them in windows, at each zoom and in each state, and on paper, the
           signs with drawings of its own. Click, Choose, Step and Page do what a click does, SheetWindow.Press, Move,
           Repeat and Release what the mouse does, with the open drop-down list among it; the values go to the linked
-          cell and come from it. They go along with rows, columns, cells and sheets and stand in groups, in their
+          cell and come from it. Only the left button works them, and the wheel over them scrolls the cells (measured
+          with six kinds), an open drop-down list aside. They go along with rows, columns, cells and sheets and stand in groups, in their
           order among the shapes. Checked by make 25-controls, small controls, places, groups and copies, and the
           windows and pages of o-controls, o-objects and, on sheets from right to left, o-turned (1,311 of 1,383,
           2,827 of 3,221 and 1,481 of 1,704 tiles as Excel's). Decided without measuring: how far an arrow and a
@@ -2503,7 +2507,7 @@ areas:
           collections have. A copy has parts of its own, and a name of its own where the sheet has the control's
           already; the lines of the sheet's module that name its controls (Attribute VB_Control) come, change and go
           with them. In the window of a sheet they work with macros and without (SheetWindow.Press, Move, Release,
-          Repeat, Key, Type): boxes and buttons turn, lists drop and scroll, texts are typed, with their linked cells,
+          Repeat, Wheel, Key, Type): boxes and buttons turn, lists drop and scroll, texts are typed, with their linked cells,
           as a step of the history each; the one that has the keys, or whose cell has got another value, is drawn as it
           is then, the others by their pictures. Where an application allows the workbook its macros, those hear what is
           done. Controls in groups are controls as well, those of .xls files too. Checked by small sheet-forms and small
@@ -3558,7 +3562,10 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `picture.formats`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `picture.formats`. Icon files (.ico) show the largest of their pictures,
+          of those as large the one with the most colors (Html/Ico; which one Excel takes was not measured); put into a
+          cell they become a PNG.
 
       - id: picture.metafiles
         title: EMF and WMF pictures
@@ -4314,7 +4321,9 @@ areas:
           style, right to left, ways of an organization chart, shapes made larger or smaller, looks of single shapes, reset.
           The diagram is arranged anew and its drawing saved after each change, and the pictures in places for some are
           cropped to them each time, however they were cropped before. Where new points go, what is refused and what a change
-          leaves of looks made by hand is measured in Excel (questions/vba/vbaexcel3/40-smartart).
+          leaves of looks made by hand is measured in Excel (questions/vba/vbaexcel3/40-smartart). One that is sized with
+          its cells is arranged anew when columns or rows change their size, come, go, hide or show (Editing/SizedDiagrams,
+          questions/vba/vbaexcel3/41-lines); rows that grow by themselves leave it until the next change.
 
       - id: smartart.layout
         title: SmartArt layout engine

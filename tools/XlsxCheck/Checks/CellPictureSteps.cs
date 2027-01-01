@@ -17,9 +17,91 @@ sealed class CellPictureSteps : SmallSteps
     public override void Run(string folder)
     {
         PutIn();
+        Icons();
         Laid();
         Saved();
         Fetched();
+    }
+
+    /// <summary>An icon file of bitmaps without file headers: each of a size and a depth, filled with one color, with a hole at the left top where it is asked for.</summary>
+    static byte[] Icon(params (int Width, int Height, int Depth, uint Color, bool Hole)[] pictures)
+    {
+        using var file = new MemoryStream();
+        using var writer = new BinaryWriter(file);
+        var images = pictures.Select(p =>
+        {
+            using var image = new MemoryStream();
+            using var w = new BinaryWriter(image);
+            foreach (var number in (int[])[40, p.Width, 2 * p.Height, 1 | p.Depth << 16, 0, 0, 0, 0, 0, 0])
+                w.Write(number);
+            for (var i = 0; p.Depth <= 8 && i < 1 << p.Depth; i++)
+                w.Write(i == 1 ? p.Color & 0xFFFFFF : 0);
+            for (var y = p.Height - 1; y >= 0; y--)
+            {
+                var row = new byte[(p.Width * p.Depth + 31) / 32 * 4];
+                for (var x = 0; x < p.Width; x++)
+                {
+                    if (p.Depth == 32)
+                        BitConverter.GetBytes(x == 0 && y == 0 && p.Hole ? 0 : p.Color).CopyTo(row, x * 4);
+                    else if (p.Depth == 24)
+                        BitConverter.GetBytes(p.Color).AsSpan(0, 3).CopyTo(row.AsSpan(x * 3));
+                    else
+                        row[x * p.Depth / 8] |= (byte)(1 << 8 - p.Depth - x * p.Depth % 8);
+                }
+                w.Write(row);
+            }
+            for (var y = p.Height - 1; y >= 0; y--)
+            {
+                var mask = new byte[(p.Width + 31) / 32 * 4];
+                if (y == 0 && p.Hole)
+                    mask[0] = 0x80;
+                w.Write(mask);
+            }
+            return image.ToArray();
+        }).ToList();
+        foreach (var number in (ushort[])[0, 1, (ushort)images.Count])
+            writer.Write(number);
+        var at = 6 + 16 * images.Count;
+        for (var i = 0; i < images.Count; at += images[i++].Length)
+        {
+            writer.Write([(byte)pictures[i].Width, (byte)pictures[i].Height, 0, 0, 1, 0, (byte)pictures[i].Depth, 0]);
+            writer.Write(images[i].Length);
+            writer.Write(at);
+        }
+        images.ForEach(writer.Write);
+        return file.ToArray();
+    }
+
+    /// <summary>Icon files: the largest picture of the most colors, its holes, and files that are none.</summary>
+    void Icons()
+    {
+        foreach (var depth in (int[])[1, 4, 8, 24, 32])
+        {
+            var icon = Icon((8, 8, 1, 0, false), (35, 20, depth, 0xFFC08040, true), (35, 20, 1, 0xFFFFFF, false), (16, 16, 32, 0xFF00FF00, false));
+            using var book = Workbook.Create("Sheet1");
+            var sheet = book.Sheets[0];
+            sheet.InsertPictureInCell("A1", icon);
+            var picture = sheet.RichValue("A1")!.Picture!;
+            using var shown = SkiaSharp.SKBitmap.Decode(picture.Data);
+            Is($"an icon of {depth} bits", ((35.0, 20.0), "0 C08040 C08040"), (picture.Size, $"{shown.GetPixel(0, 0).Alpha} {shown.GetPixel(1, 0).ToString()[3..].ToUpperInvariant()} {shown.GetPixel(34, 19).ToString()[3..].ToUpperInvariant()}"));
+        }
+        var whole = Icon((4, 4, 32, 0xFF102030, false));
+        using var other = Workbook.Create("Sheet1");
+        for (var length = 0; length < whole.Length - 20; length += 7)
+        {
+            try
+            {
+                other.Sheets[0].InsertPictureInCell("A1", whole[..length]);
+            }
+            catch (ArgumentException)
+            {
+                continue;
+            }
+        }
+        Is("icons that are cut off", true, true);
+        var lying = (byte[])whole.Clone();
+        BitConverter.GetBytes(0x7FFFFFFF).CopyTo(lying, 22 + 4);
+        Refused<ArgumentException>("an icon with a size it has not", () => other.Sheets[0].InsertPictureInCell("A1", lying));
     }
 
     void PutIn()

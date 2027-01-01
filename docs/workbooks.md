@@ -259,7 +259,9 @@ Console.WriteLine($"{form["A1"].Number} {sign.Text}");        // 2 Green
 ```
 
 `AddActiveX` makes ActiveX controls. The same window works them and passes keys to the one that has them, until `Leave` or
-a press beside it; with `DesignMode` they are chosen like other objects.
+a press beside it; with `DesignMode` they are chosen like other objects. Their macros hear every button of the mouse
+(`Press` with `button`), and `Wheel` scrolls their lists and texts. A control of a form is worked by the left button alone: the
+others choose it, and the wheel over it scrolls the cells, as in Excel.
 
 ```csharp
 var order = book.AddSheet("Order");
@@ -289,7 +291,7 @@ File.WriteAllBytes("chair.png", chair.Picture!);              // what programs s
 `AddSmartArt` puts a SmartArt diagram on a sheet. Layouts, colors and styles go by the names or the ids of Office's; the
 definitions behind them are our own, so that a diagram says the same in a look of its own, and Excel goes on with it as with
 any other. Write its points as an `Outline` with a tab for every level, or add, move and change them one by one. Each change
-arranges the diagram anew; between `Hold` and its end that is done once.
+arranges the diagram anew, a change of the cells it is sized with too; between `Hold` and its end that is done once.
 
 ```csharp
 var plan = book.AddSheet("Plan").AddSmartArt("process1", 20, 20, 400, 160);
@@ -639,13 +641,13 @@ What a file has of all this is kept in it, unless something else is said.
   drawings of Excel 2 to 4, the programs of Excel 5.0/95 and the history of a shared workbook are not read. Changes of formats
   are not entered into the history of a shared workbook. What `.ods` files lose stands in [their guide](opendocument.md#what-is-lost).
 - Calculation: with some data `FORECAST.ETS` finds another season than Excel.
-- Cells: data types have one icon for all kinds, and the card of their fields is the program's to show; pictures in the
-  format `.ico`; dates typed in East Asian calendars, and the moon calendars before 1960 and after 2050.
+- Cells: data types have one icon for all kinds, and the card of their fields is the program's to show; dates typed in East
+  Asian calendars, and the moon calendars before 1960 and after 2050.
 - Charts: maps whose borders are not in the file; pictures of cells inside a chart. Labels of the
   newer kinds have no texts, places and sizes of their own, as in Excel. `.ods` files show the newer kinds as pictures.
   Excel may show shapes inside a chart of an `.xls` file up to 5 points off.
 - Objects: making the documents of other programs. ActiveX controls that are not Microsoft's own are shown
-  by their pictures. In the window the wheel and the right button do nothing in a control.
+  by their pictures.
 - Pivot tables: what-if analysis on OLAP servers, member properties, the table formats of Excel 2003.
 - Services: Microsoft's own (stocks, geography, translation, Copilot, Python) answer only through the program around the
   engine.

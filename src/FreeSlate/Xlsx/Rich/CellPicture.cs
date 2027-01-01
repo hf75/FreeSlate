@@ -52,7 +52,7 @@ public sealed partial class CellPicture
     public double? Width { get; internal init; }
 
     /// <summary>
-    /// The picture's file (PNG, JPEG, GIF, BMP, TIFF, WEBP); null for a picture from the web the workbook does not keep
+    /// The picture's file (PNG, JPEG, GIF, BMP, TIFF, WEBP, ICO); null for a picture from the web the workbook does not keep
     /// and nobody fetched (see Workbook.PictureSource).
     /// </summary>
     public byte[]? Data => bytes ??= Part != null && package?.Exists(Part) == true ? package.ReadBytes(Part) : null;
@@ -78,9 +78,9 @@ public sealed partial class CellPicture
         }
     }
 
-    /// <summary>Whether a file is a picture cells show, by what it begins with: PNG, JPEG, GIF, BMP, TIFF, WebP.</summary>
+    /// <summary>Whether a file is a picture cells show, by what it begins with: PNG, JPEG, GIF, BMP, TIFF, WebP, icons.</summary>
     internal static bool IsPicture(byte[] data) => Drawings.DrawingMarkup.PictureType(data) is { } type && type.Extension is not (".emf" or ".wmf")
-        || data is [0x52, 0x49, 0x46, 0x46, _, _, _, _, 0x57, 0x45, 0x42, 0x50, ..];
+        || data is [0x52, 0x49, 0x46, 0x46, _, _, _, _, 0x57, 0x45, 0x42, 0x50, ..] || Ico.IsIco(data);
 
     /// <summary>The same picture with another description.</summary>
     internal CellPicture Described(string description) =>

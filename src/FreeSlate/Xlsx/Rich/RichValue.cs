@@ -1,4 +1,5 @@
 using System.Globalization;
+using FreeSlate.Html;
 using FreeSlate.Xlsx.Formats;
 using FreeSlate.Xlsx.Rich;
 
@@ -346,7 +347,7 @@ public sealed class RichValue : IEquatable<RichValue>
     }
 
     /// <summary>
-    /// A picture for a cell, which the workbook keeps: the bytes of a PNG, JPEG, GIF, BMP or TIFF file.
+    /// A picture for a cell, which the workbook keeps: the bytes of a PNG, JPEG, GIF, BMP or TIFF file, or of an icon (.ico), whose largest picture becomes a PNG.
     /// <see cref="Worksheet.InsertPictureInCell(string, byte[], string)"/> puts one into a cell.
     /// </summary>
     /// <param name="description">What a screen reader says in the picture's place, and what the cell is sorted and searched by.</param>
@@ -357,7 +358,7 @@ public sealed class RichValue : IEquatable<RichValue>
         ArgumentNullException.ThrowIfNull(description);
         if (!CellPicture.IsPicture(picture))
             throw new ArgumentException("The bytes are no picture a cell takes: PNG, JPEG, GIF, BMP or TIFF.", nameof(picture));
-        return RichMaker.FromFile(new CellPicture(null, null, picture) { Description = description });
+        return RichMaker.FromFile(new CellPicture(null, null, Ico.IsIco(picture) ? Ico.ToPng(picture) ?? picture : picture) { Description = description });
     }
 
     /// <summary>
@@ -371,7 +372,9 @@ public sealed class RichValue : IEquatable<RichValue>
         ArgumentException.ThrowIfNullOrEmpty(address);
         ArgumentNullException.ThrowIfNull(description);
         if (picture != null && !CellPicture.IsPicture(picture))
-            throw new ArgumentException("The bytes are no picture a cell takes: PNG, JPEG, GIF, BMP, TIFF or WebP.", nameof(picture));
+            throw new ArgumentException("The bytes are no picture a cell takes: PNG, JPEG, GIF, BMP, TIFF, WebP or an icon.", nameof(picture));
+        if (picture != null && Ico.IsIco(picture))
+            picture = Ico.ToPng(picture) ?? picture;
         if (!Enum.IsDefined(sizing) || (sizing == PictureSizing.Custom) != (height != null || width != null))
             throw new ArgumentException("A height or a width goes with a sizing of its own, and only with that.", nameof(sizing));
         foreach (var size in new[] { height, width })
