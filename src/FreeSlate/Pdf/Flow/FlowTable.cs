@@ -113,8 +113,9 @@ sealed partial class FlowDocument
     static bool Charted(FlowSheet sheet,FlowTable table) => sheet.Surfaces.Exists(s => !s.Used && s.Color != 0xffffff && s.Box is var (x,y,r,t) && x > table.Box.X-2 && r < table.Box.R+2 && y > table.Box.Y-2 && t < table.Box.T+2 &&
         (!table.Columns.Any(c => Math.Abs(c-x) < 2.5) || !table.Columns.Any(c => Math.Abs(c-r) < 2.5)));
 
-    // Whether bars go across the lines between its rows: then these are the lines of a chart, and the texts between them its numbers.
-    static bool Crossed(FlowSheet sheet,FlowTable table) => sheet.Surfaces.Exists(s => !s.Used && s.Color != 0xffffff && s.Box is var (x,y,r,t) && r-x > 3 && x > table.Box.X-2 && r < table.Box.R+2 && y > table.Box.Y-2 && t < table.Box.T+2 &&
+    // Whether bars go across the lines between its rows: then these are the lines of a chart, and the texts between them its numbers. Word colors the text in a cell once more,
+    // and the pieces of such cells below each other are one surface.
+    static bool Crossed(FlowSheet sheet,FlowTable table) => sheet.Surfaces.Exists(s => !s.Used && s.Marks.Count == 1 && s.Color != 0xffffff && s.Box is var (x,y,r,t) && r-x > 3 && x > table.Box.X-2 && r < table.Box.R+2 && y > table.Box.Y-2 && t < table.Box.T+2 &&
         (!table.Columns.Any(c => Math.Abs(c-x) < 2.5) || !table.Columns.Any(c => Math.Abs(c-r) < 2.5)) && table.Cells.Exists(c => c.Room.Bottom > y+2.5 && c.Room.Bottom < t-2.5 && c.Room.Left < (x+r)/2 && c.Room.Right > (x+r)/2));
 
     /// <summary>A table without lines, of rows with the same columns.</summary>

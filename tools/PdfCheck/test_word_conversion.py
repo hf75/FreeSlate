@@ -862,6 +862,20 @@ class TestTables(Converting):
         self.assertEqual({(s["left"][0], s["right"][0]) for s in sides}, {(12, 2)})
         self.stands(self.source.read_bytes())
 
+    def test_cells_whose_text_is_colored_again(self):
+        # Word does so. The pieces below each other are no bars of a chart.
+        across, down = [20, 120, 220], [300, 286, 272, 258]
+        def ground(x, top, bottom):
+            return b".7 .8 .9 rg %g %g 99.5 %g re f %g %g 88 %g re f " % (x + .25, bottom + .25, top - bottom - .5, x + 6, bottom + .25, top - bottom - .5)
+
+        colors = ground(20, 300, 272) + ground(20, 272, 258) + b"".join(ground(120, *row) for row in zip(down, down[1:]))
+        lines = b"1 g " + b"".join(b"%g %g %g .5 re f " % (x, y - .25, 220 - x) for x, y in zip([20, 120, 20, 20], down)) + b"".join(b"%g 258 .5 42 re f " % (x - .25) for x in across)
+        words = b"0 g " + at(26, 282, "Both") + at(126, 290, "1") + at(126, 276, "2") + at(26, 262, "Third") + at(126, 262, "3")
+        made = self.word(book(colors + lines + words + flow(TWICE, y=230)))
+        (table,) = made.body.iter(tag("w:tbl"))
+        rows = [[(made.text(cell), cell.find("w:tcPr/w:vMerge", SPACES) is not None) for cell in row.iter(tag("w:tc"))] for row in table.iter(tag("w:tr"))]
+        self.assertEqual(rows, [[("Both", True), ("1", False)], [("", True), ("2", False)], [("Third", False), ("3", False)]])
+
     def test_a_drawing_behind_a_table_in_a_cell(self):
         # A place on the page would count from the cell there.
         across, down = [20, 120, 220], [300, 270, 150]
