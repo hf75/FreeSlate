@@ -753,9 +753,12 @@ public sealed partial class PdfDocument
         readonly HashSet<Dict> open = [];
         readonly Dictionary<Dict,bool> free = new(ReferenceEqualityComparer.Instance);
 
-        internal HiddenLayers(PdfDocument document)
+        /// <param name="fates">If it has been decided about some layers, nothing else matters than that.</param>
+        internal HiddenLayers(PdfDocument document,LayerFates? fates = null)
         {
             this.document = document;
+            Fates = fates;
+            Told.UnionWith(document.layerObjects.Where(l => l.Number != null && fates?.Of(document.file.ReferenceTo(l)) != null));
             var on = document.InitialLayers();
             if (document.layerConfigs.Count != 0) document.ApplyUsage(document.layerConfigs[0],"View",on);
             var printed = document.InitialLayers();
@@ -776,6 +779,8 @@ public sealed partial class PdfDocument
         internal Interpreter Screen { get; }
         internal Interpreter Paper { get; }
 
+        internal LayerFates? Fates { get; }
+
         /// <summary>Layers nobody sees that have been named to the user.</summary>
         internal HashSet<Dict> Told { get; } = [];
 
@@ -785,6 +790,12 @@ public sealed partial class PdfDocument
         internal (bool Shown,bool Printed) Views(ContentTrace.Scope? scope)
         {
             bool shown = true, printed = true;
+            if (Fates != null)
+            {
+                for (var at = scope; at != null; at = at.Outer)
+                    if (Fates.Of(at.Layer) == false) return (false,false);
+                return (true,true);
+            }
             for (var at = scope; at != null && (shown || printed); at = at.Outer)
             {
                 if (Free(at.Layer)) continue;
@@ -843,7 +854,8 @@ public sealed partial class PdfDocument
             while (at.Outer != null && Seen(at.Layer)) at = at.Outer;
             if (names.TryGetValue(at.Layer,out var known)) return known;
             var groups = Groups(at.Layer).Distinct().ToArray();
-            Told.UnionWith(groups);
+            // Of those that are decided only they go.
+            if (Fates == null) Told.UnionWith(groups);
             return names[at.Layer] = string.Join(", ",groups.Select(g => document.file.Text(g.Get("Name"))).Where(n => n.Length != 0).Distinct());
         }
 

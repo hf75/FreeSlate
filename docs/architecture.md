@@ -275,7 +275,10 @@ objects and has no model of its own beside them, so everything it does not know 
   changed or gone; the plan becomes a revision behind the bytes there are, and those are read again. So every state is a real
   file, undoing means reading fewer bytes, and what a step has made has been read once before anybody sees it.
   `ContentEditor` and `ProgramEdit` replace single operators in the programs of a page and leave everything between them,
-  `ParagraphSetting` breaks changed paragraphs into lines, `Typesetter` sets and embeds new letters.
+  `ParagraphSetting` breaks changed paragraphs into lines, `Typesetter` sets and embeds new letters. `ItemOrder` brings parts of a
+  page to the front or to the back: it writes its program two or three times one after the other and leaves in every copy only what
+  is drawn there, and `ProgramEdit.Settled` takes out what no copy needs any more. `LayerSettling` does to the programs what a
+  switched layer does to the picture, and `TextDirection` finds out how far the lines of a scan lie askew.
 - **Saving**: `WholeFile` writes all objects that can be reached into a new file. `PdfFile.RevisionUpdate` appends what has changed.
 - **Conversion**: `Flow/FlowDocument` turns pages into a text that goes on from one to the next, with styles, lists, tables, columns,
   headers and notes, and `WordWriter` writes it. `Cells/CellPages` puts the pages of a sheet on one grid, whose edges `EdgeFinder`

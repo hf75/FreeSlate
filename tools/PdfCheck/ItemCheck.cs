@@ -46,6 +46,10 @@ static class ItemCheck
                 var item = Item();
                 session.PlaceItem(item,step.Area != null ? Quad(step.Area) : item.Area.Turned(step.Turn).Scaled(step.Scale));
                 return true;
+            case "front": session.BringToFront(Items()); return true;
+            case "back": session.SendToBack(Items()); return true;
+            case "forward": session.BringForward(Items()); return true;
+            case "backward": session.SendBackward(Items()); return true;
             case "transfer": session.PlaceItems(Quad(step.From!),Quad(step.Area!),Items()); return true;
             default: return false;
         }
@@ -55,10 +59,25 @@ static class ItemCheck
         PdfPageItem[] Items()
         {
             var items = session.Document.PageItems(step.At);
+            // Lines below words go with their text, so the other half is what lies below (or above) the items of the first one now.
+            int half = items.Count/2;
+            if (step.Name is "half" or "end" && items.Count > 1)
+            {
+                Border = step.Name == "half" ? items[0] : items[^1];
+                // Others like it that stay.
+                Others = (step.Name == "half" ? items.Skip(half) : items.Take(items.Count-half)).Count(Met);
+            }
+            IEnumerable<PdfPageItem> Before(IEnumerable<PdfPageItem> all)
+            {
+                int left = Others;
+                return all.TakeWhile(i => !Met(i) || left-- > 0);
+            }
+            bool Met(PdfPageItem item) => item.GetType() == Border?.GetType() && Numbers(item.Area).Zip(Numbers(Border.Area)).All(p => Math.Abs(p.First-p.Second) < .01);
             return step.Name switch
             {
                 "*" => items.ToArray(), "text" => items.Where(i => i is PdfTextItem).ToArray(), "pictures" => items.Where(i => i is PdfPictureItem).ToArray(),
-                "drawings" => items.Where(i => i is PdfDrawingItem).ToArray(), _ => step.Indices!.Select(i => items[i]).ToArray()
+                "drawings" => items.Where(i => i is PdfDrawingItem).ToArray(), "half" => items.Take(half).ToArray(), "other half" => Before(items).ToArray(),
+                "end" => items.Skip(items.Count-half).ToArray(), "other end" => Before(items.Reverse()).ToArray(), _ => step.Indices!.Select(i => items[i]).ToArray()
             };
         }
 
@@ -67,6 +86,9 @@ static class ItemCheck
             if (expected != null && Numbers(area).Zip(Numbers(Quad(expected))).Any(p => Math.Abs(p.First-p.Second) > .01)) throw new InvalidDataException("The area is "+string.Join(' ',Numbers(area).Select(v => v.ToString("0.###",CultureInfo.InvariantCulture))));
         }
     }
+
+    [ThreadStatic] static PdfPageItem? Border;
+    [ThreadStatic] static int Others;
 
     // Left, top, width and height, or four corners.
     static PdfQuad Quad(double[] area) => area.Length == 4 ? PdfQuad.Of(new(area[0],area[1],area[2],area[3])) :

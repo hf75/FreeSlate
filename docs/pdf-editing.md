@@ -13,6 +13,7 @@ each goes on with the `session` of the ones before.
 - [Pages](#pages)
 - [Text on the page](#text-on-the-page)
 - [Pictures and drawings](#pictures-and-drawings)
+- [Layers](#layers)
 - [Watermarks, headers and page numbers](#watermarks-headers-and-page-numbers)
 - [Comments](#comments)
 - [Links and bookmarks](#links-and-bookmarks)
@@ -156,6 +157,7 @@ session.MoveItems(0, 20, items[^1]);
 var last = session.Document.PageItems(3)[^1];
 session.PlaceItem(last, last.Area.Turned(90));                       // another place or size, turned or in a mirror
 session.DeleteItems(session.Document.PageItems(3)[^1]);
+session.BringToFront(session.Document.PageItems(3)[0]);              // or SendToBack, BringForward, SendBackward
 ```
 
 `PageItems` lists everything a page draws in the order in which it does: paragraphs, pictures and drawings. What cannot be seen
@@ -166,6 +168,23 @@ is there as well and says why (`Hidden`). An item stays valid until its page cha
 - `CropPicture` hides the edges of a picture. They stay in the file until `RemoveHiddenData` takes them out.
 - `DescribePicture` says what a picture shows to those who cannot see it.
 - Deleting something also takes away the links over it, what the tags say about it and what nothing else needs in the file.
+- What is brought to the front or sent to the back keeps its place and its looks, and where it lies among the other things of
+  the page is all that changes. One step forward or backward goes past the next thing that can be seen and lies over or under
+  it. Several things at once keep their order among each other. The order in which a tagged document is read stays the same.
+
+## Layers
+
+```csharp
+foreach (var layer in session.Document.Layers)
+    Console.WriteLine($"{layer.Index}: {layer.Name} {(layer.Visible ? "shown" : "hidden")}");
+session.RenameLayer(0, "Dimensions");
+session.DeleteLayers(2);                                             // with everything on it
+session.FlattenLayers([1]);                                          // or all of them
+```
+
+A layer that is merged into the page cannot be switched any more: what it shows on the screen at this moment stays as a part of
+the page, and what it hides goes out of the file. `session.Document.SetLayerVisible` decides beforehand which it is. What is
+seen only while a layer is off stays when this layer is deleted.
 
 ## Watermarks, headers and page numbers
 
@@ -342,9 +361,17 @@ with Latin letters, 13 MB together. A page of A4 takes about a second. `TextReco
 kind, for example for Cyrillic, Arabic, or Chinese and Japanese. Anything else that reads pictures can take its place if it
 implements `IPdfTextRecognizer`.
 
-It is made for print. Handwriting is not its aim, a dash is read as a hyphen, and a page that lies askew is not
-straightened. Pages whose letters are drawings need `Picture = scan.Document.DrawScan` from `FreeSlate.Skia`, which draws
-them first.
+It is made for print. Handwriting is not its aim, and a dash is read as a hyphen. Pages whose letters are drawings need
+`Picture = scan.Document.DrawScan` from `FreeSlate.Skia`, which draws them first.
+
+```csharp
+foreach (var page in scan.StraightenScans())                         // before the text is recognized, or afterwards
+    Console.WriteLine($"Page {page.Page} by {page.Angle} degrees");
+```
+
+`StraightenScans` turns pages straight that went through the scanner askew. It measures the angle at the lines of text, to about
+a twentieth of a degree, and up to ten degrees unless told otherwise. A page without lines of text stays as it is. The picture
+in the file remains the one that was scanned: it is only drawn turned, together with its recognized text and the links on it.
 
 ## Tags
 
@@ -456,7 +483,7 @@ carried out on some 800 files from other projects, standards and programs. The
 ```powershell
 dotnet build tools/PdfCheck -c Release
 cd tools/PdfCheck
-python -m unittest test_page_editing test_text_editing test_content_editing test_comment_editing test_archive
+python -m unittest test_page_editing test_text_editing test_content_editing test_item_order test_layers test_comment_editing test_archive
 ```
 
 `PdfCheck edit input.pdf output.pdf steps.json` carries out steps from a file, for example:
@@ -473,8 +500,6 @@ python -m unittest test_page_editing test_text_editing test_content_editing test
 
 - Text does not flow from one column or page to the next, and a letter at the beginning of a paragraph that is several lines
   high does not count as a part of its word.
-- Items cannot be brought to the front or to the back.
 - `FindText`, `MarkText` and `PageText` read Hebrew and Arabic in the order in which the page draws them if it was not
   written in the order of reading. `ReplaceText` does not have this limit.
-- Layers can be switched, but not renamed, deleted or merged into the page.
 - Scripts are never run.

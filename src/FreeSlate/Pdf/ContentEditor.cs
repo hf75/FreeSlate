@@ -394,11 +394,15 @@ sealed class ContentEditor
         places.Add(index);
     }
 
+    /// <summary>Whether everything is still there and only comes at another time, so that whatever is said about it stays true.</summary>
+    internal bool Rearranged { get; set; }
+
     internal bool Touched(ContentTrace.Run run,int index) => touched.TryGetValue(run,out var places) && places.Contains(index);
 
     /// <summary>14.6. What programs say in place of the content around these operators goes.</summary>
     internal void Forget()
     {
+        if (Rearranged) return;
         for (int i = Trace.Runs.Count-1; i >= 0; i--)
             if (!Trace.IsLeft(Trace.Runs[i]) && touched.TryGetValue(Trace.Runs[i],out var places)) Forget(Trace.Runs[i],places);
     }

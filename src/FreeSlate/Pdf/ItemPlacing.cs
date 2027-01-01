@@ -49,6 +49,7 @@ sealed class ItemPlacing(ContentEditor editor,IReadOnlySet<ContentTrace.Mark> ch
         {
             ContentTrace.UnreadMark or ContentTrace.TextMark { Font:null } => Drawn.Others,
             ContentTrace.ShadingMark { Pattern:not null } => Drawn.Nothing,
+            _ when editor.Rearranged => mark is ContentTrace.PathMark { Unpainted:true } ? Drawn.Nothing : Drawn.Others,
             // What nobody can see in the same part of the program goes along.
             ContentTrace.TextMark text when text.Letters.TrueForAll(l => l.Ink == null) => Drawn.Nothing,
             _ => mark.Look is { Blank:false } ? Drawn.Others : Drawn.Nothing

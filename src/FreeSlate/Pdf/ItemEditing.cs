@@ -42,7 +42,10 @@ public sealed partial class PdfDocument
 
     /// <summary>Take some of what can be seen on pages to another place, or away.</summary>
     /// <param name="change">Where a place of the page goes. Null takes them away.</param>
-    internal void BuildItemChange(ObjectPlan plan,IReadOnlyList<PdfPageItem> wanted,Matrix? change,CancellationToken token)
+    internal void BuildItemChange(ObjectPlan plan,IReadOnlyList<PdfPageItem> wanted,Matrix? change,CancellationToken token) => BuildItemChange(plan,wanted,_ => change,token);
+
+    /// <param name="changes">The same for each page by its number.</param>
+    void BuildItemChange(ObjectPlan plan,IReadOnlyList<PdfPageItem> wanted,Func<int,Matrix?> changes,CancellationToken token)
     {
         foreach (var item in wanted) Known(item);
         var setter = Setter(plan);
@@ -52,41 +55,12 @@ public sealed partial class PdfDocument
         CodeNames? names = null;
         BuildContent(plan,wanted.Select(i => i.Page).Distinct().Order(),(number,editor) =>
         {
+            var change = changes(number);
             var reading = ReadLines(editor.Reader,editor.View,token);
             var items = ReadItems(number,editor.View,editor.Reader,reading,token);
             var entries = wanted.Where(i => i.Page == number).Distinct().Select(i => Found(items,i)).ToArray();
-            var letters = entries.Where(e => e.Paragraph != null).SelectMany(e => e.Paragraph!.Lines).SelectMany(l => l.Letters).ToHashSet();
             var areas = entries.Where(e => e.Mark != null).Select(e => Shape(e.Item.Area)).OfType<ConvexArea>().ToArray();
-            // What has been recognized on a picture belongs to it.
-            var pictures = entries.Where(e => e.Mark is ContentTrace.ImageMark).Select(e => Shape(e.Item.Area)).OfType<ConvexArea>().ToArray();
-            if (pictures.Length != 0)
-                letters.UnionWith(reading.Letters.Where(l => l.Mark.Look?.Blank == true && !l.Mark.Hidden && pictures.Any(p => p.Outside(Middle(l)) < 0)));
-            var chosen = entries.Select(e => e.Mark).OfType<ContentTrace.Mark>().ToHashSet<ContentTrace.Mark>(ReferenceEqualityComparer.Instance);
-            var shown = new HashSet<(ContentTrace.TextMark,int)>();
-            foreach (var letter in letters)
-            {
-                shown.Add((letter.Mark,letter.Index));
-                foreach (var twin in letter.Twins ?? []) shown.Add(twin);
-            }
-            foreach (var text in shown.Select(s => s.Item1).Distinct().ToArray())
-                if (text.Font != null && Enumerable.Range(0,text.Letters.Count).All(i => text.Letters[i].Ink == null || shown.Contains((text,i)))) chosen.Add(text);
-            // 9.3.6. What is drawn through letters belongs to them.
-            var shapes = editor.Trace.Runs.SelectMany(r => r.Marks).OfType<ContentTrace.TextMark>().Where(t => t.Shape != null).GroupBy(t => t.Shape!,ReferenceEqualityComparer.Instance)
-                .Where(g => g.All(chosen.Contains)).Select(g => g.Key!).ToHashSet(ReferenceEqualityComparer.Instance);
-            if (shapes.Count != 0)
-                foreach (var mark in editor.Trace.Runs.SelectMany(r => r.Marks))
-                    for (var cut = mark.Cut; cut != null && mark.Look is { Blank:false }; cut = cut.Outer)
-                        if (shapes.Contains(cut)) chosen.Add(mark);
-            var lines = letters.Select(l => l.Line).Distinct().ToArray();
-            if (lines.Length != 0)
-                foreach (var group in reading.Drawings.GroupBy(d => d.Mark))
-                {
-                    if (group.Any(d => d.Pieces != null))
-                        foreach (var rule in group.Where(d => d.Pieces != null && Drawn(d)))
-                            chosen.UnionWith(rule.Pieces!.GroupBy(p => p.Mark).Where(p => p.Key.Clip == null && p.Count() == p.Key.Figures).Select(p => p.Key));
-                    else if (group.Key.Clip == null && Drawn(new(group.Key,ContentTrace.Mapped(group.Key.Ctm,group.Key.Box),false))) chosen.Add(group.Key);
-                }
-
+            var (letters,chosen) = Belonging(editor.Trace,reading,entries);
             var rewriting = new TextRewriting(editor,reading,setter,names ??= new(editor.Objects),token);
             var placing = new ItemPlacing(editor,chosen,rewriting.Clips);
             placing.Run(change);
@@ -106,17 +80,6 @@ public sealed partial class PdfDocument
             Contents(editor,number,m => placing.Done.Contains(m) || chosen.Contains(m),change == null,contents);
             return true;
 
-            // Whether something is drawn for nothing but the letters that go.
-            bool Drawn(PageReading.Rule rule) => Array.Exists(lines,l => PageReading.Underlines(rule,l) && l.Letters.All(c => c.Blank || letters.Contains(c) || !Above(c,rule.Box)));
-
-            (double X,double Y) Middle(PageReading.Letter letter) => letter.Line.At((letter.From+letter.To)/2,letter.Line.Level+.3*letter.Line.Size);
-
-            static bool Above(PageReading.Letter letter,(double X,double Y,double R,double T) box)
-            {
-                double from = letter.Line.Along(box.X,box.Y), to = letter.Line.Along(box.R,box.T), middle = (letter.From+letter.To)/2;
-                return middle > Math.Min(from,to) && middle < Math.Max(from,to);
-            }
-
             // Whether everything goes that something covers, like a link does.
             bool Goes(PdfQuad area)
             {
@@ -131,13 +94,13 @@ public sealed partial class PdfDocument
             var objects = new PdfFile.PlannedObjects(file,plan);
             if (PdfFile.StructureEditor.Open(objects,file.ReferenceTo(file.Catalog)) is { } tags)
             {
-                if (change is { } way)
-                    foreach (var group in contents.GroupBy(c => c.Page))
+                foreach (var group in contents.GroupBy(c => c.Page))
+                    if (changes(group.Key) is { } way)
                     {
                         var transform = Page(group.Key).Transform;
                         tags.Shift(group.Select(c => (c.Key,c.Part.Content!.Value)),transform.Invert().Then(way).Then(transform));
                     }
-                else tags.RemoveContents(contents.GroupBy(c => (c.Owner,c.Key)).Select(g => (g.Key.Owner,g.Key.Key,(IReadOnlySet<int>?)g.Select(c => c.Part.Content!.Value).ToHashSet())));
+                tags.RemoveContents(contents.Where(c => changes(c.Page) == null).GroupBy(c => (c.Owner,c.Key)).Select(g => (g.Key.Owner,g.Key.Key,(IReadOnlySet<int>?)g.Select(c => c.Part.Content!.Value).ToHashSet())));
                 tags.Write();
             }
         }
@@ -148,6 +111,53 @@ public sealed partial class PdfDocument
         foreach (var mark in marks) step.Change(mark);
         foreach (var group in links.Where(l => l.After == null).GroupBy(l => l.Before.Page)) step.Take(group.Key,group.Select(l => l.Before.Index).ToHashSet());
         step.Finish();
+    }
+
+    static (double X,double Y) Middle(PageReading.Letter letter) => letter.Line.At((letter.From+letter.To)/2,letter.Line.Level+.3*letter.Line.Size);
+
+    /// <summary>What belongs to items: their letters, and everything that is drawn for them. A text counts as drawn by them if all of its letters are theirs.</summary>
+    static (HashSet<PageReading.Letter> Letters,HashSet<ContentTrace.Mark> Marks) Belonging(ContentTrace trace,PageReading reading,IReadOnlyList<PageItems.Entry> entries)
+    {
+        var letters = entries.Where(e => e.Paragraph != null).SelectMany(e => e.Paragraph!.Lines).SelectMany(l => l.Letters).ToHashSet();
+        // What has been recognized on a picture belongs to it.
+        var pictures = entries.Where(e => e.Mark is ContentTrace.ImageMark).Select(e => Shape(e.Item.Area)).OfType<ConvexArea>().ToArray();
+        if (pictures.Length != 0)
+            letters.UnionWith(reading.Letters.Where(l => l.Mark.Look?.Blank == true && !l.Mark.Hidden && pictures.Any(p => p.Outside(Middle(l)) < 0)));
+        var chosen = entries.Select(e => e.Mark).OfType<ContentTrace.Mark>().ToHashSet<ContentTrace.Mark>(ReferenceEqualityComparer.Instance);
+        var shown = new HashSet<(ContentTrace.TextMark,int)>();
+        foreach (var letter in letters)
+        {
+            shown.Add((letter.Mark,letter.Index));
+            foreach (var twin in letter.Twins ?? []) shown.Add(twin);
+        }
+        foreach (var text in shown.Select(s => s.Item1).Distinct().ToArray())
+            if (text.Font != null && Enumerable.Range(0,text.Letters.Count).All(i => text.Letters[i].Ink == null || shown.Contains((text,i)))) chosen.Add(text);
+        // 9.3.6. What is drawn through letters belongs to them.
+        var shapes = trace.Runs.SelectMany(r => r.Marks).OfType<ContentTrace.TextMark>().Where(t => t.Shape != null).GroupBy(t => t.Shape!,ReferenceEqualityComparer.Instance)
+            .Where(g => g.All(chosen.Contains)).Select(g => g.Key!).ToHashSet(ReferenceEqualityComparer.Instance);
+        if (shapes.Count != 0)
+            foreach (var mark in trace.Runs.SelectMany(r => r.Marks))
+                for (var cut = mark.Cut; cut != null && mark.Look is { Blank:false }; cut = cut.Outer)
+                    if (shapes.Contains(cut)) chosen.Add(mark);
+        var lines = letters.Select(l => l.Line).Distinct().ToArray();
+        if (lines.Length != 0)
+            foreach (var group in reading.Drawings.GroupBy(d => d.Mark))
+            {
+                if (group.Any(d => d.Pieces != null))
+                    foreach (var rule in group.Where(d => d.Pieces != null && Drawn(d)))
+                        chosen.UnionWith(rule.Pieces!.GroupBy(p => p.Mark).Where(p => p.Key.Clip == null && p.Count() == p.Key.Figures).Select(p => p.Key));
+                else if (group.Key.Clip == null && Drawn(new(group.Key,ContentTrace.Mapped(group.Key.Ctm,group.Key.Box),false))) chosen.Add(group.Key);
+            }
+        return (letters,chosen);
+
+        // Whether something is drawn for nothing but these letters.
+        bool Drawn(PageReading.Rule rule) => Array.Exists(lines,l => PageReading.Underlines(rule,l) && l.Letters.All(c => c.Blank || letters.Contains(c) || !Above(c,rule.Box)));
+
+        static bool Above(PageReading.Letter letter,(double X,double Y,double R,double T) box)
+        {
+            double from = letter.Line.Along(box.X,box.Y), to = letter.Line.Along(box.R,box.T), middle = (letter.From+letter.To)/2;
+            return middle > Math.Min(from,to) && middle < Math.Max(from,to);
+        }
     }
 
     static PdfQuad Mapped(Matrix m,PdfQuad a)
@@ -252,7 +262,8 @@ public sealed partial class PdfDocument
 
     /// <summary>Change the programs of some pages.</summary>
     /// <param name="change">Makes the changes of a page and tells whether there are any.</param>
-    void BuildContent(ObjectPlan plan,IEnumerable<int> numbers,Func<int,ContentEditor,bool> change,CancellationToken token)
+    /// <param name="seen">The page with another program than it has, or null if nothing changes on it.</param>
+    void BuildContent(ObjectPlan plan,IEnumerable<int> numbers,Func<int,ContentEditor,bool> change,CancellationToken token,Func<int,PdfPage,PdfPage?>? seen = null)
     {
         RequireContentChange();
         var objects = new PdfFile.PlannedObjects(file,plan);
@@ -264,6 +275,9 @@ public sealed partial class PdfDocument
             using var part = file.Part();
             var page = Page(number);
             var id = file.ReferenceTo(page.Page);
+            if (seen != null)
+                if (seen(number,page) is { } other) page = other;
+                else continue;
             var editor = new ContentEditor(objects,id,page,number,ContentReader(page,token),drawn,token);
             if (!change(number,editor)) continue;
             editor.Forget();

@@ -61,6 +61,56 @@ sealed partial class PdfFile
             Enter(pages[page],added);
         }
 
+        // Where content with a number stands among the kids of its element. Without a form it is content of a page.
+        int Place(object?[] kids,Reference? around,Reference page,Reference? form,int content) => System.Array.FindIndex(kids,kid =>
+        {
+            if (objects.Natural(kid) is int own) return form == null && own == content && around == page;
+            if (objects.Dictionary(kid) is not { Stream:null } d || d.Get("S") != null || objects.Natural(d.Get("MCID")) != content) return false;
+            return form is { } stream ? d.Get("Stm") is Reference s && objects.Final(s) == stream
+                : d.Get("Stm") == null && ((d.Get("Pg") as Reference? is { } own2 ? objects.Final(own2) : around) == page);
+        });
+
+        /// <summary>14.7.4.2. Content that has been parted belongs to the same element as before: each new part stands right behind the one it
+        /// came from.</summary>
+        /// <param name="parts">The numbers of the content on the page, as they were and as they are.</param>
+        internal void Part(Reference page,IReadOnlyList<(int Was,int Now)> parts)
+        {
+            if (objects.Natural(objects.Dictionary(page)!.Get("StructParents")) is not int key) return;
+            var entered = new List<(int,Reference)>();
+            // The last ones first, so that they stand in their order in the end.
+            foreach (var (was,now) in parts.Reverse())
+            {
+                Charge();
+                if (ElementOf(objects.Array(parents.Find(key)).ElementAtOrDefault(was)) is not { } element) continue;
+                var around = objects.Dictionary(element)!.Get("Pg") is Reference p ? objects.Final(p) : (Reference?)null;
+                var kids = Kids(element);
+                int at = Place(kids,around,page,null,was);
+                object? kid = around == page ? (double)now : new Dict { ["Type"] = "MCR",["Pg"] = page,["MCID"] = (double)now };
+                SetKids(element,[.. kids[..(at < 0 ? kids.Length : at+1)],kid,.. kids[(at < 0 ? kids.Length : at+1)..]]);
+                entered.Add((now,element));
+            }
+            if (entered.Count != 0) Enter(page,entered);
+        }
+
+        /// <summary>14.7.4.2. What the copy of a form still holds belongs to the same elements as in the form.</summary>
+        /// <param name="key">The entry of the form in the parent tree.</param>
+        internal void Copy(Reference form,Reference copy,Reference page,int key,IReadOnlyList<int> contents)
+        {
+            var before = objects.Array(parents.Find(key));
+            var entries = new object?[contents.Count == 0 ? 0 : contents.Max()+1];
+            foreach (int content in contents)
+            {
+                Charge();
+                if (ElementOf(before.ElementAtOrDefault(content)) is not { } element) continue;
+                entries[content] = element;
+                var kids = Kids(element);
+                int at = Place(kids,null,page,form,content);
+                SetKids(element,[.. kids[..(at < 0 ? kids.Length : at+1)],new Dict { ["Type"] = "MCR",["Pg"] = page,["Stm"] = copy,["MCID"] = (double)content },.. kids[(at < 0 ? kids.Length : at+1)..]]);
+            }
+            if (System.Array.TrueForAll(entries,e => e == null)) return;
+            objects.Set(copy,"StructParents",(double)Enter(objects.Add(entries)));
+        }
+
         /// <summary>14.9.3. Say what a picture shows, for those who cannot see it.</summary>
         /// <param name="description">Null takes it away.</param>
         /// <returns>Whether the content belongs to an element that can say it.</returns>

@@ -71,6 +71,7 @@ public sealed partial class PdfDocument
                 var box = file.Rectangle(note.Get("Rect"));
                 bool empty = box is not [var x,var y,var r,var t] || r-x < .01 && t-y < .01;
                 bool outside = !empty && Place(note,page) is var (left,top,right,bottom) && (right <= 0 || bottom <= 0 || left >= page.Width || top >= page.Height);
+                if (layers.Fates != null) return file.Dictionary(note.Get("OC")) is { } own && !layers.Seen(own) ? PdfHiddenData.HiddenLayers : PdfHiddenData.None;
                 if (field)
                     return Wants(PdfHiddenData.HiddenFields) && (empty || outside || Unseen(note,number,index)) ? PdfHiddenData.HiddenFields : PdfHiddenData.None;
                 if (Wants(PdfHiddenData.Attachments) && kind == "FileAttachment") return PdfHiddenData.Attachments;
@@ -148,11 +149,12 @@ public sealed partial class PdfDocument
     /// <param name="plan">Gets everything that has to change for this to be gone. Nothing if there is nothing of the kind.</param>
     /// <param name="remove">Whether it is to be carried out. Otherwise the rights to the document do not matter.</param>
     /// <param name="past">How many earlier versions the file has, and how many objects that nothing leads to.</param>
-    internal IReadOnlyList<PdfHiddenItem> BuildHiddenData(ObjectPlan plan,PdfHiddenData which,bool remove,(int Versions,int Objects) past,CancellationToken token)
+    /// <param name="settled">Layers that are decided, and whether they are shown from now on. They go, and nothing else counts as hidden.</param>
+    internal IReadOnlyList<PdfHiddenItem> BuildHiddenData(ObjectPlan plan,PdfHiddenData which,bool remove,(int Versions,int Objects) past,CancellationToken token,IReadOnlyDictionary<int,bool>? settled = null)
     {
         bool Wants(PdfHiddenData kind) => (which & kind) != 0;
         var found = new HiddenFindings();
-        var layers = new HiddenLayers(this);
+        var layers = new HiddenLayers(this,settled == null ? null : Fates(settled));
         var catalog = file.ReferenceTo(file.Catalog);
         if (Wants(PdfHiddenData.Leftovers))
         {
@@ -185,6 +187,7 @@ public sealed partial class PdfDocument
                 tags.Write();
             }
         }
+        if (layers.Fates != null) SettleLayers(objects,layers.Fates,token);
 
         ResourceUse? use = null;
         var idle = new HashSet<Reference>();
@@ -206,7 +209,7 @@ public sealed partial class PdfDocument
                         if (used?.Contains(name) != false || unnamed.GetValueOrDefault(names)?.Contains(name) == true || objects.Dictionary(raw) is not { } item) continue;
                         var layer = objects.Dictionary(item.Get("OC")) ?? (objects.Name(item.Get("Type")) is "OCG" or "OCMD" ? item : null);
                         if (layer == null) continue;
-                        if (!Wants(PdfHiddenData.HiddenLayers) || layers.Seen(layer)) use.Layer(layer);
+                        if (!Wants(PdfHiddenData.HiddenLayers) || layers.Seen(layer) && layers.Fates?.Of(layer.Number == null ? layer : file.ReferenceTo(layer)) == null) use.Layer(layer);
                         else
                         {
                             if (!unnamed.TryGetValue(names,out var all)) unnamed[names] = all = new(StringComparer.Ordinal);
@@ -224,7 +227,7 @@ public sealed partial class PdfDocument
             }
         }
         new HiddenObjects(this,objects,which,use,unnamed,idle,found,token).Run();
-        if (!found.Any) plan.Clear();
+        if (!found.Any && settled == null) plan.Clear();
         return found.Items();
     }
 

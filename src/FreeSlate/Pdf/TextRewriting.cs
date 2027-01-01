@@ -83,6 +83,12 @@ sealed class TextRewriting
         Surroundings();
     }
 
+    /// <summary>Take single letters away and nothing else.</summary>
+    internal void Take(IEnumerable<(ContentTrace.TextMark Mark,int Index)> letters)
+    {
+        foreach (var (mark,index) in letters) Of(mark).Letters[index] = null;
+    }
+
     // Letters become smaller if there is no room for them otherwise.
     void Fit(ParagraphSetting setting,List<Line> followers,bool wrap)
     {

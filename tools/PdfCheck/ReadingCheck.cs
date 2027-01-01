@@ -61,6 +61,7 @@ static class ReadingCheck
                 Read = new { Pages = pages.Select(Shown).ToArray(),known?.Seen };
                 break;
             case "recognized": session.SetRecognizedText(step.At,Lines(step.Lines ?? [],1)); break;
+            case "straighten": Read = session.StraightenScans(step.Pages,step.Turn == 0 ? 10 : step.Turn).Select(p => new { p.Page,p.Angle }).ToArray(); break;
             default: return false;
         }
         return true;

@@ -162,15 +162,15 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
 - **Reading**: pages as vector scenes, as self-contained HTML and as text with the place of every glyph, outlines,
   optional layers, form fields, metadata and the revisions saved in a file, by a parser and an interpreter of
   FreeSlate's own.
-- **Changes**: pages inserted, deleted, moved, turned, cropped, joined and split; text and pictures on the page; watermarks,
-  headers, page and Bates numbers; comments of every kind with answers; links and bookmarks; form fields, new ones and their
+- **Changes**: pages inserted, deleted, moved, turned, cropped, joined and split; text and pictures on the page and what lies
+  in front of what; layers; watermarks, headers, page and Bates numbers; comments of every kind with answers; links and bookmarks; form fields, new ones and their
   values; properties and attachments, each step with undo and redo.
 - **Protection**: content blacked out so that nothing of it is left, hidden data found and removed, passwords, certificates and
   signatures.
 - **Whole files**: made smaller, repaired, two versions compared, fields and comments made a part of the page. A file is written
   anew, or gets the changes as a new revision, which keeps every byte of it.
 - **Scans**: their text is recognized on the computer itself, so that it can be searched and copied (languages with Latin letters;
-  networks for others can be loaded).
+  networks for others can be loaded), and pages that lie askew are turned straight.
 - **Conversion**: Word documents with paragraphs, lists, tables, columns and footnotes, and workbooks with numbers, formats and
   merged cells.
 - **Archives**: PDF/A-2 and PDF/A-3 files of any document, with a report of what had to be changed for it.

@@ -1820,9 +1820,10 @@
       "clause": "7.8, 8–9, 14.6–14.8",
       "since": "1.0",
       "status": "implemented",
-      "scope": "List the paragraphs, pictures and drawings of a page in painting order with their areas, looks and the reason why something cannot be seen. Replace, rewrite, restyle and add text. The changed paragraph is broken into lines within its column, text below it moves, and letters shrink where room is missing. New letters come from the font of the page or an embedded one of the same family or kind, and texts added one after another share their fonts. Add, replace, crop, describe and extract pictures. Move, scale, turn, mirror and delete items, also in forms that are drawn several times. Links, marks, tags and unused resources follow. Text does not flow to another column or page, and the painting order cannot be changed.",
+      "scope": "List the paragraphs, pictures and drawings of a page in painting order with their areas, looks and the reason why something cannot be seen. Replace, rewrite, restyle and add text. The changed paragraph is broken into lines within its column, text below it moves, and letters shrink where room is missing. New letters come from the font of the page or an embedded one of the same family or kind, and texts added one after another share their fonts. Add, replace, crop, describe and extract pictures. Move, scale, turn, mirror and delete items, also in forms that are drawn several times, and bring them to the front, to the back or one step past what overlaps them. Links, marks, tags and unused resources follow. Text does not flow to another column or page.",
       "evidence": [
         "test_content_editing.py",
+        "test_item_order.py",
         "test_text_editing.py",
         "test_page_text.py"
       ]
@@ -1835,6 +1836,16 @@
       "scope": "Add watermarks, backgrounds, headers, footers, page numbers, dates and Bates numbers as text, pictures or pages of PDF files, above or below the content, upright on turned pages and optionally only on the screen or in print. Mark them as pagination artifacts and remove them again, also those that Word, Acrobat or LibreOffice have marked.",
       "evidence": [
         "test_page_elements.py"
+      ]
+    },
+    {
+      "id": "editing.layers",
+      "clause": "8.11",
+      "since": "1.5",
+      "status": "implemented",
+      "scope": "Rename layers, delete them with everything on them, and merge them into the pages as they are shown at the moment, also in forms, patterns and letters of Type 3 fonts, with the comments and fields that belong to them. Membership dictionaries, visibility expressions and nested layers keep the meaning they have without the layers that are gone.",
+      "evidence": [
+        "test_layers.py"
       ]
     },
     {
@@ -1934,9 +1945,10 @@
       "clause": "9.3.6, 9.10",
       "since": "1.0",
       "status": "implemented",
-      "scope": "Find pages that are pictures, hand them to a recognizer and lay its words over the scan as invisible text at their places, also on turned pages, with an element for each paragraph of a tagged document. Recognized text can be corrected and removed. A recognizer of its own computes two networks of PaddleOCR (PP-OCRv5, Latin letters) without other libraries, and other networks of that kind can be loaded. Scans are not straightened, and handwriting is not covered.",
+      "scope": "Find pages that are pictures, hand them to a recognizer and lay its words over the scan as invisible text at their places, also on turned pages, with an element for each paragraph of a tagged document. Recognized text can be corrected and removed. A recognizer of its own computes two networks of PaddleOCR (PP-OCRv5, Latin letters) without other libraries, and other networks of that kind can be loaded. Scans that lie askew are turned straight by the angle of their lines, with their recognized text and links, and keep their pictures as stored. Handwriting is not covered.",
       "evidence": [
-        "test_recognition.py"
+        "test_recognition.py",
+        "test_straight_scans.py"
       ]
     },
     {

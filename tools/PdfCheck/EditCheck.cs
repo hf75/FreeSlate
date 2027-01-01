@@ -231,7 +231,8 @@ internal static class EditCheck
         PdfPageElements Elements = PdfPageElements.All,PdfHiddenData Which = PdfHiddenData.All,
         PdfShrinkOptions? Shrink = null,PdfMetadataEdit? Properties = null,System.Text.Json.Nodes.JsonObject? View = null,PdfAttachedFile[]? Attached = null,
         SettingCheck.Revision? Edit = null,string? To = null,bool Wrap = true,PdfTextLook? Look = null,double[]? From = null,PdfTextFormat? Format = null,
-        PdfPictureOptions? Picture = null,byte[]? Image = null,double Turn = 0,double Scale = 1,PdfRecognitionOptions? Recognition = null,ReadingCheck.Word[][]? Lines = null,PdfComparisonOptions? Compare = null)
+        PdfPictureOptions? Picture = null,byte[]? Image = null,double Turn = 0,double Scale = 1,PdfRecognitionOptions? Recognition = null,ReadingCheck.Word[][]? Lines = null,PdfComparisonOptions? Compare = null,
+        Dictionary<int,bool>? Layers = null)
     {
         internal PdfImportOptions Options() => new()
         {
@@ -314,7 +315,7 @@ internal static class EditCheck
             case "same": Same(session,step.Text,step.Most == 0 ? int.MaxValue : (int)step.Most); break;
             default:
                 if (!CommentCheck.Apply(session,step) && !LinkCheck.Apply(session,step) && !ControlCheck.Apply(session,step) && !SettingCheck.Apply(session,step) &&
-                    !ItemCheck.Apply(session,step) && !ReadingCheck.Apply(session,step) && !CompareCheck.Apply(session,step) && !TagCheck.Apply(session,step)) throw new InvalidDataException("Unknown step "+step.Do);
+                    !ItemCheck.Apply(session,step) && !ReadingCheck.Apply(session,step) && !CompareCheck.Apply(session,step) && !TagCheck.Apply(session,step) && !LayerCheck.Apply(session,step)) throw new InvalidDataException("Unknown step "+step.Do);
                 break;
         }
         return session;
