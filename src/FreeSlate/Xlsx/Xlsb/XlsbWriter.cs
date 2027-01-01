@@ -24,7 +24,7 @@ sealed class XlsbWriter
         ["styles"] = Type("styles"), ["sharedStrings"] = Type("sharedStrings"), ["calcChain"] = Type("calcChain"), ["comments"] = Type("comments"),
         ["table"] = Type("table"), ["tableSingleCells"] = Type("tableSingleCells"), ["externalLink"] = Type("externalLink"), ["sheetMetadata"] = Type("sheetMetadata"),
         ["queryTable"] = Type("queryTable"), ["connections"] = Type("connections"), ["volatileDependencies"] = Type("volatileDependencies"),
-        ["pivotTable"] = Type("PivotTable"), ["pivotCacheDefinition"] = Type("pivotCacheDefinition"), ["pivotCacheRecords"] = Type("pivotCacheRecords"),
+        ["pivotTable"] = Type("pivotTable"), ["pivotCacheDefinition"] = Type("pivotCacheDefinition"), ["pivotCacheRecords"] = Type("pivotCacheRecords"),
         ["slicer"] = Type("slicer"), ["slicerCache"] = Type("slicerCache"),
         ["revisionHeaders"] = Type("revisionHeaders"), ["revisionLog"] = Type("revisionLog"), ["usernames"] = Type("userNames"), ["wsSortMap"] = Type("wsSortMap"),
     };

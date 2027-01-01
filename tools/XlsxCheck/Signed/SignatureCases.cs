@@ -99,6 +99,19 @@ static class SignatureCases
 
     static byte[]? linkable;
 
+    const string Known = "application/vnd.openxmlformats-officedocument.drawing+xml";
+
+    /// <summary>A signed workbook with one more part, whose kind stands in the file, and in the signature as it says or as in the file.</summary>
+    static byte[] OfKind(string kind, string? said)
+    {
+        const string part = "/extra/item.xml";
+        return SigningKit.Sign(SigningKit.Change(Plain(),
+            Edit(OpcPackage.RelationshipsPart("/xl/workbook.xml"), "</Relationships>", $"<Relationship Id=\"rIdExtra\" Type=\"{Office}image\" Target=\"{part}\"/></Relationships>"),
+            (part, _ => Encoding.UTF8.GetBytes("<extra xmlns=\"urn:example\"/>")),
+            Edit(OpcPackage.ContentTypesPart, "</Types>", $"<Override PartName=\"{part}\" ContentType=\"{kind}\"/></Types>")),
+            new Signing { Signer = Ann, Before = text => Swap(text, $"{part}?ContentType={kind}", $"{part}?ContentType={said ?? kind}") });
+    }
+
     const string Origin = "/_xmlsignatures/origin.sigs", OfOrigin = "/_xmlsignatures/_rels/origin.sigs.rels", First = "/_xmlsignatures/sig1.xml", Types = OpcPackage.ContentTypesPart;
     const string SignatureKind = "application/vnd.openxmlformats-package.digital-signature-xmlsignature+xml", OriginKind = "application/vnd.openxmlformats-package.digital-signature-origin";
 
@@ -226,6 +239,12 @@ static class SignatureCases
         ("listed-without-kind", () => Signed(s => s with { Before = x => OfTheme(x, t => Swap(t, ThemeKind, "")) })),
         ("listed-with-kind-in-capitals", () => Signed(s => s with { Before = x => OfTheme(x, t => Swap(t, "application/", "APPLICATION/")) })),
         ("listed-in-capitals", () => Signed(s => s with { Before = x => OfTheme(x, t => Swap(t, Theme, Theme.ToUpperInvariant())) })),
+        ("kind-in-other-letters", () => OfKind(Known.Replace("drawing", "Drawing", StringComparison.Ordinal), Known)),
+        ("kind-in-other-letters-in-both", () => OfKind(Known.Replace("drawing", "Drawing", StringComparison.Ordinal), null)),
+        ("kind-of-somebody-else", () => OfKind("application/vnd.example.Kind+xml", null)),
+        ("kind-of-somebody-else-in-other-letters", () => OfKind("application/vnd.example.Kind+xml", "application/vnd.example.kind+xml")),
+        ("kind-by-its-old-name", () => OfKind("application/vnd.ms-office.legacyDrawing", "application/vnd.openxmlformats-officedocument.vmlDrawing")),
+        ("kind-by-its-old-name-in-both", () => OfKind("application/vnd.ms-office.legacyDrawing", null)),
         ("listed-by-number", () => Signed(s => s with { Before = x => OfTheme(x, t => Swap(t, "/theme/", "/%74heme/")) })),
         ("listed-in-canonical-form", () => Signed(s => s with { Before = x => OfTheme(x, _ => OfForm()) })),
         ("listed-in-canonical-form-too", () => Signed(s => s with { Before = x => OfTheme(x, t => t + OfForm()) })),

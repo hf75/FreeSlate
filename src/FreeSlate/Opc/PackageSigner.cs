@@ -114,7 +114,7 @@ static class PackageSigner
         var parts = Docx.BoundTexts.Settled(package) ?? new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
         if (package.FirstRelationship("/", "officeDocument") is { External: false, Target: var main } && package.Exists(main) && package.ContentType(main) is var type)
         {
-            if ((type.Contains("presentationml", StringComparison.Ordinal) || type.Contains("ms-powerpoint", StringComparison.Ordinal)) && package.FirstRelationship(main, "viewProps") == null)
+            if ((type.Contains("presentationml", StringComparison.OrdinalIgnoreCase) || type.Contains("ms-powerpoint", StringComparison.OrdinalIgnoreCase)) && package.FirstRelationship(main, "viewProps") == null)
             {
                 var part = PackageParts.Sibling(main, "viewProps.xml");
                 for (var number = 1; package.Exists(part); number++)
@@ -325,7 +325,7 @@ static class PackageSigner
         void Put(string name, string transforms, byte[] bytes)
         {
             // A file that does not say what its relationships are gets the word when it is written.
-            var (address, kind) = (package.Address(name), package.HasContentType(name) ? package.ContentType(name) : OpcPackage.RelationshipsType);
+            var (address, kind) = (package.Address(name), package.HasContentType(name) ? SignedKinds.Spelled(package.ContentType(name)) : OpcPackage.RelationshipsType);
             parts[address] = $"<Reference URI=\"{Escaped(address)}?ContentType={Escaped(kind)}\">{transforms}{Digest(bytes)}</Reference>";
         }
     }
@@ -372,11 +372,14 @@ static class PackageSigner
     /// <summary>Where what is not signed comes to stand behind the signed properties: a comment nobody else can have written there, since what callers say is escaped.</summary>
     const string Beside = "<!--beside-->";
 
+    /// <summary>As much of a name as there is room for, without the first half of a sign of two.</summary>
+    static string Cut(string name) => name.Length <= MostText ? name : name[..(char.IsHighSurrogate(name[MostText - 1]) ? MostText - 1 : MostText)];
+
     /// <summary>The objects a signature consists of, each with the name of what is signed of it.</summary>
     static List<(string Id, string Markup)> Objects(DocumentSigner signer, SignatureLine? line, string covered)
     {
         // Word's dialog asks for a name or a picture before it signs a line.
-        var text = line != null && string.IsNullOrEmpty(signer.Text) && signer.Picture.IsEmpty && signer.Certificate!.Name is { } known ? known[..Math.Min(known.Length, MostText)] : signer.Text;
+        var text = line != null && string.IsNullOrEmpty(signer.Text) && signer.Picture.IsEmpty && signer.Certificate!.Name is { } known ? Cut(known) : signer.Text;
         var time = (signer.Time ?? DateTimeOffset.UtcNow).UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
         var (certificate, place) = (signer.Certificate!, signer.Place);
         List<(string, string)> objects =

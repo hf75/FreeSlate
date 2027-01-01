@@ -113,6 +113,14 @@ sealed partial class SignatureSteps : SmallSteps
             var alike = words.Contains(Word(type)) && !(Word(type) == "customXml" && (external || kind.Equals("application/xml", StringComparison.OrdinalIgnoreCase)));
             Is($"a link of {type} to {(external ? "somewhere else" : kind)}", alike ? "error" : verdict, Read(SignatureCases.Linked(type, kind, external))[0].Holds ? "valid" : "error");
         }
+        // The letters of a kind: of each that Office knows its own, of any other those of the file.
+        foreach (var (kind, alone, both) in SignatureTruth.LettersAnswered())
+        {
+            var other = string.Concat(kind.Select(c => char.IsAsciiLetterLower(c) ? char.ToUpperInvariant(c) : char.ToLowerInvariant(c)));
+            var wanted = alone.StartsWith("valid", StringComparison.Ordinal) ? "known" : both switch { "valid" => "unknown", "error" => "known in other letters", _ => "another's old name" };
+            Is($"the letters of {kind}", wanted, SignedKinds.Spelled(kind) is var said && said == kind ? SignedKinds.Spelled(other) == kind ? "known" : SignedKinds.Spelled(other) == other ? "unknown" : "?"
+                : said.Equals(kind, StringComparison.OrdinalIgnoreCase) ? "known in other letters" : "another's old name");
+        }
         Is("kinds alike", 41, answers.Count(a => a.Verdict == "valid" && words.Contains(Word(a.Type)) && !(Word(a.Type) == "customXml" && (a.External || a.Kind.Equals("application/xml", StringComparison.OrdinalIgnoreCase)))));
     }
 

@@ -169,7 +169,7 @@ static partial class PackageSignatures
         {
             var said = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (Match attribute in LineAttribute().Matches(element.Value))
-                said[attribute.Groups[1].Value] = WebUtility.HtmlDecode(attribute.Groups[2].Value);
+                said[attribute.Groups[1].Value] = WebUtility.HtmlDecode(attribute.Groups[2].Value + attribute.Groups[3].Value);
             if (!Set("issignatureline", false) || !Guid.TryParse(said.GetValueOrDefault("id"), out var id))
                 continue;
             yield return new SignatureLine
@@ -197,7 +197,7 @@ static partial class PackageSignatures
                     continue;
                 waiting.Enqueue(link.Target);
                 var type = package.ContentType(link.Target);
-                if (type.Contains("wordprocessingml", StringComparison.Ordinal) || type.Contains("ms-word", StringComparison.Ordinal) || type.Contains("drawing", StringComparison.OrdinalIgnoreCase))
+                if (type.Contains("wordprocessingml", StringComparison.OrdinalIgnoreCase) || type.Contains("ms-word", StringComparison.OrdinalIgnoreCase) || type.Contains("drawing", StringComparison.OrdinalIgnoreCase))
                     lines.AddRange(Lines(package, link.Target).Where(l => known.Add(l.Id)));
             }
         }
@@ -217,10 +217,10 @@ static partial class PackageSignatures
         return made;
     }
 
-    [GeneratedRegex("<(?:[\\w.-]+:)?signatureline\\b[^<>]*>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex("<(?:[\\w.-]+:)?signatureline\\b(?:[^<>\"']|\"[^<\"]*\"|'[^<']*')*>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LineElement();
 
-    [GeneratedRegex("(?<![\\w.-])(?:[\\w.-]+:)?([\\w.-]+)\\s*=\\s*\"([^\"]*)\"", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("(?<![\\w.-])(?:[\\w.-]+:)?([\\w.-]+)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')", RegexOptions.CultureInvariant)]
     private static partial Regex LineAttribute();
 
     /// <summary>What the signatures of the package say, as it was when it was opened.</summary>
@@ -370,7 +370,7 @@ static partial class PackageSignatures
                 changed.Add($"The signature does not say of what kind {name} was.");
                 return;
             }
-            if (!string.Equals(kind["ContentType=".Length..], package.ContentType(name), StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(kind["ContentType=".Length..], SignedKinds.Spelled(package.ContentType(name)), StringComparison.OrdinalIgnoreCase))
             {
                 changed.Add($"{name} is of another kind than when it was signed.");
                 return;
@@ -451,8 +451,8 @@ static partial class PackageSignatures
             (transform.Children("RelationshipReference", Digital).Select(r => r["SourceId"]).ToHashSet(StringComparer.Ordinal),
                 transform.Children("RelationshipsGroupReference", Digital).Select(r => r["SourceType"]).ToHashSet(StringComparer.Ordinal));
 
-        /// <summary>A part as Office writes it into the list: its name as the archive has it, and its kind.</summary>
-        string Said(string name) => package.Address(name) + "?ContentType=" + package.ContentType(name);
+        /// <summary>A part as Office writes it into the list: its name as the archive has it, and its kind in the letters Office has for it.</summary>
+        string Said(string name) => package.Address(name) + "?ContentType=" + SignedKinds.Spelled(package.ContentType(name));
 
         /// <summary>
         /// Whether all is signed that Office wants signed: from the package on every relationship that counts (see

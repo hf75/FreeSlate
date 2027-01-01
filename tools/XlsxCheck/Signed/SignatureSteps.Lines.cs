@@ -72,6 +72,8 @@ sealed partial class SignatureSteps
             Is("the saved document is as before", true, Alike(file, document.ToArray(WordFormat.OpenXml)));
         }
         Is("the lines of a file", $"{first} {second}", string.Join(' ', OfficeSignatures.Lines(file).Select(l => l.Id)));
+        var quoted = SigningKit.Change(file, SigningKit.Text("/word/document.xml", t => Regex.Replace(t, "<o:signatureline[^<]*>", m => m.Value.Replace("&gt;", ">", StringComparison.Ordinal).Replace('"', '\''))));
+        Is("lines written with other quotes, and a > in them", $"{first} Head of \"Examples\" & <more> Read it\nfirst.; {second}  ", string.Join("; ", OfficeSignatures.Lines(quoted).Select(l => $"{l.Id} {l.Title} {l.Instructions}")));
         Is("the ids of their shapes", "1025 1026", string.Join(' ', Regex.Matches(Text(file, "/word/document.xml"), "_x0000_i(\\d+)").Select(m => m.Groups[1].Value)));
         Is("lines nobody signed have no words of a signature", "", Shown(file));
 

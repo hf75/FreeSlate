@@ -105,7 +105,7 @@ sealed partial class RichParts
             var data = Root("rdRichValue", "rdrichvalue.xml", "application/vnd.ms-excel.rdrichvalue+xml", () => new XElement(First + "rvData"));
             var structures = Root("rdRichValueStructure", "rdrichvaluestructure.xml", "application/vnd.ms-excel.rdrichvaluestructure+xml", () => new XElement(First + "rvStructures"));
             if (package.FirstRelationship(rich.workbook, "rdRichValueTypes") is null)
-                Root("rdRichValueTypes", "rdRichValueTypes.xml", "application/vnd.ms-excel.rdRichValuetypes+xml", Types);
+                Root("rdRichValueTypes", "rdRichValueTypes.xml", "application/vnd.ms-excel.rdrichvaluetypes+xml", Types);
             for (var i = rich.fileStructures; i < rich.structures.Count; i++)
                 lists.Add(structures, new XElement(structures.Name.Namespace + "s", new XAttribute("t", rich.structures[i].Type), rich.structures[i].Keys.Select(k => Key(structures.Name.Namespace, k.Name, k.Type))));
             for (var i = rich.fileValues; i < rich.values.Count; i++)
@@ -178,7 +178,7 @@ sealed partial class RichParts
             if (placed.TryGetValue(array, out var had))
                 return had;
             var items = System.Array.ConvertAll(array.Items, i => (Type: RichMaker.TypeOf(i), Content: Written(i)));
-            var root = Root("rdArray", "rdarray.xml", "application/vnd.ms-excel.rdArray+xml", () => new XElement(Second + "arrayData"));
+            var root = Root("rdArray", "rdarray.xml", "application/vnd.ms-excel.rdarray+xml", () => new XElement(Second + "arrayData"));
             var space = root.Name.Namespace;
             return placed[array] = lists.Add(root, new XElement(space + "a", new XAttribute("r", array.Rows), new XAttribute("c", array.Columns),
                 items.Select(i => new XElement(space + "v", i.Type == "d" ? null : new XAttribute("t", i.Type), i.Content))));
@@ -189,7 +189,7 @@ sealed partial class RichParts
             if (placed.TryGetValue(bag, out var had))
                 return had;
             var items = System.Array.ConvertAll(bag.Items, BagItem);
-            var shapesRoot = Root("rdSupportingPropertyBagStructure", "rdsupportingpropertybagstructure.xml", "application/vnd.ms-excel.rdSupportingPropertyBagStructure+xml", () => new XElement(Second + "spbStructures"));
+            var shapesRoot = Root("rdSupportingPropertyBagStructure", "rdsupportingpropertybagstructure.xml", "application/vnd.ms-excel.rdsupportingpropertybagstructure+xml", () => new XElement(Second + "spbStructures"));
             var key = string.Join("\0", bag.Keys.Select((k, i) => k + "\u0001" + items[i].Type));
             if (!shapes.TryGetValue(key, out var shape))
             {
@@ -219,7 +219,7 @@ sealed partial class RichParts
         /// <summary>One of the two lists of the part with the property bags: the arrays bags name stand before the bags.</summary>
         XElement Bags(string list)
         {
-            var root = Root("rdSupportingPropertyBag", "rdsupportingpropertybag.xml", "application/vnd.ms-excel.rdSupportingPropertyBag+xml", () => new XElement(Second + "supportingPropertyBags"));
+            var root = Root("rdSupportingPropertyBag", "rdsupportingpropertybag.xml", "application/vnd.ms-excel.rdsupportingpropertybag+xml", () => new XElement(Second + "supportingPropertyBags"));
             if (root.Elements().FirstOrDefault(e => e.Name.LocalName == list) is { } found)
                 return found;
             found = new XElement(root.Name.Namespace + list);
@@ -238,7 +238,7 @@ sealed partial class RichParts
             var (format, shown) = (wanted.NumberFormat ?? (wanted.ShownFormat == null ? "General" : null), wanted.ShownFormat);
             if (styles.TryGetValue((format, shown), out var had))
                 return had;
-            var root = Root("richStyles", "richStyles.xml", "application/vnd.ms-excel.richStyles+xml", () => new XElement(Second + "richStyleSheet", new XAttribute(XNamespace.Xmlns + "x", Main.NamespaceName),
+            var root = Root("richStyles", "richStyles.xml", "application/vnd.ms-excel.richstyles+xml", () => new XElement(Second + "richStyleSheet", new XAttribute(XNamespace.Xmlns + "x", Main.NamespaceName),
                 new XElement(Second + "richProperties", new XElement(Second + "rPr", new XAttribute("n", "NumberFormat"), new XAttribute("t", "s"))), new XElement(Second + "richStyles")));
             var space = root.Name.Namespace;
             XElement List(string name)

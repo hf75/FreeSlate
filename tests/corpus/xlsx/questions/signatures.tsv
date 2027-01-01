@@ -110,6 +110,12 @@ list-within	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
 listed-without-kind	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
 listed-with-kind-in-capitals	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
 listed-in-capitals	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+kind-in-other-letters	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+kind-in-other-letters-in-both	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+kind-of-somebody-else	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+kind-of-somebody-else-in-other-letters	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+kind-by-its-old-name	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+kind-by-its-old-name-in-both	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
 listed-by-number	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
 listed-in-canonical-form	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
 listed-in-canonical-form-too	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted

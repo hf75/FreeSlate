@@ -186,6 +186,13 @@ sealed class SignatureTruth : ICheckCommand
         File.ReadLines(KindsPath).Where(l => l.Length > 0 && l[0] != '#').Select(l => l.Split('\t')).Select(f => (f[0], f[1], f[2] == "outside", f[3]));
 
     /// <summary>
+    /// The kinds of parts by the letters they are written in: whether a signature holds that writes one so while the file writes it in other letters, and, where that is
+    /// none, whether one does where the file writes it so as well. A kind Office knows has one spelling, one it does not know that of the file.
+    /// </summary>
+    public static IEnumerable<(string Kind, string Alone, string Both)> LettersAnswered() =>
+        File.ReadLines(Path.Combine(Repo.Corpus, "questions", "signatures-letters.tsv")).Where(l => l.Length > 0 && l[0] != '#').Select(l => l.Split('\t')).Select(f => (f[0], f[1], f.ElementAtOrDefault(2) ?? ""));
+
+    /// <summary>
     /// Asks Excel again which relationships may be put into a signed workbook. What stands there was answered by Word, PowerPoint
     /// and Excel, which agreed about every type; one that keeps Excel from opening the workbook stays as it is.
     /// </summary>

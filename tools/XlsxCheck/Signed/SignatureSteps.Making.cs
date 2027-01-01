@@ -58,6 +58,22 @@ sealed partial class SignatureSteps
             (".potx", As(Deck(), show, "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml"), "/ppt/slides/slide1.xml"),
             (".ppsx", As(Deck(), show, "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml"), "/ppt/slides/slide1.xml"),
         ];
+        // The engine writes the kinds of its own parts in the letters Office has for them, also those the specifications write otherwise.
+        using (var book = Workbook.Create("Data"))
+        {
+            var data = book.Sheets[0];
+            foreach (var (place, value) in new (string, CellValue)[] { ("A1", "Kind"), ("B1", "Sum"), ("A2", "one"), ("B2", 1), ("A3", "two"), ("B3", 2) })
+                data[place] = value;
+            data.InsertPictureInCell("D1", Make.DrawingsExcel.Picture(4, 4, 96), "A dot");
+            book.AddSheet("Pivot").AddPivotTable("A3", "Data!A1:B3");
+            foreach (var format in new[] { WorkbookFormat.OpenXml, WorkbookFormat.Binary })
+            {
+                using var package = OpcPackage.Open(book.ToArray(format));
+                var said = package.PartNames.Where(package.HasContentType).Select(package.ContentType).ToList();
+                Is($"{format}: parts of a pivot table and of a picture in a cell", true, said.Count(k => k.Contains("pivot", StringComparison.OrdinalIgnoreCase)) >= 3 && said.Any(k => k.Contains("rdrichvalue", StringComparison.OrdinalIgnoreCase)));
+                Is($"{format}: the letters of their kinds", "", string.Join(" ", said.Where(k => SignedKinds.Spelled(k) != k)));
+            }
+        }
         var ann = new DocumentSigner(SignatureCases.Ann);
         var trust = new SignatureTrust { Roots = [ann.Certificate!] };
         foreach (var (kind, file, main) in kinds)

@@ -63,6 +63,48 @@ static class SignedKinds
         "2022/11/relationships/FeaturePropertyBag", "2023/09/relationships/Python",
     };
 
+    /// <summary>
+    /// The kinds of parts Office knows, in the letters it wants them in. In a file they may be written in any: Office opens it. In a signature only
+    /// these are right, and the file's own of a kind that is not known (measured with 438 kinds, those of the specifications, of the files of the test corpora and of
+    /// the engine; Word, PowerPoint and Excel have the same list: questions/signatures-letters.tsv). Not all stand so in the specifications.
+    /// </summary>
+    static readonly HashSet<string> Known = new(
+    [
+        .. Of(Standard + "wordprocessingml.", "comments+xml commentsExtended+xml commentsExtensible+xml commentsIds+xml document document.glossary+xml document.main+xml endnotes+xml fontTable+xml footer+xml footnotes+xml "
+            + "frame+xml header+xml mailMergeRecipientData+xml numbering+xml people+xml printerSettings settings+xml styles+xml template.main+xml webSettings+xml"),
+        .. Of(Standard + "spreadsheetml.", "calcChain+xml chartsheet+xml comments+xml connections+xml customProperty dialogsheet+xml externalLink+xml pivotCacheDefinition+xml pivotCacheRecords+xml pivotTable+xml "
+            + "printerSettings queryTable+xml revisionHeaders+xml revisionLog+xml sharedStrings+xml sheet.main+xml sheetMetadata+xml styles+xml table+xml tableSingleCells+xml template.main+xml userNames+xml "
+            + "volatileDependencies+xml worksheet+xml"),
+        .. Of(Standard + "presentationml.", "commentAuthors+xml comments+xml handoutMaster+xml notesMaster+xml notesSlide+xml presProps+xml presentation.main+xml slide+xml slideLayout+xml slideMaster+xml "
+            + "slideUpdateInfo+xml slideshow.main+xml tableStyles+xml tags+xml template.main+xml viewProps+xml"),
+        .. Of(Standard, "custom-properties+xml customXmlProperties+xml drawing+xml drawingml.chart+xml drawingml.chartshapes+xml drawingml.diagramColors+xml drawingml.diagramData+xml drawingml.diagramLayout+xml "
+            + "drawingml.diagramStyle+xml extended-properties+xml model+data obfuscatedFont oleObject package theme+xml themeManager+xml themeOverride+xml vmlDrawing"),
+        .. Of("application/vnd.openxmlformats-package.", "core-properties+xml digital-signature-origin digital-signature-xmlsignature+xml relationships+xml"),
+        .. Of("application/vnd.ms-excel.", "addin.macroEnabled.main+xml attachedToolbars binIndexMs binIndexWs calcChain chartsheet comments connections controlproperties+xml customDataProperties+xml dialogsheet "
+            + "externalLink featurepropertybag+xml intlmacrosheet intlmacrosheet+xml macrosheet macrosheet+xml namedsheetviews+xml person+xml pivotCacheDefinition pivotCacheRecords pivotTable python+xml queryTable "
+            + "rdarray+xml rdrichvalue+xml rdrichvaluestructure+xml rdrichvaluetypes+xml rdrichvaluewebimage+xml rdsupportingpropertybag+xml rdsupportingpropertybagstructure+xml revisionHeaders revisionLog "
+            + "richstyles+xml richvaluerel+xml sharedStrings sheet.binary.macroEnabled.main sheet.macroEnabled.main+xml sheetMetadata slicer slicer+xml slicerCache slicerCache+xml styles survey+xml table "
+            + "tableSingleCells template.macroEnabled.main+xml threadedcomments+xml timeline+xml timelineCache+xml userNames volatileDependencies worksheet wsSortMap wsSortMap+xml"),
+        .. Of("application/vnd.ms-word.", "attachedToolbars document.macroEnabled.main+xml keyMapCustomizations+xml mailMergeRecipientData+xml stylesWithEffects+xml template.macroEnabledTemplate.main+xml vbaData+xml"),
+        .. Of("application/vnd.ms-powerpoint.", "addin.macroEnabled.main+xml authors+xml changesinfo+xml comments+xml presentation.macroEnabled.main+xml revisioninfo+xml slideshow.macroEnabled.main+xml smartTags "
+            + "template.macroEnabled.main+xml"),
+        .. Of("application/vnd.ms-office.", "DrsDownRev+xml DrsE2oDoc+xml activeX activeX+xml chartcolorstyle+xml chartex+xml chartlegacypb+xml chartstyle+xml classificationlabels+xml documenttasks+xml "
+            + "drawingml.diagramDrawing+xml inkAction+xml intelligence2+xml legacyDiagramText legacyDocTextInfo vbaProject vbaProjectSignature vbaProjectSignatureAgile vbaProjectSignatureV3 webextension+xml "
+            + "webextensiontaskpanes+xml"),
+        .. Of("application/", "binary inkml+xml movie octet-stream rtf x-font-ttf x-fontdata xhtml+xml xml"),
+        .. Of("image/", "avif bmp gif heic heif jpeg pict png svg+xml tiff unknown vnd.ms-photo webp x-emf x-emz x-icon x-pcx x-wmf x-wmz"),
+        .. Of("audio/", "3gpp aac basic mid mp4 mpeg ogg unknown wav webm x-aiff x-ms-wma x-wav"),
+        .. Of("video/", "3gpp mp4 mpeg ogg quicktime unknown webm x-flv x-ms-asf x-ms-wm x-ms-wmv x-msvideo"),
+        .. Of("", "text/html text/plain text/xml message/rfc822 model/gltf.binary"),
+    ], StringComparer.OrdinalIgnoreCase);
+
+    const string Standard = "application/vnd.openxmlformats-officedocument.";
+
+    static IEnumerable<string> Of(string beginning, string kinds) => kinds.Split(' ').Select(kind => beginning + kind);
+
+    /// <summary>The kind of a part as a signature has to write it. One of them has an older name, which Office takes for the newer one (measured; a presentation LibreOffice made has it).</summary>
+    public static string Spelled(string kind) => kind == "application/vnd.ms-office.legacyDrawing" ? Standard + "vmlDrawing" : Known.TryGetValue(kind, out var known) ? known : kind;
+
     /// <summary>Whether a relationship of the package has to be signed.</summary>
     public static bool Counts(OpcPackage package, Relationship link)
     {

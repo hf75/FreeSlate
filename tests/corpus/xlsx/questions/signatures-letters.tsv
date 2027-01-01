@@ -1,0 +1,438 @@
+# content type, verdict where only the signature writes it so, verdict where the file does as well (asked where the first is not "valid"); Word, PowerPoint and Excel 16.0.20625
+application/binary	valid
+application/ecmascript	error	valid
+application/fdf	error	valid
+application/font-sfnt	error	valid
+application/inkml+xml	valid
+application/javascript	error	valid
+application/json	error	valid
+application/movie	valid
+application/msword	error	valid
+application/octet-stream	valid
+application/pdf	error	valid
+application/postscript	error	valid
+application/prc	error	valid
+application/rtf	valid
+application/step	error	valid
+application/stp	error	valid
+application/vnd.fdf	error	valid
+application/vnd.ms-excel	error	valid
+application/vnd.ms-excel.12	error	valid
+application/vnd.ms-excel.addin.macroEnabled.main+xml	valid
+application/vnd.ms-excel.attachedToolbars	valid
+application/vnd.ms-excel.binIndexMs	valid
+application/vnd.ms-excel.binIndexWs	valid
+application/vnd.ms-excel.calcChain	valid
+application/vnd.ms-excel.chartsheet	valid
+application/vnd.ms-excel.comments	valid
+application/vnd.ms-excel.connections	valid
+application/vnd.ms-excel.controlproperties+xml	valid
+application/vnd.ms-excel.customDataProperties+xml	valid
+application/vnd.ms-excel.customDataStorage	error	valid
+application/vnd.ms-excel.datamashup	error	valid
+application/vnd.ms-excel.dataModel	error	valid
+application/vnd.ms-excel.dialogsheet	valid
+application/vnd.ms-excel.externalLink	valid
+application/vnd.ms-excel.featurepropertybag+xml	valid
+application/vnd.ms-excel.intlmacrosheet	valid
+application/vnd.ms-excel.intlmacrosheet+xml	valid
+application/vnd.ms-excel.macrosheet	valid
+application/vnd.ms-excel.macrosheet+xml	valid
+application/vnd.ms-excel.main	error	valid
+application/vnd.ms-excel.metadata	error	valid
+application/vnd.ms-excel.model+data	error	valid
+application/vnd.ms-excel.namedSheetViews+xml	error	error
+application/vnd.ms-excel.namedsheetviews+xml	valid
+application/vnd.ms-excel.person+xml	valid
+application/vnd.ms-excel.persons+xml	error	valid
+application/vnd.ms-excel.pivotCacheDefinition	valid
+application/vnd.ms-excel.pivotcachedefinitionextended+xml	error	valid
+application/vnd.ms-excel.pivotCacheRecords	valid
+application/vnd.ms-excel.PivotTable	error	error
+application/vnd.ms-excel.pivotTable	valid
+application/vnd.ms-excel.printerSettings	error	valid
+application/vnd.ms-excel.Python+xml	error	error
+application/vnd.ms-excel.python+xml	valid
+application/vnd.ms-excel.queryTable	valid
+application/vnd.ms-excel.rdArray+xml	error	error
+application/vnd.ms-excel.rdarray+xml	valid
+application/vnd.ms-excel.rdRichValue+xml	error	error
+application/vnd.ms-excel.rdrichvalue+xml	valid
+application/vnd.ms-excel.rdrichvaluestructure	error	valid
+application/vnd.ms-excel.rdRichValueStructure+xml	error	error
+application/vnd.ms-excel.rdrichvaluestructure+xml	valid
+application/vnd.ms-excel.rdRichValueTypes+xml	error	error
+application/vnd.ms-excel.rdRichValuetypes+xml	error	error
+application/vnd.ms-excel.rdrichvaluetypes+xml	valid
+application/vnd.ms-excel.rdrichvaluewebimage+xml	valid
+application/vnd.ms-excel.rdSupportingPropertyBag+xml	error	error
+application/vnd.ms-excel.rdsupportingpropertybag+xml	valid
+application/vnd.ms-excel.rdSupportingPropertyBagStructure+xml	error	error
+application/vnd.ms-excel.rdsupportingpropertybagstructure+xml	valid
+application/vnd.ms-excel.revisionHeaders	valid
+application/vnd.ms-excel.revisionLog	valid
+application/vnd.ms-excel.richStyles+xml	error	error
+application/vnd.ms-excel.richstyles+xml	valid
+application/vnd.ms-excel.richvaluerel+xml	valid
+application/vnd.ms-excel.richvaluerelationship+xml	error	valid
+application/vnd.ms-excel.sharedStrings	valid
+application/vnd.ms-excel.sheet.binary.macroEnabled.12	error	valid
+application/vnd.ms-excel.sheet.binary.macroEnabled.main	valid
+application/vnd.ms-excel.sheet.binary.macroenabled.main	error	error
+application/vnd.ms-excel.sheet.macroEnabled.12	error	valid
+application/vnd.ms-excel.sheet.macroEnabled.main+xml	valid
+application/vnd.ms-excel.sheet.macroenabled.main+xml	error	error
+application/vnd.ms-excel.sheetMetadata	valid
+application/vnd.ms-excel.slicer	valid
+application/vnd.ms-excel.slicer+xml	valid
+application/vnd.ms-excel.slicerCache	valid
+application/vnd.ms-excel.slicerCache+xml	valid
+application/vnd.ms-excel.styles	valid
+application/vnd.ms-excel.Survey+xml	error	error
+application/vnd.ms-excel.survey+xml	valid
+application/vnd.ms-excel.table	valid
+application/vnd.ms-excel.tableSingleCells	valid
+application/vnd.ms-excel.template.macroEnabled.main+xml	valid
+application/vnd.ms-excel.threadedcomments+xml	valid
+application/vnd.ms-excel.timeline	error	valid
+application/vnd.ms-excel.Timeline+xml	error	error
+application/vnd.ms-excel.timeline+xml	valid
+application/vnd.ms-excel.timelineCache	error	valid
+application/vnd.ms-excel.TimelineCache+xml	error	error
+application/vnd.ms-excel.timelineCache+xml	valid
+application/vnd.ms-excel.userNames	valid
+application/vnd.ms-excel.volatileDependencies	valid
+application/vnd.ms-excel.worksheet	valid
+application/vnd.ms-excel.wsSortMap	valid
+application/vnd.ms-excel.wsSortMap+xml	valid
+application/vnd.ms-excel.xlsbindex	error	valid
+application/vnd.ms-fontobject	error	valid
+application/vnd.ms-office.activeX	valid
+application/vnd.ms-office.activeX+xml	valid
+application/vnd.ms-office.attachedToolbars	error	valid
+application/vnd.ms-office.chartcolorstyle+xml	valid
+application/vnd.ms-office.chartex+xml	valid
+application/vnd.ms-office.chartlegacypb+xml	valid
+application/vnd.ms-office.chartstyle+xml	valid
+application/vnd.ms-office.classificationlabels+xml	valid
+application/vnd.ms-office.documenttasks+xml	valid/valid/error
+application/vnd.ms-office.downRev	error	valid
+application/vnd.ms-office.drawingml.diagramDrawing+xml	valid
+application/vnd.ms-office.DrsDownRev	error	valid
+application/vnd.ms-office.DrsDownRev+xml	valid
+application/vnd.ms-office.drsdownrev+xml	error	error
+application/vnd.ms-office.DrsE2oDoc+xml	valid
+application/vnd.ms-office.inkAction+xml	valid
+application/vnd.ms-office.inkaction+xml	error	error
+application/vnd.ms-office.intelligence+xml	error	valid
+application/vnd.ms-office.intelligence2+xml	valid
+application/vnd.ms-office.legacyDiagramText	valid
+application/vnd.ms-office.legacyDocTextInfo	valid
+application/vnd.ms-office.legacyDrawing	error	modified
+application/vnd.ms-office.model3d	error	valid
+application/vnd.ms-office.ribbon+xml	error	valid
+application/vnd.ms-office.svg+xml	error	valid
+application/vnd.ms-office.thumbnail	error	valid
+application/vnd.ms-office.track	error	valid
+application/vnd.ms-office.track+xml	error	valid
+application/vnd.ms-office.track1	error	valid
+application/vnd.ms-office.ui.extensibility+xml	error	valid
+application/vnd.ms-office.vbaProject	valid
+application/vnd.ms-office.vbaProjectSignature	valid
+application/vnd.ms-office.vbaProjectSignatureAgile	valid
+application/vnd.ms-office.vbaProjectSignatureV3	valid
+application/vnd.ms-office.webextension+xml	valid
+application/vnd.ms-office.webextensiontaskpanes+xml	valid
+application/vnd.ms-opentype	error	valid
+application/vnd.ms-package.3dmanufacturing-3dmodel+xml	error	valid
+application/vnd.ms-pki.stl	error	valid
+application/vnd.ms-powerpoint	error	valid
+application/vnd.ms-powerpoint.addin.macroEnabled.main+xml	valid
+application/vnd.ms-powerpoint.attachedToolbars	error	valid
+application/vnd.ms-powerpoint.authors+xml	valid
+application/vnd.ms-powerpoint.changesInfo+xml	error	error
+application/vnd.ms-powerpoint.changesinfo+xml	valid
+application/vnd.ms-powerpoint.comments+xml	valid
+application/vnd.ms-powerpoint.DrsDownRev	error	valid
+application/vnd.ms-powerpoint.graphicFrameDoc+xml	error	valid
+application/vnd.ms-powerpoint.graphicframedoc+xml	error	valid
+application/vnd.ms-powerpoint.legacyDiagramText	error	valid
+application/vnd.ms-powerpoint.presentation.macroEnabled.12	error	valid
+application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml	valid
+application/vnd.ms-powerpoint.presentation.macroenabled.main+xml	error	error
+application/vnd.ms-powerpoint.revisionInfo+xml	error	error
+application/vnd.ms-powerpoint.revisioninfo+xml	valid
+application/vnd.ms-powerpoint.slide.macroEnabled.12	error	valid
+application/vnd.ms-powerpoint.slide.macroenabled.main+xml	error	valid
+application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml	valid
+application/vnd.ms-powerpoint.smartTags	valid
+application/vnd.ms-powerpoint.tags+xml	error	valid
+application/vnd.ms-powerpoint.template.macroEnabled.main+xml	valid
+application/vnd.ms-powerpoint.vbaProject	error	valid
+application/vnd.ms-word.attachedToolbars	valid
+application/vnd.ms-word.commentsExtended+xml	error	valid
+application/vnd.ms-word.document.macroEnabled.12	error	valid
+application/vnd.ms-word.document.macroEnabled.main+xml	valid
+application/vnd.ms-word.document.macroenabled.main+xml	error	error
+application/vnd.ms-word.fontTable+xml	error	valid
+application/vnd.ms-word.keyMapCustomizations+xml	valid
+application/vnd.ms-word.mailMergeRecipientData+xml	valid
+application/vnd.ms-word.people+xml	error	valid
+application/vnd.ms-word.stylesWithEffects+xml	valid
+application/vnd.ms-word.template.macroEnabledTemplate.main+xml	valid
+application/vnd.ms-word.vbaData+xml	valid
+application/vnd.oasis.opendocument.base	error	valid
+application/vnd.oasis.opendocument.chart	error	valid
+application/vnd.oasis.opendocument.formula	error	valid
+application/vnd.oasis.opendocument.presentation	error	valid
+application/vnd.oasis.opendocument.spreadsheet	error	valid
+application/vnd.oasis.opendocument.text	error	valid
+application/vnd.openxmlformats-officedocument.audio	error	valid
+application/vnd.openxmlformats-officedocument.bibliography+xml	error	valid
+application/vnd.openxmlformats-officedocument.commentsExtended+xml	error	valid
+application/vnd.openxmlformats-officedocument.control+xml	error	valid
+application/vnd.openxmlformats-officedocument.custom-properties+xml	valid
+application/vnd.openxmlformats-officedocument.customProperty	error	valid
+application/vnd.openxmlformats-officedocument.customXml+xml	error	valid
+application/vnd.openxmlformats-officedocument.customXmlProperties+xml	valid
+application/vnd.openxmlformats-officedocument.drawing+xml	valid
+application/vnd.openxmlformats-officedocument.drawingml.chart+xml	valid
+application/vnd.openxmlformats-officedocument.drawingml.chartshapes+xml	valid
+application/vnd.openxmlformats-officedocument.drawingml.chartStyle+xml	error	valid
+application/vnd.openxmlformats-officedocument.drawingml.diagramColors+xml	valid
+application/vnd.openxmlformats-officedocument.drawingml.diagramData+xml	valid
+application/vnd.openxmlformats-officedocument.drawingml.diagramDrawing+xml	error	valid
+application/vnd.openxmlformats-officedocument.drawingml.diagramLayout+xml	valid
+application/vnd.openxmlformats-officedocument.drawingml.diagramQuickStyle+xml	error	valid
+application/vnd.openxmlformats-officedocument.drawingml.diagramStyle+xml	valid
+application/vnd.openxmlformats-officedocument.extended-properties+xml	valid
+application/vnd.openxmlformats-officedocument.model+data	valid
+application/vnd.openxmlformats-officedocument.obfuscatedFont	valid
+application/vnd.openxmlformats-officedocument.oleObject	valid
+application/vnd.openxmlformats-officedocument.package	valid
+application/vnd.openxmlformats-officedocument.presentationml.commentAuthors+xml	valid
+application/vnd.openxmlformats-officedocument.presentationml.comments+xml	valid
+application/vnd.openxmlformats-officedocument.presentationml.handoutMaster+xml	valid
+application/vnd.openxmlformats-officedocument.presentationml.htmlPubSaveAs+xml	error	valid
+application/vnd.openxmlformats-officedocument.presentationml.notesMaster+xml	valid
+application/vnd.openxmlformats-officedocument.presentationml.notesSlide+xml	valid
+application/vnd.openxmlformats-officedocument.presentationml.presentation	error	valid
+application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml	valid
+application/vnd.openxmlformats-officedocument.presentationml.presProps+xml	valid
+application/vnd.openxmlformats-officedocument.presentationml.printerSettings	error	valid
+application/vnd.openxmlformats-officedocument.presentationml.slide	error	valid
+application/vnd.openxmlformats-officedocument.presentationml.slide+xml	valid
+application/vnd.openxmlformats-officedocument.presentationml.slide.main+xml	error	valid
+application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml	valid
+application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml	valid
+application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml	valid
+application/vnd.openxmlformats-officedocument.presentationml.slideUpdateInfo+xml	valid
+application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml	valid
+application/vnd.openxmlformats-officedocument.presentationml.tags+xml	valid
+application/vnd.openxmlformats-officedocument.presentationml.template.main+xml	valid
+application/vnd.openxmlformats-officedocument.presentationml.viewProps+xml	valid
+application/vnd.openxmlformats-officedocument.printerSettings	error	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.calcChain+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.chartsheet+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.connections+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.controlProperties+xml	error	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.customProperty	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.dialogsheet+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.externalLink+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheDefinition+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheRecords+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.printerSettings	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.queryTable+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.revisionHeaders+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.revisionLog+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.sheet	error	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.sheetMetadata+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.tableSingleCells+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.template	error	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.template.main+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.userNames+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.volatileDependencies+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml	valid
+application/vnd.openxmlformats-officedocument.spreadsheetml.xmlMaps+xml	error	valid
+application/vnd.openxmlformats-officedocument.tags+xml	error	valid
+application/vnd.openxmlformats-officedocument.theme+xml	valid
+application/vnd.openxmlformats-officedocument.themeManager+xml	valid
+application/vnd.openxmlformats-officedocument.themeOverride+xml	valid
+application/vnd.openxmlformats-officedocument.userShapes+xml	error	valid
+application/vnd.openxmlformats-officedocument.video	error	valid
+application/vnd.openxmlformats-officedocument.vmlDrawing	valid
+application/vnd.openxmlformats-officedocument.webextension+xml	error	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.bibliography+xml	error	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.commentsExtended+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.commentsExtensible+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.commentsIds+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.document	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.document.glossary+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.documenttasks+xml	error	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.endnotes+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.frame+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.mailMergeRecipientData+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.people+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.printerSettings	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.stylesWithEffects+xml	error	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.subDocument+xml	error	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.txbx+xml	error	valid
+application/vnd.openxmlformats-officedocument.wordprocessingml.webSettings+xml	valid
+application/vnd.openxmlformats-officedocument.xmlSignature+xml	error	valid
+application/vnd.openxmlformats-package.core-properties+xml	valid
+application/vnd.openxmlformats-package.digital-signature-certificate	error	valid
+application/vnd.openxmlformats-package.digital-signature-origin	valid
+application/vnd.openxmlformats-package.digital-signature-xmlsignature+xml	valid
+application/vnd.openxmlformats-package.relationships+xml	valid
+application/vnd.openxmlformatsofficedocument.obfuscatedFont	error	valid
+application/vnd.openxmlformatsofficedocument.wordprocessingml.mailMergeRecipientData+xml	error	valid
+application/vnd.prc	error	valid
+application/vnd.sun.star.oleobject	error	valid
+application/vnd.u3d	error	valid
+application/vnd.visio	error	valid
+application/x-font-ttf	valid
+application/x-fontdata	valid
+application/x-fontobject	error	valid
+application/x-formcalc	error	valid
+application/x-gzip	error	valid
+application/x-javascript	error	valid
+application/x-ms-m	error	valid
+application/x-msmetafile	error	valid
+application/x-mspublisher	error	valid
+application/x-shockwave-flash	error	valid
+application/x-silverlight-app	error	valid
+application/x-test-xml	error	valid
+application/x-troff-msvideo	error	valid
+application/x-www-form-urlencoded	error	valid
+application/x-zip-compressed	error	valid
+application/xfdf	error	valid
+application/xhtml+xml	valid
+application/xml	valid
+application/zip	error	valid
+audio/3gpp	valid
+audio/aac	valid
+audio/aiff	error	valid
+audio/basic	valid
+audio/flac	error	valid
+audio/mid	valid
+audio/midi	error	valid
+audio/mp3	error	valid
+audio/mp4	valid
+audio/mpeg	valid
+audio/mpg	error	valid
+audio/ogg	valid
+audio/unknown	valid
+audio/vnd.wave	error	valid
+audio/wav	valid
+audio/wave	error	valid
+audio/webm	valid
+audio/x-aiff	valid
+audio/x-m4a	error	valid
+audio/x-midi	error	valid
+audio/x-mpegurl	error	valid
+audio/x-ms-wma	valid
+audio/x-wav	valid
+font/otf	error	valid
+font/ttf	error	valid
+image/.jpg	error	valid
+image/avif	valid
+image/bmp	valid
+image/cgm	error	valid
+image/emf	error	valid
+image/eps	error	valid
+image/gif	valid
+image/heic	valid
+image/heif	valid
+image/icon	error	valid
+image/ink	error	valid
+image/jpeg	valid
+image/jpg	error	valid
+image/jxr	error	valid
+image/metafile	error	valid
+image/pct	error	valid
+image/pcx	error	valid
+image/pict	valid
+image/pjpeg	error	valid
+image/png	valid
+image/svg	error	valid
+image/svg+xml	valid
+image/tga	error	valid
+image/tif	error	valid
+image/tiff	valid
+image/unknown	valid
+image/vnd.dxf	error	valid
+image/vnd.ms-photo	valid
+image/webp	valid
+image/wmf	error	valid
+image/x-bmp	error	valid
+image/x-cgm	error	valid
+image/x-emf	valid
+image/x-emz	valid
+image/x-eps	error	valid
+image/x-icon	valid
+image/x-ms-bmp	error	valid
+image/x-pcx	valid
+image/x-pict	error	valid
+image/x-png	error	valid
+image/x-wmf	valid
+image/x-wmz	valid
+invalid-application/vnd.openxmlformats-officedocument.extended-properties+xml	error	valid
+invalid-application/vnd.openxmlformats-package.core-properties+xml	error	valid
+message/rfc822	valid
+model/3mf	error	valid
+model/gltf+json	error	valid
+model/gltf-binary	error	valid
+model/gltf.binary	valid
+model/obj	error	valid
+model/prc	error	valid
+model/step	error	valid
+model/step+xml	error	valid
+model/step+zip	error	valid
+model/step-xml+zip	error	valid
+model/stl	error	valid
+model/stp	error	valid
+model/u3d	error	valid
+model/vnd.ms-office.model3d	error	valid
+text/html	valid
+text/plain	valid
+text/prs.mammoth.style-map	error	valid
+text/rtf	error	valid
+text/xml	valid
+video/3gpp	valid
+video/avi	error	valid
+video/mp4	valid
+video/mpeg	valid
+video/mpg	error	valid
+video/msvideo	error	valid
+video/ogg	valid
+video/quicktime	valid
+video/unknown	valid
+video/webm	valid
+video/x-flv	valid
+video/x-ivf	error	valid
+video/x-m4v	error	valid
+video/x-matroska	error	valid
+video/x-mpeg	error	valid
+video/x-ms-asf	valid
+video/x-ms-asf-plugin	error	valid
+video/x-ms-wm	valid
+video/x-ms-wmv	valid
+video/x-ms-wmx	error	valid
+video/x-ms-wvx	error	valid
+video/x-msvideo	valid
