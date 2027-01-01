@@ -36,6 +36,9 @@ public static class Vml
     /// <summary>The VML shape a converted floating drawing comes from, which its stacking order counts with (DocumentContext.StackingOrder).</summary>
     public sealed record Origin(XElement Shape);
 
+    /// <summary>An anchor as the document holds it: a converted one's VML shape, which stands where the anchor does.</summary>
+    internal static XElement Written(XElement anchor) => anchor.Annotation<Origin>()?.Shape ?? anchor;
+
     /// <summary>
     /// Marks a horizontal rule (o:hr): its share of the column's width, 0 for the style's width; RuleAlign its
     /// alignment (left, center, right), RuleBevel a shaded one. Word draws a rule across o:hrpct of the width of the
@@ -84,6 +87,37 @@ public static class Vml
     /// extras-ooxmlimport/n820504: a plaque's freeform outline with corners up to 59 times).
     /// </summary>
     public static readonly XName LineReachBox = XNamespace.Get("urn:freeslate:vml") + "lineReach";
+
+    /// <summary>
+    /// Marks a turned shape with how far it reaches beyond its box with its line, left, above, right and below (pt), negative
+    /// where it ends within it: its turned outline by its curves' control points, half the line out from them, its corners as
+    /// LineReachBox counts them. What keeps the text around it off (see Paginator.Room; measured with rectangles of 60 by 40 pt
+    /// turned by 30 to 330 degrees and ovals by 30 and 90, without a line and with lines of 0.75 and 3 pt).
+    /// </summary>
+    public static readonly XName TurnedReachBox = XNamespace.Get("urn:freeslate:vml") + "turnedReach";
+
+    /// <summary>A turned shape with its line beyond its box (see TurnedReachBox), or null.</summary>
+    public static (double L, double T, double R, double B)? TurnedReach(XElement anchor) =>
+        ((string?)anchor.Attribute(TurnedReachBox))?.Split(' ').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray() is [var l, var t, var r, var b] ? (l, t, r, b) : null;
+
+    /// <summary>What a turned shape takes with its line (see TurnedReachBox), given what it takes without one; null where it has none.</summary>
+    static (double L, double T, double R, double B)? TurnedReach(XElement content, (double L, double T, double R, double B) turned, double width, double height)
+    {
+        var (minX, minY, maxX, maxY, any) = (-turned.L, -turned.T, width + turned.R, height + turned.B, false);
+        var most = 0.0;
+        foreach (var (properties, figures) in Outlines(content, width, height))
+        {
+            if (properties.Element(Ns.A + "ln") is not { } ln || ln.Element(Ns.A + "noFill") != null)
+                continue;
+            var half = Math.Max(0.75, ((double?)ln.Attribute("w") ?? 9525) / 12700) / 2;
+            var limit = 2 * ((double?)ln.Attribute(MiterLimit) ?? 8);
+            most = Math.Max(most, half);
+            foreach (var (outline, closed, stroked) in figures)
+                any |= stroked && LineCorners(outline, closed, half, limit, (x, y) =>
+                    (minX, minY, maxX, maxY) = (Math.Min(minX, x), Math.Min(minY, y), Math.Max(maxX, x), Math.Max(maxY, y)));
+        }
+        return any ? (Math.Max(-minX, turned.L + most), Math.Max(-minY, turned.T + most), Math.Max(maxX - width, turned.R + most), Math.Max(maxY - height, turned.B + most)) : null;
+    }
 
     /// <summary>A converted line's VML miter limit (v:stroke miterlimit), where it has one (see LineReachBox).</summary>
     internal static readonly XName MiterLimit = XNamespace.Get("urn:freeslate:vml") + "miterLimit";
@@ -257,7 +291,7 @@ public static class Vml
                 Length(style.GetValueOrDefault("margin-top")) ?? Length(style.GetValueOrDefault("top")) ?? 0, horizontal: false),
             extent,
             new XElement(Drawings.Wp + "effectExtent", new XAttribute("l", Emu(el)), new XAttribute("t", Emu(et)), new XAttribute("r", Emu(er)), new XAttribute("b", Emu(eb))),
-            Wrap(shape.Element(W10 + "wrap")),
+            Wrap(shape.Element(W10 + "wrap"), (string?)shape.Attribute("wrapcoords")),
             docPr, graphic,
             RelativeSize(style, "width", true), RelativeSize(style, "height", false));
         // What stands above its paragraph's letters within its place, in a text made of an OpenDocument one (see Paginator.FromParagraph).
@@ -265,7 +299,11 @@ public static class Vml
             anchor.Element(Drawings.Wp + "positionV")?.Add(new XAttribute(above));
         anchor.AddAnnotation(new Origin(shape));
         if (TurnedSides(content, style, width, height, fonts) is { } turned)
+        {
             anchor.SetAttributeValue(TurnedBox, string.Join(" ", new[] { turned.L, turned.T, turned.R, turned.B }.Select(v => v.ToString("R", CultureInfo.InvariantCulture))));
+            if (TurnedReach(content, turned, width, height) is { } whole)
+                anchor.SetAttributeValue(TurnedReachBox, string.Join(" ", new[] { whole.L, whole.T, whole.R, whole.B }.Select(v => v.ToString("R", CultureInfo.InvariantCulture))));
+        }
         else if (reach is { } line)
             anchor.SetAttributeValue(LineReachBox, string.Join(" ", new[] { line.L, line.T, line.R, line.B }.Select(v => v.ToString("R", CultureInfo.InvariantCulture))));
         return anchor;
@@ -997,14 +1035,28 @@ public static class Vml
         return position;
     }
 
-    static XElement Wrap(XElement? wrap) => (string?)wrap?.Attribute("type") switch
+    static XElement Wrap(XElement? wrap, string? coordinates) => (string?)wrap?.Attribute("type") switch
     {
         "square" => new XElement(Drawings.Wp + "wrapSquare", new XAttribute("wrapText", Side(wrap))),
-        "tight" => new XElement(Drawings.Wp + "wrapTight", new XAttribute("wrapText", Side(wrap))),
-        "through" => new XElement(Drawings.Wp + "wrapThrough", new XAttribute("wrapText", Side(wrap))),
+        "tight" => new XElement(Drawings.Wp + "wrapTight", new XAttribute("wrapText", Side(wrap)), Polygon(coordinates)),
+        "through" => new XElement(Drawings.Wp + "wrapThrough", new XAttribute("wrapText", Side(wrap)), Polygon(coordinates)),
         "topAndBottom" => new XElement(Drawings.Wp + "wrapTopAndBottom"),
         _ => new XElement(Drawings.Wp + "wrapNone"),
     };
+
+    /// <summary>
+    /// The points tight and through wrapped text goes along (wrapcoords), in 21600ths of the shape's box as DrawingML's wrap polygon
+    /// (measured with a box of 100 pt: the box itself, 2.3 % around it, its left half and a triangle, tight and through); null without.
+    /// </summary>
+    static XElement? Polygon(string? coordinates)
+    {
+        var numbers = (coordinates ?? "").Split([' ', ','], StringSplitOptions.RemoveEmptyEntries)
+            .Select(v => double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) ? n : double.NaN).ToList();
+        if (numbers.Count < 6 || numbers.Any(double.IsNaN))
+            return null;
+        return new XElement(Drawings.Wp + "wrapPolygon", new XAttribute("edited", 0), Enumerable.Range(0, numbers.Count / 2).Select(i =>
+            new XElement(Drawings.Wp + (i == 0 ? "start" : "lineTo"), new XAttribute("x", (long)numbers[2 * i]), new XAttribute("y", (long)numbers[2 * i + 1]))));
+    }
 
     static string Side(XElement? wrap) => (string?)wrap?.Attribute("side") switch { "left" => "left", "right" => "right", "largest" => "largest", _ => "bothSides" };
 

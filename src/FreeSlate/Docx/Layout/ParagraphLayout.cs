@@ -1896,7 +1896,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 var innerSpaces = spaces;
                 for (var k = i; k < contentEnd; k++)
                 {
-                    if (text[k] == ' ')
+                    if (text[k] == ' ' && !(k < labelEnd && !context.Profile.OpenDocument))
                         innerSpaces += advances[k];
                 }
                 // Where the line would end without the word, and its spaces then, which justification stretches.
@@ -1904,7 +1904,7 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 for (var k = i; k > segmentFrom && Trails(text[k - 1]); k--)
                 {
                     shortEnd -= advances[k - 1];
-                    shortSpaces -= balanced.Contains(k - 1) ? 0 : advances[k - 1];
+                    shortSpaces -= balanced.Contains(k - 1) || k <= labelEnd && !context.Profile.OpenDocument ? 0 : advances[k - 1];
                 }
                 // In an OpenDocument text what the line would be without the word is what it is with the part of it that fits before
                 // a hyphen, whose own width counts as room left (measured with LibreOffice: six words after lines of 6, 12 and 15
@@ -2071,8 +2071,8 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
                 x = w;
                 for (var k = i; k < wordEnd; k++)
                 {
-                    // Balanced spaces do not squeeze (measured with docx/local/c2-bsbdb).
-                    if (text[k] == ' ' && !balanced.Contains(k))
+                    // Balanced spaces do not squeeze (measured with docx/local/c2-bsbdb), nor do the list number's.
+                    if (text[k] == ' ' && !balanced.Contains(k) && !(k < labelEnd && !context.Profile.OpenDocument))
                         spaces += advances[k];
                 }
                 end = wordEnd;
@@ -4432,19 +4432,21 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
     /// before periods, closing brackets, quotes, slashes, percent signs and the like after a space too (measured with
     /// docx/local/spacebreak: 19 characters; docx/external/libreoffice/extras-ooxmlexport/tdf95377 "indent .5/margin").
     /// </summary>
-    static void BreakAtSpaces(string text, bool[] breaks)
+    void BreakAtSpaces(string text, bool[] breaks)
     {
         for (var i = 0; i + 1 < text.Length; i++)
         {
-            if (text[i] is not (' ' or '\t') || text[i + 1] is ' ' or '\t' or '\n' or '\f' or '\v' or ' ' || EastAsian(text[i + 1]))
+            if (text[i] is not (' ' or '\t') || text[i + 1] is ' ' or '\t' or '\n' or '\f' or '\v' || text[i + 1] == '\u00A0' && !context.Profile.BreaksBesideNoBreakSpaces
+                || EastAsian(text[i + 1]))
                 continue;
             // Spaces with a no-break space among them give no break (measured with docx/local/nb-15, nb-14: "X)" and
             // NBSP SP, SP NBSP or NBSP NBSP SP before a word too long for the line keep it there, broken by characters,
-            // SP and SP SP not; docx/external/libreoffice/extras-ooxmlexport/tdf134606).
+            // SP and SP SP not; docx/external/libreoffice/extras-ooxmlexport/tdf134606); before Word 2010 they do, the no-break
+            // spaces after the last space beginning the next line (eight kinds of spaces in mode 12).
             var start = i;
             while (start > 0 && text[start - 1] is ' ' or ' ')
                 start--;
-            if (text[i] == ' ' && text.AsSpan(start, i - start).Contains(' '))
+            if (text[i] == ' ' && !context.Profile.BreaksBesideNoBreakSpaces && text.AsSpan(start, i - start).Contains(' '))
                 continue;
             breaks[i] = true;
         }
@@ -4928,9 +4930,10 @@ public sealed partial class ParagraphLayout(DocumentContext context, RunStyles s
         // indent; docx/external/libreoffice/extras-ooxmlexport/tdf135774_numberingShading), by the paragraph's own
         // right edge also where a stop took the line past it (docx/external/powertools/DA034-HeaderFooter: a centered
         // footer, a tab to a right stop at the margin and text reaching past it stays where the tab put it).
-        // Justified lines spread only the text after their last tab.
+        // Justified lines spread only the text after their last tab, and not the list number with the space behind it
+        // (measured with numbers followed by a space and ending in one, justified and distributed, in modes 12, 14 and 15).
         var lastTab = line.Pieces.FindLastIndex(p => p.IsTab);
-        var movable = line.Pieces.Skip(lastTab + 1).ToList();
+        var movable = line.Pieces.Skip(lastTab + 1).SkipWhile(p => !wordsApart && p.IsLabel).ToList();
         var room = Math.Min(limit, edge ?? limit) - end;
         double shift = jc switch
         {

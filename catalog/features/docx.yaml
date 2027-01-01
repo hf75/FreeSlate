@@ -840,7 +840,8 @@ areas:
           four pages, 24.8 → 97.6 %). A page break that ends the document begins no page: one after the last
           paragraph's text, a last paragraph of only a page break, the second of two (docx/local/trail-text-15, -14,
           trail-only-*, trail-two-15; docx/external/libreoffice/extras-ooxmlexport/tdf153964_topMarginAfterBreak14:
-          six pages).
+          six pages). Before Word 2010 a line may end at a space with no-break spaces beside it: those after the last
+          space begin the next line (extras-ooxmlexport/FDO77715).
 
       - id: run.ruby
         title: Ruby (phonetic guides)
@@ -1604,7 +1605,8 @@ areas:
           styles, numbered or not, the right one as usual (docx/local/nz0-*, nzs-*; tdf95374); a paragraph style that
           switches it off drops its base styles' left and first-line indents for itself and the styles based on it,
           the right one staying (docx/local/nzs-15, nzs-14: under a numbered style of left 2000, right 1500, hanging 500
-          and an unnumbered one alike; extras-ooxmlexport/tdf132752 58.3 → 96.4 %).
+          and an unnumbered one alike; extras-ooxmlexport/tdf132752 58.3 → 96.4 %). In justified and distributed lines the
+          number and the space behind it take no share of the free width (extras-ooxmlexport/n830205 97 → 100 %).
 
       - id: numbering.counting
         title: List counters
@@ -3283,7 +3285,13 @@ areas:
           paragraph; extras-ooxmlexport/tdf78902 50.6 → 100 %). Percentages (wp14:pctPosHOffset, pctPosVOffset) place
           the extent with its effect extent before it, sized relative or not (docx/local/pcp-*: 10 pt of effect extent
           left and top 10 pt right and down, from the page and the margin; extras-ooxmlexport/content-control-shape
-          68.3 → 99.7 %).
+          68.3 → 99.7 %). From Word 2013 on an offset moves a drawing by its effect extent before it only in the direction
+          it is sized relative to the page or margins, before that in both as soon as one of them is (51 cases measured in
+          modes 12, 14 and 15). A drawing that reaches above its paragraph, by a negative offset, its effect extent or its
+          distance from the text, over the lines before it stays where it first stood, those lines going round it or below
+          it and its own paragraph further down, whatever its wrapping; several on a page settle one after the other (216
+          rectangles 4 to 30 pt above their paragraphs or 3.6 and 10 pt apart from the text, wrapped square and top and
+          bottom, in the body and in cells, in modes 12, 14 and 15, all as in Word).
 
       - id: drawing.wrap
         title: Text wrapping around objects
@@ -3348,8 +3356,10 @@ areas:
           and on both). A word that has no room left of an object goes right of it on the same line in every mode. A line
           with an object in its middle aligns in the room its text reaches: short text that is centered or right-aligned
           stands left of the object, and a justified line squeezes the spaces of its last part only for one word more (50
-          random paragraphs beside a picture, as in Word). Before Word 2013 the space after a paragraph counts against an
-          object wrapped top and bottom below it in cells, too.
+          random paragraphs beside a picture, as in Word). Before Word 2013 the space after a paragraph counts for its
+          last line against objects that begin within it, in the body and in cells: the line goes below one wrapped top
+          and bottom and beside one wrapped at its sides, whose distance and effect extent above count (324 cases as in
+          Word, and in mode 15, where it does not count).
 
       - id: drawing.shapes
         title: Word shapes
@@ -5264,7 +5274,13 @@ areas:
           (t75) is one Word knows without its definition: no fill and no line (fdo76316: shapes of type t75 without a
           shapetype and without a picture print nothing). Known deviations: a perspective shadow's matrix is left out;
           the text wraps the stated height of a box fitted to its text; a rule in a text box takes its share of the last
-          column laid out.
+          column laid out. A floating shape with a line, a shadow or turned keeps the text off every pixel of 0.75 pt it
+          touches, counted from where its offset starts: half the line outwards, a shadow with its line where that is
+          thicker than 1 pt, a turned shape by the sides of its turned box (measured with lines of 0.25 to 6 pt, shadows
+          of 2 to 6 pt, rectangles, ovals, groups and text boxes turned by 30 to 330 degrees, on both sides, above and
+          below, in cells and in tables that go over pages; LibreOffice's extras-ooxmlexport/n592908-frame 63 → 100 %,
+          tdf112450_vml_polyline 85 → 100 %). The polygon of wrapcoords is the wrap polygon of tight and through
+          wrapping. Tables are not pushed below the VML shapes in their own cells.
 
       - id: vml.ole
         title: Embedded objects and controls

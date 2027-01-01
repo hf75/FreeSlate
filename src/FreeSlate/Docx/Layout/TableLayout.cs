@@ -3018,11 +3018,12 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         var box = new DrawingBox(element);
         if (box.LeavesCell || CellTop(element, paragraphTop, lineTop) is not { } top)
             return null;
-        var (_, height) = CellDrawingSize(scope, anchor, fields);
+        var (wide, height) = CellDrawingSize(scope, anchor, fields);
         var wraps = box.Wraps;
         if (wraps && !context.Profile.RowsHoldDrawingMargins)
             return (top + height, true);
-        return (top + height + DrawingBox.Outward(box.Effect).Bottom + (wraps ? DrawingBox.Outward(box.Distance).Bottom : 0), wraps);
+        return (top + height + (wraps ? DrawingBox.Outward(Paginator.Room(element, wide, height)).Bottom + DrawingBox.Outward(box.Distance).Bottom
+            : DrawingBox.Outward(box.Effect).Bottom), wraps);
     }
 
     /// <summary>
@@ -3037,7 +3038,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         var from = (string?)vertical?.Attribute("relativeFrom");
         var box = new DrawingBox(element);
         var wraps = box.Wraps;
-        var least = DrawingBox.Outward(box.Effect).Top;
+        var least = DrawingBox.Outward(Paginator.Room(element, 0, 0)).Top;
         if (vertical?.Element(Docx.Drawings.Wp + "posOffset") is { } offset)
         {
             if (Number(offset.Value) is not { } dy)
@@ -3130,14 +3131,15 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         var box = new DrawingBox(element);
         if (!box.Wraps)
             return null;
-        var (effect, distance) = (DrawingBox.Outward(box.Effect), DrawingBox.Outward(box.Distance));
+        var distance = DrawingBox.Outward(box.Distance);
         var vertical = element.Element(Docx.Drawings.Wp + "positionV");
         var horizontal = element.Element(Docx.Drawings.Wp + "positionH");
         if ((string?)vertical?.Attribute("relativeFrom") is "character" || FromLine(element) && lineTop == null || CellTop(element, paragraphTop, lineTop ?? paragraphTop) is not { } top)
             return null;
         var (w, h) = CellDrawingSize(scope, anchor, fields);
         var from = (string?)horizontal?.Attribute("relativeFrom");
-        var (before, after) = (effect.Left, effect.Right);
+        var room = DrawingBox.Outward(Paginator.Room(element, w, h));
+        var (before, after) = (room.Left, room.Right);
         double x;
         if (Number(horizontal?.Element(Docx.Drawings.Wp + "posOffset")?.Value) is { } dx && from != "character")
             x = (from == "page" ? -edge : 0) + dx;
@@ -3158,8 +3160,8 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         // Along a wrap polygon as in the body.
         if (!context.Profile.OpenDocument && Paginator.PolygonArea(context.Profile, element, box, x, top, w, h) is { } along)
             return along;
-        return new Paginator.Exclusion(x - before - distance.Left, top - effect.Top - distance.Top,
-            x + w + after + distance.Right, top + h + effect.Bottom + distance.Bottom, box.TopAndBottom, box.Side) { ReachesText = context.Profile.DrawingsReachText };
+        return new Paginator.Exclusion(x - room.Left - distance.Left, top - room.Top - distance.Top,
+            x + w + room.Right + distance.Right, top + h + room.Bottom + distance.Bottom, box.TopAndBottom, box.Side) { Source = element, ReachesText = context.Profile.DrawingsReachText };
     }
 
     /// <summary>A cell's blocks laid out in its text width: lines with tops from the content's top, and the height.</summary>
@@ -3277,12 +3279,15 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     /// <param name="next">The style of the paragraph after them.</param>
     /// <param name="pinned">The floating tables of the blocks (by block) where a first pass placed them, which what
     /// stands before them goes around too.</param>
+    /// <param name="held">The drawings that reach above their paragraph over lines before it, with the paragraph's top they were placed from
+    /// and what they keep free of text.</param>
     /// <remarks>
     /// Contextual spacing works in cells as in the body, but not before Word 2013 where the document says
     /// w:allowSpaceOfSameStyleInTable (catalog: settings.compatibility, measured with docx/local/c5-cells).
     /// </remarks>
     CellContent Content(Scope scope, List<Block> blocks, double width, PageFields? fields, string? previous = NoParagraph, string? next = NoParagraph, double edge = 0,
-        bool floats = false, IReadOnlyList<CellCut>? cuts = null, IReadOnlyDictionary<int, PinnedFloat>? pinned = null)
+        bool floats = false, IReadOnlyList<CellCut>? cuts = null, IReadOnlyDictionary<int, PinnedFloat>? pinned = null,
+        IReadOnlyDictionary<AnchorInline, (double Top, Paginator.Exclusion Area)>? held = null)
     {
         blocks = Paginator.Standing(blocks);
         var lines = new List<PlacedLine>();
@@ -3312,6 +3317,11 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             around.AddRange(pinned.Values.Select(f => f.Area));
             cellTables.AddRange(pinned.Values.Select(f => f.Area));
         }
+        if (held != null)
+            around.AddRange(held.Values.Select(h => h.Area));
+        // Where the lines of each paragraph end and its space after, which counts against drawings before Word 2013.
+        var ends = new List<(double Bottom, double After)>();
+        bool Over(PlacedLine line, Paginator.Exclusion area) => !floated.Contains(line) && line.Top < area.Bottom - 0.01 && line.Top + line.Line.Height > area.Top + 0.01;
         var placedFloats = new Dictionary<int, PinnedFloat>();
         var reachesBack = false;
         Paginator.Frame? previousFrame = null;
@@ -3362,7 +3372,8 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     if (!first && !resumed && lines.Count > 0 && b > 0 && context.Profile.OpenDocument && (context.Profile.FormerLineSpacing || paragraph.Format.Leading is > 0))
                         room = context.Led(room, blocks[b - 1] is ParagraphBlock ? lines[^1].Line.Overhang : 0, paragraphs.Layout(paragraph, width, scope.Settings, fields).FirstOrDefault()?.LeadAbove ?? 0);
                     var (afterAbove, ownAbove) = (first || resumed ? 0 : after, y + room - paragraphTop);
-                    double TopOf(AnchorInline anchor) => Paginator.FromParagraph(context.Profile, anchor, paragraphTop, afterAbove, ownAbove);
+                    double TopOf(AnchorInline anchor) => held?.TryGetValue(anchor, out var stood) == true ? stood.Top
+                        : Paginator.FromParagraph(context.Profile, anchor, paragraphTop, afterAbove, ownAbove);
                     y += room;
                     resumed = false;
                     // Paragraph borders and shading as in the body: their top and bottom lines with their space take room
@@ -3396,10 +3407,23 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     {
                         foreach (var own in paragraph.Content.OfType<AnchorInline>())
                         {
-                            if (!InCell(own.Anchor) || scope.Settings.PastObjects && new DrawingBox(own.Anchor).LeavesCell)
+                            if (!InCell(own.Anchor) || scope.Settings.PastObjects && new DrawingBox(own.Anchor).LeavesCell || held?.ContainsKey(own) == true)
                                 continue;
                             if (CellExclusion(scope, own, TopOf(own), null, width, edge, fields) is { } area)
+                            {
+                                // One that reaches above its paragraph over lines before it stays where it is, as in the body, those
+                                // lines go round it or below it, and its own paragraph further down.
+                                if (!context.Profile.OpenDocument && cuts is null or { Count: 0 } && (held?.Count ?? 0) < 12 && (lines.Any(l => Over(l, area))
+                                    || ends.Any(e => area.Top >= e.Bottom - 0.01 && area.Top < e.Bottom + e.After - 0.01 && area.Bottom > e.Bottom)))
+                                {
+                                    var standing = new Dictionary<AnchorInline, (double, Paginator.Exclusion)>(ReferenceEqualityComparer.Instance);
+                                    foreach (var (other, known) in held ?? standing)
+                                        standing[other] = known;
+                                    standing[own] = (TopOf(own), area);
+                                    return Content(scope, blocks, width, fields, previous, next, edge, floats, cuts, pinned, standing);
+                                }
                                 around.Add(area);
+                            }
                             else if (FromLine(own.Anchor))
                                 fromLine.Add(own);
                         }
@@ -3420,15 +3444,24 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                         ? (b == blocks.Count - 1 ? (paragraph.Label != null || !scope.OfCell ? 14 : 0)
                             : blocks[b + 1] is ParagraphBlock nextParagraph && ListPair(paragraph, nextParagraph) ? 0 : 14)
                         : paragraph.Format.After ?? 0;
-                    // Before Word 2013 the space after counts against a drawing wrapped top and bottom below the lines, as in the body (see
-                    // Paginator; measured: a line whose 10 pt after reach such a picture goes below it).
-                    List<Paginator.Exclusion> Met() => !context.Profile.SpaceAfterMeetsFloats || spaceAfter < 0.01 || !spaced && following == style ? around
-                        : [.. around.Select(e => e.TopAndBottom ? e with { Top = e.Top - spaceAfter } : e)];
-                    var met = Met();
-                    List<Line> Laid() => beside
+                    var met = around;
+                    List<Line> Lines() => beside
                         ? paragraphs.Layout(paragraph, width, scope.Settings with { PushedSpace = pushed, SpaceAbove = aboveLine }, fields,
                             room: slot => Paginator.Room(met, linesTop, slot, 0, width), from: paragraph.ResumeAt ?? 0)
                         : paragraphs.Layout(paragraph, width, scope.Settings, fields, from: paragraph.ResumeAt ?? 0);
+                    // Before Word 2013 the space after counts for the last line against the drawings that begin within it, as in the body (see
+                    // Paginator; measured: a line whose 10 pt after reach a picture wrapped top and bottom goes below it).
+                    List<Line> Laid()
+                    {
+                        met = around;
+                        var laid = Lines();
+                        var bottom = linesTop + laid.Sum(l => l.Skip + l.Height);
+                        bool Within(Paginator.Exclusion e) => (e.Source != null || e.TopAndBottom) && e.Top >= bottom - 0.01 && e.Top < bottom + spaceAfter - 0.01;
+                        if (!context.Profile.SpaceAfterMeetsFloats || spaceAfter < 0.01 || !spaced && following == style || !beside || !around.Any(Within))
+                            return laid;
+                        met = [.. around.Select(e => Within(e) ? e with { Top = bottom - 0.1 } : e)];
+                        return Lines();
+                    }
                     var laid = Laid();
                     // Those placed from their line push it and the lines after it as well, from where it stands without them (measured: a
                     // picture 5 pt below its line, wrapped square or through, pushes the cell's text as one 5 pt below the paragraph).
@@ -3448,7 +3481,6 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                         if (around.Count > known)
                         {
                             beside = around.Any(f => f.Bottom > linesTop - aboveLine);
-                            met = Met();
                             laid = Laid();
                         }
                     }
@@ -3467,6 +3499,8 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     }
                     ownAfter = spaceAfter;
                     after = !spaced && following == style ? 0 : ownAfter;
+                    if (context.Profile.SpaceAfterMeetsFloats)
+                        ends.Add((y, after));
                     if (frame != null)
                     {
                         if (!nextContinues)
@@ -3580,7 +3614,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                         around.Add(area);
                         cellTables.Add(area);
                         placedFloats[b] = new PinnedFloat(x, placedAt, area);
-                        reachesBack |= lines.Take(linesFrom).Any(l => !floated.Contains(l) && l.Top < area.Bottom - 0.01 && l.Top + l.Line.Height > area.Top + 0.01);
+                        reachesBack |= lines.Take(linesFrom).Any(l => Over(l, area));
                     }
                     floatBottom = Math.Max(floatBottom, top);
                     // Where a cut goes through it the text after it begins beside its last part, at that part's top, the
@@ -3631,7 +3665,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             }
         }
         if (pinned == null && reachesBack && (cuts == null || cuts.Count == 0))
-            return Content(scope, blocks, width, fields, previous, next, edge, floats, cuts, placedFloats);
+            return Content(scope, blocks, width, fields, previous, next, edge, floats, cuts, placedFloats, held);
         if (scope.OfCell && blocks.Count > 0 && blocks[^1] is ParagraphBlock)
         {
             if (context.Profile.CellsDropSpaceAfter)

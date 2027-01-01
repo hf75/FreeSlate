@@ -206,6 +206,9 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     /// </summary>
     public bool NoOpenTypeFeatures { get; } = mode < 14;
 
+    /// <summary>Whether a line may end at a space with no-break spaces beside it: before Word 2010 (measured in modes 12, 14 and 15).</summary>
+    public bool BreaksBesideNoBreakSpaces { get; } = mode < 14;
+
     // Lines.
 
     /// <summary>

@@ -481,7 +481,9 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             // last run that placed it.
             var placements = new Dictionary<XElement, List<(int Page, double X, double Y)>>(ReferenceEqualityComparer.Instance);
             var lastStood = new Dictionary<XElement, (int Run, int Page, double X, double Y)>(ReferenceEqualityComparer.Instance);
-            for (var run = 0; run < 5; run++)
+            // Further runs for drawings that reach above their paragraphs, where a page has several (see reaching).
+            var more = 0;
+            for (var run = 0; run < 5 + more; run++)
             {
                 var paginator = new Paginator(context, layout, reader)
                 {
@@ -558,13 +560,18 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 // they went below it, the lines going below it in the next run: where the run before put it on the same
                 // page, else where it stands now, until its paragraph stands on another page; the first run knows no
                 // objects of the pages yet (see reaching).
-                var reaching = new List<(XElement Source, (int Page, double X, double Y) Stands)>();
+                // Before Word 2013 its paragraph's other drawings stay with it (np-a14, see below).
+                var reaching = new List<(XElement Source, (int Page, double X, double Y) Stands, List<(XElement Source, double X, double Y)> With)>();
                 foreach (var (source, now) in run > 0 ? paginator.reaching : [])
                 {
                     if (settled.Pins.TryGetValue(source, out var pinned) && pinned.Page == now.Page)
                         continue;
-                    reaching.Add((source, lastStood.TryGetValue(source, out var before) && before.Run == run - 1 && before.Page == now.Page
-                        ? (before.Page, before.X, before.Y) : now));
+                    if (!(lastStood.TryGetValue(source, out var before) && before.Run == run - 1 && before.Page == now.Page))
+                        before = (run, now.Page, now.X, now.Y);
+                    List<(XElement, double, double)> with = before.Run == run || context.Profile.DrawingsFollowMovedParagraph || context.Profile.OpenDocument ? []
+                        : [.. AnchorParagraph(blocks, source)?.Content.OfType<AnchorInline>().Select(a => a.Anchor).Where(a => !ReferenceEquals(a, source) && !settled.Pins.ContainsKey(a)
+                            && lastStood.TryGetValue(a, out var other) && other.Run == run - 1 && other.Page == before.Page).Select(a => (a, lastStood[a].X, lastStood[a].Y)) ?? []];
+                    reaching.Add((source, (before.Page, before.X, before.Y), with));
                 }
                 foreach (var placedPage in result)
                 {
@@ -576,8 +583,35 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     settledRun = true;
                     break;
                 }
-                foreach (var (source, stands) in reaching)
-                    settled.Pins[source] = stands;
+                // One at a time where a page has several: it takes the lines before it and all after them further down, where the
+                // next one is looked at in a run that does not know it yet (measured with 24 VML rectangles with lines of 0.25 to
+                // 6 pt at their paragraphs' tops, wrapped top and bottom, several on a page, in modes 12 and 15: each has the
+                // line before it below it). Long texts settle them all at once.
+                var (pinnedOn, putOff, limit) = (new HashSet<int>(), false, Math.Min(12, 600 / Math.Max(1, result.Count)));
+                foreach (var (source, stands, with) in reaching.OrderBy(r => r.Stands.Page))
+                {
+                    if (!putOff && pinnedOn.Add(stands.Page) || more >= limit)
+                    {
+                        foreach (var (held, x, y) in with.Prepend((source, stands.X, stands.Y)))
+                        {
+                            settled.Pins[held] = (stands.Page, x, y);
+                            // The next run's lines go around it there.
+                            if (found.TryGetValue(stands.Page, out var known) && known.FindIndex(e => ReferenceEquals(e.Source, held)) is var at and >= 0
+                                && result.First(p => p.Number == stands.Page).Drawings.FirstOrDefault(d => ReferenceEquals(d.Drawing, held)) is { } drawn
+                                && ExclusionOf(drawn with { X = x, Y = y }) is { } there)
+                                known[at] = there;
+                        }
+                        continue;
+                    }
+                    putOff = true;
+                    lastStood.Remove(source);
+                    placements.Remove(source);
+                    history.Remove(source);
+                    if (found.TryGetValue(stands.Page, out var floats) && floats.RemoveAll(e => ReferenceEquals(e.Source, source)) > 0 && floats.Count == 0)
+                        found.Remove(stands.Page);
+                }
+                if (putOff)
+                    more++;
                 // A drawing that goes back and forth on its page, pushing the lines above its paragraph down and so its
                 // paragraph and itself, stays where it stood first, from where its paragraph stood without it: Word moves
                 // the lines below it, not the drawing (measured with docx/local/np-c14, np-c15: a rectangle 42.55 pt
@@ -2707,12 +2741,14 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     /// <summary>
     /// Whether a drawing is placed above its paragraph or line: a negative offset from it, or its effect extent above reaching higher
     /// than its offset (a picture turned or tilted at the top of its paragraph, measured with a picture turned by 30 degrees placed at
-    /// its paragraph's top: Word has the paragraph before it go round it, where it first stood).
+    /// its paragraph's top: Word has the paragraph before it go round it, where it first stood), or its distance from the text above
+    /// doing so (measured with rectangles 3.6 and 10 pt apart from the text at their paragraph's top, wrapped square and top and bottom).
     /// </summary>
-    static bool Above(XElement anchor) =>
+    bool Above(XElement anchor) =>
         anchor.Element(Docx.Drawings.Wp + "positionV") is { } position && (string?)position.Attribute("relativeFrom") is "paragraph" or "line"
         && double.TryParse(position.Element(Docx.Drawings.Wp + "posOffset")?.Value, System.Globalization.NumberStyles.Float,
-            System.Globalization.CultureInfo.InvariantCulture, out var offset) && offset / 12700 < Math.Max(0, new DrawingBox(anchor).Effect.Top);
+            System.Globalization.CultureInfo.InvariantCulture, out var offset)
+        && offset / 12700 < Math.Max(0, Room(anchor, 0, 0).T + (context.Profile.OpenDocument ? 0 : new DrawingBox(anchor).Distance.Top));
 
     /// <summary>
     /// The drawings of this run placed above their paragraphs, wrapped top and bottom, over lines before them on the
@@ -2792,6 +2828,37 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
 
     Exclusion? ExclusionOf(PlacedDrawing drawing) => ExclusionOf(drawing, own: false);
 
+    /// <summary>
+    /// How far a drawing keeps the text around it off its box besides its distances, left, above, right and below (pt): its effect
+    /// extents; a VML shape with a line or turned (Vml.LineReachBox, Vml.TurnedReachBox) every pixel of 0.75 pt it touches with
+    /// it, counted from where its offset starts (measured with rectangles, ovals, groups and text boxes 97.5 to 102 pt wide at 97.5 to
+    /// 201 pt with lines of 0.25 to 6 pt, on both sides and below, in cells, modes 12 and 15: a 2.5 pt line takes 1.25 to 1.8 pt;
+    /// turned ones by 30 to 330 degrees; extras-ooxmlexport/n592908-frame), and those its shadow touches, with the shadow's line
+    /// where the shape's is thicker than 1 pt (measured with shadows of 2, 4 and 6 pt and lines of 0.75 to 4.5 pt).
+    /// </summary>
+    internal static (double L, double T, double R, double B) Room(XElement element, double width, double height)
+    {
+        var effect = new DrawingBox(element).Effect;
+        var turned = Docx.Vml.TurnedSides(element);
+        var line = Docx.Vml.LineReach(element) ?? Docx.Vml.TurnedReach(element);
+        if ((line ?? turned) is not { } reach || line == null && Math.Max(Math.Max(Math.Abs(reach.L), Math.Abs(reach.T)), Math.Max(Math.Abs(reach.R), Math.Abs(reach.B))) < 1e-6)
+            return effect;
+        double At(string position) => double.TryParse(element.Element(Docx.Drawings.Wp + position)?.Element(Docx.Drawings.Wp + "posOffset")?.Value,
+            System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var offset) ? offset / 12700 : 0;
+        // Out from an edge in the direction the numbers grow in, the edge's own place and how far beyond it.
+        static double Side(double edge, double beyond, double shape, double shadow)
+        {
+            var whole = Math.Ceiling((edge + beyond) / 0.75 - 0.01) * 0.75 - edge;
+            var half = beyond - shape;
+            return shadow <= 0 ? whole : Math.Max(whole, half > 0.5 + 1e-6 ? Math.Ceiling((edge + shape + shadow + half) / 0.75 - 0.01) * 0.75 - edge
+                : Math.Round((edge + shape + shadow) / 0.75, MidpointRounding.AwayFromZero) * 0.75 - edge);
+        }
+        var (x, y) = (At("positionH"), At("positionV"));
+        var own = turned ?? default;
+        return (Side(-x, reach.L, own.L, effect.Left), Side(-y, reach.T, own.T, effect.Top),
+            Side(x + width, reach.R, own.R, effect.Right), Side(y + height, reach.B, own.B, effect.Bottom));
+    }
+
     /// <param name="own">Whether the text of the header, footer or note the drawing belongs to is asked for, not the page's.</param>
     Exclusion? ExclusionOf(PlacedDrawing drawing, bool own)
     {
@@ -2803,7 +2870,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         if (!box.Wraps || element.Attribute(Wml.Own + "margin") != null || (drawing.Part == context.MainPart ? box.LeavesCell : (string?)element.Attribute(Wml.Own + "stays") is { } stays
             && (stays == "text" || context.Profile.FormerWrapping && !own)))
             return null;
-        var (el, et, er, eb) = box.Effect;
+        var (el, et, er, eb) = Room(element, drawing.Width, drawing.Height);
         var (dl, dt, dr, db) = box.Distance;
         if (PolygonArea(context.Profile, element, box, drawing.X, drawing.Y, drawing.Width, drawing.Height) is { } area)
             return area;
@@ -5043,8 +5110,10 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             : []).ToList();
         var placed = page.Drawings.Select(ExclusionOf).OfType<Exclusion>().ToList();
         var later = context.Profile.TablesBelowAllFloats && settled.Floats.TryGetValue(page.Number, out var before)
+            // (Those in a table's cells stand with it: measured with tables of one row with a VML picture each, the first
+            // going on on the page of the second.)
             ? before.Where(e => e.Source is { } source && !e.Frame && !placed.Any(p => ReferenceEquals(p.Source, source))
-                && !source.Ancestors().Any(a => ReferenceEquals(a, element)))
+                && !Docx.Vml.Written(source).Ancestors(Wml.W + "tc").Any())
             : [];
         var floats = placed.Concat(later).Concat(floatingTables.Where(e => !Beside(e)))
             .Where(e => (context.Profile.TablesBelowAllFloats || e.TopAndBottom
@@ -5092,7 +5161,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
     {
         // Those in its own cells stand with it.
         var frames = PageExclusions().Where(e => e.Tables != null && e.Left < left + width - 0.01 && e.Right > left + 0.01
-            && e.Source?.Ancestors(Wml.W + "tbl").Contains(table.Element) != true).ToList();
+            && !(e.Source is { } source && Docx.Vml.Written(source).Ancestors(Wml.W + "tbl").Contains(table.Element))).ToList();
         if (frames.Count == 0 && box.Room == null)
             return box;
         for (var again = 0; again < frames.Count + 3; again++)
@@ -5927,22 +5996,24 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             // without wrapping keeps its place (docx/external/libreoffice/extras-ooxmlimport/tdf97038: a picture behind
             // the text right and at the top of the cell's room).
             var wrapsInCell = cell != null && box is { Wraps: true, LeavesCell: false };
+            var room = wrapsInCell ? DrawingBox.Outward(Room(element, w, h)) : default;
             if (wrapsInCell && cell?.Cell != null && fromH is "page" or "leftMargin" or "rightMargin" or "insideMargin" or "outsideMargin"
                 && positionH?.Element(Docx.Drawings.Wp + "posOffset") == null)
-                x = x0 + effect.Left;
+                x = x0 + room.Left;
             if (wrapsInCell && cell?.Content != null && (string?)positionV?.Attribute("relativeFrom") is not ("paragraph" or "line")
                 && positionV?.Element(Docx.Drawings.Wp + "posOffset") == null)
-                y = y0 + effect.Top;
+                y = y0 + room.Top;
             // There it also stays within the cell: across between the inner edges of its side lines, ending at the right
             // one or else beginning at the left one, and down not above its content's top (measured with
             // docx/local/ccl-col, ccl-left, ccl-up in modes 15 and 14: 150 pt boxes 120 pt right of and 50 pt left of the
             // column in a 200 pt cell end at its right and begin at its left, one 30 pt above its paragraph stands at the
             // cell's top; ccl-none, ccl-behind: without wrapping it keeps its place), its effect extents with it (measured
-            // with extents of 1.5 and 4 pt left and right in modes 12, 14 and 15; docx/external/poi/drawing).
+            // with extents of 1.5 and 4 pt left and right in modes 12, 14 and 15; docx/external/poi/drawing), a VML shape the
+            // pixels its line takes (Room; measured with lines of 0.75, 3 and 6 pt).
             if (wrapsInCell && cell?.Inside is { } inside)
-                x = Math.Max(inside.Left + effect.Left, Math.Min(x, inside.Right - w - effect.Right));
+                x = Math.Max(inside.Left + room.Left, Math.Min(x, inside.Right - w - room.Right));
             if (wrapsInCell && cell?.Content is { } within)
-                y = Math.Max(y, within.Top + effect.Top);
+                y = Math.Max(y, within.Top + room.Top);
             // A drawing that the text wraps around and that stands down from its paragraph or line stays on the page
             // across: past the right edge it ends there, past the left edge it begins there, wider than the page at its
             // left edge (measured with docx/local/clp-*: a 200 pt rectangle 450 pt right of the column or 500 pt right of
@@ -5982,11 +6053,13 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         double Position(XElement? position, double origin, double size, double extent, bool odd, bool horizontal, double before, double after)
         {
             // An offset places the extent, but the effect extent where the drawing is sized relative to the page or
-            // margins in that direction (measured with docx/local/relsz-2, -6, -9 to -11: 1 pt of effect extent all
-            // round puts a shape 40 % of the margin wide at offset 0 1 pt right, 20 % high too 1 pt down; a shape of its
-            // own size stands at the offset).
+            // margins in that direction, before Word 2013 in one or both (measured with docx/local/relsz-2, -6, -9 to -11:
+            // 1 pt of effect extent all round puts a shape 40 % of the margin wide at offset 0 1 pt right; with boxes of
+            // 40 % across alone and of 20 % down alone and 10 pt all round: 10 pt right and down each in modes 12 and 14,
+            // right alone and down alone in mode 15; a shape of its own size stands at the offset).
             if (position?.Element(Docx.Drawings.Wp + "posOffset")?.Value is { } offset)
-                return origin + DrawingBox.Points(offset) + ((horizontal ? relativeWidth : relativeHeight) != null || !horizontal && alignedAcross ? before : 0);
+                return origin + DrawingBox.Points(offset) + ((horizontal ? relativeWidth : relativeHeight) != null || legacy && (relativeWidth ?? relativeHeight) != null
+                    || !horizontal && alignedAcross ? before : 0);
             // A percentage places the extent with its effect extent before it, sized relative or not (measured with
             // docx/local/pcp-*: 20 % of the page across and 10 % down with 10 pt of effect extent left and top, from the
             // page and the margin, 10 pt right and down; docx/external/libreoffice/extras-ooxmlexport/
@@ -6710,7 +6783,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                         lifted.Add(anchor);
                     if (placed.HeldUp)
                         held[anchor] = placed.Y - Math.Max(0, new DrawingBox(placed.Drawing).Effect.Top);
-                    if (own.TopAndBottom && Above(anchor.Anchor) && page!.Lines.Any(l => !l.Story && l.Left > left - 0.01 && l.Left < left + width - 0.01
+                    if ((own.TopAndBottom || !context.Profile.OpenDocument && own.Left < left + width - 0.01 && own.Right > left + 0.01) && Above(anchor.Anchor)
+                        && page!.Lines.Any(l => !l.Story && l.Left > left - 0.01 && l.Left < left + width - 0.01
                             && l.Top < own.Bottom - 0.01 && l.Top + l.Line.Height > own.Top + 0.01))
                         reaching.TryAdd(anchor.Anchor, (page.Number, placed.X, placed.Y));
                     // LibreOffice has no such rule: the text stands below the object, on the next page (measured).
@@ -6731,17 +6805,13 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // paragraph and "Anchor", 13.8 pt high with 8 pt after, above a table 16 pt below their top go below it; without
         // space after, or with the table 24 pt down, they stay; from Word 2013 on, fla-*-15, they stay; LibreOffice's
         // core-text/floattable-overlap and floattable-wrap-empty-para-legacy, found by agents BK and BM; uitest/
-        // tdf124675: a later paragraph of two lines keeps its first above the table). So does it against any drawing
-        // wrapped top and bottom (docx/local/saw-14-*: "Second" and an empty paragraph with 10 pt after, 2 pt above a
-        // rectangle anchored in the paragraph before, go below it, 12 pt above it they stay; in mode 15 they stay,
-        // saw-15-*; docx/external/libreoffice/extras-ooxmlexport/shape-theme-preservation).
+        // tdf124675: a later paragraph of two lines keeps its first above the table).
         var raisedAfter = 0.0;
         if (context.Profile.SpaceAfterMeetsFloats && SpaceAfter(paragraph, index + 1 < blocks.Count ? blocks[index + 1] : null) is var spaceAfter and > 0.01)
         {
             for (var i = 0; i < exclusions.Count; i++)
             {
-                if (!exclusions[i].Frame && !exclusions[i].Story
-                    && (exclusions[i].Anchor?.Id == paragraph.Id || exclusions[i].Source != null && exclusions[i].TopAndBottom))
+                if (!exclusions[i].Frame && !exclusions[i].Story && exclusions[i].Anchor?.Id == paragraph.Id)
                 {
                     exclusions[i] = exclusions[i] with { Top = exclusions[i].Top - spaceAfter };
                     raisedAfter = spaceAfter;
@@ -6843,8 +6913,33 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     boxTop = linesTop + lines[0].Skip - opening;
             }
         }
+        // So does it against any drawing, for the last line alone: below one wrapped top and bottom that begins within the
+        // space after it (docx/local/saw-14-*: "Second" and an empty paragraph with 10 pt after, 2 pt above a rectangle
+        // anchored in the paragraph before, go below it, 12 pt above it they stay; in mode 15 they stay, saw-15-*;
+        // docx/external/libreoffice/extras-ooxmlexport/shape-theme-preservation), beside one the text goes around at its
+        // sides, its distance and effect extent above counted (measured with 1, 1½ and 2 lines before shapes at the next
+        // paragraph's top or 4 to 30 pt above it, with 3.6 and 10 pt of distance or 3 pt of effect extent above and VML ones
+        // with a line, 2 and 8 pt after, in modes 12 and 14; in mode 15 it does not).
+        bool MeetsDrawings()
+        {
+            if (!context.Profile.SpaceAfterMeetsFloats || lines.Count == 0 || !exclusions.Any(e => e.Source != null && !e.Frame && !e.Story))
+                return false;
+            var (linesBottom, after, met) = (y + ToGrid(y, format) + lines.Sum(l => l.Skip + l.Height), SpaceAfter(paragraph, index + 1 < blocks.Count ? blocks[index + 1] : null), false);
+            for (var i = 0; i < exclusions.Count; i++)
+            {
+                if (exclusions[i] is { Source: not null, Frame: false, Story: false } next && next.Top >= linesBottom - 0.01 && next.Top < linesBottom + after - 0.01)
+                {
+                    (exclusions[i], met) = (next with { Top = linesBottom - 0.1 }, true);
+                    if (next.TopAndBottom)
+                        raisedAfter = after;
+                }
+            }
+            return met;
+        }
         LayAround();
         if (laidAround && MeetsBanded())
+            LayAround();
+        if (MeetsDrawings())
             LayAround();
         // An object anchored in a line that goes on in another column or page stands with the paragraph's part there,
         // the lines before it not beside it (LibreOffice's extras-layout/shape-anchored-in-follow: a rectangle anchored
