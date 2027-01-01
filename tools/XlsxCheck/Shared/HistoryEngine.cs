@@ -40,7 +40,8 @@ public static class HistoryEngine
         byte[] file;
         using (var book = Open(from, HistoryBlock.Host, 0))
         {
-            book.Share();
+            if (!book.IsShared)
+                book.Share();
             file = book.ToArray();
         }
         for (var turn = 0; turn < block.Turns.Count; turn++)

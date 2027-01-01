@@ -1,0 +1,110 @@
+# What a history says of formats given to cells: Excel writes them without a number, so that no list shows them, for those who merge copies or have the workbook open.
+
+== one thing of a cell each
+by Ann
+format A1 bold=1
+format A2 italic=1
+format A3 underline=single
+format A4 strike=1
+format A5 size=14
+format A6 font=Arial
+format A7 color=#FF0000
+format A8 fill=#FFFF00
+format A9 number="0.00"
+format B1 h=center
+format B2 v=center
+format B3 wrap=1
+format B4 shrink=1
+format B5 h=left indent=2
+format B6 rotation=45
+format B7 locked=0
+format B8 hidden=1
+format B9 script=super
+format B10 underline=double
+format B11 pattern=mediumGray ink=#0000FF
+format C1 color=theme:4:0.4
+format C2 fill=theme:5
+
+== lines around cells
+by Ann
+border A1 bottom thin
+border A3 top thick #FF0000
+border A5:B7 outline medium
+border A9:B11 all thin
+border D2 down thin
+
+== several things at once
+by Ann
+format A1 bold=1 italic=1 color=#FF0000 fill=#FFFF00 number="0.00" h=center
+format A2:C4 bold=1
+format A3 bold=0
+format A6:B7 fill=#00FF00
+format A6:B7 fill=none
+
+== cells that have formats already
+format A1:B2 bold=1 fill=#FF0000
+format A3 number="0.00"
+format A4:C4 h=center wrap=1
+border A6:C8 all thin
+by Ann
+format A1 bold=0
+format B1 fill=none
+format B2 italic=1
+format A3 number=General
+format A4:C4 h=general wrap=0
+format A1:C3 size=14
+border A6:C8 all none
+
+== whole lines and the sheet
+by Ann
+format 3:3 bold=1
+format C:C italic=1
+format 5:6 number="0.00"
+format E:F fill=#00FF00
+format H1:H1048576 bold=1
+
+== styles and clearing
+format A1:B2 bold=1 fill=#FF0000 number="0.00"
+by Ann
+style C1 Good
+style C2 Percent
+style C3 "Heading 1"
+clear-formats A1:B1
+style A2 Normal
+
+== in between
+by Ann
+format A1 bold=1
+insert 2:2
+format A2:B3 italic=1
+delete 5:5
+format A5 fill=#FF0000
+set A6 50
+
+== with a new sheet
+by Ann
+add-sheet Third
+format A1 bold=1
+set A1 7
+format B2 fill=#FF0000
+
+== by two
+by Ann
+format A1:A3 bold=1
+by Ben
+format A2 bold=0
+format A3 italic=1
+
+== empty cells and large ranges
+by Ann
+format F1 bold=1
+format F3:G4 fill=#FF0000
+format F20:Z60 number="0%"
+set F1 1
+
+== taken back and the same again
+format A1 bold=1
+by Ann
+format A1 bold=1
+format A2 bold=1
+format A2 bold=0

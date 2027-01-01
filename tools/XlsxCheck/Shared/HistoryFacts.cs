@@ -40,7 +40,12 @@ public static partial class HistoryFacts
     }
 
     static string Look(CellFormat style) =>
-        Look(style.NumberFormat(Culture.DeDE), style.Font.Bold, style.Font.Italic, style.Fill is { Pattern: not FillPattern.None, Foreground: { } color } ? style.Styles.Resolve(color) : null);
+        Look(style.NumberFormat(Culture.DeDE), style.Font.Bold, style.Font.Italic, style.Fill switch
+        {
+            { Pattern: FillPattern.Solid, Foreground: { } color } => style.Styles.Resolve(color),
+            { Pattern: not (FillPattern.None or FillPattern.Solid) } fill => fill.Background is { } ground ? style.Styles.Resolve(ground) : 0xFFFFFF,
+            _ => null,
+        });
 
     /// <summary>What a cell's format says, as far as the scripts have to do with it: what a number looks like under it, bold, italic, the color of the cell.</summary>
     public static string Look(NumberFormat format, bool bold, bool italic, uint? fill) =>

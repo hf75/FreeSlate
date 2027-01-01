@@ -16,11 +16,43 @@ sealed class Merging(Workbook book, Dictionary<int, Worksheet> sheets)
     /// <summary>What moved cells here since the two parted, as it would be if what the copy did so far had been there before it.</summary>
     List<CellEdit> own = [];
 
+    /// <summary>The formats the workbook gave its cells since the two parted, by where these are now.</summary>
+    readonly List<(Worksheet Sheet, RangeRef Area, XElement Format)> looks = [];
+
     /// <summary>Takes in a change the workbook has and the copy has not.</summary>
     public void Known(ChangeLog.Record record)
     {
         if (Moving(record) is { } edit)
+        {
             own.Add(edit);
+            Follow(edit);
+        }
+        else if (record.Name == "rfmt" && sheets.TryGetValue(record.SheetId, out var sheet) && RangeRef.TryParseList((string?)record.Element.Attribute("sqref") ?? "", out var areas)
+            && record.Element.Element(record.Element.Name.Namespace + "dxf") is { } look)
+            looks.AddRange(areas.Select(area => (sheet, area, look)));
+    }
+
+    /// <summary>Has the workbook's own formats go along with their cells.</summary>
+    void Follow(CellEdit edit)
+    {
+        for (var i = looks.Count - 1; i >= 0; i--)
+        {
+            var (sheet, area, look) = looks[i];
+            if (edit.Map(ref sheet, ref area, false) == Fate.Lost)
+                looks.RemoveAt(i);
+            else
+                looks[i] = (sheet, area, look);
+        }
+    }
+
+    /// <summary>
+    /// Gives the cells the formats again that the workbook gave them itself: of two formats of one cell its own counts, and not the
+    /// copy's as it is with contents (measured with sizes, alignments and lines).
+    /// </summary>
+    public void Settle()
+    {
+        foreach (var (sheet, area, look) in looks)
+            LoggedFormat.Lay(sheet, area, look);
     }
 
     /// <summary>The edit of a record that moves cells, of a sheet the workbook had when the two parted.</summary>
@@ -89,7 +121,7 @@ sealed class Merging(Workbook book, Dictionary<int, Worksheet> sheets)
     static void Restyle(Worksheet sheet, RangeRef range, XElement? format)
     {
         if (format is { HasElements: true })
-            sheet.Restyle(range, style => LoggedFormat.Place(sheet.Workbook.Styles, style, format));
+            LoggedFormat.Lay(sheet, range, format);
     }
 
     /// <summary>A name for a sheet that none has: "Data (2)" where there is a "Data".</summary>
@@ -180,9 +212,11 @@ sealed class Merging(Workbook book, Dictionary<int, Worksheet> sheets)
         {
             case LineEdit lines:
                 CellEditor.Apply(lines);
+                Follow(lines);
                 return true;
             case BlockMove move:
                 RangeEditor.Move(move.Sheet, move.Block, move.Target, move.Destination.First);
+                Follow(move);
                 return true;
             default:
                 return false;

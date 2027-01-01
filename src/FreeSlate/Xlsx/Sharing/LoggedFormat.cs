@@ -72,8 +72,7 @@ static class LoggedFormat
     }
 
     /// <summary>A number format alone, as an element of a log.</summary>
-    public static XElement Number(Stylesheet styles, string code, XName name) =>
-        XElement.Parse($"<{name.LocalName} xmlns=\"{name.NamespaceName}\">{Stylesheet.Differential(new FormatChange { NumberFormat = code }, styles)}</{name.LocalName}>");
+    public static XElement Number(Stylesheet styles, string code, XName name) => Element(Stylesheet.Differential(new FormatChange { NumberFormat = code }, styles), name);
 
     /// <summary>
     /// Whether a number format is one that comes with what is typed: that of a date, a time, a share, a fraction, an amount. Excel tells it with
@@ -88,6 +87,91 @@ static class LoggedFormat
             return "";
         var change = Between(styles.CellFormats[from], styles.CellFormats[index]);
         return change.Parts == 0 ? "" : Stylesheet.Differential(change, styles);
+    }
+
+    /// <summary>
+    /// The content of the element that makes a cell format of one workbook that of another, all of it named, also what is taken away; empty for nothing.
+    /// The lines are each cell's: Excel gives every cell of a range the sides a border with outline="0" names when it merges copies, and lines
+    /// between the cells where it names those (measured).
+    /// </summary>
+    public static string Made(Stylesheet before, int from, Stylesheet after, int to)
+    {
+        var (old, now) = (before.CellFormat(from), after.CellFormat(to));
+        var change = Between(old, now);
+        if (old.Font.Scheme != now.Font.Scheme)
+            change = change with { FontName = now.Font.Name, FontScheme = now.Font.Scheme };
+        if (change.Parts == 0)
+            return "";
+        var lines = Stylesheet.Lines(change.Border);
+        if (lines != null && old.Border.Diagonal.Style != BorderStyle.None && now.Border.Diagonal.Style == BorderStyle.None)
+            lines.Add(new XElement("diagonal"));
+        return Stylesheet.Differential(change, after, named: true, lines);
+    }
+
+    /// <summary>An element that holds a differential format, by its content.</summary>
+    public static XElement Element(string look, XName name)
+    {
+        var element = XElement.Parse($"<{name.LocalName} xmlns=\"{name.NamespaceName}\">{look}</{name.LocalName}>");
+        // A log counts Excel's own formats otherwise than the styles do (measured: 0.00E+00 is 15, 0% 13, # ?/? 17, the short date 19, h:mm 25, both 27).
+        if (element.Element(name.Namespace + "numFmt") is { } format && ChangeLog.Number(format, "numFmtId") is var id)
+            format.SetAttributeValue("numFmtId", id switch { >= 5 and <= 11 => id + 4, 48 => 16, >= 12 and <= 22 => id + 5, 49 => 30, _ => id });
+        return element;
+    }
+
+    /// <summary>
+    /// Gives the cells of a range what an element (dxf, ndxf) names, as Excel does when it merges copies: of a border that names the lines between
+    /// cells only those (measured: it names the sides as well, which are not drawn).
+    /// </summary>
+    public static void Lay(Worksheet sheet, RangeRef range, XElement? element)
+    {
+        if (element is not { HasElements: true })
+            return;
+        var styles = sheet.Workbook.Styles;
+        XElement? Lines(XElement of, string side) => of.Element(of.Name.Namespace + "border")?.Element(of.Name.Namespace + side);
+        if (!range.IsSingleCell && (Lines(element, "vertical") ?? Lines(element, "horizontal")) != null)
+        {
+            element = new XElement(element);
+            foreach (var (between, sides) in new[] { ("vertical", new[] { "left", "right" }), ("horizontal", ["top", "bottom"]) })
+            {
+                if (Lines(element, between) != null)
+                    sides.ToList().ForEach(side => Lines(element, side)?.Remove());
+            }
+        }
+        DifferentialFormat read;
+        try { read = styles.ReadDifferential(element); }
+        catch (Exception e) when (e is FormatException or ArgumentException or XmlException or InvalidOperationException) { return; }
+        if (read.EachCell || range.IsSingleCell || read.Lines == BorderSides.None)
+        {
+            sheet.Restyle(range, style => Over(styles, style, read, BorderSides.Outline));
+            return;
+        }
+        // The edges of whole columns and rows are those of the sheet.
+        foreach (var (row, lastRow, across) in Parts(range.Row, range.LastRow, range.IsWholeColumns, BorderSides.Top, BorderSides.Bottom))
+        {
+            foreach (var (column, lastColumn, down) in Parts(range.Column, range.LastColumn, range.IsWholeRows, BorderSides.Left, BorderSides.Right))
+                sheet.Restyle(new RangeRef(row, column, lastRow, lastColumn), style => Over(styles, style, read, across | down));
+        }
+
+        static IEnumerable<(int First, int Last, BorderSides Edges)> Parts(int first, int last, bool whole, BorderSides begin, BorderSides end)
+        {
+            if (whole)
+                yield return (first, last, BorderSides.None);
+            else if (first == last)
+                yield return (first, last, begin | end);
+            else
+            {
+                yield return (first, first, begin);
+                if (last - first > 1)
+                    yield return (first + 1, last - 1, BorderSides.None);
+                yield return (last, last, end);
+            }
+        }
+    }
+
+    static int Over(Stylesheet styles, int index, DifferentialFormat format, BorderSides edges)
+    {
+        try { return styles.EnsureOver(index, format, edges); }
+        catch (Exception e) when (e is FormatException or ArgumentException or InvalidOperationException) { return index; }
     }
 
     /// <summary>What makes one cell format of another.</summary>

@@ -167,7 +167,7 @@ public sealed partial class Stylesheet
     ];
 
     /// <summary>The border every cell of a range has, as the border of a differential format: "outline" 0 says that its lines are each cell's, not those around the range (measured: make p3, "lines all over at once").</summary>
-    static XElement? Lines(CellBorder? border)
+    internal static XElement? Lines(CellBorder? border)
     {
         if (border == null)
             return null;

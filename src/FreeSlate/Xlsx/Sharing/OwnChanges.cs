@@ -9,10 +9,10 @@ namespace FreeSlate.Xlsx.Sharing;
 /// <summary>
 /// Tells what was changed in a shared workbook since its history was written last, as the records Excel would have written: the
 /// workbook as it was then is given the rows and columns put in and taken out, the cells moved, the sheets added and renamed
-/// since in their order, and what its cells and names hold otherwise in the end are changes of theirs. Changes of formats and
-/// notes, which Excel keeps without listing them, are not told.
+/// since in their order, and what its cells and names hold otherwise in the end are changes of theirs, as are the formats of the
+/// cells. Changes of notes, which Excel keeps without listing them, are not told.
 /// </summary>
-sealed class OwnChanges
+sealed partial class OwnChanges
 {
     readonly Workbook book, then;
 
@@ -56,7 +56,10 @@ sealed class OwnChanges
         foreach (var sheet in book.Sheets)
         {
             if (own.twins.TryGetValue(sheet, out var twin) && (sheet.Changed || edits.Count > 0))
+            {
                 own.Compare(sheet, twin);
+                own.Looks(sheet, twin);
+            }
         }
         own.Names();
         foreach (var (sheet, name) in own.renamed.Where(r => r.Sheet.Name != r.Name))
@@ -91,7 +94,7 @@ sealed class OwnChanges
                 twin.Load();
                 if (lines.Insert)
                 {
-                    var insert = new LineEdit(twin, lines.Rows, true, lines.At, lines.Count, lines.BandFirst, lines.BandLast) { Plain = true };
+                    var insert = new LineEdit(twin, lines.Rows, true, lines.At, lines.Count, lines.BandFirst, lines.BandLast);
                     list.Add(records.Lines(++last, insert, false));
                     CellEditor.Apply(insert);
                     break;
@@ -221,9 +224,11 @@ sealed class OwnChanges
                 // A number format that came with what was typed (a date's) is told with it: rejecting the change takes it away again.
                 var (look, looked) = (sheet.Style(r, column), twin.Style(r, column));
                 var shown = look.NumberFormat(Culture.EnUS);
-                var typed = held is { Formula: null, Value.Kind: ValueKind.Number } && looked.NumberFormatCode == "General" && LoggedFormat.Typed(shown);
-                list.Add(records.Cell(++last, twin, new CellRef(r, column), had, held, shown, false,
-                    typed ? LoggedFormat.Number(book.Styles, looked.NumberFormatCode, records.Main + "odxf") : null, typed ? LoggedFormat.Number(book.Styles, look.NumberFormatCode, records.Main + "ndxf") : null));
+                var came = held is { Formula: null, Value.Kind: ValueKind.Number } && looked.NumberFormatCode == "General" && LoggedFormat.Typed(shown)
+                    ? LoggedFormat.Number(book.Styles, look.NumberFormatCode, records.Main + "ndxf") : null;
+                list.Add(records.Cell(++last, twin, new CellRef(r, column), had, held, shown, false, came != null ? LoggedFormat.Number(book.Styles, looked.NumberFormatCode, records.Main + "odxf") : null, came));
+                if (came != null)
+                    typed.Add((twin, new CellRef(r, column), came));
             }
         }
     }

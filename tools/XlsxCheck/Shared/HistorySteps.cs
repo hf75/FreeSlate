@@ -21,6 +21,7 @@ sealed class HistorySteps : SmallSteps
     public override void Run(string folder)
     {
         AsExcel();
+        Formats();
         Sharing();
         Beside();
         Saving(folder);
@@ -61,6 +62,61 @@ sealed class HistorySteps : SmallSteps
             var question = block.Questions[i];
             Is($"{name}: {question.Source}", "", HistoryAnswers.Difference(answer.Answers[i].Facts, HistoryEngine.Ask(block, question, file), question.Otherwise, false));
             Is($"{name}, Excel's history: {question.Source}", "", HistoryAnswers.Difference(answer.Answers[i].Facts, HistoryEngine.Ask(block, question, theirs), question.Otherwise, false));
+        }
+    }
+
+    // ---------------------------------------------------------------- formats
+
+    /// <summary>
+    /// The formats a history tells: a copy is made of a shared workbook and changed, and merged with it again it has to come to the
+    /// same formats, by what the engine writes of them and by what Excel wrote for the same changes.
+    /// </summary>
+    void Formats()
+    {
+        var script = HistoryBlock.Scripts().Single(s => s.EndsWith("07-looks.txt", StringComparison.Ordinal));
+        var answers = HistoryAnswers.Load(script);
+        foreach (var block in HistoryBlock.Read(script))
+        {
+            byte[] start;
+            using (var book = Workbook.Open(HistoryEngine.Base(block)))
+            {
+                book.Share();
+                start = book.ToArray();
+            }
+            var (file, _) = HistoryEngine.Make(block, start);
+            using var copy = Workbook.Open(file);
+            Is($"formats: {block.Name}", "", Merged(start, file, copy));
+            if (answers.TryGetValue(block.Name, out var answer) && answer.Hash == block.Hash)
+                Is($"formats: {block.Name}: Excel's history", "", Merged(start, HistoryFacts.WithLogs(file, answer.Saves), copy));
+        }
+
+        static string Merged(byte[] start, byte[] file, Workbook wanted)
+        {
+            using var book = Workbook.Open(start);
+            using var copy = Workbook.Open(file);
+            book.MergeChanges(copy);
+            var other = new List<string>();
+            foreach (var sheet in wanted.Sheets)
+            {
+                var merged = book.Sheet(sheet.Name)!;
+                foreach (var (r, c) in Enumerable.Range(0, 65).SelectMany(r => Enumerable.Range(0, 30).Select(c => (r, c))).Append((Grid.Rows - 1, 2)).Append((2, Grid.Columns - 1)))
+                {
+                    var (want, have) = (Look(sheet, r, c), Look(merged, r, c));
+                    if (want != have)
+                        other.Add($"\n      {sheet.Name}!{new CellRef(r, c)}: {want}\n        merged: {have}");
+                }
+            }
+            return string.Concat(other.Take(5));
+        }
+
+        // A line between two cells is one line, whichever of the two has it.
+        static string Look(Worksheet sheet, int r, int c)
+        {
+            var style = sheet.Style(r, c);
+            var lines = style.Border;
+            static BorderEdge Line(BorderEdge own, BorderEdge? other) => own.Style != BorderStyle.None || other is not { } there ? own : there;
+            return $"{style.NumberFormatCode} {style.Font} {style.Fill} {style.Alignment} {style.Protection} {Line(lines.Left, c > 0 ? sheet.Style(r, c - 1).Border.Right : null)} {Line(lines.Right, c < Grid.Columns - 1 ? sheet.Style(r, c + 1).Border.Left : null)} "
+                + $"{Line(lines.Top, r > 0 ? sheet.Style(r - 1, c).Border.Bottom : null)} {Line(lines.Bottom, r < Grid.Rows - 1 ? sheet.Style(r + 1, c).Border.Top : null)} {lines.Diagonal} {lines.DiagonalUp} {lines.DiagonalDown}";
         }
     }
 

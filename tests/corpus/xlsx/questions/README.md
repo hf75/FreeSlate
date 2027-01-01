@@ -410,6 +410,8 @@ default printer: as long as that does not answer no list is asked for.
 `XlsxCheck small history` holds the engine against them, twice for each question: on the history the engine wrote for the same
 changes and on the one Excel wrote. Not held against each other are changes of formats and notes, which Excel logs without
 listing them, what the formats in a log consist of, and the references a rejection says it gave back (the cells show them).
+The formats of `07-looks` are merged into a copy instead, by the engine's history and by Excel's: both times the cells have to
+look as they do where they were formatted.
 `XlsxCheck history-truth --engine` has Excel answer the questions on the engine's workbooks, which it has to open without
 repairing them.
 

@@ -79,9 +79,27 @@ sealed class ChangeRecords(Workbook book, XNamespace main, Func<Worksheet, int> 
         var style = edit.Rows ? edit.Sheet.Cells.Row(edit.At) is { } row && (row.Flags & RowFlags.CustomFormat) != 0 ? row.Style : 0 : edit.Sheet.ColumnStyle(edit.At);
         var look = LoggedFormat.Of(book.Styles, style);
         yield return new XElement(main + "rfmt", new XAttribute("sheetId", number(edit.Sheet)), new XAttribute("xfDxf", "1"), new XAttribute("sqref", Reference(edit)), new XAttribute("start", "0"), new XAttribute("length", "0"),
-            look.Length > 0 ? XElement.Parse($"<dxf xmlns=\"{main.NamespaceName}\">{look}</dxf>") : back ? new XElement(main + "dxf") : null);
+            look.Length > 0 ? LoggedFormat.Element(look, main + "dxf") : back ? new XElement(main + "dxf") : null);
         foreach (var cell in Contents(edit.Sheet, edit.Rows ? new RangeRef(edit.At, 0, edit.Last, Grid.Columns - 1) : new RangeRef(0, edit.At, Grid.Rows - 1, edit.Last), style))
             yield return cell;
+    }
+
+    /// <summary>The most ranges one record of a format names.</summary>
+    public const int MostAreas = 64;
+
+    /// <summary>
+    /// A format was given to cells: &lt;rfmt sheetId="1" sqref="A1:B3" start="0" length="2147483647"&gt;&lt;dxf&gt;…, without a number. Start and length say
+    /// how much of their texts it is about: all of it for the letters, nothing for the letters' color, fills and lines; they are not
+    /// there for all else (measured).
+    /// </summary>
+    /// <param name="look">The content of the differential format.</param>
+    public XElement Format(Worksheet sheet, IEnumerable<RangeRef> areas, string look)
+    {
+        var format = LoggedFormat.Element(look, main + "dxf");
+        int? length = format.Element(main + "font")?.Elements().Any(e => e.Name.LocalName != "color") == true ? int.MaxValue
+            : format.Elements().Any(e => e.Name.LocalName is "font" or "fill" or "border") ? 0 : null;
+        return new XElement(main + "rfmt", new XAttribute("sheetId", number(sheet)), new XAttribute("sqref", string.Join(' ', areas.Select(a => a.IsSingleCell ? a.First.ToString() : a.First + ":" + a.Last))),
+            length is { } all ? new[] { new XAttribute("start", "0"), new XAttribute("length", all) } : null, format);
     }
 
     /// <summary>The cells of a range that hold something, as records without a number, and the formats of those that have nothing else.</summary>
@@ -100,12 +118,12 @@ sealed class ChangeRecords(Workbook book, XNamespace main, Func<Worksheet, int> 
                 if (held != null)
                 {
                     yield return new XElement(main + "rcc", new XAttribute("rId", "0"), new XAttribute("sId", number(sheet)), look.Length > 0 ? new XAttribute("dxf", "1") : null, Shown(held, book.Styles.CellFormat(style).NumberFormat(Culture.EnUS)),
-                        held.Element(main + "nc"), look.Length > 0 ? XElement.Parse($"<ndxf xmlns=\"{main.NamespaceName}\">{look}</ndxf>") : null);
+                        held.Element(main + "nc"), look.Length > 0 ? LoggedFormat.Element(look, main + "ndxf") : null);
                 }
                 else if (look.Length > 0)
                 {
                     yield return new XElement(main + "rfmt", new XAttribute("sheetId", number(sheet)), new XAttribute("sqref", new CellRef(r, column).ToString()), new XAttribute("start", "0"), new XAttribute("length", "0"),
-                        XElement.Parse($"<dxf xmlns=\"{main.NamespaceName}\">{look}</dxf>"));
+                        LoggedFormat.Element(look, main + "dxf"));
                 }
             }
         }

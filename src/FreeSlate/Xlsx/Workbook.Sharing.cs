@@ -260,6 +260,7 @@ public sealed partial class Workbook
             foreach (var save in theirs.Log.Saves.Where(s => !ours.Contains(s.Id)))
             {
                 count += theirs.Entries.Count(e => e.Record.Save == save && merging.Take(e));
+                merging.Settle();
                 Keep(save);
             }
             return count;
