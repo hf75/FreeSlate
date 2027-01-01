@@ -505,6 +505,21 @@ public sealed class FontData : IDisposable
         return ((int)Math.Floor(WinAscent * ppem + 0.5), (int)Math.Floor(WinDescent * ppem + 0.5));
     }
 
+    /// <summary>
+    /// Whether Windows smooths the font from top to bottom too at a size in pixels (the table "gasp": symmetric smoothing); a font that
+    /// does not say is smoothed across only.
+    /// </summary>
+    internal bool Smooths(int ppem)
+    {
+        gasp ??= Table("gasp") ?? [];
+        for (var at = 4; at + 4 <= gasp.Length; at += 4)
+            if (ppem <= BinaryPrimitives.ReadUInt16BigEndian(gasp.AsSpan(at)))
+                return (BinaryPrimitives.ReadUInt16BigEndian(gasp.AsSpan(at + 2)) & 8) != 0;
+        return false;
+    }
+
+    byte[]? gasp;
+
     (int Ascent, int Descent)[] ReadVdmx()
     {
         var records = new (int Ascent, int Descent)[256];

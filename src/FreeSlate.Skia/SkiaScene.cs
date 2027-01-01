@@ -1134,21 +1134,21 @@ public static partial class SkiaScene
         /// By how much a slanted letter stands beside its place on the screen: Windows' ClearType rounds the pixel its picture begins
         /// at where it should cut it off, so that a letter whose left edge lies in the right half of a pixel comes to stand a whole one
         /// further right (measured with 11 letters of three fonts at 17 angles and 10 sizes: from 0.42 to 0.92 of a pixel; nine letters
-        /// of ten follow it, fewer of fonts whose slanted letters it hints).
+        /// of ten follow it, fewer of fonts whose slanted letters it hints). Where the font is smoothed from top to bottom too, the
+        /// same goes for its top edge: one further down from 0.54 to 0.94 (1,224 letters of Calibri from 24 pixels on).
         /// </summary>
-        SKPoint Aside(SKFont face, uint glyph)
+        SKPoint Aside(SKFont face, uint glyph, bool smooth)
         {
             if (OnPixels is not { } to || glyph > ushort.MaxValue || face.GetGlyphPath((ushort)glyph) is not { } path)
                 return default;
             using (path)
             {
-                var left = double.PositiveInfinity;
+                var (left, top) = (double.PositiveInfinity, double.PositiveInfinity);
                 foreach (var point in path.Points)
-                    left = Math.Min(left, point.X * to.ScaleX + point.Y * to.SkewX);
-                if (left - Math.Floor(left) is not (>= 0.42 and < 0.92))
-                    return default;
+                    (left, top) = (Math.Min(left, point.X * to.ScaleX + point.Y * to.SkewX), Math.Min(top, point.X * to.SkewY + point.Y * to.ScaleY));
+                var (right, down) = (left - Math.Floor(left) is >= 0.42 and < 0.92 ? 1 : 0, smooth && top - Math.Floor(top) is >= 0.54 and < 0.94 ? 1 : 0);
                 var turn = to.ScaleX * to.ScaleY - to.SkewX * to.SkewY;
-                return new SKPoint(to.ScaleY / turn, -to.SkewY / turn);
+                return new SKPoint((right * to.ScaleY - down * to.SkewX) / turn, (down * to.ScaleX - right * to.SkewY) / turn);
             }
         }
 
@@ -1225,10 +1225,11 @@ public static partial class SkiaScene
                     Subpixel = !whole, LinearMetrics = true, Hinting = hinted ? SKFontHinting.Normal : SKFontHinting.None, Edging = SKFontEdging.Antialias,
                     SkewX = text.Leaned ? -(float)TextItem.Lean : 0,
                 };
+                var smooth = whole && !hinted && font.Smooths((int)Math.Round(text.Size / pixel!.Value));
                 using var blob = Letters(face, text.Text, glyphs.Length, i =>
                 {
                     var at = new SKPoint(Px(text.X + places[i] * text.Scale), Px(text.Y - glyphs[i].OffsetY * text.Size));
-                    return (glyphs[i].Id, glyphs[i].Cluster, whole && !hinted ? at + Aside(face, glyphs[i].Id) : at);
+                    return (glyphs[i].Id, glyphs[i].Cluster, whole && !hinted ? at + Aside(face, glyphs[i].Id, smooth) : at);
                 });
                 if (blob == null)
                     return;

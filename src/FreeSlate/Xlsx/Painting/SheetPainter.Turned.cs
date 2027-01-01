@@ -1,4 +1,5 @@
 using FreeSlate.Rendering;
+using FreeSlate.Text;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Painting;
@@ -51,10 +52,7 @@ abstract partial class SheetPainter
         var ascent = laid.Max(l => Vertical(l.Run.Font).Ascent);
         var height = ascent + laid.Max(l => Vertical(l.Run.Font).Descent);
         var line = laid.Max(l => device.LineHeight(l.Run.Font));
-        // Where a zoom makes the line higher or lower than its font's, the font's stands in the middle of it.
-        var more = line - laid.Max(l => device.ZoomedLine(l.Run.Font));
-        var over = (int)Math.Floor(more / 2.0);
-        var under = more - over;
+        var (over, under) = TurnedSpare(laid, line);
         var (rises, quarter) = (degrees > 0, Math.Abs(degrees) == 90);
         var (cos, sin) = (quarter ? 0 : Math.Cos(degrees * Math.PI / 180), Math.Abs(Math.Sin(degrees * Math.PI / 180)));
         // What the cell leaves the boxes between top and bottom.
@@ -119,15 +117,16 @@ abstract partial class SheetPainter
         // How far the boxes of the lines of a slanted cell reach.
         var (from, until) = (double.MaxValue, double.MinValue);
         var turned = new List<SceneItem>();
+        var seen = laid.ConvertAll(TurnedLetters);
         for (var k = 0; k < count; k++)
         {
             var own = shown[k];
             var width = own.Stretch ? room : quarter ? own.Width : most;
             // Where the top left corner of the text comes to lie in the box: the point it is turned about.
-            var foot = Whole(width * sin + (line - under) * cos);
+            var (across, down) = WholeTurns(laid) ? (Whole(width * cos), Whole(width * sin)) : (width * cos, width * sin);
             var (x, y) = rises
-                ? (Whole(over * sin), foot - Whole(height * cos))
-                : (Whole(width * cos + under * sin) - Whole(width * cos - height * sin), foot - Whole(width * sin + height * cos));
+                ? (Whole(over * sin), Whole(width * sin + line * cos) - Whole(under * cos) - Whole(height * cos))
+                : (Whole(width * cos + Math.Abs(under) * sin) - Whole(across - height * sin), Whole(width * sin + (line - under) * cos) - Whole(down + height * cos));
             var (top, bottom) = (highest, lowest - Whole(width * sin + line * cos));
             // The places of the lines from the left; the one after the first is right of it where they rise.
             var place = rises ? k : count - 1 - k;
@@ -161,12 +160,12 @@ abstract partial class SheetPainter
             var (byX, byY) = TurnedBy(degrees);
             (atX, atY) = (atX + byX, atY + byY);
             var drawn = new List<SceneItem>();
-            var baseline = atY + laid.Max(l => TurnedAscent(l, degrees));
+            var baseline = atY + seen.Max(l => TurnedAscent(l, degrees));
             turn = degrees;
             if (lines == null)
-                Draw(laid, reading, atX, baseline, null, drawn);
+                Draw(seen, reading, atX, baseline, null, drawn);
             else
-                Draw(lines[k], laid, reading, atX, own.Width, room, own.Stretch, own.Letters, baseline, drawn);
+                Draw(lines[k], seen, reading, atX, own.Width, room, own.Stretch, own.Letters, baseline, drawn);
             turn = 0;
             turned.Add(TransformItem.Rotation(-degrees, atX * Css, atY * Css, drawn));
         }
@@ -305,8 +304,9 @@ abstract partial class SheetPainter
 
     /// <summary>
     /// The letters of a turned font stand as far apart as their outlines make them, not as the pixels do those of a lying
-    /// text, by which all else is laid out: on the screen those of a quarter turn by whole pixels, slanted ones by parts of
-    /// them (r-turned: at 130 percent "Some words that wrap" ends 4 pixels further on than it would).
+    /// text, by which all else is laid out: on the screen those of a quarter turn by whole pixels (rounded from sixteenths: 94
+    /// signs of three fonts at 11 sizes), slanted ones by parts of them (r-turned: at 130 percent "Some words that wrap" ends 4
+    /// pixels further on than it would).
     /// </summary>
     TextItem Unhinted(TextItem item, int pixels)
     {
@@ -323,7 +323,7 @@ abstract partial class SheetPainter
             var wide = (font.GlyphAdvance(font.GlyphFor(pair ? char.ConvertToUtf32(text[i], text[i + 1]) : text[i])) / (double)font.UnitsPerEm + font.AdvanceExtra) * pixels;
             if (pair)
                 positions[++i] = at * Pt;
-            at += quarter ? Math.Floor(wide + 0.5) : wide;
+            at += quarter ? Math.Floor(wide + 0.5 + 1 / 32.0) : wide;
         }
         positions[^1] = at * Pt;
         return item with { Positions = positions, Width = at * Pt };
@@ -432,6 +432,18 @@ abstract partial class SheetPainter
         return (rowTop + margin + 5, rowBottom + 2 - margin);
     }
 
+    /// <summary>What a line that a zoom makes higher or lower than its font's leaves above the letters of a turned text and below them.</summary>
+    protected virtual (int Over, int Under) TurnedSpare(List<Laid> laid, int line) => (0, line - laid.Max(l => device.ZoomedLine(l.Run.Font)));
+
+    /// <summary>Whether what a falling text takes across and down is rounded on its own, as it is for the small letters of the screen.</summary>
+    protected virtual bool WholeTurns(List<Laid> laid) => false;
+
+    /// <summary>A run with the font its turned letters are drawn in, which is laid out with its own.</summary>
+    protected virtual Laid TurnedLetters(Laid laid) => laid;
+
+    /// <summary>The font whose metrics turned letters stand by.</summary>
+    protected virtual FontData TurnedFont(Laid laid) => Resolved(laid.Run.Font).Data;
+
     /// <summary>How much more room at the right a turned text centred across a selection is taken to have.</summary>
     protected virtual int AcrossMore => 5;
 
@@ -442,7 +454,7 @@ abstract partial class SheetPainter
     /// </summary>
     protected virtual int TurnedAscent(Laid laid, int degrees)
     {
-        var font = Resolved(laid.Run.Font).Data;
+        var font = TurnedFont(laid);
         return Math.Abs(degrees) == 90 ? (int)Math.Floor(laid.Pixels * (font.WinAscent + 1 / 64.0)) + 1 : (int)Math.Floor(laid.Pixels * (font.Highest + 1 / 72.0));
     }
 

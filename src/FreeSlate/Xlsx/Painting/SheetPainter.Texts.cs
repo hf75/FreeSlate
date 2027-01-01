@@ -1059,7 +1059,7 @@ abstract partial class SheetPainter
         return laid;
     }
 
-    ResolvedFont Resolved(CellFont font) => styles.Face(font);
+    protected ResolvedFont Resolved(CellFont font) => styles.Face(font);
 
     /// <summary>
     /// How far a font's baseline stands below the top of its cell at the least: what the line above takes, the font's

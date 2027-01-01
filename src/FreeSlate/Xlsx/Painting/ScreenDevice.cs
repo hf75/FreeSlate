@@ -16,7 +16,7 @@ namespace FreeSlate.Xlsx.Painting;
 sealed partial class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice? like = null, SheetView? view = null) : SheetDevice(sheet, like, view)
 {
     /// <summary>The size in pixels below which Excel takes Windows' small letters for every font (8 points).</summary>
-    const int Small = 11;
+    internal const int Small = 11;
 
     readonly Dictionary<int, int> columns = [], rows = [];
     readonly Dictionary<CellFont, (int Above, int Below)> lines = [];
@@ -45,6 +45,17 @@ sealed partial class ScreenDevice(Worksheet sheet, double zoom, double dpi, Scre
             rows[row] = height = PrintMetrics.Scaled((int)ScreenHeight(row), Percent);
         return height;
     }
+
+    /// <summary>What a line of a font has above and below its baseline; of the small letters, those of the bitmap font (asked of Windows at each size).</summary>
+    public override (int Ascent, int Descent, int Leading) Vertical(FontData data, int pixels) => pixels switch
+    {
+        >= Small => base.Vertical(data, pixels),
+        >= 8 => (pixels, 2, 0),
+        7 => (7, 1, 0),
+        >= 5 => (5, 1, 0),
+        4 => (4, 1, 0),
+        _ => (2, 1, 0),
+    };
 
     public override int FontPixels(double points) => Math.Max(1, (int)Math.Round(points * Percent / 100 * 96 / 72, MidpointRounding.AwayFromZero));
 
