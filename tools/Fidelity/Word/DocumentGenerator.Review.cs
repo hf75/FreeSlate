@@ -135,7 +135,7 @@ public static partial class DocumentGenerator
     {
         // WdBorderType (top, left, bottom, right), WdLineStyle, WdBorderDistanceFrom
         int[] sides = [-1, -2, -3, -4];
-        const int Single = 1, Dot = 2, Double = 7, Thick = 6, FromText = 0, FromPageEdge = 1;
+        const int Single = 1, Dot = 2, Double = 7, FromText = 0, FromPageEdge = 1;
         void Borders(dynamic section, int style, int width, int color, bool fromEdge, double distance, bool shadow = false)
         {
             var borders = section.Borders;

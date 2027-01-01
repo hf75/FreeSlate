@@ -271,7 +271,7 @@ static class PictureFormatsDeck
             picture.ExtractSubset(band, new SKRectI(0, y, W, Math.Min(H, y + rows)));
             using var pixmap = band.PeekPixels();
             using var data = pixmap.Encode(new SKJpegEncoderOptions(90, SKJpegEncoderDownsample.Downsample420, SKJpegEncoderAlphaOption.Ignore));
-            strips.Add(data.ToArray());
+            strips.Add(data!.ToArray());
         }
         return strips;
     }

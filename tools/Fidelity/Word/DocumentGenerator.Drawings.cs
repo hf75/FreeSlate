@@ -91,7 +91,7 @@ public static partial class DocumentGenerator
     static void Wrapping(Writer w)
     {
         // WdWrapSideType
-        const int BothSides = 0, Left = 1, Right = 2, Largest = 3, WrapTight = 1;
+        const int BothSides = 0;
         w.Paragraph("Text around floating shapes", StyleHeading1);
         var first = w.Paragraph(Prose.Decisions + " " + Prose.Constraints);
         var square = w.Document.Shapes.AddShape(ShapeRectangle, 72, 120, 150, 100, first.Range);

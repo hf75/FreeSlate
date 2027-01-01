@@ -176,7 +176,7 @@ public sealed partial class ToolWords : MakeWords
     static string Numbered(string source)
     {
         var at = source.LastIndexOf('!') + 1;
-        if (!RangeRef.TryParse(source[at..], out var range))
+        if (!RangeRef.TryParse(source.AsSpan(at), out var range))
             return source;
         var cells = range.Rows == Grid.Rows ? $"C{range.Column + 1}:C{range.LastColumn + 1}" : range.IsSingleCell ? $"R{range.Row + 1}C{range.Column + 1}" : $"R{range.Row + 1}C{range.Column + 1}:R{range.LastRow + 1}C{range.LastColumn + 1}";
         return source[..at] + cells;

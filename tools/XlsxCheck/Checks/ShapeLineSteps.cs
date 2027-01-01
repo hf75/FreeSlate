@@ -152,7 +152,7 @@ public sealed partial class ShapeLineSteps : SmallSteps
         .Select(p => p.Filter is not { Length: > 0 } filter ? "1 0" : Scaled().Match(filter) is var said ? $"{said.Groups[1].Value} {said.Groups[2].Value}" : ""));
 
     /// <summary>The ends of a path's lines and curves.</summary>
-    static List<(double X, double Y)> Points(string data) => [.. Steps().Matches(data).Where(m => m.Groups[1].Value != "Z").Select(m => m.Groups[2].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+    static List<(double X, double Y)> Points(string data) => [.. Commands().Matches(data).Where(m => m.Groups[1].Value != "Z").Select(m => m.Groups[2].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries)
         .Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray()).Where(v => v.Length > 1).Select(v => (v[^2], v[^1]))];
 
     /// <summary>The boxes its figures take: left, top, right, bottom.</summary>
@@ -175,7 +175,7 @@ public sealed partial class ShapeLineSteps : SmallSteps
     private static partial Regex Scaled();
 
     [GeneratedRegex("([A-Z])([^A-Z]*)")]
-    private static partial Regex Steps();
+    private static partial Regex Commands();
 
     [GeneratedRegex("^M(-?[\\d.]+) (-?[\\d.]+)V(-?[\\d.]+)H(-?[\\d.]+)V")]
     private static partial Regex Across();

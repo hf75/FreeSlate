@@ -101,7 +101,7 @@ public static class HistoryEngine
             if (command.Get("where") is { } where)
             {
                 var cut = where.IndexOf('!');
-                filter = filter with { Sheet = book.Sheet(cut < 0 ? shown : where[..cut]), Ranges = [RangeRef.Parse(where[(cut + 1)..])] };
+                filter = filter with { Sheet = book.Sheet(cut < 0 ? shown : where[..cut]), Ranges = [RangeRef.Parse(where.AsSpan(cut + 1))] };
             }
             if (command.Op == "list")
             {

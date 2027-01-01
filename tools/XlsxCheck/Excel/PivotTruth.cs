@@ -247,7 +247,7 @@ public static class PivotTruth
                         object sheet;
                         try
                         {
-                            sheet = Get(sheets, "Item", sheetName);
+                            sheet = Get(sheets, "Item", sheetName)!;
                         }
                         catch (Exception e) when (e is COMException or TargetInvocationException)
                         {
@@ -255,7 +255,7 @@ public static class PivotTruth
                             sheet = Call(sheets, "Add", Type.Missing, Get(sheets, "Item", count)!)!;
                             Set(sheet, "Name", sheetName);
                         }
-                        var cell = FreeSlate.Xlsx.CellRef.Parse(at[(bang + 1)..]);
+                        var cell = FreeSlate.Xlsx.CellRef.Parse(at.AsSpan(bang + 1));
                         var destination = Get(Get(sheet, "Cells"), "Item", cell.Row + 1, cell.Column + 1)!;
                         tables++;
                         var name = step.Args.Length > 1 ? step.Arg(1) : "PivotTable" + tables.ToString(CultureInfo.InvariantCulture);

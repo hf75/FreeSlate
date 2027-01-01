@@ -112,7 +112,7 @@ public static class XlsbTruth
                 catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException) { }
                 facts["sheets"] = (int)book.Sheets.Count;
                 facts["macros"] = (bool)book.HasVBProject;
-                ExcelSession.Call((object)book, "SaveAs", [("Filename", Path.GetFullPath(target)), ("FileFormat", (object)format), .. password != null ? new (string, object?)[] { ("Password", "") } : []]);
+                ExcelSession.Call((object)book, "SaveAs", [("Filename", Path.GetFullPath(target)), ("FileFormat", (object)format), .. password != null ? new (string, object)[] { ("Password", "") } : []]);
             }
             catch (Exception)
             {
@@ -184,13 +184,13 @@ public static class XlsbTruth
                         catch (Exception e) when (e is not OutOfMemoryException)
                         {
                             answer["error"] = e.Message;
-                            if (excel.Broken)
+                            if (excel is { Broken: true })
                             {
                                 excel = null;
                                 continue;
                             }
-                            try { excel.CloseAll(); }
-                            catch (Exception) { excel.Dispose(); excel = null; }
+                            try { excel?.CloseAll(); }
+                            catch (Exception) { excel?.Dispose(); excel = null; }
                             break;
                         }
                     }

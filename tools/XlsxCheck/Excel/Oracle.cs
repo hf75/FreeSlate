@@ -8,6 +8,9 @@ using XlsxCheck.Checks;
 
 namespace XlsxCheck.Excel;
 
+// What Excel hands over is dynamic: whether something is there shows when it is asked.
+#nullable disable warnings
+
 /// <summary>
 /// Puts questions to Excel: a file of lines that fill the cells of a new workbook and ask for the results of formulas
 /// (the format is described in tests/corpus/xlsx/questions/README.md and read by <see cref="Questions"/>). Excel's

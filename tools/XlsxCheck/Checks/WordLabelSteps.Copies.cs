@@ -50,7 +50,7 @@ public sealed partial class WordLabelSteps
 
     void Copies(string folder)
     {
-        const string bold = "<w:b/>", big = "<w:sz w:val=\"40\"/>", yellow = "<w:highlight w:val=\"yellow\"/>", cyan = "<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"00FFFF\"/>";
+        const string big = "<w:sz w:val=\"40\"/>", yellow = "<w:highlight w:val=\"yellow\"/>", cyan = "<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"00FFFF\"/>";
         byte[] Made(params string[] paragraphs) => Copy(Document(string.Concat(paragraphs)));
 
         Is("Levels name styles for what they say of their labels, the lines of which leave the tab out", " -> none |  -> text-underline-style=solid text-underline-mode=skip-white-space"

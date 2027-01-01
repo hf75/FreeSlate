@@ -549,7 +549,7 @@ public static partial class FormatsCheck
     static void Called(Step step, JsonElement answer, Culture culture, Func<string, CellState> at, Tally tally)
     {
         var call = TextCall().Match(step.Text);
-        if (!call.Success && !answer.TryGetProperty("refused", out _) && CellErrors.TryParse(step.Text[1..], out var error)
+        if (!call.Success && !answer.TryGetProperty("refused", out _) && CellErrors.TryParse(step.Text.AsSpan(1), out var error)
             && answer.TryGetProperty("t", out var shown) && shown.GetString() is { } name && name.Trim('#').Length > 0)
         {
             // A cell too narrow for the name shows # signs: that is the width's matter, asked elsewhere.

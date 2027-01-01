@@ -16,7 +16,6 @@ public static class DraftCheck
     sealed class References(int row, int column) : NodeRewriter
     {
         public readonly List<RangeRef> Found = [];
-        public int Functions;
 
         public void Read(ParsedFormula formula) => Visit(formula.Root);
 
