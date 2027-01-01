@@ -50,7 +50,7 @@ sealed partial class RangeObject
             foreach (var area in value.ToBoolean() ? o.Areas : [])
                 o.sheet.SetColumnWidth(area.Column, area.LastColumn, null);
         });
-        t.Property("UseStandardHeight", o => Alike(o.Rows().Select(r => o.sheet.RowHeight(r) == new Fitting(o.sheet).Unlisted * 0.75)), (o, value) =>
+        t.Property("UseStandardHeight", o => Alike(o.Rows().Select(o.sheet.FollowsContent)), (o, value) =>
         {
             foreach (var area in value.ToBoolean() ? o.Areas : [])
                 o.sheet.SetRowHeight(area.Row, area.LastRow, null);

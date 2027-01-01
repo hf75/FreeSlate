@@ -9,7 +9,8 @@ namespace FreeSlate.Xlsx;
 using CellBorder = Styles.CellBorder;
 
 // Formats given to cells. A range may be whole columns ("B:C"), whole rows ("2:3") or the whole sheet: the columns and
-// rows then carry the format, and only the cells the sheet has get it themselves.
+// rows then carry the format, and only the cells the sheet has get it themselves. So do the columns of a range that
+// holds more than half of the rows up to the last one ("C5:C1048576"), where the cells above it get what they show.
 public sealed partial class Worksheet
 {
     /// <summary>
@@ -92,17 +93,19 @@ public sealed partial class Worksheet
     void LineCells(RangeRef range, BorderSides sides, Func<BorderEdge, BorderEdge> line, bool both = false)
     {
         bool Has(BorderSides side) => (sides & side) != 0;
+        // A range of more than half of the rows, up to the last, has neither an upper nor a lower edge, as whole columns have none (measured with each side of C5:D1048576).
+        var columns = Most(range.Row, range.LastRow, Grid.Rows);
         // The rows and columns at the edges of the range, and those within. A whole column has no upper edge, a whole row no left one.
-        foreach (var (top, bottom, first, last) in Bands(range.Row, range.LastRow, range.IsWholeColumns))
+        foreach (var (top, bottom, first, last) in Bands(range.Row, range.LastRow, columns))
         {
             foreach (var (left, right, from, to) in Bands(range.Column, range.LastColumn, range.IsWholeRows))
             {
-                var upper = top ? Has(BorderSides.Top) && !range.IsWholeColumns : Has(BorderSides.InsideHorizontal);
-                var lower = bottom ? Has(BorderSides.Bottom) && !range.IsWholeColumns : Has(BorderSides.InsideHorizontal);
+                var upper = top ? Has(BorderSides.Top) && !columns : Has(BorderSides.InsideHorizontal);
+                var lower = bottom ? Has(BorderSides.Bottom) && !columns : Has(BorderSides.InsideHorizontal);
                 var near = left ? Has(BorderSides.Left) && !range.IsWholeRows : Has(BorderSides.InsideVertical);
                 var far = right ? Has(BorderSides.Right) && !range.IsWholeRows : Has(BorderSides.InsideVertical);
                 // Of whole columns every row is one within, and of whole rows every column.
-                if (range.IsWholeColumns)
+                if (columns)
                     upper = lower = Has(BorderSides.InsideHorizontal);
                 if (range.IsWholeRows)
                     near = far = Has(BorderSides.InsideVertical);
@@ -125,7 +128,7 @@ public sealed partial class Worksheet
             }
         }
         // The neighbours' lines at the same edges go.
-        if (!both && Has(BorderSides.Top) && range.Row > 0)
+        if (!both && Has(BorderSides.Top) && range.Row > 0 && !columns)
             Without(new RangeRef(range.Row - 1, range.Column, range.Row - 1, range.LastColumn), b => b.Bottom, b => b with { Bottom = default });
         if (!both && Has(BorderSides.Bottom) && range.LastRow < Grid.Rows - 1)
             Without(new RangeRef(range.LastRow + 1, range.Column, range.LastRow + 1, range.LastColumn), b => b.Top, b => b with { Top = default });
@@ -227,6 +230,11 @@ public sealed partial class Worksheet
         var made = new Dictionary<int, int>();
         int Of(int index) => made.TryGetValue(index, out var to) ? to : made[index] = change(index);
         var (columns, rows) = (lines && range.IsWholeColumns, lines && range.IsWholeRows);
+        if (lines && !columns && Most(range.Row, range.LastRow, Grid.Rows))
+        {
+            Keep(range, Of);
+            columns = true;
+        }
         // What cells the sheet does not have show now, where they will not show the line's format.
         var crossed = new List<(int Row, int Column, int Style)>();
         for (var r = range.Row; r <= Math.Min(range.LastRow, Cells.RowCount - 1); r++)
@@ -238,7 +246,7 @@ public sealed partial class Worksheet
         }
         if (columns)
         {
-            for (var r = 0; !rows && r < Cells.RowCount; r++)
+            for (var r = range.Row; !rows && r < Cells.RowCount; r++)
             {
                 if (Cells.Row(r) is not { } row || (row.Flags & RowFlags.CustomFormat) == 0 || Of(row.Style) == row.Style)
                     continue;
@@ -276,7 +284,8 @@ public sealed partial class Worksheet
                 row.Flags |= RowFlags.CustomFormat;
                 // A cell where a column of a format crosses the row stands only where it shows something else than the row does.
                 crossed.RemoveAll(x => x.Row == r && x.Style == row.Style);
-                if (row.Style == 0 && !own)
+                // A row of the default format says so only where it crosses a column of another one (measured).
+                if (row.Style == 0 && !own && !Runs().Exists(run => run.Style != 0))
                     row.Flags &= ~RowFlags.CustomFormat;
                 if (row.IsBlank)
                     Cells.Drop(r);
@@ -314,6 +323,52 @@ public sealed partial class Worksheet
             TableLooks.Formatted(this, range);
         TableEditor.Formatted(this, range, said);
         Touch();
+    }
+
+    /// <summary>
+    /// Has the cells above a range whose columns are to carry its format show what they do: as cells of their own where it is a few columns, as rows of the format most of the columns
+    /// have where it is all of them, with cells where others have another one (measured with fills and number formats from row 5 on, over columns, rows and sheets with fills of their own).
+    /// </summary>
+    void Keep(RangeRef range, Func<int, int> change)
+    {
+        var spans = Spans(range.Column, range.LastColumn);
+        var most = range.IsWholeRows ? spans.GroupBy(s => s.Style).MaxBy(g => g.Sum(s => s.Last - s.First + 1))!.Key : -1;
+        for (var r = 0; r < range.Row; r++)
+        {
+            if (Cells.Row(r) is { } there && (there.Flags & RowFlags.CustomFormat) != 0)
+                continue;
+            foreach (var (from, to, style) in spans)
+            {
+                if (range.IsWholeRows ? style == most : change(style) == style)
+                    continue;
+                for (var c = from; c <= to; c++)
+                {
+                    if (Unsafe.IsNullRef(in Cells.Find(r, c)))
+                        Cells.Ensure(r, c).Style = style;
+                }
+            }
+            if (range.IsWholeRows && Cells.EnsureRow(r) is var row)
+                (row.Style, row.Flags) = (most, row.Flags | RowFlags.CustomFormat);
+        }
+    }
+
+    /// <summary>The formats of some columns, in runs of the same one.</summary>
+    internal List<(int First, int Last, int Style)> Spans(int first, int last)
+    {
+        var made = new List<(int First, int Last, int Style)>();
+        var next = first;
+        foreach (var run in Runs().Where(run => run.Last >= first && run.First <= last).OrderBy(run => run.First))
+        {
+            var (from, to) = (Math.Max(run.First, next), Math.Min(run.Last, last));
+            if (from > next)
+                made.Add((next, from - 1, 0));
+            if (from <= to)
+                made.Add((from, to, run.Style));
+            next = Math.Max(next, to + 1);
+        }
+        if (next <= last)
+            made.Add((next, last, 0));
+        return made;
     }
 
     /// <summary>The runs of columns the sheet says something about.</summary>

@@ -76,7 +76,8 @@ static partial class RangeEditor
 
         // What goes along, taken before anything is written: the cells may be written over themselves.
         var cells = Copies(sheet, range, down, right, renamed.ToDictionary(t => t.Old, t => t.Name, StringComparer.OrdinalIgnoreCase));
-        var formats = Formats(sheet, range, target, placed, cells);
+        var looks = Looks.For(placed) ? new Looks(sheet, range) : null;
+        var formats = looks == null ? Formats(sheet, range, target, placed, cells) : [];
         var merges = Merges(sheet).Select(m => m.Intersect(range)).OfType<RangeRef>().Where(m => !m.IsSingleCell).Select(m => Offset(m, down, right)).ToList();
         var links = Links(sheet, range);
         var pieces = Pieces(sheet, range, down, right);
@@ -86,6 +87,7 @@ static partial class RangeEditor
         var objects = ObjectCopies.Of(sheet, range);
 
         Overwrite(target, placed, CellClear.All, erase: true);
+        looks?.Put(target, placed);
         Put(target, cells, formats);
         sizes?.Put(target, placed);
         AddMerges(target, merges);
@@ -565,6 +567,12 @@ static partial class RangeEditor
     /// <summary>Cells cleared of their formats show the default format, even in a row or column of another (they get it as their own).</summary>
     static void ClearFormats(Worksheet sheet, RangeRef range)
     {
+        if (Looks.For(range))
+        {
+            // Whole columns and rows lose the formats they carry, and so do the columns of a range that holds more than half of the rows up to the last (measured).
+            sheet.Restyle(range, _ => 0);
+            return;
+        }
         var cells = sheet.Cells;
         for (var r = range.Row; r <= Math.Min(range.LastRow, cells.RowCount - 1); r++)
         {

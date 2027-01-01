@@ -109,12 +109,21 @@ public sealed partial class Worksheet
     /// <summary>
     /// Makes columns so many characters of the default font wide (0 to 255), as Excel does: to whole pixels of the
     /// screen. 0 hides them, any other width shows hidden ones, and null gives them the sheet's standard width back.
+    /// A width for more than half of the columns up to the last is the sheet's standard width from then on, as in Excel:
+    /// those columns have none of their own, and columns before them that had none keep the one they had (measured).
     /// </summary>
     public void SetColumnWidth(int first, int last, double? characters)
     {
         Lines(first, last, Grid.Columns);
         Formattable("formatColumns");
         var pixels = characters is { } given ? WidthPixels(given) : 0;
+        if (characters != null && pixels > 0 && Most(first, last, Grid.Columns) && pixels != DefaultPixels())
+        {
+            var had = FileWidth(DefaultPixels());
+            if (first > 0)
+                ChangeColumns(0, first - 1, look => look.Width is not null && look.Custom ? look : look with { Width = had, Custom = true });
+            StandardWidth = characters.Value;
+        }
         var width = characters == null || pixels == DefaultPixels() ? (double?)null : FileWidth(pixels);
         ChangeColumns(first, last, look => look with { Width = width, Custom = width != null, Hidden = width == 0, BestFit = false });
     }
@@ -159,15 +168,31 @@ public sealed partial class Worksheet
         }
     }
 
-    /// <summary>The height in points of the rows that have none of their own and need no more: what the default font needs, or what the sheet says for all of them.</summary>
+    /// <summary>
+    /// The height in points of the rows that have none of their own and hold nothing: what the default font and the formats of whole columns need, or what the sheet says for all of them.
+    /// </summary>
     public double StandardHeight
     {
         get
         {
             Load();
-            return new Fitting(this).StandardRow * 0.75;
+            return new Fitting(this).UnlistedPoints;
         }
     }
+
+    /// <summary>Whether a row follows what it holds, and was given no height by hand, nor the sheet one for all its rows.</summary>
+    internal bool FollowsContent(int row)
+    {
+        Load();
+        var fitting = new Fitting(this);
+        return Cells.Row(row) is { } line ? (line.Flags & RowFlags.CustomHeight) == 0 && (!double.IsNaN(line.Height) || fitting.Follows(line)) : !fitting.SetsRows;
+    }
+
+    /// <summary>
+    /// Whether lines reach to the last and are more than half of all: what they are given belongs to the sheet then, not to each of them (measured: from 8,193 columns and from
+    /// 524,289 rows on, whatever the sheet holds).
+    /// </summary>
+    static bool Most(int first, int last, int lines) => last == lines - 1 && last - first >= lines / 2;
 
     /// <summary>
     /// The height of a row in points: its own, or for a row without one what its cells need (the lines of a text that
@@ -180,12 +205,16 @@ public sealed partial class Worksheet
         var line = Cells.Row(row);
         if (line != null ? (line.Flags & RowFlags.Hidden) != 0 : Cells.HidesNew)
             return 0;
-        return line != null && !double.IsNaN(line.Height) ? line.Height : new Fitting(this).Row(row) * 0.75;
+        if (line != null && !double.IsNaN(line.Height))
+            return line.Height;
+        var fitting = new Fitting(this);
+        return line != null && fitting.Follows(line) ? fitting.Row(row) * 0.75 : fitting.UnlistedPoints;
     }
 
     /// <summary>
     /// Makes rows so many points high (0 to 409.5). As Excel does, the sheet keeps the height in quarters of a point, and shows the whole pixels of a screen of 96 dots per inch in it. 0
-    /// hides the rows, any other height shows hidden ones, and null lets their content decide again.
+    /// hides the rows, any other height shows hidden ones, and null lets their content decide again. A height for more than half of the rows up to the last is the sheet's for all
+    /// its rows from then on, as in Excel: only rows that hold something are listed with it, and rows before them keep the height they had (measured).
     /// </summary>
     public void SetRowHeight(int first, int last, double? points)
     {
@@ -199,11 +228,67 @@ public sealed partial class Worksheet
             return;
         }
         var height = points is { } own ? Quarters(own) : double.NaN;
-        ChangeRows(first, points == null ? Math.Min(last, Cells.RowCount - 1) : last, row =>
+        var set = new Fitting(this).SetsRows;
+        if (Most(first, last, Grid.Rows) && (points != null || set))
+        {
+            SetStandardHeight(first, points != null ? height : null);
+            return;
+        }
+        ChangeRows(first, points == null && !set ? Math.Min(last, Cells.RowCount - 1) : last, row =>
         {
             row.Height = height;
-            row.Flags = row.Flags & ~(RowFlags.CustomHeight | RowFlags.Hidden) | (points != null ? RowFlags.CustomHeight : 0);
+            row.Flags = row.Flags & ~(RowFlags.CustomHeight | RowFlags.Hidden | RowFlags.Fitted) | (points != null ? RowFlags.CustomHeight : set ? RowFlags.Fitted : 0);
         });
+    }
+
+    /// <summary>
+    /// Gives the sheet a height for all its rows, or takes away the one it has: rows before the first it is meant for keep what they have and are listed for it, of those from there
+    /// on only the ones that hold something are, with the height as their own. All of these show.
+    /// </summary>
+    void SetStandardHeight(int first, double? points)
+    {
+        RangeEditor.Ready(this);
+        using var drawings = HeldDrawings.Of(this, first, null);
+        var had = new Fitting(this);
+        for (var r = 0; r < first; r++)
+        {
+            var line = Cells.Row(r);
+            if (line != null && (line.Flags & RowFlags.CustomHeight) != 0)
+                continue;
+            var follows = line != null ? !double.IsNaN(line.Height) || had.Follows(line) : !had.SetsRows;
+            if (follows && points == null && !(line == null && Cells.HidesNew))
+            {
+                // Without a height of the sheet's own, such a row need not say that it follows what it holds.
+                if (line != null && Cells.Edit(r) is { } own)
+                {
+                    (own.Height, own.Flags) = (double.NaN, own.Flags & ~RowFlags.Fitted);
+                    if (own.IsBlank)
+                        Cells.Drop(r);
+                }
+                continue;
+            }
+            var height = line != null && !double.IsNaN(line.Height) ? line.Height : follows ? had.Row(r) * 0.75 : had.UnlistedPoints;
+            var row = Cells.EnsureRow(r);
+            row.Height = height;
+            row.Flags |= !follows ? RowFlags.CustomHeight : points != null ? RowFlags.Fitted : 0;
+        }
+        for (var r = first; r < Cells.RowCount; r++)
+        {
+            if (Cells.Edit(r) is not { } row)
+                continue;
+            row.Height = points ?? double.NaN;
+            row.Flags = row.Flags & ~(RowFlags.CustomHeight | RowFlags.Hidden | RowFlags.Fitted) | (points != null ? RowFlags.CustomHeight : 0);
+            if (Bare(row))
+                Cells.Drop(r);
+        }
+        Cells.HidesNew = false;
+        SheetSections.Defaults(this, e =>
+        {
+            e.SetAttributeValue("defaultRowHeight", (points ?? had.DefaultRow * 0.75).ToString("R", CultureInfo.InvariantCulture));
+            e.SetAttributeValue("customHeight", points != null ? "1" : null);
+            e.SetAttributeValue("zeroHeight", null);
+        });
+        Touch();
     }
 
     /// <summary>A height as Excel keeps it: up to the next third of a pixel, but for the few twentieths of a point it takes for none (measured).</summary>
@@ -731,14 +816,20 @@ public sealed partial class Worksheet
     {
         RangeEditor.Ready(this);
         using var drawings = HeldDrawings.Of(this, first, null);
+        // A row that says no more than that it is as high as all the sheet's rows need not be listed.
+        var fitting = new Fitting(this);
+        var all = fitting.SetsRows ? fitting.UnlistedPoints : double.NaN;
         for (var r = first; r <= last; r++)
         {
             change(Cells.EnsureRow(r));
-            if (!keep && Cells.Row(r) is { IsBlank: true })
+            if (!keep && Cells.Row(r) is { } row && (row.IsBlank || row.Height == all && Bare(row)))
                 Cells.Drop(r);
         }
         Touch();
     }
+
+    /// <summary>Whether a row has nothing but, at most, a height of its own.</summary>
+    static bool Bare(Row row) => row is { Count: 0, Style: 0, OutlineLevel: 0 } && (row.Flags & ~RowFlags.CustomHeight) == 0;
 
     /// <summary>Whole columns named by "B", "B:D", or the columns of cells.</summary>
     static List<RangeRef> ColumnRanges(string columns) => Ranges(string.Join(',', columns.Split(',').Select(part => part.Contains(':') || part.Any(char.IsAsciiDigit) ? part : $"{part.Trim()}:{part.Trim()}")));

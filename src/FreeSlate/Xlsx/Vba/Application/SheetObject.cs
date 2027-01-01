@@ -199,7 +199,8 @@ sealed partial class WorksheetObject(Worksheet sheet) : SheetObject(sheet)
         t.Get("UsedRange As Range", o => new RangeObject(o.Sheet, o.Sheet.UsedRange ?? new RangeRef(0, 0, 0, 0)));
         t.Get("Names As Names", o => new NamesObject(o.Book, o.Sheet));
         t.Property("ScrollArea As String", o => o.Excel.ScrollAreaOf(o.Sheet) is { } area ? new RangeObject(o.Sheet, area).Address() : "", (o, value) => o.SetScrollArea(value.ToText()));
-        t.Get("StandardHeight As Double", o => o.Sheet.StandardHeight);
+        // Where all rows from one on are hidden, the sheet's height is none (measured).
+        t.Get("StandardHeight As Double", o => o.Sheet.Cells.HidesNew ? 0 : o.Sheet.StandardHeight);
         t.Property("StandardWidth As Double", o => Math.Round(o.Sheet.StandardWidth, 2), (o, value) => o.Sheet.StandardWidth = value.ToDouble() is >= 0 and <= 255 and var width ? width : throw ExcelErrors.CannotSet("StandardWidth", "Worksheet"));
         t.Get("Outline As Outline", o => new OutlineObject(o.Sheet));
         t.Property("DisplayRightToLeft As Boolean", o => o.Sheet.View.RightToLeft, (o, value) => o.Sheet.View = o.Sheet.View with { RightToLeft = value.ToBoolean() });

@@ -98,6 +98,9 @@ static partial class RangeEditor
         var relocation = new Relocation();
         var made = new Dictionary<(Formula, string), Formula>();
         var (newMerges, newLinks) = (new List<RangeRef>(), new List<Link>());
+        var carried = formats && length % count == 0 && Looks.For(placed);
+        if (carried)
+            new Looks(sheet, source).Put(sheet, placed);
         // The source comes again and again, onwards from the cells after it or backwards from those before it; the last time in part.
         var onwards = down ? placed.Row > source.Row : placed.Column > source.Column;
         for (var block = 1; (block - 1) * (long)count < length; block++)
@@ -121,15 +124,17 @@ static partial class RangeEditor
                         (cell.Cell.Kind, cell.Cell.Number, cell.Cell.Item) = (ValueKind.Text, 0, text);
                 }
                 if (formats)
-                    Put(sheet, cells, Formats(sheet, part, sheet, there, cells));
+                    Put(sheet, cells, carried ? [] : Formats(sheet, part, sheet, there, cells));
                 else
                     PutContents(sheet, cells);
                 newLinks.AddRange(links.Where(l => l.Range.Intersects(part)).Select(l => l with { Range = Offset(l.Range.Intersect(part)!.Value, rows, columns) }));
                 if (sparklines.Where(s => part.Contains(s.Cell.Row, s.Cell.Column)).ToList() is { Count: > 0 } drawn)
                     RangeSparklines.Copy(sheet, sheet, drawn, [(rows, columns)], filled: true);
             }
-            else
+            else if (!carried)
                 PutFormats(sheet, part, sheet, (r, c) => new CellRef(r + rows, c + columns));
+            else if (own.Count == 0)
+                break;
             if (formats)
                 newMerges.AddRange(own.Where(part.Contains).Select(m => Offset(m, rows, columns)));
         }
@@ -305,10 +310,11 @@ static partial class RangeEditor
         {
             for (var c = part.Column; c <= part.LastColumn; c++)
             {
-                var style = styles?[Grid.Key(r, c)] ?? sheet.StyleIndex(r, c);
+                // What a cell shows by its row or its column goes along (measured).
+                var style = styles?[Grid.Key(r, c)] ?? sheet.FormatIndex(r, c);
                 var to = place(r, c);
                 rows.Add(to.Row);
-                if (style != target.StyleIndex(to.Row, to.Column))
+                if (style != target.FormatIndex(to.Row, to.Column))
                     target.Cells.Ensure(to.Row, to.Column).Style = style;
             }
         }

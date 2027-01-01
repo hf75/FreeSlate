@@ -57,11 +57,16 @@ static partial class RangeEditor
         if (contents && transpose && sheet.Arrays.Values.Any(a => !a.Dynamic && !a.Range.IsSingleCell && a.Range.Intersects(range)))
             throw new InvalidOperationException(Refusals.Array);
         var book = sheet.Workbook;
+        // Formats alone may come as often as the sheet has cells; of everything else there is no room for so many (Excel refuses a cell copied onto all of its sheet, too).
+        if (contents && (long)down * right * (transpose ? range.Count : 1) > MostCells)
+            throw TooMany();
+        var carried = !transpose && !options.SkipBlanks && Looks.For(placed);
+        var once = carried && !contents && (long)down * right > 1 << 16;
         var mappings = new List<Mapping>();
         var relocation = new Relocation();
-        for (var i = 0; i < down; i++)
+        for (var i = 0; i < (once ? 1 : down); i++)
         {
-            for (var j = 0; j < right; j++)
+            for (var j = 0; j < (once ? 1 : right); j++)
             {
                 var first = new CellRef(placed.Row + i * rows, placed.Column + j * columns);
                 if (among && first == range.First)
@@ -87,7 +92,9 @@ static partial class RangeEditor
             {
                 var there = mapping.Range(range);
                 var copies = taken == null ? Copies(sheet, range, mapping, made) : [.. taken.Select(v => At(v, mapping.Cell(v.Row, v.Column)))];
-                if (whole && !options.SkipBlanks)
+                if (cells.Count + copies.Count > MostCells)
+                    throw TooMany();
+                if (whole && !options.SkipBlanks && !carried)
                     formats.AddRange(transpose ? Turned(sheet, target, there, copies, Source) : Formats(sheet, range, target, there, copies));
                 cells.AddRange(copies);
             }
@@ -98,14 +105,20 @@ static partial class RangeEditor
         }
         if (kind == PasteKind.AllExceptBorders)
             KeepBorders(target, cells, formats);
-        var numbers = kind is PasteKind.FormulasAndNumberFormats or PasteKind.ValuesAndNumberFormats ? NumberFormats(sheet, target, placed, cells, options.SkipBlanks, Source) : [];
+        var numbered = kind is PasteKind.FormulasAndNumberFormats or PasteKind.ValuesAndNumberFormats;
+        var shown = carried && (looks || numbered) ? new Looks(sheet, range) : null;
+        var numbers = numbered && shown == null ? NumberFormats(sheet, target, placed, cells, options.SkipBlanks, Source) : [];
         var merges = looks ? Merges(sheet).Select(m => m.Intersect(range)).OfType<RangeRef>().Where(m => !m.IsSingleCell).ToList() : [];
+        if (once && merges.Count > 0)
+            throw TooMany();
         var links = whole ? Links(sheet, range) : [];
         var sparklines = whole && !transpose ? RangeSparklines.Of(sheet, range) : [];
         var sizes = looks && !transpose ? Sizes.Of(sheet, range) : null;
         var notes = whole || kind == PasteKind.Notes ? CommentEdits.Notes(sheet, range) : [];
         // Pictures, shapes and controls go with cells pasted whole, once to each place (measured with a copy onto four).
         var objects = kind == PasteKind.All && !transpose ? ObjectCopies.Of(sheet, range) : [];
+        if ((long)mappings.Count * (links.Count + sparklines.Count + notes.Count + objects.Count) > 1 << 18)
+            throw TooMany();
         var pieces = (looks || kind == PasteKind.Validations) && !among
             ? Pieces(sheet, range, part => Places(part, range, mappings, down, right, rows, columns), mappings[0]).Where(p => whole || p.Kind is "dataValidations" or NewerValidations == (kind == PasteKind.Validations)).ToList() : [];
 
@@ -128,6 +141,9 @@ static partial class RangeEditor
                 SheetMarkup.Rewrite(target, edit, new ReferenceRewriter(book, edit), kind == PasteKind.Formats ? SheetMarkup.Kinds.Conditions : SheetMarkup.Kinds.Validations);
             }
         }
+        var sheetStyles = target.Workbook.Styles;
+        shown?.Put(target, placed, numbered ? (style, old) => sheetStyles.EnsureCellFormat(old, sheetStyles.CellFormat(style).NumberFormatId)
+            : kind == PasteKind.AllExceptBorders ? (style, old) => sheetStyles.CellFormat(style).BorderId == sheetStyles.CellFormat(old).BorderId ? style : sheetStyles.EnsureBorders(style, sheetStyles.CellFormat(old).Border) : null);
         if (whole)
             Put(target, cells, formats);
         else if (contents)
@@ -136,7 +152,7 @@ static partial class RangeEditor
             foreach (var (r, c, style) in numbers)
                 target.Cells.Ensure(r, c).Style = style;
         }
-        else if (kind == PasteKind.Formats)
+        else if (kind == PasteKind.Formats && shown == null)
         {
             var styles = ReferenceEquals(sheet, target) && range.Intersects(placed) ? Styles(sheet, range) : null;
             foreach (var mapping in mappings)
@@ -186,6 +202,8 @@ static partial class RangeEditor
     {
         var first = mappings[0].Range(part);
         var (high, wide) = (first.Rows == rows, first.Columns == columns);
+        if ((long)(high ? 1 : down) * (wide ? 1 : right) > 1 << 20)
+            throw TooMany();
         for (var i = 0; i < (high ? 1 : down); i++)
         {
             for (var j = 0; j < (wide ? 1 : right); j++)
@@ -266,8 +284,8 @@ static partial class RangeEditor
         foreach (var (r, c) in skip ? cells.Select(p => (p.Row, p.Column)) : from r in Enumerable.Range(placed.Row, placed.Rows) from c in Enumerable.Range(placed.Column, placed.Columns) select (r, c))
         {
             var from = source(r, c);
-            var old = target.StyleIndex(r, c);
-            var style = styles.EnsureCellFormat(old, styles.CellFormat(sheet.StyleIndex(from.Row, from.Column)).NumberFormatId);
+            var old = target.FormatIndex(r, c);
+            var style = styles.EnsureCellFormat(old, styles.CellFormat(sheet.FormatIndex(from.Row, from.Column)).NumberFormatId);
             if (style != old)
                 list.Add((r, c, style));
         }
@@ -402,7 +420,7 @@ static partial class RangeEditor
         for (var r = range.Row; r <= range.LastRow; r++)
         {
             for (var c = range.Column; c <= range.LastColumn; c++)
-                styles[Grid.Key(r, c)] = sheet.StyleIndex(r, c);
+                styles[Grid.Key(r, c)] = sheet.FormatIndex(r, c);
         }
         return styles;
     }

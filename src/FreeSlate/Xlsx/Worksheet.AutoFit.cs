@@ -98,12 +98,17 @@ public sealed partial class Worksheet
         Formattable("formatRows");
         Load();
         var fitting = new Fitting(this);
+        if (Most(first, last, Grid.Rows) && (fitting.SetsRows || Cells.HidesNew))
+        {
+            SetStandardHeight(first, null);
+            fitting = new Fitting(this);
+        }
         var r = first;
-        ChangeRows(first, Math.Min(last, Cells.RowCount - 1), row =>
+        ChangeRows(first, fitting.SetsRows ? last : Math.Min(last, Cells.RowCount - 1), row =>
         {
             row.Flags = row.Flags & ~(RowFlags.CustomHeight | RowFlags.Hidden | RowFlags.ThickTop | RowFlags.ThickBottom) | fitting.Marks(r) | (fitting.SetsRows ? RowFlags.Fitted : 0);
             var needed = fitting.Fitted(r++);
-            row.Height = needed == fitting.DefaultRow ? double.NaN : needed * 0.75;
+            row.Height = needed == fitting.DefaultRow && !fitting.SetsRows ? double.NaN : needed * 0.75;
         });
     }
 
