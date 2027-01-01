@@ -25,7 +25,7 @@ go through interfaces your program answers (`IVbaHost`, `IExcelHost`, `IConnecti
 
 `book.Macros` is the workbook's VBA project: modules with the code the editor shows, dialogs with their controls,
 references, protection and signatures. `AddMacros` begins one. The module behind a sheet goes along when the sheet is
-copied or deleted, and what nobody changes is saved byte for byte.
+copied or deleted, and what nobody changes is saved byte for byte. [Signatures](signatures.md#macros) tells how macros are signed.
 
 ```csharp
 using FreeSlate;

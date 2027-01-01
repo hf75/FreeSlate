@@ -240,12 +240,23 @@ areas:
           Opc/PackageSignatures lists and verifies them for all three formats (`VerifySignatures`): the digests of
           parts, content types and relationships over canonical XML, SHA-1 to SHA-512, RSA and ECDSA, whether
           everything is signed that Office asks for, the certificate and its chain up to roots the host gives. A
-          workbook that was changed is saved without them, as in Excel. The engine does not sign.
+          workbook that was changed is saved without them, as in Excel. Opc/PackageSigner makes them for all three
+          formats, with RSA and ECDSA keys, a comment, a role, a place and a time stamp where wanted
+          (OfficeSignatures.Sign and Remove, or Save with the signers); it first gives the file what Office would
+          change in it on opening. The guide is docs/signatures.md.
         office: >-
           The verdict on the content does not depend on the certificate: Excel calls a signature valid whose
           certificate has run out or is not meant for signing. One that leaves out a part or a relationship Office
-          asks for is an error (which ones: questions/signatures-links.tsv), one whose parts were changed since is
-          invalid; parts added later under relationships Office does not know change nothing.
+          asks for is an error (which ones: questions/signatures-links.tsv and signatures-kinds.tsv, the same in all
+          three programs), one whose parts were changed since is invalid; parts added later under relationships Office
+          does not know change nothing. Office judges the file as it has it after opening: a relationship that leads to
+          no part, a link to a place in the file without TargetMode="External" and, in Word, a bound content control
+          that shows other than its data make a signature invalid although nobody changed a thing. A part with an
+          apostrophe in its name makes it an error, however the name is written. A workbook with option buttons among
+          its form controls is called changed, also one Excel saved itself. Of 1,257 files of the test corpora the
+          engine signed Office calls all 1,236 valid that it opens. Less than here is asked by Office in some things: it
+          does not mind a list of the parts that is not signed, wrong words about the file beside it, digests of MD5,
+          and relationships of types it does not know where the engine would follow them.
 
       - id: package.properties
         title: Document properties
@@ -2562,13 +2573,17 @@ areas:
           SignatureLine (SheetDrawing.Signature) names who is to sign, with title and mail address, the instructions,
           whether comments are allowed and the date is shown, and the provider; a change draws the picture anew
           (Painting/SignaturePicture, a metafile), and AddSignatureLine makes one. The kept picture is drawn on screen
-          and paper. Checked by small embedded, the windows and pages of o-objects, and by Excel, which reads the
+          and paper, for a signed line what its signature says (Workbook.SignatureTrust: whom to trust). Checked by
+          small embedded and small signatures, the windows and pages of o-objects, and by Excel, which reads the
           engine's line as one of its own; no workbook of the collections has one. The signatures themselves are
           package.signatures.
         office: >-
           Signatures.AddSignatureLine puts a picture of 192 by 96 points at the chosen cell, which the file has in the
           VML alone (o:signatureline; showsigndate only where the date is not shown). Its metafile is played into one
-          pixel less than its box, and on paper it keeps its size beside columns that print wider.
+          pixel less than its box, and on paper it keeps its size beside columns that print wider. A signed line shows
+          the name or the picture the signature holds, who signed by the certificate, and above it in red that the
+          signature can be made good again (an issuer not known, a certificate that has run out) or is invalid. The
+          engine has a sign of its own in place of Office's icon.
 
       - id: control.scriptButtons
         title: Office Script buttons
@@ -5116,8 +5131,9 @@ areas:
           of documents and decks as well (src/FreeSlate/Vba/Storage and Vba/Forms). Checked by XlsxCheck vba-files (148
           projects of the collections, one of them damaged and refused, and 659 controls on sheets, pages and slides),
           small macros, small dialogs and vba-excel, where Excel opens, runs and saves what the engine wrote (1,902
-          answers, all as written). Signatures are judged and never made, and whether their signer is trusted is not
-          told; those of documents of Word 97 to 2003 are not read. Running: macros run where the program lets them
+          answers, all as written). Signatures are judged (VbaSignature.Judge with those the host trusts) and made
+          (Vba/Storage/VbaSigner, in all three generations); those of documents of Word 97 to 2003 are not read.
+          Running: macros run where the program lets them
           (Workbook.Macros.Enable, Run and RunAsync) or in an ExcelApplication, the program a macro sees with all
           workbooks open in it. That opens, makes, saves and closes workbooks with their events, tells macros what a
           user does (EnterAsync, ChangeAsync, SelectAsync, ActivateAsync, DoubleClickAsync, PressAsync, and ClickAsync
@@ -5213,7 +5229,9 @@ areas:
           sheet, a sheet more leave it, a sheet with a module copied or deleted takes it. VBASigned is true for every
           signature the file has, also for one that does not hold. Signatures of the third generation cover the
           identifiers of libraries in UTF-16, and the end of the last line of a module begins no further line for them,
-          both other than [MS-OVBA] 2.4.2 says: so all 19 signatures of the add-ins that come with Excel hold. Running:
+          both other than [MS-OVBA] 2.4.2 says: so all 19 signatures of the add-ins that come with Excel hold. Where the
+          later generations name no digest of the compiled code, its place must not be zero, other than [MS-OSHARED]
+          2.3.2.4.3.2 says, or Word calls the macros manipulated. Running:
           Auto_Open is not run for a workbook a macro opens. Before saving, closing or printing all procedures of the
           event are asked, each told what those before it said. An error in a macro called by Application.Run ends all
           macros, whatever its caller says On Error. ScreenUpdating and DisplayAlerts are as before when a macro ends.

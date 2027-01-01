@@ -188,10 +188,18 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
   effects, transitions, equations, pivot tables, form fields, tracked changes and scenes in space included.
 - **Nothing gets lost on the way**: a file that is opened, changed and saved keeps what the engine has no words for, macros
   included, since only what changed is written; one nobody changed stays byte for byte as it was.
-- **Signatures** of documents and of their macros are checked and made, with certificates and with OpenPGP keys.
 - **Databases** of LibreOffice Base open with their tables, queries, forms and reports, and answer questions in SQL.
 - **Both ways**: any document can be saved in either format. The [guide](docs/opendocument.md) tells what each format has no
   words for, and what LibreOffice, Word, PowerPoint and Excel make of the files.
+
+### Signatures
+
+- **Files** of Word, Excel, PowerPoint and OpenDocument are signed with certificates, those of OpenDocument with OpenPGP keys
+  too, with a comment, a role and a time stamp where wanted. Word, Excel and PowerPoint take the signatures as they take their own.
+- **Checking** tells who signed, whether the program trusts the signer, and what was changed since. A file nobody changes keeps its
+  signatures byte for byte.
+- **Macros** are signed by themselves, **signature lines** are put into documents and sheets and show who signed them.
+- **More**: the [guide to signatures](docs/signatures.md); PDF files have [their own](docs/pdf.md).
 
 The feature catalogs ([PowerPoint](catalog/features/pptx.md), [Word](catalog/features/docx.md),
 [Excel](catalog/features/xlsx.md), [OpenDocument](catalog/features/odf.md)) document every feature with the behavior that was
@@ -483,6 +491,20 @@ PptxConverter.ToFile("deck.odp", "deck-odp.html");          // the converters an
 [OpenDocument files](docs/opendocument.md) goes through the kinds of files, passwords, signatures and databases, and tells what is
 lost between the formats.
 
+### Signing files
+
+```csharp
+using System.Security.Cryptography.X509Certificates;
+using FreeSlate.Opc;
+
+using var certificate = X509CertificateLoader.LoadPkcs12FromFile("ann.pfx", "her password");
+var signed = OfficeSignatures.Sign(File.ReadAllBytes("contract.docx"), new DocumentSigner(certificate) { Comment = "Approved" });
+foreach (var signature in OfficeSignatures.Verify(signed))
+    Console.WriteLine($"{signature.Signer}: {signature.State}");     // Ann Example: Untrusted, as long as nobody vouches for her
+```
+
+[Signatures](docs/signatures.md) tells of trust, time stamps, signature lines and signed macros.
+
 ### PDF files
 
 ```csharp
@@ -678,7 +700,7 @@ downloaded on demand and stay out of git.
 - OpenDocument: macros are kept, but not run, and what only one of the two formats has words for gets lost between them
   ([what is lost](docs/opendocument.md#what-is-lost)).
 - Workbooks: Python in Excel and functions that ask Microsoft's services keep their values unless the program around the
-  engine answers them; only `.ods` files are signed. The guides list what else is missing:
+  engine answers them. The guides list what else is missing:
   [workbooks](docs/workbooks.md#what-is-missing),
   [macros, queries, data models](docs/macros-queries-models.md#what-is-missing).
 

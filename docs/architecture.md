@@ -28,6 +28,10 @@ Fonts the browser cannot find by name (fonts embedded in the presentation, Offic
 - `OpcPackage` reads the ZIP container tolerantly: parts, content types and relationships, also from damaged files.
 - `OfficeCrypto` and `CompoundFile` open password-protected presentations (agile and standard encryption inside an
   OLE compound file).
+- `PackageSignatures` and `SignatureReader` judge the signatures of a file, `PackageSigner` makes them and first gives the file what
+  Office would change in it on opening (`Ready`), `SignedKinds` says what has to be signed. `CanonicalXml` is the form that is
+  signed, `SignerCertificate` and `SignatureVoucher` ask who the signer is, without the platform. `Vba/Storage/VbaSigner` does the same for
+  macros. `OfficeSignatures` is the way in; `SignaturePicture` draws a signed line for documents and sheets.
 - `MarkupCompatibility` resolves `mc:AlternateContent`: the first choice whose namespaces the engine implements,
   otherwise the fallback. It also annotates fallbacks with what their alternatives said (zoom targets, 3D models,
   Office 2010 chart styles), so that the renderers can use it.

@@ -125,6 +125,7 @@ using (var letter = WordDocument.Open("signed.odt"))
 
 A signed file that is saved unchanged keeps its signatures. One that was changed loses that of the document; that of its macros
 stays, since these are not changed. Whom to trust the host says: the engine asks neither a service nor the stores of the machine.
+Word, Excel and PowerPoint files are signed in the same way: see [Signatures](signatures.md).
 
 ## Objects that are files by themselves
 

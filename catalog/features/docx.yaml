@@ -2948,14 +2948,19 @@ areas:
           w:dataBinding (with its prefix mappings) selects a node of the custom XML part with the store item id, or of
           the core or extended properties; text controls show its value, date controls its date in their w:dateFormat
           and w:lid, list controls the matching entry's display text; a missing node keeps the stored text
-          (docx/local/binding 98.8 %, every line as in Word). A binding without a store item id takes the first
-          custom XML part, in the order of the document's relationships, in which the node exists (Word's PDF of
-          docx/external/libreoffice/extras-ooxmlexport/tdf147724: item2, listed before item1, 87.0 → 100 %); a prefix
-          the mappings do not declare, ns0, ns1 …, names the part's namespaces in their order, ns0 its root's
-          (tdf151912: /ns0:BlogPostInfo/ns0:PostTitle without w:prefixMappings, 54.8 → 100 %). A picture control
-          (w:picture) binds its picture and
-          keeps the one it stores (docx/external/libreoffice/extras-ooxmlexport/sdt-picture-databinding 75.5 to 100 %:
-          a node of base64 data printed as text before). An empty node leaves a control showing its placeholder
+          (docx/local/binding 98.8 %, every line as in Word). A binding without a store item id, or with one the
+          document does not have, takes the first custom XML part, in the order of the document's relationships, in
+          which the node exists (Word's PDF of docx/external/libreoffice/extras-ooxmlexport/tdf147724: item2, listed
+          before item1, 87.0 → 100 %; opened 24 times, Word took the data of item1 eight times, so that a document gets
+          the id of its item before it is signed); without w:prefixMappings a prefix, ns0, ns1 …, names the part's namespaces in
+          their order, ns0 its root's (tdf151912: /ns0:BlogPostInfo/ns0:PostTitle, 54.8 → 100 %), with them one they do
+          not declare finds nothing. A control of formatted text (w15:dataBinding) keeps the text it stores as long as
+          the sum over its data beside it is right ([MS-DOCX] 5.7), a date whose data are kept as text shows them as
+          they are. Whether Word calls a signature on the document broken tells whether it changed a control on
+          opening: so 107 documents of a control each told these rules, and the engine says the same of all of them. A
+          picture control (w:picture) binds its picture and keeps the one it stores (docx/external/libreoffice/extras-
+          ooxmlexport/sdt-picture-databinding 75.5 to 100 %: a node of base64 data printed as text before). An empty
+          node leaves a control showing its placeholder
           (w:showingPlcHdr) as it is, a plain text control without it five spaces in its paragraph style's format
           (docx/local/bindempty: seven spaces to the line's end; poi/60316; extras-ooxmlexport/sdt-2-run: 12.6 pt of
           Calibri 11 before text of 22 pt, 54.4 → 82.2 %); a value that takes the place of the placeholder a control
@@ -2967,7 +2972,11 @@ areas:
           83.5 → 99.9 %). A bound control around
           table cells shows its node's value in its first cell's first paragraph, in its first run's formatting
           (docx/external/libreoffice/extras-ooxmlexport/paragraph-sdt: the document's title from its core properties,
-          41.7 → 94.5 %). Word supplies the cover page properties (store item {55AF091B-3C7A-41E3-B477-F2FDAA23CFDA})
+          41.7 → 94.5 %). A check box (w14:checkbox) bound to data is checked by "true" and "1" and by nothing else
+          ("TRUE", "on", "yes", an empty node are not); where the document stored the other state Word writes the sign
+          of the state in its own font (MS Gothic ☒ and ☐ where it names none) and the control's own format, else what
+          is stored stays (24 documents printed by Word). Word supplies the cover page properties (store item
+          {55AF091B-3C7A-41E3-B477-F2FDAA23CFDA})
           where the package has none, their values empty: a control bound to them shows nothing, one showing its
           placeholder keeps it (docx/external/libreoffice/extras-ooxmlexport/sdt-header: a header's date control bound
           to PublishDate, 72.8 → 100 %; dkvert, wpg-nested). Line feeds in a node break the line in a plain text
@@ -5244,7 +5253,9 @@ areas:
         status: done
         strategy: >-
           OLE objects, ActiveX controls and signature lines show their preview picture (often EMF or WMF, see
-          picture.metafiles), as pptx `picture.ole` (done).
+          picture.metafiles), as pptx `picture.ole` (done). Signed lines are drawn from their signature
+          (Docx/DocumentContext.Signatures); WordDocument.InsertSignatureLine puts one into a document. Signatures
+          themselves: xlsx `package.signatures` (one for all formats).
         office: >-
           Embedded objects (w:object) show the picture of their VML shape like any VML picture; so do ActiveX controls
           (w:control): Word prints the picture they store, not the control (docx/local/ole-probe: a check box whose
@@ -5252,7 +5263,11 @@ areas:
           itself whatever picture they store, scaled from 256 × 128 pixels to the shape: on white an X in 32 px Arial
           10 px in with its baseline at 68, a line 2 px thick at 75 across the shape, the suggested signer, the
           signer's title and e-mail in 11 px Segoe UI 10 px in, their baselines at 91, 107 and 123 (docx/local/ole-
-          sigsizes: 192 × 96, 288 × 144 and 120 × 60 pt, with and without signer and title, within 0.2 pt). An object
+          sigsizes: 192 × 96, 288 × 144 and 120 × 60 pt, with and without signer and title, within 0.2 pt). A signed
+          one shows the name or the picture its signature holds, who signed by the certificate, and above it in red
+          that the signature can be made good again (an issuer not known, a certificate that has run out) or is
+          invalid; of a line of another provider the stored picture shows (40 documents and workbooks printed by Word
+          and Excel, XlsxCheck small signatures). An object
           may show a Word drawing (w:object holding w:drawing and w:objectEmbed) instead of a VML shape
           (docx/external/openxml-sdk/Strict01: an EMF of 362 by 146 pt).
 

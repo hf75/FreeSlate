@@ -549,9 +549,8 @@ Console.WriteLine($"{common.CountUnseen(UnseenContent.HiddenLines)} hidden");   
 ```
 
 `VerifySignatures` says who signed a file and whether it is still what was signed; the program names the roots it trusts.
-The same works for documents and presentations. The engine signs [OpenDocument files](opendocument.md#passwords-keys-and-signatures)
-alone, not Office's. `ReserveWriting` and `CheckWriting` keep and test
-the password for writing, `IsFinal` marks a workbook as final.
+[Signatures](signatures.md) tells how workbooks and their macros are signed, and how a line on a sheet is.
+`ReserveWriting` and `CheckWriting` keep and test the password for writing, `IsFinal` marks a workbook as final.
 
 ## Pages
 
@@ -639,7 +638,7 @@ the differences were looked into, it was 102,281.
 
 What a file has of all this is kept in it, unless something else is said.
 
-- Files: signing others than `.ods` files, writing the formats of Excel 5.0/95 and before. Of `.xls` files the
+- Files: signing `.xls` files, writing the formats of Excel 5.0/95 and before. Of `.xls` files the
   drawings of Excel 2 to 4, the programs of Excel 5.0/95 and the history of a shared workbook are not read. Changes of notes
   are not entered into the history of a shared workbook. What `.ods` files lose stands in [their guide](opendocument.md#what-is-lost).
 - Calculation: with some data `FORECAST.ETS` finds another season than Excel.
