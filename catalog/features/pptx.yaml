@@ -667,7 +667,15 @@ areas:
           Verified with generated/pictures and fills; a:blip cstate (compression) does not change the picture.
           A shape's blipFill without stretch or tile is tiled at the picture's own size (LibreOffice
           tdf128596); pictures keep stretching. Slide backgrounds, group fills and table cells tile at the
-          picture's own size too (LibreOffice tdf152070: a 300 dpi tile at 60 x 70 %).
+          picture's own size too (LibreOffice tdf152070: a 300 dpi tile at 60 x 70 %). A picture fills the whole pixels
+          its box takes on the slide, every edge rounded, cropped ones and those in other shapes as well (measured with
+          pictures of three resolutions, as they are, cropped and as a shape's fill, each at 32 places and sizes in
+          eighths of a pixel: 0.20 px beside PowerPoint's on average, now 0.02; all 79 slides with pictures of twelve
+          decks of other projects come nearer to PowerPoint's). On a slide whose width is no whole number of pixels they
+          are counted at its picture's scale across, downwards too (24 pictures on slides of each of three such sizes:
+          every edge within 0.03 px). A browser draws a pattern's tile into a bitmap and that
+          into its place, so it has whole pixels and begins on one: a tile of 162.51 px at 101.67 left columns of single
+          pixels a tenth of their contrast.
 
       - id: fill.group
         title: Group fill
@@ -691,16 +699,24 @@ areas:
         strategy: SVG stroke; widths are in EMU (12700 per point); inset alignment clips a doubled stroke.
         office: >-
           PowerPoint draws an outline in whole pixels, at least one (round(W px); measured with local/lw-probe and
-          local/cap-probe, outlines of 0.25 to 6 pt at quarter- and eighth-pixel offsets). On a shape that is not
-          turned, an axis-aligned outline's every edge is rounded to the nearest pixel boundary on its own (half
-          up), the stroke covering floor(n / 2) pixels before it and the rest after; any other path is stretched
-          with its box, whose edges are rounded so, and only moved along a side that would round to nothing
-          (LibreOffice's fdo47434: connectors sloping by 0.02 px keep their slope). A curved path's outline of two
-          pixels or more misses one of PowerPoint's antialiasing samples on its left and top sides: the first
-          pixel there is 7/8 covered along a row and 3/4 down a column, also on round-capped lines (sd-data/theme
-          88.9 → 98.6 %). Nearly level or upright straight lines are antialiased where PowerPoint's samples see
-          them, as table borders are (table.cells). Word's drawings keep their exact widths and places. Verified
-          with generated/lines and outlines (99.0 %).
+          local/cap-probe, outlines of 0.25 to 6 pt at quarter- and eighth-pixel offsets). A shape that is not turned,
+          or by quarters only, is laid out in the whole pixels its box takes on the slide, without an outline too: every
+          edge of the box is rounded (half up), a side that is not nothing is at least a pixel long (a line that slopes
+          by a hundredth of a pixel slopes by a whole one, a rectangle 0.01 px high covers a row), and the preset's
+          guides are calculated from that box. The stroke covers floor(n / 2) pixels before an edge and the rest after;
+          level and upright pieces inside of the box are drawn where the antialiasing samples see them, an eighth of a
+          pixel across and a quarter down. A connector (p:cxnSp) is never stretched, only moved so that the left and the
+          top of its box lie on whole pixels (LibreOffice's fdo47434: connectors sloping by 0.02 px keep their slope).
+          Measured with 64 bent lines in all 16 positions, 96 more at four widths as shapes and as connectors, twelve
+          presets outlined and filled and eight presets at 40 places: every segment within a sample (LibreOffice's
+          sd/connectors 72.8 → 99.3 %, oox/tdf165180_standardConnectors 77.4 → 99.2 %, sd/tdf89449 84.2 → 99.8 %). Known
+          deviation: what is curved or slopes lies a sixteenth of a pixel across and an eighth down beside PowerPoint's,
+          whose samples are the left and the top of each eighth and quarter. A curved path's outline of two pixels or
+          more misses one of PowerPoint's antialiasing samples on its left and top sides: the first pixel there is 7/8
+          covered along a row and 3/4 down a column, also on round-capped lines (sd-data/theme 88.9 → 98.6 %). Nearly
+          level or upright straight lines are antialiased where PowerPoint's samples see them, as table borders are
+          (table.cells). Word's drawings keep their exact widths and places. Verified with generated/lines and outlines
+          (99.0 %).
 
       - id: line.dash
         title: Dash styles
@@ -764,7 +780,9 @@ areas:
           4.5 long, its outer point on the line's end (LibreOffice's tdf100491 78.0 → 97.8 %). A head points along the
           nearest leg that has a length; on an arc along its tangent, the arc pulled back along itself
           (LibreOffice's tdf113187_arcTo_withoutReferences 57.7 → 90.1 %). Verified with generated/lines
-          (arrowhead types, widths and lengths).
+          (arrowhead types, widths and lengths). A curve is cut along itself where the foot of its head lies, and keeps
+          its course (measured with 48 curved connectors: with the control points of the whole curve it bulged by up to
+          3 px).
 
       - id: line.compound
         title: Compound lines
@@ -835,7 +853,8 @@ areas:
           The shape's outside, blurred (σ = 0.35 blurRad) and moved against dir, colored and kept inside the
           shape; the filter region reaches beyond the shape by the distance and the blur so that the outside
           exists to cast it. Verified with generated/effects and local/innershadow (offsets 3 to 12 pt, blur 0
-          to 8 pt: 100 %).
+          to 8 pt: 100 %). On shapes and pictures it falls on the fill alone, the line is drawn over it; on letters it
+          falls on their fill and their line (measured with lines of several widths, translucent ones too).
 
       - id: effect.presetShadow
         title: Preset shadows
@@ -1038,7 +1057,9 @@ areas:
           edge of divot, which shows only tilted, and shades a wide face along under a perspective camera; at the
           notches of a tilted bevel it cuts the contour along the bevel, not straight. The plain face of a translucent
           bevelled shape seen from the front is one picture with its bevel, so that no seam shows between them
-          (SmartArt's translucent boxes in the 3-D styles).
+          (SmartArt's translucent boxes in the 3-D styles). A bevel seen straight from the front is drawn in rings of at
+          least half a pixel, each in the mean color of the strips it covers, so that narrow steep bevels keep their
+          light and their place.
 
   - id: picture
     title: Pictures and media
@@ -1157,8 +1178,17 @@ areas:
           (StretchDIBits, SetDIBitsToDevice) count its source part from its lower left corner, however its rows lie,
           BitBlt and StretchBlt from the upper left one under the source's transform; a part taken backwards comes out
           mirrored, and a mask and its image each give a part of their own, as an icon's two masks often stand in one
-          bitmap (measured with GDI and PowerPoint). A mask without its image draws its black. Known deviation: color
-          pictures combined with a colored ground (SRCPAINT, SRCAND) cover it.
+          bitmap (measured with GDI and PowerPoint). A mask without its image draws its black. A mask whose image is
+          added to it (SRCAND, then SRCPAINT) makes one picture with it. What a record's source part names beyond the
+          bitmap's edges shows the bitmap mirrored where GDI+ plays the file; GDI stretches what there is over the whole
+          place, and SetDIBitsToDevice draws nothing there (measured in PowerPoint with every record that carries a
+          bitmap). PowerPoint plays a file without EMF+ records with GDI itself, unsmoothed, when it draws text, sets a
+          mix mode other than the pen's own or holds a bitmap with another raster operation than SRCCOPY, a mask or
+          blending (measured with 31 kinds of records in WMF and 29 in EMF, each by itself beside a bitmap of single
+          columns). Its own picture of a slide shows metafiles on whole pixels, an EMF on one fewer than its box has
+          each way, and their text and bitmaps on whole ones: a matter of that picture alone, which only the comparison
+          with it follows (PixelGrid.Picture). Known deviation: color pictures combined with a colored ground (SRCPAINT,
+          SRCAND) without a mask cover it.
 
       - id: picture.svg
         title: SVG pictures
@@ -1514,7 +1544,11 @@ areas:
           Office's default: the theme's fonts, kerning from 12 pt and half an inch more indent at every level
           (LibreOffice decks with Calibri text: kerned without any kern attribute; a text box's levels 36 pt apart).
           kern="0" means never, not from 0 pt on: PowerPoint kerns no pair of such a run (generated/text-underline,
-          slide 2, and local/kern).
+          slide 2, and local/kern). Neighboring runs whose a:rPr say the same are one run, and the least difference
+          makes two (err="1" too); pairs are kerned across runs of one face and size where both kern, also between the
+          large and the small letters of small capitals, by the size of the pair's first letter (measured with "To" in
+          two runs that differ in one of 30 properties). A letter without a capital (ß) is small among small capitals
+          too.
 
       - id: text.fonts
         title: Fonts per script
@@ -1549,7 +1583,12 @@ areas:
           is imitated in the outlines, as PowerPoint does it (measured with Lucida Sans Unicode, Gabriola and
           Impact at 160 pt): bold moves every edge a hundredth of an em outwards, left edges and the baseline
           keeping their places, strokes growing by a fiftieth, and makes the letter smaller by that fiftieth;
-          italic leans it by 0.34 about the baseline.
+          italic leans it by 0.34 about the baseline. Which font a character takes does not hang on the letters beside
+          it: digits, blanks and punctuation take the Latin one among East Asian letters too; § ¨ ° ± ´ × ÷, U+2047 to
+          2049, U+2460 to 27BF (without 2670 and 2671) and emoji take the East Asian one, and so do curly quotes where
+          the run's language is Chinese, Japanese or Korean. Without a:ea that is the theme's font for the script of the
+          run's language, else of its alternative language, else the Latin font (measured with runs of each of these
+          signs in several languages).
 
       - id: text.embeddedFonts
         title: Embedded fonts
@@ -1583,9 +1622,11 @@ areas:
         status: done
         strategy: SVG text paint or glyph outlines from our layout engine for gradient, picture and outlined text.
         office: >-
-          Gradient and pattern fills span each line separately (from the line's start to its end and from its
-          ascent to its descent); the outline is centered on the glyph edge and drawn over the fill. Verified
-          with generated/text-effects.
+          Gradient and pattern fills span each line separately, from its ascent to its descent and from the edge its
+          paragraph begins at, before the margin, the indent and the bullet, to its last letter; in a paragraph that
+          runs from right to left from its last letter to that edge (measured with 40 paragraphs in five alignments with
+          margins, indents, labels and tabs); the outline is centered on the glyph edge and drawn over the fill.
+          Verified with generated/text-effects.
 
       - id: text.underline
         title: Underlines
@@ -1675,7 +1716,8 @@ areas:
           columns: 7 lines in 2 columns 5 lines high are 5 and 2, 3 lines high 4 and 3; 12 lines in 3 columns 5
           lines high 5, 5 and 2, 3 lines high 4, 4 and 4; 33 lines in three columns overflowing 11, 11 and 11).
           So an auto-sized box keeps all its text in the first column (LibreOffice's
-          auto-height-multi-col-shape). Verified with generated/text-body.
+          auto-height-multi-col-shape). Verified with generated/text-body. A column begins a whole number of pixels
+          right of the first (its number times the width and the gap, rounded half up).
 
       - id: text.vertical
         title: Vertical and rotated text
@@ -1702,7 +1744,14 @@ areas:
           oox/tdf151008_eaVertAnchor: columns of East Asian vertical text centered on their box, 82.2 → 94.5 %;
           tdf149551_vert270AndTextRot 88.5 → 97.4 %). Text that runs over its shape is cut as vertOverflow says in
           every direction: clip at the shape's edge the text runs towards, across the lines of horizontal text and
-          along those of turned and stacked text, ellipsis with the last line that fits ended by three points.
+          along those of turned and stacked text, ellipsis with the last line that fits ended by three points. The lines
+          of eaVert and mongolianVert run through the middle of their letters instead of along their baselines: that
+          middle divides a line at every spacing as the baseline of a font would that reaches as far up as down, the
+          letters' baselines lie half the difference of the font's usWinAscent and usWinDescent, in whole pixels, before
+          it, and on a whole pixel whatever their size (measured with eight fonts at 15 sizes of 12 to 60 pt, each of
+          the 120 baselines on its pixel, and four fonts at spacings of 70 to 200 %); an upright letter's middle is that
+          of its font's em box (six East Asian fonts at 14 to 44 pt; LibreOffice's sd/tdf169825_vertical_layouts 82.0 →
+          88.4 and 82.3 → 88.2 %).
 
       - id: text.warp
         title: WordArt transforms
@@ -1732,39 +1781,40 @@ areas:
           pitch apart, on the side away from the box's center: on a circle or an arch up the last line lies
           on the path and the others outside it, under an arch down the first line lies on the path and the
           others below. Glyphs are spaced by arc length on their line's parallel, from the parallel's start
-          or as aligned (insets do not count), and then lowered: the line on the path has its baseline 0.79
-          em under the top of its line box below the path (eight fonts, 12 to 72 pt, within 0.01 em; 4.8 px
-          under textButton's middle line in 24 pt Aptos). Other text shrinks when it is longer than
-          PowerPoint measures the path: an arc counts its width radius times its sweep, as if it were a
-          circle (textArchUp with eight H's: 177.6 px a radian on arches of 10 to 40 degrees with a width
-          radius of 180 px, 91 px with one of 90 px), so that text runs on along the ellipse past the ends of
-          an arch flatter than that circle; a line longer than its parallel is centered on it (LibreOffice's
-          tdf116350-texteffects 69.1 to 73.5 %). Known deviations: old WordArt with several lines on part of
-          an elliptic arc comes out larger than in PowerPoint (LibreOffice's tdf125573); on an arch down of
-          an ellipse PowerPoint places the glyphs closer to the path's start, by a factor of its arc length
-          that depends on the ellipse (0.98 at 360 x 267 px, 0.977 at 360 x 133, 1.007 at 180 x 267, none on
-          a circle), and textCircle on a circle at some start angles (0.982 at the default 180 degrees and at
-          210, none at 181, 195, 240 and 270; at 12 and 24 pt, radii of 67 and 133 px alike), for which no rule
-          is found. Envelopes stretch the spaces at a line's start and end with its ink, not the space a wrapped
-          line breaks at: "HH " in textPlain or textInflate leaves 0.2 of the envelope to the space and the H's side
-          bearing, " HH" as much at the start, "HH" fills it from ink to ink (local/warpspace, every line within 2
-          px; LibreOffice's oox/tdf139618_ThemeColorTransparency 64.9 → 95.7 %, sd/tdf114848's slide of waves, cans
-          and rings 53.7 → 91.9 %). Along arches, circles and buttons text follows the ellipse from the parameter of
-          the arc's start angle through that of its sweep: PowerPoint takes the preset's angles as the ellipse's
-          parameter, not as the visual angles its path is drawn by; both agree where the arc's ends lie on the axes
-          (local/archwa-*: under a textArchDown of 322.76° in a 2:1 box text starts 217° round the ellipse, not
-          237°; LibreOffice's sd/tdf116350-texteffects 73.5 → 84.0 %, tdf125573_FontWorkScaleX 51.5 → 66.3 %).
-          Vertical text bends too (measured in all six ways, in envelopes and along paths): in an envelope its lines
-          run across, broken at the shape's height, those of vert and eaVert one below the other, East Asian
-          characters lying on their left side in eaVert's, mongolianVert's lines from below, vert270 upside down as
-          a whole; stacked letters lie on their left side too, their columns lines from below, from above for
-          wordArtVertRtl. Along a path the letters of all six lie so, in the order of their lines, which do not
-          wrap. A line longer than the path it follows fits its true length, on ellipses too: its letters are as
-          large as chords of 15 degrees along the path allow, 0.285 % smaller than what fits, and spread over the
-          whole of it (measured in PowerPoint's PDF with 24 to 80 letters on circles and arches of 300 by 200, 400
-          by 100, 200 by 400 and 100 by 300 pt; before, letters on ellipses ran into each other or stayed too
-          small). Not followed: in a fifth of the lines measured the letters stand 2 % closer, without a rule that
-          could be seen.
+          or as aligned (insets do not count), and then lowered: the line on the path has its baseline 0.78 em under the
+          top of its line box below the path (Arial and Times New Roman in 48 sizes of 10 to 57 pt; text converted from
+          old WordArt, and Word's, 0.79: eight fonts, 12 to 72 pt); the whole text lies exactly so, and the letters of
+          each line keep the whole pixel their baseline stands on. Other text shrinks when it is longer than PowerPoint
+          measures the path: an arc counts its width radius times its sweep, as if it were a circle (textArchUp with
+          eight H's: 177.6 px a radian on arches of 10 to 40 degrees with a width radius of 180 px, 91 px with one of 90
+          px), so that text runs on along the ellipse past the ends of an arch flatter than that circle; a line longer
+          than its parallel is centered on it (LibreOffice's tdf116350-texteffects 69.1 to 73.5 %). Known deviations:
+          old WordArt with several lines on part of an elliptic arc comes out larger than in PowerPoint (LibreOffice's
+          tdf125573); on an arch down of an ellipse PowerPoint places the glyphs closer to the path's start, by a factor
+          of its arc length that depends on the ellipse (0.98 at 360 x 267 px, 0.977 at 360 x 133, 1.007 at 180 x 267,
+          none on a circle), and textCircle on a circle at some start angles (0.982 at the default 180 degrees and at
+          210, none at 181, 195, 240 and 270; at 12 and 24 pt, radii of 67 and 133 px alike), for which no rule is
+          found. Envelopes stretch the spaces at a line's start and end with its ink, not the space a wrapped line
+          breaks at: "HH " in textPlain or textInflate leaves 0.2 of the envelope to the space and the H's side bearing,
+          " HH" as much at the start, "HH" fills it from ink to ink (local/warpspace, every line within 2 px;
+          LibreOffice's oox/tdf139618_ThemeColorTransparency 64.9 → 95.7 %, sd/tdf114848's slide of waves, cans and
+          rings 53.7 → 91.9 %). Along arches, circles and buttons text follows the ellipse from the parameter of the
+          arc's start angle through that of its sweep: PowerPoint takes the preset's angles as the ellipse's parameter,
+          not as the visual angles its path is drawn by; both agree where the arc's ends lie on the axes
+          (local/archwa-*: under a textArchDown of 322.76° in a 2:1 box text starts 217° round the ellipse, not 237°;
+          LibreOffice's sd/tdf116350-texteffects 73.5 → 84.0 %, tdf125573_FontWorkScaleX 51.5 → 66.3 %). Vertical text
+          bends too (measured in all six ways, in envelopes and along paths): in an envelope its lines run across,
+          broken at the shape's height, those of vert and eaVert one below the other, East Asian characters lying on
+          their left side in eaVert's, mongolianVert's lines from below, vert270 upside down as a whole; stacked letters
+          lie on their left side too, their columns lines from below, from above for wordArtVertRtl. Along a path the
+          letters of all six lie so, in the order of their lines, which do not wrap. A line longer than the path it
+          follows fits its true length, on ellipses too: its letters are as large as chords of 15 degrees along the path
+          allow, 0.285 % smaller than what fits, and spread over the whole of it (measured in PowerPoint's PDF with 24
+          to 80 letters on circles and arches of 300 by 200, 400 by 100, 200 by 400 and 100 by 300 pt; before, letters
+          on ellipses ran into each other or stayed too small). Not followed: in a quarter to a third of the lines
+          measured the letters stand 48/49 as far apart; which ones they are changes with the size PowerPoint draws the
+          picture in (180 circles and arches of 90 to 149 pt at 1280 and 3840 px), so it is an accident of its counting
+          and no property of the text.
 
       - id: text.threeD
         title: 3D text
@@ -1839,7 +1889,11 @@ areas:
           baseline on its pixel). What stands of one equation in a line reaches as high as its highest piece and
           as low as its lowest, two equations with text between them count by themselves (64 lines with raised
           and lowered fractions, of one letter size and of several, beside text of 10 to 40 pt: within 1.2 pt).
-          Known deviation: a mix of × and / after a word of one letter.
+          Known deviation: a mix of × and / after a word of one letter. Small signs (below 30 px an em) stand on whole
+          pixels each by itself, its exact place rounded as that of text, large ones and those that stretch exactly, and
+          so do all where the line is taller than 50 px above its baseline; lines have whole pixels (eight kinds of
+          equations at nine sizes of 12 to 44 pt, each at four fractions of a pixel, and 50 more: all lines on their
+          pixels and all but 43 of 3,524 signs; the height with nine kinds at 16 sizes).
 
       - id: text.rtl
         title: Right-to-left and complex scripts
@@ -2686,25 +2740,25 @@ areas:
         status: done
         strategy: Draw the shapes from the diagram's drawing part like normal shapes.
         office: >-
-          PowerPoint stores the laid-out shapes of every SmartArt in a drawing part (dsp:drawing), so files
-          saved by PowerPoint need no SmartArt layout engine. The drawing is not complete, though: PowerPoint
-          draws the text in the color the color definition gives the shape's style label (txFillClrLst, by the
-          presentation point's presStyleIdx/presStyleCnt) — or the merged hidden text node's style label
-          (e.g. pyramid1/pyramid3's levelTx revTx -> tx1) when the host shape's label gives none — where the
-          drawing keeps the quick style's fontRef
-          color (white text on the white boxes of the outline color schemes otherwise); it formats text by the
-          layout's list style (Office 2016 extension dgm1612:lstStyle, by the depth of the text's data point,
-          which the drawing loses: the layout tree tells which points each shape shows); and a 3D quick
-          style's scene (styleDef/scene3d: camera with zoom and light rig) turns the whole diagram about its
-          center, which the drawing does not keep either (Camera.Pivot, Camera.Zoom). A text rectangle
-          (dsp:txXfrm) stands where the shape stands, turned by the shape's rotation plus its own (rot 90 with
-          a text rot of -90 keeps the text of a turned chevron upright). Measured with all 159 layouts (98.8
-          %) and all 38 color definitions and 14 quick styles on a process (98.6 %, the rest 3D materials).
-          A drawing part without shapes counts as missing: PowerPoint lays the diagram out anew (LibreOffice's
-          SmartArt test decks, whose drawings are emptied). Its text stands in lines as high as its fonts say,
-          as in Excel's shapes, where that of a slide's other shapes has lines 1.2 times the size in any font
-          (measured with fifteen fonts: at 90 % and 20 pt Lucida Sans Unicode's lines are 27.7 pt apart,
-          Calibri's 21.8, other shapes' 21.6; 79 decks with diagrams 98.0 → 98.2 %).
+          PowerPoint stores the laid-out shapes of every SmartArt in a drawing part (dsp:drawing) for other programs,
+          but lays the diagram out anew itself whenever it draws it (measured with six decks of several programs whose
+          drawings were given another text than their models: it never shows). In files it saved itself both agree, so the
+          drawing is taken. It is not complete, though: PowerPoint draws the text in the color the color definition gives the shape's style
+          label (txFillClrLst, by the presentation point's presStyleIdx/presStyleCnt) — or the merged hidden text node's
+          style label (e.g. pyramid1/pyramid3's levelTx revTx -> tx1) when the host shape's label gives none — where the
+          drawing keeps the quick style's fontRef color (white text on the white boxes of the outline color schemes
+          otherwise); it formats text by the layout's list style (Office 2016 extension dgm1612:lstStyle, by the depth
+          of the text's data point, which the drawing loses: the layout tree tells which points each shape shows); and a
+          3D quick style's scene (styleDef/scene3d: camera with zoom and light rig) turns the whole diagram about its
+          center, which the drawing does not keep either (Camera.Pivot, Camera.Zoom). A text rectangle (dsp:txXfrm)
+          stands where the shape stands, turned by the shape's rotation plus its own (rot 90 with a text rot of -90
+          keeps the text of a turned chevron upright). Measured with all 159 layouts (98.8 %) and all 38 color
+          definitions and 14 quick styles on a process (98.6 %, the rest 3D materials). A drawing part without shapes
+          counts as missing: PowerPoint lays the diagram out anew (LibreOffice's SmartArt test decks, whose drawings are
+          emptied). Its text stands in lines as high as its fonts say, as in Excel's shapes, where that of a slide's
+          other shapes has lines 1.2 times the size in any font (measured with fifteen fonts: at 90 % and 20 pt Lucida
+          Sans Unicode's lines are 27.7 pt apart, Calibri's 21.8, other shapes' 21.6; 79 decks with diagrams 98.0 → 98.2
+          %).
 
       - id: smartart.data
         title: SmartArt data model
@@ -3288,7 +3342,14 @@ areas:
           one-pixel bars at 1058.33 × 793.67, 907.17 × 604.67, 1280.5 × 720, 1209.5 × 604.67 and 1350 × 759.33 px,
           of one-cell tables and of text boxes); outlines keep the places they take on the slide's pixels and are
           antialiased where they land (a 1 px outline at 60.3 px of a 793.67 px slide drawn 794 high covers 3/4 of row
-          60 and 1/4 of row 61). Asked for another size, PowerPoint resamples the picture in bands.
+          60 and 1/4 of row 61). Letters in both, and the lines under and through them, go by sizes rounded to sixths of
+          a pixel, w / W₁ across and (h / H₁)²(W₁ / w) down (text boxes and cells at eleven sizes). Asked for another
+          size, PowerPoint resamples the picture in bands. That picture shows some things otherwise than they are at any
+          other size, and the comparison with it follows that (PixelGrid.Picture) where the document does not: letters
+          from 30 px an em on have a whole number of pixels an em, each from half a pixel below it on (two fonts at 130
+          sizes), and metafiles lie on whole pixels (picture.metafiles). Not followed even there: below 30 px an em
+          every letter is stretched across to the whole pixels Windows gives it (GetCharWidth32), which costs a slide of
+          small text 5 to 10 points though each letter begins on its pixel.
 
       - id: engine.textLayout
         title: Text measurement and line breaking
@@ -3303,24 +3364,28 @@ areas:
           master units (1/8 pt, half up); kerning uses the legacy 'kern' table (GDI pairs). Fonts without one are kerned
           from GPOS only when they are PostScript (CFF) or variable fonts (measured: Bahnschrift, Segoe UI Variable,
           Sitka and embedded Gotham and Wix Madefor Display are kerned; Gabriola, Javanese Text and Yu Mincho, static
-          TrueType with GPOS pairs, are not). Within a format run the glyph origins are rounded to whole pixels (half
-          up) from the run's exact start; a new format run starts exactly. A line of text below 30 pixels an em starts
-          on the slide's whole pixels, its start in master units, then half up, its runs, tabs, bullet and end moving
-          with it, whatever its alignment (local/tsnap-probe: Aptos, Arial and Times New Roman at 12 and 18 pt in boxes
-          at 0, 1/4, 1/2 and 3/4 of a pixel, left, centered, right and justified, 84.6 → 96.0 %; generated/lists 88.5 →
-          96.2 %; other projects' presentations 96.5 → 97.0 %, decks under 90 % 63 → 47). Baselines sit on whole pixels
-          counted from the top of the text area (box top plus inset). For centered and bottom text the block's offset in
-          its box is rounded first, then each baseline from the block's top (local/fx-60, five fonts at 12 to 44 pt with
-          eleven line spacings: 482 of 550 baselines on PowerPoint's row, 407 with one rounding of the sum; 394 slides
-          of other projects and of the corpus: 1.39 → 1.26 % of 3 × 3 means off by more than 24 levels). Known
-          deviation: the block's height in PowerPoint's own pictures differs by up to 0.6 pixels from that in its PDF
-          files, by the font (Calibri lower by 0.6 %, Aptos and Arial now and then, local/fx-61), so one centered text
-          in ten stands a pixel off. Glyphs are drawn unhinted with 8×4 samples per pixel. From 30 pixels per em text is
-          therefore drawn as glyph outlines (paths defined once per document, placed with use) at the exact positions,
-          with the text transparent on top for selection and search; browser text would sit on whole-pixel baselines and
-          be hinted. PowerPoint samples coverage at the top-left of 8 × 4 sub-pixels, Chromium at the centers of 4
-          sub-rows: outlines are shifted by 1/16 and 1/8 pixel to see the same edges. Verified with generated/text-
-          metrics, text-snap and text-basic.
+          TrueType with GPOS pairs, are not). GDI names each glyph of a pair by one character, the last of those it
+          stands for, no-break space and soft hyphen aside. Below 30 pixels an em every format run starts on a whole
+          pixel of the slide (its exact place, half up) and its letters stand whole pixels from there; from 30 on a run
+          starts at its exact place. The counting begins anew behind the blanks a run begins with, behind a hyphen or
+          dash, before and behind an en or em dash, a backslash, a no-break space and spaces an en and an em wide,
+          before a hyphen only where a blank or nothing follows it, and at every word of justified paragraphs, whose
+          spread lines share their free room evenly and are not kerned beside blanks. Lines break on master units, a
+          line's exact width rounded up to a whole one. A line starts so whatever its alignment (local/tsnap-probe:
+          Aptos, Arial and Times New Roman at 12 and 18 pt in boxes at 0, 1/4, 1/2 and 3/4 of a pixel, left, centered,
+          right and justified, 84.6 → 96.0 %; generated/lists 88.5 → 96.2 %; other projects' presentations 96.5 → 97.0
+          %, decks under 90 % 63 → 47). Lines stand whole pixels below the top of the block, whose exact place is that
+          of the box and the anchor's offset for a block of 1.2 × the size a line; large text stands there exactly,
+          small text where the sum is rounded to sixteenths of a pixel and then half up (1,000 boxes and 180 table cells
+          at fractions of a pixel, anchored at the top, in the middle and at the bottom, in three fonts at 12 to 44 pt,
+          and 320 boxes turned by quarters, whose letters keep whole pixels both ways). Underlines, strikethroughs and
+          heavy lines go to whole rows by themselves, from the exact baseline; highlights keep their exact height.
+          Glyphs are drawn unhinted with 8×4 samples per pixel. From 30 pixels per em text is therefore drawn as glyph
+          outlines (paths defined once per document, placed with use) at the exact positions, with the text transparent
+          on top for selection and search; browser text would sit on whole-pixel baselines and be hinted. PowerPoint
+          samples coverage at the top-left of 8 × 4 sub-pixels, Chromium at the centers of 4 sub-rows: outlines are
+          shifted by 1/16 and 1/8 pixel to see the same edges. Verified with generated/text- metrics, text-snap and
+          text-basic.
 
       - id: engine.fonts
         title: Font resolution and fallback
@@ -3338,19 +3403,18 @@ areas:
           PowerPoint renders text from 30 pixels per em on unhinted (cap height and x-height exactly as
           designed), below that hinted with crisp horizontal edges on whole-pixel baselines (22 pt hinted, 23
           pt smooth at 96 dpi). Large text is emitted as glyph outlines, so the viewer needs no fonts for it;
-          small text, color fonts, synthesized bold or italic and glyphs missing from the font are left to the
-          browser, whose hinted rendering matches PowerPoint's small text closely (Arial exactly); fonts the
-          browser cannot find by name are embedded for these runs. Installed fonts without a typographic family
-          whose family name holds a weight or width are named by their faces' full names (local()): Windows groups
-          them by the rest of the name, so Chrome drew "Franklin Gothic Medium" in Franklin Gothic Demi and found
-          "Franklin Gothic Demi", "Eras Medium ITC" or "OCR A Extended" not at all (Times New Roman); all 30 such
-          families on this machine are their own faces so. Verified with generated/text-basic, text-eastasian,
-          text-more and probe/font.
-          A family without the style a run asks for gives the face nearest to it, the weight before the slant, as in
-          Word (docx engine.fonts): PowerPoint's PDFs of 28 families, a slide per style at 14 and 24 pt, name the bold
-          face for bold italic of Tahoma, Malgun Gothic and Garamond (which has an italic face too) and the italic
-          face for Calibri Light, Segoe UI Light and Franklin Gothic Medium; 211 of 224 slides break their lines as
-          PowerPoint's, 182 with the regular face that was taken before.
+          small text, color fonts and glyphs missing from the font are left to the browser, whose hinted rendering
+          matches PowerPoint's small text closely (Arial exactly); fonts the browser cannot find by name are embedded
+          for these runs. Installed fonts without a typographic family whose family name holds a weight or width are
+          named by their faces' full names (local()): Windows groups them by the rest of the name, so Chrome drew
+          "Franklin Gothic Medium" in Franklin Gothic Demi and found "Franklin Gothic Demi", "Eras Medium ITC" or "OCR A
+          Extended" not at all (Times New Roman); all 30 such families on this machine are their own faces so. Verified
+          with generated/text-basic, text-eastasian, text-more and probe/font. A family without the style a run asks for
+          gives the face nearest to it, the weight before the slant, as in Word (docx engine.fonts): PowerPoint's PDFs
+          of 28 families, a slide per style at 14 and 24 pt, name the bold face for bold italic of Tahoma, Malgun Gothic
+          and Garamond (which has an italic face too) and the italic face for Calibri Light, Segoe UI Light and Franklin
+          Gothic Medium; 211 of 224 slides break their lines as PowerPoint's, 182 with the regular face that was taken
+          before.
 
       - id: engine.fidelity
         title: Fidelity measurement

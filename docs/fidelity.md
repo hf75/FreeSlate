@@ -26,7 +26,14 @@ blurs it. The references are exported at that size, and FreeSlate's slides are d
 (`PptxConverter`'s `pixels`) as PowerPoint maps them there: shapes across as on the slide and down scaled by
 (h / H)(W / w), their outlines placed on the slide's own pixels first and then antialiased where PowerPoint samples the
 picture; text and tables by w / W across and h / H down (measured with probe decks of one-pixel bars at seven such
-sizes and of tables and text boxes at three).
+sizes and of tables and text boxes at three), the letters in them by the slide's size rounded to sixths of a pixel (at
+eleven sizes); pictures fill whole pixels of the slide counted at w / W (at three).
+
+PowerPoint's picture shows two more things otherwise than they are at any other size. Letters from 30 pixels an em on
+have a whole number of pixels an em, and metafiles and the text in them lie on whole pixels. The comparison draws them so
+(`PixelGrid.Picture`, set by `tools/Fidelity` alone); documents keep their true sizes and places. One thing it does not
+follow: PowerPoint stretches every letter below 30 pixels an em across to the whole pixels Windows gives it, so that a
+slide of small text stays at 85 to 95 % even where each of its letters begins on the right pixel.
 
 ## Running it
 
