@@ -28,6 +28,8 @@ sealed class FlowFigure(FlowSheet sheet) : FlowItem
     internal int Side;
     /// <summary>Whether it keeps its place on the page wherever the text goes.</summary>
     internal bool Fixed;
+    /// <summary>Whether it stands in the cell of a table.</summary>
+    internal bool Celled;
     /// <summary>The text in it, if it is a box: a table of one cell.</summary>
     internal FlowTable? Body;
     /// <summary>Where a click on it leads.</summary>

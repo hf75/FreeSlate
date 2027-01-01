@@ -26,8 +26,9 @@ sealed partial class WordWriter
     XElement? Anchored(FlowFigure figure,FlowItem home)
     {
         bool beside = figure.Place == FlowPlace.Beside;
-        // It moves with its paragraph if this begins on the same page.
-        bool moves = !figure.Fixed && home.Sheet == figure.Sheet && home is not FlowTable && !home.Opens;
+        // It moves with its paragraph if this begins on the same page. In a cell Word counts a place on the page from the cell, and the paragraph above a table begins where the
+        // space above that does.
+        bool moves = !figure.Fixed && home.Sheet == figure.Sheet && (home is not FlowTable || figure.Celled) && !home.Opens;
         string gap = Emu(figure.Gap);
         return Drawing(figure,(g,box) => new XElement(Wp+"anchor",Own("distT",0),Own("distB",0),Own("distL",gap),Own("distR",gap),Own("simplePos",0),Own("relativeHeight",++drawings*1024),
             Own("behindDoc",figure.Place == FlowPlace.Behind ? 1 : 0),Own("locked",0),Own("layoutInCell",1),Own("allowOverlap",1),new XElement(Wp+"simplePos",Own("x",0),Own("y",0)),

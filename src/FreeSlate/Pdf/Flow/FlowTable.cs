@@ -307,7 +307,11 @@ sealed partial class FlowDocument
         Take(cell.Items);
         figures.AddRange(Left(sheet,own));
         if (figures.Count != 0 && cell.Items.Count == 0) cell.Items.Add(new FlowFigure(sheet) { LastSheet = sheet, Box = (room.Left,room.Top,room.Left+1,room.Top+1) });
-        foreach (var figure in figures) Anchor(cell.Items,figure);
+        foreach (var figure in figures)
+        {
+            figure.Celled = true;
+            Anchor(cell.Items,figure);
+        }
     }
 
     // Lines that have become the sides of cells are none any more, the others have found their place.

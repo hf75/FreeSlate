@@ -862,6 +862,17 @@ class TestTables(Converting):
         self.assertEqual({(s["left"][0], s["right"][0]) for s in sides}, {(12, 2)})
         self.stands(self.source.read_bytes())
 
+    def test_a_drawing_behind_a_table_in_a_cell(self):
+        # A place on the page would count from the cell there.
+        across, down = [20, 120, 220], [300, 270, 150]
+        chart = b"1 0 0 RG 1 w 30 160 m 50 200 l 70 180 l 90 230 l S 0 0 1 RG 30 230 m 50 180 l 70 210 l 90 170 l S 0 G .8 w "
+        inner = grid([60, 76, 92], [190, 176, 162], .8) + at(64, 180, "3") + at(80, 180, "4") + at(64, 166, "5") + at(80, 166, "6")
+        data = book(grid(across, down) + cells(across, 300, ["First"], ["Second"]) + cells([120], 270, ["Third"]) + chart + inner)
+        made = self.word(data)
+        (drawing,) = made.body.iter(tag("wp:anchor"))
+        self.assertEqual([drawing.find(f"wp:position{way}", SPACES).get("relativeFrom") for way in "HV"], ["column", "paragraph"])
+        self.alike(data)
+
     def test_rows_can_stay_whole(self):
         across = [20, 60, 220]
         lines = fill("Each of the rows of this table has a few lines, and none of them has ever been divided by the end of a page.", 152)
