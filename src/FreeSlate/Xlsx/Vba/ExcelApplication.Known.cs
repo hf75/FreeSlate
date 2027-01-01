@@ -60,9 +60,15 @@ public sealed partial class ExcelApplication
         names = (book, book.Stamp, ordered);
         return ordered;
 
-        static string KeyOf(DefinedName name)
+        string KeyOf(DefinedName name)
         {
-            var text = name.IsBuiltIn ? name.Name[6..] : name.Name;
+            // Excel's own names stand where the user's language has them (measured in German: Print_Area, "Druckbereich", before a name with f).
+            var text = !name.IsBuiltIn ? name.Name : (name.Name[6..], book.Culture.Language.Name == "de") switch
+            {
+                ("Print_Area", true) => "Druckbereich",
+                ("Print_Titles", true) => "Drucktitel",
+                (var own, _) => own,
+            };
             var plain = text.Normalize(System.Text.NormalizationForm.FormD);
             return string.Concat(plain.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark)).ToLowerInvariant();
         }

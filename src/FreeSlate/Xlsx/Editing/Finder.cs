@@ -99,8 +99,36 @@ sealed class Finder
         return Text(r, c) is { Length: > 0 } text && wanted.Found(text);
     }
 
+    /// <summary>
+    /// The next empty cell, which is what an empty text finds: among all columns asked for, but down to the row below the last one in use only (measured: below A4,
+    /// the last cell that holds something, A5 is found and A6 is not), and none in a sheet that holds nothing.
+    /// </summary>
+    CellRef? NextEmpty(CellRef? after)
+    {
+        if (sheet.UsedRange is not { } used)
+            return null;
+        var last = Math.Min(used.LastRow + 1, Grid.Rows - 1);
+        if (new RangeRef(0, 0, last, Grid.Columns - 1).Intersect(options.Range ?? new RangeRef(0, 0, last, Grid.Columns - 1)) is not { } area)
+            return null;
+        var (rows, columns) = ((long)area.Rows, (long)area.Columns);
+        var (from, count) = (after ?? (options.Backwards ? area.First : area.Last), rows * columns);
+        // A cell of the area by its number, counted row by row or column by column.
+        var (row, column) = (Math.Clamp(from.Row, area.Row, area.LastRow) - area.Row, Math.Clamp(from.Column, area.Column, area.LastColumn) - area.Column);
+        var start = options.ByColumns ? column * rows + row : row * columns + column;
+        for (var i = 1L; i <= count; i++)
+        {
+            var at = ((start + (options.Backwards ? -i : i)) % count + count) % count;
+            var (r, c) = options.ByColumns ? (area.Row + (int)(at % rows), area.Column + (int)(at / rows)) : (area.Row + (int)(at / columns), area.Column + (int)(at % columns));
+            if (!Passed(r) && Fits(r, c))
+                return new CellRef(r, c);
+        }
+        return null;
+    }
+
     public CellRef? Next(CellRef? after)
     {
+        if (wanted == null && options.Format == null && !Beside)
+            return NextEmpty(after);
         if (range.Rows <= 0)
             return null;
         if (options.ByColumns)

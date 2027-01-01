@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
+using FreeSlate.Xlsx;
 using FreeSlate.Vba.Syntax;
 
 namespace FreeSlate.Vba.Library;
@@ -239,7 +240,7 @@ static class FileStatements
             text = text.TrimEnd(' ');
             if (kind == VbaKind.String)
                 return text;
-            var named = Named(text);
+            var named = Named(text, a.Region);
             return kind switch
             {
                 VbaKind.Variant => named ?? text,
@@ -288,7 +289,7 @@ static class FileStatements
         }
     }
 
-    static VbaValue? Named(string text)
+    static VbaValue? Named(string text, VbaRegion region)
     {
         if (text.Length < 2 || text[^1] != '#')
             return null;
@@ -300,7 +301,7 @@ static class FileStatements
             return VbaValue.Null;
         if (name.StartsWith("ERROR ", StringComparison.Ordinal) && int.TryParse(name.AsSpan(6), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number))
             return number >= 0 ? VbaValue.OfKind(VbaKind.Error, unchecked((int)0x800A0000) + number) : VbaValue.OfKind(VbaKind.Error, number);
-        return VbaDates.TryRead(name, VbaRegion.English, out var date) ? VbaValue.Date(date) : (VbaValue?)null;
+        return VbaDates.TryRead(name, VbaRegion.Of(Culture.EnUS, region.Now), out var date) ? VbaValue.Date(date) : (VbaValue?)null;
     }
 
     // ---- Names

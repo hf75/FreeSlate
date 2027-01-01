@@ -4,7 +4,7 @@ using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Vba;
 
-/// <summary>The styles for tables and pivot tables: Excel's own first, then the workbook's.</summary>
+/// <summary>The styles for tables and pivot tables, for slicers and for timelines: Excel's own first, in this order (measured), then the workbook's.</summary>
 sealed class TableStylesObject(Workbook book) : BookPart(book)
 {
     public static readonly VbaType Described = VbaType.Of<TableStylesObject>("TableStyles", t =>
@@ -21,7 +21,16 @@ sealed class TableStylesObject(Workbook book) : BookPart(book)
         t.Inherits(Shared);
     });
 
-    IReadOnlyList<string> Names => [.. TableStyle.Names, .. Book.Styles.TableStyles.Select(s => s.Name)];
+    IReadOnlyList<string> Names =>
+    [
+        .. TableStyle.Names, .. SlicerStyle.Names.OrderBy(Tone), .. SlicerStyle.TimelineNames,
+        // One of slicers stands in the file among those of tables too.
+        .. Book.Styles.TableStyles.Select(s => s.Name).Union(Book.Styles.SlicerStyles.Select(s => s.Name), StringComparer.OrdinalIgnoreCase)
+            .Union(Book.Styles.TimelineStyles.Select(s => s.Name), StringComparer.OrdinalIgnoreCase),
+    ];
+
+    /// <summary>The light ones come first, the dark ones last.</summary>
+    static int Tone(string name) => name.Contains("Light", StringComparison.Ordinal) ? 0 : name.Contains("Dark", StringComparison.Ordinal) ? 2 : 1;
 
     VbaObject Find(VbaValue index)
     {

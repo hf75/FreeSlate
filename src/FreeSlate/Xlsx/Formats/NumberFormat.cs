@@ -617,9 +617,24 @@ public sealed class NumberFormat
         : Sections(FormatLexer.Read(code, Notation.English)) is { } sections
             ? FormatTranslator.Write(FormatTranslator.Regrouped(sections), Notation.English, Notation.File, currency: culture.Words.Notation.Currency) : null;
 
-    /// <summary>A code of the notation of files as macros see it, which is how an American Excel writes it: the sign of the user's currency is a dollar sign.</summary>
-    internal static string AmericanOf(string code, Culture culture) => BuiltInId(code) is var id and >= 0 ? FormatWords.English.BuiltIn[id]
-        : FormatLexer.Read(code, Notation.File) is { } sections ? FormatTranslator.Write(sections, Notation.File, Notation.English, currency: culture.Words.Notation.Currency) : code;
+    /// <summary>
+    /// A code of the notation of files as macros see it, which is how an American Excel writes it: the sign of the user's currency is a dollar sign. The built-in formats
+    /// files hold in the words of the user's Excel, those of money and accounting, are told as the American ones too (measured: 43 is _(* #,##0.00_)… in a German Excel).
+    /// </summary>
+    internal static string AmericanOf(string code, Culture culture)
+    {
+        if (BuiltInId(code) is var id and >= 0)
+            return FormatWords.English.BuiltIn[id];
+        if (FormatLexer.Read(code, Notation.File) is not { } sections)
+            return code;
+        var told = FormatTranslator.Write(sections, Notation.File, Notation.English, currency: culture.Words.Notation.Currency);
+        foreach (var spelled in culture.Words.SpelledOut)
+        {
+            if (culture.Words.BuiltIn[spelled] == told)
+                return FormatWords.English.BuiltIn[spelled];
+        }
+        return told;
+    }
 
     /// <summary>A code of a culture's notation as an American Excel writes it; null for a code the culture's Excel does not take.</summary>
     internal static string? ToAmerican(string localCode, Culture culture)

@@ -144,7 +144,7 @@ sealed class OleObjects(Worksheet sheet) : OldSet(sheet, "OLEObjects")
 
     public override IReadOnlyList<SheetDrawing> Drawings => On(Sheet);
 
-    internal static List<SheetDrawing> On(Worksheet sheet) => [.. sheet.Drawings.Where(EmbeddedObjects.Fits)];
+    internal static List<SheetDrawing> On(Worksheet sheet) => [.. sheet.DrawingsLeft.Where(EmbeddedObjects.Fits)];
 
     static List<OleObject> All(OleObjects o) => On(o.Sheet).ConvertAll(d => new OleObject(d));
 

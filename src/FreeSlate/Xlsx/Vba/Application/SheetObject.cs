@@ -196,7 +196,7 @@ sealed partial class WorksheetObject(Worksheet sheet) : SheetObject(sheet)
         t.Get("Rows As Range", o => All(o.Sheet, RangeKind.Rows));
         t.Get("Columns As Range", o => All(o.Sheet, RangeKind.Columns));
         t.Get("Range(Cell1, [Cell2]) As Range", (o, a) => Range(o.Sheet, a, "Worksheet", isOwn: true));
-        t.Get("UsedRange As Range", o => new RangeObject(o.Sheet, o.Sheet.UsedRange ?? new RangeRef(0, 0, 0, 0)));
+        t.Get("UsedRange As Range", o => new RangeObject(o.Sheet, RangeObject.Used(o.Sheet) ?? new RangeRef(0, 0, 0, 0)));
         t.Get("Names As Names", o => new NamesObject(o.Book, o.Sheet));
         t.Property("ScrollArea As String", o => o.Excel.ScrollAreaOf(o.Sheet) is { } area ? new RangeObject(o.Sheet, area).Address() : "", (o, value) => o.SetScrollArea(value.ToText()));
         // Where all rows from one on are hidden, the sheet's height is none (measured).

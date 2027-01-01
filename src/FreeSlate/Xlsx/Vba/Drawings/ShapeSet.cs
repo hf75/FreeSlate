@@ -18,12 +18,12 @@ abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)
         try
         {
             _ = drawing.Index;
-            return drawing;
         }
         catch (InvalidOperationException)
         {
             throw ExcelErrors.Deleted();
         }
+        return drawing.Home.IsCut(drawing) ? throw ExcelErrors.Deleted() : drawing;
     }
 
     /// <summary>The shape, where there is one: several have no name, number and place in the order in common (measured).</summary>

@@ -134,12 +134,14 @@ partial class ChartObject
         Turned("HeightPercent As Long", 100, c => c.HeightPercent ?? 100, (c, v) => c.HeightPercent = v);
         Turned("GapDepth As Long", 150, c => Settings.TryGetValue(c.Root, out var kept) && kept.TryGetValue("GapDepth", out var gap) ? gap.ToInt32() : c.Groups.FirstOrDefault()?.GapDepth ?? 150, (c, v) =>
         {
+            // Round charts take none, whatever the number is, and of surfaces it is kept beside the file (measured).
+            if (ChartGroupObject.TypeOf(c.Kind) == -4102)
+                return;
             if (v is < 0 or > 500)
                 throw ExcelErrors.CannotSet("GapDepth", "Chart");
-            // Round charts take none, and of surfaces it is kept beside the file (measured).
             if (ChartGroupObject.TypeOf(c.Kind) == -4103)
                 Settings.GetOrCreateValue(c.Root)["GapDepth"] = v;
-            else if (ChartGroupObject.TypeOf(c.Kind) != -4102)
+            else
                 c.Groups[0].GapDepth = v;
         });
         t.Property("RightAngleAxes", o => o.IsDeep && o.Chart.RightAngleAxes, (o, value) => o.Deep("RightAngleAxes").RightAngleAxes = value.ToBoolean());

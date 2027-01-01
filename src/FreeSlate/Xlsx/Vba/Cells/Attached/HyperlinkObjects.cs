@@ -169,7 +169,7 @@ sealed class HyperlinksObject(Worksheet sheet, RangeObject? cells) : SheetPart(s
 
     /// <summary>The links: of a range those whose cells it has all of, and those that have all of its cells (measured: A1:A5 does not count the link of A2:B3, B3 alone does).</summary>
     IReadOnlyList<HyperlinkSource> All => cells != null ? [.. Excel.LinksOf(cells.Sheet).Where(l => cells.Areas.Any(a => a.Contains(l.Range) || l.Range.Contains(a))).Select(At)]
-        : [.. Excel.LinksOf(Sheet).Select(At), .. Sheet.Drawings.Where(d => d.Link != null).Select(d => new ShapeLink(new ShapeObject(d)))];
+        : [.. Excel.LinksOf(Sheet).Select(At), .. Sheet.DrawingsLeft.Where(d => d.Link != null).Select(d => new ShapeLink(new ShapeObject(d)))];
 
     CellLink At(Hyperlink link) => new(new RangeObject(Sheet, link.Range));
 

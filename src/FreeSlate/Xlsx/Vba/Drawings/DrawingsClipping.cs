@@ -14,6 +14,8 @@ static partial class DrawingClips
         if (drawings.Count == 0)
             throw ExcelErrors.Failed();
         excel.Clip(new DrawingsClipping(excel, drawings, cut));
+        if (cut)
+            drawings[0].Sheet.CutDrawings = drawings;
         kept = true;
     }
 
@@ -84,6 +86,7 @@ sealed class DrawingsClipping(ExcelApplication excel, IReadOnlyList<SheetDrawing
         if (!cut || left)
             return;
         left = true;
+        drawings[0].Sheet.CutDrawings = null;
         foreach (var drawing in drawings.Where(IsThere))
             ShapeObject.Delete(excel, drawing);
     }

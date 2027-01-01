@@ -1,0 +1,31 @@
+# hash=6BDE5F48F5FCD6C5 excel=16.0.20625 asked=2027-01-01
+== LetterCase
+String:pear|String:pear|
+String:pear|String:pear|
+A2
+A2
+A2
+String:pear|String:pear|
+== Recorded
+A2
+C3
+== Empties
+- - -
+A3 A3 A3
+A3 A5 A3 A5
+E2 - E1
+A5 C5
+B1 A3
+B1
+C1
+A3 -
+A1
+== Fillings
+Empty:|Empty:|Empty:|
+Double:1|String:n|String:n|Empty:|String:n|String:n|String:n|Empty:|String:n|String:n|Double:3|Empty:|Empty:|Empty:|Empty:|Empty:|Empty:|Empty:|Empty:|Empty:| A1:C3
+String:a|String:n|String:n|String:n|String:n|String:n|String:n|String:n|Double:3|
+String:a|Double:0|Double:0|Double:0|Double:0|Double:0|Double:0|Double:0|Double:3|
+String:|Empty:|
+== Noted
+E5 E5
+A1:E5 B1:E1,A2:E5

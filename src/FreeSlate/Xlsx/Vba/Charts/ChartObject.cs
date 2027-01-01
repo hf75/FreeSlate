@@ -154,7 +154,7 @@ abstract class ChartFrames(Worksheet sheet) : SheetPart(sheet), IDrawn
     public override VbaObject? Parent => Excel.ObjectOf(Sheet);
 
     /// <summary>The charts among the cells of a sheet, those in groups left out.</summary>
-    public static IEnumerable<SheetDrawing> All(Worksheet sheet) => sheet.Drawings.Where(d => d.Kind == DrawingKind.Chart);
+    public static IEnumerable<SheetDrawing> All(Worksheet sheet) => sheet.DrawingsLeft.Where(d => d.Kind == DrawingKind.Chart);
 
     VbaValue Told(Func<SheetDrawing, VbaValue> read) => Drawings is [var first, ..] ? read(first) : throw ExcelErrors.Failed();
 

@@ -80,8 +80,11 @@ public static class DaxCheck
         return totals[3] == 0 && apart == 0 ? 0 : 2;
     }
 
+    /// <summary>The year the questions were asked in: a date without one is of that.</summary>
+    static readonly DateTime asked = new(2026, 12, 20, 12, 0, 0);
+
     /// <summary>Other ways to calculate that have to give the same: one row and one cell after the other, and the cells of a grouping some at a time.</summary>
-    internal static readonly (string Name, DaxOptions Options)[] Ways = [("one by one", new() { OneByOne = true, UserName = User }), ("few cells ", new() { MostCells = 4, UserName = User })];
+    internal static readonly (string Name, DaxOptions Options)[] Ways = [("one by one", new() { OneByOne = true, UserName = User, Now = asked }), ("few cells ", new() { MostCells = 4, UserName = User, Now = asked })];
 
     /// <summary>Who asks: Excel's user has a name too.</summary>
     const string User = "somebody";
@@ -121,7 +124,7 @@ public static class DaxCheck
         reason = "";
         try
         {
-            var table = model.Evaluate(question.Query, null, options ?? new DaxOptions { UserName = User });
+            var table = model.Evaluate(question.Query, null, options ?? new DaxOptions { UserName = User, Now = asked });
             newer = FreeSlate.Xlsx.Model.Dax.Query.WasNewer;
             return Line(table, question.Scalar);
         }

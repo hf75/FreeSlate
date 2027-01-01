@@ -411,7 +411,7 @@ Excel was asked 110,000 questions about the macro language, the dialogs, its obj
 ## What is missing
 
 - Macros: `PivotTable.Format` with the reports of Excel 2003, permissions and research, new documents of other programs. XML
-  of one's own is not checked against schemas. An object that was cut stays on its sheet until it is pasted or the macro ends.
+  of one's own is not checked against schemas.
 - Charts in macros: where titles, legends and plots stand is reckoned and can lie a point or two beside Excel's.
 - Macro sheets: `CALL`, `REGISTER`, DDE, files opened by `FOPEN`, mail, printing and the editions of the Macintosh are always
   refused. Menus, toolbars and dialogs described in cells follow the documentation; they were not compared with Excel.

@@ -341,7 +341,7 @@ sealed class OldObjects(Worksheet sheet, IReadOnlyList<SheetDrawing>? some, stri
     }));
 
     /// <summary>The objects of a kind on a sheet. Of the shapes only rectangles, ovals and arcs are counted as such (measured: an arrow is a Rectangle, but none of the Rectangles).</summary>
-    public static IEnumerable<SheetDrawing> All(Worksheet sheet, string kind) => sheet.Drawings.Where(d => kind switch
+    public static IEnumerable<SheetDrawing> All(Worksheet sheet, string kind) => sheet.DrawingsLeft.Where(d => kind switch
     {
         // The frame of a dialog is none of them (measured).
         "DrawingObjects" => d.Control?.Kind != ControlKind.Dialog,

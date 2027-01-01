@@ -28,7 +28,8 @@ sealed partial class RangeObject
         {
             search.In = a[2].ToInt32() switch
             {
-                -4123 => FindIn.Contents,
+                // xlFormulas, and xlFormulas2, which Excel writes into every macro it records today.
+                -4123 or -4185 => FindIn.Contents,
                 -4163 => FindIn.Values,
                 -4144 => FindIn.Notes,
                 -4184 => FindIn.Comments,
@@ -54,7 +55,7 @@ sealed partial class RangeObject
         return after.Area.First;
     }
 
-    /// <summary>What Find and Replace both take over from their arguments for the next time.</summary>
+    /// <summary>What Find and Replace both take over from their arguments for the next time; whether capital letters differ is asked anew each time (measured of both).</summary>
     void Look(VbaArguments a, int whole, int order, int matchCase)
     {
         var search = Excel.Search;
@@ -62,8 +63,7 @@ sealed partial class RangeObject
             search.WholeCell = a[whole].ToInt32() switch { 1 => true, 2 => false, _ => throw ExcelErrors.OutOfRange() };
         if (a.Has(order))
             search.ByColumns = a[order].ToInt32() switch { 1 => false, 2 => true, _ => throw ExcelErrors.OutOfRange() };
-        if (a.Has(matchCase))
-            search.MatchCase = a[matchCase].ToBoolean();
+        search.MatchCase = a.Flag(matchCase, false);
     }
 
     /// <summary>What is looked for as a text: numbers, dates and truth values as an American Excel writes them, which is how macros find and replace (measured).</summary>
@@ -173,7 +173,7 @@ sealed partial class RangeObject
         var alone = !HasSeveral && Area.IsSingleCell;
         if (type == 11)
             return On(new RangeRef(LastUsed()));
-        var within = alone && type != 12 ? [sheet.UsedRange ?? first] : Areas;
+        var within = alone && type != 12 ? [Used(sheet) ?? first] : Areas;
         // Asked of one cell, what is visible is so of the whole sheet, but for a sheet with nothing hidden (measured).
         if (alone && type == 12 && sheet.Special(Everything, SpecialCells.Visible) is not [{ Count: Grid.Rows * (long)Grid.Columns }])
             within = [Everything];
@@ -182,7 +182,17 @@ sealed partial class RangeObject
         {
             case 4:
                 foreach (var area in within)
+                {
                     found.AddRange(sheet.Special(area, SpecialCells.Blanks));
+                    // The cells in use reach as far as the notes do, and there all are empty.
+                    if (Used(sheet) is not { } all || all.Equals(sheet.UsedRange))
+                        continue;
+                    foreach (var rest in sheet.UsedRange is { } held ? Pivot.PivotConditions.Without(all, held) : [all])
+                    {
+                        if (rest.Intersect(area) is { } empty)
+                            found.Add(empty);
+                    }
+                }
                 return Together(found, sheet.Cells.Bounds());
             case 2 or -4123:
                 if ((values & 23) == 0)
@@ -269,12 +279,15 @@ sealed partial class RangeObject
     }
 
     /// <summary>The last cell of the part of the sheet that is in use: Ctrl+End.</summary>
-    CellRef LastUsed()
+    CellRef LastUsed() => Used(sheet)?.Last ?? default;
+
+    /// <summary>The cells in use as macros are told them: those with notes are among them (measured); null where there are none.</summary>
+    internal static RangeRef? Used(Worksheet sheet)
     {
         var used = sheet.UsedRange;
         foreach (var note in sheet.Notes)
             used = used is { } known ? known.Union(new RangeRef(note.Cell)) : new RangeRef(note.Cell);
-        return used?.Last ?? default;
+        return used;
     }
 
     // ---- Cells that differ

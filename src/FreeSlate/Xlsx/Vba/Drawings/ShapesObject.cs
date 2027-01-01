@@ -13,9 +13,9 @@ sealed partial class ShapesObject(Worksheet sheet) : SheetPart(sheet)
     public static readonly VbaType Described = VbaType.Of<ShapesObject>("Shapes", t =>
     {
         // The boxes of notes stand behind all other objects (measured).
-        t.Collection("Shape", o => o.Sheet.Drawings.Count + o.Notes.Count, (o, index) => o.NoteAt(index) ?? new ShapeObject(Find(o.Excel, o.Sheet.Drawings, index)));
+        t.Collection("Shape", o => o.Sheet.DrawingsLeft.Count + o.Notes.Count, (o, index) => o.NoteAt(index) ?? new ShapeObject(Find(o.Excel, o.Sheet.DrawingsLeft, index)));
         t.Get("Range(Index) As ShapeRange", (o, a) => o.Range(a[0]));
-        t.Method("SelectAll", async (o, _) => await o.Excel.SelectDrawingsAsync(o.Sheet, o.Sheet.Drawings, true));
+        t.Method("SelectAll", async (o, _) => await o.Excel.SelectDrawingsAsync(o.Sheet, o.Sheet.DrawingsLeft, true));
         t.Method($"AddShape(Type As MsoAutoShapeType, {Box}) As Shape", (o, a) =>
         {
             var kind = ShapeKinds.Of(a[0].ToInt32()) ?? throw ExcelErrors.Failed();
@@ -74,7 +74,7 @@ sealed partial class ShapesObject(Worksheet sheet) : SheetPart(sheet)
     {
         if (index.AsObject is { } holder)
             index = holder.GetDefault();
-        var before = Sheet.Drawings;
+        var before = Sheet.DrawingsLeft;
         if (!index.IsText && index.ToInt32() <= before.Count || Notes is not { Count: > 0 } notes)
             return null;
         if (!index.IsText)
@@ -121,7 +121,7 @@ sealed partial class ShapesObject(Worksheet sheet) : SheetPart(sheet)
             return note.Range;
         try
         {
-            return new ShapeRangeObject(Sheet, Several(indexes, index => Find(Excel, Sheet.Drawings, index)));
+            return new ShapeRangeObject(Sheet, Several(indexes, index => Find(Excel, Sheet.DrawingsLeft, index)));
         }
         catch (VbaException e) when (e.Number == DrawingErrors.Bad().Number)
         {
